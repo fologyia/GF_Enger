@@ -1,0 +1,71 @@
+"""Contratos do Montador de fórmulas.
+
+Os campos de domínio têm os nomes do núcleo (``grafo``, ``nos``, ``fios``, ``valores``, ``alvo``,
+``adotado``, ``origens``, ``casos``), os mesmos do arquivo ``mecanica-toolkit/montagem/v1``.
+O conteúdo de ``resultado`` é o que a tela original mostrava (ver
+``app.modules.formulas.sessao.avaliar``).
+"""
+
+from __future__ import annotations
+
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
+
+
+class Motor(BaseModel):
+    repositorio: str
+    commit_nucleo: str
+    sha_manifesto: str
+    versao_app: str
+
+
+class Acao(BaseModel):
+    """Uma mudança aplicada antes da conta, como os callbacks da tela original.
+
+    * ``modelo``: abre um modelo pronto (``nome``);
+    * ``limpar``: prancheta vazia;
+    * ``grafo``: o desenho mudou (``grafo``, ``so_posicao``, ``colados``);
+    * ``valor``: número digitado num campo (``chave``, ``valor`` e ``unidade`` da tela);
+    * ``alvo``: a letra pedida (``chave``);
+    * ``adotado``: o valor adotado (``valor``, na unidade da tela);
+    * ``unidades``: as unidades da tela (``escolhas``: dimensão → unidade).
+    """
+
+    acao: Literal["modelo", "limpar", "grafo", "valor", "alvo", "adotado", "unidades"]
+    nome: str | None = None
+    grafo: dict[str, Any] | None = None
+    so_posicao: bool = False
+    colados: dict[str, dict[str, str]] | None = None
+    chave: str | None = None
+    valor: float | None = None
+    unidade: str | None = None
+    conferir: bool = False
+    escolhas: dict[str, str] | None = None
+
+
+class PedidoDeAvaliacao(BaseModel):
+    parte: str = "solidos"
+    #: O estado da montagem devolvido pela última avaliação (vazio: abre o primeiro modelo).
+    estado: dict[str, Any] = Field(default_factory=dict)
+    acoes: list[Acao] = []
+    #: A assinatura do que está salvo, para a situação dizer "salvo" ou "alterações não salvas".
+    assinatura_salva: str | None = None
+
+
+class Avaliacao(BaseModel):
+    estado: dict[str, Any]
+    resultado: dict[str, Any]
+    motor: Motor
+    milissegundos: float
+    assinatura_salva: str | None = None
+
+
+class PedidoDeLigacao(BaseModel):
+    saida: dict[str, Any]
+    entrada: dict[str, Any]
+
+
+class PedidoDeExportacao(BaseModel):
+    parte: str = "solidos"
+    estado: dict[str, Any]

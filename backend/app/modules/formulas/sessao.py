@@ -21,7 +21,7 @@ import json
 import logging
 import math
 from collections.abc import Iterator, Mapping, Sequence
-from typing import Any
+from typing import Any, cast
 
 import sympy as sp
 
@@ -116,7 +116,7 @@ def com_unidade(valor: float, grandeza: Grandeza, u: Unidades) -> str:
 
 def letra(grandeza: Grandeza) -> str:
     """``_letra`` (linha 256)."""
-    return sp.latex(grandeza.simbolo)
+    return str(sp.latex(grandeza.simbolo))
 
 
 def para_o_campo(valor: float | None, fator: float, deslocamento: float = 0.0) -> float | None:
@@ -230,7 +230,7 @@ def abrir_documento(estado: dict[str, Any], doc: Mapping[str, Any]) -> str:
     estado["revisao"] = estado.get("revisao", 0) + 1
     estado["modelo_atual"] = None
     _outra_montagem(estado)
-    return rg.assinatura(doc)
+    return str(rg.assinatura(doc))
 
 
 def trocar_unidades(p: Parte, estado: dict[str, Any], escolhas: Mapping[str, str]) -> None:
@@ -343,7 +343,7 @@ def alvo(estado: dict[str, Any], montagem: mt.Montagem) -> str | None:
     medidas = [item for item in sem_valor if item.dimensao in (g.MEDIDA, g.DIAMETRO)]
     escolhida = (medidas or sem_valor or opcoes)[0]
     estado["alvo"] = escolhida.chave
-    return escolhida.chave
+    return str(escolhida.chave)
 
 
 def acompanhar_os_blocos(estado: dict[str, Any], base: mt.Montagem) -> None:
@@ -372,7 +372,7 @@ def preencher_copias(estado: dict[str, Any], base: mt.Montagem) -> None:
 
     def padrao(chave: str) -> float | None:
         if chave in padroes_do_bloco:
-            return padroes_do_bloco[chave]
+            return cast(float | None, padroes_do_bloco[chave])
         grandeza = base.grandeza(chave)
         return grandeza.padrao if grandeza is not None else None
 
@@ -743,7 +743,9 @@ def letras_do_meio(resposta: mt.Resposta, u: Unidades) -> str:
         if grandeza is not None:
             partes.append(f"{grandeza.texto} = {com_unidade(valor, grandeza, u)}")
     if partes:
-        return "Achadas pelas igualdades da montagem, sem ninguém digitar: " + "; ".join(partes) + "."
+        return (
+            "Achadas pelas igualdades da montagem, sem ninguém digitar: " + "; ".join(partes) + "."
+        )
     return ""
 
 
@@ -963,9 +965,7 @@ def avaliar(
     if alvo_ is not None and base.condicoes and p.dominio == mb.SOLIDOS:
         caso_base, casos = mcs.para_a_conta(estado.get("casos"))
         if casos:
-            conta, avisos_dos_casos = mt.com_casos(
-                base, estado["valores"], alvo_, caso_base, casos
-            )
+            conta, avisos_dos_casos = mt.com_casos(base, estado["valores"], alvo_, caso_base, casos)
     if alvo_ is not None and base.condicoes:
         try:
             resposta = mt.isolar(conta, alvo_, estado["valores"], estado.get("adotado"))
@@ -1035,8 +1035,8 @@ def avaliar(
     if falha:
         avisos.append({"tipo": "erro", "texto": falha})
     if not base.condicoes or alvo_ is None:
-        for _, erro in base.erros:
-            avisos.append({"tipo": "alerta", "texto": erro})
+        for _, erro_do_bloco in base.erros:
+            avisos.append({"tipo": "alerta", "texto": erro_do_bloco})
     resultado: dict[str, Any] = {
         "assinatura": assinatura,
         "documento": doc,

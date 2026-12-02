@@ -174,8 +174,9 @@ def _estado_para_json(estado: Mapping[str, Any]) -> dict[str, Any]:
     """O estado que volta para o navegador (e é salvo no documento do Studio)."""
     chaves = (*sessao.CHAVES_DA_MONTAGEM, "unidades", "titulo", "letras_por_no", "colagens")
     saida = {k: copy.deepcopy(estado.get(k)) for k in chaves if k in estado}
-    if saida.get("unidades") is not None:
-        saida["unidades"] = list(saida["unidades"])
+    unidades = saida.get("unidades")
+    if unidades is not None:
+        saida["unidades"] = list(unidades)
     return saida
 
 
@@ -210,7 +211,7 @@ def exportar_arquivo(nome_da_parte: str, estado: Mapping[str, Any]) -> bytes:
         p = parte(nome_da_parte)
         atual = sessao.iniciar(p, _estado_limpo(estado))
         resultado = sessao.avaliar(p, atual)
-        return rg.em_json(resultado["documento"])
+        return bytes(rg.em_json(resultado["documento"]))
 
 
 def pode_ligar(saida: Mapping[str, Any], entrada: Mapping[str, Any]) -> bool:

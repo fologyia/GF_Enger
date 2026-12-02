@@ -1,0 +1,120 @@
+"""Projetos e documentos do Studio."""
+
+from __future__ import annotations
+
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Response, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models import tabelas as t
+from app.repositories.banco import sessao
+from app.schemas import projetos as s
+
+router = APIRouter(tags=["projetos"])
+Banco = Annotated[Session, Depends(sessao)]
+
+
+def _projeto(banco: Session, projeto_id: str) -> t.Projeto:
+    projeto = banco.get(t.Projeto, projeto_id)
+    if projeto is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Projeto não encontrado.")
+    return projeto
+
+
+def _documento(banco: Session, documento_id: str) -> t.Documento:
+    documento = banco.get(t.Documento, documento_id)
+    if documento is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Documento não encontrado.")
+    return documento
+
+
+@router.get("/projects", response_model=list[s.Projeto])
+def listar_projetos(banco: Banco) -> list[t.Projeto]:
+    return list(banco.scalars(select(t.Projeto).order_by(t.Projeto.atualizado_em.desc())))
+
+
+@router.post("/projects", response_model=s.Projeto, status_code=status.HTTP_201_CREATED)
+def criar_projeto(dados: s.ProjetoNovo, banco: Banco) -> t.Projeto:
+    projeto = t.Projeto(**dados.model_dump())
+    banco.add(projeto)
+    banco.commit()
+    banco.refresh(projeto)
+    return projeto
+
+
+@router.get("/projects/{projeto_id}", response_model=s.Projeto)
+def obter_projeto(projeto_id: str, banco: Banco) -> t.Projeto:
+    return _projeto(banco, projeto_id)
+
+
+@router.patch("/projects/{projeto_id}", response_model=s.Projeto)
+def alterar_projeto(projeto_id: str, dados: s.ProjetoAlterado, banco: Banco) -> t.Projeto:
+    projeto = _projeto(banco, projeto_id)
+    for campo, valor in dados.model_dump(exclude_none=True).items():
+        setattr(projeto, campo, valor)
+    banco.commit()
+    banco.refresh(projeto)
+    return projeto
+
+
+@router.delete("/projects/{projeto_id}", status_code=status.HTTP_204_NO_CONTENT)
+def apagar_projeto(projeto_id: str, banco: Banco) -> Response:
+    banco.delete(_projeto(banco, projeto_id))
+    banco.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/projects/{projeto_id}/documents",
+    response_model=s.Documento,
+    status_code=status.HTTP_201_CREATED,
+)
+def criar_documento(projeto_id: str, dados: s.DocumentoNovo, banco: Banco) -> t.Documento:
+    projeto = _projeto(banco, projeto_id)
+    documento = t.Documento(projeto_id=projeto.id, **dados.model_dump())
+    banco.add(documento)
+    banco.commit()
+    banco.refresh(documento)
+    return documento
+
+
+@router.get("/documents/{documento_id}", response_model=s.Documento)
+def obter_documento(documento_id: str, banco: Banco) -> t.Documento:
+    return _documento(banco, documento_id)
+
+
+@router.put("/documents/{documento_id}", response_model=s.Documento)
+def gravar_documento(documento_id: str, dados: s.DocumentoGravado, banco: Banco) -> t.Documento:
+    documento = _documento(banco, documento_id)
+    if dados.versao != documento.versao:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            f"O documento mudou desde a leitura (versão {documento.versao}, lida {dados.versao}). "
+            "Nada foi gravado.",
+        )
+    documento.conteudo = dados.conteudo
+    if dados.nome:
+        documento.nome = dados.nome
+    documento.versao += 1
+    if dados.revisao is not None:
+        numero = len(documento.revisoes) + 1
+        documento.revisoes.append(
+            t.RevisaoDeDocumento(numero=numero, motivo=dados.revisao, conteudo=dados.conteudo)
+        )
+    banco.commit()
+    banco.refresh(documento)
+    return documento
+
+
+@router.delete("/documents/{documento_id}", status_code=status.HTTP_204_NO_CONTENT)
+def apagar_documento(documento_id: str, banco: Banco) -> Response:
+    banco.delete(_documento(banco, documento_id))
+    banco.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/documents/{documento_id}/revisions", response_model=list[s.Revisao])
+def listar_revisoes(documento_id: str, banco: Banco) -> list[t.RevisaoDeDocumento]:
+    return list(_documento(banco, documento_id).revisoes)

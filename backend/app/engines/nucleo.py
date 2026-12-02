@@ -52,8 +52,12 @@ def preparar() -> None:
     global _preparado
     if _preparado:
         return
-    from core import material_catalog, montador_conjuntos, section_catalog
-    from core import montador_modelos  # noqa: F401  (registra os blocos de pino, chapa e desenho)
+    from core import (
+        material_catalog,
+        montador_conjuntos,
+        montador_modelos,  # noqa: F401  (registra os blocos de pino, chapa e desenho)
+        section_catalog,
+    )
 
     pasta = settings.obter().data_dir / "catalogos"
     pasta.mkdir(parents=True, exist_ok=True)

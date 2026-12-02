@@ -72,7 +72,9 @@ def _desenho_do_passo_a_passo(etapas: list[dict[str, Any]]) -> list[tuple[str, s
     return saida
 
 
-def _chamadas(desenho: list[dict[str, Any]], ignorar: tuple[str, ...] = ()) -> list[tuple[str, str]]:
+def _chamadas(
+    desenho: list[dict[str, Any]], ignorar: tuple[str, ...] = ()
+) -> list[tuple[str, str]]:
     return [(c["tipo"], c["args"][0]) for c in desenho if c["tipo"] not in ignorar]
 
 
@@ -137,7 +139,9 @@ def test_resposta_igual_a_da_pagina(caminho: Path):
     assert (resposta["manda"] or {}).get("nome") == funcoes["resposta"]["manda"]
     assert resposta["faltam"] == funcoes["resposta"]["faltam"]
     assert resposta["quem_manda"] == funcoes["quem_manda"]
-    assert resposta["texto"] == (funcoes["texto_da_resposta"] if resposta["valor"] is not None else "")
+    assert resposta["texto"] == (
+        funcoes["texto_da_resposta"] if resposta["valor"] is not None else ""
+    )
     conferencia = [
         {k: x[k] for k in ("nome", "esquerda", "direita", "uso")} for x in resposta["conferencia"]
     ]
@@ -161,7 +165,10 @@ def test_quadro_resposta_e_passo_a_passo_desenham_o_mesmo(caminho: Path):
     obtido = [("dataframe", _sem_ligacao(quadro["linhas"])), ("caption", quadro["legenda"])]
     if quadro["adotado"]:
         obtido.append(
-            ("error" if quadro["adotado"]["tipo"] == "erro" else "caption", quadro["adotado"]["texto"])
+            (
+                "error" if quadro["adotado"]["tipo"] == "erro" else "caption",
+                quadro["adotado"]["texto"],
+            )
         )
     assert obtido == esperado
     assert _desenho_da_resposta(resposta["principal"]) == _chamadas(

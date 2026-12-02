@@ -1,0 +1,86 @@
+"""Montador de fórmulas: catálogo, conta e arquivos ``montagem/v1``."""
+
+from __future__ import annotations
+
+import time
+from typing import Annotated, Any
+
+from fastapi import APIRouter, File, HTTPException, Response, UploadFile, status
+from fastapi.concurrency import run_in_threadpool
+
+from app.config import settings
+from app.engines.mathematics import montador as fachada
+from app.schemas import montador as s
+
+router = APIRouter(tags=["montador"])
+
+
+def _erro(erro: fachada.ErroDoMontador) -> HTTPException:
+    return HTTPException(422, str(erro))
+
+
+@router.get("/components")
+def catalogo(parte: str = "solidos") -> dict[str, Any]:
+    """Blocos (com as portas tipadas), grupos, modelos prontos e seletores de unidade."""
+    try:
+        return fachada.catalogo(parte)
+    except fachada.ErroDoMontador as erro:
+        raise _erro(erro) from erro
+
+
+@router.post("/formulas/solve", response_model=s.Avaliacao)
+async def avaliar(pedido: s.PedidoDeAvaliacao) -> dict[str, Any]:
+    """Aplica as ações e faz a conta da montagem com o motor do GBEnger.
+
+    É a mesma sequência de uma rodada da tela original: as letras novas ganham o padrão, os números
+    seguem os blocos, a letra pedida é escolhida quando falta, e a resposta sai com a condição que
+    manda, o quadro de condições, o passo a passo e os cartões de cada bloco.
+    """
+    inicio = time.perf_counter()
+    acoes = [a.model_dump(exclude_none=True) for a in pedido.acoes]
+    try:
+        saida = await run_in_threadpool(
+            fachada.avaliar, pedido.parte, pedido.estado, acoes, pedido.assinatura_salva
+        )
+    except fachada.ErroDoMontador as erro:
+        raise _erro(erro) from erro
+    saida["milissegundos"] = round((time.perf_counter() - inicio) * 1000.0, 1)
+    saida["assinatura_salva"] = pedido.assinatura_salva
+    return saida
+
+
+@router.post("/formulas/import", response_model=s.Avaliacao)
+async def importar(
+    arquivo: Annotated[UploadFile, File()], parte: str = "solidos"
+) -> dict[str, Any]:
+    """Abre um arquivo ``mecanica-toolkit/montagem/v1`` (do programa antigo ou do Studio)."""
+    conteudo = await arquivo.read(settings.obter().max_upload + 1)
+    if len(conteudo) > settings.obter().max_upload:
+        raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "Arquivo grande demais.")
+    inicio = time.perf_counter()
+    try:
+        saida = await run_in_threadpool(fachada.ler_arquivo, parte, conteudo)
+    except fachada.ErroDoMontador as erro:
+        raise _erro(erro) from erro
+    saida["milissegundos"] = round((time.perf_counter() - inicio) * 1000.0, 1)
+    return saida
+
+
+@router.post("/formulas/export")
+async def exportar(pedido: s.PedidoDeExportacao) -> Response:
+    """O arquivo que o botão "Salvar" do programa antigo gerava."""
+    try:
+        conteudo = await run_in_threadpool(fachada.exportar_arquivo, pedido.parte, pedido.estado)
+    except fachada.ErroDoMontador as erro:
+        raise _erro(erro) from erro
+    return Response(
+        conteudo,
+        media_type="application/json",
+        headers={"Content-Disposition": 'attachment; filename="montagem.json"'},
+    )
+
+
+@router.post("/formulas/connections/check")
+def pode_ligar(pedido: s.PedidoDeLigacao) -> dict[str, bool]:
+    """A regra de ligação do núcleo; o editor usa a mesma regra e um teste confere as duas."""
+    return {"liga": fachada.pode_ligar(pedido.saida, pedido.entrada)}

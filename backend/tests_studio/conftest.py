@@ -2,7 +2,7 @@
 
 Os testes do Studio usam o núcleo copiado do mesmo jeito que os testes do original
 (``tests/conftest.py``): os erros sobem em vez de virar aviso, e nenhum teste grava nos catálogos
-do usuário nem no banco de trabalho.
+do usuário, na pasta de dados do Studio ou no banco de trabalho — cada teste tem os seus.
 """
 
 from __future__ import annotations
@@ -11,6 +11,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
 from core import diagnostico
 
@@ -23,25 +24,34 @@ def _erros_sobem(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
-def _catalogos_do_usuario_isolados(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def dados_do_studio(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
+    """Pasta de dados, banco e catálogos do usuário só deste teste."""
+    from app.config import settings
+    from app.engines import nucleo
+    from app.repositories import banco
     from core import material_catalog, montador_conjuntos, section_catalog
 
-    monkeypatch.setattr(section_catalog, "ARQUIVO_USUARIO", tmp_path / "perfis_usuario.json")
-    monkeypatch.setattr(material_catalog, "ARQUIVO_USUARIO", tmp_path / "materiais_usuario.json")
-    monkeypatch.setattr(
-        montador_conjuntos, "ARQUIVO_USUARIO", tmp_path / "conjuntos_usuario.json"
-    )
-
-
-@pytest.fixture
-def dados_do_studio(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
-    """Pasta de dados e banco do Studio só deste teste."""
     pasta = tmp_path / "studio"
     pasta.mkdir()
     monkeypatch.setenv("GBENGER_DATA_DIR", str(pasta))
-    monkeypatch.setenv("GBENGER_DATABASE_URL", f"sqlite:///{pasta / 'studio.sqlite3'}")
-    from app.config import settings
-
+    monkeypatch.delenv("GBENGER_DATABASE_URL", raising=False)
+    for modulo, nome in (
+        (section_catalog, "perfis_usuario.json"),
+        (material_catalog, "materiais_usuario.json"),
+        (montador_conjuntos, "conjuntos_usuario.json"),
+    ):
+        monkeypatch.setattr(modulo, "ARQUIVO_USUARIO", pasta / "catalogos" / nome)
     settings.obter.cache_clear()
+    banco.motor.cache_clear()
+    monkeypatch.setattr(nucleo, "_preparado", False)
     yield pasta
     settings.obter.cache_clear()
+    banco.motor.cache_clear()
+
+
+@pytest.fixture
+def cliente(dados_do_studio: Path) -> Iterator[TestClient]:
+    from app.main import criar_app
+
+    with TestClient(criar_app()) as c:
+        yield c
