@@ -1,0 +1,920 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mf",
+ "modelo": "Par de engrenagens: módulo do dente",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "p1",
+      "tipo": "par_engrenagens",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "p1",
+      "saida": "condicao",
+      "para": "n1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "P": 15000000.0,
+    "n_rot": 1450.0,
+    "z_1": 25.0,
+    "z_2": 76.0,
+    "b_g": 50.0,
+    "E": 205000.0,
+    "n": 1.5,
+    "phi_n": 0.3490658503988659,
+    "psi": 0.0,
+    "K_o": 1.25,
+    "K_m": 1.6,
+    "HB": 300.0,
+    "nu_g": 0.3
+   },
+   "origens": {
+    "P": "Exemplo do modelo",
+    "n_rot": "Exemplo do modelo",
+    "z_1": "Exemplo do modelo",
+    "z_2": "Exemplo do modelo",
+    "b_g": "Exemplo do modelo",
+    "E": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "phi_n": "Padrão do programa",
+    "psi": "Padrão do programa",
+    "K_o": "Padrão do programa",
+    "K_m": "Padrão do programa",
+    "HB": "Padrão do programa",
+    "nu_g": "Padrão do programa"
+   },
+   "padroes": {},
+   "alvo": "m_n",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "p1": [
+     "par_engrenagens",
+     1,
+     [
+      "m_n",
+      "z_1",
+      "z_2",
+      "b_g",
+      "phi_n",
+      "psi",
+      "K_o",
+      "K_m",
+      "HB",
+      "nu_g",
+      "n",
+      "E",
+      "P",
+      "n_rot"
+     ]
+    ],
+    "n1": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "m_n": "medida",
+    "z_1": "puro",
+    "z_2": "puro",
+    "b_g": "medida",
+    "phi_n": "angulo",
+    "psi": "angulo",
+    "K_o": "puro",
+    "K_m": "puro",
+    "HB": "puro",
+    "nu_g": "puro",
+    "n": "puro",
+    "E": "modulo",
+    "P": "potencia",
+    "n_rot": "rotacao"
+   },
+   "modelo_atual": "Par de engrenagens: módulo do dente"
+  },
+  "sucesso": [
+   "**m_n ≥ 4,529 mm**. Quem manda: Pressão de contato no flanco."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.\n- Dente de perfil evolvente e altura normal. Pré-dimensionamento por Lewis e por contato de Hertz, como no Cálculo de peças: não é o cálculo AGMA 2001 nem o ISO 6336.\n- Pinhão e coroa do mesmo aço beneficiado: S_t e S_c das Figuras 14-2 e 14-5 de Shigley pela dureza. K_v de Barth e AGMA pela fabricação do dente.\n- Na helicoidal, a conta de contato não credita a razão de contato do dente inclinado, a favor da segurança. A força axial F_a precisa de um mancal que a segure."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Flexão no dente do pinhão (Lewis)",
+     "Pede": "m_n ≥ 3,063 mm",
+     "Atua": "82,29",
+     "Limite": "165,5",
+     "Uso (%)": 49.7,
+     "Manda": ""
+    },
+    {
+     "Condição": "Flexão no dente da coroa (Lewis)",
+     "Pede": "m_n ≥ 2,677 mm",
+     "Atua": "64,53",
+     "Limite": "165,5",
+     "Uso (%)": 39.0,
+     "Manda": ""
+    },
+    {
+     "Condição": "Pressão de contato no flanco",
+     "Pede": "m_n ≥ 4,529 mm",
+     "Atua": "577,3",
+     "Limite": "577,3",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Letra": "n: Fator de segurança",
+     "Valor": "1,5",
+     "m_n com +10 %": "+11,4 %",
+     "m_n com −10 %": "−11,2 %"
+    },
+    {
+     "Letra": "z_1: Dentes do pinhão",
+     "Valor": "25",
+     "m_n com +10 %": "−7,8 %",
+     "m_n com −10 %": "+9,6 %"
+    },
+    {
+     "Letra": "HB: Dureza Brinell do dente",
+     "Valor": "300",
+     "m_n com +10 %": "−8,0 %",
+     "m_n com −10 %": "+9,5 %"
+    },
+    {
+     "Letra": "b_g: Largura do dente",
+     "Valor": "50 mm",
+     "m_n com +10 %": "−5,2 %",
+     "m_n com −10 %": "+6,1 %"
+    },
+    {
+     "Letra": "K_o: Fator de sobrecarga",
+     "Valor": "1,25",
+     "m_n com +10 %": "+5,5 %",
+     "m_n com −10 %": "−5,8 %"
+    },
+    {
+     "Letra": "K_m: Fator de distribuição da carga",
+     "Valor": "1,6",
+     "m_n com +10 %": "+5,5 %",
+     "m_n com −10 %": "−5,8 %"
+    },
+    {
+     "Letra": "E: Módulo de elasticidade",
+     "Valor": "205 GPa",
+     "m_n com +10 %": "+5,5 %",
+     "m_n com −10 %": "−5,8 %"
+    },
+    {
+     "Letra": "P: Potência",
+     "Valor": "15 kW",
+     "m_n com +10 %": "+5,5 %",
+     "m_n com −10 %": "−5,8 %"
+    },
+    {
+     "Letra": "φ_n: Ângulo de pressão",
+     "Valor": "20 °",
+     "m_n com +10 %": "−4,3 %",
+     "m_n com −10 %": "+5,2 %"
+    },
+    {
+     "Letra": "n_rot: Rotação",
+     "Valor": "1450 rpm",
+     "m_n com +10 %": "−4,1 %",
+     "m_n com −10 %": "+4,7 %"
+    },
+    {
+     "Letra": "z_2: Dentes da coroa",
+     "Valor": "76",
+     "m_n com +10 %": "−1,3 %",
+     "m_n com −10 %": "+1,5 %"
+    },
+    {
+     "Letra": "ν_g: Poisson das engrenagens",
+     "Valor": "0,3",
+     "m_n com +10 %": "+1,2 %",
+     "m_n com −10 %": "−1,0 %"
+    }
+   ],
+   [
+    {
+     "Letra": "m_n",
+     "Grandeza": "Módulo normal",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Par de engrenagens"
+    },
+    {
+     "Letra": "z_1",
+     "Grandeza": "Dentes do pinhão",
+     "Valor": "25",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Par de engrenagens"
+    },
+    {
+     "Letra": "z_2",
+     "Grandeza": "Dentes da coroa",
+     "Valor": "76",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Par de engrenagens"
+    },
+    {
+     "Letra": "b_g",
+     "Grandeza": "Largura do dente",
+     "Valor": "50 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Par de engrenagens"
+    },
+    {
+     "Letra": "φ_n",
+     "Grandeza": "Ângulo de pressão",
+     "Valor": "20 °",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Par de engrenagens"
+    },
+    {
+     "Letra": "ψ",
+     "Grandeza": "Ângulo de hélice",
+     "Valor": "0 °",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Par de engrenagens"
+    },
+    {
+     "Letra": "K_o",
+     "Grandeza": "Fator de sobrecarga",
+     "Valor": "1,25",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Par de engrenagens"
+    },
+    {
+     "Letra": "K_m",
+     "Grandeza": "Fator de distribuição da carga",
+     "Valor": "1,6",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Par de engrenagens"
+    },
+    {
+     "Letra": "HB",
+     "Grandeza": "Dureza Brinell do dente",
+     "Valor": "300",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Par de engrenagens"
+    },
+    {
+     "Letra": "ν_g",
+     "Grandeza": "Poisson das engrenagens",
+     "Valor": "0,3",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Par de engrenagens"
+    },
+    {
+     "Letra": "n",
+     "Grandeza": "Fator de segurança",
+     "Valor": "1,5",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Par de engrenagens"
+    },
+    {
+     "Letra": "E",
+     "Grandeza": "Módulo de elasticidade",
+     "Valor": "205 GPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Par de engrenagens"
+    },
+    {
+     "Letra": "P",
+     "Grandeza": "Potência",
+     "Valor": "15 kW",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Par de engrenagens"
+    },
+    {
+     "Letra": "n_rot",
+     "Grandeza": "Rotação",
+     "Valor": "1450 rpm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Par de engrenagens"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\n\\frac{2 \\sqrt{15} \\sqrt{E} \\sqrt{K_{m}} \\sqrt{K_{o}} \\sqrt{P} \\sqrt{- \\frac{1}{\\nu_{g}^{2} - 1}} \\sqrt{z_{1} + z_{2}} \\sqrt{0.000468164794007491 \\sqrt{6} \\sqrt{\\pi} \\sqrt{m_{n}} \\sqrt{n_{rot}} \\sqrt{z_{1}} + 1.0} \\sqrt{\\frac{1}{\\tan{\\left(\\phi_{n} \\right)}}}}{\\pi \\sqrt{b_{g}} m_{n} \\sqrt{n_{rot}} z_{1} \\sqrt{z_{2}} \\cos{\\left(\\phi_{n} \\right)}} = \\frac{2.22 HB + 200.0}{n}\n$$",
+   "$$\n\\sigma_{1} = \\frac{60 K_{m} K_{o} P \\left(0.000468164794007491 \\sqrt{6} \\sqrt{\\pi} \\sqrt{m_{n}} \\sqrt{n_{rot}} \\sqrt{z_{1}} + 1.0\\right)}{\\pi b_{g} m_{n}^{2} n_{rot} z_{1} Y} \\le \\frac{0.533 HB + 88.3}{n}\n$$",
+   "$$\n\\sigma_{2} = \\frac{60 K_{m} K_{o} P \\left(0.000468164794007491 \\sqrt{6} \\sqrt{\\pi} \\sqrt{m_{n}} \\sqrt{n_{rot}} \\sqrt{z_{1}} + 1.0\\right)}{\\pi b_{g} m_{n}^{2} n_{rot} z_{1} Y} \\le \\frac{0.533 HB + 88.3}{n}\n$$",
+   "$$\n\\sigma_{c} = \\frac{2 \\sqrt{15} \\sqrt{E} \\sqrt{K_{m}} \\sqrt{K_{o}} \\sqrt{P} \\sqrt{- \\frac{1}{\\nu_{g}^{2} - 1}} \\sqrt{z_{1} + z_{2}} \\sqrt{0.000468164794007491 \\sqrt{6} \\sqrt{\\pi} \\sqrt{m_{n}} \\sqrt{n_{rot}} \\sqrt{z_{1}} + 1.0} \\sqrt{\\frac{1}{\\tan{\\left(\\phi_{n} \\right)}}}}{\\pi \\sqrt{b_{g}} m_{n} \\sqrt{n_{rot}} z_{1} \\sqrt{z_{2}} \\cos{\\left(\\phi_{n} \\right)}} \\le \\frac{2.22 HB + 200.0}{n}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">m_n ≥ 4,529 mm</div><div class=\"mi-sub\">Quem manda: Pressão de contato no flanco.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "m_n",
+  "falha": "",
+  "assinatura": "b0db1e7d5526eaaa90e572e2b740d7d494d74b4d513f887f5131f12d657a60e7",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "solidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "p1",
+      "tipo": "par_engrenagens",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "p1",
+      "saida": "condicao",
+      "para": "n1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "P": 15000000.0,
+    "n_rot": 1450.0,
+    "z_1": 25.0,
+    "z_2": 76.0,
+    "b_g": 50.0,
+    "E": 205000.0,
+    "n": 1.5,
+    "phi_n": 0.3490658503988659,
+    "psi": 0.0,
+    "K_o": 1.25,
+    "K_m": 1.6,
+    "HB": 300.0,
+    "nu_g": 0.3
+   },
+   "origens": {
+    "P": "Exemplo do modelo",
+    "n_rot": "Exemplo do modelo",
+    "z_1": "Exemplo do modelo",
+    "z_2": "Exemplo do modelo",
+    "b_g": "Exemplo do modelo",
+    "E": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "phi_n": "Padrão do programa",
+    "psi": "Padrão do programa",
+    "K_o": "Padrão do programa",
+    "K_m": "Padrão do programa",
+    "HB": "Padrão do programa",
+    "nu_g": "Padrão do programa"
+   },
+   "alvo": "m_n",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ]
+  },
+  "faces": {
+   "p1": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "m_n = ?",
+      "m_n"
+     ],
+     [
+      "z_1 = 25",
+      "z_1"
+     ],
+     [
+      "z_2 = 76",
+      "z_2"
+     ],
+     [
+      "b_g = 50 mm",
+      "b_g"
+     ],
+     [
+      "φ_n = 20 °",
+      "phi_n"
+     ],
+     [
+      "ψ = 0 °",
+      "psi"
+     ],
+     [
+      "K_o = 1,25",
+      "K_o"
+     ],
+     [
+      "K_m = 1,6",
+      "K_m"
+     ],
+     [
+      "HB = 300",
+      "HB"
+     ],
+     [
+      "ν_g = 0,3",
+      "nu_g"
+     ],
+     [
+      "n = 1,5",
+      "n"
+     ],
+     [
+      "E = 205 GPa",
+      "E"
+     ],
+     [
+      "P = 15 kW",
+      "P"
+     ],
+     [
+      "n_rot = 1450 rpm",
+      "n_rot"
+     ]
+    ],
+    "b": "m_n ≥ 4,529 mm"
+   },
+   "n1": {
+    "a": "Pressão de contato no flanco manda",
+    "b": "m_n ≥ 4,529 mm"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "p1": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "3 condições · valor padrão em φ_n, ψ, K_o, K_m, HB, ν_g · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "p1"
+  ],
+  "campos": {
+   "m_n": {
+    "t": "m_n",
+    "n": "Módulo normal",
+    "v": null,
+    "u": "mm",
+    "alvo": true,
+    "copia": ""
+   },
+   "z_1": {
+    "t": "z_1",
+    "n": "Dentes do pinhão",
+    "v": 25.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "z_2": {
+    "t": "z_2",
+    "n": "Dentes da coroa",
+    "v": 76.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "b_g": {
+    "t": "b_g",
+    "n": "Largura do dente",
+    "v": 50.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "phi_n": {
+    "t": "φ_n",
+    "n": "Ângulo de pressão",
+    "v": 20.0,
+    "u": "°",
+    "alvo": false,
+    "copia": ""
+   },
+   "psi": {
+    "t": "ψ",
+    "n": "Ângulo de hélice",
+    "v": 0.0,
+    "u": "°",
+    "alvo": false,
+    "copia": ""
+   },
+   "K_o": {
+    "t": "K_o",
+    "n": "Fator de sobrecarga",
+    "v": 1.25,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "K_m": {
+    "t": "K_m",
+    "n": "Fator de distribuição da carga",
+    "v": 1.6,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "HB": {
+    "t": "HB",
+    "n": "Dureza Brinell do dente",
+    "v": 300.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "nu_g": {
+    "t": "ν_g",
+    "n": "Poisson das engrenagens",
+    "v": 0.3,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "n": {
+    "t": "n",
+    "n": "Fator de segurança",
+    "v": 1.5,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "E": {
+    "t": "E",
+    "n": "Módulo de elasticidade",
+    "v": 205.0,
+    "u": "GPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "P": {
+    "t": "P",
+    "n": "Potência",
+    "v": 15.0,
+    "u": "kW",
+    "alvo": false,
+    "copia": ""
+   },
+   "n_rot": {
+    "t": "n_rot",
+    "n": "Rotação",
+    "v": 1450.0,
+    "u": "rpm",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "m_n",
+   "z_1",
+   "z_2",
+   "b_g",
+   "phi_n",
+   "psi",
+   "K_o",
+   "K_m",
+   "HB",
+   "nu_g",
+   "n",
+   "E",
+   "P",
+   "n_rot"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.",
+   "Dente de perfil evolvente e altura normal. Pré-dimensionamento por Lewis e por contato de Hertz, como no Cálculo de peças: não é o cálculo AGMA 2001 nem o ISO 6336.",
+   "Pinhão e coroa do mesmo aço beneficiado: S_t e S_c das Figuras 14-2 e 14-5 de Shigley pela dureza. K_v de Barth e AGMA pela fabricação do dente.",
+   "Na helicoidal, a conta de contato não credita a razão de contato do dente inclinado, a favor da segurança. A força axial F_a precisa de um mancal que a segure."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">m_n ≥ 4,529 mm</div><div class=\"mi-sub\">Quem manda: Pressão de contato no flanco.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "m_n",
+       "Grandeza": "Módulo normal",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Par de engrenagens"
+      },
+      {
+       "Letra": "z_1",
+       "Grandeza": "Dentes do pinhão",
+       "Valor": "25",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Par de engrenagens"
+      },
+      {
+       "Letra": "z_2",
+       "Grandeza": "Dentes da coroa",
+       "Valor": "76",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Par de engrenagens"
+      },
+      {
+       "Letra": "b_g",
+       "Grandeza": "Largura do dente",
+       "Valor": "50 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Par de engrenagens"
+      },
+      {
+       "Letra": "φ_n",
+       "Grandeza": "Ângulo de pressão",
+       "Valor": "20 °",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Par de engrenagens"
+      },
+      {
+       "Letra": "ψ",
+       "Grandeza": "Ângulo de hélice",
+       "Valor": "0 °",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Par de engrenagens"
+      },
+      {
+       "Letra": "K_o",
+       "Grandeza": "Fator de sobrecarga",
+       "Valor": "1,25",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Par de engrenagens"
+      },
+      {
+       "Letra": "K_m",
+       "Grandeza": "Fator de distribuição da carga",
+       "Valor": "1,6",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Par de engrenagens"
+      },
+      {
+       "Letra": "HB",
+       "Grandeza": "Dureza Brinell do dente",
+       "Valor": "300",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Par de engrenagens"
+      },
+      {
+       "Letra": "ν_g",
+       "Grandeza": "Poisson das engrenagens",
+       "Valor": "0,3",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Par de engrenagens"
+      },
+      {
+       "Letra": "n",
+       "Grandeza": "Fator de segurança",
+       "Valor": "1,5",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Par de engrenagens"
+      },
+      {
+       "Letra": "E",
+       "Grandeza": "Módulo de elasticidade",
+       "Valor": "205 GPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Par de engrenagens"
+      },
+      {
+       "Letra": "P",
+       "Grandeza": "Potência",
+       "Valor": "15 kW",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Par de engrenagens"
+      },
+      {
+       "Letra": "n_rot",
+       "Grandeza": "Rotação",
+       "Valor": "1450 rpm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Par de engrenagens"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Pressão de contato no flanco é quem decide: nessa medida ela chega ao limite. A seguinte é Flexão no dente do pinhão (Lewis), com 49,73 % do limite. Para mudar a resposta, é em Pressão de contato no flanco que se mexe.",
+  "texto_da_resposta": "m_n ≥ 4,529 mm",
+  "resposta": {
+   "valor": 4.529022367134008,
+   "sentido": "mínimo",
+   "manda": "Pressão de contato no flanco",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Flexão no dente do pinhão (Lewis)",
+     "esquerda": 82.29428762106734,
+     "direita": 165.46666666666667,
+     "uso": 0.4973466214004875
+    },
+    {
+     "nome": "Flexão no dente da coroa (Lewis)",
+     "esquerda": 64.53453481811908,
+     "direita": 165.46666666666667,
+     "uso": 0.39001531920700494
+    },
+    {
+     "nome": "Pressão de contato no flanco",
+     "esquerda": 577.3333333335223,
+     "direita": 577.3333333333334,
+     "uso": 1.0000000000003273
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Flexão no dente do pinhão (Lewis)",
+       "Pede": "m_n ≥ 3,063 mm",
+       "Atua": "82,29",
+       "Limite": "165,5",
+       "Uso (%)": 49.7,
+       "Manda": ""
+      },
+      {
+       "Condição": "Flexão no dente da coroa (Lewis)",
+       "Pede": "m_n ≥ 2,677 mm",
+       "Atua": "64,53",
+       "Limite": "165,5",
+       "Uso (%)": 39.0,
+       "Manda": ""
+      },
+      {
+       "Condição": "Pressão de contato no flanco",
+       "Pede": "m_n ≥ 4,529 mm",
+       "Atua": "577,3",
+       "Limite": "577,3",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está na base: forças em N, medidas em mm, tensões em MPa."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**m_n ≥ 4,529 mm**. Quem manda: Pressão de contato no flanco."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Esta equação não tem forma fechada simples: o número veio da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\frac{2 \\sqrt{15} \\sqrt{E} \\sqrt{K_{m}} \\sqrt{K_{o}} \\sqrt{P} \\sqrt{- \\frac{1}{\\nu_{g}^{2} - 1}} \\sqrt{z_{1} + z_{2}} \\sqrt{0.000468164794007491 \\sqrt{6} \\sqrt{\\pi} \\sqrt{m_{n}} \\sqrt{n_{rot}} \\sqrt{z_{1}} + 1.0} \\sqrt{\\frac{1}{\\tan{\\left(\\phi_{n} \\right)}}}}{\\pi \\sqrt{b_{g}} m_{n} \\sqrt{n_{rot}} z_{1} \\sqrt{z_{2}} \\cos{\\left(\\phi_{n} \\right)}} = \\frac{2.22 HB + 200.0}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Flexão no dente do pinhão (Lewis)**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{1} = \\frac{60 K_{m} K_{o} P \\left(0.000468164794007491 \\sqrt{6} \\sqrt{\\pi} \\sqrt{m_{n}} \\sqrt{n_{rot}} \\sqrt{z_{1}} + 1.0\\right)}{\\pi b_{g} m_{n}^{2} n_{rot} z_{1} Y} \\le \\frac{0.533 HB + 88.3}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Flexão no dente da coroa (Lewis)**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{2} = \\frac{60 K_{m} K_{o} P \\left(0.000468164794007491 \\sqrt{6} \\sqrt{\\pi} \\sqrt{m_{n}} \\sqrt{n_{rot}} \\sqrt{z_{1}} + 1.0\\right)}{\\pi b_{g} m_{n}^{2} n_{rot} z_{1} Y} \\le \\frac{0.533 HB + 88.3}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Pressão de contato no flanco**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{c} = \\frac{2 \\sqrt{15} \\sqrt{E} \\sqrt{K_{m}} \\sqrt{K_{o}} \\sqrt{P} \\sqrt{- \\frac{1}{\\nu_{g}^{2} - 1}} \\sqrt{z_{1} + z_{2}} \\sqrt{0.000468164794007491 \\sqrt{6} \\sqrt{\\pi} \\sqrt{m_{n}} \\sqrt{n_{rot}} \\sqrt{z_{1}} + 1.0} \\sqrt{\\frac{1}{\\tan{\\left(\\phi_{n} \\right)}}}}{\\pi \\sqrt{b_{g}} m_{n} \\sqrt{n_{rot}} z_{1} \\sqrt{z_{2}} \\cos{\\left(\\phi_{n} \\right)}} \\le \\frac{2.22 HB + 200.0}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

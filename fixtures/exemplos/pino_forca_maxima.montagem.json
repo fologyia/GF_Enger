@@ -1,0 +1,62 @@
+{
+  "formato": "mecanica-toolkit/montagem/v1",
+  "dominio": "solidos",
+  "grafo": {
+    "nos": [
+      {
+        "id": "n1",
+        "tipo": "pino",
+        "opcoes": {},
+        "x": 30,
+        "y": 30
+      },
+      {
+        "id": "n2",
+        "tipo": "resultado",
+        "opcoes": {},
+        "x": 232,
+        "y": 30
+      }
+    ],
+    "fios": [
+      {
+        "de": "n1",
+        "saida": "condicao",
+        "para": "n2",
+        "entrada": "condicoes"
+      }
+    ]
+  },
+  "valores": {
+    "n_pi": 1.0,
+    "d_p": 20.0,
+    "t_a": 10.0,
+    "t_b": 16.0,
+    "c_f": 1.0,
+    "w_c": 60.0,
+    "e_c": 40.0,
+    "S_y": 350.0,
+    "S_y_c": 250.0,
+    "n": 2.0
+  },
+  "origens": {
+    "n_pi": "Exemplo do modelo",
+    "d_p": "Exemplo do modelo",
+    "t_a": "Exemplo do modelo",
+    "t_b": "Exemplo do modelo",
+    "c_f": "Exemplo do modelo",
+    "w_c": "Exemplo do modelo",
+    "e_c": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "S_y_c": "Exemplo do modelo",
+    "n": "Exemplo do modelo"
+  },
+  "alvo": "F_lig",
+  "adotado": null,
+  "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+  ]
+}

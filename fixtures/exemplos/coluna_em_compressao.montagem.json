@@ -1,0 +1,65 @@
+{
+  "formato": "mecanica-toolkit/montagem/v1",
+  "dominio": "solidos",
+  "grafo": {
+    "nos": [
+      {
+        "id": "n1",
+        "tipo": "circular",
+        "opcoes": {},
+        "x": 30,
+        "y": 30
+      },
+      {
+        "id": "n2",
+        "tipo": "flambagem",
+        "opcoes": {},
+        "x": 232,
+        "y": 30
+      },
+      {
+        "id": "n3",
+        "tipo": "resultado",
+        "opcoes": {},
+        "x": 434,
+        "y": 30
+      }
+    ],
+    "fios": [
+      {
+        "de": "n1",
+        "saida": "saida",
+        "para": "n2",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n2",
+        "saida": "condicao",
+        "para": "n3",
+        "entrada": "condicoes"
+      }
+    ]
+  },
+  "valores": {
+    "N": 20000.0,
+    "L": 2000.0,
+    "n": 2.0,
+    "E": 200000.0,
+    "K": 1.0
+  },
+  "origens": {
+    "N": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "E": "Padrão do programa",
+    "K": "Padrão do programa"
+  },
+  "alvo": "d",
+  "adotado": null,
+  "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+  ]
+}

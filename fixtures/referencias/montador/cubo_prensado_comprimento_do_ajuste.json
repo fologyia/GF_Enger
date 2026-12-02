@@ -1,0 +1,997 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mf",
+ "modelo": "Cubo prensado: comprimento do ajuste",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "cubo_prensado",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "condicao",
+      "para": "n2",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "T": 400000.0,
+    "d": 60.0,
+    "D_cubo": 110.0,
+    "S_y": 420.0,
+    "S_y_cubo": 300.0,
+    "E": 200000.0,
+    "n": 1.5,
+    "F_ac": 0.0,
+    "mu_aj": 0.12,
+    "E_cubo": 200000.0,
+    "nu_e": 0.3,
+    "nu_cubo": 0.3,
+    "K_s": 1.25,
+    "Rz_e": 0.004,
+    "Rz_cubo": 0.0063
+   },
+   "origens": {
+    "T": "Exemplo do modelo",
+    "d": "Exemplo do modelo",
+    "D_cubo": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "S_y_cubo": "Exemplo do modelo",
+    "E": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "F_ac": "Exemplo do modelo",
+    "mu_aj": "Padrão do programa",
+    "E_cubo": "Padrão do programa",
+    "nu_e": "Padrão do programa",
+    "nu_cubo": "Padrão do programa",
+    "K_s": "Padrão do programa",
+    "Rz_e": "Padrão do programa",
+    "Rz_cubo": "Padrão do programa"
+   },
+   "padroes": {},
+   "alvo": "L_aj",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "cubo_prensado",
+     1,
+     [
+      "T",
+      "F_ac",
+      "d",
+      "E",
+      "S_y",
+      "D_cubo",
+      "L_aj",
+      "mu_aj",
+      "E_cubo",
+      "nu_e",
+      "nu_cubo",
+      "S_y_cubo",
+      "n",
+      "K_s",
+      "Rz_e",
+      "Rz_cubo"
+     ]
+    ],
+    "n2": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "T": "momento",
+    "F_ac": "forca",
+    "d": "medida",
+    "E": "modulo",
+    "S_y": "tensao",
+    "D_cubo": "medida",
+    "L_aj": "medida",
+    "mu_aj": "puro",
+    "E_cubo": "modulo",
+    "nu_e": "puro",
+    "nu_cubo": "puro",
+    "S_y_cubo": "tensao",
+    "n": "puro",
+    "K_s": "puro",
+    "Rz_e": "micro",
+    "Rz_cubo": "micro"
+   },
+   "modelo_atual": "Cubo prensado: comprimento do ajuste"
+  },
+  "sucesso": [
+   "**L_aj ≥ 63,96 mm**. Quem manda: Transmissão por atrito."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.\n- Interferência do ajuste H7/s6 (forte) pelas tabelas 1 e 2 da NBR 6158.\n- Ajuste prensado por Lamé, com eixo maciço e cubo de parede grossa, em regime elástico (Shigley, cap. 3). A interferência útil é a nominal menos 0,8·(Rz do eixo + Rz do furo).\n- Transmissão com a menor interferência; tensões com a maior, contra S_y e sem o n, como no Assistente: é o pico da montagem, que não se repete. A força centrífuga não entra.\n- Na borda do cubo a pressão sobe e começa a fadiga por atrito: ponha o Entalhe com cubo prensado na conta do eixo."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Transmissão por atrito",
+     "Pede": "L_aj ≥ 63,96 mm",
+     "Atua": "25.000",
+     "Limite": "25.000",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    },
+    {
+     "Condição": "Escoamento no furo do cubo",
+     "Pede": "não depende",
+     "Atua": "186,8",
+     "Limite": "300",
+     "Uso (%)": 62.3,
+     "Manda": ""
+    },
+    {
+     "Condição": "Escoamento na superfície do eixo",
+     "Pede": "não depende",
+     "Atua": "74,65",
+     "Limite": "420",
+     "Uso (%)": 17.8,
+     "Manda": ""
+    }
+   ],
+   [
+    {
+     "Letra": "d: Diâmetro",
+     "Valor": "60 mm",
+     "L_aj com +10 %": "−29,1 %",
+     "L_aj com −10 %": "+2,8 %"
+    },
+    {
+     "Letra": "μ_aj: Atrito do ajuste",
+     "Valor": "0,12",
+     "L_aj com +10 %": "−9,1 %",
+     "L_aj com −10 %": "+11,1 %"
+    },
+    {
+     "Letra": "D_cubo: Diâmetro externo do cubo",
+     "Valor": "110 mm",
+     "L_aj com +10 %": "−6,8 %",
+     "L_aj com −10 %": "+11,0 %"
+    },
+    {
+     "Letra": "n: Fator de segurança",
+     "Valor": "1,5",
+     "L_aj com +10 %": "+10,0 %",
+     "L_aj com −10 %": "−10,0 %"
+    },
+    {
+     "Letra": "T: Torque",
+     "Valor": "0,4 kN·m",
+     "L_aj com +10 %": "+10,0 %",
+     "L_aj com −10 %": "−10,0 %"
+    },
+    {
+     "Letra": "K_s: Fator de serviço",
+     "Valor": "1,25",
+     "L_aj com +10 %": "+10,0 %",
+     "L_aj com −10 %": "−10,0 %"
+    },
+    {
+     "Letra": "E_cubo: Módulo do cubo",
+     "Valor": "200 GPa",
+     "L_aj com +10 %": "−6,9 %",
+     "L_aj com −10 %": "+8,4 %"
+    },
+    {
+     "Letra": "Rz_cubo: Rugosidade do furo",
+     "Valor": "6,3 µm",
+     "L_aj com +10 %": "+3,5 %",
+     "L_aj com −10 %": "−3,3 %"
+    },
+    {
+     "Letra": "E: Módulo de elasticidade",
+     "Valor": "200 GPa",
+     "L_aj com +10 %": "−2,2 %",
+     "L_aj com −10 %": "+2,7 %"
+    },
+    {
+     "Letra": "Rz_e: Rugosidade do eixo",
+     "Valor": "4 µm",
+     "L_aj com +10 %": "+2,2 %",
+     "L_aj com −10 %": "−2,1 %"
+    },
+    {
+     "Letra": "ν_e: Poisson do eixo",
+     "Valor": "0,3",
+     "L_aj com +10 %": "−1,1 %",
+     "L_aj com −10 %": "+1,1 %"
+    },
+    {
+     "Letra": "ν_cubo: Poisson do cubo",
+     "Valor": "0,3",
+     "L_aj com +10 %": "+1,1 %",
+     "L_aj com −10 %": "−1,1 %"
+    }
+   ],
+   [
+    {
+     "Letra": "T",
+     "Grandeza": "Torque",
+     "Valor": "0,4 kN·m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Cubo prensado"
+    },
+    {
+     "Letra": "F_ac",
+     "Grandeza": "Força axial no cubo",
+     "Valor": "0 kN",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Cubo prensado"
+    },
+    {
+     "Letra": "d",
+     "Grandeza": "Diâmetro",
+     "Valor": "60 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Cubo prensado"
+    },
+    {
+     "Letra": "E",
+     "Grandeza": "Módulo de elasticidade",
+     "Valor": "200 GPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Cubo prensado"
+    },
+    {
+     "Letra": "S_y",
+     "Grandeza": "Limite de escoamento",
+     "Valor": "420 MPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Cubo prensado"
+    },
+    {
+     "Letra": "D_cubo",
+     "Grandeza": "Diâmetro externo do cubo",
+     "Valor": "110 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Cubo prensado"
+    },
+    {
+     "Letra": "L_aj",
+     "Grandeza": "Comprimento do ajuste",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Cubo prensado"
+    },
+    {
+     "Letra": "μ_aj",
+     "Grandeza": "Atrito do ajuste",
+     "Valor": "0,12",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Cubo prensado"
+    },
+    {
+     "Letra": "E_cubo",
+     "Grandeza": "Módulo do cubo",
+     "Valor": "200 GPa",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Cubo prensado"
+    },
+    {
+     "Letra": "ν_e",
+     "Grandeza": "Poisson do eixo",
+     "Valor": "0,3",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Cubo prensado"
+    },
+    {
+     "Letra": "ν_cubo",
+     "Grandeza": "Poisson do cubo",
+     "Valor": "0,3",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Cubo prensado"
+    },
+    {
+     "Letra": "S_y,cubo",
+     "Grandeza": "Escoamento do cubo",
+     "Valor": "300 MPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Cubo prensado"
+    },
+    {
+     "Letra": "n",
+     "Grandeza": "Fator de segurança",
+     "Valor": "1,5",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Cubo prensado"
+    },
+    {
+     "Letra": "K_s",
+     "Grandeza": "Fator de serviço",
+     "Valor": "1,25",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Cubo prensado"
+    },
+    {
+     "Letra": "Rz_e",
+     "Grandeza": "Rugosidade do eixo",
+     "Valor": "4 µm",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Cubo prensado"
+    },
+    {
+     "Letra": "Rz_cubo",
+     "Grandeza": "Rugosidade do furo",
+     "Valor": "6,3 µm",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Cubo prensado"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nL_{aj} = \\frac{10 K_{s} T n \\left(- D_{cubo}^{2} E \\nu_{cubo} - D_{cubo}^{2} E + D_{cubo}^{2} E_{cubo} \\nu_{e} - D_{cubo}^{2} E_{cubo} + E d^{2} \\nu_{cubo} - E d^{2} - E_{cubo} d^{2} \\nu_{e} + E_{cubo} d^{2}\\right)}{\\pi E E_{cubo} d \\mu_{aj} \\left(- D_{cubo} + d\\right) \\left(D_{cubo} + d\\right) \\left(- 4 Rz_{cubo} - 4 Rz_{e} + 5 \\delta_{mín}\\right)}\n$$",
+   "$$\nn \\cdot F_{sol} = \\frac{2 K_{s} T n}{d} \\le \\frac{\\pi L_{aj} \\mu_{aj} \\left(- \\frac{4 Rz_{cubo}}{5} - \\frac{4 Rz_{e}}{5} + \\delta_{mín}\\right)}{\\frac{\\nu_{cubo} + \\frac{D_{cubo}^{2} + d^{2}}{D_{cubo}^{2} - d^{2}}}{E_{cubo}} + \\frac{1 - \\nu_{e}}{E}}\n$$",
+   "$$\nL_{aj} = \\frac{10 K_{s} T n \\left(- D_{cubo}^{2} E \\nu_{cubo} - D_{cubo}^{2} E + D_{cubo}^{2} E_{cubo} \\nu_{e} - D_{cubo}^{2} E_{cubo} + E d^{2} \\nu_{cubo} - E d^{2} - E_{cubo} d^{2} \\nu_{e} + E_{cubo} d^{2}\\right)}{\\pi E E_{cubo} d \\mu_{aj} \\left(- D_{cubo} + d\\right) \\left(D_{cubo} + d\\right) \\left(- 4 Rz_{cubo} - 4 Rz_{e} + 5 \\delta_{mín}\\right)}\n$$",
+   "$$\n\\sigma_{eq,cubo} = \\frac{\\sqrt{1 + \\frac{D_{cubo}^{2} + d^{2}}{D_{cubo}^{2} - d^{2}} + \\frac{\\left(D_{cubo}^{2} + d^{2}\\right)^{2}}{\\left(D_{cubo}^{2} - d^{2}\\right)^{2}}} \\left(- \\frac{4 Rz_{cubo}}{5} - \\frac{4 Rz_{e}}{5} + \\delta_{máx}\\right)}{d \\left(\\frac{\\nu_{cubo} + \\frac{D_{cubo}^{2} + d^{2}}{D_{cubo}^{2} - d^{2}}}{E_{cubo}} + \\frac{1 - \\nu_{e}}{E}\\right)} \\le S_{y cubo}\n$$",
+   "$$\n\\sigma_{eq,eixo} = \\frac{- \\frac{4 Rz_{cubo}}{5} - \\frac{4 Rz_{e}}{5} + \\delta_{máx}}{d \\left(\\frac{\\nu_{cubo} + \\frac{D_{cubo}^{2} + d^{2}}{D_{cubo}^{2} - d^{2}}}{E_{cubo}} + \\frac{1 - \\nu_{e}}{E}\\right)} \\le S_{y}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">L_aj ≥ 63,96 mm</div><div class=\"mi-sub\">Quem manda: Transmissão por atrito.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "L_aj",
+  "falha": "",
+  "assinatura": "d650f9deed69ff8b0973d9b175c1d56eeeb757e206edde72d97f3fe59d34799c",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "solidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "cubo_prensado",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "condicao",
+      "para": "n2",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "T": 400000.0,
+    "d": 60.0,
+    "D_cubo": 110.0,
+    "S_y": 420.0,
+    "S_y_cubo": 300.0,
+    "E": 200000.0,
+    "n": 1.5,
+    "F_ac": 0.0,
+    "mu_aj": 0.12,
+    "E_cubo": 200000.0,
+    "nu_e": 0.3,
+    "nu_cubo": 0.3,
+    "K_s": 1.25,
+    "Rz_e": 0.004,
+    "Rz_cubo": 0.0063
+   },
+   "origens": {
+    "T": "Exemplo do modelo",
+    "d": "Exemplo do modelo",
+    "D_cubo": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "S_y_cubo": "Exemplo do modelo",
+    "E": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "F_ac": "Exemplo do modelo",
+    "mu_aj": "Padrão do programa",
+    "E_cubo": "Padrão do programa",
+    "nu_e": "Padrão do programa",
+    "nu_cubo": "Padrão do programa",
+    "K_s": "Padrão do programa",
+    "Rz_e": "Padrão do programa",
+    "Rz_cubo": "Padrão do programa"
+   },
+   "alvo": "L_aj",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "T = 0,4 kN·m",
+      "T"
+     ],
+     [
+      "F_ac = 0 kN",
+      "F_ac"
+     ],
+     [
+      "d = 60 mm",
+      "d"
+     ],
+     [
+      "E = 200 GPa",
+      "E"
+     ],
+     [
+      "S_y = 420 MPa",
+      "S_y"
+     ],
+     [
+      "D_cubo = 110 mm",
+      "D_cubo"
+     ],
+     [
+      "L_aj = ?",
+      "L_aj"
+     ],
+     [
+      "μ_aj = 0,12",
+      "mu_aj"
+     ],
+     [
+      "E_cubo = 200 GPa",
+      "E_cubo"
+     ],
+     [
+      "ν_e = 0,3",
+      "nu_e"
+     ],
+     [
+      "ν_cubo = 0,3",
+      "nu_cubo"
+     ],
+     [
+      "S_y,cubo = 300 MPa",
+      "S_y_cubo"
+     ],
+     [
+      "n = 1,5",
+      "n"
+     ],
+     [
+      "K_s = 1,25",
+      "K_s"
+     ],
+     [
+      "Rz_e = 4 µm",
+      "Rz_e"
+     ],
+     [
+      "Rz_cubo = 6,3 µm",
+      "Rz_cubo"
+     ]
+    ],
+    "b": "L_aj ≥ 63,96 mm"
+   },
+   "n2": {
+    "a": "Transmissão por atrito manda",
+    "b": "L_aj ≥ 63,96 mm"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "n2": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "3 condições · valor padrão em μ_aj, E_cubo, ν_e, ν_cubo, K_s, Rz_e, Rz_cubo · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n1"
+  ],
+  "campos": {
+   "T": {
+    "t": "T",
+    "n": "Torque",
+    "v": 0.4,
+    "u": "kN·m",
+    "alvo": false,
+    "copia": ""
+   },
+   "F_ac": {
+    "t": "F_ac",
+    "n": "Força axial no cubo",
+    "v": 0.0,
+    "u": "kN",
+    "alvo": false,
+    "copia": ""
+   },
+   "d": {
+    "t": "d",
+    "n": "Diâmetro",
+    "v": 60.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "E": {
+    "t": "E",
+    "n": "Módulo de elasticidade",
+    "v": 200.0,
+    "u": "GPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "S_y": {
+    "t": "S_y",
+    "n": "Limite de escoamento",
+    "v": 420.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "D_cubo": {
+    "t": "D_cubo",
+    "n": "Diâmetro externo do cubo",
+    "v": 110.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "L_aj": {
+    "t": "L_aj",
+    "n": "Comprimento do ajuste",
+    "v": null,
+    "u": "mm",
+    "alvo": true,
+    "copia": ""
+   },
+   "mu_aj": {
+    "t": "μ_aj",
+    "n": "Atrito do ajuste",
+    "v": 0.12,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "E_cubo": {
+    "t": "E_cubo",
+    "n": "Módulo do cubo",
+    "v": 200.0,
+    "u": "GPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "nu_e": {
+    "t": "ν_e",
+    "n": "Poisson do eixo",
+    "v": 0.3,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "nu_cubo": {
+    "t": "ν_cubo",
+    "n": "Poisson do cubo",
+    "v": 0.3,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "S_y_cubo": {
+    "t": "S_y,cubo",
+    "n": "Escoamento do cubo",
+    "v": 300.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "n": {
+    "t": "n",
+    "n": "Fator de segurança",
+    "v": 1.5,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "K_s": {
+    "t": "K_s",
+    "n": "Fator de serviço",
+    "v": 1.25,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "Rz_e": {
+    "t": "Rz_e",
+    "n": "Rugosidade do eixo",
+    "v": 4.0,
+    "u": "µm",
+    "alvo": false,
+    "copia": ""
+   },
+   "Rz_cubo": {
+    "t": "Rz_cubo",
+    "n": "Rugosidade do furo",
+    "v": 6.3,
+    "u": "µm",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "T",
+   "F_ac",
+   "d",
+   "E",
+   "S_y",
+   "D_cubo",
+   "L_aj",
+   "mu_aj",
+   "E_cubo",
+   "nu_e",
+   "nu_cubo",
+   "S_y_cubo",
+   "n",
+   "K_s",
+   "Rz_e",
+   "Rz_cubo"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.",
+   "Interferência do ajuste H7/s6 (forte) pelas tabelas 1 e 2 da NBR 6158.",
+   "Ajuste prensado por Lamé, com eixo maciço e cubo de parede grossa, em regime elástico (Shigley, cap. 3). A interferência útil é a nominal menos 0,8·(Rz do eixo + Rz do furo).",
+   "Transmissão com a menor interferência; tensões com a maior, contra S_y e sem o n, como no Assistente: é o pico da montagem, que não se repete. A força centrífuga não entra.",
+   "Na borda do cubo a pressão sobe e começa a fadiga por atrito: ponha o Entalhe com cubo prensado na conta do eixo."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">L_aj ≥ 63,96 mm</div><div class=\"mi-sub\">Quem manda: Transmissão por atrito.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "T",
+       "Grandeza": "Torque",
+       "Valor": "0,4 kN·m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Cubo prensado"
+      },
+      {
+       "Letra": "F_ac",
+       "Grandeza": "Força axial no cubo",
+       "Valor": "0 kN",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Cubo prensado"
+      },
+      {
+       "Letra": "d",
+       "Grandeza": "Diâmetro",
+       "Valor": "60 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Cubo prensado"
+      },
+      {
+       "Letra": "E",
+       "Grandeza": "Módulo de elasticidade",
+       "Valor": "200 GPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Cubo prensado"
+      },
+      {
+       "Letra": "S_y",
+       "Grandeza": "Limite de escoamento",
+       "Valor": "420 MPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Cubo prensado"
+      },
+      {
+       "Letra": "D_cubo",
+       "Grandeza": "Diâmetro externo do cubo",
+       "Valor": "110 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Cubo prensado"
+      },
+      {
+       "Letra": "L_aj",
+       "Grandeza": "Comprimento do ajuste",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Cubo prensado"
+      },
+      {
+       "Letra": "μ_aj",
+       "Grandeza": "Atrito do ajuste",
+       "Valor": "0,12",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Cubo prensado"
+      },
+      {
+       "Letra": "E_cubo",
+       "Grandeza": "Módulo do cubo",
+       "Valor": "200 GPa",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Cubo prensado"
+      },
+      {
+       "Letra": "ν_e",
+       "Grandeza": "Poisson do eixo",
+       "Valor": "0,3",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Cubo prensado"
+      },
+      {
+       "Letra": "ν_cubo",
+       "Grandeza": "Poisson do cubo",
+       "Valor": "0,3",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Cubo prensado"
+      },
+      {
+       "Letra": "S_y,cubo",
+       "Grandeza": "Escoamento do cubo",
+       "Valor": "300 MPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Cubo prensado"
+      },
+      {
+       "Letra": "n",
+       "Grandeza": "Fator de segurança",
+       "Valor": "1,5",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Cubo prensado"
+      },
+      {
+       "Letra": "K_s",
+       "Grandeza": "Fator de serviço",
+       "Valor": "1,25",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Cubo prensado"
+      },
+      {
+       "Letra": "Rz_e",
+       "Grandeza": "Rugosidade do eixo",
+       "Valor": "4 µm",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Cubo prensado"
+      },
+      {
+       "Letra": "Rz_cubo",
+       "Grandeza": "Rugosidade do furo",
+       "Valor": "6,3 µm",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Cubo prensado"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Transmissão por atrito é quem decide: nessa medida ela chega ao limite. A seguinte é Escoamento no furo do cubo, com 62,25 % do limite. Para mudar a resposta, é em Transmissão por atrito que se mexe.",
+  "texto_da_resposta": "L_aj ≥ 63,96 mm",
+  "resposta": {
+   "valor": 63.95713146992181,
+   "sentido": "mínimo",
+   "manda": "Transmissão por atrito",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Transmissão por atrito",
+     "esquerda": 25000.0,
+     "direita": 24999.999999999996,
+     "uso": 1.0000000000000002
+    },
+    {
+     "nome": "Escoamento no furo do cubo",
+     "esquerda": 186.75496843360793,
+     "direita": 300.0,
+     "uso": 0.6225165614453597
+    },
+    {
+     "nome": "Escoamento na superfície do eixo",
+     "esquerda": 74.65013774104683,
+     "direita": 420.0,
+     "uso": 0.17773842319296865
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Transmissão por atrito",
+       "Pede": "L_aj ≥ 63,96 mm",
+       "Atua": "25.000",
+       "Limite": "25.000",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      },
+      {
+       "Condição": "Escoamento no furo do cubo",
+       "Pede": "não depende",
+       "Atua": "186,8",
+       "Limite": "300",
+       "Uso (%)": 62.3,
+       "Manda": ""
+      },
+      {
+       "Condição": "Escoamento na superfície do eixo",
+       "Pede": "não depende",
+       "Atua": "74,65",
+       "Limite": "420",
+       "Uso (%)": 17.8,
+       "Manda": ""
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está na base: forças em N, medidas em mm, tensões em MPa."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**L_aj ≥ 63,96 mm**. Quem manda: Transmissão por atrito."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "L_{aj} = \\frac{10 K_{s} T n \\left(- D_{cubo}^{2} E \\nu_{cubo} - D_{cubo}^{2} E + D_{cubo}^{2} E_{cubo} \\nu_{e} - D_{cubo}^{2} E_{cubo} + E d^{2} \\nu_{cubo} - E d^{2} - E_{cubo} d^{2} \\nu_{e} + E_{cubo} d^{2}\\right)}{\\pi E E_{cubo} d \\mu_{aj} \\left(- D_{cubo} + d\\right) \\left(D_{cubo} + d\\right) \\left(- 4 Rz_{cubo} - 4 Rz_{e} + 5 \\delta_{mín}\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Transmissão por atrito**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "n \\cdot F_{sol} = \\frac{2 K_{s} T n}{d} \\le \\frac{\\pi L_{aj} \\mu_{aj} \\left(- \\frac{4 Rz_{cubo}}{5} - \\frac{4 Rz_{e}}{5} + \\delta_{mín}\\right)}{\\frac{\\nu_{cubo} + \\frac{D_{cubo}^{2} + d^{2}}{D_{cubo}^{2} - d^{2}}}{E_{cubo}} + \\frac{1 - \\nu_{e}}{E}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "L_{aj} = \\frac{10 K_{s} T n \\left(- D_{cubo}^{2} E \\nu_{cubo} - D_{cubo}^{2} E + D_{cubo}^{2} E_{cubo} \\nu_{e} - D_{cubo}^{2} E_{cubo} + E d^{2} \\nu_{cubo} - E d^{2} - E_{cubo} d^{2} \\nu_{e} + E_{cubo} d^{2}\\right)}{\\pi E E_{cubo} d \\mu_{aj} \\left(- D_{cubo} + d\\right) \\left(D_{cubo} + d\\right) \\left(- 4 Rz_{cubo} - 4 Rz_{e} + 5 \\delta_{mín}\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "10*K_s*T*n*(-D_cubo**2*E*nu_cubo - D_cubo**2*E + D_cubo**2*E_cubo*nu_e - D_cubo**2*E_cubo + E*d**2*nu_cubo - E*d**2 - E_cubo*d**2*nu_e + E_cubo*d**2)/(pi*E*E_cubo*d*mu_aj*(-D_cubo + d)*(D_cubo + d)*(-4*Rz_cubo - 4*Rz_e + 5*InterferenciaMinima(d, 2)))"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Escoamento no furo do cubo**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{eq,cubo} = \\frac{\\sqrt{1 + \\frac{D_{cubo}^{2} + d^{2}}{D_{cubo}^{2} - d^{2}} + \\frac{\\left(D_{cubo}^{2} + d^{2}\\right)^{2}}{\\left(D_{cubo}^{2} - d^{2}\\right)^{2}}} \\left(- \\frac{4 Rz_{cubo}}{5} - \\frac{4 Rz_{e}}{5} + \\delta_{máx}\\right)}{d \\left(\\frac{\\nu_{cubo} + \\frac{D_{cubo}^{2} + d^{2}}{D_{cubo}^{2} - d^{2}}}{E_{cubo}} + \\frac{1 - \\nu_{e}}{E}\\right)} \\le S_{y cubo}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Essa condição não tem L_aj."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Escoamento na superfície do eixo**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{eq,eixo} = \\frac{- \\frac{4 Rz_{cubo}}{5} - \\frac{4 Rz_{e}}{5} + \\delta_{máx}}{d \\left(\\frac{\\nu_{cubo} + \\frac{D_{cubo}^{2} + d^{2}}{D_{cubo}^{2} - d^{2}}}{E_{cubo}} + \\frac{1 - \\nu_{e}}{E}\\right)} \\le S_{y}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Essa condição não tem L_aj."
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

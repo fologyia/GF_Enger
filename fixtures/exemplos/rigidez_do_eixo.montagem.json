@@ -1,0 +1,168 @@
+{
+  "formato": "mecanica-toolkit/montagem/v1",
+  "dominio": "solidos",
+  "grafo": {
+    "nos": [
+      {
+        "id": "n1",
+        "tipo": "circular",
+        "opcoes": {},
+        "x": 30,
+        "y": 30
+      },
+      {
+        "id": "n2",
+        "tipo": "inclinacao",
+        "opcoes": {},
+        "x": 434,
+        "y": 30
+      },
+      {
+        "id": "n3",
+        "tipo": "resultado",
+        "opcoes": {},
+        "x": 636,
+        "y": 30
+      },
+      {
+        "id": "e1",
+        "tipo": "engrenagem",
+        "opcoes": {},
+        "x": 30,
+        "y": 154
+      },
+      {
+        "id": "v1",
+        "tipo": "biapoiada_fora",
+        "opcoes": {},
+        "x": 232,
+        "y": 30
+      },
+      {
+        "id": "v2",
+        "tipo": "biapoiada_fora",
+        "opcoes": {},
+        "x": 232,
+        "y": 154
+      },
+      {
+        "id": "m1",
+        "tipo": "material",
+        "opcoes": {},
+        "x": 30,
+        "y": 278
+      },
+      {
+        "id": "c1",
+        "tipo": "rotacao_critica",
+        "opcoes": {
+          "massas": "Eixo e uma peça entre os mancais"
+        },
+        "x": 232,
+        "y": 278
+      }
+    ],
+    "fios": [
+      {
+        "de": "n1",
+        "saida": "saida",
+        "para": "n2",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n2",
+        "saida": "condicao",
+        "para": "n3",
+        "entrada": "condicoes"
+      },
+      {
+        "de": "e1",
+        "saida": "F_r",
+        "para": "v1",
+        "entrada": "F"
+      },
+      {
+        "de": "e1",
+        "saida": "F_t",
+        "para": "v2",
+        "entrada": "F"
+      },
+      {
+        "de": "v1",
+        "saida": "giro",
+        "para": "n2",
+        "entrada": "giro"
+      },
+      {
+        "de": "v2",
+        "saida": "giro",
+        "para": "n2",
+        "entrada": "giro_2"
+      },
+      {
+        "de": "m1",
+        "saida": "saida",
+        "para": "n2",
+        "entrada": "material"
+      },
+      {
+        "de": "n1",
+        "saida": "saida",
+        "para": "c1",
+        "entrada": "entrada"
+      },
+      {
+        "de": "m1",
+        "saida": "saida",
+        "para": "c1",
+        "entrada": "material"
+      },
+      {
+        "de": "c1",
+        "saida": "condicao",
+        "para": "n3",
+        "entrada": "condicoes"
+      }
+    ]
+  },
+  "valores": {
+    "P": 15000000.0,
+    "n_rot": 1450.0,
+    "d_g": 80.0,
+    "S_y": 420.0,
+    "S_ut": 690.0,
+    "E": 200000.0,
+    "G": 80000.0,
+    "a_m": 100.0,
+    "L": 300.0,
+    "m_p": 0.003,
+    "phi_n": 0.3490658503988659,
+    "psi": 0.0,
+    "rho_e": 7.85e-09,
+    "f_cr": 1.3
+  },
+  "origens": {
+    "P": "Exemplo do modelo",
+    "n_rot": "Exemplo do modelo",
+    "d_g": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "S_ut": "Exemplo do modelo",
+    "E": "Exemplo do modelo",
+    "G": "Exemplo do modelo",
+    "a_m": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "m_p": "Exemplo do modelo",
+    "phi_n": "Padrão do programa",
+    "psi": "Padrão do programa",
+    "rho_e": "Padrão do programa",
+    "f_cr": "Padrão do programa"
+  },
+  "alvo": "d",
+  "adotado": null,
+  "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+  ]
+}

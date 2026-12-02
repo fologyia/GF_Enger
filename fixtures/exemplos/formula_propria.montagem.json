@@ -1,0 +1,92 @@
+{
+  "formato": "mecanica-toolkit/montagem/v1",
+  "dominio": "solidos",
+  "grafo": {
+    "nos": [
+      {
+        "id": "n1",
+        "tipo": "resultado",
+        "opcoes": {},
+        "x": 232,
+        "y": 30
+      },
+      {
+        "id": "n2",
+        "tipo": "formula",
+        "opcoes": {
+          "texto": "32*M_x/(pi*d^3) <= S_y/n",
+          "sistema": "solidos"
+        },
+        "portas": {
+          "entradas": [
+            {
+              "chave": "M_x",
+              "rotulo": "M_x",
+              "tipo": "valor",
+              "dimensao": "momento",
+              "varias": false
+            },
+            {
+              "chave": "d",
+              "rotulo": "d",
+              "tipo": "valor",
+              "dimensao": "medida",
+              "varias": false
+            },
+            {
+              "chave": "S_y",
+              "rotulo": "S_y",
+              "tipo": "valor",
+              "dimensao": "tensao",
+              "varias": false
+            },
+            {
+              "chave": "n",
+              "rotulo": "n",
+              "tipo": "valor",
+              "dimensao": "puro",
+              "varias": false
+            }
+          ],
+          "saidas": [
+            {
+              "chave": "condicao",
+              "rotulo": "Condição",
+              "tipo": "condicao",
+              "dimensao": null,
+              "varias": false
+            }
+          ]
+        },
+        "x": 30,
+        "y": 30
+      }
+    ],
+    "fios": [
+      {
+        "de": "n2",
+        "saida": "condicao",
+        "para": "n1",
+        "entrada": "condicoes"
+      }
+    ]
+  },
+  "valores": {
+    "M_x": 500000.0,
+    "S_y": 250.0,
+    "n": 2.0
+  },
+  "origens": {
+    "M_x": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "n": "Exemplo do modelo"
+  },
+  "alvo": "d",
+  "adotado": null,
+  "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+  ]
+}

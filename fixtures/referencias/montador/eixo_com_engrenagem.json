@@ -1,0 +1,1406 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mf",
+ "modelo": "Eixo com engrenagem",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "circular",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "flexao",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "flexao_y",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "n4",
+      "tipo": "torcao",
+      "opcoes": {},
+      "x": 838,
+      "y": 30
+     },
+     {
+      "id": "n5",
+      "tipo": "goodman",
+      "opcoes": {
+       "esforcos": "Eixo girando: flexão alternada e torque constante"
+      },
+      "x": 1040,
+      "y": 30
+     },
+     {
+      "id": "n6",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 1242,
+      "y": 30
+     },
+     {
+      "id": "e1",
+      "tipo": "engrenagem",
+      "opcoes": {},
+      "x": 30,
+      "y": 154
+     },
+     {
+      "id": "v1",
+      "tipo": "biapoiada_fora",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "v2",
+      "tipo": "biapoiada_fora",
+      "opcoes": {},
+      "x": 232,
+      "y": 154
+     },
+     {
+      "id": "m1",
+      "tipo": "material",
+      "opcoes": {},
+      "x": 30,
+      "y": 278
+     },
+     {
+      "id": "m2",
+      "tipo": "limite_fadiga",
+      "opcoes": {
+       "confiabilidade": "90 %"
+      },
+      "x": 232,
+      "y": 278
+     },
+     {
+      "id": "m3",
+      "tipo": "entalhe",
+      "opcoes": {
+       "entalhe": "Rasgo de chaveta (fresa de topo)"
+      },
+      "x": 232,
+      "y": 402
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "saida",
+      "para": "n3",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n3",
+      "saida": "saida",
+      "para": "n4",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n4",
+      "saida": "saida",
+      "para": "n5",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n5",
+      "saida": "condicao",
+      "para": "n6",
+      "entrada": "condicoes"
+     },
+     {
+      "de": "e1",
+      "saida": "F_r",
+      "para": "v1",
+      "entrada": "F"
+     },
+     {
+      "de": "e1",
+      "saida": "F_t",
+      "para": "v2",
+      "entrada": "F"
+     },
+     {
+      "de": "v1",
+      "saida": "M",
+      "para": "n2",
+      "entrada": "valor"
+     },
+     {
+      "de": "v2",
+      "saida": "M",
+      "para": "n3",
+      "entrada": "valor"
+     },
+     {
+      "de": "e1",
+      "saida": "T",
+      "para": "n4",
+      "entrada": "valor"
+     },
+     {
+      "de": "m1",
+      "saida": "saida",
+      "para": "n5",
+      "entrada": "material"
+     },
+     {
+      "de": "m1",
+      "saida": "saida",
+      "para": "m2",
+      "entrada": "material"
+     },
+     {
+      "de": "m1",
+      "saida": "saida",
+      "para": "m3",
+      "entrada": "material"
+     },
+     {
+      "de": "m2",
+      "saida": "se",
+      "para": "n5",
+      "entrada": "se"
+     },
+     {
+      "de": "m3",
+      "saida": "kf",
+      "para": "n5",
+      "entrada": "kf"
+     },
+     {
+      "de": "m3",
+      "saida": "kfs",
+      "para": "n5",
+      "entrada": "kfs"
+     }
+    ]
+   },
+   "valores": {
+    "P": 15000000.0,
+    "n_rot": 1450.0,
+    "d_g": 80.0,
+    "S_y": 420.0,
+    "S_ut": 690.0,
+    "E": 200000.0,
+    "G": 80000.0,
+    "a_m": 100.0,
+    "L": 300.0,
+    "n": 2.0,
+    "phi_n": 0.3490658503988659,
+    "psi": 0.0,
+    "k_d": 1.0,
+    "k_div": 1.0,
+    "k_e": 0.897
+   },
+   "origens": {
+    "P": "Exemplo do modelo",
+    "n_rot": "Exemplo do modelo",
+    "d_g": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "S_ut": "Exemplo do modelo",
+    "E": "Exemplo do modelo",
+    "G": "Exemplo do modelo",
+    "a_m": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "phi_n": "Padrão do programa",
+    "psi": "Padrão do programa",
+    "k_d": "Padrão do programa",
+    "k_div": "Padrão do programa",
+    "k_e": "Tabela: confiabilidade de 90 %"
+   },
+   "padroes": {
+    "k_e": 0.897
+   },
+   "alvo": "d",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "circular",
+     1,
+     [
+      "d"
+     ]
+    ],
+    "e1": [
+     "engrenagem",
+     1,
+     [
+      "P",
+      "n_rot",
+      "d_g",
+      "phi_n",
+      "psi"
+     ]
+    ],
+    "m1": [
+     "material",
+     1,
+     [
+      "S_y",
+      "S_ut",
+      "E",
+      "G"
+     ]
+    ],
+    "v1": [
+     "biapoiada_fora",
+     1,
+     [
+      "a_m",
+      "L"
+     ]
+    ],
+    "v2": [
+     "biapoiada_fora",
+     2,
+     [
+      "a_m",
+      "L"
+     ]
+    ],
+    "m2": [
+     "limite_fadiga",
+     1,
+     [
+      "d",
+      "k_d",
+      "k_e",
+      "k_div"
+     ]
+    ],
+    "m3": [
+     "entalhe",
+     1,
+     [
+      "d"
+     ]
+    ],
+    "n2": [
+     "flexao",
+     1,
+     []
+    ],
+    "n3": [
+     "flexao_y",
+     1,
+     []
+    ],
+    "n4": [
+     "torcao",
+     1,
+     []
+    ],
+    "n5": [
+     "goodman",
+     1,
+     [
+      "n"
+     ]
+    ],
+    "n6": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "d": "medida",
+    "P": "potencia",
+    "n_rot": "rotacao",
+    "d_g": "medida",
+    "phi_n": "angulo",
+    "psi": "angulo",
+    "S_y": "tensao",
+    "S_ut": "tensao",
+    "a_m": "comprimento",
+    "L": "comprimento",
+    "k_e": "puro",
+    "k_d": "puro",
+    "k_div": "puro",
+    "n": "puro"
+   },
+   "modelo_atual": "Eixo com engrenagem"
+  },
+  "sucesso": [
+   "**d ≥ 33,44 mm**. Quem manda: Fadiga (Goodman) na fibra externa."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.\n- Forças de engrenamento no diâmetro primitivo, como no Cálculo de peças: F_t = 2·T/d, F_r = F_t·tg φ_n/cos ψ e F_a = F_t·tg ψ.\n- A radial e a tangencial ficam a 90° uma da outra: ligue cada uma num plano do eixo, uma em XX e a outra em YY, e a seção redonda junta as duas.\n- Na helicoidal, a força axial F_a precisa de um mancal que a segure, e o binário F_a·d/2 fica no plano da radial.\n- S_e pelos fatores de Marin de Shigley, os mesmos do Cálculo de peças. O k_b pelo diâmetro vale para eixo girando, de 2,79 a 254 mm.\n- Eixo girando: a flexão alterna por inteiro a cada volta, e o torque fica constante.\n- Fadiga para pré-dimensionamento: DE-Goodman com von Mises nas parcelas alternada e média."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Fadiga (Goodman) na fibra externa",
+     "Pede": "d ≥ 33,44 mm",
+     "Atua": "0,5",
+     "Limite": "0,5",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    },
+    {
+     "Condição": "Escoamento no primeiro ciclo",
+     "Pede": "d ≥ 26,44 mm",
+     "Atua": "105,4",
+     "Limite": "210",
+     "Uso (%)": 50.2,
+     "Manda": ""
+    }
+   ],
+   [
+    {
+     "Letra": "n_rot: Rotação",
+     "Valor": "1450 rpm",
+     "d com +10 %": "−3,3 %",
+     "d com −10 %": "+3,8 %"
+    },
+    {
+     "Letra": "P: Potência",
+     "Valor": "15 kW",
+     "d com +10 %": "+3,4 %",
+     "d com −10 %": "−3,6 %"
+    },
+    {
+     "Letra": "n: Fator de segurança",
+     "Valor": "2",
+     "d com +10 %": "+3,4 %",
+     "d com −10 %": "−3,6 %"
+    },
+    {
+     "Letra": "d_g: Diâmetro primitivo da engrenagem",
+     "Valor": "80 mm",
+     "d com +10 %": "−2,7 %",
+     "d com −10 %": "+3,1 %"
+    },
+    {
+     "Letra": "k_e: Fator de confiabilidade",
+     "Valor": "0,897",
+     "d com +10 %": "−2,7 %",
+     "d com −10 %": "+3,1 %"
+    },
+    {
+     "Letra": "k_d: Fator de temperatura",
+     "Valor": "1",
+     "d com +10 %": "−2,7 %",
+     "d com −10 %": "+3,1 %"
+    },
+    {
+     "Letra": "k_div: Fator de efeitos diversos",
+     "Valor": "1",
+     "d com +10 %": "−2,7 %",
+     "d com −10 %": "+3,1 %"
+    },
+    {
+     "Letra": "S_ut: Limite de ruptura",
+     "Valor": "690 MPa",
+     "d com +10 %": "−2,0 %",
+     "d com −10 %": "+2,3 %"
+    },
+    {
+     "Letra": "L: Comprimento",
+     "Valor": "0,3 m",
+     "d com +10 %": "+1,3 %",
+     "d com −10 %": "−1,6 %"
+    },
+    {
+     "Letra": "a_m: Distância da carga ao apoio",
+     "Valor": "0,1 m",
+     "d com +10 %": "+1,3 %",
+     "d com −10 %": "−1,6 %"
+    },
+    {
+     "Letra": "φ_n: Ângulo de pressão",
+     "Valor": "20 °",
+     "d com +10 %": "+0,4 %",
+     "d com −10 %": "−0,3 %"
+    }
+   ],
+   [
+    {
+     "Letra": "d",
+     "Grandeza": "Diâmetro",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Circular maciça, Limite de fadiga, Entalhe"
+    },
+    {
+     "Letra": "P",
+     "Grandeza": "Potência",
+     "Valor": "15 kW",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Engrenagem"
+    },
+    {
+     "Letra": "n_rot",
+     "Grandeza": "Rotação",
+     "Valor": "1450 rpm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Engrenagem"
+    },
+    {
+     "Letra": "d_g",
+     "Grandeza": "Diâmetro primitivo da engrenagem",
+     "Valor": "80 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Engrenagem"
+    },
+    {
+     "Letra": "φ_n",
+     "Grandeza": "Ângulo de pressão",
+     "Valor": "20 °",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Engrenagem"
+    },
+    {
+     "Letra": "ψ",
+     "Grandeza": "Ângulo de hélice",
+     "Valor": "0 °",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Engrenagem"
+    },
+    {
+     "Letra": "S_y",
+     "Grandeza": "Limite de escoamento",
+     "Valor": "420 MPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Material"
+    },
+    {
+     "Letra": "S_ut",
+     "Grandeza": "Limite de ruptura",
+     "Valor": "690 MPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Material"
+    },
+    {
+     "Letra": "a_m",
+     "Grandeza": "Distância da carga ao apoio",
+     "Valor": "0,1 m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Biapoiada: carga fora do meio"
+    },
+    {
+     "Letra": "L",
+     "Grandeza": "Comprimento",
+     "Valor": "0,3 m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Biapoiada: carga fora do meio"
+    },
+    {
+     "Letra": "k_e",
+     "Grandeza": "Fator de confiabilidade",
+     "Valor": "0,897",
+     "De onde veio": "Tabela: confiabilidade de 90 %",
+     "Blocos que usam": "Limite de fadiga"
+    },
+    {
+     "Letra": "k_d",
+     "Grandeza": "Fator de temperatura",
+     "Valor": "1",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Limite de fadiga"
+    },
+    {
+     "Letra": "k_div",
+     "Grandeza": "Fator de efeitos diversos",
+     "Valor": "1",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Limite de fadiga"
+    },
+    {
+     "Letra": "n",
+     "Grandeza": "Fator de segurança",
+     "Valor": "2",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fadiga de eixo"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\n\\frac{480 \\sqrt{3} P \\left(2.0 q + 1\\right)}{\\pi^{2} S_{ut} d^{3} n_{rot}} + \\frac{32.0 \\sqrt{\\frac{3600 P^{2} a_{m}^{2} \\left(L - a_{m}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{2} L^{2} d_{g}^{2} n_{rot}^{2}} + \\frac{3600 P^{2} a_{m}^{2} \\left(L - a_{m}\\right)^{2}}{\\pi^{2} L^{2} d_{g}^{2} n_{rot}^{2}}} \\left(1.14 q + 1\\right)}{\\pi d^{3} k_{d} k_{div} k_{e} k_{a} k_{b} S_{e}'} = \\frac{1}{n}\n$$",
+   "$$\n\\sigma_{a}' = \\frac{32 \\sqrt{\\frac{3600 P^{2} a_{m}^{2} \\left(L - a_{m}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{2} L^{2} d_{g}^{2} n_{rot}^{2}} + \\frac{3600 P^{2} a_{m}^{2} \\left(L - a_{m}\\right)^{2}}{\\pi^{2} L^{2} d_{g}^{2} n_{rot}^{2}}} \\left(1.14 q + 1\\right)}{\\pi d^{3}}\n$$",
+   "$$\n\\sigma_{m}' = \\frac{480 \\sqrt{3} P \\left(2.0 q + 1\\right)}{\\pi^{2} d^{3} n_{rot}}\n$$",
+   "$$\n\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{480 \\sqrt{3} P \\left(2.0 q + 1\\right)}{\\pi^{2} S_{ut} d^{3} n_{rot}} + \\frac{32.0 \\sqrt{\\frac{3600 P^{2} a_{m}^{2} \\left(L - a_{m}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{2} L^{2} d_{g}^{2} n_{rot}^{2}} + \\frac{3600 P^{2} a_{m}^{2} \\left(L - a_{m}\\right)^{2}}{\\pi^{2} L^{2} d_{g}^{2} n_{rot}^{2}}} \\left(1.14 q + 1\\right)}{\\pi d^{3} k_{d} k_{div} k_{e} k_{a} k_{b} S_{e}'} \\le \\frac{1}{n}\n$$",
+   "$$\n\\sigma_{max}' = \\sqrt{\\frac{691200 P^{2} \\left(2.0 q + 1\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}} + \\frac{1024 \\left(\\frac{3600 P^{2} a_{m}^{2} \\left(L - a_{m}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{2} L^{2} d_{g}^{2} n_{rot}^{2}} + \\frac{3600 P^{2} a_{m}^{2} \\left(L - a_{m}\\right)^{2}}{\\pi^{2} L^{2} d_{g}^{2} n_{rot}^{2}}\\right) \\left(1.14 q + 1\\right)^{2}}{\\pi^{2} d^{6}}}\n$$",
+   "$$\n\\sigma_{max}' = \\sqrt{\\frac{691200 P^{2} \\left(2.0 q + 1\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}} + \\frac{1024 \\left(\\frac{3600 P^{2} a_{m}^{2} \\left(L - a_{m}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{2} L^{2} d_{g}^{2} n_{rot}^{2}} + \\frac{3600 P^{2} a_{m}^{2} \\left(L - a_{m}\\right)^{2}}{\\pi^{2} L^{2} d_{g}^{2} n_{rot}^{2}}\\right) \\left(1.14 q + 1\\right)^{2}}{\\pi^{2} d^{6}}} \\le \\frac{S_{y}}{n}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">d ≥ 33,44 mm</div><div class=\"mi-sub\">Quem manda: Fadiga (Goodman) na fibra externa.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "d",
+  "falha": "",
+  "assinatura": "5d73f4bee7bfc014bf02d9fa05f0cdd39504df534acf5441a76c829df69ee7e4",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "solidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "circular",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "flexao",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "flexao_y",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "n4",
+      "tipo": "torcao",
+      "opcoes": {},
+      "x": 838,
+      "y": 30
+     },
+     {
+      "id": "n5",
+      "tipo": "goodman",
+      "opcoes": {
+       "esforcos": "Eixo girando: flexão alternada e torque constante"
+      },
+      "x": 1040,
+      "y": 30
+     },
+     {
+      "id": "n6",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 1242,
+      "y": 30
+     },
+     {
+      "id": "e1",
+      "tipo": "engrenagem",
+      "opcoes": {},
+      "x": 30,
+      "y": 154
+     },
+     {
+      "id": "v1",
+      "tipo": "biapoiada_fora",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "v2",
+      "tipo": "biapoiada_fora",
+      "opcoes": {},
+      "x": 232,
+      "y": 154
+     },
+     {
+      "id": "m1",
+      "tipo": "material",
+      "opcoes": {},
+      "x": 30,
+      "y": 278
+     },
+     {
+      "id": "m2",
+      "tipo": "limite_fadiga",
+      "opcoes": {
+       "confiabilidade": "90 %"
+      },
+      "x": 232,
+      "y": 278
+     },
+     {
+      "id": "m3",
+      "tipo": "entalhe",
+      "opcoes": {
+       "entalhe": "Rasgo de chaveta (fresa de topo)"
+      },
+      "x": 232,
+      "y": 402
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "saida",
+      "para": "n3",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n3",
+      "saida": "saida",
+      "para": "n4",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n4",
+      "saida": "saida",
+      "para": "n5",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n5",
+      "saida": "condicao",
+      "para": "n6",
+      "entrada": "condicoes"
+     },
+     {
+      "de": "e1",
+      "saida": "F_r",
+      "para": "v1",
+      "entrada": "F"
+     },
+     {
+      "de": "e1",
+      "saida": "F_t",
+      "para": "v2",
+      "entrada": "F"
+     },
+     {
+      "de": "v1",
+      "saida": "M",
+      "para": "n2",
+      "entrada": "valor"
+     },
+     {
+      "de": "v2",
+      "saida": "M",
+      "para": "n3",
+      "entrada": "valor"
+     },
+     {
+      "de": "e1",
+      "saida": "T",
+      "para": "n4",
+      "entrada": "valor"
+     },
+     {
+      "de": "m1",
+      "saida": "saida",
+      "para": "n5",
+      "entrada": "material"
+     },
+     {
+      "de": "m1",
+      "saida": "saida",
+      "para": "m2",
+      "entrada": "material"
+     },
+     {
+      "de": "m1",
+      "saida": "saida",
+      "para": "m3",
+      "entrada": "material"
+     },
+     {
+      "de": "m2",
+      "saida": "se",
+      "para": "n5",
+      "entrada": "se"
+     },
+     {
+      "de": "m3",
+      "saida": "kf",
+      "para": "n5",
+      "entrada": "kf"
+     },
+     {
+      "de": "m3",
+      "saida": "kfs",
+      "para": "n5",
+      "entrada": "kfs"
+     }
+    ]
+   },
+   "valores": {
+    "P": 15000000.0,
+    "n_rot": 1450.0,
+    "d_g": 80.0,
+    "S_y": 420.0,
+    "S_ut": 690.0,
+    "E": 200000.0,
+    "G": 80000.0,
+    "a_m": 100.0,
+    "L": 300.0,
+    "n": 2.0,
+    "phi_n": 0.3490658503988659,
+    "psi": 0.0,
+    "k_d": 1.0,
+    "k_div": 1.0,
+    "k_e": 0.897
+   },
+   "origens": {
+    "P": "Exemplo do modelo",
+    "n_rot": "Exemplo do modelo",
+    "d_g": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "S_ut": "Exemplo do modelo",
+    "E": "Exemplo do modelo",
+    "G": "Exemplo do modelo",
+    "a_m": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "phi_n": "Padrão do programa",
+    "psi": "Padrão do programa",
+    "k_d": "Padrão do programa",
+    "k_div": "Padrão do programa",
+    "k_e": "Tabela: confiabilidade de 90 %"
+   },
+   "alvo": "d",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "d = ?",
+    "p": [
+     [
+      "d = ?",
+      "d"
+     ]
+    ]
+   },
+   "n2": {
+    "a": "σ = M_x·c/I",
+    "p": [
+     [
+      "σ = M_x·c/I",
+      ""
+     ]
+    ]
+   },
+   "n3": {
+    "a": "σ = M_y·c/I",
+    "p": [
+     [
+      "σ = M_y·c/I",
+      ""
+     ]
+    ]
+   },
+   "n5": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "n = 2",
+      "n"
+     ]
+    ],
+    "b": "d ≥ 33,44 mm"
+   },
+   "e1": {
+    "a": "P = 15 kW · n_rot = 1450 rpm · d_g = 80 mm · φ_n = 20 ° · ψ = 0 °",
+    "p": [
+     [
+      "P = 15 kW",
+      "P"
+     ],
+     [
+      "n_rot = 1450 rpm",
+      "n_rot"
+     ],
+     [
+      "d_g = 80 mm",
+      "d_g"
+     ],
+     [
+      "φ_n = 20 °",
+      "phi_n"
+     ],
+     [
+      "ψ = 0 °",
+      "psi"
+     ]
+    ],
+    "b": "F_t = 2,47 kN"
+   },
+   "v1": {
+    "a": "a_m = 0,1 m · L = 0,3 m",
+    "p": [
+     [
+      "a_m = 0,1 m",
+      "a_m"
+     ],
+     [
+      "L = 0,3 m",
+      "L"
+     ]
+    ]
+   },
+   "v2": {
+    "a": "a_m = 0,1 m · L = 0,3 m",
+    "p": [
+     [
+      "a_m = 0,1 m",
+      "a_m"
+     ],
+     [
+      "L = 0,3 m",
+      "L"
+     ]
+    ]
+   },
+   "m1": {
+    "a": "Escolha o material · S_y = 420 MPa · S_ut = 690 MPa",
+    "p": [
+     [
+      "Escolha o material",
+      ""
+     ],
+     [
+      "S_y = 420 MPa",
+      "S_y"
+     ],
+     [
+      "S_ut = 690 MPa",
+      "S_ut"
+     ]
+    ]
+   },
+   "m2": {
+    "a": "Usinado ou estirado a frio · d = ? · k_d = 1 · k_e = 0,897 · k_div = 1",
+    "p": [
+     [
+      "Usinado ou estirado a frio",
+      ""
+     ],
+     [
+      "d = ?",
+      "d"
+     ],
+     [
+      "k_d = 1",
+      "k_d"
+     ],
+     [
+      "k_e = 0,897",
+      "k_e"
+     ],
+     [
+      "k_div = 1",
+      "k_div"
+     ]
+    ],
+    "b": "S_e = 210,3 MPa"
+   },
+   "m3": {
+    "a": "Rasgo de chaveta (fresa de topo) · d = ?",
+    "p": [
+     [
+      "Rasgo de chaveta (fresa de topo)",
+      ""
+     ],
+     [
+      "d = ?",
+      "d"
+     ]
+    ],
+    "b": "K_f = 1,824"
+   },
+   "n6": {
+    "a": "Fadiga (Goodman) na fibra externa manda",
+    "b": "d ≥ 33,44 mm"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "n2": "ok",
+   "n3": "ok",
+   "n4": "ok",
+   "n5": "ok",
+   "n6": "ok",
+   "e1": "ok",
+   "v1": "ok",
+   "v2": "ok",
+   "m1": "ok",
+   "m2": "ok",
+   "m3": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "2 condições · valor padrão em φ_n, ψ, k_d, k_div · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "e1",
+   "m1",
+   "m2",
+   "m3",
+   "n1",
+   "n2",
+   "n3",
+   "n4",
+   "n5",
+   "v1",
+   "v2"
+  ],
+  "campos": {
+   "d": {
+    "t": "d",
+    "n": "Diâmetro",
+    "v": null,
+    "u": "mm",
+    "alvo": true,
+    "copia": ""
+   },
+   "P": {
+    "t": "P",
+    "n": "Potência",
+    "v": 15.0,
+    "u": "kW",
+    "alvo": false,
+    "copia": ""
+   },
+   "n_rot": {
+    "t": "n_rot",
+    "n": "Rotação",
+    "v": 1450.0,
+    "u": "rpm",
+    "alvo": false,
+    "copia": ""
+   },
+   "d_g": {
+    "t": "d_g",
+    "n": "Diâmetro primitivo da engrenagem",
+    "v": 80.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "phi_n": {
+    "t": "φ_n",
+    "n": "Ângulo de pressão",
+    "v": 20.0,
+    "u": "°",
+    "alvo": false,
+    "copia": ""
+   },
+   "psi": {
+    "t": "ψ",
+    "n": "Ângulo de hélice",
+    "v": 0.0,
+    "u": "°",
+    "alvo": false,
+    "copia": ""
+   },
+   "S_y": {
+    "t": "S_y",
+    "n": "Limite de escoamento",
+    "v": 420.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "S_ut": {
+    "t": "S_ut",
+    "n": "Limite de ruptura",
+    "v": 690.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "a_m": {
+    "t": "a_m",
+    "n": "Distância da carga ao apoio",
+    "v": 0.1,
+    "u": "m",
+    "alvo": false,
+    "copia": ""
+   },
+   "L": {
+    "t": "L",
+    "n": "Comprimento",
+    "v": 0.3,
+    "u": "m",
+    "alvo": false,
+    "copia": ""
+   },
+   "k_e": {
+    "t": "k_e",
+    "n": "Fator de confiabilidade",
+    "v": 0.897,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "k_d": {
+    "t": "k_d",
+    "n": "Fator de temperatura",
+    "v": 1.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "k_div": {
+    "t": "k_div",
+    "n": "Fator de efeitos diversos",
+    "v": 1.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "n": {
+    "t": "n",
+    "n": "Fator de segurança",
+    "v": 2.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "d",
+   "P",
+   "n_rot",
+   "d_g",
+   "phi_n",
+   "psi",
+   "S_y",
+   "S_ut",
+   "a_m",
+   "L",
+   "k_e",
+   "k_d",
+   "k_div",
+   "n"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.",
+   "Forças de engrenamento no diâmetro primitivo, como no Cálculo de peças: F_t = 2·T/d, F_r = F_t·tg φ_n/cos ψ e F_a = F_t·tg ψ.",
+   "A radial e a tangencial ficam a 90° uma da outra: ligue cada uma num plano do eixo, uma em XX e a outra em YY, e a seção redonda junta as duas.",
+   "Na helicoidal, a força axial F_a precisa de um mancal que a segure, e o binário F_a·d/2 fica no plano da radial.",
+   "S_e pelos fatores de Marin de Shigley, os mesmos do Cálculo de peças. O k_b pelo diâmetro vale para eixo girando, de 2,79 a 254 mm.",
+   "Eixo girando: a flexão alterna por inteiro a cada volta, e o torque fica constante.",
+   "Fadiga para pré-dimensionamento: DE-Goodman com von Mises nas parcelas alternada e média."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">d ≥ 33,44 mm</div><div class=\"mi-sub\">Quem manda: Fadiga (Goodman) na fibra externa.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "d",
+       "Grandeza": "Diâmetro",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Circular maciça, Limite de fadiga, Entalhe"
+      },
+      {
+       "Letra": "P",
+       "Grandeza": "Potência",
+       "Valor": "15 kW",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Engrenagem"
+      },
+      {
+       "Letra": "n_rot",
+       "Grandeza": "Rotação",
+       "Valor": "1450 rpm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Engrenagem"
+      },
+      {
+       "Letra": "d_g",
+       "Grandeza": "Diâmetro primitivo da engrenagem",
+       "Valor": "80 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Engrenagem"
+      },
+      {
+       "Letra": "φ_n",
+       "Grandeza": "Ângulo de pressão",
+       "Valor": "20 °",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Engrenagem"
+      },
+      {
+       "Letra": "ψ",
+       "Grandeza": "Ângulo de hélice",
+       "Valor": "0 °",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Engrenagem"
+      },
+      {
+       "Letra": "S_y",
+       "Grandeza": "Limite de escoamento",
+       "Valor": "420 MPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Material"
+      },
+      {
+       "Letra": "S_ut",
+       "Grandeza": "Limite de ruptura",
+       "Valor": "690 MPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Material"
+      },
+      {
+       "Letra": "a_m",
+       "Grandeza": "Distância da carga ao apoio",
+       "Valor": "0,1 m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Biapoiada: carga fora do meio"
+      },
+      {
+       "Letra": "L",
+       "Grandeza": "Comprimento",
+       "Valor": "0,3 m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Biapoiada: carga fora do meio"
+      },
+      {
+       "Letra": "k_e",
+       "Grandeza": "Fator de confiabilidade",
+       "Valor": "0,897",
+       "De onde veio": "Tabela: confiabilidade de 90 %",
+       "Blocos que usam": "Limite de fadiga"
+      },
+      {
+       "Letra": "k_d",
+       "Grandeza": "Fator de temperatura",
+       "Valor": "1",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Limite de fadiga"
+      },
+      {
+       "Letra": "k_div",
+       "Grandeza": "Fator de efeitos diversos",
+       "Valor": "1",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Limite de fadiga"
+      },
+      {
+       "Letra": "n",
+       "Grandeza": "Fator de segurança",
+       "Valor": "2",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fadiga de eixo"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Fadiga (Goodman) na fibra externa é quem decide: nessa medida ela chega ao limite. A seguinte é Escoamento no primeiro ciclo, com 50,18 % do limite. Para mudar a resposta, é em Fadiga (Goodman) na fibra externa que se mexe.",
+  "texto_da_resposta": "d ≥ 33,44 mm",
+  "resposta": {
+   "valor": 33.44107170860314,
+   "sentido": "mínimo",
+   "manda": "Fadiga (Goodman) na fibra externa",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Fadiga (Goodman) na fibra externa",
+     "esquerda": 0.5000000000000924,
+     "direita": 0.5,
+     "uso": 1.0000000000001847
+    },
+    {
+     "nome": "Escoamento no primeiro ciclo",
+     "esquerda": 105.3763161293358,
+     "direita": 210.0,
+     "uso": 0.5017919815682658
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Fadiga (Goodman) na fibra externa",
+       "Pede": "d ≥ 33,44 mm",
+       "Atua": "0,5",
+       "Limite": "0,5",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      },
+      {
+       "Condição": "Escoamento no primeiro ciclo",
+       "Pede": "d ≥ 26,44 mm",
+       "Atua": "105,4",
+       "Limite": "210",
+       "Uso (%)": 50.2,
+       "Manda": ""
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está na base: forças em N, medidas em mm, tensões em MPa."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**d ≥ 33,44 mm**. Quem manda: Fadiga (Goodman) na fibra externa."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Esta equação não tem forma fechada simples: o número veio da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\frac{480 \\sqrt{3} P \\left(2.0 q + 1\\right)}{\\pi^{2} S_{ut} d^{3} n_{rot}} + \\frac{32.0 \\sqrt{\\frac{3600 P^{2} a_{m}^{2} \\left(L - a_{m}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{2} L^{2} d_{g}^{2} n_{rot}^{2}} + \\frac{3600 P^{2} a_{m}^{2} \\left(L - a_{m}\\right)^{2}}{\\pi^{2} L^{2} d_{g}^{2} n_{rot}^{2}}} \\left(1.14 q + 1\\right)}{\\pi d^{3} k_{d} k_{div} k_{e} k_{a} k_{b} S_{e}'} = \\frac{1}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Fadiga (Goodman) na fibra externa**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{a}' = \\frac{32 \\sqrt{\\frac{3600 P^{2} a_{m}^{2} \\left(L - a_{m}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{2} L^{2} d_{g}^{2} n_{rot}^{2}} + \\frac{3600 P^{2} a_{m}^{2} \\left(L - a_{m}\\right)^{2}}{\\pi^{2} L^{2} d_{g}^{2} n_{rot}^{2}}} \\left(1.14 q + 1\\right)}{\\pi d^{3}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{m}' = \\frac{480 \\sqrt{3} P \\left(2.0 q + 1\\right)}{\\pi^{2} d^{3} n_{rot}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{480 \\sqrt{3} P \\left(2.0 q + 1\\right)}{\\pi^{2} S_{ut} d^{3} n_{rot}} + \\frac{32.0 \\sqrt{\\frac{3600 P^{2} a_{m}^{2} \\left(L - a_{m}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{2} L^{2} d_{g}^{2} n_{rot}^{2}} + \\frac{3600 P^{2} a_{m}^{2} \\left(L - a_{m}\\right)^{2}}{\\pi^{2} L^{2} d_{g}^{2} n_{rot}^{2}}} \\left(1.14 q + 1\\right)}{\\pi d^{3} k_{d} k_{div} k_{e} k_{a} k_{b} S_{e}'} \\le \\frac{1}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Escoamento no primeiro ciclo**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{max}' = \\sqrt{\\frac{691200 P^{2} \\left(2.0 q + 1\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}} + \\frac{1024 \\left(\\frac{3600 P^{2} a_{m}^{2} \\left(L - a_{m}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{2} L^{2} d_{g}^{2} n_{rot}^{2}} + \\frac{3600 P^{2} a_{m}^{2} \\left(L - a_{m}\\right)^{2}}{\\pi^{2} L^{2} d_{g}^{2} n_{rot}^{2}}\\right) \\left(1.14 q + 1\\right)^{2}}{\\pi^{2} d^{6}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{max}' = \\sqrt{\\frac{691200 P^{2} \\left(2.0 q + 1\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}} + \\frac{1024 \\left(\\frac{3600 P^{2} a_{m}^{2} \\left(L - a_{m}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{2} L^{2} d_{g}^{2} n_{rot}^{2}} + \\frac{3600 P^{2} a_{m}^{2} \\left(L - a_{m}\\right)^{2}}{\\pi^{2} L^{2} d_{g}^{2} n_{rot}^{2}}\\right) \\left(1.14 q + 1\\right)^{2}}{\\pi^{2} d^{6}}} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

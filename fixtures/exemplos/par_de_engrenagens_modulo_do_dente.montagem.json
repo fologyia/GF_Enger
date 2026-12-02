@@ -1,0 +1,68 @@
+{
+  "formato": "mecanica-toolkit/montagem/v1",
+  "dominio": "solidos",
+  "grafo": {
+    "nos": [
+      {
+        "id": "n1",
+        "tipo": "resultado",
+        "opcoes": {},
+        "x": 232,
+        "y": 30
+      },
+      {
+        "id": "p1",
+        "tipo": "par_engrenagens",
+        "opcoes": {},
+        "x": 30,
+        "y": 30
+      }
+    ],
+    "fios": [
+      {
+        "de": "p1",
+        "saida": "condicao",
+        "para": "n1",
+        "entrada": "condicoes"
+      }
+    ]
+  },
+  "valores": {
+    "P": 15000000.0,
+    "n_rot": 1450.0,
+    "z_1": 25.0,
+    "z_2": 76.0,
+    "b_g": 50.0,
+    "E": 205000.0,
+    "n": 1.5,
+    "phi_n": 0.3490658503988659,
+    "psi": 0.0,
+    "K_o": 1.25,
+    "K_m": 1.6,
+    "HB": 300.0,
+    "nu_g": 0.3
+  },
+  "origens": {
+    "P": "Exemplo do modelo",
+    "n_rot": "Exemplo do modelo",
+    "z_1": "Exemplo do modelo",
+    "z_2": "Exemplo do modelo",
+    "b_g": "Exemplo do modelo",
+    "E": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "phi_n": "Padrão do programa",
+    "psi": "Padrão do programa",
+    "K_o": "Padrão do programa",
+    "K_m": "Padrão do programa",
+    "HB": "Padrão do programa",
+    "nu_g": "Padrão do programa"
+  },
+  "alvo": "m_n",
+  "adotado": null,
+  "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+  ]
+}

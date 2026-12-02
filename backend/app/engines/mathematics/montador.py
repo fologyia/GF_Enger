@@ -1,0 +1,218 @@
+"""Fachada do Montador de fórmulas sobre o núcleo copiado.
+
+Só converte e organiza: a conta é de ``core.montador`` e a sequência da tela é a de
+``app.modules.formulas.sessao`` (extraída de ``components/montador_ui.py``).
+"""
+
+from __future__ import annotations
+
+import copy
+import re
+from collections.abc import Mapping, Sequence
+from typing import Any
+
+from app.engines import nucleo
+from app.modules.formulas import sessao
+from core import montador_blocos as mb
+from core import montador_casos as mcs
+from core import montador_conjuntos as mc
+from core import montador_grandezas as g
+from core import montador_registro as rg
+from core.montador_modelos import PARTE_SOLIDOS, Parte
+
+#: As partes do Montador servidas pelo Studio. Fluidos, térmico e processos usam o mesmo motor e
+#: entram aqui quando forem migradas.
+PARTES: dict[str, Parte] = {"solidos": PARTE_SOLIDOS}
+
+
+class ErroDoMontador(ValueError):
+    """Pedido que o Montador não aceita (parte, modelo ou ação desconhecidos, arquivo inválido)."""
+
+
+def parte(nome: str) -> Parte:
+    try:
+        return PARTES[nome]
+    except KeyError as erro:
+        raise ErroDoMontador(f"Parte do Montador desconhecida: {nome}.") from erro
+
+
+def _seletores(p: Parte) -> list[dict[str, Any]]:
+    return [
+        {
+            "dimensao": s.dimensao,
+            "rotulo": s.rotulo,
+            "ajuda": s.ajuda,
+            "opcoes": list(s.opcoes),
+            "padrao": s.padrao,
+        }
+        for s in p.sistema.seletores
+    ]
+
+
+def _nome_da_pergunta(p: Parte, nome: str, alvo: str) -> str:
+    """``_nome_da_pergunta`` (``components/montador_ui.py``, linha 386)."""
+    letras = g.letras_conhecidas(p.sistema.chave)
+    letra = letras.get(alvo) or letras.get(re.sub(r"_\d+$", "", alvo))
+    if letra is None:
+        return nome
+    return f"{letra.nome} ({letra.texto})"
+
+
+def catalogo(nome_da_parte: str) -> dict[str, Any]:
+    """Tudo o que o editor precisa para desenhar a biblioteca e validar as ligações."""
+    with nucleo.TRAVA:
+        nucleo.preparar()
+        p = parte(nome_da_parte)
+        blocos = [*mb.catalogo_para_tela(p.dominio), *mc.catalogo_de_conjuntos(p.dominio)]
+        grupos = list(dict.fromkeys(b["grupo"] for b in blocos))
+        modelos = [
+            {
+                "nome": m.nome,
+                "dica": m.dica,
+                "alvo": m.alvo,
+                "pergunta": _nome_da_pergunta(p, m.nome, m.alvo),
+            }
+            for m in p.modelos
+        ]
+        return {
+            "parte": nome_da_parte,
+            "dominio": p.dominio,
+            "titulo": p.titulo,
+            "subtitulo": p.subtitulo,
+            "blocos": blocos,
+            "grupos": grupos,
+            "modelos": modelos,
+            "seletores": _seletores(p),
+            "lacos": list(p.lacos),
+            "inicios": sorted(mb.INICIO_DE_LACO),
+            "maximo_de_casos": mcs.MAXIMO_DE_CASOS,
+            "aviso_da_base": p.sistema.aviso_da_base,
+        }
+
+
+def _estado_limpo(estado: Mapping[str, Any]) -> dict[str, Any]:
+    """Cópia do estado que veio do navegador, com as unidades como tupla (como na tela)."""
+    novo = copy.deepcopy(dict(estado))
+    if novo.get("unidades") is not None:
+        novo["unidades"] = tuple(novo["unidades"])
+    return novo
+
+
+def _aplicar_acao(p: Parte, estado: dict[str, Any], acao: Mapping[str, Any]) -> None:
+    tipo = acao.get("acao")
+    if tipo == "modelo":
+        modelo = p.por_nome.get(str(acao.get("nome") or ""))
+        if modelo is None:
+            raise ErroDoMontador(f"Modelo desconhecido: {acao.get('nome')}.")
+        sessao.aplicar(estado, modelo)
+    elif tipo == "limpar":
+        sessao.limpar(p, estado)
+    elif tipo == "valor":
+        # O cartão e o inspetor mandam o número na unidade da tela, como a prancheta mandava.
+        sessao.valor_do_cartao(p, estado, acao)
+    elif tipo == "alvo":
+        sessao.trocar_alvo(estado, str(acao.get("chave") or ""))
+    elif tipo == "adotado":
+        alvo = estado.get("alvo")
+        dimensao = (estado.get("campos") or {}).get(alvo)
+        if dimensao is None:
+            return
+        u = sessao.unidades_do_estado(p, estado)
+        valor = acao.get("valor")
+        sessao.definir_adotado(
+            estado,
+            None if valor is None else float(valor),
+            u.fator(dimensao),
+            u.deslocamento(dimensao),
+        )
+    elif tipo == "unidades":
+        sessao.trocar_unidades(p, estado, dict(acao.get("escolhas") or {}))
+    elif tipo == "grafo":
+        grafo = acao.get("grafo")
+        if not isinstance(grafo, Mapping):
+            raise ErroDoMontador("A ação grafo precisa do desenho.")
+        estado["grafo"] = mc.tirar_portas_mortas(grafo)
+        if not acao.get("so_posicao"):
+            estado["modelo_atual"] = None
+        colados = acao.get("colados")
+        if isinstance(colados, Mapping):
+            pendentes = dict(estado.get("colar") or {})
+            feitas = set(estado.get("colagens") or ())
+            for senha, pares in colados.items():
+                if str(senha) not in feitas and isinstance(pares, Mapping):
+                    pendentes[str(senha)] = {str(k): str(v) for k, v in pares.items()}
+            estado["colar"] = pendentes
+    else:
+        raise ErroDoMontador(f"Ação desconhecida: {tipo}.")
+
+
+def avaliar(
+    nome_da_parte: str,
+    estado: Mapping[str, Any] | None,
+    acoes: Sequence[Mapping[str, Any]] = (),
+    assinatura_salva: str | None = None,
+) -> dict[str, Any]:
+    """Aplica as ações (na ordem) e faz a conta, como uma rodada da tela original."""
+    with nucleo.TRAVA:
+        nucleo.preparar()
+        p = parte(nome_da_parte)
+        atual = sessao.iniciar(p, _estado_limpo(estado or {}))
+        for acao in acoes:
+            if acao.get("acao") in ("valor", "adotado"):
+                # A tela conhecia as letras da rodada anterior (``mf_campos``): idem aqui.
+                sessao.campos_da_montagem(atual)
+            _aplicar_acao(p, atual, acao)
+        resultado = sessao.avaliar(p, atual, assinatura_salva=assinatura_salva)
+        return {
+            "estado": _estado_para_json(atual),
+            "resultado": resultado,
+            "motor": nucleo.procedencia(),
+        }
+
+
+def _estado_para_json(estado: Mapping[str, Any]) -> dict[str, Any]:
+    """O estado que volta para o navegador (e é salvo no documento do Studio)."""
+    chaves = (*sessao.CHAVES_DA_MONTAGEM, "unidades", "titulo", "letras_por_no", "colagens")
+    saida = {k: copy.deepcopy(estado.get(k)) for k in chaves if k in estado}
+    if saida.get("unidades") is not None:
+        saida["unidades"] = list(saida["unidades"])
+    return saida
+
+
+def ler_arquivo(nome_da_parte: str, conteudo: bytes) -> dict[str, Any]:
+    """Abre um arquivo ``mecanica-toolkit/montagem/v1`` salvo pelo programa antigo ou pelo Studio."""
+    with nucleo.TRAVA:
+        nucleo.preparar()
+        p = parte(nome_da_parte)
+        try:
+            doc = rg.ler_documento(conteudo, p.dominio, p.sistema)
+        except rg.ErroDeArquivo as erro:
+            raise ErroDoMontador(str(erro)) from erro
+        vazio = {
+            "unidades": tuple(s.padrao for s in p.sistema.seletores),
+            "grafo": {"nos": [], "fios": []},
+        }
+        estado = sessao.iniciar(p, vazio)
+        assinatura = sessao.abrir_documento(estado, doc)
+        resultado = sessao.avaliar(p, estado, assinatura_salva=assinatura)
+        return {
+            "estado": _estado_para_json(estado),
+            "resultado": resultado,
+            "motor": nucleo.procedencia(),
+            "assinatura_salva": assinatura,
+        }
+
+
+def exportar_arquivo(nome_da_parte: str, estado: Mapping[str, Any]) -> bytes:
+    """O mesmo arquivo que o botão "Salvar" do programa antigo gera."""
+    with nucleo.TRAVA:
+        nucleo.preparar()
+        p = parte(nome_da_parte)
+        atual = sessao.iniciar(p, _estado_limpo(estado))
+        resultado = sessao.avaliar(p, atual)
+        return rg.em_json(resultado["documento"])
+
+
+def pode_ligar(saida: Mapping[str, Any], entrada: Mapping[str, Any]) -> bool:
+    """A regra de ligação do núcleo (``montador_conjuntos._liga``), para o teste de paridade."""
+    return bool(mc._liga(saida, entrada))

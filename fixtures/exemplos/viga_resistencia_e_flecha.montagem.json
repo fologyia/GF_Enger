@@ -1,0 +1,139 @@
+{
+  "formato": "mecanica-toolkit/montagem/v1",
+  "dominio": "solidos",
+  "grafo": {
+    "nos": [
+      {
+        "id": "n1",
+        "tipo": "retangular",
+        "opcoes": {},
+        "x": 30,
+        "y": 30
+      },
+      {
+        "id": "n2",
+        "tipo": "flexao",
+        "opcoes": {},
+        "x": 232,
+        "y": 30
+      },
+      {
+        "id": "n3",
+        "tipo": "cortante",
+        "opcoes": {},
+        "x": 434,
+        "y": 30
+      },
+      {
+        "id": "n4",
+        "tipo": "von_mises",
+        "opcoes": {},
+        "x": 636,
+        "y": 30
+      },
+      {
+        "id": "n5",
+        "tipo": "resultado",
+        "opcoes": {},
+        "x": 838,
+        "y": 30
+      },
+      {
+        "id": "n6",
+        "tipo": "biapoiada_central",
+        "opcoes": {},
+        "x": 30,
+        "y": 154
+      },
+      {
+        "id": "n7",
+        "tipo": "flecha",
+        "opcoes": {},
+        "x": 232,
+        "y": 154
+      }
+    ],
+    "fios": [
+      {
+        "de": "n1",
+        "saida": "saida",
+        "para": "n2",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n2",
+        "saida": "saida",
+        "para": "n3",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n3",
+        "saida": "saida",
+        "para": "n4",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n4",
+        "saida": "condicao",
+        "para": "n5",
+        "entrada": "condicoes"
+      },
+      {
+        "de": "n6",
+        "saida": "M",
+        "para": "n2",
+        "entrada": "valor"
+      },
+      {
+        "de": "n6",
+        "saida": "V",
+        "para": "n3",
+        "entrada": "valor"
+      },
+      {
+        "de": "n1",
+        "saida": "saida",
+        "para": "n7",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n6",
+        "saida": "flecha",
+        "para": "n7",
+        "entrada": "flecha"
+      },
+      {
+        "de": "n7",
+        "saida": "condicao",
+        "para": "n5",
+        "entrada": "condicoes"
+      }
+    ]
+  },
+  "valores": {
+    "b": 50.0,
+    "F": 10000.0,
+    "L": 3000.0,
+    "S_y": 250.0,
+    "n": 1.5,
+    "r_delta": 300.0,
+    "E": 200000.0
+  },
+  "origens": {
+    "b": "Exemplo do modelo",
+    "F": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "r_delta": "Exemplo do modelo",
+    "E": "Padrão do programa"
+  },
+  "alvo": "h",
+  "adotado": null,
+  "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+  ]
+}

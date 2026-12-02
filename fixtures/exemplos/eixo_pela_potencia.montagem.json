@@ -1,0 +1,120 @@
+{
+  "formato": "mecanica-toolkit/montagem/v1",
+  "dominio": "solidos",
+  "grafo": {
+    "nos": [
+      {
+        "id": "n1",
+        "tipo": "circular",
+        "opcoes": {},
+        "x": 30,
+        "y": 30
+      },
+      {
+        "id": "n2",
+        "tipo": "torcao",
+        "opcoes": {},
+        "x": 232,
+        "y": 30
+      },
+      {
+        "id": "n3",
+        "tipo": "von_mises",
+        "opcoes": {},
+        "x": 434,
+        "y": 30
+      },
+      {
+        "id": "n4",
+        "tipo": "resultado",
+        "opcoes": {},
+        "x": 636,
+        "y": 30
+      },
+      {
+        "id": "n5",
+        "tipo": "potencia",
+        "opcoes": {},
+        "x": 30,
+        "y": 154
+      },
+      {
+        "id": "n6",
+        "tipo": "giro",
+        "opcoes": {},
+        "x": 232,
+        "y": 154
+      }
+    ],
+    "fios": [
+      {
+        "de": "n1",
+        "saida": "saida",
+        "para": "n2",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n2",
+        "saida": "saida",
+        "para": "n3",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n3",
+        "saida": "condicao",
+        "para": "n4",
+        "entrada": "condicoes"
+      },
+      {
+        "de": "n5",
+        "saida": "T",
+        "para": "n2",
+        "entrada": "valor"
+      },
+      {
+        "de": "n1",
+        "saida": "saida",
+        "para": "n6",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n5",
+        "saida": "T",
+        "para": "n6",
+        "entrada": "valor"
+      },
+      {
+        "de": "n6",
+        "saida": "condicao",
+        "para": "n4",
+        "entrada": "condicoes"
+      }
+    ]
+  },
+  "valores": {
+    "P": 10000000.0,
+    "n_rot": 1500.0,
+    "S_y": 350.0,
+    "n": 2.0,
+    "L": 500.0,
+    "phi_adm": 0.00873,
+    "G": 80000.0
+  },
+  "origens": {
+    "P": "Exemplo do modelo",
+    "n_rot": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "phi_adm": "Exemplo do modelo",
+    "G": "Padrão do programa"
+  },
+  "alvo": "d",
+  "adotado": null,
+  "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+  ]
+}

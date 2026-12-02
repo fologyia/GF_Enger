@@ -1,0 +1,75 @@
+[project]
+name = "gbenger-studio-backend"
+version = "0.1.0"
+description = "API do GBEnger Studio: motores de cálculo do GBEnger servidos por FastAPI."
+readme = "../README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # API
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.8",
+    "pydantic-settings>=2.4",
+    "python-multipart>=0.0.9",
+    # Persistência
+    "sqlalchemy>=2.0.30",
+    "alembic>=1.13",
+    # Dependências do núcleo copiado (mesmas faixas do requirements.txt original)
+    "numpy>=1.24",
+    "scipy>=1.14",
+    "sympy>=1.14,<1.15",
+    "pandas>=2.0",
+    "openpyxl>=3.1",
+    "pillow>=10.1",
+    "python-docx>=1.2",
+    "reportlab>=4.0",
+    "pypdfium2>=4.30",
+    "ezdxf>=1.4,<2",
+    "CoolProp>=8.0,<9",
+    "fluids>=1.3,<2",
+    "ht>=1.2,<2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-xdist>=3.5",
+    "httpx>=0.27",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    # Usado pelos testes copiados do original para ler os PDFs gerados.
+    "pypdf>=6.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests_studio", "tests"]
+pythonpath = ["."]
+# Igual ao original: no Windows do projeto o diretório temporário padrão do pytest falhava por
+# permissão; basetemp e cache ficam dentro de backend/tmp (fora do git).
+addopts = "--basetemp=tmp/pytest -p no:cacheprovider"
+filterwarnings = ["ignore::DeprecationWarning:ezdxf.*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+# O núcleo e os testes copiados do programa original não são formatados nem alterados aqui:
+# a integridade deles é conferida por migration/verificar_nucleo.py.
+extend-exclude = ["core", "tests", "data", "alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E9", "F", "B", "UP", "I"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["app"]
+strict = true
+ignore_missing_imports = true
+# O núcleo copiado não é tipado de forma estrita; a fachada o trata como dependência externa.
+follow_imports = "silent"
+[[tool.mypy.overrides]]
+module = ["core.*"]
+ignore_errors = true
+follow_imports = "skip"

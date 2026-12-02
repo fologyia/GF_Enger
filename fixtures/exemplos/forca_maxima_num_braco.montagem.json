@@ -1,0 +1,80 @@
+{
+  "formato": "mecanica-toolkit/montagem/v1",
+  "dominio": "solidos",
+  "grafo": {
+    "nos": [
+      {
+        "id": "n1",
+        "tipo": "retangular",
+        "opcoes": {},
+        "x": 30,
+        "y": 30
+      },
+      {
+        "id": "n2",
+        "tipo": "flexao",
+        "opcoes": {
+          "entrada": "Força × distância, com a cortante da força"
+        },
+        "x": 232,
+        "y": 30
+      },
+      {
+        "id": "n3",
+        "tipo": "von_mises",
+        "opcoes": {},
+        "x": 434,
+        "y": 30
+      },
+      {
+        "id": "n4",
+        "tipo": "resultado",
+        "opcoes": {},
+        "x": 636,
+        "y": 30
+      }
+    ],
+    "fios": [
+      {
+        "de": "n1",
+        "saida": "saida",
+        "para": "n2",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n2",
+        "saida": "saida",
+        "para": "n3",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n3",
+        "saida": "condicao",
+        "para": "n4",
+        "entrada": "condicoes"
+      }
+    ]
+  },
+  "valores": {
+    "b": 40.0,
+    "h": 80.0,
+    "d_xx": 500.0,
+    "S_y": 250.0,
+    "n": 1.5
+  },
+  "origens": {
+    "b": "Exemplo do modelo",
+    "h": "Exemplo do modelo",
+    "d_xx": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "n": "Exemplo do modelo"
+  },
+  "alvo": "F_xx",
+  "adotado": null,
+  "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+  ]
+}

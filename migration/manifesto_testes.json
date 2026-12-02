@@ -1,0 +1,4159 @@
+{
+  "formato": "gbenger-studio/manifesto-testes/v1",
+  "origem_commit": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+  "integrais": [
+    {
+      "arquivo": "dados_sensores.py",
+      "sha256": "8ca123e00053e9094fa8360ad651622af4b320dadf1503c9f59ab59cd188b29d",
+      "testes": 0
+    },
+    {
+      "arquivo": "dados_solidworks.py",
+      "sha256": "7712d9cf4419f0e93d56c104468d2f77161914bf1aecbe50895a8d8d3c30844a",
+      "testes": 0
+    },
+    {
+      "arquivo": "github_falso.py",
+      "sha256": "fd652487b48e33e61fddcc9129569c63b775187553127fe77a08d48cd106fe64",
+      "testes": 0
+    },
+    {
+      "arquivo": "portico_3d_teste01.py",
+      "sha256": "7543518c5013b0aeced1ec5bd454753013b017b9cc912525641b008adc7f1720",
+      "testes": 0
+    },
+    {
+      "arquivo": "test_apoio_distribuido.py",
+      "sha256": "ad4cee63593c8e8aed27dfe022ec02cfc3d33ba37ba5f31edcf7a3b459504901",
+      "testes": 50
+    },
+    {
+      "arquivo": "test_auditoria_normas.py",
+      "sha256": "a72b4d5aaa7dc6c9a8ccf40f94b1e75c13912305717be2c59a59026cd0624af5",
+      "testes": 9
+    },
+    {
+      "arquivo": "test_base_de_pilar.py",
+      "sha256": "a34db72226605b3b1a45922da5e5f9a972c2dcafe62bc12e5c2db9e705336fac",
+      "testes": 33
+    },
+    {
+      "arquivo": "test_base_de_pilar_auditoria.py",
+      "sha256": "b2e9b6c09dda0071e7a5182f2ce741e9c2464b146575bac22f2a41e812f0d972",
+      "testes": 19
+    },
+    {
+      "arquivo": "test_base_de_pilar_chumbadores.py",
+      "sha256": "b17a3266f909fee15ccaad08b4df96680672d83c3f6acd822edcd88c9bf5f002",
+      "testes": 33
+    },
+    {
+      "arquivo": "test_base_de_pilar_obliqua.py",
+      "sha256": "df45eb6c5d4008b0fcd4173e5b565ca41d93e7d39e149bc2fe1a41cef9674494",
+      "testes": 12
+    },
+    {
+      "arquivo": "test_base_de_pilar_por_formula.py",
+      "sha256": "442a018cea502b5dbb60d0f73eba7e0f6090e83037b5765f860638106ebb5a2b",
+      "testes": 21
+    },
+    {
+      "arquivo": "test_base_de_pilar_revisao.py",
+      "sha256": "b4eda956d20a27949125fb9bbf7f6687265ca3f57e8c9eef44ef7bc78fe22596",
+      "testes": 22
+    },
+    {
+      "arquivo": "test_base_de_pilar_rodada_2611.py",
+      "sha256": "d25c9e2866bb5cd12672a9a285e1a8581b973b73b82d3b725349e2823cbaf9f8",
+      "testes": 8
+    },
+    {
+      "arquivo": "test_base_de_pilar_rotulada_x_e_atrito.py",
+      "sha256": "793e2f0afaebcc220f832a0fa7b5baccf95466ec84421ea2d511bedd350e0fa4",
+      "testes": 12
+    },
+    {
+      "arquivo": "test_bolted_connection.py",
+      "sha256": "db7fff174db7841d0f693a473868ac742aad1dcce05e07b102df8ce8731eabe9",
+      "testes": 15
+    },
+    {
+      "arquivo": "test_cantoneiras_gerdau.py",
+      "sha256": "6be31d3a88bd1c313b4ff7c8b1af5cc11232016b11e06a6f1b013128b45ee907",
+      "testes": 10
+    },
+    {
+      "arquivo": "test_cargas_pelo_modelo.py",
+      "sha256": "456aa3013ff01b1284fd2e6adbb6af0bdd25fc74f8523ddde71f786ec209c1ee",
+      "testes": 14
+    },
+    {
+      "arquivo": "test_casos_de_aceite.py",
+      "sha256": "7efc7594612fe1689e1510c28c6ccf586efaf64a267cb09b7e6e800cc1878df5",
+      "testes": 2
+    },
+    {
+      "arquivo": "test_cena_do_modelo.py",
+      "sha256": "1b2dd6584fe27041895e8d1a9548a6b047cf5d5fc488b92bc59346b56233a3bd",
+      "testes": 10
+    },
+    {
+      "arquivo": "test_centro_instantaneo_parafusos.py",
+      "sha256": "cbcd3ae1b13cd7dca35c592a5a655a81af238191646c226b51edf04b5509b29d",
+      "testes": 14
+    },
+    {
+      "arquivo": "test_column_design.py",
+      "sha256": "1b0132e2b0eda9392f55736ba6a47abaa0ec421863b63a7f52ac079647d874d5",
+      "testes": 29
+    },
+    {
+      "arquivo": "test_combinacoes_nbr8681.py",
+      "sha256": "66f1cdcde78c6ef9aff0209ee246e847beb842c84274bcf5e5ca3d257b570e6a",
+      "testes": 17
+    },
+    {
+      "arquivo": "test_contraventamento_barras.py",
+      "sha256": "c6ef9b6919d0341768e0f78031c29955912510557dd2852e6970a0a650475063",
+      "testes": 12
+    },
+    {
+      "arquivo": "test_degrau_escada.py",
+      "sha256": "ffc3240a00a0a375b54eab17d2b9e0b8cb079872ddcbceab9133730cca257d9a",
+      "testes": 79
+    },
+    {
+      "arquivo": "test_desenho_da_coluna.py",
+      "sha256": "7b9e5b0f8aa421a4a7795d5664e6981020e1025088ab49a8d6f08986923b09b2",
+      "testes": 11
+    },
+    {
+      "arquivo": "test_desenho_da_secao.py",
+      "sha256": "fa6c025091009ebaa082b572f927df18f80e7dd0e7fbd4e5e77226f66be8e640",
+      "testes": 8
+    },
+    {
+      "arquivo": "test_direcao_dos_ventos.py",
+      "sha256": "e1b5e2b7af9c049112f8c4630234521aeefcb1aabea6e21923b128f6fd0fd45c",
+      "testes": 5
+    },
+    {
+      "arquivo": "test_direcoes_da_secao.py",
+      "sha256": "ebd6a6b3a6b1f655ceb7fb3d468106ed1cddf1ca341aa0e86e9d99372bae0984",
+      "testes": 12
+    },
+    {
+      "arquivo": "test_eixo_forte.py",
+      "sha256": "cdc5314ca8ea0b6c4fea353c6579121e6e9e08dc18a0e05f5856919fc473e0df",
+      "testes": 7
+    },
+    {
+      "arquivo": "test_elementos_calculos.py",
+      "sha256": "4f65effd6c84b0ee34cc8c10b0919f0d054fa872973751ce9ab14f7d6d4086c6",
+      "testes": 128
+    },
+    {
+      "arquivo": "test_elementos_estatica.py",
+      "sha256": "603ca451602f45af52cf7f8c712a61be23d773c6bfe08c6150f2b741d073e6db",
+      "testes": 70
+    },
+    {
+      "arquivo": "test_elementos_lingas.py",
+      "sha256": "15f3aff78ae2906e6a9d2008a4e578d0244b820e31a17e517759f6c6b4945fd5",
+      "testes": 11
+    },
+    {
+      "arquivo": "test_elementos_molas.py",
+      "sha256": "b27c2d57952d7f4784d76eb6c6a1f963a3f414255ec2f71e48c1d8fa3de8d709",
+      "testes": 37
+    },
+    {
+      "arquivo": "test_elementos_soldas_impacto.py",
+      "sha256": "aa73e7e4ffcf96df40130658dbc9b6867132eb8ca7d690df3e31a34180d79918",
+      "testes": 15
+    },
+    {
+      "arquivo": "test_equacao_word.py",
+      "sha256": "09747ef24924b0471060321cf5fdeaf91f37205a3cd6fa1ecedfa5762f16eaf0",
+      "testes": 10
+    },
+    {
+      "arquivo": "test_escada_lances.py",
+      "sha256": "dc4e2227789850044efa4dfa36cc675e843e6f87cfc4945cd1e2d2d8312a4ba0",
+      "testes": 7
+    },
+    {
+      "arquivo": "test_esforcos_modelo.py",
+      "sha256": "f0a9c0c38b879485a0007b0e73e3d3eb003663ff9ad395a6e84d8cbeefa8c145",
+      "testes": 32
+    },
+    {
+      "arquivo": "test_espelho_remoto.py",
+      "sha256": "3aab873687ba6b3c079eb3435bc9fc6fa802a669db59783d5cdb6635009642cc",
+      "testes": 4
+    },
+    {
+      "arquivo": "test_exportacao_cargas.py",
+      "sha256": "3078866e5b0e84b0ef82e414b4599be629a916ca6bbf46dd079d2eba7074ad37",
+      "testes": 23
+    },
+    {
+      "arquivo": "test_furo_de_broca.py",
+      "sha256": "dd28ad090a47548e11da821db991ddd533fb6accaab85e706e8f6b637275e1a3",
+      "testes": 7
+    },
+    {
+      "arquivo": "test_gerenciador_solidworks.py",
+      "sha256": "4f21a8f1504f5e297b8754e718a8f8e49a9807438b7f1cf850b142c85d507a62",
+      "testes": 15
+    },
+    {
+      "arquivo": "test_guarda_corpo_do_modelo.py",
+      "sha256": "896bed32e75d879c12a92b06790847886404810f9168a2a5f81713e6ab21f501",
+      "testes": 26
+    },
+    {
+      "arquivo": "test_leitura_dos_numeros.py",
+      "sha256": "095be72ebb177458114caf796e00b1d93f1715fd95a928a0b7bd11ef059b056d",
+      "testes": 7
+    },
+    {
+      "arquivo": "test_ligacao_contorno.py",
+      "sha256": "dbc085648c2204dbe9bbdae00c5d30c5b15d240f8e1eb93174c7bc55491e4535",
+      "testes": 12
+    },
+    {
+      "arquivo": "test_ligacoes_desenho.py",
+      "sha256": "7e558480272ed99459fc89516429b087b965f0bfffa2c6f5ddae8cfbc9c71cd7",
+      "testes": 8
+    },
+    {
+      "arquivo": "test_ligacoes_resumo.py",
+      "sha256": "32bcaa7affb0ec3d6759d62f4f798957120d437e160e2ffdad515fa9d741a03a",
+      "testes": 31
+    },
+    {
+      "arquivo": "test_ligacoes_soldadas.py",
+      "sha256": "5fc0d5f775e649792f596b6410f86c0b0328894af156c02f9e66cab385787675",
+      "testes": 16
+    },
+    {
+      "arquivo": "test_lista_de_material.py",
+      "sha256": "b3b7a06f59923b267523d15ab4f5efaf3ee0992e276cad41ec755f54dc8f623d",
+      "testes": 27
+    },
+    {
+      "arquivo": "test_macros_solidworks.py",
+      "sha256": "162e49aa59f143d116842627f2ac48286751f78c4509982b8fd5a6b534ff3ad2",
+      "testes": 2
+    },
+    {
+      "arquivo": "test_memorial_ligacao_parafusada.py",
+      "sha256": "ee1bc0cdb60a47b613255b08ec75955b81dd528cc52b97f6e05a7f124d2b8b20",
+      "testes": 21
+    },
+    {
+      "arquivo": "test_memorial_verificacoes.py",
+      "sha256": "cbf162faf84816aa4847721646fdeda9d0a7242d54058f3f0806cbda8cea73b2",
+      "testes": 12
+    },
+    {
+      "arquivo": "test_module_sequencing.py",
+      "sha256": "84e42cdcf11616daddc91f80ec46158b8d9605e88b6e36d94cce8a00ea7fd320",
+      "testes": 4
+    },
+    {
+      "arquivo": "test_montador_fluidos.py",
+      "sha256": "ba0639d96aaabe0675ce94ec1fdcceda27f99812a75425584882c26a01fb2f77",
+      "testes": 33
+    },
+    {
+      "arquivo": "test_montador_fuso.py",
+      "sha256": "fbd82b1429c0a7990cb6b2e08f0c25f53db1307068a4f93f83ddf9fb3d3d067c",
+      "testes": 6
+    },
+    {
+      "arquivo": "test_montador_historico.py",
+      "sha256": "a92483766495f7638f3e7fb7eb4dfb08d8a3de47e44bfea90ebf220b92e32d6d",
+      "testes": 12
+    },
+    {
+      "arquivo": "test_montador_nucleo.py",
+      "sha256": "54a0d62d8f485c4579a621cad6b86ffa6228cab4e93e7c043da86a69c6937049",
+      "testes": 26
+    },
+    {
+      "arquivo": "test_nucleo_esforcos_ponta_a_ponta.py",
+      "sha256": "acbb8f981ead15f4be893e263d3d1a14f41ce964eded50a364dce5060b197e13",
+      "testes": 26
+    },
+    {
+      "arquivo": "test_parafusos_tracao_e_furos.py",
+      "sha256": "00c26fd9aefffcbfac5e934ad59a3a801d741cc98be3974d8e92f91e95cb9e5e",
+      "testes": 28
+    },
+    {
+      "arquivo": "test_pdf_fonts.py",
+      "sha256": "2e984c1c95722b7dead0c6ae39527e2fbdc424a4da95f0f3a10930acc11f7338",
+      "testes": 2
+    },
+    {
+      "arquivo": "test_perfis_compostos.py",
+      "sha256": "f685a618c15c8a21e92e5bb9565f75fd90db79198e594c8d9fb838615ad4da46",
+      "testes": 43
+    },
+    {
+      "arquivo": "test_plano_de_cargas.py",
+      "sha256": "9ceefe0773c87433cff11582aca3d6c9e7c1b7b7f85cc27c6c41888f1c2e61a1",
+      "testes": 13
+    },
+    {
+      "arquivo": "test_portico_figuras.py",
+      "sha256": "fdfc57f07cd90cbcd05fca48bb4403938fb8d62d975fa2b1cd1a53448283d56e",
+      "testes": 9
+    },
+    {
+      "arquivo": "test_portico_plano.py",
+      "sha256": "98ec696dcf267018af0d720609a94fc62a86ad1be9dd7acbc7a1e995c15e5a13",
+      "testes": 14
+    },
+    {
+      "arquivo": "test_project_store.py",
+      "sha256": "5efade81ea71b4575110d89bc317b48dd738d14d3d3287c6af4fac60d0f593ea",
+      "testes": 15
+    },
+    {
+      "arquivo": "test_project_store_espelho.py",
+      "sha256": "1cccbcdc09eb8ebd88c1b8ffb042465781c65fce2700e95f94378aae3d92ccf8",
+      "testes": 3
+    },
+    {
+      "arquivo": "test_quadro_fundacoes.py",
+      "sha256": "a97dcec6338f7192bae4dbb4679b0ccd3c416d0f0023caf9495e5f212c13bb20",
+      "testes": 16
+    },
+    {
+      "arquivo": "test_sensores_recomendados.py",
+      "sha256": "2f811a7d5430fcd25b71b6f2914529897350c9cba700d08eb12d40b3a04586a1",
+      "testes": 14
+    },
+    {
+      "arquivo": "test_soldas.py",
+      "sha256": "606f886839cc6bc07ac9295279b57868ccb29f8853ebffdc1991a755f9ece5e3",
+      "testes": 14
+    },
+    {
+      "arquivo": "test_torcao_barras.py",
+      "sha256": "5cc0d6d4ab99158bb2d89145ea9e35645b8cb3d45b9b4c35e3d33cf9012912c5",
+      "testes": 15
+    },
+    {
+      "arquivo": "test_travamentos.py",
+      "sha256": "04ce357606cfeb604520bf595067baaff2bd5ee38fbbe21ebafd98fa78258339",
+      "testes": 12
+    },
+    {
+      "arquivo": "test_vento_estrutura_aberta.py",
+      "sha256": "0d0b301f370e120e30a28d7a7e23d1a9290f11037a45dbc6b97e04af4e31d08a",
+      "testes": 14
+    },
+    {
+      "arquivo": "test_vento_nbr6123.py",
+      "sha256": "3eccdb50c5122a13d9924ee20b4f627825616c1cf24c7551419bd3b6209ebabd",
+      "testes": 18
+    },
+    {
+      "arquivo": "test_verificacao_barras.py",
+      "sha256": "44e87e73ab4953fa54595f02dd59a4fc46f981b02805e585e88934aeb4d4f92f",
+      "testes": 9
+    }
+  ],
+  "derivados": [
+    {
+      "arquivo": "apoio_paginas.py",
+      "sha256_original": "b042fb84c18fc211187afe068fd8ce71d31e8ff8f03198f2760efc35f312ef86",
+      "testes_mantidos": 0,
+      "testes_removidos": []
+    },
+    {
+      "arquivo": "test_analise_com_esboco.py",
+      "sha256_original": "34f1f70b8cf972087927c1161069a28248d9f20a3882a1a7a2088c6668d1e66e",
+      "testes_mantidos": 4,
+      "testes_removidos": [
+        {
+          "teste": "test_medida_pegada_no_desenho_vai_ao_campo_e_cancelar_nao_muda_nada",
+          "motivo": "usa _estado"
+        },
+        {
+          "teste": "test_tela_liga_acha_e_usa_o_valor_no_esboco",
+          "motivo": "usa _estado"
+        },
+        {
+          "teste": "test_pagina_com_esboco_de_fundo_mostra_as_letras_e_a_ligacao",
+          "motivo": "usa APP, AppTest"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_analise_desenho.py",
+      "sha256_original": "b617ee6d57902732f66f0aab64d1a2bdf04a46cdcb8e0bcbec9887c7aa174005",
+      "testes_mantidos": 10,
+      "testes_removidos": [
+        {
+          "teste": "test_prancheta_cria_move_e_apaga_marcas",
+          "motivo": "usa _estado"
+        },
+        {
+          "teste": "test_abrir_no_montador_leva_o_modelo_e_os_numeros",
+          "motivo": "usa _estado"
+        },
+        {
+          "teste": "test_pagina_abre_e_mostra_a_marca_com_o_resultado",
+          "motivo": "usa APP, AppTest"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_apoios_do_modelo.py",
+      "sha256_original": "aad0eb85425ca685423d8baddc25491ccd9b0ed3c1f8da4a3a8deb6f891cf421",
+      "testes_mantidos": 10,
+      "testes_removidos": [
+        {
+          "teste": "test_quadro_por_apoio_na_pagina",
+          "motivo": "usa banco_com_projeto"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_armazenamento.py",
+      "sha256_original": "a51751d9fa1f8ae600057541c427d2b185dbfdc7abbbe5a8f43a971b6bb4d2be",
+      "testes_mantidos": 5,
+      "testes_removidos": [
+        {
+          "teste": "TestTela",
+          "motivo": "usa AppTest, _aviso, _lateral"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_base_de_pilar_casos_e_soldas.py",
+      "sha256_original": "8e916ca131e487fb55fb046d5bf799eb4f3bf70ecc9e4a6f7f98dc6110f7e94d",
+      "testes_mantidos": 26,
+      "testes_removidos": [
+        {
+          "teste": "test_combinacoes_dos_pilares_do_modelo",
+          "motivo": "usa pbp"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_base_de_pilar_perfil_u.py",
+      "sha256_original": "e4681e5e52c9b689d798187f8ca4ed119cfb84a3db8e19c46d9a585eb2a8cabf",
+      "testes_mantidos": 12,
+      "testes_removidos": [
+        {
+          "teste": "test_pagina_com_pilar_u",
+          "motivo": "usa APP, AppTest, PAGINA"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_base_de_pilar_validacao.py",
+      "sha256_original": "f3f3d8a910a3ba9fdc4e16236e261d6854d4cd22386c7af409b1fbb752162553",
+      "testes_mantidos": 26,
+      "testes_removidos": [
+        {
+          "teste": "test_importacao_preserva_sinais_e_torcao_nos_dois_eixos_fortes",
+          "motivo": "usa modelo"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_base_tecnica.py",
+      "sha256_original": "ddf60c00d4791e01315384e2ea025f6e0df3258580ce5cdde0507745c5321f99",
+      "testes_mantidos": 8,
+      "testes_removidos": [
+        {
+          "teste": "test_base_anglo_traz_o_vento_e_a_sobrecarga_do_criterio",
+          "motivo": "usa bt"
+        },
+        {
+          "teste": "test_base_sem_cliente_usa_o_grupo_da_norma",
+          "motivo": "usa bt"
+        },
+        {
+          "teste": "test_validar_aponta_o_campo_errado",
+          "motivo": "usa bt"
+        },
+        {
+          "teste": "test_validar_vento_fora_da_faixa",
+          "motivo": "usa bt"
+        },
+        {
+          "teste": "test_ida_e_volta_pelo_documento_do_projeto",
+          "motivo": "usa bt"
+        },
+        {
+          "teste": "test_documento_antigo_sem_campos_novos_ainda_le",
+          "motivo": "usa bt"
+        },
+        {
+          "teste": "test_limite_do_topo",
+          "motivo": "usa bt"
+        },
+        {
+          "teste": "test_sem_base_o_limite_e_o_da_nbr",
+          "motivo": "usa bt"
+        },
+        {
+          "teste": "test_avisos_da_base_anglo",
+          "motivo": "usa bt"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_beam_charts.py",
+      "sha256_original": "dc39feae47bc527794f0a84b6036c547b70ada18b3372338350aea62e0943a9c",
+      "testes_mantidos": 3,
+      "testes_removidos": [
+        {
+          "teste": "test_series_do_resultado_traz_cortante_momento_e_flecha_biapoiada",
+          "motivo": "usa viga_padrao"
+        },
+        {
+          "teste": "test_series_do_resultado_inclui_normal_quando_ha_carga_axial",
+          "motivo": "usa viga_padrao"
+        },
+        {
+          "teste": "test_series_do_resultado_inclui_torque_quando_ha_torcao",
+          "motivo": "usa viga_padrao"
+        },
+        {
+          "teste": "test_serie_de_cortante_usa_kn_e_escala_correta",
+          "motivo": "usa viga_padrao"
+        },
+        {
+          "teste": "test_series_da_envoltoria_traz_faixas_de_cortante_momento_e_flecha",
+          "motivo": "usa viga_de_tres_casos"
+        },
+        {
+          "teste": "test_imagens_do_resultado_sem_envoltoria_gera_uma_imagem_por_serie",
+          "motivo": "usa viga_padrao"
+        },
+        {
+          "teste": "test_imagens_do_resultado_com_envoltoria_soma_as_series",
+          "motivo": "usa viga_de_tres_casos"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_bolted_help.py",
+      "sha256_original": "2c93193d7cd7b23dc4a6924d6d0394d916fbd5a6bc948ff5a081cb4fbbed00c9",
+      "testes_mantidos": 2,
+      "testes_removidos": [
+        {
+          "teste": "test_todo_campo_usa_um_texto_que_existe",
+          "motivo": "usa AJUDA, _chaves_usadas"
+        },
+        {
+          "teste": "test_nenhum_texto_de_ajuda_fica_sem_uso",
+          "motivo": "usa AJUDA, _chaves_usadas"
+        },
+        {
+          "teste": "test_textos_de_ajuda_sao_curtos_e_sem_marcas_de_rascunho",
+          "motivo": "usa AJUDA"
+        },
+        {
+          "teste": "test_dicas_para_quem_nao_conhece_o_termo_explicam_o_termo",
+          "motivo": "usa AJUDA"
+        },
+        {
+          "teste": "test_nenhum_arquivo_do_programa_volta_a_falar_em_valor_normativo",
+          "motivo": "lê arquivo do repositório antigo fora do núcleo copiado"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_bolted_joint_check.py",
+      "sha256_original": "96266b4555d1e8fb9e66c63b8dbff89a3613c474ed31650680c7fddb324b83c3",
+      "testes_mantidos": 37,
+      "testes_removidos": [
+        {
+          "teste": "test_memorial_word_e_pdf_imprimem_a_tabela_de_verificacoes",
+          "motivo": "importa tests.test_project_validation._projeto_documentado"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_calor_no_tempo.py",
+      "sha256_original": "af9fe134cb617723e912ff0f28e2d1a359117139b3769479a43f1e0379986a56",
+      "testes_mantidos": 1,
+      "testes_removidos": [
+        {
+          "teste": "test_raizes_batem_com_a_tabela_do_cengel",
+          "motivo": "usa ct"
+        },
+        {
+          "teste": "test_conta_bate_com_a_solucao_exata_em_serie",
+          "motivo": "usa ACO, AR, ct"
+        },
+        {
+          "teste": "test_parede_com_uma_face_isolada_e_meia_parede_simetrica",
+          "motivo": "usa ACO, AR, ct"
+        },
+        {
+          "teste": "test_temperatura_fixa_nas_duas_faces",
+          "motivo": "usa ACO, ct"
+        },
+        {
+          "teste": "test_regime_permanente_de_duas_conveccoes_e_resistencias_em_serie",
+          "motivo": "usa ct"
+        },
+        {
+          "teste": "test_fluxo_com_a_outra_face_isolada_sobe_sem_parar_e_conserva_energia",
+          "motivo": "usa ACO, ct"
+        },
+        {
+          "teste": "test_peca_que_esquenta_por_igual_segue_a_capacitancia_concentrada",
+          "motivo": "usa ct"
+        },
+        {
+          "teste": "test_tempo_para_um_ponto_chegar",
+          "motivo": "usa ACO, ct"
+        },
+        {
+          "teste": "test_dados_ruins_dao_mensagem",
+          "motivo": "usa AR, ct"
+        },
+        {
+          "teste": "test_grade_guarda_a_area_e_o_contorno_de_verdade",
+          "motivo": "usa cs"
+        },
+        {
+          "teste": "test_retangulo_e_o_produto_das_duas_paredes",
+          "motivo": "usa ACO, cs, ct"
+        },
+        {
+          "teste": "test_circulo_fino_de_cobre_segue_a_capacitancia_concentrada",
+          "motivo": "usa cs, ct"
+        },
+        {
+          "teste": "test_tubo_em_regime_permanente_e_resistencias_em_serie",
+          "motivo": "usa cs, ct"
+        },
+        {
+          "teste": "test_cena_da_peca_leva_os_canais_e_os_graficos",
+          "motivo": "usa ACO, AR, cc"
+        },
+        {
+          "teste": "test_registro_da_peca_e_valido_e_tem_as_figuras",
+          "motivo": "usa ACO, AR, cc"
+        },
+        {
+          "teste": "test_registro_da_secao_tem_os_mapas",
+          "motivo": "usa ACO, cc, cs"
+        },
+        {
+          "teste": "test_toda_ajuda_e_usada_e_termina_com_ponto",
+          "motivo": "usa AJUDA, PAGINA"
+        },
+        {
+          "teste": "test_pagina_calcula_e_todo_campo_tem_ajuda",
+          "motivo": "usa TIPOS_COM_AJUDA, _abrir, _ajuda"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_cena_3d.py",
+      "sha256_original": "650ac2fdc6926440a6b9c789db2bf5f65980ffa482471a704e41c911469364f8",
+      "testes_mantidos": 12,
+      "testes_removidos": [
+        {
+          "teste": "test_svg_e_png_saem_em_todas_as_vistas",
+          "motivo": "usa svg_da_cena"
+        },
+        {
+          "teste": "test_cena_aleatoria_nunca_derruba",
+          "motivo": "usa svg_da_cena"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_cena_escada.py",
+      "sha256_original": "7fb2b29b2253cc3d8b4daaf9135cfd9dabb121af9cee323c50e5dc946e833427",
+      "testes_mantidos": 11,
+      "testes_removidos": [
+        {
+          "teste": "test_registro_e_memorial_desenham_a_escada_no_modo_escolhido",
+          "motivo": "usa gerar_pdf_degrau, reg"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_column_buckling.py",
+      "sha256_original": "fe9bf8028d1ba08a63a87ac0a70f9746981e0226b0bb0b2941b3fa0ee97a5e29",
+      "testes_mantidos": 18,
+      "testes_removidos": [
+        {
+          "teste": "TestTabelaERegistro",
+          "motivo": "importa tests.test_project_validation._projeto_documentado"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_colunas_do_modelo.py",
+      "sha256_original": "80b3eca52289b4dbce4ca8084bf2ea61e1d7143773c9f89e390bec38a2bdc571",
+      "testes_mantidos": 2,
+      "testes_removidos": [
+        {
+          "teste": "test_viga_no_meio_trava_so_o_eixo_da_direcao_dela",
+          "motivo": "usa cdm, ler"
+        },
+        {
+          "teste": "test_pilar_desenhado_de_cima_para_baixo_mede_da_base",
+          "motivo": "usa ler"
+        },
+        {
+          "teste": "test_vigas_juntas_no_mesmo_no_viram_um_travamento",
+          "motivo": "usa ler"
+        },
+        {
+          "teste": "test_base_engastada_no_apoio_e_poste_sobre_viga",
+          "motivo": "usa ler"
+        },
+        {
+          "teste": "test_topo_solto_e_balanco_e_resto_de_esqueleto_nao_e",
+          "motivo": "usa cdm, ler"
+        },
+        {
+          "teste": "test_os_quatro_pilares_do_portico",
+          "motivo": "usa cdm"
+        },
+        {
+          "teste": "test_sem_travamento_e_a_mesma_conta_das_barras_do_modelo",
+          "motivo": "usa cdm"
+        },
+        {
+          "teste": "test_base_engastada_diminui_o_aproveitamento",
+          "motivo": "usa cdm"
+        },
+        {
+          "teste": "test_sem_orientacao_testa_as_duas_posicoes",
+          "motivo": "usa cdm"
+        },
+        {
+          "teste": "test_pilar_sem_perfil_e_sem_esqueleto_fica_pendente",
+          "motivo": "usa cdm"
+        },
+        {
+          "teste": "test_tabela_csv_e_registro",
+          "motivo": "usa cdm"
+        },
+        {
+          "teste": "test_pilar_sem_desenho_registra_sem_a_figura",
+          "motivo": "usa cdm"
+        },
+        {
+          "teste": "test_toda_ajuda_e_usada_e_termina_com_ponto",
+          "motivo": "usa AJUDA, PAGINA"
+        },
+        {
+          "teste": "test_pagina_sem_modelo_aponta_para_esforcos_do_modelo",
+          "motivo": "usa abrir, banco_com_projeto"
+        },
+        {
+          "teste": "test_pagina_com_o_portico",
+          "motivo": "usa TIPOS_COM_AJUDA, _ajuda, _rotulo"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_conferencia_das_cargas.py",
+      "sha256_original": "f139bf0765f5f83671a0494c0e7aad3339b8df91126ec9953c718ee40fec8839",
+      "testes_mantidos": 3,
+      "testes_removidos": [
+        {
+          "teste": "test_quantas_vezes_cada_forca_entrou",
+          "motivo": "usa ca"
+        },
+        {
+          "teste": "test_o_gerenciador_explica_cada_caso",
+          "motivo": "usa ca"
+        },
+        {
+          "teste": "test_gerenciador_gravado_no_projeto_ida_e_volta",
+          "motivo": "usa ca"
+        },
+        {
+          "teste": "test_caso_t_menos_do_gerenciador_e_o_t_menos_do_plano",
+          "motivo": "usa ca"
+        },
+        {
+          "teste": "test_setas_do_vento_mostram_plano_e_estudo",
+          "motivo": "usa sv"
+        },
+        {
+          "teste": "test_vento_na_altura_do_plano",
+          "motivo": "usa cc"
+        },
+        {
+          "teste": "test_vento_aplicado_so_no_topo_quando_o_plano_distribui_na_altura",
+          "motivo": "usa cc"
+        },
+        {
+          "teste": "test_carga_vertical_no_centro_do_plano",
+          "motivo": "usa cc"
+        },
+        {
+          "teste": "test_sem_posicao_dos_pes_ou_carga_fora_das_barras_fica_de_fora",
+          "motivo": "usa cc"
+        },
+        {
+          "teste": "test_pagina_mostra_onde_e_como_as_cargas_entraram",
+          "motivo": "usa AppTest, banco_com_projeto, ca"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_conferir_normas.py",
+      "sha256_original": "821aebbd898e2b117b97446227333c4ab2b4c236fb01ef7453f56f72d564cb9b",
+      "testes_mantidos": 12,
+      "testes_removidos": [
+        {
+          "teste": "test_avisos_fixos_travam_desenhos_anglo_e_carga_nbr6120",
+          "motivo": "usa dr"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_contraventamento_2_cantoneiras.py",
+      "sha256_original": "f91c75e97ae1362988d24bf9002052a33da7e2419aa0575a9b2fc6cce0402685",
+      "testes_mantidos": 20,
+      "testes_removidos": [
+        {
+          "teste": "test_o_esqueleto_continua_lendo_cantoneira_como_simples",
+          "motivo": "usa ce"
+        },
+        {
+          "teste": "test_a_estrutura_inteira_calcula_com_2_cantoneiras",
+          "motivo": "usa _entrada, cp"
+        },
+        {
+          "teste": "test_2_cantoneiras_enrijecem_o_contraventamento",
+          "motivo": "usa _entrada, cp"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_cotas_no_desenho.py",
+      "sha256_original": "83b5f7b003968cbb85df6f5e055d7eededdd4fd345affe1d0bd138a35b65cbff",
+      "testes_mantidos": 8,
+      "testes_removidos": [
+        {
+          "teste": "test_toda_letra_existe_no_desenho_e_todo_campo_existe",
+          "motivo": "usa ui"
+        },
+        {
+          "teste": "test_exemplo_mostra_o_valor_no_desenho",
+          "motivo": "usa ui"
+        },
+        {
+          "teste": "test_letra_que_e_resultado_fica_como_esta",
+          "motivo": "usa ui"
+        },
+        {
+          "teste": "test_desenho_ganha_folga_para_o_texto_mais_longo",
+          "motivo": "usa ui"
+        },
+        {
+          "teste": "test_rotulo_duplo_vira_duas_medidas",
+          "motivo": "usa ui"
+        },
+        {
+          "teste": "test_editar_medida_grava_no_campo",
+          "motivo": "usa _cota, _editar, ui"
+        },
+        {
+          "teste": "test_valor_fora_da_faixa_avisa_e_nao_grava",
+          "motivo": "usa _cota, _editar, ui"
+        },
+        {
+          "teste": "test_editar_celula_troca_a_linha_e_reinicia_a_tabela",
+          "motivo": "usa _cota, _editar, ui"
+        },
+        {
+          "teste": "test_editar_guarda_para_desfazer_e_desfazer_volta_o_valor",
+          "motivo": "usa _cota, _editar, ui"
+        },
+        {
+          "teste": "test_desfazer_vale_para_celula_de_tabela",
+          "motivo": "usa _cota, _editar, ui"
+        },
+        {
+          "teste": "test_voltar_ao_exemplo_limpa_o_caso",
+          "motivo": "usa ui"
+        },
+        {
+          "teste": "test_medida_do_desenho_vai_para_a_lista_recolhida",
+          "motivo": "usa _abrir, _lista, ui"
+        },
+        {
+          "teste": "test_valor_gravado_pelo_desenho_muda_o_resultado",
+          "motivo": "usa _abrir, ui"
+        },
+        {
+          "teste": "test_botao_volta_ao_exemplo_na_tela",
+          "motivo": "usa _abrir, ui"
+        },
+        {
+          "teste": "test_caso_com_campo_dependente_abre_com_a_lista",
+          "motivo": "usa _abrir, _lista, ui"
+        },
+        {
+          "teste": "test_tabela_de_verificacoes_nao_mostra_none",
+          "motivo": "usa _abrir"
+        },
+        {
+          "teste": "test_celula_da_tabela",
+          "motivo": "usa ui"
+        },
+        {
+          "teste": "test_tela_mostra_o_antes_e_o_depois_e_o_botao_de_desfazer",
+          "motivo": "usa _abrir, ui"
+        },
+        {
+          "teste": "test_casos_de_familias_diferentes_abrem",
+          "motivo": "usa _abrir"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_criterio_anglo_verificacoes.py",
+      "sha256_original": "f415c9141faeed8ac26a0218422040f106c5360c345f1fb8a8625307215e4fd1",
+      "testes_mantidos": 4,
+      "testes_removidos": [
+        {
+          "teste": "test_limite_do_topo_vem_do_tipo_de_estrutura",
+          "motivo": "usa cp"
+        },
+        {
+          "teste": "test_tipo_de_estrutura_desconhecido_e_erro",
+          "motivo": "usa cp"
+        },
+        {
+          "teste": "test_registro_do_contraventamento_cita_o_criterio_e_o_limite",
+          "motivo": "usa bt, cp"
+        },
+        {
+          "teste": "test_ligacao_sem_o_criterio_nao_muda",
+          "motivo": "usa exemplo_5_1, lig"
+        },
+        {
+          "teste": "test_ligacao_com_o_criterio_ganha_as_exigencias",
+          "motivo": "usa exemplo_5_1, lig, reg"
+        },
+        {
+          "teste": "test_ligacao_fora_do_criterio",
+          "motivo": "usa exemplo_5_1, lig"
+        },
+        {
+          "teste": "test_um_parafuso_so_reprova_pelo_criterio",
+          "motivo": "usa exemplo_5_1, lig"
+        },
+        {
+          "teste": "test_caso_3_nao_tem_solda_na_coluna",
+          "motivo": "usa exemplo_5_1, lig"
+        },
+        {
+          "teste": "test_dimensionamento_respeita_o_filete_da_tabela_6",
+          "motivo": "usa dm, exemplo_5_1"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_desenhos_dos_modulos.py",
+      "sha256_original": "298a0519c50dd88a1df9fd5012c5618f153ae10ff7f7f7b6e1f98c594d51defe",
+      "testes_mantidos": 9,
+      "testes_removidos": [
+        {
+          "teste": "test_planta_das_reacoes",
+          "motivo": "usa dr"
+        },
+        {
+          "teste": "test_sem_posicao_dos_pes_nao_ha_planta",
+          "motivo": "usa dr"
+        },
+        {
+          "teste": "test_casos_diferentes_dao_plantas_diferentes",
+          "motivo": "usa dr"
+        },
+        {
+          "teste": "test_quadro_de_massa",
+          "motivo": "usa dl"
+        },
+        {
+          "teste": "test_lista_vazia_nao_tem_quadro",
+          "motivo": "usa dl"
+        },
+        {
+          "teste": "test_mais_de_doze_linhas_viram_outros",
+          "motivo": "usa dl"
+        },
+        {
+          "teste": "test_passo_da_grade",
+          "motivo": "usa dl"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_diagnostico_do_modelo.py",
+      "sha256_original": "5330ff36eabc21832f8e1d647460504f874b21a1c132e0616afd70332499f9ae",
+      "testes_mantidos": 14,
+      "testes_removidos": [
+        {
+          "teste": "test_painel_na_pagina_trata_sozinho_os_ventos_com_o_nome_trocado",
+          "motivo": "usa banco_com_projeto"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_elementos_catalogo.py",
+      "sha256_original": "1e8febb1ff92f4d465f751479b00eb706e232da4e8d928400b210bb8d7450179",
+      "testes_mantidos": 15,
+      "testes_removidos": [
+        {
+          "teste": "test_os_modelos_antigos_continuam_abrindo_pelo_mesmo_rotulo",
+          "motivo": "usa modelos_de_secao"
+        },
+        {
+          "teste": "test_todo_caso_tem_texto_e_croqui",
+          "motivo": "usa CROQUIS, modelos_de_secao"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_elementos_pinos.py",
+      "sha256_original": "b1a29ea5dce8df81ac24f68e1228a9795379c6a47a21f9dad32baa75c154599d",
+      "testes_mantidos": 41,
+      "testes_removidos": [
+        {
+          "teste": "test_croqui_desenha_uma_chapa_para_cada_plano_a_mais",
+          "motivo": "usa croqui_do_pino"
+        },
+        {
+          "teste": "test_croqui_do_parafuso_tem_cabeca_e_porca",
+          "motivo": "usa croqui_do_pino"
+        },
+        {
+          "teste": "test_corte_simples_nao_desenha_chapa_de_dentro",
+          "motivo": "usa croqui_do_pino"
+        },
+        {
+          "teste": "test_tela_entrega_o_desenho_dos_valores",
+          "motivo": "usa ui"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_envio_ao_plano.py",
+      "sha256_original": "fd2e739c284cf94ecad68b54b416fff67b0cbb19539ceef50c06aa273df77647",
+      "testes_mantidos": 1,
+      "testes_removidos": [
+        {
+          "teste": "test_comparar_explica_a_troca_do_nome_do_corpo_pelo_da_barra",
+          "motivo": "usa pm"
+        },
+        {
+          "teste": "test_resumo_do_envio",
+          "motivo": "usa pm"
+        },
+        {
+          "teste": "test_campos_sem_a_temperatura",
+          "motivo": "usa pm"
+        },
+        {
+          "teste": "test_envio_confirma_na_tela_e_aponta_o_plano",
+          "motivo": "usa ESQUELETO, _com_o_piso_6x3, abrir"
+        },
+        {
+          "teste": "test_remover_temperatura_no_plano_desliga_a_do_esqueleto",
+          "motivo": "usa ESQUELETO, PLANO, _com_o_piso_6x3"
+        },
+        {
+          "teste": "test_editar_no_plano_mantem_o_trecho",
+          "motivo": "usa PLANO, abrir, banco_com_projeto"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_equilibrio_peca.py",
+      "sha256_original": "df3890e7dbe9f1f3c6d667666bf525adb429ab0e32309ba5102e5fa4920ffdb7",
+      "testes_mantidos": 41,
+      "testes_removidos": [
+        {
+          "teste": "test_atalho_antigo_do_calculo_de_pecas_leva_para_vigas_e_eixos",
+          "motivo": "usa APP, AppTest"
+        },
+        {
+          "teste": "test_viga_reta_continua_sendo_o_que_abre_primeiro",
+          "motivo": "usa APP, AppTest"
+        },
+        {
+          "teste": "test_tela_abre_com_o_modelo_e_mostra_a_resposta",
+          "motivo": "usa _abrir_tela"
+        },
+        {
+          "teste": "test_trocar_o_modelo_na_tela_troca_unidade_e_dados",
+          "motivo": "usa _abrir_tela"
+        },
+        {
+          "teste": "test_trocar_a_unidade_na_tela_converte_o_desenho",
+          "motivo": "usa _abrir_tela"
+        },
+        {
+          "teste": "test_sair_para_outro_caso_e_voltar_nao_troca_a_unidade",
+          "motivo": "usa _abrir_tela"
+        },
+        {
+          "teste": "test_unidade_trocada_continua_valendo_na_volta",
+          "motivo": "usa _abrir_tela"
+        },
+        {
+          "teste": "test_limpar_avisa_o_que_falta_sem_quebrar",
+          "motivo": "usa _abrir_tela"
+        },
+        {
+          "teste": "test_todo_campo_da_tela_tem_ajuda",
+          "motivo": "usa _abrir_tela"
+        },
+        {
+          "teste": "test_edicao_na_tabela_vale_sobre_a_base_e_da_nome",
+          "motivo": "usa _estado"
+        },
+        {
+          "teste": "test_edicao_ruim_na_tabela_avisa_e_nao_mexe_no_desenho",
+          "motivo": "usa _estado"
+        },
+        {
+          "teste": "test_gesto_na_prancheta_entra_e_troca_a_base_das_tabelas",
+          "motivo": "usa _estado"
+        },
+        {
+          "teste": "test_gesto_incompleto_nao_derruba",
+          "motivo": "usa _estado"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_esboco.py",
+      "sha256_original": "db0bf64005c5a1b248b433d48af2afb041a8d8ba95a00d4351be161fd61e8492",
+      "testes_mantidos": 19,
+      "testes_removidos": [
+        {
+          "teste": "test_solver_do_navegador_da_os_mesmos_numeros",
+          "motivo": "usa NODE, _node"
+        },
+        {
+          "teste": "test_conta_do_navegador_da_o_mesmo_numero",
+          "motivo": "usa NODE, PASTA_JS"
+        },
+        {
+          "teste": "test_arrastar_mexe_so_o_que_esta_livre",
+          "motivo": "usa NODE, PASTA_JS"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_esboco_edicao.py",
+      "sha256_original": "5a26787c69a1f854226e96964dfd9d4c138171407fadfb27be09c0de8b5a328a",
+      "testes_mantidos": 6,
+      "testes_removidos": [
+        {
+          "teste": "test_aparar_os_dois_lados_junta_contornos_que_se_cruzam",
+          "motivo": "usa _node, precisa_do_node"
+        },
+        {
+          "teste": "test_aparar_o_circulo_vira_arco",
+          "motivo": "usa _node, precisa_do_node"
+        },
+        {
+          "teste": "test_filete_com_letra_segue_o_raio",
+          "motivo": "usa _node, precisa_do_node"
+        },
+        {
+          "teste": "test_filete_que_nao_cabe_diz_o_motivo",
+          "motivo": "usa _node, precisa_do_node"
+        },
+        {
+          "teste": "test_chanfro_guarda_o_canto_para_as_cotas",
+          "motivo": "usa _node, precisa_do_node"
+        },
+        {
+          "teste": "test_deslocar_uma_fila_de_linhas_com_a_espessura_em_letra",
+          "motivo": "usa _node, precisa_do_node"
+        },
+        {
+          "teste": "test_espelho_vivo_e_padroes",
+          "motivo": "usa _node, precisa_do_node"
+        },
+        {
+          "teste": "test_rasgo_sai_com_tangentes_raios_iguais_e_area_certa",
+          "motivo": "usa _node, precisa_do_node"
+        },
+        {
+          "teste": "test_filete_tambem_prende_a_ponta_da_tangente",
+          "motivo": "usa _node, precisa_do_node"
+        },
+        {
+          "teste": "test_poligono_regular_de_seis_lados",
+          "motivo": "usa _node, precisa_do_node"
+        },
+        {
+          "teste": "test_unir_dois_retangulos_que_se_cruzam_vira_um_t",
+          "motivo": "usa _node, precisa_do_node"
+        },
+        {
+          "teste": "test_unir_com_os_nomes_da_prancheta_nao_troca_as_restricoes",
+          "motivo": "usa _node, precisa_do_node"
+        },
+        {
+          "teste": "test_unir_encostados_tira_a_borda_comum_e_guarda_o_furo",
+          "motivo": "usa _node, precisa_do_node"
+        },
+        {
+          "teste": "test_unir_com_circulo_e_recusar_o_que_nao_encosta",
+          "motivo": "usa _node, precisa_do_node"
+        },
+        {
+          "teste": "test_colar_e_girar_a_copia_guardam_a_forma",
+          "motivo": "usa _node, precisa_do_node"
+        },
+        {
+          "teste": "test_painel_de_teste_na_pagina",
+          "motivo": "usa APP, AppTest"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_esboco_uniao_dxf.py",
+      "sha256_original": "23e29a1dbe78b7bd6218ff11778ae9763b74671e3c04013f7b1a108e9b40d132",
+      "testes_mantidos": 9,
+      "testes_removidos": [
+        {
+          "teste": "test_pagina_importa_o_dxf_com_as_camadas_escolhidas",
+          "motivo": "usa _estado"
+        },
+        {
+          "teste": "test_pagina_recusa_dwg_com_o_caminho_para_o_dxf",
+          "motivo": "usa _estado"
+        },
+        {
+          "teste": "test_secao_antiga_abre_como_esboco_de_um_contorno",
+          "motivo": "usa _estado"
+        },
+        {
+          "teste": "test_perfil_do_catalogo_entra_encostado_e_pede_unir",
+          "motivo": "usa _estado"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_esqueletos_reais.py",
+      "sha256_original": "688dd9f08ff0f2c2e7a05f3674b94f07289a317e77e29c9dd7072631b693095f",
+      "testes_mantidos": 6,
+      "testes_removidos": [
+        {
+          "teste": "test_estrutura_bruta_dois_pisos_sem_aviso_dos_aneis_de_travamento",
+          "motivo": "usa _fecha, _ler, pm"
+        },
+        {
+          "teste": "test_esquematico_pelos_nomes_piso_patamar_e_dois_lances",
+          "motivo": "usa _fecha, _ler, _tipos"
+        },
+        {
+          "teste": "test_simulador_sem_nomes_acha_os_lances_pelas_longarinas_e_o_patamar",
+          "motivo": "usa _fecha, _ler, pm"
+        },
+        {
+          "teste": "test_es_v2_sem_aviso_do_quadro_da_base_e_carga_no_trecho",
+          "motivo": "usa _fecha, _ler, _tipos"
+        },
+        {
+          "teste": "test_maos_francesas_paralelas_nao_viram_lance",
+          "motivo": "usa pm"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_estudo_da_medida.py",
+      "sha256_original": "a63a875aa68d9dbf9ac531a4a635959dd6aedfa5751571deb88ece235d67b2d0",
+      "testes_mantidos": 47,
+      "testes_removidos": [
+        {
+          "teste": "test_series_batem_com_as_tabelas_que_ja_existem_no_programa",
+          "motivo": "usa ESPESSURAS_MM"
+        },
+        {
+          "teste": "test_grafico_so_traz_quem_governou_e_tira_o_infinito",
+          "motivo": "usa eu"
+        },
+        {
+          "teste": "test_grafico_de_metrica_de_caso_sem_criterio",
+          "motivo": "usa eu"
+        },
+        {
+          "teste": "test_janela_do_grafico_abre_em_volta_do_que_interessa",
+          "motivo": "usa eu"
+        },
+        {
+          "teste": "test_painel_fechado_nao_roda_o_estudo",
+          "motivo": "usa _abrir"
+        },
+        {
+          "teste": "test_painel_aberto_comeca_na_medida_que_manda",
+          "motivo": "usa _abrir"
+        },
+        {
+          "teste": "test_botao_usar_grava_e_entra_no_desfazer",
+          "motivo": "usa _abrir, ui"
+        },
+        {
+          "teste": "test_estudo_de_campo_fora_do_desenho_tambem_grava",
+          "motivo": "usa _abrir, ui"
+        },
+        {
+          "teste": "test_faixa_ao_contrario_avisa_e_nao_quebra",
+          "motivo": "usa _abrir"
+        },
+        {
+          "teste": "test_painel_abre_em_casos_de_formas_diferentes",
+          "motivo": "usa _abrir"
+        },
+        {
+          "teste": "test_estudo_continua_de_pe_com_dado_invalido",
+          "motivo": "usa _abrir, ui"
+        },
+        {
+          "teste": "test_pedir_limite_guarda_a_resposta_para_a_caixinha",
+          "motivo": "usa _editar, ui"
+        },
+        {
+          "teste": "test_ver_grafico_abre_o_painel_na_medida",
+          "motivo": "usa _editar, eu"
+        },
+        {
+          "teste": "test_edicao_comum_continua_gravando",
+          "motivo": "usa _editar, ui"
+        },
+        {
+          "teste": "test_assinatura_muda_com_os_dados",
+          "motivo": "usa eu"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_fadiga_estrutural.py",
+      "sha256_original": "17d61303b4b3d59eccc5f2c704008b12e5897b4be08666ad82b687cb064aa7ca",
+      "testes_mantidos": 11,
+      "testes_removidos": [
+        {
+          "teste": "test_textos_de_ajuda",
+          "motivo": "usa AJUDA, PAGINA"
+        },
+        {
+          "teste": "test_pagina",
+          "motivo": "usa PAGINA"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_figuras_e_graficos.py",
+      "sha256_original": "4b3539e17e9456178d848d159223745eea203af97dd63c839cd6c876119f6c5f",
+      "testes_mantidos": 4,
+      "testes_removidos": [
+        {
+          "teste": "test_ligacao_de_contraventamento_tem_o_desenho_da_pagina_no_memorial",
+          "motivo": "usa dlc, exemplo_5_1, lig"
+        },
+        {
+          "teste": "test_resultados_do_modelo_aproveitamento_esforcos_deformada_e_bases",
+          "motivo": "usa me"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_figuras_na_tela.py",
+      "sha256_original": "5c1f08cbfd6e96bb6b73745425c32a3c83f271ac18699af7af027338860667ab",
+      "testes_mantidos": 6,
+      "testes_removidos": [
+        {
+          "teste": "test_tamanho_de_tela_e_metade_do_arquivo_e_vai_no_png",
+          "motivo": "usa fg"
+        },
+        {
+          "teste": "test_figura_vetorial_nao_passa_da_altura_de_uma_tela",
+          "motivo": "usa fg"
+        },
+        {
+          "teste": "test_svg_sem_view_box_fica_na_largura_padrao",
+          "motivo": "usa fg"
+        },
+        {
+          "teste": "test_mostrar_figura_aceita_cada_tipo_de_figura",
+          "motivo": "usa AppTest, _pagina_de_figuras"
+        },
+        {
+          "teste": "test_nenhuma_imagem_passa_por_fora_de_mostrar_figura",
+          "motivo": "lê arquivo do repositório antigo fora do núcleo copiado"
+        },
+        {
+          "teste": "test_figuras_do_assistente_cabem_na_coluna_de_resposta",
+          "motivo": "usa fg"
+        },
+        {
+          "teste": "test_diagrama_preenche_a_area_nos_saltos",
+          "motivo": "usa ui"
+        },
+        {
+          "teste": "test_vigas_e_eixos_nao_ordena_a_area",
+          "motivo": "lê arquivo do repositório antigo fora do núcleo copiado"
+        },
+        {
+          "teste": "test_resultado_de_viga_sem_normal_nao_mostra_zero_negativo",
+          "motivo": "usa AppTest"
+        },
+        {
+          "teste": "test_goodman_e_s_n_ajustam_so_a_largura",
+          "motivo": "lê arquivo do repositório antigo fora do núcleo copiado"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_figuras_no_memorial.py",
+      "sha256_original": "8cee880ffa88fe251d42261b8e9790c4273430727b27001e7de79b6de08da4ae",
+      "testes_mantidos": 15,
+      "testes_removidos": [
+        {
+          "teste": "test_texto_girado_e_ancora_no_svg_e_no_png",
+          "motivo": "usa svg_da_cena"
+        },
+        {
+          "teste": "test_planta_e_elevacao_na_pagina_sao_svg_com_as_forcas",
+          "motivo": "usa contraventamento, cp, dcv"
+        },
+        {
+          "teste": "test_elevacao_de_cada_tipo_de_contraventamento",
+          "motivo": "usa contraventamento, cp, dcv"
+        },
+        {
+          "teste": "test_registro_do_contraventamento_leva_a_planta_e_as_elevacoes",
+          "motivo": "usa cer, contraventamento"
+        },
+        {
+          "teste": "test_viga_de_piso_mostra_a_concentrada_so_quando_existe",
+          "motivo": "usa svg_da_cena, vp"
+        },
+        {
+          "teste": "test_registro_da_viga_de_piso_leva_o_esquema",
+          "motivo": "usa vp"
+        },
+        {
+          "teste": "test_memorial_word_e_pdf_com_as_figuras_novas",
+          "motivo": "usa cer, contraventamento, vp"
+        },
+        {
+          "teste": "test_capitulo_antigo_nao_imprime_os_dados_das_figuras",
+          "motivo": "importa tests.test_project_validation._projeto_documentado"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_flexao_da_secao.py",
+      "sha256_original": "5e0c743253b66c5ed23a332b5f10beee6ed12ef5e79024c41f6d5f75ecfdfbe8",
+      "testes_mantidos": 34,
+      "testes_removidos": [
+        {
+          "teste": "test_croqui_mostra_a_forma_escolhida",
+          "motivo": "usa croqui_da_flexao"
+        },
+        {
+          "teste": "test_croqui_acompanha_o_sinal_do_momento",
+          "motivo": "usa croqui_da_flexao"
+        },
+        {
+          "teste": "test_croqui_com_dado_que_nao_fecha_nao_quebra_a_pagina",
+          "motivo": "usa croqui_da_flexao"
+        },
+        {
+          "teste": "test_tela_entrega_o_desenho_dos_valores",
+          "motivo": "usa ui"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_forcas_localizadas.py",
+      "sha256_original": "a72dd7c7061174145920489dc168ff76543358e2b09140ed24b5be149f45edaa",
+      "testes_mantidos": 3,
+      "testes_removidos": [
+        {
+          "teste": "test_escoamento_local_e_enrugamento_na_ponta_conta_de_mao",
+          "motivo": "usa P, fl, linha"
+        },
+        {
+          "teste": "test_no_vao_usa_5k_e_066_e_flambagem_dispensada_pela_esbeltez",
+          "motivo": "usa P, fl, linha"
+        },
+        {
+          "teste": "test_flambagem_lateral_da_alma_com_rotacao_impedida",
+          "motivo": "usa P, fl, linha"
+        },
+        {
+          "teste": "test_flambagem_lateral_sem_rotacao_impedida_e_cr_16e",
+          "motivo": "usa P, fl, linha"
+        },
+        {
+          "teste": "test_deslocamento_lateral_impedido_dispensa_5_7_5",
+          "motivo": "usa P, fl, linha"
+        },
+        {
+          "teste": "test_tracao_flexao_local_da_mesa_e_dispensa_pela_largura",
+          "motivo": "usa P, fl, linha"
+        },
+        {
+          "teste": "test_par_de_forcas_instabilidade_por_compressao",
+          "motivo": "usa P, fl, linha"
+        },
+        {
+          "teste": "test_sem_enrijecedor_reprova_e_sugere_medidas",
+          "motivo": "usa P, fl, linha"
+        },
+        {
+          "teste": "test_com_enrijecedor_a_alma_vira_informativa_e_o_enrijecedor_e_verificado",
+          "motivo": "usa P, fl, linha"
+        },
+        {
+          "teste": "test_proporcoes_do_enrijecedor_5_7_9_5",
+          "motivo": "usa P, fl"
+        },
+        {
+          "teste": "test_extremidade_livre_exige_enrijecedor_de_altura_total",
+          "motivo": "usa P, fl"
+        },
+        {
+          "teste": "test_validacao_e_tabela",
+          "motivo": "usa P, fl"
+        },
+        {
+          "teste": "test_registro_e_memorial",
+          "motivo": "usa P, fl"
+        },
+        {
+          "teste": "test_textos_de_ajuda",
+          "motivo": "usa AJUDA, PAGINA"
+        },
+        {
+          "teste": "test_pagina",
+          "motivo": "usa PAGINA"
+        },
+        {
+          "teste": "test_perfil_de_outra_pagina_e_verificar_forcas",
+          "motivo": "usa fl"
+        },
+        {
+          "teste": "test_detalhe_desenha_sentido_da_forca",
+          "motivo": "usa fl"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_gestao_industrial.py",
+      "sha256_original": "ebdf831f1e3f119808d4ad0523799742aae0b0ab975b679cf91d25092a2a99c4",
+      "testes_mantidos": 1,
+      "testes_removidos": [
+        {
+          "teste": "test_linha_do_tempo_registra_criacao_salvamento_situacao_e_registro",
+          "motivo": "usa EM_VERIFICACAO"
+        },
+        {
+          "teste": "test_obter_revisao_devolve_o_documento_fotografado",
+          "motivo": "usa comparar_documentos"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_incendio.py",
+      "sha256_original": "7b20a457e973d75ff7ae611c297c433e6a61305b9ad5ec5983883915fed4b87b",
+      "testes_mantidos": 11,
+      "testes_removidos": [
+        {
+          "teste": "test_textos_de_ajuda",
+          "motivo": "usa AJUDA, PAGINA"
+        },
+        {
+          "teste": "test_pagina",
+          "motivo": "usa PAGINA"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_isolamento_do_banco.py",
+      "sha256_original": "0e77b7f049ddfdf472b012e943dcdddd355403043c6442c8031514530c3025cc",
+      "testes_mantidos": 1,
+      "testes_removidos": [
+        {
+          "teste": "test_reimportar_o_programa_no_meio_da_suite_nao_aponta_para_o_banco_real",
+          "motivo": "usa PACOTES"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_leitura_do_modelo.py",
+      "sha256_original": "20d874baa84cea9c093b8f909996006cfbc1afaa1b3b2d9fbe97de1f4bf38065",
+      "testes_mantidos": 96,
+      "testes_removidos": [
+        {
+          "teste": "test_tabela_da_leitura_vai_ao_navegador_sem_conserto",
+          "motivo": "importa pyarrow"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_ligacao_barra_parafusada.py",
+      "sha256_original": "9d293d27d8e0b6f707b61cbfd161b838cf48ecb938e26817056b86c42e2a6380",
+      "testes_mantidos": 5,
+      "testes_removidos": [
+        {
+          "teste": "test_pagina_calcula_e_mostra_o_desenho",
+          "motivo": "usa abrir"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_ligacao_chapa_de_cabeca.py",
+      "sha256_original": "51babc5eadad2ca3d19066e8d11cfcc9e9daf66bbe6e09b62331703e285d9268",
+      "testes_mantidos": 13,
+      "testes_removidos": [
+        {
+          "teste": "test_pagina_calcula_a_chapa_de_cabeca",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_pagina_mostra_a_sobra_e_a_solda_das_mesas",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_pagina_mostra_o_tamanho_da_chapa",
+          "motivo": "usa abrir"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_ligacoes.py",
+      "sha256_original": "8d844c91879902920283df670fd9990eaee09e6657d9d84e00634db7ce21fac8",
+      "testes_mantidos": 17,
+      "testes_removidos": [
+        {
+          "teste": "test_reacoes_dos_calculos_registrados",
+          "motivo": "usa _registros_de_exemplo"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_load_cases_and_contracts.py",
+      "sha256_original": "3355ce96daa3cc873ce5f677a3b604ff1c0e6c7340f951d89c2ef030393f89a2",
+      "testes_mantidos": 2,
+      "testes_removidos": [
+        {
+          "teste": "test_combinacao_preserva_sinais_e_vetor_simultaneo",
+          "motivo": "usa _casos, calcular_combinacao, criar_combinacao_carga"
+        },
+        {
+          "teste": "test_envelope_identifica_cenario_governante_por_componente",
+          "motivo": "usa _casos, calcular_envelope, criar_combinacao_carga"
+        },
+        {
+          "teste": "test_combinacao_rejeita_referencia_inexistente",
+          "motivo": "usa _casos, calcular_combinacao, criar_combinacao_carga"
+        },
+        {
+          "teste": "test_validacao_consome_as_cargas_e_o_memorial_as_omite",
+          "motivo": "usa _casos, _projeto_documentado, criar_combinacao_carga"
+        },
+        {
+          "teste": "test_duplicacao_remapeia_casos_fatores_e_vinculos",
+          "motivo": "usa _casos, criar_combinacao_carga"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_longarina_escada.py",
+      "sha256_original": "08bd385631fa13dd0d767176e84eb12dfd40d1e98a888e7b82099fb87dbf1d4d",
+      "testes_mantidos": 1,
+      "testes_removidos": [
+        {
+          "teste": "test_lances_iguais_saem_numa_longarina_so_com_a_linha_dos_bocéis",
+          "motivo": "usa le"
+        },
+        {
+          "teste": "test_cargas_por_longarina",
+          "motivo": "usa le"
+        },
+        {
+          "teste": "test_reta_pino_pino_bate_com_a_viga_horizontal_equivalente",
+          "motivo": "usa _carga_elu_inclinada, le"
+        },
+        {
+          "teste": "test_rolete_no_topo_nao_muda_o_momento_da_reta",
+          "motivo": "usa le"
+        },
+        {
+          "teste": "test_longarina_dobrada_tem_empuxo_e_equilibrio",
+          "motivo": "usa _carga_elu_inclinada, le"
+        },
+        {
+          "teste": "test_lances_diferentes_dao_longarinas_diferentes",
+          "motivo": "usa le"
+        },
+        {
+          "teste": "test_distancia_informada_vale_para_o_lance_mais_longo",
+          "motivo": "usa le"
+        },
+        {
+          "teste": "test_perfil_fraco_nao_atende_e_entradas_invalidas",
+          "motivo": "usa le"
+        },
+        {
+          "teste": "test_tabelas_da_longarina",
+          "motivo": "usa le"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_malha_do_modelo.py",
+      "sha256_original": "e2197925f8e31c0715bc29c4e55b1d7159102d4900da6cae0d20fc301ad304ca",
+      "testes_mantidos": 11,
+      "testes_removidos": [
+        {
+          "teste": "test_pagina_mostra_as_barras_com_o_esqueleto_pela_malha",
+          "motivo": "usa AppTest, banco_com_projeto"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_materials_and_sensitivity.py",
+      "sha256_original": "8952c2a899e18651a2603d09b9435c307f2c64094a86c0a780f1ad66654d3256",
+      "testes_mantidos": 2,
+      "testes_removidos": [
+        {
+          "teste": "test_oat_identifica_expoente_quatro_do_vao",
+          "motivo": "usa analisar_oat"
+        },
+        {
+          "teste": "test_monte_carlo_e_reproduzivel_e_calcula_probabilidade",
+          "motivo": "usa analisar_monte_carlo"
+        },
+        {
+          "teste": "test_importacao_de_registro_estatico_preserva_entradas",
+          "motivo": "usa sugerir_de_registro"
+        },
+        {
+          "teste": "test_sugestao_prefere_modulo_id_ao_texto_do_titulo",
+          "motivo": "usa sugerir_de_registro"
+        },
+        {
+          "teste": "test_mohr_2d_sugere_modelo_de_seguranca_sem_sy",
+          "motivo": "usa sugerir_de_registro"
+        },
+        {
+          "teste": "test_mohr_3d_nao_sugere_modelo_plano",
+          "motivo": "usa sugerir_de_registro"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_memorial_do_projeto.py",
+      "sha256_original": "0fc4a018d24e06e26edfb55f83acdb0a65d3cc5626b9a4cb9a7ad43db5f3eb2c",
+      "testes_mantidos": 1,
+      "testes_removidos": [
+        {
+          "teste": "test_do_modelo_inteiro_vale_o_mais_novo_e_nas_outras_so_a_copia_identica",
+          "motivo": "usa mdp"
+        },
+        {
+          "teste": "test_juntar_supera_os_repetidos_e_monta_a_composicao",
+          "motivo": "usa mdp"
+        },
+        {
+          "teste": "test_central_junta_o_projeto",
+          "motivo": "usa APP, AppTest, PAGINA"
+        },
+        {
+          "teste": "test_central_nao_supera_duplicatas_sem_escolha",
+          "motivo": "usa APP, AppTest, PAGINA"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_memorial_estrutura.py",
+      "sha256_original": "127ca621f950e815a2ac23b20f6b82b506218024c2b1a2d19871bcc7c24f4de3",
+      "testes_mantidos": 4,
+      "testes_removidos": [
+        {
+          "teste": "test_um_calculo_de_cada_assunto_e_so_do_modelo_ativo",
+          "motivo": "usa ma"
+        },
+        {
+          "teste": "test_tabela_ocupa_a_largura_toda_sem_linha_partida_e_sem_a_preencher",
+          "motivo": "usa _tabela_do_word, mar"
+        },
+        {
+          "teste": "test_tabela_longa_nao_deixa_linha_sozinha_numa_pagina",
+          "motivo": "usa _tabela_do_word"
+        },
+        {
+          "teste": "test_colunas_pela_quantidade_de_texto",
+          "motivo": "usa mar"
+        },
+        {
+          "teste": "test_lista_longa_na_celula_vira_contagem",
+          "motivo": "usa mar"
+        },
+        {
+          "teste": "test_premissas_com_o_que_o_modelo_diz",
+          "motivo": "usa ma, me"
+        },
+        {
+          "teste": "test_memorial_anglo_com_o_modelo_traz_os_capitulos_e_as_figuras",
+          "motivo": "usa ma"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_memorial_estrutura_solidworks.py",
+      "sha256_original": "04f817bc1901e40e033b353f678d92bac4cb00a3c3c2211d7bc8adc708f816a5",
+      "testes_mantidos": 1,
+      "testes_removidos": [
+        {
+          "teste": "test_a_estrutura_do_solidworks_tem_o_numero_da_viga_e_a_planta_com_z_para_cima",
+          "motivo": "usa me"
+        },
+        {
+          "teste": "test_capitulos_do_solidworks_iguais_aos_do_robot",
+          "motivo": "usa me"
+        },
+        {
+          "teste": "test_memorial_anglo_do_solidworks_com_os_capitulos_do_modelo",
+          "motivo": "usa ma, me"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_memorial_trecho.py",
+      "sha256_original": "90e5d0ba3d4f32845e615f6da9adb32a831c298f70c75a2f3f2efdb150d9994b",
+      "testes_mantidos": 12,
+      "testes_removidos": [
+        {
+          "teste": "test_flambagem_e_degrau",
+          "motivo": "usa gerar_word_coluna, gerar_word_degrau"
+        },
+        {
+          "teste": "test_fadiga",
+          "motivo": "importa tests.test_memorial_word.MemorialWordTests"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_montador_busca.py",
+      "sha256_original": "33741015193f9352e946612a85093bef597318c8e518fd9dc209c85983ac158f",
+      "testes_mantidos": 16,
+      "testes_removidos": [
+        {
+          "teste": "test_ligar_a_busca_acha_o_ponto",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_duas_incognitas_na_tela",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_textos_da_busca_em_portugues",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_trocar_o_objetivo_na_tela",
+          "motivo": "usa abrir"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_montador_calor.py",
+      "sha256_original": "274776652b626a50c76482d125572298208ac2f9048b6a4f4da4945d0e0ecfd2",
+      "testes_mantidos": 5,
+      "testes_removidos": [
+        {
+          "teste": "test_pagina_mostra_os_modelos_de_calor",
+          "motivo": "usa APP, AppTest"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_montador_casos.py",
+      "sha256_original": "91af7983bb9f0cd6fa7cb4cb0b42f4ca04b89f8e4c4056c0b0b77d4568e24a74",
+      "testes_mantidos": 20,
+      "testes_removidos": [
+        {
+          "teste": "test_ligar_os_casos_na_tela",
+          "motivo": "usa PAGINA, abrir"
+        },
+        {
+          "teste": "test_caso_mais_carregado_na_tela",
+          "motivo": "usa PAGINA, _tela, abrir"
+        },
+        {
+          "teste": "test_ctrl_z_desfaz_os_casos",
+          "motivo": "usa PAGINA, abrir"
+        },
+        {
+          "teste": "test_trocar_de_modelo_desliga_os_casos",
+          "motivo": "usa PAGINA, abrir"
+        },
+        {
+          "teste": "test_editar_a_tabela_dos_casos",
+          "motivo": "importa components.montador_ui"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_montador_diagrama.py",
+      "sha256_original": "5087acd93f98339b15fb1ceb7d9a18ab2e36b834ec1cc7b3dcfdd5bca210ae43",
+      "testes_mantidos": 5,
+      "testes_removidos": [
+        {
+          "teste": "test_pagina_mostra_o_diagrama",
+          "motivo": "usa APP, AppTest"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_montador_engrenagens.py",
+      "sha256_original": "033c8e8aa7098c479b6a0075b8e6b3374523390164eef4fac5c5cf9fa81752a5",
+      "testes_mantidos": 9,
+      "testes_removidos": [
+        {
+          "teste": "test_modelos_das_engrenagens_abrem_com_resposta",
+          "motivo": "usa APP, AppTest"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_montador_esboco.py",
+      "sha256_original": "f57ee18c7263f01d9c7f7b6ab5cb86b38323455acbceb7e38b1005d3c1c6af24",
+      "testes_mantidos": 8,
+      "testes_removidos": [
+        {
+          "teste": "test_pagina_abre_no_esboco_vazio",
+          "motivo": "usa _pagina"
+        },
+        {
+          "teste": "test_pagina_abre_o_esboco_salvo_e_testa_a_letra",
+          "motivo": "usa _pagina"
+        },
+        {
+          "teste": "test_do_montador_ao_esboco_e_de_volta_com_a_letra",
+          "motivo": "usa APP, AppTest"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_montador_fluidos_biblioteca.py",
+      "sha256_original": "8cd9a578d5a04c19e7db06eff72c261d7634c74d1173bb17f5e50b04523ce30a",
+      "testes_mantidos": 15,
+      "testes_removidos": [
+        {
+          "teste": "test_pagina_abre_os_modelos_novos",
+          "motivo": "usa APP, AppTest"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_montador_formulas.py",
+      "sha256_original": "2a6abaffc63c44c297cc7ab54b5169895c970e38b5e9bf29c10b1b605b594874",
+      "testes_mantidos": 48,
+      "testes_removidos": [
+        {
+          "teste": "test_pagina_abre_com_a_resposta_do_modelo",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_trocar_a_unidade_nao_muda_a_conta",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_apagar_um_valor_deixa_a_letra_na_formula",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_trocar_o_alvo_isola_outra_letra",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_todo_modelo_abre_na_tela",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_limpar_nao_quebra_e_diz_como_comecar",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_edicao_da_prancheta_refaz_a_conta",
+          "motivo": "usa abrir"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_montador_itens.py",
+      "sha256_original": "85f52ab9dc404d66ca43a8368587e485b79b363eeec15b268b126253073c082d",
+      "testes_mantidos": 59,
+      "testes_removidos": [
+        {
+          "teste": "test_tela_recebe_a_formula_digitada",
+          "motivo": "usa _tela, abrir"
+        },
+        {
+          "teste": "test_tela_pergunta_o_que_e_a_letra_nova",
+          "motivo": "usa _tela, abrir"
+        },
+        {
+          "teste": "test_tela_usa_a_peca_do_catalogo",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_tela_mostra_o_ponto_de_operacao",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_inspetor_das_pecas_e_dos_pontos_abre",
+          "motivo": "usa _tela, abrir"
+        },
+        {
+          "teste": "test_edicao_da_tabela_e_aplicada",
+          "motivo": "importa components.montador_ui._com_edicoes"
+        },
+        {
+          "teste": "test_campo_de_rodada_velha_nao_grava",
+          "motivo": "importa components.montador_ui"
+        },
+        {
+          "teste": "test_lista_velha_nao_muda_bloco_de_outro_tipo",
+          "motivo": "importa components.montador_ui"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_montador_ligacoes.py",
+      "sha256_original": "f2e4687bb3c563e94f9483e80c70dc35faefab65b263010e7ad81b4f61936139",
+      "testes_mantidos": 4,
+      "testes_removidos": [
+        {
+          "teste": "test_aviso_lista_so_o_que_mudou",
+          "motivo": "usa rpm"
+        },
+        {
+          "teste": "test_leva_o_ponto_para_o_circulo_de_mohr_com_a_origem_do_montador",
+          "motivo": "usa _escolher_modelo, abrir, rpm"
+        },
+        {
+          "teste": "test_leva_o_ponto_escolhido_para_a_analise_estatica",
+          "motivo": "usa _escolher_modelo, abrir"
+        },
+        {
+          "teste": "test_fadiga_so_vai_com_o_bloco_de_fadiga_e_leva_o_d",
+          "motivo": "usa _escolher_modelo, abrir"
+        },
+        {
+          "teste": "test_pagina_que_recebeu_avisa_quando_o_montador_muda_e_traz_os_numeros_novos",
+          "motivo": "usa _escolher_modelo, _levar, abrir"
+        },
+        {
+          "teste": "test_manter_os_de_antes_cala_o_aviso_ate_mudar_de_novo",
+          "motivo": "usa _escolher_modelo, _levar, abrir"
+        },
+        {
+          "teste": "test_trazer_os_numeros_novos_no_mohr_poe_o_numero_no_proprio_campo",
+          "motivo": "usa _escolher_modelo, _levar, abrir"
+        },
+        {
+          "teste": "test_numeros_mudados_na_pagina_de_destino_nao_recebem_aviso",
+          "motivo": "usa _escolher_modelo, _levar, abrir"
+        },
+        {
+          "teste": "test_compara_a_guardada_com_a_de_agora",
+          "motivo": "usa _comparacao, abrir"
+        },
+        {
+          "teste": "test_voltar_para_a_e_desfazer_com_ctrl_z",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_comparar_mostra_blocos_que_so_uma_tem",
+          "motivo": "usa _comparacao, _escolher_modelo, abrir"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_montador_pacotes.py",
+      "sha256_original": "8e7135c886b44127f7a7afe01e7e39b89bab06413663640e493e47b21cad7a9b",
+      "testes_mantidos": 58,
+      "testes_removidos": [
+        {
+          "teste": "test_pagina_de_fluidos_abre_e_responde",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_todo_modelo_de_fluidos_abre_na_tela",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_unidades_de_fluidos_convertem",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_as_duas_partes_nao_se_misturam",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_trocar_de_modelo_deixa_voltar_com_os_valores",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_limpar_deixa_voltar",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_valor_adotado_na_tela",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_adotado_abaixo_do_minimo_avisa_na_tela",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_mudanca_mostra_antes_e_depois",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_selecionar_bloco_mostra_o_inspetor_dele",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_selecionar_fio_mostra_as_tensoes_por_ponto",
+          "motivo": "usa _tela, abrir"
+        },
+        {
+          "teste": "test_selecionar_conjunto_mostra_os_valores_de_dentro",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_valor_padrao_aparece_como_padrao",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_seta_o_fluido_e_muda_a_resposta",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_tela_insere_bloco_na_ligacao",
+          "motivo": "usa _selecionar_fio, _tela, abrir"
+        },
+        {
+          "teste": "test_tela_desfaz_a_ligacao",
+          "motivo": "usa _selecionar_fio, abrir"
+        },
+        {
+          "teste": "test_bloco_leva_para_a_ligacao_de_saida",
+          "motivo": "usa _tela, abrir"
+        },
+        {
+          "teste": "test_rastrear_explica_quem_manda",
+          "motivo": "usa _tela, abrir"
+        },
+        {
+          "teste": "test_cartoes_mostram_valores_e_resposta",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_conjunto_soma_o_cartao_de_dentro",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_numero_grande_nao_vai_em_notacao_cientifica",
+          "motivo": "importa components.montador_ui._numero"
+        },
+        {
+          "teste": "test_uma_condicao_no_singular",
+          "motivo": "importa components.montador_ui._situacao"
+        },
+        {
+          "teste": "test_selecao_de_fio_apagado_nao_derruba_o_inspetor",
+          "motivo": "usa _selecionar_fio, _tela, abrir"
+        },
+        {
+          "teste": "test_campo_nao_mostra_o_ruido_da_conversao",
+          "motivo": "importa components.montador_ui._para_o_campo"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_montador_pecas.py",
+      "sha256_original": "7cf7331a33ff6da0068d78ab3674d3783b6fb4ad914ffadf79d64267d01a4660",
+      "testes_mantidos": 32,
+      "testes_removidos": [
+        {
+          "teste": "test_tabela_editada_volta_para_o_bloco_e_tira_o_fio_que_sobrou",
+          "motivo": "usa eixo_ui"
+        },
+        {
+          "teste": "test_tela_do_eixo_com_trechos_mostra_tabelas_e_o_que_mais_pesa",
+          "motivo": "usa _abrir"
+        },
+        {
+          "teste": "test_modelos_novos_abrem_com_resposta",
+          "motivo": "usa _abrir"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_montador_processos.py",
+      "sha256_original": "8b528530b9eae5c11cc70d891d05d935e756f910a77180b8efed5a724063abb3",
+      "testes_mantidos": 11,
+      "testes_removidos": [
+        {
+          "teste": "test_pagina_de_processos_abre_e_cada_modelo_responde",
+          "motivo": "usa APP, AppTest"
+        },
+        {
+          "teste": "test_botao_leva_a_montagem_inteira_para_processos",
+          "motivo": "usa APP, AppTest"
+        },
+        {
+          "teste": "test_solidos_nao_oferecem_continuar_em_processos",
+          "motivo": "usa APP, AppTest"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_montador_robustez.py",
+      "sha256_original": "2c5acf663cfd2d22cf14aab74660fd52e04cf67246fdb48a72e8b5797d09dfe1",
+      "testes_mantidos": 7,
+      "testes_removidos": [
+        {
+          "teste": "test_resposta_fica_no_topo_do_inspetor",
+          "motivo": "usa PAGINA, _tela, abrir"
+        },
+        {
+          "teste": "test_resposta_do_inspetor_diz_o_que_falta",
+          "motivo": "usa PAGINA, _tela, abrir"
+        },
+        {
+          "teste": "test_resposta_do_inspetor_com_valor_adotado",
+          "motivo": "usa PAGINA, _tela, abrir"
+        },
+        {
+          "teste": "test_como_usar_esta_na_pagina",
+          "motivo": "usa PAGINA, abrir"
+        },
+        {
+          "teste": "test_quadro_das_condicoes_em_portugues",
+          "motivo": "usa PAGINA, abrir"
+        },
+        {
+          "teste": "test_parte_que_falha_nao_leva_o_resto_da_pagina",
+          "motivo": "usa PAGINA, _tela, abrir"
+        },
+        {
+          "teste": "test_conta_que_quebra_vira_aviso_e_a_prancheta_fica",
+          "motivo": "usa PAGINA, _tela, abrir"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_montador_termico.py",
+      "sha256_original": "65730686fceca954fc20fce6c03691854911e3c5885cbffd73557e453f2af09d",
+      "testes_mantidos": 22,
+      "testes_removidos": [
+        {
+          "teste": "test_pagina_do_termico_abre_e_cada_modelo_responde",
+          "motivo": "usa APP, AppTest"
+        },
+        {
+          "teste": "test_rankine_na_tela_tem_a_tabela_de_estados_com_numeros",
+          "motivo": "usa APP, AppTest"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_montador_uso.py",
+      "sha256_original": "aec3320caeedaf4661792d0a5177d491ba5ab3da7841d7931e9a07242ae50841",
+      "testes_mantidos": 21,
+      "testes_removidos": [
+        {
+          "teste": "test_inspetor_da_ligacao_deixa_de_fora_o_que_nao_serve",
+          "motivo": "usa APP, AppTest"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_montador_xx_yy.py",
+      "sha256_original": "bbe03722f0b806cc8a38abb44d19fe9b317a8f1e80d54bbd77b25920795a806d",
+      "testes_mantidos": 29,
+      "testes_removidos": [
+        {
+          "teste": "test_modelo_da_forca_maxima_diz_quanto_aguenta",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_trocar_para_valor_do_momento_na_tela",
+          "motivo": "usa abrir"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_navegacao.py",
+      "sha256_original": "918d357e093db33c1892fc4e95310b43dd283088aa8c0e147c0b000de0c18deb",
+      "testes_mantidos": 3,
+      "testes_removidos": [
+        {
+          "teste": "test_toda_pagina_esta_no_menu_uma_vez_e_existe",
+          "motivo": "lê arquivo do repositório antigo fora do núcleo copiado"
+        },
+        {
+          "teste": "test_grupos_na_ordem_do_trabalho_e_com_descricao",
+          "motivo": "lê arquivo do repositório antigo fora do núcleo copiado"
+        },
+        {
+          "teste": "test_caminho_da_pagina_para_o_cabecalho",
+          "motivo": "lê arquivo do repositório antigo fora do núcleo copiado"
+        },
+        {
+          "teste": "test_menu_lateral_mostra_os_submenus_e_a_busca_acha_o_nome_antigo",
+          "motivo": "usa _app"
+        },
+        {
+          "teste": "test_titulo_da_pagina_vem_do_menu",
+          "motivo": "usa _app"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_nome_da_norma.py",
+      "sha256_original": "af0e5e9748496901130c424093bb66e80280d0bea673a0817d02501fe17df26c",
+      "testes_mantidos": 3,
+      "testes_removidos": [
+        {
+          "teste": "test_contraventamento_aceita_as_categorias_antigas",
+          "motivo": "usa cp"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_nomes_das_barras.py",
+      "sha256_original": "41d66fe94801a2078db129f7aebf99fad0fb3a7919e8b7e2ee68f8ee273a0ca2",
+      "testes_mantidos": 17,
+      "testes_removidos": [
+        {
+          "teste": "test_trocas_em_cadeia_e_nome_original",
+          "motivo": "usa nb"
+        },
+        {
+          "teste": "test_projeto_guarda_e_le_as_trocas_sem_quebrar_com_lixo",
+          "motivo": "usa nb"
+        },
+        {
+          "teste": "test_juntar_trocas_sem_repetir_e_mantendo_a_confirmacao",
+          "motivo": "usa nb"
+        },
+        {
+          "teste": "test_grade_niveis_e_nomes_da_plataforma",
+          "motivo": "usa nb, nomes_de"
+        },
+        {
+          "teste": "test_planta_igual_a_do_vento",
+          "motivo": "usa nb"
+        },
+        {
+          "teste": "test_rodar_de_novo_nao_troca_nada",
+          "motivo": "usa aplicar, nb"
+        },
+        {
+          "teste": "test_nome_no_padrao_que_ja_existe_fica_e_o_gerado_desvia_dele",
+          "motivo": "usa nb, nomes_de"
+        },
+        {
+          "teste": "test_escolhas_da_tabela",
+          "motivo": "usa nb, nomes_de"
+        },
+        {
+          "teste": "test_conferencia_barra_o_que_daria_errado",
+          "motivo": "usa nb"
+        },
+        {
+          "teste": "test_longarina_e_degrau_sem_as_chapas_da_escada",
+          "motivo": "usa nb, pm"
+        },
+        {
+          "teste": "test_viga_do_patamar_nas_pontas_das_longarinas_nao_e_degrau",
+          "motivo": "usa nb"
+        },
+        {
+          "teste": "test_lance_de_escada_e_do_nivel_onde_comeca",
+          "motivo": "usa nb"
+        },
+        {
+          "teste": "test_chapa_sem_carga_e_patamar_pelo_nome_na_leitura_do_piso",
+          "motivo": "usa pm"
+        },
+        {
+          "teste": "test_sem_pilares_os_nomes_saem_numerados",
+          "motivo": "usa nb, nomes_de"
+        },
+        {
+          "teste": "test_modelo_com_z_para_cima",
+          "motivo": "usa nb, nomes_de"
+        },
+        {
+          "teste": "test_arquivo_para_a_macro",
+          "motivo": "usa nb"
+        },
+        {
+          "teste": "test_contrato_com_a_macro",
+          "motivo": "usa nb"
+        },
+        {
+          "teste": "test_macro_robusta",
+          "motivo": "usa nb"
+        },
+        {
+          "teste": "test_relatorio_da_macro",
+          "motivo": "usa nb"
+        },
+        {
+          "teste": "test_plano_de_cargas_com_os_nomes_novos",
+          "motivo": "usa nb"
+        },
+        {
+          "teste": "test_planta_com_os_nomes",
+          "motivo": "usa nb"
+        },
+        {
+          "teste": "test_perfis_dos_itens_e_o_que_gravar",
+          "motivo": "usa nb"
+        },
+        {
+          "teste": "test_roteiro_e_menu_levam_a_pagina",
+          "motivo": "importa core.roteiro"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_paginas_carregam.py",
+      "sha256_original": "6510ede542e1d7d662927e072affc74b4330e4adfe6c243c919727d0d4b4148e",
+      "testes_mantidos": 2,
+      "testes_removidos": [
+        {
+          "teste": "test_ha_paginas_para_verificar",
+          "motivo": "usa PAGINAS"
+        },
+        {
+          "teste": "test_aplicacao_abre",
+          "motivo": "usa APP, AppTest"
+        },
+        {
+          "teste": "test_pagina_abre_sem_projeto",
+          "motivo": "usa PAGINAS, _abrir"
+        },
+        {
+          "teste": "test_pagina_abre_com_projeto_ativo",
+          "motivo": "usa PAGINAS, _abrir, banco_com_projeto"
+        },
+        {
+          "teste": "test_pagina_abre_com_dados_do_projeto_corrompidos",
+          "motivo": "usa PAGINAS, _abrir, banco_com_projeto"
+        },
+        {
+          "teste": "test_selos_usam_so_cores_que_o_streamlit_conhece",
+          "motivo": "usa COMPONENTES, PAGINAS"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_piso_do_modelo.py",
+      "sha256_original": "d483973f7dc2ffe78c11e831e28bc0604d54ef64fe84b7ae186956e90cb24f05",
+      "testes_mantidos": 3,
+      "testes_removidos": [
+        {
+          "teste": "test_le_piso_patamar_e_lances_com_os_niveis_e_as_longarinas",
+          "motivo": "usa pm"
+        },
+        {
+          "teste": "test_patamar_com_um_lance_so_e_piso_grande_continua_piso",
+          "motivo": "usa pm"
+        },
+        {
+          "teste": "test_avisa_nivel_de_vigas_sem_chapa_e_chapa_sem_viga",
+          "motivo": "usa pm"
+        },
+        {
+          "teste": "test_peso_pelo_volume_da_chapa",
+          "motivo": "usa escolha_de, pm"
+        },
+        {
+          "teste": "test_sem_o_volume_o_peso_pelo_volume_avisa",
+          "motivo": "usa escolha_de, pm"
+        },
+        {
+          "teste": "test_cada_chapa_com_a_sua_sobrecarga_e_o_total_fecha",
+          "motivo": "usa escolha_de, pm"
+        },
+        {
+          "teste": "test_chapa_sem_carga_e_outros_casos_por_area",
+          "motivo": "usa escolha_de, pm"
+        },
+        {
+          "teste": "test_sobrecarga_da_escada_vem_do_criterio_do_projeto",
+          "motivo": "usa pm"
+        },
+        {
+          "teste": "test_um_sentido_leva_tudo_as_vigas_de_apoio",
+          "motivo": "usa escolha_de, pm"
+        },
+        {
+          "teste": "test_um_sentido_com_viga_intermediaria_e_balanco",
+          "motivo": "usa escolha_de, pm"
+        },
+        {
+          "teste": "test_carga_so_no_trecho_sob_a_chapa",
+          "motivo": "usa escolha_de, pm"
+        },
+        {
+          "teste": "test_trecho_gravado_volta_do_plano_e_o_3d_desenha_so_nele",
+          "motivo": "usa escolha_de, pm"
+        },
+        {
+          "teste": "test_envio_troca_so_as_linhas_do_piso_e_mostra_o_que_muda",
+          "motivo": "usa escolha_de, pm"
+        },
+        {
+          "teste": "test_temperatura_informada_a_mao_nao_e_trocada_nem_tirada",
+          "motivo": "usa escolha_de, pm"
+        },
+        {
+          "teste": "test_chapa_que_deixa_de_ter_carga_sai_do_plano",
+          "motivo": "usa escolha_de, pm"
+        },
+        {
+          "teste": "test_escolha_vai_e_volta_e_o_gravado_ruim_cai_na_sugestao",
+          "motivo": "usa escolha_de, pm"
+        },
+        {
+          "teste": "test_pp_conta_as_chapas_pela_reacao_do_peso_proprio",
+          "motivo": "usa pm"
+        },
+        {
+          "teste": "test_cena_de_conferencia_nos_tres_modos",
+          "motivo": "usa cp, escolha_de, pm"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_placa_padronizada.py",
+      "sha256_original": "7c809968016036b0c2f13dab438419d082d1c29fa8f6e0b4ba65711e3c199d54",
+      "testes_mantidos": 1,
+      "testes_removidos": [
+        {
+          "teste": "test_cada_no_de_apoio_tem_o_pilar_e_o_mesmo_nome_nas_reacoes",
+          "motivo": "usa pbp"
+        },
+        {
+          "teste": "test_pilar_sem_eixo_forte_fica_de_fora_com_motivo",
+          "motivo": "usa pbp"
+        },
+        {
+          "teste": "test_resumo_separa_a_envoltoria_pe_a_pe",
+          "motivo": "usa pbp"
+        },
+        {
+          "teste": "test_pagina_testa_todos_os_pes_com_a_mesma_placa",
+          "motivo": "usa _abrir, banco_com_projeto"
+        },
+        {
+          "teste": "test_pes_de_outro_perfil_sao_escolhidos_no_topo",
+          "motivo": "usa _abrir, banco_com_projeto"
+        },
+        {
+          "teste": "test_pagina_aceita_a_informada",
+          "motivo": "usa _abrir"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_planejamento.py",
+      "sha256_original": "c74311ac300486eff92f603d0cb5507829eba5d4f2ff5d3b1a32b021660eb020",
+      "testes_mantidos": 1,
+      "testes_removidos": [
+        {
+          "teste": "test_tarefa_valida_datas_numeros_e_titulo",
+          "motivo": "usa _projeto, pl"
+        },
+        {
+          "teste": "test_progresso_fisico_pelo_peso_ou_manual_e_nunca_inventado",
+          "motivo": "usa _projeto, pl"
+        },
+        {
+          "teste": "test_consumo_e_desvio_de_horas_separados_do_avanco",
+          "motivo": "usa _projeto, pl"
+        },
+        {
+          "teste": "test_atraso_so_com_prazo_real_e_projeto_em_execucao",
+          "motivo": "usa _projeto, pl"
+        },
+        {
+          "teste": "test_mover_tarefa_recusa_alteracao_de_outra_sessao",
+          "motivo": "usa _projeto, pl"
+        },
+        {
+          "teste": "test_indicadores_e_filtros_usam_as_mesmas_linhas",
+          "motivo": "usa _linha, pl"
+        },
+        {
+          "teste": "test_notificacoes_so_de_eventos_reais_e_so_de_projetos_em_execucao",
+          "motivo": "usa _linha, notificacoes_da_carteira"
+        },
+        {
+          "teste": "test_tarefas_e_planejamento_persistem_no_banco",
+          "motivo": "usa pl"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_pontos_de_analise.py",
+      "sha256_original": "222e3951289ebc6dc7da1df650e2fc9baeee6d08d05ab62f9a23567716382beb",
+      "testes_mantidos": 16,
+      "testes_removidos": [
+        {
+          "teste": "test_ponto_novo_prende_no_canto_na_linha_ou_avisa",
+          "motivo": "usa precisa_do_node"
+        },
+        {
+          "teste": "test_ponto_volta_a_se_prender_depois_de_dividir_e_de_unir",
+          "motivo": "usa precisa_do_node"
+        },
+        {
+          "teste": "test_renomear_recusa_nome_repetido_e_nome_ruim",
+          "motivo": "usa precisa_do_node"
+        },
+        {
+          "teste": "test_ponto_anda_junto_quando_a_curva_dele_e_movida",
+          "motivo": "usa precisa_do_node"
+        },
+        {
+          "teste": "test_posicoes_dos_pontos_para_a_tabela_da_desenhar_secao",
+          "motivo": "importa components.desenhar_secao_ui.posicoes_dos_pontos_de_analise"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_portico_desenhado.py",
+      "sha256_original": "cd5703894d499e13cdd395312b582514e05ba60183d783a738c39d23055c255c",
+      "testes_mantidos": 21,
+      "testes_removidos": [
+        {
+          "teste": "test_caso_saiu_do_painel_e_o_atalho_antigo_sabe_para_onde_ir",
+          "motivo": "lê arquivo do repositório antigo fora do núcleo copiado"
+        },
+        {
+          "teste": "test_tela_mostra_os_diagramas_do_portico",
+          "motivo": "usa _abrir"
+        },
+        {
+          "teste": "test_tela_diz_por_que_nao_ha_diagramas",
+          "motivo": "usa _abrir"
+        },
+        {
+          "teste": "test_rotula_escolhida_na_tela_entra_na_conta",
+          "motivo": "usa _abrir"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_project_report.py",
+      "sha256_original": "8d8046ffaac0fdb02183f3eb71cd736bd3eef3c86c8c542c362c4a6e9ffb0eb4",
+      "testes_mantidos": 3,
+      "testes_removidos": [
+        {
+          "teste": "test_contexto_estrutural_reaproveita_dados_e_rastreia_referencias_selecionadas",
+          "motivo": "usa _projeto_documentado"
+        },
+        {
+          "teste": "test_conclusao_cita_maior_aproveitamento_disponivel_sem_incluir_registro_excluido",
+          "motivo": "usa _projeto_documentado"
+        },
+        {
+          "teste": "test_modelo_relatorio_filtra_secoes_e_registros",
+          "motivo": "usa _projeto_documentado"
+        },
+        {
+          "teste": "test_relatorio_word_e_pdf_sao_validos_e_contem_identificacao",
+          "motivo": "usa _projeto_documentado"
+        },
+        {
+          "teste": "test_memorial_nao_traz_validacao_checklist_normas_cargas_nem_apendices",
+          "motivo": "usa _projeto_documentado"
+        },
+        {
+          "teste": "test_registros_de_mohr_e_casos_de_carga_ficam_fora_do_memorial",
+          "motivo": "usa _projeto_documentado"
+        },
+        {
+          "teste": "test_campos_vazios_saem_como_marca_para_preencher",
+          "motivo": "usa _projeto_documentado"
+        },
+        {
+          "teste": "test_listas_de_resultados_viram_tabelas_proprias",
+          "motivo": "usa _projeto_documentado"
+        },
+        {
+          "teste": "test_secoes_sem_conteudo_sao_omitidas",
+          "motivo": "usa _projeto_documentado"
+        },
+        {
+          "teste": "test_conclusao_lista_cada_calculo_e_deixa_a_geral_em_aberto",
+          "motivo": "usa _projeto_documentado"
+        },
+        {
+          "teste": "test_pdf_imprime_simbolos_gregos_das_equacoes",
+          "motivo": "usa _projeto_documentado"
+        },
+        {
+          "teste": "test_memorial_modular_preserva_ordem_materiais_sensibilidade_e_hash",
+          "motivo": "usa _projeto_documentado"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_reacoes_nas_bases.py",
+      "sha256_original": "83a8ff2ea06364e0d305f5809ed216e93001a12b1f13ff57adb7bc8d6843fadb",
+      "testes_mantidos": 18,
+      "testes_removidos": [
+        {
+          "teste": "test_excel_com_os_desenhos",
+          "motivo": "importa core.desenho_reacoes.figura_das_reacoes"
+        },
+        {
+          "teste": "test_todo_texto_de_ajuda_e_usado",
+          "motivo": "usa AJUDA, PAGINA"
+        },
+        {
+          "teste": "test_pagina_sem_resultados_aponta_para_esforcos_do_modelo",
+          "motivo": "usa abrir, banco_com_projeto"
+        },
+        {
+          "teste": "test_pagina_com_o_portico_e_o_excel",
+          "motivo": "usa TIPOS_COM_AJUDA, _ajuda, _rotulo"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_record_charts.py",
+      "sha256_original": "65dca0fa53b1c5ccb2c3dbe5518e48f109dd5d8cff87d56ad8512d0eb3513ff8",
+      "testes_mantidos": 3,
+      "testes_removidos": [
+        {
+          "teste": "test_imagens_do_registro_despacha_por_modulo",
+          "motivo": "usa _projeto_documentado"
+        },
+        {
+          "teste": "test_memorial_embute_grafico_no_capitulo_do_registro",
+          "motivo": "usa _projeto_documentado"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_registros_por_peca.py",
+      "sha256_original": "7bbb17dd4ecb8f7a9747eaeb044d1437f8c8f46db13c4e8c1ad3355fd406020e",
+      "testes_mantidos": 4,
+      "testes_removidos": [
+        {
+          "teste": "test_memorial_agrupa_registros_por_peca",
+          "motivo": "usa _projeto_mezanino"
+        },
+        {
+          "teste": "test_memorial_sem_componentes_mantem_lista_plana",
+          "motivo": "usa _projeto_documentado"
+        },
+        {
+          "teste": "test_word_e_pdf_emitem_capitulos_por_peca",
+          "motivo": "usa _projeto_mezanino"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_robot.py",
+      "sha256_original": "c522973abdf13716f45c12786503cbb26479f034ed211e9674ec0678951dc42e",
+      "testes_mantidos": 7,
+      "testes_removidos": [
+        {
+          "teste": "test_paginas_exibem_modelo_robot_ativo",
+          "motivo": "usa abrir, banco_com_projeto"
+        },
+        {
+          "teste": "test_reacoes_nas_bases_do_robot_tem_figuras_e_orientacoes",
+          "motivo": "usa abrir, banco_com_projeto"
+        },
+        {
+          "teste": "test_cadastro_guiado_importa_registra_e_leva_ao_memorial",
+          "motivo": "usa abrir, banco_com_projeto"
+        },
+        {
+          "teste": "test_origem_do_modelo_troca_entre_robot_e_solidworks",
+          "motivo": "usa abrir, banco_com_projeto"
+        },
+        {
+          "teste": "test_envio_do_robot_mostra_casos_sem_comparacao",
+          "motivo": "usa abrir, banco_com_projeto"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_robot_automaticas.py",
+      "sha256_original": "40260a05f923c4b4acb12053fa877e7f90141032015f40ffc20a67b77a9a90d3",
+      "testes_mantidos": 11,
+      "testes_removidos": [
+        {
+          "teste": "test_deslocamentos_de_servico_pela_soma_e_limite_anglo",
+          "motivo": "importa core.robot_deslocamentos"
+        },
+        {
+          "teste": "test_anglo_reacoes_nas_bases_fora_da_placa_e_resumo_com_solicitacao",
+          "motivo": "importa core.memorial_anglo"
+        },
+        {
+          "teste": "test_deflexoes_por_barra_usam_a_envoltoria_do_robot_e_nao_somam_maximos",
+          "motivo": "importa core.robot_deslocamentos"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_robot_relatorios.py",
+      "sha256_original": "34e0e70a9d1410d30f6509c39399341d381797157f159fe83729f5371fe7dd4b",
+      "testes_mantidos": 6,
+      "testes_removidos": [
+        {
+          "teste": "test_previa_reaproveita_mapeamento_e_pede_escolha_entre_fontes_divergentes",
+          "motivo": "usa AppTest"
+        },
+        {
+          "teste": "test_abertura_usa_combinacao_simultanea_em_vez_de_somar_extremos",
+          "motivo": "usa ab"
+        },
+        {
+          "teste": "test_memorial_usa_revisao_do_calculo_e_propagacao_de_dependencias",
+          "motivo": "usa banco_com_projeto, ma"
+        },
+        {
+          "teste": "test_transferencia_na_interface",
+          "motivo": "usa abrir, banco_com_projeto"
+        },
+        {
+          "teste": "test_placa_com_no_compartilhado_usa_a_barra",
+          "motivo": "usa abrir, banco_com_projeto"
+        },
+        {
+          "teste": "test_aberturas_aplica_secao_e_registra_origem",
+          "motivo": "usa abrir, banco_com_projeto"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_robustez.py",
+      "sha256_original": "383a36d2fa48628a744af64f8871dd668cd92d955a62a590221b67cb9fc2540f",
+      "testes_mantidos": 5,
+      "testes_removidos": [
+        {
+          "teste": "test_secao_que_quebra_nao_derruba_as_outras",
+          "motivo": "usa AppTest, _script_com_secoes"
+        },
+        {
+          "teste": "test_com_o_modo_levantar_a_falha_aparece",
+          "motivo": "usa AppTest, _script_com_secoes"
+        },
+        {
+          "teste": "test_st_stop_passa_pela_protecao",
+          "motivo": "usa AppTest, _script_com_stop_e_rerun"
+        },
+        {
+          "teste": "test_tabela_de_verificacoes_confere_nan_sem_mostrar_detalhe",
+          "motivo": "usa AppTest, _script_conferencia"
+        },
+        {
+          "teste": "test_registro_com_nan_nao_e_gravado",
+          "motivo": "usa AppTest, _script_registro_com_nan"
+        },
+        {
+          "teste": "test_pagina_real_com_uma_secao_quebrada_mostra_o_resto",
+          "motivo": "usa APP, AppTest"
+        },
+        {
+          "teste": "test_pagina_que_quebra_no_meio_fica_contida",
+          "motivo": "usa APP, AppTest"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_robustez_entradas.py",
+      "sha256_original": "762d5c479727c82019000d4487054ccd1e78bc6f517cc1ad7022f57403ecdbc2",
+      "testes_mantidos": 4,
+      "testes_removidos": [
+        {
+          "teste": "test_dados_do_projeto_fora_do_formato_viram_o_padrao",
+          "motivo": "usa LEITORES_DO_PROJETO, pb"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_secao_desenhada.py",
+      "sha256_original": "ed02a907f93fec4633558dfd5ec8a1d791c7756d43d8642f5918ba9937c47cab",
+      "testes_mantidos": 49,
+      "testes_removidos": [
+        {
+          "teste": "test_pagina_abre_num_modelo_e_mostra_as_propriedades",
+          "motivo": "usa _abrir_pagina"
+        },
+        {
+          "teste": "test_trocar_modelo_e_medida_na_pagina",
+          "motivo": "usa _abrir_pagina"
+        },
+        {
+          "teste": "test_salvar_na_pagina_grava_e_recusa_nome_de_referencia",
+          "motivo": "usa _abrir_pagina"
+        },
+        {
+          "teste": "test_preferencias_do_menu_guardam_e_ignoram_arquivo_ruim",
+          "motivo": "usa pm"
+        },
+        {
+          "teste": "test_menu_abre_o_grupo_da_pagina_e_busca_leva_ao_caso",
+          "motivo": "usa APP, AppTest"
+        },
+        {
+          "teste": "test_cada_destino_da_pagina_tem_os_campos_e_calcula_com_a_secao_salva",
+          "motivo": "importa components.desenhar_secao_ui.DESTINOS"
+        },
+        {
+          "teste": "test_botao_usar_salva_e_abre_o_caso_preenchido",
+          "motivo": "usa _abrir_pagina"
+        },
+        {
+          "teste": "test_tela_de_tensoes_mostra_o_cortante_e_a_norma",
+          "motivo": "usa _abrir_pagina"
+        },
+        {
+          "teste": "test_tela_avisa_a_torcao_da_carga_fora_do_centro_de_cisalhamento",
+          "motivo": "usa _abrir_pagina"
+        },
+        {
+          "teste": "test_tela_com_pedacos_soltos_avisa_e_nao_quebra",
+          "motivo": "usa _abrir_pagina"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_secao_importada.py",
+      "sha256_original": "297fe53eacadea3e3e68a3a71e80c18de9b66ea974f8e7a2ab8c17b1d515ee70",
+      "testes_mantidos": 14,
+      "testes_removidos": [
+        {
+          "teste": "test_croqui_mostra_a_secao_escolhida",
+          "motivo": "usa croqui_da_flexao"
+        },
+        {
+          "teste": "test_croqui_sem_secao_escolhida_nao_quebra",
+          "motivo": "usa croqui_da_flexao"
+        },
+        {
+          "teste": "test_botao_traz_a_secao_aberta_e_escolhe_ela",
+          "motivo": "usa _abrir_flexao, chave_do_campo"
+        },
+        {
+          "teste": "test_sem_secao_aberta_nao_aparece_o_botao",
+          "motivo": "usa _abrir_flexao"
+        },
+        {
+          "teste": "test_secao_em_pedacos_avisa_em_vez_de_quebrar",
+          "motivo": "usa _abrir_flexao"
+        },
+        {
+          "teste": "test_botao_da_pagina_de_desenho_abre_a_flexao_com_a_forma_real",
+          "motivo": "usa APP, AppTest, chave_do_campo"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_sensores_do_modelo.py",
+      "sha256_original": "81f63f706808cf8b0a5ce8d32c7a28a730ac43dc621c2985fe1816e2f1e071b2",
+      "testes_mantidos": 24,
+      "testes_removidos": [
+        {
+          "teste": "test_desenho_mostra_a_que_governa_o_limite_e_as_que_ficaram_fora",
+          "motivo": "usa svg_da_cena"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_tratamento_do_modelo.py",
+      "sha256_original": "db6f42662b54b9f8f91239b0b933394f86445183a8cfa35423206328c5912ffd",
+      "testes_mantidos": 23,
+      "testes_removidos": [
+        {
+          "teste": "test_pagina_trata_sozinha_e_grava_o_valor_certo",
+          "motivo": "usa banco_com_projeto"
+        },
+        {
+          "teste": "test_pagina_com_a_gravidade_descontada_nao_grava_os_numeros_descontados",
+          "motivo": "usa banco_com_projeto"
+        },
+        {
+          "teste": "test_reacoes_nas_bases_usam_o_modelo_tratado",
+          "motivo": "usa banco_com_projeto"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_travamentos_da_coluna.py",
+      "sha256_original": "ec3ba368c583025b798b3232ef8fc360125f5681815561346d1337501b8256a2",
+      "testes_mantidos": 17,
+      "testes_removidos": [
+        {
+          "teste": "test_k_informado_vale_em_todos_os_trechos",
+          "motivo": "usa ui"
+        },
+        {
+          "teste": "test_word_e_memorial_levam_os_travamentos",
+          "motivo": "usa gerar_word_coluna"
+        },
+        {
+          "teste": "test_pagina_divide_a_coluna_nos_travamentos",
+          "motivo": "usa _abrir, _metrica"
+        },
+        {
+          "teste": "test_pagina_avisa_travamento_fora_da_coluna",
+          "motivo": "usa _abrir, _metrica"
+        },
+        {
+          "teste": "test_pagina_em_balanco_com_travamento",
+          "motivo": "usa _abrir, _metrica"
+        },
+        {
+          "teste": "test_pagina_registra_os_travamentos",
+          "motivo": "usa _abrir, banco_com_projeto"
+        },
+        {
+          "teste": "test_editar_a_tabela_guarda_as_linhas",
+          "motivo": "usa _abrir, ui"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_vento_aberto_desenho.py",
+      "sha256_original": "19f769a35ccba150d29df1a4c9852ed9f3fc3fcd1d3aae9f029af30de50c185e",
+      "testes_mantidos": 4,
+      "testes_removidos": [
+        {
+          "teste": "test_elevacao_dos_porticos_e_um_svg_valido_e_sem_triedro_do_solidworks",
+          "motivo": "usa svg_vento_elevacao"
+        },
+        {
+          "teste": "test_memorial_da_grade_tem_os_porticos_e_a_forca_por_nivel",
+          "motivo": "usa var"
+        },
+        {
+          "teste": "test_memorial_do_barra_a_barra_tem_as_direcoes_principais_e_a_forca_por_nivel",
+          "motivo": "usa vbr"
+        },
+        {
+          "teste": "test_barra_a_barra_sem_niveis_nao_desenha_a_forca_por_nivel",
+          "motivo": "usa vbr"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_vento_aberto_saidas.py",
+      "sha256_original": "3ae395b148c115908efffc257492a4383e1a48bef0b3651f4b683891bddbb45d",
+      "testes_mantidos": 5,
+      "testes_removidos": [
+        {
+          "teste": "test_acoes_para_o_plano_levam_os_nos_e_o_equipamento",
+          "motivo": "usa var"
+        },
+        {
+          "teste": "test_vento_simplificado_vai_ao_plano_em_kN_por_metro",
+          "motivo": "usa var"
+        },
+        {
+          "teste": "test_csv_dos_nos_e_das_barras",
+          "motivo": "usa var"
+        },
+        {
+          "teste": "test_tres_tabelas_para_o_memorial",
+          "motivo": "usa var"
+        },
+        {
+          "teste": "test_registro_cumpre_o_contrato_e_vai_para_o_memorial",
+          "motivo": "usa var"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_vento_confiabilidade.py",
+      "sha256_original": "7d38ddd8211c009aec256728d5be03f6b7cc61894fb536039657c65cbae140fd",
+      "testes_mantidos": 4,
+      "testes_removidos": [
+        {
+          "teste": "test_area_de_sombra_do_arrasto_e_a_projecao_da_edificacao_inteira",
+          "motivo": "usa GEOMETRIAS, edificio, ve"
+        },
+        {
+          "teste": "test_contraventamento_leva_a_maior_conta_mais_o_atrito",
+          "motivo": "usa edificio, ve, vr"
+        },
+        {
+          "teste": "test_v0_fora_do_mapa_de_isopletas_vira_alerta",
+          "motivo": "usa ve"
+        },
+        {
+          "teste": "test_zonas_desenhadas_tem_a_area_das_zonas_do_calculo",
+          "motivo": "usa GEOMETRIAS, edificio, vd"
+        },
+        {
+          "teste": "test_vista_3d_mostra_so_as_faces_de_frente_com_rotulo_e_seta",
+          "motivo": "usa edificio, vd, ve"
+        },
+        {
+          "teste": "test_cena_gravada_guarda_a_cor_exata_e_le_registros_antigos",
+          "motivo": "usa edificio, vd, ve"
+        },
+        {
+          "teste": "test_faixas_das_vedacoes_ficam_no_telhado_sem_se_sobrepor",
+          "motivo": "usa GEOMETRIAS, edificio, vd"
+        },
+        {
+          "teste": "test_portico_resolvido_pelos_dois_nucleos_da_as_mesmas_reacoes",
+          "motivo": "usa GEOMETRIAS, edificio, vd"
+        },
+        {
+          "teste": "test_figuras_do_portico_escolhidas_e_no_memorial",
+          "motivo": "usa edificio, vd, ve"
+        },
+        {
+          "teste": "test_varredura_de_edificacoes_fechadas_nao_quebra_e_fecha_as_contas",
+          "motivo": "usa vd, ve"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_vento_por_barras.py",
+      "sha256_original": "6f12d6791c1146e24d405f2821e028aef59c6775e5c4695e93968057d91f6890",
+      "testes_mantidos": 18,
+      "testes_removidos": [
+        {
+          "teste": "test_registro_traz_o_resumo_os_reticulados_e_a_carga_de_cada_barra",
+          "motivo": "usa vbr"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_vento_por_nivel.py",
+      "sha256_original": "b37f2008eb05ea97c06fc1ec7facc7ac1d8034841d1638916655cc0ea6b0c31b",
+      "testes_mantidos": 15,
+      "testes_removidos": [
+        {
+          "teste": "test_tabelas_e_registro_trazem_a_forca_de_cada_nivel",
+          "motivo": "usa vbr"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_vento_registro.py",
+      "sha256_original": "fb1fac13e3fa67f30dd89794a969dfa118f2a481b665be3485ff6034f25c7b45",
+      "testes_mantidos": 2,
+      "testes_removidos": [
+        {
+          "teste": "test_registro_tem_identidade_entradas_e_tabelas",
+          "motivo": "usa coef, registro"
+        },
+        {
+          "teste": "test_registro_sem_nan_nem_infinito",
+          "motivo": "usa registro"
+        },
+        {
+          "teste": "test_tabelas_do_memorial_somam_a_largura_util_e_tem_uma_linha_por_zona",
+          "motivo": "usa galpao, ve, vp"
+        },
+        {
+          "teste": "test_uma_agua_registra_tres_direcoes",
+          "motivo": "usa ve, vr"
+        },
+        {
+          "teste": "test_alerta_vira_situacao_atencao",
+          "motivo": "usa registro"
+        },
+        {
+          "teste": "test_solucao_do_portico_entra_no_registro",
+          "motivo": "usa galpao, ve, vp"
+        },
+        {
+          "teste": "test_capitulo_comeca_pelo_resultado_com_as_pressoes_dinamicas",
+          "motivo": "usa projeto_com_vento"
+        },
+        {
+          "teste": "test_capitulo_traz_dados_de_entrada_com_rotulos_legiveis",
+          "motivo": "usa projeto_com_vento"
+        },
+        {
+          "teste": "test_capitulo_mostra_as_tabelas_do_modulo_depois_dos_valores_de_apoio",
+          "motivo": "usa projeto_com_vento"
+        },
+        {
+          "teste": "test_capitulo_termina_no_que_nao_passou",
+          "motivo": "usa projeto_com_vento"
+        },
+        {
+          "teste": "test_word_e_pdf_levam_as_tabelas_do_vento",
+          "motivo": "usa documentos"
+        },
+        {
+          "teste": "test_decimais_do_registro_saem_em_portugues_no_memorial",
+          "motivo": "usa projeto_com_vento"
+        },
+        {
+          "teste": "test_desenho_da_planta_e_um_svg_valido_para_cada_direcao",
+          "motivo": "usa galpao, svg_planta, ve"
+        },
+        {
+          "teste": "test_cores_vao_do_azul_da_sucao_ao_vermelho_da_pressao",
+          "motivo": "usa cor_do_ce"
+        },
+        {
+          "teste": "test_interpretar_cpis",
+          "motivo": "usa coef"
+        },
+        {
+          "teste": "test_interpretar_cpis_rejeita_o_invalido",
+          "motivo": "usa coef"
+        },
+        {
+          "teste": "test_tabela_compacta_do_portico",
+          "motivo": "usa galpao, ve, vp"
+        }
+      ]
+    }
+  ],
+  "nao_copiados": [
+    {
+      "arquivo": "test_aberturas_alma.py",
+      "motivos": [
+        "usa AJUDA, PAGINA",
+        "usa P, ab",
+        "usa PAGINA",
+        "usa ab"
+      ]
+    },
+    {
+      "arquivo": "test_acesso.py",
+      "motivos": [
+        "usa _abrir",
+        "usa _abrir, _textos, acesso",
+        "usa _abrir, _textos, banco_com_projeto",
+        "usa _abrir, acesso",
+        "usa _abrir, com_senha"
+      ]
+    },
+    {
+      "arquivo": "test_additional_load_models.py",
+      "motivos": [
+        "nada do núcleo"
+      ]
+    },
+    {
+      "arquivo": "test_ajustes_e_tolerancias.py",
+      "motivos": [
+        "usa abrir",
+        "usa at"
+      ]
+    },
+    {
+      "arquivo": "test_animacao.py",
+      "motivos": [
+        "usa NODE, _js",
+        "usa _cena",
+        "usa _cena, an",
+        "usa an"
+      ]
+    },
+    {
+      "arquivo": "test_armazenamento_app.py",
+      "motivos": [
+        "usa FLAMBAGEM, abrir",
+        "usa FLAMBAGEM, abrir, banco_com_projeto",
+        "usa abrir"
+      ]
+    },
+    {
+      "arquivo": "test_assistente_cargas_pagina.py",
+      "motivos": [
+        "usa AppTest",
+        "usa AppTest, TIPOS_COM_AJUDA, _abrir_caso",
+        "usa AppTest, _abrir_caso",
+        "usa AppTest, _abrir_caso, _botao",
+        "usa AppTest, _abrir_caso, chave_do_campo"
+      ]
+    },
+    {
+      "arquivo": "test_assistente_novas_rotas.py",
+      "motivos": [
+        "usa _abrir",
+        "usa _abrir, projetos",
+        "usa projetos"
+      ]
+    },
+    {
+      "arquivo": "test_atualizacao_de_codigo.py",
+      "motivos": [
+        "lê arquivo do repositório antigo fora do núcleo copiado",
+        "usa ac",
+        "usa ac, renovar",
+        "usa renovar"
+      ]
+    },
+    {
+      "arquivo": "test_base_plate.py",
+      "motivos": [
+        "usa bp"
+      ]
+    },
+    {
+      "arquivo": "test_base_tecnica_pagina.py",
+      "motivos": [
+        "lê arquivo do repositório antigo fora do núcleo copiado",
+        "usa AJUDA, BASE, PLANO",
+        "usa BASE, PLANO, VENTO",
+        "usa BASE, abrir, banco_com_projeto",
+        "usa BASE, abrir, metrica"
+      ]
+    },
+    {
+      "arquivo": "test_beam_analysis.py",
+      "motivos": [
+        "nada do núcleo"
+      ]
+    },
+    {
+      "arquivo": "test_beam_envelope.py",
+      "motivos": [
+        "nada do núcleo"
+      ]
+    },
+    {
+      "arquivo": "test_beam_robustez.py",
+      "motivos": [
+        "nada do núcleo"
+      ]
+    },
+    {
+      "arquivo": "test_beam_second_order.py",
+      "motivos": [
+        "nada do núcleo"
+      ]
+    },
+    {
+      "arquivo": "test_bolt_design.py",
+      "motivos": [
+        "nada do núcleo"
+      ]
+    },
+    {
+      "arquivo": "test_cadeia_de_cotas.py",
+      "motivos": [
+        "usa _abrir",
+        "usa cc"
+      ]
+    },
+    {
+      "arquivo": "test_calculations.py",
+      "motivos": [
+        "nada do núcleo"
+      ]
+    },
+    {
+      "arquivo": "test_calculo_externo.py",
+      "motivos": [
+        "usa AppTest, banco_com_projeto",
+        "usa _projeto_documentado",
+        "usa _projeto_documentado, juntar, ordem_do_projeto"
+      ]
+    },
+    {
+      "arquivo": "test_cargas_esqueleto.py",
+      "motivos": [
+        "usa PADRAO, _cargas, ce",
+        "usa PADRAO, ce",
+        "usa PADRAO, ce, svg_planta_do_esqueleto",
+        "usa ce"
+      ]
+    },
+    {
+      "arquivo": "test_cargas_esqueleto_pagina.py",
+      "motivos": [
+        "usa AJUDA, PAGINA",
+        "usa TIPOS_COM_AJUDA, _ajuda, _rotulo",
+        "usa abrir",
+        "usa abrir, banco_com_projeto",
+        "usa abrir, banco_com_projeto, ce"
+      ]
+    },
+    {
+      "arquivo": "test_central_relatorios_pagina.py",
+      "motivos": [
+        "usa abrir, banco_com_projeto",
+        "usa abrir, banco_com_projeto, gerar_rapido"
+      ]
+    },
+    {
+      "arquivo": "test_checklist_templates.py",
+      "motivos": [
+        "usa ARQUIVO_MODELOS, PAPEIS, listar_modelos",
+        "usa ModeloChecklistErro, listar_modelos",
+        "usa TIPO_PROJETO_PADRAO",
+        "usa TIPO_PROJETO_PADRAO, tipos_de_projeto",
+        "usa aplicar_modelo, itens_ja_aplicados, obter_modelo"
+      ]
+    },
+    {
+      "arquivo": "test_circuito_fechado.py",
+      "motivos": [
+        "usa AJUDA, PAGINA",
+        "usa BOMBA, TUBO, _volta",
+        "usa NODE, _js",
+        "usa TIPOS_COM_AJUDA, _abrir, _ajuda",
+        "usa cc, ci, cte"
+      ]
+    },
+    {
+      "arquivo": "test_column_help.py",
+      "motivos": [
+        "usa AJUDA",
+        "usa AJUDA, _chaves_usadas",
+        "usa COMPOSTA, DIMENSOES_I, GENERICA",
+        "usa DIMENSOES_I, _abrir, sem_ajuda",
+        "usa _abrir"
+      ]
+    },
+    {
+      "arquivo": "test_coluna_word.py",
+      "motivos": [
+        "usa gerar_word_coluna",
+        "usa gerar_word_coluna, linhas_do_resumo",
+        "usa linhas_do_resumo"
+      ]
+    },
+    {
+      "arquivo": "test_contencao_lateral.py",
+      "motivos": [
+        "usa AJUDA, PAGINA",
+        "usa P, cl",
+        "usa PAGINA, cl",
+        "usa cl"
+      ]
+    },
+    {
+      "arquivo": "test_contraventamento_dimensionamento.py",
+      "motivos": [
+        "usa ch, dm, exemplo_5_1",
+        "usa dm, exemplo_5_1",
+        "usa dm, exemplo_5_1, ufm"
+      ]
+    },
+    {
+      "arquivo": "test_contraventamento_do_esqueleto.py",
+      "motivos": [
+        "usa cesq",
+        "usa cesq, cp, ler",
+        "usa cp",
+        "usa cp, ler",
+        "usa ler"
+      ]
+    },
+    {
+      "arquivo": "test_contraventamento_estrutura_pagina.py",
+      "motivos": [
+        "usa AJUDA",
+        "usa AJUDA, _chaves_usadas",
+        "usa ESTADOS, abrir",
+        "usa _tabela, abrir, cp",
+        "usa abrir"
+      ]
+    },
+    {
+      "arquivo": "test_contraventamento_ligacao.py",
+      "motivos": [
+        "usa _linha, asd, lrfd",
+        "usa _linha, exemplo_5_1, lig",
+        "usa _linha, lrfd",
+        "usa ch, exemplo_5_1, lig",
+        "usa exemplo_5_1, lig"
+      ]
+    },
+    {
+      "arquivo": "test_contraventamento_memorial.py",
+      "motivos": [
+        "usa capitulos, modelo",
+        "usa ch, registro",
+        "usa reg, registro",
+        "usa registro"
+      ]
+    },
+    {
+      "arquivo": "test_contraventamento_pagina.py",
+      "motivos": [
+        "usa AJUDA",
+        "usa AJUDA, _chaves_usadas",
+        "usa ESTADOS, abrir, sem_ajuda",
+        "usa MODO_SIMPLES, abrir",
+        "usa MODO_SIMPLES, abrir, metrica"
+      ]
+    },
+    {
+      "arquivo": "test_contraventamento_plataforma.py",
+      "motivos": [
+        "usa cp",
+        "usa cp, entrada",
+        "usa cp, padrao",
+        "usa padrao",
+        "usa padrao, reg"
+      ]
+    },
+    {
+      "arquivo": "test_contraventamento_ufm.py",
+      "motivos": [
+        "usa entrada_exemplo_5_1, ufm",
+        "usa ufm"
+      ]
+    },
+    {
+      "arquivo": "test_contraventamento_vento_barras.py",
+      "motivos": [
+        "usa _ve",
+        "usa _ve, cp",
+        "usa _ve, cvb",
+        "usa calculo, cp",
+        "usa calculo, reg"
+      ]
+    },
+    {
+      "arquivo": "test_degrau_pagina.py",
+      "motivos": [
+        "usa AJUDA",
+        "usa AJUDA, _chaves_usadas",
+        "usa AJUDA, abrir",
+        "usa APP, AppTest",
+        "usa abrir"
+      ]
+    },
+    {
+      "arquivo": "test_degrau_registro.py",
+      "motivos": [
+        "usa capitulos, modelo",
+        "usa gerar_pdf_degrau",
+        "usa gerar_pdf_degrau, le",
+        "usa pdf",
+        "usa pdf, registro_completo"
+      ]
+    },
+    {
+      "arquivo": "test_degrau_word.py",
+      "motivos": [
+        "usa completo",
+        "usa completo, reg",
+        "usa gerar_word_degrau"
+      ]
+    },
+    {
+      "arquivo": "test_editor_numerico_js.py",
+      "motivos": [
+        "usa EDITOR, _rodar",
+        "usa _chamar",
+        "usa _cota",
+        "usa _ler",
+        "usa _mudar_lado"
+      ]
+    },
+    {
+      "arquivo": "test_emenda_pilar.py",
+      "motivos": [
+        "usa AJUDA, PAGINA",
+        "usa P, U, _textos_svg",
+        "usa P, _textos_svg, ep",
+        "usa P, abrir, ep",
+        "usa P, ep"
+      ]
+    },
+    {
+      "arquivo": "test_emendas_do_modelo.py",
+      "motivos": [
+        "usa TIPOS_COM_AJUDA, _abrir, _ajuda",
+        "usa _abrir, _projeto_com_o_portico, banco_com_projeto",
+        "usa _esperado, edm",
+        "usa cdm, edm, ep",
+        "usa edm"
+      ]
+    },
+    {
+      "arquivo": "test_emendas_padronizadas.py",
+      "motivos": [
+        "usa _abrir, banco_com_projeto, emu",
+        "usa ep, epz",
+        "usa epz"
+      ]
+    },
+    {
+      "arquivo": "test_enrijecedor_4es.py",
+      "motivos": [
+        "importa core.desenho_4es.vista_lateral",
+        "importa core.enrijecedor_4es.Chapa4ES",
+        "importa core.ligacao_rigida",
+        "usa EntradaEnrijecedor, verificar"
+      ]
+    },
+    {
+      "arquivo": "test_escada_marinheiro.py",
+      "motivos": [
+        "usa AJUDA, PAGINA",
+        "usa PADRAO, TIPOS_COM_AJUDA, _ajuda",
+        "usa PADRAO, abrir, em",
+        "usa PADRAO, dem, em",
+        "usa PADRAO, em"
+      ]
+    },
+    {
+      "arquivo": "test_esforcos_modelo_pagina.py",
+      "motivos": [
+        "usa AJUDA, PAGINA",
+        "usa abrir",
+        "usa abrir, banco_com_projeto",
+        "usa abrir, banco_com_projeto, sem_ajuda"
+      ]
+    },
+    {
+      "arquivo": "test_fatigue_report.py",
+      "motivos": [
+        "nada do núcleo"
+      ]
+    },
+    {
+      "arquivo": "test_figuras_estrutura.py",
+      "motivos": [
+        "usa exemplo_5_1, fig, lig",
+        "usa fig"
+      ]
+    },
+    {
+      "arquivo": "test_flambagem_pagina.py",
+      "motivos": [
+        "usa AppTest, abrir",
+        "usa AppTest, abrir, ui",
+        "usa COMPOSTA, abrir",
+        "usa COMPOSTA, abrir, banco_com_projeto",
+        "usa COMPOSTA, abrir, linha"
+      ]
+    },
+    {
+      "arquivo": "test_guarda_corpo_pagina.py",
+      "motivos": [
+        "usa AJUDA",
+        "usa TIPOS_COM_AJUDA, _ajuda, _rotulo",
+        "usa abrir, banco_com_projeto, vento_aberto_ui"
+      ]
+    },
+    {
+      "arquivo": "test_guia_verificacoes.py",
+      "motivos": [
+        "usa CAPITULOS",
+        "usa CAPITULOS, resultado_esperado"
+      ]
+    },
+    {
+      "arquivo": "test_integracoes_verificacoes.py",
+      "motivos": [
+        "usa banco_com_projeto",
+        "usa cl",
+        "usa vdp"
+      ]
+    },
+    {
+      "arquivo": "test_integridade_tecnica.py",
+      "motivos": [
+        "usa it"
+      ]
+    },
+    {
+      "arquivo": "test_jornada_projeto_pagina.py",
+      "motivos": [
+        "usa _abrir, banco_com_projeto",
+        "usa aplicar_modelo, modelo_para_tipo"
+      ]
+    },
+    {
+      "arquivo": "test_ligacao_rigida.py",
+      "motivos": [
+        "usa AJUDA, PAGINA",
+        "usa P",
+        "usa P, linha, lr",
+        "usa P, lr",
+        "usa PAGINA"
+      ]
+    },
+    {
+      "arquivo": "test_ligacoes_pagina.py",
+      "motivos": [
+        "usa AJUDA, PAGINA",
+        "usa AJUDA, abrir",
+        "usa APP, AppTest",
+        "usa PAGINA",
+        "usa TIPOS_COM_AJUDA, _ajuda, _rotulo"
+      ]
+    },
+    {
+      "arquivo": "test_lista_de_material_pagina.py",
+      "motivos": [
+        "usa AJUDA, PAGINA",
+        "usa abrir",
+        "usa abrir, banco_com_projeto",
+        "usa abrir, banco_com_projeto, sem_ajuda"
+      ]
+    },
+    {
+      "arquivo": "test_loads_and_failure.py",
+      "motivos": [
+        "nada do núcleo"
+      ]
+    },
+    {
+      "arquivo": "test_material_catalog.py",
+      "motivos": [
+        "nada do núcleo"
+      ]
+    },
+    {
+      "arquivo": "test_memorial_anglo.py",
+      "motivos": [
+        "usa CAPITULOS, _projeto_documentado, gerar_word_anglo",
+        "usa MODELO_PREENCHIDO, gerar_word_anglo, montar_modelo_anglo",
+        "usa PERFIL_ANGLO, abrir, banco_com_projeto",
+        "usa _projeto_documentado, gerar_word_anglo, montar_modelo_anglo",
+        "usa gerar_word_anglo, montar_modelo_anglo"
+      ]
+    },
+    {
+      "arquivo": "test_memorial_composicao_ui.py",
+      "motivos": [
+        "usa abrir, banco_com_projeto",
+        "usa abrir, banco_com_projeto, registrar_analises"
+      ]
+    },
+    {
+      "arquivo": "test_memorial_padrao_anglo.py",
+      "motivos": [
+        "usa PERFIL_ANGLO, abrir, banco_com_projeto",
+        "usa gerar_word_anglo, montar_modelo_anglo, mpad",
+        "usa mpad"
+      ]
+    },
+    {
+      "arquivo": "test_memorial_word.py",
+      "motivos": [
+        "nada do núcleo"
+      ]
+    },
+    {
+      "arquivo": "test_modelo_3d_pagina.py",
+      "motivos": [
+        "usa AJUDA",
+        "usa TIPOS_COM_AJUDA, _ajuda, _rotulo",
+        "usa abrir, banco_com_projeto"
+      ]
+    },
+    {
+      "arquivo": "test_mohr_analysis.py",
+      "motivos": [
+        "nada do núcleo"
+      ]
+    },
+    {
+      "arquivo": "test_monovia.py",
+      "motivos": [
+        "usa AJUDA, PAGINA",
+        "usa P, linha, mo",
+        "usa P, mo",
+        "usa PAGINA, mo",
+        "usa mo"
+      ]
+    },
+    {
+      "arquivo": "test_montador_edicao.py",
+      "motivos": [
+        "usa _aviso, _colar_o_trecho, _comandos",
+        "usa _aviso, _comandos, _desfazer",
+        "usa _aviso, _desfazer, abrir",
+        "usa _colar_o_trecho, _comandos, _desfazer",
+        "usa _colar_o_trecho, _comandos, _editar"
+      ]
+    },
+    {
+      "arquivo": "test_montador_usabilidade.py",
+      "motivos": [
+        "usa _abrir",
+        "usa _abrir, ui",
+        "usa ui"
+      ]
+    },
+    {
+      "arquivo": "test_nbr8800.py",
+      "motivos": [
+        "nada do núcleo"
+      ]
+    },
+    {
+      "arquivo": "test_nomes_das_barras_pagina.py",
+      "motivos": [
+        "usa AJUDA, PAGINA",
+        "usa TIPOS_COM_AJUDA, _ajuda, _rotulo",
+        "usa abrir",
+        "usa abrir, banco_com_projeto",
+        "usa abrir, banco_com_projeto, nb"
+      ]
+    },
+    {
+      "arquivo": "test_nos_tubulares.py",
+      "motivos": [
+        "usa AJUDA, PAGINA",
+        "usa P, RHS, nt",
+        "usa P, nt",
+        "usa PAGINA, nt",
+        "usa RHS, nt"
+      ]
+    },
+    {
+      "arquivo": "test_paginas_gestao.py",
+      "motivos": [
+        "usa AppTest, _abrir, banco_com_projeto",
+        "usa _abrir",
+        "usa _abrir, _metricas, banco_com_projeto",
+        "usa _abrir, banco_com_projeto"
+      ]
+    },
+    {
+      "arquivo": "test_placa_base_pilares.py",
+      "motivos": [
+        "usa pb",
+        "usa svg_placa_de_base"
+      ]
+    },
+    {
+      "arquivo": "test_placa_de_base_pagina.py",
+      "motivos": [
+        "usa AJUDA, PAGINA",
+        "usa PAGINA",
+        "usa TIPOS_COM_AJUDA, _ajuda, _metricas",
+        "usa TIPOS_COM_AJUDA, _ajuda, _rotulo",
+        "usa _ajuda, _rotulo, abrir"
+      ]
+    },
+    {
+      "arquivo": "test_placa_flexivel.py",
+      "motivos": [
+        "usa pf"
+      ]
+    },
+    {
+      "arquivo": "test_prancheta_blocos_js.py",
+      "motivos": [
+        "usa _rodar"
+      ]
+    },
+    {
+      "arquivo": "test_preenchimento_projeto.py",
+      "motivos": [
+        "nada do núcleo"
+      ]
+    },
+    {
+      "arquivo": "test_project_validation.py",
+      "motivos": [
+        "usa validar_projeto"
+      ]
+    },
+    {
+      "arquivo": "test_projeto_parafusos_pagina.py",
+      "motivos": [
+        "usa abrir",
+        "usa abrir, sem_ajuda",
+        "usa abrir, tabela",
+        "usa abrir, textos_da_tela",
+        "usa estrutural"
+      ]
+    },
+    {
+      "arquivo": "test_rascunho_memorial.py",
+      "motivos": [
+        "usa sugerir_contexto"
+      ]
+    },
+    {
+      "arquivo": "test_rede_de_tubos.py",
+      "motivos": [
+        "usa AGUA, darcy, rt",
+        "usa AGUA, malhas, rt",
+        "usa AGUA, rt",
+        "usa AJUDA, PAGINA",
+        "usa NODE, _js"
+      ]
+    },
+    {
+      "arquivo": "test_rede_no_tempo.py",
+      "motivos": [
+        "usa AGUA, rede, rnt",
+        "usa APP, AppTest",
+        "usa rede, rnt",
+        "usa rnt"
+      ]
+    },
+    {
+      "arquivo": "test_report_providers.py",
+      "motivos": [
+        "nada do núcleo"
+      ]
+    },
+    {
+      "arquivo": "test_robot_entrada.py",
+      "motivos": [
+        "usa re_"
+      ]
+    },
+    {
+      "arquivo": "test_roteiro.py",
+      "motivos": [
+        "usa rt"
+      ]
+    },
+    {
+      "arquivo": "test_section_catalog.py",
+      "motivos": [
+        "nada do núcleo"
+      ]
+    },
+    {
+      "arquivo": "test_section_stress_integration.py",
+      "motivos": [
+        "nada do núcleo"
+      ]
+    },
+    {
+      "arquivo": "test_sensores_do_modelo_pagina.py",
+      "motivos": [
+        "usa AJUDA, PAGINA",
+        "usa PAGINA",
+        "usa TIPOS_COM_AJUDA, _ajuda, _rotulo",
+        "usa abrir, banco_com_projeto"
+      ]
+    },
+    {
+      "arquivo": "test_standards_library.py",
+      "motivos": [
+        "usa normas"
+      ]
+    },
+    {
+      "arquivo": "test_steel_structures.py",
+      "motivos": [
+        "nada do núcleo"
+      ]
+    },
+    {
+      "arquivo": "test_structural_second_order.py",
+      "motivos": [
+        "nada do núcleo"
+      ]
+    },
+    {
+      "arquivo": "test_tanques_e_linhas.py",
+      "motivos": [
+        "usa ACO, LINHA, _agua",
+        "usa ACO, _agua, ln",
+        "usa ACO, fc, ln",
+        "usa ACO, ln",
+        "usa AJUDA, PAGINA"
+      ]
+    },
+    {
+      "arquivo": "test_tercas.py",
+      "motivos": [
+        "usa AJUDA, PAGINA",
+        "usa P",
+        "usa P, tc",
+        "usa PAGINA, tc",
+        "usa tc"
+      ]
+    },
+    {
+      "arquivo": "test_units_and_project_assistant.py",
+      "motivos": [
+        "nada do núcleo"
+      ]
+    },
+    {
+      "arquivo": "test_validation_rules.py",
+      "motivos": [
+        "nada do núcleo"
+      ]
+    },
+    {
+      "arquivo": "test_vento_barras_pagina.py",
+      "motivos": [
+        "usa AJUDA",
+        "usa APP, AppTest, PAGINA",
+        "usa _abrir_barra_a_barra",
+        "usa _abrir_barra_a_barra, banco_com_projeto",
+        "usa fv"
+      ]
+    },
+    {
+      "arquivo": "test_vento_coeficientes.py",
+      "motivos": [
+        "usa COLUNAS_L1_SOBRE_L2, FIGURA_4_BAIXA_TURBULENCIA, FIGURA_5_ALTA_TURBULENCIA",
+        "usa _ca",
+        "usa _ca, c",
+        "usa c"
+      ]
+    },
+    {
+      "arquivo": "test_vento_edificio.py",
+      "motivos": [
+        "usa COBERTURA_PLANA, calcular_edificacao, galpao",
+        "usa c, caixa, calcular_edificacao",
+        "usa caixa, calcular_edificacao",
+        "usa caixa, calcular_edificacao, galpao",
+        "usa calcular_edificacao, galpao"
+      ]
+    },
+    {
+      "arquivo": "test_vento_pagina.py",
+      "motivos": [
+        "usa AJUDA",
+        "usa AJUDA, _chaves_usadas",
+        "usa APP, AppTest, ve",
+        "usa ESTADOS, abrir, sem_ajuda",
+        "usa _padrao, abrir, metrica"
+      ]
+    },
+    {
+      "arquivo": "test_vento_portico.py",
+      "motivos": [
+        "usa COBERTURA_PLANA, PILAR, RAFTER",
+        "usa COBERTURA_PLANA, calcular_edificacao, galpao",
+        "usa PILAR, RAFTER, _caso_manual",
+        "usa PILAR, RAFTER, calcular_edificacao",
+        "usa calcular_edificacao, galpao, vp"
+      ]
+    },
+    {
+      "arquivo": "test_vibracao_piso.py",
+      "motivos": [
+        "usa BASE, vp"
+      ]
+    },
+    {
+      "arquivo": "test_viga_de_piso.py",
+      "motivos": [
+        "usa PADRAO, _linha, vp",
+        "usa PADRAO, vp",
+        "usa vp"
+      ]
+    },
+    {
+      "arquivo": "test_viga_de_piso_pagina.py",
+      "motivos": [
+        "usa AJUDA, PAGINA",
+        "usa PAGINA, vp",
+        "usa TIPOS_COM_AJUDA, _ajuda, _rotulo",
+        "usa abrir, banco_com_projeto, vp",
+        "usa abrir, vp"
+      ]
+    },
+    {
+      "arquivo": "test_viga_desenhada.py",
+      "motivos": [
+        "usa NODE, _js, vd",
+        "usa _abrir, vd",
+        "usa _abrir, vs",
+        "usa _resolver, vd",
+        "usa vd"
+      ]
+    },
+    {
+      "arquivo": "test_viga_mista.py",
+      "motivos": [
+        "usa AJUDA, PAGINA",
+        "usa P",
+        "usa P, vmx",
+        "usa PAGINA"
+      ]
+    },
+    {
+      "arquivo": "test_vinculo_validacao.py",
+      "motivos": [
+        "usa _ha_grandeza_informada",
+        "usa chave_estavel_achado, item_para_achado",
+        "usa item_para_achado"
+      ]
+    },
+    {
+      "arquivo": "test_visao_geral_pagina.py",
+      "motivos": [
+        "usa APP, AppTest, _metricas",
+        "usa APP, AppTest, pm"
+      ]
+    },
+    {
+      "arquivo": "test_volta_da_secao.py",
+      "motivos": [
+        "usa APP, AppTest, vs",
+        "usa _montador_com_secao_desenhada, vs"
+      ]
+    },
+    {
+      "arquivo": "test_wind_and_platform_loads.py",
+      "motivos": [
+        "nada do núcleo"
+      ]
+    },
+    {
+      "arquivo": "test_workspace_fluxos.py",
+      "motivos": [
+        "usa AppTest, GESTAO, _abrir",
+        "usa GESTAO, PAINEL, _abrir",
+        "usa GESTAO, _abrir, _metricas",
+        "usa GESTAO, _abrir, _textos",
+        "usa GESTAO, _abrir, banco_com_projeto"
+      ]
+    }
+  ]
+}

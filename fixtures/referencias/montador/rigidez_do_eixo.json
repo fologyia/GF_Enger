@@ -1,0 +1,1140 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mf",
+ "modelo": "Rigidez do eixo",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "circular",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "inclinacao",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "e1",
+      "tipo": "engrenagem",
+      "opcoes": {},
+      "x": 30,
+      "y": 154
+     },
+     {
+      "id": "v1",
+      "tipo": "biapoiada_fora",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "v2",
+      "tipo": "biapoiada_fora",
+      "opcoes": {},
+      "x": 232,
+      "y": 154
+     },
+     {
+      "id": "m1",
+      "tipo": "material",
+      "opcoes": {},
+      "x": 30,
+      "y": 278
+     },
+     {
+      "id": "c1",
+      "tipo": "rotacao_critica",
+      "opcoes": {
+       "massas": "Eixo e uma peça entre os mancais"
+      },
+      "x": 232,
+      "y": 278
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n3",
+      "entrada": "condicoes"
+     },
+     {
+      "de": "e1",
+      "saida": "F_r",
+      "para": "v1",
+      "entrada": "F"
+     },
+     {
+      "de": "e1",
+      "saida": "F_t",
+      "para": "v2",
+      "entrada": "F"
+     },
+     {
+      "de": "v1",
+      "saida": "giro",
+      "para": "n2",
+      "entrada": "giro"
+     },
+     {
+      "de": "v2",
+      "saida": "giro",
+      "para": "n2",
+      "entrada": "giro_2"
+     },
+     {
+      "de": "m1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "material"
+     },
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "c1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "m1",
+      "saida": "saida",
+      "para": "c1",
+      "entrada": "material"
+     },
+     {
+      "de": "c1",
+      "saida": "condicao",
+      "para": "n3",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "P": 15000000.0,
+    "n_rot": 1450.0,
+    "d_g": 80.0,
+    "S_y": 420.0,
+    "S_ut": 690.0,
+    "E": 200000.0,
+    "G": 80000.0,
+    "a_m": 100.0,
+    "L": 300.0,
+    "m_p": 0.003,
+    "phi_n": 0.3490658503988659,
+    "psi": 0.0,
+    "rho_e": 7.85e-09,
+    "f_cr": 1.3
+   },
+   "origens": {
+    "P": "Exemplo do modelo",
+    "n_rot": "Exemplo do modelo",
+    "d_g": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "S_ut": "Exemplo do modelo",
+    "E": "Exemplo do modelo",
+    "G": "Exemplo do modelo",
+    "a_m": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "m_p": "Exemplo do modelo",
+    "phi_n": "Padrão do programa",
+    "psi": "Padrão do programa",
+    "rho_e": "Padrão do programa",
+    "f_cr": "Padrão do programa"
+   },
+   "padroes": {},
+   "alvo": "d",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "circular",
+     1,
+     [
+      "d"
+     ]
+    ],
+    "e1": [
+     "engrenagem",
+     1,
+     [
+      "P",
+      "n_rot",
+      "d_g",
+      "phi_n",
+      "psi"
+     ]
+    ],
+    "m1": [
+     "material",
+     1,
+     [
+      "S_y",
+      "S_ut",
+      "E",
+      "G"
+     ]
+    ],
+    "v1": [
+     "biapoiada_fora",
+     1,
+     [
+      "a_m",
+      "L"
+     ]
+    ],
+    "v2": [
+     "biapoiada_fora",
+     2,
+     [
+      "a_m",
+      "L"
+     ]
+    ],
+    "c1": [
+     "rotacao_critica",
+     1,
+     [
+      "L",
+      "rho_e",
+      "n_rot",
+      "f_cr",
+      "a_m",
+      "m_p"
+     ]
+    ],
+    "n2": [
+     "inclinacao",
+     1,
+     []
+    ],
+    "n3": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "d": "medida",
+    "P": "potencia",
+    "n_rot": "rotacao",
+    "d_g": "medida",
+    "phi_n": "angulo",
+    "psi": "angulo",
+    "E": "modulo",
+    "a_m": "comprimento",
+    "L": "comprimento",
+    "rho_e": "massa_especifica",
+    "f_cr": "puro",
+    "m_p": "massa"
+   },
+   "modelo_atual": "Rigidez do eixo"
+  },
+  "sucesso": [
+   "**d ≥ 34,92 mm**. Quem manda: Inclinação: mancal de esferas de sulco profundo."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.\n- Forças de engrenamento no diâmetro primitivo, como no Cálculo de peças: F_t = 2·T/d, F_r = F_t·tg φ_n/cos ψ e F_a = F_t·tg ψ.\n- A radial e a tangencial ficam a 90° uma da outra: ligue cada uma num plano do eixo, uma em XX e a outra em YY, e a seção redonda junta as duas.\n- Na helicoidal, a força axial F_a precisa de um mancal que a segure, e o binário F_a·d/2 fica no plano da radial.\n- Rotação crítica por Dunkerley: o eixo de seção constante entre os mancais, com a massa dele, e a peça como massa concentrada. Dunkerley fica abaixo da real, a favor da segurança.\n- Mancais como apoios rígidos. A folga dos mancais e a carcaça baixam a rotação crítica.\n- Inclinação admissível pela Tabela 7-2 de Shigley. Com os dois planos ligados, as inclinações se somam como vetores."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Inclinação: mancal de esferas de sulco profundo",
+     "Pede": "d ≥ 34,92 mm",
+     "Atua": "0,001",
+     "Limite": "0,001",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    },
+    {
+     "Condição": "Rotação crítica",
+     "Pede": "d ≥ 8,589 mm",
+     "Atua": "1885",
+     "Limite": "26.073",
+     "Uso (%)": 7.2,
+     "Manda": ""
+    }
+   ],
+   [
+    {
+     "Letra": "L: Comprimento",
+     "Valor": "0,3 m",
+     "d com +10 %": "+4,0 %",
+     "d com −10 %": "−4,5 %"
+    },
+    {
+     "Letra": "d_g: Diâmetro primitivo da engrenagem",
+     "Valor": "80 mm",
+     "d com +10 %": "−2,4 %",
+     "d com −10 %": "+2,7 %"
+    },
+    {
+     "Letra": "E: Módulo de elasticidade",
+     "Valor": "200 GPa",
+     "d com +10 %": "−2,4 %",
+     "d com −10 %": "+2,7 %"
+    },
+    {
+     "Letra": "n_rot: Rotação",
+     "Valor": "1450 rpm",
+     "d com +10 %": "−2,4 %",
+     "d com −10 %": "+2,7 %"
+    },
+    {
+     "Letra": "P: Potência",
+     "Valor": "15 kW",
+     "d com +10 %": "+2,4 %",
+     "d com −10 %": "−2,6 %"
+    },
+    {
+     "Letra": "a_m: Distância da carga ao apoio",
+     "Valor": "0,1 m",
+     "d com +10 %": "+0,6 %",
+     "d com −10 %": "−0,9 %"
+    },
+    {
+     "Letra": "φ_n: Ângulo de pressão",
+     "Valor": "20 °",
+     "d com +10 %": "+0,3 %",
+     "d com −10 %": "−0,3 %"
+    }
+   ],
+   [
+    {
+     "Letra": "d",
+     "Grandeza": "Diâmetro",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Circular maciça"
+    },
+    {
+     "Letra": "P",
+     "Grandeza": "Potência",
+     "Valor": "15 kW",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Engrenagem"
+    },
+    {
+     "Letra": "n_rot",
+     "Grandeza": "Rotação",
+     "Valor": "1450 rpm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Engrenagem, Rotação crítica"
+    },
+    {
+     "Letra": "d_g",
+     "Grandeza": "Diâmetro primitivo da engrenagem",
+     "Valor": "80 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Engrenagem"
+    },
+    {
+     "Letra": "φ_n",
+     "Grandeza": "Ângulo de pressão",
+     "Valor": "20 °",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Engrenagem"
+    },
+    {
+     "Letra": "ψ",
+     "Grandeza": "Ângulo de hélice",
+     "Valor": "0 °",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Engrenagem"
+    },
+    {
+     "Letra": "E",
+     "Grandeza": "Módulo de elasticidade",
+     "Valor": "200 GPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Material"
+    },
+    {
+     "Letra": "a_m",
+     "Grandeza": "Distância da carga ao apoio",
+     "Valor": "0,1 m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Biapoiada: carga fora do meio, Rotação crítica"
+    },
+    {
+     "Letra": "L",
+     "Grandeza": "Comprimento",
+     "Valor": "0,3 m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Biapoiada: carga fora do meio, Rotação crítica"
+    },
+    {
+     "Letra": "ρ_e",
+     "Grandeza": "Massa específica do eixo",
+     "Valor": "7850 kg/m³",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Rotação crítica"
+    },
+    {
+     "Letra": "f_cr",
+     "Grandeza": "Folga da rotação crítica",
+     "Valor": "1,3",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Rotação crítica"
+    },
+    {
+     "Letra": "m_p",
+     "Grandeza": "Massa da peça",
+     "Valor": "3 kg",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Rotação crítica"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nd = \\sqrt[4]{\\frac{1280000.0 P a_{m} \\left(1.0 L - 1.0 a_{m}\\right) \\left(1.0 L - 0.5 a_{m}\\right)}{\\pi^{2} E L d_{g} n_{rot} \\cos{\\left(\\phi_{n} \\right)}}}\n$$",
+   "$$\n\\theta = \\frac{640 P a_{m} \\left(L - a_{m}\\right) \\left(2 L - a_{m}\\right)}{\\pi^{2} E L d^{4} d_{g} n_{rot} \\cos{\\left(\\phi_{n} \\right)}} \\le 0.001\n$$",
+   "$$\nd = \\sqrt[4]{\\frac{1280000.0 P a_{m} \\left(1.0 L - 1.0 a_{m}\\right) \\left(1.0 L - 0.5 a_{m}\\right)}{\\pi^{2} E L d_{g} n_{rot} \\cos{\\left(\\phi_{n} \\right)}}}\n$$",
+   "$$\nn_{cr} = \\frac{15 \\sqrt{3} \\pi \\sqrt{E} \\sqrt{L} d^{2}}{2 \\sqrt{3 L^{5} d^{2} \\rho_{e} + 4 \\pi^{3} a_{m}^{2} m_{p} \\left(L - a_{m}\\right)^{2}}}\n$$",
+   "$$\nf_{cr} \\cdot n = f_{cr} n_{rot} \\le \\frac{30}{\\pi \\sqrt{\\frac{16 L^{4} \\rho_{e}}{\\pi^{4} E d^{2}} + \\frac{64 a_{m}^{2} m_{p} \\left(L - a_{m}\\right)^{2}}{3 \\pi E L d^{4}}}}\n$$",
+   "$$\nd = \\sqrt{\\frac{2 f_{cr} n_{rot} \\left(\\sqrt{L} \\sqrt{300 \\pi^{5} E L^{2} a_{m}^{2} m_{p} - 600 \\pi^{5} E L a_{m}^{3} m_{p} + 300 \\pi^{5} E a_{m}^{4} m_{p} + L^{9} f_{cr}^{2} n_{rot}^{2} \\rho_{e}^{2}} + L^{5} f_{cr} n_{rot} \\rho_{e}\\right)}{225 \\pi^{2} E L}}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">d ≥ 34,92 mm</div><div class=\"mi-sub\">Quem manda: Inclinação: mancal de esferas de sulco profundo.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "d",
+  "falha": "",
+  "assinatura": "d196efa824f8b86f74ea67a63fa62b6e0b843c06cdb8083f4af8817930550a7b",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "solidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "circular",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "inclinacao",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "e1",
+      "tipo": "engrenagem",
+      "opcoes": {},
+      "x": 30,
+      "y": 154
+     },
+     {
+      "id": "v1",
+      "tipo": "biapoiada_fora",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "v2",
+      "tipo": "biapoiada_fora",
+      "opcoes": {},
+      "x": 232,
+      "y": 154
+     },
+     {
+      "id": "m1",
+      "tipo": "material",
+      "opcoes": {},
+      "x": 30,
+      "y": 278
+     },
+     {
+      "id": "c1",
+      "tipo": "rotacao_critica",
+      "opcoes": {
+       "massas": "Eixo e uma peça entre os mancais"
+      },
+      "x": 232,
+      "y": 278
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n3",
+      "entrada": "condicoes"
+     },
+     {
+      "de": "e1",
+      "saida": "F_r",
+      "para": "v1",
+      "entrada": "F"
+     },
+     {
+      "de": "e1",
+      "saida": "F_t",
+      "para": "v2",
+      "entrada": "F"
+     },
+     {
+      "de": "v1",
+      "saida": "giro",
+      "para": "n2",
+      "entrada": "giro"
+     },
+     {
+      "de": "v2",
+      "saida": "giro",
+      "para": "n2",
+      "entrada": "giro_2"
+     },
+     {
+      "de": "m1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "material"
+     },
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "c1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "m1",
+      "saida": "saida",
+      "para": "c1",
+      "entrada": "material"
+     },
+     {
+      "de": "c1",
+      "saida": "condicao",
+      "para": "n3",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "P": 15000000.0,
+    "n_rot": 1450.0,
+    "d_g": 80.0,
+    "S_y": 420.0,
+    "S_ut": 690.0,
+    "E": 200000.0,
+    "G": 80000.0,
+    "a_m": 100.0,
+    "L": 300.0,
+    "m_p": 0.003,
+    "phi_n": 0.3490658503988659,
+    "psi": 0.0,
+    "rho_e": 7.85e-09,
+    "f_cr": 1.3
+   },
+   "origens": {
+    "P": "Exemplo do modelo",
+    "n_rot": "Exemplo do modelo",
+    "d_g": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "S_ut": "Exemplo do modelo",
+    "E": "Exemplo do modelo",
+    "G": "Exemplo do modelo",
+    "a_m": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "m_p": "Exemplo do modelo",
+    "phi_n": "Padrão do programa",
+    "psi": "Padrão do programa",
+    "rho_e": "Padrão do programa",
+    "f_cr": "Padrão do programa"
+   },
+   "alvo": "d",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "d = ?",
+    "p": [
+     [
+      "d = ?",
+      "d"
+     ]
+    ]
+   },
+   "e1": {
+    "a": "P = 15 kW · n_rot = 1450 rpm · d_g = 80 mm · φ_n = 20 ° · ψ = 0 °",
+    "p": [
+     [
+      "P = 15 kW",
+      "P"
+     ],
+     [
+      "n_rot = 1450 rpm",
+      "n_rot"
+     ],
+     [
+      "d_g = 80 mm",
+      "d_g"
+     ],
+     [
+      "φ_n = 20 °",
+      "phi_n"
+     ],
+     [
+      "ψ = 0 °",
+      "psi"
+     ]
+    ],
+    "b": "F_t = 2,47 kN"
+   },
+   "v1": {
+    "a": "a_m = 0,1 m · L = 0,3 m",
+    "p": [
+     [
+      "a_m = 0,1 m",
+      "a_m"
+     ],
+     [
+      "L = 0,3 m",
+      "L"
+     ]
+    ]
+   },
+   "v2": {
+    "a": "a_m = 0,1 m · L = 0,3 m",
+    "p": [
+     [
+      "a_m = 0,1 m",
+      "a_m"
+     ],
+     [
+      "L = 0,3 m",
+      "L"
+     ]
+    ]
+   },
+   "m1": {
+    "a": "Escolha o material · E = 200 GPa",
+    "p": [
+     [
+      "Escolha o material",
+      ""
+     ],
+     [
+      "E = 200 GPa",
+      "E"
+     ]
+    ]
+   },
+   "c1": {
+    "a": "Utilização = 7,23 %",
+    "p": [
+     [
+      "Utilização = 7,23 %",
+      ""
+     ],
+     [
+      "L = 0,3 m",
+      "L"
+     ],
+     [
+      "ρ_e = 7850 kg/m³",
+      "rho_e"
+     ],
+     [
+      "n_rot = 1450 rpm",
+      "n_rot"
+     ],
+     [
+      "f_cr = 1,3",
+      "f_cr"
+     ],
+     [
+      "a_m = 0,1 m",
+      "a_m"
+     ],
+     [
+      "m_p = 3 kg",
+      "m_p"
+     ]
+    ],
+    "b": "d ≥ 8,589 mm"
+   },
+   "n2": {
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ]
+    ],
+    "a": "Utilização = 100 %",
+    "b": "d ≥ 34,92 mm"
+   },
+   "n3": {
+    "a": "Inclinação: mancal de esferas de sulco profundo manda",
+    "b": "d ≥ 34,92 mm"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "n2": "ok",
+   "n3": "ok",
+   "e1": "ok",
+   "v1": "ok",
+   "v2": "ok",
+   "m1": "ok",
+   "c1": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "2 condições · valor padrão em φ_n, ψ, ρ_e, f_cr · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "e1",
+   "m1",
+   "n1",
+   "n2",
+   "v1",
+   "v2"
+  ],
+  "campos": {
+   "d": {
+    "t": "d",
+    "n": "Diâmetro",
+    "v": null,
+    "u": "mm",
+    "alvo": true,
+    "copia": ""
+   },
+   "P": {
+    "t": "P",
+    "n": "Potência",
+    "v": 15.0,
+    "u": "kW",
+    "alvo": false,
+    "copia": ""
+   },
+   "n_rot": {
+    "t": "n_rot",
+    "n": "Rotação",
+    "v": 1450.0,
+    "u": "rpm",
+    "alvo": false,
+    "copia": ""
+   },
+   "d_g": {
+    "t": "d_g",
+    "n": "Diâmetro primitivo da engrenagem",
+    "v": 80.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "phi_n": {
+    "t": "φ_n",
+    "n": "Ângulo de pressão",
+    "v": 20.0,
+    "u": "°",
+    "alvo": false,
+    "copia": ""
+   },
+   "psi": {
+    "t": "ψ",
+    "n": "Ângulo de hélice",
+    "v": 0.0,
+    "u": "°",
+    "alvo": false,
+    "copia": ""
+   },
+   "E": {
+    "t": "E",
+    "n": "Módulo de elasticidade",
+    "v": 200.0,
+    "u": "GPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "a_m": {
+    "t": "a_m",
+    "n": "Distância da carga ao apoio",
+    "v": 0.1,
+    "u": "m",
+    "alvo": false,
+    "copia": ""
+   },
+   "L": {
+    "t": "L",
+    "n": "Comprimento",
+    "v": 0.3,
+    "u": "m",
+    "alvo": false,
+    "copia": ""
+   },
+   "rho_e": {
+    "t": "ρ_e",
+    "n": "Massa específica do eixo",
+    "v": 7850.0,
+    "u": "kg/m³",
+    "alvo": false,
+    "copia": ""
+   },
+   "f_cr": {
+    "t": "f_cr",
+    "n": "Folga da rotação crítica",
+    "v": 1.3,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "m_p": {
+    "t": "m_p",
+    "n": "Massa da peça",
+    "v": 3.0,
+    "u": "kg",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "d",
+   "P",
+   "n_rot",
+   "d_g",
+   "phi_n",
+   "psi",
+   "E",
+   "a_m",
+   "L",
+   "rho_e",
+   "f_cr",
+   "m_p"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.",
+   "Forças de engrenamento no diâmetro primitivo, como no Cálculo de peças: F_t = 2·T/d, F_r = F_t·tg φ_n/cos ψ e F_a = F_t·tg ψ.",
+   "A radial e a tangencial ficam a 90° uma da outra: ligue cada uma num plano do eixo, uma em XX e a outra em YY, e a seção redonda junta as duas.",
+   "Na helicoidal, a força axial F_a precisa de um mancal que a segure, e o binário F_a·d/2 fica no plano da radial.",
+   "Rotação crítica por Dunkerley: o eixo de seção constante entre os mancais, com a massa dele, e a peça como massa concentrada. Dunkerley fica abaixo da real, a favor da segurança.",
+   "Mancais como apoios rígidos. A folga dos mancais e a carcaça baixam a rotação crítica.",
+   "Inclinação admissível pela Tabela 7-2 de Shigley. Com os dois planos ligados, as inclinações se somam como vetores."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">d ≥ 34,92 mm</div><div class=\"mi-sub\">Quem manda: Inclinação: mancal de esferas de sulco profundo.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "d",
+       "Grandeza": "Diâmetro",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Circular maciça"
+      },
+      {
+       "Letra": "P",
+       "Grandeza": "Potência",
+       "Valor": "15 kW",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Engrenagem"
+      },
+      {
+       "Letra": "n_rot",
+       "Grandeza": "Rotação",
+       "Valor": "1450 rpm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Engrenagem, Rotação crítica"
+      },
+      {
+       "Letra": "d_g",
+       "Grandeza": "Diâmetro primitivo da engrenagem",
+       "Valor": "80 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Engrenagem"
+      },
+      {
+       "Letra": "φ_n",
+       "Grandeza": "Ângulo de pressão",
+       "Valor": "20 °",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Engrenagem"
+      },
+      {
+       "Letra": "ψ",
+       "Grandeza": "Ângulo de hélice",
+       "Valor": "0 °",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Engrenagem"
+      },
+      {
+       "Letra": "E",
+       "Grandeza": "Módulo de elasticidade",
+       "Valor": "200 GPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Material"
+      },
+      {
+       "Letra": "a_m",
+       "Grandeza": "Distância da carga ao apoio",
+       "Valor": "0,1 m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Biapoiada: carga fora do meio, Rotação crítica"
+      },
+      {
+       "Letra": "L",
+       "Grandeza": "Comprimento",
+       "Valor": "0,3 m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Biapoiada: carga fora do meio, Rotação crítica"
+      },
+      {
+       "Letra": "ρ_e",
+       "Grandeza": "Massa específica do eixo",
+       "Valor": "7850 kg/m³",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Rotação crítica"
+      },
+      {
+       "Letra": "f_cr",
+       "Grandeza": "Folga da rotação crítica",
+       "Valor": "1,3",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Rotação crítica"
+      },
+      {
+       "Letra": "m_p",
+       "Grandeza": "Massa da peça",
+       "Valor": "3 kg",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Rotação crítica"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Inclinação: mancal de esferas de sulco profundo é quem decide: nessa medida ela chega ao limite. A seguinte é Rotação crítica, com 7,23 % do limite. Para mudar a resposta, é em Inclinação: mancal de esferas de sulco profundo que se mexe.",
+  "texto_da_resposta": "d ≥ 34,92 mm",
+  "resposta": {
+   "valor": 34.92159793961122,
+   "sentido": "mínimo",
+   "manda": "Inclinação: mancal de esferas de sulco profundo",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Inclinação: mancal de esferas de sulco profundo",
+     "esquerda": 0.001000000000000001,
+     "direita": 0.001,
+     "uso": 1.000000000000001
+    },
+    {
+     "nome": "Rotação crítica",
+     "esquerda": 1885.0,
+     "direita": 26073.046358707517,
+     "uso": 0.07229688368848673
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Inclinação: mancal de esferas de sulco profundo",
+       "Pede": "d ≥ 34,92 mm",
+       "Atua": "0,001",
+       "Limite": "0,001",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      },
+      {
+       "Condição": "Rotação crítica",
+       "Pede": "d ≥ 8,589 mm",
+       "Atua": "1885",
+       "Limite": "26.073",
+       "Uso (%)": 7.2,
+       "Manda": ""
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está na base: forças em N, medidas em mm, tensões em MPa."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**d ≥ 34,92 mm**. Quem manda: Inclinação: mancal de esferas de sulco profundo."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d = \\sqrt[4]{\\frac{1280000.0 P a_{m} \\left(1.0 L - 1.0 a_{m}\\right) \\left(1.0 L - 0.5 a_{m}\\right)}{\\pi^{2} E L d_{g} n_{rot} \\cos{\\left(\\phi_{n} \\right)}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Inclinação: mancal de esferas de sulco profundo**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\theta = \\frac{640 P a_{m} \\left(L - a_{m}\\right) \\left(2 L - a_{m}\\right)}{\\pi^{2} E L d^{4} d_{g} n_{rot} \\cos{\\left(\\phi_{n} \\right)}} \\le 0.001"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d = \\sqrt[4]{\\frac{1280000.0 P a_{m} \\left(1.0 L - 1.0 a_{m}\\right) \\left(1.0 L - 0.5 a_{m}\\right)}{\\pi^{2} E L d_{g} n_{rot} \\cos{\\left(\\phi_{n} \\right)}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "33.6358566101486*P**(1/4)*a_m**(1/4)*((1.0*L - 1.0*a_m)*(1.0*L - 0.5*a_m)/cos(phi_n))**(1/4)/(sqrt(pi)*E**(1/4)*L**(1/4)*d_g**(1/4)*n_rot**(1/4))"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Rotação crítica**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "n_{cr} = \\frac{15 \\sqrt{3} \\pi \\sqrt{E} \\sqrt{L} d^{2}}{2 \\sqrt{3 L^{5} d^{2} \\rho_{e} + 4 \\pi^{3} a_{m}^{2} m_{p} \\left(L - a_{m}\\right)^{2}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "f_{cr} \\cdot n = f_{cr} n_{rot} \\le \\frac{30}{\\pi \\sqrt{\\frac{16 L^{4} \\rho_{e}}{\\pi^{4} E d^{2}} + \\frac{64 a_{m}^{2} m_{p} \\left(L - a_{m}\\right)^{2}}{3 \\pi E L d^{4}}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d = \\sqrt{\\frac{2 f_{cr} n_{rot} \\left(\\sqrt{L} \\sqrt{300 \\pi^{5} E L^{2} a_{m}^{2} m_{p} - 600 \\pi^{5} E L a_{m}^{3} m_{p} + 300 \\pi^{5} E a_{m}^{4} m_{p} + L^{9} f_{cr}^{2} n_{rot}^{2} \\rho_{e}^{2}} + L^{5} f_{cr} n_{rot} \\rho_{e}\\right)}{225 \\pi^{2} E L}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "sqrt(2)*sqrt(f_cr)*sqrt(n_rot)*sqrt(sqrt(L)*sqrt(300*pi**5*E*L**2*a_m**2*m_p - 600*pi**5*E*L*a_m**3*m_p + 300*pi**5*E*a_m**4*m_p + L**9*f_cr**2*n_rot**2*rho_e**2) + L**5*f_cr*n_rot*rho_e)/(15*pi*sqrt(E)*sqrt(L))"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

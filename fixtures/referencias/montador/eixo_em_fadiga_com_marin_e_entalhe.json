@@ -1,0 +1,1094 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mf",
+ "modelo": "Eixo em fadiga, com Marin e entalhe",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "circular",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "flexao",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "torcao",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "n4",
+      "tipo": "goodman",
+      "opcoes": {
+       "esforcos": "Eixo girando: flexão alternada e torque constante"
+      },
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "n5",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 838,
+      "y": 30
+     },
+     {
+      "id": "m1",
+      "tipo": "material",
+      "opcoes": {},
+      "x": 30,
+      "y": 154
+     },
+     {
+      "id": "m2",
+      "tipo": "limite_fadiga",
+      "opcoes": {
+       "confiabilidade": "90 %"
+      },
+      "x": 232,
+      "y": 154
+     },
+     {
+      "id": "m3",
+      "tipo": "entalhe",
+      "opcoes": {
+       "entalhe": "Ressalto com raio de concordância"
+      },
+      "x": 232,
+      "y": 278
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "saida",
+      "para": "n3",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n3",
+      "saida": "saida",
+      "para": "n4",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n4",
+      "saida": "condicao",
+      "para": "n5",
+      "entrada": "condicoes"
+     },
+     {
+      "de": "m1",
+      "saida": "saida",
+      "para": "n4",
+      "entrada": "material"
+     },
+     {
+      "de": "m1",
+      "saida": "saida",
+      "para": "m2",
+      "entrada": "material"
+     },
+     {
+      "de": "m1",
+      "saida": "saida",
+      "para": "m3",
+      "entrada": "material"
+     },
+     {
+      "de": "m2",
+      "saida": "se",
+      "para": "n4",
+      "entrada": "se"
+     },
+     {
+      "de": "m3",
+      "saida": "kf",
+      "para": "n4",
+      "entrada": "kf"
+     },
+     {
+      "de": "m3",
+      "saida": "kfs",
+      "para": "n4",
+      "entrada": "kfs"
+     }
+    ]
+   },
+   "valores": {
+    "M_x": 200000.0,
+    "T": 150000.0,
+    "S_y": 420.0,
+    "S_ut": 690.0,
+    "D_r": 60.0,
+    "r_e": 3.0,
+    "n": 2.0,
+    "k_d": 1.0,
+    "k_div": 1.0,
+    "k_e": 0.897
+   },
+   "origens": {
+    "M_x": "Exemplo do modelo",
+    "T": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "S_ut": "Exemplo do modelo",
+    "D_r": "Exemplo do modelo",
+    "r_e": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "k_d": "Padrão do programa",
+    "k_div": "Padrão do programa",
+    "k_e": "Tabela: confiabilidade de 90 %"
+   },
+   "padroes": {
+    "k_e": 0.897
+   },
+   "alvo": "d",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "circular",
+     1,
+     [
+      "d"
+     ]
+    ],
+    "m1": [
+     "material",
+     1,
+     [
+      "S_y",
+      "S_ut",
+      "E",
+      "G"
+     ]
+    ],
+    "n2": [
+     "flexao",
+     1,
+     [
+      "M_x"
+     ]
+    ],
+    "m2": [
+     "limite_fadiga",
+     1,
+     [
+      "d",
+      "k_d",
+      "k_e",
+      "k_div"
+     ]
+    ],
+    "m3": [
+     "entalhe",
+     1,
+     [
+      "d",
+      "D_r",
+      "r_e"
+     ]
+    ],
+    "n3": [
+     "torcao",
+     1,
+     [
+      "T"
+     ]
+    ],
+    "n4": [
+     "goodman",
+     1,
+     [
+      "n"
+     ]
+    ],
+    "n5": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "d": "medida",
+    "S_y": "tensao",
+    "S_ut": "tensao",
+    "M_x": "momento",
+    "k_e": "puro",
+    "k_d": "puro",
+    "k_div": "puro",
+    "D_r": "medida",
+    "r_e": "medida",
+    "T": "momento",
+    "n": "puro"
+   },
+   "modelo_atual": "Eixo em fadiga, com Marin e entalhe"
+  },
+  "sucesso": [
+   "**d ≥ 33,58 mm**. Quem manda: Fadiga (Goodman) na fibra externa."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.\n- S_e pelos fatores de Marin de Shigley, os mesmos do Cálculo de peças. O k_b pelo diâmetro vale para eixo girando, de 2,79 a 254 mm.\n- K_t pelas curvas de Peterson (Norton, apêndice E) e q de Neuber (Shigley, eq. 6-35).\n- Eixo girando: a flexão alterna por inteiro a cada volta, e o torque fica constante.\n- Fadiga para pré-dimensionamento: DE-Goodman com von Mises nas parcelas alternada e média."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Fadiga (Goodman) na fibra externa",
+     "Pede": "d ≥ 33,58 mm",
+     "Atua": "0,5",
+     "Limite": "0,5",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    },
+    {
+     "Condição": "Escoamento no primeiro ciclo",
+     "Pede": "d ≥ 26,11 mm",
+     "Atua": "103",
+     "Limite": "210",
+     "Uso (%)": 49.1,
+     "Manda": ""
+    }
+   ],
+   [
+    {
+     "Letra": "n: Fator de segurança",
+     "Valor": "2",
+     "d com +10 %": "+3,5 %",
+     "d com −10 %": "−3,7 %"
+    },
+    {
+     "Letra": "k_e: Fator de confiabilidade",
+     "Valor": "0,897",
+     "d com +10 %": "−2,9 %",
+     "d com −10 %": "+3,3 %"
+    },
+    {
+     "Letra": "k_d: Fator de temperatura",
+     "Valor": "1",
+     "d com +10 %": "−2,9 %",
+     "d com −10 %": "+3,3 %"
+    },
+    {
+     "Letra": "k_div: Fator de efeitos diversos",
+     "Valor": "1",
+     "d com +10 %": "−2,9 %",
+     "d com −10 %": "+3,3 %"
+    },
+    {
+     "Letra": "M_x: Momento em XX",
+     "Valor": "0,2 kN·m",
+     "d com +10 %": "+3,0 %",
+     "d com −10 %": "−3,2 %"
+    },
+    {
+     "Letra": "S_ut: Limite de ruptura",
+     "Valor": "690 MPa",
+     "d com +10 %": "−2,4 %",
+     "d com −10 %": "+2,7 %"
+    },
+    {
+     "Letra": "r_e: Raio de concordância",
+     "Valor": "3 mm",
+     "d com +10 %": "−0,7 %",
+     "d com −10 %": "+0,8 %"
+    },
+    {
+     "Letra": "T: Torque",
+     "Valor": "0,15 kN·m",
+     "d com +10 %": "+0,5 %",
+     "d com −10 %": "−0,5 %"
+    },
+    {
+     "Letra": "D_r: Diâmetro maior do ressalto",
+     "Valor": "60 mm",
+     "d com +10 %": "+0,4 %",
+     "d com −10 %": "−0,4 %"
+    }
+   ],
+   [
+    {
+     "Letra": "d",
+     "Grandeza": "Diâmetro",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Circular maciça, Limite de fadiga, Entalhe"
+    },
+    {
+     "Letra": "S_y",
+     "Grandeza": "Limite de escoamento",
+     "Valor": "420 MPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Material"
+    },
+    {
+     "Letra": "S_ut",
+     "Grandeza": "Limite de ruptura",
+     "Valor": "690 MPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Material"
+    },
+    {
+     "Letra": "M_x",
+     "Grandeza": "Momento em XX",
+     "Valor": "0,2 kN·m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Flexão em XX"
+    },
+    {
+     "Letra": "k_e",
+     "Grandeza": "Fator de confiabilidade",
+     "Valor": "0,897",
+     "De onde veio": "Tabela: confiabilidade de 90 %",
+     "Blocos que usam": "Limite de fadiga"
+    },
+    {
+     "Letra": "k_d",
+     "Grandeza": "Fator de temperatura",
+     "Valor": "1",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Limite de fadiga"
+    },
+    {
+     "Letra": "k_div",
+     "Grandeza": "Fator de efeitos diversos",
+     "Valor": "1",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Limite de fadiga"
+    },
+    {
+     "Letra": "D_r",
+     "Grandeza": "Diâmetro maior do ressalto",
+     "Valor": "60 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Entalhe"
+    },
+    {
+     "Letra": "r_e",
+     "Grandeza": "Raio de concordância",
+     "Valor": "3 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Entalhe"
+    },
+    {
+     "Letra": "T",
+     "Grandeza": "Torque",
+     "Valor": "0,15 kN·m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Torção"
+    },
+    {
+     "Letra": "n",
+     "Grandeza": "Fator de segurança",
+     "Valor": "2",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fadiga de eixo"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\n\\frac{32.0 M_{x} \\left|{\\left(K_{t} - 1\\right) q + 1}\\right|}{\\pi d^{3} k_{d} k_{div} k_{e} k_{a} k_{b} S_{e}'} + \\frac{16 \\sqrt{3} T \\left|{\\left(K_{t} - 1\\right) q + 1}\\right|}{\\pi S_{ut} d^{3}} = \\frac{1}{n}\n$$",
+   "$$\n\\sigma_{a}' = \\frac{32 M_{x} \\left|{\\left(K_{t} - 1\\right) q + 1}\\right|}{\\pi d^{3}}\n$$",
+   "$$\n\\sigma_{m}' = \\frac{16 \\sqrt{3} T \\left|{\\left(K_{t} - 1\\right) q + 1}\\right|}{\\pi d^{3}}\n$$",
+   "$$\n\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{32.0 M_{x} \\left|{\\left(K_{t} - 1\\right) q + 1}\\right|}{\\pi d^{3} k_{d} k_{div} k_{e} k_{a} k_{b} S_{e}'} + \\frac{16 \\sqrt{3} T \\left|{\\left(K_{t} - 1\\right) q + 1}\\right|}{\\pi S_{ut} d^{3}} \\le \\frac{1}{n}\n$$",
+   "$$\n\\sigma_{max}' = \\sqrt{\\frac{1024 M_{x}^{2} \\left(\\left(K_{t} - 1\\right) q + 1\\right)^{2}}{\\pi^{2} d^{6}} + \\frac{768 T^{2} \\left(\\left(K_{t} - 1\\right) q + 1\\right)^{2}}{\\pi^{2} d^{6}}}\n$$",
+   "$$\n\\sigma_{max}' = \\sqrt{\\frac{1024 M_{x}^{2} \\left(\\left(K_{t} - 1\\right) q + 1\\right)^{2}}{\\pi^{2} d^{6}} + \\frac{768 T^{2} \\left(\\left(K_{t} - 1\\right) q + 1\\right)^{2}}{\\pi^{2} d^{6}}} \\le \\frac{S_{y}}{n}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">d ≥ 33,58 mm</div><div class=\"mi-sub\">Quem manda: Fadiga (Goodman) na fibra externa.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "d",
+  "falha": "",
+  "assinatura": "81f93050e8f4536d6c753434e084171997f732563343a623f07f8e4111a9c3c8",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "solidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "circular",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "flexao",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "torcao",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "n4",
+      "tipo": "goodman",
+      "opcoes": {
+       "esforcos": "Eixo girando: flexão alternada e torque constante"
+      },
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "n5",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 838,
+      "y": 30
+     },
+     {
+      "id": "m1",
+      "tipo": "material",
+      "opcoes": {},
+      "x": 30,
+      "y": 154
+     },
+     {
+      "id": "m2",
+      "tipo": "limite_fadiga",
+      "opcoes": {
+       "confiabilidade": "90 %"
+      },
+      "x": 232,
+      "y": 154
+     },
+     {
+      "id": "m3",
+      "tipo": "entalhe",
+      "opcoes": {
+       "entalhe": "Ressalto com raio de concordância"
+      },
+      "x": 232,
+      "y": 278
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "saida",
+      "para": "n3",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n3",
+      "saida": "saida",
+      "para": "n4",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n4",
+      "saida": "condicao",
+      "para": "n5",
+      "entrada": "condicoes"
+     },
+     {
+      "de": "m1",
+      "saida": "saida",
+      "para": "n4",
+      "entrada": "material"
+     },
+     {
+      "de": "m1",
+      "saida": "saida",
+      "para": "m2",
+      "entrada": "material"
+     },
+     {
+      "de": "m1",
+      "saida": "saida",
+      "para": "m3",
+      "entrada": "material"
+     },
+     {
+      "de": "m2",
+      "saida": "se",
+      "para": "n4",
+      "entrada": "se"
+     },
+     {
+      "de": "m3",
+      "saida": "kf",
+      "para": "n4",
+      "entrada": "kf"
+     },
+     {
+      "de": "m3",
+      "saida": "kfs",
+      "para": "n4",
+      "entrada": "kfs"
+     }
+    ]
+   },
+   "valores": {
+    "M_x": 200000.0,
+    "T": 150000.0,
+    "S_y": 420.0,
+    "S_ut": 690.0,
+    "D_r": 60.0,
+    "r_e": 3.0,
+    "n": 2.0,
+    "k_d": 1.0,
+    "k_div": 1.0,
+    "k_e": 0.897
+   },
+   "origens": {
+    "M_x": "Exemplo do modelo",
+    "T": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "S_ut": "Exemplo do modelo",
+    "D_r": "Exemplo do modelo",
+    "r_e": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "k_d": "Padrão do programa",
+    "k_div": "Padrão do programa",
+    "k_e": "Tabela: confiabilidade de 90 %"
+   },
+   "alvo": "d",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "d = ?",
+    "p": [
+     [
+      "d = ?",
+      "d"
+     ]
+    ]
+   },
+   "n2": {
+    "a": "M_x = 0,2 kN·m",
+    "p": [
+     [
+      "M_x = 0,2 kN·m",
+      "M_x"
+     ]
+    ]
+   },
+   "n3": {
+    "a": "T = 0,15 kN·m",
+    "p": [
+     [
+      "T = 0,15 kN·m",
+      "T"
+     ]
+    ]
+   },
+   "n4": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "n = 2",
+      "n"
+     ]
+    ],
+    "b": "d ≥ 33,58 mm"
+   },
+   "m1": {
+    "a": "Escolha o material · S_y = 420 MPa · S_ut = 690 MPa",
+    "p": [
+     [
+      "Escolha o material",
+      ""
+     ],
+     [
+      "S_y = 420 MPa",
+      "S_y"
+     ],
+     [
+      "S_ut = 690 MPa",
+      "S_ut"
+     ]
+    ]
+   },
+   "m2": {
+    "a": "Usinado ou estirado a frio · d = ? · k_d = 1 · k_e = 0,897 · k_div = 1",
+    "p": [
+     [
+      "Usinado ou estirado a frio",
+      ""
+     ],
+     [
+      "d = ?",
+      "d"
+     ],
+     [
+      "k_d = 1",
+      "k_d"
+     ],
+     [
+      "k_e = 0,897",
+      "k_e"
+     ],
+     [
+      "k_div = 1",
+      "k_div"
+     ]
+    ],
+    "b": "S_e = 210,2 MPa"
+   },
+   "m3": {
+    "a": "Ressalto com raio de concordância · d = ? · D_r = 60 mm · r_e = 3 mm",
+    "p": [
+     [
+      "Ressalto com raio de concordância",
+      ""
+     ],
+     [
+      "d = ?",
+      "d"
+     ],
+     [
+      "D_r = 60 mm",
+      "D_r"
+     ],
+     [
+      "r_e = 3 mm",
+      "r_e"
+     ]
+    ],
+    "b": "K_f = 1,665"
+   },
+   "n5": {
+    "a": "Fadiga (Goodman) na fibra externa manda",
+    "b": "d ≥ 33,58 mm"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "n2": "ok",
+   "n3": "ok",
+   "n4": "ok",
+   "n5": "ok",
+   "m1": "falta",
+   "m2": "ok",
+   "m3": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "2 condições · valor padrão em k_d, k_div · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "m1",
+   "m2",
+   "m3",
+   "n1",
+   "n2",
+   "n3",
+   "n4"
+  ],
+  "campos": {
+   "d": {
+    "t": "d",
+    "n": "Diâmetro",
+    "v": null,
+    "u": "mm",
+    "alvo": true,
+    "copia": ""
+   },
+   "S_y": {
+    "t": "S_y",
+    "n": "Limite de escoamento",
+    "v": 420.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "S_ut": {
+    "t": "S_ut",
+    "n": "Limite de ruptura",
+    "v": 690.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "M_x": {
+    "t": "M_x",
+    "n": "Momento em XX",
+    "v": 0.2,
+    "u": "kN·m",
+    "alvo": false,
+    "copia": ""
+   },
+   "k_e": {
+    "t": "k_e",
+    "n": "Fator de confiabilidade",
+    "v": 0.897,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "k_d": {
+    "t": "k_d",
+    "n": "Fator de temperatura",
+    "v": 1.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "k_div": {
+    "t": "k_div",
+    "n": "Fator de efeitos diversos",
+    "v": 1.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "D_r": {
+    "t": "D_r",
+    "n": "Diâmetro maior do ressalto",
+    "v": 60.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "r_e": {
+    "t": "r_e",
+    "n": "Raio de concordância",
+    "v": 3.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "T": {
+    "t": "T",
+    "n": "Torque",
+    "v": 0.15,
+    "u": "kN·m",
+    "alvo": false,
+    "copia": ""
+   },
+   "n": {
+    "t": "n",
+    "n": "Fator de segurança",
+    "v": 2.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "d",
+   "S_y",
+   "S_ut",
+   "M_x",
+   "k_e",
+   "k_d",
+   "k_div",
+   "D_r",
+   "r_e",
+   "T",
+   "n"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.",
+   "S_e pelos fatores de Marin de Shigley, os mesmos do Cálculo de peças. O k_b pelo diâmetro vale para eixo girando, de 2,79 a 254 mm.",
+   "K_t pelas curvas de Peterson (Norton, apêndice E) e q de Neuber (Shigley, eq. 6-35).",
+   "Eixo girando: a flexão alterna por inteiro a cada volta, e o torque fica constante.",
+   "Fadiga para pré-dimensionamento: DE-Goodman com von Mises nas parcelas alternada e média."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">d ≥ 33,58 mm</div><div class=\"mi-sub\">Quem manda: Fadiga (Goodman) na fibra externa.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "d",
+       "Grandeza": "Diâmetro",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Circular maciça, Limite de fadiga, Entalhe"
+      },
+      {
+       "Letra": "S_y",
+       "Grandeza": "Limite de escoamento",
+       "Valor": "420 MPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Material"
+      },
+      {
+       "Letra": "S_ut",
+       "Grandeza": "Limite de ruptura",
+       "Valor": "690 MPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Material"
+      },
+      {
+       "Letra": "M_x",
+       "Grandeza": "Momento em XX",
+       "Valor": "0,2 kN·m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Flexão em XX"
+      },
+      {
+       "Letra": "k_e",
+       "Grandeza": "Fator de confiabilidade",
+       "Valor": "0,897",
+       "De onde veio": "Tabela: confiabilidade de 90 %",
+       "Blocos que usam": "Limite de fadiga"
+      },
+      {
+       "Letra": "k_d",
+       "Grandeza": "Fator de temperatura",
+       "Valor": "1",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Limite de fadiga"
+      },
+      {
+       "Letra": "k_div",
+       "Grandeza": "Fator de efeitos diversos",
+       "Valor": "1",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Limite de fadiga"
+      },
+      {
+       "Letra": "D_r",
+       "Grandeza": "Diâmetro maior do ressalto",
+       "Valor": "60 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Entalhe"
+      },
+      {
+       "Letra": "r_e",
+       "Grandeza": "Raio de concordância",
+       "Valor": "3 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Entalhe"
+      },
+      {
+       "Letra": "T",
+       "Grandeza": "Torque",
+       "Valor": "0,15 kN·m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Torção"
+      },
+      {
+       "Letra": "n",
+       "Grandeza": "Fator de segurança",
+       "Valor": "2",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fadiga de eixo"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Fadiga (Goodman) na fibra externa é quem decide: nessa medida ela chega ao limite. A seguinte é Escoamento no primeiro ciclo, com 49,07 % do limite. Para mudar a resposta, é em Fadiga (Goodman) na fibra externa que se mexe.",
+  "texto_da_resposta": "d ≥ 33,58 mm",
+  "resposta": {
+   "valor": 33.57931979828098,
+   "sentido": "mínimo",
+   "manda": "Fadiga (Goodman) na fibra externa",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Fadiga (Goodman) na fibra externa",
+     "esquerda": 0.499999999999955,
+     "direita": 0.5,
+     "uso": 0.99999999999991
+    },
+    {
+     "nome": "Escoamento no primeiro ciclo",
+     "esquerda": 103.04795695537338,
+     "direita": 210.0,
+     "uso": 0.4907045569303494
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Fadiga (Goodman) na fibra externa",
+       "Pede": "d ≥ 33,58 mm",
+       "Atua": "0,5",
+       "Limite": "0,5",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      },
+      {
+       "Condição": "Escoamento no primeiro ciclo",
+       "Pede": "d ≥ 26,11 mm",
+       "Atua": "103",
+       "Limite": "210",
+       "Uso (%)": 49.1,
+       "Manda": ""
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está na base: forças em N, medidas em mm, tensões em MPa."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**d ≥ 33,58 mm**. Quem manda: Fadiga (Goodman) na fibra externa."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Esta equação não tem forma fechada simples: o número veio da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\frac{32.0 M_{x} \\left|{\\left(K_{t} - 1\\right) q + 1}\\right|}{\\pi d^{3} k_{d} k_{div} k_{e} k_{a} k_{b} S_{e}'} + \\frac{16 \\sqrt{3} T \\left|{\\left(K_{t} - 1\\right) q + 1}\\right|}{\\pi S_{ut} d^{3}} = \\frac{1}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Fadiga (Goodman) na fibra externa**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{a}' = \\frac{32 M_{x} \\left|{\\left(K_{t} - 1\\right) q + 1}\\right|}{\\pi d^{3}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{m}' = \\frac{16 \\sqrt{3} T \\left|{\\left(K_{t} - 1\\right) q + 1}\\right|}{\\pi d^{3}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{32.0 M_{x} \\left|{\\left(K_{t} - 1\\right) q + 1}\\right|}{\\pi d^{3} k_{d} k_{div} k_{e} k_{a} k_{b} S_{e}'} + \\frac{16 \\sqrt{3} T \\left|{\\left(K_{t} - 1\\right) q + 1}\\right|}{\\pi S_{ut} d^{3}} \\le \\frac{1}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Escoamento no primeiro ciclo**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{max}' = \\sqrt{\\frac{1024 M_{x}^{2} \\left(\\left(K_{t} - 1\\right) q + 1\\right)^{2}}{\\pi^{2} d^{6}} + \\frac{768 T^{2} \\left(\\left(K_{t} - 1\\right) q + 1\\right)^{2}}{\\pi^{2} d^{6}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{max}' = \\sqrt{\\frac{1024 M_{x}^{2} \\left(\\left(K_{t} - 1\\right) q + 1\\right)^{2}}{\\pi^{2} d^{6}} + \\frac{768 T^{2} \\left(\\left(K_{t} - 1\\right) q + 1\\right)^{2}}{\\pi^{2} d^{6}}} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

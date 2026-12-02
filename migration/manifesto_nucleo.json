@@ -1,0 +1,1115 @@
+{
+  "formato": "gbenger-studio/manifesto-nucleo/v1",
+  "origem": {
+    "repositorio": "fologyia/engenering",
+    "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+  },
+  "destino": "backend",
+  "entradas": {
+    "montador_formulas": [
+      "app_pages/montador_formulas.py",
+      "components/montador_ui.py",
+      "components/montador_eixo_ui.py",
+      "components/prancheta_blocos_ui.py",
+      "components/repasse_do_montador.py"
+    ],
+    "analise_sobre_desenho": [
+      "app_pages/analise_sobre_desenho.py",
+      "components/analise_desenho_ui.py"
+    ],
+    "desenhar_secao": [
+      "app_pages/desenhar_secao.py",
+      "components/desenhar_secao_ui.py",
+      "components/esboco_ui.py",
+      "components/volta_da_secao.py"
+    ],
+    "casos_de_aceite": [
+      "core/montador_aceite.py",
+      "core/casos_de_aceite.py"
+    ]
+  },
+  "modulos_por_pagina": {
+    "montador_formulas": 189,
+    "analise_sobre_desenho": 191,
+    "desenhar_secao": 167,
+    "casos_de_aceite": 176
+  },
+  "total_modulos": 199,
+  "total_linhas_core": 145600,
+  "dependencias_externas": [
+    "CoolProp",
+    "PIL",
+    "docx",
+    "ezdxf",
+    "fluids",
+    "numpy",
+    "openpyxl",
+    "pandas",
+    "pypdfium2",
+    "reportlab",
+    "scipy",
+    "sympy"
+  ],
+  "arquivos": [
+    {
+      "arquivo": "core/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "linhas": 0
+    },
+    {
+      "arquivo": "core/additional_load_models.py",
+      "sha256": "ee8f4c5170eb5d36dd950f1031615b4165111aece358d9ad52cce2e66d237263",
+      "linhas": 774
+    },
+    {
+      "arquivo": "core/analise_desenho.py",
+      "sha256": "dc0da6b4ce1f8b9a963fc63fc5bd7621b88585452a4b22c8ef98ead1c098b058",
+      "linhas": 730
+    },
+    {
+      "arquivo": "core/apoios_do_modelo.py",
+      "sha256": "b71b3580c6440a3ec1d3494cbde3a0315af1a0ef92f10ab3850bb35af339acac",
+      "linhas": 699
+    },
+    {
+      "arquivo": "core/armazenamento.py",
+      "sha256": "f52249b64a91a4f9e6842ae5b80b7849af6809520ffb4170510764c39f0524c0",
+      "linhas": 290
+    },
+    {
+      "arquivo": "core/base_de_pilar.py",
+      "sha256": "6c8fb09e9e76cd944ea9246d0890d1baa5257b7450fef5cc55ca773877684837",
+      "linhas": 6815
+    },
+    {
+      "arquivo": "core/base_de_pilar_soldas.py",
+      "sha256": "58ce5d07b8f6ef6793932bce7211d34248bc4b5cb0518267884595143100250b",
+      "linhas": 626
+    },
+    {
+      "arquivo": "core/beam_analysis.py",
+      "sha256": "3254b3a3d3e3072249ca1e46a8a77af3b287173fe003371afb0f41ec2724c268",
+      "linhas": 246
+    },
+    {
+      "arquivo": "core/beam_charts.py",
+      "sha256": "51359cd3ee6c9e2dd7926a12ce2f3043839a65ee6e54e602970e2b9ca6c5908d",
+      "linhas": 498
+    },
+    {
+      "arquivo": "core/beam_diagrams.py",
+      "sha256": "89e7fe0e6027931227994817b4841168203f55c242d30cb0247367195d91f054",
+      "linhas": 573
+    },
+    {
+      "arquivo": "core/beam_envelope.py",
+      "sha256": "7a70ce15260e2d8151cef0ebe5ceb1e9062fedcad01ca81f8c73a878ea94ed53",
+      "linhas": 323
+    },
+    {
+      "arquivo": "core/beam_model.py",
+      "sha256": "a8ad0dce4869ee4d92c479294f539f24a3c41c0d908ce23f9660ab51499a8f8e",
+      "linhas": 390
+    },
+    {
+      "arquivo": "core/beam_numerics.py",
+      "sha256": "2b6683e2ef2cf8b93fefadc9d2137423fd68276f1a9523b0834f89ceccb065e5",
+      "linhas": 417
+    },
+    {
+      "arquivo": "core/beam_script.py",
+      "sha256": "0aeef196aa1973f700107a3f1f6237ebd74e78db6ec970429477b490b46e32d6",
+      "linhas": 1428
+    },
+    {
+      "arquivo": "core/beam_sections.py",
+      "sha256": "8a29b216c110d3681b97c974df248fa145c7dcec899bc718a9881c4f6b8f1986",
+      "linhas": 528
+    },
+    {
+      "arquivo": "core/beam_solver.py",
+      "sha256": "b25f8cc6f3bf08910992867615f35d45456d1515bce156df535127882fef2dbf",
+      "linhas": 515
+    },
+    {
+      "arquivo": "core/bolt_design.py",
+      "sha256": "98bd16ba540404cfd1ca089ff435f17edbbbda517b64339609c8807b0d30fd55",
+      "linhas": 685
+    },
+    {
+      "arquivo": "core/bolted_connection.py",
+      "sha256": "31e37188ccd8d320baafbf6485eae3d9b954f79775dd27708fc593831d971d7d",
+      "linhas": 1187
+    },
+    {
+      "arquivo": "core/bolted_joint_check.py",
+      "sha256": "62ee54840061b70ad2175071c4f70b63dddd2f3e7d63f02a1ed5f655e0364493",
+      "linhas": 2022
+    },
+    {
+      "arquivo": "core/calculo_externo.py",
+      "sha256": "7379e91ea022e6454f5e6c171eefdb460099eb67882a0ab72419d45f580d993d",
+      "linhas": 142
+    },
+    {
+      "arquivo": "core/cantoneiras.py",
+      "sha256": "058336a9859965e4d1075fdf0d3c1117fdcbd3b4ba73fc692191c161a200d235",
+      "linhas": 354
+    },
+    {
+      "arquivo": "core/cargas_pelo_modelo.py",
+      "sha256": "3061a648d7e251814b6a84d4c582ab9ffffa6ef7353d7adcfee19fefdd158839",
+      "linhas": 1010
+    },
+    {
+      "arquivo": "core/casos_de_aceite.py",
+      "sha256": "f113fb123a736bed94c7efeed30b81d3bfc58430582dcfe97d5e50025c2eca8e",
+      "linhas": 389
+    },
+    {
+      "arquivo": "core/cena_3d.py",
+      "sha256": "ac11376e183b79198a00cd112ad6df4131f7f4b88574d6a18f1998ec9c913535",
+      "linhas": 1204
+    },
+    {
+      "arquivo": "core/cena_3d_png.py",
+      "sha256": "1d2a48db3094e356148a72371d79c85b30a6778ac5c42347688d1539f507be25",
+      "linhas": 171
+    },
+    {
+      "arquivo": "core/cena_do_modelo.py",
+      "sha256": "2fa3217374132bc12f72b7917dd703cb4881f39386200cfec2c86be642e42d48",
+      "linhas": 927
+    },
+    {
+      "arquivo": "core/cena_escada.py",
+      "sha256": "2fb439ecb49c72540facdc77a486ffe21a2213088b2d25b507b089c0a1e80cce",
+      "linhas": 283
+    },
+    {
+      "arquivo": "core/centro_instantaneo.py",
+      "sha256": "37c4e55ca24ec2b9774e87f7fd5df9d4b8636a83e6823eccd110cb67441159b5",
+      "linhas": 94
+    },
+    {
+      "arquivo": "core/column_buckling.py",
+      "sha256": "6710e882d39506336280f7ef76c01c6a82055b77387f6d71b2d6c7124aedfb77",
+      "linhas": 2144
+    },
+    {
+      "arquivo": "core/column_design.py",
+      "sha256": "f60db9ba3c0779b29d542489c7bb4c448f6db7c59287818df03b5d8a7e6786af",
+      "linhas": 928
+    },
+    {
+      "arquivo": "core/contraventamento_barras.py",
+      "sha256": "beaf1ee7f8eeabf3bf091ecab9a8a432d2f1eef124942c37a0285248f8ec5893",
+      "linhas": 874
+    },
+    {
+      "arquivo": "core/cotas_dos_desenhos.py",
+      "sha256": "10b2090852f9f906e596c444601fb375053e96d2db1f496e4796cd2a9db21dd6",
+      "linhas": 533
+    },
+    {
+      "arquivo": "core/criterio_anglo.py",
+      "sha256": "1f72f16086cc1b159c90ce6a347c7830ca9158b8f1ccc3ed4966df9113be782e",
+      "linhas": 485
+    },
+    {
+      "arquivo": "core/degrau_escada.py",
+      "sha256": "a265e2957cd39a2865afbe3c49cdf7cfc6d7ba343bcd71051e886786f33d9b6a",
+      "linhas": 1954
+    },
+    {
+      "arquivo": "core/desenho_da_coluna.py",
+      "sha256": "d39982a5e5f65afd2834709fea46e48a98df7d925ef74ca47b8ba2a2d76cf335",
+      "linhas": 601
+    },
+    {
+      "arquivo": "core/desenho_da_secao.py",
+      "sha256": "0bdea5feeea8f250ec6d36ad5c718492933735a9b89a1809146717ebbddc829b",
+      "linhas": 546
+    },
+    {
+      "arquivo": "core/desenho_da_viga.py",
+      "sha256": "992b1865dbd351ae31edc29b3c65e051e7dd9dac6657fd1231fa43c3e8ae9f84",
+      "linhas": 336
+    },
+    {
+      "arquivo": "core/desenho_do_eixo.py",
+      "sha256": "5585df2297469dfaaa9df706e4507c903f37cd7d8332d3827e633f7d6428d6db",
+      "linhas": 212
+    },
+    {
+      "arquivo": "core/desenho_dos_sensores.py",
+      "sha256": "0b40375c1f1bcb848538f6dd2cd1efe57079dde554ee8c752a3827ed723239af",
+      "linhas": 342
+    },
+    {
+      "arquivo": "core/desenho_eixos_fundacao.py",
+      "sha256": "59579b023b2bf48ce8ec7d77091a68d4d3d680abae08532910ad4f2068641537",
+      "linhas": 425
+    },
+    {
+      "arquivo": "core/desenho_estatica.py",
+      "sha256": "bb979d6ab0bd6ac0d372d954cdfe548b8be5ae74ed78803a2e784f3d85f8c929",
+      "linhas": 1210
+    },
+    {
+      "arquivo": "core/desenho_flexao.py",
+      "sha256": "fe4b9a1e97ca8bcdd074d204e94e65482ebaa525a339e9bfb7225b2c2d0104b8",
+      "linhas": 374
+    },
+    {
+      "arquivo": "core/desenho_girado.py",
+      "sha256": "f4784dcd0ac4cb3e2b64f7f56bcbb779c2bcec2fde422f39f0bfcb459c4a6d02",
+      "linhas": 322
+    },
+    {
+      "arquivo": "core/desenho_parafusos.py",
+      "sha256": "d2ef85f59141bd0332f802105dd74d551470e662194628d280c500800f1d8df6",
+      "linhas": 337
+    },
+    {
+      "arquivo": "core/desenho_pinos.py",
+      "sha256": "d41ab6a9336cf326be6e997ae69d44154ad604d8a3741af80b8d458462623b1c",
+      "linhas": 451
+    },
+    {
+      "arquivo": "core/desenho_placa_base.py",
+      "sha256": "f5e458a04bd6bff9051366560d7c83f2e0348db5e028f1fd669eaefea1e08102",
+      "linhas": 628
+    },
+    {
+      "arquivo": "core/desenho_placa_base_contas.py",
+      "sha256": "02f750665f42b34ed81cfcb51abc3af4d607e157af31b7a0282c0f45d539c35f",
+      "linhas": 706
+    },
+    {
+      "arquivo": "core/desenho_tensoes.py",
+      "sha256": "72e0daebfaa7d99122c7abb40b0c3a7ccbd93dfc81e30fc28cf1859e615e2930",
+      "linhas": 249
+    },
+    {
+      "arquivo": "core/diagnostico.py",
+      "sha256": "0563f2b9b178380100ec36e5bfe7f1e1a15d08c287d855fdba265ba846582398",
+      "linhas": 215
+    },
+    {
+      "arquivo": "core/diagnostico_do_modelo.py",
+      "sha256": "2abe9bf348bb0536ef612de0514ace09318002e632537d92db599fbd4ffd7410",
+      "linhas": 1356
+    },
+    {
+      "arquivo": "core/direcoes_da_secao.py",
+      "sha256": "9e9506999452b19336bae1a58b8827e0fff88f17dc91acc084a9fb2cba030e22",
+      "linhas": 508
+    },
+    {
+      "arquivo": "core/elementos_barras.py",
+      "sha256": "30098e21f87c1a293239b1b426be76aa13cbdc136ea57322f64fad24609f43ec",
+      "linhas": 1442
+    },
+    {
+      "arquivo": "core/elementos_base.py",
+      "sha256": "7153dfab124c18e04484ca61298e75b89fe6f006d072f5ba64ebc11577bea2b6",
+      "linhas": 559
+    },
+    {
+      "arquivo": "core/elementos_catalogo.py",
+      "sha256": "96c7758112732d4eba10dbea6091a3d047845a6ff1a6bcfb8f619a7d68d9c631",
+      "linhas": 384
+    },
+    {
+      "arquivo": "core/elementos_eixos.py",
+      "sha256": "b3cd97750ab815bfda37c563df8bb9ce0ef88b4f1356e1795630f0f51b0b40a6",
+      "linhas": 2016
+    },
+    {
+      "arquivo": "core/elementos_equilibrio.py",
+      "sha256": "68100e624498d65dc9f1a7b7f669acc2cb19515f982729315e5c8237c2a54ee7",
+      "linhas": 985
+    },
+    {
+      "arquivo": "core/elementos_estatica.py",
+      "sha256": "e995b4af300478e88f432f9bf1f113d12802285c13ae2dd74de127db3b580706",
+      "linhas": 436
+    },
+    {
+      "arquivo": "core/elementos_icamento.py",
+      "sha256": "51a8b8e79aae4b24f745468b691237c96dc5f37696b877013f00085b933983fa",
+      "linhas": 1682
+    },
+    {
+      "arquivo": "core/elementos_impacto.py",
+      "sha256": "d5fba37b220d9f2d4906c4204c11d5256c98a0e53e0b33c6f824ddfcf1fab73d",
+      "linhas": 362
+    },
+    {
+      "arquivo": "core/elementos_lingas.py",
+      "sha256": "d58b2c10f72cff281abe5323795a08017f673c3b55653e2e4d5fb0e9e50606d9",
+      "linhas": 396
+    },
+    {
+      "arquivo": "core/elementos_mancais.py",
+      "sha256": "159c591b2a0a6c20ec194f7f252cd1bd12365cd73a1dba1d61891eedaf718ec2",
+      "linhas": 1067
+    },
+    {
+      "arquivo": "core/elementos_molas.py",
+      "sha256": "6325e3edb264a210f09b213d5159421cadf8c9485d65dda851e9de8e5ef4e974",
+      "linhas": 1053
+    },
+    {
+      "arquivo": "core/elementos_molas_atrito.py",
+      "sha256": "866c0ff01ab1f1d18fba4e24b2a8870992241b1245651af27b9e2a5d9fd9f15b",
+      "linhas": 1238
+    },
+    {
+      "arquivo": "core/elementos_parafusos.py",
+      "sha256": "d33a3ac43f5a2bb6790818bfdebc12e78f1147eb84a36612e36c23cd2dd63296",
+      "linhas": 1364
+    },
+    {
+      "arquivo": "core/elementos_pinos.py",
+      "sha256": "727b09b6f808abe32f6f119abe8bf08d397b1f9550a3cf34d62f062a3b591303",
+      "linhas": 972
+    },
+    {
+      "arquivo": "core/elementos_rotativos.py",
+      "sha256": "d31019fe3a89c1372a0cd8dac2bd89093a03fe29aaa25b2da4916ac8156d6a10",
+      "linhas": 1399
+    },
+    {
+      "arquivo": "core/elementos_secoes.py",
+      "sha256": "211e26181d03cdbdebc8dd951dee1841a14b8b435e4f06fa1629d3075939e2e8",
+      "linhas": 1578
+    },
+    {
+      "arquivo": "core/elementos_soldas.py",
+      "sha256": "0c07ab728a9a3ddd2a3a3ad388dc9a86d8e1b02fb80f406a36ac22c1facaa88e",
+      "linhas": 597
+    },
+    {
+      "arquivo": "core/elementos_transmissao.py",
+      "sha256": "181b0dd94fd2f67adf47da9e61e3529a960e943262fc1d088b5355925d1e4736",
+      "linhas": 1809
+    },
+    {
+      "arquivo": "core/elementos_vigas.py",
+      "sha256": "589378a4faca3432ecec8ddd4fa686e5371b4be72d282a42fe560e9fee16e9ec",
+      "linhas": 1613
+    },
+    {
+      "arquivo": "core/elementos_word.py",
+      "sha256": "22573fc171e524a90b24a97e608b36491d40d8e85f078c14b5c89deee83ead07",
+      "linhas": 174
+    },
+    {
+      "arquivo": "core/equacao_word.py",
+      "sha256": "f0d8054f2892957c7c0ba50cea94dd813fbe4b48d514a2d7c9da4c9330c06df0",
+      "linhas": 675
+    },
+    {
+      "arquivo": "core/equilibrio_corpo.py",
+      "sha256": "4735de2bab65472e353b2468c3c603aa9cce0d5d17f14436b3797572057b9608",
+      "linhas": 899
+    },
+    {
+      "arquivo": "core/equilibrio_modelos.py",
+      "sha256": "e6340c53f5f21129cc7b17202a52847587131ffa0abe97739af1abbb9bdb256c",
+      "linhas": 281
+    },
+    {
+      "arquivo": "core/esboco.py",
+      "sha256": "cc07584776e1c11ad73f50261a9c72366f009a89b8add96ab98becac6e7c85e0",
+      "linhas": 1524
+    },
+    {
+      "arquivo": "core/esboco_dxf.py",
+      "sha256": "8f58852d443b36ca5167756a860dc27495b72d5da6d81eaa28e69ffc83124c0c",
+      "linhas": 348
+    },
+    {
+      "arquivo": "core/esboco_regioes.py",
+      "sha256": "a70b7100cba15cfafcd1f53a9d1ef7303e3143d5d9813cd46ec55dfdf886ff81",
+      "linhas": 860
+    },
+    {
+      "arquivo": "core/esboco_secao.py",
+      "sha256": "de7af940b2c884ba7b564374cf4575221ab3943b40809f145c196c189c7dd0af",
+      "linhas": 680
+    },
+    {
+      "arquivo": "core/esboco_uniao.py",
+      "sha256": "6f3e5b3afd428685c59f30c6a32b3ff587281a83166173d5889a62c55a605a0b",
+      "linhas": 410
+    },
+    {
+      "arquivo": "core/escada_lances.py",
+      "sha256": "bcfad49903e57c8b85532fd3e84597243e2e90a3fa056ea91b473158429c4106",
+      "linhas": 742
+    },
+    {
+      "arquivo": "core/esforcos_modelo.py",
+      "sha256": "ce5332765c1d4b68efc77800fddfd8f5f249994eb0b62a62edac629aa883a415",
+      "linhas": 2077
+    },
+    {
+      "arquivo": "core/esforcos_no_pino.py",
+      "sha256": "dd19f7b5b90c66ad7d2f74d4fd413c9d8e68f974712ca4292678899c3dbe731e",
+      "linhas": 186
+    },
+    {
+      "arquivo": "core/espelho_remoto.py",
+      "sha256": "65c59663dfc7abf03e73e8a2a6ae45572accdcd720d794810609269ff4b2a262",
+      "linhas": 599
+    },
+    {
+      "arquivo": "core/estudo_da_medida.py",
+      "sha256": "b33ca9d0829a889a016d66fa4346d9e592d9f57286818cb7a860bac482e3610f",
+      "linhas": 608
+    },
+    {
+      "arquivo": "core/exportacao_cargas.py",
+      "sha256": "f257bfb18b108aca1050d867cacfb996864cb948dbb1e68fa5262a69a73d87a6",
+      "linhas": 881
+    },
+    {
+      "arquivo": "core/fadiga_estrutural.py",
+      "sha256": "a5bd44994394a00ad5cde0d0f0c214d5a63b93dc3335edac3dcacfc3769d6981",
+      "linhas": 415
+    },
+    {
+      "arquivo": "core/fatigue.py",
+      "sha256": "7683aeafe374ff64bc9abc1fb9d48beb6abd148275b6caba8953a919e124cf3d",
+      "linhas": 417
+    },
+    {
+      "arquivo": "core/figuras_do_modelo.py",
+      "sha256": "39fb3467a4594916bdeac5524c36c9e4a436e31b14a9109e9968d5edf1314ec2",
+      "linhas": 882
+    },
+    {
+      "arquivo": "core/figuras_no_tempo.py",
+      "sha256": "31c99507bd3f2b864f97b4658946ccb978a9932b9e5e0521a96b9172950f38c1",
+      "linhas": 393
+    },
+    {
+      "arquivo": "core/geometria_da_secao.py",
+      "sha256": "b16335423e578a6947f1067f46441d5c9c401fed3e9a1bd5aae1c7bc7d923f81",
+      "linhas": 291
+    },
+    {
+      "arquivo": "core/gerenciador_solidworks.py",
+      "sha256": "8fd6911c42387bf99f5248a80dac3acafe74ca54f27abd0530bd861da09fedb0",
+      "linhas": 786
+    },
+    {
+      "arquivo": "core/graficos_memorial.py",
+      "sha256": "6cf5ad2f9e362370115e0c91d7435ed0bf524736935011c47a9db6c23e88651a",
+      "linhas": 277
+    },
+    {
+      "arquivo": "core/guarda_corpo_do_modelo.py",
+      "sha256": "e39f7d25c3f9a1a317446fe79d61d2c51449e9ec5b63290e5d63b20fc08eba59",
+      "linhas": 1056
+    },
+    {
+      "arquivo": "core/incendio.py",
+      "sha256": "b190663089611353eeb9015fce62a2ffd31b82e8451b79989a1f36e613935a78",
+      "linhas": 425
+    },
+    {
+      "arquivo": "core/leitura_do_modelo.py",
+      "sha256": "152db70ee2537308c52dad206bb22b2162a774816f4885b0cb47503eb9246a98",
+      "linhas": 3015
+    },
+    {
+      "arquivo": "core/ligacao_barra_parafusada.py",
+      "sha256": "50b8fcc87f2faf792eb00f9c6ea3ab538de8af444ba4cf8c0eff3c046f3003f3",
+      "linhas": 632
+    },
+    {
+      "arquivo": "core/ligacao_chapa_de_cabeca.py",
+      "sha256": "74cf3b94b3565e900b1754a0f1d783d7d48179236ba543b144bbbc367bfc8f33",
+      "linhas": 1162
+    },
+    {
+      "arquivo": "core/ligacao_contorno.py",
+      "sha256": "ec9eaf9e08f45e228c0d9e493033ee49a9e7676e223c5888de2febf38ac41682",
+      "linhas": 718
+    },
+    {
+      "arquivo": "core/ligacoes.py",
+      "sha256": "4be4a8b2de1e7f7e1e9b581a148d370240c6980ced76af39db578cd24e29790e",
+      "linhas": 2893
+    },
+    {
+      "arquivo": "core/ligacoes_soldadas.py",
+      "sha256": "7fde06f2eaab2d5cd2a4c255728669fe7ae38920e46a44602601c2dde947a383",
+      "linhas": 1970
+    },
+    {
+      "arquivo": "core/lista_de_material.py",
+      "sha256": "d743b781d5b2151a9c68c80f543ea912fd7f8a5cc2ca864649c96414dceb06d5",
+      "linhas": 1308
+    },
+    {
+      "arquivo": "core/load_combinations.py",
+      "sha256": "d758e718ac3326ea401c85594997e76125ee8ba0901d7d2fd94b8295ca3487ef",
+      "linhas": 741
+    },
+    {
+      "arquivo": "core/load_to_stress.py",
+      "sha256": "248cf90884722f3886d2b4a656dae958f4ae2b42b58125c9e31caeb23e11f205",
+      "linhas": 201
+    },
+    {
+      "arquivo": "core/malha_do_modelo.py",
+      "sha256": "5e6cf9d77c88fb5c3b875e5fb8e888844708c21d4cebede3462abb7bba70ff9c",
+      "linhas": 235
+    },
+    {
+      "arquivo": "core/material_catalog.py",
+      "sha256": "55aba783a81360b2b78b210702ecb45ba769db5344905f549e8fddca07af2e90",
+      "linhas": 549
+    },
+    {
+      "arquivo": "core/materials.py",
+      "sha256": "b3d0e47fd884f6effe9aee0d1f720459122b69d6fe00ecf91f5c35099bf401a7",
+      "linhas": 57
+    },
+    {
+      "arquivo": "core/materials_registry.py",
+      "sha256": "42005ae392fe0f368b643d167c6f7e9642ebcf782adf8fc3de6c792d12d03376",
+      "linhas": 343
+    },
+    {
+      "arquivo": "core/medidas_comerciais.py",
+      "sha256": "30d29edb32b129ef3640c0c8f8fc261a8b9c114c00a28e95034518c45c9aafb3",
+      "linhas": 227
+    },
+    {
+      "arquivo": "core/memorial_blocos.py",
+      "sha256": "d9cfb7906c662d6be67028947da8e483efbc0d7e4cf92a548edd97fc8597487c",
+      "linhas": 86
+    },
+    {
+      "arquivo": "core/memorial_modelo.py",
+      "sha256": "65819e03fbe145d53c0ffee00b625df89bf4c3cdc138a791e6e938218a7283ab",
+      "linhas": 546
+    },
+    {
+      "arquivo": "core/memorial_trecho.py",
+      "sha256": "97f9547b45f99f6c038e147088057b599fda1b4bbbc8ae06f75f74a219e7f6a8",
+      "linhas": 755
+    },
+    {
+      "arquivo": "core/memorial_verificacoes.py",
+      "sha256": "20be99a2589f7beb26e8b01331b9a7446be69cad893684d20a7d39b8a97dc595",
+      "linhas": 1759
+    },
+    {
+      "arquivo": "core/memorial_word.py",
+      "sha256": "eaa4cb13d4bcea81d762e8d17809073d9d6765c18d6d2a23b60fae54246308cd",
+      "linhas": 1328
+    },
+    {
+      "arquivo": "core/module_sequencing.py",
+      "sha256": "63648f84a6aac27cf72c9019df1f10311343ec725c80d2be91bc3f4710c8d2af",
+      "linhas": 199
+    },
+    {
+      "arquivo": "core/mohr_analysis.py",
+      "sha256": "5740a59fffb679a04c91b03ea36f322ce8fbf9d12c32be7f770ff61b5f2a1d59",
+      "linhas": 335
+    },
+    {
+      "arquivo": "core/montador.py",
+      "sha256": "ae45dd3671d561845a7306d2fba72266d7c4933134956577e2ee9599e1deabb2",
+      "linhas": 1658
+    },
+    {
+      "arquivo": "core/montador_aceite.py",
+      "sha256": "9fe65843cdc97ac0594af6f8821563d038c55f56f4bdafd8759d9261f5c6fc42",
+      "linhas": 762
+    },
+    {
+      "arquivo": "core/montador_blocos.py",
+      "sha256": "9927266b97031d0894ac30261bf22aa992834ba2b44266d9107fe2be26ccd289",
+      "linhas": 1606
+    },
+    {
+      "arquivo": "core/montador_busca.py",
+      "sha256": "ec1d0676e826ba674a96adc83f8e1d87a4297fb7bb043ecc864b3cbff590c130",
+      "linhas": 571
+    },
+    {
+      "arquivo": "core/montador_casos.py",
+      "sha256": "fbf31faf9725b6d6c4e06b2c8c0af0ec56f02a7980448d234362059cf1eafe3a",
+      "linhas": 101
+    },
+    {
+      "arquivo": "core/montador_catalogo.py",
+      "sha256": "13ec1d31a4f78e2ddf847eb8659cc50fc5a8ef79322f2b67238a7d9508ad256b",
+      "linhas": 203
+    },
+    {
+      "arquivo": "core/montador_conjuntos.py",
+      "sha256": "e20c04a952fc1b2c3387fe27763e59cab5c30716d90cc2463358215c3c168d54",
+      "linhas": 609
+    },
+    {
+      "arquivo": "core/montador_desenho.py",
+      "sha256": "cb68acaae04121ecf0057cd6bd95a11cc27132b3ceaec9df964e67f16697356a",
+      "linhas": 208
+    },
+    {
+      "arquivo": "core/montador_diagrama.py",
+      "sha256": "f0aa8003bb69c357ee60a5fb417daa5ae5463cb66df836267fc839d8af91fbc5",
+      "linhas": 248
+    },
+    {
+      "arquivo": "core/montador_eixo.py",
+      "sha256": "0905f8cffa886de9607a355ec597542916de6dc7dcfbf8b4ec0baf68845dac5c",
+      "linhas": 940
+    },
+    {
+      "arquivo": "core/montador_fluidos.py",
+      "sha256": "79b6ae2c35f0ca109017d698c76820b45ef591380d3a5b43fa80c1a38136047a",
+      "linhas": 1152
+    },
+    {
+      "arquivo": "core/montador_formula.py",
+      "sha256": "8d04bc4ae3933034575dfb9c15d2fcbc6019824a28425a5439349da6d6e8d613",
+      "linhas": 538
+    },
+    {
+      "arquivo": "core/montador_funcoes.py",
+      "sha256": "778610ac553c5bdf22e1eb4388532952a2e3beb7a2966d40b70c1605e4b8b2c8",
+      "linhas": 479
+    },
+    {
+      "arquivo": "core/montador_grandezas.py",
+      "sha256": "afb269d0665a92c6f0b20f27332f360c7c3571f085486bc40212a058424a6040",
+      "linhas": 1704
+    },
+    {
+      "arquivo": "core/montador_historico.py",
+      "sha256": "4cc5739d262a4f1f16f37452a4254dfe517d8d84c0ab316c21202a9cfa33a86c",
+      "linhas": 290
+    },
+    {
+      "arquivo": "core/montador_ligacoes.py",
+      "sha256": "28f299ee2b7ebab053fe5c1cdeba12796bd3eb1989e38f1fc9ed7f350bc8b673",
+      "linhas": 298
+    },
+    {
+      "arquivo": "core/montador_modelos.py",
+      "sha256": "678a1603ecbe5cf970145be8f7ccd398bee41c5cd838181d58cfa9acc378d58d",
+      "linhas": 1076
+    },
+    {
+      "arquivo": "core/montador_pecas.py",
+      "sha256": "a7f0b052e023d84cc68cc9c2098d9e4affa3128fde40ccd39ac8df15de4ccb1e",
+      "linhas": 1152
+    },
+    {
+      "arquivo": "core/montador_planilha.py",
+      "sha256": "d12a2fb515ca749f4609bbeb9351388db31167f1c99ed623444ec89dce3c39c3",
+      "linhas": 272
+    },
+    {
+      "arquivo": "core/montador_processos.py",
+      "sha256": "b0d88316538f105136f13af94a647766234e7b4e728403b57207fbc3fc0bd814",
+      "linhas": 126
+    },
+    {
+      "arquivo": "core/montador_propriedades.py",
+      "sha256": "79c9284b234f2f0dbda5b3541971eac3563b52dc1b3938407fbfaab9f3163681",
+      "linhas": 255
+    },
+    {
+      "arquivo": "core/montador_registro.py",
+      "sha256": "01d48bf4a5e69affaa3684850a4811794e13eddb0767b930bbce83269bfb4897",
+      "linhas": 592
+    },
+    {
+      "arquivo": "core/montador_repasse.py",
+      "sha256": "2d729d5d9e1d3347df2e30541d1088b432d779ef8e5887eebbff8ba437dcfa82",
+      "linhas": 105
+    },
+    {
+      "arquivo": "core/montador_secoes.py",
+      "sha256": "b6279b0185b444c8ded48e1b9d757f4e57542acdf30d75fa35aba65ad5589f48",
+      "linhas": 724
+    },
+    {
+      "arquivo": "core/montador_sensibilidade.py",
+      "sha256": "733e048d3c192e0aeaf8ad4e990c2d8f46817f3fe5bd198b0c4baca4bef0c12a",
+      "linhas": 90
+    },
+    {
+      "arquivo": "core/montador_sistema.py",
+      "sha256": "8bdd8d8e07d4cb9a0d2cb479564b196b40d491e1b603f75f667587fed5877a9b",
+      "linhas": 427
+    },
+    {
+      "arquivo": "core/montador_termico.py",
+      "sha256": "d41a1566b7abcead9e3ac0f2731f467f32fee8f3520bd2ee03efc9f0bd803e6e",
+      "linhas": 897
+    },
+    {
+      "arquivo": "core/montador_uso.py",
+      "sha256": "3cda2f26b9eaf040688f15ac32c70ab998473d218562e2c419ce37c071ddd6a8",
+      "linhas": 314
+    },
+    {
+      "arquivo": "core/montador_word.py",
+      "sha256": "96e5962013f7f16e983bd57b3ec70c61b5e671c9022aff28a3aad8fce9896f37",
+      "linhas": 445
+    },
+    {
+      "arquivo": "core/navegacao.py",
+      "sha256": "67594296083b6a25c0608df156fe78ecd2dd1e783cc51385e7ddd70a563d55f8",
+      "linhas": 723
+    },
+    {
+      "arquivo": "core/nbr8800.py",
+      "sha256": "3d99daf52a789dc133a8718e14d6006402efc995d107fc2d9fe2d7efe23eec5d",
+      "linhas": 1034
+    },
+    {
+      "arquivo": "core/paineis_do_piso.py",
+      "sha256": "ece31f7e570717ddcf2990666ec012796590f64b1d6e0219855d5afb20d44c8b",
+      "linhas": 332
+    },
+    {
+      "arquivo": "core/papel_pelo_nome.py",
+      "sha256": "21587dcf1768d45e12fee9aed5ee3c2204c18cd2ecbeb06402fb7f0fb017462b",
+      "linhas": 434
+    },
+    {
+      "arquivo": "core/pdf_fonts.py",
+      "sha256": "a7849b0d2c97e0b4300a7aa8714bf3564903f184e189e148c7390cf703272217",
+      "linhas": 176
+    },
+    {
+      "arquivo": "core/perfil_i.py",
+      "sha256": "1f036473ff9d198e45d7c31c23b867c4b569f77fcf9cd357146087576428b974",
+      "linhas": 278
+    },
+    {
+      "arquivo": "core/perfis_compostos.py",
+      "sha256": "08b5e1a69027603dfd468947e415d44cae888dd1efc4ce5887246b5fe0efee95",
+      "linhas": 533
+    },
+    {
+      "arquivo": "core/perfis_gerdau_k.py",
+      "sha256": "86a15563eadce000cc0b84b56a93c044d60575348604b21258f55a67f5439a8d",
+      "linhas": 137
+    },
+    {
+      "arquivo": "core/plano_de_cargas.py",
+      "sha256": "62f71436e8a638d2ae8ffb621b6eddd9fda3ff944da4a87c9f3679fce9a40867",
+      "linhas": 769
+    },
+    {
+      "arquivo": "core/portico_desenhado.py",
+      "sha256": "1859813e73768338722148e6c28aa31c60df54cdc6fba212c5392387870fed4f",
+      "linhas": 583
+    },
+    {
+      "arquivo": "core/portico_figuras.py",
+      "sha256": "55400756bd17335d102ab2340673813166f1b37f007cebf0729592f7dfcaf9b3",
+      "linhas": 1008
+    },
+    {
+      "arquivo": "core/portico_plano.py",
+      "sha256": "79481f07c1d369637da30d60eb5ecd700baa9d6c92a36c5f4feffac74e8577df",
+      "linhas": 776
+    },
+    {
+      "arquivo": "core/project_backup.py",
+      "sha256": "59e641127775eda1343e40e99d3b7a973e8b2949ee31c9198ee46c8d6859215a",
+      "linhas": 82
+    },
+    {
+      "arquivo": "core/project_carteira.py",
+      "sha256": "492786358e20572234ff0174e3e79225b39156296a974faa169efb9d20d5e76d",
+      "linhas": 248
+    },
+    {
+      "arquivo": "core/project_criteria.py",
+      "sha256": "e9ef61568d9ba449750cf6b3993e20e0915471d988ec42621eb0b93a43c67889",
+      "linhas": 215
+    },
+    {
+      "arquivo": "core/project_crud.py",
+      "sha256": "da8ae6e7e49bc526b513d25714f85bd2e7143c0b57c89238a359e377e9cd1cf6",
+      "linhas": 552
+    },
+    {
+      "arquivo": "core/project_dependencies.py",
+      "sha256": "deae375503ea7eae46a8f9898e6570af2d9c3e42df45dcbb1ffaf238f56cd5bb",
+      "linhas": 491
+    },
+    {
+      "arquivo": "core/project_espelho.py",
+      "sha256": "26ae31bd1757643fafe9b263f3b0ebc390cf2a16a7f715e9fc26ee292beb0561",
+      "linhas": 72
+    },
+    {
+      "arquivo": "core/project_export.py",
+      "sha256": "d703a7aaefef3be2d6a1587a2af2800c10fc2d74f77e8dc3a9d5e0a261fc58a0",
+      "linhas": 124
+    },
+    {
+      "arquivo": "core/project_registros.py",
+      "sha256": "aa1f35f6af6816d412deef7bd369ffd8f20387c175be986fec9edbe67c3039ac",
+      "linhas": 88
+    },
+    {
+      "arquivo": "core/project_report.py",
+      "sha256": "9a43a1a9ed90026c0d8fd4406759ce6789481f17243a7a774782f3f5570370f3",
+      "linhas": 1865
+    },
+    {
+      "arquivo": "core/project_revisions.py",
+      "sha256": "1d77723b7e0136d8879934e106d5745427220a1b560bfa9a36dc802f51953028",
+      "linhas": 178
+    },
+    {
+      "arquivo": "core/project_store.py",
+      "sha256": "4c6d3f260ca7fc6c81536fc58b8eb65642bbad9ffcf50370790c8ab95831b03a",
+      "linhas": 348
+    },
+    {
+      "arquivo": "core/projeto_documento.py",
+      "sha256": "b79e1c3226c32de59f9d18a85fad6fb1d7a3d4b35807a4059cb65074f8e8d05b",
+      "linhas": 280
+    },
+    {
+      "arquivo": "core/quadro_fundacoes.py",
+      "sha256": "779fb4aa76256fb556a25bd8f0ab17207fc45aee4920bd54f3e91f42bf828bcb",
+      "linhas": 687
+    },
+    {
+      "arquivo": "core/reacoes_nas_bases.py",
+      "sha256": "04fb18233ac3f132b327ca174f7a782efe6028ac64125f929b0abcf19cf84fa4",
+      "linhas": 1179
+    },
+    {
+      "arquivo": "core/record_charts.py",
+      "sha256": "08fa0fbee7fca93e46ca152e46995be5656895b7d4db25571f085bad23d0359b",
+      "linhas": 1097
+    },
+    {
+      "arquivo": "core/report_plugins.py",
+      "sha256": "d5a9893898f75b4da42499c50b856be1d95eda51afe4ab022f5e2283580b19c5",
+      "linhas": 436
+    },
+    {
+      "arquivo": "core/robot.py",
+      "sha256": "100caa713e203551b398dcd9dc0b83a3edc1545ba1525f3eb668f7230900af85",
+      "linhas": 1753
+    },
+    {
+      "arquivo": "core/robot_cargas.py",
+      "sha256": "836ff24c5b0656bdd9f1f3bfdcfe51de2c2554660a7c9a14e9f7130f558486c1",
+      "linhas": 247
+    },
+    {
+      "arquivo": "core/robot_documentos.py",
+      "sha256": "d970a458909c6ec7ffd9a40d458e676f6b396205405e24306798c753d1000ebc",
+      "linhas": 249
+    },
+    {
+      "arquivo": "core/robot_integracao.py",
+      "sha256": "fa4e9ad3541cd91a8e66c6bae900ba531143c80b8a0b1f11787618bc877022ab",
+      "linhas": 556
+    },
+    {
+      "arquivo": "core/secao_desenhada.py",
+      "sha256": "a21ee648902d29137304d36c9872bbc5c55e7a14581bd05839d3532e2e817127",
+      "linhas": 1661
+    },
+    {
+      "arquivo": "core/secao_relatorio.py",
+      "sha256": "d2bd262e08e6a77d42e081b5833508d5638b21cef613f1d35044fc58e6d79eb6",
+      "linhas": 263
+    },
+    {
+      "arquivo": "core/section_catalog.py",
+      "sha256": "7abb7c7fe99bfbf3c6c681912ebcd35bcb0a913836b4114c6a28c009f02dddf5",
+      "linhas": 571
+    },
+    {
+      "arquivo": "core/section_stress.py",
+      "sha256": "ee385e5a95b7f5ab75f2c00d7100acb16a39682aed7430e4775fa16233a1b6a3",
+      "linhas": 220
+    },
+    {
+      "arquivo": "core/sensores_do_modelo.py",
+      "sha256": "962e048e51ec0e6c7430ce10d6cfe6e1cc7869c89a9a5513aa69e7ee6cd183b4",
+      "linhas": 1818
+    },
+    {
+      "arquivo": "core/sensores_recomendados.py",
+      "sha256": "46c9f45f5d20d6777c6f52d988ebb9dd8deeefa1c83a3e5ef3a85a009462242f",
+      "linhas": 480
+    },
+    {
+      "arquivo": "core/soldas.py",
+      "sha256": "f8c603733d005e0bc949048f07e31f855d095bac085a1cbbbb83256ab771a90d",
+      "linhas": 573
+    },
+    {
+      "arquivo": "core/steel_sections.py",
+      "sha256": "4883496b517e5cd2821b5ef7aa4c0f42bd1b9c9e91b28b72c295dcc07ea448d2",
+      "linhas": 726
+    },
+    {
+      "arquivo": "core/structural_2d.py",
+      "sha256": "afe4c2bcaff294bf0fa89f06c390b3c6cd1a77ab016418718b094c05652ca9e1",
+      "linhas": 661
+    },
+    {
+      "arquivo": "core/technical_modules.py",
+      "sha256": "b7adb9cb3d32dcc5c3fb6f1b9350e0d9131f6bfbfc4d0aabab7429e96d0a9bca",
+      "linhas": 792
+    },
+    {
+      "arquivo": "core/technical_records.py",
+      "sha256": "5abeadaa2c38f192bc874b8dfe458323de527dccaa19aeeee92678b2202b44f4",
+      "linhas": 285
+    },
+    {
+      "arquivo": "core/torcao_barras.py",
+      "sha256": "308ea9199dee97d01dd5a9d33d8deba80d9e6544ed1103c0a9922a5cf99b9f98",
+      "linhas": 297
+    },
+    {
+      "arquivo": "core/tratamento_do_modelo.py",
+      "sha256": "02c20134edbe5ab90335d08a1bc02a8cbfddca7975e76f2b5e75941b75d16fec",
+      "linhas": 790
+    },
+    {
+      "arquivo": "core/travamentos.py",
+      "sha256": "f5cfd774082140d1f75267ea5391d27895da86d3da443f0d87d5c6b92ca4ac97",
+      "linhas": 331
+    },
+    {
+      "arquivo": "core/travamentos_da_coluna.py",
+      "sha256": "a4f0ac7dfe708b74bd8708984e28e379878016161ee25727b71a75c2845d9485",
+      "linhas": 437
+    },
+    {
+      "arquivo": "core/vento_aberto_desenho.py",
+      "sha256": "a1fa36ff5092b6ec4bd4b33dd3fc288989fd45e20f6f31759e578780c541f83e",
+      "linhas": 615
+    },
+    {
+      "arquivo": "core/vento_estrutura_aberta.py",
+      "sha256": "7b42543977b9af6bb6783023383bee9631cdc5ac768d6f2a1bc38876298d6536",
+      "linhas": 848
+    },
+    {
+      "arquivo": "core/vento_nbr6123.py",
+      "sha256": "a52629b920ecb62a874e473506c75fdbaa5a52e2a91830103e6adc08f1657d33",
+      "linhas": 617
+    },
+    {
+      "arquivo": "core/vento_por_barras.py",
+      "sha256": "ecca382c76e10c3df4bb97bba9d39690c14e85d7ed73ef527748ef7a0521ea16",
+      "linhas": 1175
+    },
+    {
+      "arquivo": "core/vento_por_nivel.py",
+      "sha256": "49bbaaaca8172072e2605197623f0c15a1ef1fd5ccbfbe654dd52b98fb613b66",
+      "linhas": 700
+    },
+    {
+      "arquivo": "core/verificacao.py",
+      "sha256": "e8461e5153f7b418f4e7bdf0ffb4af27dc741e57c8844ee1868babf348bc8dcc",
+      "linhas": 182
+    },
+    {
+      "arquivo": "core/verificacao_barras.py",
+      "sha256": "04e2be72c844f4082a73de95d045b23fed08c4f8ddb7d3462ad12f13c1c471aa",
+      "linhas": 872
+    },
+    {
+      "arquivo": "core/verificacao_modulo.py",
+      "sha256": "14e37d2010b7a35fa92284b5715fbbc04145de28e44c8e54657a0dbb1315272c",
+      "linhas": 224
+    },
+    {
+      "arquivo": "core/word_documento.py",
+      "sha256": "2377ad4ca5837719e5215874d874b18aa30f64a525379761d81cbfbd698bcd91",
+      "linhas": 137
+    },
+    {
+      "arquivo": "data/materiais_ref_anglo.json",
+      "sha256": "96c1995a80598e53a0ee23a122980e7f22255fd681fd8d2e3972a579c6054f55",
+      "linhas": 202
+    },
+    {
+      "arquivo": "data/materiais_ref_gerdau.json",
+      "sha256": "d31dd7da24b84e0407ffdff4d048af3f16eb0900f030cf0cdbae32bd8a46524d",
+      "linhas": 108
+    },
+    {
+      "arquivo": "data/materials.csv",
+      "sha256": "732003608a37dfd0760db5cef70a70a269dc658eec24678cd86c4131734a88e3",
+      "linhas": 32
+    },
+    {
+      "arquivo": "data/normas_parafusos.json",
+      "sha256": "49e85761e8976baae44d80714514fc0cd1c28b68b82947f4e0021d77bd86d505",
+      "linhas": 58
+    },
+    {
+      "arquivo": "data/perfis_ref_gerdau.json",
+      "sha256": "3f087cbd87d300a0314da54726ce1319967f0be6c5d7d9d41c1ff061d999546e",
+      "linhas": 1915
+    },
+    {
+      "arquivo": "data/perfis_ref_gerdau_i.json",
+      "sha256": "b8b55d06f64968dc96c7f84d9831dfe847e9227500154caf4db2c0a301529df7",
+      "linhas": 151
+    },
+    {
+      "arquivo": "data/perfis_ref_gerdau_l.json",
+      "sha256": "0744792d1b0ac78dd4dc64d75f1fe079f700321b239d6a3361a77359b72d1b18",
+      "linhas": 1157
+    },
+    {
+      "arquivo": "data/perfis_ref_gerdau_t.json",
+      "sha256": "ba30bd937227967c5b573748cae0651c11f555e1434f27e6ba5b9349a6de6eb9",
+      "linhas": 187
+    },
+    {
+      "arquivo": "data/perfis_ref_gerdau_u.json",
+      "sha256": "f1e70f09dc59d3e76fb217cc4afa7eda4db2d1bd56aaa1a9a7a5b40092d3d687",
+      "linhas": 223
+    },
+    {
+      "arquivo": "macros_solidworks/exportar_casos_de_carga.bas",
+      "sha256": "2385867a64088623224f77825184784877eb0b918ab8d8cae8927a8de64d7639",
+      "linhas": null
+    },
+    {
+      "arquivo": "macros_solidworks/exportar_lista_de_corte.bas",
+      "sha256": "c03b872f958a798b81c79ca901f949fa1d9953c7a91b54ed7a94314126aa7810",
+      "linhas": null
+    },
+    {
+      "arquivo": "macros_solidworks/renomear_corpos.bas",
+      "sha256": "a74f3db9ce1d24ffbf1d10278a5774cfd9ecf286342139c28277617764eb9757",
+      "linhas": null
+    }
+  ]
+}

@@ -1,0 +1,914 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mf",
+ "modelo": "Eixo pela potência",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "circular",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "torcao",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "von_mises",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "n4",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "n5",
+      "tipo": "potencia",
+      "opcoes": {},
+      "x": 30,
+      "y": 154
+     },
+     {
+      "id": "n6",
+      "tipo": "giro",
+      "opcoes": {},
+      "x": 232,
+      "y": 154
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "saida",
+      "para": "n3",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n3",
+      "saida": "condicao",
+      "para": "n4",
+      "entrada": "condicoes"
+     },
+     {
+      "de": "n5",
+      "saida": "T",
+      "para": "n2",
+      "entrada": "valor"
+     },
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n6",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n5",
+      "saida": "T",
+      "para": "n6",
+      "entrada": "valor"
+     },
+     {
+      "de": "n6",
+      "saida": "condicao",
+      "para": "n4",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "P": 10000000.0,
+    "n_rot": 1500.0,
+    "S_y": 350.0,
+    "n": 2.0,
+    "L": 500.0,
+    "phi_adm": 0.00873,
+    "G": 80000.0
+   },
+   "origens": {
+    "P": "Exemplo do modelo",
+    "n_rot": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "phi_adm": "Exemplo do modelo",
+    "G": "Padrão do programa"
+   },
+   "padroes": {},
+   "alvo": "d",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "circular",
+     1,
+     [
+      "d"
+     ]
+    ],
+    "n5": [
+     "potencia",
+     1,
+     [
+      "P",
+      "n_rot"
+     ]
+    ],
+    "n2": [
+     "torcao",
+     1,
+     []
+    ],
+    "n6": [
+     "giro",
+     1,
+     [
+      "G",
+      "L",
+      "phi_adm"
+     ]
+    ],
+    "n3": [
+     "von_mises",
+     1,
+     [
+      "S_y",
+      "n"
+     ]
+    ],
+    "n4": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "d": "medida",
+    "P": "potencia",
+    "n_rot": "rotacao",
+    "G": "modulo",
+    "L": "comprimento",
+    "phi_adm": "angulo",
+    "S_y": "tensao",
+    "n": "puro"
+   },
+   "modelo_atual": "Eixo pela potência"
+  },
+  "sucesso": [
+   "**d ≥ 26,1 mm**. Quem manda: Giro por torção."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "von Mises na fibra externa",
+     "Pede": "d ≥ 14,75 mm",
+     "Atua": "31,58",
+     "Limite": "175",
+     "Uso (%)": 18.0,
+     "Manda": ""
+    },
+    {
+     "Condição": "von Mises na linha neutra",
+     "Pede": "d ≥ 14,75 mm",
+     "Atua": "31,58",
+     "Limite": "175",
+     "Uso (%)": 18.0,
+     "Manda": ""
+    },
+    {
+     "Condição": "Giro por torção",
+     "Pede": "d ≥ 26,1 mm",
+     "Atua": "0,00873",
+     "Limite": "0,00873",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Letra": "n_rot: Rotação",
+     "Valor": "1500 rpm",
+     "d com +10 %": "−2,4 %",
+     "d com −10 %": "+2,7 %"
+    },
+    {
+     "Letra": "G: Módulo de cisalhamento",
+     "Valor": "80 GPa",
+     "d com +10 %": "−2,4 %",
+     "d com −10 %": "+2,7 %"
+    },
+    {
+     "Letra": "φ_adm: Giro admissível",
+     "Valor": "0,5002 °",
+     "d com +10 %": "−2,4 %",
+     "d com −10 %": "+2,7 %"
+    },
+    {
+     "Letra": "P: Potência",
+     "Valor": "10 kW",
+     "d com +10 %": "+2,4 %",
+     "d com −10 %": "−2,6 %"
+    },
+    {
+     "Letra": "L: Comprimento",
+     "Valor": "0,5 m",
+     "d com +10 %": "+2,4 %",
+     "d com −10 %": "−2,6 %"
+    }
+   ],
+   [
+    {
+     "Letra": "d",
+     "Grandeza": "Diâmetro",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Circular maciça"
+    },
+    {
+     "Letra": "P",
+     "Grandeza": "Potência",
+     "Valor": "10 kW",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Potência e rotação"
+    },
+    {
+     "Letra": "n_rot",
+     "Grandeza": "Rotação",
+     "Valor": "1500 rpm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Potência e rotação"
+    },
+    {
+     "Letra": "G",
+     "Grandeza": "Módulo de cisalhamento",
+     "Valor": "80 GPa",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Giro por torção"
+    },
+    {
+     "Letra": "L",
+     "Grandeza": "Comprimento",
+     "Valor": "0,5 m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Giro por torção"
+    },
+    {
+     "Letra": "φ_adm",
+     "Grandeza": "Giro admissível",
+     "Valor": "0,5002 °",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Giro por torção"
+    },
+    {
+     "Letra": "S_y",
+     "Grandeza": "Limite de escoamento",
+     "Valor": "350 MPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "von Mises"
+    },
+    {
+     "Letra": "n",
+     "Grandeza": "Fator de segurança",
+     "Valor": "2",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "von Mises"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nd = \\sqrt[4]{\\frac{960 L P}{\\pi^{2} G n_{rot} \\phi_{adm}}}\n$$",
+   "$$\n\\tau = \\frac{480 P}{\\pi^{2} d^{3} n_{rot}}\n$$",
+   "$$\n\\sigma_{eq} = \\frac{480 \\sqrt{3} P}{\\pi^{2} d^{3} n_{rot}} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\nd = \\sqrt[3]{\\frac{480 \\sqrt{3} P n}{\\pi^{2} S_{y} n_{rot}}}\n$$",
+   "$$\n\\tau = \\frac{480 P}{\\pi^{2} d^{3} n_{rot}}\n$$",
+   "$$\n\\sigma_{eq} = \\frac{480 \\sqrt{3} P}{\\pi^{2} d^{3} n_{rot}} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\nd = \\sqrt[3]{\\frac{480 \\sqrt{3} P n}{\\pi^{2} S_{y} n_{rot}}}\n$$",
+   "$$\n\\varphi = \\frac{960 L P}{\\pi^{2} G d^{4} n_{rot}} \\le \\phi_{adm}\n$$",
+   "$$\nd = \\sqrt[4]{\\frac{960 L P}{\\pi^{2} G n_{rot} \\phi_{adm}}}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">d ≥ 26,1 mm</div><div class=\"mi-sub\">Quem manda: Giro por torção.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "d",
+  "falha": "",
+  "assinatura": "1a52361b5a98f7ebe0bdf6da6c1acb344339f2fc2ce7b525934a58027cedd907",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "solidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "circular",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "torcao",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "von_mises",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "n4",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "n5",
+      "tipo": "potencia",
+      "opcoes": {},
+      "x": 30,
+      "y": 154
+     },
+     {
+      "id": "n6",
+      "tipo": "giro",
+      "opcoes": {},
+      "x": 232,
+      "y": 154
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "saida",
+      "para": "n3",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n3",
+      "saida": "condicao",
+      "para": "n4",
+      "entrada": "condicoes"
+     },
+     {
+      "de": "n5",
+      "saida": "T",
+      "para": "n2",
+      "entrada": "valor"
+     },
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n6",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n5",
+      "saida": "T",
+      "para": "n6",
+      "entrada": "valor"
+     },
+     {
+      "de": "n6",
+      "saida": "condicao",
+      "para": "n4",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "P": 10000000.0,
+    "n_rot": 1500.0,
+    "S_y": 350.0,
+    "n": 2.0,
+    "L": 500.0,
+    "phi_adm": 0.00873,
+    "G": 80000.0
+   },
+   "origens": {
+    "P": "Exemplo do modelo",
+    "n_rot": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "phi_adm": "Exemplo do modelo",
+    "G": "Padrão do programa"
+   },
+   "alvo": "d",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "d = ?",
+    "p": [
+     [
+      "d = ?",
+      "d"
+     ]
+    ]
+   },
+   "n3": {
+    "a": "Utilização = 18,04 %",
+    "p": [
+     [
+      "Utilização = 18,04 %",
+      ""
+     ],
+     [
+      "S_y = 350 MPa",
+      "S_y"
+     ],
+     [
+      "n = 2",
+      "n"
+     ]
+    ],
+    "b": "d ≥ 14,75 mm"
+   },
+   "n5": {
+    "a": "P = 10 kW · n_rot = 1500 rpm",
+    "p": [
+     [
+      "P = 10 kW",
+      "P"
+     ],
+     [
+      "n_rot = 1500 rpm",
+      "n_rot"
+     ]
+    ]
+   },
+   "n6": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "G = 80 GPa",
+      "G"
+     ],
+     [
+      "L = 0,5 m",
+      "L"
+     ],
+     [
+      "φ_adm = 0,5002 °",
+      "phi_adm"
+     ]
+    ],
+    "b": "d ≥ 26,1 mm"
+   },
+   "n4": {
+    "a": "Giro por torção manda",
+    "b": "d ≥ 26,1 mm"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "n2": "ok",
+   "n3": "ok",
+   "n4": "ok",
+   "n5": "ok",
+   "n6": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "3 condições · valor padrão em G · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n1",
+   "n5",
+   "n6"
+  ],
+  "campos": {
+   "d": {
+    "t": "d",
+    "n": "Diâmetro",
+    "v": null,
+    "u": "mm",
+    "alvo": true,
+    "copia": ""
+   },
+   "P": {
+    "t": "P",
+    "n": "Potência",
+    "v": 10.0,
+    "u": "kW",
+    "alvo": false,
+    "copia": ""
+   },
+   "n_rot": {
+    "t": "n_rot",
+    "n": "Rotação",
+    "v": 1500.0,
+    "u": "rpm",
+    "alvo": false,
+    "copia": ""
+   },
+   "G": {
+    "t": "G",
+    "n": "Módulo de cisalhamento",
+    "v": 80.0,
+    "u": "GPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "L": {
+    "t": "L",
+    "n": "Comprimento",
+    "v": 0.5,
+    "u": "m",
+    "alvo": false,
+    "copia": ""
+   },
+   "phi_adm": {
+    "t": "φ_adm",
+    "n": "Giro admissível",
+    "v": 0.500192155149,
+    "u": "°",
+    "alvo": false,
+    "copia": ""
+   },
+   "S_y": {
+    "t": "S_y",
+    "n": "Limite de escoamento",
+    "v": 350.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "n": {
+    "t": "n",
+    "n": "Fator de segurança",
+    "v": 2.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "d",
+   "P",
+   "n_rot",
+   "G",
+   "L",
+   "phi_adm",
+   "S_y",
+   "n"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">d ≥ 26,1 mm</div><div class=\"mi-sub\">Quem manda: Giro por torção.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "d",
+       "Grandeza": "Diâmetro",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Circular maciça"
+      },
+      {
+       "Letra": "P",
+       "Grandeza": "Potência",
+       "Valor": "10 kW",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Potência e rotação"
+      },
+      {
+       "Letra": "n_rot",
+       "Grandeza": "Rotação",
+       "Valor": "1500 rpm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Potência e rotação"
+      },
+      {
+       "Letra": "G",
+       "Grandeza": "Módulo de cisalhamento",
+       "Valor": "80 GPa",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Giro por torção"
+      },
+      {
+       "Letra": "L",
+       "Grandeza": "Comprimento",
+       "Valor": "0,5 m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Giro por torção"
+      },
+      {
+       "Letra": "φ_adm",
+       "Grandeza": "Giro admissível",
+       "Valor": "0,5002 °",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Giro por torção"
+      },
+      {
+       "Letra": "S_y",
+       "Grandeza": "Limite de escoamento",
+       "Valor": "350 MPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "von Mises"
+      },
+      {
+       "Letra": "n",
+       "Grandeza": "Fator de segurança",
+       "Valor": "2",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "von Mises"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Giro por torção é quem decide: nessa medida ela chega ao limite. A seguinte é von Mises na fibra externa, com 18,04 % do limite. Para mudar a resposta, é em Giro por torção que se mexe.",
+  "texto_da_resposta": "d ≥ 26,1 mm",
+  "resposta": {
+   "valor": 26.1027642225844,
+   "sentido": "mínimo",
+   "manda": "Giro por torção",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "von Mises na fibra externa",
+     "esquerda": 31.575581593892725,
+     "direita": 175.0,
+     "uso": 0.18043189482224414
+    },
+    {
+     "nome": "von Mises na linha neutra",
+     "esquerda": 31.575581593892725,
+     "direita": 175.0,
+     "uso": 0.18043189482224414
+    },
+    {
+     "nome": "Giro por torção",
+     "esquerda": 0.008730000000000007,
+     "direita": 0.00873,
+     "uso": 1.0000000000000009
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "von Mises na fibra externa",
+       "Pede": "d ≥ 14,75 mm",
+       "Atua": "31,58",
+       "Limite": "175",
+       "Uso (%)": 18.0,
+       "Manda": ""
+      },
+      {
+       "Condição": "von Mises na linha neutra",
+       "Pede": "d ≥ 14,75 mm",
+       "Atua": "31,58",
+       "Limite": "175",
+       "Uso (%)": 18.0,
+       "Manda": ""
+      },
+      {
+       "Condição": "Giro por torção",
+       "Pede": "d ≥ 26,1 mm",
+       "Atua": "0,00873",
+       "Limite": "0,00873",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está na base: forças em N, medidas em mm, tensões em MPa."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**d ≥ 26,1 mm**. Quem manda: Giro por torção."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d = \\sqrt[4]{\\frac{960 L P}{\\pi^{2} G n_{rot} \\phi_{adm}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**von Mises na fibra externa**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\tau = \\frac{480 P}{\\pi^{2} d^{3} n_{rot}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{eq} = \\frac{480 \\sqrt{3} P}{\\pi^{2} d^{3} n_{rot}} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d = \\sqrt[3]{\\frac{480 \\sqrt{3} P n}{\\pi^{2} S_{y} n_{rot}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "2*20**(1/3)*sqrt(3)*P**(1/3)*n**(1/3)/(pi**(2/3)*S_y**(1/3)*n_rot**(1/3))"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**von Mises na linha neutra**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\tau = \\frac{480 P}{\\pi^{2} d^{3} n_{rot}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{eq} = \\frac{480 \\sqrt{3} P}{\\pi^{2} d^{3} n_{rot}} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d = \\sqrt[3]{\\frac{480 \\sqrt{3} P n}{\\pi^{2} S_{y} n_{rot}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "2*20**(1/3)*sqrt(3)*P**(1/3)*n**(1/3)/(pi**(2/3)*S_y**(1/3)*n_rot**(1/3))"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Giro por torção**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\varphi = \\frac{960 L P}{\\pi^{2} G d^{4} n_{rot}} \\le \\phi_{adm}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d = \\sqrt[4]{\\frac{960 L P}{\\pi^{2} G n_{rot} \\phi_{adm}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "2*15**(1/4)*sqrt(2)*L**(1/4)*P**(1/4)/(sqrt(pi)*G**(1/4)*n_rot**(1/4)*phi_adm**(1/4))"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

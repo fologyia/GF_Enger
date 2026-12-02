@@ -1,0 +1,1191 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mf",
+ "modelo": "Pino: diâmetro mínimo",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "pino",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "condicao",
+      "para": "n2",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "F_lig": 40000.0,
+    "n_pi": 1.0,
+    "t_a": 10.0,
+    "t_b": 16.0,
+    "c_f": 1.0,
+    "w_c": 60.0,
+    "e_c": 40.0,
+    "S_y": 350.0,
+    "S_y_c": 250.0,
+    "n": 2.0
+   },
+   "origens": {
+    "F_lig": "Exemplo do modelo",
+    "n_pi": "Exemplo do modelo",
+    "t_a": "Exemplo do modelo",
+    "t_b": "Exemplo do modelo",
+    "c_f": "Exemplo do modelo",
+    "w_c": "Exemplo do modelo",
+    "e_c": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "S_y_c": "Exemplo do modelo",
+    "n": "Exemplo do modelo"
+   },
+   "padroes": {},
+   "alvo": "d_p",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "pino",
+     1,
+     [
+      "F_lig",
+      "n_pi",
+      "d_p",
+      "t_a",
+      "t_b",
+      "c_f",
+      "w_c",
+      "e_c",
+      "S_y",
+      "S_y_c",
+      "n"
+     ]
+    ],
+    "n2": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "F_lig": "forca",
+    "n_pi": "puro",
+    "d_p": "medida",
+    "t_a": "medida",
+    "t_b": "medida",
+    "c_f": "medida",
+    "w_c": "medida",
+    "e_c": "medida",
+    "S_y": "tensao",
+    "S_y_c": "tensao",
+    "n": "puro"
+   },
+   "modelo_atual": "Pino: diâmetro mínimo"
+  },
+  "sucesso": [
+   "**d_p ≥ 23,55 mm**. Quem manda: Flexão com cortante."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.\n- A força se divide por igual entre os pinos e, em cada pino, entre os planos de corte.\n- Cada chapa empurra o pino por igual na própria espessura; o momento sai do equilíbrio das chapas alternadas (com número ímpar de planos, o binário fica metade em cada ponta).\n- Pino maciço, com o furo do diâmetro dele. Corte a 0,577·S_y. Carga estática."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Cisalhamento no pino",
+     "Pede": "d_p ≥ 18,34 mm",
+     "Atua": "61,19",
+     "Limite": "101",
+     "Uso (%)": 60.6,
+     "Manda": ""
+    },
+    {
+     "Condição": "Flexão no pino",
+     "Pede": "d_p ≥ 22,66 mm",
+     "Atua": "155,9",
+     "Limite": "175",
+     "Uso (%)": 89.1,
+     "Manda": ""
+    },
+    {
+     "Condição": "Flexão com cortante",
+     "Pede": "d_p ≥ 23,55 mm",
+     "Atua": "1",
+     "Limite": "1",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    },
+    {
+     "Condição": "Esmagamento na chapa da ponta",
+     "Pede": "d_p ≥ 16 mm",
+     "Atua": "84,91",
+     "Limite": "125",
+     "Uso (%)": 67.9,
+     "Manda": ""
+    },
+    {
+     "Condição": "Esmagamento na chapa de dentro",
+     "Pede": "d_p ≥ 20 mm",
+     "Atua": "106,1",
+     "Limite": "125",
+     "Uso (%)": 84.9,
+     "Manda": ""
+    },
+    {
+     "Condição": "Rasgamento até a borda, chapa da ponta",
+     "Pede": "d_p ≤ 52,27 mm",
+     "Atua": "35,43",
+     "Limite": "72,12",
+     "Uso (%)": 49.1,
+     "Manda": ""
+    },
+    {
+     "Condição": "Seção líquida, chapa da ponta",
+     "Pede": "d_p ≤ 44 mm",
+     "Atua": "54,88",
+     "Limite": "125",
+     "Uso (%)": 43.9,
+     "Manda": ""
+    },
+    {
+     "Condição": "Rasgamento até a borda, chapa de dentro",
+     "Pede": "d_p ≤ 45,34 mm",
+     "Atua": "44,29",
+     "Limite": "72,12",
+     "Uso (%)": 61.4,
+     "Manda": ""
+    },
+    {
+     "Condição": "Seção líquida, chapa de dentro",
+     "Pede": "d_p ≤ 40 mm",
+     "Atua": "68,6",
+     "Limite": "125",
+     "Uso (%)": 54.9,
+     "Manda": ""
+    }
+   ],
+   [
+    {
+     "Letra": "S_y: Limite de escoamento",
+     "Valor": "350 MPa",
+     "d_p com +10 %": "−3,3 %",
+     "d_p com −10 %": "+3,9 %"
+    },
+    {
+     "Letra": "F_lig: Força na ligação",
+     "Valor": "40 kN",
+     "d_p com +10 %": "+3,5 %",
+     "d_p com −10 %": "−3,7 %"
+    },
+    {
+     "Letra": "n: Fator de segurança",
+     "Valor": "2",
+     "d_p com +10 %": "+3,5 %",
+     "d_p com −10 %": "−3,7 %"
+    },
+    {
+     "Letra": "n_pi: Número de pinos",
+     "Valor": "1",
+     "d_p com +10 %": "−3,3 %",
+     "d_p com −10 %": "—"
+    },
+    {
+     "Letra": "t_a: Espessura das chapas das pontas",
+     "Valor": "10 mm",
+     "d_p com +10 %": "+1,4 %",
+     "d_p com −10 %": "−1,4 %"
+    },
+    {
+     "Letra": "t_b: Espessura das chapas de dentro",
+     "Valor": "16 mm",
+     "d_p com +10 %": "+1,1 %",
+     "d_p com −10 %": "−1,1 %"
+    },
+    {
+     "Letra": "c_f: Folga entre as chapas",
+     "Valor": "1 mm",
+     "d_p com +10 %": "+0,3 %",
+     "d_p com −10 %": "−0,3 %"
+    }
+   ],
+   [
+    {
+     "Letra": "F_lig",
+     "Grandeza": "Força na ligação",
+     "Valor": "40 kN",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Pino ao corte"
+    },
+    {
+     "Letra": "n_pi",
+     "Grandeza": "Número de pinos",
+     "Valor": "1",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Pino ao corte"
+    },
+    {
+     "Letra": "d_p",
+     "Grandeza": "Diâmetro do pino",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Pino ao corte"
+    },
+    {
+     "Letra": "t_a",
+     "Grandeza": "Espessura das chapas das pontas",
+     "Valor": "10 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Pino ao corte"
+    },
+    {
+     "Letra": "t_b",
+     "Grandeza": "Espessura das chapas de dentro",
+     "Valor": "16 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Pino ao corte"
+    },
+    {
+     "Letra": "c_f",
+     "Grandeza": "Folga entre as chapas",
+     "Valor": "1 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Pino ao corte"
+    },
+    {
+     "Letra": "w_c",
+     "Grandeza": "Largura da chapa",
+     "Valor": "60 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Pino ao corte"
+    },
+    {
+     "Letra": "e_c",
+     "Grandeza": "Distância do furo à borda",
+     "Valor": "40 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Pino ao corte"
+    },
+    {
+     "Letra": "S_y",
+     "Grandeza": "Limite de escoamento",
+     "Valor": "350 MPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Pino ao corte"
+    },
+    {
+     "Letra": "S_y,c",
+     "Grandeza": "Escoamento da chapa",
+     "Valor": "250 MPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Pino ao corte"
+    },
+    {
+     "Letra": "n",
+     "Grandeza": "Fator de segurança",
+     "Valor": "2",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Pino ao corte"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\n\\frac{4000000 F_{lig}^{2} n^{2}}{332929 \\pi^{2} S_{y}^{2} d_{p}^{4} n_{\\pi}^{2}} + \\frac{256 F_{lig}^{2} n^{2} m_{p}^{\\mathtt{\\text{2}}}}{\\pi^{2} S_{y}^{2} d_{p}^{6} n_{\\pi}^{2}} = 1\n$$",
+   "$$\n\\tau_{máx} = \\frac{8 F_{lig}}{3 \\pi d_{p}^{2} n_{\\pi}} \\le \\frac{577 S_{y}}{1000 n}\n$$",
+   "$$\nd_{p} = \\sqrt{\\frac{8000 F_{lig} n}{1731 \\pi S_{y} n_{\\pi}}}\n$$",
+   "$$\n\\sigma_{p} = \\frac{16 F_{lig} m_{p}}{\\pi d_{p}^{3} n_{\\pi}} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\nd_{p} = \\sqrt[3]{\\frac{16 F_{lig} n m_{p}}{\\pi S_{y} n_{\\pi}}}\n$$",
+   "$$\n\\left(\\frac{\\sigma}{\\sigma_{adm}}\\right)^2+\\left(\\frac{\\tau_{méd}}{\\tau_{adm}}\\right)^2 = \\frac{4000000 F_{lig}^{2} n^{2}}{332929 \\pi^{2} S_{y}^{2} d_{p}^{4} n_{\\pi}^{2}} + \\frac{256 F_{lig}^{2} n^{2} m_{p}^{\\mathtt{\\text{2}}}}{\\pi^{2} S_{y}^{2} d_{p}^{6} n_{\\pi}^{2}} \\le 1\n$$",
+   "$$\np_{a} = \\frac{F_{lig}}{2 d_{p} n_{\\pi} t_{a}} \\le \\frac{S_{y c}}{n}\n$$",
+   "$$\nd_{p} = \\frac{F_{lig} n}{2 S_{y c} n_{\\pi} t_{a}}\n$$",
+   "$$\np_{b} = \\frac{F_{lig}}{d_{p} n_{\\pi} t_{b}} \\le \\frac{S_{y c}}{n}\n$$",
+   "$$\nd_{p} = \\frac{F_{lig} n}{S_{y c} n_{\\pi} t_{b}}\n$$",
+   "$$\n\\tau_{r} = - \\frac{F_{lig}}{2 n_{\\pi} t_{a} \\left(d_{p} - 2 e_{c}\\right)} \\le \\frac{577 S_{y c}}{1000 n}\n$$",
+   "$$\nd_{p} = - \\frac{2 \\left(250 F_{lig} n - 577 S_{y c} e_{c} n_{\\pi} t_{a}\\right)}{577 S_{y c} n_{\\pi} t_{a}}\n$$",
+   "$$\n\\sigma_{liq} = - \\frac{F_{lig}}{2 n_{\\pi} t_{a} \\left(d_{p} - w_{c}\\right)} \\le \\frac{S_{y c}}{n}\n$$",
+   "$$\nd_{p} = - \\frac{F_{lig} n - 2 S_{y c} n_{\\pi} t_{a} w_{c}}{2 S_{y c} n_{\\pi} t_{a}}\n$$",
+   "$$\n\\tau_{r} = - \\frac{F_{lig}}{n_{\\pi} t_{b} \\left(d_{p} - 2 e_{c}\\right)} \\le \\frac{577 S_{y c}}{1000 n}\n$$",
+   "$$\nd_{p} = - \\frac{2 \\left(500 F_{lig} n - 577 S_{y c} e_{c} n_{\\pi} t_{b}\\right)}{577 S_{y c} n_{\\pi} t_{b}}\n$$",
+   "$$\n\\sigma_{liq} = - \\frac{F_{lig}}{n_{\\pi} t_{b} \\left(d_{p} - w_{c}\\right)} \\le \\frac{S_{y c}}{n}\n$$",
+   "$$\nd_{p} = - \\frac{F_{lig} n - S_{y c} n_{\\pi} t_{b} w_{c}}{S_{y c} n_{\\pi} t_{b}}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">d_p ≥ 23,55 mm</div><div class=\"mi-sub\">Quem manda: Flexão com cortante.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "d_p",
+  "falha": "",
+  "assinatura": "e810df6ececa7648cfba41d04b821a712604dbe9bc57d5e69e7f13d9282b8c01",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "solidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "pino",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "condicao",
+      "para": "n2",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "F_lig": 40000.0,
+    "n_pi": 1.0,
+    "t_a": 10.0,
+    "t_b": 16.0,
+    "c_f": 1.0,
+    "w_c": 60.0,
+    "e_c": 40.0,
+    "S_y": 350.0,
+    "S_y_c": 250.0,
+    "n": 2.0
+   },
+   "origens": {
+    "F_lig": "Exemplo do modelo",
+    "n_pi": "Exemplo do modelo",
+    "t_a": "Exemplo do modelo",
+    "t_b": "Exemplo do modelo",
+    "c_f": "Exemplo do modelo",
+    "w_c": "Exemplo do modelo",
+    "e_c": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "S_y_c": "Exemplo do modelo",
+    "n": "Exemplo do modelo"
+   },
+   "alvo": "d_p",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "F_lig = 40 kN",
+      "F_lig"
+     ],
+     [
+      "n_pi = 1",
+      "n_pi"
+     ],
+     [
+      "d_p = ?",
+      "d_p"
+     ],
+     [
+      "t_a = 10 mm",
+      "t_a"
+     ],
+     [
+      "t_b = 16 mm",
+      "t_b"
+     ],
+     [
+      "c_f = 1 mm",
+      "c_f"
+     ],
+     [
+      "w_c = 60 mm",
+      "w_c"
+     ],
+     [
+      "e_c = 40 mm",
+      "e_c"
+     ],
+     [
+      "S_y = 350 MPa",
+      "S_y"
+     ],
+     [
+      "S_y,c = 250 MPa",
+      "S_y_c"
+     ],
+     [
+      "n = 2",
+      "n"
+     ]
+    ],
+    "b": "d_p ≥ 23,55 mm"
+   },
+   "n2": {
+    "a": "Flexão com cortante manda",
+    "b": "d_p ≥ 23,55 mm"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "n2": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "9 condições · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n1"
+  ],
+  "campos": {
+   "F_lig": {
+    "t": "F_lig",
+    "n": "Força na ligação",
+    "v": 40.0,
+    "u": "kN",
+    "alvo": false,
+    "copia": ""
+   },
+   "n_pi": {
+    "t": "n_pi",
+    "n": "Número de pinos",
+    "v": 1.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "d_p": {
+    "t": "d_p",
+    "n": "Diâmetro do pino",
+    "v": null,
+    "u": "mm",
+    "alvo": true,
+    "copia": ""
+   },
+   "t_a": {
+    "t": "t_a",
+    "n": "Espessura das chapas das pontas",
+    "v": 10.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "t_b": {
+    "t": "t_b",
+    "n": "Espessura das chapas de dentro",
+    "v": 16.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "c_f": {
+    "t": "c_f",
+    "n": "Folga entre as chapas",
+    "v": 1.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "w_c": {
+    "t": "w_c",
+    "n": "Largura da chapa",
+    "v": 60.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "e_c": {
+    "t": "e_c",
+    "n": "Distância do furo à borda",
+    "v": 40.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "S_y": {
+    "t": "S_y",
+    "n": "Limite de escoamento",
+    "v": 350.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "S_y_c": {
+    "t": "S_y,c",
+    "n": "Escoamento da chapa",
+    "v": 250.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "n": {
+    "t": "n",
+    "n": "Fator de segurança",
+    "v": 2.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "F_lig",
+   "n_pi",
+   "d_p",
+   "t_a",
+   "t_b",
+   "c_f",
+   "w_c",
+   "e_c",
+   "S_y",
+   "S_y_c",
+   "n"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.",
+   "A força se divide por igual entre os pinos e, em cada pino, entre os planos de corte.",
+   "Cada chapa empurra o pino por igual na própria espessura; o momento sai do equilíbrio das chapas alternadas (com número ímpar de planos, o binário fica metade em cada ponta).",
+   "Pino maciço, com o furo do diâmetro dele. Corte a 0,577·S_y. Carga estática."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">d_p ≥ 23,55 mm</div><div class=\"mi-sub\">Quem manda: Flexão com cortante.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "F_lig",
+       "Grandeza": "Força na ligação",
+       "Valor": "40 kN",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Pino ao corte"
+      },
+      {
+       "Letra": "n_pi",
+       "Grandeza": "Número de pinos",
+       "Valor": "1",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Pino ao corte"
+      },
+      {
+       "Letra": "d_p",
+       "Grandeza": "Diâmetro do pino",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Pino ao corte"
+      },
+      {
+       "Letra": "t_a",
+       "Grandeza": "Espessura das chapas das pontas",
+       "Valor": "10 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Pino ao corte"
+      },
+      {
+       "Letra": "t_b",
+       "Grandeza": "Espessura das chapas de dentro",
+       "Valor": "16 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Pino ao corte"
+      },
+      {
+       "Letra": "c_f",
+       "Grandeza": "Folga entre as chapas",
+       "Valor": "1 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Pino ao corte"
+      },
+      {
+       "Letra": "w_c",
+       "Grandeza": "Largura da chapa",
+       "Valor": "60 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Pino ao corte"
+      },
+      {
+       "Letra": "e_c",
+       "Grandeza": "Distância do furo à borda",
+       "Valor": "40 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Pino ao corte"
+      },
+      {
+       "Letra": "S_y",
+       "Grandeza": "Limite de escoamento",
+       "Valor": "350 MPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Pino ao corte"
+      },
+      {
+       "Letra": "S_y,c",
+       "Grandeza": "Escoamento da chapa",
+       "Valor": "250 MPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Pino ao corte"
+      },
+      {
+       "Letra": "n",
+       "Grandeza": "Fator de segurança",
+       "Valor": "2",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Pino ao corte"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Flexão com cortante é quem decide: nessa medida ela chega ao limite. A seguinte é Flexão no pino, com 89,07 % do limite. Para mudar a resposta, é em Flexão com cortante que se mexe.",
+  "texto_da_resposta": "d_p ≥ 23,55 mm",
+  "resposta": {
+   "valor": 23.554927515933702,
+   "sentido": "mínimo",
+   "manda": "Flexão com cortante",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Cisalhamento no pino",
+     "esquerda": 61.194910874579236,
+     "direita": 100.975,
+     "uso": 0.6060402166336146
+    },
+    {
+     "nome": "Flexão no pino",
+     "esquerda": 155.87798561430685,
+     "direita": 175.0,
+     "uso": 0.8907313463674678
+    },
+    {
+     "nome": "Flexão com cortante",
+     "esquerda": 1.0000000000013434,
+     "direita": 1.0,
+     "uso": 1.0000000000013434
+    },
+    {
+     "nome": "Esmagamento na chapa da ponta",
+     "esquerda": 84.90792419747854,
+     "direita": 125.0,
+     "uso": 0.6792633935798282
+    },
+    {
+     "nome": "Esmagamento na chapa de dentro",
+     "esquerda": 106.13490524684816,
+     "direita": 125.0,
+     "uso": 0.8490792419747853
+    },
+    {
+     "nome": "Rasgamento até a borda, chapa da ponta",
+     "esquerda": 35.43267661786728,
+     "direita": 72.125,
+     "uso": 0.4912676134193037
+    },
+    {
+     "nome": "Seção líquida, chapa da ponta",
+     "esquerda": 54.877103094647296,
+     "direita": 125.0,
+     "uso": 0.43901682475717835
+    },
+    {
+     "nome": "Rasgamento até a borda, chapa de dentro",
+     "esquerda": 44.2908457723341,
+     "direita": 72.125,
+     "uso": 0.6140845167741297
+    },
+    {
+     "nome": "Seção líquida, chapa de dentro",
+     "esquerda": 68.59637886830913,
+     "direita": 125.0,
+     "uso": 0.5487710309464731
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Cisalhamento no pino",
+       "Pede": "d_p ≥ 18,34 mm",
+       "Atua": "61,19",
+       "Limite": "101",
+       "Uso (%)": 60.6,
+       "Manda": ""
+      },
+      {
+       "Condição": "Flexão no pino",
+       "Pede": "d_p ≥ 22,66 mm",
+       "Atua": "155,9",
+       "Limite": "175",
+       "Uso (%)": 89.1,
+       "Manda": ""
+      },
+      {
+       "Condição": "Flexão com cortante",
+       "Pede": "d_p ≥ 23,55 mm",
+       "Atua": "1",
+       "Limite": "1",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      },
+      {
+       "Condição": "Esmagamento na chapa da ponta",
+       "Pede": "d_p ≥ 16 mm",
+       "Atua": "84,91",
+       "Limite": "125",
+       "Uso (%)": 67.9,
+       "Manda": ""
+      },
+      {
+       "Condição": "Esmagamento na chapa de dentro",
+       "Pede": "d_p ≥ 20 mm",
+       "Atua": "106,1",
+       "Limite": "125",
+       "Uso (%)": 84.9,
+       "Manda": ""
+      },
+      {
+       "Condição": "Rasgamento até a borda, chapa da ponta",
+       "Pede": "d_p ≤ 52,27 mm",
+       "Atua": "35,43",
+       "Limite": "72,12",
+       "Uso (%)": 49.1,
+       "Manda": ""
+      },
+      {
+       "Condição": "Seção líquida, chapa da ponta",
+       "Pede": "d_p ≤ 44 mm",
+       "Atua": "54,88",
+       "Limite": "125",
+       "Uso (%)": 43.9,
+       "Manda": ""
+      },
+      {
+       "Condição": "Rasgamento até a borda, chapa de dentro",
+       "Pede": "d_p ≤ 45,34 mm",
+       "Atua": "44,29",
+       "Limite": "72,12",
+       "Uso (%)": 61.4,
+       "Manda": ""
+      },
+      {
+       "Condição": "Seção líquida, chapa de dentro",
+       "Pede": "d_p ≤ 40 mm",
+       "Atua": "68,6",
+       "Limite": "125",
+       "Uso (%)": 54.9,
+       "Manda": ""
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está na base: forças em N, medidas em mm, tensões em MPa."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**d_p ≥ 23,55 mm**. Quem manda: Flexão com cortante."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Esta equação não tem forma fechada simples: o número veio da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\frac{4000000 F_{lig}^{2} n^{2}}{332929 \\pi^{2} S_{y}^{2} d_{p}^{4} n_{\\pi}^{2}} + \\frac{256 F_{lig}^{2} n^{2} m_{p}^{\\mathtt{\\text{2}}}}{\\pi^{2} S_{y}^{2} d_{p}^{6} n_{\\pi}^{2}} = 1"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Cisalhamento no pino**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\tau_{máx} = \\frac{8 F_{lig}}{3 \\pi d_{p}^{2} n_{\\pi}} \\le \\frac{577 S_{y}}{1000 n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d_{p} = \\sqrt{\\frac{8000 F_{lig} n}{1731 \\pi S_{y} n_{\\pi}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "40*sqrt(8655)*sqrt(F_lig)*sqrt(n)/(1731*sqrt(pi)*sqrt(S_y)*sqrt(n_pi))"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Flexão no pino**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{p} = \\frac{16 F_{lig} m_{p}}{\\pi d_{p}^{3} n_{\\pi}} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d_{p} = \\sqrt[3]{\\frac{16 F_{lig} n m_{p}}{\\pi S_{y} n_{\\pi}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "2*2**(1/3)*F_lig**(1/3)*n**(1/3)*BracoDoPino(2, t_a, t_b, c_f)**(1/3)/(pi**(1/3)*S_y**(1/3)*n_pi**(1/3))"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Flexão com cortante**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\left(\\frac{\\sigma}{\\sigma_{adm}}\\right)^2+\\left(\\frac{\\tau_{méd}}{\\tau_{adm}}\\right)^2 = \\frac{4000000 F_{lig}^{2} n^{2}}{332929 \\pi^{2} S_{y}^{2} d_{p}^{4} n_{\\pi}^{2}} + \\frac{256 F_{lig}^{2} n^{2} m_{p}^{\\mathtt{\\text{2}}}}{\\pi^{2} S_{y}^{2} d_{p}^{6} n_{\\pi}^{2}} \\le 1"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Esmagamento na chapa da ponta**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "p_{a} = \\frac{F_{lig}}{2 d_{p} n_{\\pi} t_{a}} \\le \\frac{S_{y c}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d_{p} = \\frac{F_{lig} n}{2 S_{y c} n_{\\pi} t_{a}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "F_lig*n/(2*S_y_c*n_pi*t_a)"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Esmagamento na chapa de dentro**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "p_{b} = \\frac{F_{lig}}{d_{p} n_{\\pi} t_{b}} \\le \\frac{S_{y c}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d_{p} = \\frac{F_{lig} n}{S_{y c} n_{\\pi} t_{b}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "F_lig*n/(S_y_c*n_pi*t_b)"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Rasgamento até a borda, chapa da ponta**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\tau_{r} = - \\frac{F_{lig}}{2 n_{\\pi} t_{a} \\left(d_{p} - 2 e_{c}\\right)} \\le \\frac{577 S_{y c}}{1000 n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d_{p} = - \\frac{2 \\left(250 F_{lig} n - 577 S_{y c} e_{c} n_{\\pi} t_{a}\\right)}{577 S_{y c} n_{\\pi} t_{a}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "-2*(250*F_lig*n - 577*S_y_c*e_c*n_pi*t_a)/(577*S_y_c*n_pi*t_a)"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Seção líquida, chapa da ponta**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{liq} = - \\frac{F_{lig}}{2 n_{\\pi} t_{a} \\left(d_{p} - w_{c}\\right)} \\le \\frac{S_{y c}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d_{p} = - \\frac{F_{lig} n - 2 S_{y c} n_{\\pi} t_{a} w_{c}}{2 S_{y c} n_{\\pi} t_{a}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "-(F_lig*n - 2*S_y_c*n_pi*t_a*w_c)/(2*S_y_c*n_pi*t_a)"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Rasgamento até a borda, chapa de dentro**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\tau_{r} = - \\frac{F_{lig}}{n_{\\pi} t_{b} \\left(d_{p} - 2 e_{c}\\right)} \\le \\frac{577 S_{y c}}{1000 n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d_{p} = - \\frac{2 \\left(500 F_{lig} n - 577 S_{y c} e_{c} n_{\\pi} t_{b}\\right)}{577 S_{y c} n_{\\pi} t_{b}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "-2*(500*F_lig*n - 577*S_y_c*e_c*n_pi*t_b)/(577*S_y_c*n_pi*t_b)"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Seção líquida, chapa de dentro**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{liq} = - \\frac{F_{lig}}{n_{\\pi} t_{b} \\left(d_{p} - w_{c}\\right)} \\le \\frac{S_{y c}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d_{p} = - \\frac{F_{lig} n - S_{y c} n_{\\pi} t_{b} w_{c}}{S_{y c} n_{\\pi} t_{b}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "-(F_lig*n - S_y_c*n_pi*t_b*w_c)/(S_y_c*n_pi*t_b)"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

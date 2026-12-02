@@ -1,0 +1,56 @@
+{
+  "formato": "mecanica-toolkit/montagem/v1",
+  "dominio": "solidos",
+  "grafo": {
+    "nos": [
+      {
+        "id": "n1",
+        "tipo": "chapa_furo",
+        "opcoes": {},
+        "x": 30,
+        "y": 30
+      },
+      {
+        "id": "n2",
+        "tipo": "resultado",
+        "opcoes": {},
+        "x": 232,
+        "y": 30
+      }
+    ],
+    "fios": [
+      {
+        "de": "n1",
+        "saida": "condicao",
+        "para": "n2",
+        "entrada": "condicoes"
+      }
+    ]
+  },
+  "valores": {
+    "F_lig": 60000.0,
+    "w_c": 80.0,
+    "d_f": 22.0,
+    "n_f": 1.0,
+    "S_y": 250.0,
+    "S_ut": 400.0,
+    "n": 1.67
+  },
+  "origens": {
+    "F_lig": "Exemplo do modelo",
+    "w_c": "Exemplo do modelo",
+    "d_f": "Exemplo do modelo",
+    "n_f": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "S_ut": "Exemplo do modelo",
+    "n": "Exemplo do modelo"
+  },
+  "alvo": "t_c",
+  "adotado": null,
+  "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+  ]
+}

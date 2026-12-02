@@ -1,0 +1,527 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mf",
+ "modelo": "Fórmula própria",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "formula",
+      "opcoes": {
+       "texto": "32*M_x/(pi*d^3) <= S_y/n",
+       "sistema": "solidos"
+      },
+      "portas": {
+       "entradas": [
+        {
+         "chave": "M_x",
+         "rotulo": "M_x",
+         "tipo": "valor",
+         "dimensao": "momento",
+         "varias": false
+        },
+        {
+         "chave": "d",
+         "rotulo": "d",
+         "tipo": "valor",
+         "dimensao": "medida",
+         "varias": false
+        },
+        {
+         "chave": "S_y",
+         "rotulo": "S_y",
+         "tipo": "valor",
+         "dimensao": "tensao",
+         "varias": false
+        },
+        {
+         "chave": "n",
+         "rotulo": "n",
+         "tipo": "valor",
+         "dimensao": "puro",
+         "varias": false
+        }
+       ],
+       "saidas": [
+        {
+         "chave": "condicao",
+         "rotulo": "Condição",
+         "tipo": "condicao",
+         "dimensao": null,
+         "varias": false
+        }
+       ]
+      },
+      "x": 30,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "M_x": 500000.0,
+    "S_y": 250.0,
+    "n": 2.0
+   },
+   "origens": {
+    "M_x": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "n": "Exemplo do modelo"
+   },
+   "padroes": {},
+   "alvo": "d",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n2": [
+     "formula",
+     1,
+     [
+      "M_x",
+      "d",
+      "S_y",
+      "n"
+     ]
+    ],
+    "n1": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "M_x": "momento",
+    "d": "medida",
+    "S_y": "tensao",
+    "n": "puro"
+   },
+   "modelo_atual": "Fórmula própria"
+  },
+  "sucesso": [
+   "**d ≥ 34,41 mm**. Quem manda: Fórmula 32*M_x/(pi*d^3) <= S_y/n."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Fórmula 32*M_x/(pi*d^3) <= S_y/n",
+     "Pede": "d ≥ 34,41 mm",
+     "Atua": "125",
+     "Limite": "125",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Letra": "S_y: Limite de escoamento",
+     "Valor": "250 MPa",
+     "d com +10 %": "−3,1 %",
+     "d com −10 %": "+3,6 %"
+    },
+    {
+     "Letra": "M_x: Momento em XX",
+     "Valor": "0,5 kN·m",
+     "d com +10 %": "+3,2 %",
+     "d com −10 %": "−3,5 %"
+    },
+    {
+     "Letra": "n: Fator de segurança",
+     "Valor": "2",
+     "d com +10 %": "+3,2 %",
+     "d com −10 %": "−3,5 %"
+    }
+   ],
+   [
+    {
+     "Letra": "M_x",
+     "Grandeza": "Momento em XX",
+     "Valor": "0,5 kN·m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fórmula própria"
+    },
+    {
+     "Letra": "d",
+     "Grandeza": "Diâmetro",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Fórmula própria"
+    },
+    {
+     "Letra": "S_y",
+     "Grandeza": "Limite de escoamento",
+     "Valor": "250 MPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fórmula própria"
+    },
+    {
+     "Letra": "n",
+     "Grandeza": "Fator de segurança",
+     "Valor": "2",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fórmula própria"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nd = \\sqrt[3]{\\frac{32 M_{x} n}{\\pi S_{y}}}\n$$",
+   "$$\n\\frac{32 M_{x}}{\\pi d^{3}} = \\frac{32 M_{x}}{\\pi d^{3}} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\nd = \\sqrt[3]{\\frac{32 M_{x} n}{\\pi S_{y}}}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">d ≥ 34,41 mm</div><div class=\"mi-sub\">Quem manda: Fórmula 32*M_x/(pi*d^3) &lt;= S_y/n.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "d",
+  "falha": "",
+  "assinatura": "a2e1edd4ab1cb7b162f088e7a8c1d959d127e08eb79f2ebd9292c7fdde12ee46",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "solidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "formula",
+      "opcoes": {
+       "texto": "32*M_x/(pi*d^3) <= S_y/n",
+       "sistema": "solidos"
+      },
+      "portas": {
+       "entradas": [
+        {
+         "chave": "M_x",
+         "rotulo": "M_x",
+         "tipo": "valor",
+         "dimensao": "momento",
+         "varias": false
+        },
+        {
+         "chave": "d",
+         "rotulo": "d",
+         "tipo": "valor",
+         "dimensao": "medida",
+         "varias": false
+        },
+        {
+         "chave": "S_y",
+         "rotulo": "S_y",
+         "tipo": "valor",
+         "dimensao": "tensao",
+         "varias": false
+        },
+        {
+         "chave": "n",
+         "rotulo": "n",
+         "tipo": "valor",
+         "dimensao": "puro",
+         "varias": false
+        }
+       ],
+       "saidas": [
+        {
+         "chave": "condicao",
+         "rotulo": "Condição",
+         "tipo": "condicao",
+         "dimensao": null,
+         "varias": false
+        }
+       ]
+      },
+      "x": 30,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "M_x": 500000.0,
+    "S_y": 250.0,
+    "n": 2.0
+   },
+   "origens": {
+    "M_x": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "n": "Exemplo do modelo"
+   },
+   "alvo": "d",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ]
+  },
+  "faces": {
+   "n2": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ]
+    ],
+    "b": "d ≥ 34,41 mm"
+   },
+   "n1": {
+    "a": "Fórmula 32*M_x/(pi*d^3) <= S_y/n manda",
+    "b": "d ≥ 34,41 mm"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "n2": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n2"
+  ],
+  "campos": {
+   "M_x": {
+    "t": "M_x",
+    "n": "Momento em XX",
+    "v": 0.5,
+    "u": "kN·m",
+    "alvo": false,
+    "copia": ""
+   },
+   "d": {
+    "t": "d",
+    "n": "Diâmetro",
+    "v": null,
+    "u": "mm",
+    "alvo": true,
+    "copia": ""
+   },
+   "S_y": {
+    "t": "S_y",
+    "n": "Limite de escoamento",
+    "v": 250.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "n": {
+    "t": "n",
+    "n": "Fator de segurança",
+    "v": 2.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "M_x",
+   "d",
+   "S_y",
+   "n"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">d ≥ 34,41 mm</div><div class=\"mi-sub\">Quem manda: Fórmula 32*M_x/(pi*d^3) &lt;= S_y/n.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "M_x",
+       "Grandeza": "Momento em XX",
+       "Valor": "0,5 kN·m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fórmula própria"
+      },
+      {
+       "Letra": "d",
+       "Grandeza": "Diâmetro",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Fórmula própria"
+      },
+      {
+       "Letra": "S_y",
+       "Grandeza": "Limite de escoamento",
+       "Valor": "250 MPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fórmula própria"
+      },
+      {
+       "Letra": "n",
+       "Grandeza": "Fator de segurança",
+       "Valor": "2",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fórmula própria"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Fórmula 32*M_x/(pi*d^3) <= S_y/n é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "d ≥ 34,41 mm",
+  "resposta": {
+   "valor": 34.41016055312398,
+   "sentido": "mínimo",
+   "manda": "Fórmula 32*M_x/(pi*d^3) <= S_y/n",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Fórmula 32*M_x/(pi*d^3) <= S_y/n",
+     "esquerda": 125.00000000000006,
+     "direita": 125.0,
+     "uso": 1.0000000000000004
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Fórmula 32*M_x/(pi*d^3) <= S_y/n",
+       "Pede": "d ≥ 34,41 mm",
+       "Atua": "125",
+       "Limite": "125",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está na base: forças em N, medidas em mm, tensões em MPa."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**d ≥ 34,41 mm**. Quem manda: Fórmula 32*M_x/(pi*d^3) <= S_y/n."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d = \\sqrt[3]{\\frac{32 M_{x} n}{\\pi S_{y}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Fórmula 32*M_x/(pi*d^3) <= S_y/n**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\frac{32 M_{x}}{\\pi d^{3}} = \\frac{32 M_{x}}{\\pi d^{3}} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d = \\sqrt[3]{\\frac{32 M_{x} n}{\\pi S_{y}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "2*2**(2/3)*M_x**(1/3)*n**(1/3)/(pi**(1/3)*S_y**(1/3))"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

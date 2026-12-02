@@ -1,0 +1,581 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mf",
+ "modelo": "Coluna em compressão",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "circular",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "flambagem",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n3",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "N": 20000.0,
+    "L": 2000.0,
+    "n": 2.0,
+    "E": 200000.0,
+    "K": 1.0
+   },
+   "origens": {
+    "N": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "E": "Padrão do programa",
+    "K": "Padrão do programa"
+   },
+   "padroes": {},
+   "alvo": "d",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "circular",
+     1,
+     [
+      "d"
+     ]
+    ],
+    "n2": [
+     "flambagem",
+     1,
+     [
+      "N",
+      "E",
+      "L",
+      "K",
+      "n"
+     ]
+    ],
+    "n3": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "d": "medida",
+    "N": "forca",
+    "E": "modulo",
+    "L": "comprimento",
+    "K": "puro",
+    "n": "puro"
+   },
+   "modelo_atual": "Coluna em compressão"
+  },
+  "sucesso": [
+   "**d ≥ 35,85 mm**. Quem manda: Flambagem de Euler."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.\n- Euler só vale para coluna esbelta. Ligue o material para conferir."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Flambagem de Euler",
+     "Pede": "d ≥ 35,85 mm",
+     "Atua": "40.000",
+     "Limite": "40.000",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Letra": "L: Comprimento",
+     "Valor": "2 m",
+     "d com +10 %": "+4,9 %",
+     "d com −10 %": "−5,1 %"
+    },
+    {
+     "Letra": "K: Coeficiente de flambagem",
+     "Valor": "1",
+     "d com +10 %": "+4,9 %",
+     "d com −10 %": "−5,1 %"
+    },
+    {
+     "Letra": "E: Módulo de elasticidade",
+     "Valor": "200 GPa",
+     "d com +10 %": "−2,4 %",
+     "d com −10 %": "+2,7 %"
+    },
+    {
+     "Letra": "N: Força normal",
+     "Valor": "20 kN",
+     "d com +10 %": "+2,4 %",
+     "d com −10 %": "−2,6 %"
+    },
+    {
+     "Letra": "n: Fator de segurança",
+     "Valor": "2",
+     "d com +10 %": "+2,4 %",
+     "d com −10 %": "−2,6 %"
+    }
+   ],
+   [
+    {
+     "Letra": "d",
+     "Grandeza": "Diâmetro",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Circular maciça"
+    },
+    {
+     "Letra": "N",
+     "Grandeza": "Força normal",
+     "Valor": "20 kN",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Flambagem de Euler"
+    },
+    {
+     "Letra": "E",
+     "Grandeza": "Módulo de elasticidade",
+     "Valor": "200 GPa",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Flambagem de Euler"
+    },
+    {
+     "Letra": "L",
+     "Grandeza": "Comprimento",
+     "Valor": "2 m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Flambagem de Euler"
+    },
+    {
+     "Letra": "K",
+     "Grandeza": "Coeficiente de flambagem",
+     "Valor": "1",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Flambagem de Euler"
+    },
+    {
+     "Letra": "n",
+     "Grandeza": "Fator de segurança",
+     "Valor": "2",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Flambagem de Euler"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nd = \\sqrt[4]{\\frac{64 K^{2} L^{2} N n}{\\pi^{3} E}}\n$$",
+   "$$\nP_{cr} = \\frac{\\pi^{3} E d^{4}}{64 K^{2} L^{2}}\n$$",
+   "$$\nn \\cdot N = N n \\le \\frac{\\pi^{3} E d^{4}}{64 K^{2} L^{2}}\n$$",
+   "$$\nd = \\sqrt[4]{\\frac{64 K^{2} L^{2} N n}{\\pi^{3} E}}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">d ≥ 35,85 mm</div><div class=\"mi-sub\">Quem manda: Flambagem de Euler.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "d",
+  "falha": "",
+  "assinatura": "0113f0a6f39b8b07e3e4d702b5c83a5ef039141876ccc94079cfabc3df81fe92",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "solidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "circular",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "flambagem",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n3",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "N": 20000.0,
+    "L": 2000.0,
+    "n": 2.0,
+    "E": 200000.0,
+    "K": 1.0
+   },
+   "origens": {
+    "N": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "E": "Padrão do programa",
+    "K": "Padrão do programa"
+   },
+   "alvo": "d",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "d = ?",
+    "p": [
+     [
+      "d = ?",
+      "d"
+     ]
+    ]
+   },
+   "n2": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "N = 20 kN",
+      "N"
+     ],
+     [
+      "E = 200 GPa",
+      "E"
+     ],
+     [
+      "L = 2 m",
+      "L"
+     ],
+     [
+      "K = 1",
+      "K"
+     ],
+     [
+      "n = 2",
+      "n"
+     ]
+    ],
+    "b": "d ≥ 35,85 mm"
+   },
+   "n3": {
+    "a": "Flambagem de Euler manda",
+    "b": "d ≥ 35,85 mm"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "n2": "ok",
+   "n3": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · valor padrão em E, K · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n1",
+   "n2"
+  ],
+  "campos": {
+   "d": {
+    "t": "d",
+    "n": "Diâmetro",
+    "v": null,
+    "u": "mm",
+    "alvo": true,
+    "copia": ""
+   },
+   "N": {
+    "t": "N",
+    "n": "Força normal",
+    "v": 20.0,
+    "u": "kN",
+    "alvo": false,
+    "copia": ""
+   },
+   "E": {
+    "t": "E",
+    "n": "Módulo de elasticidade",
+    "v": 200.0,
+    "u": "GPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "L": {
+    "t": "L",
+    "n": "Comprimento",
+    "v": 2.0,
+    "u": "m",
+    "alvo": false,
+    "copia": ""
+   },
+   "K": {
+    "t": "K",
+    "n": "Coeficiente de flambagem",
+    "v": 1.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "n": {
+    "t": "n",
+    "n": "Fator de segurança",
+    "v": 2.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "d",
+   "N",
+   "E",
+   "L",
+   "K",
+   "n"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.",
+   "Euler só vale para coluna esbelta. Ligue o material para conferir."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">d ≥ 35,85 mm</div><div class=\"mi-sub\">Quem manda: Flambagem de Euler.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "d",
+       "Grandeza": "Diâmetro",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Circular maciça"
+      },
+      {
+       "Letra": "N",
+       "Grandeza": "Força normal",
+       "Valor": "20 kN",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Flambagem de Euler"
+      },
+      {
+       "Letra": "E",
+       "Grandeza": "Módulo de elasticidade",
+       "Valor": "200 GPa",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Flambagem de Euler"
+      },
+      {
+       "Letra": "L",
+       "Grandeza": "Comprimento",
+       "Valor": "2 m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Flambagem de Euler"
+      },
+      {
+       "Letra": "K",
+       "Grandeza": "Coeficiente de flambagem",
+       "Valor": "1",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Flambagem de Euler"
+      },
+      {
+       "Letra": "n",
+       "Grandeza": "Fator de segurança",
+       "Valor": "2",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Flambagem de Euler"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Flambagem de Euler é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "d ≥ 35,85 mm",
+  "resposta": {
+   "valor": 35.847187357690586,
+   "sentido": "mínimo",
+   "manda": "Flambagem de Euler",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Flambagem de Euler",
+     "esquerda": 40000.0,
+     "direita": 39999.99999999995,
+     "uso": 1.0000000000000013
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Flambagem de Euler",
+       "Pede": "d ≥ 35,85 mm",
+       "Atua": "40.000",
+       "Limite": "40.000",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está na base: forças em N, medidas em mm, tensões em MPa."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**d ≥ 35,85 mm**. Quem manda: Flambagem de Euler."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d = \\sqrt[4]{\\frac{64 K^{2} L^{2} N n}{\\pi^{3} E}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Flambagem de Euler**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "P_{cr} = \\frac{\\pi^{3} E d^{4}}{64 K^{2} L^{2}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "n \\cdot N = N n \\le \\frac{\\pi^{3} E d^{4}}{64 K^{2} L^{2}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d = \\sqrt[4]{\\frac{64 K^{2} L^{2} N n}{\\pi^{3} E}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "2*sqrt(2)*sqrt(K)*sqrt(L)*N**(1/4)*n**(1/4)/(pi**(3/4)*E**(1/4))"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

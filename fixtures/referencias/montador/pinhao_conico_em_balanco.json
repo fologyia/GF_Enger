@@ -1,0 +1,2723 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mf",
+ "modelo": "Pinhão cônico em balanço",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "eixo_trechos",
+      "opcoes": {
+       "trechos": "[{\"nome\": \"Assento do pinhão\", \"comprimento\": 40.0, \"relacao\": 1.0, \"entalhe\": \"Rasgo de chaveta (fresa de topo)\", \"raio\": 0.05}, {\"nome\": \"Assento do mancal A\", \"comprimento\": 25.0, \"relacao\": 1.2, \"entalhe\": \"Eixo liso\", \"raio\": 0.03}, {\"nome\": \"Corpo\", \"comprimento\": 105.0, \"relacao\": 1.4, \"entalhe\": \"Eixo liso\", \"raio\": 0.03}, {\"nome\": \"Assento do mancal B\", \"comprimento\": 25.0, \"relacao\": 1.2, \"entalhe\": \"Eixo liso\", \"raio\": 0.03}, {\"nome\": \"Ponta do acoplamento\", \"comprimento\": 40.0, \"relacao\": 1.0, \"entalhe\": \"Rasgo de chaveta (fresa de topo)\", \"raio\": 0.02}]",
+       "elementos": "[{\"nome\": \"Pinhão cônico\", \"x\": 20.0, \"funcao\": \"Carga\", \"vertical\": \"+\", \"horizontal\": \"+\", \"torque\": \"Sai\", \"axial\": true, \"raio\": 30.63, \"binario\": \"+\", \"massa\": 1.5, \"engrenagem\": false}, {\"nome\": \"Mancal A\", \"x\": 52.5, \"funcao\": \"Mancal A\"}, {\"nome\": \"Mancal B\", \"x\": 182.5, \"funcao\": \"Mancal B\"}, {\"nome\": \"Acoplamento\", \"x\": 215.0, \"funcao\": \"Carga\", \"torque\": \"Entra\", \"massa\": 1.0}]"
+      },
+      "portas": {
+       "entradas": [
+        {
+         "chave": "material",
+         "rotulo": "Material",
+         "tipo": "material",
+         "dimensao": null,
+         "varias": false
+        },
+        {
+         "chave": "v1",
+         "rotulo": "F_v1",
+         "tipo": "valor",
+         "dimensao": "forca",
+         "varias": false
+        },
+        {
+         "chave": "h1",
+         "rotulo": "F_h1",
+         "tipo": "valor",
+         "dimensao": "forca",
+         "varias": false
+        },
+        {
+         "chave": "t1",
+         "rotulo": "T_e1",
+         "tipo": "valor",
+         "dimensao": "momento",
+         "varias": false
+        },
+        {
+         "chave": "a1",
+         "rotulo": "F_a1",
+         "tipo": "valor",
+         "dimensao": "forca",
+         "varias": false
+        }
+       ],
+       "saidas": [
+        {
+         "chave": "condicao",
+         "rotulo": "Condição",
+         "tipo": "condicao",
+         "dimensao": null,
+         "varias": false
+        },
+        {
+         "chave": "R_A",
+         "rotulo": "R_A",
+         "tipo": "valor",
+         "dimensao": "forca",
+         "varias": false
+        },
+        {
+         "chave": "R_B",
+         "rotulo": "R_B",
+         "tipo": "valor",
+         "dimensao": "forca",
+         "varias": false
+        }
+       ]
+      },
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "c1",
+      "tipo": "engrenagem_conica",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "m1",
+      "tipo": "material",
+      "opcoes": {},
+      "x": 30,
+      "y": 154
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "condicao",
+      "para": "n2",
+      "entrada": "condicoes"
+     },
+     {
+      "de": "c1",
+      "saida": "F_r",
+      "para": "n1",
+      "entrada": "v1"
+     },
+     {
+      "de": "c1",
+      "saida": "F_t",
+      "para": "n1",
+      "entrada": "h1"
+     },
+     {
+      "de": "c1",
+      "saida": "T",
+      "para": "n1",
+      "entrada": "t1"
+     },
+     {
+      "de": "c1",
+      "saida": "F_a",
+      "para": "n1",
+      "entrada": "a1"
+     },
+     {
+      "de": "m1",
+      "saida": "saida",
+      "para": "n1",
+      "entrada": "material"
+     }
+    ]
+   },
+   "valores": {
+    "S_y": 420.0,
+    "S_ut": 690.0,
+    "E": 200000.0,
+    "G": 80000.0,
+    "P": 7500000.0,
+    "n_rot": 1450.0,
+    "m_c": 4.0,
+    "z_c1": 18.0,
+    "z_c2": 36.0,
+    "b_c": 24.0,
+    "n": 1.5,
+    "phi_n": 0.3490658503988659,
+    "k_d": 1.0,
+    "k_div": 1.0,
+    "rho_e": 7.85e-09,
+    "f_cr": 1.3,
+    "k_e": 1.0
+   },
+   "origens": {
+    "S_y": "Exemplo do modelo",
+    "S_ut": "Exemplo do modelo",
+    "E": "Exemplo do modelo",
+    "G": "Exemplo do modelo",
+    "P": "Exemplo do modelo",
+    "n_rot": "Exemplo do modelo",
+    "m_c": "Exemplo do modelo",
+    "z_c1": "Exemplo do modelo",
+    "z_c2": "Exemplo do modelo",
+    "b_c": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "phi_n": "Padrão do programa",
+    "k_d": "Padrão do programa",
+    "k_div": "Padrão do programa",
+    "rho_e": "Padrão do programa",
+    "f_cr": "Padrão do programa",
+    "k_e": "Tabela: confiabilidade de 50 %"
+   },
+   "padroes": {
+    "k_e": 1.0
+   },
+   "alvo": "d",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "c1": [
+     "engrenagem_conica",
+     1,
+     [
+      "m_c",
+      "z_c1",
+      "z_c2",
+      "b_c",
+      "phi_n",
+      "P",
+      "n_rot"
+     ]
+    ],
+    "m1": [
+     "material",
+     1,
+     [
+      "S_y",
+      "S_ut",
+      "E",
+      "G"
+     ]
+    ],
+    "n1": [
+     "eixo_trechos",
+     1,
+     [
+      "d",
+      "n",
+      "k_d",
+      "k_e",
+      "k_div",
+      "rho_e",
+      "f_cr",
+      "n_rot"
+     ]
+    ],
+    "n2": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "m_c": "medida",
+    "z_c1": "puro",
+    "z_c2": "puro",
+    "b_c": "medida",
+    "phi_n": "angulo",
+    "P": "potencia",
+    "n_rot": "rotacao",
+    "S_y": "tensao",
+    "S_ut": "tensao",
+    "E": "modulo",
+    "d": "medida",
+    "n": "puro",
+    "k_e": "puro",
+    "k_d": "puro",
+    "k_div": "puro",
+    "rho_e": "massa_especifica",
+    "f_cr": "puro"
+   },
+   "modelo_atual": "Pinhão cônico em balanço"
+  },
+  "sucesso": [
+   "**d ≥ 17,23 mm**. Quem manda: Fadiga (Goodman) em S2 (assento do pinhão, ressalto)."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.\n- Engrenagem cônica de dente reto com os eixos a 90°: as forças agem no meio da largura do dente, no primitivo médio (Shigley, cap. 13), como no Cálculo de peças.\n- No eixo da coroa, a radial é a axial do pinhão, e a axial é a radial dele. O binário da axial vale F_a vezes o raio médio, que sai pela bolinha r_m.\n- Eixo com trechos: momentos nos dois planos somados como vetores, porque o eixo gira e cada fibra passa pelo pior lado. Flexão alternada por inteiro e torque constante.\n- Mancais como apoios simples nas posições da tabela. A força axial vai até o mancal que a segura, e o binário F_a·r fica no plano vertical, com o sentido da tabela.\n- K_t do ressalto pelas curvas de Peterson (Norton, apêndice E), com D/d e r/d da tabela; q de Neuber pelo raio de verdade. Rasgo de chaveta com r = d/50; anel, furo e cubo prensado com q = 1, a favor.\n- S_e pelos fatores de Marin de cada seção: o k_b muda com o diâmetro do trecho.\n- Inclinação pela integração de M/(E·I) trecho a trecho, com os limites da Tabela 7-2 de Shigley. Rotação crítica por Dunkerley com a massa do eixo e das peças: fica abaixo da real, a favor.\n- Na força axial o K_f é o do normal, e a tensão entra inteira na parcela média.\n- O torque que entra é a soma dos que saem: no trecho entre a entrada e cada saída passa o torque dessa saída."
+  ],
+  "tabelas": [
+   [
+    {
+     "Trecho": "Assento do pinhão",
+     "Comprimento (m)": 0.04,
+     "Diâmetro / d": 1.0,
+     "Entalhe": "Rasgo de chaveta (fresa de topo)",
+     "Raio do canto no fim / d": 0.05
+    },
+    {
+     "Trecho": "Assento do mancal A",
+     "Comprimento (m)": 0.025,
+     "Diâmetro / d": 1.2,
+     "Entalhe": "Eixo liso",
+     "Raio do canto no fim / d": 0.03
+    },
+    {
+     "Trecho": "Corpo",
+     "Comprimento (m)": 0.105,
+     "Diâmetro / d": 1.4,
+     "Entalhe": "Eixo liso",
+     "Raio do canto no fim / d": 0.03
+    },
+    {
+     "Trecho": "Assento do mancal B",
+     "Comprimento (m)": 0.025,
+     "Diâmetro / d": 1.2,
+     "Entalhe": "Eixo liso",
+     "Raio do canto no fim / d": 0.03
+    },
+    {
+     "Trecho": "Ponta do acoplamento",
+     "Comprimento (m)": 0.04,
+     "Diâmetro / d": 1.0,
+     "Entalhe": "Rasgo de chaveta (fresa de topo)",
+     "Raio do canto no fim / d": 0.02
+    }
+   ],
+   [
+    {
+     "Elemento": "Pinhão cônico",
+     "Posição x (m)": 0.02,
+     "Função": "Carga",
+     "Força vertical": "+",
+     "Força horizontal": "+",
+     "Torque": "Sai",
+     "Força axial": true,
+     "Raio da axial (mm)": 30.63,
+     "Binário da axial": "+",
+     "Massa (kg)": 1.5,
+     "Conferir inclinação": false
+    },
+    {
+     "Elemento": "Mancal A",
+     "Posição x (m)": 0.0525,
+     "Função": "Mancal A",
+     "Força vertical": "—",
+     "Força horizontal": "—",
+     "Torque": "—",
+     "Força axial": false,
+     "Raio da axial (mm)": 0.0,
+     "Binário da axial": "+",
+     "Massa (kg)": 0.0,
+     "Conferir inclinação": false
+    },
+    {
+     "Elemento": "Mancal B",
+     "Posição x (m)": 0.1825,
+     "Função": "Mancal B",
+     "Força vertical": "—",
+     "Força horizontal": "—",
+     "Torque": "—",
+     "Força axial": false,
+     "Raio da axial (mm)": 0.0,
+     "Binário da axial": "+",
+     "Massa (kg)": 0.0,
+     "Conferir inclinação": false
+    },
+    {
+     "Elemento": "Acoplamento",
+     "Posição x (m)": 0.215,
+     "Função": "Carga",
+     "Força vertical": "—",
+     "Força horizontal": "—",
+     "Torque": "Entra",
+     "Força axial": false,
+     "Raio da axial (mm)": 0.0,
+     "Binário da axial": "+",
+     "Massa (kg)": 1.0,
+     "Conferir inclinação": false
+    }
+   ],
+   [
+    {
+     "Seção": "S1",
+     "Trecho": "Assento do pinhão",
+     "x (m)": 0.02,
+     "Entalhe": "rasgo de chaveta",
+     "K_t flexão": 2.14,
+     "d (mm)": 17.23,
+     "M (kN·m)": 0.008,
+     "T (kN·m)": 0.0494,
+     "Uso à fadiga (%)": 61.5,
+     "Uso ao escoamento (%)": 74.5
+    },
+    {
+     "Seção": "S2",
+     "Trecho": "Assento do pinhão",
+     "x (m)": 0.04,
+     "Entalhe": "ressalto",
+     "K_t flexão": 1.87,
+     "d (mm)": 17.23,
+     "M (kN·m)": 0.0372,
+     "T (kN·m)": 0.0494,
+     "Uso à fadiga (%)": 100.0,
+     "Uso ao escoamento (%)": 63.0
+    },
+    {
+     "Seção": "S3",
+     "Trecho": "Assento do mancal A",
+     "x (m)": 0.0525,
+     "Entalhe": "liso",
+     "K_t flexão": 1.0,
+     "d (mm)": 20.68,
+     "M (kN·m)": 0.0581,
+     "T (kN·m)": 0.0494,
+     "Uso à fadiga (%)": 51.4,
+     "Uso ao escoamento (%)": 29.9
+    },
+    {
+     "Seção": "S4",
+     "Trecho": "Assento do mancal A",
+     "x (m)": 0.0525,
+     "Entalhe": "liso",
+     "K_t flexão": 1.0,
+     "d (mm)": 20.68,
+     "M (kN·m)": 0.0581,
+     "T (kN·m)": 0.0494,
+     "Uso à fadiga (%)": 51.4,
+     "Uso ao escoamento (%)": 29.7
+    },
+    {
+     "Seção": "S5",
+     "Trecho": "Assento do mancal A",
+     "x (m)": 0.065,
+     "Entalhe": "ressalto",
+     "K_t flexão": 2.12,
+     "d (mm)": 20.68,
+     "M (kN·m)": 0.0532,
+     "T (kN·m)": 0.0494,
+     "Uso à fadiga (%)": 83.3,
+     "Uso ao escoamento (%)": 47.6
+    },
+    {
+     "Seção": "S6",
+     "Trecho": "Assento do mancal B",
+     "x (m)": 0.17,
+     "Entalhe": "ressalto",
+     "K_t flexão": 2.12,
+     "d (mm)": 20.68,
+     "M (kN·m)": 0.0177,
+     "T (kN·m)": 0.0494,
+     "Uso à fadiga (%)": 38.5,
+     "Uso ao escoamento (%)": 29.7
+    },
+    {
+     "Seção": "S7",
+     "Trecho": "Assento do mancal B",
+     "x (m)": 0.1825,
+     "Entalhe": "liso",
+     "K_t flexão": 1.0,
+     "d (mm)": 20.68,
+     "M (kN·m)": 0.0161,
+     "T (kN·m)": 0.0494,
+     "Uso à fadiga (%)": 22.0,
+     "Uso ao escoamento (%)": 18.8
+    },
+    {
+     "Seção": "S8",
+     "Trecho": "Ponta do acoplamento",
+     "x (m)": 0.195,
+     "Entalhe": "ressalto",
+     "K_t flexão": 2.09,
+     "d (mm)": 17.23,
+     "M (kN·m)": 0.0161,
+     "T (kN·m)": 0.0494,
+     "Uso à fadiga (%)": 62.9,
+     "Uso ao escoamento (%)": 52.3
+    },
+    {
+     "Seção": "S9",
+     "Trecho": "Ponta do acoplamento",
+     "x (m)": 0.215,
+     "Entalhe": "rasgo de chaveta",
+     "K_t flexão": 2.14,
+     "d (mm)": 17.23,
+     "M (kN·m)": 0.0161,
+     "T (kN·m)": 0.0494,
+     "Uso à fadiga (%)": 78.1,
+     "Uso ao escoamento (%)": 76.4
+    },
+    {
+     "Seção": "S10",
+     "Trecho": "Ponta do acoplamento",
+     "x (m)": 0.215,
+     "Entalhe": "rasgo de chaveta",
+     "K_t flexão": 2.14,
+     "d (mm)": 17.23,
+     "M (kN·m)": 0.0161,
+     "T (kN·m)": 0.0,
+     "Uso à fadiga (%)": 33.3,
+     "Uso ao escoamento (%)": 19.9
+    }
+   ],
+   [
+    {
+     "Condição": "Fadiga (Goodman) em S1 (assento do pinhão, rasgo de chaveta)",
+     "Pede": "d ≥ 14,56 mm",
+     "Atua": "0,41",
+     "Limite": "0,6667",
+     "Uso (%)": 61.5,
+     "Manda": ""
+    },
+    {
+     "Condição": "Escoamento em S1 (assento do pinhão, rasgo de chaveta)",
+     "Pede": "d ≥ 15,57 mm",
+     "Atua": "208,5",
+     "Limite": "280",
+     "Uso (%)": 74.5,
+     "Manda": ""
+    },
+    {
+     "Condição": "Fadiga (Goodman) em S2 (assento do pinhão, ressalto)",
+     "Pede": "d ≥ 17,23 mm",
+     "Atua": "0,6667",
+     "Limite": "0,6667",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    },
+    {
+     "Condição": "Escoamento em S2 (assento do pinhão, ressalto)",
+     "Pede": "d ≥ 14,73 mm",
+     "Atua": "176,5",
+     "Limite": "280",
+     "Uso (%)": 63.0,
+     "Manda": ""
+    },
+    {
+     "Condição": "Fadiga (Goodman) em S3 (assento do mancal A, liso)",
+     "Pede": "d ≥ 13,71 mm",
+     "Atua": "0,3427",
+     "Limite": "0,6667",
+     "Uso (%)": 51.4,
+     "Manda": ""
+    },
+    {
+     "Condição": "Escoamento em S3 (assento do mancal A, liso)",
+     "Pede": "d ≥ 11,51 mm",
+     "Atua": "83,78",
+     "Limite": "280",
+     "Uso (%)": 29.9,
+     "Manda": ""
+    },
+    {
+     "Condição": "Fadiga (Goodman) em S4 (assento do mancal A, liso)",
+     "Pede": "d ≥ 13,71 mm",
+     "Atua": "0,3427",
+     "Limite": "0,6667",
+     "Uso (%)": 51.4,
+     "Manda": ""
+    },
+    {
+     "Condição": "Escoamento em S4 (assento do mancal A, liso)",
+     "Pede": "d ≥ 11,5 mm",
+     "Atua": "83,14",
+     "Limite": "280",
+     "Uso (%)": 29.7,
+     "Manda": ""
+    },
+    {
+     "Condição": "Fadiga (Goodman) em S5 (assento do mancal A, ressalto)",
+     "Pede": "d ≥ 16,16 mm",
+     "Atua": "0,5554",
+     "Limite": "0,6667",
+     "Uso (%)": 83.3,
+     "Manda": ""
+    },
+    {
+     "Condição": "Escoamento em S5 (assento do mancal A, ressalto)",
+     "Pede": "d ≥ 13,39 mm",
+     "Atua": "133,3",
+     "Limite": "280",
+     "Uso (%)": 47.6,
+     "Manda": ""
+    },
+    {
+     "Condição": "Fadiga (Goodman) em S6 (assento do mancal B, ressalto)",
+     "Pede": "d ≥ 12,38 mm",
+     "Atua": "0,2568",
+     "Limite": "0,6667",
+     "Uso (%)": 38.5,
+     "Manda": ""
+    },
+    {
+     "Condição": "Escoamento em S6 (assento do mancal B, ressalto)",
+     "Pede": "d ≥ 11,42 mm",
+     "Atua": "83,16",
+     "Limite": "280",
+     "Uso (%)": 29.7,
+     "Manda": ""
+    },
+    {
+     "Condição": "Fadiga (Goodman) em S7 (assento do mancal B, liso)",
+     "Pede": "d ≥ 10,3 mm",
+     "Atua": "0,1465",
+     "Limite": "0,6667",
+     "Uso (%)": 22.0,
+     "Manda": ""
+    },
+    {
+     "Condição": "Escoamento em S7 (assento do mancal B, liso)",
+     "Pede": "d ≥ 9,872 mm",
+     "Atua": "52,66",
+     "Limite": "280",
+     "Uso (%)": 18.8,
+     "Manda": ""
+    },
+    {
+     "Condição": "Fadiga (Goodman) em S8 (ponta do acoplamento, ressalto)",
+     "Pede": "d ≥ 14,67 mm",
+     "Atua": "0,4193",
+     "Limite": "0,6667",
+     "Uso (%)": 62.9,
+     "Manda": ""
+    },
+    {
+     "Condição": "Escoamento em S8 (ponta do acoplamento, ressalto)",
+     "Pede": "d ≥ 13,83 mm",
+     "Atua": "146,4",
+     "Limite": "280",
+     "Uso (%)": 52.3,
+     "Manda": ""
+    },
+    {
+     "Condição": "Fadiga (Goodman) em S9 (ponta do acoplamento, rasgo de chaveta)",
+     "Pede": "d ≥ 15,81 mm",
+     "Atua": "0,5208",
+     "Limite": "0,6667",
+     "Uso (%)": 78.1,
+     "Manda": ""
+    },
+    {
+     "Condição": "Escoamento em S9 (ponta do acoplamento, rasgo de chaveta)",
+     "Pede": "d ≥ 15,71 mm",
+     "Atua": "213,8",
+     "Limite": "280",
+     "Uso (%)": 76.4,
+     "Manda": ""
+    },
+    {
+     "Condição": "Fadiga (Goodman) em S10 (ponta do acoplamento, rasgo de chaveta)",
+     "Pede": "d ≥ 11,65 mm",
+     "Atua": "0,2217",
+     "Limite": "0,6667",
+     "Uso (%)": 33.3,
+     "Manda": ""
+    },
+    {
+     "Condição": "Escoamento em S10 (ponta do acoplamento, rasgo de chaveta)",
+     "Pede": "d ≥ 9,92 mm",
+     "Atua": "55,8",
+     "Limite": "280",
+     "Uso (%)": 19.9,
+     "Manda": ""
+    },
+    {
+     "Condição": "Inclinação no mancal A",
+     "Pede": "d ≥ 17,14 mm",
+     "Atua": "0,0009792",
+     "Limite": "0,001",
+     "Uso (%)": 97.9,
+     "Manda": ""
+    },
+    {
+     "Condição": "Inclinação no mancal B",
+     "Pede": "d ≥ 14,88 mm",
+     "Atua": "0,0005566",
+     "Limite": "0,001",
+     "Uso (%)": 55.7,
+     "Manda": ""
+    },
+    {
+     "Condição": "Rotação crítica do eixo",
+     "Pede": "d ≥ 3,827 mm",
+     "Atua": "1885",
+     "Limite": "36.065",
+     "Uso (%)": 5.2,
+     "Manda": ""
+    }
+   ],
+   [
+    {
+     "Letra": "n_rot: Rotação",
+     "Valor": "1450 rpm",
+     "d com +10 %": "−2,9 %",
+     "d com −10 %": "+3,7 %",
+     "Passa a mandar": "Inclinação no mancal A"
+    },
+    {
+     "Letra": "P: Potência",
+     "Valor": "7,5 kW",
+     "d com +10 %": "+3,4 %",
+     "d com −10 %": "−3,1 %",
+     "Passa a mandar": "Inclinação no mancal A"
+    },
+    {
+     "Letra": "n: Fator de segurança",
+     "Valor": "1,5",
+     "d com +10 %": "+3,4 %",
+     "d com −10 %": "−0,5 %",
+     "Passa a mandar": "Inclinação no mancal A"
+    },
+    {
+     "Letra": "m_c: Módulo da cônica",
+     "Valor": "4 mm",
+     "d com +10 %": "−2,7 %",
+     "d com −10 %": "+3,3 %",
+     "Passa a mandar": ""
+    },
+    {
+     "Letra": "k_e: Fator de confiabilidade",
+     "Valor": "1",
+     "d com +10 %": "−0,5 %",
+     "d com −10 %": "+2,7 %",
+     "Passa a mandar": "Inclinação no mancal A"
+    },
+    {
+     "Letra": "k_d: Fator de temperatura",
+     "Valor": "1",
+     "d com +10 %": "−0,5 %",
+     "d com −10 %": "+2,7 %",
+     "Passa a mandar": "Inclinação no mancal A"
+    },
+    {
+     "Letra": "k_div: Fator de efeitos diversos",
+     "Valor": "1",
+     "d com +10 %": "−0,5 %",
+     "d com −10 %": "+2,7 %",
+     "Passa a mandar": "Inclinação no mancal A"
+    },
+    {
+     "Letra": "z_c1: Dentes do pinhão cônico",
+     "Valor": "18",
+     "d com +10 %": "−2,3 %",
+     "d com −10 %": "+2,7 %",
+     "Passa a mandar": ""
+    },
+    {
+     "Letra": "S_ut: Limite de ruptura",
+     "Valor": "690 MPa",
+     "d com +10 %": "−0,5 %",
+     "d com −10 %": "+2,5 %",
+     "Passa a mandar": "Inclinação no mancal A"
+    },
+    {
+     "Letra": "E: Módulo de elasticidade",
+     "Valor": "200 GPa",
+     "d com +10 %": "0 %",
+     "d com −10 %": "+2,1 %",
+     "Passa a mandar": "Inclinação no mancal A"
+    },
+    {
+     "Letra": "φ_n: Ângulo de pressão",
+     "Valor": "20 °",
+     "d com +10 %": "+0,7 %",
+     "d com −10 %": "−0,6 %",
+     "Passa a mandar": ""
+    },
+    {
+     "Letra": "z_c2: Dentes da coroa cônica",
+     "Valor": "36",
+     "d com +10 %": "−0,5 %",
+     "d com −10 %": "+0,5 %",
+     "Passa a mandar": ""
+    },
+    {
+     "Letra": "b_c: Largura do dente da cônica",
+     "Valor": "24 mm",
+     "d com +10 %": "+0,4 %",
+     "d com −10 %": "−0,4 %",
+     "Passa a mandar": ""
+    }
+   ],
+   [
+    {
+     "Letra": "m_c",
+     "Grandeza": "Módulo da cônica",
+     "Valor": "4 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Engrenagem cônica"
+    },
+    {
+     "Letra": "z_c1",
+     "Grandeza": "Dentes do pinhão cônico",
+     "Valor": "18",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Engrenagem cônica"
+    },
+    {
+     "Letra": "z_c2",
+     "Grandeza": "Dentes da coroa cônica",
+     "Valor": "36",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Engrenagem cônica"
+    },
+    {
+     "Letra": "b_c",
+     "Grandeza": "Largura do dente da cônica",
+     "Valor": "24 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Engrenagem cônica"
+    },
+    {
+     "Letra": "φ_n",
+     "Grandeza": "Ângulo de pressão",
+     "Valor": "20 °",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Engrenagem cônica"
+    },
+    {
+     "Letra": "P",
+     "Grandeza": "Potência",
+     "Valor": "7,5 kW",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Engrenagem cônica"
+    },
+    {
+     "Letra": "n_rot",
+     "Grandeza": "Rotação",
+     "Valor": "1450 rpm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Engrenagem cônica, Eixo com trechos"
+    },
+    {
+     "Letra": "S_y",
+     "Grandeza": "Limite de escoamento",
+     "Valor": "420 MPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Material"
+    },
+    {
+     "Letra": "S_ut",
+     "Grandeza": "Limite de ruptura",
+     "Valor": "690 MPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Material"
+    },
+    {
+     "Letra": "E",
+     "Grandeza": "Módulo de elasticidade",
+     "Valor": "200 GPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Material"
+    },
+    {
+     "Letra": "d",
+     "Grandeza": "Diâmetro",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Eixo com trechos"
+    },
+    {
+     "Letra": "n",
+     "Grandeza": "Fator de segurança",
+     "Valor": "1,5",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Eixo com trechos"
+    },
+    {
+     "Letra": "k_e",
+     "Grandeza": "Fator de confiabilidade",
+     "Valor": "1",
+     "De onde veio": "Tabela: confiabilidade de 50 %",
+     "Blocos que usam": "Eixo com trechos"
+    },
+    {
+     "Letra": "k_d",
+     "Grandeza": "Fator de temperatura",
+     "Valor": "1",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Eixo com trechos"
+    },
+    {
+     "Letra": "k_div",
+     "Grandeza": "Fator de efeitos diversos",
+     "Valor": "1",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Eixo com trechos"
+    },
+    {
+     "Letra": "ρ_e",
+     "Grandeza": "Massa específica do eixo",
+     "Valor": "7850 kg/m³",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Eixo com trechos"
+    },
+    {
+     "Letra": "f_cr",
+     "Grandeza": "Folga da rotação crítica",
+     "Valor": "1,3",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Eixo com trechos"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\n\\frac{1.0 \\sqrt{\\frac{1440000.0 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{1837.8 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1200.0 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}} \\left(27.6942858205102 q + 32\\right)}{\\pi d^{3} k_{d} k_{div} k_{e} k_{a} k_{b} S_{e}'} + \\frac{\\sqrt{\\frac{3600.0 P^{2} z_{c1}^{2} \\left(4.27320741392305 q + 4\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{4} d^{4} n_{rot}^{2} z_{c2}^{2} \\left(\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1\\right) \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\frac{2700.0 P^{2} \\left(9.53149123904167 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}}}}{S_{ut}} = \\frac{1}{n}\n$$",
+   "$$\n\\sigma_{a}' = \\frac{1837.8 P z_{c1} \\left(36.48 q + 32\\right) \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right|}\n$$",
+   "$$\n\\sigma_{m}' = \\sqrt{\\frac{3600.0 P^{2} z_{c1}^{2} \\left(4.56 q + 4\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{4} d^{4} n_{rot}^{2} z_{c2}^{2} \\left(\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1\\right) \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\frac{2700.0 P^{2} \\left(32.0 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}}}\n$$",
+   "$$\n\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{1837.8 P z_{c1} \\left(36.48 q + 32\\right) \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} k_{d} k_{div} k_{e} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right| k_{a} k_{b} S_{e}'} + \\frac{\\sqrt{\\frac{3600.0 P^{2} z_{c1}^{2} \\left(4.56 q + 4\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{4} d^{4} n_{rot}^{2} z_{c2}^{2} \\left(\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1\\right) \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\frac{2700.0 P^{2} \\left(32.0 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}}}}{S_{ut}} \\le \\frac{1}{n}\n$$",
+   "$$\n\\sigma_{max}' = \\sqrt{\\frac{2700.0 P^{2} \\left(32.0 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}} + \\left(\\frac{60.0 P z_{c1} \\left(4.56 q + 4\\right) \\tan{\\left(\\phi_{n} \\right)}}{\\pi^{2} d^{2} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1837.8 P z_{c1} \\left(36.48 q + 32\\right) \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right|}\\right)^{2}}\n$$",
+   "$$\n\\sigma_{max}' = \\sqrt{\\frac{2700.0 P^{2} \\left(32.0 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}} + \\left(\\frac{60.0 P z_{c1} \\left(4.56 q + 4\\right) \\tan{\\left(\\phi_{n} \\right)}}{\\pi^{2} d^{2} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1837.8 P z_{c1} \\left(36.48 q + 32\\right) \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right|}\\right)^{2}} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\n\\sigma_{a}' = \\frac{1.0 \\sqrt{\\frac{1440000.0 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{1837.8 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1200.0 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}} \\left(27.6942858205102 q + 32\\right)}{\\pi d^{3}}\n$$",
+   "$$\n\\sigma_{m}' = \\sqrt{\\frac{3600.0 P^{2} z_{c1}^{2} \\left(4.27320741392305 q + 4\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{4} d^{4} n_{rot}^{2} z_{c2}^{2} \\left(\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1\\right) \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\frac{2700.0 P^{2} \\left(9.53149123904167 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}}}\n$$",
+   "$$\n\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{1.0 \\sqrt{\\frac{1440000.0 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{1837.8 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1200.0 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}} \\left(27.6942858205102 q + 32\\right)}{\\pi d^{3} k_{d} k_{div} k_{e} k_{a} k_{b} S_{e}'} + \\frac{\\sqrt{\\frac{3600.0 P^{2} z_{c1}^{2} \\left(4.27320741392305 q + 4\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{4} d^{4} n_{rot}^{2} z_{c2}^{2} \\left(\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1\\right) \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\frac{2700.0 P^{2} \\left(9.53149123904167 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}}}}{S_{ut}} \\le \\frac{1}{n}\n$$",
+   "$$\n\\sigma_{max}' = \\sqrt{\\frac{2700.0 P^{2} \\left(9.53149123904167 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}} + \\left(\\frac{60.0 P z_{c1} \\left(4.27320741392305 q + 4\\right) \\tan{\\left(\\phi_{n} \\right)}}{\\pi^{2} d^{2} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1.0 \\sqrt{\\frac{1440000.0 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{1837.8 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1200.0 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}} \\left(27.6942858205102 q + 32\\right)}{\\pi d^{3}}\\right)^{2}}\n$$",
+   "$$\n\\sigma_{max}' = \\sqrt{\\frac{2700.0 P^{2} \\left(9.53149123904167 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}} + \\left(\\frac{60.0 P z_{c1} \\left(4.27320741392305 q + 4\\right) \\tan{\\left(\\phi_{n} \\right)}}{\\pi^{2} d^{2} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1.0 \\sqrt{\\frac{1440000.0 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{1837.8 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1200.0 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}} \\left(27.6942858205102 q + 32\\right)}{\\pi d^{3}}\\right)^{2}} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\n\\sigma_{a}' = \\frac{18.5185185185185 P \\sqrt{3802500.0 z_{c1}^{2} + 3802500.0 z_{c2}^{2} + \\left(1837.8 z_{c1} + 1950.0 z_{c2}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}}{\\pi^{2} d^{3} n_{rot} z_{c1} \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)}\n$$",
+   "$$\n\\sigma_{m}' = \\frac{P \\sqrt{27777.7777777778 d^{2} \\tan^{2}{\\left(\\phi_{n} \\right)} + 231481.481481482 \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)^{2}}}{\\pi^{2} d^{3} n_{rot} \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)}\n$$",
+   "$$\n\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{18.5185185185185 \\sqrt{\\frac{3802500.0 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{1837.8 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1950.0 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}}}{\\pi d^{3} k_{d} k_{div} k_{e} k_{a} k_{b} S_{e}'} + \\frac{\\sqrt{\\frac{27777.7777777778 P^{2} z_{c1}^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{4} d^{4} n_{rot}^{2} z_{c2}^{2} \\left(\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1\\right) \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\frac{231481.481481482 P^{2}}{\\pi^{4} d^{6} n_{rot}^{2}}}}{S_{ut}} \\le \\frac{1}{n}\n$$",
+   "$$\n\\sigma_{max}' = \\frac{P \\sqrt{231481.481481482 z_{c1}^{2} \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)^{4} + \\left(166.666666666667 d z_{c1} \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right) \\tan{\\left(\\phi_{n} \\right)} + 18.5185185185185 \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right) \\sqrt{3802500.0 z_{c1}^{2} + 3802500.0 z_{c2}^{2} + \\left(1837.8 z_{c1} + 1950.0 z_{c2}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}\\right)^{2}}}{\\pi^{2} d^{3} n_{rot} z_{c1} \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)^{2}}\n$$",
+   "$$\n\\sigma_{max}' = \\frac{P \\sqrt{231481.481481482 z_{c1}^{2} \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)^{4} + \\left(166.666666666667 d z_{c1} \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right) \\tan{\\left(\\phi_{n} \\right)} + 18.5185185185185 \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right) \\sqrt{3802500.0 z_{c1}^{2} + 3802500.0 z_{c2}^{2} + \\left(1837.8 z_{c1} + 1950.0 z_{c2}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}\\right)^{2}}}{\\pi^{2} d^{3} n_{rot} z_{c1} \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)^{2}} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\n\\sigma_{a}' = \\frac{18.5185185185185 P \\sqrt{3802500.0 z_{c1}^{2} + 3802500.0 z_{c2}^{2} + \\left(1837.8 z_{c1} + 1950.0 z_{c2}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}}{\\pi^{2} d^{3} n_{rot} z_{c1} \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)}\n$$",
+   "$$\n\\sigma_{m}' = \\frac{481.125224324688 P}{\\pi^{2} d^{3} n_{rot}}\n$$",
+   "$$\n\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{481.125224324688 P}{\\pi^{2} S_{ut} d^{3} n_{rot}} + \\frac{18.5185185185185 \\sqrt{\\frac{3802500.0 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{1837.8 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1950.0 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}}}{\\pi d^{3} k_{d} k_{div} k_{e} k_{a} k_{b} S_{e}'} \\le \\frac{1}{n}\n$$",
+   "$$\n\\sigma_{max}' = \\frac{P \\sqrt{231481.481481482 z_{c1}^{2} \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)^{2} + 1304012345.67901 z_{c1}^{2} + 1304012345.67901 z_{c2}^{2} + 342.935528120713 \\left(1837.8 z_{c1} + 1950.0 z_{c2}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}}{\\pi^{2} d^{3} n_{rot} z_{c1} \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)}\n$$",
+   "$$\n\\sigma_{max}' = \\frac{P \\sqrt{231481.481481482 z_{c1}^{2} \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)^{2} + 1304012345.67901 z_{c1}^{2} + 1304012345.67901 z_{c2}^{2} + 342.935528120713 \\left(1837.8 z_{c1} + 1950.0 z_{c2}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}}{\\pi^{2} d^{3} n_{rot} z_{c1} \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\nd = \\sqrt[3]{- \\frac{49577.8475023166 P n \\sqrt{9.41761470654713 \\cdot 10^{-5} b_{c}^{2} z_{c1}^{2} - 0.000188352294130943 b_{c} m_{c} z_{c1}^{2} \\sqrt{z_{c1}^{2} + z_{c2}^{2}} + 9.41761470654713 \\cdot 10^{-5} m_{c}^{2} z_{c1}^{4} + 9.41761470654713 \\cdot 10^{-5} m_{c}^{2} z_{c1}^{2} z_{c2}^{2} + 0.471230769230769 z_{c1}^{2} \\tan^{2}{\\left(\\phi_{n} \\right)} + 0.530525628468821 z_{c1}^{2} + 1.0 z_{c1} z_{c2} \\tan^{2}{\\left(\\phi_{n} \\right)} + 0.530525628468821 z_{c2}^{2} \\tan^{2}{\\left(\\phi_{n} \\right)} + 0.530525628468821 z_{c2}^{2}}}{\\pi^{2} S_{y} n_{rot} z_{c1} \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)}}\n$$",
+   "$$\n\\sigma_{a}' = \\frac{0.578703703703704 \\sqrt{\\frac{3106406.25 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{2014.51153846147 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1762.5 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}} \\left(35.822625952041 q + 32\\right)}{\\pi d^{3}}\n$$",
+   "$$\n\\sigma_{m}' = \\frac{30.070326520293 P \\left(10.7107692235524 q + 16\\right)}{\\pi^{2} d^{3} n_{rot}}\n$$",
+   "$$\n\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{30.070326520293 P \\left(10.7107692235524 q + 16\\right)}{\\pi^{2} S_{ut} d^{3} n_{rot}} + \\frac{0.578703703703704 \\sqrt{\\frac{3106406.25 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{2014.51153846147 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1762.5 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}} \\left(35.822625952041 q + 32\\right)}{\\pi d^{3} k_{d} k_{div} k_{e} k_{a} k_{b} S_{e}'} \\le \\frac{1}{n}\n$$",
+   "$$\n\\sigma_{max}' = \\sqrt{\\frac{904.224537037037 P^{2} \\left(10.7107692235524 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}} + \\frac{0.334897976680384 \\left(\\frac{3106406.25 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{2014.51153846147 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1762.5 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}\\right) \\left(35.822625952041 q + 32\\right)^{2}}{\\pi^{2} d^{6}}}\n$$",
+   "$$\n\\sigma_{max}' = \\sqrt{\\frac{904.224537037037 P^{2} \\left(10.7107692235524 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}} + \\frac{0.334897976680384 \\left(\\frac{3106406.25 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{2014.51153846147 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1762.5 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}\\right) \\left(35.822625952041 q + 32\\right)^{2}}{\\pi^{2} d^{6}}} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\n\\sigma_{a}' = \\frac{0.578703703703704 \\sqrt{\\frac{35156.25 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{3498.88846153853 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{187.5 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}} \\left(35.822625952041 q + 32\\right)}{\\pi d^{3}}\n$$",
+   "$$\n\\sigma_{m}' = \\frac{30.070326520293 P \\left(10.7107692235524 q + 16\\right)}{\\pi^{2} d^{3} n_{rot}}\n$$",
+   "$$\n\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{30.070326520293 P \\left(10.7107692235524 q + 16\\right)}{\\pi^{2} S_{ut} d^{3} n_{rot}} + \\frac{0.578703703703704 \\sqrt{\\frac{35156.25 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{3498.88846153853 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{187.5 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}} \\left(35.822625952041 q + 32\\right)}{\\pi d^{3} k_{d} k_{div} k_{e} k_{a} k_{b} S_{e}'} \\le \\frac{1}{n}\n$$",
+   "$$\n\\sigma_{max}' = \\sqrt{\\frac{904.224537037037 P^{2} \\left(10.7107692235524 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}} + \\frac{0.334897976680384 \\left(\\frac{35156.25 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{3498.88846153853 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{187.5 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}\\right) \\left(35.822625952041 q + 32\\right)^{2}}{\\pi^{2} d^{6}}}\n$$",
+   "$$\n\\sigma_{max}' = \\sqrt{\\frac{904.224537037037 P^{2} \\left(10.7107692235524 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}} + \\frac{0.334897976680384 \\left(\\frac{35156.25 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{3498.88846153853 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{187.5 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}\\right) \\left(35.822625952041 q + 32\\right)^{2}}{\\pi^{2} d^{6}}} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\n\\sigma_{a}' = - \\frac{68066.6666666667 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi^{2} d^{3} n_{rot} \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)}\n$$",
+   "$$\n\\sigma_{m}' = \\frac{481.125224324688 P}{\\pi^{2} d^{3} n_{rot}}\n$$",
+   "$$\n\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{68066.6666666667 P z_{c1} \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} k_{d} k_{div} k_{e} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right| k_{a} k_{b} S_{e}'} + \\frac{481.125224324688 P}{\\pi^{2} S_{ut} d^{3} n_{rot}} \\le \\frac{1}{n}\n$$",
+   "$$\n\\sigma_{max}' = \\frac{P \\sqrt{231481.481481482 \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)^{2} + 4633071111.11111 \\tan^{2}{\\left(\\phi_{n} \\right)}}}{\\pi^{2} d^{3} n_{rot} \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)}\n$$",
+   "$$\n\\sigma_{max}' = \\frac{P \\sqrt{231481.481481482 \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)^{2} + 4633071111.11111 \\tan^{2}{\\left(\\phi_{n} \\right)}}}{\\pi^{2} d^{3} n_{rot} \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\nd = \\sqrt[3]{- \\frac{68066.6666666667 P n \\sqrt{4.99628596086813 \\cdot 10^{-5} b_{c}^{2} - 9.99257192173626 \\cdot 10^{-5} b_{c} m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}} + 4.99628596086813 \\cdot 10^{-5} m_{c}^{2} z_{c1}^{2} + 4.99628596086813 \\cdot 10^{-5} m_{c}^{2} z_{c2}^{2} + 1.0 \\tan^{2}{\\left(\\phi_{n} \\right)}}}{\\pi^{2} S_{y} n_{rot} \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)}}\n$$",
+   "$$\n\\sigma_{a}' = \\frac{3675.6 P z_{c1} \\left(34.7247436819906 q + 32\\right) \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right|}\n$$",
+   "$$\n\\sigma_{m}' = \\frac{51.9615242270663 P \\left(12.5170250780729 q + 16\\right)}{\\pi^{2} d^{3} n_{rot}}\n$$",
+   "$$\n\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{3675.6 P z_{c1} \\left(34.7247436819906 q + 32\\right) \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} k_{d} k_{div} k_{e} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right| k_{a} k_{b} S_{e}'} + \\frac{51.9615242270663 P \\left(12.5170250780729 q + 16\\right)}{\\pi^{2} S_{ut} d^{3} n_{rot}} \\le \\frac{1}{n}\n$$",
+   "$$\n\\sigma_{max}' = \\sqrt{\\frac{13510035.36 P^{2} z_{c1}^{2} \\left(34.7247436819906 q + 32\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{4} d^{6} n_{rot}^{2} z_{c2}^{2} \\left(\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1\\right) \\left(\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}\\right)^{2}} + \\frac{2700.0 P^{2} \\left(12.5170250780729 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}}}\n$$",
+   "$$\n\\sigma_{max}' = \\sqrt{\\frac{13510035.36 P^{2} z_{c1}^{2} \\left(34.7247436819906 q + 32\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{4} d^{6} n_{rot}^{2} z_{c2}^{2} \\left(\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1\\right) \\left(\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}\\right)^{2}} + \\frac{2700.0 P^{2} \\left(12.5170250780729 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}}} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\n\\sigma_{a}' = \\frac{3675.6 P z_{c1} \\left(36.48 q + 32\\right) \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right|}\n$$",
+   "$$\n\\sigma_{m}' = \\frac{51.9615242270663 P \\left(32.0 q + 16\\right)}{\\pi^{2} d^{3} n_{rot}}\n$$",
+   "$$\n\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{3675.6 P z_{c1} \\left(36.48 q + 32\\right) \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} k_{d} k_{div} k_{e} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right| k_{a} k_{b} S_{e}'} + \\frac{51.9615242270663 P \\left(32.0 q + 16\\right)}{\\pi^{2} S_{ut} d^{3} n_{rot}} \\le \\frac{1}{n}\n$$",
+   "$$\n\\sigma_{max}' = \\sqrt{\\frac{13510035.36 P^{2} z_{c1}^{2} \\left(36.48 q + 32\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{4} d^{6} n_{rot}^{2} z_{c2}^{2} \\left(\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1\\right) \\left(\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}\\right)^{2}} + \\frac{2700.0 P^{2} \\left(32.0 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}}}\n$$",
+   "$$\n\\sigma_{max}' = \\sqrt{\\frac{13510035.36 P^{2} z_{c1}^{2} \\left(36.48 q + 32\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{4} d^{6} n_{rot}^{2} z_{c2}^{2} \\left(\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1\\right) \\left(\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}\\right)^{2}} + \\frac{2700.0 P^{2} \\left(32.0 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}}} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\n\\sigma_{a}' = \\frac{3675.6 P z_{c1} \\left(36.48 q + 32\\right) \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right|}\n$$",
+   "$$\n\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{3675.6 P z_{c1} \\left(36.48 q + 32\\right) \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} k_{d} k_{div} k_{e} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right| k_{a} k_{b} S_{e}'} \\le \\frac{1}{n}\n$$",
+   "$$\n\\sigma_{max}' = \\frac{3675.6 P z_{c1} \\left(36.48 q + 32\\right) \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right|}\n$$",
+   "$$\n\\sigma_{max}' = \\frac{3675.6 P z_{c1} \\left(36.48 q + 32\\right) \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right|} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\n\\theta = \\frac{64 P \\sqrt{724638567.735 z_{c1}^{2} + 724638567.735 z_{c2}^{2} + \\left(47018.3047451579 z_{c1} + 26919.1115703 z_{c2}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}}{\\pi^{2} E d^{4} n_{rot} z_{c1} \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)} \\le 0.001\n$$",
+   "$$\nd = \\sqrt[4]{- \\frac{3220021832.31396 P \\sqrt{0.873325715493203 z_{c1}^{2} \\tan^{2}{\\left(\\phi_{n} \\right)} + 0.286262038967701 z_{c1}^{2} + 1.0 z_{c1} z_{c2} \\tan^{2}{\\left(\\phi_{n} \\right)} + 0.286262038967701 z_{c2}^{2} \\tan^{2}{\\left(\\phi_{n} \\right)} + 0.286262038967701 z_{c2}^{2}}}{\\pi^{2} E n_{rot} z_{c1} \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)}}\n$$",
+   "$$\n\\theta = \\frac{64 P \\sqrt{131902006.677 z_{c1}^{2} + 131902006.677 z_{c2}^{2} + \\left(61564.493329425 z_{c1} + 11484.8598893 z_{c2}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}}{\\pi^{2} E d^{4} n_{rot} z_{c1} \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)} \\le 0.001\n$$",
+   "$$\nd = \\sqrt[4]{- \\frac{3940127573.0832 P \\sqrt{1.0 z_{c1}^{2} \\tan^{2}{\\left(\\phi_{n} \\right)} + 0.0348009246728989 z_{c1}^{2} + 0.373100118857654 z_{c1} z_{c2} \\tan^{2}{\\left(\\phi_{n} \\right)} + 0.0348009246728989 z_{c2}^{2} \\tan^{2}{\\left(\\phi_{n} \\right)} + 0.0348009246728989 z_{c2}^{2}}}{\\pi^{2} E n_{rot} z_{c1} \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)}}\n$$",
+   "$$\nn_{cr} = \\frac{30 \\sqrt{E} d^{2}}{\\sqrt{\\pi} \\sqrt{60858405.6722 \\pi d^{2} \\rho_{e} + 3436.82004494}}\n$$",
+   "$$\nf_{cr} \\cdot n = f_{cr} n_{rot} \\le \\frac{30}{\\pi \\sqrt{\\frac{60858405.6722 \\rho_{e}}{E d^{2}} + \\frac{3436.82004494}{\\pi E d^{4}}}}\n$$",
+   "$$\nd = \\sqrt{\\frac{33810.2253735 f_{cr} n_{rot} \\left(\\pi^{2} f_{cr} n_{rot} \\rho_{e} + \\sqrt{\\pi} \\sqrt{3.34055134861 \\cdot 10^{-9} E + 1.0 \\pi^{3} f_{cr}^{2} n_{rot}^{2} \\rho_{e}^{2}}\\right)}{E}}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">d ≥ 17,23 mm</div><div class=\"mi-sub\">Quem manda: Fadiga (Goodman) em S2 (assento do pinhão, ressalto).</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "d",
+  "falha": "",
+  "assinatura": "d8c3a2a71f00aced36dd04d925bfaa924201994decc220765ba369f531469caa",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "solidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "eixo_trechos",
+      "opcoes": {
+       "trechos": "[{\"nome\": \"Assento do pinhão\", \"comprimento\": 40.0, \"relacao\": 1.0, \"entalhe\": \"Rasgo de chaveta (fresa de topo)\", \"raio\": 0.05}, {\"nome\": \"Assento do mancal A\", \"comprimento\": 25.0, \"relacao\": 1.2, \"entalhe\": \"Eixo liso\", \"raio\": 0.03}, {\"nome\": \"Corpo\", \"comprimento\": 105.0, \"relacao\": 1.4, \"entalhe\": \"Eixo liso\", \"raio\": 0.03}, {\"nome\": \"Assento do mancal B\", \"comprimento\": 25.0, \"relacao\": 1.2, \"entalhe\": \"Eixo liso\", \"raio\": 0.03}, {\"nome\": \"Ponta do acoplamento\", \"comprimento\": 40.0, \"relacao\": 1.0, \"entalhe\": \"Rasgo de chaveta (fresa de topo)\", \"raio\": 0.02}]",
+       "elementos": "[{\"nome\": \"Pinhão cônico\", \"x\": 20.0, \"funcao\": \"Carga\", \"vertical\": \"+\", \"horizontal\": \"+\", \"torque\": \"Sai\", \"axial\": true, \"raio\": 30.63, \"binario\": \"+\", \"massa\": 1.5, \"engrenagem\": false}, {\"nome\": \"Mancal A\", \"x\": 52.5, \"funcao\": \"Mancal A\"}, {\"nome\": \"Mancal B\", \"x\": 182.5, \"funcao\": \"Mancal B\"}, {\"nome\": \"Acoplamento\", \"x\": 215.0, \"funcao\": \"Carga\", \"torque\": \"Entra\", \"massa\": 1.0}]"
+      },
+      "portas": {
+       "entradas": [
+        {
+         "chave": "material",
+         "rotulo": "Material",
+         "tipo": "material",
+         "dimensao": null,
+         "varias": false
+        },
+        {
+         "chave": "v1",
+         "rotulo": "F_v1",
+         "tipo": "valor",
+         "dimensao": "forca",
+         "varias": false
+        },
+        {
+         "chave": "h1",
+         "rotulo": "F_h1",
+         "tipo": "valor",
+         "dimensao": "forca",
+         "varias": false
+        },
+        {
+         "chave": "t1",
+         "rotulo": "T_e1",
+         "tipo": "valor",
+         "dimensao": "momento",
+         "varias": false
+        },
+        {
+         "chave": "a1",
+         "rotulo": "F_a1",
+         "tipo": "valor",
+         "dimensao": "forca",
+         "varias": false
+        }
+       ],
+       "saidas": [
+        {
+         "chave": "condicao",
+         "rotulo": "Condição",
+         "tipo": "condicao",
+         "dimensao": null,
+         "varias": false
+        },
+        {
+         "chave": "R_A",
+         "rotulo": "R_A",
+         "tipo": "valor",
+         "dimensao": "forca",
+         "varias": false
+        },
+        {
+         "chave": "R_B",
+         "rotulo": "R_B",
+         "tipo": "valor",
+         "dimensao": "forca",
+         "varias": false
+        }
+       ]
+      },
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "c1",
+      "tipo": "engrenagem_conica",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "m1",
+      "tipo": "material",
+      "opcoes": {},
+      "x": 30,
+      "y": 154
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "condicao",
+      "para": "n2",
+      "entrada": "condicoes"
+     },
+     {
+      "de": "c1",
+      "saida": "F_r",
+      "para": "n1",
+      "entrada": "v1"
+     },
+     {
+      "de": "c1",
+      "saida": "F_t",
+      "para": "n1",
+      "entrada": "h1"
+     },
+     {
+      "de": "c1",
+      "saida": "T",
+      "para": "n1",
+      "entrada": "t1"
+     },
+     {
+      "de": "c1",
+      "saida": "F_a",
+      "para": "n1",
+      "entrada": "a1"
+     },
+     {
+      "de": "m1",
+      "saida": "saida",
+      "para": "n1",
+      "entrada": "material"
+     }
+    ]
+   },
+   "valores": {
+    "S_y": 420.0,
+    "S_ut": 690.0,
+    "E": 200000.0,
+    "G": 80000.0,
+    "P": 7500000.0,
+    "n_rot": 1450.0,
+    "m_c": 4.0,
+    "z_c1": 18.0,
+    "z_c2": 36.0,
+    "b_c": 24.0,
+    "n": 1.5,
+    "phi_n": 0.3490658503988659,
+    "k_d": 1.0,
+    "k_div": 1.0,
+    "rho_e": 7.85e-09,
+    "f_cr": 1.3,
+    "k_e": 1.0
+   },
+   "origens": {
+    "S_y": "Exemplo do modelo",
+    "S_ut": "Exemplo do modelo",
+    "E": "Exemplo do modelo",
+    "G": "Exemplo do modelo",
+    "P": "Exemplo do modelo",
+    "n_rot": "Exemplo do modelo",
+    "m_c": "Exemplo do modelo",
+    "z_c1": "Exemplo do modelo",
+    "z_c2": "Exemplo do modelo",
+    "b_c": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "phi_n": "Padrão do programa",
+    "k_d": "Padrão do programa",
+    "k_div": "Padrão do programa",
+    "rho_e": "Padrão do programa",
+    "f_cr": "Padrão do programa",
+    "k_e": "Tabela: confiabilidade de 50 %"
+   },
+   "alvo": "d",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "d = ?",
+      "d"
+     ],
+     [
+      "n = 1,5",
+      "n"
+     ],
+     [
+      "k_d = 1",
+      "k_d"
+     ],
+     [
+      "k_e = 1",
+      "k_e"
+     ],
+     [
+      "k_div = 1",
+      "k_div"
+     ],
+     [
+      "ρ_e = 7850 kg/m³",
+      "rho_e"
+     ],
+     [
+      "f_cr = 1,3",
+      "f_cr"
+     ],
+     [
+      "n_rot = 1450 rpm",
+      "n_rot"
+     ]
+    ],
+    "b": "d ≥ 17,23 mm"
+   },
+   "c1": {
+    "a": "m_c = 4 mm · z_c1 = 18 · z_c2 = 36 · b_c = 24 mm · φ_n = 20 ° · P = 7,5 kW · n_rot = 1450 rpm",
+    "p": [
+     [
+      "m_c = 4 mm",
+      "m_c"
+     ],
+     [
+      "z_c1 = 18",
+      "z_c1"
+     ],
+     [
+      "z_c2 = 36",
+      "z_c2"
+     ],
+     [
+      "b_c = 24 mm",
+      "b_c"
+     ],
+     [
+      "φ_n = 20 °",
+      "phi_n"
+     ],
+     [
+      "P = 7,5 kW",
+      "P"
+     ],
+     [
+      "n_rot = 1450 rpm",
+      "n_rot"
+     ]
+    ],
+    "b": "F_t = 1,612 kN"
+   },
+   "m1": {
+    "a": "Escolha o material · S_y = 420 MPa · S_ut = 690 MPa · E = 200 GPa",
+    "p": [
+     [
+      "Escolha o material",
+      ""
+     ],
+     [
+      "S_y = 420 MPa",
+      "S_y"
+     ],
+     [
+      "S_ut = 690 MPa",
+      "S_ut"
+     ],
+     [
+      "E = 200 GPa",
+      "E"
+     ]
+    ]
+   },
+   "n2": {
+    "a": "Fadiga (Goodman) em S2 (assento do pinhão, ressalto) manda",
+    "b": "d ≥ 17,23 mm"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "n2": "ok",
+   "c1": "ok",
+   "m1": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "23 condições · valor padrão em φ_n, k_d, k_div, ρ_e, f_cr · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "c1",
+   "m1",
+   "n1"
+  ],
+  "campos": {
+   "m_c": {
+    "t": "m_c",
+    "n": "Módulo da cônica",
+    "v": 4.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "z_c1": {
+    "t": "z_c1",
+    "n": "Dentes do pinhão cônico",
+    "v": 18.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "z_c2": {
+    "t": "z_c2",
+    "n": "Dentes da coroa cônica",
+    "v": 36.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "b_c": {
+    "t": "b_c",
+    "n": "Largura do dente da cônica",
+    "v": 24.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "phi_n": {
+    "t": "φ_n",
+    "n": "Ângulo de pressão",
+    "v": 20.0,
+    "u": "°",
+    "alvo": false,
+    "copia": ""
+   },
+   "P": {
+    "t": "P",
+    "n": "Potência",
+    "v": 7.5,
+    "u": "kW",
+    "alvo": false,
+    "copia": ""
+   },
+   "n_rot": {
+    "t": "n_rot",
+    "n": "Rotação",
+    "v": 1450.0,
+    "u": "rpm",
+    "alvo": false,
+    "copia": ""
+   },
+   "S_y": {
+    "t": "S_y",
+    "n": "Limite de escoamento",
+    "v": 420.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "S_ut": {
+    "t": "S_ut",
+    "n": "Limite de ruptura",
+    "v": 690.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "E": {
+    "t": "E",
+    "n": "Módulo de elasticidade",
+    "v": 200.0,
+    "u": "GPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "d": {
+    "t": "d",
+    "n": "Diâmetro",
+    "v": null,
+    "u": "mm",
+    "alvo": true,
+    "copia": ""
+   },
+   "n": {
+    "t": "n",
+    "n": "Fator de segurança",
+    "v": 1.5,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "k_e": {
+    "t": "k_e",
+    "n": "Fator de confiabilidade",
+    "v": 1.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "k_d": {
+    "t": "k_d",
+    "n": "Fator de temperatura",
+    "v": 1.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "k_div": {
+    "t": "k_div",
+    "n": "Fator de efeitos diversos",
+    "v": 1.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "rho_e": {
+    "t": "ρ_e",
+    "n": "Massa específica do eixo",
+    "v": 7850.0,
+    "u": "kg/m³",
+    "alvo": false,
+    "copia": ""
+   },
+   "f_cr": {
+    "t": "f_cr",
+    "n": "Folga da rotação crítica",
+    "v": 1.3,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "m_c",
+   "z_c1",
+   "z_c2",
+   "b_c",
+   "phi_n",
+   "P",
+   "n_rot",
+   "S_y",
+   "S_ut",
+   "E",
+   "d",
+   "n",
+   "k_e",
+   "k_d",
+   "k_div",
+   "rho_e",
+   "f_cr"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.",
+   "Engrenagem cônica de dente reto com os eixos a 90°: as forças agem no meio da largura do dente, no primitivo médio (Shigley, cap. 13), como no Cálculo de peças.",
+   "No eixo da coroa, a radial é a axial do pinhão, e a axial é a radial dele. O binário da axial vale F_a vezes o raio médio, que sai pela bolinha r_m.",
+   "Eixo com trechos: momentos nos dois planos somados como vetores, porque o eixo gira e cada fibra passa pelo pior lado. Flexão alternada por inteiro e torque constante.",
+   "Mancais como apoios simples nas posições da tabela. A força axial vai até o mancal que a segura, e o binário F_a·r fica no plano vertical, com o sentido da tabela.",
+   "K_t do ressalto pelas curvas de Peterson (Norton, apêndice E), com D/d e r/d da tabela; q de Neuber pelo raio de verdade. Rasgo de chaveta com r = d/50; anel, furo e cubo prensado com q = 1, a favor.",
+   "S_e pelos fatores de Marin de cada seção: o k_b muda com o diâmetro do trecho.",
+   "Inclinação pela integração de M/(E·I) trecho a trecho, com os limites da Tabela 7-2 de Shigley. Rotação crítica por Dunkerley com a massa do eixo e das peças: fica abaixo da real, a favor.",
+   "Na força axial o K_f é o do normal, e a tensão entra inteira na parcela média.",
+   "O torque que entra é a soma dos que saem: no trecho entre a entrada e cada saída passa o torque dessa saída."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">d ≥ 17,23 mm</div><div class=\"mi-sub\">Quem manda: Fadiga (Goodman) em S2 (assento do pinhão, ressalto).</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "m_c",
+       "Grandeza": "Módulo da cônica",
+       "Valor": "4 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Engrenagem cônica"
+      },
+      {
+       "Letra": "z_c1",
+       "Grandeza": "Dentes do pinhão cônico",
+       "Valor": "18",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Engrenagem cônica"
+      },
+      {
+       "Letra": "z_c2",
+       "Grandeza": "Dentes da coroa cônica",
+       "Valor": "36",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Engrenagem cônica"
+      },
+      {
+       "Letra": "b_c",
+       "Grandeza": "Largura do dente da cônica",
+       "Valor": "24 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Engrenagem cônica"
+      },
+      {
+       "Letra": "φ_n",
+       "Grandeza": "Ângulo de pressão",
+       "Valor": "20 °",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Engrenagem cônica"
+      },
+      {
+       "Letra": "P",
+       "Grandeza": "Potência",
+       "Valor": "7,5 kW",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Engrenagem cônica"
+      },
+      {
+       "Letra": "n_rot",
+       "Grandeza": "Rotação",
+       "Valor": "1450 rpm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Engrenagem cônica, Eixo com trechos"
+      },
+      {
+       "Letra": "S_y",
+       "Grandeza": "Limite de escoamento",
+       "Valor": "420 MPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Material"
+      },
+      {
+       "Letra": "S_ut",
+       "Grandeza": "Limite de ruptura",
+       "Valor": "690 MPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Material"
+      },
+      {
+       "Letra": "E",
+       "Grandeza": "Módulo de elasticidade",
+       "Valor": "200 GPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Material"
+      },
+      {
+       "Letra": "d",
+       "Grandeza": "Diâmetro",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Eixo com trechos"
+      },
+      {
+       "Letra": "n",
+       "Grandeza": "Fator de segurança",
+       "Valor": "1,5",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Eixo com trechos"
+      },
+      {
+       "Letra": "k_e",
+       "Grandeza": "Fator de confiabilidade",
+       "Valor": "1",
+       "De onde veio": "Tabela: confiabilidade de 50 %",
+       "Blocos que usam": "Eixo com trechos"
+      },
+      {
+       "Letra": "k_d",
+       "Grandeza": "Fator de temperatura",
+       "Valor": "1",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Eixo com trechos"
+      },
+      {
+       "Letra": "k_div",
+       "Grandeza": "Fator de efeitos diversos",
+       "Valor": "1",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Eixo com trechos"
+      },
+      {
+       "Letra": "ρ_e",
+       "Grandeza": "Massa específica do eixo",
+       "Valor": "7850 kg/m³",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Eixo com trechos"
+      },
+      {
+       "Letra": "f_cr",
+       "Grandeza": "Folga da rotação crítica",
+       "Valor": "1,3",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Eixo com trechos"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Fadiga (Goodman) em S2 (assento do pinhão, ressalto) é quem decide: nessa medida ela chega ao limite. A seguinte é Inclinação no mancal A, com 97,92 % do limite. Para mudar a resposta, é em Fadiga (Goodman) em S2 (assento do pinhão, ressalto) que se mexe.",
+  "texto_da_resposta": "d ≥ 17,23 mm",
+  "resposta": {
+   "valor": 17.23008241961323,
+   "sentido": "mínimo",
+   "manda": "Fadiga (Goodman) em S2 (assento do pinhão, ressalto)",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Fadiga (Goodman) em S1 (assento do pinhão, rasgo de chaveta)",
+     "esquerda": 0.4099641120529953,
+     "direita": 0.6666666666666666,
+     "uso": 0.614946168079493
+    },
+    {
+     "nome": "Escoamento em S1 (assento do pinhão, rasgo de chaveta)",
+     "esquerda": 208.51920505132003,
+     "direita": 280.0,
+     "uso": 0.7447114466118573
+    },
+    {
+     "nome": "Fadiga (Goodman) em S2 (assento do pinhão, ressalto)",
+     "esquerda": 0.6666666666672596,
+     "direita": 0.6666666666666666,
+     "uso": 1.0000000000008895
+    },
+    {
+     "nome": "Escoamento em S2 (assento do pinhão, ressalto)",
+     "esquerda": 176.47205027930832,
+     "direita": 280.0,
+     "uso": 0.6302573224261011
+    },
+    {
+     "nome": "Fadiga (Goodman) em S3 (assento do mancal A, liso)",
+     "esquerda": 0.34273338122066077,
+     "direita": 0.6666666666666666,
+     "uso": 0.5141000718309912
+    },
+    {
+     "nome": "Escoamento em S3 (assento do mancal A, liso)",
+     "esquerda": 83.77527891414553,
+     "direita": 280.0,
+     "uso": 0.2991974246933769
+    },
+    {
+     "nome": "Fadiga (Goodman) em S4 (assento do mancal A, liso)",
+     "esquerda": 0.3427243997089584,
+     "direita": 0.6666666666666666,
+     "uso": 0.5140865995634376
+    },
+    {
+     "nome": "Escoamento em S4 (assento do mancal A, liso)",
+     "esquerda": 83.14451801307933,
+     "direita": 280.0,
+     "uso": 0.29694470718956906
+    },
+    {
+     "nome": "Fadiga (Goodman) em S5 (assento do mancal A, ressalto)",
+     "esquerda": 0.5554341886826666,
+     "direita": 0.6666666666666666,
+     "uso": 0.8331512830239999
+    },
+    {
+     "nome": "Escoamento em S5 (assento do mancal A, ressalto)",
+     "esquerda": 133.25259807581065,
+     "direita": 280.0,
+     "uso": 0.47590213598503806
+    },
+    {
+     "nome": "Fadiga (Goodman) em S6 (assento do mancal B, ressalto)",
+     "esquerda": 0.25678341477299516,
+     "direita": 0.6666666666666666,
+     "uso": 0.38517512215949273
+    },
+    {
+     "nome": "Escoamento em S6 (assento do mancal B, ressalto)",
+     "esquerda": 83.15784883284014,
+     "direita": 280.0,
+     "uso": 0.29699231726014336
+    },
+    {
+     "nome": "Fadiga (Goodman) em S7 (assento do mancal B, liso)",
+     "esquerda": 0.14650768014723842,
+     "direita": 0.6666666666666666,
+     "uso": 0.21976152022085763
+    },
+    {
+     "nome": "Escoamento em S7 (assento do mancal B, liso)",
+     "esquerda": 52.66045250998679,
+     "direita": 280.0,
+     "uso": 0.18807304467852426
+    },
+    {
+     "nome": "Fadiga (Goodman) em S8 (ponta do acoplamento, ressalto)",
+     "esquerda": 0.4193149299214092,
+     "direita": 0.6666666666666666,
+     "uso": 0.6289723948821138
+    },
+    {
+     "nome": "Escoamento em S8 (ponta do acoplamento, ressalto)",
+     "esquerda": 146.4492522681679,
+     "direita": 280.0,
+     "uso": 0.5230330438148854
+    },
+    {
+     "nome": "Fadiga (Goodman) em S9 (ponta do acoplamento, rasgo de chaveta)",
+     "esquerda": 0.5208147790463471,
+     "direita": 0.6666666666666666,
+     "uso": 0.7812221685695206
+    },
+    {
+     "nome": "Escoamento em S9 (ponta do acoplamento, rasgo de chaveta)",
+     "esquerda": 213.78130000108354,
+     "direita": 280.0,
+     "uso": 0.7635046428610126
+    },
+    {
+     "nome": "Fadiga (Goodman) em S10 (ponta do acoplamento, rasgo de chaveta)",
+     "esquerda": 0.22172836471274435,
+     "direita": 0.6666666666666666,
+     "uso": 0.33259254706911656
+    },
+    {
+     "nome": "Escoamento em S10 (ponta do acoplamento, rasgo de chaveta)",
+     "esquerda": 55.80342050535958,
+     "direita": 280.0,
+     "uso": 0.1992979303762842
+    },
+    {
+     "nome": "Inclinação no mancal A",
+     "esquerda": 0.00097924938017009,
+     "direita": 0.001,
+     "uso": 0.97924938017009
+    },
+    {
+     "nome": "Inclinação no mancal B",
+     "esquerda": 0.0005566470589495883,
+     "direita": 0.001,
+     "uso": 0.5566470589495883
+    },
+    {
+     "nome": "Rotação crítica do eixo",
+     "esquerda": 1885.0,
+     "direita": 36065.04750675133,
+     "uso": 0.052266671758775037
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Fadiga (Goodman) em S1 (assento do pinhão, rasgo de chaveta)",
+       "Pede": "d ≥ 14,56 mm",
+       "Atua": "0,41",
+       "Limite": "0,6667",
+       "Uso (%)": 61.5,
+       "Manda": ""
+      },
+      {
+       "Condição": "Escoamento em S1 (assento do pinhão, rasgo de chaveta)",
+       "Pede": "d ≥ 15,57 mm",
+       "Atua": "208,5",
+       "Limite": "280",
+       "Uso (%)": 74.5,
+       "Manda": ""
+      },
+      {
+       "Condição": "Fadiga (Goodman) em S2 (assento do pinhão, ressalto)",
+       "Pede": "d ≥ 17,23 mm",
+       "Atua": "0,6667",
+       "Limite": "0,6667",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      },
+      {
+       "Condição": "Escoamento em S2 (assento do pinhão, ressalto)",
+       "Pede": "d ≥ 14,73 mm",
+       "Atua": "176,5",
+       "Limite": "280",
+       "Uso (%)": 63.0,
+       "Manda": ""
+      },
+      {
+       "Condição": "Fadiga (Goodman) em S3 (assento do mancal A, liso)",
+       "Pede": "d ≥ 13,71 mm",
+       "Atua": "0,3427",
+       "Limite": "0,6667",
+       "Uso (%)": 51.4,
+       "Manda": ""
+      },
+      {
+       "Condição": "Escoamento em S3 (assento do mancal A, liso)",
+       "Pede": "d ≥ 11,51 mm",
+       "Atua": "83,78",
+       "Limite": "280",
+       "Uso (%)": 29.9,
+       "Manda": ""
+      },
+      {
+       "Condição": "Fadiga (Goodman) em S4 (assento do mancal A, liso)",
+       "Pede": "d ≥ 13,71 mm",
+       "Atua": "0,3427",
+       "Limite": "0,6667",
+       "Uso (%)": 51.4,
+       "Manda": ""
+      },
+      {
+       "Condição": "Escoamento em S4 (assento do mancal A, liso)",
+       "Pede": "d ≥ 11,5 mm",
+       "Atua": "83,14",
+       "Limite": "280",
+       "Uso (%)": 29.7,
+       "Manda": ""
+      },
+      {
+       "Condição": "Fadiga (Goodman) em S5 (assento do mancal A, ressalto)",
+       "Pede": "d ≥ 16,16 mm",
+       "Atua": "0,5554",
+       "Limite": "0,6667",
+       "Uso (%)": 83.3,
+       "Manda": ""
+      },
+      {
+       "Condição": "Escoamento em S5 (assento do mancal A, ressalto)",
+       "Pede": "d ≥ 13,39 mm",
+       "Atua": "133,3",
+       "Limite": "280",
+       "Uso (%)": 47.6,
+       "Manda": ""
+      },
+      {
+       "Condição": "Fadiga (Goodman) em S6 (assento do mancal B, ressalto)",
+       "Pede": "d ≥ 12,38 mm",
+       "Atua": "0,2568",
+       "Limite": "0,6667",
+       "Uso (%)": 38.5,
+       "Manda": ""
+      },
+      {
+       "Condição": "Escoamento em S6 (assento do mancal B, ressalto)",
+       "Pede": "d ≥ 11,42 mm",
+       "Atua": "83,16",
+       "Limite": "280",
+       "Uso (%)": 29.7,
+       "Manda": ""
+      },
+      {
+       "Condição": "Fadiga (Goodman) em S7 (assento do mancal B, liso)",
+       "Pede": "d ≥ 10,3 mm",
+       "Atua": "0,1465",
+       "Limite": "0,6667",
+       "Uso (%)": 22.0,
+       "Manda": ""
+      },
+      {
+       "Condição": "Escoamento em S7 (assento do mancal B, liso)",
+       "Pede": "d ≥ 9,872 mm",
+       "Atua": "52,66",
+       "Limite": "280",
+       "Uso (%)": 18.8,
+       "Manda": ""
+      },
+      {
+       "Condição": "Fadiga (Goodman) em S8 (ponta do acoplamento, ressalto)",
+       "Pede": "d ≥ 14,67 mm",
+       "Atua": "0,4193",
+       "Limite": "0,6667",
+       "Uso (%)": 62.9,
+       "Manda": ""
+      },
+      {
+       "Condição": "Escoamento em S8 (ponta do acoplamento, ressalto)",
+       "Pede": "d ≥ 13,83 mm",
+       "Atua": "146,4",
+       "Limite": "280",
+       "Uso (%)": 52.3,
+       "Manda": ""
+      },
+      {
+       "Condição": "Fadiga (Goodman) em S9 (ponta do acoplamento, rasgo de chaveta)",
+       "Pede": "d ≥ 15,81 mm",
+       "Atua": "0,5208",
+       "Limite": "0,6667",
+       "Uso (%)": 78.1,
+       "Manda": ""
+      },
+      {
+       "Condição": "Escoamento em S9 (ponta do acoplamento, rasgo de chaveta)",
+       "Pede": "d ≥ 15,71 mm",
+       "Atua": "213,8",
+       "Limite": "280",
+       "Uso (%)": 76.4,
+       "Manda": ""
+      },
+      {
+       "Condição": "Fadiga (Goodman) em S10 (ponta do acoplamento, rasgo de chaveta)",
+       "Pede": "d ≥ 11,65 mm",
+       "Atua": "0,2217",
+       "Limite": "0,6667",
+       "Uso (%)": 33.3,
+       "Manda": ""
+      },
+      {
+       "Condição": "Escoamento em S10 (ponta do acoplamento, rasgo de chaveta)",
+       "Pede": "d ≥ 9,92 mm",
+       "Atua": "55,8",
+       "Limite": "280",
+       "Uso (%)": 19.9,
+       "Manda": ""
+      },
+      {
+       "Condição": "Inclinação no mancal A",
+       "Pede": "d ≥ 17,14 mm",
+       "Atua": "0,0009792",
+       "Limite": "0,001",
+       "Uso (%)": 97.9,
+       "Manda": ""
+      },
+      {
+       "Condição": "Inclinação no mancal B",
+       "Pede": "d ≥ 14,88 mm",
+       "Atua": "0,0005566",
+       "Limite": "0,001",
+       "Uso (%)": 55.7,
+       "Manda": ""
+      },
+      {
+       "Condição": "Rotação crítica do eixo",
+       "Pede": "d ≥ 3,827 mm",
+       "Atua": "1885",
+       "Limite": "36.065",
+       "Uso (%)": 5.2,
+       "Manda": ""
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está na base: forças em N, medidas em mm, tensões em MPa."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**d ≥ 17,23 mm**. Quem manda: Fadiga (Goodman) em S2 (assento do pinhão, ressalto)."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Esta equação não tem forma fechada simples: o número veio da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\frac{1.0 \\sqrt{\\frac{1440000.0 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{1837.8 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1200.0 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}} \\left(27.6942858205102 q + 32\\right)}{\\pi d^{3} k_{d} k_{div} k_{e} k_{a} k_{b} S_{e}'} + \\frac{\\sqrt{\\frac{3600.0 P^{2} z_{c1}^{2} \\left(4.27320741392305 q + 4\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{4} d^{4} n_{rot}^{2} z_{c2}^{2} \\left(\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1\\right) \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\frac{2700.0 P^{2} \\left(9.53149123904167 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}}}}{S_{ut}} = \\frac{1}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Fadiga (Goodman) em S1 (assento do pinhão, rasgo de chaveta)**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{a}' = \\frac{1837.8 P z_{c1} \\left(36.48 q + 32\\right) \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right|}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{m}' = \\sqrt{\\frac{3600.0 P^{2} z_{c1}^{2} \\left(4.56 q + 4\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{4} d^{4} n_{rot}^{2} z_{c2}^{2} \\left(\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1\\right) \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\frac{2700.0 P^{2} \\left(32.0 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{1837.8 P z_{c1} \\left(36.48 q + 32\\right) \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} k_{d} k_{div} k_{e} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right| k_{a} k_{b} S_{e}'} + \\frac{\\sqrt{\\frac{3600.0 P^{2} z_{c1}^{2} \\left(4.56 q + 4\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{4} d^{4} n_{rot}^{2} z_{c2}^{2} \\left(\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1\\right) \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\frac{2700.0 P^{2} \\left(32.0 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}}}}{S_{ut}} \\le \\frac{1}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Escoamento em S1 (assento do pinhão, rasgo de chaveta)**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{max}' = \\sqrt{\\frac{2700.0 P^{2} \\left(32.0 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}} + \\left(\\frac{60.0 P z_{c1} \\left(4.56 q + 4\\right) \\tan{\\left(\\phi_{n} \\right)}}{\\pi^{2} d^{2} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1837.8 P z_{c1} \\left(36.48 q + 32\\right) \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right|}\\right)^{2}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{max}' = \\sqrt{\\frac{2700.0 P^{2} \\left(32.0 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}} + \\left(\\frac{60.0 P z_{c1} \\left(4.56 q + 4\\right) \\tan{\\left(\\phi_{n} \\right)}}{\\pi^{2} d^{2} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1837.8 P z_{c1} \\left(36.48 q + 32\\right) \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right|}\\right)^{2}} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Fadiga (Goodman) em S2 (assento do pinhão, ressalto)**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{a}' = \\frac{1.0 \\sqrt{\\frac{1440000.0 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{1837.8 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1200.0 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}} \\left(27.6942858205102 q + 32\\right)}{\\pi d^{3}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{m}' = \\sqrt{\\frac{3600.0 P^{2} z_{c1}^{2} \\left(4.27320741392305 q + 4\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{4} d^{4} n_{rot}^{2} z_{c2}^{2} \\left(\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1\\right) \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\frac{2700.0 P^{2} \\left(9.53149123904167 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{1.0 \\sqrt{\\frac{1440000.0 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{1837.8 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1200.0 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}} \\left(27.6942858205102 q + 32\\right)}{\\pi d^{3} k_{d} k_{div} k_{e} k_{a} k_{b} S_{e}'} + \\frac{\\sqrt{\\frac{3600.0 P^{2} z_{c1}^{2} \\left(4.27320741392305 q + 4\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{4} d^{4} n_{rot}^{2} z_{c2}^{2} \\left(\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1\\right) \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\frac{2700.0 P^{2} \\left(9.53149123904167 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}}}}{S_{ut}} \\le \\frac{1}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Escoamento em S2 (assento do pinhão, ressalto)**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{max}' = \\sqrt{\\frac{2700.0 P^{2} \\left(9.53149123904167 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}} + \\left(\\frac{60.0 P z_{c1} \\left(4.27320741392305 q + 4\\right) \\tan{\\left(\\phi_{n} \\right)}}{\\pi^{2} d^{2} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1.0 \\sqrt{\\frac{1440000.0 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{1837.8 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1200.0 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}} \\left(27.6942858205102 q + 32\\right)}{\\pi d^{3}}\\right)^{2}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{max}' = \\sqrt{\\frac{2700.0 P^{2} \\left(9.53149123904167 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}} + \\left(\\frac{60.0 P z_{c1} \\left(4.27320741392305 q + 4\\right) \\tan{\\left(\\phi_{n} \\right)}}{\\pi^{2} d^{2} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1.0 \\sqrt{\\frac{1440000.0 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{1837.8 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1200.0 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}} \\left(27.6942858205102 q + 32\\right)}{\\pi d^{3}}\\right)^{2}} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Fadiga (Goodman) em S3 (assento do mancal A, liso)**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{a}' = \\frac{18.5185185185185 P \\sqrt{3802500.0 z_{c1}^{2} + 3802500.0 z_{c2}^{2} + \\left(1837.8 z_{c1} + 1950.0 z_{c2}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}}{\\pi^{2} d^{3} n_{rot} z_{c1} \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{m}' = \\frac{P \\sqrt{27777.7777777778 d^{2} \\tan^{2}{\\left(\\phi_{n} \\right)} + 231481.481481482 \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)^{2}}}{\\pi^{2} d^{3} n_{rot} \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{18.5185185185185 \\sqrt{\\frac{3802500.0 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{1837.8 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1950.0 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}}}{\\pi d^{3} k_{d} k_{div} k_{e} k_{a} k_{b} S_{e}'} + \\frac{\\sqrt{\\frac{27777.7777777778 P^{2} z_{c1}^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{4} d^{4} n_{rot}^{2} z_{c2}^{2} \\left(\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1\\right) \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\frac{231481.481481482 P^{2}}{\\pi^{4} d^{6} n_{rot}^{2}}}}{S_{ut}} \\le \\frac{1}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Escoamento em S3 (assento do mancal A, liso)**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{max}' = \\frac{P \\sqrt{231481.481481482 z_{c1}^{2} \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)^{4} + \\left(166.666666666667 d z_{c1} \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right) \\tan{\\left(\\phi_{n} \\right)} + 18.5185185185185 \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right) \\sqrt{3802500.0 z_{c1}^{2} + 3802500.0 z_{c2}^{2} + \\left(1837.8 z_{c1} + 1950.0 z_{c2}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}\\right)^{2}}}{\\pi^{2} d^{3} n_{rot} z_{c1} \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)^{2}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{max}' = \\frac{P \\sqrt{231481.481481482 z_{c1}^{2} \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)^{4} + \\left(166.666666666667 d z_{c1} \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right) \\tan{\\left(\\phi_{n} \\right)} + 18.5185185185185 \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right) \\sqrt{3802500.0 z_{c1}^{2} + 3802500.0 z_{c2}^{2} + \\left(1837.8 z_{c1} + 1950.0 z_{c2}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}\\right)^{2}}}{\\pi^{2} d^{3} n_{rot} z_{c1} \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)^{2}} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Fadiga (Goodman) em S4 (assento do mancal A, liso)**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{a}' = \\frac{18.5185185185185 P \\sqrt{3802500.0 z_{c1}^{2} + 3802500.0 z_{c2}^{2} + \\left(1837.8 z_{c1} + 1950.0 z_{c2}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}}{\\pi^{2} d^{3} n_{rot} z_{c1} \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{m}' = \\frac{481.125224324688 P}{\\pi^{2} d^{3} n_{rot}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{481.125224324688 P}{\\pi^{2} S_{ut} d^{3} n_{rot}} + \\frac{18.5185185185185 \\sqrt{\\frac{3802500.0 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{1837.8 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1950.0 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}}}{\\pi d^{3} k_{d} k_{div} k_{e} k_{a} k_{b} S_{e}'} \\le \\frac{1}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Escoamento em S4 (assento do mancal A, liso)**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{max}' = \\frac{P \\sqrt{231481.481481482 z_{c1}^{2} \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)^{2} + 1304012345.67901 z_{c1}^{2} + 1304012345.67901 z_{c2}^{2} + 342.935528120713 \\left(1837.8 z_{c1} + 1950.0 z_{c2}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}}{\\pi^{2} d^{3} n_{rot} z_{c1} \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{max}' = \\frac{P \\sqrt{231481.481481482 z_{c1}^{2} \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)^{2} + 1304012345.67901 z_{c1}^{2} + 1304012345.67901 z_{c2}^{2} + 342.935528120713 \\left(1837.8 z_{c1} + 1950.0 z_{c2}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}}{\\pi^{2} d^{3} n_{rot} z_{c1} \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d = \\sqrt[3]{- \\frac{49577.8475023166 P n \\sqrt{9.41761470654713 \\cdot 10^{-5} b_{c}^{2} z_{c1}^{2} - 0.000188352294130943 b_{c} m_{c} z_{c1}^{2} \\sqrt{z_{c1}^{2} + z_{c2}^{2}} + 9.41761470654713 \\cdot 10^{-5} m_{c}^{2} z_{c1}^{4} + 9.41761470654713 \\cdot 10^{-5} m_{c}^{2} z_{c1}^{2} z_{c2}^{2} + 0.471230769230769 z_{c1}^{2} \\tan^{2}{\\left(\\phi_{n} \\right)} + 0.530525628468821 z_{c1}^{2} + 1.0 z_{c1} z_{c2} \\tan^{2}{\\left(\\phi_{n} \\right)} + 0.530525628468821 z_{c2}^{2} \\tan^{2}{\\left(\\phi_{n} \\right)} + 0.530525628468821 z_{c2}^{2}}}{\\pi^{2} S_{y} n_{rot} z_{c1} \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "36.7363402739045*P**(1/3)*n**(1/3)*(-sqrt(9.41761470654713e-5*b_c**2*z_c1**2 - 0.000188352294130943*b_c*m_c*z_c1**2*sqrt(z_c1**2 + z_c2**2) + 9.41761470654713e-5*m_c**2*z_c1**4 + 9.41761470654713e-5*m_c**2*z_c1**2*z_c2**2 + 0.471230769230769*z_c1**2*tan(phi_n)**2 + 0.530525628468821*z_c1**2 + 1.0*z_c1*z_c2*tan(phi_n)**2 + 0.530525628468821*z_c2**2*tan(phi_n)**2 + 0.530525628468821*z_c2**2)/(b_c - m_c*sqrt(z_c1**2 + z_c2**2)))**(1/3)/(pi**(2/3)*S_y**(1/3)*n_rot**(1/3)*z_c1**(1/3))"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Fadiga (Goodman) em S5 (assento do mancal A, ressalto)**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{a}' = \\frac{0.578703703703704 \\sqrt{\\frac{3106406.25 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{2014.51153846147 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1762.5 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}} \\left(35.822625952041 q + 32\\right)}{\\pi d^{3}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{m}' = \\frac{30.070326520293 P \\left(10.7107692235524 q + 16\\right)}{\\pi^{2} d^{3} n_{rot}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{30.070326520293 P \\left(10.7107692235524 q + 16\\right)}{\\pi^{2} S_{ut} d^{3} n_{rot}} + \\frac{0.578703703703704 \\sqrt{\\frac{3106406.25 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{2014.51153846147 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1762.5 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}} \\left(35.822625952041 q + 32\\right)}{\\pi d^{3} k_{d} k_{div} k_{e} k_{a} k_{b} S_{e}'} \\le \\frac{1}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Escoamento em S5 (assento do mancal A, ressalto)**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{max}' = \\sqrt{\\frac{904.224537037037 P^{2} \\left(10.7107692235524 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}} + \\frac{0.334897976680384 \\left(\\frac{3106406.25 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{2014.51153846147 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1762.5 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}\\right) \\left(35.822625952041 q + 32\\right)^{2}}{\\pi^{2} d^{6}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{max}' = \\sqrt{\\frac{904.224537037037 P^{2} \\left(10.7107692235524 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}} + \\frac{0.334897976680384 \\left(\\frac{3106406.25 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{2014.51153846147 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{1762.5 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}\\right) \\left(35.822625952041 q + 32\\right)^{2}}{\\pi^{2} d^{6}}} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Fadiga (Goodman) em S6 (assento do mancal B, ressalto)**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{a}' = \\frac{0.578703703703704 \\sqrt{\\frac{35156.25 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{3498.88846153853 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{187.5 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}} \\left(35.822625952041 q + 32\\right)}{\\pi d^{3}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{m}' = \\frac{30.070326520293 P \\left(10.7107692235524 q + 16\\right)}{\\pi^{2} d^{3} n_{rot}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{30.070326520293 P \\left(10.7107692235524 q + 16\\right)}{\\pi^{2} S_{ut} d^{3} n_{rot}} + \\frac{0.578703703703704 \\sqrt{\\frac{35156.25 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{3498.88846153853 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{187.5 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}} \\left(35.822625952041 q + 32\\right)}{\\pi d^{3} k_{d} k_{div} k_{e} k_{a} k_{b} S_{e}'} \\le \\frac{1}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Escoamento em S6 (assento do mancal B, ressalto)**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{max}' = \\sqrt{\\frac{904.224537037037 P^{2} \\left(10.7107692235524 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}} + \\frac{0.334897976680384 \\left(\\frac{35156.25 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{3498.88846153853 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{187.5 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}\\right) \\left(35.822625952041 q + 32\\right)^{2}}{\\pi^{2} d^{6}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{max}' = \\sqrt{\\frac{904.224537037037 P^{2} \\left(10.7107692235524 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}} + \\frac{0.334897976680384 \\left(\\frac{35156.25 P^{2}}{\\pi^{2} n_{rot}^{2} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)^{2}} + \\left(\\frac{3498.88846153853 P z_{c1} \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)} + \\frac{187.5 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi n_{rot} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left(- \\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} + m_{c} z_{c1}\\right)}\\right)^{2}\\right) \\left(35.822625952041 q + 32\\right)^{2}}{\\pi^{2} d^{6}}} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Fadiga (Goodman) em S7 (assento do mancal B, liso)**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{a}' = - \\frac{68066.6666666667 P \\tan{\\left(\\phi_{n} \\right)}}{\\pi^{2} d^{3} n_{rot} \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{m}' = \\frac{481.125224324688 P}{\\pi^{2} d^{3} n_{rot}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{68066.6666666667 P z_{c1} \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} k_{d} k_{div} k_{e} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right| k_{a} k_{b} S_{e}'} + \\frac{481.125224324688 P}{\\pi^{2} S_{ut} d^{3} n_{rot}} \\le \\frac{1}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Escoamento em S7 (assento do mancal B, liso)**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{max}' = \\frac{P \\sqrt{231481.481481482 \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)^{2} + 4633071111.11111 \\tan^{2}{\\left(\\phi_{n} \\right)}}}{\\pi^{2} d^{3} n_{rot} \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{max}' = \\frac{P \\sqrt{231481.481481482 \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)^{2} + 4633071111.11111 \\tan^{2}{\\left(\\phi_{n} \\right)}}}{\\pi^{2} d^{3} n_{rot} \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d = \\sqrt[3]{- \\frac{68066.6666666667 P n \\sqrt{4.99628596086813 \\cdot 10^{-5} b_{c}^{2} - 9.99257192173626 \\cdot 10^{-5} b_{c} m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}} + 4.99628596086813 \\cdot 10^{-5} m_{c}^{2} z_{c1}^{2} + 4.99628596086813 \\cdot 10^{-5} m_{c}^{2} z_{c2}^{2} + 1.0 \\tan^{2}{\\left(\\phi_{n} \\right)}}}{\\pi^{2} S_{y} n_{rot} \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "40.8298854046432*P**(1/3)*n**(1/3)*(-sqrt(4.99628596086813e-5*b_c**2 - 9.99257192173626e-5*b_c*m_c*sqrt(z_c1**2 + z_c2**2) + 4.99628596086813e-5*m_c**2*z_c1**2 + 4.99628596086813e-5*m_c**2*z_c2**2 + 1.0*tan(phi_n)**2)/(b_c - m_c*sqrt(z_c1**2 + z_c2**2)))**(1/3)/(pi**(2/3)*S_y**(1/3)*n_rot**(1/3))"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Fadiga (Goodman) em S8 (ponta do acoplamento, ressalto)**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{a}' = \\frac{3675.6 P z_{c1} \\left(34.7247436819906 q + 32\\right) \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right|}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{m}' = \\frac{51.9615242270663 P \\left(12.5170250780729 q + 16\\right)}{\\pi^{2} d^{3} n_{rot}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{3675.6 P z_{c1} \\left(34.7247436819906 q + 32\\right) \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} k_{d} k_{div} k_{e} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right| k_{a} k_{b} S_{e}'} + \\frac{51.9615242270663 P \\left(12.5170250780729 q + 16\\right)}{\\pi^{2} S_{ut} d^{3} n_{rot}} \\le \\frac{1}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Escoamento em S8 (ponta do acoplamento, ressalto)**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{max}' = \\sqrt{\\frac{13510035.36 P^{2} z_{c1}^{2} \\left(34.7247436819906 q + 32\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{4} d^{6} n_{rot}^{2} z_{c2}^{2} \\left(\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1\\right) \\left(\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}\\right)^{2}} + \\frac{2700.0 P^{2} \\left(12.5170250780729 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{max}' = \\sqrt{\\frac{13510035.36 P^{2} z_{c1}^{2} \\left(34.7247436819906 q + 32\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{4} d^{6} n_{rot}^{2} z_{c2}^{2} \\left(\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1\\right) \\left(\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}\\right)^{2}} + \\frac{2700.0 P^{2} \\left(12.5170250780729 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}}} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Fadiga (Goodman) em S9 (ponta do acoplamento, rasgo de chaveta)**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{a}' = \\frac{3675.6 P z_{c1} \\left(36.48 q + 32\\right) \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right|}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{m}' = \\frac{51.9615242270663 P \\left(32.0 q + 16\\right)}{\\pi^{2} d^{3} n_{rot}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{3675.6 P z_{c1} \\left(36.48 q + 32\\right) \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} k_{d} k_{div} k_{e} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right| k_{a} k_{b} S_{e}'} + \\frac{51.9615242270663 P \\left(32.0 q + 16\\right)}{\\pi^{2} S_{ut} d^{3} n_{rot}} \\le \\frac{1}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Escoamento em S9 (ponta do acoplamento, rasgo de chaveta)**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{max}' = \\sqrt{\\frac{13510035.36 P^{2} z_{c1}^{2} \\left(36.48 q + 32\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{4} d^{6} n_{rot}^{2} z_{c2}^{2} \\left(\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1\\right) \\left(\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}\\right)^{2}} + \\frac{2700.0 P^{2} \\left(32.0 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{max}' = \\sqrt{\\frac{13510035.36 P^{2} z_{c1}^{2} \\left(36.48 q + 32\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}{\\pi^{4} d^{6} n_{rot}^{2} z_{c2}^{2} \\left(\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1\\right) \\left(\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}\\right)^{2}} + \\frac{2700.0 P^{2} \\left(32.0 q + 16\\right)^{2}}{\\pi^{4} d^{6} n_{rot}^{2}}} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Fadiga (Goodman) em S10 (ponta do acoplamento, rasgo de chaveta)**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{a}' = \\frac{3675.6 P z_{c1} \\left(36.48 q + 32\\right) \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right|}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{3675.6 P z_{c1} \\left(36.48 q + 32\\right) \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} k_{d} k_{div} k_{e} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right| k_{a} k_{b} S_{e}'} \\le \\frac{1}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Escoamento em S10 (ponta do acoplamento, rasgo de chaveta)**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{max}' = \\frac{3675.6 P z_{c1} \\left(36.48 q + 32\\right) \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right|}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{max}' = \\frac{3675.6 P z_{c1} \\left(36.48 q + 32\\right) \\left|{\\tan{\\left(\\phi_{n} \\right)}}\\right|}{\\pi^{2} d^{3} n_{rot} z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1} \\left|{\\frac{b_{c} z_{c1}}{z_{c2} \\sqrt{\\frac{z_{c1}^{2}}{z_{c2}^{2}} + 1}} - m_{c} z_{c1}}\\right|} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Inclinação no mancal A**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\theta = \\frac{64 P \\sqrt{724638567.735 z_{c1}^{2} + 724638567.735 z_{c2}^{2} + \\left(47018.3047451579 z_{c1} + 26919.1115703 z_{c2}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}}{\\pi^{2} E d^{4} n_{rot} z_{c1} \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)} \\le 0.001"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d = \\sqrt[4]{- \\frac{3220021832.31396 P \\sqrt{0.873325715493203 z_{c1}^{2} \\tan^{2}{\\left(\\phi_{n} \\right)} + 0.286262038967701 z_{c1}^{2} + 1.0 z_{c1} z_{c2} \\tan^{2}{\\left(\\phi_{n} \\right)} + 0.286262038967701 z_{c2}^{2} \\tan^{2}{\\left(\\phi_{n} \\right)} + 0.286262038967701 z_{c2}^{2}}}{\\pi^{2} E n_{rot} z_{c1} \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "238.212586166449*P**(1/4)*(-1/(b_c - m_c*sqrt(z_c1**2 + z_c2**2)))**(1/4)*(0.873325715493203*z_c1**2*tan(phi_n)**2 + 0.286262038967701*z_c1**2 + 1.0*z_c1*z_c2*tan(phi_n)**2 + 0.286262038967701*z_c2**2*tan(phi_n)**2 + 0.286262038967701*z_c2**2)**(1/8)/(sqrt(pi)*E**(1/4)*n_rot**(1/4)*z_c1**(1/4))"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Inclinação no mancal B**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\theta = \\frac{64 P \\sqrt{131902006.677 z_{c1}^{2} + 131902006.677 z_{c2}^{2} + \\left(61564.493329425 z_{c1} + 11484.8598893 z_{c2}\\right)^{2} \\tan^{2}{\\left(\\phi_{n} \\right)}}}{\\pi^{2} E d^{4} n_{rot} z_{c1} \\left(- b_{c} + m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)} \\le 0.001"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d = \\sqrt[4]{- \\frac{3940127573.0832 P \\sqrt{1.0 z_{c1}^{2} \\tan^{2}{\\left(\\phi_{n} \\right)} + 0.0348009246728989 z_{c1}^{2} + 0.373100118857654 z_{c1} z_{c2} \\tan^{2}{\\left(\\phi_{n} \\right)} + 0.0348009246728989 z_{c2}^{2} \\tan^{2}{\\left(\\phi_{n} \\right)} + 0.0348009246728989 z_{c2}^{2}}}{\\pi^{2} E n_{rot} z_{c1} \\left(b_{c} - m_{c} \\sqrt{z_{c1}^{2} + z_{c2}^{2}}\\right)}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "250.540287183081*P**(1/4)*(-1/(b_c - m_c*sqrt(z_c1**2 + z_c2**2)))**(1/4)*(1.0*z_c1**2*tan(phi_n)**2 + 0.0348009246728989*z_c1**2 + 0.373100118857654*z_c1*z_c2*tan(phi_n)**2 + 0.0348009246728989*z_c2**2*tan(phi_n)**2 + 0.0348009246728989*z_c2**2)**(1/8)/(sqrt(pi)*E**(1/4)*n_rot**(1/4)*z_c1**(1/4))"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Rotação crítica do eixo**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "n_{cr} = \\frac{30 \\sqrt{E} d^{2}}{\\sqrt{\\pi} \\sqrt{60858405.6722 \\pi d^{2} \\rho_{e} + 3436.82004494}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "f_{cr} \\cdot n = f_{cr} n_{rot} \\le \\frac{30}{\\pi \\sqrt{\\frac{60858405.6722 \\rho_{e}}{E d^{2}} + \\frac{3436.82004494}{\\pi E d^{4}}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d = \\sqrt{\\frac{33810.2253735 f_{cr} n_{rot} \\left(\\pi^{2} f_{cr} n_{rot} \\rho_{e} + \\sqrt{\\pi} \\sqrt{3.34055134861 \\cdot 10^{-9} E + 1.0 \\pi^{3} f_{cr}^{2} n_{rot}^{2} \\rho_{e}^{2}}\\right)}{E}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "183.875570355*sqrt(f_cr)*sqrt(n_rot)*sqrt(pi**2*f_cr*n_rot*rho_e + sqrt(pi)*sqrt(3.34055134861e-9*E + 1.0*pi**3*f_cr**2*n_rot**2*rho_e**2))/sqrt(E)"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

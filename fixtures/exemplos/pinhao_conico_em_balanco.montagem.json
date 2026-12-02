@@ -1,0 +1,185 @@
+{
+  "formato": "mecanica-toolkit/montagem/v1",
+  "dominio": "solidos",
+  "grafo": {
+    "nos": [
+      {
+        "id": "n1",
+        "tipo": "eixo_trechos",
+        "opcoes": {
+          "trechos": "[{\"nome\": \"Assento do pinhão\", \"comprimento\": 40.0, \"relacao\": 1.0, \"entalhe\": \"Rasgo de chaveta (fresa de topo)\", \"raio\": 0.05}, {\"nome\": \"Assento do mancal A\", \"comprimento\": 25.0, \"relacao\": 1.2, \"entalhe\": \"Eixo liso\", \"raio\": 0.03}, {\"nome\": \"Corpo\", \"comprimento\": 105.0, \"relacao\": 1.4, \"entalhe\": \"Eixo liso\", \"raio\": 0.03}, {\"nome\": \"Assento do mancal B\", \"comprimento\": 25.0, \"relacao\": 1.2, \"entalhe\": \"Eixo liso\", \"raio\": 0.03}, {\"nome\": \"Ponta do acoplamento\", \"comprimento\": 40.0, \"relacao\": 1.0, \"entalhe\": \"Rasgo de chaveta (fresa de topo)\", \"raio\": 0.02}]",
+          "elementos": "[{\"nome\": \"Pinhão cônico\", \"x\": 20.0, \"funcao\": \"Carga\", \"vertical\": \"+\", \"horizontal\": \"+\", \"torque\": \"Sai\", \"axial\": true, \"raio\": 30.63, \"binario\": \"+\", \"massa\": 1.5, \"engrenagem\": false}, {\"nome\": \"Mancal A\", \"x\": 52.5, \"funcao\": \"Mancal A\"}, {\"nome\": \"Mancal B\", \"x\": 182.5, \"funcao\": \"Mancal B\"}, {\"nome\": \"Acoplamento\", \"x\": 215.0, \"funcao\": \"Carga\", \"torque\": \"Entra\", \"massa\": 1.0}]"
+        },
+        "portas": {
+          "entradas": [
+            {
+              "chave": "material",
+              "rotulo": "Material",
+              "tipo": "material",
+              "dimensao": null,
+              "varias": false
+            },
+            {
+              "chave": "v1",
+              "rotulo": "F_v1",
+              "tipo": "valor",
+              "dimensao": "forca",
+              "varias": false
+            },
+            {
+              "chave": "h1",
+              "rotulo": "F_h1",
+              "tipo": "valor",
+              "dimensao": "forca",
+              "varias": false
+            },
+            {
+              "chave": "t1",
+              "rotulo": "T_e1",
+              "tipo": "valor",
+              "dimensao": "momento",
+              "varias": false
+            },
+            {
+              "chave": "a1",
+              "rotulo": "F_a1",
+              "tipo": "valor",
+              "dimensao": "forca",
+              "varias": false
+            }
+          ],
+          "saidas": [
+            {
+              "chave": "condicao",
+              "rotulo": "Condição",
+              "tipo": "condicao",
+              "dimensao": null,
+              "varias": false
+            },
+            {
+              "chave": "R_A",
+              "rotulo": "R_A",
+              "tipo": "valor",
+              "dimensao": "forca",
+              "varias": false
+            },
+            {
+              "chave": "R_B",
+              "rotulo": "R_B",
+              "tipo": "valor",
+              "dimensao": "forca",
+              "varias": false
+            }
+          ]
+        },
+        "x": 232,
+        "y": 30
+      },
+      {
+        "id": "n2",
+        "tipo": "resultado",
+        "opcoes": {},
+        "x": 434,
+        "y": 30
+      },
+      {
+        "id": "c1",
+        "tipo": "engrenagem_conica",
+        "opcoes": {},
+        "x": 30,
+        "y": 30
+      },
+      {
+        "id": "m1",
+        "tipo": "material",
+        "opcoes": {},
+        "x": 30,
+        "y": 154
+      }
+    ],
+    "fios": [
+      {
+        "de": "n1",
+        "saida": "condicao",
+        "para": "n2",
+        "entrada": "condicoes"
+      },
+      {
+        "de": "c1",
+        "saida": "F_r",
+        "para": "n1",
+        "entrada": "v1"
+      },
+      {
+        "de": "c1",
+        "saida": "F_t",
+        "para": "n1",
+        "entrada": "h1"
+      },
+      {
+        "de": "c1",
+        "saida": "T",
+        "para": "n1",
+        "entrada": "t1"
+      },
+      {
+        "de": "c1",
+        "saida": "F_a",
+        "para": "n1",
+        "entrada": "a1"
+      },
+      {
+        "de": "m1",
+        "saida": "saida",
+        "para": "n1",
+        "entrada": "material"
+      }
+    ]
+  },
+  "valores": {
+    "S_y": 420.0,
+    "S_ut": 690.0,
+    "E": 200000.0,
+    "G": 80000.0,
+    "P": 7500000.0,
+    "n_rot": 1450.0,
+    "m_c": 4.0,
+    "z_c1": 18.0,
+    "z_c2": 36.0,
+    "b_c": 24.0,
+    "n": 1.5,
+    "phi_n": 0.3490658503988659,
+    "k_d": 1.0,
+    "k_div": 1.0,
+    "rho_e": 7.85e-09,
+    "f_cr": 1.3,
+    "k_e": 1.0
+  },
+  "origens": {
+    "S_y": "Exemplo do modelo",
+    "S_ut": "Exemplo do modelo",
+    "E": "Exemplo do modelo",
+    "G": "Exemplo do modelo",
+    "P": "Exemplo do modelo",
+    "n_rot": "Exemplo do modelo",
+    "m_c": "Exemplo do modelo",
+    "z_c1": "Exemplo do modelo",
+    "z_c2": "Exemplo do modelo",
+    "b_c": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "phi_n": "Padrão do programa",
+    "k_d": "Padrão do programa",
+    "k_div": "Padrão do programa",
+    "rho_e": "Padrão do programa",
+    "f_cr": "Padrão do programa",
+    "k_e": "Tabela: confiabilidade de 50 %"
+  },
+  "alvo": "d",
+  "adotado": null,
+  "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+  ]
+}

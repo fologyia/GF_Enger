@@ -1,0 +1,668 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mf",
+ "modelo": "Tubo sob pressão",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "tubo_parede",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "pressao_interna",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "von_mises",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "n4",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "saida",
+      "para": "n3",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n3",
+      "saida": "condicao",
+      "para": "n4",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "d": 100.0,
+    "t": 2.0,
+    "S_y": 250.0,
+    "n": 2.0
+   },
+   "origens": {
+    "d": "Exemplo do modelo",
+    "t": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "n": "Exemplo do modelo"
+   },
+   "padroes": {},
+   "alvo": "p",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "tubo_parede",
+     1,
+     [
+      "d",
+      "t"
+     ]
+    ],
+    "n2": [
+     "pressao_interna",
+     1,
+     [
+      "p"
+     ]
+    ],
+    "n3": [
+     "von_mises",
+     1,
+     [
+      "S_y",
+      "n"
+     ]
+    ],
+    "n4": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "d": "medida",
+    "t": "medida",
+    "p": "tensao",
+    "S_y": "tensao",
+    "n": "puro"
+   },
+   "modelo_atual": "Tubo sob pressão"
+  },
+  "sucesso": [
+   "**p ≤ 5,774 MPa**. Quem manda: von Mises na fibra externa."
+  ],
+  "erros": [],
+  "alertas": [
+   "A parede não está fina: acima de t = d/20 as tensões da pressão pedem a fórmula de Lamé.",
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.\n- Tubo sem flambagem local da parede: confira em paredes muito finas.\n- Pressão em parede fina, com o diâmetro externo: σ_c = p·d/(2·t) e σ_l = p·d/(4·t)."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "von Mises na fibra externa",
+     "Pede": "p ≤ 5,774 MPa",
+     "Atua": "125",
+     "Limite": "125",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    },
+    {
+     "Condição": "von Mises na linha neutra",
+     "Pede": "p ≤ 5,774 MPa",
+     "Atua": "125",
+     "Limite": "125",
+     "Uso (%)": 100.0,
+     "Manda": ""
+    }
+   ],
+   [
+    {
+     "Letra": "d: Diâmetro",
+     "Valor": "100 mm",
+     "p com +10 %": "−9,1 %",
+     "p com −10 %": "+11,1 %"
+    },
+    {
+     "Letra": "n: Fator de segurança",
+     "Valor": "2",
+     "p com +10 %": "−9,1 %",
+     "p com −10 %": "+11,1 %"
+    },
+    {
+     "Letra": "t: Espessura da parede",
+     "Valor": "2 mm",
+     "p com +10 %": "+10,0 %",
+     "p com −10 %": "−10,0 %"
+    },
+    {
+     "Letra": "S_y: Limite de escoamento",
+     "Valor": "250 MPa",
+     "p com +10 %": "+10,0 %",
+     "p com −10 %": "−10,0 %"
+    }
+   ],
+   [
+    {
+     "Letra": "d",
+     "Grandeza": "Diâmetro",
+     "Valor": "100 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Tubo: d e parede"
+    },
+    {
+     "Letra": "t",
+     "Grandeza": "Espessura da parede",
+     "Valor": "2 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Tubo: d e parede"
+    },
+    {
+     "Letra": "p",
+     "Grandeza": "Pressão interna",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Pressão interna"
+    },
+    {
+     "Letra": "S_y",
+     "Grandeza": "Limite de escoamento",
+     "Valor": "250 MPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "von Mises"
+    },
+    {
+     "Letra": "n",
+     "Grandeza": "Fator de segurança",
+     "Valor": "2",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "von Mises"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\np = \\frac{4 \\sqrt{3} S_{y} t}{3 d n}\n$$",
+   "$$\n\\sigma_{x} = \\frac{d p}{4 t}\n$$",
+   "$$\n\\sigma_{y} = \\frac{d p}{2 t}\n$$",
+   "$$\n\\sigma_{eq} = \\frac{\\sqrt{3} d p}{4 t} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\np = \\frac{4 \\sqrt{3} S_{y} t}{3 d n}\n$$",
+   "$$\n\\sigma_{x} = \\frac{d p}{4 t}\n$$",
+   "$$\n\\sigma_{y} = \\frac{d p}{2 t}\n$$",
+   "$$\n\\sigma_{eq} = \\frac{\\sqrt{3} d p}{4 t} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\np = \\frac{4 \\sqrt{3} S_{y} t}{3 d n}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">p ≤ 5,774 MPa</div><div class=\"mi-sub\">Quem manda: von Mises na fibra externa.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "p",
+  "falha": "",
+  "assinatura": "a065f7c9c0e32635af98cca879817e549c6d009572296573b30439d4548c9752",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "solidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "tubo_parede",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "pressao_interna",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "von_mises",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "n4",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "saida",
+      "para": "n3",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n3",
+      "saida": "condicao",
+      "para": "n4",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "d": 100.0,
+    "t": 2.0,
+    "S_y": 250.0,
+    "n": 2.0
+   },
+   "origens": {
+    "d": "Exemplo do modelo",
+    "t": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "n": "Exemplo do modelo"
+   },
+   "alvo": "p",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "d = 100 mm · t = 2 mm",
+    "p": [
+     [
+      "d = 100 mm",
+      "d"
+     ],
+     [
+      "t = 2 mm",
+      "t"
+     ]
+    ]
+   },
+   "n2": {
+    "a": "p = ?",
+    "p": [
+     [
+      "p = ?",
+      "p"
+     ]
+    ]
+   },
+   "n3": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "S_y = 250 MPa",
+      "S_y"
+     ],
+     [
+      "n = 2",
+      "n"
+     ]
+    ],
+    "b": "p ≤ 5,774 MPa"
+   },
+   "n4": {
+    "a": "von Mises na fibra externa manda",
+    "b": "p ≤ 5,774 MPa"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "n2": "ok",
+   "n3": "ok",
+   "n4": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "2 condições · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n1",
+   "n2",
+   "n3"
+  ],
+  "campos": {
+   "d": {
+    "t": "d",
+    "n": "Diâmetro",
+    "v": 100.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "t": {
+    "t": "t",
+    "n": "Espessura da parede",
+    "v": 2.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "p": {
+    "t": "p",
+    "n": "Pressão interna",
+    "v": null,
+    "u": "MPa",
+    "alvo": true,
+    "copia": ""
+   },
+   "S_y": {
+    "t": "S_y",
+    "n": "Limite de escoamento",
+    "v": 250.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "n": {
+    "t": "n",
+    "n": "Fator de segurança",
+    "v": 2.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "d",
+   "t",
+   "p",
+   "S_y",
+   "n"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.",
+   "Tubo sem flambagem local da parede: confira em paredes muito finas.",
+   "Pressão em parede fina, com o diâmetro externo: σ_c = p·d/(2·t) e σ_l = p·d/(4·t)."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">p ≤ 5,774 MPa</div><div class=\"mi-sub\">Quem manda: von Mises na fibra externa.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "d",
+       "Grandeza": "Diâmetro",
+       "Valor": "100 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Tubo: d e parede"
+      },
+      {
+       "Letra": "t",
+       "Grandeza": "Espessura da parede",
+       "Valor": "2 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Tubo: d e parede"
+      },
+      {
+       "Letra": "p",
+       "Grandeza": "Pressão interna",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Pressão interna"
+      },
+      {
+       "Letra": "S_y",
+       "Grandeza": "Limite de escoamento",
+       "Valor": "250 MPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "von Mises"
+      },
+      {
+       "Letra": "n",
+       "Grandeza": "Fator de segurança",
+       "Valor": "2",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "von Mises"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "von Mises na fibra externa é quem decide: nessa medida ela chega ao limite. A seguinte é von Mises na linha neutra, com 100 % do limite. Para mudar a resposta, é em von Mises na fibra externa que se mexe.",
+  "texto_da_resposta": "p ≤ 5,774 MPa",
+  "resposta": {
+   "valor": 5.773502691896257,
+   "sentido": "máximo",
+   "manda": "von Mises na fibra externa",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "von Mises na fibra externa",
+     "esquerda": 124.99999999999999,
+     "direita": 125.0,
+     "uso": 0.9999999999999999
+    },
+    {
+     "nome": "von Mises na linha neutra",
+     "esquerda": 124.99999999999999,
+     "direita": 125.0,
+     "uso": 0.9999999999999999
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "von Mises na fibra externa",
+       "Pede": "p ≤ 5,774 MPa",
+       "Atua": "125",
+       "Limite": "125",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      },
+      {
+       "Condição": "von Mises na linha neutra",
+       "Pede": "p ≤ 5,774 MPa",
+       "Atua": "125",
+       "Limite": "125",
+       "Uso (%)": 100.0,
+       "Manda": ""
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está na base: forças em N, medidas em mm, tensões em MPa."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**p ≤ 5,774 MPa**. Quem manda: von Mises na fibra externa."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "p = \\frac{4 \\sqrt{3} S_{y} t}{3 d n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**von Mises na fibra externa**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{x} = \\frac{d p}{4 t}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{y} = \\frac{d p}{2 t}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{eq} = \\frac{\\sqrt{3} d p}{4 t} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "p = \\frac{4 \\sqrt{3} S_{y} t}{3 d n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "4*sqrt(3)*S_y*t/(3*d*n)"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**von Mises na linha neutra**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{x} = \\frac{d p}{4 t}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{y} = \\frac{d p}{2 t}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{eq} = \\frac{\\sqrt{3} d p}{4 t} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "p = \\frac{4 \\sqrt{3} S_{y} t}{3 d n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "4*sqrt(3)*S_y*t/(3*d*n)"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

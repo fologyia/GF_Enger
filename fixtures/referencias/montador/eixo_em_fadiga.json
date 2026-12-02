@@ -1,0 +1,734 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mf",
+ "modelo": "Eixo em fadiga",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "circular",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "goodman",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n3",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "M_a": 140000.0,
+    "M_m": 0.0,
+    "T_a": 0.0,
+    "T_m": 120000.0,
+    "S_e": 195.0,
+    "S_ut": 735.0,
+    "K_f": 1.7,
+    "K_fs": 1.5,
+    "n": 1.5
+   },
+   "origens": {
+    "M_a": "Exemplo do modelo",
+    "M_m": "Exemplo do modelo",
+    "T_a": "Exemplo do modelo",
+    "T_m": "Exemplo do modelo",
+    "S_e": "Exemplo do modelo",
+    "S_ut": "Exemplo do modelo",
+    "K_f": "Exemplo do modelo",
+    "K_fs": "Exemplo do modelo",
+    "n": "Exemplo do modelo"
+   },
+   "padroes": {},
+   "alvo": "d",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "circular",
+     1,
+     [
+      "d"
+     ]
+    ],
+    "n2": [
+     "goodman",
+     1,
+     [
+      "K_f",
+      "K_fs",
+      "M_a",
+      "M_m",
+      "T_a",
+      "T_m",
+      "S_e",
+      "n",
+      "S_ut"
+     ]
+    ],
+    "n3": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "d": "medida",
+    "K_f": "puro",
+    "K_fs": "puro",
+    "M_a": "momento",
+    "M_m": "momento",
+    "T_a": "momento",
+    "T_m": "momento",
+    "S_e": "tensao",
+    "n": "puro",
+    "S_ut": "tensao"
+   },
+   "modelo_atual": "Eixo em fadiga"
+  },
+  "sucesso": [
+   "**d ≥ 27,97 mm**. Quem manda: Fadiga (Goodman) na fibra externa."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.\n- Fadiga para pré-dimensionamento: DE-Goodman com von Mises nas parcelas alternada e média.\n- Sem o material ligado, o escoamento no primeiro ciclo não é conferido: ligue o bloco Material, ou um critério de escoamento."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Fadiga (Goodman) na fibra externa",
+     "Pede": "d ≥ 27,97 mm",
+     "Atua": "0,6667",
+     "Limite": "0,6667",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Letra": "n: Fator de segurança",
+     "Valor": "1,5",
+     "d com +10 %": "+3,2 %",
+     "d com −10 %": "−3,5 %"
+    },
+    {
+     "Letra": "S_e: Limite de fadiga corrigido",
+     "Valor": "195 MPa",
+     "d com +10 %": "−2,7 %",
+     "d com −10 %": "+3,1 %"
+    },
+    {
+     "Letra": "K_f: Fator de fadiga na flexão",
+     "Valor": "1,7",
+     "d com +10 %": "+2,8 %",
+     "d com −10 %": "−2,9 %"
+    },
+    {
+     "Letra": "M_a: Momento alternado",
+     "Valor": "0,14 kN·m",
+     "d com +10 %": "+2,8 %",
+     "d com −10 %": "−2,9 %"
+    },
+    {
+     "Letra": "S_ut: Limite de ruptura",
+     "Valor": "735 MPa",
+     "d com +10 %": "−0,5 %",
+     "d com −10 %": "+0,5 %"
+    },
+    {
+     "Letra": "K_fs: Fator de fadiga na torção",
+     "Valor": "1,5",
+     "d com +10 %": "+0,5 %",
+     "d com −10 %": "−0,5 %"
+    },
+    {
+     "Letra": "T_m: Torque médio",
+     "Valor": "0,12 kN·m",
+     "d com +10 %": "+0,5 %",
+     "d com −10 %": "−0,5 %"
+    }
+   ],
+   [
+    {
+     "Letra": "d",
+     "Grandeza": "Diâmetro",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Circular maciça"
+    },
+    {
+     "Letra": "K_f",
+     "Grandeza": "Fator de fadiga na flexão",
+     "Valor": "1,7",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fadiga de eixo"
+    },
+    {
+     "Letra": "K_fs",
+     "Grandeza": "Fator de fadiga na torção",
+     "Valor": "1,5",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fadiga de eixo"
+    },
+    {
+     "Letra": "M_a",
+     "Grandeza": "Momento alternado",
+     "Valor": "0,14 kN·m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fadiga de eixo"
+    },
+    {
+     "Letra": "M_m",
+     "Grandeza": "Momento médio",
+     "Valor": "0 kN·m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fadiga de eixo"
+    },
+    {
+     "Letra": "T_a",
+     "Grandeza": "Torque alternado",
+     "Valor": "0 kN·m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fadiga de eixo"
+    },
+    {
+     "Letra": "T_m",
+     "Grandeza": "Torque médio",
+     "Valor": "0,12 kN·m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fadiga de eixo"
+    },
+    {
+     "Letra": "S_e",
+     "Grandeza": "Limite de fadiga corrigido",
+     "Valor": "195 MPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fadiga de eixo"
+    },
+    {
+     "Letra": "n",
+     "Grandeza": "Fator de segurança",
+     "Valor": "1,5",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fadiga de eixo"
+    },
+    {
+     "Letra": "S_ut",
+     "Grandeza": "Limite de ruptura",
+     "Valor": "735 MPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fadiga de eixo"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nd = \\sqrt[3]{\\frac{16 n \\left(2 K_{f} M_{a} S_{ut} + \\sqrt{3} K_{fs} S_{e} T_{m}\\right)}{\\pi S_{e} S_{ut}}}\n$$",
+   "$$\n\\sigma_{a}' = \\frac{32 K_{f} M_{a}}{\\pi d^{3}}\n$$",
+   "$$\n\\sigma_{m}' = \\frac{16 \\sqrt{3} K_{fs} T_{m}}{\\pi d^{3}}\n$$",
+   "$$\n\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{16 \\left(2 K_{f} M_{a} S_{ut} + \\sqrt{3} K_{fs} S_{e} T_{m}\\right)}{\\pi S_{e} S_{ut} d^{3}} \\le \\frac{1}{n}\n$$",
+   "$$\nd = \\sqrt[3]{\\frac{16 n \\left(2 K_{f} M_{a} S_{ut} + \\sqrt{3} K_{fs} S_{e} T_{m}\\right)}{\\pi S_{e} S_{ut}}}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">d ≥ 27,97 mm</div><div class=\"mi-sub\">Quem manda: Fadiga (Goodman) na fibra externa.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "d",
+  "falha": "",
+  "assinatura": "2a1ee26629b602e59531496dc9512597cfccbf31f988c661a8699c4cea782d1e",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "solidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "circular",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "goodman",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n3",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "M_a": 140000.0,
+    "M_m": 0.0,
+    "T_a": 0.0,
+    "T_m": 120000.0,
+    "S_e": 195.0,
+    "S_ut": 735.0,
+    "K_f": 1.7,
+    "K_fs": 1.5,
+    "n": 1.5
+   },
+   "origens": {
+    "M_a": "Exemplo do modelo",
+    "M_m": "Exemplo do modelo",
+    "T_a": "Exemplo do modelo",
+    "T_m": "Exemplo do modelo",
+    "S_e": "Exemplo do modelo",
+    "S_ut": "Exemplo do modelo",
+    "K_f": "Exemplo do modelo",
+    "K_fs": "Exemplo do modelo",
+    "n": "Exemplo do modelo"
+   },
+   "alvo": "d",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "d = ?",
+    "p": [
+     [
+      "d = ?",
+      "d"
+     ]
+    ]
+   },
+   "n2": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "K_f = 1,7",
+      "K_f"
+     ],
+     [
+      "K_fs = 1,5",
+      "K_fs"
+     ],
+     [
+      "M_a = 0,14 kN·m",
+      "M_a"
+     ],
+     [
+      "M_m = 0 kN·m",
+      "M_m"
+     ],
+     [
+      "T_a = 0 kN·m",
+      "T_a"
+     ],
+     [
+      "T_m = 0,12 kN·m",
+      "T_m"
+     ],
+     [
+      "S_e = 195 MPa",
+      "S_e"
+     ],
+     [
+      "n = 1,5",
+      "n"
+     ],
+     [
+      "S_ut = 735 MPa",
+      "S_ut"
+     ]
+    ],
+    "b": "d ≥ 27,97 mm"
+   },
+   "n3": {
+    "a": "Fadiga (Goodman) na fibra externa manda",
+    "b": "d ≥ 27,97 mm"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "n2": "ok",
+   "n3": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n1",
+   "n2"
+  ],
+  "campos": {
+   "d": {
+    "t": "d",
+    "n": "Diâmetro",
+    "v": null,
+    "u": "mm",
+    "alvo": true,
+    "copia": ""
+   },
+   "K_f": {
+    "t": "K_f",
+    "n": "Fator de fadiga na flexão",
+    "v": 1.7,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "K_fs": {
+    "t": "K_fs",
+    "n": "Fator de fadiga na torção",
+    "v": 1.5,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "M_a": {
+    "t": "M_a",
+    "n": "Momento alternado",
+    "v": 0.14,
+    "u": "kN·m",
+    "alvo": false,
+    "copia": ""
+   },
+   "M_m": {
+    "t": "M_m",
+    "n": "Momento médio",
+    "v": 0.0,
+    "u": "kN·m",
+    "alvo": false,
+    "copia": ""
+   },
+   "T_a": {
+    "t": "T_a",
+    "n": "Torque alternado",
+    "v": 0.0,
+    "u": "kN·m",
+    "alvo": false,
+    "copia": ""
+   },
+   "T_m": {
+    "t": "T_m",
+    "n": "Torque médio",
+    "v": 0.12,
+    "u": "kN·m",
+    "alvo": false,
+    "copia": ""
+   },
+   "S_e": {
+    "t": "S_e",
+    "n": "Limite de fadiga corrigido",
+    "v": 195.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "n": {
+    "t": "n",
+    "n": "Fator de segurança",
+    "v": 1.5,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "S_ut": {
+    "t": "S_ut",
+    "n": "Limite de ruptura",
+    "v": 735.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "d",
+   "K_f",
+   "K_fs",
+   "M_a",
+   "M_m",
+   "T_a",
+   "T_m",
+   "S_e",
+   "n",
+   "S_ut"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.",
+   "Fadiga para pré-dimensionamento: DE-Goodman com von Mises nas parcelas alternada e média.",
+   "Sem o material ligado, o escoamento no primeiro ciclo não é conferido: ligue o bloco Material, ou um critério de escoamento."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">d ≥ 27,97 mm</div><div class=\"mi-sub\">Quem manda: Fadiga (Goodman) na fibra externa.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "d",
+       "Grandeza": "Diâmetro",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Circular maciça"
+      },
+      {
+       "Letra": "K_f",
+       "Grandeza": "Fator de fadiga na flexão",
+       "Valor": "1,7",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fadiga de eixo"
+      },
+      {
+       "Letra": "K_fs",
+       "Grandeza": "Fator de fadiga na torção",
+       "Valor": "1,5",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fadiga de eixo"
+      },
+      {
+       "Letra": "M_a",
+       "Grandeza": "Momento alternado",
+       "Valor": "0,14 kN·m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fadiga de eixo"
+      },
+      {
+       "Letra": "M_m",
+       "Grandeza": "Momento médio",
+       "Valor": "0 kN·m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fadiga de eixo"
+      },
+      {
+       "Letra": "T_a",
+       "Grandeza": "Torque alternado",
+       "Valor": "0 kN·m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fadiga de eixo"
+      },
+      {
+       "Letra": "T_m",
+       "Grandeza": "Torque médio",
+       "Valor": "0,12 kN·m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fadiga de eixo"
+      },
+      {
+       "Letra": "S_e",
+       "Grandeza": "Limite de fadiga corrigido",
+       "Valor": "195 MPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fadiga de eixo"
+      },
+      {
+       "Letra": "n",
+       "Grandeza": "Fator de segurança",
+       "Valor": "1,5",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fadiga de eixo"
+      },
+      {
+       "Letra": "S_ut",
+       "Grandeza": "Limite de ruptura",
+       "Valor": "735 MPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fadiga de eixo"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Fadiga (Goodman) na fibra externa é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "d ≥ 27,97 mm",
+  "resposta": {
+   "valor": 27.97298668808646,
+   "sentido": "mínimo",
+   "manda": "Fadiga (Goodman) na fibra externa",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Fadiga (Goodman) na fibra externa",
+     "esquerda": 0.6666666666666661,
+     "direita": 0.6666666666666666,
+     "uso": 0.9999999999999991
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Fadiga (Goodman) na fibra externa",
+       "Pede": "d ≥ 27,97 mm",
+       "Atua": "0,6667",
+       "Limite": "0,6667",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está na base: forças em N, medidas em mm, tensões em MPa."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**d ≥ 27,97 mm**. Quem manda: Fadiga (Goodman) na fibra externa."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d = \\sqrt[3]{\\frac{16 n \\left(2 K_{f} M_{a} S_{ut} + \\sqrt{3} K_{fs} S_{e} T_{m}\\right)}{\\pi S_{e} S_{ut}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Fadiga (Goodman) na fibra externa**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{a}' = \\frac{32 K_{f} M_{a}}{\\pi d^{3}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{m}' = \\frac{16 \\sqrt{3} K_{fs} T_{m}}{\\pi d^{3}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\frac{\\sigma_{a}'}{S_{e}} + \\frac{\\sigma_{m}'}{S_{ut}} = \\frac{16 \\left(2 K_{f} M_{a} S_{ut} + \\sqrt{3} K_{fs} S_{e} T_{m}\\right)}{\\pi S_{e} S_{ut} d^{3}} \\le \\frac{1}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d = \\sqrt[3]{\\frac{16 n \\left(2 K_{f} M_{a} S_{ut} + \\sqrt{3} K_{fs} S_{e} T_{m}\\right)}{\\pi S_{e} S_{ut}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "2*2**(1/3)*n**(1/3)*(2*K_f*M_a*S_ut + sqrt(3)*K_fs*S_e*T_m)**(1/3)/(pi**(1/3)*S_e**(1/3)*S_ut**(1/3))"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

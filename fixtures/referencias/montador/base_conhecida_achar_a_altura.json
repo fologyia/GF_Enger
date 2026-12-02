@@ -1,0 +1,722 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mf",
+ "modelo": "Base conhecida: achar a altura",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "retangular",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "flexao",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "cortante",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "n4",
+      "tipo": "von_mises",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "n5",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 838,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "saida",
+      "para": "n3",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n3",
+      "saida": "saida",
+      "para": "n4",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n4",
+      "saida": "condicao",
+      "para": "n5",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "b": 50.0,
+    "M_x": 2000000.0,
+    "V_y": 10000.0,
+    "S_y": 250.0,
+    "n": 1.5
+   },
+   "origens": {
+    "b": "Exemplo do modelo",
+    "M_x": "Exemplo do modelo",
+    "V_y": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "n": "Exemplo do modelo"
+   },
+   "padroes": {},
+   "alvo": "h",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "retangular",
+     1,
+     [
+      "b",
+      "h"
+     ]
+    ],
+    "n2": [
+     "flexao",
+     1,
+     [
+      "M_x"
+     ]
+    ],
+    "n3": [
+     "cortante",
+     1,
+     [
+      "V_y"
+     ]
+    ],
+    "n4": [
+     "von_mises",
+     1,
+     [
+      "S_y",
+      "n"
+     ]
+    ],
+    "n5": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "b": "medida",
+    "h": "medida",
+    "M_x": "momento",
+    "V_y": "forca",
+    "S_y": "tensao",
+    "n": "puro"
+   },
+   "modelo_atual": "Base conhecida: achar a altura"
+  },
+  "sucesso": [
+   "**h ≥ 37,95 mm**. Quem manda: von Mises na fibra externa."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.\n- Na torção da seção retangular, τ do meio do lado maior vale nos dois pontos, a favor da segurança: no meio do lado menor ele é menor."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "von Mises na fibra externa",
+     "Pede": "h ≥ 37,95 mm",
+     "Atua": "166,7",
+     "Limite": "166,7",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    },
+    {
+     "Condição": "von Mises na linha neutra",
+     "Pede": "h ≥ 3,118 mm",
+     "Atua": "13,69",
+     "Limite": "166,7",
+     "Uso (%)": 8.2,
+     "Manda": ""
+    }
+   ],
+   [
+    {
+     "Letra": "b: Base",
+     "Valor": "50 mm",
+     "h com +10 %": "−4,7 %",
+     "h com −10 %": "+5,4 %"
+    },
+    {
+     "Letra": "S_y: Limite de escoamento",
+     "Valor": "250 MPa",
+     "h com +10 %": "−4,7 %",
+     "h com −10 %": "+5,4 %"
+    },
+    {
+     "Letra": "M_x: Momento em XX",
+     "Valor": "2 kN·m",
+     "h com +10 %": "+4,9 %",
+     "h com −10 %": "−5,1 %"
+    },
+    {
+     "Letra": "n: Fator de segurança",
+     "Valor": "1,5",
+     "h com +10 %": "+4,9 %",
+     "h com −10 %": "−5,1 %"
+    }
+   ],
+   [
+    {
+     "Letra": "b",
+     "Grandeza": "Base",
+     "Valor": "50 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Retangular"
+    },
+    {
+     "Letra": "h",
+     "Grandeza": "Altura",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Retangular"
+    },
+    {
+     "Letra": "M_x",
+     "Grandeza": "Momento em XX",
+     "Valor": "2 kN·m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Flexão em XX"
+    },
+    {
+     "Letra": "V_y",
+     "Grandeza": "Cortante vertical",
+     "Valor": "10 kN",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Cortante vertical"
+    },
+    {
+     "Letra": "S_y",
+     "Grandeza": "Limite de escoamento",
+     "Valor": "250 MPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "von Mises"
+    },
+    {
+     "Letra": "n",
+     "Grandeza": "Fator de segurança",
+     "Valor": "1,5",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "von Mises"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nh = \\sqrt{\\frac{6 M_{x} n}{S_{y} b}}\n$$",
+   "$$\n\\sigma_{x} = \\frac{6 M_{x}}{b h^{2}}\n$$",
+   "$$\n\\sigma_{eq} = \\frac{6 M_{x}}{b h^{2}} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\nh = \\sqrt{\\frac{6 M_{x} n}{S_{y} b}}\n$$",
+   "$$\n\\tau = \\frac{3 V_{y}}{2 b h}\n$$",
+   "$$\n\\sigma_{eq} = \\frac{3 \\sqrt{3} V_{y}}{2 b h} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\nh = \\frac{3 \\sqrt{3} V_{y} n}{2 S_{y} b}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">h ≥ 37,95 mm</div><div class=\"mi-sub\">Quem manda: von Mises na fibra externa.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "h",
+  "falha": "",
+  "assinatura": "49d71a82b8df66e947597e6b0651544c2233688e1e96e7ed4768ec6ab70f3109",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "solidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "retangular",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "flexao",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "cortante",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "n4",
+      "tipo": "von_mises",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "n5",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 838,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "saida",
+      "para": "n3",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n3",
+      "saida": "saida",
+      "para": "n4",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n4",
+      "saida": "condicao",
+      "para": "n5",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "b": 50.0,
+    "M_x": 2000000.0,
+    "V_y": 10000.0,
+    "S_y": 250.0,
+    "n": 1.5
+   },
+   "origens": {
+    "b": "Exemplo do modelo",
+    "M_x": "Exemplo do modelo",
+    "V_y": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "n": "Exemplo do modelo"
+   },
+   "alvo": "h",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "b = 50 mm · h = ?",
+    "p": [
+     [
+      "b = 50 mm",
+      "b"
+     ],
+     [
+      "h = ?",
+      "h"
+     ]
+    ]
+   },
+   "n2": {
+    "a": "M_x = 2 kN·m",
+    "p": [
+     [
+      "M_x = 2 kN·m",
+      "M_x"
+     ]
+    ]
+   },
+   "n3": {
+    "a": "V_y = 10 kN",
+    "p": [
+     [
+      "V_y = 10 kN",
+      "V_y"
+     ]
+    ]
+   },
+   "n4": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "S_y = 250 MPa",
+      "S_y"
+     ],
+     [
+      "n = 1,5",
+      "n"
+     ]
+    ],
+    "b": "h ≥ 37,95 mm"
+   },
+   "n5": {
+    "a": "von Mises na fibra externa manda",
+    "b": "h ≥ 37,95 mm"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "n2": "ok",
+   "n3": "ok",
+   "n4": "ok",
+   "n5": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "2 condições · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n1",
+   "n2",
+   "n3",
+   "n4"
+  ],
+  "campos": {
+   "b": {
+    "t": "b",
+    "n": "Base",
+    "v": 50.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "h": {
+    "t": "h",
+    "n": "Altura",
+    "v": null,
+    "u": "mm",
+    "alvo": true,
+    "copia": ""
+   },
+   "M_x": {
+    "t": "M_x",
+    "n": "Momento em XX",
+    "v": 2.0,
+    "u": "kN·m",
+    "alvo": false,
+    "copia": ""
+   },
+   "V_y": {
+    "t": "V_y",
+    "n": "Cortante vertical",
+    "v": 10.0,
+    "u": "kN",
+    "alvo": false,
+    "copia": ""
+   },
+   "S_y": {
+    "t": "S_y",
+    "n": "Limite de escoamento",
+    "v": 250.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "n": {
+    "t": "n",
+    "n": "Fator de segurança",
+    "v": 1.5,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "b",
+   "h",
+   "M_x",
+   "V_y",
+   "S_y",
+   "n"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.",
+   "Na torção da seção retangular, τ do meio do lado maior vale nos dois pontos, a favor da segurança: no meio do lado menor ele é menor."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">h ≥ 37,95 mm</div><div class=\"mi-sub\">Quem manda: von Mises na fibra externa.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "b",
+       "Grandeza": "Base",
+       "Valor": "50 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Retangular"
+      },
+      {
+       "Letra": "h",
+       "Grandeza": "Altura",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Retangular"
+      },
+      {
+       "Letra": "M_x",
+       "Grandeza": "Momento em XX",
+       "Valor": "2 kN·m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Flexão em XX"
+      },
+      {
+       "Letra": "V_y",
+       "Grandeza": "Cortante vertical",
+       "Valor": "10 kN",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Cortante vertical"
+      },
+      {
+       "Letra": "S_y",
+       "Grandeza": "Limite de escoamento",
+       "Valor": "250 MPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "von Mises"
+      },
+      {
+       "Letra": "n",
+       "Grandeza": "Fator de segurança",
+       "Valor": "1,5",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "von Mises"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "von Mises na fibra externa é quem decide: nessa medida ela chega ao limite. A seguinte é von Mises na linha neutra, com 8,216 % do limite. Para mudar a resposta, é em von Mises na fibra externa que se mexe.",
+  "texto_da_resposta": "h ≥ 37,95 mm",
+  "resposta": {
+   "valor": 37.94733192202055,
+   "sentido": "mínimo",
+   "manda": "von Mises na fibra externa",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "von Mises na fibra externa",
+     "esquerda": 166.66666666666666,
+     "direita": 166.66666666666666,
+     "uso": 1.0
+    },
+    {
+     "nome": "von Mises na linha neutra",
+     "esquerda": 13.693063937629153,
+     "direita": 166.66666666666666,
+     "uso": 0.08215838362577492
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "von Mises na fibra externa",
+       "Pede": "h ≥ 37,95 mm",
+       "Atua": "166,7",
+       "Limite": "166,7",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      },
+      {
+       "Condição": "von Mises na linha neutra",
+       "Pede": "h ≥ 3,118 mm",
+       "Atua": "13,69",
+       "Limite": "166,7",
+       "Uso (%)": 8.2,
+       "Manda": ""
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está na base: forças em N, medidas em mm, tensões em MPa."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**h ≥ 37,95 mm**. Quem manda: von Mises na fibra externa."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "h = \\sqrt{\\frac{6 M_{x} n}{S_{y} b}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**von Mises na fibra externa**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{x} = \\frac{6 M_{x}}{b h^{2}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{eq} = \\frac{6 M_{x}}{b h^{2}} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "h = \\sqrt{\\frac{6 M_{x} n}{S_{y} b}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "sqrt(6)*sqrt(M_x)*sqrt(n)/(sqrt(S_y)*sqrt(b))"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**von Mises na linha neutra**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\tau = \\frac{3 V_{y}}{2 b h}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{eq} = \\frac{3 \\sqrt{3} V_{y}}{2 b h} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "h = \\frac{3 \\sqrt{3} V_{y} n}{2 S_{y} b}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "3*sqrt(3)*V_y*n/(2*S_y*b)"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

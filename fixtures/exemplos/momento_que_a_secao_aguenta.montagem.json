@@ -1,0 +1,89 @@
+{
+  "formato": "mecanica-toolkit/montagem/v1",
+  "dominio": "solidos",
+  "grafo": {
+    "nos": [
+      {
+        "id": "n1",
+        "tipo": "circular",
+        "opcoes": {},
+        "x": 30,
+        "y": 30
+      },
+      {
+        "id": "n2",
+        "tipo": "flexao",
+        "opcoes": {},
+        "x": 232,
+        "y": 30
+      },
+      {
+        "id": "n3",
+        "tipo": "torcao",
+        "opcoes": {},
+        "x": 434,
+        "y": 30
+      },
+      {
+        "id": "n4",
+        "tipo": "von_mises",
+        "opcoes": {},
+        "x": 636,
+        "y": 30
+      },
+      {
+        "id": "n5",
+        "tipo": "resultado",
+        "opcoes": {},
+        "x": 838,
+        "y": 30
+      }
+    ],
+    "fios": [
+      {
+        "de": "n1",
+        "saida": "saida",
+        "para": "n2",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n2",
+        "saida": "saida",
+        "para": "n3",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n3",
+        "saida": "saida",
+        "para": "n4",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n4",
+        "saida": "condicao",
+        "para": "n5",
+        "entrada": "condicoes"
+      }
+    ]
+  },
+  "valores": {
+    "d": 40.0,
+    "T": 300000.0,
+    "S_y": 350.0,
+    "n": 2.0
+  },
+  "origens": {
+    "d": "Exemplo do modelo",
+    "T": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "n": "Exemplo do modelo"
+  },
+  "alvo": "M_x",
+  "adotado": null,
+  "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+  ]
+}

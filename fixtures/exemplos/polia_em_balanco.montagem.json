@@ -1,0 +1,131 @@
+{
+  "formato": "mecanica-toolkit/montagem/v1",
+  "dominio": "solidos",
+  "grafo": {
+    "nos": [
+      {
+        "id": "n1",
+        "tipo": "circular",
+        "opcoes": {},
+        "x": 30,
+        "y": 30
+      },
+      {
+        "id": "n2",
+        "tipo": "flexao",
+        "opcoes": {},
+        "x": 434,
+        "y": 30
+      },
+      {
+        "id": "n3",
+        "tipo": "torcao",
+        "opcoes": {},
+        "x": 636,
+        "y": 30
+      },
+      {
+        "id": "n4",
+        "tipo": "von_mises",
+        "opcoes": {},
+        "x": 838,
+        "y": 30
+      },
+      {
+        "id": "n5",
+        "tipo": "resultado",
+        "opcoes": {},
+        "x": 1040,
+        "y": 30
+      },
+      {
+        "id": "p1",
+        "tipo": "polia",
+        "opcoes": {},
+        "x": 30,
+        "y": 154
+      },
+      {
+        "id": "v1",
+        "tipo": "biapoiada_balanco",
+        "opcoes": {},
+        "x": 232,
+        "y": 30
+      }
+    ],
+    "fios": [
+      {
+        "de": "n1",
+        "saida": "saida",
+        "para": "n2",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n2",
+        "saida": "saida",
+        "para": "n3",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n3",
+        "saida": "saida",
+        "para": "n4",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n4",
+        "saida": "condicao",
+        "para": "n5",
+        "entrada": "condicoes"
+      },
+      {
+        "de": "p1",
+        "saida": "F",
+        "para": "v1",
+        "entrada": "F"
+      },
+      {
+        "de": "v1",
+        "saida": "M",
+        "para": "n2",
+        "entrada": "valor"
+      },
+      {
+        "de": "p1",
+        "saida": "T",
+        "para": "n3",
+        "entrada": "valor"
+      }
+    ]
+  },
+  "valores": {
+    "P": 7500000.0,
+    "n_rot": 1750.0,
+    "d_pol": 120.0,
+    "c_b": 80.0,
+    "L": 250.0,
+    "S_y": 420.0,
+    "n": 2.0,
+    "mu_c": 0.3,
+    "theta_c": 3.141592653589793
+  },
+  "origens": {
+    "P": "Exemplo do modelo",
+    "n_rot": "Exemplo do modelo",
+    "d_pol": "Exemplo do modelo",
+    "c_b": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "mu_c": "Padrão do programa",
+    "theta_c": "Padrão do programa"
+  },
+  "alvo": "d",
+  "adotado": null,
+  "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+  ]
+}

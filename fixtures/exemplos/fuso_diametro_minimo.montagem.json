@@ -1,0 +1,72 @@
+{
+  "formato": "mecanica-toolkit/montagem/v1",
+  "dominio": "solidos",
+  "grafo": {
+    "nos": [
+      {
+        "id": "n1",
+        "tipo": "resultado",
+        "opcoes": {},
+        "x": 232,
+        "y": 30
+      },
+      {
+        "id": "f1",
+        "tipo": "fuso",
+        "opcoes": {},
+        "x": 30,
+        "y": 30
+      }
+    ],
+    "fios": [
+      {
+        "de": "f1",
+        "saida": "condicao",
+        "para": "n1",
+        "entrada": "condicoes"
+      }
+    ]
+  },
+  "valores": {
+    "F_fu": 20000.0,
+    "p_fu": 7.0,
+    "S_y": 420.0,
+    "S_y_porca": 200.0,
+    "n": 2.0,
+    "L_fu": 800.0,
+    "E": 205000.0,
+    "z_fu": 1.0,
+    "mu_r": 0.15,
+    "n_fi": 8.0,
+    "mu_c": 0.01,
+    "d_c": 60.0,
+    "p_adm": 11.0,
+    "K_fu": 1.0,
+    "n_fl": 3.0
+  },
+  "origens": {
+    "F_fu": "Exemplo do modelo",
+    "p_fu": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "S_y_porca": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "L_fu": "Exemplo do modelo",
+    "E": "Exemplo do modelo",
+    "z_fu": "Padrão do programa",
+    "mu_r": "Padrão do programa",
+    "n_fi": "Padrão do programa",
+    "mu_c": "Padrão do programa",
+    "d_c": "Padrão do programa",
+    "p_adm": "Padrão do programa",
+    "K_fu": "Padrão do programa",
+    "n_fl": "Padrão do programa"
+  },
+  "alvo": "d_fu",
+  "adotado": null,
+  "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+  ]
+}

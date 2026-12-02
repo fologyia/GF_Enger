@@ -1,0 +1,324 @@
+"""Gera as referências de regressão rodando o **programa original** (Streamlit).
+
+Roda no ambiente do programa antigo (com streamlit instalado), apontando para um clone de
+``fologyia/engenering``::
+
+    <venv do original>/bin/python migration/gerar_referencias.py --origem ../fologyia/engenering
+
+Para cada modelo da parte de sólidos do Montador de fórmulas, grava
+``fixtures/referencias/montador/<modelo>.json`` com duas fontes:
+
+* ``pagina`` — caixa-preta: a página ``app_pages/montador_formulas.py`` aberta de verdade com o
+  ``AppTest`` do Streamlit, o modelo escolhido na caixa "mf_modelo", e o que ficou no
+  ``session_state`` e na tela (a mensagem da resposta, as tabelas, o quadro do inspetor);
+* ``funcoes`` — caixa-branca: as funções da própria tela original (``components/montador_ui.py``)
+  chamadas com um ``st`` gravador no lugar do Streamlit, com o mesmo estado que a página deixou.
+  O que elas desenhariam (tabelas, fórmulas, legendas) fica gravado na ordem em que sairia.
+
+Grava também ``fixtures/exemplos/<modelo>.montagem.json``: o arquivo que o botão "Salvar" do
+programa antigo gera (``rg.em_json(rg.documento(...))``), para o teste de abrir um arquivo antigo.
+
+Nada aqui é escrito à mão: os números vêm do programa original.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import re
+import sys
+import tempfile
+import unicodedata
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
+RAIZ = Path(__file__).resolve().parents[1]
+DESTINO = RAIZ / "fixtures" / "referencias" / "montador"
+EXEMPLOS = RAIZ / "fixtures" / "exemplos"
+
+
+def _slug(texto: str) -> str:
+    sem_acento = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "_", sem_acento.lower()).strip("_")
+
+
+def _json(valor: Any) -> Any:
+    """Converte para JSON sem perder informação útil (NaN vira None)."""
+    import pandas as pd
+    import sympy as sp
+
+    if isinstance(valor, pd.DataFrame):
+        return [_json(linha) for linha in valor.to_dict(orient="records")]
+    if isinstance(valor, Mapping):
+        return {str(k): _json(v) for k, v in valor.items()}
+    if isinstance(valor, list | tuple | set | frozenset):
+        itens = [_json(v) for v in valor]
+        return sorted(itens, key=str) if isinstance(valor, set | frozenset) else itens
+    if isinstance(valor, float):
+        return None if math.isnan(valor) else valor
+    if isinstance(valor, int | str | bool) or valor is None:
+        return valor
+    if isinstance(valor, sp.Basic):
+        return str(valor)
+    if hasattr(valor, "item"):  # números do numpy/pandas
+        return _json(valor.item())
+    return str(valor)
+
+
+class _Contexto:
+    def __enter__(self) -> _Contexto:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        return None
+
+
+class Gravador:
+    """Um ``st`` de mentira: guarda o estado num dicionário e grava cada chamada de desenho."""
+
+    def __init__(self) -> None:
+        self.session_state: dict[str, Any] = {}
+        self.chamadas: list[dict[str, Any]] = []
+
+    def __getattr__(self, nome: str) -> Any:
+        def chamar(*args: Any, **kwargs: Any) -> _Contexto:
+            self.chamadas.append(
+                {
+                    "tipo": nome,
+                    "args": [_json(a) for a in args],
+                    "kwargs": {k: _json(v) for k, v in kwargs.items() if k in ("icon",)},
+                }
+            )
+            return _Contexto()
+
+        return chamar
+
+    def tirar(self) -> list[dict[str, Any]]:
+        feitas, self.chamadas = self.chamadas, []
+        return feitas
+
+
+def _da_pagina(at: Any, prefixo: str) -> dict[str, Any]:
+    estado = {
+        chave[len(prefixo) + 1 :]: _json(at.session_state[chave])
+        for chave in (
+            f"{prefixo}_{nome}"
+            for nome in (
+                "grafo",
+                "valores",
+                "origens",
+                "padroes",
+                "alvo",
+                "adotado",
+                "unidades",
+                "casos",
+                "letras_por_no",
+                "campos",
+                "modelo_atual",
+            )
+        )
+        if chave in at.session_state
+    }
+    return {
+        "estado": estado,
+        "sucesso": [s.value for s in at.success],
+        "erros": [e.value for e in at.error],
+        "alertas": [w.value for w in at.warning],
+        "tabelas": [_json(d.value) for d in at.dataframe],
+        "latex": [x.value for x in at.latex],
+        "html_resposta": [
+            e.proto.body for e in at.get("html") if 'class="mi-resposta' in e.proto.body
+        ],
+    }
+
+
+def _das_funcoes(mu: Any, estado_da_pagina: Mapping[str, Any]) -> dict[str, Any]:
+    """Roda as funções da tela original com o estado que a página deixou."""
+    from core import montador as mt
+    from core import montador_blocos as mb
+    from core import montador_casos as mcs
+    from core import montador_historico as mh
+    from core import montador_registro as rg
+    from core.montador_grandezas import Unidades
+    from core.montador_modelos import PARTE_SOLIDOS as p
+
+    gravador = Gravador()
+    mu.st = gravador
+    estado = gravador.session_state
+    for chave, valor in estado_da_pagina.items():
+        estado[p.k(chave)] = json.loads(json.dumps(valor))
+    if estado.get(p.k("unidades")) is not None:
+        estado[p.k("unidades")] = tuple(estado[p.k("unidades")])
+    estado.setdefault(p.k("revisao"), 0)
+
+    u = Unidades(p.sistema, tuple(estado[p.k("unidades")]))
+    dados = estado[p.k("grafo")]
+    grafo = mt.grafo_de_dados(dados)
+    base = mt.montar(grafo)
+    alvo = mu._alvo(p, base)
+    resposta = None
+    falha = ""
+    conta = base
+    if alvo is not None and base.condicoes and p.dominio == mb.SOLIDOS:
+        caso_base, casos = mcs.para_a_conta(estado.get(p.k("casos")))
+        if casos:
+            conta, _ = mt.com_casos(base, estado[p.k("valores")], alvo, caso_base, casos)
+    if alvo is not None and base.condicoes:
+        try:
+            resposta = mt.isolar(conta, alvo, estado[p.k("valores")], estado.get(p.k("adotado")))
+        except ValueError as erro:
+            falha = str(erro)
+    doc = rg.documento(
+        p.dominio,
+        dados,
+        estado[p.k("valores")],
+        estado[p.k("origens")],
+        alvo,
+        estado.get(p.k("adotado")),
+        estado[p.k("unidades")],
+        estado.get(p.k("casos")),
+    )
+    padroes_em_uso = [
+        item.texto
+        for item in base.grandezas
+        if estado[p.k("origens")].get(item.chave) == mu._PADRAO_DO_PROGRAMA
+        and estado[p.k("valores")].get(item.chave) is not None
+        and item.chave != alvo
+    ]
+    copiados = [
+        item.texto
+        for item in base.grandezas
+        if mh.copiada(estado[p.k("origens")].get(item.chave))
+        and estado[p.k("valores")].get(item.chave) is not None
+        and item.chave != alvo
+    ]
+    faces, luzes = mu._faces(
+        grafo,
+        dados,
+        base,
+        resposta,
+        estado[p.k("valores")],
+        alvo,
+        u,
+        mu._numeros_da_conta(p, resposta),
+    )
+    saida: dict[str, Any] = {
+        "alvo": alvo,
+        "falha": falha,
+        "assinatura": rg.assinatura(doc),
+        "documento": _json(doc),
+        "faces": _json(faces),
+        "luzes": _json(luzes),
+        "situacao": _json(
+            mu._situacao(grafo, base, resposta, falha, [], padroes_em_uso, False, copiados)
+        ),
+        "rastro": _json(mu._rastro(grafo, resposta)),
+        "campos": _json(
+            mu._campos_do_cartao(base, estado[p.k("valores")], estado[p.k("origens")], alvo, u)
+        ),
+        "opcoes_de_alvo": [i.chave for i in mu._opcoes_de_alvo(base)],
+        "hipoteses": [
+            "Pré-dimensionamento: não substitui a verificação por norma.",
+            mu._HIPOTESE_DA_PARTE[p.dominio],
+            *base.hipoteses,
+        ],
+    }
+    mu._resposta_no_inspetor(resposta, falha, base, u)
+    saida["desenho_resposta_no_inspetor"] = gravador.tirar()
+    mu._de_onde_veio(p, base, u)
+    saida["desenho_de_onde_veio"] = gravador.tirar()
+    if resposta is not None:
+        saida["quem_manda"] = mu._quem_manda(resposta)
+        saida["texto_da_resposta"] = rg.texto_da_resposta(resposta, u)
+        saida["resposta"] = {
+            "valor": resposta.valor,
+            "sentido": resposta.sentido,
+            "manda": None if resposta.manda is None else resposta.manda.condicao.nome,
+            "faltam": [i.texto for i in resposta.faltam],
+            "conferencia": [
+                {"nome": x.nome, "esquerda": x.esquerda, "direita": x.direita, "uso": x.uso}
+                for x in resposta.conferencia
+            ],
+        }
+        mu._quadro(resposta, u)
+        saida["desenho_quadro"] = gravador.tirar()
+        mu._resposta(p, grafo, resposta, u)
+        saida["desenho_resposta"] = gravador.tirar()
+        mu._passo_a_passo(resposta)
+        saida["desenho_passo_a_passo"] = gravador.tirar()
+    return saida
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--origem", type=Path, required=True)
+    parser.add_argument("--modelo", action="append", default=[], help="só estes modelos")
+    args = parser.parse_args(argv)
+    origem = args.origem.resolve()
+
+    temporaria = Path(tempfile.mkdtemp(prefix="gbenger-referencias-"))
+    os.environ["MECANICA_TOOLKIT_DB"] = str(temporaria / "projetos.sqlite3")
+    for variavel in list(os.environ):
+        if variavel.startswith("MECANICA_TOOLKIT_GITHUB") or variavel == "MECANICA_TOOLKIT_SENHA":
+            del os.environ[variavel]
+    os.chdir(origem)
+    sys.path.insert(0, str(origem))
+
+    from streamlit.testing.v1 import AppTest
+
+    from components import montador_ui as mu
+    from core import atualizacao_de_codigo
+    from core import montador_registro as rg
+    from core.montador_modelos import PARTE_SOLIDOS as p
+
+    # Como o conftest.py do original: sem isto, o app.py trataria os módulos já importados aqui
+    # como velhos e os reimportaria (core/atualizacao_de_codigo.py), e a página e as funções
+    # passariam a usar duas cópias das mesmas classes do núcleo.
+    atualizacao_de_codigo.registrar_codigo_atual()
+
+    commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+    DESTINO.mkdir(parents=True, exist_ok=True)
+    EXEMPLOS.mkdir(parents=True, exist_ok=True)
+    nomes = args.modelo or [m.nome for m in p.modelos]
+
+    at = AppTest.from_file(str(origem / "app.py"), default_timeout=240)
+    at.run()
+    at.switch_page("app_pages/montador_formulas.py").run()
+    if at.exception:
+        raise SystemExit(f"A página do Montador não abriu: {[str(e.value) for e in at.exception]}")
+    for nome in nomes:
+        if at.session_state["mf_modelo_atual"] != nome:
+            at.selectbox(key="mf_modelo").set_value(nome).run()
+        if at.exception:
+            raise SystemExit(f"{nome}: {[str(e.value) for e in at.exception]}")
+        pagina = _da_pagina(at, p.prefixo)
+        streamlit_original = mu.st
+        try:
+            funcoes = _das_funcoes(mu, pagina["estado"])
+        finally:
+            mu.st = streamlit_original
+        referencia = {
+            "formato": "gbenger-studio/referencia-montador/v1",
+            "origem": {"repositorio": "fologyia/engenering", "commit": commit},
+            "parte": p.prefixo,
+            "modelo": nome,
+            "pagina": pagina,
+            "funcoes": funcoes,
+        }
+        slug = _slug(nome)
+        (DESTINO / f"{slug}.json").write_text(
+            json.dumps(referencia, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+        )
+        (EXEMPLOS / f"{slug}.montagem.json").write_bytes(
+            rg.em_json(funcoes["documento"])
+        )
+        resposta = funcoes.get("texto_da_resposta") or funcoes["situacao"]["titulo"]
+        print(f"{nome}: {resposta}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

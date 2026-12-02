@@ -1,0 +1,1167 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mf",
+ "modelo": "Fuso: diâmetro mínimo",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "f1",
+      "tipo": "fuso",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "f1",
+      "saida": "condicao",
+      "para": "n1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "F_fu": 20000.0,
+    "p_fu": 7.0,
+    "S_y": 420.0,
+    "S_y_porca": 200.0,
+    "n": 2.0,
+    "L_fu": 800.0,
+    "E": 205000.0,
+    "z_fu": 1.0,
+    "mu_r": 0.15,
+    "n_fi": 8.0,
+    "mu_c": 0.01,
+    "d_c": 60.0,
+    "p_adm": 11.0,
+    "K_fu": 1.0,
+    "n_fl": 3.0
+   },
+   "origens": {
+    "F_fu": "Exemplo do modelo",
+    "p_fu": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "S_y_porca": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "L_fu": "Exemplo do modelo",
+    "E": "Exemplo do modelo",
+    "z_fu": "Padrão do programa",
+    "mu_r": "Padrão do programa",
+    "n_fi": "Padrão do programa",
+    "mu_c": "Padrão do programa",
+    "d_c": "Padrão do programa",
+    "p_adm": "Padrão do programa",
+    "K_fu": "Padrão do programa",
+    "n_fl": "Padrão do programa"
+   },
+   "padroes": {},
+   "alvo": "d_fu",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "f1": [
+     "fuso",
+     1,
+     [
+      "F_fu",
+      "d_fu",
+      "p_fu",
+      "z_fu",
+      "mu_r",
+      "n_fi",
+      "n",
+      "S_y",
+      "mu_c",
+      "d_c",
+      "p_adm",
+      "S_y_porca",
+      "E",
+      "K_fu",
+      "L_fu",
+      "n_fl"
+     ]
+    ],
+    "n1": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "F_fu": "forca",
+    "d_fu": "medida",
+    "p_fu": "medida",
+    "z_fu": "puro",
+    "mu_r": "puro",
+    "n_fi": "puro",
+    "n": "puro",
+    "S_y": "tensao",
+    "mu_c": "puro",
+    "d_c": "medida",
+    "p_adm": "tensao",
+    "S_y_porca": "tensao",
+    "E": "modulo",
+    "K_fu": "puro",
+    "L_fu": "comprimento",
+    "n_fl": "puro"
+   },
+   "modelo_atual": "Fuso: diâmetro mínimo"
+  },
+  "sucesso": [
+   "**d_fu ≥ 31,94 mm**. Quem manda: Flambagem do fuso."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.\n- Flambagem do fuso pela raiz da rosca (r = d_r/4): Johnson na coluna curta e Euler na longa, como no Cálculo de peças.\n- Fuso pelo Shigley, cap. 8: diâmetro médio d − p/2, raiz d − p e altura de contato p/2, valores aproximados das roscas trapezoidais. Na rosca normalizada, confira na tabela.\n- O primeiro filete engajado leva 38 % da carga na flexão. A torção do corpo usa o torque de subida com o colar, o caso mais carregado.\n- Sem carga lateral no fuso: a guia absorve o momento."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "von Mises no corpo do fuso",
+     "Pede": "d_fu ≥ 21,36 mm",
+     "Atua": "58,43",
+     "Limite": "210",
+     "Uso (%)": 27.8,
+     "Manda": ""
+    },
+    {
+     "Condição": "Pressão nos filetes",
+     "Pede": "d_fu ≥ 24,17 mm",
+     "Atua": "7,996",
+     "Limite": "11",
+     "Uso (%)": 72.7,
+     "Manda": ""
+    },
+    {
+     "Condição": "Flexão no filete do fuso",
+     "Pede": "d_fu ≥ 16,87 mm",
+     "Atua": "83,16",
+     "Limite": "210",
+     "Uso (%)": 39.6,
+     "Manda": ""
+    },
+    {
+     "Condição": "Corte nos filetes do fuso",
+     "Pede": "d_fu ≥ 8,407 mm",
+     "Atua": "6,838",
+     "Limite": "121,2",
+     "Uso (%)": 5.6,
+     "Manda": ""
+    },
+    {
+     "Condição": "Corte nos filetes da porca",
+     "Pede": "d_fu ≥ 2,955 mm",
+     "Atua": "5,34",
+     "Limite": "57,7",
+     "Uso (%)": 9.3,
+     "Manda": ""
+    },
+    {
+     "Condição": "Flambagem do fuso",
+     "Pede": "d_fu ≥ 31,94 mm",
+     "Atua": "60.000",
+     "Limite": "60.000",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Letra": "K_fu: Fator de comprimento do fuso",
+     "Valor": "1",
+     "d_fu com +10 %": "+3,8 %",
+     "d_fu com −10 %": "−4,0 %"
+    },
+    {
+     "Letra": "L_fu: Comprimento livre comprimido",
+     "Valor": "0,8 m",
+     "d_fu com +10 %": "+3,8 %",
+     "d_fu com −10 %": "−4,0 %"
+    },
+    {
+     "Letra": "p_fu: Passo da rosca",
+     "Valor": "7 mm",
+     "d_fu com +10 %": "+2,2 %",
+     "d_fu com −10 %": "−2,2 %"
+    },
+    {
+     "Letra": "E: Módulo de elasticidade",
+     "Valor": "205 GPa",
+     "d_fu com +10 %": "−1,8 %",
+     "d_fu com −10 %": "+2,1 %"
+    },
+    {
+     "Letra": "F_fu: Carga do fuso",
+     "Valor": "20 kN",
+     "d_fu com +10 %": "+1,9 %",
+     "d_fu com −10 %": "−2,0 %"
+    },
+    {
+     "Letra": "n_fl: Fator mínimo à flambagem",
+     "Valor": "3",
+     "d_fu com +10 %": "+1,9 %",
+     "d_fu com −10 %": "−2,0 %"
+    }
+   ],
+   [
+    {
+     "Letra": "F_fu",
+     "Grandeza": "Carga do fuso",
+     "Valor": "20 kN",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fuso (parafuso de potência)"
+    },
+    {
+     "Letra": "d_fu",
+     "Grandeza": "Diâmetro do fuso",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Fuso (parafuso de potência)"
+    },
+    {
+     "Letra": "p_fu",
+     "Grandeza": "Passo da rosca",
+     "Valor": "7 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fuso (parafuso de potência)"
+    },
+    {
+     "Letra": "z_fu",
+     "Grandeza": "Entradas da rosca",
+     "Valor": "1",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Fuso (parafuso de potência)"
+    },
+    {
+     "Letra": "μ_r",
+     "Grandeza": "Atrito na rosca",
+     "Valor": "0,15",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Fuso (parafuso de potência)"
+    },
+    {
+     "Letra": "n_fi",
+     "Grandeza": "Filetes engajados na porca",
+     "Valor": "8",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Fuso (parafuso de potência)"
+    },
+    {
+     "Letra": "n",
+     "Grandeza": "Fator de segurança",
+     "Valor": "2",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fuso (parafuso de potência)"
+    },
+    {
+     "Letra": "S_y",
+     "Grandeza": "Limite de escoamento",
+     "Valor": "420 MPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fuso (parafuso de potência)"
+    },
+    {
+     "Letra": "μ_c",
+     "Grandeza": "Atrito no colar",
+     "Valor": "0,01",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Fuso (parafuso de potência)"
+    },
+    {
+     "Letra": "d_c",
+     "Grandeza": "Diâmetro médio do colar",
+     "Valor": "60 mm",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Fuso (parafuso de potência)"
+    },
+    {
+     "Letra": "p_adm",
+     "Grandeza": "Pressão admissível nos filetes",
+     "Valor": "11 MPa",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Fuso (parafuso de potência)"
+    },
+    {
+     "Letra": "S_y,porca",
+     "Grandeza": "Escoamento da porca",
+     "Valor": "200 MPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fuso (parafuso de potência)"
+    },
+    {
+     "Letra": "E",
+     "Grandeza": "Módulo de elasticidade",
+     "Valor": "205 GPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fuso (parafuso de potência)"
+    },
+    {
+     "Letra": "K_fu",
+     "Grandeza": "Fator de comprimento do fuso",
+     "Valor": "1",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Fuso (parafuso de potência)"
+    },
+    {
+     "Letra": "L_fu",
+     "Grandeza": "Comprimento livre comprimido",
+     "Valor": "0,8 m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fuso (parafuso de potência)"
+    },
+    {
+     "Letra": "n_fl",
+     "Grandeza": "Fator mínimo à flambagem",
+     "Valor": "3",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Fuso (parafuso de potência)"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nF_{fu} n_{fl} = \\frac{\\pi \\left(d_{fu} - p_{fu}\\right)^{2} S_{cr}}{4}\n$$",
+   "$$\n\\sigma = \\frac{4 F_{fu}}{\\pi \\left(d_{fu} - p_{fu}\\right)^{2}}\n$$",
+   "$$\n\\tau = \\frac{8 F_{fu} \\left(d_{c} \\mu_{c} \\left(8 \\mu_{r} p_{fu} z_{fu} - \\pi \\left(\\sqrt{2} + \\sqrt{6}\\right) \\left(2 d_{fu} - p_{fu}\\right)\\right) - \\left(2 d_{fu} - p_{fu}\\right) \\left(2 \\pi \\mu_{r} \\left(2 d_{fu} - p_{fu}\\right) + p_{fu} z_{fu} \\left(\\sqrt{2} + \\sqrt{6}\\right)\\right)\\right)}{\\pi \\left(d_{fu} - p_{fu}\\right)^{3} \\left(8 \\mu_{r} p_{fu} z_{fu} - \\pi \\left(\\sqrt{2} + \\sqrt{6}\\right) \\left(2 d_{fu} - p_{fu}\\right)\\right)}\n$$",
+   "$$\n\\sigma_{vM} = \\frac{4 F_{fu} \\sqrt{\\frac{1}{\\left(d_{fu} - p_{fu}\\right)^{10} \\left(8 \\mu_{r} p_{fu} z_{fu} - \\pi \\left(\\sqrt{2} + \\sqrt{6}\\right) \\left(2 d_{fu} - p_{fu}\\right)\\right)^{2}}} \\left(d_{fu} - p_{fu}\\right)^{2} \\sqrt{\\left(d_{fu} - p_{fu}\\right)^{2} \\left(8 \\mu_{r} p_{fu} z_{fu} - \\pi \\left(\\sqrt{2} + \\sqrt{6}\\right) \\left(2 d_{fu} - p_{fu}\\right)\\right)^{2} + 12 \\left(d_{c} \\mu_{c} \\left(8 \\mu_{r} p_{fu} z_{fu} - \\pi \\left(\\sqrt{2} + \\sqrt{6}\\right) \\left(2 d_{fu} - p_{fu}\\right)\\right) - \\left(2 d_{fu} - p_{fu}\\right) \\left(2 \\pi \\mu_{r} \\left(2 d_{fu} - p_{fu}\\right) + p_{fu} z_{fu} \\left(\\sqrt{2} + \\sqrt{6}\\right)\\right)\\right)^{2}}}{\\pi} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\np_{filete} = \\frac{4 F_{fu}}{\\pi n_{fi} p_{fu} \\left(2 d_{fu} - p_{fu}\\right)} \\le p_{adm}\n$$",
+   "$$\nd_{fu} = \\frac{4 F_{fu} + \\pi n_{fi} p_{adm} p_{fu}^{2}}{2 \\pi n_{fi} p_{adm} p_{fu}}\n$$",
+   "$$\n\\sigma_{b} = \\frac{57 F_{fu}}{25 \\pi p_{fu} \\left(d_{fu} - p_{fu}\\right)} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\nd_{fu} = \\frac{57 F_{fu} n + 25 \\pi S_{y} p_{fu}^{2}}{25 \\pi S_{y} p_{fu}}\n$$",
+   "$$\n\\tau_{fuso} = \\frac{3 F_{fu}}{2 \\pi n_{fi} p_{fu} \\left(d_{fu} - p_{fu}\\right)} \\le \\frac{577 S_{y}}{1000 n}\n$$",
+   "$$\nd_{fu} = \\frac{1500 F_{fu} n + 577 \\pi S_{y} n_{fi} p_{fu}^{2}}{577 \\pi S_{y} n_{fi} p_{fu}}\n$$",
+   "$$\n\\tau_{porca} = \\frac{3 F_{fu}}{2 \\pi d_{fu} n_{fi} p_{fu}} \\le \\frac{577 S_{y porca}}{1000 n}\n$$",
+   "$$\nd_{fu} = \\frac{1500 F_{fu} n}{577 \\pi S_{y porca} n_{fi} p_{fu}}\n$$",
+   "$$\nn_{fl} \\cdot F = F_{fu} n_{fl} \\le \\frac{\\pi \\left(d_{fu} - p_{fu}\\right)^{2} S_{cr}}{4}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">d_fu ≥ 31,94 mm</div><div class=\"mi-sub\">Quem manda: Flambagem do fuso.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "d_fu",
+  "falha": "",
+  "assinatura": "a794421f81a71ee4286013ce8ffdb19b03e54da54a620570b04d85ee2870355f",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "solidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "f1",
+      "tipo": "fuso",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "f1",
+      "saida": "condicao",
+      "para": "n1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "F_fu": 20000.0,
+    "p_fu": 7.0,
+    "S_y": 420.0,
+    "S_y_porca": 200.0,
+    "n": 2.0,
+    "L_fu": 800.0,
+    "E": 205000.0,
+    "z_fu": 1.0,
+    "mu_r": 0.15,
+    "n_fi": 8.0,
+    "mu_c": 0.01,
+    "d_c": 60.0,
+    "p_adm": 11.0,
+    "K_fu": 1.0,
+    "n_fl": 3.0
+   },
+   "origens": {
+    "F_fu": "Exemplo do modelo",
+    "p_fu": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "S_y_porca": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "L_fu": "Exemplo do modelo",
+    "E": "Exemplo do modelo",
+    "z_fu": "Padrão do programa",
+    "mu_r": "Padrão do programa",
+    "n_fi": "Padrão do programa",
+    "mu_c": "Padrão do programa",
+    "d_c": "Padrão do programa",
+    "p_adm": "Padrão do programa",
+    "K_fu": "Padrão do programa",
+    "n_fl": "Padrão do programa"
+   },
+   "alvo": "d_fu",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ]
+  },
+  "faces": {
+   "f1": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "F_fu = 20 kN",
+      "F_fu"
+     ],
+     [
+      "d_fu = ?",
+      "d_fu"
+     ],
+     [
+      "p_fu = 7 mm",
+      "p_fu"
+     ],
+     [
+      "z_fu = 1",
+      "z_fu"
+     ],
+     [
+      "μ_r = 0,15",
+      "mu_r"
+     ],
+     [
+      "n_fi = 8",
+      "n_fi"
+     ],
+     [
+      "n = 2",
+      "n"
+     ],
+     [
+      "S_y = 420 MPa",
+      "S_y"
+     ],
+     [
+      "μ_c = 0,01",
+      "mu_c"
+     ],
+     [
+      "d_c = 60 mm",
+      "d_c"
+     ],
+     [
+      "p_adm = 11 MPa",
+      "p_adm"
+     ],
+     [
+      "S_y,porca = 200 MPa",
+      "S_y_porca"
+     ],
+     [
+      "E = 205 GPa",
+      "E"
+     ],
+     [
+      "K_fu = 1",
+      "K_fu"
+     ],
+     [
+      "L_fu = 0,8 m",
+      "L_fu"
+     ],
+     [
+      "n_fl = 3",
+      "n_fl"
+     ]
+    ],
+    "b": "d_fu ≥ 31,94 mm"
+   },
+   "n1": {
+    "a": "Flambagem do fuso manda",
+    "b": "d_fu ≥ 31,94 mm"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "f1": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "6 condições · valor padrão em z_fu, μ_r, n_fi, μ_c, d_c, p_adm, K_fu, n_fl · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "f1"
+  ],
+  "campos": {
+   "F_fu": {
+    "t": "F_fu",
+    "n": "Carga do fuso",
+    "v": 20.0,
+    "u": "kN",
+    "alvo": false,
+    "copia": ""
+   },
+   "d_fu": {
+    "t": "d_fu",
+    "n": "Diâmetro do fuso",
+    "v": null,
+    "u": "mm",
+    "alvo": true,
+    "copia": ""
+   },
+   "p_fu": {
+    "t": "p_fu",
+    "n": "Passo da rosca",
+    "v": 7.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "z_fu": {
+    "t": "z_fu",
+    "n": "Entradas da rosca",
+    "v": 1.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "mu_r": {
+    "t": "μ_r",
+    "n": "Atrito na rosca",
+    "v": 0.15,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "n_fi": {
+    "t": "n_fi",
+    "n": "Filetes engajados na porca",
+    "v": 8.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "n": {
+    "t": "n",
+    "n": "Fator de segurança",
+    "v": 2.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "S_y": {
+    "t": "S_y",
+    "n": "Limite de escoamento",
+    "v": 420.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "mu_c": {
+    "t": "μ_c",
+    "n": "Atrito no colar",
+    "v": 0.01,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "d_c": {
+    "t": "d_c",
+    "n": "Diâmetro médio do colar",
+    "v": 60.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "p_adm": {
+    "t": "p_adm",
+    "n": "Pressão admissível nos filetes",
+    "v": 11.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "S_y_porca": {
+    "t": "S_y,porca",
+    "n": "Escoamento da porca",
+    "v": 200.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "E": {
+    "t": "E",
+    "n": "Módulo de elasticidade",
+    "v": 205.0,
+    "u": "GPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "K_fu": {
+    "t": "K_fu",
+    "n": "Fator de comprimento do fuso",
+    "v": 1.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "L_fu": {
+    "t": "L_fu",
+    "n": "Comprimento livre comprimido",
+    "v": 0.8,
+    "u": "m",
+    "alvo": false,
+    "copia": ""
+   },
+   "n_fl": {
+    "t": "n_fl",
+    "n": "Fator mínimo à flambagem",
+    "v": 3.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "F_fu",
+   "d_fu",
+   "p_fu",
+   "z_fu",
+   "mu_r",
+   "n_fi",
+   "n",
+   "S_y",
+   "mu_c",
+   "d_c",
+   "p_adm",
+   "S_y_porca",
+   "E",
+   "K_fu",
+   "L_fu",
+   "n_fl"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.",
+   "Flambagem do fuso pela raiz da rosca (r = d_r/4): Johnson na coluna curta e Euler na longa, como no Cálculo de peças.",
+   "Fuso pelo Shigley, cap. 8: diâmetro médio d − p/2, raiz d − p e altura de contato p/2, valores aproximados das roscas trapezoidais. Na rosca normalizada, confira na tabela.",
+   "O primeiro filete engajado leva 38 % da carga na flexão. A torção do corpo usa o torque de subida com o colar, o caso mais carregado.",
+   "Sem carga lateral no fuso: a guia absorve o momento."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">d_fu ≥ 31,94 mm</div><div class=\"mi-sub\">Quem manda: Flambagem do fuso.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "F_fu",
+       "Grandeza": "Carga do fuso",
+       "Valor": "20 kN",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fuso (parafuso de potência)"
+      },
+      {
+       "Letra": "d_fu",
+       "Grandeza": "Diâmetro do fuso",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Fuso (parafuso de potência)"
+      },
+      {
+       "Letra": "p_fu",
+       "Grandeza": "Passo da rosca",
+       "Valor": "7 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fuso (parafuso de potência)"
+      },
+      {
+       "Letra": "z_fu",
+       "Grandeza": "Entradas da rosca",
+       "Valor": "1",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Fuso (parafuso de potência)"
+      },
+      {
+       "Letra": "μ_r",
+       "Grandeza": "Atrito na rosca",
+       "Valor": "0,15",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Fuso (parafuso de potência)"
+      },
+      {
+       "Letra": "n_fi",
+       "Grandeza": "Filetes engajados na porca",
+       "Valor": "8",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Fuso (parafuso de potência)"
+      },
+      {
+       "Letra": "n",
+       "Grandeza": "Fator de segurança",
+       "Valor": "2",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fuso (parafuso de potência)"
+      },
+      {
+       "Letra": "S_y",
+       "Grandeza": "Limite de escoamento",
+       "Valor": "420 MPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fuso (parafuso de potência)"
+      },
+      {
+       "Letra": "μ_c",
+       "Grandeza": "Atrito no colar",
+       "Valor": "0,01",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Fuso (parafuso de potência)"
+      },
+      {
+       "Letra": "d_c",
+       "Grandeza": "Diâmetro médio do colar",
+       "Valor": "60 mm",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Fuso (parafuso de potência)"
+      },
+      {
+       "Letra": "p_adm",
+       "Grandeza": "Pressão admissível nos filetes",
+       "Valor": "11 MPa",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Fuso (parafuso de potência)"
+      },
+      {
+       "Letra": "S_y,porca",
+       "Grandeza": "Escoamento da porca",
+       "Valor": "200 MPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fuso (parafuso de potência)"
+      },
+      {
+       "Letra": "E",
+       "Grandeza": "Módulo de elasticidade",
+       "Valor": "205 GPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fuso (parafuso de potência)"
+      },
+      {
+       "Letra": "K_fu",
+       "Grandeza": "Fator de comprimento do fuso",
+       "Valor": "1",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Fuso (parafuso de potência)"
+      },
+      {
+       "Letra": "L_fu",
+       "Grandeza": "Comprimento livre comprimido",
+       "Valor": "0,8 m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fuso (parafuso de potência)"
+      },
+      {
+       "Letra": "n_fl",
+       "Grandeza": "Fator mínimo à flambagem",
+       "Valor": "3",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Fuso (parafuso de potência)"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Flambagem do fuso é quem decide: nessa medida ela chega ao limite. A seguinte é Pressão nos filetes, com 72,69 % do limite. Para mudar a resposta, é em Flambagem do fuso que se mexe.",
+  "texto_da_resposta": "d_fu ≥ 31,94 mm",
+  "resposta": {
+   "valor": 31.93600806911484,
+   "sentido": "mínimo",
+   "manda": "Flambagem do fuso",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "von Mises no corpo do fuso",
+     "esquerda": 58.43141941637513,
+     "direita": 210.0,
+     "uso": 0.27824485436369106
+    },
+    {
+     "nome": "Pressão nos filetes",
+     "esquerda": 7.995644250218795,
+     "direita": 11.0,
+     "uso": 0.7268767500198905
+    },
+    {
+     "nome": "Flexão no filete do fuso",
+     "esquerda": 83.15531253180994,
+     "direita": 210.0,
+     "uso": 0.39597767872290446
+    },
+    {
+     "nome": "Corte nos filetes do fuso",
+     "esquerda": 6.838430306892266,
+     "direita": 121.16999999999999,
+     "uso": 0.056436661771826914
+    },
+    {
+     "nome": "Corte nos filetes da porca",
+     "esquerda": 5.339526247103411,
+     "direita": 57.699999999999996,
+     "uso": 0.09253944968983381
+    },
+    {
+     "nome": "Flambagem do fuso",
+     "esquerda": 60000.0,
+     "direita": 60000.000000052954,
+     "uso": 0.9999999999991174
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "von Mises no corpo do fuso",
+       "Pede": "d_fu ≥ 21,36 mm",
+       "Atua": "58,43",
+       "Limite": "210",
+       "Uso (%)": 27.8,
+       "Manda": ""
+      },
+      {
+       "Condição": "Pressão nos filetes",
+       "Pede": "d_fu ≥ 24,17 mm",
+       "Atua": "7,996",
+       "Limite": "11",
+       "Uso (%)": 72.7,
+       "Manda": ""
+      },
+      {
+       "Condição": "Flexão no filete do fuso",
+       "Pede": "d_fu ≥ 16,87 mm",
+       "Atua": "83,16",
+       "Limite": "210",
+       "Uso (%)": 39.6,
+       "Manda": ""
+      },
+      {
+       "Condição": "Corte nos filetes do fuso",
+       "Pede": "d_fu ≥ 8,407 mm",
+       "Atua": "6,838",
+       "Limite": "121,2",
+       "Uso (%)": 5.6,
+       "Manda": ""
+      },
+      {
+       "Condição": "Corte nos filetes da porca",
+       "Pede": "d_fu ≥ 2,955 mm",
+       "Atua": "5,34",
+       "Limite": "57,7",
+       "Uso (%)": 9.3,
+       "Manda": ""
+      },
+      {
+       "Condição": "Flambagem do fuso",
+       "Pede": "d_fu ≥ 31,94 mm",
+       "Atua": "60.000",
+       "Limite": "60.000",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está na base: forças em N, medidas em mm, tensões em MPa."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**d_fu ≥ 31,94 mm**. Quem manda: Flambagem do fuso."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Esta equação não tem forma fechada simples: o número veio da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "F_{fu} n_{fl} = \\frac{\\pi \\left(d_{fu} - p_{fu}\\right)^{2} S_{cr}}{4}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**von Mises no corpo do fuso**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma = \\frac{4 F_{fu}}{\\pi \\left(d_{fu} - p_{fu}\\right)^{2}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\tau = \\frac{8 F_{fu} \\left(d_{c} \\mu_{c} \\left(8 \\mu_{r} p_{fu} z_{fu} - \\pi \\left(\\sqrt{2} + \\sqrt{6}\\right) \\left(2 d_{fu} - p_{fu}\\right)\\right) - \\left(2 d_{fu} - p_{fu}\\right) \\left(2 \\pi \\mu_{r} \\left(2 d_{fu} - p_{fu}\\right) + p_{fu} z_{fu} \\left(\\sqrt{2} + \\sqrt{6}\\right)\\right)\\right)}{\\pi \\left(d_{fu} - p_{fu}\\right)^{3} \\left(8 \\mu_{r} p_{fu} z_{fu} - \\pi \\left(\\sqrt{2} + \\sqrt{6}\\right) \\left(2 d_{fu} - p_{fu}\\right)\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{vM} = \\frac{4 F_{fu} \\sqrt{\\frac{1}{\\left(d_{fu} - p_{fu}\\right)^{10} \\left(8 \\mu_{r} p_{fu} z_{fu} - \\pi \\left(\\sqrt{2} + \\sqrt{6}\\right) \\left(2 d_{fu} - p_{fu}\\right)\\right)^{2}}} \\left(d_{fu} - p_{fu}\\right)^{2} \\sqrt{\\left(d_{fu} - p_{fu}\\right)^{2} \\left(8 \\mu_{r} p_{fu} z_{fu} - \\pi \\left(\\sqrt{2} + \\sqrt{6}\\right) \\left(2 d_{fu} - p_{fu}\\right)\\right)^{2} + 12 \\left(d_{c} \\mu_{c} \\left(8 \\mu_{r} p_{fu} z_{fu} - \\pi \\left(\\sqrt{2} + \\sqrt{6}\\right) \\left(2 d_{fu} - p_{fu}\\right)\\right) - \\left(2 d_{fu} - p_{fu}\\right) \\left(2 \\pi \\mu_{r} \\left(2 d_{fu} - p_{fu}\\right) + p_{fu} z_{fu} \\left(\\sqrt{2} + \\sqrt{6}\\right)\\right)\\right)^{2}}}{\\pi} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Pressão nos filetes**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "p_{filete} = \\frac{4 F_{fu}}{\\pi n_{fi} p_{fu} \\left(2 d_{fu} - p_{fu}\\right)} \\le p_{adm}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d_{fu} = \\frac{4 F_{fu} + \\pi n_{fi} p_{adm} p_{fu}^{2}}{2 \\pi n_{fi} p_{adm} p_{fu}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "(4*F_fu + pi*n_fi*p_adm*p_fu**2)/(2*pi*n_fi*p_adm*p_fu)"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Flexão no filete do fuso**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{b} = \\frac{57 F_{fu}}{25 \\pi p_{fu} \\left(d_{fu} - p_{fu}\\right)} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d_{fu} = \\frac{57 F_{fu} n + 25 \\pi S_{y} p_{fu}^{2}}{25 \\pi S_{y} p_{fu}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "(57*F_fu*n + 25*pi*S_y*p_fu**2)/(25*pi*S_y*p_fu)"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Corte nos filetes do fuso**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\tau_{fuso} = \\frac{3 F_{fu}}{2 \\pi n_{fi} p_{fu} \\left(d_{fu} - p_{fu}\\right)} \\le \\frac{577 S_{y}}{1000 n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d_{fu} = \\frac{1500 F_{fu} n + 577 \\pi S_{y} n_{fi} p_{fu}^{2}}{577 \\pi S_{y} n_{fi} p_{fu}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "(1500*F_fu*n + 577*pi*S_y*n_fi*p_fu**2)/(577*pi*S_y*n_fi*p_fu)"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Corte nos filetes da porca**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\tau_{porca} = \\frac{3 F_{fu}}{2 \\pi d_{fu} n_{fi} p_{fu}} \\le \\frac{577 S_{y porca}}{1000 n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d_{fu} = \\frac{1500 F_{fu} n}{577 \\pi S_{y porca} n_{fi} p_{fu}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "1500*F_fu*n/(577*pi*S_y_porca*n_fi*p_fu)"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Flambagem do fuso**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "n_{fl} \\cdot F = F_{fu} n_{fl} \\le \\frac{\\pi \\left(d_{fu} - p_{fu}\\right)^{2} S_{cr}}{4}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

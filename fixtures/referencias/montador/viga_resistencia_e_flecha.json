@@ -1,0 +1,973 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mf",
+ "modelo": "Viga: resistência e flecha",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "retangular",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "flexao",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "cortante",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "n4",
+      "tipo": "von_mises",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "n5",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 838,
+      "y": 30
+     },
+     {
+      "id": "n6",
+      "tipo": "biapoiada_central",
+      "opcoes": {},
+      "x": 30,
+      "y": 154
+     },
+     {
+      "id": "n7",
+      "tipo": "flecha",
+      "opcoes": {},
+      "x": 232,
+      "y": 154
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "saida",
+      "para": "n3",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n3",
+      "saida": "saida",
+      "para": "n4",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n4",
+      "saida": "condicao",
+      "para": "n5",
+      "entrada": "condicoes"
+     },
+     {
+      "de": "n6",
+      "saida": "M",
+      "para": "n2",
+      "entrada": "valor"
+     },
+     {
+      "de": "n6",
+      "saida": "V",
+      "para": "n3",
+      "entrada": "valor"
+     },
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n7",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n6",
+      "saida": "flecha",
+      "para": "n7",
+      "entrada": "flecha"
+     },
+     {
+      "de": "n7",
+      "saida": "condicao",
+      "para": "n5",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "b": 50.0,
+    "F": 10000.0,
+    "L": 3000.0,
+    "S_y": 250.0,
+    "n": 1.5,
+    "r_delta": 300.0,
+    "E": 200000.0
+   },
+   "origens": {
+    "b": "Exemplo do modelo",
+    "F": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "r_delta": "Exemplo do modelo",
+    "E": "Padrão do programa"
+   },
+   "padroes": {},
+   "alvo": "h",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "retangular",
+     1,
+     [
+      "b",
+      "h"
+     ]
+    ],
+    "n6": [
+     "biapoiada_central",
+     1,
+     [
+      "F",
+      "L"
+     ]
+    ],
+    "n2": [
+     "flexao",
+     1,
+     []
+    ],
+    "n7": [
+     "flecha",
+     1,
+     [
+      "L",
+      "r_delta",
+      "E"
+     ]
+    ],
+    "n3": [
+     "cortante",
+     1,
+     []
+    ],
+    "n4": [
+     "von_mises",
+     1,
+     [
+      "S_y",
+      "n"
+     ]
+    ],
+    "n5": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "b": "medida",
+    "h": "medida",
+    "F": "forca",
+    "L": "comprimento",
+    "r_delta": "puro",
+    "E": "modulo",
+    "S_y": "tensao",
+    "n": "puro"
+   },
+   "modelo_atual": "Viga: resistência e flecha"
+  },
+  "sucesso": [
+   "**h ≥ 87,72 mm**. Quem manda: Flecha."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.\n- Na torção da seção retangular, τ do meio do lado maior vale nos dois pontos, a favor da segurança: no meio do lado menor ele é menor."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "von Mises na fibra externa",
+     "Pede": "h ≥ 73,48 mm",
+     "Atua": "117",
+     "Limite": "166,7",
+     "Uso (%)": 70.2,
+     "Manda": ""
+    },
+    {
+     "Condição": "von Mises na linha neutra",
+     "Pede": "h ≥ 1,559 mm",
+     "Atua": "2,962",
+     "Limite": "166,7",
+     "Uso (%)": 1.8,
+     "Manda": ""
+    },
+    {
+     "Condição": "Flecha",
+     "Pede": "h ≥ 87,72 mm",
+     "Atua": "10",
+     "Limite": "10",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Letra": "L: Comprimento",
+     "Valor": "3 m",
+     "h com +10 %": "+6,6 %",
+     "h com −10 %": "−6,8 %"
+    },
+    {
+     "Letra": "b: Base",
+     "Valor": "50 mm",
+     "h com +10 %": "−3,1 %",
+     "h com −10 %": "+3,6 %"
+    },
+    {
+     "Letra": "E: Módulo de elasticidade",
+     "Valor": "200 GPa",
+     "h com +10 %": "−3,1 %",
+     "h com −10 %": "+3,6 %"
+    },
+    {
+     "Letra": "F: Força aplicada",
+     "Valor": "10 kN",
+     "h com +10 %": "+3,2 %",
+     "h com −10 %": "−3,5 %"
+    },
+    {
+     "Letra": "L/δ: Relação vão por flecha",
+     "Valor": "300",
+     "h com +10 %": "+3,2 %",
+     "h com −10 %": "−3,5 %"
+    }
+   ],
+   [
+    {
+     "Letra": "b",
+     "Grandeza": "Base",
+     "Valor": "50 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Retangular"
+    },
+    {
+     "Letra": "h",
+     "Grandeza": "Altura",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Retangular"
+    },
+    {
+     "Letra": "F",
+     "Grandeza": "Força aplicada",
+     "Valor": "10 kN",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Biapoiada: carga no meio"
+    },
+    {
+     "Letra": "L",
+     "Grandeza": "Comprimento",
+     "Valor": "3 m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Biapoiada: carga no meio, Flecha"
+    },
+    {
+     "Letra": "L/δ",
+     "Grandeza": "Relação vão por flecha",
+     "Valor": "300",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Flecha"
+    },
+    {
+     "Letra": "E",
+     "Grandeza": "Módulo de elasticidade",
+     "Valor": "200 GPa",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Flecha"
+    },
+    {
+     "Letra": "S_y",
+     "Grandeza": "Limite de escoamento",
+     "Valor": "250 MPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "von Mises"
+    },
+    {
+     "Letra": "n",
+     "Grandeza": "Fator de segurança",
+     "Valor": "1,5",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "von Mises"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nh = \\sqrt[3]{\\frac{F L^{2} r_{\\delta}}{4 E b}}\n$$",
+   "$$\n\\sigma_{x} = \\frac{3 F L}{2 b h^{2}}\n$$",
+   "$$\n\\sigma_{eq} = \\frac{3 F L}{2 b h^{2}} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\nh = \\sqrt{\\frac{3 F L n}{2 S_{y} b}}\n$$",
+   "$$\n\\tau = \\frac{3 F}{4 b h}\n$$",
+   "$$\n\\sigma_{eq} = \\frac{3 \\sqrt{3} F}{4 b h} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\nh = \\frac{3 \\sqrt{3} F n}{4 S_{y} b}\n$$",
+   "$$\n\\delta = \\frac{F L^{3}}{4 E b h^{3}} \\le \\frac{L}{r_{\\delta}}\n$$",
+   "$$\nh = \\sqrt[3]{\\frac{F L^{2} r_{\\delta}}{4 E b}}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">h ≥ 87,72 mm</div><div class=\"mi-sub\">Quem manda: Flecha.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "h",
+  "falha": "",
+  "assinatura": "0e70038d6c633d00a8b4ee46693438ccb9a64c4397454c22acafd3471238bfea",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "solidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "retangular",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "flexao",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "cortante",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "n4",
+      "tipo": "von_mises",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "n5",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 838,
+      "y": 30
+     },
+     {
+      "id": "n6",
+      "tipo": "biapoiada_central",
+      "opcoes": {},
+      "x": 30,
+      "y": 154
+     },
+     {
+      "id": "n7",
+      "tipo": "flecha",
+      "opcoes": {},
+      "x": 232,
+      "y": 154
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "saida",
+      "para": "n3",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n3",
+      "saida": "saida",
+      "para": "n4",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n4",
+      "saida": "condicao",
+      "para": "n5",
+      "entrada": "condicoes"
+     },
+     {
+      "de": "n6",
+      "saida": "M",
+      "para": "n2",
+      "entrada": "valor"
+     },
+     {
+      "de": "n6",
+      "saida": "V",
+      "para": "n3",
+      "entrada": "valor"
+     },
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n7",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n6",
+      "saida": "flecha",
+      "para": "n7",
+      "entrada": "flecha"
+     },
+     {
+      "de": "n7",
+      "saida": "condicao",
+      "para": "n5",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "b": 50.0,
+    "F": 10000.0,
+    "L": 3000.0,
+    "S_y": 250.0,
+    "n": 1.5,
+    "r_delta": 300.0,
+    "E": 200000.0
+   },
+   "origens": {
+    "b": "Exemplo do modelo",
+    "F": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "r_delta": "Exemplo do modelo",
+    "E": "Padrão do programa"
+   },
+   "alvo": "h",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "b = 50 mm · h = ?",
+    "p": [
+     [
+      "b = 50 mm",
+      "b"
+     ],
+     [
+      "h = ?",
+      "h"
+     ]
+    ]
+   },
+   "n2": {
+    "a": "σ = M_x·c/I",
+    "p": [
+     [
+      "σ = M_x·c/I",
+      ""
+     ]
+    ]
+   },
+   "n4": {
+    "a": "Utilização = 70,18 %",
+    "p": [
+     [
+      "Utilização = 70,18 %",
+      ""
+     ],
+     [
+      "S_y = 250 MPa",
+      "S_y"
+     ],
+     [
+      "n = 1,5",
+      "n"
+     ]
+    ],
+    "b": "h ≥ 73,48 mm"
+   },
+   "n6": {
+    "a": "F = 10 kN · L = 3 m",
+    "p": [
+     [
+      "F = 10 kN",
+      "F"
+     ],
+     [
+      "L = 3 m",
+      "L"
+     ]
+    ]
+   },
+   "n7": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "L = 3 m",
+      "L"
+     ],
+     [
+      "L/δ = 300",
+      "r_delta"
+     ],
+     [
+      "E = 200 GPa",
+      "E"
+     ]
+    ],
+    "b": "h ≥ 87,72 mm"
+   },
+   "n5": {
+    "a": "Flecha manda",
+    "b": "h ≥ 87,72 mm"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "n2": "ok",
+   "n3": "ok",
+   "n4": "ok",
+   "n5": "ok",
+   "n6": "ok",
+   "n7": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "3 condições · valor padrão em E · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n1",
+   "n6",
+   "n7"
+  ],
+  "campos": {
+   "b": {
+    "t": "b",
+    "n": "Base",
+    "v": 50.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "h": {
+    "t": "h",
+    "n": "Altura",
+    "v": null,
+    "u": "mm",
+    "alvo": true,
+    "copia": ""
+   },
+   "F": {
+    "t": "F",
+    "n": "Força aplicada",
+    "v": 10.0,
+    "u": "kN",
+    "alvo": false,
+    "copia": ""
+   },
+   "L": {
+    "t": "L",
+    "n": "Comprimento",
+    "v": 3.0,
+    "u": "m",
+    "alvo": false,
+    "copia": ""
+   },
+   "r_delta": {
+    "t": "L/δ",
+    "n": "Relação vão por flecha",
+    "v": 300.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "E": {
+    "t": "E",
+    "n": "Módulo de elasticidade",
+    "v": 200.0,
+    "u": "GPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "S_y": {
+    "t": "S_y",
+    "n": "Limite de escoamento",
+    "v": 250.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "n": {
+    "t": "n",
+    "n": "Fator de segurança",
+    "v": 1.5,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "b",
+   "h",
+   "F",
+   "L",
+   "r_delta",
+   "E",
+   "S_y",
+   "n"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.",
+   "Na torção da seção retangular, τ do meio do lado maior vale nos dois pontos, a favor da segurança: no meio do lado menor ele é menor."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">h ≥ 87,72 mm</div><div class=\"mi-sub\">Quem manda: Flecha.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "b",
+       "Grandeza": "Base",
+       "Valor": "50 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Retangular"
+      },
+      {
+       "Letra": "h",
+       "Grandeza": "Altura",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Retangular"
+      },
+      {
+       "Letra": "F",
+       "Grandeza": "Força aplicada",
+       "Valor": "10 kN",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Biapoiada: carga no meio"
+      },
+      {
+       "Letra": "L",
+       "Grandeza": "Comprimento",
+       "Valor": "3 m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Biapoiada: carga no meio, Flecha"
+      },
+      {
+       "Letra": "L/δ",
+       "Grandeza": "Relação vão por flecha",
+       "Valor": "300",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Flecha"
+      },
+      {
+       "Letra": "E",
+       "Grandeza": "Módulo de elasticidade",
+       "Valor": "200 GPa",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Flecha"
+      },
+      {
+       "Letra": "S_y",
+       "Grandeza": "Limite de escoamento",
+       "Valor": "250 MPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "von Mises"
+      },
+      {
+       "Letra": "n",
+       "Grandeza": "Fator de segurança",
+       "Valor": "1,5",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "von Mises"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Flecha é quem decide: nessa medida ela chega ao limite. A seguinte é von Mises na fibra externa, com 70,18 % do limite. Para mudar a resposta, é em Flecha que se mexe.",
+  "texto_da_resposta": "h ≥ 87,72 mm",
+  "resposta": {
+   "valor": 87.72053214638595,
+   "sentido": "mínimo",
+   "manda": "Flecha",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "von Mises na fibra externa",
+     "esquerda": 116.96070952851473,
+     "direita": 166.66666666666666,
+     "uso": 0.7017642571710884
+    },
+    {
+     "nome": "von Mises na linha neutra",
+     "esquerda": 2.9617652193647293,
+     "direita": 166.66666666666666,
+     "uso": 0.017770591316188376
+    },
+    {
+     "nome": "Flecha",
+     "esquerda": 10.000000000000012,
+     "direita": 10.0,
+     "uso": 1.0000000000000013
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "von Mises na fibra externa",
+       "Pede": "h ≥ 73,48 mm",
+       "Atua": "117",
+       "Limite": "166,7",
+       "Uso (%)": 70.2,
+       "Manda": ""
+      },
+      {
+       "Condição": "von Mises na linha neutra",
+       "Pede": "h ≥ 1,559 mm",
+       "Atua": "2,962",
+       "Limite": "166,7",
+       "Uso (%)": 1.8,
+       "Manda": ""
+      },
+      {
+       "Condição": "Flecha",
+       "Pede": "h ≥ 87,72 mm",
+       "Atua": "10",
+       "Limite": "10",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está na base: forças em N, medidas em mm, tensões em MPa."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**h ≥ 87,72 mm**. Quem manda: Flecha."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "h = \\sqrt[3]{\\frac{F L^{2} r_{\\delta}}{4 E b}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**von Mises na fibra externa**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{x} = \\frac{3 F L}{2 b h^{2}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{eq} = \\frac{3 F L}{2 b h^{2}} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "h = \\sqrt{\\frac{3 F L n}{2 S_{y} b}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "sqrt(6)*sqrt(F)*sqrt(L)*sqrt(n)/(2*sqrt(S_y)*sqrt(b))"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**von Mises na linha neutra**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\tau = \\frac{3 F}{4 b h}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{eq} = \\frac{3 \\sqrt{3} F}{4 b h} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "h = \\frac{3 \\sqrt{3} F n}{4 S_{y} b}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "3*sqrt(3)*F*n/(4*S_y*b)"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Flecha**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\delta = \\frac{F L^{3}}{4 E b h^{3}} \\le \\frac{L}{r_{\\delta}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "h = \\sqrt[3]{\\frac{F L^{2} r_{\\delta}}{4 E b}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "2**(1/3)*F**(1/3)*L**(2/3)*r_delta**(1/3)/(2*E**(1/3)*b**(1/3))"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

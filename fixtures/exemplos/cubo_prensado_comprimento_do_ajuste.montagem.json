@@ -1,0 +1,72 @@
+{
+  "formato": "mecanica-toolkit/montagem/v1",
+  "dominio": "solidos",
+  "grafo": {
+    "nos": [
+      {
+        "id": "n1",
+        "tipo": "cubo_prensado",
+        "opcoes": {},
+        "x": 30,
+        "y": 30
+      },
+      {
+        "id": "n2",
+        "tipo": "resultado",
+        "opcoes": {},
+        "x": 232,
+        "y": 30
+      }
+    ],
+    "fios": [
+      {
+        "de": "n1",
+        "saida": "condicao",
+        "para": "n2",
+        "entrada": "condicoes"
+      }
+    ]
+  },
+  "valores": {
+    "T": 400000.0,
+    "d": 60.0,
+    "D_cubo": 110.0,
+    "S_y": 420.0,
+    "S_y_cubo": 300.0,
+    "E": 200000.0,
+    "n": 1.5,
+    "F_ac": 0.0,
+    "mu_aj": 0.12,
+    "E_cubo": 200000.0,
+    "nu_e": 0.3,
+    "nu_cubo": 0.3,
+    "K_s": 1.25,
+    "Rz_e": 0.004,
+    "Rz_cubo": 0.0063
+  },
+  "origens": {
+    "T": "Exemplo do modelo",
+    "d": "Exemplo do modelo",
+    "D_cubo": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "S_y_cubo": "Exemplo do modelo",
+    "E": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "F_ac": "Exemplo do modelo",
+    "mu_aj": "Padrão do programa",
+    "E_cubo": "Padrão do programa",
+    "nu_e": "Padrão do programa",
+    "nu_cubo": "Padrão do programa",
+    "K_s": "Padrão do programa",
+    "Rz_e": "Padrão do programa",
+    "Rz_cubo": "Padrão do programa"
+  },
+  "alvo": "L_aj",
+  "adotado": null,
+  "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+  ]
+}

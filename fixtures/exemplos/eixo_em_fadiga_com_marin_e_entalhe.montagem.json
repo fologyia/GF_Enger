@@ -1,0 +1,164 @@
+{
+  "formato": "mecanica-toolkit/montagem/v1",
+  "dominio": "solidos",
+  "grafo": {
+    "nos": [
+      {
+        "id": "n1",
+        "tipo": "circular",
+        "opcoes": {},
+        "x": 30,
+        "y": 30
+      },
+      {
+        "id": "n2",
+        "tipo": "flexao",
+        "opcoes": {},
+        "x": 232,
+        "y": 30
+      },
+      {
+        "id": "n3",
+        "tipo": "torcao",
+        "opcoes": {},
+        "x": 434,
+        "y": 30
+      },
+      {
+        "id": "n4",
+        "tipo": "goodman",
+        "opcoes": {
+          "esforcos": "Eixo girando: flexão alternada e torque constante"
+        },
+        "x": 636,
+        "y": 30
+      },
+      {
+        "id": "n5",
+        "tipo": "resultado",
+        "opcoes": {},
+        "x": 838,
+        "y": 30
+      },
+      {
+        "id": "m1",
+        "tipo": "material",
+        "opcoes": {},
+        "x": 30,
+        "y": 154
+      },
+      {
+        "id": "m2",
+        "tipo": "limite_fadiga",
+        "opcoes": {
+          "confiabilidade": "90 %"
+        },
+        "x": 232,
+        "y": 154
+      },
+      {
+        "id": "m3",
+        "tipo": "entalhe",
+        "opcoes": {
+          "entalhe": "Ressalto com raio de concordância"
+        },
+        "x": 232,
+        "y": 278
+      }
+    ],
+    "fios": [
+      {
+        "de": "n1",
+        "saida": "saida",
+        "para": "n2",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n2",
+        "saida": "saida",
+        "para": "n3",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n3",
+        "saida": "saida",
+        "para": "n4",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n4",
+        "saida": "condicao",
+        "para": "n5",
+        "entrada": "condicoes"
+      },
+      {
+        "de": "m1",
+        "saida": "saida",
+        "para": "n4",
+        "entrada": "material"
+      },
+      {
+        "de": "m1",
+        "saida": "saida",
+        "para": "m2",
+        "entrada": "material"
+      },
+      {
+        "de": "m1",
+        "saida": "saida",
+        "para": "m3",
+        "entrada": "material"
+      },
+      {
+        "de": "m2",
+        "saida": "se",
+        "para": "n4",
+        "entrada": "se"
+      },
+      {
+        "de": "m3",
+        "saida": "kf",
+        "para": "n4",
+        "entrada": "kf"
+      },
+      {
+        "de": "m3",
+        "saida": "kfs",
+        "para": "n4",
+        "entrada": "kfs"
+      }
+    ]
+  },
+  "valores": {
+    "M_x": 200000.0,
+    "T": 150000.0,
+    "S_y": 420.0,
+    "S_ut": 690.0,
+    "D_r": 60.0,
+    "r_e": 3.0,
+    "n": 2.0,
+    "k_d": 1.0,
+    "k_div": 1.0,
+    "k_e": 0.897
+  },
+  "origens": {
+    "M_x": "Exemplo do modelo",
+    "T": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "S_ut": "Exemplo do modelo",
+    "D_r": "Exemplo do modelo",
+    "r_e": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "k_d": "Padrão do programa",
+    "k_div": "Padrão do programa",
+    "k_e": "Tabela: confiabilidade de 90 %"
+  },
+  "alvo": "d",
+  "adotado": null,
+  "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+  ]
+}

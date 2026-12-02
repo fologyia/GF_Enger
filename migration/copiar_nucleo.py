@@ -1,0 +1,265 @@
+"""Copia o núcleo de cálculo do GBEnger (repositório ``fologyia/engenering``) para o Studio.
+
+O que é copiado é o **fecho de imports** dos arquivos de interface das páginas migradas: cada
+módulo de ``core/`` alcançável a partir delas, seguindo ``import``/``from ... import`` e os
+literais de ``importlib.import_module("core....")``. Os arquivos são copiados **sem nenhuma
+alteração**; os dados de que eles precisam (``data/*.json``, ``data/*.csv``) vão junto.
+
+O resultado fica registrado em ``migration/manifesto_nucleo.json`` (commit de origem, páginas de
+entrada, sha256 e linhas de cada arquivo, dependências externas). ``verificar_nucleo.py`` usa o
+manifesto para garantir que ninguém editou o motor copiado.
+
+Uso (da raiz do GF_Enger)::
+
+    python migration/copiar_nucleo.py --origem ../fologyia/engenering
+
+Para incorporar um módulo futuro, acrescente os arquivos de interface dele a ``ENTRADAS`` (ou use
+``--entrada``) e rode de novo: os arquivos já copiados são conferidos, os novos são acrescentados.
+"""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import fnmatch
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[1]
+DESTINO_PADRAO = RAIZ / "backend"
+MANIFESTO = RAIZ / "migration" / "manifesto_nucleo.json"
+
+# Arquivos de interface (Streamlit) das três páginas migradas. Eles NÃO são copiados: servem só de
+# ponto de partida para descobrir que módulos do núcleo cada página usa.
+ENTRADAS: dict[str, list[str]] = {
+    "montador_formulas": [
+        "app_pages/montador_formulas.py",
+        "components/montador_ui.py",
+        "components/montador_eixo_ui.py",
+        "components/prancheta_blocos_ui.py",
+        "components/repasse_do_montador.py",
+    ],
+    "analise_sobre_desenho": [
+        "app_pages/analise_sobre_desenho.py",
+        "components/analise_desenho_ui.py",
+    ],
+    "desenhar_secao": [
+        "app_pages/desenhar_secao.py",
+        "components/desenhar_secao_ui.py",
+        "components/esboco_ui.py",
+        "components/volta_da_secao.py",
+    ],
+    # Casos de aceite do programa original (inclui os 20 do Montador): não são usados pelas
+    # páginas, mas são a régua de regressão do motor copiado.
+    "casos_de_aceite": [
+        "core/montador_aceite.py",
+        "core/casos_de_aceite.py",
+    ],
+}
+
+_IMPORT_DINAMICO = re.compile(r"""import_module\(\s*["'](core(?:\.\w+)+)["']""")
+_ARQUIVO_DE_DADOS = re.compile(r"""["']([\w*\-]+\.(?:json|csv))["']""")
+
+
+def _sha256(caminho: Path) -> str:
+    return hashlib.sha256(caminho.read_bytes()).hexdigest()
+
+
+def _linhas(caminho: Path) -> int:
+    with caminho.open(encoding="utf-8") as f:
+        return sum(1 for _ in f)
+
+
+def _caminho_do_modulo(origem: Path, modulo: str) -> Path | None:
+    arquivo = origem / (modulo.replace(".", "/") + ".py")
+    if arquivo.exists():
+        return arquivo
+    pacote = origem / modulo.replace(".", "/") / "__init__.py"
+    return pacote if pacote.exists() else None
+
+
+def _imports(arquivo: Path) -> tuple[set[str], set[str]]:
+    """Módulos internos (core/components) e pacotes externos importados por um arquivo."""
+    texto = arquivo.read_text(encoding="utf-8")
+    arvore = ast.parse(texto)
+    internos: set[str] = set()
+    externos: set[str] = set()
+    for no in ast.walk(arvore):
+        if isinstance(no, ast.Import):
+            for nome in no.names:
+                topo = nome.name.split(".")[0]
+                if topo in ("core", "components"):
+                    internos.add(nome.name)
+                else:
+                    externos.add(topo)
+        elif isinstance(no, ast.ImportFrom) and no.module and no.level == 0:
+            topo = no.module.split(".")[0]
+            if topo in ("core", "components"):
+                internos.add(no.module)
+                for nome in no.names:
+                    internos.add(f"{no.module}.{nome.name}")
+            else:
+                externos.add(topo)
+    internos.update(_IMPORT_DINAMICO.findall(texto))
+    return internos, externos
+
+
+def fecho(origem: Path, entradas: list[str]) -> tuple[list[str], set[str]]:
+    """Módulos de ``core`` alcançáveis a partir dos arquivos de entrada e os pacotes externos."""
+    vistos: set[str] = set()
+    externos: set[str] = set()
+    pilha: list[Path] = [origem / e for e in entradas]
+    arquivos_vistos: set[Path] = set()
+    while pilha:
+        arquivo = pilha.pop()
+        if arquivo in arquivos_vistos or not arquivo.exists():
+            continue
+        arquivos_vistos.add(arquivo)
+        internos, ext = _imports(arquivo)
+        if arquivo.relative_to(origem).parts[0] == "core":
+            externos |= ext
+        for modulo in internos:
+            caminho = _caminho_do_modulo(origem, modulo)
+            if caminho is None:
+                continue
+            if modulo.startswith("core.") or modulo == "core":
+                if caminho.name != "__init__.py" or modulo == "core":
+                    vistos.add(modulo)
+            pilha.append(caminho)
+    modulos = sorted(m for m in vistos if m.startswith("core."))
+    return modulos, externos
+
+
+def _dados_usados(origem: Path, arquivos: list[Path]) -> list[Path]:
+    """Arquivos de ``data/`` citados (pelo nome ou por um padrão com ``*``) no núcleo copiado."""
+    padroes: set[str] = set()
+    for arquivo in arquivos:
+        padroes.update(_ARQUIVO_DE_DADOS.findall(arquivo.read_text(encoding="utf-8")))
+    pasta = origem / "data"
+    escolhidos = []
+    for candidato in sorted(pasta.iterdir()):
+        if not candidato.is_file() or "_usuario" in candidato.name:
+            continue  # catálogos do usuário são gerados em execução, nunca copiados
+        if any(fnmatch.fnmatch(candidato.name, p) for p in padroes):
+            escolhidos.append(candidato)
+    return escolhidos
+
+
+# Pastas da raiz do original que nunca são recurso do núcleo (código de interface, testes, docs).
+_PASTAS_QUE_NAO_SAO_RECURSO = {
+    ".git", ".github", ".claude", ".streamlit", "core", "components", "app_pages", "tests",
+    "docs", "scripts", "output", "data", "tmp",
+}
+
+
+def _recursos_usados(origem: Path, arquivos: list[Path]) -> list[Path]:
+    """Pastas da raiz (como ``macros_solidworks``) que o núcleo copiado cita pelo nome.
+
+    O núcleo lê esses arquivos em execução (as macros que o programa entrega para o SolidWorks,
+    por exemplo); sem eles a função que os serve quebraria.
+    """
+    textos = "\n".join(a.read_text(encoding="utf-8") for a in arquivos)
+    escolhidos: list[Path] = []
+    for pasta in sorted(p for p in origem.iterdir() if p.is_dir()):
+        if pasta.name in _PASTAS_QUE_NAO_SAO_RECURSO:
+            continue
+        if re.search(rf"""["']{re.escape(pasta.name)}["'/]""", textos):
+            escolhidos.extend(sorted(f for f in pasta.rglob("*") if f.is_file()))
+    return escolhidos
+
+
+def _commit(origem: Path) -> str:
+    try:
+        return subprocess.run(
+            ["git", "-C", str(origem), "rev-parse", "HEAD"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "desconhecido"
+
+
+def copiar(origem: Path, destino: Path, entradas: dict[str, list[str]]) -> dict:
+    todas = [e for lista in entradas.values() for e in lista]
+    faltando = [e for e in todas if not (origem / e).exists()]
+    if faltando:
+        raise SystemExit(f"Arquivos de entrada não encontrados na origem: {faltando}")
+
+    modulos, externos = fecho(origem, todas)
+    por_pagina = {pagina: fecho(origem, lista)[0] for pagina, lista in entradas.items()}
+    arquivos_core = [origem / "core" / "__init__.py"] + [
+        _caminho_do_modulo(origem, m) for m in modulos  # type: ignore[misc]
+    ]
+    dados = _dados_usados(origem, arquivos_core)
+    recursos = _recursos_usados(origem, arquivos_core)
+
+    registros = []
+    for arquivo in arquivos_core + dados + recursos:
+        relativo = arquivo.relative_to(origem)
+        alvo = destino / relativo
+        alvo.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(arquivo, alvo)
+        registros.append(
+            {
+                "arquivo": relativo.as_posix(),
+                "sha256": _sha256(arquivo),
+                "linhas": _linhas(arquivo) if arquivo.suffix in (".py", ".json", ".csv") else None,
+            }
+        )
+
+    padrao = set(sys.stdlib_module_names) | {"__future__"}
+    manifesto = {
+        "formato": "gbenger-studio/manifesto-nucleo/v1",
+        "origem": {
+            "repositorio": "fologyia/engenering",
+            "commit": _commit(origem),
+        },
+        "destino": destino.relative_to(RAIZ).as_posix(),
+        "entradas": entradas,
+        "modulos_por_pagina": {p: len(m) for p, m in por_pagina.items()},
+        "total_modulos": len(modulos),
+        "total_linhas_core": sum(r["linhas"] for r in registros if r["arquivo"].endswith(".py")),
+        "dependencias_externas": sorted(e for e in externos if e not in padrao),
+        "arquivos": registros,
+    }
+    MANIFESTO.write_text(
+        json.dumps(manifesto, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    return manifesto
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--origem", type=Path, required=True, help="clone do fologyia/engenering")
+    parser.add_argument("--destino", type=Path, default=DESTINO_PADRAO)
+    parser.add_argument(
+        "--entrada",
+        action="append",
+        default=[],
+        metavar="PAGINA=ARQUIVO",
+        help="acrescenta um arquivo de interface como entrada (pode repetir)",
+    )
+    args = parser.parse_args(argv)
+    entradas = {k: list(v) for k, v in ENTRADAS.items()}
+    for item in args.entrada:
+        pagina, _, arquivo = item.partition("=")
+        entradas.setdefault(pagina, []).append(arquivo)
+    manifesto = copiar(args.origem.resolve(), args.destino.resolve(), entradas)
+    print(
+        f"{manifesto['total_modulos']} módulos do núcleo "
+        f"({manifesto['total_linhas_core']} linhas) e "
+        f"{sum(1 for a in manifesto['arquivos'] if a['arquivo'].startswith('data/'))} "
+        f"arquivos de dados copiados do commit {manifesto['origem']['commit'][:7]}."
+    )
+    print("Dependências externas:", ", ".join(manifesto["dependencias_externas"]))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

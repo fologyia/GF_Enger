@@ -1,0 +1,863 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mf",
+ "modelo": "Chaveta: comprimento mínimo",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "chaveta",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "p1",
+      "tipo": "potencia",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "condicao",
+      "para": "n2",
+      "entrada": "condicoes"
+     },
+     {
+      "de": "p1",
+      "saida": "T",
+      "para": "n1",
+      "entrada": "T"
+     }
+    ]
+   },
+   "valores": {
+    "P": 15000000.0,
+    "n_rot": 1450.0,
+    "d": 40.0,
+    "S_y": 420.0,
+    "S_y_cubo": 250.0,
+    "n": 2.0,
+    "S_y_ch": 350.0,
+    "K_s": 1.25
+   },
+   "origens": {
+    "P": "Exemplo do modelo",
+    "n_rot": "Exemplo do modelo",
+    "d": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "S_y_cubo": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "S_y_ch": "Padrão do programa",
+    "K_s": "Padrão do programa"
+   },
+   "padroes": {},
+   "alvo": "L_ch",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "p1": [
+     "potencia",
+     1,
+     [
+      "P",
+      "n_rot"
+     ]
+    ],
+    "n1": [
+     "chaveta",
+     1,
+     [
+      "d",
+      "L_ch",
+      "S_y_ch",
+      "S_y_cubo",
+      "S_y",
+      "n",
+      "K_s"
+     ]
+    ],
+    "n2": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "P": "potencia",
+    "n_rot": "rotacao",
+    "d": "medida",
+    "L_ch": "medida",
+    "S_y_ch": "tensao",
+    "S_y_cubo": "tensao",
+    "S_y": "tensao",
+    "n": "puro",
+    "K_s": "puro"
+   },
+   "modelo_atual": "Chaveta: comprimento mínimo"
+  },
+  "sucesso": [
+   "**L_ch ≥ 28,46 mm**. Quem manda: Esmagamento no rasgo do cubo."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.\n- Chaveta paralela pela DIN 6892: força 2·K_s·T/d no raio do eixo, uniforme ao longo do comprimento útil. Com duas chavetas, só 1,5 conta, porque elas nunca dividem por igual.\n- Limites: S_y/n na pressão e 0,577·S_y/n no corte. Com carga que inverte, a chaveta bate no rasgo e o limite usual cai para cerca de metade.\n- O rasgo também enfraquece o eixo à fadiga: ponha o Entalhe com rasgo de chaveta na conta do eixo."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Cisalhamento da chaveta",
+     "Pede": "L_ch ≥ 17,1 mm",
+     "Atua": "31,25",
+     "Limite": "101",
+     "Uso (%)": 30.9,
+     "Manda": ""
+    },
+    {
+     "Condição": "Esmagamento no rasgo do eixo",
+     "Pede": "L_ch ≥ 17,88 mm",
+     "Atua": "75",
+     "Limite": "210",
+     "Uso (%)": 35.7,
+     "Manda": ""
+    },
+    {
+     "Condição": "Esmagamento no rasgo do cubo",
+     "Pede": "L_ch ≥ 28,46 mm",
+     "Atua": "125",
+     "Limite": "125",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    },
+    {
+     "Condição": "Esmagamento da chaveta",
+     "Pede": "L_ch ≥ 23,76 mm",
+     "Atua": "125",
+     "Limite": "175",
+     "Uso (%)": 71.4,
+     "Manda": ""
+    }
+   ],
+   [
+    {
+     "Letra": "n_rot: Rotação",
+     "Valor": "1450 rpm",
+     "L_ch com +10 %": "−5,3 %",
+     "L_ch com −10 %": "+6,4 %"
+    },
+    {
+     "Letra": "S_y,cubo: Escoamento do cubo",
+     "Valor": "250 MPa",
+     "L_ch com +10 %": "−5,3 %",
+     "L_ch com −10 %": "+6,4 %"
+    },
+    {
+     "Letra": "P: Potência",
+     "Valor": "15 kW",
+     "L_ch com +10 %": "+5,8 %",
+     "L_ch com −10 %": "−5,8 %"
+    },
+    {
+     "Letra": "n: Fator de segurança",
+     "Valor": "2",
+     "L_ch com +10 %": "+5,8 %",
+     "L_ch com −10 %": "−5,8 %"
+    },
+    {
+     "Letra": "K_s: Fator de serviço",
+     "Valor": "1,25",
+     "L_ch com +10 %": "+5,8 %",
+     "L_ch com −10 %": "−5,8 %"
+    },
+    {
+     "Letra": "d: Diâmetro",
+     "Valor": "40 mm",
+     "L_ch com +10 %": "−5,3 %",
+     "L_ch com −10 %": "−0,6 %"
+    }
+   ],
+   [
+    {
+     "Letra": "P",
+     "Grandeza": "Potência",
+     "Valor": "15 kW",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Potência e rotação"
+    },
+    {
+     "Letra": "n_rot",
+     "Grandeza": "Rotação",
+     "Valor": "1450 rpm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Potência e rotação"
+    },
+    {
+     "Letra": "d",
+     "Grandeza": "Diâmetro",
+     "Valor": "40 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Chaveta"
+    },
+    {
+     "Letra": "L_ch",
+     "Grandeza": "Comprimento da chaveta",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Chaveta"
+    },
+    {
+     "Letra": "S_y,ch",
+     "Grandeza": "Escoamento da chaveta",
+     "Valor": "350 MPa",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Chaveta"
+    },
+    {
+     "Letra": "S_y,cubo",
+     "Grandeza": "Escoamento do cubo",
+     "Valor": "250 MPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Chaveta"
+    },
+    {
+     "Letra": "S_y",
+     "Grandeza": "Limite de escoamento",
+     "Valor": "420 MPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Chaveta"
+    },
+    {
+     "Letra": "n",
+     "Grandeza": "Fator de segurança",
+     "Valor": "2",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Chaveta"
+    },
+    {
+     "Letra": "K_s",
+     "Grandeza": "Fator de serviço",
+     "Valor": "1,25",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Chaveta"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nL_{ch} = \\frac{60 K_{s} P n + \\pi S_{y cubo} d n_{rot} h_{ch} b_{ch} - \\pi S_{y cubo} d n_{rot} b_{ch} t_{1}}{\\pi S_{y cubo} d n_{rot} \\left(h_{ch} - t_{1}\\right)}\n$$",
+   "$$\n\\tau_{ch} = \\frac{60 K_{s} P}{\\pi d n_{rot} \\left(L_{ch} - b_{ch}\\right) b_{ch}} \\le \\frac{577 S_{y ch}}{1000 n}\n$$",
+   "$$\nL_{ch} = \\frac{60000 K_{s} P n + 577 \\pi S_{y ch} d n_{rot} b_{ch}^{\\mathtt{\\text{2}}}}{577 \\pi S_{y ch} d n_{rot} b_{ch}}\n$$",
+   "$$\np_{eixo} = \\frac{60 K_{s} P}{\\pi d n_{rot} \\left(L_{ch} - b_{ch}\\right) t_{1}} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\nL_{ch} = \\frac{60 K_{s} P n + \\pi S_{y} d n_{rot} b_{ch} t_{1}}{\\pi S_{y} d n_{rot} t_{1}}\n$$",
+   "$$\np_{cubo} = \\frac{60 K_{s} P}{\\pi d n_{rot} \\left(L_{ch} - b_{ch}\\right) \\left(h_{ch} - t_{1}\\right)} \\le \\frac{S_{y cubo}}{n}\n$$",
+   "$$\nL_{ch} = \\frac{60 K_{s} P n + \\pi S_{y cubo} d n_{rot} h_{ch} b_{ch} - \\pi S_{y cubo} d n_{rot} b_{ch} t_{1}}{\\pi S_{y cubo} d n_{rot} \\left(h_{ch} - t_{1}\\right)}\n$$",
+   "$$\np_{ch} = \\frac{60 K_{s} P}{\\pi d n_{rot} \\left(L_{ch} - b_{ch}\\right) \\left(h_{ch} - t_{1}\\right)} \\le \\frac{S_{y ch}}{n}\n$$",
+   "$$\nL_{ch} = \\frac{60 K_{s} P n + \\pi S_{y ch} d n_{rot} h_{ch} b_{ch} - \\pi S_{y ch} d n_{rot} b_{ch} t_{1}}{\\pi S_{y ch} d n_{rot} \\left(h_{ch} - t_{1}\\right)}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">L_ch ≥ 28,46 mm</div><div class=\"mi-sub\">Quem manda: Esmagamento no rasgo do cubo.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "L_ch",
+  "falha": "",
+  "assinatura": "b124ae9a8f8638a625925e34bb33446030d4849f6512d22ab1daa1ada7b999b0",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "solidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "chaveta",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "p1",
+      "tipo": "potencia",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "condicao",
+      "para": "n2",
+      "entrada": "condicoes"
+     },
+     {
+      "de": "p1",
+      "saida": "T",
+      "para": "n1",
+      "entrada": "T"
+     }
+    ]
+   },
+   "valores": {
+    "P": 15000000.0,
+    "n_rot": 1450.0,
+    "d": 40.0,
+    "S_y": 420.0,
+    "S_y_cubo": 250.0,
+    "n": 2.0,
+    "S_y_ch": 350.0,
+    "K_s": 1.25
+   },
+   "origens": {
+    "P": "Exemplo do modelo",
+    "n_rot": "Exemplo do modelo",
+    "d": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "S_y_cubo": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "S_y_ch": "Padrão do programa",
+    "K_s": "Padrão do programa"
+   },
+   "alvo": "L_ch",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "d = 40 mm",
+      "d"
+     ],
+     [
+      "L_ch = ?",
+      "L_ch"
+     ],
+     [
+      "S_y,ch = 350 MPa",
+      "S_y_ch"
+     ],
+     [
+      "S_y,cubo = 250 MPa",
+      "S_y_cubo"
+     ],
+     [
+      "S_y = 420 MPa",
+      "S_y"
+     ],
+     [
+      "n = 2",
+      "n"
+     ],
+     [
+      "K_s = 1,25",
+      "K_s"
+     ]
+    ],
+    "b": "L_ch ≥ 28,46 mm"
+   },
+   "p1": {
+    "a": "P = 15 kW · n_rot = 1450 rpm",
+    "p": [
+     [
+      "P = 15 kW",
+      "P"
+     ],
+     [
+      "n_rot = 1450 rpm",
+      "n_rot"
+     ]
+    ]
+   },
+   "n2": {
+    "a": "Esmagamento no rasgo do cubo manda",
+    "b": "L_ch ≥ 28,46 mm"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "n2": "ok",
+   "p1": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "4 condições · valor padrão em S_y,ch, K_s · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n1",
+   "p1"
+  ],
+  "campos": {
+   "P": {
+    "t": "P",
+    "n": "Potência",
+    "v": 15.0,
+    "u": "kW",
+    "alvo": false,
+    "copia": ""
+   },
+   "n_rot": {
+    "t": "n_rot",
+    "n": "Rotação",
+    "v": 1450.0,
+    "u": "rpm",
+    "alvo": false,
+    "copia": ""
+   },
+   "d": {
+    "t": "d",
+    "n": "Diâmetro",
+    "v": 40.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "L_ch": {
+    "t": "L_ch",
+    "n": "Comprimento da chaveta",
+    "v": null,
+    "u": "mm",
+    "alvo": true,
+    "copia": ""
+   },
+   "S_y_ch": {
+    "t": "S_y,ch",
+    "n": "Escoamento da chaveta",
+    "v": 350.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "S_y_cubo": {
+    "t": "S_y,cubo",
+    "n": "Escoamento do cubo",
+    "v": 250.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "S_y": {
+    "t": "S_y",
+    "n": "Limite de escoamento",
+    "v": 420.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "n": {
+    "t": "n",
+    "n": "Fator de segurança",
+    "v": 2.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "K_s": {
+    "t": "K_s",
+    "n": "Fator de serviço",
+    "v": 1.25,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "P",
+   "n_rot",
+   "d",
+   "L_ch",
+   "S_y_ch",
+   "S_y_cubo",
+   "S_y",
+   "n",
+   "K_s"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.",
+   "Chaveta paralela pela DIN 6892: força 2·K_s·T/d no raio do eixo, uniforme ao longo do comprimento útil. Com duas chavetas, só 1,5 conta, porque elas nunca dividem por igual.",
+   "Limites: S_y/n na pressão e 0,577·S_y/n no corte. Com carga que inverte, a chaveta bate no rasgo e o limite usual cai para cerca de metade.",
+   "O rasgo também enfraquece o eixo à fadiga: ponha o Entalhe com rasgo de chaveta na conta do eixo."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">L_ch ≥ 28,46 mm</div><div class=\"mi-sub\">Quem manda: Esmagamento no rasgo do cubo.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "P",
+       "Grandeza": "Potência",
+       "Valor": "15 kW",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Potência e rotação"
+      },
+      {
+       "Letra": "n_rot",
+       "Grandeza": "Rotação",
+       "Valor": "1450 rpm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Potência e rotação"
+      },
+      {
+       "Letra": "d",
+       "Grandeza": "Diâmetro",
+       "Valor": "40 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Chaveta"
+      },
+      {
+       "Letra": "L_ch",
+       "Grandeza": "Comprimento da chaveta",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Chaveta"
+      },
+      {
+       "Letra": "S_y,ch",
+       "Grandeza": "Escoamento da chaveta",
+       "Valor": "350 MPa",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Chaveta"
+      },
+      {
+       "Letra": "S_y,cubo",
+       "Grandeza": "Escoamento do cubo",
+       "Valor": "250 MPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Chaveta"
+      },
+      {
+       "Letra": "S_y",
+       "Grandeza": "Limite de escoamento",
+       "Valor": "420 MPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Chaveta"
+      },
+      {
+       "Letra": "n",
+       "Grandeza": "Fator de segurança",
+       "Valor": "2",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Chaveta"
+      },
+      {
+       "Letra": "K_s",
+       "Grandeza": "Fator de serviço",
+       "Valor": "1,25",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Chaveta"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Esmagamento no rasgo do cubo é quem decide: nessa medida ela chega ao limite. A seguinte é Esmagamento da chaveta, com 71,43 % do limite. Para mudar a resposta, é em Esmagamento no rasgo do cubo que se mexe.",
+  "texto_da_resposta": "L_ch ≥ 28,46 mm",
+  "resposta": {
+   "valor": 28.464304457782276,
+   "sentido": "mínimo",
+   "manda": "Esmagamento no rasgo do cubo",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Cisalhamento da chaveta",
+     "esquerda": 31.25,
+     "direita": 100.975,
+     "uso": 0.3094825451844516
+    },
+    {
+     "nome": "Esmagamento no rasgo do eixo",
+     "esquerda": 75.0,
+     "direita": 210.0,
+     "uso": 0.35714285714285715
+    },
+    {
+     "nome": "Esmagamento no rasgo do cubo",
+     "esquerda": 125.0,
+     "direita": 125.0,
+     "uso": 1.0
+    },
+    {
+     "nome": "Esmagamento da chaveta",
+     "esquerda": 125.0,
+     "direita": 175.0,
+     "uso": 0.7142857142857143
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Cisalhamento da chaveta",
+       "Pede": "L_ch ≥ 17,1 mm",
+       "Atua": "31,25",
+       "Limite": "101",
+       "Uso (%)": 30.9,
+       "Manda": ""
+      },
+      {
+       "Condição": "Esmagamento no rasgo do eixo",
+       "Pede": "L_ch ≥ 17,88 mm",
+       "Atua": "75",
+       "Limite": "210",
+       "Uso (%)": 35.7,
+       "Manda": ""
+      },
+      {
+       "Condição": "Esmagamento no rasgo do cubo",
+       "Pede": "L_ch ≥ 28,46 mm",
+       "Atua": "125",
+       "Limite": "125",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      },
+      {
+       "Condição": "Esmagamento da chaveta",
+       "Pede": "L_ch ≥ 23,76 mm",
+       "Atua": "125",
+       "Limite": "175",
+       "Uso (%)": 71.4,
+       "Manda": ""
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está na base: forças em N, medidas em mm, tensões em MPa."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**L_ch ≥ 28,46 mm**. Quem manda: Esmagamento no rasgo do cubo."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "L_{ch} = \\frac{60 K_{s} P n + \\pi S_{y cubo} d n_{rot} h_{ch} b_{ch} - \\pi S_{y cubo} d n_{rot} b_{ch} t_{1}}{\\pi S_{y cubo} d n_{rot} \\left(h_{ch} - t_{1}\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Cisalhamento da chaveta**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\tau_{ch} = \\frac{60 K_{s} P}{\\pi d n_{rot} \\left(L_{ch} - b_{ch}\\right) b_{ch}} \\le \\frac{577 S_{y ch}}{1000 n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "L_{ch} = \\frac{60000 K_{s} P n + 577 \\pi S_{y ch} d n_{rot} b_{ch}^{\\mathtt{\\text{2}}}}{577 \\pi S_{y ch} d n_{rot} b_{ch}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "(60000*K_s*P*n + 577*pi*S_y_ch*d*n_rot*LarguraDaChaveta(d)**2)/(577*pi*S_y_ch*d*n_rot*LarguraDaChaveta(d))"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Esmagamento no rasgo do eixo**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "p_{eixo} = \\frac{60 K_{s} P}{\\pi d n_{rot} \\left(L_{ch} - b_{ch}\\right) t_{1}} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "L_{ch} = \\frac{60 K_{s} P n + \\pi S_{y} d n_{rot} b_{ch} t_{1}}{\\pi S_{y} d n_{rot} t_{1}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "(60*K_s*P*n + pi*S_y*d*n_rot*LarguraDaChaveta(d)*RasgoDaChaveta(d))/(pi*S_y*d*n_rot*RasgoDaChaveta(d))"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Esmagamento no rasgo do cubo**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "p_{cubo} = \\frac{60 K_{s} P}{\\pi d n_{rot} \\left(L_{ch} - b_{ch}\\right) \\left(h_{ch} - t_{1}\\right)} \\le \\frac{S_{y cubo}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "L_{ch} = \\frac{60 K_{s} P n + \\pi S_{y cubo} d n_{rot} h_{ch} b_{ch} - \\pi S_{y cubo} d n_{rot} b_{ch} t_{1}}{\\pi S_{y cubo} d n_{rot} \\left(h_{ch} - t_{1}\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "(60*K_s*P*n + pi*S_y_cubo*d*n_rot*AlturaDaChaveta(d)*LarguraDaChaveta(d) - pi*S_y_cubo*d*n_rot*LarguraDaChaveta(d)*RasgoDaChaveta(d))/(pi*S_y_cubo*d*n_rot*(AlturaDaChaveta(d) - RasgoDaChaveta(d)))"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Esmagamento da chaveta**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "p_{ch} = \\frac{60 K_{s} P}{\\pi d n_{rot} \\left(L_{ch} - b_{ch}\\right) \\left(h_{ch} - t_{1}\\right)} \\le \\frac{S_{y ch}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "L_{ch} = \\frac{60 K_{s} P n + \\pi S_{y ch} d n_{rot} h_{ch} b_{ch} - \\pi S_{y ch} d n_{rot} b_{ch} t_{1}}{\\pi S_{y ch} d n_{rot} \\left(h_{ch} - t_{1}\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "(60*K_s*P*n + pi*S_y_ch*d*n_rot*AlturaDaChaveta(d)*LarguraDaChaveta(d) - pi*S_y_ch*d*n_rot*LarguraDaChaveta(d)*RasgoDaChaveta(d))/(pi*S_y_ch*d*n_rot*(AlturaDaChaveta(d) - RasgoDaChaveta(d)))"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

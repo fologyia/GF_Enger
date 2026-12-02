@@ -1,0 +1,947 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mf",
+ "modelo": "Polia em balanço",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "circular",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "flexao",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "torcao",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "n4",
+      "tipo": "von_mises",
+      "opcoes": {},
+      "x": 838,
+      "y": 30
+     },
+     {
+      "id": "n5",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 1040,
+      "y": 30
+     },
+     {
+      "id": "p1",
+      "tipo": "polia",
+      "opcoes": {},
+      "x": 30,
+      "y": 154
+     },
+     {
+      "id": "v1",
+      "tipo": "biapoiada_balanco",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "saida",
+      "para": "n3",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n3",
+      "saida": "saida",
+      "para": "n4",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n4",
+      "saida": "condicao",
+      "para": "n5",
+      "entrada": "condicoes"
+     },
+     {
+      "de": "p1",
+      "saida": "F",
+      "para": "v1",
+      "entrada": "F"
+     },
+     {
+      "de": "v1",
+      "saida": "M",
+      "para": "n2",
+      "entrada": "valor"
+     },
+     {
+      "de": "p1",
+      "saida": "T",
+      "para": "n3",
+      "entrada": "valor"
+     }
+    ]
+   },
+   "valores": {
+    "P": 7500000.0,
+    "n_rot": 1750.0,
+    "d_pol": 120.0,
+    "c_b": 80.0,
+    "L": 250.0,
+    "S_y": 420.0,
+    "n": 2.0,
+    "mu_c": 0.3,
+    "theta_c": 3.141592653589793
+   },
+   "origens": {
+    "P": "Exemplo do modelo",
+    "n_rot": "Exemplo do modelo",
+    "d_pol": "Exemplo do modelo",
+    "c_b": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "mu_c": "Padrão do programa",
+    "theta_c": "Padrão do programa"
+   },
+   "padroes": {},
+   "alvo": "d",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "circular",
+     1,
+     [
+      "d"
+     ]
+    ],
+    "p1": [
+     "polia",
+     1,
+     [
+      "P",
+      "n_rot",
+      "d_pol",
+      "mu_c",
+      "theta_c"
+     ]
+    ],
+    "v1": [
+     "biapoiada_balanco",
+     1,
+     [
+      "c_b",
+      "L"
+     ]
+    ],
+    "n2": [
+     "flexao",
+     1,
+     []
+    ],
+    "n3": [
+     "torcao",
+     1,
+     []
+    ],
+    "n4": [
+     "von_mises",
+     1,
+     [
+      "S_y",
+      "n"
+     ]
+    ],
+    "n5": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "d": "medida",
+    "P": "potencia",
+    "n_rot": "rotacao",
+    "d_pol": "medida",
+    "mu_c": "puro",
+    "theta_c": "angulo",
+    "c_b": "comprimento",
+    "S_y": "tensao",
+    "n": "puro"
+   },
+   "modelo_atual": "Polia em balanço"
+  },
+  "sucesso": [
+   "**d ≥ 15,07 mm**. Quem manda: von Mises na fibra externa."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.\n- Correia no limite do deslizamento pela equação de Euler: F₁/F₂ = e^(μ·θ), com o canal em V dividindo por sen 19°. A carga no eixo junta F₁ e F₂, sem a parcela centrífuga, que a correia equilibra sozinha.\n- A correia montada com mais aperto que o mínimo carrega mais o eixo: a pré-tensão instalada precisa ser pelo menos (F₁ + F₂)/2, e o eixo sente o que foi instalado."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "von Mises na fibra externa",
+     "Pede": "d ≥ 15,07 mm",
+     "Atua": "210",
+     "Limite": "210",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    },
+    {
+     "Condição": "von Mises na linha neutra",
+     "Pede": "d ≥ 11,98 mm",
+     "Atua": "105,6",
+     "Limite": "210",
+     "Uso (%)": 50.3,
+     "Manda": ""
+    }
+   ],
+   [
+    {
+     "Letra": "n_rot: Rotação",
+     "Valor": "1750 rpm",
+     "d com +10 %": "−3,1 %",
+     "d com −10 %": "+3,6 %"
+    },
+    {
+     "Letra": "S_y: Limite de escoamento",
+     "Valor": "420 MPa",
+     "d com +10 %": "−3,1 %",
+     "d com −10 %": "+3,6 %"
+    },
+    {
+     "Letra": "n: Fator de segurança",
+     "Valor": "2",
+     "d com +10 %": "+3,2 %",
+     "d com −10 %": "−3,5 %"
+    },
+    {
+     "Letra": "P: Potência",
+     "Valor": "7,5 kW",
+     "d com +10 %": "+3,2 %",
+     "d com −10 %": "−3,5 %"
+    },
+    {
+     "Letra": "d_pol: Diâmetro da polia",
+     "Valor": "120 mm",
+     "d com +10 %": "−2,3 %",
+     "d com −10 %": "+2,7 %"
+    },
+    {
+     "Letra": "c_b: Balanço da carga",
+     "Valor": "0,08 m",
+     "d com +10 %": "+2,5 %",
+     "d com −10 %": "−2,5 %"
+    },
+    {
+     "Letra": "μ_c: Atrito da correia",
+     "Valor": "0,3",
+     "d com +10 %": "−0,7 %",
+     "d com −10 %": "+0,9 %"
+    },
+    {
+     "Letra": "θ_c: Abraçamento na polia menor",
+     "Valor": "180 °",
+     "d com +10 %": "−0,7 %",
+     "d com −10 %": "+0,9 %"
+    }
+   ],
+   [
+    {
+     "Letra": "d",
+     "Grandeza": "Diâmetro",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Circular maciça"
+    },
+    {
+     "Letra": "P",
+     "Grandeza": "Potência",
+     "Valor": "7,5 kW",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Polia e correia"
+    },
+    {
+     "Letra": "n_rot",
+     "Grandeza": "Rotação",
+     "Valor": "1750 rpm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Polia e correia"
+    },
+    {
+     "Letra": "d_pol",
+     "Grandeza": "Diâmetro da polia",
+     "Valor": "120 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Polia e correia"
+    },
+    {
+     "Letra": "μ_c",
+     "Grandeza": "Atrito da correia",
+     "Valor": "0,3",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Polia e correia"
+    },
+    {
+     "Letra": "θ_c",
+     "Grandeza": "Abraçamento na polia menor",
+     "Valor": "180 °",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Polia e correia"
+    },
+    {
+     "Letra": "c_b",
+     "Grandeza": "Balanço da carga",
+     "Valor": "0,08 m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Biapoiada com balanço"
+    },
+    {
+     "Letra": "S_y",
+     "Grandeza": "Limite de escoamento",
+     "Valor": "420 MPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "von Mises"
+    },
+    {
+     "Letra": "n",
+     "Grandeza": "Fator de segurança",
+     "Valor": "2",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "von Mises"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nd = \\sqrt[3]{\\frac{480 P n \\sqrt{- \\frac{- 16 c_{b}^{2} e^{\\frac{2 \\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} + 32 c_{b}^{2} e^{\\frac{\\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} \\cos{\\left(\\theta_{c} \\right)} - 16 c_{b}^{2} - 3 d_{pol}^{2} e^{\\frac{2 \\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} + 6 d_{pol}^{2} e^{\\frac{\\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} - 3 d_{pol}^{2}}{e^{\\frac{2 \\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} - 2 e^{\\frac{\\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} + 1}}}{\\pi^{2} S_{y} d_{pol} n_{rot}}}\n$$",
+   "$$\n\\sigma_{x} = \\frac{1920 P c_{b} \\sqrt{\\frac{e^{\\frac{2 \\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} - 2 e^{\\frac{\\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} \\cos{\\left(\\theta_{c} \\right)} + 1}{\\left(1 - e^{\\frac{\\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}}\\right)^{2}}}}{\\pi^{2} d^{3} d_{pol} n_{rot}}\n$$",
+   "$$\n\\tau = \\frac{480 P}{\\pi^{2} d^{3} n_{rot}}\n$$",
+   "$$\n\\sigma_{eq} = \\frac{480 P \\sqrt{\\frac{16 c_{b}^{2} \\left(e^{\\frac{2 \\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} - 2 e^{\\frac{\\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} \\cos{\\left(\\theta_{c} \\right)} + 1\\right) + 3 d_{pol}^{2} \\left(1 - e^{\\frac{\\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}}\\right)^{2}}{\\left(1 - e^{\\frac{\\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}}\\right)^{2}}}}{\\pi^{2} d^{3} d_{pol} n_{rot}} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\nd = \\sqrt[3]{\\frac{480 P n \\sqrt{- \\frac{- 16 c_{b}^{2} e^{\\frac{2 \\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} + 32 c_{b}^{2} e^{\\frac{\\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} \\cos{\\left(\\theta_{c} \\right)} - 16 c_{b}^{2} - 3 d_{pol}^{2} e^{\\frac{2 \\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} + 6 d_{pol}^{2} e^{\\frac{\\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} - 3 d_{pol}^{2}}{e^{\\frac{2 \\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} - 2 e^{\\frac{\\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} + 1}}}{\\pi^{2} S_{y} d_{pol} n_{rot}}}\n$$",
+   "$$\n\\tau = \\frac{480 P}{\\pi^{2} d^{3} n_{rot}}\n$$",
+   "$$\n\\sigma_{eq} = \\frac{480 \\sqrt{3} P}{\\pi^{2} d^{3} n_{rot}} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\nd = \\sqrt[3]{\\frac{480 \\sqrt{3} P n}{\\pi^{2} S_{y} n_{rot}}}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">d ≥ 15,07 mm</div><div class=\"mi-sub\">Quem manda: von Mises na fibra externa.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "d",
+  "falha": "",
+  "assinatura": "8999b9ad51ee88e9dbb37aede479e42b2e752f7cfce29b3b9f3becf5dea8aefc",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "solidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "circular",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "flexao",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "torcao",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "n4",
+      "tipo": "von_mises",
+      "opcoes": {},
+      "x": 838,
+      "y": 30
+     },
+     {
+      "id": "n5",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 1040,
+      "y": 30
+     },
+     {
+      "id": "p1",
+      "tipo": "polia",
+      "opcoes": {},
+      "x": 30,
+      "y": 154
+     },
+     {
+      "id": "v1",
+      "tipo": "biapoiada_balanco",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "saida",
+      "para": "n3",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n3",
+      "saida": "saida",
+      "para": "n4",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n4",
+      "saida": "condicao",
+      "para": "n5",
+      "entrada": "condicoes"
+     },
+     {
+      "de": "p1",
+      "saida": "F",
+      "para": "v1",
+      "entrada": "F"
+     },
+     {
+      "de": "v1",
+      "saida": "M",
+      "para": "n2",
+      "entrada": "valor"
+     },
+     {
+      "de": "p1",
+      "saida": "T",
+      "para": "n3",
+      "entrada": "valor"
+     }
+    ]
+   },
+   "valores": {
+    "P": 7500000.0,
+    "n_rot": 1750.0,
+    "d_pol": 120.0,
+    "c_b": 80.0,
+    "L": 250.0,
+    "S_y": 420.0,
+    "n": 2.0,
+    "mu_c": 0.3,
+    "theta_c": 3.141592653589793
+   },
+   "origens": {
+    "P": "Exemplo do modelo",
+    "n_rot": "Exemplo do modelo",
+    "d_pol": "Exemplo do modelo",
+    "c_b": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "mu_c": "Padrão do programa",
+    "theta_c": "Padrão do programa"
+   },
+   "alvo": "d",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "d = ?",
+    "p": [
+     [
+      "d = ?",
+      "d"
+     ]
+    ]
+   },
+   "n2": {
+    "a": "σ = M_x·c/I",
+    "p": [
+     [
+      "σ = M_x·c/I",
+      ""
+     ]
+    ]
+   },
+   "n4": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "S_y = 420 MPa",
+      "S_y"
+     ],
+     [
+      "n = 2",
+      "n"
+     ]
+    ],
+    "b": "d ≥ 15,07 mm"
+   },
+   "p1": {
+    "a": "P = 7,5 kW · n_rot = 1750 rpm · d_pol = 120 mm · μ_c = 0,3 · θ_c = 180 °",
+    "p": [
+     [
+      "P = 7,5 kW",
+      "P"
+     ],
+     [
+      "n_rot = 1750 rpm",
+      "n_rot"
+     ],
+     [
+      "d_pol = 120 mm",
+      "d_pol"
+     ],
+     [
+      "μ_c = 0,3",
+      "mu_c"
+     ],
+     [
+      "θ_c = 180 °",
+      "theta_c"
+     ]
+    ],
+    "b": "F = 0,762 kN"
+   },
+   "v1": {
+    "a": "c_b = 0,08 m",
+    "p": [
+     [
+      "c_b = 0,08 m",
+      "c_b"
+     ]
+    ]
+   },
+   "n5": {
+    "a": "von Mises na fibra externa manda",
+    "b": "d ≥ 15,07 mm"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "n2": "ok",
+   "n3": "ok",
+   "n4": "ok",
+   "n5": "ok",
+   "p1": "ok",
+   "v1": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "2 condições · valor padrão em μ_c, θ_c · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n1",
+   "n2",
+   "n3",
+   "n4",
+   "p1",
+   "v1"
+  ],
+  "campos": {
+   "d": {
+    "t": "d",
+    "n": "Diâmetro",
+    "v": null,
+    "u": "mm",
+    "alvo": true,
+    "copia": ""
+   },
+   "P": {
+    "t": "P",
+    "n": "Potência",
+    "v": 7.5,
+    "u": "kW",
+    "alvo": false,
+    "copia": ""
+   },
+   "n_rot": {
+    "t": "n_rot",
+    "n": "Rotação",
+    "v": 1750.0,
+    "u": "rpm",
+    "alvo": false,
+    "copia": ""
+   },
+   "d_pol": {
+    "t": "d_pol",
+    "n": "Diâmetro da polia",
+    "v": 120.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "mu_c": {
+    "t": "μ_c",
+    "n": "Atrito da correia",
+    "v": 0.3,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "theta_c": {
+    "t": "θ_c",
+    "n": "Abraçamento na polia menor",
+    "v": 180.0,
+    "u": "°",
+    "alvo": false,
+    "copia": ""
+   },
+   "c_b": {
+    "t": "c_b",
+    "n": "Balanço da carga",
+    "v": 0.08,
+    "u": "m",
+    "alvo": false,
+    "copia": ""
+   },
+   "S_y": {
+    "t": "S_y",
+    "n": "Limite de escoamento",
+    "v": 420.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "n": {
+    "t": "n",
+    "n": "Fator de segurança",
+    "v": 2.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "d",
+   "P",
+   "n_rot",
+   "d_pol",
+   "mu_c",
+   "theta_c",
+   "c_b",
+   "S_y",
+   "n"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.",
+   "Correia no limite do deslizamento pela equação de Euler: F₁/F₂ = e^(μ·θ), com o canal em V dividindo por sen 19°. A carga no eixo junta F₁ e F₂, sem a parcela centrífuga, que a correia equilibra sozinha.",
+   "A correia montada com mais aperto que o mínimo carrega mais o eixo: a pré-tensão instalada precisa ser pelo menos (F₁ + F₂)/2, e o eixo sente o que foi instalado."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">d ≥ 15,07 mm</div><div class=\"mi-sub\">Quem manda: von Mises na fibra externa.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "d",
+       "Grandeza": "Diâmetro",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Circular maciça"
+      },
+      {
+       "Letra": "P",
+       "Grandeza": "Potência",
+       "Valor": "7,5 kW",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Polia e correia"
+      },
+      {
+       "Letra": "n_rot",
+       "Grandeza": "Rotação",
+       "Valor": "1750 rpm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Polia e correia"
+      },
+      {
+       "Letra": "d_pol",
+       "Grandeza": "Diâmetro da polia",
+       "Valor": "120 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Polia e correia"
+      },
+      {
+       "Letra": "μ_c",
+       "Grandeza": "Atrito da correia",
+       "Valor": "0,3",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Polia e correia"
+      },
+      {
+       "Letra": "θ_c",
+       "Grandeza": "Abraçamento na polia menor",
+       "Valor": "180 °",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Polia e correia"
+      },
+      {
+       "Letra": "c_b",
+       "Grandeza": "Balanço da carga",
+       "Valor": "0,08 m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Biapoiada com balanço"
+      },
+      {
+       "Letra": "S_y",
+       "Grandeza": "Limite de escoamento",
+       "Valor": "420 MPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "von Mises"
+      },
+      {
+       "Letra": "n",
+       "Grandeza": "Fator de segurança",
+       "Valor": "2",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "von Mises"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "von Mises na fibra externa é quem decide: nessa medida ela chega ao limite. A seguinte é von Mises na linha neutra, com 50,26 % do limite. Para mudar a resposta, é em von Mises na fibra externa que se mexe.",
+  "texto_da_resposta": "d ≥ 15,07 mm",
+  "resposta": {
+   "valor": 15.066547692226445,
+   "sentido": "mínimo",
+   "manda": "von Mises na fibra externa",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "von Mises na fibra externa",
+     "esquerda": 209.99999999999997,
+     "direita": 210.0,
+     "uso": 0.9999999999999999
+    },
+    {
+     "nome": "von Mises na linha neutra",
+     "esquerda": 105.5562813635438,
+     "direita": 210.0,
+     "uso": 0.5026489588740181
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "von Mises na fibra externa",
+       "Pede": "d ≥ 15,07 mm",
+       "Atua": "210",
+       "Limite": "210",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      },
+      {
+       "Condição": "von Mises na linha neutra",
+       "Pede": "d ≥ 11,98 mm",
+       "Atua": "105,6",
+       "Limite": "210",
+       "Uso (%)": 50.3,
+       "Manda": ""
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está na base: forças em N, medidas em mm, tensões em MPa."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**d ≥ 15,07 mm**. Quem manda: von Mises na fibra externa."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d = \\sqrt[3]{\\frac{480 P n \\sqrt{- \\frac{- 16 c_{b}^{2} e^{\\frac{2 \\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} + 32 c_{b}^{2} e^{\\frac{\\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} \\cos{\\left(\\theta_{c} \\right)} - 16 c_{b}^{2} - 3 d_{pol}^{2} e^{\\frac{2 \\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} + 6 d_{pol}^{2} e^{\\frac{\\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} - 3 d_{pol}^{2}}{e^{\\frac{2 \\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} - 2 e^{\\frac{\\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} + 1}}}{\\pi^{2} S_{y} d_{pol} n_{rot}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**von Mises na fibra externa**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{x} = \\frac{1920 P c_{b} \\sqrt{\\frac{e^{\\frac{2 \\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} - 2 e^{\\frac{\\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} \\cos{\\left(\\theta_{c} \\right)} + 1}{\\left(1 - e^{\\frac{\\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}}\\right)^{2}}}}{\\pi^{2} d^{3} d_{pol} n_{rot}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\tau = \\frac{480 P}{\\pi^{2} d^{3} n_{rot}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{eq} = \\frac{480 P \\sqrt{\\frac{16 c_{b}^{2} \\left(e^{\\frac{2 \\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} - 2 e^{\\frac{\\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} \\cos{\\left(\\theta_{c} \\right)} + 1\\right) + 3 d_{pol}^{2} \\left(1 - e^{\\frac{\\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}}\\right)^{2}}{\\left(1 - e^{\\frac{\\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}}\\right)^{2}}}}{\\pi^{2} d^{3} d_{pol} n_{rot}} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d = \\sqrt[3]{\\frac{480 P n \\sqrt{- \\frac{- 16 c_{b}^{2} e^{\\frac{2 \\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} + 32 c_{b}^{2} e^{\\frac{\\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} \\cos{\\left(\\theta_{c} \\right)} - 16 c_{b}^{2} - 3 d_{pol}^{2} e^{\\frac{2 \\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} + 6 d_{pol}^{2} e^{\\frac{\\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} - 3 d_{pol}^{2}}{e^{\\frac{2 \\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} - 2 e^{\\frac{\\mu_{c} \\theta_{c}}{\\sin{\\left(\\frac{19 \\pi}{180} \\right)}}} + 1}}}{\\pi^{2} S_{y} d_{pol} n_{rot}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "2*60**(1/3)*P**(1/3)*n**(1/3)*(-(-16*c_b**2*exp(2*mu_c*theta_c/sin(19*pi/180)) + 32*c_b**2*exp(mu_c*theta_c/sin(19*pi/180))*cos(theta_c) - 16*c_b**2 - 3*d_pol**2*exp(2*mu_c*theta_c/sin(19*pi/180)) + 6*d_pol**2*exp(mu_c*theta_c/sin(19*pi/180)) - 3*d_pol**2)/(exp(2*mu_c*theta_c/sin(19*pi/180)) - 2*exp(mu_c*theta_c/sin(19*pi/180)) + 1))**(1/6)/(pi**(2/3)*S_y**(1/3)*d_pol**(1/3)*n_rot**(1/3))"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**von Mises na linha neutra**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\tau = \\frac{480 P}{\\pi^{2} d^{3} n_{rot}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{eq} = \\frac{480 \\sqrt{3} P}{\\pi^{2} d^{3} n_{rot}} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "d = \\sqrt[3]{\\frac{480 \\sqrt{3} P n}{\\pi^{2} S_{y} n_{rot}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "2*20**(1/3)*sqrt(3)*P**(1/3)*n**(1/3)/(pi**(2/3)*S_y**(1/3)*n_rot**(1/3))"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

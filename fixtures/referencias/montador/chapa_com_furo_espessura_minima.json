@@ -1,0 +1,657 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mf",
+ "modelo": "Chapa com furo: espessura mínima",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "chapa_furo",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "condicao",
+      "para": "n2",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "F_lig": 60000.0,
+    "w_c": 80.0,
+    "d_f": 22.0,
+    "n_f": 1.0,
+    "S_y": 250.0,
+    "S_ut": 400.0,
+    "n": 1.67
+   },
+   "origens": {
+    "F_lig": "Exemplo do modelo",
+    "w_c": "Exemplo do modelo",
+    "d_f": "Exemplo do modelo",
+    "n_f": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "S_ut": "Exemplo do modelo",
+    "n": "Exemplo do modelo"
+   },
+   "padroes": {},
+   "alvo": "t_c",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "chapa_furo",
+     1,
+     [
+      "F_lig",
+      "w_c",
+      "t_c",
+      "d_f",
+      "n_f",
+      "S_y",
+      "S_ut",
+      "n"
+     ]
+    ],
+    "n2": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "F_lig": "forca",
+    "w_c": "medida",
+    "t_c": "medida",
+    "d_f": "medida",
+    "n_f": "puro",
+    "S_y": "tensao",
+    "S_ut": "tensao",
+    "n": "puro"
+   },
+   "modelo_atual": "Chapa com furo: espessura mínima"
+  },
+  "sucesso": [
+   "**t_c ≥ 5,01 mm**. Quem manda: Escoamento da seção bruta."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.\n- Chapa plana sob tração uniforme, com os furos na mesma seção transversal.\n- Sob carga estática, em material dúctil, vale a tensão média da seção: o pico na borda do furo (K_t) só governa em fadiga ou em material frágil.\n- O esmagamento pelo pino e o rasgamento da borda estão no bloco Pino ao corte."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Escoamento da seção bruta",
+     "Pede": "t_c ≥ 5,01 mm",
+     "Atua": "149,7",
+     "Limite": "149,7",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    },
+    {
+     "Condição": "Ruptura da seção com furos",
+     "Pede": "t_c ≥ 4,319 mm",
+     "Atua": "206,5",
+     "Limite": "239,5",
+     "Uso (%)": 86.2,
+     "Manda": ""
+    }
+   ],
+   [
+    {
+     "Letra": "S_y: Limite de escoamento",
+     "Valor": "250 MPa",
+     "t_c com +10 %": "−9,1 %",
+     "t_c com −10 %": "+11,1 %"
+    },
+    {
+     "Letra": "w_c: Largura da chapa",
+     "Valor": "80 mm",
+     "t_c com +10 %": "−9,1 %",
+     "t_c com −10 %": "+11,1 %"
+    },
+    {
+     "Letra": "F_lig: Força na ligação",
+     "Valor": "60 kN",
+     "t_c com +10 %": "+10,0 %",
+     "t_c com −10 %": "−10,0 %"
+    },
+    {
+     "Letra": "n: Fator de segurança",
+     "Valor": "1,67",
+     "t_c com +10 %": "+10,0 %",
+     "t_c com −10 %": "−10,0 %"
+    }
+   ],
+   [
+    {
+     "Letra": "F_lig",
+     "Grandeza": "Força na ligação",
+     "Valor": "60 kN",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Chapa com furo"
+    },
+    {
+     "Letra": "w_c",
+     "Grandeza": "Largura da chapa",
+     "Valor": "80 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Chapa com furo"
+    },
+    {
+     "Letra": "t_c",
+     "Grandeza": "Espessura da chapa",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Chapa com furo"
+    },
+    {
+     "Letra": "d_f",
+     "Grandeza": "Diâmetro do furo",
+     "Valor": "22 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Chapa com furo"
+    },
+    {
+     "Letra": "n_f",
+     "Grandeza": "Furos na mesma seção",
+     "Valor": "1",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Chapa com furo"
+    },
+    {
+     "Letra": "S_y",
+     "Grandeza": "Limite de escoamento",
+     "Valor": "250 MPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Chapa com furo"
+    },
+    {
+     "Letra": "S_ut",
+     "Grandeza": "Limite de ruptura",
+     "Valor": "400 MPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Chapa com furo"
+    },
+    {
+     "Letra": "n",
+     "Grandeza": "Fator de segurança",
+     "Valor": "1,67",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Chapa com furo"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nt_{c} = \\frac{F_{lig} n}{S_{y} w_{c}}\n$$",
+   "$$\n\\sigma_{bruta} = \\frac{F_{lig}}{t_{c} w_{c}} \\le \\frac{S_{y}}{n}\n$$",
+   "$$\nt_{c} = \\frac{F_{lig} n}{S_{y} w_{c}}\n$$",
+   "$$\n\\sigma_{liq} = - \\frac{F_{lig}}{t_{c} \\left(d_{f} n_{f} - w_{c}\\right)} \\le \\frac{S_{ut}}{n}\n$$",
+   "$$\nt_{c} = - \\frac{F_{lig} n}{S_{ut} \\left(d_{f} n_{f} - w_{c}\\right)}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">t_c ≥ 5,01 mm</div><div class=\"mi-sub\">Quem manda: Escoamento da seção bruta.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "t_c",
+  "falha": "",
+  "assinatura": "9818b29664be9d2f2b45583a95c57623da54f89c9ba8f9d424be0f04c5d2cfb4",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "solidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "chapa_furo",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "condicao",
+      "para": "n2",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "F_lig": 60000.0,
+    "w_c": 80.0,
+    "d_f": 22.0,
+    "n_f": 1.0,
+    "S_y": 250.0,
+    "S_ut": 400.0,
+    "n": 1.67
+   },
+   "origens": {
+    "F_lig": "Exemplo do modelo",
+    "w_c": "Exemplo do modelo",
+    "d_f": "Exemplo do modelo",
+    "n_f": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "S_ut": "Exemplo do modelo",
+    "n": "Exemplo do modelo"
+   },
+   "alvo": "t_c",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "F_lig = 60 kN",
+      "F_lig"
+     ],
+     [
+      "w_c = 80 mm",
+      "w_c"
+     ],
+     [
+      "t_c = ?",
+      "t_c"
+     ],
+     [
+      "d_f = 22 mm",
+      "d_f"
+     ],
+     [
+      "n_f = 1",
+      "n_f"
+     ],
+     [
+      "S_y = 250 MPa",
+      "S_y"
+     ],
+     [
+      "S_ut = 400 MPa",
+      "S_ut"
+     ],
+     [
+      "n = 1,67",
+      "n"
+     ]
+    ],
+    "b": "t_c ≥ 5,01 mm"
+   },
+   "n2": {
+    "a": "Escoamento da seção bruta manda",
+    "b": "t_c ≥ 5,01 mm"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "n2": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "2 condições · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n1"
+  ],
+  "campos": {
+   "F_lig": {
+    "t": "F_lig",
+    "n": "Força na ligação",
+    "v": 60.0,
+    "u": "kN",
+    "alvo": false,
+    "copia": ""
+   },
+   "w_c": {
+    "t": "w_c",
+    "n": "Largura da chapa",
+    "v": 80.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "t_c": {
+    "t": "t_c",
+    "n": "Espessura da chapa",
+    "v": null,
+    "u": "mm",
+    "alvo": true,
+    "copia": ""
+   },
+   "d_f": {
+    "t": "d_f",
+    "n": "Diâmetro do furo",
+    "v": 22.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "n_f": {
+    "t": "n_f",
+    "n": "Furos na mesma seção",
+    "v": 1.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "S_y": {
+    "t": "S_y",
+    "n": "Limite de escoamento",
+    "v": 250.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "S_ut": {
+    "t": "S_ut",
+    "n": "Limite de ruptura",
+    "v": 400.0,
+    "u": "MPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "n": {
+    "t": "n",
+    "n": "Fator de segurança",
+    "v": 1.67,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "F_lig",
+   "w_c",
+   "t_c",
+   "d_f",
+   "n_f",
+   "S_y",
+   "S_ut",
+   "n"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.",
+   "Chapa plana sob tração uniforme, com os furos na mesma seção transversal.",
+   "Sob carga estática, em material dúctil, vale a tensão média da seção: o pico na borda do furo (K_t) só governa em fadiga ou em material frágil.",
+   "O esmagamento pelo pino e o rasgamento da borda estão no bloco Pino ao corte."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">t_c ≥ 5,01 mm</div><div class=\"mi-sub\">Quem manda: Escoamento da seção bruta.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "F_lig",
+       "Grandeza": "Força na ligação",
+       "Valor": "60 kN",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Chapa com furo"
+      },
+      {
+       "Letra": "w_c",
+       "Grandeza": "Largura da chapa",
+       "Valor": "80 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Chapa com furo"
+      },
+      {
+       "Letra": "t_c",
+       "Grandeza": "Espessura da chapa",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Chapa com furo"
+      },
+      {
+       "Letra": "d_f",
+       "Grandeza": "Diâmetro do furo",
+       "Valor": "22 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Chapa com furo"
+      },
+      {
+       "Letra": "n_f",
+       "Grandeza": "Furos na mesma seção",
+       "Valor": "1",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Chapa com furo"
+      },
+      {
+       "Letra": "S_y",
+       "Grandeza": "Limite de escoamento",
+       "Valor": "250 MPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Chapa com furo"
+      },
+      {
+       "Letra": "S_ut",
+       "Grandeza": "Limite de ruptura",
+       "Valor": "400 MPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Chapa com furo"
+      },
+      {
+       "Letra": "n",
+       "Grandeza": "Fator de segurança",
+       "Valor": "1,67",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Chapa com furo"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Escoamento da seção bruta é quem decide: nessa medida ela chega ao limite. A seguinte é Ruptura da seção com furos, com 86,21 % do limite. Para mudar a resposta, é em Escoamento da seção bruta que se mexe.",
+  "texto_da_resposta": "t_c ≥ 5,01 mm",
+  "resposta": {
+   "valor": 5.01,
+   "sentido": "mínimo",
+   "manda": "Escoamento da seção bruta",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Escoamento da seção bruta",
+     "esquerda": 149.70059880239523,
+     "direita": 149.7005988023952,
+     "uso": 1.0000000000000002
+    },
+    {
+     "nome": "Ruptura da seção com furos",
+     "esquerda": 206.48358455502787,
+     "direita": 239.52095808383234,
+     "uso": 0.8620689655172413
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Escoamento da seção bruta",
+       "Pede": "t_c ≥ 5,01 mm",
+       "Atua": "149,7",
+       "Limite": "149,7",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      },
+      {
+       "Condição": "Ruptura da seção com furos",
+       "Pede": "t_c ≥ 4,319 mm",
+       "Atua": "206,5",
+       "Limite": "239,5",
+       "Uso (%)": 86.2,
+       "Manda": ""
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está na base: forças em N, medidas em mm, tensões em MPa."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**t_c ≥ 5,01 mm**. Quem manda: Escoamento da seção bruta."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "t_{c} = \\frac{F_{lig} n}{S_{y} w_{c}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Escoamento da seção bruta**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{bruta} = \\frac{F_{lig}}{t_{c} w_{c}} \\le \\frac{S_{y}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "t_{c} = \\frac{F_{lig} n}{S_{y} w_{c}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "F_lig*n/(S_y*w_c)"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Ruptura da seção com furos**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\sigma_{liq} = - \\frac{F_{lig}}{t_{c} \\left(d_{f} n_{f} - w_{c}\\right)} \\le \\frac{S_{ut}}{n}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "t_{c} = - \\frac{F_{lig} n}{S_{ut} \\left(d_{f} n_{f} - w_{c}\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "-F_lig*n/(S_ut*(d_f*n_f - w_c))"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

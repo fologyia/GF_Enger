@@ -1,0 +1,238 @@
+{
+  "formato": "mecanica-toolkit/montagem/v1",
+  "dominio": "solidos",
+  "grafo": {
+    "nos": [
+      {
+        "id": "n1",
+        "tipo": "circular",
+        "opcoes": {},
+        "x": 30,
+        "y": 30
+      },
+      {
+        "id": "n2",
+        "tipo": "flexao",
+        "opcoes": {},
+        "x": 434,
+        "y": 30
+      },
+      {
+        "id": "n3",
+        "tipo": "flexao_y",
+        "opcoes": {},
+        "x": 636,
+        "y": 30
+      },
+      {
+        "id": "n4",
+        "tipo": "torcao",
+        "opcoes": {},
+        "x": 838,
+        "y": 30
+      },
+      {
+        "id": "n5",
+        "tipo": "goodman",
+        "opcoes": {
+          "esforcos": "Eixo girando: flexão alternada e torque constante"
+        },
+        "x": 1040,
+        "y": 30
+      },
+      {
+        "id": "n6",
+        "tipo": "resultado",
+        "opcoes": {},
+        "x": 1242,
+        "y": 30
+      },
+      {
+        "id": "e1",
+        "tipo": "engrenagem",
+        "opcoes": {},
+        "x": 30,
+        "y": 154
+      },
+      {
+        "id": "v1",
+        "tipo": "biapoiada_fora",
+        "opcoes": {},
+        "x": 232,
+        "y": 30
+      },
+      {
+        "id": "v2",
+        "tipo": "biapoiada_fora",
+        "opcoes": {},
+        "x": 232,
+        "y": 154
+      },
+      {
+        "id": "m1",
+        "tipo": "material",
+        "opcoes": {},
+        "x": 30,
+        "y": 278
+      },
+      {
+        "id": "m2",
+        "tipo": "limite_fadiga",
+        "opcoes": {
+          "confiabilidade": "90 %"
+        },
+        "x": 232,
+        "y": 278
+      },
+      {
+        "id": "m3",
+        "tipo": "entalhe",
+        "opcoes": {
+          "entalhe": "Rasgo de chaveta (fresa de topo)"
+        },
+        "x": 232,
+        "y": 402
+      }
+    ],
+    "fios": [
+      {
+        "de": "n1",
+        "saida": "saida",
+        "para": "n2",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n2",
+        "saida": "saida",
+        "para": "n3",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n3",
+        "saida": "saida",
+        "para": "n4",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n4",
+        "saida": "saida",
+        "para": "n5",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n5",
+        "saida": "condicao",
+        "para": "n6",
+        "entrada": "condicoes"
+      },
+      {
+        "de": "e1",
+        "saida": "F_r",
+        "para": "v1",
+        "entrada": "F"
+      },
+      {
+        "de": "e1",
+        "saida": "F_t",
+        "para": "v2",
+        "entrada": "F"
+      },
+      {
+        "de": "v1",
+        "saida": "M",
+        "para": "n2",
+        "entrada": "valor"
+      },
+      {
+        "de": "v2",
+        "saida": "M",
+        "para": "n3",
+        "entrada": "valor"
+      },
+      {
+        "de": "e1",
+        "saida": "T",
+        "para": "n4",
+        "entrada": "valor"
+      },
+      {
+        "de": "m1",
+        "saida": "saida",
+        "para": "n5",
+        "entrada": "material"
+      },
+      {
+        "de": "m1",
+        "saida": "saida",
+        "para": "m2",
+        "entrada": "material"
+      },
+      {
+        "de": "m1",
+        "saida": "saida",
+        "para": "m3",
+        "entrada": "material"
+      },
+      {
+        "de": "m2",
+        "saida": "se",
+        "para": "n5",
+        "entrada": "se"
+      },
+      {
+        "de": "m3",
+        "saida": "kf",
+        "para": "n5",
+        "entrada": "kf"
+      },
+      {
+        "de": "m3",
+        "saida": "kfs",
+        "para": "n5",
+        "entrada": "kfs"
+      }
+    ]
+  },
+  "valores": {
+    "P": 15000000.0,
+    "n_rot": 1450.0,
+    "d_g": 80.0,
+    "S_y": 420.0,
+    "S_ut": 690.0,
+    "E": 200000.0,
+    "G": 80000.0,
+    "a_m": 100.0,
+    "L": 300.0,
+    "n": 2.0,
+    "phi_n": 0.3490658503988659,
+    "psi": 0.0,
+    "k_d": 1.0,
+    "k_div": 1.0,
+    "k_e": 0.897
+  },
+  "origens": {
+    "P": "Exemplo do modelo",
+    "n_rot": "Exemplo do modelo",
+    "d_g": "Exemplo do modelo",
+    "S_y": "Exemplo do modelo",
+    "S_ut": "Exemplo do modelo",
+    "E": "Exemplo do modelo",
+    "G": "Exemplo do modelo",
+    "a_m": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "n": "Exemplo do modelo",
+    "phi_n": "Padrão do programa",
+    "psi": "Padrão do programa",
+    "k_d": "Padrão do programa",
+    "k_div": "Padrão do programa",
+    "k_e": "Tabela: confiabilidade de 90 %"
+  },
+  "alvo": "d",
+  "adotado": null,
+  "unidades": [
+    "mm",
+    "m",
+    "kN",
+    "kN·m"
+  ]
+}
