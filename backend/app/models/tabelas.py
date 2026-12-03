@@ -82,3 +82,15 @@ class RevisaoDeDocumento(Base):
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_agora)
 
     documento: Mapped[Documento] = relationship(back_populates="revisoes")
+
+
+class ConjuntoDaBiblioteca(Base):
+    """Cada versão guarda uma cópia independente do grafo e das portas públicas."""
+
+    __tablename__ = "conjuntos_da_biblioteca"
+
+    dominio: Mapped[str] = mapped_column(String(50), primary_key=True)
+    nome: Mapped[str] = mapped_column(String(200), primary_key=True)
+    versao: Mapped[int] = mapped_column(Integer, primary_key=True)
+    grafo: Mapped[dict[str, Any]] = mapped_column(JSON)
+    portas: Mapped[dict[str, Any]] = mapped_column(JSON)

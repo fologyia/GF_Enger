@@ -35,6 +35,8 @@ export interface BlocoDoCatalogo {
   entradas: Porta[]
   saidas: Porta[]
   opcoes?: OpcaoDoBloco[]
+  versao?: number
+  conjunto?: { nome: string; grafo: Grafo; portas: PortasPublicas }
 }
 
 export interface ModeloPronto {
@@ -74,10 +76,25 @@ export interface No {
   opcoes?: Record<string, unknown>
   x?: number
   y?: number
-  portas?: { entradas: Porta[]; saidas: Porta[] }
+  portas?: { entradas: (Porta & Partial<ReferenciaDePorta>)[]; saidas: (Porta & Partial<ReferenciaDePorta>)[] }
   nome?: string
   grafo?: Grafo
   [extra: string]: unknown
+}
+
+export interface ReferenciaDePorta {
+  no: string
+  porta: string
+}
+
+export interface PortasPublicas {
+  entradas: (Porta & ReferenciaDePorta)[]
+  saidas: (Porta & ReferenciaDePorta)[]
+}
+
+export interface EditorDeConjunto {
+  entradas: (ReferenciaDePorta & { rotulo: string })[]
+  saidas: (ReferenciaDePorta & { rotulo: string })[]
 }
 
 export interface Fio {
@@ -189,6 +206,7 @@ export interface Resposta {
 
 export interface Resultado {
   editores_de_formula: Record<string, OpcoesDaFormula>
+  editores_de_conjunto: Record<string, EditorDeConjunto>
   editores_de_eixo: Record<string, EditorDeEixo>
   editor_de_casos?: EditorDeCasos
   assinatura: string
@@ -281,6 +299,12 @@ export type Acao =
   | { acao: "eixo"; no: string; trechos?: TrechoDeEixo[]; elementos?: ElementoDeEixo[] }
   | { acao: "casos"; casos: components["schemas"]["AlteracaoDeCasos"] }
   | { acao: "catalogo"; no: string; nome: string }
+  | ({ acao: "conjunto"; caminho: string[] } & (
+    | { operacao: "agrupar"; ids: string[] }
+    | { operacao: "desagrupar"; no: string }
+    | { operacao: "renomear"; no: string; nome: string }
+    | { operacao: "portas"; no: string; entradas_publicas: [string, string][]; saidas_publicas: [string, string][] }
+  ))
 
 /** O conteúdo de um documento do tipo `formula` salvo pelo Studio. */
 export interface ConteudoDeFormula {

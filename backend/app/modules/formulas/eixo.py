@@ -12,6 +12,7 @@ from typing import Any
 
 import sympy as sp
 
+from app.modules.formulas import conjuntos
 from core import desenho_do_eixo as de
 from core import montador as mt
 from core import montador_blocos as mb
@@ -30,7 +31,8 @@ def _na_base(valor: float, fator: float) -> float:
 
 
 def editar(estado: dict[str, Any], u: Unidades, acao: Mapping[str, Any]) -> None:
-    no = rg.por_id(estado["grafo"]["nos"], str(acao.get("no") or ""))
+    no_id = str(acao.get("no") or "")
+    no = rg.por_id(estado["grafo"]["nos"], no_id)
     if no is None or no.get("tipo") != me.TIPO:
         raise ValueError("Selecione um bloco de eixo com trechos para editar.")
     if "trechos" not in acao and "elementos" not in acao:
@@ -60,7 +62,8 @@ def editar(estado: dict[str, Any], u: Unidades, acao: Mapping[str, Any]) -> None
         opcoes["elementos"] = json.dumps(elementos, ensure_ascii=False)
         opcoes.setdefault("trechos", json.dumps(me.TRECHOS_PADRAO, ensure_ascii=False))
     no.update(opcoes=opcoes, portas=mb.portas_para_a_tela(me.TIPO, opcoes))
-    estado["grafo"] = mc.tirar_fios_soltos(estado["grafo"])
+    grafo = mc.tirar_fios_soltos(estado["grafo"], no_id.split("/")[:-1])
+    estado["grafo"] = conjuntos.limpar_portas(grafo)
     estado["modelo_atual"] = None
 
 

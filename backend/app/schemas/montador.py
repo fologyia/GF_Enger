@@ -71,11 +71,12 @@ class Acao(BaseModel):
     * ``eixo``: substitui as tabelas informadas para o bloco ``no``, na unidade da tela.
     * ``casos``: ajusta os casos de carga, com os valores da tabela na unidade da tela.
     * ``catalogo``: aplica a peça de catálogo ``nome`` ao bloco ``no``.
+    * ``conjunto``: agrupa, desagrupa, renomeia ou define as portas públicas no nível indicado.
     """
 
     acao: Literal[
         "modelo", "limpar", "grafo", "valor", "alvo", "adotado", "unidades",
-        "opcao", "formula", "eixo", "casos", "catalogo",
+        "opcao", "formula", "eixo", "casos", "catalogo", "conjunto",
     ]
     nome: str | None = None
     grafo: dict[str, Any] | None = None
@@ -93,6 +94,22 @@ class Acao(BaseModel):
     trechos: list[TrechoDeEixo] | None = None
     elementos: list[ElementoDeEixo] | None = None
     casos: AlteracaoDeCasos | None = None
+    operacao: Literal["agrupar", "desagrupar", "renomear", "portas"] | None = None
+    caminho: list[str] = Field(default_factory=list)
+    ids: list[str] | None = None
+    entradas_publicas: list[tuple[str, str]] | None = None
+    saidas_publicas: list[tuple[str, str]] | None = None
+
+
+class PedidoDeConjunto(BaseModel):
+    parte: str = "solidos"
+    grafo: dict[str, Any]
+    no: str
+
+
+class VersaoDeConjunto(BaseModel):
+    nome: str
+    versao: int
 
 
 class PedidoDeAvaliacao(BaseModel):

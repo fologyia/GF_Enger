@@ -1,0 +1,424 @@
+{
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+  "modelo": "Eixo: estática e fadiga",
+  "ids": [
+    "n5",
+    "n7"
+  ],
+  "agrupado": {
+    "nos": [
+      {
+        "id": "n6",
+        "tipo": "resultado",
+        "opcoes": {},
+        "x": 434,
+        "y": 30
+      },
+      {
+        "id": "n8",
+        "tipo": "material",
+        "opcoes": {},
+        "x": 30,
+        "y": 30
+      },
+      {
+        "id": "c1",
+        "tipo": "conjunto",
+        "nome": "Eixo solicitado",
+        "x": 30,
+        "y": 154,
+        "opcoes": {},
+        "grafo": {
+          "nos": [
+            {
+              "id": "n1",
+              "tipo": "circular",
+              "opcoes": {},
+              "x": 30,
+              "y": 30
+            },
+            {
+              "id": "n2",
+              "tipo": "flexao",
+              "opcoes": {},
+              "x": 232,
+              "y": 30
+            },
+            {
+              "id": "n3",
+              "tipo": "flexao_y",
+              "opcoes": {},
+              "x": 434,
+              "y": 30
+            },
+            {
+              "id": "n4",
+              "tipo": "torcao",
+              "opcoes": {},
+              "x": 636,
+              "y": 30
+            }
+          ],
+          "fios": [
+            {
+              "de": "n1",
+              "saida": "saida",
+              "para": "n2",
+              "entrada": "entrada"
+            },
+            {
+              "de": "n2",
+              "saida": "saida",
+              "para": "n3",
+              "entrada": "entrada"
+            },
+            {
+              "de": "n3",
+              "saida": "saida",
+              "para": "n4",
+              "entrada": "entrada"
+            }
+          ]
+        },
+        "portas": {
+          "entradas": [],
+          "saidas": [
+            {
+              "chave": "s1",
+              "rotulo": "Seção",
+              "tipo": "secao",
+              "dimensao": null,
+              "varias": false,
+              "no": "n4",
+              "porta": "saida"
+            }
+          ]
+        }
+      },
+      {
+        "id": "c2",
+        "tipo": "conjunto",
+        "nome": "Conjunto 2",
+        "x": 232.0,
+        "y": 30.0,
+        "opcoes": {},
+        "grafo": {
+          "nos": [
+            {
+              "id": "n5",
+              "tipo": "von_mises",
+              "opcoes": {},
+              "x": 232,
+              "y": 30
+            },
+            {
+              "id": "n7",
+              "tipo": "goodman",
+              "opcoes": {
+                "esforcos": "Eixo girando: flexão alternada e torque constante"
+              },
+              "x": 232,
+              "y": 154
+            }
+          ],
+          "fios": []
+        },
+        "portas": {
+          "entradas": [
+            {
+              "chave": "e1",
+              "rotulo": "Seção",
+              "tipo": "secao",
+              "dimensao": null,
+              "varias": false,
+              "no": "n5",
+              "porta": "entrada"
+            },
+            {
+              "chave": "e2",
+              "rotulo": "Seção",
+              "tipo": "secao",
+              "dimensao": null,
+              "varias": false,
+              "no": "n7",
+              "porta": "entrada"
+            },
+            {
+              "chave": "e3",
+              "rotulo": "Material",
+              "tipo": "material",
+              "dimensao": null,
+              "varias": false,
+              "no": "n5",
+              "porta": "material"
+            },
+            {
+              "chave": "e4",
+              "rotulo": "Material",
+              "tipo": "material",
+              "dimensao": null,
+              "varias": false,
+              "no": "n7",
+              "porta": "material"
+            }
+          ],
+          "saidas": [
+            {
+              "chave": "s1",
+              "rotulo": "Condição",
+              "tipo": "condicao",
+              "dimensao": null,
+              "varias": false,
+              "no": "n5",
+              "porta": "condicao"
+            },
+            {
+              "chave": "s2",
+              "rotulo": "Condição",
+              "tipo": "condicao",
+              "dimensao": null,
+              "varias": false,
+              "no": "n7",
+              "porta": "condicao"
+            }
+          ]
+        }
+      }
+    ],
+    "fios": [
+      {
+        "de": "c1",
+        "saida": "s1",
+        "para": "c2",
+        "entrada": "e1"
+      },
+      {
+        "de": "c2",
+        "saida": "s1",
+        "para": "n6",
+        "entrada": "condicoes"
+      },
+      {
+        "de": "c1",
+        "saida": "s1",
+        "para": "c2",
+        "entrada": "e2"
+      },
+      {
+        "de": "n8",
+        "saida": "saida",
+        "para": "c2",
+        "entrada": "e3"
+      },
+      {
+        "de": "n8",
+        "saida": "saida",
+        "para": "c2",
+        "entrada": "e4"
+      },
+      {
+        "de": "c2",
+        "saida": "s2",
+        "para": "n6",
+        "entrada": "condicoes"
+      }
+    ]
+  },
+  "edicao": {
+    "entradas": [
+      {
+        "no": "n5",
+        "porta": "entrada",
+        "rotulo": "Seção"
+      },
+      {
+        "no": "n5",
+        "porta": "material",
+        "rotulo": "Material"
+      },
+      {
+        "no": "n7",
+        "porta": "entrada",
+        "rotulo": "Seção"
+      },
+      {
+        "no": "n7",
+        "porta": "material",
+        "rotulo": "Material"
+      },
+      {
+        "no": "n7",
+        "porta": "se",
+        "rotulo": "S_e"
+      },
+      {
+        "no": "n7",
+        "porta": "kf",
+        "rotulo": "K_f"
+      },
+      {
+        "no": "n7",
+        "porta": "kfs",
+        "rotulo": "K_fs"
+      }
+    ],
+    "saidas": [
+      {
+        "no": "n5",
+        "porta": "condicao",
+        "rotulo": "Condição"
+      },
+      {
+        "no": "n7",
+        "porta": "condicao",
+        "rotulo": "Condição"
+      }
+    ]
+  },
+  "desagrupado": {
+    "nos": [
+      {
+        "id": "n6",
+        "tipo": "resultado",
+        "opcoes": {},
+        "x": 434,
+        "y": 30
+      },
+      {
+        "id": "n8",
+        "tipo": "material",
+        "opcoes": {},
+        "x": 30,
+        "y": 30
+      },
+      {
+        "id": "c1",
+        "tipo": "conjunto",
+        "nome": "Eixo solicitado",
+        "x": 30,
+        "y": 154,
+        "opcoes": {},
+        "grafo": {
+          "nos": [
+            {
+              "id": "n1",
+              "tipo": "circular",
+              "opcoes": {},
+              "x": 30,
+              "y": 30
+            },
+            {
+              "id": "n2",
+              "tipo": "flexao",
+              "opcoes": {},
+              "x": 232,
+              "y": 30
+            },
+            {
+              "id": "n3",
+              "tipo": "flexao_y",
+              "opcoes": {},
+              "x": 434,
+              "y": 30
+            },
+            {
+              "id": "n4",
+              "tipo": "torcao",
+              "opcoes": {},
+              "x": 636,
+              "y": 30
+            }
+          ],
+          "fios": [
+            {
+              "de": "n1",
+              "saida": "saida",
+              "para": "n2",
+              "entrada": "entrada"
+            },
+            {
+              "de": "n2",
+              "saida": "saida",
+              "para": "n3",
+              "entrada": "entrada"
+            },
+            {
+              "de": "n3",
+              "saida": "saida",
+              "para": "n4",
+              "entrada": "entrada"
+            }
+          ]
+        },
+        "portas": {
+          "entradas": [],
+          "saidas": [
+            {
+              "chave": "s1",
+              "rotulo": "Seção",
+              "tipo": "secao",
+              "dimensao": null,
+              "varias": false,
+              "no": "n4",
+              "porta": "saida"
+            }
+          ]
+        }
+      },
+      {
+        "id": "n5",
+        "tipo": "von_mises",
+        "opcoes": {},
+        "x": 232,
+        "y": 30
+      },
+      {
+        "id": "n7",
+        "tipo": "goodman",
+        "opcoes": {
+          "esforcos": "Eixo girando: flexão alternada e torque constante"
+        },
+        "x": 232,
+        "y": 154
+      }
+    ],
+    "fios": [
+      {
+        "de": "c1",
+        "saida": "s1",
+        "para": "n5",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n5",
+        "saida": "condicao",
+        "para": "n6",
+        "entrada": "condicoes"
+      },
+      {
+        "de": "c1",
+        "saida": "s1",
+        "para": "n7",
+        "entrada": "entrada"
+      },
+      {
+        "de": "n8",
+        "saida": "saida",
+        "para": "n5",
+        "entrada": "material"
+      },
+      {
+        "de": "n8",
+        "saida": "saida",
+        "para": "n7",
+        "entrada": "material"
+      },
+      {
+        "de": "n7",
+        "saida": "condicao",
+        "para": "n6",
+        "entrada": "condicoes"
+      }
+    ]
+  }
+}

@@ -3,8 +3,10 @@ import { useQuery } from "@tanstack/react-query"
 
 import { listarProjetos, obterCatalogo, obterMotor, obterProjeto } from "./api"
 
+export const chaveDoCatalogo = ["catalogo", "solidos"] as const
+
 export const useCatalogo = () =>
-  useQuery({ queryKey: ["catalogo", "solidos"], queryFn: () => obterCatalogo("solidos"), staleTime: Infinity })
+  useQuery({ queryKey: chaveDoCatalogo, queryFn: () => obterCatalogo("solidos"), staleTime: Infinity })
 
 export const useMotor = () => useQuery({ queryKey: ["motor"], queryFn: obterMotor, staleTime: Infinity })
 

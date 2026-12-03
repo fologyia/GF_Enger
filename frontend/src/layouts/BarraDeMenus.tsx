@@ -87,6 +87,8 @@ export function BarraDeMenus({ aoNovaMontagem }: { aoNovaMontagem: () => void })
           <Separador />
           <Item comando="importar">Abrir montagem (.json)…</Item>
           <Item comando="exportar">Exportar montagem (.json)</Item>
+          <Item comando="baixarWord" desabilitado={processando}>Baixar em Word (.docx)</Item>
+          <Item comando="baixarExcel" desabilitado={processando}>Baixar em Excel (.xlsx)</Item>
         </MenuDoTopo>
         <MenuDoTopo titulo="Editar">
           <Item comando="desfazer" atalho="Ctrl+Z">

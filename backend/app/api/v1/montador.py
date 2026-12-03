@@ -3,16 +3,27 @@
 from __future__ import annotations
 
 import time
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, File, HTTPException, Response, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile, status
 from fastapi.concurrency import run_in_threadpool
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.engines.mathematics import montador as fachada
+from app.modules.formulas import conjuntos
+from app.repositories import banco
+from app.repositories import conjuntos as biblioteca
 from app.schemas import montador as s
+from core.montador_conjuntos import ErroDeConjunto
 
 router = APIRouter(tags=["montador"])
+Banco = Annotated[Session, Depends(banco.sessao)]
+TIPO_DO_RELATORIO = {
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+}
 
 
 def _erro(erro: fachada.ErroDoMontador) -> HTTPException:
@@ -20,12 +31,30 @@ def _erro(erro: fachada.ErroDoMontador) -> HTTPException:
 
 
 @router.get("/components")
-def catalogo(parte: str = "solidos") -> dict[str, Any]:
+def catalogo(sessao: Banco, parte: str = "solidos") -> dict[str, Any]:
     """Blocos (com as portas tipadas), grupos, modelos prontos e seletores de unidade."""
     try:
-        return fachada.catalogo(parte)
+        salvos = biblioteca.listar(sessao, fachada.parte(parte).dominio)
+        return fachada.catalogo(parte, [
+            conjuntos.catalogar(r.nome, r.versao, r.grafo, r.portas) for r in salvos
+        ])
     except fachada.ErroDoMontador as erro:
         raise _erro(erro) from erro
+
+
+@router.post("/formulas/groups", response_model=s.VersaoDeConjunto, status_code=201)
+def salvar_conjunto(pedido: s.PedidoDeConjunto, sessao: Banco) -> s.VersaoDeConjunto:
+    """Guarda uma versão reutilizável do conjunto selecionado, inclusive num subfluxo."""
+    try:
+        dominio = fachada.parte(pedido.parte).dominio
+        conjunto = conjuntos.para_biblioteca(pedido.grafo, pedido.no, dominio)
+        registro = biblioteca.salvar(sessao, dominio, conjunto)
+    except (ErroDeConjunto, fachada.ErroDoMontador) as erro:
+        raise HTTPException(422, str(erro)) from erro
+    except IntegrityError as erro:
+        sessao.rollback()
+        raise HTTPException(409, "Outra versão acabou de ser salva. Tente novamente.") from erro
+    return s.VersaoDeConjunto(nome=registro.nome, versao=registro.versao)
 
 
 @router.post("/formulas/solve", response_model=s.Avaliacao)
@@ -77,6 +106,23 @@ async def exportar(pedido: s.PedidoDeExportacao) -> Response:
         conteudo,
         media_type="application/json",
         headers={"Content-Disposition": 'attachment; filename="montagem.json"'},
+    )
+
+
+@router.post("/formulas/report/{formato}", response_class=Response, responses={
+    200: {"content": {tipo: {"schema": {"type": "string", "format": "binary"}}
+                      for tipo in TIPO_DO_RELATORIO.values()}},
+})
+def baixar_relatorio(formato: Literal["docx", "xlsx"], pedido: s.PedidoDeExportacao) -> Response:
+    """Baixa a conta completa como relatório Word ou planilha Excel com fórmulas."""
+    try:
+        conteudo = fachada.exportar_relatorio(pedido.parte, pedido.estado, formato)
+    except fachada.ErroDoMontador as erro:
+        raise _erro(erro) from erro
+    return Response(
+        conteudo,
+        media_type=TIPO_DO_RELATORIO[formato],
+        headers={"Content-Disposition": f'attachment; filename="montagem.{formato}"'},
     )
 
 

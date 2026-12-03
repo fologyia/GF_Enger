@@ -5,17 +5,24 @@
  * o arquivo `mecanica-toolkit/montagem/v1`, o mesmo do botão "Salvar" do programa antigo.
  */
 import { useQueryClient } from "@tanstack/react-query"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 
-import { exportarMontagem, importarMontagem } from "@/services/api"
+import { baixarRelatorio, exportarMontagem, importarMontagem } from "@/services/api"
 import { useComandos } from "@/stores/comandos"
 import { precisaGravar, useFormulas } from "@/stores/formulas"
 import { useMensagens } from "@/stores/mensagens"
-import { useEstacao } from "@/stores/workspace"
 
 import { useDocumentoAtivo } from "./contexto"
 
 const ESPERA_DO_AUTOSALVAMENTO = 2500
+
+function baixarArquivo(arquivo: Blob, nome: string) {
+  const link = document.createElement("a")
+  link.href = URL.createObjectURL(arquivo)
+  link.download = nome
+  link.click()
+  window.setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+}
 
 export function useArquivosDoMontador() {
   const { aba, doc } = useDocumentoAtivo()
@@ -23,11 +30,28 @@ export function useArquivosDoMontador() {
   const { gravar, receber } = useFormulas()
   const avisar = useMensagens((s) => s.avisar)
   const cliente = useQueryClient()
-  const renomearAba = useEstacao((s) => s.renomearAba)
+  const [exportando, definirExportando] = useState(false)
   const id = aba?.documentoId
+  const resposta = doc?.avaliacao?.resultado.resposta
+  const podeBaixar = resposta != null && resposta.valor != null && resposta.faltam.length === 0 && !exportando
 
   useEffect(() => {
     if (!id) return
+    async function relatorio(formato: "docx" | "xlsx") {
+      if (!id) return
+      const atual = useFormulas.getState().docs[id]
+      if (!atual?.estado || atual.calculando) return
+      definirExportando(true)
+      try {
+        const arquivo = await baixarRelatorio(atual.estado, formato)
+        baixarArquivo(arquivo, `montagem.${formato}`)
+      } catch (erro) {
+        avisar("erro", erro instanceof Error ? erro.message : String(erro))
+      } finally {
+        definirExportando(false)
+      }
+    }
+
     return registrar({
       async salvar() {
         const atual = useFormulas.getState().docs[id]
@@ -58,6 +82,7 @@ export function useArquivosDoMontador() {
             const avaliacao = await importarMontagem(arquivo)
             // Aberto do arquivo: entra no documento atual, que passa a ter alterações a gravar.
             receber(id, { ...avaliacao, assinatura_salva: null })
+            useFormulas.getState().navegar(id, [])
             useFormulas.setState((s) => {
               const d = s.docs[id]
               return d ? { docs: { ...s.docs, [id]: { ...d, assinaturaSalva: null, passado: [], futuro: [] } } } : s
@@ -74,17 +99,14 @@ export function useArquivosDoMontador() {
         if (!estado) return
         try {
           const arquivo = await exportarMontagem(estado)
-          const link = document.createElement("a")
-          link.href = URL.createObjectURL(arquivo)
-          link.download = `${(aba?.nome ?? "montagem").replace(/[\\/:*?"<>|]+/g, "_")}.json`
-          link.click()
-          URL.revokeObjectURL(link.href)
+          baixarArquivo(arquivo, `${(aba?.nome ?? "montagem").replace(/[\\/:*?"<>|]+/g, "_")}.json`)
         } catch (erro) {
           avisar("erro", erro instanceof Error ? erro.message : String(erro))
         }
       },
+      ...(podeBaixar ? { baixarWord: () => void relatorio("docx"), baixarExcel: () => void relatorio("xlsx") } : {}),
     })
-  }, [id, aba?.nome, registrar, gravar, receber, avisar, cliente, renomearAba])
+  }, [id, aba?.nome, registrar, gravar, receber, avisar, cliente, podeBaixar])
 
   // Salvamento automático: alguns segundos depois da última mudança, sem conta em andamento.
   const pendente = precisaGravar(doc) && !doc?.calculando && !doc?.gravando && !doc?.erroAoGravar

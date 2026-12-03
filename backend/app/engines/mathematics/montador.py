@@ -9,10 +9,10 @@ from __future__ import annotations
 import copy
 import re
 from collections.abc import Callable, Mapping, Sequence
-from typing import Any
+from typing import Any, Literal, cast
 
 from app.engines import nucleo
-from app.modules.formulas import buscar, comparar, editor, eixo, explorar, sessao
+from app.modules.formulas import buscar, comparar, conjuntos, editor, eixo, explorar, sessao
 from app.schemas import buscas as b
 from app.schemas.montador import Comparacao, Exploracao, PedidoDeComparacao
 from core import montador as mt
@@ -20,7 +20,9 @@ from core import montador_blocos as mb
 from core import montador_casos as mcs
 from core import montador_conjuntos as mc
 from core import montador_grandezas as g
+from core import montador_planilha as mp
 from core import montador_registro as rg
+from core import montador_word as mw
 from core.montador_modelos import PARTE_SOLIDOS, Parte
 
 #: As partes do Montador servidas pelo Studio. Fluidos, térmico e processos usam o mesmo motor e
@@ -61,12 +63,12 @@ def _nome_da_pergunta(p: Parte, nome: str, alvo: str) -> str:
     return f"{letra.nome} ({letra.texto})"
 
 
-def catalogo(nome_da_parte: str) -> dict[str, Any]:
+def catalogo(nome_da_parte: str, salvos: Sequence[dict[str, Any]] = ()) -> dict[str, Any]:
     """Tudo o que o editor precisa para desenhar a biblioteca e validar as ligações."""
     with nucleo.TRAVA:
         nucleo.preparar()
         p = parte(nome_da_parte)
-        blocos = [*mb.catalogo_para_tela(p.dominio), *mc.catalogo_de_conjuntos(p.dominio)]
+        blocos = [*mb.catalogo_para_tela(p.dominio), *mc.catalogo_de_conjuntos(p.dominio), *salvos]
         for bloco in blocos:
             definicao = mb.POR_CHAVE.get(bloco["chave"])
             bloco["opcoes"] = [
@@ -178,11 +180,16 @@ def _aplicar_acao(p: Parte, estado: dict[str, Any], acao: Mapping[str, Any]) -> 
             buscar.adotar_peca(p, estado, str(acao.get("no") or ""), str(acao.get("nome") or ""))
         except ValueError as erro:
             raise ErroDoMontador(str(erro)) from erro
+    elif tipo == "conjunto":
+        try:
+            conjuntos.editar(estado, acao)
+        except mc.ErroDeConjunto as erro:
+            raise ErroDoMontador(str(erro)) from erro
     elif tipo == "grafo":
         grafo = acao.get("grafo")
         if not isinstance(grafo, Mapping):
             raise ErroDoMontador("A ação grafo precisa do desenho.")
-        estado["grafo"] = mc.tirar_portas_mortas(grafo)
+        estado["grafo"] = conjuntos.limpar_portas(grafo)
         if not acao.get("so_posicao"):
             estado["modelo_atual"] = None
         colados = acao.get("colados")
@@ -202,6 +209,7 @@ def _avaliar_estado(p: Parte, estado: dict[str, Any], assinatura_salva: str | No
         p, estado, assinatura_salva=assinatura_salva, incluir_editores=True
     )
     resultado["editores_de_formula"] = editor.inspetores(estado["grafo"], p.sistema.chave)
+    resultado["editores_de_conjunto"] = conjuntos.inspetores(estado["grafo"])
     return resultado
 
 
@@ -237,6 +245,40 @@ def _estado_para_json(estado: Mapping[str, Any]) -> dict[str, Any]:
     if unidades is not None:
         saida["unidades"] = list(unidades)
     return saida
+
+
+def exportar_relatorio(
+    nome_da_parte: str, estado: Mapping[str, Any], formato: Literal["docx", "xlsx"],
+) -> bytes:
+    """Executa os geradores originais sobre a montagem apresentada pelo Studio."""
+    with nucleo.TRAVA:
+        nucleo.preparar()
+        p = parte(nome_da_parte)
+        atual = _estado_limpo(estado)
+        if "grafo" not in atual:
+            raise ErroDoMontador("Abra uma montagem antes de baixar o relatório.")
+        grafo, base, conta, alvo, _avisos = sessao.preparar_conta(p, atual)
+        resposta, falha = sessao.resolver(p, atual, base, conta, alvo)
+        if falha:
+            raise ErroDoMontador(falha)
+        if resposta is None or resposta.montagem is None or resposta.valor is None or resposta.faltam:
+            raise ErroDoMontador("Preencha todos os valores da montagem para baixar o relatório.")
+        u = sessao.unidades_do_estado(p, atual)
+        titulo = str(atual.get("titulo") or atual.get("modelo_atual") or p.titulo)
+        origens: dict[str, str] = atual["origens"]
+        if formato == "xlsx":
+            # O gerador escreve título e origem em células comuns. Preserve-os como texto.
+            titulo = f"'{titulo}" if titulo.startswith("=") else titulo
+            origens = {k: f"'{v}" if v.startswith("=") else v for k, v in origens.items()}
+            return cast(bytes, mp.gerar_planilha(titulo, resposta.montagem, resposta, u, origens))
+        valores = atual["valores"]
+        faces, _luzes = sessao.faces(
+            grafo, atual["grafo"], base, resposta, valores, alvo, u, sessao.numeros_de(valores, resposta),
+        )
+        return cast(bytes, mw.gerar_word(
+            titulo, atual["grafo"], resposta, u, valores, origens, faces,
+            rg.texto_da_resposta(resposta, u), sessao.hipoteses(p, base),
+        ))
 
 
 def ler_arquivo(nome_da_parte: str, conteudo: bytes) -> dict[str, Any]:

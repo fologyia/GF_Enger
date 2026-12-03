@@ -11,6 +11,7 @@
 import { create } from "zustand"
 
 import { dadosDaFoto, type FotoDaMontagem } from "@/modules/formula-studio/lib/foto"
+import { subfluxo } from "@/modules/formula-studio/lib/grafo"
 import { avaliar, ErroDaApi, gravarDocumento, obterDocumento } from "@/services/api"
 import type { Acao, Avaliacao, ConteudoDeFormula, EstadoDaMontagem, Grafo } from "@/types/montador"
 
@@ -31,6 +32,7 @@ export interface DocumentoDeFormula {
   /** Posições mudaram desde a última gravação (não muda a assinatura, mas precisa ser salvo). */
   posicoesPendentes: boolean
   selecao: string[]
+  caminho: string[]
   destaque: string[] | null
   fotoA: FotoDaMontagem | null
   restauracoes: number
@@ -45,6 +47,7 @@ interface EstadoDosDocumentos {
   desfazer: (documentoId: string) => Promise<void>
   refazer: (documentoId: string) => Promise<void>
   selecionar: (documentoId: string, ids: string[]) => void
+  navegar: (documentoId: string, caminho: string[]) => void
   destacar: (documentoId: string, ids: string[] | null) => void
   gravar: (documentoId: string, revisao?: string) => Promise<void>
   guardarA: (documentoId: string) => void
@@ -69,6 +72,7 @@ function vazio(documentoId: string): DocumentoDeFormula {
     erroAoGravar: null,
     posicoesPendentes: false,
     selecao: [],
+    caminho: [],
     destaque: null,
     fotoA: null,
     restauracoes: 0,
@@ -130,17 +134,24 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
         const passado = [...doc.passado, doc.estado].slice(-LIMITE_DO_HISTORICO)
         mudar(id, { passado, futuro: [] })
       }
-      return pedir(id, doc.estado, acoes)
+      const avaliada = await pedir(id, doc.estado, acoes)
+      if (avaliada && acoes.some((acao) => acao.acao === "modelo" || acao.acao === "limpar")) {
+        mudar(id, { caminho: [], selecao: [], restauracoes: doc.restauracoes + 1 })
+      }
+      return avaliada
     },
 
     receber(id, avaliacao) {
       const doc = get().docs[id] ?? vazio(id)
+      const caminho = subfluxo(avaliacao.estado.grafo, doc.caminho).conjuntos.map((n) => n.id)
       mudar(id, {
         estado: avaliacao.estado,
         avaliacao,
         calculando: false,
         erro: null,
         assinaturaSalva: avaliacao.assinatura_salva ?? doc.assinaturaSalva,
+        caminho,
+        selecao: caminho.length === doc.caminho.length ? doc.selecao : [],
       })
     },
 
@@ -203,6 +214,10 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
       const atual = get().docs[id]?.selecao ?? []
       if (atual.length === ids.length && atual.every((x, i) => x === ids[i])) return
       mudar(id, { selecao: ids })
+    },
+
+    navegar(id, caminho) {
+      mudar(id, { caminho, selecao: [] })
     },
 
     destacar(id, ids) {

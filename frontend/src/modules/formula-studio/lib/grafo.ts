@@ -36,6 +36,35 @@ export function nomeDoNo(no: No, porChave: Map<string, BlocoDoCatalogo>): string
   return porChave.get(no.tipo)?.nome ?? no.tipo
 }
 
+/** Os conjuntos abertos, até o último nível que ainda existe na montagem. */
+export function subfluxo(grafo: Grafo, caminho: string[]) {
+  const conjuntos: No[] = []
+  let atual = grafo
+  for (const id of caminho) {
+    const no = atual.nos.find((n) => n.id === id && n.tipo === "conjunto")
+    if (!no?.grafo) break
+    conjuntos.push(no)
+    atual = no.grafo
+  }
+  return { grafo: atual, conjuntos }
+}
+
+export function comSubfluxo(raiz: Grafo, caminho: string[], grafo: Grafo): Grafo {
+  const [id, ...resto] = caminho
+  if (id === undefined) return grafo
+  return {
+    ...raiz,
+    nos: raiz.nos.map((n) => n.id === id && n.grafo ? { ...n, grafo: comSubfluxo(n.grafo, resto, grafo) } : n),
+  }
+}
+
+export function noPeloCaminho(grafo: Grafo, id: string) {
+  const caminho = id.split("/")
+  const local = caminho.pop()
+  const nivel = subfluxo(grafo, caminho)
+  return nivel.conjuntos.length === caminho.length ? nivel.grafo.nos.find((n) => n.id === local) : undefined
+}
+
 export function paraReactFlow(
   grafo: Grafo,
   porChave: Map<string, BlocoDoCatalogo>,
@@ -43,9 +72,11 @@ export function paraReactFlow(
   destacados: Set<string> | null,
   selecionados: Set<string>,
   densidade: DadosDoBloco["densidade"] = "normal",
+  prefixo = "",
 ): { nos: NoDoBloco[]; arestas: Edge[] } {
   const nos: NoDoBloco[] = grafo.nos.map((no, i) => {
     const bloco = porChave.get(no.tipo)
+    const idCompleto = `${prefixo}${no.id}`
     const atenuado = destacados !== null && !destacados.has(no.id)
     return {
       id: no.id,
@@ -59,9 +90,9 @@ export function paraReactFlow(
         grupo: no.tipo === "conjunto" ? "Conjunto" : (bloco?.grupo ?? ""),
         classe: no.tipo === "conjunto" ? "g-conjunto" : (bloco?.classe ?? "g-secao"),
         portas: portasDoNo(no, porChave),
-        face: marcas?.faces?.[no.id],
-        luz: marcas?.luzes?.[no.id],
-        erro: marcas?.erros?.[no.id],
+        face: marcas?.faces?.[idCompleto],
+        luz: marcas?.luzes?.[idCompleto],
+        erro: marcas?.erros?.[idCompleto],
         destaque: destacados?.has(no.id) ?? false,
         densidade,
       },

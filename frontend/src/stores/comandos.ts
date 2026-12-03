@@ -19,6 +19,8 @@ export type NomeDoComando =
   | "organizar"
   | "importar"
   | "exportar"
+  | "baixarWord"
+  | "baixarExcel"
   | "rastrear"
   | "limpar"
 

@@ -151,6 +151,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/formulas/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Salvar Conjunto
+         * @description Guarda uma versão reutilizável do conjunto selecionado, inclusive num subfluxo.
+         */
+        post: operations["salvar_conjunto_api_v1_formulas_groups_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/formulas/solve": {
         parameters: {
             query?: never;
@@ -209,6 +229,26 @@ export interface paths {
          * @description O arquivo que o botão "Salvar" do programa antigo gerava.
          */
         post: operations["exportar_api_v1_formulas_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/formulas/report/{formato}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Baixar Relatorio
+         * @description Baixa a conta completa como relatório Word ou planilha Excel com fórmulas.
+         */
+        post: operations["baixar_relatorio_api_v1_formulas_report__formato__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -347,13 +387,14 @@ export interface components {
          *     * ``eixo``: substitui as tabelas informadas para o bloco ``no``, na unidade da tela.
          *     * ``casos``: ajusta os casos de carga, com os valores da tabela na unidade da tela.
          *     * ``catalogo``: aplica a peça de catálogo ``nome`` ao bloco ``no``.
+         *     * ``conjunto``: agrupa, desagrupa, renomeia ou define as portas públicas no nível indicado.
          */
         Acao: {
             /**
              * Acao
              * @enum {string}
              */
-            acao: "modelo" | "limpar" | "grafo" | "valor" | "alvo" | "adotado" | "unidades" | "opcao" | "formula" | "eixo" | "casos" | "catalogo";
+            acao: "modelo" | "limpar" | "grafo" | "valor" | "alvo" | "adotado" | "unidades" | "opcao" | "formula" | "eixo" | "casos" | "catalogo" | "conjunto";
             /** Nome */
             nome?: string | null;
             /** Grafo */
@@ -401,6 +442,22 @@ export interface components {
             /** Elementos */
             elementos?: components["schemas"]["ElementoDeEixo"][] | null;
             casos?: components["schemas"]["AlteracaoDeCasos"] | null;
+            /** Operacao */
+            operacao?: ("agrupar" | "desagrupar" | "renomear" | "portas") | null;
+            /** Caminho */
+            caminho?: string[];
+            /** Ids */
+            ids?: string[] | null;
+            /** Entradas Publicas */
+            entradas_publicas?: [
+                string,
+                string
+            ][] | null;
+            /** Saidas Publicas */
+            saidas_publicas?: [
+                string,
+                string
+            ][] | null;
         };
         /** AlteracaoDeCasos */
         AlteracaoDeCasos: {
@@ -784,6 +841,20 @@ export interface components {
             /** Unidades */
             unidades: string[];
         };
+        /** PedidoDeConjunto */
+        PedidoDeConjunto: {
+            /**
+             * Parte
+             * @default solidos
+             */
+            parte: string;
+            /** Grafo */
+            grafo: {
+                [key: string]: unknown;
+            };
+            /** No */
+            no: string;
+        };
         /** PedidoDeExploracao */
         PedidoDeExploracao: {
             /**
@@ -1050,6 +1121,13 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** VersaoDeConjunto */
+        VersaoDeConjunto: {
+            /** Nome */
+            nome: string;
+            /** Versao */
+            versao: number;
         };
     };
     responses: never;
@@ -1446,6 +1524,39 @@ export interface operations {
             };
         };
     };
+    salvar_conjunto_api_v1_formulas_groups_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeConjunto"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersaoDeConjunto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     avaliar_api_v1_formulas_solve_post: {
         parameters: {
             query?: never;
@@ -1534,6 +1645,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    baixar_relatorio_api_v1_formulas_report__formato__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                formato: "docx" | "xlsx";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeExportacao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
             /** @description Validation Error */

@@ -6,15 +6,18 @@ import json
 from collections.abc import Mapping
 from typing import Any
 
+from app.modules.formulas import conjuntos
 from core import montador_blocos as mb
 from core import montador_conjuntos as mc
 from core import montador_formula as mf
 from core import montador_grandezas as g
+from core import montador_historico as mh
 from core import montador_registro as rg
 
 
 def editar(estado: dict[str, Any], sistema: str, acao: Mapping[str, Any]) -> None:
-    no = rg.por_id(estado["grafo"]["nos"], str(acao.get("no") or ""))
+    no_id = str(acao.get("no") or "")
+    no = rg.por_id(estado["grafo"]["nos"], no_id)
     if no is None or no.get("tipo") != mb.FORMULA:
         raise ValueError("Selecione um bloco de fórmula própria para editar.")
     opcoes = dict(no.get("opcoes") or {}, sistema=sistema)
@@ -42,7 +45,8 @@ def editar(estado: dict[str, Any], sistema: str, acao: Mapping[str, Any]) -> Non
     # O original guarda também o texto com erro. Nesse caso as portas somem e o leitor
     # informa o motivo no inspetor. A mesma regra retira fios de letras que deixaram de existir.
     no.update(opcoes=opcoes, portas=mb.portas_para_a_tela(mb.FORMULA, opcoes))
-    estado["grafo"] = mc.tirar_fios_soltos(estado["grafo"])
+    grafo = mc.tirar_fios_soltos(estado["grafo"], no_id.split("/")[:-1])
+    estado["grafo"] = conjuntos.limpar_portas(grafo)
     estado["modelo_atual"] = None
 
 
@@ -76,7 +80,7 @@ def _metadados(opcoes: Mapping[str, Any], sistema: str) -> dict[str, Any]:
 
 def inspetores(grafo: Mapping[str, Any], sistema: str) -> dict[str, Any]:
     return {
-        str(no["id"]): _metadados(no.get("opcoes") or {}, sistema)
-        for no in grafo["nos"]
+        id_: _metadados(no.get("opcoes") or {}, sistema)
+        for id_, no in mh.blocos(grafo).items()
         if no.get("tipo") == mb.FORMULA
     }

@@ -1056,6 +1056,26 @@ def preparar_conta(
     return grafo, base, base, alvo_, ()
 
 
+def resolver(
+    p: Parte, estado: Mapping[str, Any], base: mt.Montagem, conta: mt.Montagem, alvo_: str | None,
+) -> tuple[mt.Resposta | None, str]:
+    if alvo_ is None or not base.condicoes:
+        return None, ""
+    try:
+        return mt.isolar(conta, alvo_, estado["valores"], estado.get("adotado")), ""
+    except ValueError as erro:
+        return None, str(erro)
+    except (ArithmeticError, RecursionError, TypeError, LookupError, AttributeError) as erro:
+        if dg.levantar_erros():
+            raise
+        log.exception("%s › Resposta", p.titulo)
+        return None, (
+            "O programa não conseguiu fechar esta conta com os valores e as ligações de agora. "
+            "Confira os números (zero, negativo ou muito fora de escala) e a letra pedida "
+            f"(ref. {dg.referencia_da_falha(erro)})."
+        )
+
+
 def avaliar(
     p: Parte,
     estado: dict[str, Any],
@@ -1074,22 +1094,7 @@ def avaliar(
     grafo, base, conta, alvo_, avisos_dos_casos = preparar_conta(p, estado)
     u = unidades_do_estado(p, estado)
     dados = estado["grafo"]
-    resposta: mt.Resposta | None = None
-    falha = ""
-    if alvo_ is not None and base.condicoes:
-        try:
-            resposta = mt.isolar(conta, alvo_, estado["valores"], estado.get("adotado"))
-        except ValueError as erro:
-            falha = str(erro)
-        except (ArithmeticError, RecursionError, TypeError, LookupError, AttributeError) as erro:
-            if dg.levantar_erros():
-                raise
-            log.exception("%s › Resposta", p.titulo)
-            falha = (
-                "O programa não conseguiu fechar esta conta com os valores e as ligações de agora. "
-                "Confira os números (zero, negativo ou muito fora de escala) e a letra pedida "
-                f"(ref. {dg.referencia_da_falha(erro)})."
-            )
+    resposta, falha = resolver(p, estado, base, conta, alvo_)
     diagnosticos = rg.conferir_referencias(grafo, projeto, p.dominio, u)
     doc = rg.documento(
         p.dominio,

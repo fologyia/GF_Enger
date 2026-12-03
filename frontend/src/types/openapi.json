@@ -513,6 +513,48 @@
         }
       }
     },
+    "/api/v1/formulas/groups": {
+      "post": {
+        "tags": [
+          "montador"
+        ],
+        "summary": "Salvar Conjunto",
+        "description": "Guarda uma versão reutilizável do conjunto selecionado, inclusive num subfluxo.",
+        "operationId": "salvar_conjunto_api_v1_formulas_groups_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeConjunto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersaoDeConjunto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/formulas/solve": {
       "post": {
         "tags": [
@@ -633,6 +675,70 @@
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/formulas/report/{formato}": {
+      "post": {
+        "tags": [
+          "montador"
+        ],
+        "summary": "Baixar Relatorio",
+        "description": "Baixa a conta completa como relatório Word ou planilha Excel com fórmulas.",
+        "operationId": "baixar_relatorio_api_v1_formulas_report__formato__post",
+        "parameters": [
+          {
+            "name": "formato",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "docx",
+                "xlsx"
+              ],
+              "type": "string",
+              "title": "Formato"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeExportacao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
               }
             }
           },
@@ -977,7 +1083,8 @@
               "formula",
               "eixo",
               "casos",
-              "catalogo"
+              "catalogo",
+              "conjunto"
             ],
             "title": "Acao"
           },
@@ -1162,6 +1269,92 @@
                 "type": "null"
               }
             ]
+          },
+          "operacao": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "agrupar",
+                  "desagrupar",
+                  "renomear",
+                  "portas"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operacao"
+          },
+          "caminho": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Caminho"
+          },
+          "ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ids"
+          },
+          "entradas_publicas": {
+            "anyOf": [
+              {
+                "items": {
+                  "prefixItems": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ],
+                  "type": "array",
+                  "maxItems": 2,
+                  "minItems": 2
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entradas Publicas"
+          },
+          "saidas_publicas": {
+            "anyOf": [
+              {
+                "items": {
+                  "prefixItems": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ],
+                  "type": "array",
+                  "maxItems": 2,
+                  "minItems": 2
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saidas Publicas"
           }
         },
         "type": "object",
@@ -1169,7 +1362,7 @@
           "acao"
         ],
         "title": "Acao",
-        "description": "Uma mudança aplicada antes da conta, como os callbacks da tela original.\n\n* ``modelo``: abre um modelo pronto (``nome``);\n* ``limpar``: prancheta vazia;\n* ``grafo``: o desenho mudou (``grafo``, ``so_posicao``, ``colados``);\n* ``valor``: número digitado num campo (``chave``, ``valor`` e ``unidade`` da tela);\n* ``alvo``: a letra pedida (``chave``);\n* ``adotado``: o valor adotado (``valor``, na unidade da tela);\n* ``unidades``: as unidades da tela (``escolhas``: dimensão → unidade);\n* ``opcao``: uma escolha de um bloco, como o material (``no``, ``chave``, ``texto``).\n* ``formula``: edita o bloco indicado por ``no`` (``texto``, ``dimensoes`` ou ``saida``).\n* ``eixo``: substitui as tabelas informadas para o bloco ``no``, na unidade da tela.\n* ``casos``: ajusta os casos de carga, com os valores da tabela na unidade da tela.\n* ``catalogo``: aplica a peça de catálogo ``nome`` ao bloco ``no``."
+        "description": "Uma mudança aplicada antes da conta, como os callbacks da tela original.\n\n* ``modelo``: abre um modelo pronto (``nome``);\n* ``limpar``: prancheta vazia;\n* ``grafo``: o desenho mudou (``grafo``, ``so_posicao``, ``colados``);\n* ``valor``: número digitado num campo (``chave``, ``valor`` e ``unidade`` da tela);\n* ``alvo``: a letra pedida (``chave``);\n* ``adotado``: o valor adotado (``valor``, na unidade da tela);\n* ``unidades``: as unidades da tela (``escolhas``: dimensão → unidade);\n* ``opcao``: uma escolha de um bloco, como o material (``no``, ``chave``, ``texto``).\n* ``formula``: edita o bloco indicado por ``no`` (``texto``, ``dimensoes`` ou ``saida``).\n* ``eixo``: substitui as tabelas informadas para o bloco ``no``, na unidade da tela.\n* ``casos``: ajusta os casos de carga, com os valores da tabela na unidade da tela.\n* ``catalogo``: aplica a peça de catálogo ``nome`` ao bloco ``no``.\n* ``conjunto``: agrupa, desagrupa, renomeia ou define as portas públicas no nível indicado."
       },
       "AlteracaoDeCasos": {
         "properties": {
@@ -2204,6 +2397,30 @@
         ],
         "title": "PedidoDeComparacao"
       },
+      "PedidoDeConjunto": {
+        "properties": {
+          "parte": {
+            "type": "string",
+            "title": "Parte",
+            "default": "solidos"
+          },
+          "grafo": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Grafo"
+          },
+          "no": {
+            "type": "string",
+            "title": "No"
+          }
+        },
+        "type": "object",
+        "required": [
+          "grafo",
+          "no"
+        ],
+        "title": "PedidoDeConjunto"
+      },
       "PedidoDeExploracao": {
         "properties": {
           "parte": {
@@ -2882,6 +3099,24 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VersaoDeConjunto": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "versao": {
+            "type": "integer",
+            "title": "Versao"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "versao"
+        ],
+        "title": "VersaoDeConjunto"
       }
     }
   }

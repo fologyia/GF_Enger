@@ -1,6 +1,5 @@
 /** O inspetor do Montador: a resposta, a letra pedida, as unidades e o bloco selecionado. */
 import { Crosshair } from "lucide-react"
-import { useMemo } from "react"
 
 import { Botao, cx, Linha, Secao, Vazio } from "@/components/ui"
 import { useCatalogo } from "@/services/consultas"
@@ -9,8 +8,9 @@ import type { Acao, EstadoDaMontagem, Resultado } from "@/types/montador"
 
 import { CampoDeValor } from "./CampoDeValor"
 import { EditorDeFormula } from "./EditorDeFormula"
+import { InspetorDeConjunto } from "./InspetorDeConjunto"
 import { useDocumentoAtivo, usePorChave } from "./contexto"
-import { nomeDoNo } from "./lib/grafo"
+import { nomeDoNo, noPeloCaminho, subfluxo } from "./lib/grafo"
 import { descreverPorta, portasDoNo } from "./lib/portas"
 
 const CLASSE_DA_RESPOSTA: Record<string, string> = {
@@ -34,16 +34,13 @@ function CaixaDaResposta({ resultado }: { resultado: Resultado }) {
 export function InspetorDoMontador() {
   const { aba, doc } = useDocumentoAtivo()
   const { data: catalogo } = useCatalogo()
-  const porChave = usePorChave()
   const executar = useFormulas((s) => s.executar)
   const destacar = useFormulas((s) => s.destacar)
   const estado = doc?.estado ?? null
   const resultado = doc?.avaliacao?.resultado ?? null
 
-  const selecionado = useMemo(() => {
-    if (!estado || !doc || doc.selecao.length !== 1) return null
-    return estado.grafo.nos.find((n) => n.id === doc.selecao[0]) ?? null
-  }, [estado, doc])
+  const noId = doc?.selecao.length === 1 ? doc.selecao[0] : undefined
+  const selecionado = estado && noId ? noPeloCaminho(estado.grafo, noId) : undefined
 
   if (!aba || !doc) return <Vazio titulo="Nenhuma montagem aberta" />
   if (!estado || !resultado) return <Vazio titulo={doc.erro ? "Sem resposta" : "Fazendo a conta…"}>{doc.erro}</Vazio>
@@ -51,6 +48,7 @@ export function InspetorDoMontador() {
   const fazer = (acoes: Acao[]) => void executar(aba.documentoId, acoes)
   const campos = resultado.marcas.campos
   const campoDoAlvo = resultado.alvo ? campos[resultado.alvo] : undefined
+  const grafo = subfluxo(estado.grafo, doc.caminho).grafo
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
@@ -67,12 +65,23 @@ export function InspetorDoMontador() {
           </Botao>
         </div>
       )}
-      {selecionado ? (
+      {selecionado?.tipo === "conjunto" && noId ? (
+        <InspetorDeConjunto
+          key={JSON.stringify([aba.documentoId, noId, selecionado.nome])}
+          documentoId={aba.documentoId}
+          grafo={estado.grafo}
+          no={selecionado}
+          noId={noId}
+          opcoes={resultado.editores_de_conjunto?.[noId]}
+          ocupado={doc.calculando || doc.gravando}
+          erroDoPedido={doc.erro}
+        />
+      ) : selecionado && noId ? (
         <InspetorDoBloco
           key={aba.documentoId}
           estado={estado}
           resultado={resultado}
-          noId={selecionado.id}
+          noId={noId}
           fazer={fazer}
           dimensoes={catalogo?.dimensoes_de_formula ?? {}}
           ocupado={doc.calculando || doc.gravando}
@@ -136,17 +145,16 @@ export function InspetorDoMontador() {
             <ValoresDaMontagem estado={estado} resultado={resultado} chaves={Object.keys(campos)} fazer={fazer} />
           </Secao>
           <Secao titulo="Blocos">
-            <Linha rotulo="Blocos na prancheta" valor={estado.grafo.nos.length} />
-            <Linha rotulo="Fios" valor={estado.grafo.fios.length} />
+            <Linha rotulo="Blocos na prancheta" valor={grafo.nos.length} />
+            <Linha rotulo="Fios" valor={grafo.fios.length} />
             <Linha rotulo="Condições" valor={resultado.condicoes} />
             <p className="mt-1.5 text-[11px] text-muted">Selecione um bloco para ver as portas, as opções e as letras dele.</p>
           </Secao>
         </>
       )}
-      {selecionado === null && doc.selecao.length > 1 && (
+      {!selecionado && doc.selecao.length > 1 && (
         <div className="px-3 py-2 text-[12px] text-muted">{doc.selecao.length} blocos selecionados.</div>
       )}
-      {porChave.size === 0 && null}
     </div>
   )
 }
@@ -206,15 +214,15 @@ function InspetorDoBloco({
   erroDoPedido: string | null
 }) {
   const porChave = usePorChave()
-  const no = estado.grafo.nos.find((n) => n.id === noId)
+  const no = noPeloCaminho(estado.grafo, noId)
   if (!no) return null
   const bloco = porChave.get(no.tipo)
   const portas = portasDoNo(no, porChave)
-  const letras = estado.letras_por_no?.[no.id]?.[2] ?? []
-  const face = resultado.marcas.faces[no.id]
-  const erro = resultado.marcas.erros[no.id]
+  const letras = estado.letras_por_no?.[noId]?.[2] ?? []
+  const face = resultado.marcas.faces[noId]
+  const erro = resultado.marcas.erros[noId]
   const texto = String(no.opcoes?.texto ?? "")
-  const editor = resultado.editores_de_formula[no.id]
+  const editor = resultado.editores_de_formula[noId]
   return (
     <>
       <Secao titulo="Bloco">
@@ -232,13 +240,13 @@ function InspetorDoBloco({
       </Secao>
       {no.tipo === "formula" && (
         <EditorDeFormula
-          key={JSON.stringify([no.id, texto])}
+          key={JSON.stringify([noId, texto])}
           texto={texto}
           opcoes={editor}
           dimensoes={dimensoes}
           ocupado={ocupado}
           erroDoPedido={erroDoPedido}
-          aplicar={(mudanca) => fazer([{ acao: "formula", no: no.id, ...mudanca }])}
+          aplicar={(mudanca) => fazer([{ acao: "formula", no: noId, ...mudanca }])}
         />
       )}
       {bloco?.opcoes && bloco.opcoes.length > 0 && (
@@ -250,7 +258,7 @@ function InspetorDoBloco({
                 <span className="block text-[11px] text-muted">{o.rotulo}</span>
                 <select
                   value={o.escolhas.includes(atual) ? atual : o.padrao}
-                  onChange={(e) => fazer([{ acao: "opcao", no: no.id, chave: o.chave, texto: e.target.value }])}
+                  onChange={(e) => fazer([{ acao: "opcao", no: noId, chave: o.chave, texto: e.target.value }])}
                   className="h-7 w-full rounded border border-line bg-surface px-1 text-[12px]"
                   data-testid={`opcao-${no.id}-${o.chave}`}
                 >

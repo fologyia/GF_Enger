@@ -1,0 +1,358 @@
+{
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+  "modelo": "Eixo: estática e fadiga",
+  "adotado": 40.0,
+  "word": {
+    "paragrafos": [
+      "Eixo: estática e fadiga",
+      "Resultado",
+      "d ≥ 41,48 mm",
+      "Quem manda: Fadiga (Goodman) na fibra externa.",
+      "",
+      "Montagem",
+      "Figura  – Os blocos da montagem e os fios entre eles",
+      "",
+      "Dados",
+      "Tabela  – Dados",
+      "",
+      "Condições",
+      "Conferidas com o valor adotado: d = 40 mm.",
+      "Tabela  – Condições",
+      "",
+      "Passo a passo",
+      "von Mises na fibra externa",
+      "",
+      "",
+      "von Mises na linha neutra",
+      "",
+      "",
+      "Fadiga (Goodman) na fibra externa",
+      "",
+      "",
+      "Escoamento no primeiro ciclo",
+      "",
+      "",
+      "Hipóteses",
+      "Pré-dimensionamento: não substitui a verificação por norma.",
+      "O critério roda em cada ponto da seção, com os esforços que existem ali: fibra, linha neutra e junção. Material elástico e linear, sem plasticidade nem tensão residual.",
+      "Eixo girando: a flexão alterna por inteiro a cada volta, e o torque fica constante.",
+      "Fadiga para pré-dimensionamento: DE-Goodman com von Mises nas parcelas alternada e média.",
+      "O que não passou",
+      "Fadiga (Goodman) na fibra externa: uso de 112 %."
+    ],
+    "tabelas": [
+      [
+        [
+          "Letra",
+          "Grandeza",
+          "Valor",
+          "De onde veio"
+        ],
+        [
+          "S_y",
+          "Limite de escoamento",
+          "350 MPa",
+          "Exemplo do modelo"
+        ],
+        [
+          "S_ut",
+          "Limite de ruptura",
+          "655 MPa",
+          "Exemplo do modelo"
+        ],
+        [
+          "M_x",
+          "Momento em XX",
+          "0,5 kN·m",
+          "Exemplo do modelo"
+        ],
+        [
+          "M_y",
+          "Momento em YY",
+          "0,3 kN·m",
+          "Exemplo do modelo"
+        ],
+        [
+          "T",
+          "Torque",
+          "0,2 kN·m",
+          "Exemplo do modelo"
+        ],
+        [
+          "n",
+          "Fator de segurança",
+          "2",
+          "Exemplo do modelo"
+        ],
+        [
+          "K_f",
+          "Fator de fadiga na flexão",
+          "1",
+          "Exemplo do modelo"
+        ],
+        [
+          "K_fs",
+          "Fator de fadiga na torção",
+          "1",
+          "Exemplo do modelo"
+        ],
+        [
+          "S_e",
+          "Limite de fadiga corrigido",
+          "180 MPa",
+          "Exemplo do modelo"
+        ]
+      ],
+      [
+        [
+          "Condição",
+          "Valor",
+          "Limite",
+          "Uso (%)",
+          "Situação"
+        ],
+        [
+          "von Mises na fibra externa",
+          "96,81",
+          "175",
+          "55,3",
+          "Passa"
+        ],
+        [
+          "von Mises na linha neutra",
+          "27,57",
+          "175",
+          "15,8",
+          "Passa"
+        ],
+        [
+          "Fadiga (Goodman) na fibra externa",
+          "0,5577",
+          "0,5",
+          "112",
+          "Não passa"
+        ],
+        [
+          "Escoamento no primeiro ciclo",
+          "96,81",
+          "175",
+          "55,3",
+          "Passa"
+        ]
+      ]
+    ],
+    "equacoes": 9,
+    "figuras": 1
+  },
+  "excel": {
+    "abas": [
+      "Calculo"
+    ],
+    "linhas": [
+      [
+        "Eixo: estática e fadiga",
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        "As células amarelas são os dados: mude na unidade da coluna C, e a conta acompanha. A coluna E traz o valor na base que as fórmulas usam.",
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        "Letra",
+        "Grandeza",
+        "Valor",
+        "Unidade",
+        "Na base",
+        "De onde veio"
+      ],
+      [
+        "S_y",
+        "Limite de escoamento",
+        350,
+        "MPa",
+        "=C5*1.0",
+        "Exemplo do modelo"
+      ],
+      [
+        "S_ut",
+        "Limite de ruptura",
+        655,
+        "MPa",
+        "=C6*1.0",
+        "Exemplo do modelo"
+      ],
+      [
+        "d",
+        "Diâmetro",
+        40,
+        "mm",
+        "=C7*1.0",
+        "Resposta do programa"
+      ],
+      [
+        "M_x",
+        "Momento em XX",
+        0.5,
+        "kN·m",
+        "=C8*1000000.0",
+        "Exemplo do modelo"
+      ],
+      [
+        "M_y",
+        "Momento em YY",
+        0.3,
+        "kN·m",
+        "=C9*1000000.0",
+        "Exemplo do modelo"
+      ],
+      [
+        "T",
+        "Torque",
+        0.2,
+        "kN·m",
+        "=C10*1000000.0",
+        "Exemplo do modelo"
+      ],
+      [
+        "n",
+        "Fator de segurança",
+        2,
+        null,
+        "=C11*1.0",
+        "Exemplo do modelo"
+      ],
+      [
+        "K_f",
+        "Fator de fadiga na flexão",
+        1,
+        null,
+        "=C12*1.0",
+        "Exemplo do modelo"
+      ],
+      [
+        "K_fs",
+        "Fator de fadiga na torção",
+        1,
+        null,
+        "=C13*1.0",
+        "Exemplo do modelo"
+      ],
+      [
+        "S_e",
+        "Limite de fadiga corrigido",
+        180,
+        "MPa",
+        "=C14*1.0",
+        "Exemplo do modelo"
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        "Condições",
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        "Condição",
+        "Esquerda",
+        "Limite",
+        "Uso",
+        "Situação",
+        null
+      ],
+      [
+        "von Mises na fibra externa",
+        "=SQRT(((768*(PI())^((-2))*(v_T)^(2)*(v_d)^((-6)))+(1024*(PI())^((-2))*(v_d)^((-6))*((v_M_x)^(2)+(v_M_y)^(2)))))",
+        "=(v_S_y*(v_n)^((-1)))",
+        "=B18/C18",
+        "=IF(D18<=1,\"Passa\",\"Não passa\")",
+        null
+      ],
+      [
+        "von Mises na linha neutra",
+        "=(16*v_T*SQRT(3)*(PI())^((-1))*(v_d)^((-3)))",
+        "=(v_S_y*(v_n)^((-1)))",
+        "=B19/C19",
+        "=IF(D19<=1,\"Passa\",\"Não passa\")",
+        null
+      ],
+      [
+        "Fadiga (Goodman) na fibra externa",
+        "=((32*v_K_f*(PI())^((-1))*(v_S_e)^((-1))*(v_d)^((-3))*SQRT(((v_M_x)^(2)+(v_M_y)^(2))))+(16*v_K_fs*v_T*SQRT(3)*(PI())^((-1))*(v_S_ut)^((-1))*(v_d)^((-3))))",
+        "=(v_n)^((-1))",
+        "=B20/C20",
+        "=IF(D20<=1,\"Passa\",\"Não passa\")",
+        null
+      ],
+      [
+        "Escoamento no primeiro ciclo",
+        "=SQRT(((768*(PI())^((-2))*(v_K_fs)^(2)*(v_T)^(2)*(v_d)^((-6)))+(1024*(PI())^((-2))*(v_K_f)^(2)*(v_d)^((-6))*((v_M_x)^(2)+(v_M_y)^(2)))))",
+        "=(v_S_y*(v_n)^((-1)))",
+        "=B21/C21",
+        "=IF(D21<=1,\"Passa\",\"Não passa\")",
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        "d é a letra pedida: o valor na tabela é o que saiu da conta.",
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        "d pela condição que manda (na base)",
+        "=(2*(2)^(0.3333333333333333)*(PI())^((-0.3333333333333333))*(v_S_e)^((-0.3333333333333333))*(v_S_ut)^((-0.3333333333333333))*(v_n)^(0.3333333333333333)*(((2*v_K_f*v_S_ut*SQRT(((v_M_x)^(2)+(v_M_y)^(2))))+(v_K_fs*v_S_e*v_T*SQRT(3))))^(0.3333333333333333))",
+        null,
+        null,
+        null,
+        null
+      ]
+    ],
+    "nomes": {
+      "v_S_y": "'Calculo'!$E$5",
+      "v_S_ut": "'Calculo'!$E$6",
+      "v_d": "'Calculo'!$E$7",
+      "v_M_x": "'Calculo'!$E$8",
+      "v_M_y": "'Calculo'!$E$9",
+      "v_T": "'Calculo'!$E$10",
+      "v_n": "'Calculo'!$E$11",
+      "v_K_f": "'Calculo'!$E$12",
+      "v_K_fs": "'Calculo'!$E$13",
+      "v_S_e": "'Calculo'!$E$14"
+    }
+  }
+}

@@ -1,9 +1,9 @@
 /** A área central do Montador: a barra da montagem e a prancheta. */
 import { ReactFlowProvider } from "@xyflow/react"
-import { LayoutGrid, Maximize, Redo2, RotateCcw, Undo2, X } from "lucide-react"
+import { ChevronRight, Group, LayoutGrid, Maximize, Redo2, RotateCcw, Undo2, X } from "lucide-react"
 import { useEffect } from "react"
 
-import { BotaoIcone, cx, Vazio } from "@/components/ui"
+import { Botao, BotaoIcone, cx, Vazio } from "@/components/ui"
 import { useCatalogo } from "@/services/consultas"
 import { useComandos } from "@/stores/comandos"
 import { useFormulas } from "@/stores/formulas"
@@ -12,12 +12,13 @@ import type { Grafo } from "@/types/montador"
 
 import { Prancheta } from "./Canvas"
 import { useDocumentoAtivo, usePorChave, usePrancheta } from "./contexto"
+import { comSubfluxo, nomeDoNo, subfluxo } from "./lib/grafo"
 
 export function CentroDoMontador() {
   const { aba, doc } = useDocumentoAtivo()
   const { data: catalogo } = useCatalogo()
   const porChave = usePorChave()
-  const { carregar, executar, moverBlocos, desfazer, refazer, selecionar, destacar } = useFormulas()
+  const { carregar, executar, moverBlocos, desfazer, refazer, selecionar, destacar, navegar } = useFormulas()
   const { api, definirApi, densidade, definirDensidade } = usePrancheta()
   const registrar = useComandos((s) => s.registrar)
   const avisar = useMensagens((s) => s.avisar)
@@ -58,8 +59,23 @@ export function CentroDoMontador() {
   }
 
   const estado = doc.estado
-  const mudarGrafo = (grafo: Grafo, extra?: { colados?: Record<string, Record<string, string>> }) =>
-    void executar(aba.documentoId, [{ acao: "grafo", grafo, ...(extra?.colados ? { colados: extra.colados } : {}) }])
+  const { grafo, conjuntos } = subfluxo(estado.grafo, doc.caminho)
+  const caminho = conjuntos.map((n) => n.id)
+  const prefixo = caminho.length ? `${caminho.join("/")}/` : ""
+  const selecionados = grafo.nos.filter((n) => doc.selecao.includes(`${prefixo}${n.id}`))
+  const mudarGrafo = (atual: Grafo, extra?: { colados?: Record<string, Record<string, string>> }) => {
+    const colados = extra?.colados && Object.fromEntries(Object.entries(extra.colados).map(([senha, pares]) => [
+      senha, Object.fromEntries(Object.entries(pares).map(([novo, original]) => [`${prefixo}${novo}`, `${prefixo}${original}`])),
+    ]))
+    void executar(aba.documentoId, [{ acao: "grafo", grafo: comSubfluxo(estado.grafo, caminho, atual), colados }])
+  }
+  const agrupar = async () => {
+    const resposta = await executar(aba.documentoId, [{ acao: "conjunto", operacao: "agrupar", caminho, ids: selecionados.map((n) => n.id) }])
+    if (!resposta) {
+      const erro = useFormulas.getState().docs[aba.documentoId]?.erro
+      if (erro) avisar("alerta", erro)
+    }
+  }
   const situacao = doc.avaliacao?.resultado.marcas.situacao
 
   return (
@@ -97,6 +113,9 @@ export function CentroDoMontador() {
         </BotaoIcone>
         <BotaoIcone rotulo="Ajustar à tela" atalho="F" onClick={() => api?.ajustar()}>
           <Maximize size={15} />
+        </BotaoIcone>
+        <BotaoIcone rotulo="Agrupar blocos selecionados" disabled={selecionados.length < 2 || doc.calculando} onClick={() => void agrupar()}>
+          <Group size={15} />
         </BotaoIcone>
         <div className="mx-1 h-5 w-px bg-line" />
         <div className="flex items-center rounded border border-line" role="group" aria-label="Detalhe dos blocos">
@@ -142,18 +161,34 @@ export function CentroDoMontador() {
           </BotaoIcone>
         </div>
       </div>
+      {caminho.length > 0 && (
+        <nav aria-label="Caminho do subfluxo" className="flex h-8 shrink-0 items-center gap-0.5 overflow-x-auto border-b border-line bg-panel px-2">
+          <Botao variante="fantasma" onClick={() => navegar(aba.documentoId, [])}>Montagem</Botao>
+          {conjuntos.map((n, i) => (
+            <div className="flex shrink-0 items-center gap-0.5" key={n.id}>
+              <ChevronRight size={12} className="text-muted" />
+              {i === conjuntos.length - 1 ? (
+                <span aria-current="location" className="px-2 text-[12px] font-semibold">{nomeDoNo(n, porChave)}</span>
+              ) : (
+                <Botao variante="fantasma" onClick={() => navegar(aba.documentoId, caminho.slice(0, i + 1))}>{nomeDoNo(n, porChave)}</Botao>
+              )}
+            </div>
+          ))}
+        </nav>
+      )}
       <div className="relative min-h-0 flex-1">
-        <ReactFlowProvider key={`${aba.documentoId}:${doc.restauracoes}`}>
+        <ReactFlowProvider key={JSON.stringify([aba.documentoId, doc.restauracoes, caminho])}>
           <Prancheta
-            grafo={estado.grafo}
+            grafo={grafo}
+            prefixo={prefixo}
             marcas={doc.avaliacao?.resultado.marcas}
             porChave={porChave}
             lacos={catalogo.lacos}
             destaque={doc.destaque}
             densidade={densidade}
             aoMudarGrafo={mudarGrafo}
-            aoMover={(grafo) => moverBlocos(aba.documentoId, grafo)}
-            aoSelecionar={(ids) => selecionar(aba.documentoId, ids)}
+            aoMover={(atual) => moverBlocos(aba.documentoId, comSubfluxo(estado.grafo, caminho, atual))}
+            aoSelecionar={(ids) => selecionar(aba.documentoId, ids.map((id) => `${prefixo}${id}`))}
             aoRecusar={(texto) => avisar("alerta", texto)}
             registrarApi={definirApi}
           />

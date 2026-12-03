@@ -5,7 +5,7 @@
 import createClient from "openapi-fetch"
 
 import type { components, paths } from "@/types/api"
-import type { Acao, Avaliacao, Catalogo, EstadoDaMontagem, Motor } from "@/types/montador"
+import type { Acao, Avaliacao, Catalogo, EstadoDaMontagem, Grafo, Motor } from "@/types/montador"
 
 export const api = createClient<paths>({ baseUrl: "" })
 
@@ -103,6 +103,11 @@ export const obterCatalogo = (parte = "solidos") =>
     "Não foi possível ler a biblioteca.",
   ) as unknown as Promise<Catalogo>
 
+export const salvarConjunto = (grafo: Grafo, no: string) =>
+  dados(api.POST("/api/v1/formulas/groups", {
+    body: { parte: "solidos", grafo: grafo as unknown as Record<string, unknown>, no },
+  }), "Não foi possível salvar o conjunto na biblioteca.")
+
 export function avaliar(
   estado: EstadoDaMontagem | Record<string, never>,
   acoes: Acao[],
@@ -161,8 +166,8 @@ export const cancelarBusca = (id: string) =>
   dados(api.DELETE("/api/v1/formulas/search/{busca_id}", { params: { path: { busca_id: id } } }),
     "Não foi possível cancelar a busca.")
 
-export async function exportarMontagem(estado: EstadoDaMontagem): Promise<Blob> {
-  const resposta = await fetch("/api/v1/formulas/export", {
+async function baixarMontagem(caminho: string, estado: EstadoDaMontagem): Promise<Blob> {
+  const resposta = await fetch(caminho, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ parte: "solidos", estado }),
@@ -170,3 +175,9 @@ export async function exportarMontagem(estado: EstadoDaMontagem): Promise<Blob> 
   if (!resposta.ok) throw new ErroDaApi(detalhe(await resposta.json(), "Falha ao exportar."), resposta.status)
   return resposta.blob()
 }
+
+export const exportarMontagem = (estado: EstadoDaMontagem) =>
+  baixarMontagem("/api/v1/formulas/export", estado)
+
+export const baixarRelatorio = (estado: EstadoDaMontagem, formato: "docx" | "xlsx") =>
+  baixarMontagem(`/api/v1/formulas/report/${formato}`, estado)

@@ -647,6 +647,99 @@ def _referencias_de_comparacao(mu: Any, commit: str) -> None:
     print(f"Referências da comparação: {destino}")
 
 
+def _referencias_de_conjuntos(mu: Any, commit: str) -> None:
+    from core import montador_conjuntos as mc
+    from core.montador_modelos import PARTE_SOLIDOS as p
+
+    original = mu.st
+    gravador = Gravador()
+    mu.st = gravador
+    estado = gravador.session_state
+    modelo = "Eixo: estática e fadiga"
+    ids = ["n5", "n7"]
+    try:
+        mu._aplicar(p, p.por_nome[modelo])
+        original_grafo = estado[p.k("grafo")]
+        mu._agrupar(p, {"ids": ids})
+        assert not estado[p.k("erro_conjunto")]
+        agrupado = estado[p.k("grafo")]
+        conjunto = agrupado["nos"][-1]
+        entradas, saidas = mc.candidatas(conjunto)
+        aberto = mc.desagrupar(agrupado, conjunto["id"])
+        assert sorted(n["id"] for n in aberto["nos"]) == sorted(n["id"] for n in original_grafo["nos"])
+    finally:
+        mu.st = original
+    destino = DESTINO.parent / "conjuntos.json"
+    destino.write_text(json.dumps({
+        "commit": commit, "modelo": modelo, "ids": ids, "agrupado": agrupado,
+        "edicao": {"entradas": entradas, "saidas": saidas}, "desagrupado": aberto,
+    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Referências dos conjuntos: {destino}")
+
+
+def _referencias_dos_relatorios(mu: Any, commit: str) -> None:
+    from io import BytesIO
+
+    from docx import Document
+    from openpyxl import load_workbook
+
+    from core import montador as mt
+    from core.montador_grandezas import Unidades
+    from core.montador_modelos import PARTE_SOLIDOS as p
+
+    arquivos: dict[str, bytes] = {}
+
+    class Downloads(Gravador):
+        def download_button(self, _rotulo: str, *, data: Any, file_name: str, **_: Any) -> None:
+            arquivos[file_name] = data()
+
+    original = mu.st
+    projeto = mu.projeto_ativo_persistente
+    mu.st = Downloads()
+    mu.projeto_ativo_persistente = lambda: None
+    estado = mu.st.session_state
+    modelo = "Eixo: estática e fadiga"
+    try:
+        mu._aplicar(p, p.por_nome[modelo])
+        dados = estado[p.k("grafo")]
+        grafo = mt.grafo_de_dados(dados)
+        base = mt.montar(grafo)
+        mu._acompanhar_os_blocos(p, base)
+        mu._sincronizar_valores(p, base)
+        alvo = mu._alvo(p, base)
+        valores = estado[p.k("valores")]
+        adotado = 40.0
+        resposta = mt.isolar(base, alvo, valores, adotado)
+        u = Unidades(p.sistema, tuple(s.padrao for s in p.sistema.seletores))
+        faces, _ = mu._faces(grafo, dados, base, resposta, valores, alvo, u, mu._numeros_de(valores, resposta))
+        hipoteses = [
+            "Pré-dimensionamento: não substitui a verificação por norma.",
+            mu._HIPOTESE_DA_PARTE[p.dominio], *base.hipoteses,
+        ]
+        mu._documentos(p, modelo, dados, resposta, u, faces, hipoteses)
+    finally:
+        mu.st = original
+        mu.projeto_ativo_persistente = projeto
+
+    doc = Document(BytesIO(arquivos["montagem.docx"]))
+    planilha = load_workbook(BytesIO(arquivos["montagem.xlsx"]))
+    destino = DESTINO.parent / "relatorios.json"
+    destino.write_text(json.dumps({
+        "commit": commit, "modelo": modelo, "adotado": adotado,
+        "word": {
+            "paragrafos": [p.text for p in doc.paragraphs],
+            "tabelas": [[[c.text for c in linha.cells] for linha in t.rows] for t in doc.tables],
+            "equacoes": len(doc.element.xpath(".//m:oMath")),
+            "figuras": len(doc.inline_shapes),
+        },
+        "excel": {
+            "abas": planilha.sheetnames, "linhas": list(planilha.active.values),
+            "nomes": {k: v.attr_text for k, v in planilha.defined_names.items()},
+        },
+    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Referências dos relatórios: {destino}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -657,6 +750,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--explorar", action="store_true", help="só as curvas da aba Explorar")
     parser.add_argument("--buscas", action="store_true", help="só a busca em faixas e no catálogo")
     parser.add_argument("--comparacao", action="store_true", help="só a comparação de montagens")
+    parser.add_argument("--conjuntos", action="store_true", help="só as operações de conjuntos")
+    parser.add_argument("--relatorios", action="store_true", help="só os relatórios Word e Excel")
     args = parser.parse_args(argv)
     origem = args.origem.resolve()
 
@@ -698,6 +793,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.comparacao:
         _referencias_de_comparacao(mu, commit)
+        return 0
+    if args.conjuntos:
+        _referencias_de_conjuntos(mu, commit)
+        return 0
+    if args.relatorios:
+        _referencias_dos_relatorios(mu, commit)
         return 0
     DESTINO.mkdir(parents=True, exist_ok=True)
     EXEMPLOS.mkdir(parents=True, exist_ok=True)

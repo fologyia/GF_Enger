@@ -18,6 +18,64 @@ async function escolherEixo(page: Page) {
   await expect(page.getByTestId("estado-de-salvamento")).toHaveText("Salvo")
 }
 
+test("agrupa blocos, edita o subfluxo e insere uma versão anterior da biblioteca", async ({ page }) => {
+  await abrirMontagem(page)
+  await page.getByTestId("modelo").selectOption({ label: "Fórmula própria" })
+  await expect(page.getByTestId("quadro-de-condicoes")).toContainText("34,41 mm")
+  const buscar = page.getByRole("textbox", { name: "Buscar na biblioteca" })
+  await buscar.fill("material")
+  await page.getByTestId("biblioteca-material").click()
+  await expect(page.getByTestId("bloco-n3")).toBeVisible()
+  await page.getByRole("button", { name: "Organizar automaticamente" }).click()
+  const titulo = (id: string) => page.getByTestId(`bloco-${id}`).locator("div.truncate").first()
+  const agrupar = page.getByRole("button", { name: "Agrupar blocos selecionados" })
+  await titulo("n2").click()
+  await titulo("n3").click({ modifiers: ["Shift"] })
+  await expect(agrupar).toBeEnabled()
+  await agrupar.click()
+  await expect(page.getByTestId("bloco-c1")).toBeVisible()
+  await expect(page.getByTestId("quadro-de-condicoes")).toContainText("34,41 mm")
+
+  await titulo("c1").click()
+  const nome = "Conjunto de verificação"
+  await page.getByRole("textbox", { name: "Nome do conjunto" }).fill(nome)
+  await page.getByRole("button", { name: "Renomear" }).click()
+  await expect(titulo("c1")).toHaveText(nome)
+  const salvar = page.getByRole("button", { name: "Salvar versão na biblioteca" })
+  await salvar.click()
+  await expect(page.getByText("Versão 1 salva na biblioteca.")).toBeVisible()
+
+  await page.getByRole("button", { name: "Abrir conjunto" }).click()
+  const caminho = page.getByRole("navigation", { name: "Caminho do subfluxo" })
+  await expect(caminho).toContainText(nome)
+  await expect(page.getByTestId("bloco-n1")).toHaveCount(0)
+  await titulo("n2").click()
+  const formula = page.getByRole("textbox", { name: "Fórmula", exact: true })
+  await formula.fill("64*M_x/(pi*d^3) <= S_y/n")
+  await page.getByRole("button", { name: "Aplicar fórmula" }).click()
+  await expect(page.getByTestId("quadro-de-condicoes")).toContainText("43,35 mm")
+  await caminho.getByRole("button", { name: "Montagem" }).click()
+  await titulo("c1").click()
+  await salvar.click()
+  await expect(page.getByText("Versão 2 salva na biblioteca.")).toBeVisible()
+
+  await buscar.fill(nome)
+  const primeira = page.getByTestId(`biblioteca-conjunto-studio:${nome}:1`)
+  await expect(page.getByTestId(`biblioteca-conjunto-studio:${nome}:2`)).toBeVisible()
+  await primeira.click()
+  await expect(page.getByTestId("bloco-c2")).toBeVisible()
+  const novo = page.locator('.react-flow__node[data-id="c2"]')
+  const posicao = () => novo.evaluate((no) => no.style.transform)
+  const antes = await posicao()
+  await page.getByRole("button", { name: "Organizar automaticamente" }).click()
+  await expect.poll(posicao).not.toBe(antes)
+  await titulo("c2").click()
+  await page.getByRole("button", { name: "Abrir conjunto" }).click()
+  await expect(caminho).toContainText(nome)
+  await titulo("n2").click()
+  await expect(formula).toHaveValue("32*M_x/(pi*d^3) <= S_y/n")
+})
+
 test("modelo de eixo é calculado e preservado após salvar e recarregar", async ({ page }) => {
   await abrirMontagem(page)
   await escolherEixo(page)
@@ -26,6 +84,23 @@ test("modelo de eixo é calculado e preservado após salvar e recarregar", async
   await page.reload()
   await expect(page.getByTestId("modelo")).toHaveValue("Eixo: estática e fadiga")
   await expect(page.getByTestId("quadro-de-condicoes")).toContainText("41,48")
+})
+
+test("baixa a montagem calculada em Word e Excel pelo menu Projeto", async ({ page }) => {
+  await abrirMontagem(page)
+  await escolherEixo(page)
+  for (const [programa, formato] of [["Word", "docx"], ["Excel", "xlsx"]]) {
+    await page.getByRole("button", { name: "Projeto", exact: true }).click()
+    const download = page.waitForEvent("download")
+    await page.getByRole("menuitem", { name: `Baixar em ${programa} (.${formato})` }).click()
+    const recebido = await download
+    expect(recebido.suggestedFilename()).toBe(`montagem.${formato}`)
+    expect(await recebido.failure()).toBeNull()
+  }
+  await page.getByRole("button", { name: "Limpar a prancheta" }).click()
+  await expect(page.getByTestId("situacao")).toContainText("Prancheta vazia")
+  await page.getByRole("button", { name: "Projeto", exact: true }).click()
+  await expect(page.getByRole("menuitem", { name: "Baixar em Word (.docx)" })).toBeDisabled()
 })
 
 test("mover bloco não dispara cálculo", async ({ page }) => {

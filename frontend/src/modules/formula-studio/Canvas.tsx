@@ -11,6 +11,7 @@ import {
   Controls,
   MiniMap,
   ReactFlow,
+  useNodesInitialized,
   useReactFlow,
   type Connection,
   type Edge,
@@ -43,6 +44,7 @@ export interface PropsDaPrancheta {
   porChave: Map<string, BlocoDoCatalogo>
   lacos: string[]
   destaque: string[] | null
+  prefixo: string
   densidade: Densidade
   aoMudarGrafo: (grafo: Grafo, extra?: { colados?: Record<string, Record<string, string>> }) => void
   aoMover: (grafo: Grafo) => void
@@ -64,13 +66,16 @@ export interface ApiDaPrancheta {
 const elk = new ELK()
 
 export function Prancheta(props: PropsDaPrancheta) {
-  const { grafo, marcas, porChave, lacos, destaque, densidade } = props
+  const { grafo, marcas, porChave, lacos, destaque, densidade, prefixo } = props
   // Os retornos chegam novos a cada renderização; a referência deixa os callbacks do React Flow
   // estáveis (senão o React Flow refaz a assinatura da seleção e entra em laço).
   const retornos = useRef(props)
   retornos.current = props
   const fluxo = useReactFlow<NoDoBloco, Edge>()
+  const nosMedidos = useNodesInitialized()
+  const ajustouAoAbrir = useRef(false)
   const [selecionados, setSelecionados] = useState<Set<string>>(new Set())
+  const ultimaSelecao = useRef(selecionados)
   const area = useRef<HTMLDivElement>(null)
   const area_de_copia = useRef<{ nos: No[]; fios: Grafo["fios"] } | null>(null)
 
@@ -79,19 +84,27 @@ export function Prancheta(props: PropsDaPrancheta) {
     // O rastro vem com ids de dentro dos conjuntos (c1/n2): o conjunto inteiro acende.
     const ids = new Set<string>()
     for (const id of destaque) {
-      ids.add(id)
-      ids.add(id.split("/")[0] as string)
+      if (id.startsWith(prefixo)) ids.add(id.slice(prefixo.length).split("/")[0] as string)
     }
-    return ids
-  }, [destaque])
+    return ids.size > 0 ? ids : null
+  }, [destaque, prefixo])
 
   const desenho = useMemo(
-    () => paraReactFlow(grafo, porChave, marcas, destacados, selecionados, densidade),
-    [grafo, porChave, marcas, destacados, selecionados, densidade],
+    () => paraReactFlow(grafo, porChave, marcas, destacados, selecionados, densidade, prefixo),
+    [grafo, porChave, marcas, destacados, selecionados, densidade, prefixo],
   )
   // Os nós ficam num estado local para o arrasto ser fluido; o grafo do núcleo é a referência.
   const [nos, setNos] = useState<NoDoBloco[]>(desenho.nos)
   useEffect(() => setNos(desenho.nos), [desenho.nos])
+
+  useEffect(() => {
+    if (ajustouAoAbrir.current || !nosMedidos || !fluxo.viewportInitialized) return
+    const quadro = requestAnimationFrame(() => {
+      ajustouAoAbrir.current = true
+      void fluxo.fitView({ padding: 0.15 })
+    })
+    return () => cancelAnimationFrame(quadro)
+  }, [fluxo, nosMedidos])
 
   const aoMudarNos = useCallback(
     (mudancas: NodeChange<NoDoBloco>[]) => {
@@ -149,13 +162,24 @@ export function Prancheta(props: PropsDaPrancheta) {
 
   const aoSelecionar = useCallback(({ nodes }: OnSelectionChangeParams) => {
     const ids = nodes.map((n) => n.id)
-    let mudou = false
-    setSelecionados((atual) => {
-      const iguais = atual.size === ids.length && ids.every((id) => atual.has(id))
-      mudou = !iguais
-      return iguais ? atual : new Set(ids)
-    })
-    if (mudou) retornos.current.aoSelecionar(ids)
+    const atual = ultimaSelecao.current
+    if (atual.size === ids.length && ids.every((id) => atual.has(id))) return
+    ultimaSelecao.current = new Set(ids)
+    setSelecionados(ultimaSelecao.current)
+    retornos.current.aoSelecionar(ids)
+  }, [])
+
+  const inserir = useCallback((tipo: string, x: number, y: number) => {
+    const { grafo, porChave, aoMudarGrafo } = retornos.current
+    const bloco = porChave.get(tipo)
+    if (!bloco) return
+    const conjunto = bloco.conjunto
+    const id = novoId(grafo, conjunto ? "c" : "n")
+    const posicao = { id, opcoes: {}, x: Math.round(x), y: Math.round(y) }
+    const no = conjunto
+      ? { ...posicao, tipo: "conjunto", ...structuredClone(conjunto) }
+      : { ...posicao, tipo }
+    aoMudarGrafo({ ...grafo, nos: [...grafo.nos, no] })
   }, [])
 
   // ---- comandos da prancheta (menus e atalhos)
@@ -169,9 +193,8 @@ export function Prancheta(props: PropsDaPrancheta) {
     const props = retornos.current
     props.registrarApi({
       inserir(tipo) {
-        const id = novoId(grafo)
         const p = centro()
-        props.aoMudarGrafo({ ...grafo, nos: [...grafo.nos, { id, tipo, opcoes: {}, x: Math.round(p.x - 110), y: Math.round(p.y - 40) }] })
+        inserir(tipo, p.x - 110, p.y - 40)
       },
       ajustar: () => void fluxo.fitView({ padding: 0.15, duration: 250 }),
       async organizar() {
@@ -190,6 +213,7 @@ export function Prancheta(props: PropsDaPrancheta) {
           })),
           edges: grafo.fios.map((f, i) => ({ id: `e${i}`, sources: [f.de], targets: [f.para] })),
         })
+        if (!area.current || retornos.current.grafo !== grafo) return
         const posicoes = Object.fromEntries((layout.children ?? []).map((c) => [c.id, { x: c.x ?? 0, y: c.y ?? 0 }]))
         props.aoMover(comPosicoes(grafo, posicoes))
         window.setTimeout(() => void fluxo.fitView({ padding: 0.15, duration: 250 }), 60)
@@ -231,7 +255,7 @@ export function Prancheta(props: PropsDaPrancheta) {
         setNos((atuais) => atuais.map((n) => ({ ...n, selected: true })))
       },
     })
-  }, [grafo, fluxo, centro, excluir])
+  }, [grafo, fluxo, centro, excluir, inserir])
 
   return (
     <div
@@ -249,11 +273,7 @@ export function Prancheta(props: PropsDaPrancheta) {
         if (!tipo) return
         e.preventDefault()
         const p = fluxo.screenToFlowPosition({ x: e.clientX, y: e.clientY })
-        const id = novoId(grafo)
-        retornos.current.aoMudarGrafo({
-          ...grafo,
-          nos: [...grafo.nos, { id, tipo, opcoes: {}, x: Math.round(p.x - 110), y: Math.round(p.y - 20) }],
-        })
+        inserir(tipo, p.x - 110, p.y - 20)
       }}
     >
       <ReactFlow<NoDoBloco, Edge>
@@ -270,8 +290,6 @@ export function Prancheta(props: PropsDaPrancheta) {
         deleteKeyCode={["Delete", "Backspace"]}
         multiSelectionKeyCode={["Shift", "Meta", "Control"]}
         selectionKeyCode="Shift"
-        fitView
-        fitViewOptions={{ padding: 0.15 }}
         minZoom={0.15}
         maxZoom={2.5}
         proOptions={{ hideAttribution: true }}

@@ -36,7 +36,7 @@ Regras que não se negociam:
 | Referências do original | 29 modelos do Montador: página real (AppTest) mais as funções da tela | `fixtures/referencias/montador/*.json` |
 | Pipeline do Montador extraído | `backend/app/modules/formulas/sessao.py`; reproduz a página nos 29 modelos | `tests_studio/test_regressao_montador.py` |
 | API FastAPI | projetos, documentos (com versão e revisões), catálogo, conta, abrir e exportar `montagem/v1`, regra de ligação | `tests_studio/test_api_*.py` |
-| Persistência | SQLAlchemy 2: SQLite padrão, PostgreSQL por `GBENGER_DATABASE_URL`; migração Alembic `0001` | `uv run alembic upgrade head` |
+| Persistência | SQLAlchemy 2: SQLite padrão, PostgreSQL por `GBENGER_DATABASE_URL`; migrações Alembic `0001` e `0002` | `uv run alembic upgrade head` |
 | Frontend | estação de trabalho completa (menus, trilho, explorador, abas, inspetor, painel inferior, status, temas) | `pnpm typecheck` |
 | Montador no navegador | E4.1 a E4.6 do plano, parcialmente; detalhes abaixo | conferido manualmente: eixo dá d ≥ 41,48 mm |
 | Paridade JS↔Python | leitura de números (45 casos do original) e regra de ligação (todos os pares) | `pnpm test` (192 testes) |
@@ -192,8 +192,14 @@ Os cenários E2E da etapa 3 usam servidores próprios e banco temporário; execu
      montagem atual e restaura A com suporte a Desfazer. Para regerar as referências de
      `_conta_da_foto` e `_linhas_da_comparacao`, use
      `migration/gerar_referencias.py --origem <clone> --comparacao` no ambiente original;
-   - conjuntos: agrupar (`mc.agrupar`), subfluxo e salvar na biblioteca com versão;
-   - Word (`montador_word`) e Excel (`montador_planilha`);
+   - conjuntos (implementado): agrupar (`mc.agrupar`) e desagrupar, abrir e editar subfluxos,
+     escolher portas públicas e salvar versões independentes na biblioteca. Para regerar a
+     referência, use `migration/gerar_referencias.py --origem <clone> --conjuntos` no ambiente
+     original;
+   - Word e Excel (implementado) no menu Projeto. O Word usa `montador_word` para gerar o
+     relatório com a figura da montagem e equações editáveis. O Excel usa `montador_planilha`
+     para gerar a planilha com fórmulas. Para regerar as referências, use
+     `migration/gerar_referencias.py --origem <clone> --relatorios` no ambiente original;
    - mensagens "Desfeito: ..." (`_o_que_mudou`);
    - ligação automática ao clicar na biblioteca (blocos.js `encaixarNaFila`).
 5. **Análise sobre desenho (E5).**
