@@ -1,1 +1,26 @@
-# GF_Enger
+# GBEnger Studio
+
+Plataforma web de engenharia que sucede o GBEnger (Streamlit). Frontend React + TypeScript,
+backend FastAPI sobre o núcleo de cálculo original do GBEnger, copiado sem alteração
+(`backend/core`, verificado por `migration/verificar_nucleo.py`).
+
+Módulos desta fase:
+- **Montador de fórmulas** — em uso;
+- **Análise sobre desenho** — em migração;
+- **Desenhar seção** — em migração.
+
+## Rodar
+
+Pré-requisitos: Python 3.12, [uv](https://docs.astral.sh/uv/), Node 20+ e pnpm.
+
+```bash
+cd backend && uv sync && uv run uvicorn app.main:app --reload --port 8000
+cd frontend && pnpm install && pnpm dev   # http://localhost:5173
+```
+
+No Windows: `.\scripts\dev.ps1`.
+
+## Continuar o desenvolvimento
+
+O estado atual, as regras, o mapa do código e os próximos passos estão em
+[CONTINUACAO.md](CONTINUACAO.md).
