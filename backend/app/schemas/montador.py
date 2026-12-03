@@ -31,9 +31,10 @@ class Acao(BaseModel):
     * ``adotado``: o valor adotado (``valor``, na unidade da tela);
     * ``unidades``: as unidades da tela (``escolhas``: dimensão → unidade);
     * ``opcao``: uma escolha de um bloco, como o material (``no``, ``chave``, ``texto``).
+    * ``formula``: edita o bloco indicado por ``no`` (``texto``, ``dimensoes`` ou ``saida``).
     """
 
-    acao: Literal["modelo", "limpar", "grafo", "valor", "alvo", "adotado", "unidades", "opcao"]
+    acao: Literal["modelo", "limpar", "grafo", "valor", "alvo", "adotado", "unidades", "opcao", "formula"]
     nome: str | None = None
     grafo: dict[str, Any] | None = None
     so_posicao: bool = False
@@ -45,6 +46,8 @@ class Acao(BaseModel):
     escolhas: dict[str, str] | None = None
     no: str | None = None
     texto: str | None = None
+    dimensoes: dict[str, str] | None = None
+    saida: str | None = None
 
 
 class PedidoDeAvaliacao(BaseModel):

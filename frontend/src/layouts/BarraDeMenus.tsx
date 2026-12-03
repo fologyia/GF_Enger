@@ -80,10 +80,10 @@ export function BarraDeMenus({ aoNovaMontagem }: { aoNovaMontagem: () => void })
           <Item aoEscolher={() => irPara("overview")}>Projetos…</Item>
           <Item aoEscolher={aoNovaMontagem}>Nova montagem</Item>
           <Separador />
-          <Item comando="salvar" atalho="Ctrl+S">
+          <Item comando="salvar" atalho="Ctrl+S" desabilitado={processando}>
             Salvar
           </Item>
-          <Item comando="salvarRevisao">Registrar revisão…</Item>
+          <Item comando="salvarRevisao" desabilitado={processando}>Registrar revisão…</Item>
           <Separador />
           <Item comando="importar">Abrir montagem (.json)…</Item>
           <Item comando="exportar">Exportar montagem (.json)</Item>
@@ -164,7 +164,7 @@ export function BarraDeMenus({ aoNovaMontagem }: { aoNovaMontagem: () => void })
             {doc.erroAoGravar ? "Erro ao gravar" : naoSalvo ? "● Alterações não salvas" : "Salvo"}
           </span>
         )}
-        <BotaoIcone rotulo="Salvar" atalho="Ctrl+S" disabled={!salvar} onClick={() => salvar?.()}>
+        <BotaoIcone rotulo="Salvar" atalho="Ctrl+S" disabled={!salvar || processando} onClick={() => salvar?.()}>
           <Save size={15} />
         </BotaoIcone>
         <BotaoIcone

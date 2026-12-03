@@ -1,0 +1,269 @@
+{
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+  "casos": [
+    {
+      "texto": "64*M_x/(pi*d^3) <= S_y/n",
+      "grafo": {
+        "nos": [
+          {
+            "id": "n1",
+            "tipo": "resultado",
+            "opcoes": {},
+            "x": 232,
+            "y": 30
+          },
+          {
+            "id": "n2",
+            "tipo": "formula",
+            "opcoes": {
+              "texto": "64*M_x/(pi*d^3) <= S_y/n",
+              "sistema": "solidos"
+            },
+            "portas": {
+              "entradas": [
+                {
+                  "chave": "M_x",
+                  "rotulo": "M_x",
+                  "tipo": "valor",
+                  "dimensao": "momento",
+                  "varias": false
+                },
+                {
+                  "chave": "d",
+                  "rotulo": "d",
+                  "tipo": "valor",
+                  "dimensao": "medida",
+                  "varias": false
+                },
+                {
+                  "chave": "S_y",
+                  "rotulo": "S_y",
+                  "tipo": "valor",
+                  "dimensao": "tensao",
+                  "varias": false
+                },
+                {
+                  "chave": "n",
+                  "rotulo": "n",
+                  "tipo": "valor",
+                  "dimensao": "puro",
+                  "varias": false
+                }
+              ],
+              "saidas": [
+                {
+                  "chave": "condicao",
+                  "rotulo": "Condição",
+                  "tipo": "condicao",
+                  "dimensao": null,
+                  "varias": false
+                }
+              ]
+            },
+            "x": 30,
+            "y": 30
+          }
+        ],
+        "fios": [
+          {
+            "de": "n2",
+            "saida": "condicao",
+            "para": "n1",
+            "entrada": "condicoes"
+          }
+        ]
+      },
+      "campos": {},
+      "problemas": [],
+      "erro": null,
+      "resposta": "d ≥ 43,35 mm"
+    },
+    {
+      "texto": "32*M_x/",
+      "grafo": {
+        "nos": [
+          {
+            "id": "n1",
+            "tipo": "resultado",
+            "opcoes": {},
+            "x": 232,
+            "y": 30
+          },
+          {
+            "id": "n2",
+            "tipo": "formula",
+            "opcoes": {
+              "texto": "32*M_x/",
+              "sistema": "solidos"
+            },
+            "portas": {
+              "entradas": [],
+              "saidas": []
+            },
+            "x": 30,
+            "y": 30
+          }
+        ],
+        "fios": []
+      },
+      "campos": {},
+      "problemas": [],
+      "erro": "A fórmula terminou antes da hora.",
+      "resposta": null
+    },
+    {
+      "texto": "M = d + S_y",
+      "grafo": {
+        "nos": [
+          {
+            "id": "n1",
+            "tipo": "resultado",
+            "opcoes": {},
+            "x": 232,
+            "y": 30
+          },
+          {
+            "id": "n2",
+            "tipo": "formula",
+            "opcoes": {
+              "texto": "M = d + S_y",
+              "sistema": "solidos"
+            },
+            "portas": {
+              "entradas": [
+                {
+                  "chave": "d",
+                  "rotulo": "d",
+                  "tipo": "valor",
+                  "dimensao": "medida",
+                  "varias": false
+                },
+                {
+                  "chave": "S_y",
+                  "rotulo": "S_y",
+                  "tipo": "valor",
+                  "dimensao": "tensao",
+                  "varias": false
+                }
+              ],
+              "saidas": [
+                {
+                  "chave": "saida",
+                  "rotulo": "M",
+                  "tipo": "valor",
+                  "dimensao": "puro",
+                  "varias": false
+                },
+                {
+                  "chave": "condicao",
+                  "rotulo": "Condição",
+                  "tipo": "condicao",
+                  "dimensao": null,
+                  "varias": false
+                }
+              ]
+            },
+            "x": 30,
+            "y": 30
+          }
+        ],
+        "fios": [
+          {
+            "de": "n2",
+            "saida": "condicao",
+            "para": "n1",
+            "entrada": "condicoes"
+          }
+        ]
+      },
+      "campos": {
+        "mf_saida_n2": "puro"
+      },
+      "problemas": [
+        "As parcelas somadas não têm a mesma unidade: uma é Tensão, outra é Medida da seção."
+      ],
+      "erro": null,
+      "resposta": null
+    },
+    {
+      "texto": "z_teste = fator_teste*tamanho_teste",
+      "dimensoes": {
+        "tamanho_teste": "medida"
+      },
+      "saida": "comprimento",
+      "grafo": {
+        "nos": [
+          {
+            "id": "n1",
+            "tipo": "resultado",
+            "opcoes": {},
+            "x": 232,
+            "y": 30
+          },
+          {
+            "id": "n2",
+            "tipo": "formula",
+            "opcoes": {
+              "texto": "z_teste = fator_teste*tamanho_teste",
+              "sistema": "solidos",
+              "dimensoes": "{\"tamanho_teste\": \"medida\"}",
+              "saida": "comprimento"
+            },
+            "portas": {
+              "entradas": [
+                {
+                  "chave": "fator_teste",
+                  "rotulo": "fator_teste",
+                  "tipo": "valor",
+                  "dimensao": "puro",
+                  "varias": false
+                },
+                {
+                  "chave": "tamanho_teste",
+                  "rotulo": "tamanho_teste",
+                  "tipo": "valor",
+                  "dimensao": "medida",
+                  "varias": false
+                }
+              ],
+              "saidas": [
+                {
+                  "chave": "saida",
+                  "rotulo": "z_teste",
+                  "tipo": "valor",
+                  "dimensao": "comprimento",
+                  "varias": false
+                },
+                {
+                  "chave": "condicao",
+                  "rotulo": "Condição",
+                  "tipo": "condicao",
+                  "dimensao": null,
+                  "varias": false
+                }
+              ]
+            },
+            "x": 30,
+            "y": 30
+          }
+        ],
+        "fios": [
+          {
+            "de": "n2",
+            "saida": "condicao",
+            "para": "n1",
+            "entrada": "condicoes"
+          }
+        ]
+      },
+      "campos": {
+        "mf_letra_n2_fator_teste": "puro",
+        "mf_letra_n2_tamanho_teste": "medida",
+        "mf_saida_n2": "comprimento"
+      },
+      "problemas": [],
+      "erro": null,
+      "resposta": null
+    }
+  ]
+}

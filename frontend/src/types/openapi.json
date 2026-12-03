@@ -710,7 +710,8 @@
               "alvo",
               "adotado",
               "unidades",
-              "opcao"
+              "opcao",
+              "formula"
             ],
             "title": "Acao"
           },
@@ -832,6 +833,31 @@
               }
             ],
             "title": "Texto"
+          },
+          "dimensoes": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dimensoes"
+          },
+          "saida": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saida"
           }
         },
         "type": "object",
@@ -839,7 +865,7 @@
           "acao"
         ],
         "title": "Acao",
-        "description": "Uma mudança aplicada antes da conta, como os callbacks da tela original.\n\n* ``modelo``: abre um modelo pronto (``nome``);\n* ``limpar``: prancheta vazia;\n* ``grafo``: o desenho mudou (``grafo``, ``so_posicao``, ``colados``);\n* ``valor``: número digitado num campo (``chave``, ``valor`` e ``unidade`` da tela);\n* ``alvo``: a letra pedida (``chave``);\n* ``adotado``: o valor adotado (``valor``, na unidade da tela);\n* ``unidades``: as unidades da tela (``escolhas``: dimensão → unidade);\n* ``opcao``: uma escolha de um bloco, como o material (``no``, ``chave``, ``texto``)."
+        "description": "Uma mudança aplicada antes da conta, como os callbacks da tela original.\n\n* ``modelo``: abre um modelo pronto (``nome``);\n* ``limpar``: prancheta vazia;\n* ``grafo``: o desenho mudou (``grafo``, ``so_posicao``, ``colados``);\n* ``valor``: número digitado num campo (``chave``, ``valor`` e ``unidade`` da tela);\n* ``alvo``: a letra pedida (``chave``);\n* ``adotado``: o valor adotado (``valor``, na unidade da tela);\n* ``unidades``: as unidades da tela (``escolhas``: dimensão → unidade);\n* ``opcao``: uma escolha de um bloco, como o material (``no``, ``chave``, ``texto``).\n* ``formula``: edita o bloco indicado por ``no`` (``texto``, ``dimensoes`` ou ``saida``)."
       },
       "Avaliacao": {
         "properties": {

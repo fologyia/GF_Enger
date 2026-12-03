@@ -8,6 +8,7 @@ import { useFormulas } from "@/stores/formulas"
 import type { Acao, EstadoDaMontagem, Resultado } from "@/types/montador"
 
 import { CampoDeValor } from "./CampoDeValor"
+import { EditorDeFormula } from "./EditorDeFormula"
 import { useDocumentoAtivo, usePorChave } from "./contexto"
 import { nomeDoNo } from "./lib/grafo"
 import { descreverPorta, portasDoNo } from "./lib/portas"
@@ -67,7 +68,16 @@ export function InspetorDoMontador() {
         </div>
       )}
       {selecionado ? (
-        <InspetorDoBloco estado={estado} resultado={resultado} noId={selecionado.id} fazer={fazer} />
+        <InspetorDoBloco
+          key={aba.documentoId}
+          estado={estado}
+          resultado={resultado}
+          noId={selecionado.id}
+          fazer={fazer}
+          dimensoes={catalogo?.dimensoes_de_formula ?? {}}
+          ocupado={doc.calculando || doc.gravando}
+          erroDoPedido={doc.erro}
+        />
       ) : (
         <>
           {resultado.opcoes_de_alvo.length > 0 && (
@@ -183,11 +193,17 @@ function InspetorDoBloco({
   resultado,
   noId,
   fazer,
+  dimensoes,
+  ocupado,
+  erroDoPedido,
 }: {
   estado: EstadoDaMontagem
   resultado: Resultado
   noId: string
   fazer: (acoes: Acao[]) => void
+  dimensoes: Record<string, string>
+  ocupado: boolean
+  erroDoPedido: string | null
 }) {
   const porChave = usePorChave()
   const no = estado.grafo.nos.find((n) => n.id === noId)
@@ -197,6 +213,8 @@ function InspetorDoBloco({
   const letras = estado.letras_por_no?.[no.id]?.[2] ?? []
   const face = resultado.marcas.faces[no.id]
   const erro = resultado.marcas.erros[no.id]
+  const texto = String(no.opcoes?.texto ?? "")
+  const editor = resultado.editores_de_formula[no.id]
   return (
     <>
       <Secao titulo="Bloco">
@@ -205,10 +223,21 @@ function InspetorDoBloco({
           {bloco?.grupo ?? "Conjunto"} · {no.id}
         </div>
         {bloco?.dica && <p className="mt-1.5 text-[12px] leading-snug">{bloco.dica}</p>}
-        {bloco?.formula && <p className="mt-1 font-mono text-[11.5px] text-muted">{bloco.formula}</p>}
-        {erro && <p className="mt-1.5 text-[12px] text-err">{erro}</p>}
+        {no.tipo !== "formula" && bloco?.formula && <p className="mt-1 font-mono text-[11.5px] text-muted">{bloco.formula}</p>}
+        {erro && !(editor && "erro" in editor) && <p className="mt-1.5 text-[12px] text-err">{erro}</p>}
         {face?.b && <p className="mt-1.5 font-mono text-[12px] font-semibold">{face.b}</p>}
       </Secao>
+      {no.tipo === "formula" && (
+        <EditorDeFormula
+          key={JSON.stringify([no.id, texto])}
+          texto={texto}
+          opcoes={editor}
+          dimensoes={dimensoes}
+          ocupado={ocupado}
+          erroDoPedido={erroDoPedido}
+          aplicar={(mudanca) => fazer([{ acao: "formula", no: no.id, ...mudanca }])}
+        />
+      )}
       {bloco?.opcoes && bloco.opcoes.length > 0 && (
         <Secao titulo="Opções">
           {bloco.opcoes.map((o) => {

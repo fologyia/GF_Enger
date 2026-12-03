@@ -30,6 +30,8 @@ export function useArquivosDoMontador() {
     if (!id) return
     return registrar({
       async salvar() {
+        const atual = useFormulas.getState().docs[id]
+        if (!atual?.avaliacao || atual.calculando || atual.gravando) return
         await gravar(id)
         const d = useFormulas.getState().docs[id]
         if (d?.erroAoGravar) avisar("erro", d.erroAoGravar)
@@ -37,6 +39,8 @@ export function useArquivosDoMontador() {
         void cliente.invalidateQueries({ queryKey: ["projeto"] })
       },
       async salvarRevisao() {
+        const atual = useFormulas.getState().docs[id]
+        if (!atual?.avaliacao || atual.calculando || atual.gravando) return
         const motivo = window.prompt("Motivo da revisão (fica no histórico do documento):")
         if (!motivo) return
         await gravar(id, motivo)

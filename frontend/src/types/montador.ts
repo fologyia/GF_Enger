@@ -59,6 +59,7 @@ export interface Catalogo {
   grupos: string[]
   modelos: ModeloPronto[]
   seletores: Seletor[]
+  dimensoes_de_formula: Record<string, string>
   lacos: string[]
   inicios: string[]
   maximo_de_casos: number
@@ -185,6 +186,7 @@ export interface Resposta {
 }
 
 export interface Resultado {
+  editores_de_formula: Record<string, OpcoesDaFormula>
   assinatura: string
   documento: Record<string, unknown>
   marcas: Marcas
@@ -199,6 +201,14 @@ export interface Resultado {
   resposta: Resposta | null
   adotado_na_tela: number | null
 }
+
+export type OpcoesDaFormula =
+  | { erro: string }
+  | {
+      letras: { nome: string; dimensao: string }[]
+      problemas: string[]
+      saida?: { dimensao: string; opcoes: string[] }
+    }
 
 export interface Motor {
   repositorio: string
@@ -224,6 +234,7 @@ export type Acao =
   | { acao: "adotado"; valor: number | null }
   | { acao: "unidades"; escolhas: Record<string, string> }
   | { acao: "opcao"; no: string; chave: string; texto: string }
+  | { acao: "formula"; no: string; texto?: string; dimensoes?: Record<string, string>; saida?: string }
 
 /** O conteúdo de um documento do tipo `formula` salvo pelo Studio. */
 export interface ConteudoDeFormula {

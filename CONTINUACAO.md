@@ -171,8 +171,10 @@ Os cenários E2E da etapa 3 usam servidores próprios e banco temporário; execu
    - salvar, recarregar e ver o mesmo resultado;
    - abrir `fixtures/exemplos/eixo_estatica_e_fadiga.montagem.json`.
 4. **Montador, o que falta** (cada item comparado com o original em `components/montador_ui.py`):
-   - fórmula própria: editor de texto validado por `montador_formula.ler`, que atualiza
-     `no.portas`;
+   - fórmula própria (implementado): editor no inspetor, com validação por
+     `montador_formula.ler`, atualização de `no.portas` e paridade com os callbacks originais.
+     Para regerar a referência, rode `migration/gerar_referencias.py --origem <clone> --editor-formula`
+     com o Python do ambiente original;
    - editor do eixo (`montador_eixo_ui.py`);
    - casos de carga (`montador_casos`, `_casos_de_carga`): planilha, herança do caso principal,
      colar do Excel;

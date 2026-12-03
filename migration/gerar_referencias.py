@@ -252,10 +252,69 @@ def _das_funcoes(mu: Any, estado_da_pagina: Mapping[str, Any]) -> dict[str, Any]
     return saida
 
 
+def _editor_de_formula(mu: Any, commit: str) -> None:
+    from core import montador as mt
+    from core.montador_modelos import PARTE_SOLIDOS as p
+
+    casos = [
+        {"texto": "64*M_x/(pi*d^3) <= S_y/n"},
+        {"texto": "32*M_x/"},
+        {"texto": "M = d + S_y"},
+        {
+            "texto": "z_teste = fator_teste*tamanho_teste",
+            "dimensoes": {"tamanho_teste": "medida"},
+            "saida": "comprimento",
+        },
+    ]
+    original = mu.st
+    try:
+        for caso in casos:
+            gravador = Gravador()
+            mu.st = gravador
+            estado = gravador.session_state
+            mu._aplicar(p, p.por_nome["Fórmula própria"])
+            estado[p.k("unidades")] = tuple(s.padrao for s in p.sistema.seletores)
+            estado["teste"] = caso["texto"]
+            mu._ao_digitar_formula(p, "n2", "teste")
+            for letra, dimensao in caso.get("dimensoes", {}).items():
+                estado["teste"] = dimensao
+                mu._ao_escolher_letra(p, "n2", letra, "teste")
+            if "saida" in caso:
+                estado["teste"] = caso["saida"]
+                mu._ao_escolher_saida(p, "n2", "teste")
+            desenho = estado[p.k("grafo")]
+            grafo = mt.grafo_de_dados(desenho)
+            mu._inspetor_da_formula(p, next(n for n in grafo.nos if n.id == "n2"))
+            caso["grafo"] = _json(desenho)
+            caso["campos"] = _json({
+                k: v for k, v in estado.items() if k.startswith(("mf_letra_n2_", "mf_saida_n2"))
+            })
+            caso["problemas"] = [
+                c["args"][0] for c in gravador.tirar() if c["tipo"] == "caption"
+            ]
+            caso["erro"] = dict(mt.montar(grafo).erros).get("n2")
+            chaves = ("grafo", "unidades", "valores", "origens", "alvo", "adotado")
+            resultado = _das_funcoes(mu, {c: estado[p.k(c)] for c in chaves})
+            caso["resposta"] = (
+                resultado.get("texto_da_resposta")
+                if (resultado.get("resposta") or {}).get("valor") is not None
+                else None
+            )
+    finally:
+        mu.st = original
+    destino = DESTINO.parent / "editor_formula.json"
+    destino.write_text(
+        json.dumps({"commit": commit, "casos": casos}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(f"Referências do editor: {destino}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
     parser.add_argument("--modelo", action="append", default=[], help="só estes modelos")
+    parser.add_argument("--editor-formula", action="store_true", help="só as edições de fórmula")
     args = parser.parse_args(argv)
     origem = args.origem.resolve()
 
@@ -280,6 +339,9 @@ def main(argv: list[str] | None = None) -> int:
     atualizacao_de_codigo.registrar_codigo_atual()
 
     commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+    if args.editor_formula:
+        _editor_de_formula(mu, commit)
+        return 0
     DESTINO.mkdir(parents=True, exist_ok=True)
     EXEMPLOS.mkdir(parents=True, exist_ok=True)
     nomes = args.modelo or [m.nome for m in p.modelos]

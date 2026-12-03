@@ -251,13 +251,14 @@ export interface components {
          *     * ``adotado``: o valor adotado (``valor``, na unidade da tela);
          *     * ``unidades``: as unidades da tela (``escolhas``: dimensão → unidade);
          *     * ``opcao``: uma escolha de um bloco, como o material (``no``, ``chave``, ``texto``).
+         *     * ``formula``: edita o bloco indicado por ``no`` (``texto``, ``dimensoes`` ou ``saida``).
          */
         Acao: {
             /**
              * Acao
              * @enum {string}
              */
-            acao: "modelo" | "limpar" | "grafo" | "valor" | "alvo" | "adotado" | "unidades" | "opcao";
+            acao: "modelo" | "limpar" | "grafo" | "valor" | "alvo" | "adotado" | "unidades" | "opcao" | "formula";
             /** Nome */
             nome?: string | null;
             /** Grafo */
@@ -294,6 +295,12 @@ export interface components {
             no?: string | null;
             /** Texto */
             texto?: string | null;
+            /** Dimensoes */
+            dimensoes?: {
+                [key: string]: string;
+            } | null;
+            /** Saida */
+            saida?: string | null;
         };
         /** Avaliacao */
         Avaliacao: {

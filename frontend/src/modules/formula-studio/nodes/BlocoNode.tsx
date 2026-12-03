@@ -1,5 +1,5 @@
-import { Handle, Position, type NodeProps } from "@xyflow/react"
-import { memo } from "react"
+import { Handle, Position, useUpdateNodeInternals, type NodeProps } from "@xyflow/react"
+import { memo, useEffect } from "react"
 
 import { cx } from "@/components/ui"
 import type { Porta } from "@/types/montador"
@@ -46,7 +46,9 @@ function LinhaDePorta({ porta, lado }: { porta: Porta; lado: "entrada" | "saida"
   )
 }
 
-export const BlocoNode = memo(function BlocoNode({ data, selected }: NodeProps<NoDoBloco>) {
+export const BlocoNode = memo(function BlocoNode({ id, data, selected }: NodeProps<NoDoBloco>) {
+  const atualizarPortas = useUpdateNodeInternals()
+  useEffect(() => atualizarPortas(id), [atualizarPortas, id, data.no.portas])
   const densidade: Densidade = data.densidade
   const luz = data.luz ? LUZ[data.luz] : null
   const faixa = COR_DO_GRUPO[data.classe] ?? "var(--line)"

@@ -12,7 +12,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from app.engines import nucleo
-from app.modules.formulas import sessao
+from app.modules.formulas import editor, sessao
 from core import montador_blocos as mb
 from core import montador_casos as mcs
 from core import montador_conjuntos as mc
@@ -95,6 +95,9 @@ def catalogo(nome_da_parte: str) -> dict[str, Any]:
             "grupos": grupos,
             "modelos": modelos,
             "seletores": _seletores(p),
+            "dimensoes_de_formula": {
+                d: g.ROTULOS_DAS_DIMENSOES[d] for d in g.dimensoes_do_sistema(p.sistema.chave)
+            },
             "lacos": list(p.lacos),
             "inicios": sorted(mb.INICIO_DE_LACO),
             "maximo_de_casos": mcs.MAXIMO_DE_CASOS,
@@ -150,6 +153,11 @@ def _aplicar_acao(p: Parte, estado: dict[str, Any], acao: Mapping[str, Any]) -> 
         estado["modelo_atual"] = None
     elif tipo == "unidades":
         sessao.trocar_unidades(p, estado, dict(acao.get("escolhas") or {}))
+    elif tipo == "formula":
+        try:
+            editor.editar(estado, p.sistema.chave, acao)
+        except ValueError as erro:
+            raise ErroDoMontador(str(erro)) from erro
     elif tipo == "grafo":
         grafo = acao.get("grafo")
         if not isinstance(grafo, Mapping):
@@ -169,6 +177,12 @@ def _aplicar_acao(p: Parte, estado: dict[str, Any], acao: Mapping[str, Any]) -> 
         raise ErroDoMontador(f"Ação desconhecida: {tipo}.")
 
 
+def _avaliar_estado(p: Parte, estado: dict[str, Any], assinatura_salva: str | None) -> dict[str, Any]:
+    resultado = sessao.avaliar(p, estado, assinatura_salva=assinatura_salva)
+    resultado["editores_de_formula"] = editor.inspetores(estado["grafo"], p.sistema.chave)
+    return resultado
+
+
 def avaliar(
     nome_da_parte: str,
     estado: Mapping[str, Any] | None,
@@ -185,7 +199,7 @@ def avaliar(
                 # A tela conhecia as letras da rodada anterior (``mf_campos``): idem aqui.
                 sessao.campos_da_montagem(atual)
             _aplicar_acao(p, atual, acao)
-        resultado = sessao.avaliar(p, atual, assinatura_salva=assinatura_salva)
+        resultado = _avaliar_estado(p, atual, assinatura_salva)
         return {
             "estado": _estado_para_json(atual),
             "resultado": resultado,
@@ -218,7 +232,7 @@ def ler_arquivo(nome_da_parte: str, conteudo: bytes) -> dict[str, Any]:
         }
         estado = sessao.iniciar(p, vazio)
         assinatura = sessao.abrir_documento(estado, doc)
-        resultado = sessao.avaliar(p, estado, assinatura_salva=assinatura)
+        resultado = _avaliar_estado(p, estado, assinatura)
         return {
             "estado": _estado_para_json(estado),
             "resultado": resultado,
