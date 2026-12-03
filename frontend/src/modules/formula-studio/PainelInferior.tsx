@@ -13,10 +13,11 @@ import { useMensagens } from "@/stores/mensagens"
 import type { BlocoDeResposta, Resultado } from "@/types/montador"
 
 import { useDocumentoAtivo } from "./contexto"
+import { Buscas } from "./Buscas"
 import { EditorDeCasos } from "./EditorDeCasos"
 import { TabelasDoEixo } from "./EditorDeEixo"
 import { Explorar } from "./Explorar"
-import { ateOInicio } from "./lib/grafo"
+import { ateOInicio, chaveSemPosicao } from "./lib/grafo"
 
 const ABAS = ["Condições", "Resposta", "Explorar", "Passo a passo", "De onde veio", "Hipóteses", "Mensagens"] as const
 type Aba = (typeof ABAS)[number] | "Eixos" | "Casos de carga"
@@ -41,6 +42,13 @@ export function PainelInferiorDoMontador() {
   if (eixos.length) abas.push("Eixos")
   const visivel = abas.includes(aba) ? aba : "Condições"
   const executar = useFormulas((s) => s.executar)
+  const estadoDaBusca = doc?.estado
+  // Uma rodada de salvamento pode normalizar 2.0 como 2 no servidor. Os valores
+  // que de fato entram na busca continuam iguais no navegador.
+  const chaveDaBusca = estadoDaBusca && JSON.stringify([
+    chaveSemPosicao(estadoDaBusca.grafo), estadoDaBusca.valores, estadoDaBusca.alvo,
+    estadoDaBusca.adotado, estadoDaBusca.casos, estadoDaBusca.unidades,
+  ])
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-panel">
@@ -65,6 +73,20 @@ export function PainelInferiorDoMontador() {
         ))}
       </div>
       <div className="min-h-0 flex-1 overflow-auto">
+        {documento && doc && estadoDaBusca && chaveDaBusca && resultado && (
+          <div hidden={visivel !== "Explorar"}>
+            <Buscas
+              key={JSON.stringify([documento.documentoId, chaveDaBusca])}
+              documento={documento.documentoId}
+              assinatura={chaveDaBusca}
+              estado={estadoDaBusca}
+              visivel={visivel === "Explorar"}
+              ocupado={doc.calculando || doc.gravando}
+              erroDoPedido={doc.erro}
+              aplicar={(acao) => executar(documento.documentoId, [acao])}
+            />
+          </div>
+        )}
         {documento && doc && casos && (
           <div hidden={visivel !== "Casos de carga"}>
             <EditorDeCasos

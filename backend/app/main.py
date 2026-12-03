@@ -16,17 +16,23 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import montador, projetos, sistema
+from app.api.v1 import buscas, montador, projetos, sistema
 from app.config import settings
 from app.engines import nucleo
+from app.modules.formulas.executor_busca import ExecutorDeBuscas
 from app.repositories import banco
 
 
 @asynccontextmanager
-async def _ciclo(_: FastAPI) -> AsyncIterator[None]:
+async def _ciclo(app: FastAPI) -> AsyncIterator[None]:
     nucleo.preparar()
     banco.criar_tabelas()
-    yield
+    executor = ExecutorDeBuscas()
+    app.state.executor_de_buscas = executor
+    try:
+        yield
+    finally:
+        executor.fechar()
 
 
 def criar_app() -> FastAPI:
@@ -49,7 +55,7 @@ def criar_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    for modulo in (sistema, projetos, montador):
+    for modulo in (sistema, projetos, montador, buscas):
         app.include_router(modulo.router, prefix="/api/v1")
     return app
 

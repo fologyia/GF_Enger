@@ -521,6 +521,76 @@ def _curvas_de_exploracao(mu: Any, commit: str) -> None:
     print(f"Referências das curvas: {destino}")
 
 
+def _referencias_de_busca(mu: Any, commit: str) -> None:
+    from dataclasses import asdict
+
+    from core import montador as mt
+    from core import montador_busca as bs
+    from core import montador_catalogo as cat
+    from core.montador_grandezas import Unidades
+    from core.montador_modelos import PARTE_SOLIDOS as p
+
+    original = mu.st
+    gravador = Gravador()
+    mu.st = gravador
+    estado = gravador.session_state
+    u = Unidades(p.sistema, tuple(s.padrao for s in p.sistema.seletores))
+
+    def montagem(nome: str) -> Any:
+        mu._aplicar(p, p.por_nome[nome])
+        conta = mt.montar(mt.grafo_de_dados(estado[p.k("grafo")]))
+        mu._acompanhar_os_blocos(p, conta)
+        mu._sincronizar_valores(p, conta)
+        return conta
+
+    try:
+        faixas = []
+        for nome, entradas, objetivo in [
+            ("Fórmula própria", [("d", 20, 60, 5)], bs.NO_LIMITE),
+            ("Viga: resistência e flecha", [("b", 25, 200, 10), ("h", 30, 300, 10)], bs.MENOR_AREA),
+        ]:
+            conta = montagem(nome)
+            letras = [f[0] for f in entradas]
+            alvo = next(o for o in bs.objetivos(conta, letras) if o.tipo == objetivo)
+            fixos = {k: v for k, v in estado[p.k("valores")].items() if v is not None and k not in letras}
+            busca = bs.procurar(conta, [bs.Faixa(*f) for f in entradas], alvo, fixos)
+            mu._quadro_da_grade(busca, conta, u)
+            faixas.append({
+                "modelo": nome, "faixas": [asdict(bs.Faixa(*f)) for f in entradas], "objetivo": alvo.rotulo,
+                "testadas": busca.testadas, "aprovadas": busca.aprovadas,
+                "convergido": asdict(busca.convergido) if busca.convergido else None,
+                "grade": gravador.tirar()[0]["args"][0],
+            })
+
+        nome = "Viga: resistência e flecha"
+        conta = montagem(nome)
+        fonte = cat.fontes(conta)[0]
+        escolha = cat.testar(conta, fonte, estado[p.k("valores")], fonte.familias)
+        catalogo = {
+            "modelo": nome, "no": fonte.no, "familias": fonte.familias,
+            "testadas": escolha.testadas, "aprovadas": escolha.aprovadas,
+            "grade": _json(mu._quadro_do_catalogo(escolha)),
+        }
+        if escolha.melhor:
+            peca = escolha.melhor.peca
+            estado["teste"] = peca.nome
+            mu._ao_usar_do_catalogo(p, "teste", {peca.nome: peca}, estado[p.k("alvo")])
+            catalogo["adotada"] = {
+                "nome": peca.nome, "medidas": dict(peca.valores),
+                "adotado": estado[p.k("adotado")],
+                "origens": {k: estado[p.k("origens")][k] for k, _ in peca.valores if k != estado[p.k("alvo")]},
+            }
+    finally:
+        mu.st = original
+    destino = DESTINO.parent / "buscas.json"
+    destino.write_text(
+        json.dumps({"commit": commit, "faixas": faixas, "catalogo": catalogo},
+                   ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(f"Referências de busca: {destino}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -529,6 +599,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--editor-eixo", action="store_true", help="só as edições do eixo")
     parser.add_argument("--casos-de-carga", action="store_true", help="só a edição de casos")
     parser.add_argument("--explorar", action="store_true", help="só as curvas da aba Explorar")
+    parser.add_argument("--buscas", action="store_true", help="só a busca em faixas e no catálogo")
     args = parser.parse_args(argv)
     origem = args.origem.resolve()
 
@@ -564,6 +635,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.explorar:
         _curvas_de_exploracao(mu, commit)
+        return 0
+    if args.buscas:
+        _referencias_de_busca(mu, commit)
         return 0
     DESTINO.mkdir(parents=True, exist_ok=True)
     EXEMPLOS.mkdir(parents=True, exist_ok=True)

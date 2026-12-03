@@ -736,6 +736,185 @@
           }
         }
       }
+    },
+    "/api/v1/formulas/search/options": {
+      "post": {
+        "tags": [
+          "montador"
+        ],
+        "summary": "Opcoes",
+        "operationId": "opcoes_api_v1_formulas_search_options_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeOpcoes"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpcoesDeBusca"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/formulas/search": {
+      "post": {
+        "tags": [
+          "montador"
+        ],
+        "summary": "Iniciar",
+        "operationId": "iniciar_api_v1_formulas_search_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/PedidoDeFaixas"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PedidoDeCatalogo"
+                  }
+                ],
+                "title": "Pedido",
+                "discriminator": {
+                  "propertyName": "tipo",
+                  "mapping": {
+                    "faixas": "#/components/schemas/PedidoDeFaixas",
+                    "catalogo": "#/components/schemas/PedidoDeCatalogo"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuscaEmAndamento"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/formulas/search/{busca_id}": {
+      "get": {
+        "tags": [
+          "montador"
+        ],
+        "summary": "Consultar",
+        "operationId": "consultar_api_v1_formulas_search__busca_id__get",
+        "parameters": [
+          {
+            "name": "busca_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Busca Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuscaEmAndamento"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "montador"
+        ],
+        "summary": "Cancelar",
+        "operationId": "cancelar_api_v1_formulas_search__busca_id__delete",
+        "parameters": [
+          {
+            "name": "busca_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Busca Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuscaEmAndamento"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -755,7 +934,8 @@
               "opcao",
               "formula",
               "eixo",
-              "casos"
+              "casos",
+              "catalogo"
             ],
             "title": "Acao"
           },
@@ -947,7 +1127,7 @@
           "acao"
         ],
         "title": "Acao",
-        "description": "Uma mudança aplicada antes da conta, como os callbacks da tela original.\n\n* ``modelo``: abre um modelo pronto (``nome``);\n* ``limpar``: prancheta vazia;\n* ``grafo``: o desenho mudou (``grafo``, ``so_posicao``, ``colados``);\n* ``valor``: número digitado num campo (``chave``, ``valor`` e ``unidade`` da tela);\n* ``alvo``: a letra pedida (``chave``);\n* ``adotado``: o valor adotado (``valor``, na unidade da tela);\n* ``unidades``: as unidades da tela (``escolhas``: dimensão → unidade);\n* ``opcao``: uma escolha de um bloco, como o material (``no``, ``chave``, ``texto``).\n* ``formula``: edita o bloco indicado por ``no`` (``texto``, ``dimensoes`` ou ``saida``).\n* ``eixo``: substitui as tabelas informadas para o bloco ``no``, na unidade da tela.\n* ``casos``: ajusta os casos de carga, com os valores da tabela na unidade da tela."
+        "description": "Uma mudança aplicada antes da conta, como os callbacks da tela original.\n\n* ``modelo``: abre um modelo pronto (``nome``);\n* ``limpar``: prancheta vazia;\n* ``grafo``: o desenho mudou (``grafo``, ``so_posicao``, ``colados``);\n* ``valor``: número digitado num campo (``chave``, ``valor`` e ``unidade`` da tela);\n* ``alvo``: a letra pedida (``chave``);\n* ``adotado``: o valor adotado (``valor``, na unidade da tela);\n* ``unidades``: as unidades da tela (``escolhas``: dimensão → unidade);\n* ``opcao``: uma escolha de um bloco, como o material (``no``, ``chave``, ``texto``).\n* ``formula``: edita o bloco indicado por ``no`` (``texto``, ``dimensoes`` ou ``saida``).\n* ``eixo``: substitui as tabelas informadas para o bloco ``no``, na unidade da tela.\n* ``casos``: ajusta os casos de carga, com os valores da tabela na unidade da tela.\n* ``catalogo``: aplica a peça de catálogo ``nome`` ao bloco ``no``."
       },
       "AlteracaoDeCasos": {
         "properties": {
@@ -1060,6 +1240,117 @@
           "arquivo"
         ],
         "title": "Body_importar_api_v1_formulas_import_post"
+      },
+      "BuscaEmAndamento": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "situacao": {
+            "type": "string",
+            "enum": [
+              "executando",
+              "cancelando",
+              "cancelada",
+              "concluida",
+              "falhou"
+            ],
+            "title": "Situacao"
+          },
+          "fase": {
+            "type": "string",
+            "title": "Fase"
+          },
+          "resultado": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/ResultadoDeFaixas"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ResultadoDeCatalogo"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "tipo",
+                  "mapping": {
+                    "catalogo": "#/components/schemas/ResultadoDeCatalogo",
+                    "faixas": "#/components/schemas/ResultadoDeFaixas"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resultado"
+          },
+          "erro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erro"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "situacao",
+          "fase"
+        ],
+        "title": "BuscaEmAndamento"
+      },
+      "CandidatoDaGrade": {
+        "properties": {
+          "valores": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Valores"
+          },
+          "uso": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uso"
+          },
+          "area": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          },
+          "manda": {
+            "type": "string",
+            "title": "Manda"
+          }
+        },
+        "type": "object",
+        "required": [
+          "valores",
+          "uso",
+          "area",
+          "manda"
+        ],
+        "title": "CandidatoDaGrade"
       },
       "Documento": {
         "properties": {
@@ -1335,6 +1626,60 @@
         "type": "object",
         "title": "Exploracao"
       },
+      "FaixaNaTela": {
+        "properties": {
+          "chave": {
+            "type": "string",
+            "title": "Chave"
+          },
+          "de": {
+            "type": "number",
+            "title": "De"
+          },
+          "ate": {
+            "type": "number",
+            "title": "Ate"
+          },
+          "passo": {
+            "type": "number",
+            "title": "Passo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chave",
+          "de",
+          "ate",
+          "passo"
+        ],
+        "title": "FaixaNaTela"
+      },
+      "FonteDeCatalogo": {
+        "properties": {
+          "no": {
+            "type": "string",
+            "title": "No"
+          },
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          },
+          "familias": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Familias"
+          }
+        },
+        "type": "object",
+        "required": [
+          "no",
+          "rotulo",
+          "familias"
+        ],
+        "title": "FonteDeCatalogo"
+      },
       "GraficoDeExploracao": {
         "properties": {
           "x": {
@@ -1374,6 +1719,49 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "LetraDeBusca": {
+        "properties": {
+          "chave": {
+            "type": "string",
+            "title": "Chave"
+          },
+          "de": {
+            "type": "number",
+            "title": "De"
+          },
+          "ate": {
+            "type": "number",
+            "title": "Ate"
+          },
+          "passo": {
+            "type": "number",
+            "title": "Passo"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chave",
+          "de",
+          "ate",
+          "passo",
+          "texto",
+          "nome",
+          "unidade"
+        ],
+        "title": "LetraDeBusca"
+      },
       "LinhaDeCaso": {
         "properties": {
           "nome": {
@@ -1392,6 +1780,101 @@
         },
         "type": "object",
         "title": "LinhaDeCaso"
+      },
+      "LinhaDoCatalogo": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "massa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Massa"
+          },
+          "uso": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uso"
+          },
+          "manda": {
+            "type": "string",
+            "title": "Manda"
+          },
+          "passa": {
+            "type": "boolean",
+            "title": "Passa"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "massa",
+          "uso",
+          "manda",
+          "passa"
+        ],
+        "title": "LinhaDoCatalogo"
+      },
+      "MapaDaBusca": {
+        "properties": {
+          "x": {
+            "type": "string",
+            "title": "X"
+          },
+          "y": {
+            "type": "string",
+            "title": "Y"
+          },
+          "pontos": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Pontos"
+          },
+          "convergencia": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Convergencia"
+          },
+          "terceira": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terceira"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "pontos",
+          "convergencia"
+        ],
+        "title": "MapaDaBusca"
       },
       "Motor": {
         "properties": {
@@ -1420,6 +1903,55 @@
           "versao_app"
         ],
         "title": "Motor"
+      },
+      "OpcoesDeBusca": {
+        "properties": {
+          "alvo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alvo"
+          },
+          "letras": {
+            "items": {
+              "$ref": "#/components/schemas/LetraDeBusca"
+            },
+            "type": "array",
+            "title": "Letras"
+          },
+          "objetivos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Objetivos"
+          },
+          "fontes": {
+            "items": {
+              "$ref": "#/components/schemas/FonteDeCatalogo"
+            },
+            "type": "array",
+            "title": "Fontes"
+          },
+          "maximo_de_incognitas": {
+            "type": "integer",
+            "title": "Maximo De Incognitas",
+            "default": 3
+          }
+        },
+        "type": "object",
+        "required": [
+          "alvo",
+          "letras",
+          "objetivos",
+          "fontes"
+        ],
+        "title": "OpcoesDeBusca"
       },
       "PedidoDeAvaliacao": {
         "properties": {
@@ -1455,6 +1987,44 @@
         },
         "type": "object",
         "title": "PedidoDeAvaliacao"
+      },
+      "PedidoDeCatalogo": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "const": "catalogo",
+            "title": "Tipo"
+          },
+          "parte": {
+            "type": "string",
+            "title": "Parte",
+            "default": "solidos"
+          },
+          "estado": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Estado"
+          },
+          "no": {
+            "type": "string",
+            "title": "No"
+          },
+          "familias": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Familias"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "estado",
+          "no",
+          "familias"
+        ],
+        "title": "PedidoDeCatalogo"
       },
       "PedidoDeExploracao": {
         "properties": {
@@ -1505,6 +2075,46 @@
         ],
         "title": "PedidoDeExportacao"
       },
+      "PedidoDeFaixas": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "const": "faixas",
+            "title": "Tipo"
+          },
+          "parte": {
+            "type": "string",
+            "title": "Parte",
+            "default": "solidos"
+          },
+          "estado": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Estado"
+          },
+          "faixas": {
+            "items": {
+              "$ref": "#/components/schemas/FaixaNaTela"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Faixas"
+          },
+          "objetivo": {
+            "type": "string",
+            "title": "Objetivo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "estado",
+          "faixas",
+          "objetivo"
+        ],
+        "title": "PedidoDeFaixas"
+      },
       "PedidoDeLigacao": {
         "properties": {
           "saida": {
@@ -1524,6 +2134,33 @@
           "entrada"
         ],
         "title": "PedidoDeLigacao"
+      },
+      "PedidoDeOpcoes": {
+        "properties": {
+          "parte": {
+            "type": "string",
+            "title": "Parte",
+            "default": "solidos"
+          },
+          "estado": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Estado"
+          },
+          "letras": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Letras"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estado"
+        ],
+        "title": "PedidoDeOpcoes"
       },
       "PesoNaResposta": {
         "properties": {
@@ -1714,6 +2351,135 @@
         ],
         "title": "ProjetoNovo"
       },
+      "ResultadoDeCatalogo": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "const": "catalogo",
+            "title": "Tipo",
+            "default": "catalogo"
+          },
+          "testadas": {
+            "type": "integer",
+            "title": "Testadas"
+          },
+          "aprovadas": {
+            "type": "integer",
+            "title": "Aprovadas"
+          },
+          "melhor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LinhaDoCatalogo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "linhas": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaDoCatalogo"
+            },
+            "type": "array",
+            "title": "Linhas"
+          },
+          "pecas_aprovadas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pecas Aprovadas"
+          },
+          "alertas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Alertas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "testadas",
+          "aprovadas",
+          "melhor",
+          "linhas",
+          "pecas_aprovadas",
+          "alertas"
+        ],
+        "title": "ResultadoDeCatalogo"
+      },
+      "ResultadoDeFaixas": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "const": "faixas",
+            "title": "Tipo",
+            "default": "faixas"
+          },
+          "testadas": {
+            "type": "integer",
+            "title": "Testadas"
+          },
+          "aprovadas": {
+            "type": "integer",
+            "title": "Aprovadas"
+          },
+          "convergido": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CandidatoDaGrade"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "grade": {
+            "items": {
+              "$ref": "#/components/schemas/CandidatoDaGrade"
+            },
+            "type": "array",
+            "title": "Grade"
+          },
+          "rodadas": {
+            "items": {
+              "$ref": "#/components/schemas/RodadaDaBusca"
+            },
+            "type": "array",
+            "title": "Rodadas"
+          },
+          "alertas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Alertas"
+          },
+          "mapa": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MapaDaBusca"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "testadas",
+          "aprovadas",
+          "convergido",
+          "grade",
+          "rodadas",
+          "alertas",
+          "mapa"
+        ],
+        "title": "ResultadoDeFaixas"
+      },
       "ResumoDeDocumento": {
         "properties": {
           "id": {
@@ -1792,6 +2558,48 @@
           "criado_em"
         ],
         "title": "Revisao"
+      },
+      "RodadaDaBusca": {
+        "properties": {
+          "numero": {
+            "type": "integer",
+            "title": "Numero"
+          },
+          "meia_largura": {
+            "type": "number",
+            "title": "Meia Largura"
+          },
+          "uso": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uso"
+          },
+          "area": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          }
+        },
+        "type": "object",
+        "required": [
+          "numero",
+          "meia_largura",
+          "uso",
+          "area"
+        ],
+        "title": "RodadaDaBusca"
       },
       "SerieDeExploracao": {
         "properties": {

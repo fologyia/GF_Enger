@@ -8,11 +8,12 @@ from __future__ import annotations
 
 import copy
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from app.engines import nucleo
-from app.modules.formulas import editor, eixo, explorar, sessao
+from app.modules.formulas import buscar, editor, eixo, explorar, sessao
+from app.schemas import buscas as b
 from app.schemas.montador import Exploracao
 from core import montador as mt
 from core import montador_blocos as mb
@@ -172,6 +173,11 @@ def _aplicar_acao(p: Parte, estado: dict[str, Any], acao: Mapping[str, Any]) -> 
             sessao.editar_casos(p, estado, acao["casos"])
         except ValueError as erro:
             raise ErroDoMontador(str(erro)) from erro
+    elif tipo == "catalogo":
+        try:
+            buscar.adotar_peca(p, estado, str(acao.get("no") or ""), str(acao.get("nome") or ""))
+        except ValueError as erro:
+            raise ErroDoMontador(str(erro)) from erro
     elif tipo == "grafo":
         grafo = acao.get("grafo")
         if not isinstance(grafo, Mapping):
@@ -284,6 +290,21 @@ def explorar_resposta(
             return explorar.dados(conta, resposta, valores, sessao.unidades_do_estado(p, atual), letra)
         except ValueError as erro:
             raise ErroDoMontador(str(erro)) from erro
+
+
+def opcoes_de_busca(pedido: b.PedidoDeOpcoes) -> b.OpcoesDeBusca:
+    with nucleo.TRAVA:
+        nucleo.preparar()
+        try:
+            return buscar.opcoes(parte(pedido.parte), _estado_limpo(pedido.estado), pedido.letras)
+        except ValueError as erro:
+            raise ErroDoMontador(str(erro)) from erro
+
+
+def executar_busca(pedido: b.PedidoDeBusca, progresso: Callable[[str], None]) -> b.ResultadoDaBusca:
+    # Só o processo isolado chama esta função. O motor da API continua livre.
+    nucleo.preparar()
+    return buscar.executar(parte(pedido.parte), pedido, _estado_limpo(pedido.estado), progresso)
 
 
 def pode_ligar(saida: Mapping[str, Any], entrada: Mapping[str, Any]) -> bool:

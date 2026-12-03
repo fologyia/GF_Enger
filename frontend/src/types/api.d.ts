@@ -255,6 +255,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/formulas/search/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Opcoes */
+        post: operations["opcoes_api_v1_formulas_search_options_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/formulas/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Iniciar */
+        post: operations["iniciar_api_v1_formulas_search_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/formulas/search/{busca_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Consultar */
+        get: operations["consultar_api_v1_formulas_search__busca_id__get"];
+        put?: never;
+        post?: never;
+        /** Cancelar */
+        delete: operations["cancelar_api_v1_formulas_search__busca_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -274,13 +326,14 @@ export interface components {
          *     * ``formula``: edita o bloco indicado por ``no`` (``texto``, ``dimensoes`` ou ``saida``).
          *     * ``eixo``: substitui as tabelas informadas para o bloco ``no``, na unidade da tela.
          *     * ``casos``: ajusta os casos de carga, com os valores da tabela na unidade da tela.
+         *     * ``catalogo``: aplica a peça de catálogo ``nome`` ao bloco ``no``.
          */
         Acao: {
             /**
              * Acao
              * @enum {string}
              */
-            acao: "modelo" | "limpar" | "grafo" | "valor" | "alvo" | "adotado" | "unidades" | "opcao" | "formula" | "eixo" | "casos";
+            acao: "modelo" | "limpar" | "grafo" | "valor" | "alvo" | "adotado" | "unidades" | "opcao" | "formula" | "eixo" | "casos" | "catalogo";
             /** Nome */
             nome?: string | null;
             /** Grafo */
@@ -360,6 +413,35 @@ export interface components {
         Body_importar_api_v1_formulas_import_post: {
             /** Arquivo */
             arquivo: string;
+        };
+        /** BuscaEmAndamento */
+        BuscaEmAndamento: {
+            /** Id */
+            id: string;
+            /**
+             * Situacao
+             * @enum {string}
+             */
+            situacao: "executando" | "cancelando" | "cancelada" | "concluida" | "falhou";
+            /** Fase */
+            fase: string;
+            /** Resultado */
+            resultado?: (components["schemas"]["ResultadoDeFaixas"] | components["schemas"]["ResultadoDeCatalogo"]) | null;
+            /** Erro */
+            erro?: string | null;
+        };
+        /** CandidatoDaGrade */
+        CandidatoDaGrade: {
+            /** Valores */
+            valores: {
+                [key: string]: number;
+            };
+            /** Uso */
+            uso: number | null;
+            /** Area */
+            area: number | null;
+            /** Manda */
+            manda: string;
         };
         /** Documento */
         Documento: {
@@ -479,6 +561,26 @@ export interface components {
             uso?: components["schemas"]["GraficoDeExploracao"] | null;
             varredura?: components["schemas"]["GraficoDeExploracao"] | null;
         };
+        /** FaixaNaTela */
+        FaixaNaTela: {
+            /** Chave */
+            chave: string;
+            /** De */
+            de: number;
+            /** Ate */
+            ate: number;
+            /** Passo */
+            passo: number;
+        };
+        /** FonteDeCatalogo */
+        FonteDeCatalogo: {
+            /** No */
+            no: string;
+            /** Rotulo */
+            rotulo: string;
+            /** Familias */
+            familias: string[];
+        };
         /** GraficoDeExploracao */
         GraficoDeExploracao: {
             /** X */
@@ -493,6 +595,23 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** LetraDeBusca */
+        LetraDeBusca: {
+            /** Chave */
+            chave: string;
+            /** De */
+            de: number;
+            /** Ate */
+            ate: number;
+            /** Passo */
+            passo: number;
+            /** Texto */
+            texto: string;
+            /** Nome */
+            nome: string;
+            /** Unidade */
+            unidade: string;
+        };
         /** LinhaDeCaso */
         LinhaDeCaso: {
             /**
@@ -505,6 +624,32 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** LinhaDoCatalogo */
+        LinhaDoCatalogo: {
+            /** Nome */
+            nome: string;
+            /** Massa */
+            massa: number | null;
+            /** Uso */
+            uso: number | null;
+            /** Manda */
+            manda: string;
+            /** Passa */
+            passa: boolean;
+        };
+        /** MapaDaBusca */
+        MapaDaBusca: {
+            /** X */
+            x: string;
+            /** Y */
+            y: string;
+            /** Pontos */
+            pontos: number[][];
+            /** Convergencia */
+            convergencia: number[];
+            /** Terceira */
+            terceira?: string | null;
+        };
         /** Motor */
         Motor: {
             /** Repositorio */
@@ -515,6 +660,22 @@ export interface components {
             sha_manifesto: string;
             /** Versao App */
             versao_app: string;
+        };
+        /** OpcoesDeBusca */
+        OpcoesDeBusca: {
+            /** Alvo */
+            alvo: string | null;
+            /** Letras */
+            letras: components["schemas"]["LetraDeBusca"][];
+            /** Objetivos */
+            objetivos: string[];
+            /** Fontes */
+            fontes: components["schemas"]["FonteDeCatalogo"][];
+            /**
+             * Maximo De Incognitas
+             * @default 3
+             */
+            maximo_de_incognitas: number;
         };
         /** PedidoDeAvaliacao */
         PedidoDeAvaliacao: {
@@ -534,6 +695,27 @@ export interface components {
             acoes: components["schemas"]["Acao"][];
             /** Assinatura Salva */
             assinatura_salva?: string | null;
+        };
+        /** PedidoDeCatalogo */
+        PedidoDeCatalogo: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "catalogo";
+            /**
+             * Parte
+             * @default solidos
+             */
+            parte: string;
+            /** Estado */
+            estado: {
+                [key: string]: unknown;
+            };
+            /** No */
+            no: string;
+            /** Familias */
+            familias: string[];
         };
         /** PedidoDeExploracao */
         PedidoDeExploracao: {
@@ -561,6 +743,27 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** PedidoDeFaixas */
+        PedidoDeFaixas: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "faixas";
+            /**
+             * Parte
+             * @default solidos
+             */
+            parte: string;
+            /** Estado */
+            estado: {
+                [key: string]: unknown;
+            };
+            /** Faixas */
+            faixas: components["schemas"]["FaixaNaTela"][];
+            /** Objetivo */
+            objetivo: string;
+        };
         /** PedidoDeLigacao */
         PedidoDeLigacao: {
             /** Saida */
@@ -571,6 +774,20 @@ export interface components {
             entrada: {
                 [key: string]: unknown;
             };
+        };
+        /** PedidoDeOpcoes */
+        PedidoDeOpcoes: {
+            /**
+             * Parte
+             * @default solidos
+             */
+            parte: string;
+            /** Estado */
+            estado: {
+                [key: string]: unknown;
+            };
+            /** Letras */
+            letras?: string[];
         };
         /** PesoNaResposta */
         PesoNaResposta: {
@@ -641,6 +858,45 @@ export interface components {
              */
             responsavel: string;
         };
+        /** ResultadoDeCatalogo */
+        ResultadoDeCatalogo: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "catalogo";
+            /** Testadas */
+            testadas: number;
+            /** Aprovadas */
+            aprovadas: number;
+            melhor: components["schemas"]["LinhaDoCatalogo"] | null;
+            /** Linhas */
+            linhas: components["schemas"]["LinhaDoCatalogo"][];
+            /** Pecas Aprovadas */
+            pecas_aprovadas: string[];
+            /** Alertas */
+            alertas: string[];
+        };
+        /** ResultadoDeFaixas */
+        ResultadoDeFaixas: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "faixas";
+            /** Testadas */
+            testadas: number;
+            /** Aprovadas */
+            aprovadas: number;
+            convergido: components["schemas"]["CandidatoDaGrade"] | null;
+            /** Grade */
+            grade: components["schemas"]["CandidatoDaGrade"][];
+            /** Rodadas */
+            rodadas: components["schemas"]["RodadaDaBusca"][];
+            /** Alertas */
+            alertas: string[];
+            mapa: components["schemas"]["MapaDaBusca"] | null;
+        };
         /** ResumoDeDocumento */
         ResumoDeDocumento: {
             /** Id */
@@ -680,6 +936,17 @@ export interface components {
              * Format: date-time
              */
             criado_em: string;
+        };
+        /** RodadaDaBusca */
+        RodadaDaBusca: {
+            /** Numero */
+            numero: number;
+            /** Meia Largura */
+            meia_largura: number;
+            /** Uso */
+            uso: number | null;
+            /** Area */
+            area: number | null;
         };
         /** SerieDeExploracao */
         SerieDeExploracao: {
@@ -1268,6 +1535,134 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Exploracao"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    opcoes_api_v1_formulas_search_options_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeOpcoes"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpcoesDeBusca"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    iniciar_api_v1_formulas_search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeFaixas"] | components["schemas"]["PedidoDeCatalogo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuscaEmAndamento"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    consultar_api_v1_formulas_search__busca_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                busca_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuscaEmAndamento"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancelar_api_v1_formulas_search__busca_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                busca_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuscaEmAndamento"];
                 };
             };
             /** @description Validation Error */

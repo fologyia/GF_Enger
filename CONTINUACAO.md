@@ -184,8 +184,10 @@ Os cenários E2E da etapa 3 usam servidores próprios e banco temporário; execu
      (`mt.curvas`) e varredura (`mt.varrer`) com Plotly. Para regerar a referência das curvas
      originais, use `migration/gerar_referencias.py --origem <clone> --explorar` com o Python do
      ambiente original;
-   - busca em faixas (`montador_busca.procurar`) e catálogo (`montador_catalogo`), num executor em
-     subprocesso com progresso e cancelamento;
+   - busca em faixas e catálogo (implementado) na aba Explorar. Usa
+     `montador_busca.procurar` e `montador_catalogo.testar` em subprocessos, com etapas de
+     execução e cancelamento. Para regerar as referências, use
+     `migration/gerar_referencias.py --origem <clone> --buscas` com o Python do ambiente original;
    - comparar A/B (`_conta_da_foto`, `_linhas_da_comparacao`);
    - conjuntos: agrupar (`mc.agrupar`), subfluxo e salvar na biblioteca com versão;
    - Word (`montador_word`) e Excel (`montador_planilha`);

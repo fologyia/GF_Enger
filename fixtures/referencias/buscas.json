@@ -1,0 +1,230 @@
+{
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+  "faixas": [
+    {
+      "modelo": "Fórmula própria",
+      "faixas": [
+        {
+          "chave": "d",
+          "de": 20,
+          "ate": 60,
+          "passo": 5
+        }
+      ],
+      "objetivo": "Todas as condições no limite",
+      "testadas": 9,
+      "aprovadas": 6,
+      "convergido": {
+        "valores": [
+          [
+            "d",
+            34.41016115790465
+          ]
+        ],
+        "uso": 0.9999999472730754,
+        "usos": [
+          0.9999999472730754
+        ],
+        "area": null,
+        "manda": "Fórmula 32*M_x/(pi*d^3) <= S_y/n"
+      },
+      "grade": [
+        {
+          "d (mm)": 35.0,
+          "Uso (%)": 95.0,
+          "Manda": "Fórmula 32*M_x/(pi*d^3) <= S_y/n"
+        },
+        {
+          "d (mm)": 40.0,
+          "Uso (%)": 63.7,
+          "Manda": "Fórmula 32*M_x/(pi*d^3) <= S_y/n"
+        },
+        {
+          "d (mm)": 30.0,
+          "Uso (%)": 150.9,
+          "Manda": "Fórmula 32*M_x/(pi*d^3) <= S_y/n"
+        },
+        {
+          "d (mm)": 45.0,
+          "Uso (%)": 44.7,
+          "Manda": "Fórmula 32*M_x/(pi*d^3) <= S_y/n"
+        },
+        {
+          "d (mm)": 50.0,
+          "Uso (%)": 32.6,
+          "Manda": "Fórmula 32*M_x/(pi*d^3) <= S_y/n"
+        },
+        {
+          "d (mm)": 55.0,
+          "Uso (%)": 24.5,
+          "Manda": "Fórmula 32*M_x/(pi*d^3) <= S_y/n"
+        },
+        {
+          "d (mm)": 60.0,
+          "Uso (%)": 18.9,
+          "Manda": "Fórmula 32*M_x/(pi*d^3) <= S_y/n"
+        },
+        {
+          "d (mm)": 25.0,
+          "Uso (%)": 260.8,
+          "Manda": "Fórmula 32*M_x/(pi*d^3) <= S_y/n"
+        }
+      ]
+    },
+    {
+      "modelo": "Viga: resistência e flecha",
+      "faixas": [
+        {
+          "chave": "b",
+          "de": 25,
+          "ate": 200,
+          "passo": 10
+        },
+        {
+          "chave": "h",
+          "de": 30,
+          "ate": 300,
+          "passo": 10
+        }
+      ],
+      "objetivo": "Menor área da seção",
+      "testadas": 504,
+      "aprovadas": 418,
+      "convergido": {
+        "valores": [
+          [
+            "b",
+            25.0
+          ],
+          [
+            "h",
+            110.52094492237144
+          ]
+        ],
+        "uso": 1.0000000009999956,
+        "usos": [
+          0.8841675602631351,
+          0.02820905535881735,
+          1.0000000009999956
+        ],
+        "area": 2763.023623059286,
+        "manda": "Flecha"
+      },
+      "grade": [
+        {
+          "b (mm)": 25.0,
+          "h (mm)": 120.0,
+          "Uso (%)": 78.1,
+          "Área (mm²)": 3000.0,
+          "Manda": "Flecha"
+        },
+        {
+          "b (mm)": 25.0,
+          "h (mm)": 130.0,
+          "Uso (%)": 63.9,
+          "Área (mm²)": 3250.0,
+          "Manda": "von Mises na fibra externa"
+        },
+        {
+          "b (mm)": 25.0,
+          "h (mm)": 140.0,
+          "Uso (%)": 55.1,
+          "Área (mm²)": 3500.0,
+          "Manda": "von Mises na fibra externa"
+        },
+        {
+          "b (mm)": 35.0,
+          "h (mm)": 100.0,
+          "Uso (%)": 96.4,
+          "Área (mm²)": 3500.0,
+          "Manda": "Flecha"
+        },
+        {
+          "b (mm)": 25.0,
+          "h (mm)": 150.0,
+          "Uso (%)": 48.0,
+          "Área (mm²)": 3750.0,
+          "Manda": "von Mises na fibra externa"
+        },
+        {
+          "b (mm)": 35.0,
+          "h (mm)": 110.0,
+          "Uso (%)": 72.4,
+          "Área (mm²)": 3850.0,
+          "Manda": "Flecha"
+        },
+        {
+          "b (mm)": 25.0,
+          "h (mm)": 160.0,
+          "Uso (%)": 42.2,
+          "Área (mm²)": 4000.0,
+          "Manda": "von Mises na fibra externa"
+        },
+        {
+          "b (mm)": 35.0,
+          "h (mm)": 120.0,
+          "Uso (%)": 55.8,
+          "Área (mm²)": 4200.0,
+          "Manda": "Flecha"
+        }
+      ]
+    }
+  ],
+  "catalogo": {
+    "modelo": "Viga: resistência e flecha",
+    "no": "n1",
+    "familias": [
+      "Barra retangular"
+    ],
+    "testadas": 5,
+    "aprovadas": 1,
+    "grade": [
+      {
+        "Peça": "Barra 150×20",
+        "Massa (kg/m)": 23.55,
+        "Uso (%)": 60.0,
+        "Manda": "von Mises na fibra externa",
+        "Situação": "Passa"
+      },
+      {
+        "Peça": "Barra 100×16",
+        "Massa (kg/m)": 12.56,
+        "Uso (%)": 210.9,
+        "Manda": "Flecha",
+        "Situação": "Não passa"
+      },
+      {
+        "Peça": "Barra 80×12",
+        "Massa (kg/m)": 7.536,
+        "Uso (%)": 549.3,
+        "Manda": "Flecha",
+        "Situação": "Não passa"
+      },
+      {
+        "Peça": "Barra 50×10",
+        "Massa (kg/m)": 3.925,
+        "Uso (%)": 2700.0,
+        "Manda": "Flecha",
+        "Situação": "Não passa"
+      },
+      {
+        "Peça": "Barra 40×10",
+        "Massa (kg/m)": 3.14,
+        "Uso (%)": 5273.4,
+        "Manda": "Flecha",
+        "Situação": "Não passa"
+      }
+    ],
+    "adotada": {
+      "nome": "Barra 150×20",
+      "medidas": {
+        "h": 150.0,
+        "b": 20.0
+      },
+      "adotado": 150.0,
+      "origens": {
+        "b": "Catálogo: Barra 150×20"
+      }
+    }
+  }
+}

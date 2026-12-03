@@ -280,6 +280,7 @@ export type Acao =
   | { acao: "formula"; no: string; texto?: string; dimensoes?: Record<string, string>; saida?: string }
   | { acao: "eixo"; no: string; trechos?: TrechoDeEixo[]; elementos?: ElementoDeEixo[] }
   | { acao: "casos"; casos: components["schemas"]["AlteracaoDeCasos"] }
+  | { acao: "catalogo"; no: string; nome: string }
 
 /** O conteúdo de um documento do tipo `formula` salvo pelo Studio. */
 export interface ConteudoDeFormula {

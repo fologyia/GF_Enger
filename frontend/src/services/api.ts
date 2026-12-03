@@ -139,6 +139,25 @@ export function explorarResposta(estado: EstadoDaMontagem, letra: string | null,
   }), "Não foi possível explorar a resposta.") as Promise<components["schemas"]["Exploracao"]>
 }
 
+export const obterOpcoesDeBusca = (estado: EstadoDaMontagem, letras: string[], signal?: AbortSignal) =>
+  dados(api.POST("/api/v1/formulas/search/options", {
+    body: { parte: "solidos", estado: estado as unknown as Record<string, unknown>, letras },
+    signal,
+  }), "Não foi possível preparar a busca.")
+
+export const iniciarBusca = (pedido:
+  | components["schemas"]["PedidoDeFaixas"]
+  | components["schemas"]["PedidoDeCatalogo"]) =>
+  dados(api.POST("/api/v1/formulas/search", { body: pedido }), "Não foi possível iniciar a busca.")
+
+export const consultarBusca = (id: string, signal?: AbortSignal) =>
+  dados(api.GET("/api/v1/formulas/search/{busca_id}", { params: { path: { busca_id: id } }, signal }),
+    "Não foi possível verificar a busca.")
+
+export const cancelarBusca = (id: string) =>
+  dados(api.DELETE("/api/v1/formulas/search/{busca_id}", { params: { path: { busca_id: id } } }),
+    "Não foi possível cancelar a busca.")
+
 export async function exportarMontagem(estado: EstadoDaMontagem): Promise<Blob> {
   const resposta = await fetch("/api/v1/formulas/export", {
     method: "POST",

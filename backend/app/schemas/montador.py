@@ -70,11 +70,12 @@ class Acao(BaseModel):
     * ``formula``: edita o bloco indicado por ``no`` (``texto``, ``dimensoes`` ou ``saida``).
     * ``eixo``: substitui as tabelas informadas para o bloco ``no``, na unidade da tela.
     * ``casos``: ajusta os casos de carga, com os valores da tabela na unidade da tela.
+    * ``catalogo``: aplica a peça de catálogo ``nome`` ao bloco ``no``.
     """
 
     acao: Literal[
         "modelo", "limpar", "grafo", "valor", "alvo", "adotado", "unidades",
-        "opcao", "formula", "eixo", "casos",
+        "opcao", "formula", "eixo", "casos", "catalogo",
     ]
     nome: str | None = None
     grafo: dict[str, Any] | None = None

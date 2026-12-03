@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react"
 import { useEstacao } from "@/stores/workspace"
 import type { components } from "@/types/api"
 
-type Grafico = components["schemas"]["GraficoDeExploracao"]
+type Grafico = components["schemas"]["GraficoDeExploracao"] | components["schemas"]["MapaDaBusca"]
 
 export default function GraficoDeExploracao({
   dados, titulo, limite,
@@ -24,12 +24,34 @@ export default function GraficoDeExploracao({
     const raiz = getComputedStyle(div)
     const cor = (token: string) => raiz.getPropertyValue(`--${token}`).trim()
     const cores = ["accent", "teal", "purple", "warn", "err", "ok", "gray", "yellow"].map(cor)
-    const series: Data[] = dados.series.map((s, i) => ({
-      name: s.nome, x: s.pontos.map(([x]) => x), y: s.pontos.map(([, y]) => y),
-      type: "scatter", mode: s.pontos.length === 1 ? "markers" : "lines",
-      line: { width: 2, color: cores[i % cores.length] },
-      hovertemplate: "%{x:.5g} · %{y:.5g}",
-    }))
+    const mapa = !("series" in dados)
+    const plano = mapa && dados.pontos[0]?.length === 3
+    const series: Data[] = "series" in dados
+      ? dados.series.map((s, i) => ({
+        name: s.nome, x: s.pontos.map(([x]) => x), y: s.pontos.map(([, y]) => y),
+        type: "scatter", mode: s.pontos.length === 1 ? "markers" : "lines",
+        line: { width: 2, color: cores[i % cores.length] },
+        hovertemplate: "%{x:.5g} · %{y:.5g}",
+      }))
+      : [
+        {
+          name: "Uso", x: dados.pontos.map(([x]) => x ?? null), y: dados.pontos.map(([, y]) => y ?? null),
+          type: "scatter", mode: plano ? "markers" : "lines",
+          ...(plano && {
+            marker: {
+              symbol: "square", size: 7, color: dados.pontos.map(([, , uso]) => uso ?? 0),
+              colorscale: [[0, "#16836f"], [0.5, "#e8eaee"], [1, "#c2415d"]],
+              cmin: 0, cmax: 2, showscale: true, colorbar: { title: { text: "Uso" } },
+            },
+            customdata: dados.pontos.map(([, , uso]) => uso ?? null),
+            hovertemplate: "%{x:.5g} · %{y:.5g}<br>Uso %{customdata:.3f}",
+          }),
+        },
+        {
+          name: "Convergência", x: [dados.convergencia[0] ?? null], y: [dados.convergencia[1] ?? null],
+          type: "scatter", mode: "markers", marker: { symbol: "cross", size: 13, color: cor("text") },
+        },
+      ]
     const layout: Partial<Layout> = {
       autosize: true,
       height: 310,
@@ -40,9 +62,9 @@ export default function GraficoDeExploracao({
       yaxis: { title: { text: dados.y }, gridcolor: cor("line"), automargin: true },
       margin: { l: 56, r: 18, t: 10, b: 58 },
       legend: { orientation: "h", y: -0.24, yanchor: "top" },
-      showlegend: !!limite,
+      showlegend: !!limite && !mapa,
       separators: ",.",
-      shapes: limite ? [{
+      shapes: (limite || (mapa && !plano)) ? [{
         type: "line", xref: "paper", x0: 0, x1: 1, y0: 1, y1: 1,
         line: { color: cor("muted"), dash: "dash", width: 1 },
       }] : [],
