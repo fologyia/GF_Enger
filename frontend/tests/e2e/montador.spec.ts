@@ -13,7 +13,11 @@ async function abrirMontagem(page: Page) {
 }
 
 async function escolherEixo(page: Page) {
+  const calculo = page.waitForResponse((r) => r.url().endsWith("/formulas/solve") &&
+    r.request().postDataJSON()?.acoes?.some((a: { acao: string; nome?: string }) =>
+      a.acao === "modelo" && a.nome === "Eixo: estática e fadiga"))
   await page.getByTestId("modelo").selectOption({ label: "Eixo: estática e fadiga" })
+  expect((await calculo).ok()).toBe(true)
   await expect(page.getByTestId("quadro-de-condicoes")).toContainText("41,48")
   await expect(page.getByTestId("estado-de-salvamento")).toHaveText("Salvo")
 }
@@ -103,29 +107,54 @@ test("baixa a montagem calculada em Word e Excel pelo menu Projeto", async ({ pa
   await expect(page.getByRole("menuitem", { name: "Baixar em Word (.docx)" })).toBeDisabled()
 })
 
+test("encaixa automaticamente o esforço entre a seção e o critério e descreve o desfazer", async ({ page }) => {
+  await abrirMontagem(page)
+  await page.getByRole("button", { name: "Limpar a prancheta" }).click()
+  await expect(page.getByTestId("situacao")).toContainText("Prancheta vazia")
+  const busca = page.getByRole("textbox", { name: "Buscar na biblioteca" })
+  await busca.fill("circular")
+  await page.getByTestId("biblioteca-circular").click()
+  await expect(page.getByTestId("bloco-n1")).toBeVisible()
+  await busca.fill("von Mises")
+  await page.getByTestId("biblioteca-von_mises").click()
+  await expect(page.getByRole("group", { name: "Edge from n1 to n2" })).toHaveCount(1)
+  await busca.fill("flexão")
+  await page.getByTestId("biblioteca-flexao").click()
+  await expect(page.getByRole("group", { name: "Edge from n1 to n2" })).toHaveCount(0)
+  await expect(page.getByRole("group", { name: "Edge from n1 to n3" })).toHaveCount(1)
+  await expect(page.getByRole("group", { name: "Edge from n3 to n2" })).toHaveCount(1)
+
+  await page.getByRole("button", { name: "Desfazer", exact: true }).click()
+  await expect(page.getByText(/^Desfeito: o bloco .* saiu\.$/)).toBeVisible()
+  await expect(page.getByRole("group", { name: "Edge from n1 to n2" })).toHaveCount(1)
+  await page.getByRole("button", { name: "Refazer", exact: true }).click()
+  await expect(page.getByText(/^Refeito: o bloco .* voltou\.$/)).toBeVisible()
+  await expect(page.getByRole("group", { name: "Edge from n3 to n2" })).toHaveCount(1)
+})
+
 test("mover bloco não dispara cálculo", async ({ page }) => {
   await abrirMontagem(page)
   await escolherEixo(page)
-  await page.getByRole("button", { name: "Ajustar à tela" }).click()
-  const bloco = page.locator(".react-flow__node").first()
-  const cabecalho = bloco.locator('[data-testid^="bloco-"] > div').first()
+  const bloco = page.locator('.react-flow__node[data-id="n5"]')
+  const cabecalho = page.getByTestId("bloco-n5").locator("div.truncate").first()
+  await expect(cabecalho).toBeInViewport({ ratio: 0.9 })
   await cabecalho.hover()
   const posicao = () => bloco.evaluate((no) => no.style.transform)
   const antes = await posicao()
-  let contas = 0
-  page.on("request", (req) => { if (req.url().includes("/formulas/solve")) contas++ })
   const caixa = await cabecalho.boundingBox()
-  if (!caixa) throw new Error("Bloco sem posição visível")
+  if (!caixa) throw new Error("Cabeçalho do bloco fora da área visível")
   const x = caixa.x + caixa.width / 2
   const y = caixa.y + caixa.height / 2
   await page.mouse.move(x, y)
+  const contas: unknown[] = []
+  page.on("request", (req) => { if (req.url().endsWith("/formulas/solve")) contas.push(req.postDataJSON()) })
   await page.mouse.down()
   await page.mouse.move(x + 70, y + 40, { steps: 10 })
   await page.mouse.up()
   await expect.poll(posicao).not.toBe(antes)
   await expect(page.getByTestId("estado-de-salvamento")).toContainText("Alterações não salvas")
   await expect(page.getByTestId("estado-de-salvamento")).toHaveText("Salvo")
-  expect(contas).toBe(0)
+  expect(contas).toEqual([])
 })
 
 test("recusa fio entre portas incompatíveis", async ({ page }) => {

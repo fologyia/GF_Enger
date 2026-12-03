@@ -807,6 +807,7 @@ export interface components {
             acoes: components["schemas"]["Acao"][];
             /** Assinatura Salva */
             assinatura_salva?: string | null;
+            restauracao?: components["schemas"]["RestauracaoDoHistorico"] | null;
         };
         /** PedidoDeCatalogo */
         PedidoDeCatalogo: {
@@ -995,6 +996,18 @@ export interface components {
              * @default
              */
             responsavel: string;
+        };
+        /** RestauracaoDoHistorico */
+        RestauracaoDoHistorico: {
+            /**
+             * Operacao
+             * @enum {string}
+             */
+            operacao: "desfazer" | "refazer";
+            /** Estado Anterior */
+            estado_anterior: {
+                [key: string]: unknown;
+            };
         };
         /** ResultadoDeCatalogo */
         ResultadoDeCatalogo: {

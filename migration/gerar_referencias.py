@@ -740,6 +740,95 @@ def _referencias_dos_relatorios(mu: Any, commit: str) -> None:
     print(f"Referências dos relatórios: {destino}")
 
 
+def _referencias_do_historico(mu: Any, commit: str) -> None:
+    from copy import deepcopy
+
+    from core import montador as mt
+    from core.montador_grandezas import Unidades
+    from core.montador_modelos import PARTE_SOLIDOS as p
+
+    original = mu.st
+    mu.st = Gravador()
+    estado = mu.st.session_state
+    modelo = "Eixo: estática e fadiga"
+    try:
+        mu._aplicar(p, p.por_nome[modelo])
+        base = mt.montar(mt.grafo_de_dados(estado[p.k("grafo")]))
+        mu._acompanhar_os_blocos(p, base)
+        mu._sincronizar_valores(p, base)
+        mu._alvo(p, base)
+        antes = mu._instantaneo(p)
+        depois = deepcopy(antes)
+        depois["valores"]["n"] = 3.0
+        depois["origens"]["n"] = mu._DIGITADO
+        u = Unidades(p.sistema, tuple(s.padrao for s in p.sistema.seletores))
+        mensagens = {
+            "desfazer": f"Desfeito: {mu._o_que_mudou(depois, antes, base, u)}.",
+            "refazer": f"Refeito: {mu._o_que_mudou(antes, depois, base, u)}.",
+        }
+    finally:
+        mu.st = original
+    destino = DESTINO.parent / "historico.json"
+    destino.write_text(json.dumps({
+        "commit": commit, "modelo": modelo, "mudanca": {"chave": "n", "valor": 3.0, "unidade": ""},
+        "mensagens": mensagens,
+    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Referências do histórico: {destino}")
+
+
+def _referencias_de_analise(commit: str) -> None:
+    from dataclasses import asdict, replace
+    from io import BytesIO
+    from types import SimpleNamespace
+
+    from PIL import Image, ImageDraw
+
+    from components import analise_desenho_ui as tela
+    from core import analise_desenho as ad
+
+    imagem = Image.new("RGB", (320, 180), "white")
+    ImageDraw.Draw(imagem).line((20, 90, 300, 90), fill="black", width=2)
+    arquivo = BytesIO()
+    imagem.save(arquivo, format="PNG")
+
+    original = tela.st
+    tela.st = Gravador()
+    estado = tela.st.session_state
+    evento = {"marcas": [{"id": "m1", "x": 120.0, "y": 90.0}],
+              "selecionada": "m1", "escala": 0.5, "versao": 1_000_001}
+    try:
+        tela._iniciar()
+        tela._trocar_fundo(ad.fundo_do_arquivo("linha.png", arquivo.getvalue()))
+        estado[tela.CHAVE] = SimpleNamespace(edicao=evento)
+        tela._ao_editar()
+        marca = tela._marcas()[0]
+        fundo = estado[tela.FUNDO]
+        alternativos = [
+            ("limite", marca),
+            ("dentro-do-limite", replace(marca, conferir=True)),
+            ("acima-do-limite", replace(marca, conferir=True, valores={**marca.valores, marca.alvo: 40_000.0})),
+            ("chapa", ad.trocar_analise(marca, "Chapa com furo: espessura mínima")),
+            ("nota", replace(ad.trocar_analise(marca, ad.NOTA), nome="Apoio", nota="Verificar a ligação")),
+        ]
+        cenarios = []
+        for nome, item in alternativos:
+            resultado = tela._resultado_da(item)
+            cenarios.append({
+                "nome": nome, "marca": item.como_dicionario(), "resultado": asdict(resultado),
+                "rotulo": tela._rotulo(1, item, resultado),
+            })
+    finally:
+        tela.st = original
+
+    destino = DESTINO.parent / "analise_sobre_desenho.json"
+    destino.write_text(json.dumps({
+        "commit": commit,
+        "fundo": {k: fundo[k] for k in ("nome", "tipo", "largura", "altura")},
+        "edicao": evento, "marca_nova": marca.como_dicionario(), "cenarios": cenarios,
+    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Referências da análise sobre desenho: {destino}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -752,6 +841,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--comparacao", action="store_true", help="só a comparação de montagens")
     parser.add_argument("--conjuntos", action="store_true", help="só as operações de conjuntos")
     parser.add_argument("--relatorios", action="store_true", help="só os relatórios Word e Excel")
+    parser.add_argument("--historico", action="store_true", help="só as mensagens de Desfazer e Refazer")
+    parser.add_argument("--analise-desenho", action="store_true", help="só as marcas da Análise sobre desenho")
     args = parser.parse_args(argv)
     origem = args.origem.resolve()
 
@@ -799,6 +890,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.relatorios:
         _referencias_dos_relatorios(mu, commit)
+        return 0
+    if args.historico:
+        _referencias_do_historico(mu, commit)
+        return 0
+    if args.analise_desenho:
+        _referencias_de_analise(commit)
         return 0
     DESTINO.mkdir(parents=True, exist_ok=True)
     EXEMPLOS.mkdir(parents=True, exist_ok=True)

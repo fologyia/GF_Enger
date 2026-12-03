@@ -5,6 +5,8 @@
 import { describe, expect, it } from "vitest"
 
 import regras from "../../../fixtures/referencias/ligacoes.json"
+import encaixes from "../../../fixtures/referencias/ligacoes_automaticas.json"
+import { encaixarBloco } from "@/modules/formula-studio/lib/ligacaoAutomatica"
 import { alcanca, liga, ligar, motivoDeRecusa, novoId } from "@/modules/formula-studio/lib/portas"
 import type { BlocoDoCatalogo, Grafo } from "@/types/montador"
 
@@ -36,6 +38,20 @@ const porChave = new Map([
   ["b", bloco("b", ["momento"], ["momento"])],
   ["t", bloco("t", ["tensão"], ["tensão"])],
 ])
+
+describe("encaixe automático ao clicar na biblioteca", () => {
+  const catalogo = new Map(encaixes.blocos.map((b): [string, BlocoDoCatalogo] => [
+    b.chave, { grupo: "", classe: "", categoria: "", dica: "", formula: "", ...b },
+  ]))
+
+  it.each(encaixes.cenarios)("$nome", ({ passos }) => {
+    let montagem: Grafo = { nos: [], fios: [] }
+    for (const { no, fios } of passos) {
+      montagem = encaixarBloco(montagem, no, catalogo, [])
+      expect(montagem.fios).toEqual(fios)
+    }
+  })
+})
 
 describe("ligar como no editor original", () => {
   const grafo: Grafo = {

@@ -222,6 +222,7 @@ export interface Resultado {
   condicoes: number
   resposta: Resposta | null
   adotado_na_tela: number | null
+  mensagem_do_historico?: string
 }
 
 export interface EditorDeCasos {

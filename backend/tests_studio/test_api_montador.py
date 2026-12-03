@@ -63,6 +63,26 @@ def test_estado_devolvido_reproduz_a_mesma_conta(cliente: TestClient):
     assert segunda["resultado"]["assinatura"] == primeira["resultado"]["assinatura"]
 
 
+def test_mensagens_do_historico_reproduzem_o_original(cliente: TestClient):
+    ref = json.loads((REFERENCIAS.parent / "historico.json").read_text(encoding="utf-8"))
+    antes = _abrir(cliente, ref["modelo"])
+    mudanca = cliente.post("/api/v1/formulas/solve", json={
+        "estado": antes["estado"], "acoes": [{"acao": "valor", **ref["mudanca"]}],
+    })
+    assert mudanca.status_code == 200, mudanca.text
+    estados = [antes["estado"], mudanca.json()["estado"]]
+    for i, operacao in enumerate(("desfazer", "refazer")):
+        resposta = cliente.post("/api/v1/formulas/solve", json={
+            "estado": estados[i],
+            "restauracao": {"operacao": operacao, "estado_anterior": estados[1 - i]},
+        })
+        assert resposta.status_code == 200, resposta.text
+        resultado = resposta.json()
+        assert resultado["estado"]["valores"]["n"] == estados[i]["valores"]["n"]
+        assert resultado["motor"]["commit_nucleo"] == ref["commit"]
+        assert resultado["resultado"]["mensagem_do_historico"] == ref["mensagens"][operacao]
+
+
 def test_mover_um_bloco_nao_muda_a_assinatura(cliente: TestClient):
     """Arrastar não é alteração de engenharia (``rg.assinatura`` ignora x e y)."""
     saida = _abrir(cliente, "Eixo: estática e fadiga")

@@ -14,7 +14,7 @@ from typing import Any, Literal, cast
 from app.engines import nucleo
 from app.modules.formulas import buscar, comparar, conjuntos, editor, eixo, explorar, sessao
 from app.schemas import buscas as b
-from app.schemas.montador import Comparacao, Exploracao, PedidoDeComparacao
+from app.schemas.montador import Comparacao, Exploracao, PedidoDeComparacao, RestauracaoDoHistorico
 from core import montador as mt
 from core import montador_blocos as mb
 from core import montador_casos as mcs
@@ -204,9 +204,12 @@ def _aplicar_acao(p: Parte, estado: dict[str, Any], acao: Mapping[str, Any]) -> 
         raise ErroDoMontador(f"Ação desconhecida: {tipo}.")
 
 
-def _avaliar_estado(p: Parte, estado: dict[str, Any], assinatura_salva: str | None) -> dict[str, Any]:
+def _avaliar_estado(
+    p: Parte, estado: dict[str, Any], assinatura_salva: str | None,
+    restauracao: RestauracaoDoHistorico | None = None,
+) -> dict[str, Any]:
     resultado = sessao.avaliar(
-        p, estado, assinatura_salva=assinatura_salva, incluir_editores=True
+        p, estado, assinatura_salva=assinatura_salva, incluir_editores=True, restauracao=restauracao,
     )
     resultado["editores_de_formula"] = editor.inspetores(estado["grafo"], p.sistema.chave)
     resultado["editores_de_conjunto"] = conjuntos.inspetores(estado["grafo"])
@@ -218,6 +221,7 @@ def avaliar(
     estado: Mapping[str, Any] | None,
     acoes: Sequence[Mapping[str, Any]] = (),
     assinatura_salva: str | None = None,
+    restauracao: RestauracaoDoHistorico | None = None,
 ) -> dict[str, Any]:
     """Aplica as ações (na ordem) e faz a conta, como uma rodada da tela original."""
     with nucleo.TRAVA:
@@ -229,7 +233,7 @@ def avaliar(
                 # A tela conhecia as letras da rodada anterior (``mf_campos``): idem aqui.
                 sessao.campos_da_montagem(atual)
             _aplicar_acao(p, atual, acao)
-        resultado = _avaliar_estado(p, atual, assinatura_salva)
+        resultado = _avaliar_estado(p, atual, assinatura_salva, restauracao)
         return {
             "estado": _estado_para_json(atual),
             "resultado": resultado,

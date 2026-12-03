@@ -26,6 +26,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import type { BlocoDoCatalogo, Grafo, Marcas, No } from "@/types/montador"
 
 import { comPosicoes, paraReactFlow, TIPO_ARRASTADO, type NoDoBloco } from "./lib/grafo"
+import { encaixarBloco } from "./lib/ligacaoAutomatica"
 import { ligar, motivoDeRecusa, novoId } from "./lib/portas"
 import { BlocoNode, type Densidade } from "./nodes/BlocoNode"
 
@@ -169,17 +170,21 @@ export function Prancheta(props: PropsDaPrancheta) {
     retornos.current.aoSelecionar(ids)
   }, [])
 
-  const inserir = useCallback((tipo: string, x: number, y: number) => {
-    const { grafo, porChave, aoMudarGrafo } = retornos.current
+  const inserir = useCallback((tipo: string, x: number, y: number, automatico: boolean) => {
+    const { grafo, porChave, lacos, aoMudarGrafo, aoRecusar } = retornos.current
     const bloco = porChave.get(tipo)
     if (!bloco) return
+    if (automatico && tipo === "resultado" && grafo.nos.some((n) => n.tipo === tipo)) {
+      aoRecusar("A prancheta já tem o bloco Em função de.")
+      return
+    }
     const conjunto = bloco.conjunto
     const id = novoId(grafo, conjunto ? "c" : "n")
     const posicao = { id, opcoes: {}, x: Math.round(x), y: Math.round(y) }
     const no = conjunto
       ? { ...posicao, tipo: "conjunto", ...structuredClone(conjunto) }
       : { ...posicao, tipo }
-    aoMudarGrafo({ ...grafo, nos: [...grafo.nos, no] })
+    aoMudarGrafo(automatico ? encaixarBloco(grafo, no, porChave, lacos) : { ...grafo, nos: [...grafo.nos, no] })
   }, [])
 
   // ---- comandos da prancheta (menus e atalhos)
@@ -194,7 +199,7 @@ export function Prancheta(props: PropsDaPrancheta) {
     props.registrarApi({
       inserir(tipo) {
         const p = centro()
-        inserir(tipo, p.x - 110, p.y - 40)
+        inserir(tipo, p.x - 110, p.y - 40, true)
       },
       ajustar: () => void fluxo.fitView({ padding: 0.15, duration: 250 }),
       async organizar() {
@@ -273,7 +278,7 @@ export function Prancheta(props: PropsDaPrancheta) {
         if (!tipo) return
         e.preventDefault()
         const p = fluxo.screenToFlowPosition({ x: e.clientX, y: e.clientY })
-        inserir(tipo, p.x - 110, p.y - 20)
+        inserir(tipo, p.x - 110, p.y - 20, false)
       }}
     >
       <ReactFlow<NoDoBloco, Edge>

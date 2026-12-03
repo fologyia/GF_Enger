@@ -1,0 +1,447 @@
+{
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+  "blocos": [
+    {
+      "chave": "resultado",
+      "nome": "resultado",
+      "entradas": [
+        {
+          "chave": "requisitos",
+          "tipo": "condicao",
+          "rotulo": "Condições",
+          "dimensao": null,
+          "varias": true
+        }
+      ],
+      "saidas": []
+    },
+    {
+      "chave": "critério",
+      "nome": "critério",
+      "entradas": [
+        {
+          "chave": "secao",
+          "tipo": "secao",
+          "rotulo": "secao",
+          "dimensao": null,
+          "varias": false
+        },
+        {
+          "chave": "material",
+          "tipo": "material",
+          "rotulo": "material",
+          "dimensao": null,
+          "varias": false
+        }
+      ],
+      "saidas": [
+        {
+          "chave": "condicao",
+          "tipo": "condicao",
+          "rotulo": "condicao",
+          "dimensao": null,
+          "varias": false
+        }
+      ]
+    },
+    {
+      "chave": "esforço",
+      "nome": "esforço",
+      "entradas": [
+        {
+          "chave": "secao",
+          "tipo": "secao",
+          "rotulo": "secao",
+          "dimensao": null,
+          "varias": false
+        }
+      ],
+      "saidas": [
+        {
+          "chave": "secao",
+          "tipo": "secao",
+          "rotulo": "secao",
+          "dimensao": null,
+          "varias": false
+        }
+      ]
+    },
+    {
+      "chave": "seção",
+      "nome": "seção",
+      "entradas": [],
+      "saidas": [
+        {
+          "chave": "secao",
+          "tipo": "secao",
+          "rotulo": "secao",
+          "dimensao": null,
+          "varias": false
+        }
+      ]
+    },
+    {
+      "chave": "material",
+      "nome": "material",
+      "entradas": [],
+      "saidas": [
+        {
+          "chave": "material",
+          "tipo": "material",
+          "rotulo": "material",
+          "dimensao": null,
+          "varias": false
+        }
+      ]
+    },
+    {
+      "chave": "medidor",
+      "nome": "medidor",
+      "entradas": [
+        {
+          "chave": "momento",
+          "tipo": "valor",
+          "rotulo": "M",
+          "dimensao": "momento",
+          "varias": false
+        }
+      ],
+      "saidas": []
+    },
+    {
+      "chave": "momento",
+      "nome": "momento",
+      "entradas": [],
+      "saidas": [
+        {
+          "chave": "momento",
+          "tipo": "valor",
+          "rotulo": "M",
+          "dimensao": "momento",
+          "varias": false
+        }
+      ]
+    },
+    {
+      "chave": "torque",
+      "nome": "torque",
+      "entradas": [],
+      "saidas": [
+        {
+          "chave": "torque",
+          "tipo": "valor",
+          "rotulo": "T",
+          "dimensao": "momento",
+          "varias": false
+        }
+      ]
+    }
+  ],
+  "cenarios": [
+    {
+      "nome": "seção → critério → esforço → material → resultado → critério",
+      "passos": [
+        {
+          "no": {
+            "id": "n1",
+            "tipo": "seção"
+          },
+          "fios": []
+        },
+        {
+          "no": {
+            "id": "n2",
+            "tipo": "critério"
+          },
+          "fios": [
+            {
+              "de": "n1",
+              "saida": "secao",
+              "para": "n2",
+              "entrada": "secao"
+            }
+          ]
+        },
+        {
+          "no": {
+            "id": "n3",
+            "tipo": "esforço"
+          },
+          "fios": [
+            {
+              "de": "n1",
+              "saida": "secao",
+              "para": "n3",
+              "entrada": "secao"
+            },
+            {
+              "de": "n3",
+              "saida": "secao",
+              "para": "n2",
+              "entrada": "secao"
+            }
+          ]
+        },
+        {
+          "no": {
+            "id": "n4",
+            "tipo": "material"
+          },
+          "fios": [
+            {
+              "de": "n1",
+              "saida": "secao",
+              "para": "n3",
+              "entrada": "secao"
+            },
+            {
+              "de": "n3",
+              "saida": "secao",
+              "para": "n2",
+              "entrada": "secao"
+            },
+            {
+              "de": "n4",
+              "saida": "material",
+              "para": "n2",
+              "entrada": "material"
+            }
+          ]
+        },
+        {
+          "no": {
+            "id": "n5",
+            "tipo": "resultado"
+          },
+          "fios": [
+            {
+              "de": "n1",
+              "saida": "secao",
+              "para": "n3",
+              "entrada": "secao"
+            },
+            {
+              "de": "n3",
+              "saida": "secao",
+              "para": "n2",
+              "entrada": "secao"
+            },
+            {
+              "de": "n4",
+              "saida": "material",
+              "para": "n2",
+              "entrada": "material"
+            },
+            {
+              "de": "n2",
+              "saida": "condicao",
+              "para": "n5",
+              "entrada": "requisitos"
+            }
+          ]
+        },
+        {
+          "no": {
+            "id": "n6",
+            "tipo": "critério"
+          },
+          "fios": [
+            {
+              "de": "n1",
+              "saida": "secao",
+              "para": "n3",
+              "entrada": "secao"
+            },
+            {
+              "de": "n3",
+              "saida": "secao",
+              "para": "n2",
+              "entrada": "secao"
+            },
+            {
+              "de": "n4",
+              "saida": "material",
+              "para": "n2",
+              "entrada": "material"
+            },
+            {
+              "de": "n2",
+              "saida": "condicao",
+              "para": "n5",
+              "entrada": "requisitos"
+            },
+            {
+              "de": "n3",
+              "saida": "secao",
+              "para": "n6",
+              "entrada": "secao"
+            },
+            {
+              "de": "n4",
+              "saida": "material",
+              "para": "n6",
+              "entrada": "material"
+            },
+            {
+              "de": "n6",
+              "saida": "condicao",
+              "para": "n5",
+              "entrada": "requisitos"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "resultado → critério → material → seção → esforço",
+      "passos": [
+        {
+          "no": {
+            "id": "n1",
+            "tipo": "resultado"
+          },
+          "fios": []
+        },
+        {
+          "no": {
+            "id": "n2",
+            "tipo": "critério"
+          },
+          "fios": [
+            {
+              "de": "n2",
+              "saida": "condicao",
+              "para": "n1",
+              "entrada": "requisitos"
+            }
+          ]
+        },
+        {
+          "no": {
+            "id": "n3",
+            "tipo": "material"
+          },
+          "fios": [
+            {
+              "de": "n2",
+              "saida": "condicao",
+              "para": "n1",
+              "entrada": "requisitos"
+            },
+            {
+              "de": "n3",
+              "saida": "material",
+              "para": "n2",
+              "entrada": "material"
+            }
+          ]
+        },
+        {
+          "no": {
+            "id": "n4",
+            "tipo": "seção"
+          },
+          "fios": [
+            {
+              "de": "n2",
+              "saida": "condicao",
+              "para": "n1",
+              "entrada": "requisitos"
+            },
+            {
+              "de": "n3",
+              "saida": "material",
+              "para": "n2",
+              "entrada": "material"
+            },
+            {
+              "de": "n4",
+              "saida": "secao",
+              "para": "n2",
+              "entrada": "secao"
+            }
+          ]
+        },
+        {
+          "no": {
+            "id": "n5",
+            "tipo": "esforço"
+          },
+          "fios": [
+            {
+              "de": "n2",
+              "saida": "condicao",
+              "para": "n1",
+              "entrada": "requisitos"
+            },
+            {
+              "de": "n3",
+              "saida": "material",
+              "para": "n2",
+              "entrada": "material"
+            },
+            {
+              "de": "n4",
+              "saida": "secao",
+              "para": "n5",
+              "entrada": "secao"
+            },
+            {
+              "de": "n5",
+              "saida": "secao",
+              "para": "n2",
+              "entrada": "secao"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "torque → medidor → momento → medidor",
+      "passos": [
+        {
+          "no": {
+            "id": "n1",
+            "tipo": "torque"
+          },
+          "fios": []
+        },
+        {
+          "no": {
+            "id": "n2",
+            "tipo": "medidor"
+          },
+          "fios": []
+        },
+        {
+          "no": {
+            "id": "n3",
+            "tipo": "momento"
+          },
+          "fios": [
+            {
+              "de": "n3",
+              "saida": "momento",
+              "para": "n2",
+              "entrada": "momento"
+            }
+          ]
+        },
+        {
+          "no": {
+            "id": "n4",
+            "tipo": "medidor"
+          },
+          "fios": [
+            {
+              "de": "n3",
+              "saida": "momento",
+              "para": "n2",
+              "entrada": "momento"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

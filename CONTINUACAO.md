@@ -38,7 +38,7 @@ Regras que não se negociam:
 | API FastAPI | projetos, documentos (com versão e revisões), catálogo, conta, abrir e exportar `montagem/v1`, regra de ligação | `tests_studio/test_api_*.py` |
 | Persistência | SQLAlchemy 2: SQLite padrão, PostgreSQL por `GBENGER_DATABASE_URL`; migrações Alembic `0001` e `0002` | `uv run alembic upgrade head` |
 | Frontend | estação de trabalho completa (menus, trilho, explorador, abas, inspetor, painel inferior, status, temas) | `pnpm typecheck` |
-| Montador no navegador | E4.1 a E4.6 do plano, parcialmente; detalhes abaixo | conferido manualmente: eixo dá d ≥ 41,48 mm |
+| Montador no navegador | Itens da etapa E4 implementados; ver a matriz de equivalência | eixo dá d ≥ 41,48 mm nos testes da API e do navegador |
 | Paridade JS↔Python | leitura de números (45 casos do original) e regra de ligação (todos os pares) | `pnpm test` (192 testes) |
 
 O Montador no navegador já tem:
@@ -200,8 +200,10 @@ Os cenários E2E da etapa 3 usam servidores próprios e banco temporário; execu
      relatório com a figura da montagem e equações editáveis. O Excel usa `montador_planilha`
      para gerar a planilha com fórmulas. Para regerar as referências, use
      `migration/gerar_referencias.py --origem <clone> --relatorios` no ambiente original;
-   - mensagens "Desfeito: ..." (`_o_que_mudou`);
-   - ligação automática ao clicar na biblioteca (blocos.js `encaixarNaFila`).
+   - mensagens de Desfazer e Refazer (implementado), com a descrição de `_o_que_mudou`.
+     Referências geradas por `migration/gerar_referencias.py --origem <clone> --historico`;
+   - ligação automática ao clicar na biblioteca (implementado). Usa a ordem de `encaixarNaFila`
+     do `blocos.js`. Referências geradas por `node migration/gerar_ligacoes_automaticas.mjs <clone>`.
 5. **Análise sobre desenho (E5).**
    - Hospede `components/prancheta_analise/*.js` do original numa ponte React que emule o
      `st.components.v2`: `data`, `setTriggerValue` e `parentElement`.

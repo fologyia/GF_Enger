@@ -113,6 +113,7 @@ export function avaliar(
   acoes: Acao[],
   assinaturaSalva: string | null,
   sinal?: AbortSignal,
+  restauracao?: components["schemas"]["RestauracaoDoHistorico"],
 ): Promise<Avaliacao> {
   return dados(
     api.POST("/api/v1/formulas/solve", {
@@ -121,6 +122,7 @@ export function avaliar(
         estado: estado as Record<string, unknown>,
         acoes: acoes as never,
         assinatura_salva: assinaturaSalva,
+        restauracao,
       },
       signal: sinal,
     }),

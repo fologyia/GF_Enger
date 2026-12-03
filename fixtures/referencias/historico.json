@@ -1,0 +1,13 @@
+{
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+  "modelo": "Eixo: estática e fadiga",
+  "mudanca": {
+    "chave": "n",
+    "valor": 3.0,
+    "unidade": ""
+  },
+  "mensagens": {
+    "desfazer": "Desfeito: n voltou a 2.",
+    "refazer": "Refeito: n voltou a 3."
+  }
+}

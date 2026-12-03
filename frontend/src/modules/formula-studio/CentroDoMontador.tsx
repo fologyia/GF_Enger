@@ -102,10 +102,10 @@ export function CentroDoMontador() {
           ))}
         </select>
         <div className="mx-1 h-5 w-px bg-line" />
-        <BotaoIcone rotulo="Desfazer" atalho="Ctrl+Z" disabled={!doc.passado.length} onClick={() => void desfazer(aba.documentoId)}>
+        <BotaoIcone rotulo="Desfazer" atalho="Ctrl+Z" disabled={doc.calculando || !doc.passado.length} onClick={() => void desfazer(aba.documentoId)}>
           <Undo2 size={15} />
         </BotaoIcone>
-        <BotaoIcone rotulo="Refazer" atalho="Ctrl+Y" disabled={!doc.futuro.length} onClick={() => void refazer(aba.documentoId)}>
+        <BotaoIcone rotulo="Refazer" atalho="Ctrl+Y" disabled={doc.calculando || !doc.futuro.length} onClick={() => void refazer(aba.documentoId)}>
           <Redo2 size={15} />
         </BotaoIcone>
         <BotaoIcone rotulo="Organizar automaticamente" onClick={() => void api?.organizar()}>

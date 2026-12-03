@@ -21,7 +21,7 @@ import json
 import logging
 import math
 from collections.abc import Iterator, Mapping, Sequence
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import sympy as sp
 
@@ -35,6 +35,9 @@ from core import montador_historico as mh
 from core import montador_registro as rg
 from core.montador_grandezas import Grandeza, Unidades
 from core.montador_modelos import Modelo, Parte
+
+if TYPE_CHECKING:
+    from app.schemas.montador import RestauracaoDoHistorico
 
 log = logging.getLogger(__name__)
 
@@ -1076,6 +1079,60 @@ def resolver(
         )
 
 
+def _o_que_mudou(de: Mapping[str, Any], para: Mapping[str, Any], base: mt.Montagem, u: Unidades) -> str:
+    """Descrição da restauração, na ordem de relevância da tela original."""
+    m = mh.mudanca(de, para)
+    blocos_de = mh.blocos(de.get("grafo") or {})
+    blocos_para = mh.blocos(para.get("grafo") or {})
+
+    def nome(no: Mapping[str, Any]) -> str:
+        if no.get("tipo") == mt.CONJUNTO:
+            return str(no.get("nome") or "Conjunto")
+        bloco = mb.POR_CHAVE.get(str(no.get("tipo")))
+        return str(bloco.nome) if bloco else "Bloco"
+
+    if m.tipos or len(m.entraram) + len(m.sairam) > 2 or (m.entraram and m.sairam):
+        return "a montagem voltou como estava"
+    if m.entraram or m.sairam:
+        return " e ".join([
+            *(f"o bloco {nome(blocos_para[i])} voltou" for i in m.entraram),
+            *(f"o bloco {nome(blocos_de[i])} saiu" for i in m.sairam),
+        ])
+    partes = []
+    valores = para.get("valores") or {}
+    mudaram = [(c, g_) for c in m.valores if (g_ := base.grandeza(c)) is not None]
+    if 0 < len(mudaram) <= 2:
+        for chave, grandeza in mudaram:
+            valor = valores.get(chave)
+            if valor is None:
+                partes.append(f"{grandeza.texto} ficou como letra")
+            else:
+                partes.append(f"{grandeza.texto} voltou a {com_unidade(valor, grandeza, u)}")
+    elif mudaram:
+        partes.append(f"{len(mudaram)} valores voltaram como eram")
+    elif m.origens:
+        origens = para.get("origens") or {}
+        textos = ", ".join(g_.texto if (g_ := base.grandeza(c)) is not None else c for c in m.origens)
+        varios = len(m.origens) > 1
+        if any(mh.copiada(origens.get(c)) for c in m.origens):
+            marcado = "voltaram a ficar marcados" if varios else "voltou a ficar marcado"
+            partes.append(f"{textos} {marcado} como cópia")
+        else:
+            partes.append(f"{textos} {'ficaram conferidos' if varios else 'ficou conferido'}")
+    if m.alvo:
+        alvo_ = base.grandeza(str(para.get("alvo") or ""))
+        partes.append(f"a letra pedida voltou a {alvo_.texto}" if alvo_ else "a letra pedida voltou")
+    elif m.adotado:
+        partes.append("o valor adotado voltou")
+    if m.opcoes:
+        partes.append(f"a escolha do bloco {nome(blocos_para[m.opcoes[0]])} voltou")
+    elif m.fios:
+        partes.append("a ligação voltou como era")
+    if not partes and m.lugares:
+        partes.append("os blocos voltaram ao lugar")
+    return " e ".join(partes[:2])
+
+
 def avaliar(
     p: Parte,
     estado: dict[str, Any],
@@ -1083,6 +1140,7 @@ def avaliar(
     projeto: Mapping[str, Any] | None = None,
     assinatura_salva: str | None = None,
     incluir_editores: bool = False,
+    restauracao: RestauracaoDoHistorico | None = None,
 ) -> dict[str, Any]:
     """Faz a conta da montagem como a tela fazia a cada rodada e devolve tudo o que ela mostrava.
 
@@ -1175,6 +1233,10 @@ def avaliar(
         resultado["editores_de_eixo"] = eixo.editores(grafo, base, resposta, u, estado["valores"])
         if p.dominio == mb.SOLIDOS:
             resultado["editor_de_casos"] = _editor_de_casos(estado, base, alvo_, resposta, u)
+    if restauracao:
+        descricao = _o_que_mudou(restauracao.estado_anterior, estado, base, u)
+        feito = "Desfeito" if restauracao.operacao == "desfazer" else "Refeito"
+        resultado["mensagem_do_historico"] = f"{feito}: {descricao}." if descricao else f"{feito}."
     if resposta is not None:
         resultado["resposta"] = {
             "texto": rg.texto_da_resposta(resposta, u) if resposta.valor is not None else "",

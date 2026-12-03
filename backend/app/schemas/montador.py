@@ -112,6 +112,11 @@ class VersaoDeConjunto(BaseModel):
     versao: int
 
 
+class RestauracaoDoHistorico(BaseModel):
+    operacao: Literal["desfazer", "refazer"]
+    estado_anterior: dict[str, Any]
+
+
 class PedidoDeAvaliacao(BaseModel):
     parte: str = "solidos"
     #: O estado da montagem devolvido pela última avaliação (vazio: abre o primeiro modelo).
@@ -119,6 +124,7 @@ class PedidoDeAvaliacao(BaseModel):
     acoes: list[Acao] = []
     #: A assinatura do que está salvo, para a situação dizer "salvo" ou "alterações não salvas".
     assinatura_salva: str | None = None
+    restauracao: RestauracaoDoHistorico | None = None
 
 
 class Avaliacao(BaseModel):

@@ -69,7 +69,7 @@ async def avaliar(pedido: s.PedidoDeAvaliacao) -> dict[str, Any]:
     acoes = [a.model_dump(exclude_none=True) for a in pedido.acoes]
     try:
         saida = await run_in_threadpool(
-            fachada.avaliar, pedido.parte, pedido.estado, acoes, pedido.assinatura_salva
+            fachada.avaliar, pedido.parte, pedido.estado, acoes, pedido.assinatura_salva, pedido.restauracao,
         )
     except fachada.ErroDoMontador as erro:
         raise _erro(erro) from erro

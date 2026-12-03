@@ -13,7 +13,10 @@ import { create } from "zustand"
 import { dadosDaFoto, type FotoDaMontagem } from "@/modules/formula-studio/lib/foto"
 import { subfluxo } from "@/modules/formula-studio/lib/grafo"
 import { avaliar, ErroDaApi, gravarDocumento, obterDocumento } from "@/services/api"
+import type { components } from "@/types/api"
 import type { Acao, Avaliacao, ConteudoDeFormula, EstadoDaMontagem, Grafo } from "@/types/montador"
+
+import { useMensagens } from "./mensagens"
 
 export const LIMITE_DO_HISTORICO = 60
 
@@ -86,7 +89,10 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
   const mudar = (id: string, parcial: Partial<DocumentoDeFormula>) =>
     set((s) => ({ docs: { ...s.docs, [id]: { ...(s.docs[id] ?? vazio(id)), ...parcial } } }))
 
-  async function pedir(id: string, estado: EstadoDaMontagem | null, acoes: Acao[]) {
+  async function pedir(
+    id: string, estado: EstadoDaMontagem | null, acoes: Acao[],
+    restauracao?: components["schemas"]["RestauracaoDoHistorico"],
+  ) {
     const anterior = pedidos.get(id)
     anterior?.controle.abort()
     const numero = (anterior?.numero ?? 0) + 1
@@ -95,7 +101,7 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
     mudar(id, { calculando: true, erro: null })
     try {
       const doc = get().docs[id]
-      const avaliacao = await avaliar(estado ?? {}, acoes, doc?.assinaturaSalva ?? null, controle.signal)
+      const avaliacao = await avaliar(estado ?? {}, acoes, doc?.assinaturaSalva ?? null, controle.signal, restauracao)
       if (pedidos.get(id)?.numero !== numero) return // chegou atrasado
       get().receber(id, avaliacao)
       return avaliacao
@@ -103,6 +109,25 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
       if (controle.signal.aborted) return
       mudar(id, { calculando: false, erro: erro instanceof Error ? erro.message : String(erro) })
     }
+  }
+
+  async function restaurar(id: string, operacao: "desfazer" | "refazer") {
+    const doc = get().docs[id]
+    if (!doc?.estado || doc.calculando) return
+    const desfazendo = operacao === "desfazer"
+    const destino = desfazendo ? doc.passado.at(-1) : doc.futuro[0]
+    if (!destino) return
+    const avaliada = await pedir(id, destino, [], {
+      operacao, estado_anterior: doc.estado as unknown as Record<string, unknown>,
+    })
+    if (!avaliada) return
+    mudar(id, {
+      passado: desfazendo ? doc.passado.slice(0, -1) : [...doc.passado, doc.estado].slice(-LIMITE_DO_HISTORICO),
+      futuro: desfazendo ? [doc.estado, ...doc.futuro] : doc.futuro.slice(1),
+      posicoesPendentes: doc.posicoesPendentes || JSON.stringify(doc.estado.grafo) !== JSON.stringify(avaliada.estado.grafo),
+    })
+    const mensagem = avaliada.resultado.mensagem_do_historico
+    if (mensagem) useMensagens.getState().avisar("info", mensagem)
   }
 
   return {
@@ -130,12 +155,13 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
     async executar(id, acoes, opcoes = {}) {
       const doc = get().docs[id]
       if (!doc?.estado) return
-      if (opcoes.historia !== false) {
+      const avaliada = await pedir(id, doc.estado, acoes)
+      if (!avaliada) return
+      if (opcoes.historia !== false && JSON.stringify(doc.estado) !== JSON.stringify(avaliada.estado)) {
         const passado = [...doc.passado, doc.estado].slice(-LIMITE_DO_HISTORICO)
         mudar(id, { passado, futuro: [] })
       }
-      const avaliada = await pedir(id, doc.estado, acoes)
-      if (avaliada && acoes.some((acao) => acao.acao === "modelo" || acao.acao === "limpar")) {
+      if (acoes.some((acao) => acao.acao === "modelo" || acao.acao === "limpar")) {
         mudar(id, { caminho: [], selecao: [], restauracoes: doc.restauracoes + 1 })
       }
       return avaliada
@@ -188,27 +214,8 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
       })
     },
 
-    async desfazer(id) {
-      const doc = get().docs[id]
-      if (!doc?.estado || doc.passado.length === 0) return
-      const anterior = doc.passado[doc.passado.length - 1] as EstadoDaMontagem
-      mudar(id, { passado: doc.passado.slice(0, -1), futuro: [doc.estado, ...doc.futuro] })
-      const avaliada = await pedir(id, anterior, [])
-      if (avaliada && JSON.stringify(doc.estado.grafo) !== JSON.stringify(avaliada.estado.grafo)) {
-        mudar(id, { posicoesPendentes: true })
-      }
-    },
-
-    async refazer(id) {
-      const doc = get().docs[id]
-      if (!doc?.estado || doc.futuro.length === 0) return
-      const seguinte = doc.futuro[0] as EstadoDaMontagem
-      mudar(id, { passado: [...doc.passado, doc.estado], futuro: doc.futuro.slice(1) })
-      const avaliada = await pedir(id, seguinte, [])
-      if (avaliada && JSON.stringify(doc.estado.grafo) !== JSON.stringify(avaliada.estado.grafo)) {
-        mudar(id, { posicoesPendentes: true })
-      }
-    },
+    desfazer: (id) => restaurar(id, "desfazer"),
+    refazer: (id) => restaurar(id, "refazer"),
 
     selecionar(id, ids) {
       const atual = get().docs[id]?.selecao ?? []

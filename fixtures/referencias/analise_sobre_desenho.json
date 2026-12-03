@@ -1,0 +1,348 @@
+{
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+  "fundo": {
+    "nome": "linha.png",
+    "tipo": "imagem",
+    "largura": 320,
+    "altura": 180
+  },
+  "edicao": {
+    "marcas": [
+      {
+        "id": "m1",
+        "x": 120.0,
+        "y": 90.0
+      }
+    ],
+    "selecionada": "m1",
+    "escala": 0.5,
+    "versao": 1000001
+  },
+  "marca_nova": {
+    "id": "m1",
+    "x": 120.0,
+    "y": 90.0,
+    "nome": "",
+    "analise": "Pino: força máxima",
+    "valores": {
+      "n_pi": 1.0,
+      "c_f": 1.0,
+      "n": 2.0,
+      "d_p": 20.0,
+      "t_a": 10.0,
+      "t_b": 16.0,
+      "w_c": 60.0,
+      "e_c": 40.0,
+      "S_y": 350.0,
+      "S_y_c": 250.0,
+      "F_lig": 25200.0
+    },
+    "alvo": "F_lig",
+    "conferir": false,
+    "nota": "",
+    "ligacoes": {}
+  },
+  "cenarios": [
+    {
+      "nome": "limite",
+      "marca": {
+        "id": "m1",
+        "x": 120.0,
+        "y": 90.0,
+        "nome": "",
+        "analise": "Pino: força máxima",
+        "valores": {
+          "n_pi": 1.0,
+          "c_f": 1.0,
+          "n": 2.0,
+          "d_p": 20.0,
+          "t_a": 10.0,
+          "t_b": 16.0,
+          "w_c": 60.0,
+          "e_c": 40.0,
+          "S_y": 350.0,
+          "S_y_c": 250.0,
+          "F_lig": 25200.0
+        },
+        "alvo": "F_lig",
+        "conferir": false,
+        "nota": "",
+        "ligacoes": {}
+      },
+      "resultado": {
+        "situacao": "limite",
+        "resumo": "F_lig ≤ 25,2 kN",
+        "texto": "Força na ligação: F_lig ≤ 25,2 kN, e quem manda é flexão com cortante.",
+        "uso": null,
+        "manda": "Flexão com cortante",
+        "linhas": [],
+        "alertas": [],
+        "hipoteses": [
+          "A força se divide por igual entre os pinos e, em cada pino, entre os planos de corte.",
+          "Cada chapa empurra o pino por igual na própria espessura; o momento sai do equilíbrio das chapas alternadas (com número ímpar de planos, o binário fica metade em cada ponta).",
+          "Pino maciço, com o furo do diâmetro dele. Corte a 0,577·S_y. Carga estática."
+        ]
+      },
+      "rotulo": "1 · Pino — F_lig ≤ 25,2 kN"
+    },
+    {
+      "nome": "dentro-do-limite",
+      "marca": {
+        "id": "m1",
+        "x": 120.0,
+        "y": 90.0,
+        "nome": "",
+        "analise": "Pino: força máxima",
+        "valores": {
+          "n_pi": 1.0,
+          "c_f": 1.0,
+          "n": 2.0,
+          "d_p": 20.0,
+          "t_a": 10.0,
+          "t_b": 16.0,
+          "w_c": 60.0,
+          "e_c": 40.0,
+          "S_y": 350.0,
+          "S_y_c": 250.0,
+          "F_lig": 25200.0
+        },
+        "alvo": "F_lig",
+        "conferir": true,
+        "nota": "",
+        "ligacoes": {}
+      },
+      "resultado": {
+        "situacao": "passou",
+        "resumo": "passou · 99,8 %",
+        "texto": "Com F_lig = 25,2 kN, o maior uso é 99,8 %, em flexão com cortante. F_lig vai até 25,2 kN.",
+        "uso": 0.9981645006526055,
+        "manda": "Flexão com cortante",
+        "linhas": [
+          {
+            "nome": "Cisalhamento no pino",
+            "solicitacao": 53.47606087887683,
+            "limite": 100.975,
+            "uso": 0.5295970376714715
+          },
+          {
+            "nome": "Flexão no pino",
+            "solicitacao": 160.4281826366305,
+            "limite": 175.0,
+            "uso": 0.9167324722093172
+          },
+          {
+            "nome": "Flexão com cortante",
+            "solicitacao": 0.9981645006526055,
+            "limite": 1.0,
+            "uso": 0.9981645006526055
+          },
+          {
+            "nome": "Esmagamento na chapa da ponta",
+            "solicitacao": 63.0,
+            "limite": 125.0,
+            "uso": 0.504
+          },
+          {
+            "nome": "Esmagamento na chapa de dentro",
+            "solicitacao": 78.75,
+            "limite": 125.0,
+            "uso": 0.63
+          },
+          {
+            "nome": "Rasgamento até a borda, chapa da ponta",
+            "solicitacao": 21.0,
+            "limite": 72.125,
+            "uso": 0.29116117850953205
+          },
+          {
+            "nome": "Seção líquida, chapa da ponta",
+            "solicitacao": 31.5,
+            "limite": 125.0,
+            "uso": 0.252
+          },
+          {
+            "nome": "Rasgamento até a borda, chapa de dentro",
+            "solicitacao": 26.25,
+            "limite": 72.125,
+            "uso": 0.36395147313691506
+          },
+          {
+            "nome": "Seção líquida, chapa de dentro",
+            "solicitacao": 39.375,
+            "limite": 125.0,
+            "uso": 0.315
+          }
+        ],
+        "alertas": [],
+        "hipoteses": [
+          "A força se divide por igual entre os pinos e, em cada pino, entre os planos de corte.",
+          "Cada chapa empurra o pino por igual na própria espessura; o momento sai do equilíbrio das chapas alternadas (com número ímpar de planos, o binário fica metade em cada ponta).",
+          "Pino maciço, com o furo do diâmetro dele. Corte a 0,577·S_y. Carga estática."
+        ]
+      },
+      "rotulo": "1 · Pino — passou · 99,8 %"
+    },
+    {
+      "nome": "acima-do-limite",
+      "marca": {
+        "id": "m1",
+        "x": 120.0,
+        "y": 90.0,
+        "nome": "",
+        "analise": "Pino: força máxima",
+        "valores": {
+          "n_pi": 1.0,
+          "c_f": 1.0,
+          "n": 2.0,
+          "d_p": 20.0,
+          "t_a": 10.0,
+          "t_b": 16.0,
+          "w_c": 60.0,
+          "e_c": 40.0,
+          "S_y": 350.0,
+          "S_y_c": 250.0,
+          "F_lig": 40000.0
+        },
+        "alvo": "F_lig",
+        "conferir": true,
+        "nota": "",
+        "ligacoes": {}
+      },
+      "resultado": {
+        "situacao": "não passou",
+        "resumo": "não passou · 251 %",
+        "texto": "Com F_lig = 40 kN, o maior uso é 251 %, em flexão com cortante. F_lig vai até 25,2 kN.",
+        "uso": 2.514901740117424,
+        "manda": "Flexão com cortante",
+        "linhas": [
+          {
+            "nome": "Cisalhamento no pino",
+            "solicitacao": 84.8826363156775,
+            "limite": 100.975,
+            "uso": 0.8406302185261452
+          },
+          {
+            "nome": "Flexão no pino",
+            "solicitacao": 254.64790894703256,
+            "limite": 175.0,
+            "uso": 1.4551309082687576
+          },
+          {
+            "nome": "Flexão com cortante",
+            "solicitacao": 2.514901740117424,
+            "limite": 1.0,
+            "uso": 2.514901740117424
+          },
+          {
+            "nome": "Esmagamento na chapa da ponta",
+            "solicitacao": 100.0,
+            "limite": 125.0,
+            "uso": 0.8
+          },
+          {
+            "nome": "Esmagamento na chapa de dentro",
+            "solicitacao": 125.0,
+            "limite": 125.0,
+            "uso": 1.0
+          },
+          {
+            "nome": "Rasgamento até a borda, chapa da ponta",
+            "solicitacao": 33.333333333333336,
+            "limite": 72.125,
+            "uso": 0.4621606008087811
+          },
+          {
+            "nome": "Seção líquida, chapa da ponta",
+            "solicitacao": 50.0,
+            "limite": 125.0,
+            "uso": 0.4
+          },
+          {
+            "nome": "Rasgamento até a borda, chapa de dentro",
+            "solicitacao": 41.666666666666664,
+            "limite": 72.125,
+            "uso": 0.5777007510109763
+          },
+          {
+            "nome": "Seção líquida, chapa de dentro",
+            "solicitacao": 62.5,
+            "limite": 125.0,
+            "uso": 0.5
+          }
+        ],
+        "alertas": [],
+        "hipoteses": [
+          "A força se divide por igual entre os pinos e, em cada pino, entre os planos de corte.",
+          "Cada chapa empurra o pino por igual na própria espessura; o momento sai do equilíbrio das chapas alternadas (com número ímpar de planos, o binário fica metade em cada ponta).",
+          "Pino maciço, com o furo do diâmetro dele. Corte a 0,577·S_y. Carga estática."
+        ]
+      },
+      "rotulo": "1 · Pino — não passou · 251 %"
+    },
+    {
+      "nome": "chapa",
+      "marca": {
+        "id": "m1",
+        "x": 120.0,
+        "y": 90.0,
+        "nome": "",
+        "analise": "Chapa com furo: espessura mínima",
+        "valores": {
+          "n_f": 1.0,
+          "n": 1.67,
+          "F_lig": 60000.0,
+          "w_c": 80.0,
+          "d_f": 22.0,
+          "S_y": 250.0,
+          "S_ut": 400.0,
+          "t_c": 5.01
+        },
+        "alvo": "t_c",
+        "conferir": false,
+        "nota": "",
+        "ligacoes": {}
+      },
+      "resultado": {
+        "situacao": "limite",
+        "resumo": "t_c ≥ 5,01 mm",
+        "texto": "Espessura da chapa: t_c ≥ 5,01 mm, e quem manda é escoamento da seção bruta.",
+        "uso": null,
+        "manda": "Escoamento da seção bruta",
+        "linhas": [],
+        "alertas": [],
+        "hipoteses": [
+          "Chapa plana sob tração uniforme, com os furos na mesma seção transversal.",
+          "Sob carga estática, em material dúctil, vale a tensão média da seção: o pico na borda do furo (K_t) só governa em fadiga ou em material frágil.",
+          "O esmagamento pelo pino e o rasgamento da borda estão no bloco Pino ao corte."
+        ]
+      },
+      "rotulo": "1 · Chapa com furo — t_c ≥ 5,01 mm"
+    },
+    {
+      "nome": "nota",
+      "marca": {
+        "id": "m1",
+        "x": 120.0,
+        "y": 90.0,
+        "nome": "Apoio",
+        "analise": "Só nota, sem conta",
+        "valores": {},
+        "alvo": "",
+        "conferir": false,
+        "nota": "Verificar a ligação",
+        "ligacoes": {}
+      },
+      "resultado": {
+        "situacao": "nota",
+        "resumo": "Verificar a ligação",
+        "texto": "Verificar a ligação",
+        "uso": null,
+        "manda": "",
+        "linhas": [],
+        "alertas": [],
+        "hipoteses": []
+      },
+      "rotulo": "1 · Apoio — Verificar a ligação"
+    }
+  ]
+}

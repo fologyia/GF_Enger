@@ -2325,6 +2325,16 @@
               }
             ],
             "title": "Assinatura Salva"
+          },
+          "restauracao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RestauracaoDoHistorico"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -2745,6 +2755,29 @@
           "nome"
         ],
         "title": "ProjetoNovo"
+      },
+      "RestauracaoDoHistorico": {
+        "properties": {
+          "operacao": {
+            "type": "string",
+            "enum": [
+              "desfazer",
+              "refazer"
+            ],
+            "title": "Operacao"
+          },
+          "estado_anterior": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Estado Anterior"
+          }
+        },
+        "type": "object",
+        "required": [
+          "operacao",
+          "estado_anterior"
+        ],
+        "title": "RestauracaoDoHistorico"
       },
       "ResultadoDeCatalogo": {
         "properties": {
