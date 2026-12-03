@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, FiniteFloat
 
 
 class Motor(BaseModel):
@@ -18,6 +18,28 @@ class Motor(BaseModel):
     commit_nucleo: str
     sha_manifesto: str
     versao_app: str
+
+
+class TrechoDeEixo(BaseModel):
+    nome: str
+    comprimento: FiniteFloat
+    relacao: FiniteFloat
+    entalhe: str
+    raio: FiniteFloat
+
+
+class ElementoDeEixo(BaseModel):
+    nome: str
+    x: FiniteFloat
+    funcao: str
+    vertical: str
+    horizontal: str
+    torque: str
+    axial: bool
+    raio: FiniteFloat
+    binario: str
+    massa: FiniteFloat
+    engrenagem: bool
 
 
 class Acao(BaseModel):
@@ -32,9 +54,12 @@ class Acao(BaseModel):
     * ``unidades``: as unidades da tela (``escolhas``: dimensão → unidade);
     * ``opcao``: uma escolha de um bloco, como o material (``no``, ``chave``, ``texto``).
     * ``formula``: edita o bloco indicado por ``no`` (``texto``, ``dimensoes`` ou ``saida``).
+    * ``eixo``: substitui as tabelas informadas para o bloco ``no``, na unidade da tela.
     """
 
-    acao: Literal["modelo", "limpar", "grafo", "valor", "alvo", "adotado", "unidades", "opcao", "formula"]
+    acao: Literal[
+        "modelo", "limpar", "grafo", "valor", "alvo", "adotado", "unidades", "opcao", "formula", "eixo"
+    ]
     nome: str | None = None
     grafo: dict[str, Any] | None = None
     so_posicao: bool = False
@@ -48,6 +73,8 @@ class Acao(BaseModel):
     texto: str | None = None
     dimensoes: dict[str, str] | None = None
     saida: str | None = None
+    trechos: list[TrechoDeEixo] | None = None
+    elementos: list[ElementoDeEixo] | None = None
 
 
 class PedidoDeAvaliacao(BaseModel):

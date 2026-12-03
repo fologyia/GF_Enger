@@ -252,13 +252,14 @@ export interface components {
          *     * ``unidades``: as unidades da tela (``escolhas``: dimensão → unidade);
          *     * ``opcao``: uma escolha de um bloco, como o material (``no``, ``chave``, ``texto``).
          *     * ``formula``: edita o bloco indicado por ``no`` (``texto``, ``dimensoes`` ou ``saida``).
+         *     * ``eixo``: substitui as tabelas informadas para o bloco ``no``, na unidade da tela.
          */
         Acao: {
             /**
              * Acao
              * @enum {string}
              */
-            acao: "modelo" | "limpar" | "grafo" | "valor" | "alvo" | "adotado" | "unidades" | "opcao" | "formula";
+            acao: "modelo" | "limpar" | "grafo" | "valor" | "alvo" | "adotado" | "unidades" | "opcao" | "formula" | "eixo";
             /** Nome */
             nome?: string | null;
             /** Grafo */
@@ -301,6 +302,10 @@ export interface components {
             } | null;
             /** Saida */
             saida?: string | null;
+            /** Trechos */
+            trechos?: components["schemas"]["TrechoDeEixo"][] | null;
+            /** Elementos */
+            elementos?: components["schemas"]["ElementoDeEixo"][] | null;
         };
         /** Avaliacao */
         Avaliacao: {
@@ -385,6 +390,31 @@ export interface components {
             conteudo: {
                 [key: string]: unknown;
             };
+        };
+        /** ElementoDeEixo */
+        ElementoDeEixo: {
+            /** Nome */
+            nome: string;
+            /** X */
+            x: number;
+            /** Funcao */
+            funcao: string;
+            /** Vertical */
+            vertical: string;
+            /** Horizontal */
+            horizontal: string;
+            /** Torque */
+            torque: string;
+            /** Axial */
+            axial: boolean;
+            /** Raio */
+            raio: number;
+            /** Binario */
+            binario: string;
+            /** Massa */
+            massa: number;
+            /** Engrenagem */
+            engrenagem: boolean;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -537,6 +567,19 @@ export interface components {
              * Format: date-time
              */
             criado_em: string;
+        };
+        /** TrechoDeEixo */
+        TrechoDeEixo: {
+            /** Nome */
+            nome: string;
+            /** Comprimento */
+            comprimento: number;
+            /** Relacao */
+            relacao: number;
+            /** Entalhe */
+            entalhe: string;
+            /** Raio */
+            raio: number;
         };
         /** ValidationError */
         ValidationError: {

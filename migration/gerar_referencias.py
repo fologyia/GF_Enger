@@ -310,11 +310,94 @@ def _editor_de_formula(mu: Any, commit: str) -> None:
     print(f"Referências do editor: {destino}")
 
 
+def _editor_de_eixo(mu: Any, commit: str) -> None:
+    from components import montador_eixo_ui as eu
+    from core import montador as mt
+    from core import montador_eixo as me
+    from core import montador_grandezas as g
+    from core import montador_registro as rg
+    from core.montador_modelos import PARTE_SOLIDOS as p
+
+    casos = [
+        ("arranjo-padrao", {}, {}),
+        ("trecho-em-centimetros", {g.COMPRIMENTO: "cm"}, {
+            "trechos": {
+                "edited_rows": {1: {"Comprimento (cm)": 7, "Raio do canto no fim / d": 0.08}},
+                "added_rows": [{"Trecho": "Ponta", "Comprimento (cm)": 2}],
+            },
+        }),
+        ("porta-removida", {}, {"elementos": {
+            "edited_rows": {1: {"Força horizontal": me.NENHUMA}},
+        }}),
+        ("sem-mancal", {}, {"elementos": {"deleted_rows": [0]}}),
+    ]
+    chaves = {
+        "trechos": ("nome", "comprimento", "relacao", "entalhe", "raio"),
+        "elementos": (
+            "nome", "x", "funcao", "vertical", "horizontal", "torque",
+            "axial", "raio", "binario", "massa", "engrenagem",
+        ),
+    }
+    referencias = []
+    original_mu, original_eu = mu.st, eu.st
+    try:
+        for nome, unidades, mudancas in casos:
+            gravador = Gravador()
+            gravador.column_config = original_eu.column_config
+            mu.st = eu.st = gravador
+            estado = gravador.session_state
+            mu._aplicar(p, p.por_nome["Eixo com trechos"])
+            escolhas = tuple(unidades.get(s.dimensao, s.padrao) for s in p.sistema.seletores)
+            estado[p.k("unidades")] = escolhas
+            u = g.Unidades(p.sistema, escolhas)
+            base = mt.montar(mt.grafo_de_dados(estado[p.k("grafo")]))
+            mu._acompanhar_os_blocos(p, base)
+            mu._sincronizar_valores(p, base)
+            for campo, edicao in mudancas.items():
+                estado["teste"] = edicao
+                eu._ao_editar(p, "n1", "teste", campo)
+            desenho = estado[p.k("grafo")]
+            grafo = mt.grafo_de_dados(desenho)
+            base = mt.montar(grafo)
+            mu._acompanhar_os_blocos(p, base)
+            mu._sincronizar_valores(p, base)
+            alvo = mu._alvo(p, base)
+            resposta = mt.isolar(base, alvo, estado[p.k("valores")]) if alvo and base.condicoes else None
+            eu.editores_dos_eixos(p, grafo, base, resposta, u)
+            chamadas = gravador.tirar()
+            tabelas = {
+                campo: [dict(zip(chaves[campo], linha.values(), strict=True)) for linha in linhas]
+                for campo, linhas in zip(
+                    chaves,
+                    (c["args"][0] for c in chamadas if c["tipo"] == "data_editor"),
+                    strict=True,
+                )
+            }
+            referencias.append({
+                "nome": nome, "unidades": unidades,
+                "pedido": {k: tabelas[k] for k in mudancas},
+                "grafo": desenho, "tabelas": tabelas,
+                "problemas": [c["args"][0] for c in chamadas if c["tipo"] == "warning"],
+                "secoes": next((c["args"][0] for c in chamadas if c["tipo"] == "dataframe"), []),
+                "figura": any("data:image/png;base64," in c["args"][0] for c in chamadas if c["tipo"] == "html"),
+                "resposta": rg.texto_da_resposta(resposta, u) if resposta and resposta.valor is not None else None,
+            })
+    finally:
+        mu.st, eu.st = original_mu, original_eu
+    destino = DESTINO.parent / "editor_eixo.json"
+    destino.write_text(
+        json.dumps({"commit": commit, "casos": _json(referencias)}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(f"Referências do editor de eixo: {destino}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
     parser.add_argument("--modelo", action="append", default=[], help="só estes modelos")
     parser.add_argument("--editor-formula", action="store_true", help="só as edições de fórmula")
+    parser.add_argument("--editor-eixo", action="store_true", help="só as edições do eixo")
     args = parser.parse_args(argv)
     origem = args.origem.resolve()
 
@@ -341,6 +424,9 @@ def main(argv: list[str] | None = None) -> int:
     commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
     if args.editor_formula:
         _editor_de_formula(mu, commit)
+        return 0
+    if args.editor_eixo:
+        _editor_de_eixo(mu, commit)
         return 0
     DESTINO.mkdir(parents=True, exist_ok=True)
     EXEMPLOS.mkdir(parents=True, exist_ok=True)

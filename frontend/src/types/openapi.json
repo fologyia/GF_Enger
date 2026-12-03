@@ -711,7 +711,8 @@
               "adotado",
               "unidades",
               "opcao",
-              "formula"
+              "formula",
+              "eixo"
             ],
             "title": "Acao"
           },
@@ -858,6 +859,34 @@
               }
             ],
             "title": "Saida"
+          },
+          "trechos": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/TrechoDeEixo"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trechos"
+          },
+          "elementos": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ElementoDeEixo"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elementos"
           }
         },
         "type": "object",
@@ -865,7 +894,7 @@
           "acao"
         ],
         "title": "Acao",
-        "description": "Uma mudança aplicada antes da conta, como os callbacks da tela original.\n\n* ``modelo``: abre um modelo pronto (``nome``);\n* ``limpar``: prancheta vazia;\n* ``grafo``: o desenho mudou (``grafo``, ``so_posicao``, ``colados``);\n* ``valor``: número digitado num campo (``chave``, ``valor`` e ``unidade`` da tela);\n* ``alvo``: a letra pedida (``chave``);\n* ``adotado``: o valor adotado (``valor``, na unidade da tela);\n* ``unidades``: as unidades da tela (``escolhas``: dimensão → unidade);\n* ``opcao``: uma escolha de um bloco, como o material (``no``, ``chave``, ``texto``).\n* ``formula``: edita o bloco indicado por ``no`` (``texto``, ``dimensoes`` ou ``saida``)."
+        "description": "Uma mudança aplicada antes da conta, como os callbacks da tela original.\n\n* ``modelo``: abre um modelo pronto (``nome``);\n* ``limpar``: prancheta vazia;\n* ``grafo``: o desenho mudou (``grafo``, ``so_posicao``, ``colados``);\n* ``valor``: número digitado num campo (``chave``, ``valor`` e ``unidade`` da tela);\n* ``alvo``: a letra pedida (``chave``);\n* ``adotado``: o valor adotado (``valor``, na unidade da tela);\n* ``unidades``: as unidades da tela (``escolhas``: dimensão → unidade);\n* ``opcao``: uma escolha de um bloco, como o material (``no``, ``chave``, ``texto``).\n* ``formula``: edita o bloco indicado por ``no`` (``texto``, ``dimensoes`` ou ``saida``).\n* ``eixo``: substitui as tabelas informadas para o bloco ``no``, na unidade da tela."
       },
       "Avaliacao": {
         "properties": {
@@ -1051,6 +1080,69 @@
           "nome"
         ],
         "title": "DocumentoNovo"
+      },
+      "ElementoDeEixo": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "funcao": {
+            "type": "string",
+            "title": "Funcao"
+          },
+          "vertical": {
+            "type": "string",
+            "title": "Vertical"
+          },
+          "horizontal": {
+            "type": "string",
+            "title": "Horizontal"
+          },
+          "torque": {
+            "type": "string",
+            "title": "Torque"
+          },
+          "axial": {
+            "type": "boolean",
+            "title": "Axial"
+          },
+          "raio": {
+            "type": "number",
+            "title": "Raio"
+          },
+          "binario": {
+            "type": "string",
+            "title": "Binario"
+          },
+          "massa": {
+            "type": "number",
+            "title": "Massa"
+          },
+          "engrenagem": {
+            "type": "boolean",
+            "title": "Engrenagem"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "x",
+          "funcao",
+          "vertical",
+          "horizontal",
+          "torque",
+          "axial",
+          "raio",
+          "binario",
+          "massa",
+          "engrenagem"
+        ],
+        "title": "ElementoDeEixo"
       },
       "HTTPValidationError": {
         "properties": {
@@ -1375,6 +1467,39 @@
           "criado_em"
         ],
         "title": "Revisao"
+      },
+      "TrechoDeEixo": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "comprimento": {
+            "type": "number",
+            "title": "Comprimento"
+          },
+          "relacao": {
+            "type": "number",
+            "title": "Relacao"
+          },
+          "entalhe": {
+            "type": "string",
+            "title": "Entalhe"
+          },
+          "raio": {
+            "type": "number",
+            "title": "Raio"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "comprimento",
+          "relacao",
+          "entalhe",
+          "raio"
+        ],
+        "title": "TrechoDeEixo"
       },
       "ValidationError": {
         "properties": {

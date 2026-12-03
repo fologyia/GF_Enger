@@ -1,0 +1,1387 @@
+{
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+  "casos": [
+    {
+      "nome": "arranjo-padrao",
+      "unidades": {},
+      "pedido": {},
+      "grafo": {
+        "nos": [
+          {
+            "id": "n1",
+            "tipo": "eixo_trechos",
+            "opcoes": {},
+            "portas": {
+              "entradas": [
+                {
+                  "chave": "material",
+                  "rotulo": "Material",
+                  "tipo": "material",
+                  "dimensao": null,
+                  "varias": false
+                },
+                {
+                  "chave": "v1",
+                  "rotulo": "F_v1",
+                  "tipo": "valor",
+                  "dimensao": "forca",
+                  "varias": false
+                },
+                {
+                  "chave": "h1",
+                  "rotulo": "F_h1",
+                  "tipo": "valor",
+                  "dimensao": "forca",
+                  "varias": false
+                },
+                {
+                  "chave": "t1",
+                  "rotulo": "T_e1",
+                  "tipo": "valor",
+                  "dimensao": "momento",
+                  "varias": false
+                }
+              ],
+              "saidas": [
+                {
+                  "chave": "condicao",
+                  "rotulo": "Condição",
+                  "tipo": "condicao",
+                  "dimensao": null,
+                  "varias": false
+                },
+                {
+                  "chave": "R_A",
+                  "rotulo": "R_A",
+                  "tipo": "valor",
+                  "dimensao": "forca",
+                  "varias": false
+                },
+                {
+                  "chave": "R_B",
+                  "rotulo": "R_B",
+                  "tipo": "valor",
+                  "dimensao": "forca",
+                  "varias": false
+                }
+              ]
+            },
+            "x": 232,
+            "y": 30
+          },
+          {
+            "id": "n2",
+            "tipo": "resultado",
+            "opcoes": {},
+            "x": 434,
+            "y": 30
+          },
+          {
+            "id": "e1",
+            "tipo": "engrenagem",
+            "opcoes": {},
+            "x": 30,
+            "y": 30
+          },
+          {
+            "id": "m1",
+            "tipo": "material",
+            "opcoes": {},
+            "x": 30,
+            "y": 154
+          }
+        ],
+        "fios": [
+          {
+            "de": "n1",
+            "saida": "condicao",
+            "para": "n2",
+            "entrada": "condicoes"
+          },
+          {
+            "de": "e1",
+            "saida": "F_r",
+            "para": "n1",
+            "entrada": "v1"
+          },
+          {
+            "de": "e1",
+            "saida": "F_t",
+            "para": "n1",
+            "entrada": "h1"
+          },
+          {
+            "de": "e1",
+            "saida": "T",
+            "para": "n1",
+            "entrada": "t1"
+          },
+          {
+            "de": "m1",
+            "saida": "saida",
+            "para": "n1",
+            "entrada": "material"
+          }
+        ]
+      },
+      "tabelas": {
+        "trechos": [
+          {
+            "nome": "Assento do mancal A",
+            "comprimento": 0.03,
+            "relacao": 1.0,
+            "entalhe": "Eixo liso",
+            "raio": 0.02
+          },
+          {
+            "nome": "Assento da engrenagem",
+            "comprimento": 0.06,
+            "relacao": 1.2,
+            "entalhe": "Rasgo de chaveta (fresa de topo)",
+            "raio": 0.05
+          },
+          {
+            "nome": "Encosto",
+            "comprimento": 0.015,
+            "relacao": 1.4,
+            "entalhe": "Eixo liso",
+            "raio": 0.05
+          },
+          {
+            "nome": "Corpo",
+            "comprimento": 0.135,
+            "relacao": 1.2,
+            "entalhe": "Eixo liso",
+            "raio": 0.02
+          },
+          {
+            "nome": "Assento do mancal B",
+            "comprimento": 0.03,
+            "relacao": 1.0,
+            "entalhe": "Eixo liso",
+            "raio": 0.02
+          },
+          {
+            "nome": "Ponta do acoplamento",
+            "comprimento": 0.04,
+            "relacao": 0.9,
+            "entalhe": "Rasgo de chaveta (fresa de topo)",
+            "raio": 0.02
+          }
+        ],
+        "elementos": [
+          {
+            "nome": "Mancal A",
+            "x": 0.015,
+            "funcao": "Mancal A",
+            "vertical": "—",
+            "horizontal": "—",
+            "torque": "—",
+            "axial": false,
+            "raio": 0.0,
+            "binario": "+",
+            "massa": 0.0,
+            "engrenagem": false
+          },
+          {
+            "nome": "Engrenagem",
+            "x": 0.06,
+            "funcao": "Carga",
+            "vertical": "+",
+            "horizontal": "+",
+            "torque": "Sai",
+            "axial": false,
+            "raio": 0.0,
+            "binario": "+",
+            "massa": 3.0,
+            "engrenagem": true
+          },
+          {
+            "nome": "Mancal B",
+            "x": 0.255,
+            "funcao": "Mancal B",
+            "vertical": "—",
+            "horizontal": "—",
+            "torque": "—",
+            "axial": false,
+            "raio": 0.0,
+            "binario": "+",
+            "massa": 0.0,
+            "engrenagem": false
+          },
+          {
+            "nome": "Acoplamento",
+            "x": 0.29,
+            "funcao": "Carga",
+            "vertical": "—",
+            "horizontal": "—",
+            "torque": "Entra",
+            "axial": false,
+            "raio": 0.0,
+            "binario": "+",
+            "massa": 1.0,
+            "engrenagem": false
+          }
+        ]
+      },
+      "problemas": [],
+      "secoes": [
+        {
+          "Seção": "S1",
+          "Trecho": "Assento do mancal A",
+          "x (m)": 0.03,
+          "Entalhe": "ressalto",
+          "K_t flexão": 2.28,
+          "d (mm)": 25.71,
+          "M (kN·m)": 0.032,
+          "T (kN·m)": 0.0,
+          "Uso à fadiga (%)": 22.6,
+          "Uso ao escoamento (%)": 13.0
+        },
+        {
+          "Seção": "S2",
+          "Trecho": "Assento da engrenagem",
+          "x (m)": 0.06,
+          "Entalhe": "rasgo de chaveta",
+          "K_t flexão": 2.14,
+          "d (mm)": 30.85,
+          "M (kN·m)": 0.0961,
+          "T (kN·m)": 0.0,
+          "Uso à fadiga (%)": 38.4,
+          "Uso ao escoamento (%)": 21.6
+        },
+        {
+          "Seção": "S3",
+          "Trecho": "Assento da engrenagem",
+          "x (m)": 0.06,
+          "Entalhe": "rasgo de chaveta",
+          "K_t flexão": 2.14,
+          "d (mm)": 30.85,
+          "M (kN·m)": 0.0961,
+          "T (kN·m)": 0.0988,
+          "Uso à fadiga (%)": 54.7,
+          "Uso ao escoamento (%)": 34.5
+        },
+        {
+          "Seção": "S4",
+          "Trecho": "Assento da engrenagem",
+          "x (m)": 0.09,
+          "Entalhe": "ressalto",
+          "K_t flexão": 1.89,
+          "d (mm)": 30.85,
+          "M (kN·m)": 0.0813,
+          "T (kN·m)": 0.0988,
+          "Uso à fadiga (%)": 39.8,
+          "Uso ao escoamento (%)": 23.0
+        },
+        {
+          "Seção": "S5",
+          "Trecho": "Corpo",
+          "x (m)": 0.105,
+          "Entalhe": "ressalto",
+          "K_t flexão": 1.89,
+          "d (mm)": 30.85,
+          "M (kN·m)": 0.0739,
+          "T (kN·m)": 0.0988,
+          "Uso à fadiga (%)": 37.1,
+          "Uso ao escoamento (%)": 21.8
+        },
+        {
+          "Seção": "S6",
+          "Trecho": "Assento do mancal B",
+          "x (m)": 0.24,
+          "Entalhe": "ressalto",
+          "K_t flexão": 2.28,
+          "d (mm)": 25.71,
+          "M (kN·m)": 0.0074,
+          "T (kN·m)": 0.0988,
+          "Uso à fadiga (%)": 24.3,
+          "Uso ao escoamento (%)": 31.5
+        },
+        {
+          "Seção": "S7",
+          "Trecho": "Assento do mancal B",
+          "x (m)": 0.255,
+          "Entalhe": "liso",
+          "K_t flexão": 1.0,
+          "d (mm)": 25.71,
+          "M (kN·m)": 0.0,
+          "T (kN·m)": 0.0988,
+          "Uso à fadiga (%)": 11.2,
+          "Uso ao escoamento (%)": 18.3
+        },
+        {
+          "Seção": "S8",
+          "Trecho": "Ponta do acoplamento",
+          "x (m)": 0.27,
+          "Entalhe": "ressalto",
+          "K_t flexão": 2.39,
+          "d (mm)": 23.14,
+          "M (kN·m)": 0.0,
+          "T (kN·m)": 0.0988,
+          "Uso à fadiga (%)": 21.8,
+          "Uso ao escoamento (%)": 35.8
+        },
+        {
+          "Seção": "S9",
+          "Trecho": "Ponta do acoplamento",
+          "x (m)": 0.29,
+          "Entalhe": "rasgo de chaveta",
+          "K_t flexão": 2.14,
+          "d (mm)": 23.14,
+          "M (kN·m)": 0.0,
+          "T (kN·m)": 0.0988,
+          "Uso à fadiga (%)": 38.0,
+          "Uso ao escoamento (%)": 62.4
+        }
+      ],
+      "figura": true,
+      "resposta": "d ≥ 25,71 mm"
+    },
+    {
+      "nome": "trecho-em-centimetros",
+      "unidades": {
+        "comprimento": "cm"
+      },
+      "pedido": {
+        "trechos": [
+          {
+            "nome": "Assento do mancal A",
+            "comprimento": 3.0,
+            "relacao": 1.0,
+            "entalhe": "Eixo liso",
+            "raio": 0.02
+          },
+          {
+            "nome": "Assento da engrenagem",
+            "comprimento": 7.0,
+            "relacao": 1.2,
+            "entalhe": "Rasgo de chaveta (fresa de topo)",
+            "raio": 0.08
+          },
+          {
+            "nome": "Encosto",
+            "comprimento": 1.5,
+            "relacao": 1.4,
+            "entalhe": "Eixo liso",
+            "raio": 0.05
+          },
+          {
+            "nome": "Corpo",
+            "comprimento": 13.5,
+            "relacao": 1.2,
+            "entalhe": "Eixo liso",
+            "raio": 0.02
+          },
+          {
+            "nome": "Assento do mancal B",
+            "comprimento": 3.0,
+            "relacao": 1.0,
+            "entalhe": "Eixo liso",
+            "raio": 0.02
+          },
+          {
+            "nome": "Ponta do acoplamento",
+            "comprimento": 4.0,
+            "relacao": 0.9,
+            "entalhe": "Rasgo de chaveta (fresa de topo)",
+            "raio": 0.02
+          },
+          {
+            "nome": "Ponta",
+            "comprimento": 2.0,
+            "relacao": 1.0,
+            "entalhe": "Eixo liso",
+            "raio": 0.02
+          }
+        ]
+      },
+      "grafo": {
+        "nos": [
+          {
+            "id": "n1",
+            "tipo": "eixo_trechos",
+            "opcoes": {
+              "trechos": "[{\"nome\": \"Assento do mancal A\", \"comprimento\": 30.0, \"relacao\": 1.0, \"entalhe\": \"Eixo liso\", \"raio\": 0.02}, {\"nome\": \"Assento da engrenagem\", \"comprimento\": 70.0, \"relacao\": 1.2, \"entalhe\": \"Rasgo de chaveta (fresa de topo)\", \"raio\": 0.08}, {\"nome\": \"Encosto\", \"comprimento\": 15.0, \"relacao\": 1.4, \"entalhe\": \"Eixo liso\", \"raio\": 0.05}, {\"nome\": \"Corpo\", \"comprimento\": 135.0, \"relacao\": 1.2, \"entalhe\": \"Eixo liso\", \"raio\": 0.02}, {\"nome\": \"Assento do mancal B\", \"comprimento\": 30.0, \"relacao\": 1.0, \"entalhe\": \"Eixo liso\", \"raio\": 0.02}, {\"nome\": \"Ponta do acoplamento\", \"comprimento\": 40.0, \"relacao\": 0.9, \"entalhe\": \"Rasgo de chaveta (fresa de topo)\", \"raio\": 0.02}, {\"nome\": \"Ponta\", \"comprimento\": 20.0, \"relacao\": 1.0, \"entalhe\": \"Eixo liso\", \"raio\": 0.02}]",
+              "elementos": "[{\"nome\": \"Mancal A\", \"x\": 15.0, \"funcao\": \"Mancal A\"}, {\"nome\": \"Engrenagem\", \"x\": 60.0, \"funcao\": \"Carga\", \"vertical\": \"+\", \"horizontal\": \"+\", \"torque\": \"Sai\", \"massa\": 3.0, \"engrenagem\": true}, {\"nome\": \"Mancal B\", \"x\": 255.0, \"funcao\": \"Mancal B\"}, {\"nome\": \"Acoplamento\", \"x\": 290.0, \"funcao\": \"Carga\", \"torque\": \"Entra\", \"massa\": 1.0}]"
+            },
+            "portas": {
+              "entradas": [
+                {
+                  "chave": "material",
+                  "rotulo": "Material",
+                  "tipo": "material",
+                  "dimensao": null,
+                  "varias": false
+                },
+                {
+                  "chave": "v1",
+                  "rotulo": "F_v1",
+                  "tipo": "valor",
+                  "dimensao": "forca",
+                  "varias": false
+                },
+                {
+                  "chave": "h1",
+                  "rotulo": "F_h1",
+                  "tipo": "valor",
+                  "dimensao": "forca",
+                  "varias": false
+                },
+                {
+                  "chave": "t1",
+                  "rotulo": "T_e1",
+                  "tipo": "valor",
+                  "dimensao": "momento",
+                  "varias": false
+                }
+              ],
+              "saidas": [
+                {
+                  "chave": "condicao",
+                  "rotulo": "Condição",
+                  "tipo": "condicao",
+                  "dimensao": null,
+                  "varias": false
+                },
+                {
+                  "chave": "R_A",
+                  "rotulo": "R_A",
+                  "tipo": "valor",
+                  "dimensao": "forca",
+                  "varias": false
+                },
+                {
+                  "chave": "R_B",
+                  "rotulo": "R_B",
+                  "tipo": "valor",
+                  "dimensao": "forca",
+                  "varias": false
+                }
+              ]
+            },
+            "x": 232,
+            "y": 30
+          },
+          {
+            "id": "n2",
+            "tipo": "resultado",
+            "opcoes": {},
+            "x": 434,
+            "y": 30
+          },
+          {
+            "id": "e1",
+            "tipo": "engrenagem",
+            "opcoes": {},
+            "x": 30,
+            "y": 30
+          },
+          {
+            "id": "m1",
+            "tipo": "material",
+            "opcoes": {},
+            "x": 30,
+            "y": 154
+          }
+        ],
+        "fios": [
+          {
+            "de": "n1",
+            "saida": "condicao",
+            "para": "n2",
+            "entrada": "condicoes"
+          },
+          {
+            "de": "e1",
+            "saida": "F_r",
+            "para": "n1",
+            "entrada": "v1"
+          },
+          {
+            "de": "e1",
+            "saida": "F_t",
+            "para": "n1",
+            "entrada": "h1"
+          },
+          {
+            "de": "e1",
+            "saida": "T",
+            "para": "n1",
+            "entrada": "t1"
+          },
+          {
+            "de": "m1",
+            "saida": "saida",
+            "para": "n1",
+            "entrada": "material"
+          }
+        ]
+      },
+      "tabelas": {
+        "trechos": [
+          {
+            "nome": "Assento do mancal A",
+            "comprimento": 3.0,
+            "relacao": 1.0,
+            "entalhe": "Eixo liso",
+            "raio": 0.02
+          },
+          {
+            "nome": "Assento da engrenagem",
+            "comprimento": 7.0,
+            "relacao": 1.2,
+            "entalhe": "Rasgo de chaveta (fresa de topo)",
+            "raio": 0.08
+          },
+          {
+            "nome": "Encosto",
+            "comprimento": 1.5,
+            "relacao": 1.4,
+            "entalhe": "Eixo liso",
+            "raio": 0.05
+          },
+          {
+            "nome": "Corpo",
+            "comprimento": 13.5,
+            "relacao": 1.2,
+            "entalhe": "Eixo liso",
+            "raio": 0.02
+          },
+          {
+            "nome": "Assento do mancal B",
+            "comprimento": 3.0,
+            "relacao": 1.0,
+            "entalhe": "Eixo liso",
+            "raio": 0.02
+          },
+          {
+            "nome": "Ponta do acoplamento",
+            "comprimento": 4.0,
+            "relacao": 0.9,
+            "entalhe": "Rasgo de chaveta (fresa de topo)",
+            "raio": 0.02
+          },
+          {
+            "nome": "Ponta",
+            "comprimento": 2.0,
+            "relacao": 1.0,
+            "entalhe": "Eixo liso",
+            "raio": 0.02
+          }
+        ],
+        "elementos": [
+          {
+            "nome": "Mancal A",
+            "x": 1.5,
+            "funcao": "Mancal A",
+            "vertical": "—",
+            "horizontal": "—",
+            "torque": "—",
+            "axial": false,
+            "raio": 0.0,
+            "binario": "+",
+            "massa": 0.0,
+            "engrenagem": false
+          },
+          {
+            "nome": "Engrenagem",
+            "x": 6.0,
+            "funcao": "Carga",
+            "vertical": "+",
+            "horizontal": "+",
+            "torque": "Sai",
+            "axial": false,
+            "raio": 0.0,
+            "binario": "+",
+            "massa": 3.0,
+            "engrenagem": true
+          },
+          {
+            "nome": "Mancal B",
+            "x": 25.5,
+            "funcao": "Mancal B",
+            "vertical": "—",
+            "horizontal": "—",
+            "torque": "—",
+            "axial": false,
+            "raio": 0.0,
+            "binario": "+",
+            "massa": 0.0,
+            "engrenagem": false
+          },
+          {
+            "nome": "Acoplamento",
+            "x": 29.0,
+            "funcao": "Carga",
+            "vertical": "—",
+            "horizontal": "—",
+            "torque": "Entra",
+            "axial": false,
+            "raio": 0.0,
+            "binario": "+",
+            "massa": 1.0,
+            "engrenagem": false
+          }
+        ]
+      },
+      "problemas": [],
+      "secoes": [
+        {
+          "Seção": "S1",
+          "Trecho": "Assento do mancal A",
+          "x (cm)": 3.0,
+          "Entalhe": "ressalto",
+          "K_t flexão": 2.28,
+          "d (mm)": 25.76,
+          "M (kN·m)": 0.032,
+          "T (kN·m)": 0.0,
+          "Uso à fadiga (%)": 22.4,
+          "Uso ao escoamento (%)": 12.9
+        },
+        {
+          "Seção": "S2",
+          "Trecho": "Assento da engrenagem",
+          "x (cm)": 6.0,
+          "Entalhe": "rasgo de chaveta",
+          "K_t flexão": 2.14,
+          "d (mm)": 30.92,
+          "M (kN·m)": 0.0961,
+          "T (kN·m)": 0.0,
+          "Uso à fadiga (%)": 38.1,
+          "Uso ao escoamento (%)": 21.5
+        },
+        {
+          "Seção": "S3",
+          "Trecho": "Assento da engrenagem",
+          "x (cm)": 6.0,
+          "Entalhe": "rasgo de chaveta",
+          "K_t flexão": 2.14,
+          "d (mm)": 30.92,
+          "M (kN·m)": 0.0961,
+          "T (kN·m)": 0.0988,
+          "Uso à fadiga (%)": 54.4,
+          "Uso ao escoamento (%)": 34.3
+        },
+        {
+          "Seção": "S4",
+          "Trecho": "Assento da engrenagem",
+          "x (cm)": 10.0,
+          "Entalhe": "ressalto",
+          "K_t flexão": 1.7,
+          "d (mm)": 30.92,
+          "M (kN·m)": 0.0764,
+          "T (kN·m)": 0.0988,
+          "Uso à fadiga (%)": 35.0,
+          "Uso ao escoamento (%)": 20.5
+        },
+        {
+          "Seção": "S5",
+          "Trecho": "Corpo",
+          "x (cm)": 11.5,
+          "Entalhe": "ressalto",
+          "K_t flexão": 1.89,
+          "d (mm)": 30.92,
+          "M (kN·m)": 0.069,
+          "T (kN·m)": 0.0988,
+          "Uso à fadiga (%)": 35.0,
+          "Uso ao escoamento (%)": 20.9
+        },
+        {
+          "Seção": "S6",
+          "Trecho": "Assento do mancal B",
+          "x (cm)": 25.0,
+          "Entalhe": "ressalto",
+          "K_t flexão": 2.28,
+          "d (mm)": 25.76,
+          "M (kN·m)": 0.0025,
+          "T (kN·m)": 0.0988,
+          "Uso à fadiga (%)": 20.7,
+          "Uso ao escoamento (%)": 31.1
+        },
+        {
+          "Seção": "S7",
+          "Trecho": "Assento do mancal B",
+          "x (cm)": 25.5,
+          "Entalhe": "liso",
+          "K_t flexão": 1.0,
+          "d (mm)": 25.76,
+          "M (kN·m)": 0.0,
+          "T (kN·m)": 0.0988,
+          "Uso à fadiga (%)": 11.1,
+          "Uso ao escoamento (%)": 18.2
+        },
+        {
+          "Seção": "S8",
+          "Trecho": "Ponta do acoplamento",
+          "x (cm)": 28.0,
+          "Entalhe": "ressalto",
+          "K_t flexão": 2.39,
+          "d (mm)": 23.19,
+          "M (kN·m)": 0.0,
+          "T (kN·m)": 0.0988,
+          "Uso à fadiga (%)": 21.6,
+          "Uso ao escoamento (%)": 35.6
+        },
+        {
+          "Seção": "S9",
+          "Trecho": "Ponta do acoplamento",
+          "x (cm)": 29.0,
+          "Entalhe": "rasgo de chaveta",
+          "K_t flexão": 2.14,
+          "d (mm)": 23.19,
+          "M (kN·m)": 0.0,
+          "T (kN·m)": 0.0988,
+          "Uso à fadiga (%)": 37.7,
+          "Uso ao escoamento (%)": 61.9
+        }
+      ],
+      "figura": true,
+      "resposta": "d ≥ 25,76 mm"
+    },
+    {
+      "nome": "porta-removida",
+      "unidades": {},
+      "pedido": {
+        "elementos": [
+          {
+            "nome": "Mancal A",
+            "x": 0.015,
+            "funcao": "Mancal A",
+            "vertical": "—",
+            "horizontal": "—",
+            "torque": "—",
+            "axial": false,
+            "raio": 0.0,
+            "binario": "+",
+            "massa": 0.0,
+            "engrenagem": false
+          },
+          {
+            "nome": "Engrenagem",
+            "x": 0.06,
+            "funcao": "Carga",
+            "vertical": "+",
+            "horizontal": "—",
+            "torque": "Sai",
+            "axial": false,
+            "raio": 0.0,
+            "binario": "+",
+            "massa": 3.0,
+            "engrenagem": true
+          },
+          {
+            "nome": "Mancal B",
+            "x": 0.255,
+            "funcao": "Mancal B",
+            "vertical": "—",
+            "horizontal": "—",
+            "torque": "—",
+            "axial": false,
+            "raio": 0.0,
+            "binario": "+",
+            "massa": 0.0,
+            "engrenagem": false
+          },
+          {
+            "nome": "Acoplamento",
+            "x": 0.29,
+            "funcao": "Carga",
+            "vertical": "—",
+            "horizontal": "—",
+            "torque": "Entra",
+            "axial": false,
+            "raio": 0.0,
+            "binario": "+",
+            "massa": 1.0,
+            "engrenagem": false
+          }
+        ]
+      },
+      "grafo": {
+        "nos": [
+          {
+            "id": "n1",
+            "tipo": "eixo_trechos",
+            "opcoes": {
+              "elementos": "[{\"nome\": \"Mancal A\", \"x\": 15.0, \"funcao\": \"Mancal A\", \"vertical\": \"—\", \"horizontal\": \"—\", \"torque\": \"—\", \"axial\": false, \"raio\": 0.0, \"binario\": \"+\", \"massa\": 0.0, \"engrenagem\": false}, {\"nome\": \"Engrenagem\", \"x\": 60.0, \"funcao\": \"Carga\", \"vertical\": \"+\", \"horizontal\": \"—\", \"torque\": \"Sai\", \"axial\": false, \"raio\": 0.0, \"binario\": \"+\", \"massa\": 3.0, \"engrenagem\": true}, {\"nome\": \"Mancal B\", \"x\": 255.0, \"funcao\": \"Mancal B\", \"vertical\": \"—\", \"horizontal\": \"—\", \"torque\": \"—\", \"axial\": false, \"raio\": 0.0, \"binario\": \"+\", \"massa\": 0.0, \"engrenagem\": false}, {\"nome\": \"Acoplamento\", \"x\": 290.0, \"funcao\": \"Carga\", \"vertical\": \"—\", \"horizontal\": \"—\", \"torque\": \"Entra\", \"axial\": false, \"raio\": 0.0, \"binario\": \"+\", \"massa\": 1.0, \"engrenagem\": false}]",
+              "trechos": "[{\"nome\": \"Assento do mancal A\", \"comprimento\": 30.0, \"relacao\": 1.0, \"entalhe\": \"Eixo liso\", \"raio\": 0.02}, {\"nome\": \"Assento da engrenagem\", \"comprimento\": 60.0, \"relacao\": 1.2, \"entalhe\": \"Rasgo de chaveta (fresa de topo)\", \"raio\": 0.05}, {\"nome\": \"Encosto\", \"comprimento\": 15.0, \"relacao\": 1.4, \"entalhe\": \"Eixo liso\", \"raio\": 0.05}, {\"nome\": \"Corpo\", \"comprimento\": 135.0, \"relacao\": 1.2, \"entalhe\": \"Eixo liso\", \"raio\": 0.02}, {\"nome\": \"Assento do mancal B\", \"comprimento\": 30.0, \"relacao\": 1.0, \"entalhe\": \"Eixo liso\", \"raio\": 0.02}, {\"nome\": \"Ponta do acoplamento\", \"comprimento\": 40.0, \"relacao\": 0.9, \"entalhe\": \"Rasgo de chaveta (fresa de topo)\", \"raio\": 0.02}]"
+            },
+            "portas": {
+              "entradas": [
+                {
+                  "chave": "material",
+                  "rotulo": "Material",
+                  "tipo": "material",
+                  "dimensao": null,
+                  "varias": false
+                },
+                {
+                  "chave": "v1",
+                  "rotulo": "F_v1",
+                  "tipo": "valor",
+                  "dimensao": "forca",
+                  "varias": false
+                },
+                {
+                  "chave": "t1",
+                  "rotulo": "T_e1",
+                  "tipo": "valor",
+                  "dimensao": "momento",
+                  "varias": false
+                }
+              ],
+              "saidas": [
+                {
+                  "chave": "condicao",
+                  "rotulo": "Condição",
+                  "tipo": "condicao",
+                  "dimensao": null,
+                  "varias": false
+                },
+                {
+                  "chave": "R_A",
+                  "rotulo": "R_A",
+                  "tipo": "valor",
+                  "dimensao": "forca",
+                  "varias": false
+                },
+                {
+                  "chave": "R_B",
+                  "rotulo": "R_B",
+                  "tipo": "valor",
+                  "dimensao": "forca",
+                  "varias": false
+                }
+              ]
+            },
+            "x": 232,
+            "y": 30
+          },
+          {
+            "id": "n2",
+            "tipo": "resultado",
+            "opcoes": {},
+            "x": 434,
+            "y": 30
+          },
+          {
+            "id": "e1",
+            "tipo": "engrenagem",
+            "opcoes": {},
+            "x": 30,
+            "y": 30
+          },
+          {
+            "id": "m1",
+            "tipo": "material",
+            "opcoes": {},
+            "x": 30,
+            "y": 154
+          }
+        ],
+        "fios": [
+          {
+            "de": "n1",
+            "saida": "condicao",
+            "para": "n2",
+            "entrada": "condicoes"
+          },
+          {
+            "de": "e1",
+            "saida": "F_r",
+            "para": "n1",
+            "entrada": "v1"
+          },
+          {
+            "de": "e1",
+            "saida": "T",
+            "para": "n1",
+            "entrada": "t1"
+          },
+          {
+            "de": "m1",
+            "saida": "saida",
+            "para": "n1",
+            "entrada": "material"
+          }
+        ]
+      },
+      "tabelas": {
+        "trechos": [
+          {
+            "nome": "Assento do mancal A",
+            "comprimento": 0.03,
+            "relacao": 1.0,
+            "entalhe": "Eixo liso",
+            "raio": 0.02
+          },
+          {
+            "nome": "Assento da engrenagem",
+            "comprimento": 0.06,
+            "relacao": 1.2,
+            "entalhe": "Rasgo de chaveta (fresa de topo)",
+            "raio": 0.05
+          },
+          {
+            "nome": "Encosto",
+            "comprimento": 0.015,
+            "relacao": 1.4,
+            "entalhe": "Eixo liso",
+            "raio": 0.05
+          },
+          {
+            "nome": "Corpo",
+            "comprimento": 0.135,
+            "relacao": 1.2,
+            "entalhe": "Eixo liso",
+            "raio": 0.02
+          },
+          {
+            "nome": "Assento do mancal B",
+            "comprimento": 0.03,
+            "relacao": 1.0,
+            "entalhe": "Eixo liso",
+            "raio": 0.02
+          },
+          {
+            "nome": "Ponta do acoplamento",
+            "comprimento": 0.04,
+            "relacao": 0.9,
+            "entalhe": "Rasgo de chaveta (fresa de topo)",
+            "raio": 0.02
+          }
+        ],
+        "elementos": [
+          {
+            "nome": "Mancal A",
+            "x": 0.015,
+            "funcao": "Mancal A",
+            "vertical": "—",
+            "horizontal": "—",
+            "torque": "—",
+            "axial": false,
+            "raio": 0.0,
+            "binario": "+",
+            "massa": 0.0,
+            "engrenagem": false
+          },
+          {
+            "nome": "Engrenagem",
+            "x": 0.06,
+            "funcao": "Carga",
+            "vertical": "+",
+            "horizontal": "—",
+            "torque": "Sai",
+            "axial": false,
+            "raio": 0.0,
+            "binario": "+",
+            "massa": 3.0,
+            "engrenagem": true
+          },
+          {
+            "nome": "Mancal B",
+            "x": 0.255,
+            "funcao": "Mancal B",
+            "vertical": "—",
+            "horizontal": "—",
+            "torque": "—",
+            "axial": false,
+            "raio": 0.0,
+            "binario": "+",
+            "massa": 0.0,
+            "engrenagem": false
+          },
+          {
+            "nome": "Acoplamento",
+            "x": 0.29,
+            "funcao": "Carga",
+            "vertical": "—",
+            "horizontal": "—",
+            "torque": "Entra",
+            "axial": false,
+            "raio": 0.0,
+            "binario": "+",
+            "massa": 1.0,
+            "engrenagem": false
+          }
+        ]
+      },
+      "problemas": [],
+      "secoes": [
+        {
+          "Seção": "S1",
+          "Trecho": "Assento do mancal A",
+          "x (m)": 0.03,
+          "Entalhe": "ressalto",
+          "K_t flexão": 2.28,
+          "d (mm)": 21.87,
+          "M (kN·m)": 0.011,
+          "T (kN·m)": 0.0,
+          "Uso à fadiga (%)": 12.2,
+          "Uso ao escoamento (%)": 7.1
+        },
+        {
+          "Seção": "S2",
+          "Trecho": "Assento da engrenagem",
+          "x (m)": 0.06,
+          "Entalhe": "rasgo de chaveta",
+          "K_t flexão": 2.14,
+          "d (mm)": 26.24,
+          "M (kN·m)": 0.0329,
+          "T (kN·m)": 0.0,
+          "Uso à fadiga (%)": 20.7,
+          "Uso ao escoamento (%)": 11.9
+        },
+        {
+          "Seção": "S3",
+          "Trecho": "Assento da engrenagem",
+          "x (m)": 0.06,
+          "Entalhe": "rasgo de chaveta",
+          "K_t flexão": 2.14,
+          "d (mm)": 26.24,
+          "M (kN·m)": 0.0329,
+          "T (kN·m)": 0.0988,
+          "Uso à fadiga (%)": 47.0,
+          "Uso ao escoamento (%)": 44.7
+        },
+        {
+          "Seção": "S4",
+          "Trecho": "Assento da engrenagem",
+          "x (m)": 0.09,
+          "Entalhe": "ressalto",
+          "K_t flexão": 1.89,
+          "d (mm)": 26.24,
+          "M (kN·m)": 0.0278,
+          "T (kN·m)": 0.0988,
+          "Uso à fadiga (%)": 31.5,
+          "Uso ao escoamento (%)": 26.3
+        },
+        {
+          "Seção": "S5",
+          "Trecho": "Corpo",
+          "x (m)": 0.105,
+          "Entalhe": "ressalto",
+          "K_t flexão": 1.89,
+          "d (mm)": 26.24,
+          "M (kN·m)": 0.0253,
+          "T (kN·m)": 0.0988,
+          "Uso à fadiga (%)": 30.0,
+          "Uso ao escoamento (%)": 26.0
+        },
+        {
+          "Seção": "S6",
+          "Trecho": "Assento do mancal B",
+          "x (m)": 0.24,
+          "Entalhe": "ressalto",
+          "K_t flexão": 2.28,
+          "d (mm)": 21.87,
+          "M (kN·m)": 0.0025,
+          "T (kN·m)": 0.0988,
+          "Uso à fadiga (%)": 33.5,
+          "Uso ao escoamento (%)": 50.5
+        },
+        {
+          "Seção": "S7",
+          "Trecho": "Assento do mancal B",
+          "x (m)": 0.255,
+          "Entalhe": "liso",
+          "K_t flexão": 1.0,
+          "d (mm)": 21.87,
+          "M (kN·m)": 0.0,
+          "T (kN·m)": 0.0988,
+          "Uso à fadiga (%)": 18.1,
+          "Uso ao escoamento (%)": 29.8
+        },
+        {
+          "Seção": "S8",
+          "Trecho": "Ponta do acoplamento",
+          "x (m)": 0.27,
+          "Entalhe": "ressalto",
+          "K_t flexão": 2.39,
+          "d (mm)": 19.68,
+          "M (kN·m)": 0.0,
+          "T (kN·m)": 0.0988,
+          "Uso à fadiga (%)": 35.2,
+          "Uso ao escoamento (%)": 57.8
+        },
+        {
+          "Seção": "S9",
+          "Trecho": "Ponta do acoplamento",
+          "x (m)": 0.29,
+          "Entalhe": "rasgo de chaveta",
+          "K_t flexão": 2.14,
+          "d (mm)": 19.68,
+          "M (kN·m)": 0.0,
+          "T (kN·m)": 0.0988,
+          "Uso à fadiga (%)": 60.9,
+          "Uso ao escoamento (%)": 100.0
+        }
+      ],
+      "figura": true,
+      "resposta": "d ≥ 21,87 mm"
+    },
+    {
+      "nome": "sem-mancal",
+      "unidades": {},
+      "pedido": {
+        "elementos": [
+          {
+            "nome": "Engrenagem",
+            "x": 0.06,
+            "funcao": "Carga",
+            "vertical": "+",
+            "horizontal": "+",
+            "torque": "Sai",
+            "axial": false,
+            "raio": 0.0,
+            "binario": "+",
+            "massa": 3.0,
+            "engrenagem": true
+          },
+          {
+            "nome": "Mancal B",
+            "x": 0.255,
+            "funcao": "Mancal B",
+            "vertical": "—",
+            "horizontal": "—",
+            "torque": "—",
+            "axial": false,
+            "raio": 0.0,
+            "binario": "+",
+            "massa": 0.0,
+            "engrenagem": false
+          },
+          {
+            "nome": "Acoplamento",
+            "x": 0.29,
+            "funcao": "Carga",
+            "vertical": "—",
+            "horizontal": "—",
+            "torque": "Entra",
+            "axial": false,
+            "raio": 0.0,
+            "binario": "+",
+            "massa": 1.0,
+            "engrenagem": false
+          }
+        ]
+      },
+      "grafo": {
+        "nos": [
+          {
+            "id": "n1",
+            "tipo": "eixo_trechos",
+            "opcoes": {
+              "elementos": "[{\"nome\": \"Engrenagem\", \"x\": 60.0, \"funcao\": \"Carga\", \"vertical\": \"+\", \"horizontal\": \"+\", \"torque\": \"Sai\", \"axial\": false, \"raio\": 0.0, \"binario\": \"+\", \"massa\": 3.0, \"engrenagem\": true}, {\"nome\": \"Mancal B\", \"x\": 255.0, \"funcao\": \"Mancal B\", \"vertical\": \"—\", \"horizontal\": \"—\", \"torque\": \"—\", \"axial\": false, \"raio\": 0.0, \"binario\": \"+\", \"massa\": 0.0, \"engrenagem\": false}, {\"nome\": \"Acoplamento\", \"x\": 290.0, \"funcao\": \"Carga\", \"vertical\": \"—\", \"horizontal\": \"—\", \"torque\": \"Entra\", \"axial\": false, \"raio\": 0.0, \"binario\": \"+\", \"massa\": 1.0, \"engrenagem\": false}]",
+              "trechos": "[{\"nome\": \"Assento do mancal A\", \"comprimento\": 30.0, \"relacao\": 1.0, \"entalhe\": \"Eixo liso\", \"raio\": 0.02}, {\"nome\": \"Assento da engrenagem\", \"comprimento\": 60.0, \"relacao\": 1.2, \"entalhe\": \"Rasgo de chaveta (fresa de topo)\", \"raio\": 0.05}, {\"nome\": \"Encosto\", \"comprimento\": 15.0, \"relacao\": 1.4, \"entalhe\": \"Eixo liso\", \"raio\": 0.05}, {\"nome\": \"Corpo\", \"comprimento\": 135.0, \"relacao\": 1.2, \"entalhe\": \"Eixo liso\", \"raio\": 0.02}, {\"nome\": \"Assento do mancal B\", \"comprimento\": 30.0, \"relacao\": 1.0, \"entalhe\": \"Eixo liso\", \"raio\": 0.02}, {\"nome\": \"Ponta do acoplamento\", \"comprimento\": 40.0, \"relacao\": 0.9, \"entalhe\": \"Rasgo de chaveta (fresa de topo)\", \"raio\": 0.02}]"
+            },
+            "portas": {
+              "entradas": [
+                {
+                  "chave": "material",
+                  "rotulo": "Material",
+                  "tipo": "material",
+                  "dimensao": null,
+                  "varias": false
+                },
+                {
+                  "chave": "v1",
+                  "rotulo": "F_v1",
+                  "tipo": "valor",
+                  "dimensao": "forca",
+                  "varias": false
+                },
+                {
+                  "chave": "h1",
+                  "rotulo": "F_h1",
+                  "tipo": "valor",
+                  "dimensao": "forca",
+                  "varias": false
+                },
+                {
+                  "chave": "t1",
+                  "rotulo": "T_e1",
+                  "tipo": "valor",
+                  "dimensao": "momento",
+                  "varias": false
+                }
+              ],
+              "saidas": [
+                {
+                  "chave": "condicao",
+                  "rotulo": "Condição",
+                  "tipo": "condicao",
+                  "dimensao": null,
+                  "varias": false
+                },
+                {
+                  "chave": "R_A",
+                  "rotulo": "R_A",
+                  "tipo": "valor",
+                  "dimensao": "forca",
+                  "varias": false
+                },
+                {
+                  "chave": "R_B",
+                  "rotulo": "R_B",
+                  "tipo": "valor",
+                  "dimensao": "forca",
+                  "varias": false
+                }
+              ]
+            },
+            "x": 232,
+            "y": 30
+          },
+          {
+            "id": "n2",
+            "tipo": "resultado",
+            "opcoes": {},
+            "x": 434,
+            "y": 30
+          },
+          {
+            "id": "e1",
+            "tipo": "engrenagem",
+            "opcoes": {},
+            "x": 30,
+            "y": 30
+          },
+          {
+            "id": "m1",
+            "tipo": "material",
+            "opcoes": {},
+            "x": 30,
+            "y": 154
+          }
+        ],
+        "fios": [
+          {
+            "de": "n1",
+            "saida": "condicao",
+            "para": "n2",
+            "entrada": "condicoes"
+          },
+          {
+            "de": "e1",
+            "saida": "F_r",
+            "para": "n1",
+            "entrada": "v1"
+          },
+          {
+            "de": "e1",
+            "saida": "F_t",
+            "para": "n1",
+            "entrada": "h1"
+          },
+          {
+            "de": "e1",
+            "saida": "T",
+            "para": "n1",
+            "entrada": "t1"
+          },
+          {
+            "de": "m1",
+            "saida": "saida",
+            "para": "n1",
+            "entrada": "material"
+          }
+        ]
+      },
+      "tabelas": {
+        "trechos": [
+          {
+            "nome": "Assento do mancal A",
+            "comprimento": 0.03,
+            "relacao": 1.0,
+            "entalhe": "Eixo liso",
+            "raio": 0.02
+          },
+          {
+            "nome": "Assento da engrenagem",
+            "comprimento": 0.06,
+            "relacao": 1.2,
+            "entalhe": "Rasgo de chaveta (fresa de topo)",
+            "raio": 0.05
+          },
+          {
+            "nome": "Encosto",
+            "comprimento": 0.015,
+            "relacao": 1.4,
+            "entalhe": "Eixo liso",
+            "raio": 0.05
+          },
+          {
+            "nome": "Corpo",
+            "comprimento": 0.135,
+            "relacao": 1.2,
+            "entalhe": "Eixo liso",
+            "raio": 0.02
+          },
+          {
+            "nome": "Assento do mancal B",
+            "comprimento": 0.03,
+            "relacao": 1.0,
+            "entalhe": "Eixo liso",
+            "raio": 0.02
+          },
+          {
+            "nome": "Ponta do acoplamento",
+            "comprimento": 0.04,
+            "relacao": 0.9,
+            "entalhe": "Rasgo de chaveta (fresa de topo)",
+            "raio": 0.02
+          }
+        ],
+        "elementos": [
+          {
+            "nome": "Engrenagem",
+            "x": 0.06,
+            "funcao": "Carga",
+            "vertical": "+",
+            "horizontal": "+",
+            "torque": "Sai",
+            "axial": false,
+            "raio": 0.0,
+            "binario": "+",
+            "massa": 3.0,
+            "engrenagem": true
+          },
+          {
+            "nome": "Mancal B",
+            "x": 0.255,
+            "funcao": "Mancal B",
+            "vertical": "—",
+            "horizontal": "—",
+            "torque": "—",
+            "axial": false,
+            "raio": 0.0,
+            "binario": "+",
+            "massa": 0.0,
+            "engrenagem": false
+          },
+          {
+            "nome": "Acoplamento",
+            "x": 0.29,
+            "funcao": "Carga",
+            "vertical": "—",
+            "horizontal": "—",
+            "torque": "Entra",
+            "axial": false,
+            "raio": 0.0,
+            "binario": "+",
+            "massa": 1.0,
+            "engrenagem": false
+          }
+        ]
+      },
+      "problemas": [
+        "O eixo precisa de um mancal a, e só um: há 0."
+      ],
+      "secoes": [],
+      "figura": true,
+      "resposta": null
+    }
+  ]
+}

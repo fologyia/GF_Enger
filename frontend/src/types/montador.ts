@@ -4,6 +4,8 @@
  * JSON livre, e estes tipos descrevem o que o Studio usa deles.
  */
 
+import type { components } from "./api"
+
 export type TipoDePorta = "secao" | "valor" | "condicao" | "material" | "linha" | "corrente"
 
 export interface Porta {
@@ -187,6 +189,7 @@ export interface Resposta {
 
 export interface Resultado {
   editores_de_formula: Record<string, OpcoesDaFormula>
+  editores_de_eixo: Record<string, EditorDeEixo>
   assinatura: string
   documento: Record<string, unknown>
   marcas: Marcas
@@ -200,6 +203,34 @@ export interface Resultado {
   condicoes: number
   resposta: Resposta | null
   adotado_na_tela: number | null
+}
+
+export type TrechoDeEixo = components["schemas"]["TrechoDeEixo"]
+export type ElementoDeEixo = components["schemas"]["ElementoDeEixo"]
+
+export interface EditorDeEixo {
+  trechos: TrechoDeEixo[]
+  elementos: ElementoDeEixo[]
+  novo_trecho: TrechoDeEixo
+  novo_elemento: ElementoDeEixo
+  unidades: { comprimento: string; medida: string; momento: string }
+  opcoes: { entalhes: string[]; funcoes: string[]; sentidos: string[]; torques: string[]; binarios: string[] }
+  problemas: string[]
+  secoes: {
+    secao: string
+    trecho: string
+    x: number
+    entalhe: string
+    kt: number
+    diametro: number | null
+    momento: number | null
+    torque: number | null
+    fadiga: number | null
+    escoamento: number | null
+  }[]
+  figura: { png: string; legenda: string } | null
+  manda: string | null
+  chave_d: string
 }
 
 export type OpcoesDaFormula =
@@ -235,6 +266,7 @@ export type Acao =
   | { acao: "unidades"; escolhas: Record<string, string> }
   | { acao: "opcao"; no: string; chave: string; texto: string }
   | { acao: "formula"; no: string; texto?: string; dimensoes?: Record<string, string>; saida?: string }
+  | { acao: "eixo"; no: string; trechos?: TrechoDeEixo[]; elementos?: ElementoDeEixo[] }
 
 /** O conteúdo de um documento do tipo `formula` salvo pelo Studio. */
 export interface ConteudoDeFormula {

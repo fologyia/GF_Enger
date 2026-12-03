@@ -4,7 +4,7 @@ MF-002,Resposta e passo a passo dos modelos,migrado,backend/tests_studio/test_re
 MF-003,Regras de ligação,migrado,backend/tests_studio/test_regras_de_ligacao.py::test_regras_de_ligacao_gravadas_sao_as_do_nucleo;frontend/tests/unit/portas.test.ts,Paridade das regras; interação no navegador ainda precisa de E2E.
 MF-004,Edição e salvamento no navegador,parcial,backend/tests_studio/test_api_montador.py::test_exportar_e_abrir_de_novo_devolve_a_mesma_conta,Fluxo visual completo ainda sem teste E2E.
 MF-005,Editor de fórmula própria,migrado,backend/tests_studio/test_editor_formula.py::test_edicoes_reproduzem_o_inspetor_original,"Paridade do texto, dimensões, portas, fios e resultado após edição. Teste E2E cobre edição, desfazer e reabertura."
-MF-008,Editor do eixo,pendente,,Editor interativo pendente.
+MF-008,Editor do eixo,migrado,backend/tests_studio/test_editor_eixo.py::test_editor_de_eixo_reproduz_as_tabelas_e_o_calculo_originais,"Compara tabelas, unidades, portas, fios, seções e resultado com o Streamlit. O E2E cobre edição e reabertura."
 MF-006,Casos de carga e explorar,pendente,,"Planilha, sensibilidade e curvas."
 MF-007,"Busca, comparação, conjuntos e exportações",pendente,,"Busca com cancelamento, A/B, biblioteca, Word e Excel."
 AD-001,Análise sobre desenho,pendente,,"Ponte, API e referências do original pendentes."

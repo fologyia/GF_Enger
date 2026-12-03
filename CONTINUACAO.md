@@ -175,7 +175,9 @@ Os cenários E2E da etapa 3 usam servidores próprios e banco temporário; execu
      `montador_formula.ler`, atualização de `no.portas` e paridade com os callbacks originais.
      Para regerar a referência, rode `migration/gerar_referencias.py --origem <clone> --editor-formula`
      com o Python do ambiente original;
-   - editor do eixo (`montador_eixo_ui.py`);
+   - editor do eixo (implementado): aba Eixos com tabelas, desenho, avisos e seções conferidas.
+     Para regerar a referência a partir de `montador_eixo_ui.py`, rode
+     `migration/gerar_referencias.py --origem <clone> --editor-eixo` com o Python do ambiente original;
    - casos de carga (`montador_casos`, `_casos_de_carga`): planilha, herança do caso principal,
      colar do Excel;
    - Explorar: sensibilidade (`montador_sensibilidade.pesos`) e curvas (`mt.curvas`, `mt.varrer`)

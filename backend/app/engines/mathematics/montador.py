@@ -12,7 +12,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from app.engines import nucleo
-from app.modules.formulas import editor, sessao
+from app.modules.formulas import editor, eixo, sessao
 from core import montador_blocos as mb
 from core import montador_casos as mcs
 from core import montador_conjuntos as mc
@@ -158,6 +158,11 @@ def _aplicar_acao(p: Parte, estado: dict[str, Any], acao: Mapping[str, Any]) -> 
             editor.editar(estado, p.sistema.chave, acao)
         except ValueError as erro:
             raise ErroDoMontador(str(erro)) from erro
+    elif tipo == "eixo":
+        try:
+            eixo.editar(estado, sessao.unidades_do_estado(p, estado), acao)
+        except ValueError as erro:
+            raise ErroDoMontador(str(erro)) from erro
     elif tipo == "grafo":
         grafo = acao.get("grafo")
         if not isinstance(grafo, Mapping):
@@ -178,7 +183,9 @@ def _aplicar_acao(p: Parte, estado: dict[str, Any], acao: Mapping[str, Any]) -> 
 
 
 def _avaliar_estado(p: Parte, estado: dict[str, Any], assinatura_salva: str | None) -> dict[str, Any]:
-    resultado = sessao.avaliar(p, estado, assinatura_salva=assinatura_salva)
+    resultado = sessao.avaliar(
+        p, estado, assinatura_salva=assinatura_salva, incluir_editores=True
+    )
     resultado["editores_de_formula"] = editor.inspetores(estado["grafo"], p.sistema.chave)
     return resultado
 

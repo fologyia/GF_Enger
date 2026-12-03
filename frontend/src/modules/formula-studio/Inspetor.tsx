@@ -226,6 +226,9 @@ function InspetorDoBloco({
         {no.tipo !== "formula" && bloco?.formula && <p className="mt-1 font-mono text-[11.5px] text-muted">{bloco.formula}</p>}
         {erro && !(editor && "erro" in editor) && <p className="mt-1.5 text-[12px] text-err">{erro}</p>}
         {face?.b && <p className="mt-1.5 font-mono text-[12px] font-semibold">{face.b}</p>}
+        {no.tipo === "eixo_trechos" && (
+          <p className="mt-1.5 text-[12px] text-muted">Edite os trechos e os elementos na aba Eixos, abaixo da prancheta.</p>
+        )}
       </Secao>
       {no.tipo === "formula" && (
         <EditorDeFormula

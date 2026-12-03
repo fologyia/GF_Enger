@@ -13,10 +13,11 @@ import { useMensagens } from "@/stores/mensagens"
 import type { BlocoDeResposta, Resultado } from "@/types/montador"
 
 import { useDocumentoAtivo } from "./contexto"
+import { TabelasDoEixo } from "./EditorDeEixo"
 import { ateOInicio } from "./lib/grafo"
 
 const ABAS = ["Condições", "Resposta", "Passo a passo", "De onde veio", "Hipóteses", "Mensagens"] as const
-type Aba = (typeof ABAS)[number]
+type Aba = (typeof ABAS)[number] | "Eixos"
 
 function copiar(texto: string) {
   void navigator.clipboard?.writeText(texto).then(
@@ -31,20 +32,24 @@ export function PainelInferiorDoMontador() {
   const resultado = doc?.avaliacao?.resultado
   const mensagens = useMensagens((s) => s.historico)
   const avisos = (resultado?.avisos.length ?? 0) + (resultado?.resposta?.alertas.length ?? 0)
+  const eixos = Object.entries(resultado?.editores_de_eixo ?? {})
+  const abas: readonly Aba[] = eixos.length ? [...ABAS, "Eixos"] : ABAS
+  const visivel = aba === "Eixos" && !eixos.length ? "Condições" : aba
+  const executar = useFormulas((s) => s.executar)
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-panel">
       <div className="flex h-8 shrink-0 items-center gap-0.5 border-b border-line px-1.5" role="tablist">
-        {ABAS.map((nome) => (
+        {abas.map((nome) => (
           <button
             key={nome}
             type="button"
             role="tab"
-            aria-selected={aba === nome}
+            aria-selected={visivel === nome}
             onClick={() => setAba(nome)}
             className={cx(
               "h-6 rounded px-2.5 text-[11.5px]",
-              aba === nome ? "bg-surface-2 font-semibold text-text" : "text-muted hover:text-text",
+              visivel === nome ? "bg-surface-2 font-semibold text-text" : "text-muted hover:text-text",
             )}
           >
             {nome}
@@ -55,11 +60,25 @@ export function PainelInferiorDoMontador() {
         ))}
       </div>
       <div className="min-h-0 flex-1 overflow-auto">
+        {documento && doc && eixos.length > 0 && (
+          <div hidden={visivel !== "Eixos"}>
+            {eixos.map(([no, dados]) => (
+              <TabelasDoEixo
+                key={JSON.stringify([documento.documentoId, no, dados.trechos, dados.elementos, dados.unidades])}
+                no={no}
+                dados={dados}
+                ocupado={doc.calculando || doc.gravando}
+                erroDoPedido={doc.erro}
+                aplicar={(acao) => void executar(documento.documentoId, [acao])}
+              />
+            ))}
+          </div>
+        )}
         {!documento || !doc ? (
           <Vazio titulo="Nenhuma montagem aberta" />
         ) : !resultado ? (
           <Vazio titulo={doc.erro ? "Sem resposta" : "Fazendo a conta…"}>{doc.erro}</Vazio>
-        ) : aba === "Condições" ? (
+        ) : visivel === "Eixos" ? null : visivel === "Condições" ? (
           <Condicoes resultado={resultado} documentoId={documento.documentoId} />
         ) : aba === "Resposta" ? (
           <RespostaPrincipal resultado={resultado} documentoId={documento.documentoId} />

@@ -25,6 +25,7 @@ from typing import Any, cast
 
 import sympy as sp
 
+from app.modules.formulas import eixo
 from core import diagnostico as dg
 from core import montador as mt
 from core import montador_blocos as mb
@@ -944,6 +945,7 @@ def avaliar(
     *,
     projeto: Mapping[str, Any] | None = None,
     assinatura_salva: str | None = None,
+    incluir_editores: bool = False,
 ) -> dict[str, Any]:
     """Faz a conta da montagem como a tela fazia a cada rodada e devolve tudo o que ela mostrava.
 
@@ -1065,6 +1067,8 @@ def avaliar(
         # Fora da tela original (lá o campo convertia sozinho): o adotado na unidade da tela.
         "adotado_na_tela": _adotado_na_tela(estado.get("adotado"), alvo_, base, u),
     }
+    if incluir_editores:
+        resultado["editores_de_eixo"] = eixo.editores(grafo, base, resposta, u, estado["valores"])
     if resposta is not None:
         resultado["resposta"] = {
             "texto": rg.texto_da_resposta(resposta, u) if resposta.valor is not None else "",
