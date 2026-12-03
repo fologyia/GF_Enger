@@ -178,8 +178,9 @@ Os cenários E2E da etapa 3 usam servidores próprios e banco temporário; execu
    - editor do eixo (implementado): aba Eixos com tabelas, desenho, avisos e seções conferidas.
      Para regerar a referência a partir de `montador_eixo_ui.py`, rode
      `migration/gerar_referencias.py --origem <clone> --editor-eixo` com o Python do ambiente original;
-   - casos de carga (`montador_casos`, `_casos_de_carga`): planilha, herança do caso principal,
-     colar do Excel;
+   - casos de carga (implementado): planilha, herança do caso principal, colagem do Excel
+     e resposta por caso. Para regerar a referência de `_casos_de_carga`, rode
+     `migration/gerar_referencias.py --origem <clone> --casos-de-carga` com o Python do ambiente original;
    - Explorar: sensibilidade (`montador_sensibilidade.pesos`) e curvas (`mt.curvas`, `mt.varrer`)
      com Plotly. A referência da tabela de sensibilidade já está em `pagina.tabelas[1]` de cada
      fixture;

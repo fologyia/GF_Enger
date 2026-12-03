@@ -12,6 +12,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, FiniteFloat
 
+from core.montador_casos import MAXIMO_DE_CASOS, TAMANHO_DO_NOME
+
 
 class Motor(BaseModel):
     repositorio: str
@@ -42,6 +44,18 @@ class ElementoDeEixo(BaseModel):
     engrenagem: bool
 
 
+class LinhaDeCaso(BaseModel):
+    nome: str = Field("", max_length=TAMANHO_DO_NOME)
+    valores: dict[str, FiniteFloat] = Field(default_factory=dict)
+
+
+class AlteracaoDeCasos(BaseModel):
+    ligado: bool | None = None
+    base: str | None = Field(None, max_length=TAMANHO_DO_NOME)
+    letras: list[str] | None = None
+    lista: list[LinhaDeCaso] | None = Field(None, max_length=MAXIMO_DE_CASOS)
+
+
 class Acao(BaseModel):
     """Uma mudança aplicada antes da conta, como os callbacks da tela original.
 
@@ -55,10 +69,12 @@ class Acao(BaseModel):
     * ``opcao``: uma escolha de um bloco, como o material (``no``, ``chave``, ``texto``).
     * ``formula``: edita o bloco indicado por ``no`` (``texto``, ``dimensoes`` ou ``saida``).
     * ``eixo``: substitui as tabelas informadas para o bloco ``no``, na unidade da tela.
+    * ``casos``: ajusta os casos de carga, com os valores da tabela na unidade da tela.
     """
 
     acao: Literal[
-        "modelo", "limpar", "grafo", "valor", "alvo", "adotado", "unidades", "opcao", "formula", "eixo"
+        "modelo", "limpar", "grafo", "valor", "alvo", "adotado", "unidades",
+        "opcao", "formula", "eixo", "casos",
     ]
     nome: str | None = None
     grafo: dict[str, Any] | None = None
@@ -75,6 +91,7 @@ class Acao(BaseModel):
     saida: str | None = None
     trechos: list[TrechoDeEixo] | None = None
     elementos: list[ElementoDeEixo] | None = None
+    casos: AlteracaoDeCasos | None = None
 
 
 class PedidoDeAvaliacao(BaseModel):

@@ -36,7 +36,7 @@ export interface DocumentoDeFormula {
 interface EstadoDosDocumentos {
   docs: Record<string, DocumentoDeFormula>
   carregar: (documentoId: string) => Promise<void>
-  executar: (documentoId: string, acoes: Acao[], opcoes?: { historia?: boolean }) => Promise<void>
+  executar: (documentoId: string, acoes: Acao[], opcoes?: { historia?: boolean }) => Promise<Avaliacao | undefined>
   receber: (documentoId: string, avaliacao: Avaliacao) => void
   moverBlocos: (documentoId: string, grafo: Grafo) => void
   desfazer: (documentoId: string) => Promise<void>
@@ -86,6 +86,7 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
       const avaliacao = await avaliar(estado ?? {}, acoes, doc?.assinaturaSalva ?? null, controle.signal)
       if (pedidos.get(id)?.numero !== numero) return // chegou atrasado
       get().receber(id, avaliacao)
+      return avaliacao
     } catch (erro) {
       if (controle.signal.aborted) return
       mudar(id, { calculando: false, erro: erro instanceof Error ? erro.message : String(erro) })
@@ -121,7 +122,7 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
         const passado = [...doc.passado, doc.estado].slice(-LIMITE_DO_HISTORICO)
         mudar(id, { passado, futuro: [] })
       }
-      await pedir(id, doc.estado, acoes)
+      return pedir(id, doc.estado, acoes)
     },
 
     receber(id, avaliacao) {

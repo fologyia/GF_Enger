@@ -190,6 +190,7 @@ export interface Resposta {
 export interface Resultado {
   editores_de_formula: Record<string, OpcoesDaFormula>
   editores_de_eixo: Record<string, EditorDeEixo>
+  editor_de_casos?: EditorDeCasos
   assinatura: string
   documento: Record<string, unknown>
   marcas: Marcas
@@ -203,6 +204,17 @@ export interface Resultado {
   condicoes: number
   resposta: Resposta | null
   adotado_na_tela: number | null
+}
+
+export interface EditorDeCasos {
+  ligado: boolean
+  base: string
+  letras: string[]
+  lista: components["schemas"]["LinhaDeCaso"][]
+  opcoes: { chave: string; texto: string; nome: string; unidade: string; valor_base: number | null }[]
+  resumo: { Caso: string; Pede: string; "Quem manda no caso": string; Manda: string }[]
+  limite: number
+  tamanho_do_nome: number
 }
 
 export type TrechoDeEixo = components["schemas"]["TrechoDeEixo"]
@@ -267,6 +279,7 @@ export type Acao =
   | { acao: "opcao"; no: string; chave: string; texto: string }
   | { acao: "formula"; no: string; texto?: string; dimensoes?: Record<string, string>; saida?: string }
   | { acao: "eixo"; no: string; trechos?: TrechoDeEixo[]; elementos?: ElementoDeEixo[] }
+  | { acao: "casos"; casos: components["schemas"]["AlteracaoDeCasos"] }
 
 /** O conteúdo de um documento do tipo `formula` salvo pelo Studio. */
 export interface ConteudoDeFormula {

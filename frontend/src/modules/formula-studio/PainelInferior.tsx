@@ -13,11 +13,12 @@ import { useMensagens } from "@/stores/mensagens"
 import type { BlocoDeResposta, Resultado } from "@/types/montador"
 
 import { useDocumentoAtivo } from "./contexto"
+import { EditorDeCasos } from "./EditorDeCasos"
 import { TabelasDoEixo } from "./EditorDeEixo"
 import { ateOInicio } from "./lib/grafo"
 
 const ABAS = ["Condições", "Resposta", "Passo a passo", "De onde veio", "Hipóteses", "Mensagens"] as const
-type Aba = (typeof ABAS)[number] | "Eixos"
+type Aba = (typeof ABAS)[number] | "Eixos" | "Casos de carga"
 
 function copiar(texto: string) {
   void navigator.clipboard?.writeText(texto).then(
@@ -33,13 +34,16 @@ export function PainelInferiorDoMontador() {
   const mensagens = useMensagens((s) => s.historico)
   const avisos = (resultado?.avisos.length ?? 0) + (resultado?.resposta?.alertas.length ?? 0)
   const eixos = Object.entries(resultado?.editores_de_eixo ?? {})
-  const abas: readonly Aba[] = eixos.length ? [...ABAS, "Eixos"] : ABAS
-  const visivel = aba === "Eixos" && !eixos.length ? "Condições" : aba
+  const casos = resultado?.editor_de_casos
+  const abas: Aba[] = [...ABAS]
+  if (casos) abas.push("Casos de carga")
+  if (eixos.length) abas.push("Eixos")
+  const visivel = abas.includes(aba) ? aba : "Condições"
   const executar = useFormulas((s) => s.executar)
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-panel">
-      <div className="flex h-8 shrink-0 items-center gap-0.5 border-b border-line px-1.5" role="tablist">
+      <div className="flex h-8 shrink-0 items-center gap-0.5 overflow-x-auto border-b border-line px-1.5 whitespace-nowrap" role="tablist">
         {abas.map((nome) => (
           <button
             key={nome}
@@ -60,6 +64,23 @@ export function PainelInferiorDoMontador() {
         ))}
       </div>
       <div className="min-h-0 flex-1 overflow-auto">
+        {documento && doc && casos && (
+          <div hidden={visivel !== "Casos de carga"}>
+            <EditorDeCasos
+              key={JSON.stringify([
+                documento.documentoId, casos.ligado, casos.base, casos.letras, casos.lista,
+                casos.opcoes.map((o) => [o.chave, o.unidade]),
+              ])}
+              dados={casos}
+              avisos={resultado.avisos_dos_casos}
+              ocupado={doc.calculando || doc.gravando}
+              erroDoPedido={doc.erro}
+              aplicar={async (acao) =>
+                (await executar(documento.documentoId, [acao]))?.resultado.editor_de_casos
+              }
+            />
+          </div>
+        )}
         {documento && doc && eixos.length > 0 && (
           <div hidden={visivel !== "Eixos"}>
             {eixos.map(([no, dados]) => (
@@ -78,7 +99,7 @@ export function PainelInferiorDoMontador() {
           <Vazio titulo="Nenhuma montagem aberta" />
         ) : !resultado ? (
           <Vazio titulo={doc.erro ? "Sem resposta" : "Fazendo a conta…"}>{doc.erro}</Vazio>
-        ) : visivel === "Eixos" ? null : visivel === "Condições" ? (
+        ) : visivel === "Eixos" || visivel === "Casos de carga" ? null : visivel === "Condições" ? (
           <Condicoes resultado={resultado} documentoId={documento.documentoId} />
         ) : aba === "Resposta" ? (
           <RespostaPrincipal resultado={resultado} documentoId={documento.documentoId} />

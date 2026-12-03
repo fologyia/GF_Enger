@@ -392,12 +392,100 @@ def _editor_de_eixo(mu: Any, commit: str) -> None:
     print(f"Referências do editor de eixo: {destino}")
 
 
+def _casos_de_carga(mu: Any, commit: str) -> None:
+    from core import montador as mt
+    from core import montador_casos as mcs
+    from core import montador_grandezas as g
+    from core import montador_registro as rg
+    from core.montador_modelos import PARTE_SOLIDOS as p
+
+    original = mu.st
+    gravador = Gravador()
+    gravador.column_config = original.column_config
+    gravador.columns = lambda *args, **kwargs: (gravador, gravador)
+    mu.st = gravador
+    modelo = "Fórmula própria"
+    try:
+        estado = gravador.session_state
+        mu._aplicar(p, p.por_nome[modelo])
+        u = g.Unidades(p.sistema, tuple(s.padrao for s in p.sistema.seletores))
+        base = mt.montar(mt.grafo_de_dados(estado[p.k("grafo")]))
+        mu._acompanhar_os_blocos(p, base)
+        mu._sincronizar_valores(p, base)
+        alvo = mu._alvo(p, base)
+        valores = estado[p.k("valores")]
+        opcoes = {i.chave: i for i in base.grandezas if i.chave != alvo}
+        padrao = [k for k, i in opcoes.items() if i.dimensao in mu._DIMENSOES_DE_CARGA]
+        base_valores = {k: v for k, v in valores.items() if v is not None and k in opcoes}
+
+        def ligar(ligado: bool) -> None:
+            estado[p.k("casos_ligado")] = ligado
+            mu._ao_ligar_casos(p, padrao, base_valores)
+
+        referencias = []
+
+        def fotografar(pedido: dict[str, Any]) -> None:
+            casos = estado[p.k("casos")]
+            nome, outros = mcs.para_a_conta(casos)
+            conta, avisos = mt.com_casos(base, valores, alvo, nome, outros) if outros else (base, ())
+            resposta = mt.isolar(conta, alvo, valores)
+            mu._casos_de_carga(p, base, alvo, resposta, u, avisos)
+            chamadas = gravador.tirar()
+            referencias.append({
+                "pedido": pedido,
+                "casos": _json(casos),
+                "tabela": next((c["args"][0] for c in chamadas if c["tipo"] == "data_editor"), []),
+                "resumo": next((c["args"][0] for c in chamadas if c["tipo"] == "dataframe"), []),
+                "resposta": rg.texto_da_resposta(resposta, u),
+            })
+
+        ligar(True)
+        fotografar({"ligado": True})
+
+        estado[p.k("casos_base")] = "Regime"
+        mu._ao_mudar_nome_do_caso_base(p)
+        letras = ["M_x", "n"]
+        estado[p.k("casos_letras")] = letras
+        mu._ao_escolher_letras_dos_casos(p)
+        colunas = []
+        for k in letras:
+            i = opcoes[k]
+            rotulo, fator = u.par(i.dimensao)
+            colunas.append((f"{i.texto} ({rotulo})" if rotulo else i.texto, k, fator))
+        mudancas = [
+            {"nome": "Partida", "valores": {"M_x": 1.0}},
+            {"nome": "Vazio", "valores": {}},
+        ]
+        estado["teste"] = {
+            "deleted_rows": [0],
+            "added_rows": [
+                {"Caso": item["nome"], **{rotulo: item["valores"].get(k) for rotulo, k, _ in colunas}}
+                for item in mudancas
+            ],
+        }
+        mu._ao_editar_casos(p, "teste", colunas)
+        fotografar({"base": "Regime", "letras": letras, "lista": mudancas})
+        ligar(False)
+        fotografar({"ligado": False})
+        ligar(True)
+        fotografar({"ligado": True})
+    finally:
+        mu.st = original
+    destino = DESTINO.parent / "casos_de_carga.json"
+    destino.write_text(
+        json.dumps({"commit": commit, "modelo": modelo, "etapas": referencias}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(f"Referências dos casos de carga: {destino}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
     parser.add_argument("--modelo", action="append", default=[], help="só estes modelos")
     parser.add_argument("--editor-formula", action="store_true", help="só as edições de fórmula")
     parser.add_argument("--editor-eixo", action="store_true", help="só as edições do eixo")
+    parser.add_argument("--casos-de-carga", action="store_true", help="só a edição de casos")
     args = parser.parse_args(argv)
     origem = args.origem.resolve()
 
@@ -427,6 +515,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.editor_eixo:
         _editor_de_eixo(mu, commit)
+        return 0
+    if args.casos_de_carga:
+        _casos_de_carga(mu, commit)
         return 0
     DESTINO.mkdir(parents=True, exist_ok=True)
     EXEMPLOS.mkdir(parents=True, exist_ok=True)

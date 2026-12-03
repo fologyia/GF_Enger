@@ -253,13 +253,14 @@ export interface components {
          *     * ``opcao``: uma escolha de um bloco, como o material (``no``, ``chave``, ``texto``).
          *     * ``formula``: edita o bloco indicado por ``no`` (``texto``, ``dimensoes`` ou ``saida``).
          *     * ``eixo``: substitui as tabelas informadas para o bloco ``no``, na unidade da tela.
+         *     * ``casos``: ajusta os casos de carga, com os valores da tabela na unidade da tela.
          */
         Acao: {
             /**
              * Acao
              * @enum {string}
              */
-            acao: "modelo" | "limpar" | "grafo" | "valor" | "alvo" | "adotado" | "unidades" | "opcao" | "formula" | "eixo";
+            acao: "modelo" | "limpar" | "grafo" | "valor" | "alvo" | "adotado" | "unidades" | "opcao" | "formula" | "eixo" | "casos";
             /** Nome */
             nome?: string | null;
             /** Grafo */
@@ -306,6 +307,18 @@ export interface components {
             trechos?: components["schemas"]["TrechoDeEixo"][] | null;
             /** Elementos */
             elementos?: components["schemas"]["ElementoDeEixo"][] | null;
+            casos?: components["schemas"]["AlteracaoDeCasos"] | null;
+        };
+        /** AlteracaoDeCasos */
+        AlteracaoDeCasos: {
+            /** Ligado */
+            ligado?: boolean | null;
+            /** Base */
+            base?: string | null;
+            /** Letras */
+            letras?: string[] | null;
+            /** Lista */
+            lista?: components["schemas"]["LinhaDeCaso"][] | null;
         };
         /** Avaliacao */
         Avaliacao: {
@@ -420,6 +433,18 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** LinhaDeCaso */
+        LinhaDeCaso: {
+            /**
+             * Nome
+             * @default
+             */
+            nome: string;
+            /** Valores */
+            valores?: {
+                [key: string]: number;
+            };
         };
         /** Motor */
         Motor: {

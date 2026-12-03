@@ -163,6 +163,13 @@ def _aplicar_acao(p: Parte, estado: dict[str, Any], acao: Mapping[str, Any]) -> 
             eixo.editar(estado, sessao.unidades_do_estado(p, estado), acao)
         except ValueError as erro:
             raise ErroDoMontador(str(erro)) from erro
+    elif tipo == "casos":
+        if p.dominio != mb.SOLIDOS or not acao.get("casos"):
+            raise ErroDoMontador("Informe as alterações dos casos de carga da montagem.")
+        try:
+            sessao.editar_casos(p, estado, acao["casos"])
+        except ValueError as erro:
+            raise ErroDoMontador(str(erro)) from erro
     elif tipo == "grafo":
         grafo = acao.get("grafo")
         if not isinstance(grafo, Mapping):

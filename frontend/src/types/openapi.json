@@ -712,7 +712,8 @@
               "unidades",
               "opcao",
               "formula",
-              "eixo"
+              "eixo",
+              "casos"
             ],
             "title": "Acao"
           },
@@ -887,6 +888,16 @@
               }
             ],
             "title": "Elementos"
+          },
+          "casos": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AlteracaoDeCasos"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -894,7 +905,65 @@
           "acao"
         ],
         "title": "Acao",
-        "description": "Uma mudança aplicada antes da conta, como os callbacks da tela original.\n\n* ``modelo``: abre um modelo pronto (``nome``);\n* ``limpar``: prancheta vazia;\n* ``grafo``: o desenho mudou (``grafo``, ``so_posicao``, ``colados``);\n* ``valor``: número digitado num campo (``chave``, ``valor`` e ``unidade`` da tela);\n* ``alvo``: a letra pedida (``chave``);\n* ``adotado``: o valor adotado (``valor``, na unidade da tela);\n* ``unidades``: as unidades da tela (``escolhas``: dimensão → unidade);\n* ``opcao``: uma escolha de um bloco, como o material (``no``, ``chave``, ``texto``).\n* ``formula``: edita o bloco indicado por ``no`` (``texto``, ``dimensoes`` ou ``saida``).\n* ``eixo``: substitui as tabelas informadas para o bloco ``no``, na unidade da tela."
+        "description": "Uma mudança aplicada antes da conta, como os callbacks da tela original.\n\n* ``modelo``: abre um modelo pronto (``nome``);\n* ``limpar``: prancheta vazia;\n* ``grafo``: o desenho mudou (``grafo``, ``so_posicao``, ``colados``);\n* ``valor``: número digitado num campo (``chave``, ``valor`` e ``unidade`` da tela);\n* ``alvo``: a letra pedida (``chave``);\n* ``adotado``: o valor adotado (``valor``, na unidade da tela);\n* ``unidades``: as unidades da tela (``escolhas``: dimensão → unidade);\n* ``opcao``: uma escolha de um bloco, como o material (``no``, ``chave``, ``texto``).\n* ``formula``: edita o bloco indicado por ``no`` (``texto``, ``dimensoes`` ou ``saida``).\n* ``eixo``: substitui as tabelas informadas para o bloco ``no``, na unidade da tela.\n* ``casos``: ajusta os casos de carga, com os valores da tabela na unidade da tela."
+      },
+      "AlteracaoDeCasos": {
+        "properties": {
+          "ligado": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ligado"
+          },
+          "base": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base"
+          },
+          "letras": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Letras"
+          },
+          "lista": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/LinhaDeCaso"
+                },
+                "type": "array",
+                "maxItems": 12
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lista"
+          }
+        },
+        "type": "object",
+        "title": "AlteracaoDeCasos"
       },
       "Avaliacao": {
         "properties": {
@@ -1156,6 +1225,25 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "LinhaDeCaso": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Nome",
+            "default": ""
+          },
+          "valores": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Valores"
+          }
+        },
+        "type": "object",
+        "title": "LinhaDeCaso"
       },
       "Motor": {
         "properties": {

@@ -1,0 +1,207 @@
+{
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+  "modelo": "Fórmula própria",
+  "etapas": [
+    {
+      "pedido": {
+        "ligado": true
+      },
+      "casos": {
+        "ligado": true,
+        "base": "Caso 1",
+        "letras": [
+          "M_x"
+        ],
+        "lista": [
+          {
+            "nome": "Caso 2",
+            "valores": {
+              "M_x": 500000.0
+            }
+          }
+        ]
+      },
+      "tabela": [
+        {
+          "Caso": "Caso 2",
+          "M_x (kN·m)": 0.5
+        }
+      ],
+      "resumo": [
+        {
+          "Caso": "Caso 1",
+          "Pede": "d ≥ 34,41 mm",
+          "Quem manda no caso": "Fórmula 32*M_x/(pi*d^3) <= S_y/n",
+          "Manda": ""
+        },
+        {
+          "Caso": "Caso 2",
+          "Pede": "d ≥ 34,41 mm",
+          "Quem manda no caso": "Fórmula 32*M_x/(pi*d^3) <= S_y/n",
+          "Manda": "●"
+        }
+      ],
+      "resposta": "d ≥ 34,41 mm"
+    },
+    {
+      "pedido": {
+        "base": "Regime",
+        "letras": [
+          "M_x",
+          "n"
+        ],
+        "lista": [
+          {
+            "nome": "Partida",
+            "valores": {
+              "M_x": 1.0
+            }
+          },
+          {
+            "nome": "Vazio",
+            "valores": {}
+          }
+        ]
+      },
+      "casos": {
+        "ligado": true,
+        "base": "Regime",
+        "letras": [
+          "M_x",
+          "n"
+        ],
+        "lista": [
+          {
+            "nome": "Partida",
+            "valores": {
+              "M_x": 1000000.0
+            }
+          },
+          {
+            "nome": "Vazio",
+            "valores": {}
+          }
+        ]
+      },
+      "tabela": [
+        {
+          "Caso": "Partida",
+          "M_x (kN·m)": 1.0,
+          "n": null
+        },
+        {
+          "Caso": "Vazio",
+          "M_x (kN·m)": null,
+          "n": null
+        }
+      ],
+      "resumo": [
+        {
+          "Caso": "Regime",
+          "Pede": "d ≥ 34,41 mm",
+          "Quem manda no caso": "Fórmula 32*M_x/(pi*d^3) <= S_y/n",
+          "Manda": ""
+        },
+        {
+          "Caso": "Partida",
+          "Pede": "d ≥ 43,35 mm",
+          "Quem manda no caso": "Fórmula 32*M_x/(pi*d^3) <= S_y/n",
+          "Manda": "●"
+        },
+        {
+          "Caso": "Vazio",
+          "Pede": "d ≥ 34,41 mm",
+          "Quem manda no caso": "Fórmula 32*M_x/(pi*d^3) <= S_y/n",
+          "Manda": ""
+        }
+      ],
+      "resposta": "d ≥ 43,35 mm"
+    },
+    {
+      "pedido": {
+        "ligado": false
+      },
+      "casos": {
+        "ligado": false,
+        "base": "Regime",
+        "letras": [
+          "M_x",
+          "n"
+        ],
+        "lista": [
+          {
+            "nome": "Partida",
+            "valores": {
+              "M_x": 1000000.0
+            }
+          },
+          {
+            "nome": "Vazio",
+            "valores": {}
+          }
+        ]
+      },
+      "tabela": [],
+      "resumo": [],
+      "resposta": "d ≥ 34,41 mm"
+    },
+    {
+      "pedido": {
+        "ligado": true
+      },
+      "casos": {
+        "ligado": true,
+        "base": "Regime",
+        "letras": [
+          "M_x",
+          "n"
+        ],
+        "lista": [
+          {
+            "nome": "Partida",
+            "valores": {
+              "M_x": 1000000.0
+            }
+          },
+          {
+            "nome": "Vazio",
+            "valores": {}
+          }
+        ]
+      },
+      "tabela": [
+        {
+          "Caso": "Partida",
+          "M_x (kN·m)": 1.0,
+          "n": null
+        },
+        {
+          "Caso": "Vazio",
+          "M_x (kN·m)": null,
+          "n": null
+        }
+      ],
+      "resumo": [
+        {
+          "Caso": "Regime",
+          "Pede": "d ≥ 34,41 mm",
+          "Quem manda no caso": "Fórmula 32*M_x/(pi*d^3) <= S_y/n",
+          "Manda": ""
+        },
+        {
+          "Caso": "Partida",
+          "Pede": "d ≥ 43,35 mm",
+          "Quem manda no caso": "Fórmula 32*M_x/(pi*d^3) <= S_y/n",
+          "Manda": "●"
+        },
+        {
+          "Caso": "Vazio",
+          "Pede": "d ≥ 34,41 mm",
+          "Quem manda no caso": "Fórmula 32*M_x/(pi*d^3) <= S_y/n",
+          "Manda": ""
+        }
+      ],
+      "resposta": "d ≥ 43,35 mm"
+    }
+  ]
+}

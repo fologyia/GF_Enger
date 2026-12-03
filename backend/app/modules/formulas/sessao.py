@@ -131,9 +131,103 @@ def campos_da_montagem(estado: dict[str, Any]) -> None:
     estado["campos"] = {item.chave: item.dimensao for item in base.grandezas}
 
 
+def _letras_dos_casos(base: mt.Montagem, pedida: str | None) -> dict[str, Grandeza]:
+    return {i.chave: i for i in base.grandezas if i.chave != pedida}
+
+
+def editar_casos(p: Parte, estado: dict[str, Any], mudancas: Mapping[str, Any]) -> None:
+    """Aplica os callbacks de _casos_de_carga, com valores de tabela na unidade da tela."""
+    for chave in ("valores", "origens", "padroes"):
+        estado.setdefault(chave, {})
+    base = mt.montar(mt.grafo_de_dados(estado["grafo"]))
+    acompanhar_os_blocos(estado, base)
+    sincronizar_valores(estado, base)
+    opcoes = _letras_dos_casos(base, alvo(estado, base))
+    casos = mcs.normalizar(estado.get("casos")) or mcs.vazio()
+    casos.update({k: mudancas[k] for k in ("ligado", "base", "letras") if k in mudancas})
+    if "letras" in mudancas and not set(mudancas["letras"]) <= opcoes.keys():
+        raise ValueError("Escolha letras da montagem, sem incluir a letra pedida.")
+    if "lista" in mudancas:
+        u = unidades_do_estado(p, estado)
+        fatores = {k: u.fator(opcoes[k].dimensao) for k in casos["letras"] if k in opcoes}
+        lista = []
+        for i, item in enumerate(mudancas["lista"], 2):
+            valores = {k: v * fatores[k] for k, v in item["valores"].items() if k in fatores}
+            if any(not math.isfinite(v) for v in valores.values()):
+                raise ValueError("Um valor da tabela está fora da faixa que pode ser guardada.")
+            lista.append({"nome": item["nome"].strip() or f"Caso {i}", "valores": valores})
+        casos["lista"] = lista
+    elif mudancas.get("ligado") and not casos["lista"]:
+        casos["letras"] = casos["letras"] or [
+            k for k, item in opcoes.items() if item.dimensao in DIMENSOES_DE_CARGA
+        ]
+        casos["lista"] = [{
+            "nome": "Caso 2",
+            "valores": {
+                k: v for k, v in estado["valores"].items()
+                if k in casos["letras"] and k in opcoes and v is not None
+            },
+        }]
+    estado["casos"] = mcs.normalizar(casos)
+
+
 def unidades_do_estado(p: Parte, estado: Mapping[str, Any]) -> Unidades:
     """Como ``tela_do_montador`` (linha 4096) monta as unidades da tela."""
     return Unidades(p.sistema, tuple(estado["unidades"]))
+
+
+def _editor_de_casos(
+    estado: Mapping[str, Any],
+    base: mt.Montagem,
+    pedida: str | None,
+    resposta: mt.Resposta | None,
+    u: Unidades,
+) -> dict[str, Any]:
+    casos = mcs.normalizar(estado.get("casos")) or mcs.vazio()
+    opcoes = _letras_dos_casos(base, pedida)
+    fatores = {k: u.fator(i.dimensao) for k, i in opcoes.items()}
+    valores = estado["valores"]
+    resumo = []
+    if resposta is not None and resposta.valor is not None:
+        quem = resposta.manda.condicao.caso if resposta.manda else ""
+        for nome, item in mcs.resposta_de_cada_caso(resposta):
+            resumo.append({
+                "Caso": nome,
+                "Pede": (
+                    f"{resposta.alvo.texto} {sinal(item.lado)} "
+                    f"{com_unidade(item.valor, resposta.alvo, u)}"
+                    if item is not None and item.valor is not None else "—"
+                ),
+                "Quem manda no caso": (
+                    item.condicao.nome.removeprefix(f"{nome}: ") if item is not None else "—"
+                ),
+                "Manda": "●" if nome == quem else "",
+            })
+    return {
+        "ligado": casos["ligado"],
+        "base": casos["base"],
+        "letras": [k for k in casos["letras"] if k in opcoes],
+        "lista": [
+            {
+                "nome": item["nome"],
+                "valores": {k: v / fatores[k] for k, v in item["valores"].items() if k in fatores},
+            }
+            for item in casos["lista"]
+        ],
+        "opcoes": [
+            {
+                "chave": k,
+                "texto": i.texto,
+                "nome": i.nome,
+                "unidade": u.rotulo(i.dimensao),
+                "valor_base": valores[k] / fatores[k] if valores.get(k) is not None else None,
+            }
+            for k, i in opcoes.items()
+        ],
+        "resumo": resumo,
+        "limite": mcs.MAXIMO_DE_CASOS,
+        "tamanho_do_nome": mcs.TAMANHO_DO_NOME,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -1069,6 +1163,8 @@ def avaliar(
     }
     if incluir_editores:
         resultado["editores_de_eixo"] = eixo.editores(grafo, base, resposta, u, estado["valores"])
+        if p.dominio == mb.SOLIDOS:
+            resultado["editor_de_casos"] = _editor_de_casos(estado, base, alvo_, resposta, u)
     if resposta is not None:
         resultado["resposta"] = {
             "texto": rg.texto_da_resposta(resposta, u) if resposta.valor is not None else "",
