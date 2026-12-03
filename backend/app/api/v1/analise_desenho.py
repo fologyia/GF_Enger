@@ -1,0 +1,84 @@
+"""Fundos e marcas de Análise sobre desenho."""
+
+import binascii
+from collections.abc import Callable
+from typing import Annotated, Any
+
+from fastapi import APIRouter, File, HTTPException, Query, Response, UploadFile
+from fastapi.concurrency import run_in_threadpool
+from pydantic import BaseModel, FiniteFloat
+
+from app.config import settings
+from app.modules import analise_desenho as analise
+from app.schemas import analise_desenho as s
+from core.analise_desenho import ErroDeDesenho
+
+router = APIRouter(prefix="/drawing-analysis", tags=["análise sobre desenho"])
+
+
+class PrintColado(BaseModel):
+    imagem: str
+
+
+class FundoDeEsboco(BaseModel):
+    nome: str
+    letras: dict[str, FiniteFloat] = {}
+
+
+def _executar[T](funcao: Callable[..., T], *args: Any) -> T:
+    try:
+        return funcao(*args)
+    except ErroDeDesenho as erro:
+        raise HTTPException(422, str(erro)) from erro
+
+
+@router.get("/sources", response_model=s.FontesDeAnalise)
+def fontes() -> s.FontesDeAnalise:
+    return analise.fontes()
+
+
+@router.post("/background/import", response_model=s.FundoImportado)
+async def abrir_fundo(
+    arquivo: Annotated[UploadFile, File()], pagina: Annotated[int, Query(ge=1)] = 1,
+) -> s.FundoImportado:
+    maximo = settings.obter().max_upload
+    conteudo = await arquivo.read(maximo + 1)
+    if len(conteudo) > maximo:
+        raise HTTPException(413, "Arquivo grande demais.")
+    return await run_in_threadpool(_executar, analise.importar, arquivo.filename or "desenho", conteudo, pagina)
+
+
+@router.post("/background/paste", response_model=s.FundoImportado)
+def colar_fundo(pedido: PrintColado) -> s.FundoImportado:
+    if len(pedido.imagem) > 4 * ((settings.obter().max_upload + 2) // 3) + 64:
+        raise HTTPException(413, "Imagem grande demais.")
+    try:
+        return _executar(analise.colar, pedido.imagem)
+    except binascii.Error as erro:
+        raise HTTPException(422, "O conteúdo colado não é uma imagem válida.") from erro
+
+
+@router.post("/background/sketch", response_model=s.FundoImportado)
+def fundo_de_esboco(pedido: FundoDeEsboco) -> s.FundoImportado:
+    return _executar(analise.esboco, pedido.nome, pedido.letras)
+
+
+@router.post("/evaluate", response_model=list[s.MarcaAnalisada])
+def calcular(pedido: s.PedidoDeAnalise) -> list[s.MarcaAnalisada]:
+    return _executar(analise.analisar, pedido)
+
+
+@router.post("/sketch/limit", response_model=s.LimiteDoEsboco)
+def limite_do_esboco(pedido: s.PedidoDeLimiteDoEsboco) -> s.LimiteDoEsboco:
+    return _executar(analise.limite, pedido)
+
+
+@router.post("/report", response_class=Response)
+def relatorio(pedido: s.PedidoDeAnalise) -> Response:
+    if not pedido.marcas:
+        raise HTTPException(422, "Acrescente uma marca antes de baixar o relatório.")
+    return Response(
+        _executar(analise.relatorio, pedido),
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers={"Content-Disposition": 'attachment; filename="analise-sobre-desenho.docx"'},
+    )

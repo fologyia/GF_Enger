@@ -1063,6 +1063,283 @@
           }
         }
       }
+    },
+    "/api/v1/drawing-analysis/sources": {
+      "get": {
+        "tags": [
+          "análise sobre desenho"
+        ],
+        "summary": "Fontes",
+        "operationId": "fontes_api_v1_drawing_analysis_sources_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FontesDeAnalise"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/drawing-analysis/background/import": {
+      "post": {
+        "tags": [
+          "análise sobre desenho"
+        ],
+        "summary": "Abrir Fundo",
+        "operationId": "abrir_fundo_api_v1_drawing_analysis_background_import_post",
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Pagina"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_abrir_fundo_api_v1_drawing_analysis_background_import_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundoImportado"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/drawing-analysis/background/paste": {
+      "post": {
+        "tags": [
+          "análise sobre desenho"
+        ],
+        "summary": "Colar Fundo",
+        "operationId": "colar_fundo_api_v1_drawing_analysis_background_paste_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrintColado"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundoImportado"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/drawing-analysis/background/sketch": {
+      "post": {
+        "tags": [
+          "análise sobre desenho"
+        ],
+        "summary": "Fundo De Esboco",
+        "operationId": "fundo_de_esboco_api_v1_drawing_analysis_background_sketch_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundoDeEsboco"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundoImportado"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/drawing-analysis/evaluate": {
+      "post": {
+        "tags": [
+          "análise sobre desenho"
+        ],
+        "summary": "Calcular",
+        "operationId": "calcular_api_v1_drawing_analysis_evaluate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeAnalise"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MarcaAnalisada"
+                  },
+                  "type": "array",
+                  "title": "Response Calcular Api V1 Drawing Analysis Evaluate Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/drawing-analysis/sketch/limit": {
+      "post": {
+        "tags": [
+          "análise sobre desenho"
+        ],
+        "summary": "Limite Do Esboco",
+        "operationId": "limite_do_esboco_api_v1_drawing_analysis_sketch_limit_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeLimiteDoEsboco"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimiteDoEsboco"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/drawing-analysis/report": {
+      "post": {
+        "tags": [
+          "análise sobre desenho"
+        ],
+        "summary": "Relatorio",
+        "operationId": "relatorio_api_v1_drawing_analysis_report_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeAnalise"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1422,6 +1699,32 @@
         "type": "object",
         "title": "AlteracaoDeCasos"
       },
+      "ArcoDeFundo": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "const": "arco",
+            "title": "Tipo"
+          },
+          "c": {
+            "$ref": "#/components/schemas/Ponto"
+          },
+          "a": {
+            "$ref": "#/components/schemas/Ponto"
+          },
+          "b": {
+            "$ref": "#/components/schemas/Ponto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "c",
+          "a",
+          "b"
+        ],
+        "title": "ArcoDeFundo"
+      },
       "Avaliacao": {
         "properties": {
           "estado": {
@@ -1461,6 +1764,20 @@
           "milissegundos"
         ],
         "title": "Avaliacao"
+      },
+      "Body_abrir_fundo_api_v1_drawing_analysis_background_import_post": {
+        "properties": {
+          "arquivo": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Arquivo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "arquivo"
+        ],
+        "title": "Body_abrir_fundo_api_v1_drawing_analysis_background_import_post"
       },
       "Body_importar_api_v1_formulas_import_post": {
         "properties": {
@@ -1542,6 +1859,72 @@
         ],
         "title": "BuscaEmAndamento"
       },
+      "CampoDaMarca": {
+        "properties": {
+          "chave": {
+            "type": "string",
+            "title": "Chave"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor"
+          },
+          "fator": {
+            "type": "number",
+            "title": "Fator"
+          },
+          "deslocamento": {
+            "type": "number",
+            "title": "Deslocamento"
+          },
+          "medivel": {
+            "type": "boolean",
+            "title": "Medivel"
+          },
+          "ligada": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ligada"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chave",
+          "texto",
+          "nome",
+          "unidade",
+          "valor",
+          "fator",
+          "deslocamento",
+          "medivel"
+        ],
+        "title": "CampoDaMarca"
+      },
       "CandidatoDaGrade": {
         "properties": {
           "valores": {
@@ -1586,6 +1969,29 @@
           "manda"
         ],
         "title": "CandidatoDaGrade"
+      },
+      "CirculoDeFundo": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "const": "circulo",
+            "title": "Tipo"
+          },
+          "c": {
+            "$ref": "#/components/schemas/Ponto"
+          },
+          "r": {
+            "type": "number",
+            "title": "R"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "c",
+          "r"
+        ],
+        "title": "CirculoDeFundo"
       },
       "Comparacao": {
         "properties": {
@@ -1931,6 +2337,35 @@
         ],
         "title": "FonteDeCatalogo"
       },
+      "FontesDeAnalise": {
+        "properties": {
+          "analises": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Analises"
+          },
+          "esbocos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Esbocos"
+          },
+          "nota": {
+            "type": "string",
+            "title": "Nota"
+          }
+        },
+        "type": "object",
+        "required": [
+          "analises",
+          "esbocos",
+          "nota"
+        ],
+        "title": "FontesDeAnalise"
+      },
       "FotoDeMontagem": {
         "properties": {
           "grafo": {
@@ -1993,6 +2428,145 @@
           "valores"
         ],
         "title": "FotoDeMontagem"
+      },
+      "Fundo": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "imagem",
+              "dxf",
+              "esboco"
+            ],
+            "title": "Tipo"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "imagem": {
+            "type": "string",
+            "pattern": "^(?:|data:image/(?:png|jpeg);base64,[A-Za-z0-9+/=]+)$",
+            "title": "Imagem",
+            "default": ""
+          },
+          "largura": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Largura",
+            "default": 0
+          },
+          "altura": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Altura",
+            "default": 0
+          },
+          "curvas": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/LinhaDeFundo"
+                },
+                {
+                  "$ref": "#/components/schemas/CirculoDeFundo"
+                },
+                {
+                  "$ref": "#/components/schemas/ArcoDeFundo"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "tipo",
+                "mapping": {
+                  "arco": "#/components/schemas/ArcoDeFundo",
+                  "circulo": "#/components/schemas/CirculoDeFundo",
+                  "linha": "#/components/schemas/LinhaDeFundo"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Curvas"
+          },
+          "secao": {
+            "type": "string",
+            "title": "Secao",
+            "default": ""
+          },
+          "medidas": {
+            "items": {
+              "$ref": "#/components/schemas/MedidaDoFundo"
+            },
+            "type": "array",
+            "title": "Medidas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "nome"
+        ],
+        "title": "Fundo"
+      },
+      "FundoDeEsboco": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "letras": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Letras",
+            "default": {}
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome"
+        ],
+        "title": "FundoDeEsboco"
+      },
+      "FundoImportado": {
+        "properties": {
+          "fundo": {
+            "$ref": "#/components/schemas/Fundo"
+          },
+          "escala": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escala"
+          },
+          "paginas": {
+            "type": "integer",
+            "title": "Paginas",
+            "default": 0
+          },
+          "pagina": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pagina"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fundo",
+          "escala"
+        ],
+        "title": "FundoImportado"
       },
       "GraficoDeExploracao": {
         "properties": {
@@ -2076,6 +2650,36 @@
         ],
         "title": "LetraDeBusca"
       },
+      "LimiteDoEsboco": {
+        "properties": {
+          "letra": {
+            "type": "string",
+            "title": "Letra"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "seguro": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seguro"
+          }
+        },
+        "type": "object",
+        "required": [
+          "letra",
+          "texto",
+          "seguro"
+        ],
+        "title": "LimiteDoEsboco"
+      },
       "LinhaDaComparacao": {
         "properties": {
           "rotulo": {
@@ -2104,6 +2708,34 @@
         ],
         "title": "LinhaDaComparacao"
       },
+      "LinhaDaMarca": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "solicitacao": {
+            "type": "number",
+            "title": "Solicitacao"
+          },
+          "limite": {
+            "type": "number",
+            "title": "Limite"
+          },
+          "uso": {
+            "type": "number",
+            "title": "Uso"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "solicitacao",
+          "limite",
+          "uso"
+        ],
+        "title": "LinhaDaMarca"
+      },
       "LinhaDeCaso": {
         "properties": {
           "nome": {
@@ -2122,6 +2754,28 @@
         },
         "type": "object",
         "title": "LinhaDeCaso"
+      },
+      "LinhaDeFundo": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "const": "linha",
+            "title": "Tipo"
+          },
+          "a": {
+            "$ref": "#/components/schemas/Ponto"
+          },
+          "b": {
+            "$ref": "#/components/schemas/Ponto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "a",
+          "b"
+        ],
+        "title": "LinhaDeFundo"
       },
       "LinhaDoCatalogo": {
         "properties": {
@@ -2218,6 +2872,127 @@
         ],
         "title": "MapaDaBusca"
       },
+      "Marca": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Id"
+          },
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "title": "Y"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome",
+            "default": ""
+          },
+          "analise": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analise"
+          },
+          "valores": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Valores"
+          },
+          "alvo": {
+            "type": "string",
+            "title": "Alvo",
+            "default": ""
+          },
+          "conferir": {
+            "type": "boolean",
+            "title": "Conferir",
+            "default": false
+          },
+          "nota": {
+            "type": "string",
+            "title": "Nota",
+            "default": ""
+          },
+          "ligacoes": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Ligacoes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "x",
+          "y"
+        ],
+        "title": "Marca"
+      },
+      "MarcaAnalisada": {
+        "properties": {
+          "marca": {
+            "$ref": "#/components/schemas/Marca"
+          },
+          "resultado": {
+            "$ref": "#/components/schemas/ResultadoDaMarca"
+          },
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          },
+          "campos": {
+            "items": {
+              "$ref": "#/components/schemas/CampoDaMarca"
+            },
+            "type": "array",
+            "title": "Campos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "marca",
+          "resultado",
+          "rotulo",
+          "campos"
+        ],
+        "title": "MarcaAnalisada"
+      },
+      "MedidaDoFundo": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "valor": {
+            "type": "number",
+            "title": "Valor"
+          },
+          "letra": {
+            "type": "boolean",
+            "title": "Letra"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "valor",
+          "letra"
+        ],
+        "title": "MedidaDoFundo"
+      },
       "Motor": {
         "properties": {
           "repositorio": {
@@ -2294,6 +3069,41 @@
           "fontes"
         ],
         "title": "OpcoesDeBusca"
+      },
+      "PedidoDeAnalise": {
+        "properties": {
+          "fundo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fundo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "marcas": {
+            "items": {
+              "$ref": "#/components/schemas/Marca"
+            },
+            "type": "array",
+            "title": "Marcas"
+          },
+          "escala": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escala"
+          }
+        },
+        "type": "object",
+        "title": "PedidoDeAnalise"
       },
       "PedidoDeAvaliacao": {
         "properties": {
@@ -2540,6 +3350,35 @@
         ],
         "title": "PedidoDeLigacao"
       },
+      "PedidoDeLimiteDoEsboco": {
+        "properties": {
+          "marca": {
+            "$ref": "#/components/schemas/Marca"
+          },
+          "secao": {
+            "type": "string",
+            "title": "Secao"
+          },
+          "letras": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Letras"
+          },
+          "letra": {
+            "type": "string",
+            "title": "Letra"
+          }
+        },
+        "type": "object",
+        "required": [
+          "marca",
+          "secao",
+          "letra"
+        ],
+        "title": "PedidoDeLimiteDoEsboco"
+      },
       "PedidoDeOpcoes": {
         "properties": {
           "parte": {
@@ -2625,6 +3464,27 @@
           "manda_depois"
         ],
         "title": "PesoNaResposta"
+      },
+      "Ponto": {
+        "items": {
+          "type": "number"
+        },
+        "type": "array",
+        "maxItems": 2,
+        "minItems": 2
+      },
+      "PrintColado": {
+        "properties": {
+          "imagem": {
+            "type": "string",
+            "title": "Imagem"
+          }
+        },
+        "type": "object",
+        "required": [
+          "imagem"
+        ],
+        "title": "PrintColado"
       },
       "Projeto": {
         "properties": {
@@ -2778,6 +3638,70 @@
           "estado_anterior"
         ],
         "title": "RestauracaoDoHistorico"
+      },
+      "ResultadoDaMarca": {
+        "properties": {
+          "situacao": {
+            "type": "string",
+            "title": "Situacao"
+          },
+          "resumo": {
+            "type": "string",
+            "title": "Resumo"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "uso": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uso"
+          },
+          "manda": {
+            "type": "string",
+            "title": "Manda"
+          },
+          "linhas": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaDaMarca"
+            },
+            "type": "array",
+            "title": "Linhas"
+          },
+          "alertas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Alertas"
+          },
+          "hipoteses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Hipoteses"
+          }
+        },
+        "type": "object",
+        "required": [
+          "situacao",
+          "resumo",
+          "texto",
+          "uso",
+          "manda",
+          "linhas",
+          "alertas",
+          "hipoteses"
+        ],
+        "title": "ResultadoDaMarca"
       },
       "ResultadoDeCatalogo": {
         "properties": {

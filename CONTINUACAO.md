@@ -169,7 +169,7 @@ Os cenários E2E da etapa 3 usam servidores próprios e banco temporário; execu
    - recusar uma ligação incompatível;
    - salvar, recarregar e ver o mesmo resultado;
    - abrir `fixtures/exemplos/eixo_estatica_e_fadiga.montagem.json`.
-4. **Montador, o que falta** (cada item comparado com o original em `components/montador_ui.py`):
+4. **Montador (E4)** (cada item comparado com o original em `components/montador_ui.py`):
    - fórmula própria (implementado): editor no inspetor, com validação por
      `montador_formula.ler`, atualização de `no.portas` e paridade com os callbacks originais.
      Para regerar a referência, rode `migration/gerar_referencias.py --origem <clone> --editor-formula`
@@ -204,11 +204,12 @@ Os cenários E2E da etapa 3 usam servidores próprios e banco temporário; execu
      Referências geradas por `migration/gerar_referencias.py --origem <clone> --historico`;
    - ligação automática ao clicar na biblioteca (implementado). Usa a ordem de `encaixarNaFila`
      do `blocos.js`. Referências geradas por `node migration/gerar_ligacoes_automaticas.mjs <clone>`.
-5. **Análise sobre desenho (E5).**
-   - Hospede `components/prancheta_analise/*.js` do original numa ponte React que emule o
-     `st.components.v2`: `data`, `setTriggerValue` e `parentElement`.
-   - API de fundos e marcas sobre `core/analise_desenho.py`, com documento no projeto.
-   - Antes, gere as referências do original, estendendo `gerar_referencias.py`.
+5. **Análise sobre desenho (E5, implementada).**
+   - A ponte React hospeda a prancheta original com `data`, `setTriggerValue` e `parentElement`.
+     A API usa `core/analise_desenho.py` para importar fundos, calcular marcas e gerar o Word.
+     A análise é salva como documento do projeto, com o fundo, a escala e as marcas.
+   - Para regerar as referências de análise, use `migration/gerar_referencias.py
+     --origem <clone> --analise-desenho` no ambiente original.
 6. **Desenhar seção (E6).**
    - Faça a ponte para `components/esboco/*.js`; o `solver.js` não muda, e a paridade fica no
      Vitest.

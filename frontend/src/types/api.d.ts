@@ -367,6 +367,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/drawing-analysis/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fontes */
+        get: operations["fontes_api_v1_drawing_analysis_sources_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drawing-analysis/background/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Abrir Fundo */
+        post: operations["abrir_fundo_api_v1_drawing_analysis_background_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drawing-analysis/background/paste": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Colar Fundo */
+        post: operations["colar_fundo_api_v1_drawing_analysis_background_paste_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drawing-analysis/background/sketch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Fundo De Esboco */
+        post: operations["fundo_de_esboco_api_v1_drawing_analysis_background_sketch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drawing-analysis/evaluate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calcular */
+        post: operations["calcular_api_v1_drawing_analysis_evaluate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drawing-analysis/sketch/limit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Limite Do Esboco */
+        post: operations["limite_do_esboco_api_v1_drawing_analysis_sketch_limit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drawing-analysis/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Relatorio */
+        post: operations["relatorio_api_v1_drawing_analysis_report_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -470,6 +589,17 @@ export interface components {
             /** Lista */
             lista?: components["schemas"]["LinhaDeCaso"][] | null;
         };
+        /** ArcoDeFundo */
+        ArcoDeFundo: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "arco";
+            c: components["schemas"]["Ponto"];
+            a: components["schemas"]["Ponto"];
+            b: components["schemas"]["Ponto"];
+        };
         /** Avaliacao */
         Avaliacao: {
             /** Estado */
@@ -485,6 +615,11 @@ export interface components {
             milissegundos: number;
             /** Assinatura Salva */
             assinatura_salva?: string | null;
+        };
+        /** Body_abrir_fundo_api_v1_drawing_analysis_background_import_post */
+        Body_abrir_fundo_api_v1_drawing_analysis_background_import_post: {
+            /** Arquivo */
+            arquivo: string;
         };
         /** Body_importar_api_v1_formulas_import_post */
         Body_importar_api_v1_formulas_import_post: {
@@ -507,6 +642,27 @@ export interface components {
             /** Erro */
             erro?: string | null;
         };
+        /** CampoDaMarca */
+        CampoDaMarca: {
+            /** Chave */
+            chave: string;
+            /** Texto */
+            texto: string;
+            /** Nome */
+            nome: string;
+            /** Unidade */
+            unidade: string;
+            /** Valor */
+            valor: number | null;
+            /** Fator */
+            fator: number;
+            /** Deslocamento */
+            deslocamento: number;
+            /** Medivel */
+            medivel: boolean;
+            /** Ligada */
+            ligada?: string | null;
+        };
         /** CandidatoDaGrade */
         CandidatoDaGrade: {
             /** Valores */
@@ -519,6 +675,17 @@ export interface components {
             area: number | null;
             /** Manda */
             manda: string;
+        };
+        /** CirculoDeFundo */
+        CirculoDeFundo: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "circulo";
+            c: components["schemas"]["Ponto"];
+            /** R */
+            r: number;
         };
         /** Comparacao */
         Comparacao: {
@@ -663,6 +830,15 @@ export interface components {
             /** Familias */
             familias: string[];
         };
+        /** FontesDeAnalise */
+        FontesDeAnalise: {
+            /** Analises */
+            analises: string[];
+            /** Esbocos */
+            esbocos: string[];
+            /** Nota */
+            nota: string;
+        };
         /** FotoDeMontagem */
         FotoDeMontagem: {
             /** Grafo */
@@ -681,6 +857,65 @@ export interface components {
             casos?: {
                 [key: string]: unknown;
             } | null;
+        };
+        /** Fundo */
+        Fundo: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "imagem" | "dxf" | "esboco";
+            /** Nome */
+            nome: string;
+            /**
+             * Imagem
+             * @default
+             */
+            imagem: string;
+            /**
+             * Largura
+             * @default 0
+             */
+            largura: number;
+            /**
+             * Altura
+             * @default 0
+             */
+            altura: number;
+            /** Curvas */
+            curvas?: (components["schemas"]["LinhaDeFundo"] | components["schemas"]["CirculoDeFundo"] | components["schemas"]["ArcoDeFundo"])[];
+            /**
+             * Secao
+             * @default
+             */
+            secao: string;
+            /** Medidas */
+            medidas?: components["schemas"]["MedidaDoFundo"][];
+        };
+        /** FundoDeEsboco */
+        FundoDeEsboco: {
+            /** Nome */
+            nome: string;
+            /**
+             * Letras
+             * @default {}
+             */
+            letras: {
+                [key: string]: number;
+            };
+        };
+        /** FundoImportado */
+        FundoImportado: {
+            fundo: components["schemas"]["Fundo"];
+            /** Escala */
+            escala: number | null;
+            /**
+             * Paginas
+             * @default 0
+             */
+            paginas: number;
+            /** Pagina */
+            pagina?: number | null;
         };
         /** GraficoDeExploracao */
         GraficoDeExploracao: {
@@ -713,6 +948,15 @@ export interface components {
             /** Unidade */
             unidade: string;
         };
+        /** LimiteDoEsboco */
+        LimiteDoEsboco: {
+            /** Letra */
+            letra: string;
+            /** Texto */
+            texto: string;
+            /** Seguro */
+            seguro: number | null;
+        };
         /** LinhaDaComparacao */
         LinhaDaComparacao: {
             /** Rotulo */
@@ -723,6 +967,17 @@ export interface components {
             b: string;
             /** Diferenca */
             diferenca: string;
+        };
+        /** LinhaDaMarca */
+        LinhaDaMarca: {
+            /** Nome */
+            nome: string;
+            /** Solicitacao */
+            solicitacao: number;
+            /** Limite */
+            limite: number;
+            /** Uso */
+            uso: number;
         };
         /** LinhaDeCaso */
         LinhaDeCaso: {
@@ -735,6 +990,16 @@ export interface components {
             valores?: {
                 [key: string]: number;
             };
+        };
+        /** LinhaDeFundo */
+        LinhaDeFundo: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "linha";
+            a: components["schemas"]["Ponto"];
+            b: components["schemas"]["Ponto"];
         };
         /** LinhaDoCatalogo */
         LinhaDoCatalogo: {
@@ -762,6 +1027,63 @@ export interface components {
             /** Terceira */
             terceira?: string | null;
         };
+        /** Marca */
+        Marca: {
+            /** Id */
+            id: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /**
+             * Nome
+             * @default
+             */
+            nome: string;
+            /** Analise */
+            analise?: string | null;
+            /** Valores */
+            valores?: {
+                [key: string]: number;
+            };
+            /**
+             * Alvo
+             * @default
+             */
+            alvo: string;
+            /**
+             * Conferir
+             * @default false
+             */
+            conferir: boolean;
+            /**
+             * Nota
+             * @default
+             */
+            nota: string;
+            /** Ligacoes */
+            ligacoes?: {
+                [key: string]: string;
+            };
+        };
+        /** MarcaAnalisada */
+        MarcaAnalisada: {
+            marca: components["schemas"]["Marca"];
+            resultado: components["schemas"]["ResultadoDaMarca"];
+            /** Rotulo */
+            rotulo: string;
+            /** Campos */
+            campos: components["schemas"]["CampoDaMarca"][];
+        };
+        /** MedidaDoFundo */
+        MedidaDoFundo: {
+            /** Nome */
+            nome: string;
+            /** Valor */
+            valor: number;
+            /** Letra */
+            letra: boolean;
+        };
         /** Motor */
         Motor: {
             /** Repositorio */
@@ -788,6 +1110,14 @@ export interface components {
              * @default 3
              */
             maximo_de_incognitas: number;
+        };
+        /** PedidoDeAnalise */
+        PedidoDeAnalise: {
+            fundo?: components["schemas"]["Fundo"] | null;
+            /** Marcas */
+            marcas?: components["schemas"]["Marca"][];
+            /** Escala */
+            escala?: number | null;
         };
         /** PedidoDeAvaliacao */
         PedidoDeAvaliacao: {
@@ -914,6 +1244,18 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** PedidoDeLimiteDoEsboco */
+        PedidoDeLimiteDoEsboco: {
+            marca: components["schemas"]["Marca"];
+            /** Secao */
+            secao: string;
+            /** Letras */
+            letras?: {
+                [key: string]: number;
+            };
+            /** Letra */
+            letra: string;
+        };
         /** PedidoDeOpcoes */
         PedidoDeOpcoes: {
             /**
@@ -942,6 +1284,12 @@ export interface components {
             desce: number | null;
             /** Manda Depois */
             manda_depois: string | null;
+        };
+        Ponto: number[];
+        /** PrintColado */
+        PrintColado: {
+            /** Imagem */
+            imagem: string;
         };
         /** Projeto */
         Projeto: {
@@ -1008,6 +1356,25 @@ export interface components {
             estado_anterior: {
                 [key: string]: unknown;
             };
+        };
+        /** ResultadoDaMarca */
+        ResultadoDaMarca: {
+            /** Situacao */
+            situacao: string;
+            /** Resumo */
+            resumo: string;
+            /** Texto */
+            texto: string;
+            /** Uso */
+            uso: number | null;
+            /** Manda */
+            manda: string;
+            /** Linhas */
+            linhas: components["schemas"]["LinhaDaMarca"][];
+            /** Alertas */
+            alertas: string[];
+            /** Hipoteses */
+            hipoteses: string[];
         };
         /** ResultadoDeCatalogo */
         ResultadoDeCatalogo: {
@@ -1924,6 +2291,224 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BuscaEmAndamento"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fontes_api_v1_drawing_analysis_sources_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FontesDeAnalise"];
+                };
+            };
+        };
+    };
+    abrir_fundo_api_v1_drawing_analysis_background_import_post: {
+        parameters: {
+            query?: {
+                pagina?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_abrir_fundo_api_v1_drawing_analysis_background_import_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundoImportado"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    colar_fundo_api_v1_drawing_analysis_background_paste_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrintColado"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundoImportado"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fundo_de_esboco_api_v1_drawing_analysis_background_sketch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FundoDeEsboco"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundoImportado"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    calcular_api_v1_drawing_analysis_evaluate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeAnalise"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarcaAnalisada"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    limite_do_esboco_api_v1_drawing_analysis_sketch_limit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeLimiteDoEsboco"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LimiteDoEsboco"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    relatorio_api_v1_drawing_analysis_report_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeAnalise"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

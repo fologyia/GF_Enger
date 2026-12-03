@@ -183,3 +183,37 @@ export const exportarMontagem = (estado: EstadoDaMontagem) =>
 
 export const baixarRelatorio = (estado: EstadoDaMontagem, formato: "docx" | "xlsx") =>
   baixarMontagem(`/api/v1/formulas/report/${formato}`, estado)
+
+// ---------------------------------------------------------------- análise sobre desenho
+
+export const fontesDaAnalise = () =>
+  dados(api.GET("/api/v1/drawing-analysis/sources"), "Não foi possível abrir as análises disponíveis.")
+
+export const avaliarDesenho = (pedido: components["schemas"]["PedidoDeAnalise"], signal?: AbortSignal) =>
+  dados(api.POST("/api/v1/drawing-analysis/evaluate", { body: pedido, signal }), "Não foi possível calcular as marcas.")
+
+export async function importarFundo(arquivo: File, pagina = 1): Promise<components["schemas"]["FundoImportado"]> {
+  const corpo = new FormData()
+  corpo.append("arquivo", arquivo)
+  const resposta = await fetch(`/api/v1/drawing-analysis/background/import?pagina=${pagina}`, { method: "POST", body: corpo })
+  const json = await resposta.json()
+  if (!resposta.ok) throw new ErroDaApi(detalhe(json, "O desenho não abriu."), resposta.status)
+  return json
+}
+
+export const colarFundo = (imagem: string) =>
+  dados(api.POST("/api/v1/drawing-analysis/background/paste", { body: { imagem } }), "A imagem não abriu.")
+
+export const abrirFundoDeEsboco = (nome: string, letras: Record<string, number> = {}) =>
+  dados(api.POST("/api/v1/drawing-analysis/background/sketch", { body: { nome, letras } }), "A seção salva não abriu.")
+
+export const limiteDoEsboco = (pedido: components["schemas"]["PedidoDeLimiteDoEsboco"]) =>
+  dados(api.POST("/api/v1/drawing-analysis/sketch/limit", { body: pedido }), "Não foi possível achar o limite da letra.")
+
+export async function baixarRelatorioDoDesenho(estado: components["schemas"]["PedidoDeAnalise"]): Promise<Blob> {
+  const resposta = await fetch("/api/v1/drawing-analysis/report", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(estado),
+  })
+  if (!resposta.ok) throw new ErroDaApi(detalhe(await resposta.json(), "O relatório não pôde ser gerado."), resposta.status)
+  return resposta.blob()
+}

@@ -23,6 +23,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "rea
 import { Panel, PanelGroup, PanelResizeHandle, type ImperativePanelHandle } from "react-resizable-panels"
 
 import { BotaoIcone, cx, TituloDePainel } from "@/components/ui"
+import { CentroDaAnalise } from "@/modules/analise-desenho/CentroDaAnalise"
 import { CentroDoMontador } from "@/modules/formula-studio/CentroDoMontador"
 import { ExploradorDoMontador } from "@/modules/formula-studio/Explorador"
 import { InspetorDoMontador } from "@/modules/formula-studio/Inspetor"
@@ -65,7 +66,7 @@ const MODULOS: DefinicaoDeModulo[] = [
     id: "drawing",
     titulo: "Análise sobre desenho",
     icone: <PenTool size={18} />,
-    centro: () => <CentroEmMigracao modulo="drawing" />,
+    centro: () => <CentroDaAnalise />,
   },
   {
     id: "section",

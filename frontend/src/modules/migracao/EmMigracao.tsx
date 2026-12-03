@@ -6,15 +6,6 @@
 import { Vazio } from "@/components/ui"
 
 const INVENTARIO = {
-  drawing: {
-    titulo: "Análise sobre desenho — em migração (etapa 05)",
-    texto:
-      "Fundo de imagem, PDF, DXF ou esboço salvo, com escala por dois pontos, medição de distância e diâmetro e marcas numeradas que rodam os modelos do Montador (conferir e achar o limite), exportação em Word.",
-    itens: [
-      "Núcleo copiado e testado: core/analise_desenho.py (testes do original passando no Studio).",
-      "Pendente: editor do desenho (ponte para o analise.js original), API de fundos e marcas, documento no projeto.",
-    ],
-  },
   section: {
     titulo: "Desenhar seção — em migração (etapa 06)",
     texto:

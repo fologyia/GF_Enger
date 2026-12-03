@@ -1,0 +1,371 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { Download, FilePlus, FolderOpen, Ruler, Save, Trash2 } from "lucide-react"
+import { useRef, useState } from "react"
+
+import { Botao, Linha, Secao, Vazio } from "@/components/ui"
+import { CampoDeValor } from "@/modules/formula-studio/CampoDeValor"
+import {
+  abrirFundoDeEsboco, avaliarDesenho, baixarRelatorioDoDesenho, colarFundo, criarDocumento,
+  fontesDaAnalise, gravarDocumento, importarFundo, limiteDoEsboco, obterDocumento,
+} from "@/services/api"
+import { useMensagens } from "@/stores/mensagens"
+import { useEstacao } from "@/stores/workspace"
+import type { components } from "@/types/api"
+
+import { PranchetaDeAnalise } from "./Prancheta"
+import type { DadosDaPrancheta, EventosDaPrancheta } from "./prancheta/analise.js"
+
+type Marca = components["schemas"]["Marca"]
+type Analisada = components["schemas"]["MarcaAnalisada"]
+type FundoImportado = components["schemas"]["FundoImportado"]
+type Pedido = components["schemas"]["PedidoDeAnalise"]
+type Estado = { fundo: Pedido["fundo"]; escala: number | null; marcas: Marca[] }
+type Rascunho = { versao: number; estado: Estado; alterado: boolean }
+
+const VAZIO: Estado = { fundo: null, escala: null, marcas: [] }
+const FORMATO = "gbenger-studio/analise-desenho/v1"
+const CAMPO = "w-full rounded border border-line bg-surface px-2 py-1.5 text-[12px]"
+
+function letrasDoFundo(fundo: Pedido["fundo"]) {
+  return Object.fromEntries((fundo?.medidas ?? []).flatMap((m) =>
+    m.letra && typeof m.nome === "string" && typeof m.valor === "number" ? [[m.nome, m.valor]] : [],
+  )) as Record<string, number>
+}
+
+export function CentroDaAnalise() {
+  const { abas, abaAtiva, projetoId, abrirAba, irPara } = useEstacao()
+  const consultas = useQueryClient()
+  const avisar = useMensagens((s) => s.avisar)
+  const aba = abas.find((a) => a.documentoId === abaAtiva && a.tipo === "drawing")
+  const criar = useMutation({
+    mutationFn: (id: string) => criarDocumento(id, "drawing", "Análise sobre desenho"),
+    onSuccess: (doc) => {
+      abrirAba({ documentoId: doc.id, tipo: "drawing", nome: doc.nome, projetoId: doc.projeto_id })
+      void consultas.invalidateQueries({ queryKey: ["projeto", doc.projeto_id] })
+    },
+    onError: (erro) => avisar("erro", erro.message),
+  })
+  if (!aba) {
+    return <Vazio titulo="Análise sobre desenho">
+      <Botao variante="primario" disabled={criar.isPending} onClick={() => projetoId ? criar.mutate(projetoId) : irPara("overview")}>
+        <FilePlus size={14} /> {projetoId ? "Nova análise sobre desenho" : "Abrir um projeto"}
+      </Botao>
+    </Vazio>
+  }
+  return <Analise key={aba.documentoId} documento={aba.documentoId} criando={criar.isPending} aoCriar={() => criar.mutate(aba.projetoId)} />
+}
+
+function Analise({ documento, criando, aoCriar }: { documento: string; criando: boolean; aoCriar: () => void }) {
+  const consultas = useQueryClient()
+  const avisar = useMensagens((s) => s.avisar)
+  const chave = ["rascunho-da-analise", documento]
+  const rascunho = useQuery({
+    queryKey: chave, staleTime: Infinity, gcTime: Infinity,
+    queryFn: async (): Promise<Rascunho> => {
+      const doc = await obterDocumento(documento)
+      const salvo = doc.conteudo as { formato?: string; estado?: Partial<Estado> }
+      return { versao: doc.versao, estado: salvo.formato === FORMATO ? { ...VAZIO, ...salvo.estado } : VAZIO, alterado: false }
+    },
+  })
+  const [versaoDaVista, definirVersaoDaVista] = useState(0)
+  const [ajuste, definirAjuste] = useState(0)
+  const [selecionada, selecionar] = useState<string | null>(null)
+  const [pedido, definirPedido] = useState<DadosDaPrancheta["pedido"]>(null)
+  const numeroDoPedido = useRef(0)
+  const arquivo = useRef<HTMLInputElement>(null)
+  const [pdf, definirPdf] = useState<{ arquivo: File; paginas: number; pagina: number } | null>(null)
+  const fontes = useQuery({ queryKey: ["fontes-da-analise"], queryFn: fontesDaAnalise })
+  const estado = rascunho.data?.estado ?? VAZIO
+  const { fundo, escala, marcas } = estado
+  const fundoDaConta = fundo?.tipo === "esboco" ? { ...fundo, curvas: [] } : null
+  const consulta = useQuery({
+    queryKey: ["conta-da-analise", documento, marcas, fundoDaConta],
+    queryFn: ({ signal }) => avaliarDesenho({ marcas, fundo: fundoDaConta }, signal),
+    enabled: marcas.length > 0,
+    placeholderData: (anterior) => anterior,
+  })
+  const resultados = new Map((consulta.data ?? []).map((a) => [a.marca.id, a]))
+  const atual = marcas.find((m) => m.id === selecionada)
+  const selecionadaCalculada = selecionada ? resultados.get(selecionada) : undefined
+  const emEdicao = atual && (!atual.analise || atual.analise === selecionadaCalculada?.marca.analise)
+    ? selecionadaCalculada : undefined
+
+  function mudar(alterar: (atual: Estado) => Estado) {
+    consultas.setQueryData<Rascunho>(chave, (atual) => {
+      if (!atual) return atual
+      const novo = alterar(atual.estado)
+      const igual = novo.fundo === atual.estado.fundo && novo.escala === atual.estado.escala
+        && JSON.stringify(novo.marcas) === JSON.stringify(atual.estado.marcas)
+      return igual ? atual : { ...atual, estado: novo, alterado: true }
+    })
+  }
+
+  const salvar = useMutation({
+    mutationFn: async () => {
+      const atual = consultas.getQueryData<Rascunho>(chave)
+      if (!atual) throw new Error("A análise ainda está abrindo.")
+      const salvo = await gravarDocumento(documento, atual.versao, { formato: FORMATO, estado: atual.estado })
+      consultas.setQueryData<Rascunho>(chave, (depois) => depois && ({
+        ...depois, versao: salvo.versao, alterado: depois.estado !== atual.estado,
+      }))
+    },
+    onSuccess: () => avisar("ok", "Análise salva no projeto."),
+    onError: (erro) => avisar("erro", erro.message),
+  })
+
+  function trocarFundo(importado: FundoImportado) {
+    mudar((atual) => ({ ...atual, fundo: importado.fundo, escala: importado.escala ?? null }))
+    definirPedido(null)
+    definirVersaoDaVista((n) => n + 1)
+    definirAjuste((n) => n + 1)
+  }
+
+  const abrir = useMutation({
+    mutationFn: ({ arquivo, pagina }: { arquivo: File; pagina?: number }) => importarFundo(arquivo, pagina),
+    onSuccess: (importado, entrada) => {
+      trocarFundo(importado)
+      definirPdf(importado.paginas && importado.pagina
+        ? { arquivo: entrada.arquivo, paginas: importado.paginas, pagina: importado.pagina } : null)
+    },
+    onError: (erro) => avisar("erro", erro.message),
+  })
+  const daBiblioteca = useMutation({
+    mutationFn: (entrada: { nome: string; letras?: Record<string, number> }) => abrirFundoDeEsboco(entrada.nome, entrada.letras),
+    onSuccess: (importado, entrada) => {
+      if (entrada.letras) mudar((atual) => ({ ...atual, fundo: importado.fundo }))
+      else trocarFundo(importado)
+      definirPdf(null)
+    },
+    onError: (erro) => avisar("erro", erro.message),
+  })
+  const colar = useMutation({
+    mutationFn: colarFundo,
+    onSuccess: (importado) => { trocarFundo(importado); definirPdf(null) },
+    onError: (erro) => avisar("erro", erro.message),
+  })
+  const word = useMutation({
+    mutationFn: () => baixarRelatorioDoDesenho(estado),
+    onSuccess: (blob) => {
+      const link = window.document.createElement("a")
+      link.href = URL.createObjectURL(blob)
+      link.download = "analise-sobre-desenho.docx"
+      link.click()
+      window.setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+    },
+    onError: (erro) => avisar("erro", erro.message),
+  })
+
+  function alterarMarca(id: string, alterar: (marca: Marca) => Marca) {
+    mudar((atual) => ({ ...atual, marcas: atual.marcas.map((m) => {
+      if (m.id !== id) return m
+      const calculada = resultados.get(id)?.marca
+      const base = !m.alvo && calculada && (!m.analise || m.analise === calculada.analise)
+        ? { ...calculada, x: m.x, y: m.y, nome: m.nome ?? calculada.nome, nota: m.nota ?? calculada.nota }
+        : m
+      return alterar(base)
+    }) }))
+  }
+
+  function redesenhar(letra: string, valor: number) {
+    if (fundo?.secao && valor > 0 && !daBiblioteca.isPending) {
+      daBiblioteca.mutate({ nome: fundo.secao, letras: { ...letrasDoFundo(fundo), [letra]: valor } })
+    }
+  }
+
+  function aoEvento<K extends keyof EventosDaPrancheta>(evento: K, dados: EventosDaPrancheta[K]) {
+    if (evento === "edicao") {
+      const e = dados as EventosDaPrancheta["edicao"]
+      selecionar(e.selecionada)
+      definirVersaoDaVista(e.versao)
+      mudar((atual) => ({
+        ...atual, escala: e.escala,
+        marcas: e.marcas.map((m) => ({
+          ...(atual.marcas.find((a) => a.id === m.id) ?? { nome: "", alvo: "", conferir: false, nota: "" }), ...m,
+        })),
+      }))
+    } else if (evento === "medida") {
+      const e = dados as EventosDaPrancheta["medida"]
+      definirPedido(null)
+      if (!e.cancelar && e.id && e.chave && e.valor != null) {
+        const { id, chave, valor } = e
+        alterarMarca(id, (m) => comValor(m, chave, valor))
+      }
+    } else {
+      colar.mutate((dados as EventosDaPrancheta["colar"]).imagem)
+    }
+  }
+
+  if (!rascunho.data) return <Vazio titulo={rascunho.isError ? "A análise não abriu" : "Abrindo a análise…"}>{rascunho.error?.message}</Vazio>
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex shrink-0 flex-wrap items-center gap-1 border-b border-line bg-panel p-1.5">
+        <Botao disabled={criando} onClick={aoCriar}><FilePlus size={14} /> Nova análise</Botao>
+        <input hidden ref={arquivo} type="file" aria-label="Arquivo de fundo" accept="image/*,.pdf,.dxf" onChange={(e) => {
+          const arquivo = e.currentTarget.files?.[0]
+          if (arquivo) abrir.mutate({ arquivo })
+          e.currentTarget.value = ""
+        }} />
+        <Botao disabled={abrir.isPending} onClick={() => arquivo.current?.click()}><FolderOpen size={14} /> Abrir fundo</Botao>
+        {fundo && <span className="max-w-48 truncate px-1 text-[11px] text-muted" title={fundo.nome}>{fundo.nome}</span>}
+        {pdf && <label className="text-[12px]">Página <select aria-label="Página do PDF" value={pdf.pagina}
+          disabled={abrir.isPending} onChange={(e) => abrir.mutate({ arquivo: pdf.arquivo, pagina: Number(e.target.value) })}>
+          {Array.from({ length: pdf.paginas }, (_, i) => <option key={i + 1}>{i + 1}</option>)}
+        </select></label>}
+        {!!fontes.data?.esbocos.length && <select aria-label="Seção salva como fundo" className="h-7 rounded border border-line bg-surface px-1 text-[12px]"
+          value="" disabled={daBiblioteca.isPending} onChange={(e) => daBiblioteca.mutate({ nome: e.target.value })}>
+          <option value="" disabled>Seção salva…</option>
+          {fontes.data.esbocos.map((e) => <option key={e}>{e}</option>)}
+        </select>}
+        <Botao disabled={!marcas.length || word.isPending} onClick={() => word.mutate()}><Download size={14} /> Word</Botao>
+        <Botao className="ml-auto" disabled={!rascunho.data.alterado || salvar.isPending} onClick={() => salvar.mutate()}><Save size={14} /> Salvar análise</Botao>
+      </div>
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(225px,320px)]">
+        <div className="flex min-h-0 min-w-0 flex-col p-2">
+          <PranchetaDeAnalise aoEvento={aoEvento} dados={{
+            fundo: fundo ?? null, escala, versao: versaoDaVista, ajustar: ajuste, selecionada, pedido,
+            marcas: marcas.map((m, i) => ({ id: m.id, x: m.x, y: m.y, numero: i + 1,
+              rotulo: resultados.get(m.id)?.rotulo ?? m.nome ?? `Marca ${i + 1}`,
+              situacao: resultados.get(m.id)?.resultado.situacao ?? "falta" })),
+          }} />
+        </div>
+        <aside className="min-h-0 overflow-y-auto border-l border-line bg-panel" aria-label="Marcas de análise">
+          {fundo?.tipo === "esboco" && <details className="border-b border-line px-3 py-2">
+            <summary className="cursor-pointer text-[12px] font-semibold">Letras da seção de fundo</summary>
+            {Object.entries(letrasDoFundo(fundo)).map(([letra, valor]) => <CampoDeValor key={letra} rotulo={`Esboço · ${letra}`}
+              valor={valor} unidade="mm" desabilitado={daBiblioteca.isPending} aoConfirmar={(v) => { if (v != null) redesenhar(letra, v) }} />)}
+          </details>}
+          <Secao titulo="Marcas">
+            {!marcas.length && <p className="text-[12px] text-muted">Use Marcar na prancheta para escolher um ponto.</p>}
+            <ul>{marcas.map((m, i) => (
+              <li key={m.id}><Botao variante={m.id === selecionada ? "normal" : "fantasma"} className="h-auto min-h-7 w-full justify-start text-left"
+                onClick={() => { selecionar(m.id); definirVersaoDaVista((n) => n + 1) }}>
+                {resultados.get(m.id)?.rotulo ?? `Marca ${i + 1}`}
+              </Botao></li>
+            ))}</ul>
+          </Secao>
+          {consulta.isError && <p role="alert" className="p-3 text-[12px] text-err">{consulta.error.message}</p>}
+          {emEdicao && fontes.data && <InspetorDaMarca
+            key={`${emEdicao.marca.id}:${emEdicao.marca.analise}`} analisada={emEdicao}
+            analises={fontes.data.analises} nota={fontes.data.nota} fundo={fundo}
+            alterar={(mudar) => alterarMarca(emEdicao.marca.id, mudar)}
+            apagar={() => {
+              mudar((atual) => ({ ...atual, marcas: atual.marcas.filter((m) => m.id !== emEdicao.marca.id) }))
+              selecionar(null); definirPedido(null); definirVersaoDaVista((n) => n + 1)
+            }}
+            medir={(chave, texto) => definirPedido({ n: ++numeroDoPedido.current, id: emEdicao.marca.id, chave, texto })}
+          />}
+          {emEdicao && fundo?.tipo === "esboco" && <BuscaDoEsboco
+            key={JSON.stringify([emEdicao.marca, letrasDoFundo(fundo)])}
+            marca={emEdicao.marca} fundo={fundo} ocupado={daBiblioteca.isPending} aplicar={redesenhar} />}
+        </aside>
+      </div>
+    </div>
+  )
+}
+
+function BuscaDoEsboco({ marca, fundo, ocupado, aplicar }: {
+  marca: Marca; fundo: NonNullable<Pedido["fundo"]>; ocupado: boolean; aplicar: (letra: string, valor: number) => void
+}) {
+  const [escolha, escolher] = useState("")
+  const letras = letrasDoFundo(fundo)
+  const ligadas = [...new Set(Object.values(marca.ligacoes ?? {}))].filter((l) => l in letras)
+  const letra = escolha || ligadas[0]
+  const busca = useMutation({
+    mutationFn: (escolhida: string) => limiteDoEsboco({ marca, secao: fundo.secao, letras, letra: escolhida }),
+  })
+  if (!letra) return null
+  return <Secao titulo="Limite pela seção de fundo">
+    <label className="block text-[11px] text-muted">Letra do esboço
+      <select className={CAMPO} value={letra} disabled={busca.isPending} onChange={(e) => { escolher(e.target.value); busca.reset() }}>
+        {ligadas.map((l) => <option key={l}>{l}</option>)}
+      </select>
+    </label>
+    <Botao className="mt-2" disabled={busca.isPending || ocupado} onClick={() => busca.mutate(letra)}>Achar pelo esboço</Botao>
+    {busca.isError && <p role="alert" className="mt-1 text-[12px] text-err">{busca.error.message}</p>}
+    {busca.data && <p className="mt-1 text-[12px]" role="status">{busca.data.texto}</p>}
+    {busca.data?.seguro != null && <Botao className="mt-1" disabled={ocupado}
+      onClick={() => { if (busca.data?.seguro != null) aplicar(busca.data.letra, busca.data.seguro) }}>
+      Aplicar {busca.data.seguro.toLocaleString("pt-BR")} mm à seção
+    </Botao>}
+  </Secao>
+}
+
+function comValor(marca: Marca, chave: string, valor: number | null): Marca {
+  const valores = { ...marca.valores }
+  const ligacoes = { ...marca.ligacoes }
+  if (valor == null) delete valores[chave]
+  else valores[chave] = valor
+  delete ligacoes[chave]
+  return { ...marca, valores, ligacoes }
+}
+
+function InspetorDaMarca({ analisada, analises, nota, fundo, alterar, apagar, medir }: {
+  analisada: Analisada; analises: string[]; nota: string; fundo: Pedido["fundo"]
+  alterar: (mudar: (m: Marca) => Marca) => void
+  apagar: () => void; medir: (chave: string, texto: string) => void
+}) {
+  const { marca, resultado, campos } = analisada
+  return (
+    <>
+      <Secao titulo="Editar marca">
+        <label className="block text-[11px] text-muted">Nome da marca
+          <input className={CAMPO} defaultValue={marca.nome} onBlur={(e) => {
+            const nome = e.currentTarget.value.trim()
+            if (nome !== marca.nome) alterar((m) => ({ ...m, nome }))
+          }} />
+        </label>
+        <label className="mt-2 block text-[11px] text-muted">Análise
+          <select className={CAMPO} value={marca.analise ?? ""} onChange={(e) => {
+            const analise = e.target.value
+            alterar((m) => ({ ...m, analise, alvo: "", valores: {}, ligacoes: {}, conferir: false }))
+          }}>
+            {analises.map((a) => <option key={a}>{a}</option>)}
+          </select>
+        </label>
+        {marca.analise !== nota && <label className="mt-2 block text-[11px] text-muted">Modo
+          <select className={CAMPO} value={marca.conferir ? "conferir" : "limite"} onChange={(e) => {
+            const conferir = e.target.value === "conferir"
+            alterar((m) => ({ ...m, conferir }))
+          }}><option value="limite">Achar o limite</option><option value="conferir">Conferir valor</option></select>
+        </label>}
+        <label className="mt-2 block text-[11px] text-muted">Observação
+          <textarea className={CAMPO} defaultValue={marca.nota} rows={2} onBlur={(e) => {
+            const nota = e.currentTarget.value
+            if (nota !== marca.nota) alterar((m) => ({ ...m, nota }))
+          }} />
+        </label>
+        <Botao variante="fantasma" onClick={apagar}><Trash2 size={13} /> Apagar marca</Botao>
+      </Secao>
+      {!!campos.length && <Secao titulo="Valores da marca">
+        {campos.map((c) => (
+          <div key={c.chave} title={c.nome}>
+            <div className="flex items-center gap-1">
+            <div className="min-w-0 flex-1"><CampoDeValor rotulo={c.texto} valor={c.valor ?? null} unidade={c.unidade} desabilitado={!!c.ligada}
+              aoConfirmar={(v) => alterar((m) => comValor(m, c.chave, v === null ? null : v * c.fator + c.deslocamento))} /></div>
+            {fundo && c.medivel && !c.ligada && <Botao variante="fantasma" title={`Medir ${c.texto} na prancheta`} aria-label={`Medir ${c.texto}`} onClick={() => medir(c.chave, c.texto)}>
+              <Ruler size={13} />
+            </Botao>}
+            </div>
+            {fundo?.tipo === "esboco" && c.medivel && !!fundo.medidas?.length && <select value={c.ligada ?? ""}
+              aria-label={`Vínculo da medida ${c.texto}`} className="mb-1 w-full rounded border border-line bg-surface px-1 text-[11px]"
+              onChange={(e) => {
+                const fonte = e.target.value
+                alterar((m) => fonte ? { ...m, ligacoes: { ...m.ligacoes, [c.chave]: fonte } }
+                  : comValor(m, c.chave, c.valor == null ? null : c.valor * c.fator + c.deslocamento))
+              }}>
+              <option value="">Medida digitada ou medida na prancheta</option>
+              {fundo.medidas.map((m) => typeof m.nome === "string" && <option key={m.nome}>{m.nome}</option>)}
+            </select>}
+          </div>
+        ))}
+      </Secao>}
+      <Secao titulo="Resultado">
+        <p className="text-[13px] font-semibold" data-testid="resultado-da-marca">{resultado.resumo}</p>
+        <p className="mt-1 text-[12px] text-muted">{resultado.texto}</p>
+        {resultado.linhas.map((l) => <Linha key={l.nome} rotulo={l.nome} valor={`${(l.uso * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} %`} />)}
+        {resultado.alertas.map((a) => <p key={a} className="mt-1 text-[12px] text-warn">{a}</p>)}
+      </Secao>
+    </>
+  )
+}

@@ -10,6 +10,7 @@ import { useMensagens } from "@/stores/mensagens"
 import { useEstacao } from "@/stores/workspace"
 
 type Estacao = ReturnType<typeof useEstacao.getState>
+const NOME_DO_TIPO = { formula: "Montagem", drawing: "Análise sobre desenho", section: "Seção" } as const
 
 /** Cria uma montagem no projeto aberto (ou num projeto novo, se não houver) e abre em aba. */
 export async function criarMontagem(estacao: Estacao, cliente: QueryClient, nome?: string) {
@@ -137,7 +138,7 @@ export function CentroDaVisaoGeral() {
                         onClick={() => estacao.abrirAba({ documentoId: d.id, projetoId: projeto.id, tipo: d.tipo, nome: d.nome })}
                       >
                         <td className="px-3 py-1.5 font-medium">{d.nome}</td>
-                        <td className="px-3 py-1.5 text-muted">{d.tipo === "formula" ? "Montagem" : d.tipo}</td>
+                        <td className="px-3 py-1.5 text-muted">{NOME_DO_TIPO[d.tipo]}</td>
                         <td className="px-3 py-1.5 font-mono">{d.versao}</td>
                         <td className="px-3 py-1.5 text-muted">{new Date(d.atualizado_em).toLocaleString("pt-BR")}</td>
                       </tr>
