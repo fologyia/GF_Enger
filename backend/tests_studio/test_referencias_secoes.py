@@ -32,7 +32,10 @@ def test_modelo_reproduz_as_propriedades_do_original(ref: dict) -> None:
     if not regioes_de_aco:
         return
     props = asdict(sd.analisar(regioes_de_aco).prop)
-    assert props == pytest.approx(ref["malha"], rel=1e-6, abs=1e-7)
+    esperado = dict(ref["malha"])
+    angulo = (props.pop("angulo") - esperado.pop("angulo") + 90) % 180 - 90
+    assert angulo == pytest.approx(0, abs=1e-7)  # o mesmo eixo pode apontar em sentidos opostos
+    assert props == pytest.approx(esperado, rel=1e-6, abs=1e-7)
     exatas = regioes.avaliar(regioes.q_base[None, :], np.ones(1, bool)).exatas
     for chave, esperado in ref["exatas"].items():
         assert getattr(exatas, chave)[0] == pytest.approx(esperado, rel=1e-8, abs=1e-7)
