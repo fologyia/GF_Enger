@@ -149,6 +149,8 @@ Atualização: a documentação da etapa 1 e o workflow de CI da etapa 2 foram a
 O workflow ainda precisa de uma execução no GitHub para confirmar o ambiente hospedado.
 No Windows, `.gitattributes` preserva os bytes dos arquivos do manifesto; em checkouts antigos
 com CRLF pode ser necessário restaurá-los a partir do Git antes de verificar os hashes.
+Os cenários E2E da etapa 3 usam servidores próprios e banco temporário; execute
+`cd frontend` e `pnpm e2e` após instalar as dependências e o Chromium do Playwright.
 
 1. **Documentação da etapa 1** (implementada), em `documentation/`:
    - `01_diagnostico.md`, `02_mapa_dependencias.md` (dados em `migration/manifesto_nucleo.json`)
@@ -161,7 +163,7 @@ com CRLF pode ser necessário restaurá-los a partir do Git antes de verificar o
 2. **CI** (workflow adicionado; execução remota pendente) (`.github/workflows/ci.yml`):
    - backend: ruff, mypy, pytest e `verificar_nucleo.py`;
    - frontend: typecheck, test e build.
-3. **E2E Playwright** (`frontend/tests/e2e`). Use `@playwright/test` 1.63.0 e o Chromium já
+3. **E2E Playwright** (implementado em `frontend/tests/e2e`). Use `@playwright/test` 1.63.0 e o Chromium já
    instalado. Cenários:
    - criar um projeto, abrir uma montagem e ver d ≥ 41,48 mm;
    - mover um bloco e conferir que nenhum `/formulas/solve` sai;
