@@ -10,6 +10,7 @@
  */
 import { create } from "zustand"
 
+import { dadosDaFoto, type FotoDaMontagem } from "@/modules/formula-studio/lib/foto"
 import { avaliar, ErroDaApi, gravarDocumento, obterDocumento } from "@/services/api"
 import type { Acao, Avaliacao, ConteudoDeFormula, EstadoDaMontagem, Grafo } from "@/types/montador"
 
@@ -31,6 +32,8 @@ export interface DocumentoDeFormula {
   posicoesPendentes: boolean
   selecao: string[]
   destaque: string[] | null
+  fotoA: FotoDaMontagem | null
+  restauracoes: number
 }
 
 interface EstadoDosDocumentos {
@@ -44,6 +47,9 @@ interface EstadoDosDocumentos {
   selecionar: (documentoId: string, ids: string[]) => void
   destacar: (documentoId: string, ids: string[] | null) => void
   gravar: (documentoId: string, revisao?: string) => Promise<void>
+  guardarA: (documentoId: string) => void
+  esquecerA: (documentoId: string) => void
+  voltarParaA: (documentoId: string) => Promise<void>
 }
 
 const pedidos = new Map<string, { numero: number; controle: AbortController }>()
@@ -64,6 +70,8 @@ function vazio(documentoId: string): DocumentoDeFormula {
     posicoesPendentes: false,
     selecao: [],
     destaque: null,
+    fotoA: null,
+    restauracoes: 0,
   }
 }
 
@@ -142,12 +150,42 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
       mudar(id, { estado: { ...doc.estado, grafo }, posicoesPendentes: true })
     },
 
+    guardarA(id) {
+      const doc = get().docs[id]
+      if (!doc?.estado || doc.calculando) return
+      mudar(id, { fotoA: { dados: structuredClone(dadosDaFoto(doc.estado)), hora: Date.now() } })
+    },
+
+    esquecerA(id) {
+      mudar(id, { fotoA: null })
+    },
+
+    async voltarParaA(id) {
+      const doc = get().docs[id]
+      if (!doc?.estado || !doc.fotoA || doc.calculando || doc.gravando) return
+      const estado = { ...doc.estado, ...structuredClone(doc.fotoA.dados), letras_por_no: null }
+      const avaliada = await pedir(id, estado, [])
+      if (!avaliada) return
+      mudar(id, {
+        passado: [...doc.passado, doc.estado].slice(-LIMITE_DO_HISTORICO),
+        futuro: [],
+        selecao: [],
+        destaque: null,
+        restauracoes: doc.restauracoes + 1,
+        posicoesPendentes: doc.posicoesPendentes
+          || JSON.stringify(doc.estado.grafo) !== JSON.stringify(avaliada.estado.grafo),
+      })
+    },
+
     async desfazer(id) {
       const doc = get().docs[id]
       if (!doc?.estado || doc.passado.length === 0) return
       const anterior = doc.passado[doc.passado.length - 1] as EstadoDaMontagem
       mudar(id, { passado: doc.passado.slice(0, -1), futuro: [doc.estado, ...doc.futuro] })
-      await pedir(id, anterior, [])
+      const avaliada = await pedir(id, anterior, [])
+      if (avaliada && JSON.stringify(doc.estado.grafo) !== JSON.stringify(avaliada.estado.grafo)) {
+        mudar(id, { posicoesPendentes: true })
+      }
     },
 
     async refazer(id) {
@@ -155,7 +193,10 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
       if (!doc?.estado || doc.futuro.length === 0) return
       const seguinte = doc.futuro[0] as EstadoDaMontagem
       mudar(id, { passado: [...doc.passado, doc.estado], futuro: doc.futuro.slice(1) })
-      await pedir(id, seguinte, [])
+      const avaliada = await pedir(id, seguinte, [])
+      if (avaliada && JSON.stringify(doc.estado.grafo) !== JSON.stringify(avaliada.estado.grafo)) {
+        mudar(id, { posicoesPendentes: true })
+      }
     },
 
     selecionar(id, ids) {

@@ -591,6 +591,62 @@ def _referencias_de_busca(mu: Any, commit: str) -> None:
     print(f"Referências de busca: {destino}")
 
 
+def _referencias_de_comparacao(mu: Any, commit: str) -> None:
+    from copy import deepcopy
+
+    from core import montador as mt
+    from core import montador_grandezas as g
+    from core.montador_modelos import PARTE_SOLIDOS as p
+
+    original = mu.st
+    gravador = Gravador()
+    mu.st = gravador
+    estado = gravador.session_state
+
+    def foto(nome: str) -> dict[str, Any]:
+        mu._aplicar(p, p.por_nome[nome])
+        base = mt.montar(mt.grafo_de_dados(estado[p.k("grafo")]))
+        mu._acompanhar_os_blocos(p, base)
+        mu._sincronizar_valores(p, base)
+        mu._alvo(p, base)
+        return mu._instantaneo(p)
+
+    def linhas(a: dict[str, Any], b: dict[str, Any], unidades: list[str]) -> Any:
+        u = g.Unidades(p.sistema, tuple(unidades))
+        return mu._linhas_da_comparacao(
+            (*mu._conta_da_foto(p, a), a), (*mu._conta_da_foto(p, b), b), u,
+        )
+
+    try:
+        viga = foto("Viga: resistência e flecha")
+        carregada = deepcopy(viga)
+        carregada["valores"]["F"] = 20000.0
+        carregada["adotado"] = 180.0
+        formula = foto("Fórmula própria")
+        casos = deepcopy(formula)
+        casos["casos"] = {
+            "ligado": True, "base": "Regime", "letras": ["M_x"],
+            "lista": [{"nome": "Partida", "valores": {"M_x": 1e6}}],
+        }
+        cenarios = [
+            ("carga-e-adotado", viga, carregada, ["cm", "m", "kN", "kN·m"]),
+            ("dois-modelos", viga, formula, ["mm", "m", "kN", "kN·m"]),
+            ("casos-novos", formula, casos, ["mm", "m", "kN", "kN·m"]),
+        ]
+        registros = [
+            {"nome": nome, "a": a, "b": b, "unidades": unidades, "linhas": linhas(a, b, unidades)}
+            for nome, a, b, unidades in cenarios
+        ]
+    finally:
+        mu.st = original
+    destino = DESTINO.parent / "comparacao_ab.json"
+    destino.write_text(
+        json.dumps({"commit": commit, "cenarios": registros}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(f"Referências da comparação: {destino}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -600,6 +656,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--casos-de-carga", action="store_true", help="só a edição de casos")
     parser.add_argument("--explorar", action="store_true", help="só as curvas da aba Explorar")
     parser.add_argument("--buscas", action="store_true", help="só a busca em faixas e no catálogo")
+    parser.add_argument("--comparacao", action="store_true", help="só a comparação de montagens")
     args = parser.parse_args(argv)
     origem = args.origem.resolve()
 
@@ -638,6 +695,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.buscas:
         _referencias_de_busca(mu, commit)
+        return 0
+    if args.comparacao:
+        _referencias_de_comparacao(mu, commit)
         return 0
     DESTINO.mkdir(parents=True, exist_ok=True)
     EXEMPLOS.mkdir(parents=True, exist_ok=True)

@@ -93,3 +93,12 @@ def explorar(pedido: s.PedidoDeExploracao) -> s.Exploracao:
         return fachada.explorar_resposta(pedido.parte, pedido.estado, pedido.letra)
     except fachada.ErroDoMontador as erro:
         raise _erro(erro) from erro
+
+
+@router.post("/formulas/compare")
+def comparar(pedido: s.PedidoDeComparacao) -> s.Comparacao:
+    """Compara a referência A com a montagem atual na unidade escolhida agora."""
+    try:
+        return fachada.comparar_montagens(pedido)
+    except fachada.ErroDoMontador as erro:
+        raise _erro(erro) from erro

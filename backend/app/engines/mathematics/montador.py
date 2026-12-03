@@ -12,9 +12,9 @@ from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from app.engines import nucleo
-from app.modules.formulas import buscar, editor, eixo, explorar, sessao
+from app.modules.formulas import buscar, comparar, editor, eixo, explorar, sessao
 from app.schemas import buscas as b
-from app.schemas.montador import Exploracao
+from app.schemas.montador import Comparacao, Exploracao, PedidoDeComparacao
 from core import montador as mt
 from core import montador_blocos as mb
 from core import montador_casos as mcs
@@ -290,6 +290,14 @@ def explorar_resposta(
             return explorar.dados(conta, resposta, valores, sessao.unidades_do_estado(p, atual), letra)
         except ValueError as erro:
             raise ErroDoMontador(str(erro)) from erro
+
+
+def comparar_montagens(pedido: PedidoDeComparacao) -> Comparacao:
+    with nucleo.TRAVA:
+        nucleo.preparar()
+        p = parte(pedido.parte)
+        u = g.Unidades(p.sistema, tuple(g.unidades_lidas(p.sistema, pedido.unidades)))
+        return comparar.comparar(pedido.a, pedido.b, u)
 
 
 def opcoes_de_busca(pedido: b.PedidoDeOpcoes) -> b.OpcoesDeBusca:

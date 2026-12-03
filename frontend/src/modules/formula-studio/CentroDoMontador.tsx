@@ -143,7 +143,7 @@ export function CentroDoMontador() {
         </div>
       </div>
       <div className="relative min-h-0 flex-1">
-        <ReactFlowProvider>
+        <ReactFlowProvider key={`${aba.documentoId}:${doc.restauracoes}`}>
           <Prancheta
             grafo={estado.grafo}
             marcas={doc.avaliacao?.resultado.marcas}

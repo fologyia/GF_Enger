@@ -14,12 +14,14 @@ import type { BlocoDeResposta, Resultado } from "@/types/montador"
 
 import { useDocumentoAtivo } from "./contexto"
 import { Buscas } from "./Buscas"
+import { Comparar } from "./Comparar"
 import { EditorDeCasos } from "./EditorDeCasos"
 import { TabelasDoEixo } from "./EditorDeEixo"
 import { Explorar } from "./Explorar"
-import { ateOInicio, chaveSemPosicao } from "./lib/grafo"
+import { chaveDaConta } from "./lib/foto"
+import { ateOInicio } from "./lib/grafo"
 
-const ABAS = ["Condições", "Resposta", "Explorar", "Passo a passo", "De onde veio", "Hipóteses", "Mensagens"] as const
+const ABAS = ["Condições", "Resposta", "Explorar", "Comparar A/B", "Passo a passo", "De onde veio", "Hipóteses", "Mensagens"] as const
 type Aba = (typeof ABAS)[number] | "Eixos" | "Casos de carga"
 
 function copiar(texto: string) {
@@ -43,12 +45,7 @@ export function PainelInferiorDoMontador() {
   const visivel = abas.includes(aba) ? aba : "Condições"
   const executar = useFormulas((s) => s.executar)
   const estadoDaBusca = doc?.estado
-  // Uma rodada de salvamento pode normalizar 2.0 como 2 no servidor. Os valores
-  // que de fato entram na busca continuam iguais no navegador.
-  const chaveDaBusca = estadoDaBusca && JSON.stringify([
-    chaveSemPosicao(estadoDaBusca.grafo), estadoDaBusca.valores, estadoDaBusca.alvo,
-    estadoDaBusca.adotado, estadoDaBusca.casos, estadoDaBusca.unidades,
-  ])
+  const chaveDaBusca = estadoDaBusca && chaveDaConta(estadoDaBusca)
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-panel">
@@ -129,6 +126,8 @@ export function PainelInferiorDoMontador() {
             ? <Explorar key={documento.documentoId} documento={documento.documentoId}
                 estado={doc.estado} assinatura={resultado.assinatura} />
             : <Vazio titulo="Ainda não há resposta numérica">Preencha os valores da montagem para explorar o resultado.</Vazio>
+        ) : visivel === "Comparar A/B" ? (
+          <Comparar documentoId={documento.documentoId} />
         ) : aba === "Resposta" ? (
           <RespostaPrincipal resultado={resultado} documentoId={documento.documentoId} />
         ) : aba === "Passo a passo" ? (

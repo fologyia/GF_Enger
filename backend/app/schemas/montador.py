@@ -124,6 +124,32 @@ class PedidoDeExploracao(BaseModel):
     letra: str | None = None
 
 
+class FotoDeMontagem(BaseModel):
+    grafo: dict[str, Any]
+    valores: dict[str, FiniteFloat | None]
+    alvo: str | None = None
+    adotado: FiniteFloat | None = None
+    casos: dict[str, Any] | None = None
+
+
+class PedidoDeComparacao(BaseModel):
+    parte: str = "solidos"
+    a: FotoDeMontagem
+    b: FotoDeMontagem
+    unidades: list[str]
+
+
+class LinhaDaComparacao(BaseModel):
+    rotulo: str
+    a: str
+    b: str
+    diferenca: str
+
+
+class Comparacao(BaseModel):
+    linhas: list[LinhaDaComparacao]
+
+
 class PesoNaResposta(BaseModel):
     letra: str
     nome: str

@@ -255,6 +255,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/formulas/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Comparar
+         * @description Compara a referência A com a montagem atual na unidade escolhida agora.
+         */
+        post: operations["comparar_api_v1_formulas_compare_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/formulas/search/options": {
         parameters: {
             query?: never;
@@ -443,6 +463,11 @@ export interface components {
             /** Manda */
             manda: string;
         };
+        /** Comparacao */
+        Comparacao: {
+            /** Linhas */
+            linhas: components["schemas"]["LinhaDaComparacao"][];
+        };
         /** Documento */
         Documento: {
             /** Id */
@@ -581,6 +606,25 @@ export interface components {
             /** Familias */
             familias: string[];
         };
+        /** FotoDeMontagem */
+        FotoDeMontagem: {
+            /** Grafo */
+            grafo: {
+                [key: string]: unknown;
+            };
+            /** Valores */
+            valores: {
+                [key: string]: number | null;
+            };
+            /** Alvo */
+            alvo?: string | null;
+            /** Adotado */
+            adotado?: number | null;
+            /** Casos */
+            casos?: {
+                [key: string]: unknown;
+            } | null;
+        };
         /** GraficoDeExploracao */
         GraficoDeExploracao: {
             /** X */
@@ -611,6 +655,17 @@ export interface components {
             nome: string;
             /** Unidade */
             unidade: string;
+        };
+        /** LinhaDaComparacao */
+        LinhaDaComparacao: {
+            /** Rotulo */
+            rotulo: string;
+            /** A */
+            a: string;
+            /** B */
+            b: string;
+            /** Diferenca */
+            diferenca: string;
         };
         /** LinhaDeCaso */
         LinhaDeCaso: {
@@ -716,6 +771,18 @@ export interface components {
             no: string;
             /** Familias */
             familias: string[];
+        };
+        /** PedidoDeComparacao */
+        PedidoDeComparacao: {
+            /**
+             * Parte
+             * @default solidos
+             */
+            parte: string;
+            a: components["schemas"]["FotoDeMontagem"];
+            b: components["schemas"]["FotoDeMontagem"];
+            /** Unidades */
+            unidades: string[];
         };
         /** PedidoDeExploracao */
         PedidoDeExploracao: {
@@ -1535,6 +1602,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Exploracao"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    comparar_api_v1_formulas_compare_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeComparacao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comparacao"];
                 };
             };
             /** @description Validation Error */

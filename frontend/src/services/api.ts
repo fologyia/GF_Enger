@@ -139,6 +139,9 @@ export function explorarResposta(estado: EstadoDaMontagem, letra: string | null,
   }), "Não foi possível explorar a resposta.") as Promise<components["schemas"]["Exploracao"]>
 }
 
+export const compararMontagens = (pedido: components["schemas"]["PedidoDeComparacao"], signal?: AbortSignal) =>
+  dados(api.POST("/api/v1/formulas/compare", { body: pedido, signal }), "Não foi possível comparar as montagens.")
+
 export const obterOpcoesDeBusca = (estado: EstadoDaMontagem, letras: string[], signal?: AbortSignal) =>
   dados(api.POST("/api/v1/formulas/search/options", {
     body: { parte: "solidos", estado: estado as unknown as Record<string, unknown>, letras },

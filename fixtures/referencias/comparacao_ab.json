@@ -1,0 +1,883 @@
+{
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+  "cenarios": [
+    {
+      "nome": "carga-e-adotado",
+      "a": {
+        "grafo": {
+          "nos": [
+            {
+              "id": "n1",
+              "tipo": "retangular",
+              "opcoes": {},
+              "x": 30,
+              "y": 30
+            },
+            {
+              "id": "n2",
+              "tipo": "flexao",
+              "opcoes": {},
+              "x": 232,
+              "y": 30
+            },
+            {
+              "id": "n3",
+              "tipo": "cortante",
+              "opcoes": {},
+              "x": 434,
+              "y": 30
+            },
+            {
+              "id": "n4",
+              "tipo": "von_mises",
+              "opcoes": {},
+              "x": 636,
+              "y": 30
+            },
+            {
+              "id": "n5",
+              "tipo": "resultado",
+              "opcoes": {},
+              "x": 838,
+              "y": 30
+            },
+            {
+              "id": "n6",
+              "tipo": "biapoiada_central",
+              "opcoes": {},
+              "x": 30,
+              "y": 154
+            },
+            {
+              "id": "n7",
+              "tipo": "flecha",
+              "opcoes": {},
+              "x": 232,
+              "y": 154
+            }
+          ],
+          "fios": [
+            {
+              "de": "n1",
+              "saida": "saida",
+              "para": "n2",
+              "entrada": "entrada"
+            },
+            {
+              "de": "n2",
+              "saida": "saida",
+              "para": "n3",
+              "entrada": "entrada"
+            },
+            {
+              "de": "n3",
+              "saida": "saida",
+              "para": "n4",
+              "entrada": "entrada"
+            },
+            {
+              "de": "n4",
+              "saida": "condicao",
+              "para": "n5",
+              "entrada": "condicoes"
+            },
+            {
+              "de": "n6",
+              "saida": "M",
+              "para": "n2",
+              "entrada": "valor"
+            },
+            {
+              "de": "n6",
+              "saida": "V",
+              "para": "n3",
+              "entrada": "valor"
+            },
+            {
+              "de": "n1",
+              "saida": "saida",
+              "para": "n7",
+              "entrada": "entrada"
+            },
+            {
+              "de": "n6",
+              "saida": "flecha",
+              "para": "n7",
+              "entrada": "flecha"
+            },
+            {
+              "de": "n7",
+              "saida": "condicao",
+              "para": "n5",
+              "entrada": "condicoes"
+            }
+          ]
+        },
+        "valores": {
+          "b": 50.0,
+          "F": 10000.0,
+          "L": 3000.0,
+          "S_y": 250.0,
+          "n": 1.5,
+          "r_delta": 300.0,
+          "E": 200000.0
+        },
+        "origens": {
+          "b": "Exemplo do modelo",
+          "F": "Exemplo do modelo",
+          "L": "Exemplo do modelo",
+          "S_y": "Exemplo do modelo",
+          "n": "Exemplo do modelo",
+          "r_delta": "Exemplo do modelo",
+          "E": "Padrão do programa"
+        },
+        "padroes": {},
+        "alvo": "h",
+        "adotado": null,
+        "modelo_atual": "Viga: resistência e flecha",
+        "casos": null
+      },
+      "b": {
+        "grafo": {
+          "nos": [
+            {
+              "id": "n1",
+              "tipo": "retangular",
+              "opcoes": {},
+              "x": 30,
+              "y": 30
+            },
+            {
+              "id": "n2",
+              "tipo": "flexao",
+              "opcoes": {},
+              "x": 232,
+              "y": 30
+            },
+            {
+              "id": "n3",
+              "tipo": "cortante",
+              "opcoes": {},
+              "x": 434,
+              "y": 30
+            },
+            {
+              "id": "n4",
+              "tipo": "von_mises",
+              "opcoes": {},
+              "x": 636,
+              "y": 30
+            },
+            {
+              "id": "n5",
+              "tipo": "resultado",
+              "opcoes": {},
+              "x": 838,
+              "y": 30
+            },
+            {
+              "id": "n6",
+              "tipo": "biapoiada_central",
+              "opcoes": {},
+              "x": 30,
+              "y": 154
+            },
+            {
+              "id": "n7",
+              "tipo": "flecha",
+              "opcoes": {},
+              "x": 232,
+              "y": 154
+            }
+          ],
+          "fios": [
+            {
+              "de": "n1",
+              "saida": "saida",
+              "para": "n2",
+              "entrada": "entrada"
+            },
+            {
+              "de": "n2",
+              "saida": "saida",
+              "para": "n3",
+              "entrada": "entrada"
+            },
+            {
+              "de": "n3",
+              "saida": "saida",
+              "para": "n4",
+              "entrada": "entrada"
+            },
+            {
+              "de": "n4",
+              "saida": "condicao",
+              "para": "n5",
+              "entrada": "condicoes"
+            },
+            {
+              "de": "n6",
+              "saida": "M",
+              "para": "n2",
+              "entrada": "valor"
+            },
+            {
+              "de": "n6",
+              "saida": "V",
+              "para": "n3",
+              "entrada": "valor"
+            },
+            {
+              "de": "n1",
+              "saida": "saida",
+              "para": "n7",
+              "entrada": "entrada"
+            },
+            {
+              "de": "n6",
+              "saida": "flecha",
+              "para": "n7",
+              "entrada": "flecha"
+            },
+            {
+              "de": "n7",
+              "saida": "condicao",
+              "para": "n5",
+              "entrada": "condicoes"
+            }
+          ]
+        },
+        "valores": {
+          "b": 50.0,
+          "F": 20000.0,
+          "L": 3000.0,
+          "S_y": 250.0,
+          "n": 1.5,
+          "r_delta": 300.0,
+          "E": 200000.0
+        },
+        "origens": {
+          "b": "Exemplo do modelo",
+          "F": "Exemplo do modelo",
+          "L": "Exemplo do modelo",
+          "S_y": "Exemplo do modelo",
+          "n": "Exemplo do modelo",
+          "r_delta": "Exemplo do modelo",
+          "E": "Padrão do programa"
+        },
+        "padroes": {},
+        "alvo": "h",
+        "adotado": 180.0,
+        "modelo_atual": "Viga: resistência e flecha",
+        "casos": null
+      },
+      "unidades": [
+        "cm",
+        "m",
+        "kN",
+        "kN·m"
+      ],
+      "linhas": [
+        {
+          "": "Resposta",
+          "A": "h ≥ 8,772 cm",
+          "Agora": "h ≥ 11,05 cm",
+          "Diferença": "+25,99 %"
+        },
+        {
+          "": "Quem manda",
+          "A": "Flecha",
+          "Agora": "Flecha",
+          "Diferença": ""
+        },
+        {
+          "": "Uso: von Mises na fibra externa",
+          "A": "70,18 %",
+          "Agora": "33,33 %",
+          "Diferença": "-36,84 p.p."
+        },
+        {
+          "": "Uso: von Mises na linha neutra",
+          "A": "1,777 %",
+          "Agora": "1,732 %",
+          "Diferença": ""
+        },
+        {
+          "": "Uso: Flecha",
+          "A": "100 %",
+          "Agora": "23,15 %",
+          "Diferença": "-76,85 p.p."
+        },
+        {
+          "": "Área da seção",
+          "A": "4386 mm²",
+          "Agora": "9000 mm²",
+          "Diferença": "+105,2 %"
+        },
+        {
+          "": "F",
+          "A": "10 kN",
+          "Agora": "20 kN",
+          "Diferença": "+100 %"
+        }
+      ]
+    },
+    {
+      "nome": "dois-modelos",
+      "a": {
+        "grafo": {
+          "nos": [
+            {
+              "id": "n1",
+              "tipo": "retangular",
+              "opcoes": {},
+              "x": 30,
+              "y": 30
+            },
+            {
+              "id": "n2",
+              "tipo": "flexao",
+              "opcoes": {},
+              "x": 232,
+              "y": 30
+            },
+            {
+              "id": "n3",
+              "tipo": "cortante",
+              "opcoes": {},
+              "x": 434,
+              "y": 30
+            },
+            {
+              "id": "n4",
+              "tipo": "von_mises",
+              "opcoes": {},
+              "x": 636,
+              "y": 30
+            },
+            {
+              "id": "n5",
+              "tipo": "resultado",
+              "opcoes": {},
+              "x": 838,
+              "y": 30
+            },
+            {
+              "id": "n6",
+              "tipo": "biapoiada_central",
+              "opcoes": {},
+              "x": 30,
+              "y": 154
+            },
+            {
+              "id": "n7",
+              "tipo": "flecha",
+              "opcoes": {},
+              "x": 232,
+              "y": 154
+            }
+          ],
+          "fios": [
+            {
+              "de": "n1",
+              "saida": "saida",
+              "para": "n2",
+              "entrada": "entrada"
+            },
+            {
+              "de": "n2",
+              "saida": "saida",
+              "para": "n3",
+              "entrada": "entrada"
+            },
+            {
+              "de": "n3",
+              "saida": "saida",
+              "para": "n4",
+              "entrada": "entrada"
+            },
+            {
+              "de": "n4",
+              "saida": "condicao",
+              "para": "n5",
+              "entrada": "condicoes"
+            },
+            {
+              "de": "n6",
+              "saida": "M",
+              "para": "n2",
+              "entrada": "valor"
+            },
+            {
+              "de": "n6",
+              "saida": "V",
+              "para": "n3",
+              "entrada": "valor"
+            },
+            {
+              "de": "n1",
+              "saida": "saida",
+              "para": "n7",
+              "entrada": "entrada"
+            },
+            {
+              "de": "n6",
+              "saida": "flecha",
+              "para": "n7",
+              "entrada": "flecha"
+            },
+            {
+              "de": "n7",
+              "saida": "condicao",
+              "para": "n5",
+              "entrada": "condicoes"
+            }
+          ]
+        },
+        "valores": {
+          "b": 50.0,
+          "F": 10000.0,
+          "L": 3000.0,
+          "S_y": 250.0,
+          "n": 1.5,
+          "r_delta": 300.0,
+          "E": 200000.0
+        },
+        "origens": {
+          "b": "Exemplo do modelo",
+          "F": "Exemplo do modelo",
+          "L": "Exemplo do modelo",
+          "S_y": "Exemplo do modelo",
+          "n": "Exemplo do modelo",
+          "r_delta": "Exemplo do modelo",
+          "E": "Padrão do programa"
+        },
+        "padroes": {},
+        "alvo": "h",
+        "adotado": null,
+        "modelo_atual": "Viga: resistência e flecha",
+        "casos": null
+      },
+      "b": {
+        "grafo": {
+          "nos": [
+            {
+              "id": "n1",
+              "tipo": "resultado",
+              "opcoes": {},
+              "x": 232,
+              "y": 30
+            },
+            {
+              "id": "n2",
+              "tipo": "formula",
+              "opcoes": {
+                "texto": "32*M_x/(pi*d^3) <= S_y/n",
+                "sistema": "solidos"
+              },
+              "portas": {
+                "entradas": [
+                  {
+                    "chave": "M_x",
+                    "rotulo": "M_x",
+                    "tipo": "valor",
+                    "dimensao": "momento",
+                    "varias": false
+                  },
+                  {
+                    "chave": "d",
+                    "rotulo": "d",
+                    "tipo": "valor",
+                    "dimensao": "medida",
+                    "varias": false
+                  },
+                  {
+                    "chave": "S_y",
+                    "rotulo": "S_y",
+                    "tipo": "valor",
+                    "dimensao": "tensao",
+                    "varias": false
+                  },
+                  {
+                    "chave": "n",
+                    "rotulo": "n",
+                    "tipo": "valor",
+                    "dimensao": "puro",
+                    "varias": false
+                  }
+                ],
+                "saidas": [
+                  {
+                    "chave": "condicao",
+                    "rotulo": "Condição",
+                    "tipo": "condicao",
+                    "dimensao": null,
+                    "varias": false
+                  }
+                ]
+              },
+              "x": 30,
+              "y": 30
+            }
+          ],
+          "fios": [
+            {
+              "de": "n2",
+              "saida": "condicao",
+              "para": "n1",
+              "entrada": "condicoes"
+            }
+          ]
+        },
+        "valores": {
+          "M_x": 500000.0,
+          "S_y": 250.0,
+          "n": 2.0
+        },
+        "origens": {
+          "M_x": "Exemplo do modelo",
+          "S_y": "Exemplo do modelo",
+          "n": "Exemplo do modelo"
+        },
+        "padroes": {},
+        "alvo": "d",
+        "adotado": null,
+        "modelo_atual": "Fórmula própria",
+        "casos": null
+      },
+      "unidades": [
+        "mm",
+        "m",
+        "kN",
+        "kN·m"
+      ],
+      "linhas": [
+        {
+          "": "Resposta",
+          "A": "h ≥ 87,72 mm",
+          "Agora": "d ≥ 34,41 mm",
+          "Diferença": ""
+        },
+        {
+          "": "Quem manda",
+          "A": "Flecha",
+          "Agora": "Fórmula 32*M_x/(pi*d^3) <= S_y/n",
+          "Diferença": ""
+        },
+        {
+          "": "Uso: Fórmula 32*M_x/(pi*d^3) <= S_y/n",
+          "A": "—",
+          "Agora": "100 %",
+          "Diferença": ""
+        },
+        {
+          "": "Uso: von Mises na fibra externa",
+          "A": "70,18 %",
+          "Agora": "—",
+          "Diferença": ""
+        },
+        {
+          "": "Uso: von Mises na linha neutra",
+          "A": "1,777 %",
+          "Agora": "—",
+          "Diferença": ""
+        },
+        {
+          "": "Uso: Flecha",
+          "A": "100 %",
+          "Agora": "—",
+          "Diferença": ""
+        },
+        {
+          "": "Área da seção",
+          "A": "4386 mm²",
+          "Agora": "—",
+          "Diferença": ""
+        },
+        {
+          "": "b",
+          "A": "50 mm",
+          "Agora": "—",
+          "Diferença": ""
+        },
+        {
+          "": "F",
+          "A": "10 kN",
+          "Agora": "—",
+          "Diferença": ""
+        },
+        {
+          "": "L",
+          "A": "3 m",
+          "Agora": "—",
+          "Diferença": ""
+        },
+        {
+          "": "L/δ",
+          "A": "300",
+          "Agora": "—",
+          "Diferença": ""
+        },
+        {
+          "": "E",
+          "A": "200 GPa",
+          "Agora": "—",
+          "Diferença": ""
+        },
+        {
+          "": "n",
+          "A": "1,5",
+          "Agora": "2",
+          "Diferença": "+33,33 %"
+        },
+        {
+          "": "M_x",
+          "A": "—",
+          "Agora": "0,5 kN·m",
+          "Diferença": ""
+        },
+        {
+          "": "Blocos só em A",
+          "A": "Biapoiada: carga no meio, Cortante vertical, Flecha, Flexão em XX, Retangular, von Mises",
+          "Agora": "—",
+          "Diferença": ""
+        },
+        {
+          "": "Blocos só na de agora",
+          "A": "—",
+          "Agora": "Fórmula própria",
+          "Diferença": ""
+        }
+      ]
+    },
+    {
+      "nome": "casos-novos",
+      "a": {
+        "grafo": {
+          "nos": [
+            {
+              "id": "n1",
+              "tipo": "resultado",
+              "opcoes": {},
+              "x": 232,
+              "y": 30
+            },
+            {
+              "id": "n2",
+              "tipo": "formula",
+              "opcoes": {
+                "texto": "32*M_x/(pi*d^3) <= S_y/n",
+                "sistema": "solidos"
+              },
+              "portas": {
+                "entradas": [
+                  {
+                    "chave": "M_x",
+                    "rotulo": "M_x",
+                    "tipo": "valor",
+                    "dimensao": "momento",
+                    "varias": false
+                  },
+                  {
+                    "chave": "d",
+                    "rotulo": "d",
+                    "tipo": "valor",
+                    "dimensao": "medida",
+                    "varias": false
+                  },
+                  {
+                    "chave": "S_y",
+                    "rotulo": "S_y",
+                    "tipo": "valor",
+                    "dimensao": "tensao",
+                    "varias": false
+                  },
+                  {
+                    "chave": "n",
+                    "rotulo": "n",
+                    "tipo": "valor",
+                    "dimensao": "puro",
+                    "varias": false
+                  }
+                ],
+                "saidas": [
+                  {
+                    "chave": "condicao",
+                    "rotulo": "Condição",
+                    "tipo": "condicao",
+                    "dimensao": null,
+                    "varias": false
+                  }
+                ]
+              },
+              "x": 30,
+              "y": 30
+            }
+          ],
+          "fios": [
+            {
+              "de": "n2",
+              "saida": "condicao",
+              "para": "n1",
+              "entrada": "condicoes"
+            }
+          ]
+        },
+        "valores": {
+          "M_x": 500000.0,
+          "S_y": 250.0,
+          "n": 2.0
+        },
+        "origens": {
+          "M_x": "Exemplo do modelo",
+          "S_y": "Exemplo do modelo",
+          "n": "Exemplo do modelo"
+        },
+        "padroes": {},
+        "alvo": "d",
+        "adotado": null,
+        "modelo_atual": "Fórmula própria",
+        "casos": null
+      },
+      "b": {
+        "grafo": {
+          "nos": [
+            {
+              "id": "n1",
+              "tipo": "resultado",
+              "opcoes": {},
+              "x": 232,
+              "y": 30
+            },
+            {
+              "id": "n2",
+              "tipo": "formula",
+              "opcoes": {
+                "texto": "32*M_x/(pi*d^3) <= S_y/n",
+                "sistema": "solidos"
+              },
+              "portas": {
+                "entradas": [
+                  {
+                    "chave": "M_x",
+                    "rotulo": "M_x",
+                    "tipo": "valor",
+                    "dimensao": "momento",
+                    "varias": false
+                  },
+                  {
+                    "chave": "d",
+                    "rotulo": "d",
+                    "tipo": "valor",
+                    "dimensao": "medida",
+                    "varias": false
+                  },
+                  {
+                    "chave": "S_y",
+                    "rotulo": "S_y",
+                    "tipo": "valor",
+                    "dimensao": "tensao",
+                    "varias": false
+                  },
+                  {
+                    "chave": "n",
+                    "rotulo": "n",
+                    "tipo": "valor",
+                    "dimensao": "puro",
+                    "varias": false
+                  }
+                ],
+                "saidas": [
+                  {
+                    "chave": "condicao",
+                    "rotulo": "Condição",
+                    "tipo": "condicao",
+                    "dimensao": null,
+                    "varias": false
+                  }
+                ]
+              },
+              "x": 30,
+              "y": 30
+            }
+          ],
+          "fios": [
+            {
+              "de": "n2",
+              "saida": "condicao",
+              "para": "n1",
+              "entrada": "condicoes"
+            }
+          ]
+        },
+        "valores": {
+          "M_x": 500000.0,
+          "S_y": 250.0,
+          "n": 2.0
+        },
+        "origens": {
+          "M_x": "Exemplo do modelo",
+          "S_y": "Exemplo do modelo",
+          "n": "Exemplo do modelo"
+        },
+        "padroes": {},
+        "alvo": "d",
+        "adotado": null,
+        "modelo_atual": "Fórmula própria",
+        "casos": {
+          "ligado": true,
+          "base": "Regime",
+          "letras": [
+            "M_x"
+          ],
+          "lista": [
+            {
+              "nome": "Partida",
+              "valores": {
+                "M_x": 1000000.0
+              }
+            }
+          ]
+        }
+      },
+      "unidades": [
+        "mm",
+        "m",
+        "kN",
+        "kN·m"
+      ],
+      "linhas": [
+        {
+          "": "Resposta",
+          "A": "d ≥ 34,41 mm",
+          "Agora": "d ≥ 43,35 mm",
+          "Diferença": "+25,99 %"
+        },
+        {
+          "": "Quem manda",
+          "A": "Fórmula 32*M_x/(pi*d^3) <= S_y/n",
+          "Agora": "Partida: Fórmula 32*M_x/(pi*d^3) <= S_y/n",
+          "Diferença": ""
+        },
+        {
+          "": "Uso: Regime: Fórmula 32*M_x/(pi*d^3) <= S_y/n",
+          "A": "—",
+          "Agora": "50 %",
+          "Diferença": ""
+        },
+        {
+          "": "Uso: Partida: Fórmula 32*M_x/(pi*d^3) <= S_y/n",
+          "A": "—",
+          "Agora": "100 %",
+          "Diferença": ""
+        },
+        {
+          "": "Uso: Fórmula 32*M_x/(pi*d^3) <= S_y/n",
+          "A": "100 %",
+          "Agora": "—",
+          "Diferença": ""
+        }
+      ]
+    }
+  ]
+}

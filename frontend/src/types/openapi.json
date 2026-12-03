@@ -737,6 +737,48 @@
         }
       }
     },
+    "/api/v1/formulas/compare": {
+      "post": {
+        "tags": [
+          "montador"
+        ],
+        "summary": "Comparar",
+        "description": "Compara a referência A com a montagem atual na unidade escolhida agora.",
+        "operationId": "comparar_api_v1_formulas_compare_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeComparacao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comparacao"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/formulas/search/options": {
       "post": {
         "tags": [
@@ -1352,6 +1394,22 @@
         ],
         "title": "CandidatoDaGrade"
       },
+      "Comparacao": {
+        "properties": {
+          "linhas": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaDaComparacao"
+            },
+            "type": "array",
+            "title": "Linhas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "linhas"
+        ],
+        "title": "Comparacao"
+      },
       "Documento": {
         "properties": {
           "id": {
@@ -1680,6 +1738,69 @@
         ],
         "title": "FonteDeCatalogo"
       },
+      "FotoDeMontagem": {
+        "properties": {
+          "grafo": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Grafo"
+          },
+          "valores": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Valores"
+          },
+          "alvo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alvo"
+          },
+          "adotado": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adotado"
+          },
+          "casos": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Casos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "grafo",
+          "valores"
+        ],
+        "title": "FotoDeMontagem"
+      },
       "GraficoDeExploracao": {
         "properties": {
           "x": {
@@ -1761,6 +1882,34 @@
           "unidade"
         ],
         "title": "LetraDeBusca"
+      },
+      "LinhaDaComparacao": {
+        "properties": {
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          },
+          "a": {
+            "type": "string",
+            "title": "A"
+          },
+          "b": {
+            "type": "string",
+            "title": "B"
+          },
+          "diferenca": {
+            "type": "string",
+            "title": "Diferenca"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rotulo",
+          "a",
+          "b",
+          "diferenca"
+        ],
+        "title": "LinhaDaComparacao"
       },
       "LinhaDeCaso": {
         "properties": {
@@ -2025,6 +2174,35 @@
           "familias"
         ],
         "title": "PedidoDeCatalogo"
+      },
+      "PedidoDeComparacao": {
+        "properties": {
+          "parte": {
+            "type": "string",
+            "title": "Parte",
+            "default": "solidos"
+          },
+          "a": {
+            "$ref": "#/components/schemas/FotoDeMontagem"
+          },
+          "b": {
+            "$ref": "#/components/schemas/FotoDeMontagem"
+          },
+          "unidades": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unidades"
+          }
+        },
+        "type": "object",
+        "required": [
+          "a",
+          "b",
+          "unidades"
+        ],
+        "title": "PedidoDeComparacao"
       },
       "PedidoDeExploracao": {
         "properties": {

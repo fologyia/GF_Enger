@@ -188,7 +188,10 @@ Os cenários E2E da etapa 3 usam servidores próprios e banco temporário; execu
      `montador_busca.procurar` e `montador_catalogo.testar` em subprocessos, com etapas de
      execução e cancelamento. Para regerar as referências, use
      `migration/gerar_referencias.py --origem <clone> --buscas` com o Python do ambiente original;
-   - comparar A/B (`_conta_da_foto`, `_linhas_da_comparacao`);
+   - comparar A/B (implementado): guarda uma referência por montagem na sessão, compara com a
+     montagem atual e restaura A com suporte a Desfazer. Para regerar as referências de
+     `_conta_da_foto` e `_linhas_da_comparacao`, use
+     `migration/gerar_referencias.py --origem <clone> --comparacao` no ambiente original;
    - conjuntos: agrupar (`mc.agrupar`), subfluxo e salvar na biblioteca com versão;
    - Word (`montador_word`) e Excel (`montador_planilha`);
    - mensagens "Desfeito: ..." (`_o_que_mudou`);
