@@ -8,8 +8,13 @@ original. Leia inteiro antes de mexer no código.
 O GBEnger atual (repositório `fologyia/engenering`, app Streamlit "Mecânica Toolkit") está sendo
 reconstruído como **GBEnger Studio**: frontend React + backend FastAPI, num único aplicativo, com
 três módulos nesta primeira fase: **Montador de fórmulas**, **Análise sobre desenho** e
-**Desenhar seção**. A especificação completa é o "Prompt mestre" do usuário. As seções 3 a 36
-desse prompt continuam valendo.
+**Desenhar seção**. As referências de produção são o **Plano de migração e reconstrução
+web (R0, revisão 00)** e o **Adendo A — Análise integrada de conjuntos mecânicos (R0)**, reunidos no
+PDF do usuário. As [etapas E1–E8](#8-roteiro-da-migração-r0) entregam as três ferramentas iniciais.
+A [arquitetura de navegação e painéis](#9-arquitetura-de-navegação-e-painéis) orienta a interface.
+O [Adendo A](#10-análise-integrada-de-conjuntos-mecânicos-adendo-a) acrescenta preparação dos
+contratos agora e implementação por fases depois da paridade. A representação 3D é opcional
+e a análise em tabelas e esquema 2D precisa funcionar por si só.
 
 Regras que não se negociam:
 
@@ -25,6 +30,9 @@ Regras que não se negociam:
 5. Textos da interface em **pt-BR**. Nomes de domínio iguais aos do núcleo (`nos`, `fios`,
    `valores`, `alvo`, `adotado`, `origens`, `casos`).
 6. O usuário trabalha no **Windows**: toda instrução de execução precisa funcionar lá.
+7. **Paridade e verificação independente são duas evidências.** Compare com o original para
+   preservar comportamento. Valide os métodos por casos analíticos ou referências independentes,
+   com tolerâncias justificadas. Registre divergências sem alterar critérios silenciosamente.
 
 ## 2. Estado atual (o que está pronto e testado)
 
@@ -38,7 +46,9 @@ Regras que não se negociam:
 | API FastAPI | projetos, documentos (com versão e revisões), catálogo, conta, abrir e exportar `montagem/v1`, regra de ligação | `tests_studio/test_api_*.py` |
 | Persistência | SQLAlchemy 2: SQLite padrão, PostgreSQL por `GBENGER_DATABASE_URL`; migrações Alembic `0001` e `0002` | `uv run alembic upgrade head` |
 | Frontend | estação de trabalho completa (menus, trilho, explorador, abas, inspetor, painel inferior, status, temas) | `pnpm typecheck` |
-| Montador no navegador | Itens da etapa E4 implementados; ver a matriz de equivalência | eixo dá d ≥ 41,48 mm nos testes da API e do navegador |
+| Montador no navegador | Fluxos migrados com evidência na matriz; lacunas do R0 ficam no roteiro | eixo dá d ≥ 41,48 mm nos testes da API e do navegador |
+| Análise sobre desenho | Prancheta com fundos, escala, marcas, Word e documento do projeto | `backend/tests_studio/test_api_analise_desenho.py` e `frontend/tests/e2e/analise-desenho.spec.ts` |
+| Desenhar seção | Referências dos 17 modelos extraídas; editor e API pendentes | `backend/tests_studio/test_referencias_secoes.py` |
 | Paridade JS↔Python | leitura de números (45 casos do original) e regra de ligação (todos os pares) | `pnpm test` (192 testes) |
 
 O Montador no navegador já tem:
@@ -143,14 +153,17 @@ VIRTUAL_ENV=../legacy-venv uv pip install -r ../engenering/requirements.txt -r .
 8. No Desenhar seção, `docs/desenhar_secao.md` diz que a página usa Green, mas os cartões e o
    catálogo usam o motor de malha.
 
-## 8. Próximos passos, em ordem (cada um termina com testes, commit e push)
+## 8. Roteiro da migração R0
 
 No Windows, `.gitattributes` preserva os bytes dos arquivos do manifesto; em checkouts antigos
 com CRLF pode ser necessário restaurá-los a partir do Git antes de verificar os hashes.
 Os cenários E2E da etapa 3 usam servidores próprios e banco temporário; execute
 `cd frontend` e `pnpm e2e` após instalar as dependências e o Chromium do Playwright.
+Cada incremento termina com código executável, testes, atualização da matriz, registro de decisões,
+commit e push. Prepare os contratos de conjuntos em paralelo aos trabalhos de base, conforme
+[P0 do Adendo A](#105-fases-de-produção-e-critérios-de-avanço).
 
-1. **Documentação da etapa 1** (implementada), em `documentation/`:
+1. **Auditoria e preparação (E1)**, com documentação inicial em `documentation/`:
    - `01_diagnostico.md`, `02_mapa_dependencias.md` (dados em `migration/manifesto_nucleo.json`)
      e `03_inventario.md`;
    - `matriz_equivalencia.csv` com IDs MF/AD/DS/IN, mais `scripts/conferir_matriz.py`: uma linha
@@ -158,12 +171,13 @@ Os cenários E2E da etapa 3 usam servidores próprios e banco temporário; execu
    - ADRs 0001 a 0005: cópia do núcleo, unidades sem pint, persistência, editores legados por
      ponte, Plotly;
    - `defeitos_encontrados.md` (a seção 7 acima), `riscos.md` e `linha_de_base.md`.
-2. **CI** (implementada e validada no GitHub Actions) (`.github/workflows/ci.yml`):
-   - backend: ruff, mypy, pytest e `verificar_nucleo.py`;
-   - frontend: typecheck, test e build.
-   - navegador: cenários Playwright com Chromium.
-3. **E2E Playwright** (implementado em `frontend/tests/e2e`). Use `@playwright/test` 1.63.0 e o Chromium já
-   instalado. Cenários:
+2. **Fundação (E2).** Base React/FastAPI, temas, projetos e persistência já disponíveis. Evolua a
+   estação por um registro de ferramentas, com contratos tipados em OpenAPI. Mantenha o monólito
+   modular e separe domínio/motores, orquestração, API, repositórios e interface.
+3. **Extração de motores e regressão (E3).** Preserve o desacoplamento do Streamlit com adaptadores
+   sobre os motores Python. Mantenha CI no GitHub Actions com ruff, mypy, pytest e verificação do
+   núcleo no backend, typecheck, testes e build no frontend e Playwright com Chromium. Use os
+   cenários já disponíveis em `frontend/tests/e2e` como linha de base:
    - criar um projeto, abrir uma montagem e ver d ≥ 41,48 mm;
    - mover um bloco e conferir que nenhum `/formulas/solve` sai;
    - recusar uma ligação incompatível;
@@ -204,13 +218,33 @@ Os cenários E2E da etapa 3 usam servidores próprios e banco temporário; execu
      Referências geradas por `migration/gerar_referencias.py --origem <clone> --historico`;
    - ligação automática ao clicar na biblioteca (implementado). Usa a ordem de `encaixarNaFila`
      do `blocos.js`. Referências geradas por `node migration/gerar_ligacoes_automaticas.mjs <clone>`.
-5. **Análise sobre desenho (E5, implementada).**
+   - Confronte os recursos comprovados com as páginas 9–19 do R0. Verifique a edição gráfica
+     original, inserção entre portas, escopo e versões das instâncias, edição de componentes,
+     ciclo de vida dos casos, envoltórias coerentes, estados de resolução e rastreamento ao
+     parâmetro de origem. Na reorganização da interface, preserve equações, casos, exportações
+     e a origem dos resultados. Classifique otimizações e explorações adicionais como evolução
+     quando excederem a paridade do original.
+5. **Análise sobre desenho (E5, fluxo inicial implementado).**
    - A ponte React hospeda a prancheta original com `data`, `setTriggerValue` e `parentElement`.
      A API usa `core/analise_desenho.py` para importar fundos, calcular marcas e gerar o Word.
      A análise é salva como documento do projeto, com o fundo, a escala e as marcas.
    - Para regerar as referências de análise, use `migration/gerar_referencias.py
      --origem <clone> --analise-desenho` no ambiente original.
+   - Confira os formatos e operações de medição da página 20 do R0 contra o inventário original.
+     Documente a revisão do arquivo de origem, unidade, escala e precisão, distinguindo raster
+     calibrado de geometria vetorial. Planeje camadas, cotas, anotações e elementos adicionais
+     conforme o inventário e a prioridade, com transferência de medidas e contornos na E7.
 6. **Desenhar seção (E6).**
+   - Antes de implementar a nova interface, defina e valide a estrutura comum de navegação,
+     documentos e painéis da [seção 9](#9-arquitetura-de-navegação-e-painéis). Use o Montador
+     existente para verificar a troca de contexto e a preservação do estado. Integre o editor
+     de seção a essa estrutura com os modos Geometria, Propriedades, Análise e Memorial.
+     O primeiro incremento da estação já separa as quatro áreas globais, o seletor de ferramentas
+     e os modos do Montador. O teste de alternância entre montagem e desenho cobre recuperação de
+     vista, seleção e subaba da montagem. A entrada de Documentação consulta os documentos reais
+     do projeto. O Memorial do Montador disponibiliza as exportações individuais existentes. O
+     editor de memorial em blocos, a consolidação, os modos das demais ferramentas e os painéis
+     encaixáveis seguem no roteiro das respectivas entregas.
    - As referências dos 17 modelos já foram extraídas do original com
      `migration/gerar_referencias.py --origem <clone> --secoes`. O teste de referência distingue
      as propriedades exatas das propriedades calculadas por malha.
@@ -218,12 +252,320 @@ Os cenários E2E da etapa 3 usam servidores próprios e banco temporário; execu
      Vitest.
    - API sobre `core/esboco*.py` e `core/secao_desenhada.py`, mostrando qual motor gerou cada
      valor.
-   - Inclua os 17 modelos, o DXF, o catálogo e os mapas de tensão.
+   - Inclua os 17 modelos, o DXF, o catálogo e os mapas de tensão. Preserve coordenadas físicas,
+     formas, operações geométricas, furos e cotas paramétricas do original. Valide topologia e
+     discretização. Identifique a origem de valores tabelados, geométricos exatos e por malha.
+     Para propriedades avançadas e tensões, informe método, carregamento e aplicabilidade.
+     Use também referências independentes para retângulo, círculo, anel, perfis idealizados e
+     seções compostas, assimétricas e com furos.
 7. **Integração (E7).**
    - Referências dinâmicas entre documentos: seção → Montador (`montador_secoes.desenhada`) e
      desenho ↔ Montador.
-   - Marcar desatualizado, revisões e memorial.
-8. **Refinamento (E8):** medições de desempenho, acessibilidade e implantação.
+   - Identifique cada referência por origem, tipo, dimensão, unidade, revisão e dependências.
+     Dê a opção de vínculo dinâmico, valor fixado na revisão ou cópia independente. Ao mudar a
+     fonte, recalcule ou marque os dependentes como desatualizados conforme a política do
+     vínculo. Detecte referências quebradas e ciclos. Resolva realimentações somente por um
+     mecanismo explícito de resolução e convergência.
+   - Use as convenções de unidade existentes e valide grandezas e conversões nas fronteiras.
+     Separe documentos técnicos de preferências de layout. Verifique salvamento automático,
+     recuperação, concorrência, revisões e importação/exportação de documentos.
+   - Entregue o memorial individual de cada módulo e a consolidação na área global Documentação.
+     Identifique a avaliação, a revisão e a versão do motor que fundamentam cada emissão. Se
+     houver resultado desatualizado, bloqueie a emissão como atual ou identifique a revisão
+     histórica explicitamente. Preserve os formatos entregues e amplie Bibliotecas conforme
+     os fluxos migrados.
+8. **Refinamento (E8).**
+   - Valide os modos de layout, a alternância entre documentos, a legibilidade em telas menores,
+     o acesso por teclado e o desempenho das pranchetas e dos editores.
+   - Meça latência, memória e responsividade com tamanhos crescentes de modelos e documentos.
+     Calcule somente quando há mudança semântica. Inclua progresso e cancelamento onde o método
+     permitir, invalide caches por dependência e descarte respostas de revisões antigas.
+   - Prepare implantação reproduzível, migrações, configuração por ambiente, logs, backup e
+     restauração. Verifique validação de expressões e arquivos, limites de processamento e
+     isolamento de projetos em uso compartilhado. Valide PostgreSQL e o armazenamento de
+     artefatos no ambiente de produção conforme o uso. SQLite segue disponível no desenvolvimento
+     e no uso local. Avalie Docker e armazenamento de objetos por necessidade de implantação.
 
-Ficam fora do escopo por enquanto: os demais módulos do GBEnger (fluidos, térmico, estruturas
-etc.). O núcleo deles já tem parte copiada, mas não implemente as telas.
+**Critério de fechamento do R0 (páginas 28–29 do PDF).** Demonstre, na matriz, os fluxos de criar,
+salvar e reabrir projetos e documentos, alternar ferramentas, usar os três motores e as funções
+originais migradas, compartilhar referências e invalidar resultados quando a fonte muda. Registre
+evidência reproduzível, tolerâncias, hipóteses, avisos, divergências e limites. A expansão para
+outras disciplinas fica depois dessa entrega, conforme as prioridades de evolução do PDF.
+
+## 9. Arquitetura de navegação e painéis
+
+A revisão do protótipo em tema claro define três níveis de navegação. A estação atual já tem
+projetos, abas de documentos, painéis redimensionáveis e recolhíveis, tema claro e estado do
+Montador por documento. A revisão descreve a interface-alvo e as mudanças de organização a fazer
+sobre os recursos existentes.
+
+### 9.1. Áreas globais, ambientes e modos
+
+| Nível | Pergunta | Organização |
+|---|---|---|
+| Global | Onde quero trabalhar? | Projetos, Engenharia, Bibliotecas e Documentação |
+| Ambiente de Engenharia | Qual ferramenta preciso usar? | Fórmulas, Desenhos e Seções nesta fase |
+| Modo do documento | Que parte do trabalho estou fazendo? | Abas próprias da ferramenta ativa |
+
+| Área global | Responsabilidade |
+|---|---|
+| Projetos | Página inicial com projetos recentes, arquivos, documentos, revisões e resumo por tipo de documento. Um projeto pode reunir os cálculos, desenhos e seções de um equipamento, instalação ou estrutura. |
+| Engenharia | Entrada para o Montador de fórmulas, a Análise sobre desenho e o Desenhar seção. |
+| Bibliotecas | Gestão dos dados, componentes e metodologias reutilizáveis em projetos. |
+| Documentação | Organização e exportação de memoriais, relatórios e registros que reúnem documentos do projeto. |
+
+Configurações, ajuda e perfil ficam em comandos auxiliares. Calcular, salvar, registrar revisão e
+exportar são comandos do contexto ativo. Modelo, Resultados e Exploração aparecem no documento
+da ferramenta a que pertencem.
+
+Engenharia deve aceitar futuras ferramentas agrupadas por disciplina dentro da mesma área global.
+As possibilidades incluem engenharia geral (fórmulas e unidades), geometria (desenhos e seções),
+estruturas (vigas, pilares e treliças), ligações (placas de base, chumbadores, parafusos e soldas),
+elementos de máquinas (eixos, rolamentos, engrenagens e molas), fluidos (tubulações, bombas e redes),
+térmica (condução, convecção, radiação e trocadores) e equipamentos (vasos e transportadores).
+
+### 9.2. Modos de cada ferramenta
+
+| Ferramenta | Abas contextuais |
+|---|---|
+| Montador de fórmulas | Modelo, Resultados, Exploração e Memorial |
+| Análise sobre desenho | Desenho, Análise, Resultados e Memorial |
+| Desenhar seção | Geometria, Propriedades, Análise e Memorial |
+| Análise integrada de conjuntos mecânicos (Adendo A, após R0) | Modelo, Resultados, Exploração e Memorial |
+| Análise estrutural futura | Modelo, Carregamentos, Resultados, Exploração e Memorial |
+| Redes de tubulações futuras | Modelo, Cenários, Resultados, Exploração e Memorial |
+| Transferência térmica futura | Modelo, Condições térmicas, Resultados, Exploração e Memorial |
+
+Cada ferramenta define os próprios modos e painéis. Em Desenhos, **Desenho** reúne prancheta,
+fundos e escalas, **Análise** organiza a configuração e as entradas das marcas, e **Resultados** reúne
+suas verificações e limites. Em Seções, **Geometria** edita o esboço, **Propriedades** apresenta
+grandezas com identificação do motor, e **Análise** reúne esforços, mapas e verificações da seção.
+
+### 9.3. Montador de fórmulas
+
+| Modo | Responsabilidade e organização |
+|---|---|
+| Modelo | Construção do problema. Biblioteca de blocos e explorador à esquerda, fluxo na prancheta, equações, condições e hipóteses no painel complementar, e variáveis, incógnitas e materiais no inspetor. Casos de carga ficam num painel expansível de entradas. Consistência e erros ficam no status e nas mensagens. |
+| Resultados | Interpretação da solução. Subabas Resumo, Condições, Casos de carga, Equacionamento e Diagnóstico. Reúne indicadores, verificações, resultados por caso e envoltórias, o passo a passo, hipóteses, limitações, erros e avisos. |
+| Exploração | Investigação de alternativas. Subabas Sensibilidade, Paramétrica, Otimização, Catálogos e Comparação. Reaproveite a sensibilidade, as curvas e varreduras, a busca em faixas, a seleção de catálogos e a comparação A/B já entregues. |
+| Memorial | Editor técnico em blocos para o cálculo ativo, com objetivo, premissas, entradas, equações, tabelas, figuras, resultados e revisão. Disponibiliza os comandos de exportação individual. |
+
+O Equacionamento pode aparecer no painel de Modelo e detalhado em Resultados. As duas vistas leem
+a mesma avaliação do motor. Em Resultados, identifique separadamente a grandeza requerida, a dimensão
+adotada, a utilização com o valor adotado, as hipóteses, o critério governante e o atendimento às
+condições. O cálculo requerido e a verificação do adotado têm significados próprios. A comparação
+entre casos cadastrados pertence a Resultados. A comparação de alternativas de projeto pertence a
+Exploração.
+
+Sensibilidade, varreduras, buscas e comparação operam sobre uma cópia do estado de trabalho. As
+mudanças passam para o documento somente pelo comando explícito **Aplicar solução ao modelo**. A
+referência A/B deve continuar disponível durante a investigação. Croquis, valores e gráficos do
+protótipo ilustram a organização da interface. Nas telas entregues, exiba os dados da avaliação real.
+
+### 9.4. Bibliotecas e documentação
+
+| Grupo | Tipos de material reutilizável |
+|---|---|
+| Dados de engenharia | Materiais e suas propriedades, perfis comerciais, componentes, catálogos e dados de fabricantes |
+| Metodologias | Fórmulas, blocos e conjuntos com versões que possam ser inseridos em outros projetos |
+| Geometria | Seções personalizadas desenvolvidas pelo usuário |
+| Apoio técnico | Referências normativas e bibliográficas, modelos de documentos, memoriais e relatórios |
+
+Bibliotecas é a área de gestão. A seleção de componentes dentro de Exploração e a inserção de
+blocos ou conjuntos no Modelo consultam essas fontes no contexto da tarefa. Um conjunto de placa
+de base, por exemplo, pode ser salvo como metodologia versionada e inserido em outro projeto com
+esforços, dimensões e materiais daquele trabalho.
+
+| Memorial no módulo | Documentação global |
+|---|---|
+| Usa a avaliação e a revisão do cálculo, desenho ou seção ativos. | Reúne documentos e revisões do projeto. |
+| Edita o relato e o equacionamento específicos e exporta o documento individual. | Organiza e exporta o relatório consolidado, com a procedência dos dados e aviso de referências desatualizadas. |
+
+Um memorial consolidado pode reunir as premissas do projeto, materiais da biblioteca, desenhos,
+propriedades das seções, cálculos de dimensionamento, verificações e conclusões. Inclua dados,
+equações, gráficos, imagens e tabelas por referência ao documento de origem.
+
+### 9.5. Documentos abertos e organização dos painéis
+
+Abas de documentos ficam em uma faixa própria, abaixo da navegação global e acima dos modos.
+Uma montagem, um desenho e uma seção do projeto podem ficar abertos ao mesmo tempo. Ao trocar a
+aba ativa, recupere o modo, zoom, seleção, parâmetros, organização dos painéis e estado de edição
+do documento. Salvar e fechar afetam o documento indicado. O estado de visualização e o conteúdo
+técnico salvo têm ciclos de persistência distintos.
+
+O layout equilibrado segue o protótipo aprovado, com explorador/biblioteca, modelo, painel
+complementar e inspetor. Em uma tela de 1920 px, use 15% / 35% / 30% / 20% como ponto de partida.
+Em telas menores, recolha painéis para preservar a legibilidade. Os três modos iniciais são
+**Equilibrado**, **Modelagem** e **Análise**. Os painéis devem permitir redimensionar, recolher,
+arrastar, encaixar, maximizar um painel para trabalhar em tela cheia, dividir a área entre
+documentos, salvar e restaurar layouts e usar modo foco. Parta do redimensionamento e do
+recolhimento existentes e entregue os demais gestos de forma incremental.
+
+### 9.6. Tecnologia e critérios para a primeira versão
+
+React e TypeScript sustentam a aplicação. React Flow permanece na prancheta de fórmulas, Zustand
+guarda o estado da estação, Plotly apresenta gráficos científicos, KaTeX renderiza as equações e
+FastAPI expõe o núcleo de engenharia. Avalie Dockview para encaixe e abas sobre a base atual de
+`react-resizable-panels`, TanStack Table para tabelas técnicas, MathLive para edição matemática e
+Konva.js para futuras ferramentas gráficas. Decida a adoção após testes de integração, desempenho
+e acessibilidade em fluxos reais, incluindo teclado, foco e restauração de layout. As pontes dos
+editores legados e a paridade com o original continuam sendo parte da migração.
+
+A primeira versão prioriza quatro áreas globais, três ferramentas de Engenharia com cerca de
+quatro modos cada, três layouts e quatro painéis redimensionáveis no layout equilibrado. Os
+módulos usam um núcleo computacional, um sistema de projetos e um sistema de bibliotecas
+compartilhados. Expanda as bibliotecas, a documentação consolidada e os recursos avançados de
+otimização conforme a migração. A navegação deve acomodar essa expansão sem criar uma área global
+por disciplina.
+
+Valide a navegação com Playwright ao alternar entre documentos de ferramentas diferentes e
+restaurar o estado de cada um. Nas entregas correspondentes, teste a edição de casos em Modelo e
+a conferência em Resultados, a exploração em cópia até a aplicação explícita e a procedência da
+revisão num memorial consolidado. Registre as funcionalidades entregues na matriz de equivalência
+e use as referências de cálculo para comprovar a paridade.
+
+## 10. Análise integrada de conjuntos mecânicos (Adendo A)
+
+O Adendo A (páginas 34–49 do PDF) complementa as decisões de arquitetura, Montador, integração,
+implementação, testes e produção do R0. Prepare a fundação nesta fase e entregue o módulo depois da
+paridade dos três ambientes iniciais. O novo módulo pertence a Engenharia. Ele usa o Montador como
+fonte executável das verificações locais, combina componentes e interfaces físicos e resolve
+incógnitas do conjunto com rastreabilidade.
+
+### 10.1. Conhecimento, física e geometria
+
+| Representação | Responsabilidade |
+|---|---|
+| Matemática | Subfluxos versionados, expressões e critérios de cada componente. Portas públicas declaram grandeza, unidade, referencial, direção, domínio e origem. |
+| Física | Vínculos, graus de liberdade, apoios, fontes de ações, carregamentos, leis de interface, equilíbrio e compatibilidade. |
+| Geométrica | Dimensões, seções, regiões críticas, eixos, posições e orientação. A representação pode vir de tabelas, de um desenho 2D ou, futuramente, de uma visualização 3D. |
+
+A identidade estável da instância liga as três representações. A hierarquia deve admitir conjunto,
+subconjunto, componente, região/seção, modelo de análise e condição. Uma definição de biblioteca
+gera instâncias parametrizadas com materiais, regiões, carregamentos e critérios próprios. Uma
+peça admite várias seções ou pontos de análise e uma ligação pode ser verificada como componente
+independente. Mantenha a versão usada em cada projeto quando houver uma nova versão na biblioteca.
+O modelo em tabelas e esquema 2D precisa ser plenamente calculável.
+
+Separe o grafo visual, o grafo de dependências matemáticas e o modelo físico. Um fio matemático
+referencia informação. Uma interface física declara quais movimentos e esforços são transferidos,
+em qual ponto e referencial e segundo qual lei. Modele interfaces rígidas, articulações, apoios e
+rolamentos conforme seus graus de liberdade. Molas usam leis explícitas de força–deslocamento ou
+momento–rotação. Soldas e parafusos precisam de um modelo de transferência e critérios locais.
+Contato com separação e atrito fica para evolução quando exigir análise não linear.
+
+### 10.2. Ações, resolução física e incógnitas globais
+
+- **Ações e combinações.** Modele fontes conhecidas, variáveis e derivadas com unidade, ponto,
+  direção, referencial, distribuição, domínio e procedência. Inclua forças, momentos, pressões,
+  ações distribuídas e deslocamentos impostos quando o método se aplicar. Identifique regime,
+  fase e histórico quando forem relevantes, sobretudo em fadiga. Permita ações independentes e
+  correlacionadas por um parâmetro comum. Use coeficientes definidos pelo engenheiro ou por regra
+  validada. Preserve os vetores simultâneos de cada caso, inclusive nas envoltórias.
+- **Equilíbrio e interfaces.** Declare sinais e referenciais. Transporte os esforços ao mesmo
+  ponto antes de somar forças e momentos (`M_O = M_P + r_OP × F`). Verifique ação e reação nas
+  interfaces, equilíbrio por componente e equilíbrio global. Se o equilíbrio for insuficiente
+  para determinar a distribuição, exija compatibilidade e rigidez aplicáveis. Dados insuficientes
+  produzem diagnóstico de indeterminação e bloqueiam a conclusão.
+- **Orquestração por caso.** Valide tipos, unidades, entradas, vínculos e domínio. Classifique o
+  problema, resolva a física, alimente os subfluxos locais do Montador, consolide condições e
+  resíduos e registre a revisão. Comece com relações analíticas e equilíbrio determinado. Evolua
+  para rigidez linear (`K u = f`) e sistemas implícitos selecionados (`R(x) = 0`). Verifique
+  singularidade, escalas, tolerâncias, convergência e raízes admissíveis. Alterações que afetem a
+  distribuição exigem recalcular as reações e os esforços antes de reavaliar a resistência.
+- **Solução global.** Resolva carga máxima na trajetória definida, dimensão comum, restrições
+  simultâneas ou candidatos comerciais, com objetivo e domínio explícitos. Quando houver várias
+  incógnitas, devolva a região admissível ou a solução para o objetivo declarado. Identifique todas
+  as condições ativas por componente, região, caso e critério dentro da tolerância. Use utilização
+  `U = S/R` quando `R > 0` e a razão for apropriada. O menor limite individual só resolve o caso
+  de limites superiores monotônicos sobre uma carga comum. Nos demais casos, avalie a interseção
+  de restrições, intervalos disjuntos, candidatos discretos e inviabilidade.
+- **Estados e interpretação.** Distinga válido, desatualizado, indeterminado, incompatível, fora do
+  domínio, sem convergência e sem solução admissível. Separe situação computacional, atendimento a
+  um critério e validade física. Capacidade admissível considera os limites e fatores adotados.
+  Início do dano ou escoamento e colapso progressivo só podem ser relatados com método físico
+  correspondente. Resultado parcial precisa identificar o que foi avaliado e o que falta.
+
+### 10.3. Arquitetura, dados e persistência
+
+Mantenha a implantação como monólito modular Python/FastAPI. O orquestrador de conjuntos usa o
+motor de geometria/seções para propriedades e referenciais, um serviço de física para equilíbrio,
+compatibilidade e interfaces, o Montador para subfluxos e critérios e um solucionador global para
+casos, restrições e incógnitas comuns. Todos compartilham unidades, materiais, seções, persistência
+e procedência. Implemente adaptadores e serviços em `backend/app/` preservando `backend/core/`.
+
+| Contrato conceitual do PDF | Dados a preservar |
+|---|---|
+| `Assembly` e `ComponentInstance` | IDs, revisões, instâncias, definição versionada, parâmetros globais e locais, referencial, interfaces, casos e modelos vinculados. |
+| `SectionRegion` | Posição e orientação, dimensões, propriedades, material, origem e revisão geométrica. |
+| `PhysicalPort` e `Interface` | Instâncias e portas dos dois lados, tipo, ponto, referencial, graus de liberdade e lei física. |
+| `ActionSource` e `LoadCase` | Vetor ou expressão, unidade, ponto, distribuição, variável, correlação, regime, combinação e procedência. |
+| `AnalysisModel` e `Criterion` | Subfluxo versionado, portas, domínio, hipóteses, equações, condições e referências. |
+| `Parameter` e `Reference` | Escopo, valor ou incógnita, tipo, dimensão, limites, origem, vínculo ou valor fixado. |
+| `SolveRequest` e `Result` | Revisão de entrada, snapshots, trajetória, método, resultados por caso, condições ativas, resíduos, tolerâncias, avisos e estados. |
+
+Adapte nomes e armazenamento ao repositório. Avalie os grupos `/assemblies`, `/interfaces` e
+`/load-cases` e as operações de validar, resolver, rastrear e explorar conjuntos na API versionada,
+conforme os fluxos entregues. Valide expressões, unidades, vetores, pontos, referenciais e domínio
+no backend. Interprete apenas a gramática matemática autorizada, com limites de processamento.
+Registre entradas, saídas, revisões e versões efetivamente usadas. Descarte resultados atrasados
+de revisões antigas e sinalize dependências invalidadas.
+
+### 10.4. Experiência da ferramenta de conjuntos
+
+Use a arquitetura da seção 9 e o tema claro de alta densidade para o layout de referência. O
+esquema físico ocupa o centro por padrão. Vistas 2D e 3D, quando disponíveis, compartilham a seleção
+da instância. Em **Modelo**, organize Componentes, Interfaces, Fontes e casos e Verificações como
+subabas. Na árvore, navegue de montagem a instância, região, verificação e equação. Selecione uma
+peça para destacar ações e interfaces ou uma condição para destacar sua região e o caminho de carga.
+Permita abrir o subfluxo matemático por duplo clique.
+
+**Resultados** reúne capacidade global, condições por componente, região e caso, equacionamento,
+resíduos e avisos. **Exploração** inclui curvas de utilização por carga e dimensão, sensibilidade
+por parâmetro e fonte, cenários, comparação de alternativas e, quando validado, catálogos e mapa
+admissível entre fontes independentes. Exiba a trajetória, o caso e a mudança de governante.
+Preserve o modelo de referência até aplicar explicitamente uma alternativa. **Memorial** registra
+premissas, esquema, equações, resultados, revisão, procedência e limitações.
+
+### 10.5. Fases de produção e critérios de avanço
+
+| Fase do Adendo | Entrega | Critério de avanço |
+|---|---|---|
+| P0 · Fundação | Auditar as três ferramentas e os contratos atuais. Separar desenho, dependências, física e cálculo. Preparar tipos e unidades, escopos e subfluxos versionados na base compartilhada. | Contratos testados e paridade preservada. Começa agora, em paralelo à migração. |
+| P1 · Migração R0 | Completar a migração do Montador, da Análise sobre desenho e de Desenhar seção conforme o roteiro R0. | Regressão e persistência dos três fluxos aprovadas segundo a seção 8. |
+| P2 · Conjunto analítico | Instâncias, árvore, esquema 2D, tabelas editáveis, múltiplas fontes e interfaces simples de equilíbrio determinado. | Reproduzir o caminho de carga e as reações do exemplo de cinco componentes sem 3D. Depende de P1. |
+| P3 · Solução global | Incógnita comum, restrições por caso, condições governantes, rastreamento, curvas e comparação. | Capacidade e mudanças de governante verificadas para as trajetórias de referência. |
+| P4 · Acoplamento elástico | Rigidez linear, compatibilidade e equações implícitas selecionadas. | Distribuição, resíduos, tolerâncias e singularidades validados. |
+| P5 · Expansão | Mapas multivariáveis, catálogos e métodos adicionais. Avaliar visualização 3D opcional, inclusive eventual importação STEP para identificação de peças. | Demanda de uso demonstrada e evidência de validação de cada método. |
+
+Ficam fora do MVP de conjuntos o CAD paramétrico 3D completo, a inferência de vínculos por STEP,
+contato e atrito não lineares generalizados, plasticidade, colapso progressivo e FEA 3D genérico.
+Uma geometria importada fornece representação. Materiais, contatos, cargas e leis de interface
+exigem dados e idealizações explícitos. Publique ferramentas com funcionamento comprovado e
+mantenha a versão Streamlit disponível durante a migração.
+
+### 10.6. Referências de cálculo e aceitação do Adendo
+
+Use a viga biapoiada de 2,0 m das figuras A.6 e A.7. Aplique `F` a 0,5 m de A e `Q` a 1,5 m de A.
+As reações de referência são `R_A = 0,75F + 0,25Q` e `R_B = 0,25F + 0,75Q`. Para `F, Q ≥ 0`,
+compare o momento máximo entre os pontos de carga com `0,5·max(R_A, R_B)`. As cinco condições
+didáticas usam limites de 28 kN·m para a viga, 70 kN para o pino A, 49 kN para a chapa A, 45 kN
+para o pino B e 60 kN para a chapa B. São referências de teste com resistências hipotéticas.
+
+| Cenário obrigatório | Resultado de referência |
+|---|---|
+| Viga com `F = 40λ` e `Q = 20λ` em kN | `R_A = 35λ` e `R_B = 25λ` em kN, com verificação de equilíbrio global. |
+| Cinco verificações na trajetória comum | `λ = 1,40`, chapa A governante, `F = 56 kN`, `Q = 28 kN`, total de 84 kN. |
+| Chapa A reforçada para 63 kN | `λ = 1,60`, viga governante, total de 96 kN. |
+| `Q = 20 kN` fixo e `F` livre | `F ≈ 58,67 kN`, chapa A governante, total de aproximadamente 78,67 kN. |
+| Duas molas paralelas com `F = 100 kN`, `k₁ = 200` e `k₂ = 100 kN/mm` | Forças de aproximadamente 66,667 e 33,333 kN e deslocamento comum de 0,3333 mm. |
+
+Teste também invariância de resultantes e momentos sob rotação e translação do referencial,
+apoio insuficiente e rigidez singular, incompatibilidade de portas, conversão dimensional,
+empates, restrições não monotônicas ou inviáveis, alterações de dimensões/rigidezes, invalidação
+por revisão, casos sem carga, sinais invertidos, valores fora do domínio, subfluxos quebrados e
+cancelamento. O fluxo completo do MVP deve passar sem visualização 3D. Verifique balanços de
+forças e momentos, método, unidades, referencial, hipóteses, tolerâncias, procedência e condições
+pendentes. Só aceite uma análise como completa com componentes relevantes modelados, interfaces
+definidas e resolução válida. Registre os testes na matriz à medida que as funcionalidades forem
+entregues.

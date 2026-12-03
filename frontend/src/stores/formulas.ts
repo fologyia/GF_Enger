@@ -9,6 +9,7 @@
  * histórico do original). Mover um bloco não entra no histórico de conta: só atualiza a posição.
  */
 import { create } from "zustand"
+import type { Viewport } from "@xyflow/react"
 
 import { dadosDaFoto, type FotoDaMontagem } from "@/modules/formula-studio/lib/foto"
 import { subfluxo } from "@/modules/formula-studio/lib/grafo"
@@ -39,6 +40,7 @@ export interface DocumentoDeFormula {
   destaque: string[] | null
   fotoA: FotoDaMontagem | null
   restauracoes: number
+  vistasDaPrancheta: Record<string, { restauracao: number; viewport: Viewport }>
 }
 
 interface EstadoDosDocumentos {
@@ -50,6 +52,7 @@ interface EstadoDosDocumentos {
   desfazer: (documentoId: string) => Promise<void>
   refazer: (documentoId: string) => Promise<void>
   selecionar: (documentoId: string, ids: string[]) => void
+  guardarVista: (documentoId: string, nivel: string, restauracao: number, viewport: Viewport) => void
   navegar: (documentoId: string, caminho: string[]) => void
   destacar: (documentoId: string, ids: string[] | null) => void
   gravar: (documentoId: string, revisao?: string) => Promise<void>
@@ -79,6 +82,7 @@ function vazio(documentoId: string): DocumentoDeFormula {
     destaque: null,
     fotoA: null,
     restauracoes: 0,
+    vistasDaPrancheta: {},
   }
 }
 
@@ -216,6 +220,15 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
 
     desfazer: (id) => restaurar(id, "desfazer"),
     refazer: (id) => restaurar(id, "refazer"),
+
+    guardarVista(id, nivel, restauracao, viewport) {
+      const doc = get().docs[id]
+      if (!doc || doc.restauracoes !== restauracao) return
+      const anterior = doc.vistasDaPrancheta[nivel]
+      if (anterior?.restauracao === restauracao && anterior.viewport.x === viewport.x
+        && anterior.viewport.y === viewport.y && anterior.viewport.zoom === viewport.zoom) return
+      mudar(id, { vistasDaPrancheta: { ...doc.vistasDaPrancheta, [nivel]: { restauracao, viewport } } })
+    },
 
     selecionar(id, ids) {
       const atual = get().docs[id]?.selecao ?? []

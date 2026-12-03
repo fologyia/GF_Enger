@@ -6,6 +6,7 @@ test("importa o desenho, analisa uma marca e reabre o documento do projeto", asy
   await page.goto("/")
   await page.getByTestId("nome-do-projeto").fill(`Desenho E2E ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
   await page.getByRole("button", { name: "Análise sobre desenho", exact: true }).click()
   await page.getByRole("button", { name: "Nova análise sobre desenho" }).click()
   const prancheta = page.getByTestId("prancheta-da-analise")

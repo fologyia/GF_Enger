@@ -14,7 +14,7 @@ export function Explorador({ aoNovaMontagem, children }: { aoNovaMontagem: () =>
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <TituloDePainel titulo="Projeto">
-        <BotaoIcone rotulo="Projetos" onClick={() => irPara("overview")}>
+        <BotaoIcone rotulo="Abrir lista de projetos" onClick={() => irPara("overview")}>
           <FolderOpen size={14} />
         </BotaoIcone>
         <BotaoIcone rotulo="Nova montagem" onClick={aoNovaMontagem} disabled={!projetoId}>

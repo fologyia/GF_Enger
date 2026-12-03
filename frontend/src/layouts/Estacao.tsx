@@ -7,9 +7,7 @@
  */
 import { useQueryClient } from "@tanstack/react-query"
 import {
-  BookOpen,
   FileBox,
-  LayoutDashboard,
   PanelBottom,
   PanelLeft,
   PanelRight,
@@ -24,6 +22,7 @@ import { Panel, PanelGroup, PanelResizeHandle, type ImperativePanelHandle } from
 
 import { BotaoIcone, cx, TituloDePainel } from "@/components/ui"
 import { CentroDaAnalise } from "@/modules/analise-desenho/CentroDaAnalise"
+import { DocumentacaoDoProjeto } from "@/modules/documentacao/Documentacao"
 import { CentroDoMontador } from "@/modules/formula-studio/CentroDoMontador"
 import { ExploradorDoMontador } from "@/modules/formula-studio/Explorador"
 import { InspetorDoMontador } from "@/modules/formula-studio/Inspetor"
@@ -35,7 +34,7 @@ import { CentroDaVisaoGeral, criarMontagem } from "@/modules/overview/VisaoGeral
 import { CentroDeConfiguracoes } from "@/modules/settings/Configuracoes"
 import { executarComando } from "@/stores/comandos"
 import { useMensagens } from "@/stores/mensagens"
-import { useEstacao, type Modulo } from "@/stores/workspace"
+import { MODOS_DA_FORMULA, useEstacao, type Modulo } from "@/stores/workspace"
 
 import { BarraDeMenus } from "./BarraDeMenus"
 import { BarraDeStatus } from "./BarraDeStatus"
@@ -44,7 +43,7 @@ import { Explorador } from "./Explorador"
 interface DefinicaoDeModulo {
   id: Modulo
   titulo: string
-  icone: ReactNode
+  icone?: ReactNode
   centro: () => ReactNode
   inspetor?: () => ReactNode
   inferior?: () => ReactNode
@@ -52,7 +51,7 @@ interface DefinicaoDeModulo {
 }
 
 const MODULOS: DefinicaoDeModulo[] = [
-  { id: "overview", titulo: "Visão geral", icone: <LayoutDashboard size={18} />, centro: () => <CentroDaVisaoGeral /> },
+  { id: "overview", titulo: "Projetos", centro: () => <CentroDaVisaoGeral /> },
   {
     id: "formula",
     titulo: "Montador de fórmulas",
@@ -74,9 +73,28 @@ const MODULOS: DefinicaoDeModulo[] = [
     icone: <Square size={18} />,
     centro: () => <CentroEmMigracao modulo="section" />,
   },
-  { id: "library", titulo: "Biblioteca", icone: <BookOpen size={18} />, centro: () => <CentroDaBiblioteca /> },
-  { id: "settings", titulo: "Configurações", icone: <Settings size={18} />, centro: () => <CentroDeConfiguracoes /> },
+  { id: "library", titulo: "Bibliotecas", centro: () => <CentroDaBiblioteca /> },
+  { id: "documentation", titulo: "Documentação", centro: () => <DocumentacaoDoProjeto /> },
+  { id: "settings", titulo: "Configurações", centro: () => <CentroDeConfiguracoes /> },
 ]
+
+const ferramentas = MODULOS.filter((m) => m.id === "formula" || m.id === "drawing" || m.id === "section")
+const areas = [["overview", "Projetos"], ["formula", "Engenharia"], ["library", "Bibliotecas"], ["documentation", "Documentação"]] as const
+
+function ModosDoDocumento() {
+  const { modulo, abaAtiva, vistas, definirModo, alternarPainel, maximizado, alternarMaximizado } = useEstacao()
+  if (modulo !== "formula" || !abaAtiva) return null
+  const modo = vistas[abaAtiva]?.modo ?? "Modelo"
+  return <nav aria-label="Modos do Montador" className="flex shrink-0 gap-1 border-b border-line bg-panel px-2">
+    {MODOS_DA_FORMULA.map((nome) => <button key={nome} type="button" aria-pressed={nome === modo}
+      className={cx("px-3 py-1.5 text-[12px]", nome === modo ? "border-b-2 border-accent text-text" : "text-muted hover:text-text")}
+      onClick={() => {
+        definirModo(abaAtiva, nome)
+        if (maximizado) alternarMaximizado()
+        alternarPainel("inferior", true)
+      }}>{nome}</button>)}
+  </nav>
+}
 
 const Puxador = ({ vertical = false }: { vertical?: boolean }) => (
   <PanelResizeHandle
@@ -91,28 +109,25 @@ function AbasDeDocumentos() {
   const { abas, abaAtiva, ativarAba, fecharAba } = useEstacao()
   if (!abas.length) return null
   return (
-    <div className="flex h-8 shrink-0 items-end gap-px overflow-x-auto border-b border-line bg-bg px-1" role="tablist">
+    <div className="flex h-8 shrink-0 items-end gap-px overflow-x-auto border-b border-line bg-bg px-1" role="tablist" aria-label="Documentos abertos">
       {abas.map((a) => (
         <div
           key={a.documentoId}
-          role="tab"
-          aria-selected={a.documentoId === abaAtiva}
           className={cx(
             "group flex h-7 max-w-56 cursor-default items-center gap-1.5 rounded-t border border-b-0 px-2 text-[12px]",
             a.documentoId === abaAtiva ? "border-line bg-panel text-text" : "border-transparent text-muted hover:text-text",
           )}
-          onClick={() => ativarAba(a.documentoId)}
         >
-          <FileBox size={13} className="shrink-0" />
-          <span className="truncate">{a.nome}</span>
+          <button type="button" role="tab" aria-selected={a.documentoId === abaAtiva}
+            className="flex h-full min-w-0 items-center gap-1.5" onClick={() => ativarAba(a.documentoId)}>
+            <FileBox size={13} className="shrink-0" />
+            <span className="truncate">{a.nome}</span>
+          </button>
           <button
             type="button"
             aria-label={`Fechar ${a.nome}`}
             className="rounded opacity-60 hover:bg-surface hover:opacity-100"
-            onClick={(e) => {
-              e.stopPropagation()
-              fecharAba(a.documentoId)
-            }}
+            onClick={() => fecharAba(a.documentoId)}
           >
             <X size={12} />
           </button>
@@ -149,6 +164,8 @@ function Avisos() {
 export function Estacao() {
   const estacao = useEstacao()
   const { tema, modulo, irPara, paineis, alternarPainel, maximizado, alternarMaximizado } = estacao
+  const emEngenharia = ferramentas.some((m) => m.id === modulo)
+  const ferramentaAtiva = estacao.abas.find((a) => a.documentoId === estacao.abaAtiva && a.projetoId === estacao.projetoId)?.tipo
   const definicao = useMemo(() => MODULOS.find((m) => m.id === modulo) ?? MODULOS[0], [modulo]) as DefinicaoDeModulo
   const explorador = useRef<ImperativePanelHandle>(null)
   const inspetor = useRef<ImperativePanelHandle>(null)
@@ -225,20 +242,31 @@ export function Estacao() {
   return (
     <div className="flex h-full flex-col">
       <BarraDeMenus aoNovaMontagem={novaMontagem} />
+      <nav aria-label="Navegação global" className="flex h-9 shrink-0 items-center gap-1 border-b border-line bg-panel px-2">
+        {areas.map(([id, titulo]) => {
+          const ativo = id === "formula" ? emEngenharia : id === modulo
+          return <button key={id} type="button" aria-current={ativo ? "page" : undefined}
+            className={cx("rounded px-3 py-1 text-[12px]", ativo ? "bg-accent-soft text-accent" : "text-muted hover:bg-surface")}
+            onClick={() => irPara(id === "formula" ? (emEngenharia ? modulo : ferramentaAtiva ?? "formula") : id)}>
+            {titulo}
+          </button>
+        })}
+        <BotaoIcone className="ml-auto" rotulo="Configurações" ativo={modulo === "settings"} onClick={() => irPara("settings")}>
+          <Settings size={16} />
+        </BotaoIcone>
+      </nav>
       <div className="flex min-h-0 flex-1">
-        <nav className="flex w-11 shrink-0 flex-col items-center gap-1 border-r border-line bg-panel py-2" aria-label="Módulos">
-          {MODULOS.map((m) => (
-            <BotaoIcone
-              key={m.id}
-              rotulo={m.titulo}
-              ativo={m.id === modulo}
-              onClick={() => irPara(m.id)}
-              className="h-9 w-9"
-              data-testid={`modulo-${m.id}`}
-            >
-              {m.icone}
-            </BotaoIcone>
-          ))}
+        <div className="flex w-11 shrink-0 flex-col items-center gap-1 border-r border-line bg-panel py-2">
+          {emEngenharia && (
+            <nav aria-label="Ferramentas de engenharia" className="flex flex-col gap-1">
+              {ferramentas.map((m) => (
+                <BotaoIcone key={m.id} rotulo={m.titulo} ativo={m.id === modulo} onClick={() => irPara(m.id)}
+                  className="h-9 w-9" data-testid={`modulo-${m.id}`}>
+                  {m.icone}
+                </BotaoIcone>
+              ))}
+            </nav>
+          )}
           <div className="mt-auto flex flex-col items-center gap-1">
             <BotaoIcone rotulo="Explorador" atalho="Ctrl+B" ativo={paineis.explorador} onClick={() => alternarPainel("explorador")}>
               <PanelLeft size={16} />
@@ -250,7 +278,7 @@ export function Estacao() {
               <PanelRight size={16} />
             </BotaoIcone>
           </div>
-        </nav>
+        </div>
         <PanelGroup direction="horizontal" autoSaveId="gbenger-studio:paineis-h" className="min-w-0 flex-1">
           <Panel
             ref={explorador}
@@ -269,6 +297,7 @@ export function Estacao() {
           <Puxador />
           <Panel id="centro" order={2} minSize={30} className="flex min-w-0 flex-col">
             <AbasDeDocumentos />
+            <ModosDoDocumento />
             <PanelGroup direction="vertical" autoSaveId="gbenger-studio:paineis-v" className="min-h-0 flex-1">
               <Panel id="trabalho" order={1} minSize={25} className="min-h-0">
                 <main className="h-full min-h-0 bg-bg" aria-label={definicao.titulo}>

@@ -18,6 +18,7 @@ import {
   type IsValidConnection,
   type NodeChange,
   type OnSelectionChangeParams,
+  type Viewport,
 } from "@xyflow/react"
 import "@xyflow/react/dist/style.css"
 import ELK from "elkjs/lib/elk.bundled.js"
@@ -47,6 +48,9 @@ export interface PropsDaPrancheta {
   destaque: string[] | null
   prefixo: string
   densidade: Densidade
+  viewportInicial?: Viewport
+  selecaoInicial: string[]
+  aoMudarVista: (viewport: Viewport) => void
   aoMudarGrafo: (grafo: Grafo, extra?: { colados?: Record<string, Record<string, string>> }) => void
   aoMover: (grafo: Grafo) => void
   aoSelecionar: (ids: string[]) => void
@@ -74,11 +78,14 @@ export function Prancheta(props: PropsDaPrancheta) {
   retornos.current = props
   const fluxo = useReactFlow<NoDoBloco, Edge>()
   const nosMedidos = useNodesInitialized()
-  const ajustouAoAbrir = useRef(false)
-  const [selecionados, setSelecionados] = useState<Set<string>>(new Set())
-  const ultimaSelecao = useRef(selecionados)
+  const vistaInicial = useRef(props.viewportInicial)
+  const ajustouAoAbrir = useRef(!!vistaInicial.current)
+  const ultimaSelecao = useRef(new Set(props.selecaoInicial))
   const area = useRef<HTMLDivElement>(null)
   const area_de_copia = useRef<{ nos: No[]; fios: Grafo["fios"] } | null>(null)
+  const aoMoverVista = useCallback((_: MouseEvent | TouchEvent | null, viewport: Viewport) => {
+    retornos.current.aoMudarVista(viewport)
+  }, [])
 
   const destacados = useMemo(() => {
     if (!destaque) return null
@@ -91,8 +98,8 @@ export function Prancheta(props: PropsDaPrancheta) {
   }, [destaque, prefixo])
 
   const desenho = useMemo(
-    () => paraReactFlow(grafo, porChave, marcas, destacados, selecionados, densidade, prefixo),
-    [grafo, porChave, marcas, destacados, selecionados, densidade, prefixo],
+    () => paraReactFlow(grafo, porChave, marcas, destacados, ultimaSelecao.current, densidade, prefixo),
+    [grafo, porChave, marcas, destacados, densidade, prefixo],
   )
   // Os nós ficam num estado local para o arrasto ser fluido; o grafo do núcleo é a referência.
   const [nos, setNos] = useState<NoDoBloco[]>(desenho.nos)
@@ -166,7 +173,6 @@ export function Prancheta(props: PropsDaPrancheta) {
     const atual = ultimaSelecao.current
     if (atual.size === ids.length && ids.every((id) => atual.has(id))) return
     ultimaSelecao.current = new Set(ids)
-    setSelecionados(ultimaSelecao.current)
     retornos.current.aoSelecionar(ids)
   }, [])
 
@@ -282,6 +288,8 @@ export function Prancheta(props: PropsDaPrancheta) {
       }}
     >
       <ReactFlow<NoDoBloco, Edge>
+        defaultViewport={vistaInicial.current}
+        onMoveEnd={aoMoverVista}
         nodes={nos}
         edges={desenho.arestas}
         nodeTypes={TIPOS_DE_NO}

@@ -4,12 +4,13 @@
  * sem rolar a página.
  */
 import { Copy, Crosshair } from "lucide-react"
-import { useState } from "react"
 
 import { Tex, TextoMarcado } from "@/components/Tex"
 import { Botao, BotaoIcone, cx, Vazio } from "@/components/ui"
 import { useFormulas } from "@/stores/formulas"
 import { useMensagens } from "@/stores/mensagens"
+import { useComandos } from "@/stores/comandos"
+import { useEstacao, type ModoDaFormula } from "@/stores/workspace"
 import type { BlocoDeResposta, Resultado } from "@/types/montador"
 
 import { useDocumentoAtivo } from "./contexto"
@@ -21,8 +22,13 @@ import { Explorar } from "./Explorar"
 import { chaveDaConta } from "./lib/foto"
 import { ateOInicio } from "./lib/grafo"
 
-const ABAS = ["Condições", "Resposta", "Explorar", "Comparar A/B", "Passo a passo", "De onde veio", "Hipóteses", "Mensagens"] as const
-type Aba = (typeof ABAS)[number] | "Eixos" | "Casos de carga"
+type Aba = "Condições" | "Resposta" | "Explorar" | "Comparar A/B" | "Equacionamento" | "De onde veio" | "Hipóteses" | "Mensagens" | "Eixos" | "Casos de carga" | "Resultados por caso"
+const ABAS: Record<ModoDaFormula, readonly Aba[]> = {
+  Modelo: ["Condições", "Equacionamento", "Hipóteses", "Mensagens"],
+  Resultados: ["Resposta", "Condições", "Equacionamento", "De onde veio", "Hipóteses", "Mensagens"],
+  Exploração: ["Explorar", "Comparar A/B"],
+  Memorial: [],
+}
 
 function copiar(texto: string) {
   void navigator.clipboard?.writeText(texto).then(
@@ -32,20 +38,34 @@ function copiar(texto: string) {
 }
 
 export function PainelInferiorDoMontador() {
-  const [aba, setAba] = useState<Aba>("Condições")
   const { aba: documento, doc } = useDocumentoAtivo()
+  const id = documento?.documentoId
+  const vista = useEstacao((s) => id ? s.vistas[id] : undefined)
+  const definirAba = useEstacao((s) => s.definirAbaDoPainel)
+  const modo = vista?.modo ?? "Modelo"
+  const baixarWord = useComandos((s) => s.comandos.baixarWord)
+  const baixarExcel = useComandos((s) => s.comandos.baixarExcel)
   const resultado = doc?.avaliacao?.resultado
   const mensagens = useMensagens((s) => s.historico)
   const avisos = (resultado?.avisos.length ?? 0) + (resultado?.resposta?.alertas.length ?? 0)
   const eixos = Object.entries(resultado?.editores_de_eixo ?? {})
   const casos = resultado?.editor_de_casos
-  const abas: Aba[] = [...ABAS]
-  if (casos) abas.push("Casos de carga")
-  if (eixos.length) abas.push("Eixos")
-  const visivel = abas.includes(aba) ? aba : "Condições"
+  const abas: Aba[] = [...ABAS[modo]]
+  if (modo === "Modelo" && casos) abas.push("Casos de carga")
+  if (modo === "Modelo" && eixos.length) abas.push("Eixos")
+  if (modo === "Resultados" && casos?.resumo?.length) abas.splice(2, 0, "Resultados por caso")
+  const visivel = abas.find((a) => a === vista?.abasDoPainel?.[modo]) ?? abas[0]
   const executar = useFormulas((s) => s.executar)
   const estadoDaBusca = doc?.estado
   const chaveDaBusca = estadoDaBusca && chaveDaConta(estadoDaBusca)
+
+  if (modo === "Memorial") return <section className="h-full overflow-y-auto bg-panel p-3" aria-label="Memorial da montagem">
+    <div className="mb-2 flex gap-2">
+      <Botao disabled={!baixarWord || doc?.calculando} onClick={baixarWord}>Baixar em Word</Botao>
+      <Botao disabled={!baixarExcel || doc?.calculando} onClick={baixarExcel}>Baixar em Excel</Botao>
+    </div>
+    {resultado && documento && <RespostaPrincipal resultado={resultado} documentoId={documento.documentoId} />}
+  </section>
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-panel">
@@ -56,7 +76,7 @@ export function PainelInferiorDoMontador() {
             type="button"
             role="tab"
             aria-selected={visivel === nome}
-            onClick={() => setAba(nome)}
+            onClick={() => { if (id) definirAba(id, modo, nome) }}
             className={cx(
               "h-6 rounded px-2.5 text-[11.5px]",
               visivel === nome ? "bg-surface-2 font-semibold text-text" : "text-muted hover:text-text",
@@ -128,13 +148,18 @@ export function PainelInferiorDoMontador() {
             : <Vazio titulo="Ainda não há resposta numérica">Preencha os valores da montagem para explorar o resultado.</Vazio>
         ) : visivel === "Comparar A/B" ? (
           <Comparar documentoId={documento.documentoId} />
-        ) : aba === "Resposta" ? (
+        ) : visivel === "Resultados por caso" && casos ? (
+          <table className="w-full text-left text-[12px]">
+            <thead><tr>{["Caso", "Pede", "Quem manda no caso", "Manda"].map((titulo) => <th key={titulo} className="px-2 py-1">{titulo}</th>)}</tr></thead>
+            <tbody>{casos.resumo.map((linha) => <tr key={linha.Caso}>{[linha.Caso, linha.Pede, linha["Quem manda no caso"], linha.Manda].map((valor, i) => <td key={i} className="border-t border-line px-2 py-1">{valor}</td>)}</tr>)}</tbody>
+          </table>
+        ) : visivel === "Resposta" ? (
           <RespostaPrincipal resultado={resultado} documentoId={documento.documentoId} />
-        ) : aba === "Passo a passo" ? (
+        ) : visivel === "Equacionamento" ? (
           <PassoAPasso resultado={resultado} />
-        ) : aba === "De onde veio" ? (
+        ) : visivel === "De onde veio" ? (
           <DeOndeVeio resultado={resultado} />
-        ) : aba === "Hipóteses" ? (
+        ) : visivel === "Hipóteses" ? (
           <Hipoteses resultado={resultado} />
         ) : (
           <Mensagens resultado={resultado} />

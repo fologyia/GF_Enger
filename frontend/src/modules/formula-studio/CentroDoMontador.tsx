@@ -77,6 +77,7 @@ export function CentroDoMontador() {
     }
   }
   const situacao = doc.avaliacao?.resultado.marcas.situacao
+  const vista = doc.vistasDaPrancheta[prefixo]
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -186,6 +187,9 @@ export function CentroDoMontador() {
             lacos={catalogo.lacos}
             destaque={doc.destaque}
             densidade={densidade}
+            viewportInicial={vista?.restauracao === doc.restauracoes ? vista.viewport : undefined}
+            selecaoInicial={grafo.nos.filter((n) => doc.selecao.includes(`${prefixo}${n.id}`)).map((n) => n.id)}
+            aoMudarVista={(viewport) => useFormulas.getState().guardarVista(aba.documentoId, prefixo, doc.restauracoes, viewport)}
             aoMudarGrafo={mudarGrafo}
             aoMover={(atual) => moverBlocos(aba.documentoId, comSubfluxo(estado.grafo, caminho, atual))}
             aoSelecionar={(ids) => selecionar(aba.documentoId, ids.map((id) => `${prefixo}${id}`))}

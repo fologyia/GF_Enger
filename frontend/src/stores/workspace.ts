@@ -5,8 +5,11 @@
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
 
-export type Modulo = "overview" | "formula" | "drawing" | "section" | "library" | "settings"
+export type Modulo = "overview" | "formula" | "drawing" | "section" | "library" | "documentation" | "settings"
 export type Tema = "dark" | "light"
+export const MODOS_DA_FORMULA = ["Modelo", "Resultados", "Exploração", "Memorial"] as const
+export type ModoDaFormula = (typeof MODOS_DA_FORMULA)[number]
+type Vista = { modo?: ModoDaFormula; abasDoPainel?: Partial<Record<ModoDaFormula, string>> }
 
 export interface Aba {
   documentoId: string
@@ -23,6 +26,9 @@ interface EstadoDaEstacao {
   abaAtiva: string | null
   paineis: { explorador: boolean; inspetor: boolean; inferior: boolean }
   maximizado: boolean
+  vistas: Record<string, Vista>
+  definirModo: (id: string, modo: ModoDaFormula) => void
+  definirAbaDoPainel: (id: string, modo: ModoDaFormula, aba: string) => void
   definirTema: (tema: Tema) => void
   irPara: (modulo: Modulo) => void
   abrirProjeto: (id: string | null) => void
@@ -48,7 +54,17 @@ export const useEstacao = create<EstadoDaEstacao>()(
       paineis: { explorador: true, inspetor: true, inferior: true },
       maximizado: false,
       definirTema: (tema) => set({ tema }),
-      irPara: (modulo) => set({ modulo }),
+      vistas: {},
+      definirModo: (id, modo) => set((s) => ({ vistas: { ...s.vistas, [id]: { ...s.vistas[id], modo } } })),
+      definirAbaDoPainel: (id, modo, aba) => set((s) => ({
+        vistas: { ...s.vistas, [id]: { ...s.vistas[id], abasDoPainel: { ...s.vistas[id]?.abasDoPainel, [modo]: aba } } },
+      })),
+      irPara: (modulo) => set((s) => {
+        if (modulo !== "formula" && modulo !== "drawing" && modulo !== "section") return { modulo }
+        const atual = s.abas.find((a) => a.documentoId === s.abaAtiva && a.tipo === modulo && a.projetoId === s.projetoId)
+        const aba = atual ?? s.abas.findLast((a) => a.tipo === modulo && a.projetoId === s.projetoId)
+        return { modulo, abaAtiva: aba?.documentoId ?? null }
+      }),
       abrirProjeto: (projetoId) => set({ projetoId }),
       abrirAba: (aba) =>
         set((s) => ({
@@ -60,14 +76,18 @@ export const useEstacao = create<EstadoDaEstacao>()(
       fecharAba: (documentoId) =>
         set((s) => {
           const abas = s.abas.filter((a) => a.documentoId !== documentoId)
-          const abaAtiva =
-            s.abaAtiva === documentoId ? (abas[abas.length - 1]?.documentoId ?? null) : s.abaAtiva
-          return { abas, abaAtiva }
+          if (s.abaAtiva !== documentoId) return { abas }
+          const proxima = abas.at(-1)
+          return {
+            abas, abaAtiva: proxima?.documentoId ?? null,
+            ...(proxima && (s.modulo === "formula" || s.modulo === "drawing" || s.modulo === "section")
+              ? { modulo: moduloDaAba(proxima.tipo), projetoId: proxima.projetoId } : {}),
+          }
         }),
       ativarAba: (documentoId) =>
         set((s) => {
           const aba = s.abas.find((a) => a.documentoId === documentoId)
-          return aba ? { abaAtiva: documentoId, modulo: moduloDaAba(aba.tipo) } : {}
+          return aba ? { abaAtiva: documentoId, modulo: moduloDaAba(aba.tipo), projetoId: aba.projetoId } : {}
         }),
       renomearAba: (documentoId, nome) =>
         set((s) => ({ abas: s.abas.map((a) => (a.documentoId === documentoId ? { ...a, nome } : a)) })),
