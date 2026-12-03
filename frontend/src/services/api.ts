@@ -132,6 +132,13 @@ export async function importarMontagem(arquivo: File): Promise<Avaliacao> {
   return json as Avaliacao
 }
 
+export function explorarResposta(estado: EstadoDaMontagem, letra: string | null, signal?: AbortSignal) {
+  return dados(api.POST("/api/v1/formulas/explore", {
+    body: { parte: "solidos", estado: estado as unknown as Record<string, unknown>, letra },
+    signal,
+  }), "Não foi possível explorar a resposta.") as Promise<components["schemas"]["Exploracao"]>
+}
+
 export async function exportarMontagem(estado: EstadoDaMontagem): Promise<Blob> {
   const resposta = await fetch("/api/v1/formulas/export", {
     method: "POST",

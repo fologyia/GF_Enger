@@ -1033,6 +1033,29 @@ def hipoteses(p: Parte, base: mt.Montagem) -> list[str]:
 # ---------------------------------------------------------------------------
 
 
+def preparar_conta(
+    p: Parte, estado: dict[str, Any]
+) -> tuple[mt.Grafo, mt.Montagem, mt.Montagem, str | None, tuple[str, ...]]:
+    """Prepara a mesma montagem para resolver e para explorar a resposta."""
+    iniciar(p, estado)
+    estado.setdefault("origens", {})
+    estado.setdefault("padroes", {})
+    estado.setdefault("valores", {})
+    grafo = mt.grafo_de_dados(estado["grafo"])
+    base = mt.montar(grafo)
+    acompanhar_os_blocos(estado, base)
+    preencher_copias(estado, base)
+    sincronizar_valores(estado, base)
+    alvo_ = alvo(estado, base)
+    estado["campos"] = {item.chave: item.dimensao for item in base.grandezas}
+    if alvo_ is not None and base.condicoes and p.dominio == mb.SOLIDOS:
+        caso_base, casos = mcs.para_a_conta(estado.get("casos"))
+        if casos:
+            conta, avisos = mt.com_casos(base, estado["valores"], alvo_, caso_base, casos)
+            return grafo, base, conta, alvo_, avisos
+    return grafo, base, base, alvo_, ()
+
+
 def avaliar(
     p: Parte,
     estado: dict[str, Any],
@@ -1048,29 +1071,11 @@ def avaliar(
     escolhida quando falta. As etapas de histórico (``_registrar_historia``,
     ``_contar_o_que_andou``) não estão aqui: desfazer e refazer são do editor no navegador.
     """
-    iniciar(p, estado)
-    estado.setdefault("origens", {})
-    estado.setdefault("padroes", {})
-    estado.setdefault("valores", {})
+    grafo, base, conta, alvo_, avisos_dos_casos = preparar_conta(p, estado)
     u = unidades_do_estado(p, estado)
     dados = estado["grafo"]
-    grafo = mt.grafo_de_dados(dados)
-    base = mt.montar(grafo)
-    # Nesta ordem (linha 4100): o número segue o bloco, a cópia recebe os números do original, as
-    # letras novas ganham o padrão.
-    acompanhar_os_blocos(estado, base)
-    preencher_copias(estado, base)
-    sincronizar_valores(estado, base)
-    alvo_ = alvo(estado, base)
-    estado["campos"] = {item.chave: item.dimensao for item in base.grandezas}
     resposta: mt.Resposta | None = None
     falha = ""
-    conta = base
-    avisos_dos_casos: tuple[str, ...] = ()
-    if alvo_ is not None and base.condicoes and p.dominio == mb.SOLIDOS:
-        caso_base, casos = mcs.para_a_conta(estado.get("casos"))
-        if casos:
-            conta, avisos_dos_casos = mt.com_casos(base, estado["valores"], alvo_, caso_base, casos)
     if alvo_ is not None and base.condicoes:
         try:
             resposta = mt.isolar(conta, alvo_, estado["valores"], estado.get("adotado"))

@@ -15,9 +15,10 @@ import type { BlocoDeResposta, Resultado } from "@/types/montador"
 import { useDocumentoAtivo } from "./contexto"
 import { EditorDeCasos } from "./EditorDeCasos"
 import { TabelasDoEixo } from "./EditorDeEixo"
+import { Explorar } from "./Explorar"
 import { ateOInicio } from "./lib/grafo"
 
-const ABAS = ["Condições", "Resposta", "Passo a passo", "De onde veio", "Hipóteses", "Mensagens"] as const
+const ABAS = ["Condições", "Resposta", "Explorar", "Passo a passo", "De onde veio", "Hipóteses", "Mensagens"] as const
 type Aba = (typeof ABAS)[number] | "Eixos" | "Casos de carga"
 
 function copiar(texto: string) {
@@ -101,6 +102,11 @@ export function PainelInferiorDoMontador() {
           <Vazio titulo={doc.erro ? "Sem resposta" : "Fazendo a conta…"}>{doc.erro}</Vazio>
         ) : visivel === "Eixos" || visivel === "Casos de carga" ? null : visivel === "Condições" ? (
           <Condicoes resultado={resultado} documentoId={documento.documentoId} />
+        ) : visivel === "Explorar" ? (
+          doc.estado && resultado.resposta?.valor != null
+            ? <Explorar key={documento.documentoId} documento={documento.documentoId}
+                estado={doc.estado} assinatura={resultado.assinatura} />
+            : <Vazio titulo="Ainda não há resposta numérica">Preencha os valores da montagem para explorar o resultado.</Vazio>
         ) : aba === "Resposta" ? (
           <RespostaPrincipal resultado={resultado} documentoId={documento.documentoId} />
         ) : aba === "Passo a passo" ? (

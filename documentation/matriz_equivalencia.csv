@@ -6,7 +6,7 @@ MF-004,Edição e salvamento no navegador,parcial,backend/tests_studio/test_api_
 MF-005,Editor de fórmula própria,migrado,backend/tests_studio/test_editor_formula.py::test_edicoes_reproduzem_o_inspetor_original,"Paridade do texto, dimensões, portas, fios e resultado após edição. Teste E2E cobre edição, desfazer e reabertura."
 MF-008,Editor do eixo,migrado,backend/tests_studio/test_editor_eixo.py::test_editor_de_eixo_reproduz_as_tabelas_e_o_calculo_originais,"Compara tabelas, unidades, portas, fios, seções e resultado com o Streamlit. O E2E cobre edição e reabertura."
 MF-006,Casos de carga,migrado,backend/tests_studio/test_editor_casos.py::test_casos_de_carga_reproduzem_o_original;frontend/tests/unit/planilha.test.ts,"Paridade da herança, das unidades e da resposta por caso. E2E cobre colagem e reabertura."
-MF-009,Explorar,pendente,,Sensibilidade e curvas.
+MF-009,Sensibilidade e curvas da aba Explorar,migrado,backend/tests_studio/test_exploracao.py::test_sensibilidade_igual_a_tabela_do_original;backend/tests_studio/test_exploracao.py::test_curvas_e_varredura_iguais_aos_graficos_do_original,"Compara tabelas e pontos com o original. E2E confere a renderização dos gráficos."
 MF-007,"Busca, comparação, conjuntos e exportações",pendente,,"Busca com cancelamento, A/B, biblioteca, Word e Excel."
 AD-001,Análise sobre desenho,pendente,,"Ponte, API e referências do original pendentes."
 DS-001,Desenhar seção,pendente,,"Ponte, API e referências do original pendentes."

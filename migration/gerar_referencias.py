@@ -479,6 +479,48 @@ def _casos_de_carga(mu: Any, commit: str) -> None:
     print(f"Referências dos casos de carga: {destino}")
 
 
+def _curvas_de_exploracao(mu: Any, commit: str) -> None:
+    from core import montador as mt
+    from core.montador_grandezas import Unidades
+    from core.montador_modelos import PARTE_SOLIDOS as p
+
+    capturados: list[Any] = []
+    escolha = "M_x"
+    modelo = "Fórmula própria"
+
+    class GravadorDeGraficos(Gravador):
+        def selectbox(self, *_: Any, **__: Any) -> str:
+            return escolha
+
+        def altair_chart(self, grafico: Any, **_: Any) -> None:
+            linha = grafico.layer[0] if hasattr(grafico, "layer") else grafico
+            capturados.append(_json(linha.data))
+
+    original = mu.st
+    mu.st = g = GravadorDeGraficos()
+    try:
+        mu._aplicar(p, p.por_nome[modelo])
+        estado = g.session_state
+        u = Unidades(p.sistema, tuple(s.padrao for s in p.sistema.seletores))
+        montagem = mt.montar(mt.grafo_de_dados(estado[p.k("grafo")]))
+        mu._acompanhar_os_blocos(p, montagem)
+        mu._sincronizar_valores(p, montagem)
+        valores = estado[p.k("valores")]
+        resposta = mt.isolar(montagem, mu._alvo(p, montagem), valores)
+        mu._grafico_de_uso(resposta, valores, u)
+        mu._grafico_de_varredura(p, resposta.montagem or montagem, resposta, valores, u)
+    finally:
+        mu.st = original
+    uso, varredura = capturados
+    destino = DESTINO.parent / "curvas_de_exploracao.json"
+    destino.write_text(
+        json.dumps({"commit": commit, "modelo": modelo, "letra": escolha, "uso": uso,
+                    "varredura": varredura}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(f"Referências das curvas: {destino}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -486,6 +528,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--editor-formula", action="store_true", help="só as edições de fórmula")
     parser.add_argument("--editor-eixo", action="store_true", help="só as edições do eixo")
     parser.add_argument("--casos-de-carga", action="store_true", help="só a edição de casos")
+    parser.add_argument("--explorar", action="store_true", help="só as curvas da aba Explorar")
     args = parser.parse_args(argv)
     origem = args.origem.resolve()
 
@@ -518,6 +561,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.casos_de_carga:
         _casos_de_carga(mu, commit)
+        return 0
+    if args.explorar:
+        _curvas_de_exploracao(mu, commit)
         return 0
     DESTINO.mkdir(parents=True, exist_ok=True)
     EXEMPLOS.mkdir(parents=True, exist_ok=True)

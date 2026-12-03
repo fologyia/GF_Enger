@@ -145,8 +145,6 @@ VIRTUAL_ENV=../legacy-venv uv pip install -r ../engenering/requirements.txt -r .
 
 ## 8. Próximos passos, em ordem (cada um termina com testes, commit e push)
 
-Atualização: a documentação da etapa 1 e o workflow de CI da etapa 2 foram adicionados.
-O workflow ainda precisa de uma execução no GitHub para confirmar o ambiente hospedado.
 No Windows, `.gitattributes` preserva os bytes dos arquivos do manifesto; em checkouts antigos
 com CRLF pode ser necessário restaurá-los a partir do Git antes de verificar os hashes.
 Os cenários E2E da etapa 3 usam servidores próprios e banco temporário; execute
@@ -160,9 +158,10 @@ Os cenários E2E da etapa 3 usam servidores próprios e banco temporário; execu
    - ADRs 0001 a 0005: cópia do núcleo, unidades sem pint, persistência, editores legados por
      ponte, Plotly;
    - `defeitos_encontrados.md` (a seção 7 acima), `riscos.md` e `linha_de_base.md`.
-2. **CI** (workflow adicionado; execução remota pendente) (`.github/workflows/ci.yml`):
+2. **CI** (implementada e validada no GitHub Actions) (`.github/workflows/ci.yml`):
    - backend: ruff, mypy, pytest e `verificar_nucleo.py`;
    - frontend: typecheck, test e build.
+   - navegador: cenários Playwright com Chromium.
 3. **E2E Playwright** (implementado em `frontend/tests/e2e`). Use `@playwright/test` 1.63.0 e o Chromium já
    instalado. Cenários:
    - criar um projeto, abrir uma montagem e ver d ≥ 41,48 mm;
@@ -181,9 +180,10 @@ Os cenários E2E da etapa 3 usam servidores próprios e banco temporário; execu
    - casos de carga (implementado): planilha, herança do caso principal, colagem do Excel
      e resposta por caso. Para regerar a referência de `_casos_de_carga`, rode
      `migration/gerar_referencias.py --origem <clone> --casos-de-carga` com o Python do ambiente original;
-   - Explorar: sensibilidade (`montador_sensibilidade.pesos`) e curvas (`mt.curvas`, `mt.varrer`)
-     com Plotly. A referência da tabela de sensibilidade já está em `pagina.tabelas[1]` de cada
-     fixture;
+   - Explorar (implementado): sensibilidade (`montador_sensibilidade.pesos`), curvas de uso
+     (`mt.curvas`) e varredura (`mt.varrer`) com Plotly. Para regerar a referência das curvas
+     originais, use `migration/gerar_referencias.py --origem <clone> --explorar` com o Python do
+     ambiente original;
    - busca em faixas (`montador_busca.procurar`) e catálogo (`montador_catalogo`), num executor em
      subprocesso com progresso e cancelamento;
    - comparar A/B (`_conta_da_foto`, `_linhas_da_comparacao`);

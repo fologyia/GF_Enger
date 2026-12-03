@@ -12,7 +12,9 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from app.engines import nucleo
-from app.modules.formulas import editor, eixo, sessao
+from app.modules.formulas import editor, eixo, explorar, sessao
+from app.schemas.montador import Exploracao
+from core import montador as mt
 from core import montador_blocos as mb
 from core import montador_casos as mcs
 from core import montador_conjuntos as mc
@@ -263,6 +265,25 @@ def exportar_arquivo(nome_da_parte: str, estado: Mapping[str, Any]) -> bytes:
         atual = sessao.iniciar(p, _estado_limpo(estado))
         resultado = sessao.avaliar(p, atual)
         return bytes(rg.em_json(resultado["documento"]))
+
+
+def explorar_resposta(
+    nome_da_parte: str, estado: Mapping[str, Any], letra: str | None
+) -> Exploracao:
+    """Calcula uma análise independente da montagem salva, só quando solicitada."""
+    with nucleo.TRAVA:
+        nucleo.preparar()
+        p = parte(nome_da_parte)
+        atual = _estado_limpo(estado)
+        _, _, conta, alvo, _ = sessao.preparar_conta(p, atual)
+        if alvo is None or not conta.condicoes:
+            return Exploracao()
+        try:
+            resposta = mt.isolar(conta, alvo, atual["valores"], atual.get("adotado"))
+            valores = {k: v for k, v in atual["valores"].items() if v is not None}
+            return explorar.dados(conta, resposta, valores, sessao.unidades_do_estado(p, atual), letra)
+        except ValueError as erro:
+            raise ErroDoMontador(str(erro)) from erro
 
 
 def pode_ligar(saida: Mapping[str, Any], entrada: Mapping[str, Any]) -> bool:

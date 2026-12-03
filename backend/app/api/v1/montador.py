@@ -84,3 +84,12 @@ async def exportar(pedido: s.PedidoDeExportacao) -> Response:
 def pode_ligar(pedido: s.PedidoDeLigacao) -> dict[str, bool]:
     """A regra de ligação do núcleo; o editor usa a mesma regra e um teste confere as duas."""
     return {"liga": fachada.pode_ligar(pedido.saida, pedido.entrada)}
+
+
+@router.post("/formulas/explore")
+def explorar(pedido: s.PedidoDeExploracao) -> s.Exploracao:
+    """Sensibilidade e curvas da resposta, ou varredura de uma letra escolhida."""
+    try:
+        return fachada.explorar_resposta(pedido.parte, pedido.estado, pedido.letra)
+    except fachada.ErroDoMontador as erro:
+        raise _erro(erro) from erro

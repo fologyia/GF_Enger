@@ -235,6 +235,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/formulas/explore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Explorar
+         * @description Sensibilidade e curvas da resposta, ou varredura de uma letra escolhida.
+         */
+        post: operations["explorar_api_v1_formulas_explore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -429,6 +449,45 @@ export interface components {
             /** Engrenagem */
             engrenagem: boolean;
         };
+        /** EntradaDeVarredura */
+        EntradaDeVarredura: {
+            /** Chave */
+            chave: string;
+            /** Nome */
+            nome: string;
+            /** Texto */
+            texto: string;
+        };
+        /** Exploracao */
+        Exploracao: {
+            /**
+             * Alvo
+             * @default
+             */
+            alvo: string;
+            /** Pesos */
+            pesos?: components["schemas"]["PesoNaResposta"][];
+            /** Quase Nada */
+            quase_nada?: string[];
+            /** Letras */
+            letras?: components["schemas"]["EntradaDeVarredura"][];
+            /**
+             * Curvas Limitadas
+             * @default false
+             */
+            curvas_limitadas: boolean;
+            uso?: components["schemas"]["GraficoDeExploracao"] | null;
+            varredura?: components["schemas"]["GraficoDeExploracao"] | null;
+        };
+        /** GraficoDeExploracao */
+        GraficoDeExploracao: {
+            /** X */
+            x: string;
+            /** Y */
+            y: string;
+            /** Series */
+            series: components["schemas"]["SerieDeExploracao"][];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -476,6 +535,20 @@ export interface components {
             /** Assinatura Salva */
             assinatura_salva?: string | null;
         };
+        /** PedidoDeExploracao */
+        PedidoDeExploracao: {
+            /**
+             * Parte
+             * @default solidos
+             */
+            parte: string;
+            /** Estado */
+            estado: {
+                [key: string]: unknown;
+            };
+            /** Letra */
+            letra?: string | null;
+        };
         /** PedidoDeExportacao */
         PedidoDeExportacao: {
             /**
@@ -498,6 +571,21 @@ export interface components {
             entrada: {
                 [key: string]: unknown;
             };
+        };
+        /** PesoNaResposta */
+        PesoNaResposta: {
+            /** Letra */
+            letra: string;
+            /** Nome */
+            nome: string;
+            /** Valor */
+            valor: string;
+            /** Sobe */
+            sobe: number | null;
+            /** Desce */
+            desce: number | null;
+            /** Manda Depois */
+            manda_depois: string | null;
         };
         /** Projeto */
         Projeto: {
@@ -592,6 +680,16 @@ export interface components {
              * Format: date-time
              */
             criado_em: string;
+        };
+        /** SerieDeExploracao */
+        SerieDeExploracao: {
+            /** Nome */
+            nome: string;
+            /** Pontos */
+            pontos: [
+                number,
+                number
+            ][];
         };
         /** TrechoDeEixo */
         TrechoDeEixo: {
@@ -1137,6 +1235,39 @@ export interface operations {
                     "application/json": {
                         [key: string]: boolean;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explorar_api_v1_formulas_explore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeExploracao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Exploracao"];
                 };
             };
             /** @description Validation Error */

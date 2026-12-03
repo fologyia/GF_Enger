@@ -19,7 +19,7 @@ import {
   Square,
   X,
 } from "lucide-react"
-import { useEffect, useMemo, useRef, type ReactNode } from "react"
+import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react"
 import { Panel, PanelGroup, PanelResizeHandle, type ImperativePanelHandle } from "react-resizable-panels"
 
 import { BotaoIcone, cx, TituloDePainel } from "@/components/ui"
@@ -156,7 +156,7 @@ export function Estacao() {
   const avisar = useMensagens((s) => s.avisar)
   useArquivosDoMontador()
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = tema
   }, [tema])
 

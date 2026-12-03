@@ -116,6 +116,49 @@ class PedidoDeLigacao(BaseModel):
     entrada: dict[str, Any]
 
 
+class PedidoDeExploracao(BaseModel):
+    parte: str = "solidos"
+    estado: dict[str, Any]
+    #: Sem letra: sensibilidade e curvas de uso. Com letra: varredura daquela entrada.
+    letra: str | None = None
+
+
+class PesoNaResposta(BaseModel):
+    letra: str
+    nome: str
+    valor: str
+    sobe: float | None
+    desce: float | None
+    manda_depois: str | None
+
+
+class SerieDeExploracao(BaseModel):
+    nome: str
+    pontos: list[tuple[float, float]]
+
+
+class GraficoDeExploracao(BaseModel):
+    x: str
+    y: str
+    series: list[SerieDeExploracao]
+
+
+class EntradaDeVarredura(BaseModel):
+    chave: str
+    nome: str
+    texto: str
+
+
+class Exploracao(BaseModel):
+    alvo: str = ""
+    pesos: list[PesoNaResposta] = Field(default_factory=list)
+    quase_nada: list[str] = Field(default_factory=list)
+    letras: list[EntradaDeVarredura] = Field(default_factory=list)
+    curvas_limitadas: bool = False
+    uso: GraficoDeExploracao | None = None
+    varredura: GraficoDeExploracao | None = None
+
+
 class PedidoDeExportacao(BaseModel):
     parte: str = "solidos"
     estado: dict[str, Any]

@@ -694,6 +694,48 @@
           }
         }
       }
+    },
+    "/api/v1/formulas/explore": {
+      "post": {
+        "tags": [
+          "montador"
+        ],
+        "summary": "Explorar",
+        "description": "Sensibilidade e curvas da resposta, ou varredura de uma letra escolhida.",
+        "operationId": "explorar_api_v1_formulas_explore_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeExploracao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Exploracao"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1213,6 +1255,112 @@
         ],
         "title": "ElementoDeEixo"
       },
+      "EntradaDeVarredura": {
+        "properties": {
+          "chave": {
+            "type": "string",
+            "title": "Chave"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chave",
+          "nome",
+          "texto"
+        ],
+        "title": "EntradaDeVarredura"
+      },
+      "Exploracao": {
+        "properties": {
+          "alvo": {
+            "type": "string",
+            "title": "Alvo",
+            "default": ""
+          },
+          "pesos": {
+            "items": {
+              "$ref": "#/components/schemas/PesoNaResposta"
+            },
+            "type": "array",
+            "title": "Pesos"
+          },
+          "quase_nada": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Quase Nada"
+          },
+          "letras": {
+            "items": {
+              "$ref": "#/components/schemas/EntradaDeVarredura"
+            },
+            "type": "array",
+            "title": "Letras"
+          },
+          "curvas_limitadas": {
+            "type": "boolean",
+            "title": "Curvas Limitadas",
+            "default": false
+          },
+          "uso": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GraficoDeExploracao"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "varredura": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GraficoDeExploracao"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "Exploracao"
+      },
+      "GraficoDeExploracao": {
+        "properties": {
+          "x": {
+            "type": "string",
+            "title": "X"
+          },
+          "y": {
+            "type": "string",
+            "title": "Y"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/SerieDeExploracao"
+            },
+            "type": "array",
+            "title": "Series"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "series"
+        ],
+        "title": "GraficoDeExploracao"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1308,6 +1456,36 @@
         "type": "object",
         "title": "PedidoDeAvaliacao"
       },
+      "PedidoDeExploracao": {
+        "properties": {
+          "parte": {
+            "type": "string",
+            "title": "Parte",
+            "default": "solidos"
+          },
+          "estado": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Estado"
+          },
+          "letra": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Letra"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estado"
+        ],
+        "title": "PedidoDeExploracao"
+      },
       "PedidoDeExportacao": {
         "properties": {
           "parte": {
@@ -1346,6 +1524,65 @@
           "entrada"
         ],
         "title": "PedidoDeLigacao"
+      },
+      "PesoNaResposta": {
+        "properties": {
+          "letra": {
+            "type": "string",
+            "title": "Letra"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "valor": {
+            "type": "string",
+            "title": "Valor"
+          },
+          "sobe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sobe"
+          },
+          "desce": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desce"
+          },
+          "manda_depois": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manda Depois"
+          }
+        },
+        "type": "object",
+        "required": [
+          "letra",
+          "nome",
+          "valor",
+          "sobe",
+          "desce",
+          "manda_depois"
+        ],
+        "title": "PesoNaResposta"
       },
       "Projeto": {
         "properties": {
@@ -1555,6 +1792,37 @@
           "criado_em"
         ],
         "title": "Revisao"
+      },
+      "SerieDeExploracao": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "pontos": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Pontos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "pontos"
+        ],
+        "title": "SerieDeExploracao"
       },
       "TrechoDeEixo": {
         "properties": {
