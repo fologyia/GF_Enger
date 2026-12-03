@@ -1,0 +1,204 @@
+/**
+ * Documentos do Montador abertos no Studio.
+ *
+ * O servidor faz a conta e devolve o estado da montagem (as letras com o padrão, os números que
+ * seguem os blocos, a letra pedida) junto com o resultado; aqui fica a última versão de cada um.
+ * Cada pedido cancela o anterior e a resposta atrasada é ignorada pelo número do pedido.
+ *
+ * Desfazer e refazer guardam o estado de antes de cada mudança de engenharia (60 passos, como o
+ * histórico do original). Mover um bloco não entra no histórico de conta: só atualiza a posição.
+ */
+import { create } from "zustand"
+
+import { avaliar, ErroDaApi, gravarDocumento, obterDocumento } from "@/services/api"
+import type { Acao, Avaliacao, ConteudoDeFormula, EstadoDaMontagem, Grafo } from "@/types/montador"
+
+export const LIMITE_DO_HISTORICO = 60
+
+export interface DocumentoDeFormula {
+  documentoId: string
+  versao: number
+  estado: EstadoDaMontagem | null
+  avaliacao: Avaliacao | null
+  assinaturaSalva: string | null
+  calculando: boolean
+  erro: string | null
+  passado: EstadoDaMontagem[]
+  futuro: EstadoDaMontagem[]
+  gravando: boolean
+  erroAoGravar: string | null
+  /** Posições mudaram desde a última gravação (não muda a assinatura, mas precisa ser salvo). */
+  posicoesPendentes: boolean
+  selecao: string[]
+  destaque: string[] | null
+}
+
+interface EstadoDosDocumentos {
+  docs: Record<string, DocumentoDeFormula>
+  carregar: (documentoId: string) => Promise<void>
+  executar: (documentoId: string, acoes: Acao[], opcoes?: { historia?: boolean }) => Promise<void>
+  receber: (documentoId: string, avaliacao: Avaliacao) => void
+  moverBlocos: (documentoId: string, grafo: Grafo) => void
+  desfazer: (documentoId: string) => Promise<void>
+  refazer: (documentoId: string) => Promise<void>
+  selecionar: (documentoId: string, ids: string[]) => void
+  destacar: (documentoId: string, ids: string[] | null) => void
+  gravar: (documentoId: string, revisao?: string) => Promise<void>
+}
+
+const pedidos = new Map<string, { numero: number; controle: AbortController }>()
+
+function vazio(documentoId: string): DocumentoDeFormula {
+  return {
+    documentoId,
+    versao: 0,
+    estado: null,
+    avaliacao: null,
+    assinaturaSalva: null,
+    calculando: false,
+    erro: null,
+    passado: [],
+    futuro: [],
+    gravando: false,
+    erroAoGravar: null,
+    posicoesPendentes: false,
+    selecao: [],
+    destaque: null,
+  }
+}
+
+export const precisaGravar = (d: DocumentoDeFormula | undefined): boolean =>
+  !!d?.avaliacao && (d.posicoesPendentes || d.avaliacao.resultado.assinatura !== d.assinaturaSalva)
+
+export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
+  const mudar = (id: string, parcial: Partial<DocumentoDeFormula>) =>
+    set((s) => ({ docs: { ...s.docs, [id]: { ...(s.docs[id] ?? vazio(id)), ...parcial } } }))
+
+  async function pedir(id: string, estado: EstadoDaMontagem | null, acoes: Acao[]) {
+    const anterior = pedidos.get(id)
+    anterior?.controle.abort()
+    const numero = (anterior?.numero ?? 0) + 1
+    const controle = new AbortController()
+    pedidos.set(id, { numero, controle })
+    mudar(id, { calculando: true, erro: null })
+    try {
+      const doc = get().docs[id]
+      const avaliacao = await avaliar(estado ?? {}, acoes, doc?.assinaturaSalva ?? null, controle.signal)
+      if (pedidos.get(id)?.numero !== numero) return // chegou atrasado
+      get().receber(id, avaliacao)
+    } catch (erro) {
+      if (controle.signal.aborted) return
+      mudar(id, { calculando: false, erro: erro instanceof Error ? erro.message : String(erro) })
+    }
+  }
+
+  return {
+    docs: {},
+
+    async carregar(id) {
+      const atual = get().docs[id]
+      if (atual?.estado || atual?.calculando) return
+      mudar(id, { calculando: true })
+      try {
+        const doc = await obterDocumento(id)
+        const conteudo = doc.conteudo as Partial<ConteudoDeFormula>
+        mudar(id, { versao: doc.versao, assinaturaSalva: conteudo.assinatura ?? null })
+        if (conteudo.estado) {
+          await pedir(id, conteudo.estado, [])
+        } else {
+          // Documento novo: abre no primeiro modelo da parte, como a página original.
+          await pedir(id, null, [])
+        }
+      } catch (erro) {
+        mudar(id, { calculando: false, erro: erro instanceof Error ? erro.message : String(erro) })
+      }
+    },
+
+    async executar(id, acoes, opcoes = {}) {
+      const doc = get().docs[id]
+      if (!doc?.estado) return
+      if (opcoes.historia !== false) {
+        const passado = [...doc.passado, doc.estado].slice(-LIMITE_DO_HISTORICO)
+        mudar(id, { passado, futuro: [] })
+      }
+      await pedir(id, doc.estado, acoes)
+    },
+
+    receber(id, avaliacao) {
+      const doc = get().docs[id] ?? vazio(id)
+      mudar(id, {
+        estado: avaliacao.estado,
+        avaliacao,
+        calculando: false,
+        erro: null,
+        assinaturaSalva: avaliacao.assinatura_salva ?? doc.assinaturaSalva,
+      })
+    },
+
+    moverBlocos(id, grafo) {
+      const doc = get().docs[id]
+      if (!doc?.estado) return
+      mudar(id, { estado: { ...doc.estado, grafo }, posicoesPendentes: true })
+    },
+
+    async desfazer(id) {
+      const doc = get().docs[id]
+      if (!doc?.estado || doc.passado.length === 0) return
+      const anterior = doc.passado[doc.passado.length - 1] as EstadoDaMontagem
+      mudar(id, { passado: doc.passado.slice(0, -1), futuro: [doc.estado, ...doc.futuro] })
+      await pedir(id, anterior, [])
+    },
+
+    async refazer(id) {
+      const doc = get().docs[id]
+      if (!doc?.estado || doc.futuro.length === 0) return
+      const seguinte = doc.futuro[0] as EstadoDaMontagem
+      mudar(id, { passado: [...doc.passado, doc.estado], futuro: doc.futuro.slice(1) })
+      await pedir(id, seguinte, [])
+    },
+
+    selecionar(id, ids) {
+      const atual = get().docs[id]?.selecao ?? []
+      if (atual.length === ids.length && atual.every((x, i) => x === ids[i])) return
+      mudar(id, { selecao: ids })
+    },
+
+    destacar(id, ids) {
+      mudar(id, { destaque: ids })
+    },
+
+    async gravar(id, revisao) {
+      const doc = get().docs[id]
+      if (!doc?.estado || !doc.avaliacao) return
+      mudar(id, { gravando: true, erroAoGravar: null })
+      const conteudo: ConteudoDeFormula = {
+        formato: "gbenger-studio/documento-formula/v1",
+        parte: "solidos",
+        estado: doc.estado,
+        assinatura: doc.avaliacao.resultado.assinatura,
+      }
+      try {
+        const gravado = await gravarDocumento(id, doc.versao, conteudo as unknown as Record<string, unknown>, revisao)
+        mudar(id, {
+          versao: gravado.versao,
+          assinaturaSalva: conteudo.assinatura,
+          gravando: false,
+          posicoesPendentes: false,
+        })
+        // A situação da montagem passa a dizer "salvo": refaz a rodada sem mudar nada. Gravar só
+        // posições não muda a assinatura, e então não há conta a refazer.
+        if (doc.assinaturaSalva !== conteudo.assinatura) {
+          await pedir(id, get().docs[id]?.estado ?? doc.estado, [])
+        }
+      } catch (erro) {
+        const texto =
+          erro instanceof ErroDaApi && erro.status === 409
+            ? "O documento foi alterado em outra janela. Nada foi gravado: recarregue antes de salvar."
+            : erro instanceof Error
+              ? erro.message
+              : String(erro)
+        mudar(id, { gravando: false, erroAoGravar: texto })
+      }
+    },
+  }
+})

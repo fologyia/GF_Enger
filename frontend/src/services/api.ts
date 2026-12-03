@@ -1,0 +1,143 @@
+/**
+ * Cliente da API do Studio. Os caminhos e os corpos são tipados pelo contrato OpenAPI do backend
+ * (`src/types/api.d.ts`, gerado por `pnpm api:tipos`).
+ */
+import createClient from "openapi-fetch"
+
+import type { components, paths } from "@/types/api"
+import type { Acao, Avaliacao, Catalogo, EstadoDaMontagem, Motor } from "@/types/montador"
+
+export const api = createClient<paths>({ baseUrl: "" })
+
+export type Projeto = components["schemas"]["Projeto"]
+export type Documento = components["schemas"]["Documento"]
+export type ResumoDeDocumento = components["schemas"]["ResumoDeDocumento"]
+
+export class ErroDaApi extends Error {
+  constructor(
+    mensagem: string,
+    readonly status: number,
+  ) {
+    super(mensagem)
+  }
+}
+
+function detalhe(erro: unknown, padrao: string): string {
+  if (erro && typeof erro === "object" && "detail" in erro) {
+    const d = (erro as { detail: unknown }).detail
+    if (typeof d === "string") return d
+    if (Array.isArray(d)) return d.map((x) => (x as { msg?: string }).msg ?? String(x)).join("; ")
+  }
+  return padrao
+}
+
+async function dados<T>(
+  pedido: Promise<{ data?: T; error?: unknown; response: Response }>,
+  padrao: string,
+): Promise<T> {
+  const { data, error, response } = await pedido
+  if (error !== undefined || data === undefined) {
+    throw new ErroDaApi(detalhe(error, padrao), response.status)
+  }
+  return data
+}
+
+// ---------------------------------------------------------------- sistema
+
+export const obterMotor = () =>
+  dados(api.GET("/api/v1/system/engine"), "Não foi possível ler o motor.") as unknown as Promise<Motor>
+
+// ---------------------------------------------------------------- projetos
+
+export const listarProjetos = () =>
+  dados(api.GET("/api/v1/projects"), "Não foi possível listar os projetos.")
+
+export const obterProjeto = (id: string) =>
+  dados(
+    api.GET("/api/v1/projects/{projeto_id}", { params: { path: { projeto_id: id } } }),
+    "Projeto não encontrado.",
+  )
+
+export const criarProjeto = (nome: string, descricao = "") =>
+  dados(api.POST("/api/v1/projects", { body: { nome, descricao, responsavel: "" } }), "Não foi possível criar.")
+
+export const criarDocumento = (
+  projetoId: string,
+  tipo: "formula" | "drawing" | "section",
+  nome: string,
+  conteudo: Record<string, unknown> = {},
+) =>
+  dados(
+    api.POST("/api/v1/projects/{projeto_id}/documents", {
+      params: { path: { projeto_id: projetoId } },
+      body: { tipo, nome, conteudo },
+    }),
+    "Não foi possível criar o documento.",
+  )
+
+export const obterDocumento = (id: string) =>
+  dados(
+    api.GET("/api/v1/documents/{documento_id}", { params: { path: { documento_id: id } } }),
+    "Documento não encontrado.",
+  )
+
+export const gravarDocumento = (
+  id: string,
+  versao: number,
+  conteudo: Record<string, unknown>,
+  revisao?: string,
+) =>
+  dados(
+    api.PUT("/api/v1/documents/{documento_id}", {
+      params: { path: { documento_id: id } },
+      body: { versao, conteudo, revisao: revisao ?? null },
+    }),
+    "Nada foi gravado.",
+  )
+
+// ---------------------------------------------------------------- montador
+
+export const obterCatalogo = (parte = "solidos") =>
+  dados(
+    api.GET("/api/v1/components", { params: { query: { parte } } }),
+    "Não foi possível ler a biblioteca.",
+  ) as unknown as Promise<Catalogo>
+
+export function avaliar(
+  estado: EstadoDaMontagem | Record<string, never>,
+  acoes: Acao[],
+  assinaturaSalva: string | null,
+  sinal?: AbortSignal,
+): Promise<Avaliacao> {
+  return dados(
+    api.POST("/api/v1/formulas/solve", {
+      body: {
+        parte: "solidos",
+        estado: estado as Record<string, unknown>,
+        acoes: acoes as never,
+        assinatura_salva: assinaturaSalva,
+      },
+      signal: sinal,
+    }),
+    "A conta não pôde ser feita.",
+  ) as unknown as Promise<Avaliacao>
+}
+
+export async function importarMontagem(arquivo: File): Promise<Avaliacao> {
+  const corpo = new FormData()
+  corpo.append("arquivo", arquivo)
+  const resposta = await fetch("/api/v1/formulas/import?parte=solidos", { method: "POST", body: corpo })
+  const json = await resposta.json()
+  if (!resposta.ok) throw new ErroDaApi(detalhe(json, "Arquivo não aberto."), resposta.status)
+  return json as Avaliacao
+}
+
+export async function exportarMontagem(estado: EstadoDaMontagem): Promise<Blob> {
+  const resposta = await fetch("/api/v1/formulas/export", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ parte: "solidos", estado }),
+  })
+  if (!resposta.ok) throw new ErroDaApi(detalhe(await resposta.json(), "Falha ao exportar."), resposta.status)
+  return resposta.blob()
+}

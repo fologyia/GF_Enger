@@ -1,0 +1,60 @@
+/** O explorador lateral: o projeto aberto com os documentos dele e o conteúdo do módulo ativo. */
+import { FilePlus, FileText, FolderOpen } from "lucide-react"
+import type { ReactNode } from "react"
+
+import { BotaoIcone, cx, TituloDePainel } from "@/components/ui"
+import { useProjeto } from "@/services/consultas"
+import { useEstacao } from "@/stores/workspace"
+
+const NOME_DO_TIPO = { formula: "Montagem", drawing: "Desenho", section: "Seção" } as const
+
+export function Explorador({ aoNovaMontagem, children }: { aoNovaMontagem: () => void; children?: ReactNode }) {
+  const { projetoId, abaAtiva, abrirAba, irPara } = useEstacao()
+  const { data: projeto } = useProjeto(projetoId)
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <TituloDePainel titulo="Projeto">
+        <BotaoIcone rotulo="Projetos" onClick={() => irPara("overview")}>
+          <FolderOpen size={14} />
+        </BotaoIcone>
+        <BotaoIcone rotulo="Nova montagem" onClick={aoNovaMontagem} disabled={!projetoId}>
+          <FilePlus size={14} />
+        </BotaoIcone>
+      </TituloDePainel>
+      <div className="max-h-[38%] shrink-0 overflow-y-auto py-1">
+        {!projeto ? (
+          <p className="px-3 py-2 text-[12px] text-muted">Nenhum projeto aberto. Abra um na Visão geral.</p>
+        ) : (
+          <>
+            <div className="truncate px-3 py-1 text-[12px] font-semibold" title={projeto.nome}>
+              {projeto.nome}
+            </div>
+            {projeto.documentos.length === 0 && <p className="px-3 text-[12px] text-muted">Sem documentos.</p>}
+            {projeto.documentos.map((d) => (
+              <button
+                key={d.id}
+                type="button"
+                onClick={() => abrirAba({ documentoId: d.id, projetoId: projeto.id, tipo: d.tipo, nome: d.nome })}
+                className={cx(
+                  "flex w-full items-center gap-1.5 py-1 pr-2 pl-5 text-left text-[12px] hover:bg-surface",
+                  d.id === abaAtiva && "bg-accent-soft text-accent",
+                )}
+                title={`${NOME_DO_TIPO[d.tipo]} · versão ${d.versao}`}
+              >
+                <FileText size={13} className="shrink-0" />
+                <span className="truncate">{d.nome}</span>
+                <span className="ml-auto text-[10px] text-muted">{NOME_DO_TIPO[d.tipo]}</span>
+              </button>
+            ))}
+          </>
+        )}
+      </div>
+      {children && (
+        <div className="flex min-h-0 flex-1 flex-col border-t border-line">
+          <TituloDePainel titulo="Biblioteca de blocos" />
+          {children}
+        </div>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,323 @@
+/**
+ * A estação de trabalho do GBEnger Studio: barra de menus, trilho de módulos, explorador, abas de
+ * documentos, área central, inspetor, painel inferior e barra de status.
+ *
+ * Os painéis são redimensionáveis, recolhíveis e lembrados entre sessões (autoSaveId). Cada
+ * módulo entrega o conteúdo dos painéis; um módulo novo entra em `MODULOS` sem mexer no resto.
+ */
+import { useQueryClient } from "@tanstack/react-query"
+import {
+  BookOpen,
+  FileBox,
+  LayoutDashboard,
+  PanelBottom,
+  PanelLeft,
+  PanelRight,
+  PenTool,
+  Settings,
+  Sigma,
+  Square,
+  X,
+} from "lucide-react"
+import { useEffect, useMemo, useRef, type ReactNode } from "react"
+import { Panel, PanelGroup, PanelResizeHandle, type ImperativePanelHandle } from "react-resizable-panels"
+
+import { BotaoIcone, cx, TituloDePainel } from "@/components/ui"
+import { CentroDoMontador } from "@/modules/formula-studio/CentroDoMontador"
+import { ExploradorDoMontador } from "@/modules/formula-studio/Explorador"
+import { InspetorDoMontador } from "@/modules/formula-studio/Inspetor"
+import { PainelInferiorDoMontador } from "@/modules/formula-studio/PainelInferior"
+import { useArquivosDoMontador } from "@/modules/formula-studio/useArquivos"
+import { CentroDaBiblioteca } from "@/modules/library/Biblioteca"
+import { CentroEmMigracao } from "@/modules/migracao/EmMigracao"
+import { CentroDaVisaoGeral, criarMontagem } from "@/modules/overview/VisaoGeral"
+import { CentroDeConfiguracoes } from "@/modules/settings/Configuracoes"
+import { executarComando } from "@/stores/comandos"
+import { useMensagens } from "@/stores/mensagens"
+import { useEstacao, type Modulo } from "@/stores/workspace"
+
+import { BarraDeMenus } from "./BarraDeMenus"
+import { BarraDeStatus } from "./BarraDeStatus"
+import { Explorador } from "./Explorador"
+
+interface DefinicaoDeModulo {
+  id: Modulo
+  titulo: string
+  icone: ReactNode
+  centro: () => ReactNode
+  inspetor?: () => ReactNode
+  inferior?: () => ReactNode
+  explorador?: () => ReactNode
+}
+
+const MODULOS: DefinicaoDeModulo[] = [
+  { id: "overview", titulo: "Visão geral", icone: <LayoutDashboard size={18} />, centro: () => <CentroDaVisaoGeral /> },
+  {
+    id: "formula",
+    titulo: "Montador de fórmulas",
+    icone: <Sigma size={18} />,
+    centro: () => <CentroDoMontador />,
+    inspetor: () => <InspetorDoMontador />,
+    inferior: () => <PainelInferiorDoMontador />,
+    explorador: () => <ExploradorDoMontador />,
+  },
+  {
+    id: "drawing",
+    titulo: "Análise sobre desenho",
+    icone: <PenTool size={18} />,
+    centro: () => <CentroEmMigracao modulo="drawing" />,
+  },
+  {
+    id: "section",
+    titulo: "Desenhar seção",
+    icone: <Square size={18} />,
+    centro: () => <CentroEmMigracao modulo="section" />,
+  },
+  { id: "library", titulo: "Biblioteca", icone: <BookOpen size={18} />, centro: () => <CentroDaBiblioteca /> },
+  { id: "settings", titulo: "Configurações", icone: <Settings size={18} />, centro: () => <CentroDeConfiguracoes /> },
+]
+
+const Puxador = ({ vertical = false }: { vertical?: boolean }) => (
+  <PanelResizeHandle
+    className={cx(
+      "bg-line transition-colors hover:bg-accent data-[resize-handle-state=drag]:bg-accent",
+      vertical ? "h-px" : "w-px",
+    )}
+  />
+)
+
+function AbasDeDocumentos() {
+  const { abas, abaAtiva, ativarAba, fecharAba } = useEstacao()
+  if (!abas.length) return null
+  return (
+    <div className="flex h-8 shrink-0 items-end gap-px overflow-x-auto border-b border-line bg-bg px-1" role="tablist">
+      {abas.map((a) => (
+        <div
+          key={a.documentoId}
+          role="tab"
+          aria-selected={a.documentoId === abaAtiva}
+          className={cx(
+            "group flex h-7 max-w-56 cursor-default items-center gap-1.5 rounded-t border border-b-0 px-2 text-[12px]",
+            a.documentoId === abaAtiva ? "border-line bg-panel text-text" : "border-transparent text-muted hover:text-text",
+          )}
+          onClick={() => ativarAba(a.documentoId)}
+        >
+          <FileBox size={13} className="shrink-0" />
+          <span className="truncate">{a.nome}</span>
+          <button
+            type="button"
+            aria-label={`Fechar ${a.nome}`}
+            className="rounded opacity-60 hover:bg-surface hover:opacity-100"
+            onClick={(e) => {
+              e.stopPropagation()
+              fecharAba(a.documentoId)
+            }}
+          >
+            <X size={12} />
+          </button>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function Avisos() {
+  const { visiveis, dispensar } = useMensagens()
+  return (
+    <div className="pointer-events-none fixed right-3 bottom-8 z-50 flex w-80 flex-col gap-1.5" aria-live="polite">
+      {visiveis.map((m) => (
+        <button
+          key={m.id}
+          type="button"
+          onClick={() => dispensar(m.id)}
+          className={cx(
+            "pointer-events-auto rounded border bg-panel px-3 py-2 text-left text-[12px] shadow-lg",
+            m.tipo === "erro" && "border-err/60",
+            m.tipo === "alerta" && "border-warn/60",
+            m.tipo === "ok" && "border-ok/60",
+            m.tipo === "info" && "border-line",
+          )}
+        >
+          {m.texto}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function Estacao() {
+  const estacao = useEstacao()
+  const { tema, modulo, irPara, paineis, alternarPainel, maximizado, alternarMaximizado } = estacao
+  const definicao = useMemo(() => MODULOS.find((m) => m.id === modulo) ?? MODULOS[0], [modulo]) as DefinicaoDeModulo
+  const explorador = useRef<ImperativePanelHandle>(null)
+  const inspetor = useRef<ImperativePanelHandle>(null)
+  const inferior = useRef<ImperativePanelHandle>(null)
+  const cliente = useQueryClient()
+  const avisar = useMensagens((s) => s.avisar)
+  useArquivosDoMontador()
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = tema
+  }, [tema])
+
+  // Os painéis seguem o estado (menu, atalho ou botão); recolher arrastando também atualiza o estado.
+  useEffect(() => {
+    const pares: [React.RefObject<ImperativePanelHandle | null>, boolean][] = [
+      [explorador, paineis.explorador && !maximizado],
+      [inspetor, paineis.inspetor && !maximizado],
+      [inferior, paineis.inferior && !maximizado],
+    ]
+    for (const [ref, aberto] of pares) {
+      if (!ref.current) continue
+      if (aberto && ref.current.isCollapsed()) ref.current.expand()
+      if (!aberto && !ref.current.isCollapsed()) ref.current.collapse()
+    }
+  }, [paineis, maximizado, definicao])
+
+  const novaMontagem = () =>
+    void criarMontagem(estacao, cliente).catch((e: Error) => avisar("erro", e.message))
+
+  // Atalhos globais.
+  useEffect(() => {
+    const aoTeclar = (e: KeyboardEvent) => {
+      const alvo = e.target as HTMLElement
+      const digitando = alvo.closest("input, textarea, select, [contenteditable=true]") !== null
+      const ctrl = e.ctrlKey || e.metaKey
+      const tecla = e.key.toLowerCase()
+      if (ctrl && tecla === "s") {
+        e.preventDefault()
+        executarComando("salvar")
+      } else if (ctrl && e.shiftKey && tecla === "m") {
+        e.preventDefault()
+        alternarMaximizado()
+      } else if (ctrl && tecla === "b") {
+        e.preventDefault()
+        alternarPainel("explorador")
+      } else if (ctrl && tecla === "j") {
+        e.preventDefault()
+        alternarPainel("inferior")
+      } else if (ctrl && e.altKey && tecla === "i") {
+        e.preventDefault()
+        alternarPainel("inspetor")
+      } else if (digitando) {
+        return
+      } else if (ctrl && tecla === "z" && !e.shiftKey) {
+        e.preventDefault()
+        executarComando("desfazer")
+      } else if (ctrl && (tecla === "y" || (tecla === "z" && e.shiftKey))) {
+        e.preventDefault()
+        executarComando("refazer")
+      } else if (ctrl && tecla === "c") {
+        executarComando("copiar")
+      } else if (ctrl && tecla === "v") {
+        executarComando("colar")
+      } else if (ctrl && tecla === "a") {
+        if (executarComando("selecionarTudo")) e.preventDefault()
+      } else if (!ctrl && tecla === "f") {
+        executarComando("ajustar")
+      }
+    }
+    window.addEventListener("keydown", aoTeclar)
+    return () => window.removeEventListener("keydown", aoTeclar)
+  }, [alternarMaximizado, alternarPainel])
+
+  return (
+    <div className="flex h-full flex-col">
+      <BarraDeMenus aoNovaMontagem={novaMontagem} />
+      <div className="flex min-h-0 flex-1">
+        <nav className="flex w-11 shrink-0 flex-col items-center gap-1 border-r border-line bg-panel py-2" aria-label="Módulos">
+          {MODULOS.map((m) => (
+            <BotaoIcone
+              key={m.id}
+              rotulo={m.titulo}
+              ativo={m.id === modulo}
+              onClick={() => irPara(m.id)}
+              className="h-9 w-9"
+              data-testid={`modulo-${m.id}`}
+            >
+              {m.icone}
+            </BotaoIcone>
+          ))}
+          <div className="mt-auto flex flex-col items-center gap-1">
+            <BotaoIcone rotulo="Explorador" atalho="Ctrl+B" ativo={paineis.explorador} onClick={() => alternarPainel("explorador")}>
+              <PanelLeft size={16} />
+            </BotaoIcone>
+            <BotaoIcone rotulo="Painel inferior" atalho="Ctrl+J" ativo={paineis.inferior} onClick={() => alternarPainel("inferior")}>
+              <PanelBottom size={16} />
+            </BotaoIcone>
+            <BotaoIcone rotulo="Inspetor" atalho="Ctrl+Alt+I" ativo={paineis.inspetor} onClick={() => alternarPainel("inspetor")}>
+              <PanelRight size={16} />
+            </BotaoIcone>
+          </div>
+        </nav>
+        <PanelGroup direction="horizontal" autoSaveId="gbenger-studio:paineis-h" className="min-w-0 flex-1">
+          <Panel
+            ref={explorador}
+            id="explorador"
+            order={1}
+            defaultSize={18}
+            minSize={12}
+            collapsible
+            collapsedSize={0}
+            onCollapse={() => paineis.explorador && !maximizado && alternarPainel("explorador", false)}
+            onExpand={() => !paineis.explorador && alternarPainel("explorador", true)}
+            className="flex flex-col bg-panel"
+          >
+            <Explorador aoNovaMontagem={novaMontagem}>{definicao.explorador?.()}</Explorador>
+          </Panel>
+          <Puxador />
+          <Panel id="centro" order={2} minSize={30} className="flex min-w-0 flex-col">
+            <AbasDeDocumentos />
+            <PanelGroup direction="vertical" autoSaveId="gbenger-studio:paineis-v" className="min-h-0 flex-1">
+              <Panel id="trabalho" order={1} minSize={25} className="min-h-0">
+                <main className="h-full min-h-0 bg-bg" aria-label={definicao.titulo}>
+                  {definicao.centro()}
+                </main>
+              </Panel>
+              {definicao.inferior && (
+                <>
+                  <Puxador vertical />
+                  <Panel
+                    ref={inferior}
+                    id="inferior"
+                    order={2}
+                    defaultSize={34}
+                    minSize={12}
+                    collapsible
+                    collapsedSize={0}
+                    onCollapse={() => paineis.inferior && !maximizado && alternarPainel("inferior", false)}
+                    onExpand={() => !paineis.inferior && alternarPainel("inferior", true)}
+                  >
+                    {definicao.inferior()}
+                  </Panel>
+                </>
+              )}
+            </PanelGroup>
+          </Panel>
+          {definicao.inspetor && (
+            <>
+              <Puxador />
+              <Panel
+                ref={inspetor}
+                id="inspetor"
+                order={3}
+                defaultSize={22}
+                minSize={15}
+                collapsible
+                collapsedSize={0}
+                onCollapse={() => paineis.inspetor && !maximizado && alternarPainel("inspetor", false)}
+                onExpand={() => !paineis.inspetor && alternarPainel("inspetor", true)}
+                className="flex flex-col bg-panel"
+              >
+                <TituloDePainel titulo="Inspetor" />
+                {definicao.inspetor()}
+              </Panel>
+            </>
+          )}
+        </PanelGroup>
+      </div>
+      <BarraDeStatus />
+      <Avisos />
+    </div>
+  )
+}

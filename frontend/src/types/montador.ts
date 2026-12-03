@@ -1,0 +1,234 @@
+/**
+ * Tipos do Montador de fórmulas. Os nomes dos campos são os do núcleo do GBEnger (o mesmo
+ * formato do arquivo `mecanica-toolkit/montagem/v1`): a API devolve o estado e o resultado como
+ * JSON livre, e estes tipos descrevem o que o Studio usa deles.
+ */
+
+export type TipoDePorta = "secao" | "valor" | "condicao" | "material" | "linha" | "corrente"
+
+export interface Porta {
+  chave: string
+  rotulo: string
+  tipo: TipoDePorta | string
+  dimensao: string | null
+  varias: boolean
+}
+
+export interface OpcaoDoBloco {
+  chave: string
+  rotulo: string
+  ajuda: string
+  escolhas: string[]
+  padrao: string
+}
+
+export interface BlocoDoCatalogo {
+  chave: string
+  nome: string
+  grupo: string
+  classe: string
+  categoria: string
+  dica: string
+  formula: string
+  entradas: Porta[]
+  saidas: Porta[]
+  opcoes?: OpcaoDoBloco[]
+}
+
+export interface ModeloPronto {
+  nome: string
+  dica: string
+  alvo: string
+  pergunta: string
+}
+
+export interface Seletor {
+  dimensao: string
+  rotulo: string
+  ajuda: string
+  opcoes: string[]
+  padrao: string
+}
+
+export interface Catalogo {
+  parte: string
+  dominio: string
+  titulo: string
+  subtitulo: string
+  blocos: BlocoDoCatalogo[]
+  grupos: string[]
+  modelos: ModeloPronto[]
+  seletores: Seletor[]
+  lacos: string[]
+  inicios: string[]
+  maximo_de_casos: number
+  aviso_da_base: string
+}
+
+export interface No {
+  id: string
+  tipo: string
+  opcoes?: Record<string, unknown>
+  x?: number
+  y?: number
+  portas?: { entradas: Porta[]; saidas: Porta[] }
+  nome?: string
+  grafo?: Grafo
+  [extra: string]: unknown
+}
+
+export interface Fio {
+  de: string
+  saida: string
+  para: string
+  entrada: string
+}
+
+export interface Grafo {
+  nos: No[]
+  fios: Fio[]
+}
+
+export interface EstadoDaMontagem {
+  grafo: Grafo
+  valores: Record<string, number | null>
+  origens: Record<string, string>
+  padroes: Record<string, number>
+  alvo: string | null
+  adotado: number | null
+  modelo_atual: string | null
+  casos: unknown
+  unidades: string[]
+  titulo?: string
+  letras_por_no?: Record<string, [string, number, string[]]> | null
+  colagens?: string[]
+}
+
+export interface Face {
+  a?: string
+  b?: string
+  p?: [string, string][]
+}
+
+export type Luz = "ok" | "falta" | "erro" | "alerta"
+
+export interface Campo {
+  t: string
+  n: string
+  v: number | null
+  u: string
+  alvo: boolean
+  copia: string
+}
+
+export interface Situacao {
+  nivel: "ok" | "falta" | "erro" | "alerta"
+  titulo: string
+  detalhe: string
+}
+
+export interface Marcas {
+  erros: Record<string, string>
+  faces: Record<string, Face>
+  luzes: Record<string, Luz>
+  situacao: Situacao
+  rastro: string[]
+  campos: Record<string, Campo>
+}
+
+export interface BlocoDeResposta {
+  tipo: "sucesso" | "latex" | "legenda" | "info" | "titulo"
+  texto: string
+}
+
+export interface LinhaDoQuadro {
+  Condição: string
+  Pede: string
+  Atua: string
+  Limite: string
+  "Uso (%)": number | null
+  "Uso no adotado (%)"?: number | null
+  Manda: string
+  _no: string
+}
+
+export interface Etapa {
+  condicao: string
+  no: string
+  latex: string[]
+  formula?: string
+  formula_texto?: string
+  legenda?: string
+}
+
+export interface Resposta {
+  texto: string
+  valor: number | null
+  valor_na_tela: number | null
+  unidade: string
+  sentido: string | null
+  alvo: { chave: string; texto: string; nome: string; dimensao: string }
+  adotado: number | null
+  manda: { nome: string; no: string } | null
+  quem_manda: string
+  invalidos: string[]
+  alertas: string[]
+  materiais: string[]
+  faltam: string[]
+  principal: { com_numero: boolean; blocos: BlocoDeResposta[] }
+  quadro: {
+    linhas: LinhaDoQuadro[]
+    legenda: string
+    adotado: { tipo: "erro" | "legenda"; texto: string } | null
+  }
+  passo_a_passo: Etapa[]
+}
+
+export interface Resultado {
+  assinatura: string
+  documento: Record<string, unknown>
+  marcas: Marcas
+  resposta_no_inspetor: { classe: string; valor: string; sub: string } | null
+  alvo: string | null
+  opcoes_de_alvo: { chave: string; texto: string; nome: string; dimensao: string }[]
+  avisos: { tipo: "alerta" | "erro"; texto: string }[]
+  avisos_dos_casos: string[]
+  hipoteses: string[]
+  de_onde_veio: Record<string, string>[]
+  condicoes: number
+  resposta: Resposta | null
+  adotado_na_tela: number | null
+}
+
+export interface Motor {
+  repositorio: string
+  commit_nucleo: string
+  sha_manifesto: string
+  versao_app: string
+}
+
+export interface Avaliacao {
+  estado: EstadoDaMontagem
+  resultado: Resultado
+  motor: Motor
+  milissegundos: number
+  assinatura_salva?: string | null
+}
+
+export type Acao =
+  | { acao: "modelo"; nome: string }
+  | { acao: "limpar" }
+  | { acao: "grafo"; grafo: Grafo; so_posicao?: boolean; colados?: Record<string, Record<string, string>> }
+  | { acao: "valor"; chave: string; valor: number | null; unidade: string; conferir?: boolean }
+  | { acao: "alvo"; chave: string }
+  | { acao: "adotado"; valor: number | null }
+  | { acao: "unidades"; escolhas: Record<string, string> }
+  | { acao: "opcao"; no: string; chave: string; texto: string }
+
+/** O conteúdo de um documento do tipo `formula` salvo pelo Studio. */
+export interface ConteudoDeFormula {
+  formato: "gbenger-studio/documento-formula/v1"
+  parte: string
+  estado: EstadoDaMontagem
+  assinatura: string
+}

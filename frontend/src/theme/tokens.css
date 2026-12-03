@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+/*
+ * Tokens do GBEnger Studio. O tema escuro é o padrão (data-theme="dark"); o claro troca só as
+ * variáveis. As classes do Tailwind (bg-panel, text-muted, border-line...) leem estes tokens.
+ */
+:root,
+:root[data-theme="dark"] {
+  --bg: #101720;
+  --panel: #17212d;
+  --surface: #202c3a;
+  --surface-2: #273545;
+  --line: #344152;
+  --accent: #2583e9;
+  --accent-soft: rgba(37, 131, 233, 0.16);
+  --text: #e7edf5;
+  --muted: #9caec0;
+  --ok: #34c786;
+  --warn: #e5b44b;
+  --err: #e65b65;
+  --purple: #a98bf5;
+  --yellow: #e5c04b;
+  --teal: #3cc2c9;
+  --gray: #8a99ab;
+  --grid: rgba(156, 174, 192, 0.12);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #eef2f6;
+  --panel: #ffffff;
+  --surface: #f3f6f9;
+  --surface-2: #e7edf3;
+  --line: #d3dae3;
+  --accent: #1d6fcc;
+  --accent-soft: rgba(29, 111, 204, 0.12);
+  --text: #142033;
+  --muted: #5a6b7e;
+  --ok: #1e9e66;
+  --warn: #a97a12;
+  --err: #c9434d;
+  --purple: #7255d8;
+  --yellow: #a98a14;
+  --teal: #16878d;
+  --gray: #6b7a8c;
+  --grid: rgba(20, 32, 51, 0.08);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-err: var(--err);
+  --color-purple: var(--purple);
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Barras de rolagem discretas, como num software técnico. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.katex-display {
+  margin: 0.35rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 0.25rem;
+}
+
+/* React Flow no tema do Studio. */
+.react-flow {
+  --xy-background-color: var(--bg);
+  --xy-edge-stroke: var(--gray);
+  --xy-edge-stroke-selected: var(--accent);
+  --xy-minimap-background-color: var(--panel);
+  --xy-controls-button-background-color: var(--panel);
+  --xy-controls-button-background-color-hover: var(--surface);
+  --xy-controls-button-color: var(--text);
+  --xy-controls-button-border-color: var(--line);
+  --xy-selection-background-color: var(--accent-soft);
+  --xy-selection-border: 1px dashed var(--accent);
+  --xy-attribution-background-color: transparent;
+}
+.react-flow__handle {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--panel);
+}
+.react-flow__edge.atenuado {
+  opacity: 0.18;
+}
+.react-flow__node.atenuado {
+  opacity: 0.28;
+}

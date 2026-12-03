@@ -916,6 +916,15 @@ def de_onde_veio(estado: Mapping[str, Any], base: mt.Montagem, u: Unidades) -> l
     return linhas
 
 
+def _adotado_na_tela(
+    adotado: float | None, alvo_: str | None, base: mt.Montagem, u: Unidades
+) -> float | None:
+    grandeza = base.grandeza(alvo_) if alvo_ else None
+    if adotado is None or grandeza is None:
+        return None
+    return para_o_campo(adotado, u.fator(grandeza.dimensao), u.deslocamento(grandeza.dimensao))
+
+
 def hipoteses(p: Parte, base: mt.Montagem) -> list[str]:
     """As hipóteses da conta, como ``tela_do_montador`` as monta (linha 4260)."""
     lista = [PRE_DIMENSIONAMENTO, *base.hipoteses]
@@ -1053,6 +1062,8 @@ def avaliar(
         "de_onde_veio": de_onde_veio(estado, base, u),
         "condicoes": len(base.condicoes),
         "resposta": None,
+        # Fora da tela original (lá o campo convertia sozinho): o adotado na unidade da tela.
+        "adotado_na_tela": _adotado_na_tela(estado.get("adotado"), alvo_, base, u),
     }
     if resposta is not None:
         resultado["resposta"] = {

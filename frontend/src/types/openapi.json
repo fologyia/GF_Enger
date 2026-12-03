@@ -1,0 +1,1395 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "GBEnger Studio",
+    "description": "API do GBEnger Studio. Os cálculos são do núcleo do GBEnger (fologyia/engenering), copiado sem alteração.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/system/health": {
+      "get": {
+        "tags": [
+          "sistema"
+        ],
+        "summary": "Saude",
+        "operationId": "saude_api_v1_system_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Saude Api V1 System Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/engine": {
+      "get": {
+        "tags": [
+          "sistema"
+        ],
+        "summary": "Motor",
+        "description": "De onde veio o motor de cálculo: commit do GBEnger e sha do manifesto da cópia.",
+        "operationId": "motor_api_v1_system_engine_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Motor Api V1 System Engine Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects": {
+      "get": {
+        "tags": [
+          "projetos"
+        ],
+        "summary": "Listar Projetos",
+        "operationId": "listar_projetos_api_v1_projects_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Projeto"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Projetos Api V1 Projects Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "projetos"
+        ],
+        "summary": "Criar Projeto",
+        "operationId": "criar_projeto_api_v1_projects_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjetoNovo"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Projeto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}": {
+      "get": {
+        "tags": [
+          "projetos"
+        ],
+        "summary": "Obter Projeto",
+        "operationId": "obter_projeto_api_v1_projects__projeto_id__get",
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Projeto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "projetos"
+        ],
+        "summary": "Alterar Projeto",
+        "operationId": "alterar_projeto_api_v1_projects__projeto_id__patch",
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjetoAlterado"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Projeto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "projetos"
+        ],
+        "summary": "Apagar Projeto",
+        "operationId": "apagar_projeto_api_v1_projects__projeto_id__delete",
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/documents": {
+      "post": {
+        "tags": [
+          "projetos"
+        ],
+        "summary": "Criar Documento",
+        "operationId": "criar_documento_api_v1_projects__projeto_id__documents_post",
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentoNovo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Documento"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents/{documento_id}": {
+      "get": {
+        "tags": [
+          "projetos"
+        ],
+        "summary": "Obter Documento",
+        "operationId": "obter_documento_api_v1_documents__documento_id__get",
+        "parameters": [
+          {
+            "name": "documento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Documento Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Documento"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "projetos"
+        ],
+        "summary": "Gravar Documento",
+        "operationId": "gravar_documento_api_v1_documents__documento_id__put",
+        "parameters": [
+          {
+            "name": "documento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Documento Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentoGravado"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Documento"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "projetos"
+        ],
+        "summary": "Apagar Documento",
+        "operationId": "apagar_documento_api_v1_documents__documento_id__delete",
+        "parameters": [
+          {
+            "name": "documento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Documento Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents/{documento_id}/revisions": {
+      "get": {
+        "tags": [
+          "projetos"
+        ],
+        "summary": "Listar Revisoes",
+        "operationId": "listar_revisoes_api_v1_documents__documento_id__revisions_get",
+        "parameters": [
+          {
+            "name": "documento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Documento Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Revisao"
+                  },
+                  "title": "Response Listar Revisoes Api V1 Documents  Documento Id  Revisions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/components": {
+      "get": {
+        "tags": [
+          "montador"
+        ],
+        "summary": "Catalogo",
+        "description": "Blocos (com as portas tipadas), grupos, modelos prontos e seletores de unidade.",
+        "operationId": "catalogo_api_v1_components_get",
+        "parameters": [
+          {
+            "name": "parte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "solidos",
+              "title": "Parte"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Catalogo Api V1 Components Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/formulas/solve": {
+      "post": {
+        "tags": [
+          "montador"
+        ],
+        "summary": "Avaliar",
+        "description": "Aplica as ações e faz a conta da montagem com o motor do GBEnger.\n\nÉ a mesma sequência de uma rodada da tela original: as letras novas ganham o padrão, os números\nseguem os blocos, a letra pedida é escolhida quando falta, e a resposta sai com a condição que\nmanda, o quadro de condições, o passo a passo e os cartões de cada bloco.",
+        "operationId": "avaliar_api_v1_formulas_solve_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeAvaliacao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Avaliacao"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/formulas/import": {
+      "post": {
+        "tags": [
+          "montador"
+        ],
+        "summary": "Importar",
+        "description": "Abre um arquivo ``mecanica-toolkit/montagem/v1`` (do programa antigo ou do Studio).",
+        "operationId": "importar_api_v1_formulas_import_post",
+        "parameters": [
+          {
+            "name": "parte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "solidos",
+              "title": "Parte"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_importar_api_v1_formulas_import_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Avaliacao"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/formulas/export": {
+      "post": {
+        "tags": [
+          "montador"
+        ],
+        "summary": "Exportar",
+        "description": "O arquivo que o botão \"Salvar\" do programa antigo gerava.",
+        "operationId": "exportar_api_v1_formulas_export_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeExportacao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/formulas/connections/check": {
+      "post": {
+        "tags": [
+          "montador"
+        ],
+        "summary": "Pode Ligar",
+        "description": "A regra de ligação do núcleo; o editor usa a mesma regra e um teste confere as duas.",
+        "operationId": "pode_ligar_api_v1_formulas_connections_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeLigacao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "type": "object",
+                  "title": "Response Pode Ligar Api V1 Formulas Connections Check Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Acao": {
+        "properties": {
+          "acao": {
+            "type": "string",
+            "enum": [
+              "modelo",
+              "limpar",
+              "grafo",
+              "valor",
+              "alvo",
+              "adotado",
+              "unidades",
+              "opcao"
+            ],
+            "title": "Acao"
+          },
+          "nome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome"
+          },
+          "grafo": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grafo"
+          },
+          "so_posicao": {
+            "type": "boolean",
+            "title": "So Posicao",
+            "default": false
+          },
+          "colados": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colados"
+          },
+          "chave": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chave"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor"
+          },
+          "unidade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unidade"
+          },
+          "conferir": {
+            "type": "boolean",
+            "title": "Conferir",
+            "default": false
+          },
+          "escolhas": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escolhas"
+          },
+          "no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No"
+          },
+          "texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Texto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "acao"
+        ],
+        "title": "Acao",
+        "description": "Uma mudança aplicada antes da conta, como os callbacks da tela original.\n\n* ``modelo``: abre um modelo pronto (``nome``);\n* ``limpar``: prancheta vazia;\n* ``grafo``: o desenho mudou (``grafo``, ``so_posicao``, ``colados``);\n* ``valor``: número digitado num campo (``chave``, ``valor`` e ``unidade`` da tela);\n* ``alvo``: a letra pedida (``chave``);\n* ``adotado``: o valor adotado (``valor``, na unidade da tela);\n* ``unidades``: as unidades da tela (``escolhas``: dimensão → unidade);\n* ``opcao``: uma escolha de um bloco, como o material (``no``, ``chave``, ``texto``)."
+      },
+      "Avaliacao": {
+        "properties": {
+          "estado": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Estado"
+          },
+          "resultado": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Resultado"
+          },
+          "motor": {
+            "$ref": "#/components/schemas/Motor"
+          },
+          "milissegundos": {
+            "type": "number",
+            "title": "Milissegundos"
+          },
+          "assinatura_salva": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assinatura Salva"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estado",
+          "resultado",
+          "motor",
+          "milissegundos"
+        ],
+        "title": "Avaliacao"
+      },
+      "Body_importar_api_v1_formulas_import_post": {
+        "properties": {
+          "arquivo": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Arquivo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "arquivo"
+        ],
+        "title": "Body_importar_api_v1_formulas_import_post"
+      },
+      "Documento": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "projeto_id": {
+            "type": "string",
+            "title": "Projeto Id"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "formula",
+              "drawing",
+              "section"
+            ],
+            "title": "Tipo"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "versao": {
+            "type": "integer",
+            "title": "Versao"
+          },
+          "criado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criado Em"
+          },
+          "atualizado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Atualizado Em"
+          },
+          "conteudo": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Conteudo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "projeto_id",
+          "tipo",
+          "nome",
+          "versao",
+          "criado_em",
+          "atualizado_em",
+          "conteudo"
+        ],
+        "title": "Documento"
+      },
+      "DocumentoGravado": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "title": "Versao"
+          },
+          "nome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome"
+          },
+          "conteudo": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Conteudo"
+          },
+          "revisao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revisao"
+          }
+        },
+        "type": "object",
+        "required": [
+          "versao",
+          "conteudo"
+        ],
+        "title": "DocumentoGravado",
+        "description": "Gravação com controle de concorrência: ``versao`` é a que o editor leu."
+      },
+      "DocumentoNovo": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "formula",
+              "drawing",
+              "section"
+            ],
+            "title": "Tipo"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "conteudo": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Conteudo",
+            "default": {}
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "nome"
+        ],
+        "title": "DocumentoNovo"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Motor": {
+        "properties": {
+          "repositorio": {
+            "type": "string",
+            "title": "Repositorio"
+          },
+          "commit_nucleo": {
+            "type": "string",
+            "title": "Commit Nucleo"
+          },
+          "sha_manifesto": {
+            "type": "string",
+            "title": "Sha Manifesto"
+          },
+          "versao_app": {
+            "type": "string",
+            "title": "Versao App"
+          }
+        },
+        "type": "object",
+        "required": [
+          "repositorio",
+          "commit_nucleo",
+          "sha_manifesto",
+          "versao_app"
+        ],
+        "title": "Motor"
+      },
+      "PedidoDeAvaliacao": {
+        "properties": {
+          "parte": {
+            "type": "string",
+            "title": "Parte",
+            "default": "solidos"
+          },
+          "estado": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Estado"
+          },
+          "acoes": {
+            "items": {
+              "$ref": "#/components/schemas/Acao"
+            },
+            "type": "array",
+            "title": "Acoes",
+            "default": []
+          },
+          "assinatura_salva": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assinatura Salva"
+          }
+        },
+        "type": "object",
+        "title": "PedidoDeAvaliacao"
+      },
+      "PedidoDeExportacao": {
+        "properties": {
+          "parte": {
+            "type": "string",
+            "title": "Parte",
+            "default": "solidos"
+          },
+          "estado": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Estado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estado"
+        ],
+        "title": "PedidoDeExportacao"
+      },
+      "PedidoDeLigacao": {
+        "properties": {
+          "saida": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Saida"
+          },
+          "entrada": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Entrada"
+          }
+        },
+        "type": "object",
+        "required": [
+          "saida",
+          "entrada"
+        ],
+        "title": "PedidoDeLigacao"
+      },
+      "Projeto": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "descricao": {
+            "type": "string",
+            "title": "Descricao"
+          },
+          "responsavel": {
+            "type": "string",
+            "title": "Responsavel"
+          },
+          "revisao": {
+            "type": "string",
+            "title": "Revisao"
+          },
+          "criado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criado Em"
+          },
+          "atualizado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Atualizado Em"
+          },
+          "documentos": {
+            "items": {
+              "$ref": "#/components/schemas/ResumoDeDocumento"
+            },
+            "type": "array",
+            "title": "Documentos",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nome",
+          "descricao",
+          "responsavel",
+          "revisao",
+          "criado_em",
+          "atualizado_em"
+        ],
+        "title": "Projeto"
+      },
+      "ProjetoAlterado": {
+        "properties": {
+          "nome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome"
+          },
+          "descricao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descricao"
+          },
+          "responsavel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsavel"
+          },
+          "revisao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revisao"
+          }
+        },
+        "type": "object",
+        "title": "ProjetoAlterado"
+      },
+      "ProjetoNovo": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "descricao": {
+            "type": "string",
+            "title": "Descricao",
+            "default": ""
+          },
+          "responsavel": {
+            "type": "string",
+            "title": "Responsavel",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome"
+        ],
+        "title": "ProjetoNovo"
+      },
+      "ResumoDeDocumento": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "projeto_id": {
+            "type": "string",
+            "title": "Projeto Id"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "formula",
+              "drawing",
+              "section"
+            ],
+            "title": "Tipo"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "versao": {
+            "type": "integer",
+            "title": "Versao"
+          },
+          "criado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criado Em"
+          },
+          "atualizado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Atualizado Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "projeto_id",
+          "tipo",
+          "nome",
+          "versao",
+          "criado_em",
+          "atualizado_em"
+        ],
+        "title": "ResumoDeDocumento"
+      },
+      "Revisao": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "numero": {
+            "type": "integer",
+            "title": "Numero"
+          },
+          "motivo": {
+            "type": "string",
+            "title": "Motivo"
+          },
+          "criado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criado Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "numero",
+          "motivo",
+          "criado_em"
+        ],
+        "title": "Revisao"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

@@ -64,6 +64,18 @@ def catalogo(nome_da_parte: str) -> dict[str, Any]:
         nucleo.preparar()
         p = parte(nome_da_parte)
         blocos = [*mb.catalogo_para_tela(p.dominio), *mc.catalogo_de_conjuntos(p.dominio)]
+        for bloco in blocos:
+            definicao = mb.POR_CHAVE.get(bloco["chave"])
+            bloco["opcoes"] = [
+                {
+                    "chave": o.chave,
+                    "rotulo": o.rotulo,
+                    "ajuda": o.ajuda,
+                    "escolhas": list(o.lista()),
+                    "padrao": o.padrao,
+                }
+                for o in (definicao.opcoes if definicao is not None else ())
+            ]
         grupos = list(dict.fromkeys(b["grupo"] for b in blocos))
         modelos = [
             {
@@ -125,6 +137,17 @@ def _aplicar_acao(p: Parte, estado: dict[str, Any], acao: Mapping[str, Any]) -> 
             u.fator(dimensao),
             u.deslocamento(dimensao),
         )
+    elif tipo == "opcao":
+        # ``_ao_mudar_opcao`` (components/montador_ui.py, linha 1136).
+        no_id = str(acao.get("no") or "")
+        opcao = str(acao.get("chave") or "")
+        no = rg.por_id(estado["grafo"]["nos"], no_id)
+        bloco = mb.POR_CHAVE.get(str(no.get("tipo"))) if no is not None else None
+        escolhas = next((o.lista() for o in bloco.opcoes if o.chave == opcao), ()) if bloco else ()
+        if no is None or acao.get("texto") not in escolhas:
+            raise ErroDoMontador("Essa escolha não existe mais neste bloco.")
+        no.setdefault("opcoes", {})[opcao] = acao["texto"]
+        estado["modelo_atual"] = None
     elif tipo == "unidades":
         sessao.trocar_unidades(p, estado, dict(acao.get("escolhas") or {}))
     elif tipo == "grafo":

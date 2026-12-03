@@ -1,0 +1,169 @@
+/** A área central do Montador: a barra da montagem e a prancheta. */
+import { ReactFlowProvider } from "@xyflow/react"
+import { LayoutGrid, Maximize, Redo2, RotateCcw, Undo2, X } from "lucide-react"
+import { useEffect } from "react"
+
+import { BotaoIcone, cx, Vazio } from "@/components/ui"
+import { useCatalogo } from "@/services/consultas"
+import { useComandos } from "@/stores/comandos"
+import { useFormulas } from "@/stores/formulas"
+import { useMensagens } from "@/stores/mensagens"
+import type { Grafo } from "@/types/montador"
+
+import { Prancheta } from "./Canvas"
+import { useDocumentoAtivo, usePorChave, usePrancheta } from "./contexto"
+
+export function CentroDoMontador() {
+  const { aba, doc } = useDocumentoAtivo()
+  const { data: catalogo } = useCatalogo()
+  const porChave = usePorChave()
+  const { carregar, executar, moverBlocos, desfazer, refazer, selecionar, destacar } = useFormulas()
+  const { api, definirApi, densidade, definirDensidade } = usePrancheta()
+  const registrar = useComandos((s) => s.registrar)
+  const avisar = useMensagens((s) => s.avisar)
+  const id = aba?.documentoId
+
+  useEffect(() => {
+    if (id) void carregar(id)
+  }, [id, carregar])
+
+  useEffect(() => {
+    if (!id) return
+    return registrar({
+      desfazer: () => void desfazer(id),
+      refazer: () => void refazer(id),
+      excluir: () => api?.excluirSelecao(),
+      copiar: () => api?.copiar(),
+      colar: () => api?.colar(),
+      selecionarTudo: () => api?.selecionarTudo(),
+      ajustar: () => api?.ajustar(),
+      organizar: () => void api?.organizar(),
+      rastrear: () => {
+        const rastro = useFormulas.getState().docs[id]?.avaliacao?.resultado.marcas.rastro
+        if (rastro?.length) destacar(id, rastro)
+      },
+      limpar: () => void executar(id, [{ acao: "limpar" }]),
+    })
+  }, [id, api, registrar, desfazer, refazer, executar, destacar])
+
+  if (!aba) {
+    return (
+      <Vazio titulo="Nenhuma montagem aberta">
+        Abra ou crie uma montagem pela Visão geral (menu Projeto → Nova montagem).
+      </Vazio>
+    )
+  }
+  if (!doc?.estado || !catalogo) {
+    return <Vazio titulo={doc?.erro ? "A montagem não abriu" : "Abrindo a montagem…"}>{doc?.erro}</Vazio>
+  }
+
+  const estado = doc.estado
+  const mudarGrafo = (grafo: Grafo, extra?: { colados?: Record<string, Record<string, string>> }) =>
+    void executar(aba.documentoId, [{ acao: "grafo", grafo, ...(extra?.colados ? { colados: extra.colados } : {}) }])
+  const situacao = doc.avaliacao?.resultado.marcas.situacao
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex h-9 shrink-0 items-center gap-1 border-b border-line bg-panel px-2">
+        <select
+          value={estado.modelo_atual ?? ""}
+          onChange={(e) => e.target.value && void executar(aba.documentoId, [{ acao: "modelo", nome: e.target.value }])}
+          className="h-7 max-w-[300px] rounded border border-line bg-surface px-1.5 text-[12px]"
+          aria-label="Modelo pronto"
+          data-testid="modelo"
+        >
+          <option value="">{estado.modelo_atual ? "" : "Montagem própria — escolher modelo…"}</option>
+          {[...new Set(catalogo.modelos.map((m) => m.pergunta))].sort((a, b) => a.localeCompare(b, "pt-BR")).map((pergunta) => (
+            <optgroup key={pergunta} label={pergunta}>
+              {catalogo.modelos
+                .filter((m) => m.pergunta === pergunta)
+                .map((m) => (
+                  <option key={m.nome} value={m.nome} title={m.dica}>
+                    {m.nome}
+                  </option>
+                ))}
+            </optgroup>
+          ))}
+        </select>
+        <div className="mx-1 h-5 w-px bg-line" />
+        <BotaoIcone rotulo="Desfazer" atalho="Ctrl+Z" disabled={!doc.passado.length} onClick={() => void desfazer(aba.documentoId)}>
+          <Undo2 size={15} />
+        </BotaoIcone>
+        <BotaoIcone rotulo="Refazer" atalho="Ctrl+Y" disabled={!doc.futuro.length} onClick={() => void refazer(aba.documentoId)}>
+          <Redo2 size={15} />
+        </BotaoIcone>
+        <BotaoIcone rotulo="Organizar automaticamente" onClick={() => void api?.organizar()}>
+          <LayoutGrid size={15} />
+        </BotaoIcone>
+        <BotaoIcone rotulo="Ajustar à tela" atalho="F" onClick={() => api?.ajustar()}>
+          <Maximize size={15} />
+        </BotaoIcone>
+        <div className="mx-1 h-5 w-px bg-line" />
+        <div className="flex items-center rounded border border-line" role="group" aria-label="Detalhe dos blocos">
+          {(["compacto", "normal", "expandido"] as const).map((d) => (
+            <button
+              key={d}
+              type="button"
+              onClick={() => definirDensidade(d)}
+              className={cx("h-6 px-2 text-[11px] capitalize", densidade === d ? "bg-surface-2 text-text" : "text-muted")}
+            >
+              {d}
+            </button>
+          ))}
+        </div>
+        {doc.destaque && (
+          <button
+            type="button"
+            onClick={() => destacar(aba.documentoId, null)}
+            className="ml-2 inline-flex h-6 items-center gap-1 rounded bg-ok/15 px-2 text-[11px] text-ok"
+          >
+            Rastro aceso <X size={12} />
+          </button>
+        )}
+        <div className="ml-auto flex items-center gap-2 text-[11.5px]">
+          {situacao && (
+            <span
+              className={cx(
+                "max-w-[420px] truncate",
+                situacao.nivel === "ok" && "text-ok",
+                situacao.nivel === "falta" && "text-accent",
+                situacao.nivel === "alerta" && "text-warn",
+                situacao.nivel === "erro" && "text-err",
+              )}
+              title={situacao.detalhe}
+              data-testid="situacao"
+            >
+              <strong>{situacao.titulo}</strong>
+              {situacao.detalhe && <span className="text-muted"> · {situacao.detalhe}</span>}
+            </span>
+          )}
+          <BotaoIcone rotulo="Limpar a prancheta" onClick={() => void executar(aba.documentoId, [{ acao: "limpar" }])}>
+            <RotateCcw size={14} />
+          </BotaoIcone>
+        </div>
+      </div>
+      <div className="relative min-h-0 flex-1">
+        <ReactFlowProvider>
+          <Prancheta
+            grafo={estado.grafo}
+            marcas={doc.avaliacao?.resultado.marcas}
+            porChave={porChave}
+            lacos={catalogo.lacos}
+            destaque={doc.destaque}
+            densidade={densidade}
+            aoMudarGrafo={mudarGrafo}
+            aoMover={(grafo) => moverBlocos(aba.documentoId, grafo)}
+            aoSelecionar={(ids) => selecionar(aba.documentoId, ids)}
+            aoRecusar={(texto) => avisar("alerta", texto)}
+            registrarApi={definirApi}
+          />
+        </ReactFlowProvider>
+        {doc.calculando && (
+          <div className="pointer-events-none absolute top-2 right-2 rounded bg-panel/90 px-2 py-1 text-[11px] text-muted shadow" role="status">
+            Fazendo a conta…
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

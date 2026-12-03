@@ -1,0 +1,249 @@
+/** O inspetor do Montador: a resposta, a letra pedida, as unidades e o bloco selecionado. */
+import { Crosshair } from "lucide-react"
+import { useMemo } from "react"
+
+import { Botao, cx, Linha, Secao, Vazio } from "@/components/ui"
+import { useCatalogo } from "@/services/consultas"
+import { useFormulas } from "@/stores/formulas"
+import type { Acao, EstadoDaMontagem, Resultado } from "@/types/montador"
+
+import { CampoDeValor } from "./CampoDeValor"
+import { useDocumentoAtivo, usePorChave } from "./contexto"
+import { nomeDoNo } from "./lib/grafo"
+import { descreverPorta, portasDoNo } from "./lib/portas"
+
+const CLASSE_DA_RESPOSTA: Record<string, string> = {
+  "": "border-ok/40 bg-ok/10",
+  falta: "border-accent/40 bg-accent-soft",
+  erro: "border-err/40 bg-err/10",
+}
+
+function CaixaDaResposta({ resultado }: { resultado: Resultado }) {
+  const caixa = resultado.resposta_no_inspetor
+  if (!caixa) return null
+  return (
+    <div className={cx("mx-3 mt-3 rounded-md border px-3 py-2", CLASSE_DA_RESPOSTA[caixa.classe] ?? "")} data-testid="resposta">
+      <div className="text-[10px] font-semibold tracking-[0.09em] text-muted uppercase">Resposta</div>
+      <div className="mt-0.5 font-mono text-[17px] leading-tight font-bold break-words">{caixa.valor}</div>
+      <div className="mt-1 text-[11.5px] leading-snug text-muted">{caixa.sub}</div>
+    </div>
+  )
+}
+
+export function InspetorDoMontador() {
+  const { aba, doc } = useDocumentoAtivo()
+  const { data: catalogo } = useCatalogo()
+  const porChave = usePorChave()
+  const executar = useFormulas((s) => s.executar)
+  const destacar = useFormulas((s) => s.destacar)
+  const estado = doc?.estado ?? null
+  const resultado = doc?.avaliacao?.resultado ?? null
+
+  const selecionado = useMemo(() => {
+    if (!estado || !doc || doc.selecao.length !== 1) return null
+    return estado.grafo.nos.find((n) => n.id === doc.selecao[0]) ?? null
+  }, [estado, doc])
+
+  if (!aba || !doc) return <Vazio titulo="Nenhuma montagem aberta" />
+  if (!estado || !resultado) return <Vazio titulo={doc.erro ? "Sem resposta" : "Fazendo a conta…"}>{doc.erro}</Vazio>
+
+  const fazer = (acoes: Acao[]) => void executar(aba.documentoId, acoes)
+  const campos = resultado.marcas.campos
+  const campoDoAlvo = resultado.alvo ? campos[resultado.alvo] : undefined
+
+  return (
+    <div className="min-h-0 flex-1 overflow-y-auto">
+      <CaixaDaResposta resultado={resultado} />
+      {resultado.resposta?.manda && (
+        <div className="px-3 pt-2">
+          <Botao
+            variante="fantasma"
+            className="w-full justify-center"
+            onClick={() => destacar(aba.documentoId, resultado.marcas.rastro)}
+            data-testid="rastrear"
+          >
+            <Crosshair size={13} /> Rastrear este resultado
+          </Botao>
+        </div>
+      )}
+      {selecionado ? (
+        <InspetorDoBloco estado={estado} resultado={resultado} noId={selecionado.id} fazer={fazer} />
+      ) : (
+        <>
+          {resultado.opcoes_de_alvo.length > 0 && (
+            <Secao titulo="Em função de">
+              <select
+                value={resultado.alvo ?? ""}
+                onChange={(e) => fazer([{ acao: "alvo", chave: e.target.value }])}
+                className="h-7 w-full rounded border border-line bg-surface px-1.5 text-[12px]"
+                aria-label="Deixar em função de"
+                data-testid="alvo"
+              >
+                {resultado.opcoes_de_alvo.map((o) => (
+                  <option key={o.chave} value={o.chave}>
+                    {o.texto}: {o.nome}
+                  </option>
+                ))}
+              </select>
+              {campoDoAlvo && (
+                <div className="mt-1.5">
+                  <CampoDeValor
+                    rotulo="Valor adotado (opcional)"
+                    marcador="o que você vai usar"
+                    valor={resultado.adotado_na_tela}
+                    unidade={campoDoAlvo.u}
+                    aoConfirmar={(v) => fazer([{ acao: "adotado", valor: v }])}
+                    testId="adotado"
+                  />
+                </div>
+              )}
+            </Secao>
+          )}
+          {catalogo && catalogo.seletores.length > 0 && (
+            <Secao titulo="Unidades da tela">
+              <div className="grid grid-cols-2 gap-x-2 gap-y-1">
+                {catalogo.seletores.map((s, i) => (
+                  <label key={s.dimensao} className="block" title={s.ajuda}>
+                    <span className="block truncate text-[11px] text-muted">{s.rotulo}</span>
+                    <select
+                      value={estado.unidades[i] ?? s.padrao}
+                      onChange={(e) => fazer([{ acao: "unidades", escolhas: { [s.dimensao]: e.target.value } }])}
+                      className="h-7 w-full rounded border border-line bg-surface px-1 text-[12px]"
+                    >
+                      {s.opcoes.map((o) => (
+                        <option key={o}>{o}</option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
+              </div>
+              <p className="mt-1.5 text-[11px] leading-snug text-muted">
+                Trocar a unidade não muda a conta: os valores ficam guardados na base ({catalogo.aviso_da_base}).
+              </p>
+            </Secao>
+          )}
+          <Secao titulo="Valores da montagem">
+            <ValoresDaMontagem estado={estado} resultado={resultado} chaves={Object.keys(campos)} fazer={fazer} />
+          </Secao>
+          <Secao titulo="Blocos">
+            <Linha rotulo="Blocos na prancheta" valor={estado.grafo.nos.length} />
+            <Linha rotulo="Fios" valor={estado.grafo.fios.length} />
+            <Linha rotulo="Condições" valor={resultado.condicoes} />
+            <p className="mt-1.5 text-[11px] text-muted">Selecione um bloco para ver as portas, as opções e as letras dele.</p>
+          </Secao>
+        </>
+      )}
+      {selecionado === null && doc.selecao.length > 1 && (
+        <div className="px-3 py-2 text-[12px] text-muted">{doc.selecao.length} blocos selecionados.</div>
+      )}
+      {porChave.size === 0 && null}
+    </div>
+  )
+}
+
+function ValoresDaMontagem({
+  estado,
+  resultado,
+  chaves,
+  fazer,
+}: {
+  estado: EstadoDaMontagem
+  resultado: Resultado
+  chaves: string[]
+  fazer: (acoes: Acao[]) => void
+}) {
+  const campos = resultado.marcas.campos
+  if (!chaves.length) return <p className="text-[12px] text-muted">A montagem ainda não tem letras.</p>
+  return (
+    <div>
+      {chaves.map((chave) => {
+        const campo = campos[chave]
+        if (!campo) return null
+        const origem = estado.origens[chave]
+        return (
+          <div key={chave} title={origem ? `De onde veio: ${origem}` : undefined}>
+            <CampoDeValor
+              rotulo={`${campo.t}: ${campo.n}${campo.copia ? " · cópia" : ""}`}
+              valor={campo.alvo ? null : campo.v}
+              unidade={campo.u}
+              desabilitado={campo.alvo}
+              marcador={campo.alvo ? "letra pedida" : "letra"}
+              aoConfirmar={(v) => fazer([{ acao: "valor", chave, valor: v, unidade: campo.u }])}
+              testId={`valor-${chave}`}
+            />
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function InspetorDoBloco({
+  estado,
+  resultado,
+  noId,
+  fazer,
+}: {
+  estado: EstadoDaMontagem
+  resultado: Resultado
+  noId: string
+  fazer: (acoes: Acao[]) => void
+}) {
+  const porChave = usePorChave()
+  const no = estado.grafo.nos.find((n) => n.id === noId)
+  if (!no) return null
+  const bloco = porChave.get(no.tipo)
+  const portas = portasDoNo(no, porChave)
+  const letras = estado.letras_por_no?.[no.id]?.[2] ?? []
+  const face = resultado.marcas.faces[no.id]
+  const erro = resultado.marcas.erros[no.id]
+  return (
+    <>
+      <Secao titulo="Bloco">
+        <div className="text-[13px] font-semibold">{nomeDoNo(no, porChave)}</div>
+        <div className="text-[11px] text-muted">
+          {bloco?.grupo ?? "Conjunto"} · {no.id}
+        </div>
+        {bloco?.dica && <p className="mt-1.5 text-[12px] leading-snug">{bloco.dica}</p>}
+        {bloco?.formula && <p className="mt-1 font-mono text-[11.5px] text-muted">{bloco.formula}</p>}
+        {erro && <p className="mt-1.5 text-[12px] text-err">{erro}</p>}
+        {face?.b && <p className="mt-1.5 font-mono text-[12px] font-semibold">{face.b}</p>}
+      </Secao>
+      {bloco?.opcoes && bloco.opcoes.length > 0 && (
+        <Secao titulo="Opções">
+          {bloco.opcoes.map((o) => {
+            const atual = String(no.opcoes?.[o.chave] ?? o.padrao)
+            return (
+              <label key={o.chave} className="block py-0.5" title={o.ajuda}>
+                <span className="block text-[11px] text-muted">{o.rotulo}</span>
+                <select
+                  value={o.escolhas.includes(atual) ? atual : o.padrao}
+                  onChange={(e) => fazer([{ acao: "opcao", no: no.id, chave: o.chave, texto: e.target.value }])}
+                  className="h-7 w-full rounded border border-line bg-surface px-1 text-[12px]"
+                  data-testid={`opcao-${no.id}-${o.chave}`}
+                >
+                  {o.escolhas.map((e) => (
+                    <option key={e}>{e}</option>
+                  ))}
+                </select>
+              </label>
+            )
+          })}
+        </Secao>
+      )}
+      {letras.length > 0 && (
+        <Secao titulo="Letras deste bloco">
+          <ValoresDaMontagem estado={estado} resultado={resultado} chaves={letras} fazer={fazer} />
+        </Secao>
+      )}
+      <Secao titulo="Portas">
+        {[...portas.entradas.map((p) => ["Entrada", p] as const), ...portas.saidas.map((p) => ["Saída", p] as const)].map(
+          ([lado, p]) => (
+            <Linha key={`${lado}-${p.chave}`} rotulo={lado} valor={descreverPorta(p)} mono={false} />
+          ),
+        )}
+        {portas.entradas.length + portas.saidas.length === 0 && <p className="text-[12px] text-muted">Sem portas.</p>}
+      </Secao>
+    </>
+  )
+}

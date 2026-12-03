@@ -182,3 +182,39 @@ def test_regra_de_ligacao(cliente: TestClient):
 def test_acao_desconhecida_e_recusada(cliente: TestClient):
     resposta = cliente.post("/api/v1/formulas/solve", json={"acoes": [{"acao": "x"}]})
     assert resposta.status_code == 422
+
+
+def test_trocar_o_material_muda_s_y_e_a_resposta(cliente: TestClient):
+    """Como a lista "Material" do inspetor original: o S_y do catálogo entra na conta."""
+    catalogo = cliente.get("/api/v1/components").json()
+    material = next(b for b in catalogo["blocos"] if b["chave"] == "material")
+    (opcao,) = material["opcoes"]
+    saida = _abrir(cliente, "Eixo: estática e fadiga")
+    no = next(n for n in saida["estado"]["grafo"]["nos"] if n["tipo"] == "material")
+    atual = (no.get("opcoes") or {}).get(opcao["chave"], opcao["padrao"])
+    outro = next(e for e in opcao["escolhas"] if e != atual)
+    trocado = cliente.post(
+        "/api/v1/formulas/solve",
+        json={
+            "estado": saida["estado"],
+            "acoes": [{"acao": "opcao", "no": no["id"], "chave": opcao["chave"], "texto": outro}],
+        },
+    ).json()
+    no_novo = next(n for n in trocado["estado"]["grafo"]["nos"] if n["id"] == no["id"])
+    assert no_novo["opcoes"][opcao["chave"]] == outro
+    assert trocado["estado"]["modelo_atual"] is None
+
+
+def test_escolha_que_nao_existe_e_recusada(cliente: TestClient):
+    saida = _abrir(cliente, "Eixo: estática e fadiga")
+    no = next(n for n in saida["estado"]["grafo"]["nos"] if n["tipo"] == "material")
+    resposta = cliente.post(
+        "/api/v1/formulas/solve",
+        json={
+            "estado": saida["estado"],
+            "acoes": [
+                {"acao": "opcao", "no": no["id"], "chave": "material", "texto": "Unobtainium"}
+            ],
+        },
+    )
+    assert resposta.status_code == 422
