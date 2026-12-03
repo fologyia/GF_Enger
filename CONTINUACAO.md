@@ -211,6 +211,9 @@ Os cenários E2E da etapa 3 usam servidores próprios e banco temporário; execu
    - Para regerar as referências de análise, use `migration/gerar_referencias.py
      --origem <clone> --analise-desenho` no ambiente original.
 6. **Desenhar seção (E6).**
+   - As referências dos 17 modelos já foram extraídas do original com
+     `migration/gerar_referencias.py --origem <clone> --secoes`. O teste de referência distingue
+     as propriedades exatas das propriedades calculadas por malha.
    - Faça a ponte para `components/esboco/*.js`; o `solver.js` não muda, e a paridade fica no
      Vitest.
    - API sobre `core/esboco*.py` e `core/secao_desenhada.py`, mostrando qual motor gerou cada

@@ -829,6 +829,48 @@ def _referencias_de_analise(commit: str) -> None:
     print(f"Referências da análise sobre desenho: {destino}")
 
 
+def _referencias_das_secoes(commit: str) -> None:
+    from dataclasses import asdict
+
+    import numpy as np
+
+    from components import desenhar_secao_ui as tela
+    from core import esboco as eb
+    from core import esboco_regioes as er
+    from core import secao_desenhada as sd
+
+    original = tela.st
+    tela.st = Gravador()
+    estado = tela.st.session_state
+    modelos = []
+    try:
+        tela._iniciar()
+        for modelo in sd.MODELOS:
+            estado[tela.MODELO] = modelo.nome
+            tela._aplicar_modelo()
+            assert not estado[tela.ERRO_MODELO], estado[tela.ERRO_MODELO]
+            partes = tela._partes_ativas()
+            registro: dict[str, Any] = {
+                "id": modelo.id, "nome": modelo.nome, "medidas": tela._medidas(modelo),
+                "problemas": estado[tela.PROBLEMAS], "partes": len(partes),
+            }
+            if partes:
+                analise = tela._analisar(tela._impressao(partes))
+                esboco = eb.esboco_de_dicionario(estado[tela.ESBOCO])
+                regioes = er.Regioes(eb.Sistema(esboco))
+                exatas = regioes.avaliar(regioes.q_base[None, :], np.ones(1, bool)).exatas
+                registro.update(malha=asdict(analise.prop), marcas=tela._marcas(analise), exatas={
+                    k: float(getattr(exatas, k)[0]) for k in ("area", "ix", "iy", "ixy")
+                })
+            modelos.append(registro)
+    finally:
+        tela.st = original
+    destino = DESTINO.parent / "secoes_desenhadas.json"
+    destino.write_text(json.dumps({"commit": commit, "modelos": modelos},
+                       ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Referências das seções: {destino}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -843,6 +885,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--relatorios", action="store_true", help="só os relatórios Word e Excel")
     parser.add_argument("--historico", action="store_true", help="só as mensagens de Desfazer e Refazer")
     parser.add_argument("--analise-desenho", action="store_true", help="só as marcas da Análise sobre desenho")
+    parser.add_argument("--secoes", action="store_true", help="só os modelos de Desenhar seção")
     args = parser.parse_args(argv)
     origem = args.origem.resolve()
 
@@ -896,6 +939,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.analise_desenho:
         _referencias_de_analise(commit)
+        return 0
+    if args.secoes:
+        _referencias_das_secoes(commit)
         return 0
     DESTINO.mkdir(parents=True, exist_ok=True)
     EXEMPLOS.mkdir(parents=True, exist_ok=True)
