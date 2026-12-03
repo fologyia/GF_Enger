@@ -1,0 +1,12 @@
+id,funcionalidade,situacao,evidencias,observacoes
+MF-001,Estado e resultado dos modelos do Montador,migrado,backend/tests_studio/test_regressao_montador.py::test_estado_da_montagem_igual_ao_da_pagina;backend/tests_studio/test_regressao_montador.py::test_resposta_igual_a_da_pagina,Comparação dos 29 modelos com referências geradas do original; não cobre todas as interações.
+MF-002,Resposta e passo a passo dos modelos,migrado,backend/tests_studio/test_regressao_montador.py::test_quadro_resposta_e_passo_a_passo_desenham_o_mesmo,Comparação do pipeline com funções originais.
+MF-003,Regras de ligação,migrado,backend/tests_studio/test_regras_de_ligacao.py::test_regras_de_ligacao_gravadas_sao_as_do_nucleo;frontend/tests/unit/portas.test.ts,Paridade das regras; interação no navegador ainda precisa de E2E.
+MF-004,Edição e salvamento no navegador,parcial,backend/tests_studio/test_api_montador.py::test_exportar_e_abrir_de_novo_devolve_a_mesma_conta,Fluxo visual completo ainda sem teste E2E.
+MF-005,Fórmula própria e editor de eixo,pendente,,Editores interativos pendentes.
+MF-006,Casos de carga e explorar,pendente,,"Planilha, sensibilidade e curvas."
+MF-007,"Busca, comparação, conjuntos e exportações",pendente,,"Busca com cancelamento, A/B, biblioteca, Word e Excel."
+AD-001,Análise sobre desenho,pendente,,"Ponte, API e referências do original pendentes."
+DS-001,Desenhar seção,pendente,,"Ponte, API e referências do original pendentes."
+IN-001,Projetos e documentos,parcial,backend/tests_studio/test_api_projetos.py::test_documento_grava_com_controle_de_versao,API testada; equivalência completa de fluxos não demonstrada.
+IN-002,Referências entre documentos e memorial,pendente,,Integração entre módulos pendente.

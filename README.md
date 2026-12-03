@@ -24,3 +24,5 @@ No Windows: `.\scripts\dev.ps1`.
 
 O estado atual, as regras, o mapa do código e os próximos passos estão em
 [CONTINUACAO.md](CONTINUACAO.md).
+O diagnóstico e os registros de arquitetura estão em [documentation/](documentation/01_diagnostico.md);
+a [matriz de equivalência](documentation/matriz_equivalencia.csv) relaciona o progresso aos testes.

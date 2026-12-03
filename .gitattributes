@@ -1,0 +1,4 @@
+# Os hashes do manifesto correspondem aos bytes originais, inclusive quebras de linha.
+backend/core/** -text
+backend/data/** -text
+backend/macros_solidworks/** -text

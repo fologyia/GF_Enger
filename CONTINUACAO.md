@@ -145,7 +145,12 @@ VIRTUAL_ENV=../legacy-venv uv pip install -r ../engenering/requirements.txt -r .
 
 ## 8. Próximos passos, em ordem (cada um termina com testes, commit e push)
 
-1. **Documentação da etapa 1**, em `documentation/`:
+Atualização: a documentação da etapa 1 e o workflow de CI da etapa 2 foram adicionados.
+O workflow ainda precisa de uma execução no GitHub para confirmar o ambiente hospedado.
+No Windows, `.gitattributes` preserva os bytes dos arquivos do manifesto; em checkouts antigos
+com CRLF pode ser necessário restaurá-los a partir do Git antes de verificar os hashes.
+
+1. **Documentação da etapa 1** (implementada), em `documentation/`:
    - `01_diagnostico.md`, `02_mapa_dependencias.md` (dados em `migration/manifesto_nucleo.json`)
      e `03_inventario.md`;
    - `matriz_equivalencia.csv` com IDs MF/AD/DS/IN, mais `scripts/conferir_matriz.py`: uma linha
@@ -153,7 +158,7 @@ VIRTUAL_ENV=../legacy-venv uv pip install -r ../engenering/requirements.txt -r .
    - ADRs 0001 a 0005: cópia do núcleo, unidades sem pint, persistência, editores legados por
      ponte, Plotly;
    - `defeitos_encontrados.md` (a seção 7 acima), `riscos.md` e `linha_de_base.md`.
-2. **CI** (`.github/workflows/ci.yml`):
+2. **CI** (workflow adicionado; execução remota pendente) (`.github/workflows/ci.yml`):
    - backend: ruff, mypy, pytest e `verificar_nucleo.py`;
    - frontend: typecheck, test e build.
 3. **E2E Playwright** (`frontend/tests/e2e`). Use `@playwright/test` 1.63.0 e o Chromium já
