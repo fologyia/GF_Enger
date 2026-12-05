@@ -486,6 +486,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sections/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fontes */
+        get: operations["fontes_api_v1_sections_sources_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sections/model": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Modelo
+         * @description O esboço de um modelo pronto (``_aplicar_modelo``) com as medidas dadas, em mm.
+         */
+        post: operations["modelo_api_v1_sections_model_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sections/evaluate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Avaliar
+         * @description Partes, problemas e propriedades do esboço, com o motor que gerou cada valor.
+         */
+        post: operations["avaliar_api_v1_sections_evaluate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -676,6 +733,22 @@ export interface components {
             /** Manda */
             manda: string;
         };
+        /** Cartao */
+        Cartao: {
+            /** Rotulo */
+            rotulo: string;
+            /** Valor */
+            valor: string;
+            /** Unidade */
+            unidade: string;
+            /** Ajuda */
+            ajuda: string;
+            /**
+             * Motor
+             * @enum {string}
+             */
+            motor: "exato" | "malha";
+        };
         /** CirculoDeFundo */
         CirculoDeFundo: {
             /**
@@ -789,6 +862,13 @@ export interface components {
             /** Texto */
             texto: string;
         };
+        /** EsbocoDoModelo */
+        EsbocoDoModelo: {
+            /** Esboco */
+            esboco: {
+                [key: string]: unknown;
+            };
+        };
         /** Exploracao */
         Exploracao: {
             /**
@@ -838,6 +918,20 @@ export interface components {
             esbocos: string[];
             /** Nota */
             nota: string;
+        };
+        /** FontesDeSecao */
+        FontesDeSecao: {
+            /** Modelos */
+            modelos: components["schemas"]["ModeloDeSecao"][];
+        };
+        /** Forma */
+        Forma: {
+            /** Nome */
+            nome: string;
+            /** Familia */
+            familia: string;
+            /** Reconhecida */
+            reconhecida: boolean;
         };
         /** FotoDeMontagem */
         FotoDeMontagem: {
@@ -1084,6 +1178,26 @@ export interface components {
             /** Letra */
             letra: boolean;
         };
+        /** MedidaDoModelo */
+        MedidaDoModelo: {
+            /** Chave */
+            chave: string;
+            /** Rotulo */
+            rotulo: string;
+            /** Ajuda */
+            ajuda: string;
+            /** Padrao */
+            padrao: number;
+        };
+        /** ModeloDeSecao */
+        ModeloDeSecao: {
+            /** Id */
+            id: string;
+            /** Nome */
+            nome: string;
+            /** Medidas */
+            medidas: components["schemas"]["MedidaDoModelo"][];
+        };
         /** Motor */
         Motor: {
             /** Repositorio */
@@ -1256,6 +1370,18 @@ export interface components {
             /** Letra */
             letra: string;
         };
+        /** PedidoDeModelo */
+        PedidoDeModelo: {
+            /** Id */
+            id: string;
+            /**
+             * Medidas
+             * @default {}
+             */
+            medidas: {
+                [key: string]: number;
+            };
+        };
         /** PedidoDeOpcoes */
         PedidoDeOpcoes: {
             /**
@@ -1269,6 +1395,16 @@ export interface components {
             };
             /** Letras */
             letras?: string[];
+        };
+        /** PedidoDeSecao */
+        PedidoDeSecao: {
+            /**
+             * Esboco
+             * @description O esboço como o editor o devolve.
+             */
+            esboco: {
+                [key: string]: unknown;
+            };
         };
         /** PesoNaResposta */
         PesoNaResposta: {
@@ -1290,6 +1426,13 @@ export interface components {
         PrintColado: {
             /** Imagem */
             imagem: string;
+        };
+        /** Problema */
+        Problema: {
+            /** Mensagem */
+            mensagem: string;
+            /** Onde */
+            onde?: unknown;
         };
         /** Projeto */
         Projeto: {
@@ -1344,6 +1487,14 @@ export interface components {
              * @default
              */
             responsavel: string;
+        };
+        /** Quadro */
+        Quadro: {
+            forma: components["schemas"]["Forma"];
+            /** Cartoes */
+            cartoes: components["schemas"]["Cartao"][];
+            /** Alertas */
+            alertas: string[];
         };
         /** RestauracaoDoHistorico */
         RestauracaoDoHistorico: {
@@ -1465,6 +1616,42 @@ export interface components {
             uso: number | null;
             /** Area */
             area: number | null;
+        };
+        /** SecaoAvaliada */
+        SecaoAvaliada: {
+            /** Partes */
+            partes: {
+                [key: string]: unknown;
+            }[];
+            /** Problemas */
+            problemas: components["schemas"]["Problema"][];
+            /** Tabela */
+            tabela: {
+                [key: string]: unknown;
+            }[];
+            /** Falha */
+            falha: string;
+            /** Marcas */
+            marcas: {
+                [key: string]: unknown;
+            } | null;
+            quadro: components["schemas"]["Quadro"] | null;
+            /** Propriedades */
+            propriedades: {
+                [key: string]: unknown;
+            }[];
+            /** Legenda */
+            legenda: string;
+            /**
+             * Exatas
+             * @description Motor exato (contornos, teorema de Green): área, centroide e inércias.
+             */
+            exatas: {
+                [key: string]: number;
+            } | null;
+            /** Pedacos */
+            pedacos: number | null;
+            motor: components["schemas"]["Motor"];
         };
         /** SerieDeExploracao */
         SerieDeExploracao: {
@@ -2509,6 +2696,92 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fontes_api_v1_sections_sources_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FontesDeSecao"];
+                };
+            };
+        };
+    };
+    modelo_api_v1_sections_model_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeModelo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EsbocoDoModelo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    avaliar_api_v1_sections_evaluate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeSecao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecaoAvaliada"];
+                };
             };
             /** @description Validation Error */
             422: {

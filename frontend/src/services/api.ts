@@ -217,3 +217,16 @@ export async function baixarRelatorioDoDesenho(estado: components["schemas"]["Pe
   if (!resposta.ok) throw new ErroDaApi(detalhe(await resposta.json(), "O relatório não pôde ser gerado."), resposta.status)
   return resposta.blob()
 }
+
+// ---------------------------------------------------------------- desenhar seção
+
+export type SecaoAvaliada = components["schemas"]["SecaoAvaliada"]
+
+export const fontesDaSecao = () =>
+  dados(api.GET("/api/v1/sections/sources"), "Não foi possível abrir os modelos de seção.")
+
+export const esbocoDoModelo = (id: string, medidas: Record<string, number>) =>
+  dados(api.POST("/api/v1/sections/model", { body: { id, medidas } }), "O modelo não abriu.")
+
+export const avaliarSecao = (esboco: Record<string, unknown>, signal?: AbortSignal) =>
+  dados(api.POST("/api/v1/sections/evaluate", { body: { esboco }, signal }), "Não foi possível calcular a seção.")

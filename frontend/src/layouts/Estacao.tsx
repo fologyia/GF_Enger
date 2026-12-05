@@ -29,7 +29,7 @@ import { InspetorDoMontador } from "@/modules/formula-studio/Inspetor"
 import { PainelInferiorDoMontador } from "@/modules/formula-studio/PainelInferior"
 import { useArquivosDoMontador } from "@/modules/formula-studio/useArquivos"
 import { CentroDaBiblioteca } from "@/modules/library/Biblioteca"
-import { CentroEmMigracao } from "@/modules/migracao/EmMigracao"
+import { CentroDaSecao } from "@/modules/secao/CentroDaSecao"
 import { CentroDaVisaoGeral, criarMontagem } from "@/modules/overview/VisaoGeral"
 import { CentroDeConfiguracoes } from "@/modules/settings/Configuracoes"
 import { executarComando } from "@/stores/comandos"
@@ -71,7 +71,7 @@ const MODULOS: DefinicaoDeModulo[] = [
     id: "section",
     titulo: "Desenhar seção",
     icone: <Square size={18} />,
-    centro: () => <CentroEmMigracao modulo="section" />,
+    centro: () => <CentroDaSecao />,
   },
   { id: "library", titulo: "Bibliotecas", centro: () => <CentroDaBiblioteca /> },
   { id: "documentation", titulo: "Documentação", centro: () => <DocumentacaoDoProjeto /> },

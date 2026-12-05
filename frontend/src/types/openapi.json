@@ -1340,6 +1340,111 @@
           }
         }
       }
+    },
+    "/api/v1/sections/sources": {
+      "get": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Fontes",
+        "operationId": "fontes_api_v1_sections_sources_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FontesDeSecao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/model": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Modelo",
+        "description": "O esboço de um modelo pronto (``_aplicar_modelo``) com as medidas dadas, em mm.",
+        "operationId": "modelo_api_v1_sections_model_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeModelo"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EsbocoDoModelo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/evaluate": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Avaliar",
+        "description": "Partes, problemas e propriedades do esboço, com o motor que gerou cada valor.",
+        "operationId": "avaliar_api_v1_sections_evaluate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeSecao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecaoAvaliada"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1970,6 +2075,43 @@
         ],
         "title": "CandidatoDaGrade"
       },
+      "Cartao": {
+        "properties": {
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          },
+          "valor": {
+            "type": "string",
+            "title": "Valor"
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade"
+          },
+          "ajuda": {
+            "type": "string",
+            "title": "Ajuda"
+          },
+          "motor": {
+            "type": "string",
+            "enum": [
+              "exato",
+              "malha"
+            ],
+            "title": "Motor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rotulo",
+          "valor",
+          "unidade",
+          "ajuda",
+          "motor"
+        ],
+        "title": "Cartao"
+      },
       "CirculoDeFundo": {
         "properties": {
           "tipo": {
@@ -2226,6 +2368,20 @@
         ],
         "title": "EntradaDeVarredura"
       },
+      "EsbocoDoModelo": {
+        "properties": {
+          "esboco": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Esboco"
+          }
+        },
+        "type": "object",
+        "required": [
+          "esboco"
+        ],
+        "title": "EsbocoDoModelo"
+      },
       "Exploracao": {
         "properties": {
           "alvo": {
@@ -2365,6 +2521,45 @@
           "nota"
         ],
         "title": "FontesDeAnalise"
+      },
+      "FontesDeSecao": {
+        "properties": {
+          "modelos": {
+            "items": {
+              "$ref": "#/components/schemas/ModeloDeSecao"
+            },
+            "type": "array",
+            "title": "Modelos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "modelos"
+        ],
+        "title": "FontesDeSecao"
+      },
+      "Forma": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "familia": {
+            "type": "string",
+            "title": "Familia"
+          },
+          "reconhecida": {
+            "type": "boolean",
+            "title": "Reconhecida"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "familia",
+          "reconhecida"
+        ],
+        "title": "Forma"
       },
       "FotoDeMontagem": {
         "properties": {
@@ -2993,6 +3188,60 @@
         ],
         "title": "MedidaDoFundo"
       },
+      "MedidaDoModelo": {
+        "properties": {
+          "chave": {
+            "type": "string",
+            "title": "Chave"
+          },
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          },
+          "ajuda": {
+            "type": "string",
+            "title": "Ajuda"
+          },
+          "padrao": {
+            "type": "number",
+            "title": "Padrao"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chave",
+          "rotulo",
+          "ajuda",
+          "padrao"
+        ],
+        "title": "MedidaDoModelo"
+      },
+      "ModeloDeSecao": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "medidas": {
+            "items": {
+              "$ref": "#/components/schemas/MedidaDoModelo"
+            },
+            "type": "array",
+            "title": "Medidas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nome",
+          "medidas"
+        ],
+        "title": "ModeloDeSecao"
+      },
       "Motor": {
         "properties": {
           "repositorio": {
@@ -3379,6 +3628,27 @@
         ],
         "title": "PedidoDeLimiteDoEsboco"
       },
+      "PedidoDeModelo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "medidas": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Medidas",
+            "default": {}
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "PedidoDeModelo"
+      },
       "PedidoDeOpcoes": {
         "properties": {
           "parte": {
@@ -3405,6 +3675,21 @@
           "estado"
         ],
         "title": "PedidoDeOpcoes"
+      },
+      "PedidoDeSecao": {
+        "properties": {
+          "esboco": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Esboco",
+            "description": "O esboço como o editor o devolve."
+          }
+        },
+        "type": "object",
+        "required": [
+          "esboco"
+        ],
+        "title": "PedidoDeSecao"
       },
       "PesoNaResposta": {
         "properties": {
@@ -3485,6 +3770,22 @@
           "imagem"
         ],
         "title": "PrintColado"
+      },
+      "Problema": {
+        "properties": {
+          "mensagem": {
+            "type": "string",
+            "title": "Mensagem"
+          },
+          "onde": {
+            "title": "Onde"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mensagem"
+        ],
+        "title": "Problema"
       },
       "Projeto": {
         "properties": {
@@ -3615,6 +3916,34 @@
           "nome"
         ],
         "title": "ProjetoNovo"
+      },
+      "Quadro": {
+        "properties": {
+          "forma": {
+            "$ref": "#/components/schemas/Forma"
+          },
+          "cartoes": {
+            "items": {
+              "$ref": "#/components/schemas/Cartao"
+            },
+            "type": "array",
+            "title": "Cartoes"
+          },
+          "alertas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Alertas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "forma",
+          "cartoes",
+          "alertas"
+        ],
+        "title": "Quadro"
       },
       "RestauracaoDoHistorico": {
         "properties": {
@@ -3952,6 +4281,115 @@
           "area"
         ],
         "title": "RodadaDaBusca"
+      },
+      "SecaoAvaliada": {
+        "properties": {
+          "partes": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Partes"
+          },
+          "problemas": {
+            "items": {
+              "$ref": "#/components/schemas/Problema"
+            },
+            "type": "array",
+            "title": "Problemas"
+          },
+          "tabela": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Tabela"
+          },
+          "falha": {
+            "type": "string",
+            "title": "Falha"
+          },
+          "marcas": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marcas"
+          },
+          "quadro": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Quadro"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "propriedades": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Propriedades"
+          },
+          "legenda": {
+            "type": "string",
+            "title": "Legenda"
+          },
+          "exatas": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exatas",
+            "description": "Motor exato (contornos, teorema de Green): área, centroide e inércias."
+          },
+          "pedacos": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pedacos"
+          },
+          "motor": {
+            "$ref": "#/components/schemas/Motor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "partes",
+          "problemas",
+          "tabela",
+          "falha",
+          "marcas",
+          "quadro",
+          "propriedades",
+          "legenda",
+          "exatas",
+          "pedacos",
+          "motor"
+        ],
+        "title": "SecaoAvaliada"
       },
       "SerieDeExploracao": {
         "properties": {

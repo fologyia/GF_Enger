@@ -871,6 +871,63 @@ def _referencias_das_secoes(commit: str) -> None:
     print(f"Referências das seções: {destino}")
 
 
+def _referencias_da_tela_de_secoes(commit: str) -> None:
+    """As funções da tela de Desenhar seção, para os 17 modelos com as medidas padrão e com elas
+    10 % maiores: esboço, partes, problemas, tabela, cartões, alertas, propriedades e marcas."""
+    from components import desenhar_secao_ui as tela
+    from core import secao_desenhada as sd
+
+    original = tela.st
+    gravador = Gravador()
+    gravador.columns = lambda n, **_: [_Contexto() for _ in range(n if isinstance(n, int) else len(n))]
+    tela.st = gravador
+    estado = gravador.session_state
+    cartoes: list[dict[str, str]] = []
+    cartao_original = tela._cartao
+    tela._cartao = lambda _c, rotulo, valor, unidade, ajuda: cartoes.append(
+        {"rotulo": rotulo, "valor": valor, "unidade": unidade, "ajuda": ajuda}
+    )
+    casos = []
+    try:
+        tela._iniciar()
+        for modelo in sd.MODELOS:
+            for fator in (1.0, 1.1):
+                estado[tela.MODELO] = modelo.nome
+                for m in modelo.medidas:
+                    estado[f"secao_m_{modelo.id}_{m.chave}"] = round(m.padrao * fator, 6)
+                tela._aplicar_modelo()
+                caso: dict[str, Any] = {
+                    "id": modelo.id, "fator": fator, "medidas": tela._medidas(modelo),
+                    "erro": estado[tela.ERRO_MODELO], "esboco": _json(estado[tela.ESBOCO]),
+                    "partes": _json(tela._partes_ativas()), "problemas": _json(estado[tela.PROBLEMAS]),
+                }
+                gravador.tirar()
+                tela._tabela()
+                caso["tabela"] = next(c["args"][0] for c in gravador.tirar() if c["tipo"] == "dataframe")
+                partes = tela._partes_ativas()
+                if partes and not caso["erro"]:
+                    analise = tela._analisar(tela._impressao(partes))
+                    cartoes.clear()
+                    tela._quadro(analise, sd.reconhecer(analise.partes))
+                    chamadas = gravador.tirar()
+                    caso["selo"] = next(c["args"][0] for c in chamadas if c["tipo"] == "badge")
+                    caso["cartoes"] = list(cartoes)
+                    caso["alertas"] = [c["args"][0] for c in chamadas if c["tipo"] == "warning"]
+                    tela._propriedades(analise)
+                    chamadas = gravador.tirar()
+                    caso["propriedades"] = next(c["args"][0] for c in chamadas if c["tipo"] == "dataframe")
+                    caso["legenda"] = next(c["args"][0] for c in chamadas if c["tipo"] == "caption")
+                    caso["marcas"] = _json(tela._marcas(analise))
+                casos.append(caso)
+    finally:
+        tela.st = original
+        tela._cartao = cartao_original
+    destino = DESTINO.parent / "secoes_tela.json"
+    destino.write_text(json.dumps({"commit": commit, "casos": casos},
+                       ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"Referências da tela de seções: {destino} ({len(casos)} casos)")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -886,6 +943,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--historico", action="store_true", help="só as mensagens de Desfazer e Refazer")
     parser.add_argument("--analise-desenho", action="store_true", help="só as marcas da Análise sobre desenho")
     parser.add_argument("--secoes", action="store_true", help="só os modelos de Desenhar seção")
+    parser.add_argument("--secoes-tela", action="store_true", help="só as funções da tela de seção")
     args = parser.parse_args(argv)
     origem = args.origem.resolve()
 
@@ -942,6 +1000,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.secoes:
         _referencias_das_secoes(commit)
+        return 0
+    if args.secoes_tela:
+        _referencias_da_tela_de_secoes(commit)
         return 0
     DESTINO.mkdir(parents=True, exist_ok=True)
     EXEMPLOS.mkdir(parents=True, exist_ok=True)

@@ -16,7 +16,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import analise_desenho, buscas, montador, projetos, sistema
+from app.api.v1 import analise_desenho, buscas, montador, projetos, secoes, sistema
 from app.config import settings
 from app.engines import nucleo
 from app.modules.formulas.executor_busca import ExecutorDeBuscas
@@ -55,7 +55,7 @@ def criar_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    for modulo in (sistema, projetos, montador, buscas, analise_desenho):
+    for modulo in (sistema, projetos, montador, buscas, analise_desenho, secoes):
         app.include_router(modulo.router, prefix="/api/v1")
     return app
 

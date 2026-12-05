@@ -48,7 +48,7 @@ Regras que não se negociam:
 | Frontend | estação de trabalho completa (menus, trilho, explorador, abas, inspetor, painel inferior, status, temas) | `pnpm typecheck` |
 | Montador no navegador | Fluxos migrados com evidência na matriz; lacunas do R0 ficam no roteiro | eixo dá d ≥ 41,48 mm nos testes da API e do navegador |
 | Análise sobre desenho | Prancheta com fundos, escala, marcas, Word e documento do projeto | `backend/tests_studio/test_api_analise_desenho.py` e `frontend/tests/e2e/analise-desenho.spec.ts` |
-| Desenhar seção | Referências dos 17 modelos extraídas; editor e API pendentes | `backend/tests_studio/test_referencias_secoes.py` |
+| Desenhar seção | Editor original no Studio (ponte), modelos prontos, propriedades exatas e por malha, documento do projeto. Faltam catálogo/DXF, tensões, testar o desenho e memorial (DS-003 a DS-006) | `backend/tests_studio/test_regressao_secoes.py`, `test_*_js_original.py` e `frontend/tests/e2e/secao.spec.ts` |
 | Paridade JS↔Python | leitura de números (45 casos do original) e regra de ligação (todos os pares) | `pnpm test` (192 testes) |
 
 O Montador no navegador já tem:
@@ -248,10 +248,29 @@ commit e push. Prepare os contratos de conjuntos em paralelo aos trabalhos de ba
    - As referências dos 17 modelos já foram extraídas do original com
      `migration/gerar_referencias.py --origem <clone> --secoes`. O teste de referência distingue
      as propriedades exatas das propriedades calculadas por malha.
-   - Faça a ponte para `components/esboco/*.js`; o `solver.js` não muda, e a paridade fica no
-     Vitest.
-   - API sobre `core/esboco*.py` e `core/secao_desenhada.py`, mostrando qual motor gerou cada
-     valor.
+   - **Primeiro incremento feito (DS-001 e DS-002):**
+     - `migration/copiar_esboco_js.py` gera `frontend/src/modules/secao/prancheta/esboco.js` a
+       partir de `components/editor_numerico.js` e `components/esboco/*.js`, juntando-os na
+       ordem do original e acrescentando só `desmontar` e as exportações de teste. Não edite o
+       arquivo gerado: rode o script de novo. Use `--conferir` para comparar com o original.
+     - `migration/derivar_testes_js.py` leva os 22 testes em Node do original
+       (`test_esboco`, `test_esboco_edicao`, `test_pontos_de_analise`) para
+       `backend/tests_studio/test_*_js_original.py`, com o mesmo texto, rodando contra o editor
+       gerado.
+     - `backend/app/modules/secoes.py` reúne as funções de conta extraídas de
+       `desenhar_secao_ui.py`. A API fica em `/api/v1/sections/{sources,model,evaluate}`; cada
+       cartão e cada linha dizem o motor ("exato" ou "malha").
+     - As referências da tela original saem de `gerar_referencias.py --secoes-tela`
+       (`fixtures/referencias/secoes_tela.json`, 17 modelos × 2 jogos de medidas). Há também
+       soluções analíticas em `test_regressao_secoes.py`.
+     - Na tela, `frontend/src/modules/secao/CentroDaSecao.tsx` tem os modos Geometria e
+       Propriedades e grava um documento `section` no formato `gbenger-studio/secao/v1`.
+   - **Próximos incrementos:**
+     - DS-003: catálogo de perfis e DXF;
+     - DS-004: esforços, mapas de tensão (Plotly), junções e pontos de análise, com a conta
+       pesada em subprocesso;
+     - DS-005: testar o desenho (varredura, regras e configurações);
+     - DS-006: memorial em Word e PNG, no modo Memorial.
    - Inclua os 17 modelos, o DXF, o catálogo e os mapas de tensão. Preserve coordenadas físicas,
      formas, operações geométricas, furos e cotas paramétricas do original. Valide topologia e
      discretização. Identifique a origem de valores tabelados, geométricos exatos e por malha.

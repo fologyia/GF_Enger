@@ -1,0 +1,731 @@
+.editor {
+  position: absolute;
+  z-index: 2;
+  background: var(--st-background-color, #fff);
+  color: var(--st-text-color, #172033);
+  border: 1px solid #d97706;
+  border-radius: 8px;
+  padding: 5px 7px;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
+  max-width: 250px;
+  font-family: var(--st-font);
+  font-size: 13px;
+}
+.editor[hidden] {
+  display: none;
+}
+.editor .linha {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.editor input[type="text"] {
+  font: inherit;
+  width: 92px;
+  padding: 3px 5px;
+  text-align: right;
+  color: inherit;
+  background: var(--st-background-color, #fff);
+  border: 1px solid var(--st-border-color, #94a3b8);
+  border-radius: 6px;
+  outline: none;
+}
+.editor input[type="text"]:focus {
+  border-color: #1f6fb2;
+}
+.editor .un {
+  white-space: nowrap;
+}
+.editor .nome {
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.25;
+  opacity: 0.8;
+}
+.editor .nome.ruim {
+  color: var(--st-red-color, #b4233c);
+  opacity: 1;
+}
+.editor .dica {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.2;
+  opacity: 0.6;
+}
+.editor .serie,
+.editor .acoes,
+.editor .resposta {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--st-border-color, #e2e8f0);
+}
+.editor .serie[hidden],
+.editor .acoes[hidden],
+.editor .resposta[hidden] {
+  display: none;
+}
+.editor .titulo {
+  margin-bottom: 3px;
+  font-size: 11px;
+  opacity: 0.7;
+}
+.editor .fichas,
+.editor .acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.editor .ficha,
+.editor .acao {
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  padding: 2px 6px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--st-border-color, #94a3b8);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.editor .ficha:hover,
+.editor .acao:hover,
+.editor .ficha:focus-visible,
+.editor .acao:focus-visible {
+  border-color: #1f6fb2;
+  outline: none;
+}
+.editor .ficha.igual {
+  background: #e8f1fb;
+  border-color: #1f6fb2;
+  color: #12507f;
+}
+.editor .acao {
+  font-weight: 600;
+  border-color: #1f6fb2;
+}
+.editor .acao:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.editor .resposta .texto {
+  margin-bottom: 4px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.editavel {
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.editavel:hover {
+  fill: #d97706;
+}
+.es {
+  --es-livre: #1c7ed6;
+  --es-definido: var(--st-text-color);
+  --es-construcao: #868e96;
+  --es-sel: #f08c00;
+  --es-ruim: #e03131;
+  --es-aco: rgba(28, 126, 214, 0.1);
+  --es-cota: #2b8a3e;
+  --es-analise: #7048e8;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--st-font);
+  font-size: 13px;
+  color: var(--st-text-color);
+  background: var(--st-background-color);
+}
+.es:fullscreen {
+  padding: 10px;
+  height: 100vh;
+  box-sizing: border-box;
+}
+
+/* ---- barra de ícones, numa linha, como num CAD ---- */
+.es-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 4px;
+  border: 1px solid var(--st-border-color);
+  border-radius: 8px;
+  background: var(--st-secondary-background-color);
+}
+.es button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.es-barra > button,
+.es-grupo > button[data-principal] {
+  width: 30px;
+  height: 30px;
+  padding: 4px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.es-barra svg.icone {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.es-barra button:hover {
+  background: var(--st-background-color);
+}
+.es-barra button.ativo {
+  background: var(--st-primary-color);
+  color: #fff;
+}
+.es-barra button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.es-sep {
+  width: 1px;
+  height: 22px;
+  margin: 0 3px;
+  background: var(--st-border-color);
+}
+.es-vao {
+  flex: 1;
+}
+.es-grupo {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.es-grupo > button.es-seta {
+  width: 12px;
+  height: 30px;
+  padding: 0;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.es-grupo > button.es-seta svg {
+  width: 10px;
+  height: 10px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+}
+.es-menu {
+  position: absolute;
+  top: 34px;
+  left: 0;
+  z-index: 20;
+  min-width: 220px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--st-border-color);
+  border-radius: 8px;
+  background: var(--st-background-color);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+}
+.es-menu[hidden] {
+  display: none;
+}
+.es-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  text-align: left;
+  white-space: nowrap;
+}
+.es-menu button:hover,
+.es-menu button.ativo {
+  background: var(--st-secondary-background-color);
+  color: inherit;
+}
+.es-menu kbd {
+  margin-left: auto;
+  font-family: var(--st-code-font, monospace);
+  font-size: 11px;
+  opacity: 0.65;
+}
+.es-menu svg.icone {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- o desenho sozinho na faixa ---- */
+.es-area {
+  position: relative;
+  height: 620px;
+  border: 1px solid var(--st-border-color);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--st-background-color);
+}
+.es:fullscreen .es-area {
+  flex: 1;
+  height: auto;
+}
+.es-area svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  outline: none;
+  cursor: crosshair;
+  user-select: none;
+  touch-action: none;
+}
+.es-area svg.selecionar {
+  cursor: default;
+}
+
+/* ---- informações embaixo ---- */
+.es-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+}
+.es-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+}
+.es-situacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.es-chip {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  border: 1px solid currentColor;
+}
+.es-chip.livre {
+  color: var(--es-livre);
+}
+.es-chip.definido {
+  color: var(--es-cota);
+}
+.es-chip.ruim {
+  color: var(--es-ruim);
+}
+.es-msg {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--st-secondary-background-color);
+  line-height: 1.35;
+}
+.es-msg.ruim {
+  color: var(--es-ruim);
+  border-left: 3px solid var(--es-ruim);
+}
+.es-msg.aviso {
+  border-left: 3px solid var(--es-sel);
+}
+.es-chave {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.es select {
+  font: inherit;
+  color: inherit;
+  background: var(--st-background-color);
+  border: 1px solid var(--st-border-color);
+  border-radius: 6px;
+  padding: 2px 4px;
+}
+.es-rotulo {
+  font-weight: 600;
+}
+.es-letra {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 8px;
+  border: 1px solid var(--st-border-color);
+  border-radius: 999px;
+}
+.es-letra b {
+  font-family: var(--st-code-font, monospace);
+}
+.es-letra input,
+.es-nova input {
+  width: 64px;
+  font: inherit;
+  color: inherit;
+  background: var(--st-background-color);
+  border: 1px solid var(--st-border-color);
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+.es-nova input[data-nova-nome] {
+  width: 44px;
+}
+.es-letra button,
+.es-nova button {
+  padding: 0 5px;
+  border-radius: 4px;
+}
+.es-letra button:hover,
+.es-nova button:hover {
+  background: var(--st-secondary-background-color);
+}
+.es-letra button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.es-nova {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.es-ajuda {
+  opacity: 0.7;
+}
+.es-status {
+  opacity: 0.85;
+  gap: 16px;
+}
+.es-status [data-i="xy"] {
+  font-family: var(--st-code-font, monospace);
+  min-width: 170px;
+}
+
+/* ---- desenho ---- */
+.es svg .grade-fina {
+  stroke: var(--st-border-color);
+  stroke-width: 0.5;
+  opacity: 0.5;
+}
+.es svg .grade-eixo {
+  stroke: var(--st-border-color);
+  stroke-width: 1;
+}
+.es svg .aco {
+  fill: var(--es-aco);
+  stroke: none;
+  fill-rule: evenodd;
+}
+.es svg .curva {
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.es svg .curva.livre {
+  stroke: var(--es-livre);
+}
+.es svg .curva.definida {
+  stroke: var(--es-definido);
+}
+.es svg .curva.construcao {
+  stroke: var(--es-construcao);
+  stroke-dasharray: 6 4;
+  stroke-width: 1.2;
+}
+.es svg .curva.sel {
+  stroke: var(--es-sel);
+  stroke-width: 3;
+}
+.es svg .curva.perto {
+  stroke-width: 3;
+}
+.es svg .curva.ruim {
+  stroke: var(--es-ruim);
+}
+.es svg .ponto {
+  stroke: var(--st-background-color);
+  stroke-width: 1;
+}
+.es svg .ponto.livre {
+  fill: var(--es-livre);
+}
+.es svg .ponto.definido {
+  fill: var(--es-definido);
+}
+.es svg .ponto.sel {
+  fill: var(--es-sel);
+}
+.es svg .ponto.origem {
+  fill: none;
+  stroke: var(--es-definido);
+  stroke-width: 1.2;
+}
+.es svg .previa {
+  stroke: var(--es-sel);
+  stroke-dasharray: 5 4;
+  fill: none;
+  stroke-width: 1.5;
+}
+.es svg .guia {
+  stroke: var(--es-sel);
+  stroke-dasharray: 2 4;
+  stroke-width: 1;
+  opacity: 0.8;
+}
+.es svg .encaixe {
+  fill: none;
+  stroke: var(--es-sel);
+  stroke-width: 1.5;
+}
+.es svg .janela {
+  fill: rgba(28, 126, 214, 0.08);
+  stroke: var(--es-livre);
+  stroke-width: 1;
+}
+.es svg .janela.cruza {
+  fill: rgba(43, 138, 62, 0.08);
+  stroke: var(--es-cota);
+  stroke-dasharray: 5 3;
+}
+.es svg .cota line,
+.es svg .cota path {
+  stroke: var(--es-cota);
+  stroke-width: 1;
+  fill: none;
+}
+.es svg .cota .seta {
+  fill: var(--es-cota);
+  stroke: none;
+}
+.es svg .cota text {
+  fill: var(--es-cota);
+  font-size: 12px;
+  font-family: var(--st-font);
+  paint-order: stroke;
+  stroke: var(--st-background-color);
+  stroke-width: 3px;
+  cursor: text;
+}
+.es svg .cota.letra text {
+  font-weight: 600;
+}
+.es svg .cota.referencia text,
+.es svg .cota.referencia line {
+  opacity: 0.6;
+}
+.es svg .cota.sel text {
+  fill: var(--es-sel);
+}
+.es svg .cota.sel line,
+.es svg .cota.sel path {
+  stroke: var(--es-sel);
+}
+.es svg .sinal rect {
+  fill: var(--st-secondary-background-color);
+  stroke: var(--st-border-color);
+  stroke-width: 0.8;
+}
+.es svg .sinal text {
+  font-size: 10px;
+  fill: var(--st-text-color);
+  font-family: var(--st-font);
+  cursor: pointer;
+}
+.es svg .sinal.sel rect {
+  stroke: var(--es-sel);
+  stroke-width: 1.6;
+}
+.es svg .problema {
+  fill: none;
+  stroke: var(--es-ruim);
+  stroke-width: 2;
+}
+.es svg .centro {
+  stroke: var(--es-ruim);
+  stroke-width: 1.2;
+  fill: none;
+}
+.es svg .centro.perto {
+  stroke-width: 2.4;
+}
+.es svg .cota.medida-nomeada text {
+  opacity: 1;
+  font-weight: 600;
+}
+/* Ponto de análise: losango roxo, com o nome ao lado. */
+.es svg .analise path {
+  fill: rgba(132, 94, 247, 0.18);
+  stroke: var(--es-analise);
+  stroke-width: 1.6;
+}
+.es svg .analise circle {
+  fill: var(--es-analise);
+}
+.es svg .analise text {
+  fill: var(--es-analise);
+  font-size: 12px;
+  font-weight: 700;
+  font-family: var(--st-font);
+  paint-order: stroke;
+  stroke: var(--st-background-color);
+  stroke-width: 3px;
+  cursor: text;
+}
+.es svg .analise.perto path,
+.es svg .analise.sel path {
+  stroke: var(--es-sel);
+  stroke-width: 2.4;
+}
+.es svg .analise.sel text {
+  fill: var(--es-sel);
+}
+
+/* ---- campos da ferramenta (raio, distância, quantidade) ---- */
+.es-opcoes {
+  padding: 6px 8px;
+  border: 1px solid var(--st-primary-color);
+  border-radius: 8px;
+}
+.es-opcoes[hidden] {
+  display: none;
+}
+.es-opcoes label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.es-opcoes input,
+.es-opcoes select {
+  width: 72px;
+  font: inherit;
+  color: inherit;
+  background: var(--st-background-color);
+  border: 1px solid var(--st-border-color);
+  border-radius: 4px;
+  padding: 2px 4px;
+}
+.es-opcoes input[type="checkbox"] {
+  width: auto;
+}
+.es-opcoes select {
+  width: auto;
+}
+.es-opcoes button {
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: var(--st-primary-color);
+  color: #fff;
+}
+
+/* ---- aviso em cima do desenho: o que acabou de acontecer, onde se está olhando ---- */
+.es-aviso {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 70%;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border-left: 4px solid var(--es-sel);
+  background: var(--st-background-color);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  font-size: 12px;
+  line-height: 1.4;
+  pointer-events: none;
+  z-index: 5;
+}
+.es-aviso[hidden] {
+  display: none;
+}
+.es-aviso.ruim {
+  border-left-color: var(--es-ruim);
+  color: var(--es-ruim);
+}
+
+/* ---- o que briga, o que se infere, o que se mede, o que vai juntar ---- */
+.es svg .cota.conflito line,
+.es svg .cota.conflito path {
+  stroke: var(--es-ruim);
+  stroke-width: 1.6;
+}
+.es svg .cota.conflito .seta,
+.es svg .cota.conflito text {
+  fill: var(--es-ruim);
+}
+.es svg .sinal.conflito rect {
+  stroke: var(--es-ruim);
+  stroke-width: 2;
+}
+.es svg .sinal.conflito text {
+  fill: var(--es-ruim);
+}
+.es svg .inferida {
+  stroke: var(--es-sel);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 3;
+  fill: none;
+  opacity: 0.75;
+}
+.es svg .sinal.inferido rect {
+  fill: var(--es-sel);
+  stroke: none;
+}
+.es svg .sinal.inferido text {
+  fill: #fff;
+  font-weight: 700;
+}
+.es svg .juntar circle {
+  fill: none;
+  stroke: var(--es-sel);
+  stroke-width: 2;
+}
+.es svg .juntar circle + circle {
+  fill: var(--es-sel);
+}
+.es svg .cota.medida line,
+.es svg .cota.medida path {
+  stroke: var(--es-livre);
+  stroke-dasharray: 4 3;
+}
+.es svg .cota.medida .seta,
+.es svg .cota.medida text {
+  fill: var(--es-livre);
+}
+.es-conflito {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  color: var(--es-ruim);
+}
+.es-conflito button {
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--es-ruim);
+  background: var(--st-background-color);
+  color: var(--es-ruim);
+  cursor: pointer;
+}
+.es-conflito button:hover {
+  background: var(--es-ruim);
+  color: #fff;
+}
+.es-conflito button[data-conflito-fechar] {
+  border-color: var(--st-border-color);
+  color: var(--st-text-color);
+}

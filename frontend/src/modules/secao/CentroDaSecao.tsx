@@ -1,0 +1,375 @@
+/**
+ * Desenhar seção no Studio: o editor de esboço do original, as propriedades calculadas pelo núcleo
+ * e o documento `section` do projeto.
+ *
+ * Modos: **Geometria** (esboço, modelos prontos e o resumo da seção) e **Propriedades** (cartões,
+ * tabela completa, propriedades exatas e partes). Cada valor diz de qual motor veio: "exato"
+ * (contornos, teorema de Green) ou "malha" (elementos finitos), como na tela original.
+ */
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { FilePlus, Save, Shapes } from "lucide-react"
+import { useMemo, useState } from "react"
+
+import { Botao, cx, Linha, Secao, Vazio } from "@/components/ui"
+import { CampoDeValor } from "@/modules/formula-studio/CampoDeValor"
+import {
+  avaliarSecao, criarDocumento, esbocoDoModelo, fontesDaSecao, gravarDocumento, obterDocumento,
+  type SecaoAvaliada,
+} from "@/services/api"
+import { useMensagens } from "@/stores/mensagens"
+import { useEstacao } from "@/stores/workspace"
+
+import { PranchetaDaSecao } from "./PranchetaDaSecao"
+
+const FORMATO = "gbenger-studio/secao/v1"
+/** Somado à versão quando o desenho é trocado por fora: o editor só aceita versão mais nova. */
+const POR_FORA = 1_000_000
+const MODOS = ["Geometria", "Propriedades"] as const
+type Modo = (typeof MODOS)[number]
+type Esboco = Record<string, unknown>
+type Rascunho = { versao: number; esboco: Esboco | null; modelo: string | null; alterado: boolean }
+
+export function CentroDaSecao() {
+  const { abas, abaAtiva, projetoId, abrirAba, irPara } = useEstacao()
+  const consultas = useQueryClient()
+  const avisar = useMensagens((s) => s.avisar)
+  const aba = abas.find((a) => a.documentoId === abaAtiva && a.tipo === "section")
+  const criar = useMutation({
+    mutationFn: (id: string) => criarDocumento(id, "section", "Seção"),
+    onSuccess: (doc) => {
+      abrirAba({ documentoId: doc.id, tipo: "section", nome: doc.nome, projetoId: doc.projeto_id })
+      void consultas.invalidateQueries({ queryKey: ["projeto", doc.projeto_id] })
+    },
+    onError: (erro) => avisar("erro", erro.message),
+  })
+  if (!aba) {
+    return (
+      <Vazio titulo="Desenhar seção">
+        <Botao
+          variante="primario"
+          disabled={criar.isPending}
+          onClick={() => (projetoId ? criar.mutate(projetoId) : irPara("overview"))}
+          data-testid="nova-secao"
+        >
+          <FilePlus size={14} /> {projetoId ? "Nova seção" : "Abrir um projeto"}
+        </Botao>
+      </Vazio>
+    )
+  }
+  return <DocumentoDeSecao key={aba.documentoId} documento={aba.documentoId} />
+}
+
+function Selo({ motor }: { motor: string }) {
+  return (
+    <span
+      className={cx(
+        "ml-1.5 rounded px-1 py-px text-[9.5px] font-semibold tracking-wide uppercase",
+        motor === "exato" ? "bg-ok/15 text-ok" : "bg-accent-soft text-accent",
+      )}
+      title={motor === "exato" ? "Motor exato: contornos (teorema de Green)" : "Motor de malha: elementos finitos"}
+    >
+      {motor}
+    </span>
+  )
+}
+
+function DocumentoDeSecao({ documento }: { documento: string }) {
+  const consultas = useQueryClient()
+  const avisar = useMensagens((s) => s.avisar)
+  const chave = useMemo(() => ["rascunho-da-secao", documento], [documento])
+  const [modo, definirModo] = useState<Modo>("Geometria")
+  const [versao, definirVersao] = useState(POR_FORA)
+  const [ajuste, definirAjuste] = useState(1)
+  const rascunho = useQuery({
+    queryKey: chave,
+    staleTime: Infinity,
+    gcTime: Infinity,
+    queryFn: async (): Promise<Rascunho> => {
+      const doc = await obterDocumento(documento)
+      const salvo = doc.conteudo as { formato?: string; esboco?: Esboco; modelo?: string | null }
+      const valido = salvo.formato === FORMATO && salvo.esboco
+      return { versao: doc.versao, esboco: valido ? salvo.esboco! : null, modelo: salvo.modelo ?? null, alterado: false }
+    },
+  })
+  const fontes = useQuery({ queryKey: ["fontes-da-secao"], queryFn: fontesDaSecao, staleTime: Infinity })
+  const esboco = rascunho.data?.esboco ?? null
+  const conta = useQuery({
+    queryKey: ["conta-da-secao", documento, esboco],
+    queryFn: ({ signal }) => avaliarSecao(esboco as Esboco, signal),
+    enabled: !!esboco,
+    placeholderData: (anterior) => anterior,
+  })
+  const [modeloEscolhido, escolherModelo] = useState<string>("")
+  const [medidas, definirMedidas] = useState<Record<string, number>>({})
+  const modelo = fontes.data?.modelos.find((m) => m.id === (modeloEscolhido || rascunho.data?.modelo))
+
+  function mudar(parcial: Partial<Rascunho>) {
+    consultas.setQueryData<Rascunho>(chave, (atual) => atual && { ...atual, ...parcial, alterado: true })
+  }
+
+  const aplicar = useMutation({
+    mutationFn: ({ id, valores }: { id: string; valores: Record<string, number> }) => esbocoDoModelo(id, valores),
+    onSuccess: (r, { id }) => {
+      mudar({ esboco: r.esboco, modelo: id })
+      definirVersao((v) => v + POR_FORA)
+      definirAjuste((n) => n + 1)
+    },
+    onError: (erro) => avisar("erro", erro.message),
+  })
+
+  const salvar = useMutation({
+    mutationFn: async () => {
+      const atual = consultas.getQueryData<Rascunho>(chave)
+      if (!atual?.esboco) throw new Error("Desenhe ou abra uma seção antes de salvar.")
+      const gravado = await gravarDocumento(documento, atual.versao, {
+        formato: FORMATO,
+        esboco: atual.esboco,
+        modelo: atual.modelo,
+      })
+      consultas.setQueryData<Rascunho>(chave, (depois) =>
+        depois && { ...depois, versao: gravado.versao, alterado: depois.esboco !== atual.esboco },
+      )
+    },
+    onSuccess: () => avisar("ok", "Seção salva no projeto."),
+    onError: (erro) => avisar("erro", erro.message),
+  })
+
+  if (!rascunho.data) {
+    return <Vazio titulo={rascunho.isError ? "A seção não abriu" : "Abrindo a seção…"}>{rascunho.error?.message}</Vazio>
+  }
+  const resultado = conta.data
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex h-9 shrink-0 items-center gap-1 border-b border-line bg-panel px-2">
+        <div role="tablist" aria-label="Modos da seção" className="flex items-center gap-0.5">
+          {MODOS.map((m) => (
+            <button
+              key={m}
+              type="button"
+              role="tab"
+              aria-selected={modo === m}
+              onClick={() => definirModo(m)}
+              className={cx("h-7 rounded px-2.5 text-[12px]", modo === m ? "bg-surface-2 font-semibold" : "text-muted hover:text-text")}
+            >
+              {m}
+            </button>
+          ))}
+        </div>
+        <div className="ml-2 text-[11.5px] text-muted" data-testid="situacao-da-secao">
+          {conta.isFetching ? "Calculando…" : resultado?.quadro ? resultado.quadro.forma.nome : esboco ? "Esboço sem seção fechada" : "Escolha um modelo ou desenhe"}
+        </div>
+        <Botao
+          className="ml-auto"
+          disabled={!rascunho.data.alterado || salvar.isPending}
+          onClick={() => salvar.mutate()}
+          data-testid="salvar-secao"
+        >
+          <Save size={14} /> {rascunho.data.alterado ? "Salvar seção" : "Salva"}
+        </Botao>
+      </div>
+      {modo === "Geometria" ? (
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(240px,320px)]">
+          <div className="flex min-h-0 min-w-0 flex-col p-2">
+            {esboco ? (
+              <PranchetaDaSecao
+                dados={{
+                  esboco,
+                  versao,
+                  ajustar: ajuste,
+                  problemas: resultado?.problemas ?? [],
+                  marcas: (resultado?.marcas as never) ?? null,
+                }}
+                aoEditar={(evento) => {
+                  definirVersao(evento.versao)
+                  mudar({ esboco: evento.esboco, modelo: null })
+                }}
+              />
+            ) : (
+              <Vazio titulo="Comece por um modelo pronto">
+                Escolha um modelo ao lado e clique em Aplicar. Depois edite o esboço: cotas, restrições, furos.
+              </Vazio>
+            )}
+          </div>
+          <aside className="min-h-0 overflow-y-auto border-l border-line bg-panel" aria-label="Modelo e resumo">
+            <Secao titulo="Modelo pronto">
+              <select
+                aria-label="Modelo de seção"
+                className="h-7 w-full rounded border border-line bg-surface px-1 text-[12px]"
+                value={modelo?.id ?? ""}
+                onChange={(e) => {
+                  escolherModelo(e.target.value)
+                  definirMedidas({})
+                }}
+                data-testid="modelo-de-secao"
+              >
+                <option value="" disabled>
+                  Escolher…
+                </option>
+                {fontes.data?.modelos.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.nome}
+                  </option>
+                ))}
+              </select>
+              {modelo && (
+                <div className="mt-1.5">
+                  {modelo.medidas.map((m) => (
+                    <div key={m.chave} title={m.ajuda}>
+                      <CampoDeValor
+                        rotulo={m.rotulo}
+                        valor={medidas[m.chave] ?? m.padrao}
+                        unidade="mm"
+                        aoConfirmar={(v) => v != null && definirMedidas((atual) => ({ ...atual, [m.chave]: v }))}
+                        testId={`medida-${m.chave}`}
+                      />
+                    </div>
+                  ))}
+                  <Botao
+                    variante="primario"
+                    className="mt-2 w-full justify-center"
+                    disabled={aplicar.isPending}
+                    onClick={() => aplicar.mutate({ id: modelo.id, valores: medidas })}
+                    data-testid="aplicar-modelo"
+                  >
+                    <Shapes size={14} /> Aplicar ao esboço
+                  </Botao>
+                  {esboco && (
+                    <p className="mt-1 text-[11px] text-muted">Aplicar troca o esboço atual pelo modelo.</p>
+                  )}
+                </div>
+              )}
+            </Secao>
+            <Resumo resultado={resultado} />
+          </aside>
+        </div>
+      ) : (
+        <Propriedades resultado={resultado} />
+      )}
+    </div>
+  )
+}
+
+function Resumo({ resultado }: { resultado: SecaoAvaliada | undefined }) {
+  if (!resultado) return null
+  return (
+    <>
+      {resultado.problemas.length > 0 && (
+        <Secao titulo="Problemas do esboço">
+          {resultado.problemas.map((p, i) => (
+            <p key={i} className="text-[12px] text-err">
+              {p.mensagem}
+            </p>
+          ))}
+        </Secao>
+      )}
+      {resultado.falha && <p className="px-3 py-2 text-[12px] text-err">{resultado.falha}</p>}
+      {resultado.quadro && (
+        <Secao titulo="Seção">
+          <div className={cx("mb-1.5 text-[12.5px] font-semibold", resultado.quadro.forma.reconhecida ? "text-ok" : "text-accent")}>
+            {resultado.quadro.forma.nome}
+          </div>
+          <div className="grid grid-cols-2 gap-1.5" data-testid="cartoes-da-secao">
+            {resultado.quadro.cartoes.map((c) => (
+              <div key={c.rotulo} className="rounded border border-line bg-surface px-2 py-1" title={c.ajuda}>
+                <div className="text-[10.5px] text-muted">
+                  {c.rotulo}
+                  <Selo motor={c.motor} />
+                </div>
+                <div className="font-mono text-[12.5px] font-semibold">
+                  {c.valor} <span className="font-sans text-[11px] font-normal text-muted">{c.unidade}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          {resultado.quadro.alertas.map((a) => (
+            <p key={a} className="mt-1.5 text-[11.5px] text-warn">
+              {a}
+            </p>
+          ))}
+        </Secao>
+      )}
+    </>
+  )
+}
+
+const NOMES_EXATOS: Record<string, [string, string]> = {
+  area: ["Área A", "mm²"],
+  xc: ["Centro de gravidade x", "mm"],
+  yc: ["Centro de gravidade y", "mm"],
+  ix: ["Inércia Ix", "mm⁴"],
+  iy: ["Inércia Iy", "mm⁴"],
+  ixy: ["Produto de inércia Ixy", "mm⁴"],
+}
+
+function Propriedades({ resultado }: { resultado: SecaoAvaliada | undefined }) {
+  if (!resultado?.quadro) {
+    return <Vazio titulo="Sem propriedades">Feche um contorno no esboço (modo Geometria) para calcular a seção.</Vazio>
+  }
+  return (
+    <div className="h-full overflow-y-auto p-4">
+      <div className="mx-auto grid max-w-6xl gap-4 lg:grid-cols-2">
+        <section className="rounded-md border border-line bg-panel p-3">
+          <h3 className="mb-1 text-[12px] font-semibold">Todas as propriedades</h3>
+          <table className="w-full text-[12px]" data-testid="propriedades-da-secao">
+            <tbody>
+              {resultado.propriedades.map((linha) => (
+                <tr key={String(linha.Grandeza)} className="border-t border-line">
+                  <td className="py-1 pr-2">
+                    {String(linha.Grandeza)}
+                    <Selo motor={String(linha.motor)} />
+                  </td>
+                  <td className="py-1 text-right font-mono">{String(linha.Valor)}</td>
+                  <td className="py-1 pl-2 text-muted">{String(linha.Unidade)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-2 text-[11.5px] text-muted">{resultado.legenda}</p>
+        </section>
+        <div className="space-y-4">
+          {resultado.exatas && (
+            <section className="rounded-md border border-line bg-panel p-3">
+              <h3 className="mb-1 text-[12px] font-semibold">Pelo contorno (motor exato)</h3>
+              {Object.entries(NOMES_EXATOS).map(([chave, [nome, unidade]]) =>
+                resultado.exatas && chave in resultado.exatas ? (
+                  <Linha
+                    key={chave}
+                    rotulo={<>{nome}<Selo motor="exato" /></>}
+                    valor={`${resultado.exatas[chave]!.toLocaleString("pt-BR", { maximumFractionDigits: 2 })} ${unidade}`}
+                  />
+                ) : null,
+              )}
+              <p className="mt-1.5 text-[11.5px] text-muted">
+                É a conta que o Montador usa ao ler uma seção desenhada. Os cartões e a tabela ao lado vêm da malha.
+              </p>
+            </section>
+          )}
+          <section className="rounded-md border border-line bg-panel p-3">
+            <h3 className="mb-1 text-[12px] font-semibold">Partes</h3>
+            <table className="w-full text-[12px]">
+              <thead>
+                <tr className="text-left text-[11px] text-muted">
+                  <th className="font-medium">Forma</th>
+                  <th className="font-medium">Tipo</th>
+                  <th className="font-medium">Pontos ou medidas</th>
+                </tr>
+              </thead>
+              <tbody>
+                {resultado.tabela.map((p, i) => (
+                  <tr key={i} className="border-t border-line align-top">
+                    <td className="py-1 pr-2">{String(p.forma)}</td>
+                    <td className="py-1 pr-2">{String(p.tipo)}</td>
+                    <td className="py-1 font-mono text-[11px] break-all">
+                      {p.pontos ? String(p.pontos) : `b=${p.b ?? "—"} h=${p.h ?? "—"} x=${p.x ?? 0} y=${p.y ?? 0}`}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        </div>
+      </div>
+    </div>
+  )
+}
