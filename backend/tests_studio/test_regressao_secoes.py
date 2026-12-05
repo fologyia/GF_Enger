@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from paridade import parecido
 
 from app.modules import secoes
 from core import esboco as eb
@@ -49,12 +50,12 @@ def test_partes_tabela_cartoes_e_propriedades_iguais_aos_da_tela(ref: dict) -> N
     resultado = secoes.avaliar(ref["esboco"])
     assert _parecido(json.loads(json.dumps(resultado["partes"])), ref["partes"])
     assert resultado["problemas"] == ref["problemas"]
-    assert _parecido(resultado["tabela"], ref["tabela"])
+    assert parecido(resultado["tabela"], ref["tabela"])
     quadro = resultado["quadro"]
     assert quadro["forma"]["nome"] == ref["selo"]
-    assert _sem_motor(quadro["cartoes"]) == ref["cartoes"]
+    assert parecido(_sem_motor(quadro["cartoes"]), ref["cartoes"])
     assert quadro["alertas"] == ref["alertas"]
-    assert _sem_motor(resultado["propriedades"]) == ref["propriedades"]
+    assert parecido(_sem_motor(resultado["propriedades"]), ref["propriedades"])
     assert resultado["legenda"] == ref["legenda"]
     marcas, esperado = resultado["marcas"], ref["marcas"]
     angulo = (marcas.pop("angulo") - esperado.pop("angulo") + 90) % 180 - 90

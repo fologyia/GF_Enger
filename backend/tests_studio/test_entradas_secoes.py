@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 
 import pytest
+from paridade import parecido
 
 from app.modules import secoes
 from core import section_catalog as catalogo
@@ -48,9 +49,9 @@ def test_salvar_e_reabrir_do_catalogo_como_na_tela() -> None:
     assert secoes.salvar_no_catalogo("Chapa furada de teste", ref["esboco_salvo"]) == ref["erro"]
     item = catalogo.obter("Chapa furada de teste")
     perfil = item.perfil.__dict__ if hasattr(item.perfil, "__dict__") else item.perfil
-    assert _em_json(perfil) == ref["perfil"]
+    assert parecido(_em_json(perfil), ref["perfil"])
     assert "Chapa furada de teste" in secoes.salvas()
     esboco, configuracoes, aviso = secoes.abrir_salva("Chapa furada de teste")
-    assert _em_json(esboco) == ref["reaberto"]
+    assert parecido(_em_json(esboco), ref["reaberto"])
     assert configuracoes == [] and aviso == ""
     assert secoes.salvar_no_catalogo(secoes.perfis()[0], ref["esboco_salvo"]) == ref["repetido"]

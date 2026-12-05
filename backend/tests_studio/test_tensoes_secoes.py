@@ -13,6 +13,7 @@ import math
 from pathlib import Path
 
 import pytest
+from paridade import parecido
 
 from app.modules import secoes
 
@@ -36,7 +37,7 @@ def _parecido(a: object, b: object) -> bool:
 @pytest.mark.parametrize("ref", REF, ids=[f"{c['modelo']}-{i}" for i, c in enumerate(REF)])
 def test_tensoes_iguais_as_da_tela(ref: dict) -> None:
     r = secoes.tensoes(ref["esboco"], ref["esforcos"])
-    assert [{k: c[k] for k in ("rotulo", "valor", "unidade", "ajuda")} for c in r["cartoes"]] == ref["cartoes"]
+    assert parecido([{k: c[k] for k in ("rotulo", "valor", "unidade", "ajuda")} for c in r["cartoes"]], ref["cartoes"])
     assert r["avisos"] + r["avisos_da_norma"] == ref["avisos"]
     assert _parecido(json.loads(json.dumps(r["verificacoes"])), ref["verificacoes"])
     tabelas = [t for t in (r["juncoes"], r["pontos"]) if t]

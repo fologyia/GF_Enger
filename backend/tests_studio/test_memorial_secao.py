@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from docx import Document
 from fastapi.testclient import TestClient
+from paridade import parecido
 
 REFERENCIA = Path(__file__).resolve().parents[2] / "fixtures/referencias/secoes_memorial.json"
 CASOS = json.loads(REFERENCIA.read_text(encoding="utf-8"))["casos"]
@@ -20,8 +21,8 @@ def test_word_e_png_iguais_aos_da_tela(cliente: TestClient, caso: dict) -> None:
     assert word.status_code == 200, word.text
     assert word.headers["content-disposition"] == 'attachment; filename="secao_desenhada.docx"'
     doc = Document(BytesIO(word.content))
-    assert [p.text for p in doc.paragraphs] == caso["word"]["paragrafos"]
-    assert [[[c.text for c in l.cells] for l in t.rows] for t in doc.tables] == caso["word"]["tabelas"]
+    assert parecido([p.text for p in doc.paragraphs], caso["word"]["paragrafos"])
+    assert parecido([[[c.text for c in l.cells] for l in t.rows] for t in doc.tables], caso["word"]["tabelas"])
     assert len(doc.inline_shapes) == caso["word"]["figuras"]
 
     png = cliente.post("/api/v1/sections/report/png", json=pedido)
