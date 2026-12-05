@@ -9,7 +9,9 @@ export type Modulo = "overview" | "formula" | "drawing" | "section" | "library" 
 export type Tema = "dark" | "light"
 export const MODOS_DA_FORMULA = ["Modelo", "Resultados", "Exploração", "Memorial"] as const
 export type ModoDaFormula = (typeof MODOS_DA_FORMULA)[number]
-type Vista = { modo?: ModoDaFormula; abasDoPainel?: Partial<Record<ModoDaFormula, string>> }
+export const MODOS_DA_SECAO = ["Geometria", "Propriedades", "Análise", "Memorial"] as const
+export type ModoDaSecao = (typeof MODOS_DA_SECAO)[number]
+type Vista = { modo?: ModoDaFormula; modoDaSecao?: ModoDaSecao; abasDoPainel?: Partial<Record<ModoDaFormula, string>> }
 
 export interface Aba {
   documentoId: string
@@ -28,6 +30,7 @@ interface EstadoDaEstacao {
   maximizado: boolean
   vistas: Record<string, Vista>
   definirModo: (id: string, modo: ModoDaFormula) => void
+  definirModoDaSecao: (id: string, modo: ModoDaSecao) => void
   definirAbaDoPainel: (id: string, modo: ModoDaFormula, aba: string) => void
   definirTema: (tema: Tema) => void
   irPara: (modulo: Modulo) => void
@@ -56,6 +59,8 @@ export const useEstacao = create<EstadoDaEstacao>()(
       definirTema: (tema) => set({ tema }),
       vistas: {},
       definirModo: (id, modo) => set((s) => ({ vistas: { ...s.vistas, [id]: { ...s.vistas[id], modo } } })),
+      definirModoDaSecao: (id, modoDaSecao) =>
+        set((s) => ({ vistas: { ...s.vistas, [id]: { ...s.vistas[id], modoDaSecao } } })),
       definirAbaDoPainel: (id, modo, aba) => set((s) => ({
         vistas: { ...s.vistas, [id]: { ...s.vistas[id], abasDoPainel: { ...s.vistas[id]?.abasDoPainel, [modo]: aba } } },
       })),

@@ -46,7 +46,7 @@ def conferir(caminho: Path = MATRIZ) -> list[str]:
                 if not alvo.is_relative_to(RAIZ) or not alvo.is_file():
                     erros.append(f"Linha {numero}: teste inexistente: {referencia}.")
                     continue
-                if not (alvo.name.startswith("test_") or ".test." in alvo.name):
+                if not (alvo.name.startswith("test_") or ".test." in alvo.name or ".spec." in alvo.name):
                     erros.append(f"Linha {numero}: evidência não é arquivo de teste: {referencia}.")
                 if separador:
                     if alvo.suffix != ".py" or not nome:

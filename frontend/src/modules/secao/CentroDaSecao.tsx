@@ -18,7 +18,7 @@ import {
   type SecaoAvaliada,
 } from "@/services/api"
 import { useMensagens } from "@/stores/mensagens"
-import { useEstacao } from "@/stores/workspace"
+import { MODOS_DA_SECAO, useEstacao } from "@/stores/workspace"
 
 import { MemorialDaSecao } from "./MemorialDaSecao"
 import { AnaliseDaSecao } from "./AnaliseDaSecao"
@@ -28,8 +28,7 @@ import { TesteDoDesenho } from "./TesteDoDesenho"
 const FORMATO = "gbenger-studio/secao/v1"
 /** Somado à versão quando o desenho é trocado por fora: o editor só aceita versão mais nova. */
 const POR_FORA = 1_000_000
-const MODOS = ["Geometria", "Propriedades", "Análise", "Memorial"] as const
-type Modo = (typeof MODOS)[number]
+const MODOS = MODOS_DA_SECAO
 type Esboco = Record<string, unknown>
 type Rascunho = {
   versao: number
@@ -88,7 +87,9 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
   const consultas = useQueryClient()
   const avisar = useMensagens((s) => s.avisar)
   const chave = useMemo(() => ["rascunho-da-secao", documento], [documento])
-  const [modo, definirModo] = useState<Modo>("Geometria")
+  const modo = useEstacao((s) => s.vistas[documento]?.modoDaSecao) ?? "Geometria"
+  const trocarModo = useEstacao((s) => s.definirModoDaSecao)
+  const definirModo = (m: (typeof MODOS)[number]) => trocarModo(documento, m)
   const [versao, definirVersao] = useState(POR_FORA)
   const [ajuste, definirAjuste] = useState(1)
   const rascunho = useQuery({

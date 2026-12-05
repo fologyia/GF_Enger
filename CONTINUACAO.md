@@ -49,7 +49,7 @@ Regras que não se negociam:
 | Montador no navegador | Fluxos migrados com evidência na matriz; lacunas do R0 ficam no roteiro | eixo dá d ≥ 41,48 mm nos testes da API e do navegador |
 | Análise sobre desenho | Prancheta com fundos, escala, marcas, Word e documento do projeto | `backend/tests_studio/test_api_analise_desenho.py` e `frontend/tests/e2e/analise-desenho.spec.ts` |
 | Desenhar seção | Migrado (DS-001 a DS-006): editor original (ponte), modelos, catálogo/DXF, propriedades exatas e por malha, tensões, testar o desenho e memorial Word/PNG | `backend/tests_studio/test_regressao_secoes.py`, `test_*_js_original.py` e `frontend/tests/e2e/secao.spec.ts` |
-| Paridade JS↔Python | leitura de números (45 casos do original) e regra de ligação (todos os pares) | `pnpm test` (192 testes) |
+| Paridade JS↔Python | leitura de números (45 casos do original) e regra de ligação (todos os pares) | `pnpm test` (197 testes) |
 
 O Montador no navegador já tem:
 - biblioteca com busca, clique e arrastar;
@@ -293,6 +293,9 @@ commit e push. Prepare os contratos de conjuntos em paralelo aos trabalhos de ba
    - Use as convenções de unidade existentes e valide grandezas e conversões nas fronteiras.
      Separe documentos técnicos de preferências de layout. Verifique salvamento automático,
      recuperação, concorrência, revisões e importação/exportação de documentos.
+   - Já feito (IN-001 e MF-004 migrados): as três ferramentas em abas no mesmo projeto, o modo de
+     cada documento preservado (`vistas` em `stores/workspace.ts`), e a Documentação reunindo os
+     documentos por ferramenta com "Abrir o memorial". Falta o memorial consolidado num só arquivo.
    - Entregue o memorial individual de cada módulo e a consolidação na área global Documentação.
      Identifique a avaliação, a revisão e a versão do motor que fundamentam cada emissão. Se
      houver resultado desatualizado, bloqueie a emissão como atual ou identifique a revisão

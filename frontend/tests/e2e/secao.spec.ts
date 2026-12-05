@@ -134,3 +134,36 @@ test("gera o memorial da seção: Word e desenho", async ({ page }) => {
   const [word] = await Promise.all([page.waitForEvent("download"), page.getByTestId("gerar-word").click()])
   expect(word.suggestedFilename()).toBe("secao_desenhada.docx")
 })
+
+test("três ferramentas em abas no mesmo projeto e a documentação reunida", async ({ page }) => {
+  await page.goto("/")
+  await page.getByTestId("nome-do-projeto").fill(`Projeto completo ${Date.now()}`)
+  await page.getByTestId("criar-projeto").click()
+  await page.getByTestId("nova-montagem").click()
+  await page.getByTestId("modelo").selectOption({ label: "Fórmula própria" })
+  await expect(page.getByTestId("quadro-de-condicoes")).toContainText("34,41 mm")
+
+  await page.getByRole("button", { name: "Análise sobre desenho", exact: true }).click()
+  await page.getByRole("button", { name: "Nova análise sobre desenho" }).click()
+  await expect(page.getByTestId("prancheta-da-analise")).toBeVisible()
+
+  await page.getByRole("button", { name: "Desenhar seção", exact: true }).click()
+  await page.getByTestId("nova-secao").click()
+  await page.getByTestId("modelo-de-secao").selectOption("i")
+  await page.getByTestId("aplicar-modelo").click()
+  await expect(page.getByTestId("cartoes-da-secao")).toContainText("58,08")
+  await page.getByRole("tab", { name: "Propriedades" }).click()
+
+  // A troca de aba preserva o modo de cada documento.
+  await page.getByRole("tab", { name: /^Montagem/ }).click()
+  await expect(page.getByTestId("quadro-de-condicoes")).toContainText("34,41 mm")
+  await page.getByRole("tab", { name: /^Seção/ }).click()
+  await expect(page.getByRole("tab", { name: "Propriedades" })).toHaveAttribute("aria-selected", "true")
+
+  await page.getByRole("button", { name: "Documentação", exact: true }).click()
+  await expect(page.getByTestId("resumo-da-documentacao")).toHaveText(
+    "Montador de fórmulas: 1 · Análise sobre desenho: 1 · Desenhar seção: 1")
+  await page.getByRole("list", { name: "Desenhar seção" }).getByRole("button", { name: /^Abrir / }).click()
+  await expect(page.getByTestId("desenho-da-secao")).toBeVisible()
+  await expect(page.getByTestId("gerar-word")).toBeEnabled()
+})
