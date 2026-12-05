@@ -1086,6 +1086,91 @@ def _referencias_das_tensoes_de_secao(commit: str) -> None:
     print(f"Referências das tensões da seção: {destino} ({len(casos)} casos)")
 
 
+def _referencias_do_teste_de_secao(commit: str) -> None:
+    """``_teste_do_desenho`` (até onde vai, varredura, regras, configurações) e ``_varredura``."""
+    from components import desenhar_secao_ui as tela
+    from core import esboco_secao as es
+    from tests.test_esboco import chapa_com_furos
+
+    original = tela.st
+    gravador = Gravador()
+
+    class _Coluna(_Contexto):
+        def __getattr__(self, nome: str) -> Any:
+            return getattr(gravador, nome)
+
+    gravador.columns = lambda n, **_: [_Coluna() for _ in range(n if isinstance(n, int) else len(n))]
+    gravador.tabs = lambda rotulos, **_: [_Contexto() for _ in rotulos]
+    gravador.selectbox = lambda _rotulo, opcoes, **_: list(opcoes)[0]
+    gravador.data_editor = lambda base, **_: base
+    gravador.button = lambda *_a, **_k: False
+    numeros: list[dict[str, Any]] = []
+    gravador.number_input = lambda rotulo, **k: numeros.append({"rotulo": rotulo, "valor": k.get("value")})
+    import types as _tipos
+    gravador.column_config = _tipos.SimpleNamespace(TextColumn=lambda *a, **k: None, NumberColumn=lambda *a, **k: None)
+    tela.st = gravador
+    estado = gravador.session_state
+    casos = []
+    try:
+        tela._iniciar()
+        chapa = chapa_com_furos(letra_h=True)
+        cenarios = [
+            ("chapa", chapa, None, None),
+            ("chapa_regras", {**chapa, "regras": ["parede >= 1,5*d", "d <= 0,6*h"]}, None,
+             [{"Nome": "A", "d": 8.0, "h": 20.0}, {"Nome": "B", "d": 18.0, "h": 20.0}, {"Nome": "C", "d": None, "h": 25.0}]),
+        ]
+        estado[tela.MODELO] = tela.sd.MODELOS[0].nome
+        tela._aplicar_modelo()
+        cenarios.append(("perfil_sem_letras", dict(estado[tela.ESBOCO]), None, None))
+        for nome, esboco, _x, configuracoes in cenarios:
+            tela._trocar_esboco(esboco)
+            estado.pop(tela.REGRAS, None)
+            estado[tela.CONFIGURACOES] = configuracoes or []
+            numeros.clear()
+            gravador.tirar()
+            tela._teste_do_desenho()
+            chamadas = gravador.tirar()
+            caso: dict[str, Any] = {
+                "nome": nome, "esboco": _json(esboco), "configuracoes": _json(configuracoes or []),
+                "textos": [{"tipo": c["tipo"], "texto": c["args"][0]} for c in chamadas
+                           if c["tipo"] in ("markdown", "caption", "error", "warning")],
+                "faixas": list(numeros),
+                "tabelas": [c["args"][0] for c in chamadas if c["tipo"] == "dataframe"],
+            }
+            impressao = es.impressao(esboco)
+            try:
+                modelo = tela._modelo_do_esboco(impressao)
+                caso["varreduras"] = {}
+                for letra in modelo.letras:
+                    de, ate, _ = modelo.faixa_de_teste(letra)
+                    caso["varreduras"][letra] = _json(tela._varredura(impressao, letra, de, ate))
+            except Exception as erro:  # noqa: BLE001
+                caso["erro_do_modelo"] = str(erro)
+            casos.append(caso)
+        # As edições da faixa e das regras, com os avisos de erro.
+        tela._trocar_esboco(chapa)
+        estado.update({"secao_faixa_d_de": 3.0, "secao_faixa_d_ate": 15.0, "secao_faixa_d_passo": 0.5})
+        tela._mudar_faixa("d")
+        faixa_ok = _json(estado[tela.ESBOCO])
+        estado.update({"secao_faixa_d_de": 9.0, "secao_faixa_d_ate": 5.0})
+        tela._mudar_faixa("d")
+        faixa_ruim = estado.pop(tela.AVISO_DO_TESTE, "")
+        regras = {}
+        for texto in ("parede >= 1,5*d\nd <= 0,6*h", "x >= 2", "d >="):
+            tela._trocar_esboco(chapa)
+            estado[tela.REGRAS] = texto
+            tela._aplicar_regras()
+            regras[texto] = {"aviso": estado.pop(tela.AVISO_DO_TESTE, ""), "esboco": _json(estado[tela.ESBOCO])}
+    finally:
+        tela.st = original
+    destino = DESTINO.parent / "secoes_teste.json"
+    destino.write_text(json.dumps({
+        "commit": commit, "casos": casos,
+        "faixa": {"base": _json(chapa), "ok": faixa_ok, "aviso": faixa_ruim}, "regras": regras,
+    }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"Referências do teste do desenho: {destino} ({len(casos)} casos)")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -1102,6 +1187,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--analise-desenho", action="store_true", help="só as marcas da Análise sobre desenho")
     parser.add_argument("--secoes", action="store_true", help="só os modelos de Desenhar seção")
     parser.add_argument("--secoes-tela", action="store_true", help="só as funções da tela de seção")
+    parser.add_argument("--secoes-teste", action="store_true", help="só o Testar o desenho da seção")
     parser.add_argument("--secoes-tensoes", action="store_true", help="só as tensões da seção")
     parser.add_argument("--secoes-entradas", action="store_true", help="só catálogo, DXF e salvar da seção")
     args = parser.parse_args(argv)
@@ -1163,6 +1249,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.secoes_tela:
         _referencias_da_tela_de_secoes(commit)
+        return 0
+    if args.secoes_teste:
+        _referencias_do_teste_de_secao(commit)
         return 0
     if args.secoes_tensoes:
         _referencias_das_tensoes_de_secao(commit)

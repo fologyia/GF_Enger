@@ -1706,6 +1706,178 @@
           }
         }
       }
+    },
+    "/api/v1/sections/test": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Testar",
+        "description": "Testar o desenho: situação, até onde vai cada letra, regras e configurações.",
+        "operationId": "testar_api_v1_sections_test_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeTeste"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Testar Api V1 Sections Test Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/sweep": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Varrer",
+        "description": "As medidas da seção ao longo da faixa de uma letra (``_varredura``).",
+        "operationId": "varrer_api_v1_sections_sweep_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeVarredura"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Varrer Api V1 Sections Sweep Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/range": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Faixa",
+        "description": "Muda a faixa de teste de uma letra (``_mudar_faixa``); vai junto com a seção salva.",
+        "operationId": "faixa_api_v1_sections_range_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeFaixa"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EsbocoDoModelo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/rules": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Regras",
+        "description": "Aplica as regras de projeto (``_aplicar_regras``): uma inequação por linha.",
+        "operationId": "regras_api_v1_sections_rules_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeRegras"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EsbocoDoModelo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3966,6 +4138,40 @@
         ],
         "title": "PedidoDeExportacao"
       },
+      "PedidoDeFaixa": {
+        "properties": {
+          "esboco": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Esboco"
+          },
+          "letra": {
+            "type": "string",
+            "title": "Letra"
+          },
+          "de": {
+            "type": "number",
+            "title": "De"
+          },
+          "ate": {
+            "type": "number",
+            "title": "Ate"
+          },
+          "passo": {
+            "type": "number",
+            "title": "Passo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "esboco",
+          "letra",
+          "de",
+          "ate",
+          "passo"
+        ],
+        "title": "PedidoDeFaixa"
+      },
       "PedidoDeFaixas": {
         "properties": {
           "tipo": {
@@ -4139,6 +4345,26 @@
         ],
         "title": "PedidoDePerfil"
       },
+      "PedidoDeRegras": {
+        "properties": {
+          "esboco": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Esboco"
+          },
+          "texto": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Texto",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "esboco"
+        ],
+        "title": "PedidoDeRegras"
+      },
       "PedidoDeSalvar": {
         "properties": {
           "nome": {
@@ -4197,6 +4423,48 @@
           "esboco"
         ],
         "title": "PedidoDeTensoes"
+      },
+      "PedidoDeTeste": {
+        "properties": {
+          "esboco": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Esboco"
+          },
+          "configuracoes": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Configuracoes",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "esboco"
+        ],
+        "title": "PedidoDeTeste"
+      },
+      "PedidoDeVarredura": {
+        "properties": {
+          "esboco": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Esboco"
+          },
+          "letra": {
+            "type": "string",
+            "title": "Letra"
+          }
+        },
+        "type": "object",
+        "required": [
+          "esboco",
+          "letra"
+        ],
+        "title": "PedidoDeVarredura"
       },
       "PesoNaResposta": {
         "properties": {

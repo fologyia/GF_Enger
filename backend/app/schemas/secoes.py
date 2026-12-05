@@ -142,3 +142,26 @@ class TensoesDaSecao(BaseModel):
     pontos: list[dict[str, Any]]
     critico: dict[str, float] | None
     motor: Motor
+
+
+class PedidoDeTeste(BaseModel):
+    esboco: dict[str, Any]
+    configuracoes: list[dict[str, Any]] = []
+
+
+class PedidoDeVarredura(BaseModel):
+    esboco: dict[str, Any]
+    letra: str
+
+
+class PedidoDeFaixa(BaseModel):
+    esboco: dict[str, Any]
+    letra: str
+    de: FiniteFloat
+    ate: FiniteFloat
+    passo: FiniteFloat
+
+
+class PedidoDeRegras(BaseModel):
+    esboco: dict[str, Any]
+    texto: str = Field(default="", max_length=4000)

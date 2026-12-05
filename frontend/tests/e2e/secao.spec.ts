@@ -28,6 +28,9 @@ test("aplica um modelo, muda uma medida, salva e reabre a seção do projeto", a
   await page.getByRole("tab", { name: "Propriedades" }).click()
   await expect(page.getByTestId("propriedades-da-secao")).toContainText("7.027,68")
   await expect(page.getByText("Pelo contorno (motor exato)")).toBeVisible()
+  const teste = page.getByTestId("teste-do-desenho")
+  await expect(teste).toContainText("graus livres")
+  await expect(teste).toContainText("Ponha uma letra numa cota")
 
   await page.getByTestId("salvar-secao").click()
   await expect(page.getByText("Seção salva no projeto.")).toBeVisible()
@@ -85,4 +88,30 @@ test("calcula as tensões da seção com os mapas e as junções", async ({ page
   await page.getByRole("tab", { name: "von Mises" }).click()
   await expect(page.getByTestId("mapa-de-tensoes")).toHaveAttribute("alt", "Mapa de von Mises")
   await expect(page.getByTestId("verificacoes-de-tensao")).toContainText("Tensão normal")
+})
+
+test("testa o desenho com letras: faixa, regras e configurações", async ({ page, request }) => {
+  const { readFileSync } = await import("node:fs")
+  const ref = JSON.parse(readFileSync("../fixtures/referencias/secoes_teste.json", "utf-8"))
+  const nome = `Chapa com letras ${Date.now()}`
+  const salvo = await request.post("/api/v1/sections/catalog", { data: { nome, esboco: ref.faixa.base } })
+  expect(salvo.ok()).toBeTruthy()
+
+  await page.goto("/")
+  await page.getByTestId("nome-do-projeto").fill(`Seção letras ${Date.now()}`)
+  await page.getByTestId("criar-projeto").click()
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByRole("button", { name: "Desenhar seção", exact: true }).click()
+  await page.getByTestId("nova-secao").click()
+  await page.getByTestId("abrir-salva").selectOption(nome)
+  await expect(page.getByTestId("cartoes-da-secao")).toContainText("18,36")
+
+  await page.getByRole("tab", { name: "Propriedades" }).click()
+  const teste = page.getByTestId("teste-do-desenho")
+  await expect(teste).toContainText("d = 10 mm: de quase zero, até 20 mm")
+  await expect(page.getByTestId("configuracoes")).toContainText("18,43")
+  await page.getByTestId("regras-de-projeto").fill("parede >= 1,5*d")
+  await page.getByTestId("aplicar-regras").click()
+  await expect(teste).toContainText("furada agora (folga de -16,00)")
+  await expect(teste).toContainText("O desenho de agora já não passa")
 })

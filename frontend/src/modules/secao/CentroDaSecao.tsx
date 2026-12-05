@@ -22,6 +22,7 @@ import { useEstacao } from "@/stores/workspace"
 
 import { AnaliseDaSecao } from "./AnaliseDaSecao"
 import { PranchetaDaSecao } from "./PranchetaDaSecao"
+import { TesteDoDesenho } from "./TesteDoDesenho"
 
 const FORMATO = "gbenger-studio/secao/v1"
 /** Somado à versão quando o desenho é trocado por fora: o editor só aceita versão mais nova. */
@@ -364,7 +365,19 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
           </aside>
         </div>
       ) : modo === "Propriedades" ? (
-        <Propriedades resultado={resultado} />
+        <Propriedades resultado={resultado}>
+          {esboco && resultado?.quadro && (
+            <TesteDoDesenho
+              esboco={esboco}
+              configuracoes={(rascunho.data.configuracoes ?? []) as Record<string, unknown>[]}
+              aoMudarEsboco={(novo) => {
+                mudar({ esboco: novo })
+                definirVersao((v) => v + POR_FORA)
+              }}
+              aoMudarConfiguracoes={(linhas) => mudar({ configuracoes: linhas })}
+            />
+          )}
+        </Propriedades>
       ) : (
         <AnaliseDaSecao esboco={resultado?.quadro ? esboco : null} />
       )}
@@ -424,7 +437,7 @@ const NOMES_EXATOS: Record<string, [string, string]> = {
   ixy: ["Produto de inércia Ixy", "mm⁴"],
 }
 
-function Propriedades({ resultado }: { resultado: SecaoAvaliada | undefined }) {
+function Propriedades({ resultado, children }: { resultado: SecaoAvaliada | undefined; children?: React.ReactNode }) {
   if (!resultado?.quadro) {
     return <Vazio titulo="Sem propriedades">Feche um contorno no esboço (modo Geometria) para calcular a seção.</Vazio>
   }
@@ -491,6 +504,7 @@ function Propriedades({ resultado }: { resultado: SecaoAvaliada | undefined }) {
             </table>
           </section>
         </div>
+        <div className="lg:col-span-2">{children}</div>
       </div>
     </div>
   )

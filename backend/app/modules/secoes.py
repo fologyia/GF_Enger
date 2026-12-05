@@ -550,3 +550,197 @@ def tensoes(esboco: Mapping[str, Any], esforcos: Mapping[str, Any]) -> dict[str,
             "tau": float(mapa.tau_no_ponto),
         } if mapa.mises > 0 else None,
     }
+
+
+# ---------------------------------------------------------------------------
+# Testar o desenho: até onde vai, varredura, regras e configurações (DS-005)
+# ---------------------------------------------------------------------------
+
+MEDIDAS_DA_VARREDURA = {
+    "Área (mm²)": "area",
+    "Ix (mm⁴)": "ix",
+    "Iy (mm⁴)": "iy",
+    "W em x (mm³)": "wx",
+    "Parede mais fina (mm)": "parede",
+}
+SEM_LETRAS = (
+    "Ponha uma letra numa cota (duplo clique na medida, e digite d ou 2*d): aqui aparece até "
+    "onde ela pode ir sem o desenho deixar de existir. Salva no catálogo, a seção leva a "
+    "letra para o Montador de fórmulas como incógnita."
+)
+
+
+@lru_cache(maxsize=16)
+def _modelo_do_esboco(impressao_: str) -> Any:
+    """``_modelo_do_esboco`` (linha 1112)."""
+    from core import esboco_secao as es
+
+    return es.registrar(json.loads(impressao_))[0]
+
+
+def _modelo(esboco: Mapping[str, Any]) -> tuple[Any, str]:
+    from core import esboco_secao as es
+
+    impressao_ = es.impressao(esboco)
+    return _modelo_do_esboco(impressao_), impressao_
+
+
+def mudar_faixa(
+    esboco: Mapping[str, Any], letra: str, de: float, ate: float, passo: float
+) -> dict[str, Any]:
+    """``_mudar_faixa`` (linha 1062). Levanta ``ValueError`` com o aviso da tela."""
+    if not (ate > de) or not (passo > 0):
+        raise ValueError(f"Na faixa de {letra}, o até precisa passar do de, com passo acima de zero.")
+    novo: dict[str, Any] = json.loads(json.dumps(esboco))
+    for variavel in novo.get("variaveis", []):
+        if variavel.get("nome") == letra:
+            variavel.update(de=float(de), ate=float(ate), passo=float(passo))
+    return novo
+
+
+def aplicar_regras(esboco: Mapping[str, Any], texto: str) -> dict[str, Any]:
+    """``_aplicar_regras`` (linha 1081). Levanta ``ValueError`` com o aviso da tela."""
+    linhas = [linha.strip() for linha in str(texto or "").splitlines() if linha.strip()]
+    letras = {v.get("nome") for v in esboco.get("variaveis", [])}
+    for linha in linhas:
+        try:
+            regra = eb.ler_regra(linha)
+        except eb.ErroDeEsboco as erro:
+            raise ValueError(str(erro)) from erro
+        faltam = eb.letras_da_regra(regra) - letras - set(eb.MEDIDAS_DA_REGRA)
+        if faltam:
+            raise ValueError(
+                f"A regra “{linha}” usa {', '.join(sorted(faltam))}, que não é letra do esboço nem "
+                f"medida ({', '.join(eb.MEDIDAS_DA_REGRA)})."
+            )
+    novo: dict[str, Any] = json.loads(json.dumps(esboco))
+    if linhas:
+        novo["regras"] = linhas
+    else:
+        novo.pop("regras", None)
+    return novo
+
+
+def varredura(esboco: Mapping[str, Any], letra: str) -> dict[str, Any]:
+    """``_varredura`` (linha 1133) na faixa de teste da letra, com o valor de agora."""
+    from core import esboco_secao as es
+
+    modelo, _ = _modelo(esboco)
+    de, ate, _passo = modelo.faixa_de_teste(letra)
+    valores = np.linspace(de, ate, 61)
+    numeros = modelo.numeros({letra: valores}, (es.AREA, es.IX, es.IY, es.FIBRA, es.FOLGA))
+    existe = numeros[es.FOLGA] >= 0.0
+    nada = np.full(valores.shape, np.nan)
+    with np.errstate(all="ignore"):
+        saida = {
+            "valor": valores,
+            "area": np.where(existe, numeros[es.AREA], nada),
+            "ix": np.where(existe, numeros[es.IX], nada),
+            "iy": np.where(existe, numeros[es.IY], nada),
+            "wx": np.where(existe, numeros[es.IX] / numeros[es.FIBRA], nada),
+            "parede": np.where(existe & np.isfinite(numeros[es.FOLGA]), numeros[es.FOLGA], nada),
+        }
+    pontos = {c: [None if np.isnan(v) else float(v) for v in vetor] for c, vetor in saida.items()}
+    return {"letra": letra, "agora": float(modelo.base[letra]), "pontos": pontos}
+
+
+def teste_do_desenho(
+    esboco: Mapping[str, Any], configuracoes: Sequence[Mapping[str, Any]] = ()
+) -> dict[str, Any]:
+    """``_teste_do_desenho`` e as quatro abas (linhas 1145-1381), como dados."""
+
+    if not derivar_partes(esboco)[0]:
+        return {"disponivel": False}
+    try:
+        modelo, _ = _modelo(esboco)
+    except (eb.ErroDeEsboco, er.ErroDeRegiao, sd.ErroDeSecao, ValueError) as erro:
+        return {"disponivel": True, "erro": str(erro)}
+    agora = modelo.medir({}).avaliacao
+    folga = float(agora.folga[0])
+    valido = bool(agora.valido[0])
+    situacao: list[dict[str, str]] = []
+    if not valido:
+        situacao.append({"tipo": "erro", "texto": f"O desenho de agora já não passa: {er.motivo_em_texto(agora.motivo[0])}."})
+    elif np.isfinite(folga) and len(modelo.regioes.lacos) > 1:
+        situacao.append({"tipo": "legenda", "texto": (
+            f"Parede mais fina agora: **{numero(folga, 2)} mm** (a menor distância entre "
+            "contornos: do furo até a borda, ou de um furo a outro).")})
+    if not modelo.graus.definido:
+        situacao.append({"tipo": "legenda", "texto": (
+            f"O esboço ainda tem {modelo.graus.livres} graus livres: no teste, o que está em "
+            "azul pode andar junto. Prenda com cotas e restrições para o teste mexer só na "
+            "letra.")})
+    letras = list(modelo.letras)
+    faixas = []
+    if letras and valido:
+        for letra in letras:
+            faixa = modelo.faixa(letra)
+            de, ate, passo = modelo.faixa_de_teste(letra)
+            faixas.append({
+                "letra": letra,
+                "texto": f"**{letra}** = {faixa.valor:.4g} mm: ".replace(".", ",") + faixa.texto().split(": ", 1)[1],
+                "de": float(f"{de:.4g}"), "ate": float(f"{ate:.4g}"), "passo": float(f"{passo:.4g}"),
+            })
+    regras = []
+    if modelo.regras:
+        valores = {
+            **modelo.esboco.valores(),
+            "parede": float(agora.folga[0]),
+            "area": float(agora.exatas.area[0]),
+            "largura": float(agora.exatas.x_max[0] - agora.exatas.x_min[0]),
+            "altura": float(agora.exatas.y_max[0] - agora.exatas.y_min[0]),
+        }
+        for regra in modelo.regras:
+            try:
+                margem = float(eb.folga_da_regra(regra, valores))
+            except eb.ErroDeEsboco:
+                continue
+            situacao_ = "vale agora" if margem >= 0 else "furada agora"
+            regras.append({"texto": f"- `{regra.texto}`: {situacao_} (folga de {numero(margem, 2)})"})
+    return {
+        "disponivel": True,
+        "situacao": situacao,
+        "letras": letras,
+        "valido": valido,
+        "faixas": faixas,
+        "fora": (
+            "Com o desenho de agora fora, não há de onde partir: ajuste as letras ou as regras."
+            if letras and not valido else ""
+        ),
+        "medidas_da_varredura": list(MEDIDAS_DA_VARREDURA),
+        "regras": list(esboco.get("regras") or []),
+        "avaliacao_das_regras": regras,
+        "medidas_da_regra": dict(eb.MEDIDAS_DA_REGRA),
+        "configuracoes": configuracoes_da_secao(modelo, configuracoes) if letras else None,
+        "sem_letras": SEM_LETRAS,
+    }
+
+
+def configuracoes_da_secao(modelo: Any, linhas: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """``_aba_das_configuracoes`` (linha 1323): a tabela de projeto e a conta de cada linha."""
+    from core import esboco_secao as es
+
+    letras = list(modelo.letras)
+    padrao = [{"Nome": "Agora", **{letra: float(modelo.base[letra]) for letra in letras}}]
+    registros: list[dict[str, Any]] = [
+        {coluna: linha.get(coluna) for coluna in ["Nome", *letras]} for linha in (linhas or padrao)
+    ]
+    validas = [r for r in registros if all(isinstance(r.get(x), int | float) and not isinstance(r.get(x), bool) for x in letras)]
+    resultado = []
+    if validas:
+        vetores = {letra: np.array([float(r[letra]) for r in validas]) for letra in letras}
+        numeros = modelo.numeros(vetores, (es.AREA, es.IX, es.IY, es.FIBRA, es.FOLGA))
+        motivos = modelo.medir(vetores).avaliacao.motivo
+        for i, r in enumerate(validas):
+            existe = numeros[es.FOLGA][i] >= 0.0
+            resultado.append({
+                "Nome": r.get("Nome") or f"{i + 1}",
+                **{letra: numero(float(r[letra]), 2) for letra in letras},
+                "Área (cm²)": numero(numeros[es.AREA][i] / 100, 2) if existe else "—",
+                "Ix (cm⁴)": numero(numeros[es.IX][i] / 1e4, 2) if existe else "—",
+                "Iy (cm⁴)": numero(numeros[es.IY][i] / 1e4, 2) if existe else "—",
+                "W em x (cm³)": numero(numeros[es.IX][i] / numeros[es.FIBRA][i] / 1e3, 2) if existe else "—",
+                "Parede (mm)": numero(numeros[es.FOLGA][i], 2) if existe else "—",
+                "Existe": "sim" if existe else er.motivo_em_texto(motivos[i]),
+            })
+    return {"linhas": registros, "resultado": resultado}

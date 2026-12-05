@@ -139,3 +139,44 @@ async def tensoes(pedido: s.PedidoDeTensoes) -> dict[str, Any]:
     except sd.ErroDeSecao as erro:
         raise HTTPException(422, str(erro)) from erro
     return {**resultado, "motor": nucleo.procedencia()}
+
+
+def _validar(funcao: Any, *args: Any) -> Any:
+    try:
+        return _com_trava(funcao, *args)
+    except (ValueError, sd.ErroDeSecao) as erro:
+        raise HTTPException(422, str(erro)) from erro
+
+
+@router.post("/test")
+async def testar(pedido: s.PedidoDeTeste) -> dict[str, Any]:
+    """Testar o desenho: situação, até onde vai cada letra, regras e configurações."""
+    resultado: dict[str, Any] = await run_in_threadpool(
+        _validar, secoes.teste_do_desenho, pedido.esboco, pedido.configuracoes
+    )
+    return resultado
+
+
+@router.post("/sweep")
+async def varrer(pedido: s.PedidoDeVarredura) -> dict[str, Any]:
+    """As medidas da seção ao longo da faixa de uma letra (``_varredura``)."""
+    resultado: dict[str, Any] = await run_in_threadpool(
+        _validar, secoes.varredura, pedido.esboco, pedido.letra
+    )
+    return resultado
+
+
+@router.post("/range", response_model=s.EsbocoDoModelo)
+async def faixa(pedido: s.PedidoDeFaixa) -> dict[str, Any]:
+    """Muda a faixa de teste de uma letra (``_mudar_faixa``); vai junto com a seção salva."""
+    esboco = await run_in_threadpool(
+        _validar, secoes.mudar_faixa, pedido.esboco, pedido.letra, pedido.de, pedido.ate, pedido.passo
+    )
+    return {"esboco": esboco}
+
+
+@router.post("/rules", response_model=s.EsbocoDoModelo)
+async def regras(pedido: s.PedidoDeRegras) -> dict[str, Any]:
+    """Aplica as regras de projeto (``_aplicar_regras``): uma inequação por linha."""
+    esboco = await run_in_threadpool(_validar, secoes.aplicar_regras, pedido.esboco, pedido.texto)
+    return {"esboco": esboco}

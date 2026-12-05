@@ -666,6 +666,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sections/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Testar
+         * @description Testar o desenho: situação, até onde vai cada letra, regras e configurações.
+         */
+        post: operations["testar_api_v1_sections_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sections/sweep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Varrer
+         * @description As medidas da seção ao longo da faixa de uma letra (``_varredura``).
+         */
+        post: operations["varrer_api_v1_sections_sweep_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sections/range": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Faixa
+         * @description Muda a faixa de teste de uma letra (``_mudar_faixa``); vai junto com a seção salva.
+         */
+        post: operations["faixa_api_v1_sections_range_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sections/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Regras
+         * @description Aplica as regras de projeto (``_aplicar_regras``): uma inequação por linha.
+         */
+        post: operations["regras_api_v1_sections_rules_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1548,6 +1628,21 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** PedidoDeFaixa */
+        PedidoDeFaixa: {
+            /** Esboco */
+            esboco: {
+                [key: string]: unknown;
+            };
+            /** Letra */
+            letra: string;
+            /** De */
+            de: number;
+            /** Ate */
+            ate: number;
+            /** Passo */
+            passo: number;
+        };
         /** PedidoDeFaixas */
         PedidoDeFaixas: {
             /**
@@ -1629,6 +1724,18 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        /** PedidoDeRegras */
+        PedidoDeRegras: {
+            /** Esboco */
+            esboco: {
+                [key: string]: unknown;
+            };
+            /**
+             * Texto
+             * @default
+             */
+            texto: string;
+        };
         /** PedidoDeSalvar */
         PedidoDeSalvar: {
             /** Nome */
@@ -1660,6 +1767,29 @@ export interface components {
                 [key: string]: unknown;
             };
             esforcos?: components["schemas"]["Esforcos"];
+        };
+        /** PedidoDeTeste */
+        PedidoDeTeste: {
+            /** Esboco */
+            esboco: {
+                [key: string]: unknown;
+            };
+            /**
+             * Configuracoes
+             * @default []
+             */
+            configuracoes: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** PedidoDeVarredura */
+        PedidoDeVarredura: {
+            /** Esboco */
+            esboco: {
+                [key: string]: unknown;
+            };
+            /** Letra */
+            letra: string;
         };
         /** PesoNaResposta */
         PesoNaResposta: {
@@ -3272,6 +3402,142 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TensoesDaSecao"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    testar_api_v1_sections_test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeTeste"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    varrer_api_v1_sections_sweep_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeVarredura"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    faixa_api_v1_sections_range_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeFaixa"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EsbocoDoModelo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    regras_api_v1_sections_rules_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeRegras"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EsbocoDoModelo"];
                 };
             };
             /** @description Validation Error */

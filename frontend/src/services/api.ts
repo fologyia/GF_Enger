@@ -269,3 +269,18 @@ export type EsforcosDaSecao = components["schemas"]["Esforcos"]
 
 export const tensoesDaSecao = (esboco: Record<string, unknown>, esforcos: EsforcosDaSecao, signal?: AbortSignal) =>
   dados(api.POST("/api/v1/sections/stresses", { body: { esboco, esforcos }, signal }), "Não foi possível calcular as tensões.")
+
+type Esb = Record<string, unknown>
+export const testarSecao = (esboco: Esb, configuracoes: Record<string, unknown>[], signal?: AbortSignal) =>
+  dados(api.POST("/api/v1/sections/test", { body: { esboco, configuracoes }, signal }), "Não foi possível testar o desenho.") as Promise<Record<string, any>>
+
+export const varrerSecao = (esboco: Esb, letra: string, signal?: AbortSignal) =>
+  dados(api.POST("/api/v1/sections/sweep", { body: { esboco, letra }, signal }), "Não foi possível varrer a letra.") as Promise<{
+    letra: string; agora: number; pontos: Record<string, (number | null)[]>
+  }>
+
+export const faixaDaLetra = (esboco: Esb, letra: string, de: number, ate: number, passo: number) =>
+  dados(api.POST("/api/v1/sections/range", { body: { esboco, letra, de, ate, passo } }), "A faixa não mudou.")
+
+export const regrasDaSecao = (esboco: Esb, texto: string) =>
+  dados(api.POST("/api/v1/sections/rules", { body: { esboco, texto } }), "As regras não foram aplicadas.")

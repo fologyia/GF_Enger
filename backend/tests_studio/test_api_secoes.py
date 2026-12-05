@@ -100,3 +100,18 @@ def test_tensoes_pela_api(cliente: TestClient) -> None:
     assert corpo["juncoes"] and corpo["verificacoes"]
     vazio = cliente.post("/api/v1/sections/stresses", json={"esboco": {"pontos": {"O": [0, 0]}}})
     assert vazio.status_code == 422
+
+
+def test_testar_o_desenho_pela_api(cliente: TestClient) -> None:
+    ref = json.loads((Path(__file__).resolve().parents[2] / "fixtures/referencias/secoes_teste.json").read_text())
+    base = ref["faixa"]["base"]
+    teste = cliente.post("/api/v1/sections/test", json={"esboco": base}).json()
+    assert teste["letras"] == ["d", "h"] and teste["faixas"]
+    varrida = cliente.post("/api/v1/sections/sweep", json={"esboco": base, "letra": "d"}).json()
+    assert len(varrida["pontos"]["valor"]) == 61
+    faixa = cliente.post("/api/v1/sections/range", json={"esboco": base, "letra": "d", "de": 3, "ate": 15, "passo": 0.5})
+    assert faixa.json()["esboco"] == ref["faixa"]["ok"]
+    ruim = cliente.post("/api/v1/sections/range", json={"esboco": base, "letra": "d", "de": 9, "ate": 5, "passo": 0.5})
+    assert ruim.status_code == 422 and ruim.json()["detail"] == ref["faixa"]["aviso"]
+    regra = cliente.post("/api/v1/sections/rules", json={"esboco": base, "texto": "x >= 2"})
+    assert regra.status_code == 422
