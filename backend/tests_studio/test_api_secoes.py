@@ -115,3 +115,13 @@ def test_testar_o_desenho_pela_api(cliente: TestClient) -> None:
     assert ruim.status_code == 422 and ruim.json()["detail"] == ref["faixa"]["aviso"]
     regra = cliente.post("/api/v1/sections/rules", json={"esboco": base, "texto": "x >= 2"})
     assert regra.status_code == 422
+
+
+def test_secao_salva_aparece_no_bloco_secao_desenhada(cliente: TestClient) -> None:
+    """``ev.nomes_dos_desenhos``: a lista do bloco é lida do catálogo a cada pedido (IN-002)."""
+    esboco = cliente.post("/api/v1/sections/model", json={"id": "i"}).json()["esboco"]
+    assert cliente.post("/api/v1/sections/catalog", json={"nome": "I para o bloco", "esboco": esboco}).status_code == 200
+    blocos = cliente.get("/api/v1/components").json()["blocos"]
+    desenhada = next(b for b in blocos if b["chave"] == "desenhada")
+    opcao = next(o for o in desenhada["opcoes"] if o["chave"] == "desenho")
+    assert "I para o bloco" in opcao["escolhas"]

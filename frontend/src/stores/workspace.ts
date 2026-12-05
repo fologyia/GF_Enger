@@ -13,6 +13,14 @@ export const MODOS_DA_SECAO = ["Geometria", "Propriedades", "Análise", "Memoria
 export type ModoDaSecao = (typeof MODOS_DA_SECAO)[number]
 type Vista = { modo?: ModoDaFormula; modoDaSecao?: ModoDaSecao; abasDoPainel?: Partial<Record<ModoDaFormula, string>> }
 
+/** Quem pediu a seção que está sendo desenhada (``volta_da_secao`` do original). */
+export interface VoltaDaSecao {
+  secao: string
+  montagem: string
+  no: string
+  rotulo: string
+}
+
 export interface Aba {
   documentoId: string
   projetoId: string
@@ -29,6 +37,8 @@ interface EstadoDaEstacao {
   paineis: { explorador: boolean; inspetor: boolean; inferior: boolean }
   maximizado: boolean
   vistas: Record<string, Vista>
+  volta: VoltaDaSecao | null
+  definirVolta: (volta: VoltaDaSecao | null) => void
   definirModo: (id: string, modo: ModoDaFormula) => void
   definirModoDaSecao: (id: string, modo: ModoDaSecao) => void
   definirAbaDoPainel: (id: string, modo: ModoDaFormula, aba: string) => void
@@ -58,6 +68,8 @@ export const useEstacao = create<EstadoDaEstacao>()(
       maximizado: false,
       definirTema: (tema) => set({ tema }),
       vistas: {},
+      volta: null,
+      definirVolta: (volta) => set({ volta }),
       definirModo: (id, modo) => set((s) => ({ vistas: { ...s.vistas, [id]: { ...s.vistas[id], modo } } })),
       definirModoDaSecao: (id, modoDaSecao) =>
         set((s) => ({ vistas: { ...s.vistas, [id]: { ...s.vistas[id], modoDaSecao } } })),

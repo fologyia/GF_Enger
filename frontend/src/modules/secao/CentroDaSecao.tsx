@@ -17,6 +17,9 @@ import {
   fontesDaSecao, gravarDocumento, obterDocumento, perfilNaSecao, salvarSecaoNoCatalogo,
   type SecaoAvaliada,
 } from "@/services/api"
+import { noPeloCaminho } from "@/modules/formula-studio/lib/grafo"
+import { chaveDoCatalogo } from "@/services/consultas"
+import { useFormulas } from "@/stores/formulas"
 import { useMensagens } from "@/stores/mensagens"
 import { MODOS_DA_SECAO, useEstacao } from "@/stores/workspace"
 
@@ -171,6 +174,33 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
     ...tratarErro,
   })
 
+  const volta = useEstacao((s) => (s.volta?.secao === documento ? s.volta : null))
+  const { definirVolta, abrirAba: abrirOutraAba } = useEstacao()
+  const voltarParaMontagem = () => {
+    const destino = useEstacao.getState().abas.find((a) => a.documentoId === volta?.montagem)
+    definirVolta(null)
+    if (destino) abrirOutraAba(destino)
+  }
+  const salvarEVoltar = useMutation({
+    mutationFn: (nome: string) => salvarSecaoNoCatalogo(nome, esboco!, rascunho.data?.configuracoes ?? []),
+    onSuccess: async (r, pedido) => {
+      const nome = r.nome ?? pedido
+      void consultasGerais.invalidateQueries({ queryKey: ["fontes-da-secao"] })
+      await consultasGerais.refetchQueries({ queryKey: chaveDoCatalogo })
+      const alvo = volta ? useFormulas.getState().docs[volta.montagem] : undefined
+      const no = volta && alvo?.estado ? noPeloCaminho(alvo.estado.grafo, volta.no) : undefined
+      if (!volta || !no) {
+        avisar("alerta", `A seção ${nome} foi salva, mas o bloco que a pediu não está mais na montagem: ` +
+          "escolha-a na lista do bloco Seção desenhada.")
+      } else {
+        await useFormulas.getState().executar(volta.montagem, [{ acao: "opcao", no: volta.no, chave: "desenho", texto: nome }])
+        avisar("ok", `A seção ${nome}, que você acabou de desenhar, já está no bloco.`)
+      }
+      voltarParaMontagem()
+    },
+    ...tratarErro,
+  })
+
   const aplicar = useMutation({
     mutationFn: ({ id, valores }: { id: string; valores: Record<string, number> }) => esbocoDoModelo(id, valores),
     onSuccess: (r, { id }) => {
@@ -257,6 +287,17 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
             )}
           </div>
           <aside className="min-h-0 overflow-y-auto border-l border-line bg-panel" aria-label="Modelo e resumo">
+            {volta && (
+              <div className="m-2 rounded-md border border-accent/40 bg-accent-soft p-2 text-[12px]" data-testid="aviso-de-volta">
+                <p>
+                  Você veio do <b>Montador ({volta.rotulo})</b>. Desenhe a seção, dê um nome e clique em <b>Salvar e voltar</b> (no
+                  quadro Usar esta seção): ela volta já escolhida no bloco que a pediu.
+                </p>
+                <Botao className="mt-1.5" onClick={voltarParaMontagem} title={`Volta ao Montador (${volta.rotulo}) sem trazer seção nenhuma.`}>
+                  Voltar sem seção
+                </Botao>
+              </div>
+            )}
             <Secao titulo="Modelo pronto">
               <select
                 aria-label="Modelo de seção"
@@ -361,6 +402,14 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
                   data-testid="salvar-no-catalogo">
                   Salvar no catálogo
                 </Botao>
+                {volta && (
+                  <Botao className="mt-1.5 w-full justify-center"
+                    disabled={salvarEVoltar.isPending || resultado.pedacos !== 1}
+                    onClick={() => salvarEVoltar.mutate(nomeNoCatalogo.trim() || resultado.nome_automatico || "Seção")}
+                    data-testid="salvar-e-voltar">
+                    Salvar e voltar
+                  </Botao>
+                )}
                 {resultado.pedacos !== 1 && <p className="mt-1 text-[11px] text-warn">Só uma peça inteira vai para o catálogo: junte as partes com Unir.</p>}
               </Secao>
             )}

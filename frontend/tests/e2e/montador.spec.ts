@@ -467,3 +467,25 @@ test("edita valor e posição, salva, recarrega e reabre igual", async ({ page }
   await expect(page.getByTestId("valor-M_x")).toHaveValue("1")
   await expect.poll(posicao).toBe(movido)
 })
+
+test("desenha uma seção nova pelo bloco e ela volta escolhida no bloco", async ({ page }) => {
+  await abrirMontagem(page)
+  await page.getByRole("button", { name: "Limpar a prancheta" }).click()
+  await expect(page.getByTestId("situacao")).toContainText("Prancheta vazia")
+  await page.getByRole("textbox", { name: "Buscar na biblioteca" }).fill("desenhada")
+  await page.getByTestId("biblioteca-desenhada").click()
+  await page.getByTestId("bloco-n1").locator("div.truncate").first().click()
+  await page.getByTestId("desenhar-secao-n1").click()
+
+  await expect(page.getByTestId("aviso-de-volta")).toContainText("Salvar e voltar")
+  await page.getByTestId("modelo-de-secao").selectOption("i")
+  await page.getByTestId("aplicar-modelo").click()
+  await expect(page.getByTestId("cartoes-da-secao")).toContainText("58,08")
+  const nome = `I do bloco ${Date.now()}`
+  await page.getByTestId("nome-no-catalogo").fill(nome)
+  await page.getByTestId("salvar-e-voltar").click()
+
+  await expect(page.getByText(`A seção ${nome}, que você acabou de desenhar, já está no bloco.`)).toBeVisible()
+  await expect(page.getByTestId("opcao-n1-desenho")).toHaveValue(nome)
+  await expect(page.getByTestId("aviso-de-volta")).toHaveCount(0)
+})

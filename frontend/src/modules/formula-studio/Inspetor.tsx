@@ -1,9 +1,13 @@
 /** O inspetor do Montador: a resposta, a letra pedida, as unidades e o bloco selecionado. */
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Crosshair } from "lucide-react"
 
 import { Botao, cx, Linha, Secao, Vazio } from "@/components/ui"
+import { criarDocumento } from "@/services/api"
 import { useCatalogo } from "@/services/consultas"
 import { useFormulas } from "@/stores/formulas"
+import { useMensagens } from "@/stores/mensagens"
+import { useEstacao } from "@/stores/workspace"
 import type { Acao, EstadoDaMontagem, Resultado } from "@/types/montador"
 
 import { CampoDeValor } from "./CampoDeValor"
@@ -196,6 +200,35 @@ function ValoresDaMontagem({
   )
 }
 
+/** A opção do bloco Seção desenhada com o nome da seção salva (``OPCAO_DO_DESENHO`` do original). */
+const OPCAO_DO_DESENHO = "desenho"
+
+/** ``Desenhar uma seção nova``: abre uma seção no projeto que volta para este bloco ao salvar. */
+function DesenharSecaoNova({ noId }: { noId: string }) {
+  const { aba } = useDocumentoAtivo()
+  const { abrirAba, definirVolta } = useEstacao()
+  const avisar = useMensagens((s) => s.avisar)
+  const consultas = useQueryClient()
+  const criar = useMutation({
+    mutationFn: (projetoId: string) => criarDocumento(projetoId, "section", "Seção"),
+    onSuccess: (doc) => {
+      if (!aba) return
+      definirVolta({ secao: doc.id, montagem: aba.documentoId, no: noId, rotulo: aba.nome })
+      abrirAba({ documentoId: doc.id, tipo: "section", nome: doc.nome, projetoId: doc.projeto_id })
+      void consultas.invalidateQueries({ queryKey: ["projeto", doc.projeto_id] })
+    },
+    onError: (erro) => avisar("erro", erro.message),
+  })
+  if (!aba) return null
+  return (
+    <Botao className="mt-1 w-full justify-center" disabled={criar.isPending} data-testid={`desenhar-secao-${noId}`}
+      title="Abre o Desenhar seção; ao salvar, a seção volta já escolhida neste bloco."
+      onClick={() => criar.mutate(aba.projetoId)}>
+      Desenhar uma seção nova
+    </Botao>
+  )
+}
+
 function InspetorDoBloco({
   estado,
   resultado,
@@ -266,6 +299,7 @@ function InspetorDoBloco({
                     <option key={e}>{e}</option>
                   ))}
                 </select>
+                {o.chave === OPCAO_DO_DESENHO && <DesenharSecaoNova noId={noId} />}
               </label>
             )
           })}

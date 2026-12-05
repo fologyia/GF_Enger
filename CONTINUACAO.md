@@ -285,6 +285,11 @@ commit e push. Prepare os contratos de conjuntos em paralelo aos trabalhos de ba
 7. **Integração (E7).**
    - Referências dinâmicas entre documentos: seção → Montador (`montador_secoes.desenhada`) e
      desenho ↔ Montador.
+   - Já feito: seção → Montador como no original (`volta_da_secao`). O bloco Seção desenhada tem
+     "Desenhar uma seção nova"; a seção aberta assim mostra o aviso de volta, "Salvar e voltar"
+     (grava no catálogo e escolhe a seção no bloco) e "Voltar sem seção". Estado em
+     `stores/workspace.ts` (`volta`). Atenção ao defeito 2: o `lru_cache` de `mt.montar` não vê
+     uma seção regravada com o mesmo nome.
    - Identifique cada referência por origem, tipo, dimensão, unidade, revisão e dependências.
      Dê a opção de vínculo dinâmico, valor fixado na revisão ou cópia independente. Ao mudar a
      fonte, recalcule ou marque os dependentes como desatualizados conforme a política do
