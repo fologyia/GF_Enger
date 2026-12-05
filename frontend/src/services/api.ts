@@ -263,3 +263,9 @@ export const abrirDxfNaSecao = (arquivo: File, camadas: string[], origem: boolea
     },
     "O DXF não abriu.",
   )
+
+export type TensoesDaSecao = components["schemas"]["TensoesDaSecao"]
+export type EsforcosDaSecao = components["schemas"]["Esforcos"]
+
+export const tensoesDaSecao = (esboco: Record<string, unknown>, esforcos: EsforcosDaSecao, signal?: AbortSignal) =>
+  dados(api.POST("/api/v1/sections/stresses", { body: { esboco, esforcos }, signal }), "Não foi possível calcular as tensões.")

@@ -105,3 +105,40 @@ class SecaoAvaliada(BaseModel):
     pedacos: int | None
     nome_automatico: str | None = None
     motor: Motor
+
+
+class Esforcos(BaseModel):
+    """Os campos de ``_esforcos_da_secao``: kN, kN·m e MPa, tração positiva."""
+
+    n: FiniteFloat = 0.0
+    mx: FiniteFloat = 10.0
+    my: FiniteFloat = 0.0
+    t: FiniteFloat = 0.0
+    vx: FiniteFloat = 0.0
+    vy: FiniteFloat = 0.0
+    pelo: Literal["Centro de cisalhamento", "Centro de gravidade"] = "Centro de cisalhamento"
+    fy: FiniteFloat = Field(default=250.0, ge=1.0)
+    fs: FiniteFloat = Field(default=1.5, ge=1.0)
+
+
+class PedidoDeTensoes(BaseModel):
+    esboco: dict[str, Any]
+    esforcos: Esforcos = Field(default_factory=Esforcos)
+
+
+class Figura(BaseModel):
+    png: str
+    legenda: str
+
+
+class TensoesDaSecao(BaseModel):
+    esforcos: dict[str, Any]
+    figuras: dict[str, Figura]
+    cartoes: list[Cartao]
+    avisos: list[str]
+    verificacoes: list[dict[str, Any]]
+    avisos_da_norma: list[str]
+    juncoes: list[dict[str, str]]
+    pontos: list[dict[str, Any]]
+    critico: dict[str, float] | None
+    motor: Motor

@@ -646,6 +646,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sections/stresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tensoes
+         * @description Tensões na seção para os esforços dados (``_tensoes``): mapas, verificações, junções e pontos.
+         */
+        post: operations["tensoes_api_v1_sections_stresses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1006,6 +1026,58 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /**
+         * Esforcos
+         * @description Os campos de ``_esforcos_da_secao``: kN, kN·m e MPa, tração positiva.
+         */
+        Esforcos: {
+            /**
+             * N
+             * @default 0
+             */
+            n: number;
+            /**
+             * Mx
+             * @default 10
+             */
+            mx: number;
+            /**
+             * My
+             * @default 0
+             */
+            my: number;
+            /**
+             * T
+             * @default 0
+             */
+            t: number;
+            /**
+             * Vx
+             * @default 0
+             */
+            vx: number;
+            /**
+             * Vy
+             * @default 0
+             */
+            vy: number;
+            /**
+             * Pelo
+             * @default Centro de cisalhamento
+             * @enum {string}
+             */
+            pelo: "Centro de cisalhamento" | "Centro de gravidade";
+            /**
+             * Fy
+             * @default 250
+             */
+            fy: number;
+            /**
+             * Fs
+             * @default 1.5
+             */
+            fs: number;
+        };
         /** Exploracao */
         Exploracao: {
             /**
@@ -1037,6 +1109,13 @@ export interface components {
             ate: number;
             /** Passo */
             passo: number;
+        };
+        /** Figura */
+        Figura: {
+            /** Png */
+            png: string;
+            /** Legenda */
+            legenda: string;
         };
         /** FonteDeCatalogo */
         FonteDeCatalogo: {
@@ -1574,6 +1653,14 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** PedidoDeTensoes */
+        PedidoDeTensoes: {
+            /** Esboco */
+            esboco: {
+                [key: string]: unknown;
+            };
+            esforcos?: components["schemas"]["Esforcos"];
+        };
         /** PesoNaResposta */
         PesoNaResposta: {
             /** Letra */
@@ -1832,6 +1919,40 @@ export interface components {
                 number,
                 number
             ][];
+        };
+        /** TensoesDaSecao */
+        TensoesDaSecao: {
+            /** Esforcos */
+            esforcos: {
+                [key: string]: unknown;
+            };
+            /** Figuras */
+            figuras: {
+                [key: string]: components["schemas"]["Figura"];
+            };
+            /** Cartoes */
+            cartoes: components["schemas"]["Cartao"][];
+            /** Avisos */
+            avisos: string[];
+            /** Verificacoes */
+            verificacoes: {
+                [key: string]: unknown;
+            }[];
+            /** Avisos Da Norma */
+            avisos_da_norma: string[];
+            /** Juncoes */
+            juncoes: {
+                [key: string]: string;
+            }[];
+            /** Pontos */
+            pontos: {
+                [key: string]: unknown;
+            }[];
+            /** Critico */
+            critico: {
+                [key: string]: number;
+            } | null;
+            motor: components["schemas"]["Motor"];
         };
         /** TrechoDeEixo */
         TrechoDeEixo: {
@@ -3118,6 +3239,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SecaoAvaliada"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tensoes_api_v1_sections_stresses_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeTensoes"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TensoesDaSecao"];
                 };
             };
             /** @description Validation Error */

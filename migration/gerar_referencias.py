@@ -1009,6 +1009,83 @@ def _referencias_das_entradas_de_secao(commit: str) -> None:
     print(f"Referências das entradas de seção: {destino}")
 
 
+def _referencias_das_tensoes_de_secao(commit: str) -> None:
+    """``_tensoes`` (com ``_juncoes`` e ``_nos_pontos_de_analise``) da tela de seção."""
+    import base64
+    import hashlib
+    from dataclasses import asdict
+
+    from components import desenhar_secao_ui as tela
+    from core import esboco as eb
+    from core import secao_desenhada as sd
+
+    original = tela.st
+    gravador = Gravador()
+    gravador.columns = lambda n, **_: [_Contexto() for _ in range(n if isinstance(n, int) else len(n))]
+    escolha = {"mapa": "σ normal"}
+    gravador.segmented_control = lambda *_a, **_k: escolha["mapa"]
+    gravador.button = lambda *_a, **_k: False
+    import types as _tipos
+    gravador.column_config = _tipos.SimpleNamespace(NumberColumn=lambda **_k: None)
+    tela.st = gravador
+    registros: dict[str, Any] = {}
+    salvos = {n: getattr(tela, n) for n in ("_cartao", "mostrar_figura", "tabela_de_verificacoes", "_esforcos_da_secao")}
+    tela._cartao = lambda _c, r, v, u, a: registros["cartoes"].append({"rotulo": r, "valor": v, "unidade": u, "ajuda": a})
+    tela.mostrar_figura = lambda figura, *_a, **_k: registros["figuras"].append(
+        {"sha256": hashlib.sha256(figura.png).hexdigest(), "legenda": figura.legenda})
+    tela.tabela_de_verificacoes = lambda resultado, *_a, **_k: registros.__setitem__(
+        "verificacoes", [asdict(v) for v in resultado.verificacoes])
+    cenarios = [
+        ("i", {"n": 0.0, "mx": 10.0, "my": 0.0, "t": 0.0, "vx": 0.0, "vy": 0.0}),
+        ("i", {"n": -200.0, "mx": 30.0, "my": 5.0, "t": 0.5, "vx": 20.0, "vy": 80.0}),
+        ("i", {"n": 0.0, "mx": 0.0, "my": 0.0, "t": 0.0, "vx": 0.0, "vy": 60.0, "pelo": tela._PELO_CG}),
+        ("u", {"n": 50.0, "mx": 8.0, "my": 2.0, "t": 0.2, "vx": 10.0, "vy": 40.0, "pelo": tela._PELO_CG}),
+        ("tubo_circ", {"n": 0.0, "mx": 5.0, "my": 0.0, "t": 3.0, "vx": 0.0, "vy": 30.0}),
+    ]
+    casos = []
+    try:
+        tela._iniciar()
+        for modelo_id, esforcos in cenarios:
+            if modelo_id not in sd.MODELOS_POR_ID:
+                continue
+            modelo = sd.MODELOS_POR_ID[modelo_id]
+            estado = gravador.session_state
+            estado[tela.MODELO] = modelo.nome
+            tela._aplicar_modelo()
+            esboco = dict(estado[tela.ESBOCO])
+            # Um ponto de análise num canto do contorno, como o usuário marcaria no esboço.
+            canto = next(k for k in esboco["pontos"] if k != "O")
+            esboco["analises"] = [{"nome": "K1", "ponto": canto}]
+            estado[tela.ESBOCO] = esboco
+            e = {"pelo": tela._PELO_CC, "fy": 250.0, "fs": 1.5, **esforcos}
+            tela._esforcos_da_secao = lambda e=e: e
+            analise = tela._analisar(tela._impressao(tela._partes_ativas()))
+            por_mapa = {}
+            for rotulo in tela._MAPAS:
+                escolha["mapa"] = rotulo
+                registros.update(cartoes=[], figuras=[], verificacoes=[])
+                gravador.tirar()
+                tela._tensoes(analise, tela._impressao(tela._partes_ativas()))
+                chamadas = gravador.tirar()
+                por_mapa[rotulo] = registros["figuras"][0]
+            tabelas = [c["args"][0] for c in chamadas if c["tipo"] == "dataframe"]
+            casos.append({
+                "modelo": modelo_id, "esboco": _json(esboco), "esforcos": e,
+                "cartoes": registros["cartoes"], "figuras": por_mapa,
+                "verificacoes": _json(registros["verificacoes"]),
+                "avisos": [c["args"][0] for c in chamadas if c["tipo"] == "warning"],
+                "tabelas": _json(tabelas),
+            })
+    finally:
+        tela.st = original
+        for nome, valor in salvos.items():
+            setattr(tela, nome, valor)
+    destino = DESTINO.parent / "secoes_tensoes.json"
+    destino.write_text(json.dumps({"commit": commit, "casos": casos}, ensure_ascii=False, indent=1) + "\n",
+                       encoding="utf-8")
+    print(f"Referências das tensões da seção: {destino} ({len(casos)} casos)")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -1025,6 +1102,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--analise-desenho", action="store_true", help="só as marcas da Análise sobre desenho")
     parser.add_argument("--secoes", action="store_true", help="só os modelos de Desenhar seção")
     parser.add_argument("--secoes-tela", action="store_true", help="só as funções da tela de seção")
+    parser.add_argument("--secoes-tensoes", action="store_true", help="só as tensões da seção")
     parser.add_argument("--secoes-entradas", action="store_true", help="só catálogo, DXF e salvar da seção")
     args = parser.parse_args(argv)
     origem = args.origem.resolve()
@@ -1085,6 +1163,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.secoes_tela:
         _referencias_da_tela_de_secoes(commit)
+        return 0
+    if args.secoes_tensoes:
+        _referencias_das_tensoes_de_secao(commit)
         return 0
     if args.secoes_entradas:
         _referencias_das_entradas_de_secao(commit)

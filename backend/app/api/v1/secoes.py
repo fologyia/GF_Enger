@@ -127,3 +127,15 @@ async def avaliar(pedido: s.PedidoDeSecao) -> dict[str, Any]:
     """Partes, problemas e propriedades do esboço, com o motor que gerou cada valor."""
     resultado: dict[str, Any] = await run_in_threadpool(_com_trava, secoes.avaliar, pedido.esboco)
     return {**resultado, "motor": nucleo.procedencia()}
+
+
+@router.post("/stresses", response_model=s.TensoesDaSecao)
+async def tensoes(pedido: s.PedidoDeTensoes) -> dict[str, Any]:
+    """Tensões na seção para os esforços dados (``_tensoes``): mapas, verificações, junções e pontos."""
+    try:
+        resultado: dict[str, Any] = await run_in_threadpool(
+            _com_trava, secoes.tensoes, pedido.esboco, pedido.esforcos.model_dump()
+        )
+    except sd.ErroDeSecao as erro:
+        raise HTTPException(422, str(erro)) from erro
+    return {**resultado, "motor": nucleo.procedencia()}

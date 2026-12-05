@@ -1664,6 +1664,48 @@
           }
         }
       }
+    },
+    "/api/v1/sections/stresses": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Tensoes",
+        "description": "Tensões na seção para os esforços dados (``_tensoes``): mapas, verificações, junções e pontos.",
+        "operationId": "tensoes_api_v1_sections_stresses_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeTensoes"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TensoesDaSecao"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2667,6 +2709,64 @@
         ],
         "title": "EsbocoDoModelo"
       },
+      "Esforcos": {
+        "properties": {
+          "n": {
+            "type": "number",
+            "title": "N",
+            "default": 0.0
+          },
+          "mx": {
+            "type": "number",
+            "title": "Mx",
+            "default": 10.0
+          },
+          "my": {
+            "type": "number",
+            "title": "My",
+            "default": 0.0
+          },
+          "t": {
+            "type": "number",
+            "title": "T",
+            "default": 0.0
+          },
+          "vx": {
+            "type": "number",
+            "title": "Vx",
+            "default": 0.0
+          },
+          "vy": {
+            "type": "number",
+            "title": "Vy",
+            "default": 0.0
+          },
+          "pelo": {
+            "type": "string",
+            "enum": [
+              "Centro de cisalhamento",
+              "Centro de gravidade"
+            ],
+            "title": "Pelo",
+            "default": "Centro de cisalhamento"
+          },
+          "fy": {
+            "type": "number",
+            "minimum": 1.0,
+            "title": "Fy",
+            "default": 250.0
+          },
+          "fs": {
+            "type": "number",
+            "minimum": 1.0,
+            "title": "Fs",
+            "default": 1.5
+          }
+        },
+        "type": "object",
+        "title": "Esforcos",
+        "description": "Os campos de ``_esforcos_da_secao``: kN, kN·m e MPa, tração positiva."
+      },
       "Exploracao": {
         "properties": {
           "alvo": {
@@ -2751,6 +2851,24 @@
           "passo"
         ],
         "title": "FaixaNaTela"
+      },
+      "Figura": {
+        "properties": {
+          "png": {
+            "type": "string",
+            "title": "Png"
+          },
+          "legenda": {
+            "type": "string",
+            "title": "Legenda"
+          }
+        },
+        "type": "object",
+        "required": [
+          "png",
+          "legenda"
+        ],
+        "title": "Figura"
       },
       "FonteDeCatalogo": {
         "properties": {
@@ -4063,6 +4181,23 @@
         ],
         "title": "PedidoDeSecao"
       },
+      "PedidoDeTensoes": {
+        "properties": {
+          "esboco": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Esboco"
+          },
+          "esforcos": {
+            "$ref": "#/components/schemas/Esforcos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "esboco"
+        ],
+        "title": "PedidoDeTensoes"
+      },
       "PesoNaResposta": {
         "properties": {
           "letra": {
@@ -4804,6 +4939,100 @@
           "pontos"
         ],
         "title": "SerieDeExploracao"
+      },
+      "TensoesDaSecao": {
+        "properties": {
+          "esforcos": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Esforcos"
+          },
+          "figuras": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Figura"
+            },
+            "type": "object",
+            "title": "Figuras"
+          },
+          "cartoes": {
+            "items": {
+              "$ref": "#/components/schemas/Cartao"
+            },
+            "type": "array",
+            "title": "Cartoes"
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos"
+          },
+          "verificacoes": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Verificacoes"
+          },
+          "avisos_da_norma": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos Da Norma"
+          },
+          "juncoes": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Juncoes"
+          },
+          "pontos": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Pontos"
+          },
+          "critico": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Critico"
+          },
+          "motor": {
+            "$ref": "#/components/schemas/Motor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "esforcos",
+          "figuras",
+          "cartoes",
+          "avisos",
+          "verificacoes",
+          "avisos_da_norma",
+          "juncoes",
+          "pontos",
+          "critico",
+          "motor"
+        ],
+        "title": "TensoesDaSecao"
       },
       "TrechoDeEixo": {
         "properties": {

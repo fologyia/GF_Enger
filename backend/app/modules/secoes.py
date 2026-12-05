@@ -375,3 +375,178 @@ def nome_automatico(esboco: Mapping[str, Any]) -> str | None:
     analise = analisar(impressao(partes))
     p = analise.prop
     return f"{sd.reconhecer(analise.partes).nome} {p.altura:g}×{p.largura:g}"
+
+
+# ---------------------------------------------------------------------------
+# Tensões na seção, junções e pontos de análise (DS-004)
+# ---------------------------------------------------------------------------
+
+MAPAS = {"σ normal": "sigma", "τ cisalhamento": "tau", "von Mises": "mises"}
+PELO_CC = "Centro de cisalhamento"
+PELO_CG = "Centro de gravidade"
+#: Os valores iniciais dos campos de ``_esforcos_da_secao`` (linha 541).
+ESFORCOS_PADRAO: dict[str, Any] = {
+    "n": 0.0, "mx": 10.0, "my": 0.0, "t": 0.0, "vx": 0.0, "vy": 0.0,
+    "pelo": PELO_CC, "fy": 250.0, "fs": 1.5,
+}
+
+
+@lru_cache(maxsize=32)
+def campos_de_cortante(impressao_: str) -> sd.CamposDeCortante:
+    """``_campos_de_cortante`` (linha 355)."""
+    return sd.campos_de_cortante(analisar(impressao_))
+
+
+def geometria_das_partes(analise: sd.Analise) -> Any:
+    """``_geometria_das_partes`` (linha 608)."""
+    from core import geometria_da_secao as gs
+
+    cheios = tuple(tuple(p.cantos) for p in analise.partes if p.forma != sd.CIRC and not p.furo)
+    vazados = tuple(tuple(p.cantos) for p in analise.partes if p.forma != sd.CIRC and p.furo)
+    circulos = tuple((p.x, p.y, p.b / 2.0, p.furo) for p in analise.partes if p.forma == sd.CIRC)
+    return gs.Geometria(cheios, vazados, circulos=circulos)
+
+
+def juncoes(analise: sd.Analise, vx: float, vy: float) -> list[dict[str, str]]:
+    """``_juncoes`` (linha 615): q nas junções (alma e mesa), o que a solda precisa levar."""
+    from core import geometria_da_secao as gs
+
+    geometria = geometria_das_partes(analise)
+    linhas = []
+    for cortante, eixo, geo in ((vy, "y", geometria), (vx, "x", geometria.deitada())):
+        if not cortante:
+            continue
+        try:
+            faixas = gs.faixas_da_secao(geo)
+        except ValueError:
+            continue
+        for i in gs.niveis_de_juncao(faixas.y, faixas.b):
+            q = abs(cortante) * 1e3 * abs(float(faixas.q[i])) / faixas.inercia  # N/mm = kN/m
+            posicao = float(faixas.y[i]) + faixas.y_centro
+            linhas.append(
+                {
+                    "Junção": f"{eixo} = {numero(posicao)} mm",
+                    "Largura (mm)": numero(float(faixas.b[i])),
+                    "q (kN/m)": numero(q),
+                }
+            )
+    return linhas
+
+
+def posicoes_dos_pontos_de_analise(esboco: Any) -> list[tuple[str, float, float]]:
+    """``posicoes_dos_pontos_de_analise`` (linha 742): nome, x e y de cada ponto K do esboço."""
+    try:
+        lido = eb.esboco_de_dicionario(esboco or {})
+        sistema = eb.Sistema(lido)
+    except (eb.ErroDeEsboco, ValueError):
+        return []
+    q = sistema.q0[None, :]
+    saida = []
+    for a in lido.analises:
+        x, y = eb.posicao_da_analise(sistema, a, q)
+        saida.append((a.nome, float(x[0]), float(y[0])))
+    return saida
+
+
+def nos_pontos_de_analise(
+    esboco: Any, analise: sd.Analise, mapa: sd.MapaDeTensoes
+) -> list[dict[str, Any]]:
+    """``_nos_pontos_de_analise`` (linha 757): σ, τ e von Mises em cada ponto de análise."""
+    pontos = posicoes_dos_pontos_de_analise(esboco)
+    if not pontos or not len(mapa.no_x):
+        return []
+    linhas = []
+    for nome, x, y in pontos:
+        p = sd.tensao_no_ponto(analise, mapa, x, y)
+        linhas.append(
+            {
+                "Ponto": nome,
+                "x (mm)": x,
+                "y (mm)": y,
+                "σ (MPa)": p.sigma,
+                "τ (MPa)": p.tau,
+                "von Mises (MPa)": p.mises,
+            }
+        )
+    return linhas
+
+
+def tensoes(esboco: Mapping[str, Any], esforcos: Mapping[str, Any]) -> dict[str, Any]:
+    """``_tensoes`` (linha 648): o mapa, os cartões, as verificações, as junções e os pontos.
+
+    As figuras são as do original (``core.desenho_estatica.figura_de_tensoes``), uma por mapa.
+    """
+    import base64
+    from dataclasses import asdict
+
+    from core.desenho_estatica import figura_de_tensoes
+
+    e = {**ESFORCOS_PADRAO, **esforcos}
+    partes = derivar_partes(esboco)[0]
+    if not partes:
+        raise sd.ErroDeSecao("Feche um contorno no esboço para calcular as tensões.")
+    impressao_ = impressao(partes)
+    analise = analisar(impressao_)
+    vx, vy = float(e["vx"]), float(e["vy"])
+    avisos: list[str] = []
+    campos = None
+    if vx or vy:
+        try:
+            campos = campos_de_cortante(impressao_)
+        except sd.ErroDeSecao as erro:
+            avisos.append(str(erro))
+            vx = vy = 0.0
+    mapa = sd.tensoes(
+        analise, float(e["n"]), float(e["mx"]), float(e["my"]), float(e["t"]), vx, vy,
+        campos=campos, pelo_centro_de_gravidade=e["pelo"] == PELO_CG,
+    )
+    figuras = {}
+    for rotulo, campo in MAPAS.items():
+        figura = figura_de_tensoes(analise, mapa, campo)
+        figuras[rotulo] = {
+            "png": "data:image/png;base64," + base64.b64encode(figura.png).decode("ascii"),
+            "legenda": figura.legenda,
+        }
+    fs_real = float(e["fy"]) / mapa.mises if mapa.mises > 0 else float("inf")
+    cartoes = [
+        ("Maior tração", numero(mapa.sigma_max), "MPa", "Maior σ da seção."),
+        ("Maior compressão", numero(mapa.sigma_min), "MPa", "Menor σ da seção."),
+        ("τ máximo", numero(mapa.tau_max), "MPa", "Cortante e torção somados como vetores, ponto a ponto."),
+        ("τ só do cortante", numero(mapa.tau_cortante), "MPa", "Sem a torção."),
+        ("τ de torção", numero(mapa.tau_torcao), "MPa", "T dividido por Wt."),
+        ("von Mises", numero(mapa.mises), "MPa", "Maior valor de √(σ² + 3τ²) na seção."),
+        ("f_y ÷ von Mises", numero(fs_real, 2), "", "Só a tensão, sem flambagem."),
+    ]
+    if mapa.torcao_extra:
+        avisos.append(
+            f"Pelo centro de gravidade, o cortante soma {numero(mapa.torcao_extra, 2)} kN·m de "
+            "torção. A conta é de torção livre: com o empenamento impedido o valor real é outro. "
+            "Se puder, leve a carga ao centro de cisalhamento."
+        )
+    if mapa.erro_cortante > 0.03:
+        avisos.append(
+            f"A integral das tensões ficou {mapa.erro_cortante * 100:.1f} % longe do cortante: a "
+            "parede está fina demais para a malha, e o τ desta seção é uma estimativa."
+        )
+    linhas, avisos_da_norma = sr.verificacoes_de_tensao(
+        analise, mapa, float(e["fy"]), float(e["fs"]), vx, vy
+    )
+    return {
+        "esforcos": e,
+        "figuras": figuras,
+        "cartoes": [
+            {"rotulo": r, "valor": v, "unidade": u, "ajuda": a, "motor": MOTOR_MALHA}
+            for r, v, u, a in cartoes
+        ],
+        "avisos": avisos,
+        "verificacoes": [asdict(v) for v in linhas],
+        "avisos_da_norma": list(avisos_da_norma),
+        "juncoes": juncoes(analise, vx, vy) if (vx or vy) else [],
+        "pontos": nos_pontos_de_analise(esboco, analise, mapa),
+        "critico": {
+            "x": float(mapa.ponto_mises[0]),
+            "y": float(mapa.ponto_mises[1]),
+            "sigma": float(mapa.sigma_no_ponto),
+            "tau": float(mapa.tau_no_ponto),
+        } if mapa.mises > 0 else None,
+    }

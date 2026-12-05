@@ -62,3 +62,27 @@ test("abre um DXF, salva no catálogo, reabre e encosta um perfil", async ({ pag
   await page.getByTestId("por-perfil").click()
   await expect(page.getByText("Barra 100×16 entrou encostado")).toBeVisible()
 })
+
+test("calcula as tensões da seção com os mapas e as junções", async ({ page }) => {
+  await page.goto("/")
+  await page.getByTestId("nome-do-projeto").fill(`Seção tensões ${Date.now()}`)
+  await page.getByTestId("criar-projeto").click()
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByRole("button", { name: "Desenhar seção", exact: true }).click()
+  await page.getByTestId("nova-secao").click()
+  await page.getByTestId("modelo-de-secao").selectOption("i")
+  await page.getByTestId("aplicar-modelo").click()
+  await expect(page.getByTestId("cartoes-da-secao")).toContainText("58,08")
+
+  await page.getByRole("tab", { name: "Análise" }).click()
+  const cartoes = page.getByTestId("cartoes-de-tensao")
+  await expect(cartoes).toContainText("16,9") // Mx = 10 kN·m, como na tela original
+  await expect(page.getByTestId("mapa-de-tensoes")).toBeVisible()
+  const vy = page.getByTestId("esforco-vy")
+  await vy.fill("50")
+  await vy.press("Enter")
+  await expect(page.getByText("Cisalhamento nas junções (para a solda)")).toBeVisible()
+  await page.getByRole("tab", { name: "von Mises" }).click()
+  await expect(page.getByTestId("mapa-de-tensoes")).toHaveAttribute("alt", "Mapa de von Mises")
+  await expect(page.getByTestId("verificacoes-de-tensao")).toContainText("Tensão normal")
+})

@@ -1,0 +1,1741 @@
+{
+ "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+ "casos": [
+  {
+   "modelo": "i",
+   "esboco": {
+    "versao": 1,
+    "pontos": {
+     "O": [
+      0.0,
+      0.0
+     ],
+     "p1": [
+      -75.0,
+      138.0
+     ],
+     "p2": [
+      -4.000000000050008,
+      138.0
+     ],
+     "p3": [
+      4.000000000050008,
+      138.0
+     ],
+     "p4": [
+      75.0,
+      138.0
+     ],
+     "p5": [
+      75.0,
+      150.0
+     ],
+     "p6": [
+      -75.0,
+      150.0
+     ],
+     "p7": [
+      4.0,
+      -138.0
+     ],
+     "p8": [
+      -4.0,
+      -138.0
+     ],
+     "p9": [
+      -75.0,
+      -150.0
+     ],
+     "p10": [
+      75.0,
+      -150.0
+     ],
+     "p11": [
+      75.0,
+      -138.0
+     ],
+     "p12": [
+      -75.0,
+      -138.0
+     ]
+    },
+    "curvas": [
+     {
+      "id": "c1",
+      "tipo": "linha",
+      "pontos": [
+       "p1",
+       "p2"
+      ]
+     },
+     {
+      "id": "c2",
+      "tipo": "linha",
+      "pontos": [
+       "p3",
+       "p4"
+      ]
+     },
+     {
+      "id": "c3",
+      "tipo": "linha",
+      "pontos": [
+       "p4",
+       "p5"
+      ]
+     },
+     {
+      "id": "c4",
+      "tipo": "linha",
+      "pontos": [
+       "p5",
+       "p6"
+      ]
+     },
+     {
+      "id": "c5",
+      "tipo": "linha",
+      "pontos": [
+       "p6",
+       "p1"
+      ]
+     },
+     {
+      "id": "c6",
+      "tipo": "linha",
+      "pontos": [
+       "p7",
+       "p3"
+      ]
+     },
+     {
+      "id": "c7",
+      "tipo": "linha",
+      "pontos": [
+       "p2",
+       "p8"
+      ]
+     },
+     {
+      "id": "c8",
+      "tipo": "linha",
+      "pontos": [
+       "p9",
+       "p10"
+      ]
+     },
+     {
+      "id": "c9",
+      "tipo": "linha",
+      "pontos": [
+       "p10",
+       "p11"
+      ]
+     },
+     {
+      "id": "c10",
+      "tipo": "linha",
+      "pontos": [
+       "p11",
+       "p7"
+      ]
+     },
+     {
+      "id": "c11",
+      "tipo": "linha",
+      "pontos": [
+       "p8",
+       "p12"
+      ]
+     },
+     {
+      "id": "c12",
+      "tipo": "linha",
+      "pontos": [
+       "p12",
+       "p9"
+      ]
+     }
+    ],
+    "restricoes": [
+     {
+      "id": "r1",
+      "tipo": "horizontal",
+      "curvas": [
+       "c1"
+      ]
+     },
+     {
+      "id": "r2",
+      "tipo": "horizontal",
+      "curvas": [
+       "c2"
+      ]
+     },
+     {
+      "id": "r3",
+      "tipo": "vertical",
+      "curvas": [
+       "c3"
+      ]
+     },
+     {
+      "id": "r4",
+      "tipo": "horizontal",
+      "curvas": [
+       "c4"
+      ]
+     },
+     {
+      "id": "r5",
+      "tipo": "vertical",
+      "curvas": [
+       "c5"
+      ]
+     },
+     {
+      "id": "r6",
+      "tipo": "vertical",
+      "curvas": [
+       "c6"
+      ]
+     },
+     {
+      "id": "r7",
+      "tipo": "vertical",
+      "curvas": [
+       "c7"
+      ]
+     },
+     {
+      "id": "r8",
+      "tipo": "horizontal",
+      "curvas": [
+       "c8"
+      ]
+     },
+     {
+      "id": "r9",
+      "tipo": "vertical",
+      "curvas": [
+       "c9"
+      ]
+     },
+     {
+      "id": "r10",
+      "tipo": "horizontal",
+      "curvas": [
+       "c10"
+      ]
+     },
+     {
+      "id": "r11",
+      "tipo": "horizontal",
+      "curvas": [
+       "c11"
+      ]
+     },
+     {
+      "id": "r12",
+      "tipo": "vertical",
+      "curvas": [
+       "c12"
+      ]
+     }
+    ],
+    "cotas": [],
+    "variaveis": [],
+    "analises": [
+     {
+      "nome": "K1",
+      "ponto": "p1"
+     }
+    ]
+   },
+   "esforcos": {
+    "pelo": "Centro de cisalhamento",
+    "fy": 250.0,
+    "fs": 1.5,
+    "n": 0.0,
+    "mx": 10.0,
+    "my": 0.0,
+    "t": 0.0,
+    "vx": 0.0,
+    "vy": 0.0
+   },
+   "cartoes": [
+    {
+     "rotulo": "Maior tração",
+     "valor": "16,9",
+     "unidade": "MPa",
+     "ajuda": "Maior σ da seção."
+    },
+    {
+     "rotulo": "Maior compressão",
+     "valor": "-16,9",
+     "unidade": "MPa",
+     "ajuda": "Menor σ da seção."
+    },
+    {
+     "rotulo": "τ máximo",
+     "valor": "0,0",
+     "unidade": "MPa",
+     "ajuda": "Cortante e torção somados como vetores, ponto a ponto."
+    },
+    {
+     "rotulo": "τ só do cortante",
+     "valor": "0,0",
+     "unidade": "MPa",
+     "ajuda": "Sem a torção."
+    },
+    {
+     "rotulo": "τ de torção",
+     "valor": "0,0",
+     "unidade": "MPa",
+     "ajuda": "T dividido por Wt."
+    },
+    {
+     "rotulo": "von Mises",
+     "valor": "16,9",
+     "unidade": "MPa",
+     "ajuda": "Maior valor de √(σ² + 3τ²) na seção."
+    },
+    {
+     "rotulo": "f_y ÷ von Mises",
+     "valor": "14,78",
+     "unidade": "",
+     "ajuda": "Só a tensão, sem flambagem."
+    }
+   ],
+   "figuras": {
+    "σ normal": {
+     "sha256": "3286e8fa6ede4cafaca13f24a25bdf6f0dd1903c74edca653984ebee58eaff36",
+     "legenda": "Tensão normal: tração em vermelho, compressão em azul, linha neutra tracejada."
+    },
+    "τ cisalhamento": {
+     "sha256": "1560b5ca3d9aa1ddc153d66b9247c89924e4da17c96aeca4a19c336c4cc0de7e",
+     "legenda": "Cisalhamento de V e T somados: as setas mostram o caminho, a cruz o maior valor."
+    },
+    "von Mises": {
+     "sha256": "df8054a7b4a9a7cc452227b58700dda2721d001cbaef356ef204704ff0a48e2f",
+     "legenda": "Tensão combinada √(σ² + 3τ²) em cada ponto: a cruz marca o ponto crítico."
+    }
+   },
+   "verificacoes": [
+    {
+     "nome": "Tensão normal",
+     "solicitante": 16.90918496103536,
+     "resistente": 166.66666666666666,
+     "unidade": "MPa",
+     "referencia": "Tensão elástica",
+     "formula": "|σ| ≤ f_y/FS",
+     "status": "OK",
+     "aproveitamento": 0.10145510976621218,
+     "tipo": "resistencia",
+     "obrigatoria": true,
+     "equacoes": []
+    },
+    {
+     "nome": "Cisalhamento",
+     "solicitante": 0.0,
+     "resistente": 96.22504486493763,
+     "unidade": "MPa",
+     "referencia": "Critério de von Mises",
+     "formula": "τ ≤ f_y/(√3·FS)",
+     "status": "OK",
+     "aproveitamento": 0.0,
+     "tipo": "resistencia",
+     "obrigatoria": true,
+     "equacoes": []
+    },
+    {
+     "nome": "Tensão combinada",
+     "solicitante": 16.90918496103536,
+     "resistente": 166.66666666666666,
+     "unidade": "MPa",
+     "referencia": "Critério de von Mises",
+     "formula": "√(σ² + 3τ²) ≤ f_y/FS",
+     "status": "OK",
+     "aproveitamento": 0.10145510976621218,
+     "tipo": "resistencia",
+     "obrigatoria": true,
+     "equacoes": []
+    }
+   ],
+   "avisos": [],
+   "tabelas": [
+    [
+     {
+      "Ponto": "K1",
+      "x (mm)": -75.0,
+      "y (mm)": 138.0,
+      "σ (MPa)": -15.556450164152531,
+      "τ (MPa)": 0.0,
+      "von Mises (MPa)": 15.556450164152531
+     }
+    ]
+   ]
+  },
+  {
+   "modelo": "i",
+   "esboco": {
+    "versao": 1,
+    "pontos": {
+     "O": [
+      0.0,
+      0.0
+     ],
+     "p1": [
+      -75.0,
+      138.0
+     ],
+     "p2": [
+      -4.000000000050008,
+      138.0
+     ],
+     "p3": [
+      4.000000000050008,
+      138.0
+     ],
+     "p4": [
+      75.0,
+      138.0
+     ],
+     "p5": [
+      75.0,
+      150.0
+     ],
+     "p6": [
+      -75.0,
+      150.0
+     ],
+     "p7": [
+      4.0,
+      -138.0
+     ],
+     "p8": [
+      -4.0,
+      -138.0
+     ],
+     "p9": [
+      -75.0,
+      -150.0
+     ],
+     "p10": [
+      75.0,
+      -150.0
+     ],
+     "p11": [
+      75.0,
+      -138.0
+     ],
+     "p12": [
+      -75.0,
+      -138.0
+     ]
+    },
+    "curvas": [
+     {
+      "id": "c1",
+      "tipo": "linha",
+      "pontos": [
+       "p1",
+       "p2"
+      ]
+     },
+     {
+      "id": "c2",
+      "tipo": "linha",
+      "pontos": [
+       "p3",
+       "p4"
+      ]
+     },
+     {
+      "id": "c3",
+      "tipo": "linha",
+      "pontos": [
+       "p4",
+       "p5"
+      ]
+     },
+     {
+      "id": "c4",
+      "tipo": "linha",
+      "pontos": [
+       "p5",
+       "p6"
+      ]
+     },
+     {
+      "id": "c5",
+      "tipo": "linha",
+      "pontos": [
+       "p6",
+       "p1"
+      ]
+     },
+     {
+      "id": "c6",
+      "tipo": "linha",
+      "pontos": [
+       "p7",
+       "p3"
+      ]
+     },
+     {
+      "id": "c7",
+      "tipo": "linha",
+      "pontos": [
+       "p2",
+       "p8"
+      ]
+     },
+     {
+      "id": "c8",
+      "tipo": "linha",
+      "pontos": [
+       "p9",
+       "p10"
+      ]
+     },
+     {
+      "id": "c9",
+      "tipo": "linha",
+      "pontos": [
+       "p10",
+       "p11"
+      ]
+     },
+     {
+      "id": "c10",
+      "tipo": "linha",
+      "pontos": [
+       "p11",
+       "p7"
+      ]
+     },
+     {
+      "id": "c11",
+      "tipo": "linha",
+      "pontos": [
+       "p8",
+       "p12"
+      ]
+     },
+     {
+      "id": "c12",
+      "tipo": "linha",
+      "pontos": [
+       "p12",
+       "p9"
+      ]
+     }
+    ],
+    "restricoes": [
+     {
+      "id": "r1",
+      "tipo": "horizontal",
+      "curvas": [
+       "c1"
+      ]
+     },
+     {
+      "id": "r2",
+      "tipo": "horizontal",
+      "curvas": [
+       "c2"
+      ]
+     },
+     {
+      "id": "r3",
+      "tipo": "vertical",
+      "curvas": [
+       "c3"
+      ]
+     },
+     {
+      "id": "r4",
+      "tipo": "horizontal",
+      "curvas": [
+       "c4"
+      ]
+     },
+     {
+      "id": "r5",
+      "tipo": "vertical",
+      "curvas": [
+       "c5"
+      ]
+     },
+     {
+      "id": "r6",
+      "tipo": "vertical",
+      "curvas": [
+       "c6"
+      ]
+     },
+     {
+      "id": "r7",
+      "tipo": "vertical",
+      "curvas": [
+       "c7"
+      ]
+     },
+     {
+      "id": "r8",
+      "tipo": "horizontal",
+      "curvas": [
+       "c8"
+      ]
+     },
+     {
+      "id": "r9",
+      "tipo": "vertical",
+      "curvas": [
+       "c9"
+      ]
+     },
+     {
+      "id": "r10",
+      "tipo": "horizontal",
+      "curvas": [
+       "c10"
+      ]
+     },
+     {
+      "id": "r11",
+      "tipo": "horizontal",
+      "curvas": [
+       "c11"
+      ]
+     },
+     {
+      "id": "r12",
+      "tipo": "vertical",
+      "curvas": [
+       "c12"
+      ]
+     }
+    ],
+    "cotas": [],
+    "variaveis": [],
+    "analises": [
+     {
+      "nome": "K1",
+      "ponto": "p1"
+     }
+    ]
+   },
+   "esforcos": {
+    "pelo": "Centro de cisalhamento",
+    "fy": 250.0,
+    "fs": 1.5,
+    "n": -200.0,
+    "mx": 30.0,
+    "my": 5.0,
+    "t": 0.5,
+    "vx": 20.0,
+    "vy": 80.0
+   },
+   "cartoes": [
+    {
+     "rotulo": "Maior tração",
+     "valor": "71,8",
+     "unidade": "MPa",
+     "ajuda": "Maior σ da seção."
+    },
+    {
+     "rotulo": "Maior compressão",
+     "valor": "-140,6",
+     "unidade": "MPa",
+     "ajuda": "Menor σ da seção."
+    },
+    {
+     "rotulo": "τ máximo",
+     "valor": "55,9",
+     "unidade": "MPa",
+     "ajuda": "Cortante e torção somados como vetores, ponto a ponto."
+    },
+    {
+     "rotulo": "τ só do cortante",
+     "valor": "37,8",
+     "unidade": "MPa",
+     "ajuda": "Sem a torção."
+    },
+    {
+     "rotulo": "τ de torção",
+     "valor": "29,7",
+     "unidade": "MPa",
+     "ajuda": "T dividido por Wt."
+    },
+    {
+     "rotulo": "von Mises",
+     "valor": "144,6",
+     "unidade": "MPa",
+     "ajuda": "Maior valor de √(σ² + 3τ²) na seção."
+    },
+    {
+     "rotulo": "f_y ÷ von Mises",
+     "valor": "1,73",
+     "unidade": "",
+     "ajuda": "Só a tensão, sem flambagem."
+    }
+   ],
+   "figuras": {
+    "σ normal": {
+     "sha256": "f69c31de2befa88f6e86abf7e0fc288fb8a60c0108ffc76ec396faa915636deb",
+     "legenda": "Tensão normal: tração em vermelho, compressão em azul, linha neutra tracejada."
+    },
+    "τ cisalhamento": {
+     "sha256": "3d6c21fb475eeabb89f0f297c03dc41fa1e994e84cf31c3bda86722656d9bc2f",
+     "legenda": "Cisalhamento de V e T somados: as setas mostram o caminho, a cruz o maior valor."
+    },
+    "von Mises": {
+     "sha256": "04ba617c3d828d23c84c840a5d4d28830e9a04d904ade74fb85230ad26708708",
+     "legenda": "Tensão combinada √(σ² + 3τ²) em cada ponto: a cruz marca o ponto crítico."
+    }
+   },
+   "verificacoes": [
+    {
+     "nome": "Tensão normal",
+     "solicitante": 140.62161913045554,
+     "resistente": 166.66666666666666,
+     "unidade": "MPa",
+     "referencia": "Tensão elástica",
+     "formula": "|σ| ≤ f_y/FS",
+     "status": "OK",
+     "aproveitamento": 0.8437297147827333,
+     "tipo": "resistencia",
+     "obrigatoria": true,
+     "equacoes": []
+    },
+    {
+     "nome": "Cisalhamento",
+     "solicitante": 55.87776586306284,
+     "resistente": 96.22504486493763,
+     "unidade": "MPa",
+     "referencia": "Critério de von Mises",
+     "formula": "τ ≤ f_y/(√3·FS)",
+     "status": "OK",
+     "aproveitamento": 0.5806987769295758,
+     "tipo": "resistencia",
+     "obrigatoria": true,
+     "equacoes": []
+    },
+    {
+     "nome": "Tensão combinada",
+     "solicitante": 144.556148108152,
+     "resistente": 166.66666666666666,
+     "unidade": "MPa",
+     "referencia": "Critério de von Mises",
+     "formula": "√(σ² + 3τ²) ≤ f_y/FS",
+     "status": "OK",
+     "aproveitamento": 0.867336888648912,
+     "tipo": "resistencia",
+     "obrigatoria": true,
+     "equacoes": []
+    },
+    {
+     "nome": "Cortante na alma pela norma",
+     "solicitante": 80.0,
+     "resistente": 327.27272727272725,
+     "unidade": "kN",
+     "referencia": "NBR 8800, 5.4.3",
+     "formula": "V_Rd com λ = 34.5 e λ_p = 69.6",
+     "status": "OK",
+     "aproveitamento": 0.24444444444444446,
+     "tipo": "resistencia",
+     "obrigatoria": true,
+     "equacoes": []
+    },
+    {
+     "nome": "Cortante nas mesas pela norma",
+     "solicitante": 20.0,
+     "resistente": 490.9090909090909,
+     "unidade": "kN",
+     "referencia": "NBR 8800, 5.4.3",
+     "formula": "V_Rd com λ = 6.2 e λ_p = 34.1",
+     "status": "OK",
+     "aproveitamento": 0.040740740740740744,
+     "tipo": "resistencia",
+     "obrigatoria": true,
+     "equacoes": []
+    }
+   ],
+   "avisos": [],
+   "tabelas": [
+    [
+     {
+      "Junção": "y = 138,0 mm",
+      "Largura (mm)": "8,0",
+      "q (kN/m)": "233,8"
+     },
+     {
+      "Junção": "y = -138,0 mm",
+      "Largura (mm)": "8,0",
+      "q (kN/m)": "233,8"
+     },
+     {
+      "Junção": "x = 4,0 mm",
+      "Largura (mm)": "24,0",
+      "q (kN/m)": "199,1"
+     },
+     {
+      "Junção": "x = -4,0 mm",
+      "Largura (mm)": "24,0",
+      "q (kN/m)": "199,1"
+     }
+    ],
+    [
+     {
+      "Ponto": "K1",
+      "x (mm)": -75.0,
+      "y (mm)": 138.0,
+      "σ (MPa)": -136.56341473980706,
+      "τ (MPa)": 19.82984196450087,
+      "von Mises (MPa)": 140.8163134811013
+     }
+    ]
+   ]
+  },
+  {
+   "modelo": "i",
+   "esboco": {
+    "versao": 1,
+    "pontos": {
+     "O": [
+      0.0,
+      0.0
+     ],
+     "p1": [
+      -75.0,
+      138.0
+     ],
+     "p2": [
+      -4.000000000050008,
+      138.0
+     ],
+     "p3": [
+      4.000000000050008,
+      138.0
+     ],
+     "p4": [
+      75.0,
+      138.0
+     ],
+     "p5": [
+      75.0,
+      150.0
+     ],
+     "p6": [
+      -75.0,
+      150.0
+     ],
+     "p7": [
+      4.0,
+      -138.0
+     ],
+     "p8": [
+      -4.0,
+      -138.0
+     ],
+     "p9": [
+      -75.0,
+      -150.0
+     ],
+     "p10": [
+      75.0,
+      -150.0
+     ],
+     "p11": [
+      75.0,
+      -138.0
+     ],
+     "p12": [
+      -75.0,
+      -138.0
+     ]
+    },
+    "curvas": [
+     {
+      "id": "c1",
+      "tipo": "linha",
+      "pontos": [
+       "p1",
+       "p2"
+      ]
+     },
+     {
+      "id": "c2",
+      "tipo": "linha",
+      "pontos": [
+       "p3",
+       "p4"
+      ]
+     },
+     {
+      "id": "c3",
+      "tipo": "linha",
+      "pontos": [
+       "p4",
+       "p5"
+      ]
+     },
+     {
+      "id": "c4",
+      "tipo": "linha",
+      "pontos": [
+       "p5",
+       "p6"
+      ]
+     },
+     {
+      "id": "c5",
+      "tipo": "linha",
+      "pontos": [
+       "p6",
+       "p1"
+      ]
+     },
+     {
+      "id": "c6",
+      "tipo": "linha",
+      "pontos": [
+       "p7",
+       "p3"
+      ]
+     },
+     {
+      "id": "c7",
+      "tipo": "linha",
+      "pontos": [
+       "p2",
+       "p8"
+      ]
+     },
+     {
+      "id": "c8",
+      "tipo": "linha",
+      "pontos": [
+       "p9",
+       "p10"
+      ]
+     },
+     {
+      "id": "c9",
+      "tipo": "linha",
+      "pontos": [
+       "p10",
+       "p11"
+      ]
+     },
+     {
+      "id": "c10",
+      "tipo": "linha",
+      "pontos": [
+       "p11",
+       "p7"
+      ]
+     },
+     {
+      "id": "c11",
+      "tipo": "linha",
+      "pontos": [
+       "p8",
+       "p12"
+      ]
+     },
+     {
+      "id": "c12",
+      "tipo": "linha",
+      "pontos": [
+       "p12",
+       "p9"
+      ]
+     }
+    ],
+    "restricoes": [
+     {
+      "id": "r1",
+      "tipo": "horizontal",
+      "curvas": [
+       "c1"
+      ]
+     },
+     {
+      "id": "r2",
+      "tipo": "horizontal",
+      "curvas": [
+       "c2"
+      ]
+     },
+     {
+      "id": "r3",
+      "tipo": "vertical",
+      "curvas": [
+       "c3"
+      ]
+     },
+     {
+      "id": "r4",
+      "tipo": "horizontal",
+      "curvas": [
+       "c4"
+      ]
+     },
+     {
+      "id": "r5",
+      "tipo": "vertical",
+      "curvas": [
+       "c5"
+      ]
+     },
+     {
+      "id": "r6",
+      "tipo": "vertical",
+      "curvas": [
+       "c6"
+      ]
+     },
+     {
+      "id": "r7",
+      "tipo": "vertical",
+      "curvas": [
+       "c7"
+      ]
+     },
+     {
+      "id": "r8",
+      "tipo": "horizontal",
+      "curvas": [
+       "c8"
+      ]
+     },
+     {
+      "id": "r9",
+      "tipo": "vertical",
+      "curvas": [
+       "c9"
+      ]
+     },
+     {
+      "id": "r10",
+      "tipo": "horizontal",
+      "curvas": [
+       "c10"
+      ]
+     },
+     {
+      "id": "r11",
+      "tipo": "horizontal",
+      "curvas": [
+       "c11"
+      ]
+     },
+     {
+      "id": "r12",
+      "tipo": "vertical",
+      "curvas": [
+       "c12"
+      ]
+     }
+    ],
+    "cotas": [],
+    "variaveis": [],
+    "analises": [
+     {
+      "nome": "K1",
+      "ponto": "p1"
+     }
+    ]
+   },
+   "esforcos": {
+    "pelo": "Centro de gravidade",
+    "fy": 250.0,
+    "fs": 1.5,
+    "n": 0.0,
+    "mx": 0.0,
+    "my": 0.0,
+    "t": 0.0,
+    "vx": 0.0,
+    "vy": 60.0
+   },
+   "cartoes": [
+    {
+     "rotulo": "Maior tração",
+     "valor": "0,0",
+     "unidade": "MPa",
+     "ajuda": "Maior σ da seção."
+    },
+    {
+     "rotulo": "Maior compressão",
+     "valor": "0,0",
+     "unidade": "MPa",
+     "ajuda": "Menor σ da seção."
+    },
+    {
+     "rotulo": "τ máximo",
+     "valor": "28,3",
+     "unidade": "MPa",
+     "ajuda": "Cortante e torção somados como vetores, ponto a ponto."
+    },
+    {
+     "rotulo": "τ só do cortante",
+     "valor": "28,3",
+     "unidade": "MPa",
+     "ajuda": "Sem a torção."
+    },
+    {
+     "rotulo": "τ de torção",
+     "valor": "0,0",
+     "unidade": "MPa",
+     "ajuda": "T dividido por Wt."
+    },
+    {
+     "rotulo": "von Mises",
+     "valor": "49,1",
+     "unidade": "MPa",
+     "ajuda": "Maior valor de √(σ² + 3τ²) na seção."
+    },
+    {
+     "rotulo": "f_y ÷ von Mises",
+     "valor": "5,09",
+     "unidade": "",
+     "ajuda": "Só a tensão, sem flambagem."
+    }
+   ],
+   "figuras": {
+    "σ normal": {
+     "sha256": "d30e5e7af576716ab59cb409379b60b94db21f7cfa1e1600abf900ed10ce5910",
+     "legenda": "Tensão normal: tração em vermelho, compressão em azul, linha neutra tracejada."
+    },
+    "τ cisalhamento": {
+     "sha256": "6b1e804d1f36cc4a0435c6ea129c493aa3d6003af088ea9f99a059fb0bcd9d2f",
+     "legenda": "Cisalhamento de V e T somados: as setas mostram o caminho, a cruz o maior valor."
+    },
+    "von Mises": {
+     "sha256": "62be84302978d6c0fa1f36ea9074ff5f2ca532ea0e4e6a7265d026c9928d0958",
+     "legenda": "Tensão combinada √(σ² + 3τ²) em cada ponto: a cruz marca o ponto crítico."
+    }
+   },
+   "verificacoes": [
+    {
+     "nome": "Tensão normal",
+     "solicitante": 0.0,
+     "resistente": 166.66666666666666,
+     "unidade": "MPa",
+     "referencia": "Tensão elástica",
+     "formula": "|σ| ≤ f_y/FS",
+     "status": "OK",
+     "aproveitamento": 0.0,
+     "tipo": "resistencia",
+     "obrigatoria": true,
+     "equacoes": []
+    },
+    {
+     "nome": "Cisalhamento",
+     "solicitante": 28.344931372716424,
+     "resistente": 96.22504486493763,
+     "unidade": "MPa",
+     "referencia": "Critério de von Mises",
+     "formula": "τ ≤ f_y/(√3·FS)",
+     "status": "OK",
+     "aproveitamento": 0.29456916764758734,
+     "tipo": "resistencia",
+     "obrigatoria": true,
+     "equacoes": []
+    },
+    {
+     "nome": "Tensão combinada",
+     "solicitante": 49.09486127459788,
+     "resistente": 166.66666666666666,
+     "unidade": "MPa",
+     "referencia": "Critério de von Mises",
+     "formula": "√(σ² + 3τ²) ≤ f_y/FS",
+     "status": "OK",
+     "aproveitamento": 0.2945691676475873,
+     "tipo": "resistencia",
+     "obrigatoria": true,
+     "equacoes": []
+    },
+    {
+     "nome": "Cortante na alma pela norma",
+     "solicitante": 60.0,
+     "resistente": 327.27272727272725,
+     "unidade": "kN",
+     "referencia": "NBR 8800, 5.4.3",
+     "formula": "V_Rd com λ = 34.5 e λ_p = 69.6",
+     "status": "OK",
+     "aproveitamento": 0.18333333333333335,
+     "tipo": "resistencia",
+     "obrigatoria": true,
+     "equacoes": []
+    }
+   ],
+   "avisos": [
+    "Pelo centro de gravidade, o cortante soma 0,00 kN·m de torção. A conta é de torção livre: com o empenamento impedido o valor real é outro. Se puder, leve a carga ao centro de cisalhamento."
+   ],
+   "tabelas": [
+    [
+     {
+      "Junção": "y = 138,0 mm",
+      "Largura (mm)": "8,0",
+      "q (kN/m)": "175,3"
+     },
+     {
+      "Junção": "y = -138,0 mm",
+      "Largura (mm)": "8,0",
+      "q (kN/m)": "175,3"
+     }
+    ],
+    [
+     {
+      "Ponto": "K1",
+      "x (mm)": -75.0,
+      "y (mm)": 138.0,
+      "σ (MPa)": 0.0,
+      "τ (MPa)": 0.3521580098709277,
+      "von Mises (MPa)": 0.609955565388789
+     }
+    ]
+   ]
+  },
+  {
+   "modelo": "u",
+   "esboco": {
+    "versao": 1,
+    "pontos": {
+     "O": [
+      0.0,
+      0.0
+     ],
+     "p1": [
+      4.0,
+      -138.0
+     ],
+     "p2": [
+      4.0,
+      138.0
+     ],
+     "p3": [
+      146.0,
+      138.0
+     ],
+     "p4": [
+      146.0,
+      150.0
+     ],
+     "p5": [
+      -4.0,
+      150.0
+     ],
+     "p6": [
+      -4.0,
+      -150.0
+     ],
+     "p7": [
+      146.0,
+      -150.0
+     ],
+     "p8": [
+      146.0,
+      -138.0
+     ]
+    },
+    "curvas": [
+     {
+      "id": "c1",
+      "tipo": "linha",
+      "pontos": [
+       "p1",
+       "p2"
+      ]
+     },
+     {
+      "id": "c2",
+      "tipo": "linha",
+      "pontos": [
+       "p2",
+       "p3"
+      ]
+     },
+     {
+      "id": "c3",
+      "tipo": "linha",
+      "pontos": [
+       "p3",
+       "p4"
+      ]
+     },
+     {
+      "id": "c4",
+      "tipo": "linha",
+      "pontos": [
+       "p4",
+       "p5"
+      ]
+     },
+     {
+      "id": "c5",
+      "tipo": "linha",
+      "pontos": [
+       "p6",
+       "p7"
+      ]
+     },
+     {
+      "id": "c6",
+      "tipo": "linha",
+      "pontos": [
+       "p7",
+       "p8"
+      ]
+     },
+     {
+      "id": "c7",
+      "tipo": "linha",
+      "pontos": [
+       "p8",
+       "p1"
+      ]
+     },
+     {
+      "id": "c8",
+      "tipo": "linha",
+      "pontos": [
+       "p6",
+       "p5"
+      ]
+     }
+    ],
+    "restricoes": [
+     {
+      "id": "r1",
+      "tipo": "vertical",
+      "curvas": [
+       "c1"
+      ]
+     },
+     {
+      "id": "r2",
+      "tipo": "horizontal",
+      "curvas": [
+       "c2"
+      ]
+     },
+     {
+      "id": "r3",
+      "tipo": "vertical",
+      "curvas": [
+       "c3"
+      ]
+     },
+     {
+      "id": "r4",
+      "tipo": "horizontal",
+      "curvas": [
+       "c4"
+      ]
+     },
+     {
+      "id": "r5",
+      "tipo": "horizontal",
+      "curvas": [
+       "c5"
+      ]
+     },
+     {
+      "id": "r6",
+      "tipo": "vertical",
+      "curvas": [
+       "c6"
+      ]
+     },
+     {
+      "id": "r7",
+      "tipo": "horizontal",
+      "curvas": [
+       "c7"
+      ]
+     },
+     {
+      "id": "r8",
+      "tipo": "vertical",
+      "curvas": [
+       "c8"
+      ]
+     }
+    ],
+    "cotas": [],
+    "variaveis": [],
+    "analises": [
+     {
+      "nome": "K1",
+      "ponto": "p1"
+     }
+    ]
+   },
+   "esforcos": {
+    "pelo": "Centro de gravidade",
+    "fy": 250.0,
+    "fs": 1.5,
+    "n": 50.0,
+    "mx": 8.0,
+    "my": 2.0,
+    "t": 0.2,
+    "vx": 10.0,
+    "vy": 40.0
+   },
+   "cartoes": [
+    {
+     "rotulo": "Maior tração",
+     "valor": "37,1",
+     "unidade": "MPa",
+     "ajuda": "Maior σ da seção."
+    },
+    {
+     "rotulo": "Maior compressão",
+     "valor": "-11,9",
+     "unidade": "MPa",
+     "ajuda": "Menor σ da seção."
+    },
+    {
+     "rotulo": "τ máximo",
+     "valor": "252,7",
+     "unidade": "MPa",
+     "ajuda": "Cortante e torção somados como vetores, ponto a ponto."
+    },
+    {
+     "rotulo": "τ só do cortante",
+     "valor": "20,1",
+     "unidade": "MPa",
+     "ajuda": "Sem a torção."
+    },
+    {
+     "rotulo": "τ de torção",
+     "valor": "242,5",
+     "unidade": "MPa",
+     "ajuda": "T dividido por Wt."
+    },
+    {
+     "rotulo": "von Mises",
+     "valor": "438,0",
+     "unidade": "MPa",
+     "ajuda": "Maior valor de √(σ² + 3τ²) na seção."
+    },
+    {
+     "rotulo": "f_y ÷ von Mises",
+     "valor": "0,57",
+     "unidade": "",
+     "ajuda": "Só a tensão, sem flambagem."
+    }
+   ],
+   "figuras": {
+    "σ normal": {
+     "sha256": "c2c1892d8dd4a882af1518d6480e21c470f8707cc223a2741e3e51c09b8ffb2f",
+     "legenda": "Tensão normal: tração em vermelho, compressão em azul, linha neutra tracejada."
+    },
+    "τ cisalhamento": {
+     "sha256": "e776dbc055302328c188d89bd109639b9dd7a9bfc65ca5dc186662cf634bcddb",
+     "legenda": "Cisalhamento de V e T somados: as setas mostram o caminho, a cruz o maior valor."
+    },
+    "von Mises": {
+     "sha256": "4cf8c59f59a8565e9255a8448120759fa2bacf9cc763418a0589262ce360498f",
+     "legenda": "Tensão combinada √(σ² + 3τ²) em cada ponto: a cruz marca o ponto crítico."
+    }
+   },
+   "verificacoes": [
+    {
+     "nome": "Tensão normal",
+     "solicitante": 37.068123555738175,
+     "resistente": 166.66666666666666,
+     "unidade": "MPa",
+     "referencia": "Tensão elástica",
+     "formula": "|σ| ≤ f_y/FS",
+     "status": "OK",
+     "aproveitamento": 0.22240874133442906,
+     "tipo": "resistencia",
+     "obrigatoria": true,
+     "equacoes": []
+    },
+    {
+     "nome": "Cisalhamento",
+     "solicitante": 252.707705054289,
+     "resistente": 96.22504486493763,
+     "unidade": "MPa",
+     "referencia": "Critério de von Mises",
+     "formula": "τ ≤ f_y/(√3·FS)",
+     "status": "NÃO OK",
+     "aproveitamento": 2.6262155077089533,
+     "tipo": "resistencia",
+     "obrigatoria": true,
+     "equacoes": []
+    },
+    {
+     "nome": "Tensão combinada",
+     "solicitante": 438.0036108042837,
+     "resistente": 166.66666666666666,
+     "unidade": "MPa",
+     "referencia": "Critério de von Mises",
+     "formula": "√(σ² + 3τ²) ≤ f_y/FS",
+     "status": "NÃO OK",
+     "aproveitamento": 2.6280216648257024,
+     "tipo": "resistencia",
+     "obrigatoria": true,
+     "equacoes": []
+    },
+    {
+     "nome": "Cortante na alma pela norma",
+     "solicitante": 40.0,
+     "resistente": 327.27272727272725,
+     "unidade": "kN",
+     "referencia": "NBR 8800, 5.4.3",
+     "formula": "V_Rd com λ = 34.5 e λ_p = 69.6",
+     "status": "OK",
+     "aproveitamento": 0.12222222222222223,
+     "tipo": "resistencia",
+     "obrigatoria": true,
+     "equacoes": []
+    },
+    {
+     "nome": "Cortante nas mesas pela norma",
+     "solicitante": 10.0,
+     "resistente": 490.9090909090909,
+     "unidade": "kN",
+     "referencia": "NBR 8800, 5.4.3",
+     "formula": "V_Rd com λ = 12.5 e λ_p = 34.1",
+     "status": "OK",
+     "aproveitamento": 0.020370370370370372,
+     "tipo": "resistencia",
+     "obrigatoria": true,
+     "equacoes": []
+    }
+   ],
+   "avisos": [
+    "Pelo centro de gravidade, o cortante soma 4,14 kN·m de torção. A conta é de torção livre: com o empenamento impedido o valor real é outro. Se puder, leve a carga ao centro de cisalhamento."
+   ],
+   "tabelas": [
+    [
+     {
+      "Junção": "y = 138,0 mm",
+      "Largura (mm)": "8,0",
+      "q (kN/m)": "116,9"
+     },
+     {
+      "Junção": "y = -138,0 mm",
+      "Largura (mm)": "8,0",
+      "q (kN/m)": "116,9"
+     },
+     {
+      "Junção": "x = 4,0 mm",
+      "Largura (mm)": "24,0",
+      "q (kN/m)": "77,3"
+     }
+    ],
+    [
+     {
+      "Ponto": "K1",
+      "x (mm)": 4.0,
+      "y (mm)": -138.0,
+      "σ (MPa)": 15.196620470893553,
+      "τ (MPa)": 193.74488980973712,
+      "von Mises (MPa)": 335.9199075016214
+     }
+    ]
+   ]
+  },
+  {
+   "modelo": "tubo_circ",
+   "esboco": {
+    "versao": 1,
+    "pontos": {
+     "O": [
+      0.0,
+      0.0
+     ],
+     "p1": [
+      0.0,
+      0.0
+     ],
+     "p2": [
+      0.0,
+      0.0
+     ]
+    },
+    "curvas": [
+     {
+      "id": "c1",
+      "tipo": "circulo",
+      "pontos": [
+       "p1"
+      ],
+      "raio": 84.15
+     },
+     {
+      "id": "c2",
+      "tipo": "circulo",
+      "pontos": [
+       "p2"
+      ],
+      "raio": 78.15
+     }
+    ],
+    "restricoes": [],
+    "cotas": [],
+    "variaveis": [],
+    "analises": [
+     {
+      "nome": "K1",
+      "ponto": "p1"
+     }
+    ]
+   },
+   "esforcos": {
+    "pelo": "Centro de cisalhamento",
+    "fy": 250.0,
+    "fs": 1.5,
+    "n": 0.0,
+    "mx": 5.0,
+    "my": 0.0,
+    "t": 3.0,
+    "vx": 0.0,
+    "vy": 30.0
+   },
+   "cartoes": [
+    {
+     "rotulo": "Maior tração",
+     "valor": "41,7",
+     "unidade": "MPa",
+     "ajuda": "Maior σ da seção."
+    },
+    {
+     "rotulo": "Maior compressão",
+     "valor": "-41,7",
+     "unidade": "MPa",
+     "ajuda": "Menor σ da seção."
+    },
+    {
+     "rotulo": "τ máximo",
+     "valor": "31,7",
+     "unidade": "MPa",
+     "ajuda": "Cortante e torção somados como vetores, ponto a ponto."
+    },
+    {
+     "rotulo": "τ só do cortante",
+     "valor": "19,9",
+     "unidade": "MPa",
+     "ajuda": "Sem a torção."
+    },
+    {
+     "rotulo": "τ de torção",
+     "valor": "12,5",
+     "unidade": "MPa",
+     "ajuda": "T dividido por Wt."
+    },
+    {
+     "rotulo": "von Mises",
+     "valor": "55,1",
+     "unidade": "MPa",
+     "ajuda": "Maior valor de √(σ² + 3τ²) na seção."
+    },
+    {
+     "rotulo": "f_y ÷ von Mises",
+     "valor": "4,53",
+     "unidade": "",
+     "ajuda": "Só a tensão, sem flambagem."
+    }
+   ],
+   "figuras": {
+    "σ normal": {
+     "sha256": "1a674fbace7f2fe8097cfb9972dd07a50a6218f0b0615056c439ad163a00ddb0",
+     "legenda": "Tensão normal: tração em vermelho, compressão em azul, linha neutra tracejada."
+    },
+    "τ cisalhamento": {
+     "sha256": "00892a57e60d5f7d610e25f558dca9eb235d5681590e07673670b3d53bb0259f",
+     "legenda": "Cisalhamento de V e T somados: as setas mostram o caminho, a cruz o maior valor."
+    },
+    "von Mises": {
+     "sha256": "08cd0f698a60990d19f7a3fc11cea1f2afd17c35e0f4a86c860a15463b5e10d8",
+     "legenda": "Tensão combinada √(σ² + 3τ²) em cada ponto: a cruz marca o ponto crítico."
+    }
+   },
+   "verificacoes": [
+    {
+     "nome": "Tensão normal",
+     "solicitante": 41.74280099484408,
+     "resistente": 166.66666666666666,
+     "unidade": "MPa",
+     "referencia": "Tensão elástica",
+     "formula": "|σ| ≤ f_y/FS",
+     "status": "OK",
+     "aproveitamento": 0.2504568059690645,
+     "tipo": "resistencia",
+     "obrigatoria": true,
+     "equacoes": []
+    },
+    {
+     "nome": "Cisalhamento",
+     "solicitante": 31.671437160158494,
+     "resistente": 96.22504486493763,
+     "unidade": "MPa",
+     "referencia": "Critério de von Mises",
+     "formula": "τ ≤ f_y/(√3·FS)",
+     "status": "OK",
+     "aproveitamento": 0.3291392298607168,
+     "tipo": "resistencia",
+     "obrigatoria": true,
+     "equacoes": []
+    },
+    {
+     "nome": "Tensão combinada",
+     "solicitante": 55.13123913946517,
+     "resistente": 166.66666666666666,
+     "unidade": "MPa",
+     "referencia": "Critério de von Mises",
+     "formula": "√(σ² + 3τ²) ≤ f_y/FS",
+     "status": "OK",
+     "aproveitamento": 0.33078743483679107,
+     "tipo": "resistencia",
+     "obrigatoria": true,
+     "equacoes": []
+    }
+   ],
+   "avisos": [],
+   "tabelas": [
+    [
+     {
+      "Junção": "y = 84,1 mm",
+      "Largura (mm)": "0,1",
+      "q (kN/m)": "0,0"
+     },
+     {
+      "Junção": "y = 83,9 mm",
+      "Largura (mm)": "11,9",
+      "q (kN/m)": "0,3"
+     },
+     {
+      "Junção": "y = -83,9 mm",
+      "Largura (mm)": "11,9",
+      "q (kN/m)": "0,3"
+     },
+     {
+      "Junção": "y = -84,1 mm",
+      "Largura (mm)": "0,1",
+      "q (kN/m)": "0,0"
+     }
+    ],
+    [
+     {
+      "Ponto": "K1",
+      "x (mm)": 0.0,
+      "y (mm)": 0.0,
+      "σ (MPa)": 4.935156218757183e-16,
+      "τ (MPa)": 7.24215890382245,
+      "von Mises (MPa)": 12.54378717790781
+     }
+    ]
+   ]
+  }
+ ]
+}

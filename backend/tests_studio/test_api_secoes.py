@@ -88,3 +88,15 @@ def test_perfil_dxf_e_catalogo_pela_api(cliente: TestClient) -> None:
     assert repetido.status_code == 422
     dwg = cliente.post("/api/v1/sections/dxf/layers", files={"arquivo": ("x.dwg", b"AC1027")})
     assert dwg.status_code == 422 and "DWG" in dwg.json()["detail"]
+
+
+def test_tensoes_pela_api(cliente: TestClient) -> None:
+    esboco = cliente.post("/api/v1/sections/model", json={"id": "i"}).json()["esboco"]
+    r = cliente.post("/api/v1/sections/stresses", json={"esboco": esboco, "esforcos": {"vy": 50}})
+    assert r.status_code == 200, r.text
+    corpo = r.json()
+    assert set(corpo["figuras"]) == {"σ normal", "τ cisalhamento", "von Mises"}
+    assert corpo["figuras"]["von Mises"]["png"].startswith("data:image/png;base64,")
+    assert corpo["juncoes"] and corpo["verificacoes"]
+    vazio = cliente.post("/api/v1/sections/stresses", json={"esboco": {"pontos": {"O": [0, 0]}}})
+    assert vazio.status_code == 422
