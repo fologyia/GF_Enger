@@ -1878,6 +1878,76 @@
           }
         }
       }
+    },
+    "/api/v1/sections/report/docx": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Memorial Word",
+        "description": "O Word da seção (``Gerar o Word`` da tela).",
+        "operationId": "memorial_word_api_v1_sections_report_docx_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeSecao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/report/png": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Memorial Png",
+        "description": "A imagem da seção em escala (``Baixar o desenho`` da tela).",
+        "operationId": "memorial_png_api_v1_sections_report_png_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeSecao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

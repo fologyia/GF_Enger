@@ -48,7 +48,7 @@ Regras que não se negociam:
 | Frontend | estação de trabalho completa (menus, trilho, explorador, abas, inspetor, painel inferior, status, temas) | `pnpm typecheck` |
 | Montador no navegador | Fluxos migrados com evidência na matriz; lacunas do R0 ficam no roteiro | eixo dá d ≥ 41,48 mm nos testes da API e do navegador |
 | Análise sobre desenho | Prancheta com fundos, escala, marcas, Word e documento do projeto | `backend/tests_studio/test_api_analise_desenho.py` e `frontend/tests/e2e/analise-desenho.spec.ts` |
-| Desenhar seção | Editor original no Studio (ponte), modelos prontos, propriedades exatas e por malha, documento do projeto. Faltam catálogo/DXF, tensões, testar o desenho e memorial (DS-003 a DS-006) | `backend/tests_studio/test_regressao_secoes.py`, `test_*_js_original.py` e `frontend/tests/e2e/secao.spec.ts` |
+| Desenhar seção | Migrado (DS-001 a DS-006): editor original (ponte), modelos, catálogo/DXF, propriedades exatas e por malha, tensões, testar o desenho e memorial Word/PNG | `backend/tests_studio/test_regressao_secoes.py`, `test_*_js_original.py` e `frontend/tests/e2e/secao.spec.ts` |
 | Paridade JS↔Python | leitura de números (45 casos do original) e regra de ligação (todos os pares) | `pnpm test` (192 testes) |
 
 O Montador no navegador já tem:
@@ -265,12 +265,17 @@ commit e push. Prepare os contratos de conjuntos em paralelo aos trabalhos de ba
        soluções analíticas em `test_regressao_secoes.py`.
      - Na tela, `frontend/src/modules/secao/CentroDaSecao.tsx` tem os modos Geometria e
        Propriedades e grava um documento `section` no formato `gbenger-studio/secao/v1`.
-   - **Próximos incrementos:**
-     - DS-003: catálogo de perfis e DXF;
-     - DS-004: esforços, mapas de tensão (Plotly), junções e pontos de análise, com a conta
-       pesada em subprocesso;
-     - DS-005: testar o desenho (varredura, regras e configurações);
-     - DS-006: memorial em Word e PNG, no modo Memorial.
+   - **Incrementos seguintes feitos (DS-003 a DS-006), todos com referência do original:**
+     - DS-003: perfil do catálogo, seção salva, DXF com camadas (DWG recusado) e "Usar esta
+       seção" (salvar no catálogo); `--secoes-entradas`, `test_entradas_secoes.py`.
+     - DS-004: esforços, mapas σ/τ/von Mises (as figuras do original, PNG idêntico), junções e
+       pontos K, no modo Análise; `--secoes-tensoes`, `test_tensoes_secoes.py`. A conta roda na
+       trava do núcleo, em thread; o subprocesso ainda não foi necessário (medir antes).
+     - DS-005: testar o desenho (faixas das letras, regras, varredura e configurações), no modo
+       Propriedades; `--secoes-teste`, `test_teste_do_desenho.py`.
+     - DS-006: memorial (Word e PNG de `_registro`), no modo Memorial, em
+       `/api/v1/sections/report/{docx,png}`; `--secoes-memorial`, `test_memorial_secao.py`.
+     - "Registrar no projeto" e o uso da seção no Montador ficam para a E7 (IN-002).
    - Inclua os 17 modelos, o DXF, o catálogo e os mapas de tensão. Preserve coordenadas físicas,
      formas, operações geométricas, furos e cotas paramétricas do original. Valide topologia e
      discretização. Identifique a origem de valores tabelados, geométricos exatos e por malha.

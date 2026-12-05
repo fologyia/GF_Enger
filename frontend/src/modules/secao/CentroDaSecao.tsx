@@ -20,6 +20,7 @@ import {
 import { useMensagens } from "@/stores/mensagens"
 import { useEstacao } from "@/stores/workspace"
 
+import { MemorialDaSecao } from "./MemorialDaSecao"
 import { AnaliseDaSecao } from "./AnaliseDaSecao"
 import { PranchetaDaSecao } from "./PranchetaDaSecao"
 import { TesteDoDesenho } from "./TesteDoDesenho"
@@ -27,7 +28,7 @@ import { TesteDoDesenho } from "./TesteDoDesenho"
 const FORMATO = "gbenger-studio/secao/v1"
 /** Somado à versão quando o desenho é trocado por fora: o editor só aceita versão mais nova. */
 const POR_FORA = 1_000_000
-const MODOS = ["Geometria", "Propriedades", "Análise"] as const
+const MODOS = ["Geometria", "Propriedades", "Análise", "Memorial"] as const
 type Modo = (typeof MODOS)[number]
 type Esboco = Record<string, unknown>
 type Rascunho = {
@@ -378,8 +379,10 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
             />
           )}
         </Propriedades>
-      ) : (
+      ) : modo === "Análise" ? (
         <AnaliseDaSecao esboco={resultado?.quadro ? esboco : null} />
+      ) : (
+        <MemorialDaSecao esboco={resultado?.quadro ? esboco : null} />
       )}
     </div>
   )

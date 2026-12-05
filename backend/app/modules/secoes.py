@@ -744,3 +744,21 @@ def configuracoes_da_secao(modelo: Any, linhas: Sequence[Mapping[str, Any]]) -> 
                 "Existe": "sim" if existe else er.motivo_em_texto(motivos[i]),
             })
     return {"linhas": registros, "resultado": resultado}
+
+
+DENSIDADE_DO_MEMORIAL = 7850.0
+
+
+def memorial(esboco: Mapping[str, Any]) -> tuple[bytes, bytes]:
+    """``_registro`` (linha 791): o Word e o PNG do desenho, como os botões de download da tela."""
+    from core.elementos_word import gerar_word_do_caso
+
+    partes = derivar_partes(esboco)[0]
+    if not partes:
+        raise sd.ErroDeSecao("Feche um contorno no esboço para gerar o memorial.")
+    analise = analisar(impressao(partes))
+    linhas = tuple(sr.linha_da_parte(p) for p in partes)
+    valores: dict[str, Any] = {"partes": linhas, "densidade_kg_m3": DENSIDADE_DO_MEMORIAL}
+    resultado = sr.resultado_da_secao(analise, DENSIDADE_DO_MEMORIAL)
+    word = gerar_word_do_caso(sr.CASO, valores, resultado, projeto=None)
+    return word, resultado.figuras[0].png

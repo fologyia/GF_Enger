@@ -115,3 +115,22 @@ test("testa o desenho com letras: faixa, regras e configurações", async ({ pag
   await expect(teste).toContainText("furada agora (folga de -16,00)")
   await expect(teste).toContainText("O desenho de agora já não passa")
 })
+
+test("gera o memorial da seção: Word e desenho", async ({ page }) => {
+  await page.goto("/")
+  await page.getByTestId("nome-do-projeto").fill(`Seção memorial ${Date.now()}`)
+  await page.getByTestId("criar-projeto").click()
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByRole("button", { name: "Desenhar seção", exact: true }).click()
+  await page.getByTestId("nova-secao").click()
+  await page.getByTestId("modelo-de-secao").selectOption("i")
+  await page.getByTestId("aplicar-modelo").click()
+  await expect(page.getByTestId("cartoes-da-secao")).toContainText("58,08")
+
+  await page.getByRole("tab", { name: "Memorial" }).click()
+  await expect(page.getByTestId("desenho-da-secao")).toBeVisible()
+  const [png] = await Promise.all([page.waitForEvent("download"), page.getByTestId("baixar-desenho").click()])
+  expect(png.suggestedFilename()).toBe("secao_desenhada.png")
+  const [word] = await Promise.all([page.waitForEvent("download"), page.getByTestId("gerar-word").click()])
+  expect(word.suggestedFilename()).toBe("secao_desenhada.docx")
+})

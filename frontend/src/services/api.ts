@@ -284,3 +284,11 @@ export const faixaDaLetra = (esboco: Esb, letra: string, de: number, ate: number
 
 export const regrasDaSecao = (esboco: Esb, texto: string) =>
   dados(api.POST("/api/v1/sections/rules", { body: { esboco, texto } }), "As regras não foram aplicadas.")
+
+export async function baixarMemorialDaSecao(esboco: Record<string, unknown>, formato: "docx" | "png"): Promise<Blob> {
+  const resposta = await fetch(`/api/v1/sections/report/${formato}`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ esboco }),
+  })
+  if (!resposta.ok) throw new ErroDaApi(detalhe(await resposta.json(), "O memorial não pôde ser gerado."), resposta.status)
+  return resposta.blob()
+}

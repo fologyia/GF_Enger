@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Response, UploadFile
 from fastapi.concurrency import run_in_threadpool
 
 from app.config import settings
@@ -180,3 +180,25 @@ async def regras(pedido: s.PedidoDeRegras) -> dict[str, Any]:
     """Aplica as regras de projeto (``_aplicar_regras``): uma inequação por linha."""
     esboco = await run_in_threadpool(_validar, secoes.aplicar_regras, pedido.esboco, pedido.texto)
     return {"esboco": esboco}
+
+
+@router.post("/report/docx", response_class=Response)
+async def memorial_word(pedido: s.PedidoDeSecao) -> Response:
+    """O Word da seção (``Gerar o Word`` da tela)."""
+    word, _png = await run_in_threadpool(_validar, secoes.memorial, pedido.esboco)
+    return Response(
+        word,
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers={"Content-Disposition": 'attachment; filename="secao_desenhada.docx"'},
+    )
+
+
+@router.post("/report/png", response_class=Response)
+async def memorial_png(pedido: s.PedidoDeSecao) -> Response:
+    """A imagem da seção em escala (``Baixar o desenho`` da tela)."""
+    _word, png = await run_in_threadpool(_validar, secoes.memorial, pedido.esboco)
+    return Response(
+        png,
+        media_type="image/png",
+        headers={"Content-Disposition": 'attachment; filename="secao_desenhada.png"'},
+    )

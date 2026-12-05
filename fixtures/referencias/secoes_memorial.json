@@ -1,0 +1,1219 @@
+{
+ "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+ "casos": [
+  {
+   "modelo": "i",
+   "esboco": {
+    "versao": 1,
+    "pontos": {
+     "O": [
+      0.0,
+      0.0
+     ],
+     "p1": [
+      -75.0,
+      138.0
+     ],
+     "p2": [
+      -4.000000000050008,
+      138.0
+     ],
+     "p3": [
+      4.000000000050008,
+      138.0
+     ],
+     "p4": [
+      75.0,
+      138.0
+     ],
+     "p5": [
+      75.0,
+      150.0
+     ],
+     "p6": [
+      -75.0,
+      150.0
+     ],
+     "p7": [
+      4.0,
+      -138.0
+     ],
+     "p8": [
+      -4.0,
+      -138.0
+     ],
+     "p9": [
+      -75.0,
+      -150.0
+     ],
+     "p10": [
+      75.0,
+      -150.0
+     ],
+     "p11": [
+      75.0,
+      -138.0
+     ],
+     "p12": [
+      -75.0,
+      -138.0
+     ]
+    },
+    "curvas": [
+     {
+      "id": "c1",
+      "tipo": "linha",
+      "pontos": [
+       "p1",
+       "p2"
+      ]
+     },
+     {
+      "id": "c2",
+      "tipo": "linha",
+      "pontos": [
+       "p3",
+       "p4"
+      ]
+     },
+     {
+      "id": "c3",
+      "tipo": "linha",
+      "pontos": [
+       "p4",
+       "p5"
+      ]
+     },
+     {
+      "id": "c4",
+      "tipo": "linha",
+      "pontos": [
+       "p5",
+       "p6"
+      ]
+     },
+     {
+      "id": "c5",
+      "tipo": "linha",
+      "pontos": [
+       "p6",
+       "p1"
+      ]
+     },
+     {
+      "id": "c6",
+      "tipo": "linha",
+      "pontos": [
+       "p7",
+       "p3"
+      ]
+     },
+     {
+      "id": "c7",
+      "tipo": "linha",
+      "pontos": [
+       "p2",
+       "p8"
+      ]
+     },
+     {
+      "id": "c8",
+      "tipo": "linha",
+      "pontos": [
+       "p9",
+       "p10"
+      ]
+     },
+     {
+      "id": "c9",
+      "tipo": "linha",
+      "pontos": [
+       "p10",
+       "p11"
+      ]
+     },
+     {
+      "id": "c10",
+      "tipo": "linha",
+      "pontos": [
+       "p11",
+       "p7"
+      ]
+     },
+     {
+      "id": "c11",
+      "tipo": "linha",
+      "pontos": [
+       "p8",
+       "p12"
+      ]
+     },
+     {
+      "id": "c12",
+      "tipo": "linha",
+      "pontos": [
+       "p12",
+       "p9"
+      ]
+     }
+    ],
+    "restricoes": [
+     {
+      "id": "r1",
+      "tipo": "horizontal",
+      "curvas": [
+       "c1"
+      ]
+     },
+     {
+      "id": "r2",
+      "tipo": "horizontal",
+      "curvas": [
+       "c2"
+      ]
+     },
+     {
+      "id": "r3",
+      "tipo": "vertical",
+      "curvas": [
+       "c3"
+      ]
+     },
+     {
+      "id": "r4",
+      "tipo": "horizontal",
+      "curvas": [
+       "c4"
+      ]
+     },
+     {
+      "id": "r5",
+      "tipo": "vertical",
+      "curvas": [
+       "c5"
+      ]
+     },
+     {
+      "id": "r6",
+      "tipo": "vertical",
+      "curvas": [
+       "c6"
+      ]
+     },
+     {
+      "id": "r7",
+      "tipo": "vertical",
+      "curvas": [
+       "c7"
+      ]
+     },
+     {
+      "id": "r8",
+      "tipo": "horizontal",
+      "curvas": [
+       "c8"
+      ]
+     },
+     {
+      "id": "r9",
+      "tipo": "vertical",
+      "curvas": [
+       "c9"
+      ]
+     },
+     {
+      "id": "r10",
+      "tipo": "horizontal",
+      "curvas": [
+       "c10"
+      ]
+     },
+     {
+      "id": "r11",
+      "tipo": "horizontal",
+      "curvas": [
+       "c11"
+      ]
+     },
+     {
+      "id": "r12",
+      "tipo": "vertical",
+      "curvas": [
+       "c12"
+      ]
+     }
+    ],
+    "cotas": [],
+    "variaveis": []
+   },
+   "word": {
+    "paragrafos": [
+     "Seção desenhada",
+     "Propriedades geométricas e de torção da seção desenhada.",
+     "I soldado: área de 58,08 cm², Ix de 8870,9 cm⁴, Iy de 676,2 cm⁴ e 45,59 kg/m.",
+     "Dados de entrada",
+     "Tabela  – Dados de entrada",
+     "",
+     "Partes",
+     "Tabela  – Partes",
+     "",
+     "Figura  – Seção em escala. G: centro de gravidade. CC: centro de cisalhamento",
+     "",
+     "Resultados",
+     "Tabela  – Resultados",
+     "",
+     "Propriedades da seção",
+     "Tabela  – Propriedades da seção",
+     "",
+     "Hipóteses do cálculo",
+     "Partes encostadas trabalham como uma peça só: isso pede solda ou parafusos que passem o cortante entre elas.",
+     "Área, inércias e módulos saem da figura final: parte sobre parte conta uma vez.",
+     "J, Cw e o centro de cisalhamento saem de elementos finitos sobre a função de empenamento (Saint-Venant).",
+     "Referências"
+    ],
+    "tabelas": [
+     [
+      [
+       "Dado",
+       "Valor"
+      ],
+      [
+       "Densidade (kg/m³)",
+       "7850"
+      ]
+     ],
+     [
+      [
+       "Forma",
+       "Tipo",
+       "x (mm)",
+       "y (mm)",
+       "b ou Ø (mm)",
+       "h (mm)",
+       "Giro (°)",
+       "Pontos"
+      ],
+      [
+       "Polígono",
+       "Cheio",
+       "—",
+       "—",
+       "—",
+       "—",
+       "—",
+       "-75 138; -4 138; -4 -138; -75 -138; -75 -150; 75 -150; 75 -138; 4 -138; 4 138; 75 138; 75 150; -75 150"
+      ]
+     ],
+     [
+      [
+       "Grandeza",
+       "Valor"
+      ],
+      [
+       "Área",
+       "58,08 cm²"
+      ],
+      [
+       "Ix",
+       "8870,9 cm⁴"
+      ],
+      [
+       "Iy",
+       "676,2 cm⁴"
+      ],
+      [
+       "Menor W em x",
+       "591,4 cm³"
+      ],
+      [
+       "J",
+       "21,89 cm⁴"
+      ],
+      [
+       "Massa",
+       "45,59 kg/m"
+      ]
+     ],
+     [
+      [
+       "Grandeza",
+       "Valor",
+       "Unidade"
+      ],
+      [
+       "Área A",
+       "5808",
+       "mm²"
+      ],
+      [
+       "Massa por metro",
+       "45,593",
+       "kg/m"
+      ],
+      [
+       "Altura total",
+       "300",
+       "mm"
+      ],
+      [
+       "Largura total",
+       "150",
+       "mm"
+      ],
+      [
+       "Centro de gravidade x",
+       "-0",
+       "mm"
+      ],
+      [
+       "Centro de gravidade y",
+       "0",
+       "mm"
+      ],
+      [
+       "Inércia Ix",
+       "88709184",
+       "mm⁴"
+      ],
+      [
+       "Inércia Iy",
+       "6761776",
+       "mm⁴"
+      ],
+      [
+       "Produto de inércia Ixy",
+       "0",
+       "mm⁴"
+      ],
+      [
+       "Inércia principal maior",
+       "88709184",
+       "mm⁴"
+      ],
+      [
+       "Inércia principal menor",
+       "6761776",
+       "mm⁴"
+      ],
+      [
+       "Ângulo do eixo principal",
+       "-0",
+       "°"
+      ],
+      [
+       "Raio de giração rx",
+       "123,586",
+       "mm"
+      ],
+      [
+       "Raio de giração ry",
+       "34,121",
+       "mm"
+      ],
+      [
+       "Raio de giração mínimo",
+       "34,121",
+       "mm"
+      ],
+      [
+       "W em x, topo",
+       "591394,56",
+       "mm³"
+      ],
+      [
+       "W em x, base",
+       "591394,56",
+       "mm³"
+      ],
+      [
+       "W em y, direita",
+       "90157,013",
+       "mm³"
+      ],
+      [
+       "W em y, esquerda",
+       "90157,013",
+       "mm³"
+      ],
+      [
+       "Módulo plástico Zx",
+       "670752",
+       "mm³"
+      ],
+      [
+       "Módulo plástico Zy",
+       "139416",
+       "mm³"
+      ],
+      [
+       "Constante de torção J",
+       "218941,964",
+       "mm⁴"
+      ],
+      [
+       "Módulo de torção Wt",
+       "16832,596",
+       "mm³"
+      ],
+      [
+       "Constante de empenamento Cw",
+       "139761219099,424",
+       "mm⁶"
+      ],
+      [
+       "Centro de cisalhamento x, do G",
+       "-0",
+       "mm"
+      ],
+      [
+       "Centro de cisalhamento y, do G",
+       "-0",
+       "mm"
+      ],
+      [
+       "Momento estático Qx no G",
+       "335376",
+       "mm³"
+      ],
+      [
+       "Momento estático Qy no G",
+       "69708",
+       "mm³"
+      ],
+      [
+       "Largura de aço na linha do G (flexão em x)",
+       "8",
+       "mm"
+      ],
+      [
+       "Área de cortante vertical (I·b/Q)",
+       "2116,053",
+       "mm²"
+      ]
+     ]
+    ],
+    "figuras": 1
+   },
+   "png": "3a3cc78c269168ee4a2de5f854a35598a2dafccc36b9fe93704cef1ed36267b8"
+  },
+  {
+   "modelo": "tubo_circ",
+   "esboco": {
+    "versao": 1,
+    "pontos": {
+     "O": [
+      0.0,
+      0.0
+     ],
+     "p1": [
+      0.0,
+      0.0
+     ],
+     "p2": [
+      0.0,
+      0.0
+     ]
+    },
+    "curvas": [
+     {
+      "id": "c1",
+      "tipo": "circulo",
+      "pontos": [
+       "p1"
+      ],
+      "raio": 84.15
+     },
+     {
+      "id": "c2",
+      "tipo": "circulo",
+      "pontos": [
+       "p2"
+      ],
+      "raio": 78.15
+     }
+    ],
+    "restricoes": [],
+    "cotas": [],
+    "variaveis": []
+   },
+   "word": {
+    "paragrafos": [
+     "Seção desenhada",
+     "Propriedades geométricas e de torção da seção desenhada.",
+     "Tubo redondo: área de 30,57 cm², Ix de 1008,0 cm⁴, Iy de 1008,0 cm⁴ e 24,00 kg/m.",
+     "Dados de entrada",
+     "Tabela  – Dados de entrada",
+     "",
+     "Partes",
+     "Tabela  – Partes",
+     "",
+     "Figura  – Seção em escala. G: centro de gravidade. CC: centro de cisalhamento",
+     "",
+     "Resultados",
+     "Tabela  – Resultados",
+     "",
+     "Propriedades da seção",
+     "Tabela  – Propriedades da seção",
+     "",
+     "Hipóteses do cálculo",
+     "Partes encostadas trabalham como uma peça só: isso pede solda ou parafusos que passem o cortante entre elas.",
+     "Área, inércias e módulos saem da figura final: parte sobre parte conta uma vez.",
+     "J, Cw e o centro de cisalhamento saem de elementos finitos sobre a função de empenamento (Saint-Venant).",
+     "Referências"
+    ],
+    "tabelas": [
+     [
+      [
+       "Dado",
+       "Valor"
+      ],
+      [
+       "Densidade (kg/m³)",
+       "7850"
+      ]
+     ],
+     [
+      [
+       "Forma",
+       "Tipo",
+       "x (mm)",
+       "y (mm)",
+       "b ou Ø (mm)",
+       "h (mm)",
+       "Giro (°)",
+       "Pontos"
+      ],
+      [
+       "Círculo",
+       "Cheio",
+       "0",
+       "0",
+       "168,3",
+       "—",
+       "—",
+       "-"
+      ],
+      [
+       "Círculo",
+       "Furo",
+       "0",
+       "0",
+       "156,3",
+       "—",
+       "—",
+       "-"
+      ]
+     ],
+     [
+      [
+       "Grandeza",
+       "Valor"
+      ],
+      [
+       "Área",
+       "30,57 cm²"
+      ],
+      [
+       "Ix",
+       "1008 cm⁴"
+      ],
+      [
+       "Iy",
+       "1008 cm⁴"
+      ],
+      [
+       "Menor W em x",
+       "119,8 cm³"
+      ],
+      [
+       "J",
+       "2014,96 cm⁴"
+      ],
+      [
+       "Massa",
+       "24 kg/m"
+      ]
+     ],
+     [
+      [
+       "Grandeza",
+       "Valor",
+       "Unidade"
+      ],
+      [
+       "Área A",
+       "3056,754",
+       "mm²"
+      ],
+      [
+       "Massa por metro",
+       "23,996",
+       "kg/m"
+      ],
+      [
+       "Altura total",
+       "168,3",
+       "mm"
+      ],
+      [
+       "Largura total",
+       "168,3",
+       "mm"
+      ],
+      [
+       "Centro de gravidade x",
+       "0",
+       "mm"
+      ],
+      [
+       "Centro de gravidade y",
+       "0",
+       "mm"
+      ],
+      [
+       "Inércia Ix",
+       "10079582,346",
+       "mm⁴"
+      ],
+      [
+       "Inércia Iy",
+       "10079582,346",
+       "mm⁴"
+      ],
+      [
+       "Produto de inércia Ixy",
+       "0",
+       "mm⁴"
+      ],
+      [
+       "Inércia principal maior",
+       "10079582,346",
+       "mm⁴"
+      ],
+      [
+       "Inércia principal menor",
+       "10079582,346",
+       "mm⁴"
+      ],
+      [
+       "Ângulo do eixo principal",
+       "0",
+       "°"
+      ],
+      [
+       "Raio de giração rx",
+       "57,424",
+       "mm"
+      ],
+      [
+       "Raio de giração ry",
+       "57,424",
+       "mm"
+      ],
+      [
+       "Raio de giração mínimo",
+       "57,424",
+       "mm"
+      ],
+      [
+       "W em x, topo",
+       "119781,133",
+       "mm³"
+      ],
+      [
+       "W em x, base",
+       "119781,133",
+       "mm³"
+      ],
+      [
+       "W em y, direita",
+       "119781,133",
+       "mm³"
+      ],
+      [
+       "W em y, esquerda",
+       "119781,133",
+       "mm³"
+      ],
+      [
+       "Módulo plástico Zx",
+       "157996,352",
+       "mm³"
+      ],
+      [
+       "Módulo plástico Zy",
+       "157996,352",
+       "mm³"
+      ],
+      [
+       "Constante de torção J",
+       "20149606,237",
+       "mm⁴"
+      ],
+      [
+       "Módulo de torção Wt",
+       "239860,464",
+       "mm³"
+      ],
+      [
+       "Constante de empenamento Cw",
+       "0",
+       "mm⁶"
+      ],
+      [
+       "Centro de cisalhamento x, do G",
+       "-0",
+       "mm"
+      ],
+      [
+       "Centro de cisalhamento y, do G",
+       "-0",
+       "mm"
+      ],
+      [
+       "Momento estático Qx no G",
+       "78998,176",
+       "mm³"
+      ],
+      [
+       "Momento estático Qy no G",
+       "78998,176",
+       "mm³"
+      ],
+      [
+       "Largura de aço na linha do G (flexão em x)",
+       "12",
+       "mm"
+      ],
+      [
+       "Área de cortante vertical (I·b/Q)",
+       "1531,111",
+       "mm²"
+      ]
+     ]
+    ],
+    "figuras": 1
+   },
+   "png": "f8e5405a30b0176c7a8aef1c5af38c5242728230fe1da7969bdae91eb6b0824d"
+  },
+  {
+   "modelo": "u",
+   "esboco": {
+    "versao": 1,
+    "pontos": {
+     "O": [
+      0.0,
+      0.0
+     ],
+     "p1": [
+      4.0,
+      -138.0
+     ],
+     "p2": [
+      4.0,
+      138.0
+     ],
+     "p3": [
+      146.0,
+      138.0
+     ],
+     "p4": [
+      146.0,
+      150.0
+     ],
+     "p5": [
+      -4.0,
+      150.0
+     ],
+     "p6": [
+      -4.0,
+      -150.0
+     ],
+     "p7": [
+      146.0,
+      -150.0
+     ],
+     "p8": [
+      146.0,
+      -138.0
+     ]
+    },
+    "curvas": [
+     {
+      "id": "c1",
+      "tipo": "linha",
+      "pontos": [
+       "p1",
+       "p2"
+      ]
+     },
+     {
+      "id": "c2",
+      "tipo": "linha",
+      "pontos": [
+       "p2",
+       "p3"
+      ]
+     },
+     {
+      "id": "c3",
+      "tipo": "linha",
+      "pontos": [
+       "p3",
+       "p4"
+      ]
+     },
+     {
+      "id": "c4",
+      "tipo": "linha",
+      "pontos": [
+       "p4",
+       "p5"
+      ]
+     },
+     {
+      "id": "c5",
+      "tipo": "linha",
+      "pontos": [
+       "p6",
+       "p7"
+      ]
+     },
+     {
+      "id": "c6",
+      "tipo": "linha",
+      "pontos": [
+       "p7",
+       "p8"
+      ]
+     },
+     {
+      "id": "c7",
+      "tipo": "linha",
+      "pontos": [
+       "p8",
+       "p1"
+      ]
+     },
+     {
+      "id": "c8",
+      "tipo": "linha",
+      "pontos": [
+       "p6",
+       "p5"
+      ]
+     }
+    ],
+    "restricoes": [
+     {
+      "id": "r1",
+      "tipo": "vertical",
+      "curvas": [
+       "c1"
+      ]
+     },
+     {
+      "id": "r2",
+      "tipo": "horizontal",
+      "curvas": [
+       "c2"
+      ]
+     },
+     {
+      "id": "r3",
+      "tipo": "vertical",
+      "curvas": [
+       "c3"
+      ]
+     },
+     {
+      "id": "r4",
+      "tipo": "horizontal",
+      "curvas": [
+       "c4"
+      ]
+     },
+     {
+      "id": "r5",
+      "tipo": "horizontal",
+      "curvas": [
+       "c5"
+      ]
+     },
+     {
+      "id": "r6",
+      "tipo": "vertical",
+      "curvas": [
+       "c6"
+      ]
+     },
+     {
+      "id": "r7",
+      "tipo": "horizontal",
+      "curvas": [
+       "c7"
+      ]
+     },
+     {
+      "id": "r8",
+      "tipo": "vertical",
+      "curvas": [
+       "c8"
+      ]
+     }
+    ],
+    "cotas": [],
+    "variaveis": []
+   },
+   "word": {
+    "paragrafos": [
+     "Seção desenhada",
+     "Propriedades geométricas e de torção da seção desenhada.",
+     "U soldado: área de 58,08 cm², Ix de 8870,9 cm⁴, Iy de 1366,1 cm⁴ e 45,59 kg/m.",
+     "Dados de entrada",
+     "Tabela  – Dados de entrada",
+     "",
+     "Partes",
+     "Tabela  – Partes",
+     "",
+     "Figura  – Seção em escala. G: centro de gravidade. CC: centro de cisalhamento",
+     "",
+     "Resultados",
+     "Tabela  – Resultados",
+     "",
+     "Propriedades da seção",
+     "Tabela  – Propriedades da seção",
+     "",
+     "Hipóteses do cálculo",
+     "Partes encostadas trabalham como uma peça só: isso pede solda ou parafusos que passem o cortante entre elas.",
+     "Área, inércias e módulos saem da figura final: parte sobre parte conta uma vez.",
+     "J, Cw e o centro de cisalhamento saem de elementos finitos sobre a função de empenamento (Saint-Venant).",
+     "Referências"
+    ],
+    "tabelas": [
+     [
+      [
+       "Dado",
+       "Valor"
+      ],
+      [
+       "Densidade (kg/m³)",
+       "7850"
+      ]
+     ],
+     [
+      [
+       "Forma",
+       "Tipo",
+       "x (mm)",
+       "y (mm)",
+       "b ou Ø (mm)",
+       "h (mm)",
+       "Giro (°)",
+       "Pontos"
+      ],
+      [
+       "Polígono",
+       "Cheio",
+       "—",
+       "—",
+       "—",
+       "—",
+       "—",
+       "4 -138; 4 138; 146 138; 146 150; -4 150; -4 -150; 146 -150; 146 -138"
+      ]
+     ],
+     [
+      [
+       "Grandeza",
+       "Valor"
+      ],
+      [
+       "Área",
+       "58,08 cm²"
+      ],
+      [
+       "Ix",
+       "8870,9 cm⁴"
+      ],
+      [
+       "Iy",
+       "1366,1 cm⁴"
+      ],
+      [
+       "Menor W em x",
+       "591,4 cm³"
+      ],
+      [
+       "J",
+       "21,51 cm⁴"
+      ],
+      [
+       "Massa",
+       "45,59 kg/m"
+      ]
+     ],
+     [
+      [
+       "Grandeza",
+       "Valor",
+       "Unidade"
+      ],
+      [
+       "Área A",
+       "5808",
+       "mm²"
+      ],
+      [
+       "Massa por metro",
+       "45,593",
+       "kg/m"
+      ],
+      [
+       "Altura total",
+       "300",
+       "mm"
+      ],
+      [
+       "Largura total",
+       "150",
+       "mm"
+      ],
+      [
+       "Centro de gravidade x",
+       "44,008",
+       "mm"
+      ],
+      [
+       "Centro de gravidade y",
+       "0",
+       "mm"
+      ],
+      [
+       "Inércia Ix",
+       "88709184",
+       "mm⁴"
+      ],
+      [
+       "Inércia Iy",
+       "13660863,603",
+       "mm⁴"
+      ],
+      [
+       "Produto de inércia Ixy",
+       "0",
+       "mm⁴"
+      ],
+      [
+       "Inércia principal maior",
+       "88709184",
+       "mm⁴"
+      ],
+      [
+       "Inércia principal menor",
+       "13660863,603",
+       "mm⁴"
+      ],
+      [
+       "Ângulo do eixo principal",
+       "-0",
+       "°"
+      ],
+      [
+       "Raio de giração rx",
+       "123,586",
+       "mm"
+      ],
+      [
+       "Raio de giração ry",
+       "48,498",
+       "mm"
+      ],
+      [
+       "Raio de giração mínimo",
+       "48,498",
+       "mm"
+      ],
+      [
+       "W em x, topo",
+       "591394,56",
+       "mm³"
+      ],
+      [
+       "W em x, base",
+       "591394,56",
+       "mm³"
+      ],
+      [
+       "W em y, direita",
+       "133940,888",
+       "mm³"
+      ],
+      [
+       "W em y, esquerda",
+       "284552,332",
+       "mm³"
+      ],
+      [
+       "Módulo plástico Zx",
+       "670752",
+       "mm³"
+      ],
+      [
+       "Módulo plástico Zy",
+       "240984",
+       "mm³"
+      ],
+      [
+       "Constante de torção J",
+       "215096,723",
+       "mm⁴"
+      ],
+      [
+       "Módulo de torção Wt",
+       "17909,533",
+       "mm³"
+      ],
+      [
+       "Constante de empenamento Cw",
+       "200004660756,919",
+       "mm⁶"
+      ],
+      [
+       "Centro de cisalhamento x, do G",
+       "-103,562",
+       "mm"
+      ],
+      [
+       "Centro de cisalhamento y, do G",
+       "0",
+       "mm"
+      ],
+      [
+       "Momento estático Qx no G",
+       "335376",
+       "mm³"
+      ],
+      [
+       "Momento estático Qy no G",
+       "124827,769",
+       "mm³"
+      ],
+      [
+       "Largura de aço na linha do G (flexão em x)",
+       "8",
+       "mm"
+      ],
+      [
+       "Área de cortante vertical (I·b/Q)",
+       "2116,053",
+       "mm²"
+      ]
+     ]
+    ],
+    "figuras": 1
+   },
+   "png": "85009a92ecabd059061000c35c2c3d54707503c7885306235fa3a50f198f43c7"
+  }
+ ]
+}

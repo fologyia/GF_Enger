@@ -1171,6 +1171,61 @@ def _referencias_do_teste_de_secao(commit: str) -> None:
     print(f"Referências do teste do desenho: {destino} ({len(casos)} casos)")
 
 
+def _referencias_do_memorial_de_secao(commit: str) -> None:
+    """``_registro`` da tela de seção: o Word e o PNG baixados."""
+    import hashlib
+    from io import BytesIO
+
+    from docx import Document
+
+    from components import desenhar_secao_ui as tela
+    from core import secao_desenhada as sd
+
+    arquivos: dict[str, bytes] = {}
+
+    class Downloads(Gravador):
+        def download_button(self, _rotulo: str, *, data: Any, file_name: str, **_: Any) -> None:
+            arquivos[file_name] = data() if callable(data) else data
+
+    original = tela.st
+    gravador = Downloads()
+    gravador.columns = lambda n, **_: [_Contexto() for _ in range(n if isinstance(n, int) else len(n))]
+    tela.st = gravador
+    salvos = {n: getattr(tela, n) for n in ("botao_registrar_calculo", "obter_projeto_ativo")}
+    tela.botao_registrar_calculo = lambda *_a, **_k: None
+    tela.obter_projeto_ativo = lambda: None
+    casos = []
+    try:
+        tela._iniciar()
+        for modelo_id in ("retangulo", "i", "tubo_circ", "u"):
+            if modelo_id not in sd.MODELOS_POR_ID:
+                continue
+            estado = gravador.session_state
+            estado[tela.MODELO] = sd.MODELOS_POR_ID[modelo_id].nome
+            tela._aplicar_modelo()
+            analise = tela._analisar(tela._impressao(tela._partes_ativas()))
+            arquivos.clear()
+            tela._registro(analise)
+            doc = Document(BytesIO(arquivos["secao_desenhada.docx"]))
+            casos.append({
+                "modelo": modelo_id, "esboco": _json(estado[tela.ESBOCO]),
+                "word": {
+                    "paragrafos": [p.text for p in doc.paragraphs],
+                    "tabelas": [[[c.text for c in l.cells] for l in t.rows] for t in doc.tables],
+                    "figuras": len(doc.inline_shapes),
+                },
+                "png": hashlib.sha256(arquivos["secao_desenhada.png"]).hexdigest(),
+            })
+    finally:
+        tela.st = original
+        for nome, valor in salvos.items():
+            setattr(tela, nome, valor)
+    destino = DESTINO.parent / "secoes_memorial.json"
+    destino.write_text(json.dumps({"commit": commit, "casos": casos}, ensure_ascii=False, indent=1) + "\n",
+                       encoding="utf-8")
+    print(f"Referências do memorial da seção: {destino} ({len(casos)} casos)")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -1187,6 +1242,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--analise-desenho", action="store_true", help="só as marcas da Análise sobre desenho")
     parser.add_argument("--secoes", action="store_true", help="só os modelos de Desenhar seção")
     parser.add_argument("--secoes-tela", action="store_true", help="só as funções da tela de seção")
+    parser.add_argument("--secoes-memorial", action="store_true", help="só o Word e o PNG da seção")
     parser.add_argument("--secoes-teste", action="store_true", help="só o Testar o desenho da seção")
     parser.add_argument("--secoes-tensoes", action="store_true", help="só as tensões da seção")
     parser.add_argument("--secoes-entradas", action="store_true", help="só catálogo, DXF e salvar da seção")
@@ -1249,6 +1305,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.secoes_tela:
         _referencias_da_tela_de_secoes(commit)
+        return 0
+    if args.secoes_memorial:
+        _referencias_do_memorial_de_secao(commit)
         return 0
     if args.secoes_teste:
         _referencias_do_teste_de_secao(commit)
