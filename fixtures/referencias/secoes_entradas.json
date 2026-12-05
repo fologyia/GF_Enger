@@ -1,0 +1,1532 @@
+{
+ "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+ "perfis": [
+  {
+   "nome": "Barra 100×16",
+   "lado": "Em cima",
+   "antes": {
+    "versao": 1,
+    "pontos": {
+     "O": [
+      0.0,
+      0.0
+     ]
+    },
+    "curvas": [],
+    "restricoes": [],
+    "cotas": [],
+    "variaveis": []
+   },
+   "esboco": {
+    "versao": 1,
+    "pontos": {
+     "O": [
+      0.0,
+      0.0
+     ],
+     "p1": [
+      -8.0,
+      -50.0
+     ],
+     "p2": [
+      8.0,
+      -50.0
+     ],
+     "p3": [
+      8.0,
+      50.0
+     ],
+     "p4": [
+      -8.0,
+      50.0
+     ]
+    },
+    "curvas": [
+     {
+      "id": "c1",
+      "tipo": "linha",
+      "pontos": [
+       "p1",
+       "p2"
+      ]
+     },
+     {
+      "id": "c2",
+      "tipo": "linha",
+      "pontos": [
+       "p2",
+       "p3"
+      ]
+     },
+     {
+      "id": "c3",
+      "tipo": "linha",
+      "pontos": [
+       "p3",
+       "p4"
+      ]
+     },
+     {
+      "id": "c4",
+      "tipo": "linha",
+      "pontos": [
+       "p4",
+       "p1"
+      ]
+     }
+    ],
+    "restricoes": [
+     {
+      "id": "r1",
+      "tipo": "horizontal",
+      "curvas": [
+       "c1"
+      ]
+     },
+     {
+      "id": "r2",
+      "tipo": "vertical",
+      "curvas": [
+       "c2"
+      ]
+     },
+     {
+      "id": "r3",
+      "tipo": "horizontal",
+      "curvas": [
+       "c3"
+      ]
+     },
+     {
+      "id": "r4",
+      "tipo": "vertical",
+      "curvas": [
+       "c4"
+      ]
+     }
+    ],
+    "cotas": [],
+    "variaveis": []
+   },
+   "aviso": ""
+  },
+  {
+   "nome": "W 150 x 13,0",
+   "lado": "Embaixo",
+   "antes": {
+    "versao": 1,
+    "pontos": {
+     "O": [
+      0.0,
+      0.0
+     ],
+     "p1": [
+      -8.0,
+      -50.0
+     ],
+     "p2": [
+      8.0,
+      -50.0
+     ],
+     "p3": [
+      8.0,
+      50.0
+     ],
+     "p4": [
+      -8.0,
+      50.0
+     ]
+    },
+    "curvas": [
+     {
+      "id": "c1",
+      "tipo": "linha",
+      "pontos": [
+       "p1",
+       "p2"
+      ]
+     },
+     {
+      "id": "c2",
+      "tipo": "linha",
+      "pontos": [
+       "p2",
+       "p3"
+      ]
+     },
+     {
+      "id": "c3",
+      "tipo": "linha",
+      "pontos": [
+       "p3",
+       "p4"
+      ]
+     },
+     {
+      "id": "c4",
+      "tipo": "linha",
+      "pontos": [
+       "p4",
+       "p1"
+      ]
+     }
+    ],
+    "restricoes": [
+     {
+      "id": "r1",
+      "tipo": "horizontal",
+      "curvas": [
+       "c1"
+      ]
+     },
+     {
+      "id": "r2",
+      "tipo": "vertical",
+      "curvas": [
+       "c2"
+      ]
+     },
+     {
+      "id": "r3",
+      "tipo": "horizontal",
+      "curvas": [
+       "c3"
+      ]
+     },
+     {
+      "id": "r4",
+      "tipo": "vertical",
+      "curvas": [
+       "c4"
+      ]
+     }
+    ],
+    "cotas": [],
+    "variaveis": []
+   },
+   "esboco": {
+    "versao": 1,
+    "pontos": {
+     "O": [
+      0.0,
+      0.0
+     ],
+     "p1": [
+      -8.0,
+      -50.0
+     ],
+     "p2": [
+      8.0,
+      -50.0
+     ],
+     "p3": [
+      8.0,
+      50.0
+     ],
+     "p4": [
+      -8.0,
+      50.0
+     ],
+     "p5": [
+      -50.0,
+      -54.900000000000006
+     ],
+     "p6": [
+      -2.1499999999999986,
+      -54.900000000000006
+     ],
+     "p7": [
+      2.1499999999999986,
+      -54.900000000000006
+     ],
+     "p8": [
+      50.0,
+      -54.900000000000006
+     ],
+     "p9": [
+      50.0,
+      -50.0
+     ],
+     "p10": [
+      -50.0,
+      -50.0
+     ],
+     "p11": [
+      2.15,
+      -193.1
+     ],
+     "p12": [
+      -2.15,
+      -193.1
+     ],
+     "p13": [
+      -50.0,
+      -198.0
+     ],
+     "p14": [
+      50.0,
+      -198.0
+     ],
+     "p15": [
+      50.0,
+      -193.10000000000002
+     ],
+     "p16": [
+      -50.0,
+      -193.10000000000002
+     ]
+    },
+    "curvas": [
+     {
+      "id": "c1",
+      "tipo": "linha",
+      "pontos": [
+       "p1",
+       "p2"
+      ]
+     },
+     {
+      "id": "c2",
+      "tipo": "linha",
+      "pontos": [
+       "p2",
+       "p3"
+      ]
+     },
+     {
+      "id": "c3",
+      "tipo": "linha",
+      "pontos": [
+       "p3",
+       "p4"
+      ]
+     },
+     {
+      "id": "c4",
+      "tipo": "linha",
+      "pontos": [
+       "p4",
+       "p1"
+      ]
+     },
+     {
+      "id": "c5",
+      "tipo": "linha",
+      "pontos": [
+       "p5",
+       "p6"
+      ]
+     },
+     {
+      "id": "c6",
+      "tipo": "linha",
+      "pontos": [
+       "p7",
+       "p8"
+      ]
+     },
+     {
+      "id": "c7",
+      "tipo": "linha",
+      "pontos": [
+       "p8",
+       "p9"
+      ]
+     },
+     {
+      "id": "c8",
+      "tipo": "linha",
+      "pontos": [
+       "p9",
+       "p10"
+      ]
+     },
+     {
+      "id": "c9",
+      "tipo": "linha",
+      "pontos": [
+       "p10",
+       "p5"
+      ]
+     },
+     {
+      "id": "c10",
+      "tipo": "linha",
+      "pontos": [
+       "p11",
+       "p7"
+      ]
+     },
+     {
+      "id": "c11",
+      "tipo": "linha",
+      "pontos": [
+       "p6",
+       "p12"
+      ]
+     },
+     {
+      "id": "c12",
+      "tipo": "linha",
+      "pontos": [
+       "p13",
+       "p14"
+      ]
+     },
+     {
+      "id": "c13",
+      "tipo": "linha",
+      "pontos": [
+       "p14",
+       "p15"
+      ]
+     },
+     {
+      "id": "c14",
+      "tipo": "linha",
+      "pontos": [
+       "p15",
+       "p11"
+      ]
+     },
+     {
+      "id": "c15",
+      "tipo": "linha",
+      "pontos": [
+       "p12",
+       "p16"
+      ]
+     },
+     {
+      "id": "c16",
+      "tipo": "linha",
+      "pontos": [
+       "p16",
+       "p13"
+      ]
+     }
+    ],
+    "restricoes": [
+     {
+      "id": "r1",
+      "tipo": "horizontal",
+      "curvas": [
+       "c1"
+      ]
+     },
+     {
+      "id": "r2",
+      "tipo": "vertical",
+      "curvas": [
+       "c2"
+      ]
+     },
+     {
+      "id": "r3",
+      "tipo": "horizontal",
+      "curvas": [
+       "c3"
+      ]
+     },
+     {
+      "id": "r4",
+      "tipo": "vertical",
+      "curvas": [
+       "c4"
+      ]
+     },
+     {
+      "id": "r5",
+      "tipo": "horizontal",
+      "curvas": [
+       "c5"
+      ],
+      "pontos": []
+     },
+     {
+      "id": "r6",
+      "tipo": "horizontal",
+      "curvas": [
+       "c6"
+      ],
+      "pontos": []
+     },
+     {
+      "id": "r7",
+      "tipo": "vertical",
+      "curvas": [
+       "c7"
+      ],
+      "pontos": []
+     },
+     {
+      "id": "r8",
+      "tipo": "horizontal",
+      "curvas": [
+       "c8"
+      ],
+      "pontos": []
+     },
+     {
+      "id": "r9",
+      "tipo": "vertical",
+      "curvas": [
+       "c9"
+      ],
+      "pontos": []
+     },
+     {
+      "id": "r10",
+      "tipo": "vertical",
+      "curvas": [
+       "c10"
+      ],
+      "pontos": []
+     },
+     {
+      "id": "r11",
+      "tipo": "vertical",
+      "curvas": [
+       "c11"
+      ],
+      "pontos": []
+     },
+     {
+      "id": "r12",
+      "tipo": "horizontal",
+      "curvas": [
+       "c12"
+      ],
+      "pontos": []
+     },
+     {
+      "id": "r13",
+      "tipo": "vertical",
+      "curvas": [
+       "c13"
+      ],
+      "pontos": []
+     },
+     {
+      "id": "r14",
+      "tipo": "horizontal",
+      "curvas": [
+       "c14"
+      ],
+      "pontos": []
+     },
+     {
+      "id": "r15",
+      "tipo": "horizontal",
+      "curvas": [
+       "c15"
+      ],
+      "pontos": []
+     },
+     {
+      "id": "r16",
+      "tipo": "vertical",
+      "curvas": [
+       "c16"
+      ],
+      "pontos": []
+     }
+    ],
+    "cotas": [],
+    "variaveis": []
+   },
+   "aviso": "W 150 x 13,0 entrou encostado no desenho: para virar uma peça só com o resto, use Unir (tecla U, no menu do Aparar). W 150 x 13,0 entrou com 5.2 % menos de área que o catálogo: os raios de concordância do laminado não entram no desenho."
+  },
+  {
+   "nome": "U 10\" x 22,77",
+   "lado": "À direita",
+   "antes": {
+    "versao": 1,
+    "pontos": {
+     "O": [
+      0.0,
+      0.0
+     ],
+     "p1": [
+      -8.0,
+      -50.0
+     ],
+     "p2": [
+      8.0,
+      -50.0
+     ],
+     "p3": [
+      8.0,
+      50.0
+     ],
+     "p4": [
+      -8.0,
+      50.0
+     ],
+     "p5": [
+      -50.0,
+      -54.900000000000006
+     ],
+     "p6": [
+      -2.1499999999999986,
+      -54.900000000000006
+     ],
+     "p7": [
+      2.1499999999999986,
+      -54.900000000000006
+     ],
+     "p8": [
+      50.0,
+      -54.900000000000006
+     ],
+     "p9": [
+      50.0,
+      -50.0
+     ],
+     "p10": [
+      -50.0,
+      -50.0
+     ],
+     "p11": [
+      2.15,
+      -193.1
+     ],
+     "p12": [
+      -2.15,
+      -193.1
+     ],
+     "p13": [
+      -50.0,
+      -198.0
+     ],
+     "p14": [
+      50.0,
+      -198.0
+     ],
+     "p15": [
+      50.0,
+      -193.10000000000002
+     ],
+     "p16": [
+      -50.0,
+      -193.10000000000002
+     ]
+    },
+    "curvas": [
+     {
+      "id": "c1",
+      "tipo": "linha",
+      "pontos": [
+       "p1",
+       "p2"
+      ]
+     },
+     {
+      "id": "c2",
+      "tipo": "linha",
+      "pontos": [
+       "p2",
+       "p3"
+      ]
+     },
+     {
+      "id": "c3",
+      "tipo": "linha",
+      "pontos": [
+       "p3",
+       "p4"
+      ]
+     },
+     {
+      "id": "c4",
+      "tipo": "linha",
+      "pontos": [
+       "p4",
+       "p1"
+      ]
+     },
+     {
+      "id": "c5",
+      "tipo": "linha",
+      "pontos": [
+       "p5",
+       "p6"
+      ]
+     },
+     {
+      "id": "c6",
+      "tipo": "linha",
+      "pontos": [
+       "p7",
+       "p8"
+      ]
+     },
+     {
+      "id": "c7",
+      "tipo": "linha",
+      "pontos": [
+       "p8",
+       "p9"
+      ]
+     },
+     {
+      "id": "c8",
+      "tipo": "linha",
+      "pontos": [
+       "p9",
+       "p10"
+      ]
+     },
+     {
+      "id": "c9",
+      "tipo": "linha",
+      "pontos": [
+       "p10",
+       "p5"
+      ]
+     },
+     {
+      "id": "c10",
+      "tipo": "linha",
+      "pontos": [
+       "p11",
+       "p7"
+      ]
+     },
+     {
+      "id": "c11",
+      "tipo": "linha",
+      "pontos": [
+       "p6",
+       "p12"
+      ]
+     },
+     {
+      "id": "c12",
+      "tipo": "linha",
+      "pontos": [
+       "p13",
+       "p14"
+      ]
+     },
+     {
+      "id": "c13",
+      "tipo": "linha",
+      "pontos": [
+       "p14",
+       "p15"
+      ]
+     },
+     {
+      "id": "c14",
+      "tipo": "linha",
+      "pontos": [
+       "p15",
+       "p11"
+      ]
+     },
+     {
+      "id": "c15",
+      "tipo": "linha",
+      "pontos": [
+       "p12",
+       "p16"
+      ]
+     },
+     {
+      "id": "c16",
+      "tipo": "linha",
+      "pontos": [
+       "p16",
+       "p13"
+      ]
+     }
+    ],
+    "restricoes": [
+     {
+      "id": "r1",
+      "tipo": "horizontal",
+      "curvas": [
+       "c1"
+      ]
+     },
+     {
+      "id": "r2",
+      "tipo": "vertical",
+      "curvas": [
+       "c2"
+      ]
+     },
+     {
+      "id": "r3",
+      "tipo": "horizontal",
+      "curvas": [
+       "c3"
+      ]
+     },
+     {
+      "id": "r4",
+      "tipo": "vertical",
+      "curvas": [
+       "c4"
+      ]
+     },
+     {
+      "id": "r5",
+      "tipo": "horizontal",
+      "curvas": [
+       "c5"
+      ],
+      "pontos": []
+     },
+     {
+      "id": "r6",
+      "tipo": "horizontal",
+      "curvas": [
+       "c6"
+      ],
+      "pontos": []
+     },
+     {
+      "id": "r7",
+      "tipo": "vertical",
+      "curvas": [
+       "c7"
+      ],
+      "pontos": []
+     },
+     {
+      "id": "r8",
+      "tipo": "horizontal",
+      "curvas": [
+       "c8"
+      ],
+      "pontos": []
+     },
+     {
+      "id": "r9",
+      "tipo": "vertical",
+      "curvas": [
+       "c9"
+      ],
+      "pontos": []
+     },
+     {
+      "id": "r10",
+      "tipo": "vertical",
+      "curvas": [
+       "c10"
+      ],
+      "pontos": []
+     },
+     {
+      "id": "r11",
+      "tipo": "vertical",
+      "curvas": [
+       "c11"
+      ],
+      "pontos": []
+     },
+     {
+      "id": "r12",
+      "tipo": "horizontal",
+      "curvas": [
+       "c12"
+      ],
+      "pontos": []
+     },
+     {
+      "id": "r13",
+      "tipo": "vertical",
+      "curvas": [
+       "c13"
+      ],
+      "pontos": []
+     },
+     {
+      "id": "r14",
+      "tipo": "horizontal",
+      "curvas": [
+       "c14"
+      ],
+      "pontos": []
+     },
+     {
+      "id": "r15",
+      "tipo": "horizontal",
+      "curvas": [
+       "c15"
+      ],
+      "pontos": []
+     },
+     {
+      "id": "r16",
+      "tipo": "vertical",
+      "curvas": [
+       "c16"
+      ],
+      "pontos": []
+     }
+    ],
+    "cotas": [],
+    "variaveis": []
+   },
+   "esboco": {
+    "versao": 1,
+    "pontos": {
+     "O": [
+      0.0,
+      0.0
+     ],
+     "p1": [
+      -26.92,
+      -115.9
+     ],
+     "p2": [
+      -26.92,
+      115.9
+     ],
+     "p3": [
+      33.02,
+      115.9
+     ],
+     "p4": [
+      33.02,
+      127.0
+     ],
+     "p5": [
+      -33.02,
+      127.0
+     ],
+     "p6": [
+      -33.02,
+      -127.0
+     ],
+     "p7": [
+      33.02,
+      -127.0
+     ],
+     "p8": [
+      33.02,
+      -115.9
+     ]
+    },
+    "curvas": [
+     {
+      "id": "c1",
+      "tipo": "linha",
+      "pontos": [
+       "p1",
+       "p2"
+      ]
+     },
+     {
+      "id": "c2",
+      "tipo": "linha",
+      "pontos": [
+       "p2",
+       "p3"
+      ]
+     },
+     {
+      "id": "c3",
+      "tipo": "linha",
+      "pontos": [
+       "p3",
+       "p4"
+      ]
+     },
+     {
+      "id": "c4",
+      "tipo": "linha",
+      "pontos": [
+       "p4",
+       "p5"
+      ]
+     },
+     {
+      "id": "c5",
+      "tipo": "linha",
+      "pontos": [
+       "p6",
+       "p7"
+      ]
+     },
+     {
+      "id": "c6",
+      "tipo": "linha",
+      "pontos": [
+       "p7",
+       "p8"
+      ]
+     },
+     {
+      "id": "c7",
+      "tipo": "linha",
+      "pontos": [
+       "p8",
+       "p1"
+      ]
+     },
+     {
+      "id": "c8",
+      "tipo": "linha",
+      "pontos": [
+       "p6",
+       "p5"
+      ]
+     }
+    ],
+    "restricoes": [
+     {
+      "id": "r1",
+      "tipo": "vertical",
+      "curvas": [
+       "c1"
+      ]
+     },
+     {
+      "id": "r2",
+      "tipo": "horizontal",
+      "curvas": [
+       "c2"
+      ]
+     },
+     {
+      "id": "r3",
+      "tipo": "vertical",
+      "curvas": [
+       "c3"
+      ]
+     },
+     {
+      "id": "r4",
+      "tipo": "horizontal",
+      "curvas": [
+       "c4"
+      ]
+     },
+     {
+      "id": "r5",
+      "tipo": "horizontal",
+      "curvas": [
+       "c5"
+      ]
+     },
+     {
+      "id": "r6",
+      "tipo": "vertical",
+      "curvas": [
+       "c6"
+      ]
+     },
+     {
+      "id": "r7",
+      "tipo": "horizontal",
+      "curvas": [
+       "c7"
+      ]
+     },
+     {
+      "id": "r8",
+      "tipo": "vertical",
+      "curvas": [
+       "c8"
+      ]
+     }
+    ],
+    "cotas": [],
+    "variaveis": []
+   },
+   "aviso": "U 10\" x 22,77 entrou com 0.7 % menos de área que o catálogo: os raios de concordância do laminado não entram no desenho."
+  }
+ ],
+ "dxf": {
+  "arquivo": "fixtures/exemplos/secao_chapa_furada.dxf",
+  "camadas": [
+   "CHAPA",
+   "COTAS"
+  ],
+  "leituras": [
+   {
+    "usar": [
+     "CHAPA",
+     "COTAS"
+    ],
+    "origem": true,
+    "erro": "",
+    "esboco": {
+     "versao": 1,
+     "pontos": {
+      "O": [
+       0.0,
+       0.0
+      ],
+      "p1": [
+       -100.0,
+       -40.0
+      ],
+      "p2": [
+       100.0,
+       -40.0
+      ],
+      "p3": [
+       100.0,
+       60.0
+      ],
+      "p4": [
+       -100.0,
+       60.0
+      ],
+      "p5": [
+       -40.0,
+       10.0
+      ],
+      "p6": [
+       -100.0,
+       -60.0
+      ],
+      "p7": [
+       100.0,
+       -60.0
+      ]
+     },
+     "curvas": [
+      {
+       "id": "c1",
+       "tipo": "linha",
+       "pontos": [
+        "p1",
+        "p2"
+       ]
+      },
+      {
+       "id": "c2",
+       "tipo": "linha",
+       "pontos": [
+        "p2",
+        "p3"
+       ]
+      },
+      {
+       "id": "c3",
+       "tipo": "linha",
+       "pontos": [
+        "p3",
+        "p4"
+       ]
+      },
+      {
+       "id": "c4",
+       "tipo": "linha",
+       "pontos": [
+        "p4",
+        "p1"
+       ]
+      },
+      {
+       "id": "c5",
+       "tipo": "circulo",
+       "pontos": [
+        "p5"
+       ],
+       "raio": 20.0
+      },
+      {
+       "id": "c6",
+       "tipo": "linha",
+       "pontos": [
+        "p6",
+        "p7"
+       ]
+      }
+     ],
+     "restricoes": [
+      {
+       "id": "r1",
+       "tipo": "horizontal",
+       "curvas": [
+        "c1"
+       ]
+      },
+      {
+       "id": "r2",
+       "tipo": "vertical",
+       "curvas": [
+        "c2"
+       ]
+      },
+      {
+       "id": "r3",
+       "tipo": "horizontal",
+       "curvas": [
+        "c3"
+       ]
+      },
+      {
+       "id": "r4",
+       "tipo": "vertical",
+       "curvas": [
+        "c4"
+       ]
+      },
+      {
+       "id": "r5",
+       "tipo": "horizontal",
+       "curvas": [
+        "c6"
+       ]
+      }
+     ],
+     "cotas": [],
+     "variaveis": []
+    },
+    "aviso": "secao_chapa_furada.dxf: 3 entidades entraram (6 curvas), em mm. Ficaram de fora: 1 texto. Sem cotas: ponha cotas e restrições para prender a forma. Se um contorno não fechar, junte as pontas arrastando uma sobre a outra."
+   },
+   {
+    "usar": [
+     "CHAPA"
+    ],
+    "origem": false,
+    "erro": "",
+    "esboco": {
+     "versao": 1,
+     "pontos": {
+      "O": [
+       0.0,
+       0.0
+      ],
+      "p1": [
+       0.0,
+       0.0
+      ],
+      "p2": [
+       200.0,
+       0.0
+      ],
+      "p3": [
+       200.0,
+       100.0
+      ],
+      "p4": [
+       0.0,
+       100.0
+      ],
+      "p5": [
+       60.0,
+       50.0
+      ]
+     },
+     "curvas": [
+      {
+       "id": "c1",
+       "tipo": "linha",
+       "pontos": [
+        "p1",
+        "p2"
+       ]
+      },
+      {
+       "id": "c2",
+       "tipo": "linha",
+       "pontos": [
+        "p2",
+        "p3"
+       ]
+      },
+      {
+       "id": "c3",
+       "tipo": "linha",
+       "pontos": [
+        "p3",
+        "p4"
+       ]
+      },
+      {
+       "id": "c4",
+       "tipo": "linha",
+       "pontos": [
+        "p4",
+        "p1"
+       ]
+      },
+      {
+       "id": "c5",
+       "tipo": "circulo",
+       "pontos": [
+        "p5"
+       ],
+       "raio": 20.0
+      }
+     ],
+     "restricoes": [
+      {
+       "id": "r1",
+       "tipo": "horizontal",
+       "curvas": [
+        "c1"
+       ]
+      },
+      {
+       "id": "r2",
+       "tipo": "vertical",
+       "curvas": [
+        "c2"
+       ]
+      },
+      {
+       "id": "r3",
+       "tipo": "horizontal",
+       "curvas": [
+        "c3"
+       ]
+      },
+      {
+       "id": "r4",
+       "tipo": "vertical",
+       "curvas": [
+        "c4"
+       ]
+      }
+     ],
+     "cotas": [],
+     "variaveis": []
+    },
+    "aviso": "secao_chapa_furada.dxf: 2 entidades entraram (5 curvas), em mm. Ficaram de fora: 1 texto. Sem cotas: ponha cotas e restrições para prender a forma. Se um contorno não fechar, junte as pontas arrastando uma sobre a outra."
+   }
+  ]
+ },
+ "salvar": {
+  "erro": "",
+  "esboco_salvo": {
+   "versao": 1,
+   "pontos": {
+    "O": [
+     0.0,
+     0.0
+    ],
+    "p1": [
+     0.0,
+     0.0
+    ],
+    "p2": [
+     200.0,
+     0.0
+    ],
+    "p3": [
+     200.0,
+     100.0
+    ],
+    "p4": [
+     0.0,
+     100.0
+    ],
+    "p5": [
+     60.0,
+     50.0
+    ]
+   },
+   "curvas": [
+    {
+     "id": "c1",
+     "tipo": "linha",
+     "pontos": [
+      "p1",
+      "p2"
+     ]
+    },
+    {
+     "id": "c2",
+     "tipo": "linha",
+     "pontos": [
+      "p2",
+      "p3"
+     ]
+    },
+    {
+     "id": "c3",
+     "tipo": "linha",
+     "pontos": [
+      "p3",
+      "p4"
+     ]
+    },
+    {
+     "id": "c4",
+     "tipo": "linha",
+     "pontos": [
+      "p4",
+      "p1"
+     ]
+    },
+    {
+     "id": "c5",
+     "tipo": "circulo",
+     "pontos": [
+      "p5"
+     ],
+     "raio": 20.0
+    }
+   ],
+   "restricoes": [
+    {
+     "id": "r1",
+     "tipo": "horizontal",
+     "curvas": [
+      "c1"
+     ]
+    },
+    {
+     "id": "r2",
+     "tipo": "vertical",
+     "curvas": [
+      "c2"
+     ]
+    },
+    {
+     "id": "r3",
+     "tipo": "horizontal",
+     "curvas": [
+      "c3"
+     ]
+    },
+    {
+     "id": "r4",
+     "tipo": "vertical",
+     "curvas": [
+      "c4"
+     ]
+    }
+   ],
+   "cotas": [],
+   "variaveis": []
+  },
+  "perfil": {
+   "nome": "Chapa furada de teste",
+   "familia": "Personalizado (desenhada)",
+   "area_mm2": 18742.857142857145,
+   "ix_mm4": 16540877.617864985,
+   "iy_mm4": 64394536.15445036,
+   "zx_mm3": 489325.9907137459,
+   "zy_mm3": 945763.2653061226,
+   "j_mm4": 44977742.006830506,
+   "cw_mm6": 19008303782.18284,
+   "altura_mm": 100.0,
+   "largura_mm": 200.0,
+   "espessura_alma_mm": 24.0,
+   "espessura_mesa_mm": 24.0,
+   "area_cisalhamento_mm2": 10817.085007064807,
+   "massa_kg_m": 147.1314285714286,
+   "descricao": "Desenhada no programa: seção livre, 2 parte(s).",
+   "centroide_x_mm": 102.68292682926828,
+   "centroide_y_mm": 49.99999999999999,
+   "x0_mm": -0.3361251636419759,
+   "y0_mm": 0.0,
+   "i_min_mm4": 0.0
+  },
+  "reaberto": {
+   "versao": 1,
+   "pontos": {
+    "O": [
+     0.0,
+     0.0
+    ],
+    "p1": [
+     0.0,
+     0.0
+    ],
+    "p2": [
+     200.0,
+     0.0
+    ],
+    "p3": [
+     200.0,
+     100.0
+    ],
+    "p4": [
+     0.0,
+     100.0
+    ],
+    "p5": [
+     60.0,
+     50.0
+    ]
+   },
+   "curvas": [
+    {
+     "id": "c1",
+     "tipo": "linha",
+     "pontos": [
+      "p1",
+      "p2"
+     ]
+    },
+    {
+     "id": "c2",
+     "tipo": "linha",
+     "pontos": [
+      "p2",
+      "p3"
+     ]
+    },
+    {
+     "id": "c3",
+     "tipo": "linha",
+     "pontos": [
+      "p3",
+      "p4"
+     ]
+    },
+    {
+     "id": "c4",
+     "tipo": "linha",
+     "pontos": [
+      "p4",
+      "p1"
+     ]
+    },
+    {
+     "id": "c5",
+     "tipo": "circulo",
+     "pontos": [
+      "p5"
+     ],
+     "raio": 20.0
+    }
+   ],
+   "restricoes": [
+    {
+     "id": "r1",
+     "tipo": "horizontal",
+     "curvas": [
+      "c1"
+     ]
+    },
+    {
+     "id": "r2",
+     "tipo": "vertical",
+     "curvas": [
+      "c2"
+     ]
+    },
+    {
+     "id": "r3",
+     "tipo": "horizontal",
+     "curvas": [
+      "c3"
+     ]
+    },
+    {
+     "id": "r4",
+     "tipo": "vertical",
+     "curvas": [
+      "c4"
+     ]
+    }
+   ],
+   "cotas": [],
+   "variaveis": []
+  },
+  "repetido": "Barra 100×16 já é um perfil de referência do catálogo: escolha outro nome."
+ }
+}

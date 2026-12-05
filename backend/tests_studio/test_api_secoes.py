@@ -53,3 +53,38 @@ def test_documento_de_secao_grava_e_reabre(cliente: TestClient) -> None:
         "/api/v1/sections/evaluate", json={"esboco": reaberto["conteudo"]["esboco"]}
     )
     assert avaliado.json()["quadro"]["forma"]["nome"]
+
+
+ENTRADAS = Path(__file__).resolve().parents[2] / "fixtures/referencias/secoes_entradas.json"
+
+
+def test_perfil_dxf_e_catalogo_pela_api(cliente: TestClient) -> None:
+    ref = json.loads(ENTRADAS.read_text(encoding="utf-8"))
+    fontes = cliente.get("/api/v1/sections/sources").json()
+    assert ref["perfis"][1]["nome"] in fontes["perfis"] and fontes["lados"]
+    perfil = cliente.post("/api/v1/sections/profile", json={"nome": ref["perfis"][0]["nome"]})
+    assert perfil.json()["esboco"] == ref["perfis"][0]["esboco"]
+    dxf = (Path(__file__).resolve().parents[2] / ref["dxf"]["arquivo"]).read_bytes()
+    camadas = cliente.post("/api/v1/sections/dxf/layers", files={"arquivo": ("c.dxf", dxf)}).json()
+    assert camadas == ref["dxf"]["camadas"]
+    aberto = cliente.post(
+        "/api/v1/sections/dxf/open",
+        files={"arquivo": ("secao_chapa_furada.dxf", dxf)},
+        data={"camadas": camadas, "origem": "true"},
+    ).json()
+    assert aberto["esboco"] == ref["dxf"]["leituras"][0]["esboco"]
+    aberto = cliente.post(
+        "/api/v1/sections/dxf/open",
+        files={"arquivo": ("secao_chapa_furada.dxf", dxf)},
+        data={"camadas": ["CHAPA"], "origem": "false"},
+    ).json()
+    assert aberto["esboco"] == ref["dxf"]["leituras"][1]["esboco"]
+    salvo = cliente.post("/api/v1/sections/catalog", json={"nome": "Minha chapa", "esboco": aberto["esboco"]})
+    assert salvo.status_code == 200, salvo.text
+    assert "Minha chapa" in cliente.get("/api/v1/sections/sources").json()["salvas"]
+    reaberto = cliente.post("/api/v1/sections/saved/open", json={"nome": "Minha chapa"}).json()
+    assert reaberto["esboco"]["curvas"]
+    repetido = cliente.post("/api/v1/sections/catalog", json={"nome": fontes["perfis"][0], "esboco": aberto["esboco"]})
+    assert repetido.status_code == 422
+    dwg = cliente.post("/api/v1/sections/dxf/layers", files={"arquivo": ("x.dwg", b"AC1027")})
+    assert dwg.status_code == 422 and "DWG" in dwg.json()["detail"]

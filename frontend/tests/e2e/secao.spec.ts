@@ -35,3 +35,30 @@ test("aplica um modelo, muda uma medida, salva e reabre a seção do projeto", a
   await page.getByRole("tab", { name: "Geometria" }).click()
   await expect(page.getByTestId("cartoes-da-secao")).toContainText("70,28")
 })
+
+test("abre um DXF, salva no catálogo, reabre e encosta um perfil", async ({ page }) => {
+  await page.goto("/")
+  await page.getByTestId("nome-do-projeto").fill(`Seção DXF ${Date.now()}`)
+  await page.getByTestId("criar-projeto").click()
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByRole("button", { name: "Desenhar seção", exact: true }).click()
+  await page.getByTestId("nova-secao").click()
+
+  await page.getByTestId("arquivo-dxf").setInputFiles("../fixtures/exemplos/secao_chapa_furada.dxf")
+  await page.getByRole("checkbox", { name: "COTAS" }).uncheck()
+  await page.getByTestId("abrir-dxf").click()
+  await expect(page.getByText("2 entidades entraram")).toBeVisible()
+  const cartoes = page.getByTestId("cartoes-da-secao")
+  await expect(cartoes).toContainText("187,43") // 200×100 − furo Ø40, em cm²
+
+  const nome = `Chapa E2E ${Date.now()}`
+  await page.getByTestId("nome-no-catalogo").fill(nome)
+  await page.getByTestId("salvar-no-catalogo").click()
+  await expect(page.getByText(`${nome} salva no catálogo`)).toBeVisible()
+  await page.getByTestId("abrir-salva").selectOption(nome)
+  await expect(cartoes).toContainText("187,43")
+
+  await page.getByTestId("perfil-do-catalogo").selectOption("Barra 100×16")
+  await page.getByTestId("por-perfil").click()
+  await expect(page.getByText("Barra 100×16 entrou encostado")).toBeVisible()
+})

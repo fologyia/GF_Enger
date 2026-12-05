@@ -230,3 +230,36 @@ export const esbocoDoModelo = (id: string, medidas: Record<string, number>) =>
 
 export const avaliarSecao = (esboco: Record<string, unknown>, signal?: AbortSignal) =>
   dados(api.POST("/api/v1/sections/evaluate", { body: { esboco }, signal }), "Não foi possível calcular a seção.")
+
+export const perfilNaSecao = (nome: string, lado: string, esboco: Record<string, unknown> | null) =>
+  dados(api.POST("/api/v1/sections/profile", { body: { nome, lado, esboco } }), "O perfil não entrou.")
+
+export const abrirSecaoSalva = (nome: string) =>
+  dados(api.POST("/api/v1/sections/saved/open", { body: { nome } }), "A seção salva não abriu.")
+
+export const salvarSecaoNoCatalogo = (nome: string, esboco: Record<string, unknown>, configuracoes: unknown[] = []) =>
+  dados(api.POST("/api/v1/sections/catalog", { body: { nome, esboco, configuracoes } }), "A seção não foi salva.")
+
+async function enviarDxf<T>(caminho: string, arquivo: File, extra: (c: FormData) => void, padrao: string): Promise<T> {
+  const corpo = new FormData()
+  corpo.append("arquivo", arquivo)
+  extra(corpo)
+  const resposta = await fetch(caminho, { method: "POST", body: corpo })
+  const json = await resposta.json()
+  if (!resposta.ok) throw new ErroDaApi(detalhe(json, padrao), resposta.status)
+  return json as T
+}
+
+export const camadasDoDxf = (arquivo: File) =>
+  enviarDxf<string[]>("/api/v1/sections/dxf/layers", arquivo, () => {}, "O DXF não abriu.")
+
+export const abrirDxfNaSecao = (arquivo: File, camadas: string[], origem: boolean) =>
+  enviarDxf<components["schemas"]["EsbocoComAviso"]>(
+    "/api/v1/sections/dxf/open",
+    arquivo,
+    (c) => {
+      for (const camada of camadas) c.append("camadas", camada)
+      c.append("origem", String(origem))
+    },
+    "O DXF não abriu.",
+  )

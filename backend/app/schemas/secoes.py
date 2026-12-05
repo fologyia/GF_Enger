@@ -22,6 +22,27 @@ class ModeloDeSecao(BaseModel):
 
 class FontesDeSecao(BaseModel):
     modelos: list[ModeloDeSecao]
+    perfis: list[str]
+    salvas: list[str]
+    lados: list[str]
+
+
+class PedidoDePerfil(BaseModel):
+    nome: str
+    lado: str | None = None
+    esboco: dict[str, Any] | None = None
+
+
+class EsbocoComAviso(BaseModel):
+    esboco: dict[str, Any]
+    aviso: str = ""
+    configuracoes: list[Any] = []
+
+
+class PedidoDeSalvar(BaseModel):
+    nome: str = Field(min_length=1, max_length=120)
+    esboco: dict[str, Any]
+    configuracoes: list[Any] = []
 
 
 class PedidoDeModelo(BaseModel):
@@ -82,4 +103,5 @@ class SecaoAvaliada(BaseModel):
         description="Motor exato (contornos, teorema de Green): área, centroide e inércias."
     )
     pedacos: int | None
+    nome_automatico: str | None = None
     motor: Motor

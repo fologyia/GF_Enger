@@ -1347,6 +1347,7 @@
           "desenhar seção"
         ],
         "summary": "Fontes",
+        "description": "Modelos prontos, perfis do catálogo, seções salvas e os lados para encostar um perfil.",
         "operationId": "fontes_api_v1_sections_sources_get",
         "responses": {
           "200": {
@@ -1355,6 +1356,224 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FontesDeSecao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/profile": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Perfil",
+        "description": "Põe um perfil do catálogo no desenho, encostado no lado escolhido (``_por_perfil``).",
+        "operationId": "perfil_api_v1_sections_profile_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDePerfil"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EsbocoComAviso"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/saved/open": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Abrir Salva",
+        "description": "Abre uma seção salva no catálogo (``_abrir_salva``).",
+        "operationId": "abrir_salva_api_v1_sections_saved_open_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDePerfil"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EsbocoComAviso"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/catalog": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Salvar",
+        "description": "Grava a seção no catálogo de perfis (``_salvar``): passa a aparecer nas listas de perfis.",
+        "operationId": "salvar_api_v1_sections_catalog_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeSalvar"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Salvar Api V1 Sections Catalog Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/dxf/layers": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Camadas",
+        "description": "As camadas com geometria do DXF (``_ao_escolher_dxf``).",
+        "operationId": "camadas_api_v1_sections_dxf_layers_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_camadas_api_v1_sections_dxf_layers_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "title": "Response Camadas Api V1 Sections Dxf Layers Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/dxf/open": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Abrir Dxf",
+        "description": "Abre o DXF no esboço com as camadas escolhidas (``_abrir_dxf``).",
+        "operationId": "abrir_dxf_api_v1_sections_dxf_open_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_abrir_dxf_api_v1_sections_dxf_open_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EsbocoComAviso"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -1870,6 +2089,33 @@
         ],
         "title": "Avaliacao"
       },
+      "Body_abrir_dxf_api_v1_sections_dxf_open_post": {
+        "properties": {
+          "arquivo": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Arquivo"
+          },
+          "camadas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Camadas"
+          },
+          "origem": {
+            "type": "boolean",
+            "title": "Origem",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "arquivo",
+          "camadas"
+        ],
+        "title": "Body_abrir_dxf_api_v1_sections_dxf_open_post"
+      },
       "Body_abrir_fundo_api_v1_drawing_analysis_background_import_post": {
         "properties": {
           "arquivo": {
@@ -1883,6 +2129,20 @@
           "arquivo"
         ],
         "title": "Body_abrir_fundo_api_v1_drawing_analysis_background_import_post"
+      },
+      "Body_camadas_api_v1_sections_dxf_layers_post": {
+        "properties": {
+          "arquivo": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Arquivo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "arquivo"
+        ],
+        "title": "Body_camadas_api_v1_sections_dxf_layers_post"
       },
       "Body_importar_api_v1_formulas_import_post": {
         "properties": {
@@ -2368,6 +2628,31 @@
         ],
         "title": "EntradaDeVarredura"
       },
+      "EsbocoComAviso": {
+        "properties": {
+          "esboco": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Esboco"
+          },
+          "aviso": {
+            "type": "string",
+            "title": "Aviso",
+            "default": ""
+          },
+          "configuracoes": {
+            "items": {},
+            "type": "array",
+            "title": "Configuracoes",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "esboco"
+        ],
+        "title": "EsbocoComAviso"
+      },
       "EsbocoDoModelo": {
         "properties": {
           "esboco": {
@@ -2530,11 +2815,35 @@
             },
             "type": "array",
             "title": "Modelos"
+          },
+          "perfis": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Perfis"
+          },
+          "salvas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Salvas"
+          },
+          "lados": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Lados"
           }
         },
         "type": "object",
         "required": [
-          "modelos"
+          "modelos",
+          "perfis",
+          "salvas",
+          "lados"
         ],
         "title": "FontesDeSecao"
       },
@@ -3676,6 +3985,69 @@
         ],
         "title": "PedidoDeOpcoes"
       },
+      "PedidoDePerfil": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "lado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lado"
+          },
+          "esboco": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Esboco"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome"
+        ],
+        "title": "PedidoDePerfil"
+      },
+      "PedidoDeSalvar": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "esboco": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Esboco"
+          },
+          "configuracoes": {
+            "items": {},
+            "type": "array",
+            "title": "Configuracoes",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "esboco"
+        ],
+        "title": "PedidoDeSalvar"
+      },
       "PedidoDeSecao": {
         "properties": {
           "esboco": {
@@ -4370,6 +4742,17 @@
               }
             ],
             "title": "Pedacos"
+          },
+          "nome_automatico": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome Automatico"
           },
           "motor": {
             "$ref": "#/components/schemas/Motor"

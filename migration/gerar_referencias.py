@@ -928,6 +928,87 @@ def _referencias_da_tela_de_secoes(commit: str) -> None:
     print(f"Referências da tela de seções: {destino} ({len(casos)} casos)")
 
 
+def _dxf_de_exemplo() -> bytes:
+    """Uma chapa 200×100 com furo de 40 mm, em polilinha e círculo, mais uma cota e um texto
+    em outra camada (que devem ficar de fora)."""
+    import io
+
+    import ezdxf
+
+    doc = ezdxf.new(units=4)  # mm
+    msp = doc.modelspace()
+    msp.add_lwpolyline([(0, 0), (200, 0), (200, 100), (0, 100)], close=True, dxfattribs={"layer": "CHAPA"})
+    msp.add_circle((60, 50), 20, dxfattribs={"layer": "CHAPA"})
+    msp.add_line((0, -20), (200, -20), dxfattribs={"layer": "COTAS"})
+    msp.add_text("CHAPA 1", dxfattribs={"layer": "TEXTOS"}).set_placement((10, 110))
+    fluxo = io.StringIO()
+    doc.write(fluxo)
+    return fluxo.getvalue().encode("utf-8")
+
+
+def _referencias_das_entradas_de_secao(commit: str) -> None:
+    """``_por_perfil``, ``_abrir_dxf`` e ``_salvar``/``_abrir_salva`` da tela de seção."""
+    import types
+
+    from components import desenhar_secao_ui as tela
+    from core import section_catalog as catalogo
+
+    temporaria = Path(tempfile.mkdtemp(prefix="gbenger-catalogo-"))
+    catalogo.ARQUIVO_USUARIO = temporaria / "perfis_usuario.json"
+    original = tela.st
+    gravador = Gravador()
+    tela.st = gravador
+    estado = gravador.session_state
+    saida: dict[str, Any] = {"commit": commit}
+    try:
+        tela._iniciar()
+        perfis = sorted(catalogo.listar_perfis())
+        escolhidos = [perfis[0], next(p for p in perfis if p.startswith("W")), next(p for p in perfis if p.startswith("U"))]
+        cenarios = []
+        for i, nome in enumerate(escolhidos):
+            lado = tela.sd.LADOS[i % len(tela.sd.LADOS)]
+            antes = _json(estado[tela.ESBOCO])
+            estado["secao_add_perfil"] = nome
+            estado["secao_add_lado"] = lado
+            estado.pop(tela.AVISO, None)
+            tela._por_perfil()
+            cenarios.append({"nome": nome, "lado": lado, "antes": antes,
+                             "esboco": _json(estado[tela.ESBOCO]), "aviso": estado.get(tela.AVISO, "")})
+        saida["perfis"] = cenarios
+        conteudo = _dxf_de_exemplo()
+        (EXEMPLOS).mkdir(parents=True, exist_ok=True)
+        (EXEMPLOS / "secao_chapa_furada.dxf").write_bytes(conteudo)
+        arquivo = types.SimpleNamespace(getvalue=lambda: conteudo, name="secao_chapa_furada.dxf")
+        estado[tela.DXF_ARQUIVO] = arquivo
+        tela._ao_escolher_dxf()
+        camadas = list(estado[tela.DXF_CAMADAS])
+        dxf = []
+        for usar, origem in ((camadas, True), (["CHAPA"], False)):
+            estado[tela.DXF_USAR] = usar
+            estado[tela.DXF_ORIGEM] = origem
+            estado.pop(tela.AVISO, None)
+            tela._abrir_dxf()
+            dxf.append({"usar": usar, "origem": origem, "erro": estado[tela.DXF_ERRO],
+                        "esboco": _json(estado[tela.ESBOCO]), "aviso": estado.get(tela.AVISO, "")})
+        saida["dxf"] = {"arquivo": "fixtures/exemplos/secao_chapa_furada.dxf", "camadas": camadas, "leituras": dxf}
+        esboco = estado[tela.ESBOCO]
+        analise = tela._analisar(tela._impressao(tela._partes_ativas()))
+        erro = tela._salvar("Chapa furada de teste", analise)
+        item = catalogo.obter("Chapa furada de teste")
+        estado["secao_abrir"] = "Chapa furada de teste"
+        tela._abrir_salva()
+        saida["salvar"] = {
+            "erro": erro, "esboco_salvo": _json(esboco), "perfil": _json(item.perfil.__dict__ if hasattr(item.perfil, "__dict__") else item.perfil),
+            "reaberto": _json(estado[tela.ESBOCO]),
+            "repetido": tela._salvar(perfis[0], analise),
+        }
+    finally:
+        tela.st = original
+    destino = DESTINO.parent / "secoes_entradas.json"
+    destino.write_text(json.dumps(saida, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"Referências das entradas de seção: {destino}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -944,6 +1025,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--analise-desenho", action="store_true", help="só as marcas da Análise sobre desenho")
     parser.add_argument("--secoes", action="store_true", help="só os modelos de Desenhar seção")
     parser.add_argument("--secoes-tela", action="store_true", help="só as funções da tela de seção")
+    parser.add_argument("--secoes-entradas", action="store_true", help="só catálogo, DXF e salvar da seção")
     args = parser.parse_args(argv)
     origem = args.origem.resolve()
 
@@ -1003,6 +1085,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.secoes_tela:
         _referencias_da_tela_de_secoes(commit)
+        return 0
+    if args.secoes_entradas:
+        _referencias_das_entradas_de_secao(commit)
         return 0
     DESTINO.mkdir(parents=True, exist_ok=True)
     EXEMPLOS.mkdir(parents=True, exist_ok=True)

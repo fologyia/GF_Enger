@@ -493,10 +493,113 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Fontes */
+        /**
+         * Fontes
+         * @description Modelos prontos, perfis do catálogo, seções salvas e os lados para encostar um perfil.
+         */
         get: operations["fontes_api_v1_sections_sources_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sections/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Perfil
+         * @description Põe um perfil do catálogo no desenho, encostado no lado escolhido (``_por_perfil``).
+         */
+        post: operations["perfil_api_v1_sections_profile_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sections/saved/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Abrir Salva
+         * @description Abre uma seção salva no catálogo (``_abrir_salva``).
+         */
+        post: operations["abrir_salva_api_v1_sections_saved_open_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sections/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Salvar
+         * @description Grava a seção no catálogo de perfis (``_salvar``): passa a aparecer nas listas de perfis.
+         */
+        post: operations["salvar_api_v1_sections_catalog_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sections/dxf/layers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Camadas
+         * @description As camadas com geometria do DXF (``_ao_escolher_dxf``).
+         */
+        post: operations["camadas_api_v1_sections_dxf_layers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sections/dxf/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Abrir Dxf
+         * @description Abre o DXF no esboço com as camadas escolhidas (``_abrir_dxf``).
+         */
+        post: operations["abrir_dxf_api_v1_sections_dxf_open_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -673,8 +776,25 @@ export interface components {
             /** Assinatura Salva */
             assinatura_salva?: string | null;
         };
+        /** Body_abrir_dxf_api_v1_sections_dxf_open_post */
+        Body_abrir_dxf_api_v1_sections_dxf_open_post: {
+            /** Arquivo */
+            arquivo: string;
+            /** Camadas */
+            camadas: string[];
+            /**
+             * Origem
+             * @default true
+             */
+            origem: boolean;
+        };
         /** Body_abrir_fundo_api_v1_drawing_analysis_background_import_post */
         Body_abrir_fundo_api_v1_drawing_analysis_background_import_post: {
+            /** Arquivo */
+            arquivo: string;
+        };
+        /** Body_camadas_api_v1_sections_dxf_layers_post */
+        Body_camadas_api_v1_sections_dxf_layers_post: {
             /** Arquivo */
             arquivo: string;
         };
@@ -862,6 +982,23 @@ export interface components {
             /** Texto */
             texto: string;
         };
+        /** EsbocoComAviso */
+        EsbocoComAviso: {
+            /** Esboco */
+            esboco: {
+                [key: string]: unknown;
+            };
+            /**
+             * Aviso
+             * @default
+             */
+            aviso: string;
+            /**
+             * Configuracoes
+             * @default []
+             */
+            configuracoes: unknown[];
+        };
         /** EsbocoDoModelo */
         EsbocoDoModelo: {
             /** Esboco */
@@ -923,6 +1060,12 @@ export interface components {
         FontesDeSecao: {
             /** Modelos */
             modelos: components["schemas"]["ModeloDeSecao"][];
+            /** Perfis */
+            perfis: string[];
+            /** Salvas */
+            salvas: string[];
+            /** Lados */
+            lados: string[];
         };
         /** Forma */
         Forma: {
@@ -1396,6 +1539,31 @@ export interface components {
             /** Letras */
             letras?: string[];
         };
+        /** PedidoDePerfil */
+        PedidoDePerfil: {
+            /** Nome */
+            nome: string;
+            /** Lado */
+            lado?: string | null;
+            /** Esboco */
+            esboco?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** PedidoDeSalvar */
+        PedidoDeSalvar: {
+            /** Nome */
+            nome: string;
+            /** Esboco */
+            esboco: {
+                [key: string]: unknown;
+            };
+            /**
+             * Configuracoes
+             * @default []
+             */
+            configuracoes: unknown[];
+        };
         /** PedidoDeSecao */
         PedidoDeSecao: {
             /**
@@ -1651,6 +1819,8 @@ export interface components {
             } | null;
             /** Pedacos */
             pedacos: number | null;
+            /** Nome Automatico */
+            nome_automatico?: string | null;
             motor: components["schemas"]["Motor"];
         };
         /** SerieDeExploracao */
@@ -2724,6 +2894,173 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FontesDeSecao"];
+                };
+            };
+        };
+    };
+    perfil_api_v1_sections_profile_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDePerfil"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EsbocoComAviso"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    abrir_salva_api_v1_sections_saved_open_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDePerfil"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EsbocoComAviso"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    salvar_api_v1_sections_catalog_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeSalvar"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    camadas_api_v1_sections_dxf_layers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_camadas_api_v1_sections_dxf_layers_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    abrir_dxf_api_v1_sections_dxf_open_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_abrir_dxf_api_v1_sections_dxf_open_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EsbocoComAviso"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

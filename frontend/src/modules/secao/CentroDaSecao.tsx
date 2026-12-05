@@ -13,7 +13,8 @@ import { useMemo, useState } from "react"
 import { Botao, cx, Linha, Secao, Vazio } from "@/components/ui"
 import { CampoDeValor } from "@/modules/formula-studio/CampoDeValor"
 import {
-  avaliarSecao, criarDocumento, esbocoDoModelo, fontesDaSecao, gravarDocumento, obterDocumento,
+  abrirDxfNaSecao, abrirSecaoSalva, avaliarSecao, camadasDoDxf, criarDocumento, esbocoDoModelo,
+  fontesDaSecao, gravarDocumento, obterDocumento, perfilNaSecao, salvarSecaoNoCatalogo,
   type SecaoAvaliada,
 } from "@/services/api"
 import { useMensagens } from "@/stores/mensagens"
@@ -27,7 +28,14 @@ const POR_FORA = 1_000_000
 const MODOS = ["Geometria", "Propriedades"] as const
 type Modo = (typeof MODOS)[number]
 type Esboco = Record<string, unknown>
-type Rascunho = { versao: number; esboco: Esboco | null; modelo: string | null; alterado: boolean }
+type Rascunho = {
+  versao: number
+  esboco: Esboco | null
+  modelo: string | null
+  configuracoes: unknown[]
+  alterado: boolean
+}
+const CAMPO = "h-7 w-full rounded border border-line bg-surface px-1.5 text-[12px]"
 
 export function CentroDaSecao() {
   const { abas, abaAtiva, projetoId, abrirAba, irPara } = useEstacao()
@@ -86,9 +94,20 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
     gcTime: Infinity,
     queryFn: async (): Promise<Rascunho> => {
       const doc = await obterDocumento(documento)
-      const salvo = doc.conteudo as { formato?: string; esboco?: Esboco; modelo?: string | null }
+      const salvo = doc.conteudo as {
+        formato?: string
+        esboco?: Esboco
+        modelo?: string | null
+        configuracoes?: unknown[]
+      }
       const valido = salvo.formato === FORMATO && salvo.esboco
-      return { versao: doc.versao, esboco: valido ? salvo.esboco! : null, modelo: salvo.modelo ?? null, alterado: false }
+      return {
+        versao: doc.versao,
+        esboco: valido ? salvo.esboco! : null,
+        modelo: salvo.modelo ?? null,
+        configuracoes: salvo.configuracoes ?? [],
+        alterado: false,
+      }
     },
   })
   const fontes = useQuery({ queryKey: ["fontes-da-secao"], queryFn: fontesDaSecao, staleTime: Infinity })
@@ -106,6 +125,47 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
   function mudar(parcial: Partial<Rascunho>) {
     consultas.setQueryData<Rascunho>(chave, (atual) => atual && { ...atual, ...parcial, alterado: true })
   }
+
+  function trocarPorFora(novo: Esboco, extra: Partial<Rascunho> = {}, aviso = "") {
+    mudar({ esboco: novo, modelo: null, configuracoes: [], ...extra })
+    definirVersao((v) => v + POR_FORA)
+    definirAjuste((n) => n + 1)
+    if (aviso) avisar("info", aviso)
+  }
+  const tratarErro = { onError: (erro: Error) => avisar("erro", erro.message) }
+  const [perfil, escolherPerfil] = useState("")
+  const [lado, escolherLado] = useState("")
+  const porPerfil = useMutation({
+    mutationFn: () => perfilNaSecao(perfil, lado || (fontes.data?.lados[0] ?? ""), esboco),
+    onSuccess: (r) => trocarPorFora(r.esboco, {}, r.aviso ?? ""),
+    ...tratarErro,
+  })
+  const abrirSalva = useMutation({
+    mutationFn: (nome: string) => abrirSecaoSalva(nome),
+    onSuccess: (r) => trocarPorFora(r.esboco, { configuracoes: r.configuracoes ?? [] }, r.aviso ?? ""),
+    ...tratarErro,
+  })
+  const [dxf, definirDxf] = useState<{ arquivo: File; camadas: string[]; usar: string[]; origem: boolean } | null>(null)
+  const lerCamadas = useMutation({
+    mutationFn: (arquivo: File) => camadasDoDxf(arquivo).then((camadas) => ({ arquivo, camadas })),
+    onSuccess: ({ arquivo, camadas }) => definirDxf({ arquivo, camadas, usar: camadas, origem: true }),
+    ...tratarErro,
+  })
+  const abrirDxf = useMutation({
+    mutationFn: () => abrirDxfNaSecao(dxf!.arquivo, dxf!.usar, dxf!.origem),
+    onSuccess: (r) => trocarPorFora(r.esboco, {}, r.aviso ?? ""),
+    ...tratarErro,
+  })
+  const [nomeNoCatalogo, definirNomeNoCatalogo] = useState("")
+  const consultasGerais = useQueryClient()
+  const noCatalogo = useMutation({
+    mutationFn: (nome: string) => salvarSecaoNoCatalogo(nome, esboco!, rascunho.data?.configuracoes ?? []),
+    onSuccess: (r) => {
+      avisar("ok", `${r.nome} salva no catálogo: aparece nas listas de perfis.`)
+      void consultasGerais.invalidateQueries({ queryKey: ["fontes-da-secao"] })
+    },
+    ...tratarErro,
+  })
 
   const aplicar = useMutation({
     mutationFn: ({ id, valores }: { id: string; valores: Record<string, number> }) => esbocoDoModelo(id, valores),
@@ -125,6 +185,7 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
         formato: FORMATO,
         esboco: atual.esboco,
         modelo: atual.modelo,
+        configuracoes: atual.configuracoes,
       })
       consultas.setQueryData<Rascunho>(chave, (depois) =>
         depois && { ...depois, versao: gravado.versao, alterado: depois.esboco !== atual.esboco },
@@ -240,7 +301,65 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
                 </div>
               )}
             </Secao>
+            <Secao titulo="Perfil do catálogo">
+              <select aria-label="Perfil do catálogo" className={CAMPO} value={perfil} onChange={(e) => escolherPerfil(e.target.value)} data-testid="perfil-do-catalogo">
+                <option value="" disabled>W 310, U 200, tubo…</option>
+                {fontes.data?.perfis.map((p) => <option key={p}>{p}</option>)}
+              </select>
+              <div className="mt-1.5 flex gap-1.5">
+                <select aria-label="Onde encostar" className={CAMPO} value={lado || (fontes.data?.lados[0] ?? "")} onChange={(e) => escolherLado(e.target.value)}>
+                  {fontes.data?.lados.map((l) => <option key={l}>{l}</option>)}
+                </select>
+                <Botao disabled={!perfil || porPerfil.isPending} onClick={() => porPerfil.mutate()} data-testid="por-perfil">Pôr no desenho</Botao>
+              </div>
+              <p className="mt-1 text-[11px] text-muted">Com desenho, o perfil entra encostado no lado escolhido; use Unir (U) para virar uma peça só.</p>
+            </Secao>
+            <Secao titulo="Seção salva">
+              {fontes.data?.salvas.length ? (
+                <select aria-label="Abrir seção salva" className={CAMPO} value="" onChange={(e) => e.target.value && abrirSalva.mutate(e.target.value)} data-testid="abrir-salva">
+                  <option value="" disabled>Abrir…</option>
+                  {fontes.data.salvas.map((s) => <option key={s}>{s}</option>)}
+                </select>
+              ) : <p className="text-[12px] text-muted">Nenhuma seção salva ainda.</p>}
+            </Secao>
+            <Secao titulo="Importar DXF">
+              <input type="file" accept=".dxf,.dwg" aria-label="Arquivo DXF" className="w-full text-[11.5px]"
+                data-testid="arquivo-dxf"
+                onChange={(e) => { const f = e.currentTarget.files?.[0]; if (f) lerCamadas.mutate(f); e.currentTarget.value = "" }} />
+              {dxf && (
+                <div className="mt-1.5">
+                  <div className="text-[11px] text-muted">Camadas que entram ({dxf.arquivo.name})</div>
+                  {dxf.camadas.map((c) => (
+                    <label key={c} className="flex items-center gap-1.5 text-[12px]">
+                      <input type="checkbox" checked={dxf.usar.includes(c)}
+                        onChange={(e) => definirDxf({ ...dxf, usar: e.target.checked ? [...dxf.usar, c] : dxf.usar.filter((x) => x !== c) })} />
+                      {c}
+                    </label>
+                  ))}
+                  <label className="mt-1 flex items-center gap-1.5 text-[12px]">
+                    <input type="checkbox" checked={dxf.origem} onChange={(e) => definirDxf({ ...dxf, origem: e.target.checked })} />
+                    Levar o desenho para a origem
+                  </label>
+                  <Botao className="mt-1.5 w-full justify-center" disabled={!dxf.usar.length || abrirDxf.isPending} onClick={() => abrirDxf.mutate()} data-testid="abrir-dxf">
+                    Abrir no esboço
+                  </Botao>
+                </div>
+              )}
+            </Secao>
             <Resumo resultado={resultado} />
+            {resultado?.quadro && (
+              <Secao titulo="Usar esta seção">
+                <input className={CAMPO} aria-label="Nome no catálogo" placeholder={resultado.nome_automatico ?? "Nome"}
+                  value={nomeNoCatalogo} onChange={(e) => definirNomeNoCatalogo(e.target.value)} data-testid="nome-no-catalogo" />
+                <Botao variante="primario" className="mt-1.5 w-full justify-center"
+                  disabled={noCatalogo.isPending || resultado.pedacos !== 1}
+                  onClick={() => noCatalogo.mutate(nomeNoCatalogo.trim() || resultado.nome_automatico || "Seção")}
+                  data-testid="salvar-no-catalogo">
+                  Salvar no catálogo
+                </Botao>
+                {resultado.pedacos !== 1 && <p className="mt-1 text-[11px] text-warn">Só uma peça inteira vai para o catálogo: junte as partes com Unir.</p>}
+              </Secao>
+            )}
           </aside>
         </div>
       ) : (

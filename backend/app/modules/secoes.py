@@ -191,6 +191,8 @@ def avaliar(esboco: Mapping[str, Any]) -> dict[str, Any]:
         resultado["quadro"] = quadro(analise, sd.reconhecer(analise.partes))
         resultado["propriedades"] = propriedades(analise)
         resultado["pedacos"] = analise.prop.pedacos
+        p = analise.prop
+        resultado["nome_automatico"] = f"{sd.reconhecer(analise.partes).nome} {p.altura:g}×{p.largura:g}"
     return resultado
 
 
@@ -207,3 +209,169 @@ def modelos() -> list[dict[str, Any]]:
         }
         for m in sd.MODELOS
     ]
+
+
+# ---------------------------------------------------------------------------
+# Entradas: catálogo de perfis, seções salvas e DXF (DS-003)
+# ---------------------------------------------------------------------------
+
+
+def perfis() -> list[str]:
+    """A lista do botão "Perfil do catálogo" (``_inicio_do_esboco``, linha 951)."""
+    from core import section_catalog as catalogo
+
+    return sorted(catalogo.listar_perfis())
+
+
+def salvas() -> list[str]:
+    """A lista do botão "Abrir salva" (linha 975): seções do catálogo com desenho."""
+    from core import section_catalog as catalogo
+
+    return sorted(n for n, i in catalogo.listar_cadastrados().items() if i.desenho)
+
+
+def lados() -> list[str]:
+    return list(sd.LADOS)
+
+
+def por_perfil(
+    esboco: Mapping[str, Any] | None, nome: str, lado: str | None = None
+) -> tuple[dict[str, Any], str]:
+    """``_por_perfil`` (linha 186): o perfil entra encostado no desenho, no lado escolhido.
+
+    Devolve o esboço novo e o aviso que a tela mostrava (vazio quando não havia aviso). Levanta
+    ``sd.ErroDeSecao`` com a mensagem da tela.
+    """
+    from core import esboco_uniao as eu
+    from core import section_catalog as catalogo
+
+    lado = lado or sd.LADOS[0]
+    perfil = catalogo.obter_perfil(nome)
+    partes_atuais = derivar_partes(esboco)[0] if esboco else []
+    atuais = sd.partes_de_lista(partes_atuais)
+    novas = sd.partes_do_perfil(perfil, grupo=1)
+    if atuais:
+        novas = sd.encostar(novas, atuais, lado)
+    contorno = eb.esboco_das_partes(novas).como_dicionario()
+    base = dict(esboco) if esboco else esboco_vazio()
+    novo = dict(eu.anexar(base, contorno) if atuais else contorno)
+    avisos = []
+    if atuais:
+        avisos.append(
+            f"{nome} entrou encostado no desenho: para virar uma peça só com o resto, use Unir "
+            "(tecla U, no menu do Aparar)."
+        )
+    area = sd.analisar(novas).prop.area
+    diferenca = (1.0 - area / perfil.area_mm2) * 100.0
+    if abs(diferenca) >= 0.5:
+        menos_ou_mais = "menos" if diferenca > 0 else "mais"
+        avisos.append(
+            f"{nome} entrou com {abs(diferenca):.1f} % {menos_ou_mais} de área que o catálogo: os "
+            "raios de concordância do laminado não entram no desenho."
+        )
+    return novo, " ".join(avisos)
+
+
+def abrir_salva(nome: str) -> tuple[dict[str, Any], list[Any], str]:
+    """``_abrir_salva`` (linha 223): esboço, configurações e aviso de uma seção do catálogo."""
+    from core import section_catalog as catalogo
+
+    item = catalogo.obter(nome)
+    if item.esboco:
+        esboco = dict(item.esboco)
+        configuracoes = list(esboco.pop("configuracoes", None) or [])
+        return esboco, configuracoes, ""
+    esboco_antigo = eb.esboco_das_partes(sd.partes_de_lista(item.desenho))
+    aviso = (
+        f"{nome} foi desenhada na prancheta antiga, de chapas: virou esboço de um contorno só, "
+        "sem cotas. Ponha cotas e letras para testar as medidas."
+    )
+    return dict(esboco_antigo.como_dicionario()), [], aviso
+
+
+def camadas_do_dxf(conteudo: bytes) -> list[str]:
+    """``_ao_escolher_dxf`` (linha 249): as camadas com geometria do arquivo."""
+    from core import esboco_dxf as ed
+
+    return list(ed.camadas(conteudo))
+
+
+def resumo_do_dxf(nome: str, leitura: Any) -> str:
+    """``_resumo_do_dxf`` (linha 291)."""
+    from core import esboco_dxf as ed
+
+    lidas = sum(leitura.lidas.values())
+    entrou = "entidade entrou" if lidas == 1 else "entidades entraram"
+    escala = "" if leitura.fator_mm == 1.0 else f" (× {numero(leitura.fator_mm, 4)} para mm)"
+    partes = [
+        f"{nome}: {lidas} {entrou} ({len(leitura.esboco.curvas)} curvas), em "
+        f"{leitura.unidade}{escala}."
+    ]
+    if leitura.ignoradas:
+        nomes = ed.NOMES_DAS_IGNORADAS
+        fora = ", ".join(
+            f"{n} {nomes.get(t, (t.lower(), t.lower()))[0 if n == 1 else 1]}"
+            for t, n in sorted(leitura.ignoradas.items())
+        )
+        partes.append(f"Ficaram de fora: {fora}.")
+    partes += list(leitura.avisos)
+    partes.append(
+        "Sem cotas: ponha cotas e restrições para prender a forma. Se um contorno não fechar, junte "
+        "as pontas arrastando uma sobre a outra."
+    )
+    return " ".join(partes)
+
+
+def abrir_dxf(
+    nome: str, conteudo: bytes, usar: Sequence[str], levar_para_origem: bool = True
+) -> tuple[dict[str, Any], str]:
+    """``_abrir_dxf`` (linha 267). Levanta ``ed.ErroDeDxf`` com a mensagem da tela."""
+    from core import esboco_dxf as ed
+
+    if not usar:
+        raise ed.ErroDeDxf("Escolha ao menos uma camada.")
+    leitura = ed.ler_dxf(conteudo, usar=list(usar), levar_para_origem=levar_para_origem)
+    return dict(leitura.esboco.como_dicionario()), resumo_do_dxf(nome, leitura)
+
+
+def esboco_para_salvar(esboco: Mapping[str, Any], configuracoes: Sequence[Any]) -> dict[str, Any]:
+    """``_esboco_para_salvar`` (linha 1046)."""
+    saida = dict(esboco)
+    if configuracoes:
+        saida["configuracoes"] = list(configuracoes)
+    return saida
+
+
+def salvar_no_catalogo(
+    nome: str, esboco: Mapping[str, Any], configuracoes: Sequence[Any] = ()
+) -> str:
+    """``_salvar`` (linha 314): grava no catálogo. Devolve a mensagem de erro, ou texto vazio."""
+    from core import section_catalog as catalogo
+
+    existente = catalogo.listar_cadastrados().get(nome)
+    if existente is not None and not existente.editavel:
+        return f"{nome} já é um perfil de referência do catálogo: escolha outro nome."
+    partes = derivar_partes(esboco)[0]
+    if not partes:
+        return "Feche um contorno no esboço antes de salvar."
+    try:
+        analise = analisar(impressao(partes))
+        dados = sd.perfil_da_secao(nome, analise)
+        catalogo.salvar_perfil(
+            dados,
+            desenho=tuple(p.como_dicionario() for p in analise.partes),
+            esboco=esboco_para_salvar(esboco, configuracoes),
+        )
+    except (sd.ErroDeSecao, catalogo.ErroDeCatalogo) as erro:
+        return str(erro)
+    return ""
+
+
+def nome_automatico(esboco: Mapping[str, Any]) -> str | None:
+    """O nome sugerido em "Usar esta seção" (``_uso``, linha 443): forma altura×largura."""
+    partes = derivar_partes(esboco)[0]
+    if not partes:
+        return None
+    analise = analisar(impressao(partes))
+    p = analise.prop
+    return f"{sd.reconhecer(analise.partes).nome} {p.altura:g}×{p.largura:g}"
