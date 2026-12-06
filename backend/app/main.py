@@ -12,9 +12,11 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
 from app.api.v1 import analise_desenho, buscas, conjuntos, montador, projetos, secoes, sistema
 from app.config import settings
@@ -57,7 +59,27 @@ def criar_app() -> FastAPI:
     )
     for modulo in (sistema, projetos, montador, buscas, analise_desenho, secoes, conjuntos):
         app.include_router(modulo.router, prefix="/api/v1")
+    _servir_tela(app)
     return app
+
+
+#: A tela compilada (``pnpm build``). Quando existe, o mesmo servidor entrega a tela e a API:
+#: é assim que o lançador ``GBEnger Studio.bat`` abre o programa num endereço só.
+TELA = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+
+
+def _servir_tela(app: FastAPI) -> None:
+    if not (TELA / "index.html").is_file():
+        return
+
+    @app.get("/{caminho:path}", include_in_schema=False)
+    def tela(caminho: str) -> FileResponse:
+        if caminho.startswith("api/"):
+            raise HTTPException(status_code=404)
+        arquivo = (TELA / caminho).resolve()
+        if caminho and arquivo.is_file() and arquivo.is_relative_to(TELA):
+            return FileResponse(arquivo)
+        return FileResponse(TELA / "index.html")
 
 
 app = criar_app()

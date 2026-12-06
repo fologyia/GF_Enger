@@ -9,6 +9,18 @@ Módulos desta fase:
 - **Análise sobre desenho** — em migração;
 - **Desenhar seção** — em migração.
 
+## Abrir o programa (Windows)
+
+Dê dois cliques em **`GBEnger Studio.bat`**, na pasta do repositório. O programa abre no
+navegador, em http://127.0.0.1:8765. Para encerrar, feche a janela preta.
+
+- **Primeira vez:** ele instala o `uv` (o Python do programa), se faltar, e monta a tela. Isso
+  leva alguns minutos. A montagem precisa do Node.js LTS (https://nodejs.org).
+- **Depois de um `git pull`:** ele monta a tela de novo, sozinho.
+- **Atalho:** clique com o botão direito no `.bat` → *Enviar para* → *Área de trabalho (criar
+  atalho)*.
+- **Onde ficam os projetos:** `%LOCALAPPDATA%\GBEngerStudio`.
+
 ## Rodar
 
 Pré-requisitos: Python 3.12, [uv](https://docs.astral.sh/uv/), Node 20+ e pnpm.
