@@ -15,3 +15,12 @@ describe("situação da referência de seção", () => {
     expect(situacaoDaReferencia(ref, [{ id: "outro", versao: 9 }])).toBe("quebrada")
   })
 })
+
+describe("seção de que a opção do bloco depende", () => {
+  it("seção desenhada e medida com nome (core.montador_desenho.rotulo_da_medida)", async () => {
+    const { secaoDaOpcao } = await import("@/modules/formula-studio/lib/referencias")
+    expect(secaoDaOpcao("desenho", "Chapa A")).toBe("Chapa A")
+    expect(secaoDaOpcao("medida", "e (Chapa com furo (2))")).toBe("Chapa com furo (2)")
+    expect(secaoDaOpcao("material", "Aço")).toBeNull()
+  })
+})

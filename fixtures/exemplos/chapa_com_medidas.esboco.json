@@ -1,0 +1,222 @@
+{
+ "pontos": {
+  "p1": [
+   -50,
+   -10.0
+  ],
+  "p2": [
+   50,
+   -10.0
+  ],
+  "p3": [
+   50,
+   10.0
+  ],
+  "p4": [
+   -50,
+   10.0
+  ],
+  "f1": [
+   -25,
+   0.5
+  ],
+  "f2": [
+   24,
+   0
+  ]
+ },
+ "curvas": [
+  {
+   "id": "l1",
+   "tipo": "linha",
+   "pontos": [
+    "p1",
+    "p2"
+   ]
+  },
+  {
+   "id": "l2",
+   "tipo": "linha",
+   "pontos": [
+    "p2",
+    "p3"
+   ]
+  },
+  {
+   "id": "l3",
+   "tipo": "linha",
+   "pontos": [
+    "p3",
+    "p4"
+   ]
+  },
+  {
+   "id": "l4",
+   "tipo": "linha",
+   "pontos": [
+    "p4",
+    "p1"
+   ]
+  },
+  {
+   "id": "c1",
+   "tipo": "circulo",
+   "pontos": [
+    "f1"
+   ],
+   "raio": 4
+  },
+  {
+   "id": "c2",
+   "tipo": "circulo",
+   "pontos": [
+    "f2"
+   ],
+   "raio": 6
+  }
+ ],
+ "restricoes": [
+  {
+   "id": "r1",
+   "tipo": "horizontal",
+   "curvas": [
+    "l1",
+    "l3"
+   ]
+  },
+  {
+   "id": "r2",
+   "tipo": "vertical",
+   "curvas": [
+    "l2",
+    "l4"
+   ]
+  },
+  {
+   "id": "r3",
+   "tipo": "igual",
+   "curvas": [
+    "c1",
+    "c2"
+   ]
+  }
+ ],
+ "cotas": [
+  {
+   "id": "d1",
+   "tipo": "distancia",
+   "pontos": [
+    "p1",
+    "p2"
+   ],
+   "modo": "h",
+   "expressao": "100"
+  },
+  {
+   "id": "d2",
+   "tipo": "distancia",
+   "pontos": [
+    "p2",
+    "p3"
+   ],
+   "modo": "v",
+   "expressao": "20.0"
+  },
+  {
+   "id": "d3",
+   "tipo": "distancia",
+   "pontos": [
+    "O",
+    "p1"
+   ],
+   "modo": "h",
+   "expressao": "50"
+  },
+  {
+   "id": "d4",
+   "tipo": "distancia",
+   "pontos": [
+    "O",
+    "p1"
+   ],
+   "modo": "v",
+   "expressao": "20.0/2"
+  },
+  {
+   "id": "d5",
+   "tipo": "diametro",
+   "curvas": [
+    "c1"
+   ],
+   "expressao": "d"
+  },
+  {
+   "id": "d6",
+   "tipo": "distancia",
+   "pontos": [
+    "O",
+    "f1"
+   ],
+   "modo": "h",
+   "expressao": "25"
+  },
+  {
+   "id": "d7",
+   "tipo": "distancia",
+   "pontos": [
+    "f1",
+    "f2"
+   ],
+   "modo": "h",
+   "expressao": "50"
+  },
+  {
+   "id": "d8",
+   "tipo": "distancia",
+   "pontos": [
+    "O",
+    "f1"
+   ],
+   "modo": "v",
+   "expressao": "0"
+  },
+  {
+   "id": "d9",
+   "tipo": "distancia",
+   "pontos": [
+    "O",
+    "f2"
+   ],
+   "modo": "v",
+   "expressao": "0"
+  },
+  {
+   "id": "d20",
+   "tipo": "diametro",
+   "curvas": [
+    "c2"
+   ],
+   "expressao": "10",
+   "referencia": true,
+   "nome": "d_2"
+  },
+  {
+   "id": "d21",
+   "tipo": "distancia",
+   "pontos": [
+    "f1"
+   ],
+   "centro": true,
+   "modo": "h",
+   "expressao": "25",
+   "referencia": true,
+   "nome": "e"
+  }
+ ],
+ "variaveis": [
+  {
+   "nome": "d",
+   "valor": 10.0
+  }
+ ]
+}

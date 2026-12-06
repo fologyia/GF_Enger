@@ -1,5 +1,5 @@
 /** O inspetor do Montador: a resposta, a letra pedida, as unidades e o bloco selecionado. */
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query"
 import { Crosshair } from "lucide-react"
 
 import { Botao, cx, Linha, Secao, Vazio } from "@/components/ui"
@@ -15,7 +15,7 @@ import { EditorDeFormula } from "./EditorDeFormula"
 import { InspetorDeConjunto } from "./InspetorDeConjunto"
 import { useDocumentoAtivo, usePorChave } from "./contexto"
 import { nomeDoNo, noPeloCaminho, subfluxo } from "./lib/grafo"
-import { situacaoDaReferencia } from "./lib/referencias"
+import { secaoDaOpcao, situacaoDaReferencia } from "./lib/referencias"
 import { type MarcaComValores, marcaComOsNumeros } from "./lib/volta"
 import { descreverPorta, portasDoNo } from "./lib/portas"
 
@@ -251,6 +251,20 @@ function VoltaParaODesenho({ origem, estado }: { origem: OrigemNaAnalise; estado
 /** A opção do bloco Seção desenhada com o nome da seção salva (``OPCAO_DO_DESENHO`` do original). */
 const OPCAO_DO_DESENHO = "desenho"
 
+/** Os documentos de seção do projeto com o nome com que cada um foi gravado no catálogo. */
+function useSecoesDoProjeto(): { id: string; versao: number; catalogo: string | null }[] {
+  const { aba } = useDocumentoAtivo()
+  const projeto = useProjeto(aba?.projetoId ?? null)
+  const secoes = (projeto.data?.documentos ?? []).filter((d) => d.tipo === "section")
+  const conteudos = useQueries({
+    queries: secoes.map((d) => ({ queryKey: ["catalogo-da-secao", d.id, d.versao], queryFn: () => obterDocumento(d.id) })),
+  })
+  return secoes.map((d, i) => ({
+    id: d.id, versao: d.versao,
+    catalogo: ((conteudos[i]?.data?.conteudo as { catalogo?: string | null } | undefined)?.catalogo) ?? null,
+  }))
+}
+
 /** O vínculo do bloco com o documento de seção: em dia, desatualizado (a seção mudou) ou quebrado. */
 function VinculoDaSecao({ noId, escolhida }: { noId: string; escolhida: string }) {
   const { aba, doc } = useDocumentoAtivo()
@@ -344,6 +358,14 @@ function InspetorDoBloco({
   erroDoPedido: string | null
 }) {
   const porChave = usePorChave()
+  const secoes = useSecoesDoProjeto()
+  const { aba: abaAtual } = useDocumentoAtivo()
+  const vincularPelaOpcao = (chave: string, valor: string) => {
+    const nome = secaoDaOpcao(chave, valor)
+    if (nome === null || !abaAtual) return
+    const fonte = secoes.find((d) => d.catalogo === nome)
+    useFormulas.getState().vincular(abaAtual.documentoId, noId, fonte ? { documento: fonte.id, nome, versao: fonte.versao } : null)
+  }
   const no = noPeloCaminho(estado.grafo, noId)
   if (!no) return null
   const bloco = porChave.get(no.tipo)
@@ -388,7 +410,10 @@ function InspetorDoBloco({
                 <span className="block text-[11px] text-muted">{o.rotulo}</span>
                 <select
                   value={o.escolhas.includes(atual) ? atual : o.padrao}
-                  onChange={(e) => fazer([{ acao: "opcao", no: noId, chave: o.chave, texto: e.target.value }])}
+                  onChange={(e) => {
+                    fazer([{ acao: "opcao", no: noId, chave: o.chave, texto: e.target.value }])
+                    vincularPelaOpcao(o.chave, e.target.value)
+                  }}
                   className="h-7 w-full rounded border border-line bg-surface px-1 text-[12px]"
                   data-testid={`opcao-${no.id}-${o.chave}`}
                 >
@@ -396,7 +421,7 @@ function InspetorDoBloco({
                     <option key={e}>{e}</option>
                   ))}
                 </select>
-                {o.chave === OPCAO_DO_DESENHO && <VinculoDaSecao noId={noId} escolhida={atual} />}
+                {secaoDaOpcao(o.chave, atual) !== null && <VinculoDaSecao noId={noId} escolhida={secaoDaOpcao(o.chave, atual)!} />}
                 {o.chave === OPCAO_DO_DESENHO && <DesenharSecaoNova noId={noId} />}
               </label>
             )

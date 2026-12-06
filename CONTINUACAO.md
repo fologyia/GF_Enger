@@ -296,7 +296,9 @@ commit e push. Prepare os contratos de conjuntos em paralelo aos trabalhos de ba
      chamado ao gravar no catálogo.
    - Já feito: "Abrir no Montador" da marca da Análise (`/api/v1/drawing-analysis/to-assembly` e a
      ação `abrir_com_valores` do Montador), igual ao `_abrir_no_montador` do original, mas numa
-     montagem nova do projeto, em vez de sobrescrever a aberta. Falta a volta do Montador ao desenho.
+     montagem nova do projeto, em vez de sobrescrever a aberta. Também feito: "Voltar ao desenho" (a
+     montagem guarda `origem`; os números da conta voltam para a marca) e cotas com nome → bloco
+     Medida do desenho com vínculo. Defeito 9: o bloco Medida sozinho quebra no original.
    - Identifique cada referência por origem, tipo, dimensão, unidade, revisão e dependências.
      Dê a opção de vínculo dinâmico, valor fixado na revisão ou cópia independente. Ao mudar a
      fonte, recalcule ou marque os dependentes como desatualizados conforme a política do
@@ -307,7 +309,9 @@ commit e push. Prepare os contratos de conjuntos em paralelo aos trabalhos de ba
      recuperação, concorrência, revisões e importação/exportação de documentos.
    - Já feito (IN-001 e MF-004 migrados): as três ferramentas em abas no mesmo projeto, o modo de
      cada documento preservado (`vistas` em `stores/workspace.ts`), e a Documentação reunindo os
-     documentos por ferramenta com "Abrir o memorial". Falta o memorial consolidado num só arquivo.
+     documentos por ferramenta com "Abrir o memorial". Também feito: memorial consolidado (ZIP com
+     índice e procedência, `POST /api/v1/projects/{id}/memorial`), recusado com vínculo
+     desatualizado ou quebrado. IN-002 migrado.
    - Entregue o memorial individual de cada módulo e a consolidação na área global Documentação.
      Identifique a avaliação, a revisão e a versão do motor que fundamentam cada emissão. Se
      houver resultado desatualizado, bloqueie a emissão como atual ou identifique a revisão

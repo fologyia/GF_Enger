@@ -11,3 +11,4 @@ Registro reproduzido de [CONTINUACAO.md](../CONTINUACAO.md); não alterar crité
 6. Leitura do documento descarta adotado negativo mesmo em letras com sinal.
 7. Na análise sobre desenho, coordenadas em pixels e mm se misturam ao trocar fundo; há corrida de versão Python/JS; seleção de camadas DXF não está disponível apesar do limite de 600 curvas.
 8. Na seção desenhada, a documentação cita Green, enquanto cartões e catálogo usam motor de malha.
+9. O bloco Medida do desenho (`core/montador_desenho.py`) está no grupo Seção mas não devolve `saida`: se ele for o primeiro bloco de seção que faz a conta (sozinho na prancheta, ou antes de uma Seção desenhada sem seção escolhida), `mt.montar` levanta `KeyError: 'saida'` (`core/montador.py`, linha 457). Reproduzido no original com uma seção salva com cota nomeada. No Studio a conta responde com erro do servidor; com a seção desenhada escolhida antes, funciona. Não corrigido: aguarda autorização.

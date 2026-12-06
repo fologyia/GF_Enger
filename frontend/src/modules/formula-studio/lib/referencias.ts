@@ -11,3 +11,10 @@ export function situacaoDaReferencia(
   if (!fonte) return "quebrada"
   return fonte.versao > referencia.versao ? "desatualizada" : "em dia"
 }
+
+/** A seção de que uma opção de bloco depende: a seção desenhada ou a seção de uma medida com nome. */
+export function secaoDaOpcao(chave: string, valor: string): string | null {
+  if (chave === "desenho") return valor
+  if (chave === "medida") return /^\S+ \((.*)\)$/.exec(valor)?.[1] ?? null
+  return null
+}

@@ -38,6 +38,8 @@ type Rascunho = {
   esboco: Esboco | null
   modelo: string | null
   configuracoes: unknown[]
+  /** O nome com que a seção foi gravada no catálogo: liga os blocos do Montador a este documento. */
+  catalogo: string | null
   alterado: boolean
 }
 const CAMPO = "h-7 w-full rounded border border-line bg-surface px-1.5 text-[12px]"
@@ -106,6 +108,7 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
         esboco?: Esboco
         modelo?: string | null
         configuracoes?: unknown[]
+        catalogo?: string | null
       }
       const valido = salvo.formato === FORMATO && salvo.esboco
       return {
@@ -113,6 +116,7 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
         esboco: valido ? salvo.esboco! : null,
         modelo: salvo.modelo ?? null,
         configuracoes: salvo.configuracoes ?? [],
+        catalogo: salvo.catalogo ?? null,
         alterado: false,
       }
     },
@@ -166,7 +170,12 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
   const [nomeNoCatalogo, definirNomeNoCatalogo] = useState("")
   const consultasGerais = useQueryClient()
   const noCatalogo = useMutation({
-    mutationFn: (nome: string) => salvarSecaoNoCatalogo(nome, esboco!, rascunho.data?.configuracoes ?? []),
+    mutationFn: async (nome: string) => {
+      const r = await salvarSecaoNoCatalogo(nome, esboco!, rascunho.data?.configuracoes ?? [])
+      mudar({ catalogo: nome })
+      await salvar.mutateAsync()
+      return r
+    },
     onSuccess: (r) => {
       avisar("ok", `${r.nome} salva no catálogo: aparece nas listas de perfis.`)
       void consultasGerais.invalidateQueries({ queryKey: ["fontes-da-secao"] })
@@ -184,6 +193,7 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
   const salvarEVoltar = useMutation({
     mutationFn: async (nome: string) => {
       // O vínculo guarda a versão do documento de seção: grava a seção no projeto antes.
+      if (consultas.getQueryData<Rascunho>(chave)?.catalogo !== nome) mudar({ catalogo: nome })
       if (consultas.getQueryData<Rascunho>(chave)?.alterado) await salvar.mutateAsync()
       return salvarSecaoNoCatalogo(nome, esboco!, rascunho.data?.configuracoes ?? [])
     },
@@ -226,6 +236,7 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
         esboco: atual.esboco,
         modelo: atual.modelo,
         configuracoes: atual.configuracoes,
+        catalogo: atual.catalogo,
       })
       consultas.setQueryData<Rascunho>(chave, (depois) =>
         depois && { ...depois, versao: gravado.versao, alterado: depois.esboco !== atual.esboco },
