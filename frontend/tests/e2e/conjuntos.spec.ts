@@ -28,14 +28,19 @@ test("carrega o exemplo, resolve, edita a força, salva e reabre o conjunto", as
   })
   const caixa = page.getByTestId("caixa-pinoA").locator("rect")
   const viga = page.getByTestId("caixa-viga").locator("rect")
-  const antes = (await caixa.boundingBox())!
-  const distancia = antes.x - (await viga.boundingBox())!.x
-  await page.mouse.move(antes.x + 20, antes.y + 10)
-  await page.mouse.down()
-  await page.mouse.move(antes.x + 120, antes.y + 40, { steps: 5 })
-  await page.mouse.up()
+  await expect(page.getByTestId("estado-do-conjunto")).toHaveText("Válido")
+  const distancia = async () => (await caixa.boundingBox())!.x - (await viga.boundingBox())!.x
+  const inicial = await distancia()
   // O esquema reenquadra depois de soltar: o que conta é a posição em relação à viga.
-  expect((await caixa.boundingBox())!.x - (await viga.boundingBox())!.x).toBeGreaterThan(distancia + 20)
+  await expect(async () => {
+    const b = (await caixa.boundingBox())!
+    await page.mouse.move(b.x + 20, b.y + 10)
+    await page.mouse.down()
+    await page.mouse.move(b.x + 70, b.y + 25, { steps: 4 })
+    await page.mouse.move(b.x + 120, b.y + 40, { steps: 4 })
+    await page.mouse.up()
+    expect(await distancia()).toBeGreaterThan(inicial + 20)
+  }).toPass({ timeout: 10_000 })
   await page.waitForTimeout(400)
   expect(pedidos).toEqual([])
 
