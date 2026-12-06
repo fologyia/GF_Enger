@@ -33,6 +33,9 @@ const FORMATO = "gbenger-studio/secao/v1"
 const POR_FORA = 1_000_000
 const MODOS = MODOS_DA_SECAO
 type Esboco = Record<string, unknown>
+
+/** Esboço em branco (igual a ``esboco_vazio`` do backend): a prancheta abre pronta para desenhar. */
+const esbocoEmBranco = (): Esboco => ({ versao: 1, pontos: { O: [0, 0] }, curvas: [], restricoes: [], cotas: [], variaveis: [] })
 type Rascunho = {
   versao: number
   esboco: Esboco | null
@@ -113,7 +116,7 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
       const valido = salvo.formato === FORMATO && salvo.esboco
       return {
         versao: doc.versao,
-        esboco: valido ? salvo.esboco! : null,
+        esboco: valido ? salvo.esboco! : esbocoEmBranco(),
         modelo: salvo.modelo ?? null,
         configuracoes: salvo.configuracoes ?? [],
         catalogo: salvo.catalogo ?? null,
@@ -360,9 +363,9 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
                   >
                     <Shapes size={14} /> Aplicar ao esboço
                   </Botao>
-                  {esboco && (
+                  {(esboco?.curvas as unknown[] | undefined)?.length ? (
                     <p className="mt-1 text-[11px] text-muted">Aplicar troca o esboço atual pelo modelo.</p>
-                  )}
+                  ) : null}
                 </div>
               )}
             </Secao>
