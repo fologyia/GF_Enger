@@ -164,16 +164,13 @@ def editar_casos(p: Parte, estado: dict[str, Any], mudancas: Mapping[str, Any]) 
         casos["letras"] = casos["letras"] or [
             k for k, item in opcoes.items() if item.dimensao in DIMENSOES_DE_CARGA
         ]
-        casos["lista"] = [
-            {
-                "nome": "Caso 2",
-                "valores": {
-                    k: v
-                    for k, v in estado["valores"].items()
-                    if k in casos["letras"] and k in opcoes and v is not None
-                },
-            }
-        ]
+        casos["lista"] = [{
+            "nome": "Caso 2",
+            "valores": {
+                k: v for k, v in estado["valores"].items()
+                if k in casos["letras"] and k in opcoes and v is not None
+            },
+        }]
     estado["casos"] = mcs.normalizar(casos)
 
 
@@ -197,21 +194,18 @@ def _editor_de_casos(
     if resposta is not None and resposta.valor is not None:
         quem = resposta.manda.condicao.caso if resposta.manda else ""
         for nome, item in mcs.resposta_de_cada_caso(resposta):
-            resumo.append(
-                {
-                    "Caso": nome,
-                    "Pede": (
-                        f"{resposta.alvo.texto} {sinal(item.lado)} "
-                        f"{com_unidade(item.valor, resposta.alvo, u)}"
-                        if item is not None and item.valor is not None
-                        else "—"
-                    ),
-                    "Quem manda no caso": (
-                        item.condicao.nome.removeprefix(f"{nome}: ") if item is not None else "—"
-                    ),
-                    "Manda": "●" if nome == quem else "",
-                }
-            )
+            resumo.append({
+                "Caso": nome,
+                "Pede": (
+                    f"{resposta.alvo.texto} {sinal(item.lado)} "
+                    f"{com_unidade(item.valor, resposta.alvo, u)}"
+                    if item is not None and item.valor is not None else "—"
+                ),
+                "Quem manda no caso": (
+                    item.condicao.nome.removeprefix(f"{nome}: ") if item is not None else "—"
+                ),
+                "Manda": "●" if nome == quem else "",
+            })
     return {
         "ligado": casos["ligado"],
         "base": casos["base"],
@@ -775,8 +769,7 @@ def quem_manda(resposta: mt.Resposta) -> str:
     # Defeito 4 corrigido: a mesma condição é o mesmo bloco e o mesmo nome, não só o nome.
     outras = sorted(
         (
-            x
-            for x in resposta.conferencia
+            x for x in resposta.conferencia
             if (x.no, x.nome) != (manda.condicao.no, nome) and not x.igualdade
         ),
         key=lambda x: x.uso,
@@ -1073,11 +1066,7 @@ def preparar_conta(
 
 
 def resolver(
-    p: Parte,
-    estado: Mapping[str, Any],
-    base: mt.Montagem,
-    conta: mt.Montagem,
-    alvo_: str | None,
+    p: Parte, estado: Mapping[str, Any], base: mt.Montagem, conta: mt.Montagem, alvo_: str | None,
 ) -> tuple[mt.Resposta | None, str]:
     if alvo_ is None or not base.condicoes:
         return None, ""
@@ -1096,9 +1085,7 @@ def resolver(
         )
 
 
-def _o_que_mudou(
-    de: Mapping[str, Any], para: Mapping[str, Any], base: mt.Montagem, u: Unidades
-) -> str:
+def _o_que_mudou(de: Mapping[str, Any], para: Mapping[str, Any], base: mt.Montagem, u: Unidades) -> str:
     """Descrição da restauração, na ordem de relevância da tela original."""
     m = mh.mudanca(de, para)
     blocos_de = mh.blocos(de.get("grafo") or {})
@@ -1113,12 +1100,10 @@ def _o_que_mudou(
     if m.tipos or len(m.entraram) + len(m.sairam) > 2 or (m.entraram and m.sairam):
         return "a montagem voltou como estava"
     if m.entraram or m.sairam:
-        return " e ".join(
-            [
-                *(f"o bloco {nome(blocos_para[i])} voltou" for i in m.entraram),
-                *(f"o bloco {nome(blocos_de[i])} saiu" for i in m.sairam),
-            ]
-        )
+        return " e ".join([
+            *(f"o bloco {nome(blocos_para[i])} voltou" for i in m.entraram),
+            *(f"o bloco {nome(blocos_de[i])} saiu" for i in m.sairam),
+        ])
     partes = []
     valores = para.get("valores") or {}
     mudaram = [(c, g_) for c in m.valores if (g_ := base.grandeza(c)) is not None]
@@ -1133,9 +1118,7 @@ def _o_que_mudou(
         partes.append(f"{len(mudaram)} valores voltaram como eram")
     elif m.origens:
         origens = para.get("origens") or {}
-        textos = ", ".join(
-            g_.texto if (g_ := base.grandeza(c)) is not None else c for c in m.origens
-        )
+        textos = ", ".join(g_.texto if (g_ := base.grandeza(c)) is not None else c for c in m.origens)
         varios = len(m.origens) > 1
         if any(mh.copiada(origens.get(c)) for c in m.origens):
             marcado = "voltaram a ficar marcados" if varios else "voltou a ficar marcado"
@@ -1144,9 +1127,7 @@ def _o_que_mudou(
             partes.append(f"{textos} {'ficaram conferidos' if varios else 'ficou conferido'}")
     if m.alvo:
         alvo_ = base.grandeza(str(para.get("alvo") or ""))
-        partes.append(
-            f"a letra pedida voltou a {alvo_.texto}" if alvo_ else "a letra pedida voltou"
-        )
+        partes.append(f"a letra pedida voltou a {alvo_.texto}" if alvo_ else "a letra pedida voltou")
     elif m.adotado:
         partes.append("o valor adotado voltou")
     if m.opcoes:

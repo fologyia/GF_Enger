@@ -192,9 +192,7 @@ def avaliar(esboco: Mapping[str, Any]) -> dict[str, Any]:
         resultado["propriedades"] = propriedades(analise)
         resultado["pedacos"] = analise.prop.pedacos
         p = analise.prop
-        resultado["nome_automatico"] = (
-            f"{sd.reconhecer(analise.partes).nome} {p.altura:g}×{p.largura:g}"
-        )
+        resultado["nome_automatico"] = f"{sd.reconhecer(analise.partes).nome} {p.altura:g}×{p.largura:g}"
     return resultado
 
 
@@ -388,15 +386,8 @@ PELO_CC = "Centro de cisalhamento"
 PELO_CG = "Centro de gravidade"
 #: Os valores iniciais dos campos de ``_esforcos_da_secao`` (linha 541).
 ESFORCOS_PADRAO: dict[str, Any] = {
-    "n": 0.0,
-    "mx": 10.0,
-    "my": 0.0,
-    "t": 0.0,
-    "vx": 0.0,
-    "vy": 0.0,
-    "pelo": PELO_CC,
-    "fy": 250.0,
-    "fs": 1.5,
+    "n": 0.0, "mx": 10.0, "my": 0.0, "t": 0.0, "vx": 0.0, "vy": 0.0,
+    "pelo": PELO_CC, "fy": 250.0, "fs": 1.5,
 }
 
 
@@ -506,15 +497,8 @@ def tensoes(esboco: Mapping[str, Any], esforcos: Mapping[str, Any]) -> dict[str,
             avisos.append(str(erro))
             vx = vy = 0.0
     mapa = sd.tensoes(
-        analise,
-        float(e["n"]),
-        float(e["mx"]),
-        float(e["my"]),
-        float(e["t"]),
-        vx,
-        vy,
-        campos=campos,
-        pelo_centro_de_gravidade=e["pelo"] == PELO_CG,
+        analise, float(e["n"]), float(e["mx"]), float(e["my"]), float(e["t"]), vx, vy,
+        campos=campos, pelo_centro_de_gravidade=e["pelo"] == PELO_CG,
     )
     figuras = {}
     for rotulo, campo in MAPAS.items():
@@ -527,12 +511,7 @@ def tensoes(esboco: Mapping[str, Any], esforcos: Mapping[str, Any]) -> dict[str,
     cartoes = [
         ("Maior tração", numero(mapa.sigma_max), "MPa", "Maior σ da seção."),
         ("Maior compressão", numero(mapa.sigma_min), "MPa", "Menor σ da seção."),
-        (
-            "τ máximo",
-            numero(mapa.tau_max),
-            "MPa",
-            "Cortante e torção somados como vetores, ponto a ponto.",
-        ),
+        ("τ máximo", numero(mapa.tau_max), "MPa", "Cortante e torção somados como vetores, ponto a ponto."),
         ("τ só do cortante", numero(mapa.tau_cortante), "MPa", "Sem a torção."),
         ("τ de torção", numero(mapa.tau_torcao), "MPa", "T dividido por Wt."),
         ("von Mises", numero(mapa.mises), "MPa", "Maior valor de √(σ² + 3τ²) na seção."),
@@ -569,9 +548,7 @@ def tensoes(esboco: Mapping[str, Any], esforcos: Mapping[str, Any]) -> dict[str,
             "y": float(mapa.ponto_mises[1]),
             "sigma": float(mapa.sigma_no_ponto),
             "tau": float(mapa.tau_no_ponto),
-        }
-        if mapa.mises > 0
-        else None,
+        } if mapa.mises > 0 else None,
     }
 
 
@@ -613,9 +590,7 @@ def mudar_faixa(
 ) -> dict[str, Any]:
     """``_mudar_faixa`` (linha 1062). Levanta ``ValueError`` com o aviso da tela."""
     if not (ate > de) or not (passo > 0):
-        raise ValueError(
-            f"Na faixa de {letra}, o até precisa passar do de, com passo acima de zero."
-        )
+        raise ValueError(f"Na faixa de {letra}, o até precisa passar do de, com passo acima de zero.")
     novo: dict[str, Any] = json.loads(json.dumps(esboco))
     for variavel in novo.get("variaveis", []):
         if variavel.get("nome") == letra:
@@ -685,49 +660,27 @@ def teste_do_desenho(
     valido = bool(agora.valido[0])
     situacao: list[dict[str, str]] = []
     if not valido:
-        situacao.append(
-            {
-                "tipo": "erro",
-                "texto": f"O desenho de agora já não passa: {er.motivo_em_texto(agora.motivo[0])}.",
-            }
-        )
+        situacao.append({"tipo": "erro", "texto": f"O desenho de agora já não passa: {er.motivo_em_texto(agora.motivo[0])}."})
     elif np.isfinite(folga) and len(modelo.regioes.lacos) > 1:
-        situacao.append(
-            {
-                "tipo": "legenda",
-                "texto": (
-                    f"Parede mais fina agora: **{numero(folga, 2)} mm** (a menor distância entre "
-                    "contornos: do furo até a borda, ou de um furo a outro)."
-                ),
-            }
-        )
+        situacao.append({"tipo": "legenda", "texto": (
+            f"Parede mais fina agora: **{numero(folga, 2)} mm** (a menor distância entre "
+            "contornos: do furo até a borda, ou de um furo a outro).")})
     if not modelo.graus.definido:
-        situacao.append(
-            {
-                "tipo": "legenda",
-                "texto": (
-                    f"O esboço ainda tem {modelo.graus.livres} graus livres: no teste, o que está em "
-                    "azul pode andar junto. Prenda com cotas e restrições para o teste mexer só na "
-                    "letra."
-                ),
-            }
-        )
+        situacao.append({"tipo": "legenda", "texto": (
+            f"O esboço ainda tem {modelo.graus.livres} graus livres: no teste, o que está em "
+            "azul pode andar junto. Prenda com cotas e restrições para o teste mexer só na "
+            "letra.")})
     letras = list(modelo.letras)
     faixas = []
     if letras and valido:
         for letra in letras:
             faixa = modelo.faixa(letra)
             de, ate, passo = modelo.faixa_de_teste(letra)
-            faixas.append(
-                {
-                    "letra": letra,
-                    "texto": f"**{letra}** = {faixa.valor:.4g} mm: ".replace(".", ",")
-                    + faixa.texto().split(": ", 1)[1],
-                    "de": float(f"{de:.4g}"),
-                    "ate": float(f"{ate:.4g}"),
-                    "passo": float(f"{passo:.4g}"),
-                }
-            )
+            faixas.append({
+                "letra": letra,
+                "texto": f"**{letra}** = {faixa.valor:.4g} mm: ".replace(".", ",") + faixa.texto().split(": ", 1)[1],
+                "de": float(f"{de:.4g}"), "ate": float(f"{ate:.4g}"), "passo": float(f"{passo:.4g}"),
+            })
     regras = []
     if modelo.regras:
         valores = {
@@ -743,9 +696,7 @@ def teste_do_desenho(
             except eb.ErroDeEsboco:
                 continue
             situacao_ = "vale agora" if margem >= 0 else "furada agora"
-            regras.append(
-                {"texto": f"- `{regra.texto}`: {situacao_} (folga de {numero(margem, 2)})"}
-            )
+            regras.append({"texto": f"- `{regra.texto}`: {situacao_} (folga de {numero(margem, 2)})"})
     return {
         "disponivel": True,
         "situacao": situacao,
@@ -754,8 +705,7 @@ def teste_do_desenho(
         "faixas": faixas,
         "fora": (
             "Com o desenho de agora fora, não há de onde partir: ajuste as letras ou as regras."
-            if letras and not valido
-            else ""
+            if letras and not valido else ""
         ),
         "medidas_da_varredura": list(MEDIDAS_DA_VARREDURA),
         "regras": list(esboco.get("regras") or []),
@@ -775,11 +725,7 @@ def configuracoes_da_secao(modelo: Any, linhas: Sequence[Mapping[str, Any]]) -> 
     registros: list[dict[str, Any]] = [
         {coluna: linha.get(coluna) for coluna in ["Nome", *letras]} for linha in (linhas or padrao)
     ]
-    validas = [
-        r
-        for r in registros
-        if all(isinstance(r.get(x), int | float) and not isinstance(r.get(x), bool) for x in letras)
-    ]
+    validas = [r for r in registros if all(isinstance(r.get(x), int | float) and not isinstance(r.get(x), bool) for x in letras)]
     resultado = []
     if validas:
         vetores = {letra: np.array([float(r[letra]) for r in validas]) for letra in letras}
@@ -787,20 +733,16 @@ def configuracoes_da_secao(modelo: Any, linhas: Sequence[Mapping[str, Any]]) -> 
         motivos = modelo.medir(vetores).avaliacao.motivo
         for i, r in enumerate(validas):
             existe = numeros[es.FOLGA][i] >= 0.0
-            resultado.append(
-                {
-                    "Nome": r.get("Nome") or f"{i + 1}",
-                    **{letra: numero(float(r[letra]), 2) for letra in letras},
-                    "Área (cm²)": numero(numeros[es.AREA][i] / 100, 2) if existe else "—",
-                    "Ix (cm⁴)": numero(numeros[es.IX][i] / 1e4, 2) if existe else "—",
-                    "Iy (cm⁴)": numero(numeros[es.IY][i] / 1e4, 2) if existe else "—",
-                    "W em x (cm³)": numero(numeros[es.IX][i] / numeros[es.FIBRA][i] / 1e3, 2)
-                    if existe
-                    else "—",
-                    "Parede (mm)": numero(numeros[es.FOLGA][i], 2) if existe else "—",
-                    "Existe": "sim" if existe else er.motivo_em_texto(motivos[i]),
-                }
-            )
+            resultado.append({
+                "Nome": r.get("Nome") or f"{i + 1}",
+                **{letra: numero(float(r[letra]), 2) for letra in letras},
+                "Área (cm²)": numero(numeros[es.AREA][i] / 100, 2) if existe else "—",
+                "Ix (cm⁴)": numero(numeros[es.IX][i] / 1e4, 2) if existe else "—",
+                "Iy (cm⁴)": numero(numeros[es.IY][i] / 1e4, 2) if existe else "—",
+                "W em x (cm³)": numero(numeros[es.IX][i] / numeros[es.FIBRA][i] / 1e3, 2) if existe else "—",
+                "Parede (mm)": numero(numeros[es.FOLGA][i], 2) if existe else "—",
+                "Existe": "sim" if existe else er.motivo_em_texto(motivos[i]),
+            })
     return {"linhas": registros, "resultado": resultado}
 
 

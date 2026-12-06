@@ -206,11 +206,7 @@ def _aplicar_acao(p: Parte, estado: dict[str, Any], acao: Mapping[str, Any]) -> 
             raise ErroDoMontador(f"Modelo desconhecido: {nome}.")
         valor = acao.get("valor")
         sessao.abrir_com_valores(
-            p,
-            estado,
-            nome,
-            dict(acao.get("valores") or {}),
-            str(acao.get("chave") or ""),
+            p, estado, nome, dict(acao.get("valores") or {}), str(acao.get("chave") or ""),
             None if valor is None else float(valor),
         )
     else:
@@ -218,17 +214,11 @@ def _aplicar_acao(p: Parte, estado: dict[str, Any], acao: Mapping[str, Any]) -> 
 
 
 def _avaliar_estado(
-    p: Parte,
-    estado: dict[str, Any],
-    assinatura_salva: str | None,
+    p: Parte, estado: dict[str, Any], assinatura_salva: str | None,
     restauracao: RestauracaoDoHistorico | None = None,
 ) -> dict[str, Any]:
     resultado = sessao.avaliar(
-        p,
-        estado,
-        assinatura_salva=assinatura_salva,
-        incluir_editores=True,
-        restauracao=restauracao,
+        p, estado, assinatura_salva=assinatura_salva, incluir_editores=True, restauracao=restauracao,
     )
     resultado["editores_de_formula"] = editor.inspetores(estado["grafo"], p.sistema.chave)
     resultado["editores_de_conjunto"] = conjuntos.inspetores(estado["grafo"])
@@ -271,9 +261,7 @@ def _estado_para_json(estado: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def exportar_relatorio(
-    nome_da_parte: str,
-    estado: Mapping[str, Any],
-    formato: Literal["docx", "xlsx"],
+    nome_da_parte: str, estado: Mapping[str, Any], formato: Literal["docx", "xlsx"],
 ) -> bytes:
     """Executa os geradores originais sobre a montagem apresentada pelo Studio."""
     with nucleo.TRAVA:
@@ -286,12 +274,7 @@ def exportar_relatorio(
         resposta, falha = sessao.resolver(p, atual, base, conta, alvo)
         if falha:
             raise ErroDoMontador(falha)
-        if (
-            resposta is None
-            or resposta.montagem is None
-            or resposta.valor is None
-            or resposta.faltam
-        ):
+        if resposta is None or resposta.montagem is None or resposta.valor is None or resposta.faltam:
             raise ErroDoMontador("Preencha todos os valores da montagem para baixar o relatório.")
         u = sessao.unidades_do_estado(p, atual)
         titulo = str(atual.get("titulo") or atual.get("modelo_atual") or p.titulo)
@@ -303,29 +286,12 @@ def exportar_relatorio(
             return cast(bytes, mp.gerar_planilha(titulo, resposta.montagem, resposta, u, origens))
         valores = atual["valores"]
         faces, _luzes = sessao.faces(
-            grafo,
-            atual["grafo"],
-            base,
-            resposta,
-            valores,
-            alvo,
-            u,
-            sessao.numeros_de(valores, resposta),
+            grafo, atual["grafo"], base, resposta, valores, alvo, u, sessao.numeros_de(valores, resposta),
         )
-        return cast(
-            bytes,
-            mw.gerar_word(
-                titulo,
-                atual["grafo"],
-                resposta,
-                u,
-                valores,
-                origens,
-                faces,
-                rg.texto_da_resposta(resposta, u),
-                sessao.hipoteses(p, base),
-            ),
-        )
+        return cast(bytes, mw.gerar_word(
+            titulo, atual["grafo"], resposta, u, valores, origens, faces,
+            rg.texto_da_resposta(resposta, u), sessao.hipoteses(p, base),
+        ))
 
 
 def ler_arquivo(nome_da_parte: str, conteudo: bytes) -> dict[str, Any]:
@@ -380,9 +346,7 @@ def explorar_resposta(
         try:
             resposta = mt.isolar(conta, alvo, atual["valores"], atual.get("adotado"))
             valores = {k: v for k, v in atual["valores"].items() if v is not None}
-            return explorar.dados(
-                conta, resposta, valores, sessao.unidades_do_estado(p, atual), letra
-            )
+            return explorar.dados(conta, resposta, valores, sessao.unidades_do_estado(p, atual), letra)
         except ValueError as erro:
             raise ErroDoMontador(str(erro)) from erro
 

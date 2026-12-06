@@ -67,8 +67,7 @@ def _recomecar_se_mudou(arquivo: Path) -> None:
         shutil.move(arquivo, guardado)
         logging.getLogger(__name__).warning(
             "A estrutura do banco mudou (versão de desenvolvimento): começa um banco novo; o antigo "
-            "ficou em %s.",
-            guardado,
+            "ficou em %s.", guardado,
         )
     arquivo.parent.mkdir(parents=True, exist_ok=True)
     carimbo.write_text(atual, encoding="utf-8")

@@ -52,10 +52,10 @@ def _remapear_letras(estado: dict[str, Any], caminho: str, troca: dict[str, str]
     remapeadas = {}
     for id_, letras in anteriores.items():
         if id_.startswith(prefixo):
-            local = id_[len(prefixo) :]
+            local = id_[len(prefixo):]
             antigo = next((k for k in troca if local == k or local.startswith(f"{k}/")), None)
             if antigo is not None:
-                id_ = f"{prefixo}{troca[antigo]}{local[len(antigo) :]}"
+                id_ = f"{prefixo}{troca[antigo]}{local[len(antigo):]}"
         remapeadas[id_] = letras
     estado["letras_por_no"] = remapeadas
 
@@ -79,14 +79,10 @@ def limpar_portas(grafo: Mapping[str, Any]) -> dict[str, Any]:
                         None,
                     )
                     if original is not None:
-                        portas.append(
-                            {
-                                **original,
-                                "no": publica["no"],
-                                "porta": publica["porta"],
-                                "chave": publica["chave"],
-                            }
-                        )
+                        portas.append({
+                            **original, "no": publica["no"], "porta": publica["porta"],
+                            "chave": publica["chave"],
+                        })
                 no["portas"][lado] = portas
 
     limpar(novo)
@@ -94,9 +90,7 @@ def limpar_portas(grafo: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _portas_do_pai_ao_agrupar(
-    grafo: dict[str, Any],
-    caminho: list[str],
-    conjunto: Mapping[str, Any],
+    grafo: dict[str, Any], caminho: list[str], conjunto: Mapping[str, Any],
 ) -> dict[str, Any]:
     pai_id = "/".join(caminho)
     pai = _obter(grafo, pai_id)
@@ -139,7 +133,7 @@ def editar(estado: dict[str, Any], acao: Mapping[str, Any]) -> None:
         if operacao == "desagrupar":
             novo = mc.desagrupar(grafo, local, caminho)
             internos = conjunto["grafo"]["nos"]
-            abertos = mc.nivel(novo, caminho)["nos"][-len(internos) :] if internos else []
+            abertos = mc.nivel(novo, caminho)["nos"][-len(internos):] if internos else []
             mapa = {a["id"]: b["id"] for a, b in zip(internos, abertos, strict=True)}
             troca = {f"{local}/{a}": b for a, b in mapa.items()}
             if caminho:
@@ -158,9 +152,7 @@ def editar(estado: dict[str, Any], acao: Mapping[str, Any]) -> None:
         else:
             entradas = list(dict.fromkeys(acao.get("entradas_publicas") or []))
             saidas = list(dict.fromkeys(acao.get("saidas_publicas") or []))
-            for pedidas, candidatas in zip(
-                (entradas, saidas), mc.candidatas(conjunto), strict=True
-            ):
+            for pedidas, candidatas in zip((entradas, saidas), mc.candidatas(conjunto), strict=True):
                 if not set(pedidas) <= {(p["no"], p["porta"]) for p in candidatas}:
                     raise mc.ErroDeConjunto("Escolha apenas portas disponíveis dentro do conjunto.")
             novo = mc.definir_portas(grafo, local, entradas, saidas, caminho)
@@ -172,19 +164,12 @@ def editar(estado: dict[str, Any], acao: Mapping[str, Any]) -> None:
     estado["modelo_atual"] = None
 
 
-def catalogar(
-    nome: str, versao: int, grafo: dict[str, Any], portas: dict[str, Any]
-) -> dict[str, Any]:
+def catalogar(nome: str, versao: int, grafo: dict[str, Any], portas: dict[str, Any]) -> dict[str, Any]:
     quantidade = len(grafo["nos"])
     return {
-        "chave": f"conjunto-studio:{nome}:{versao}",
-        "nome": nome,
-        "versao": versao,
-        "grupo": mc.GRUPO_CONJUNTOS,
-        "classe": "g-conjunto",
-        "opcoes": [],
+        "chave": f"conjunto-studio:{nome}:{versao}", "nome": nome, "versao": versao,
+        "grupo": mc.GRUPO_CONJUNTOS, "classe": "g-conjunto", "opcoes": [],
         "dica": f"Versão {versao} do conjunto, com {quantidade} blocos.",
-        "formula": f"v{versao} · {quantidade} blocos",
-        **portas,
+        "formula": f"v{versao} · {quantidade} blocos", **portas,
         "conjunto": {"nome": nome, "grafo": grafo, "portas": portas},
     }

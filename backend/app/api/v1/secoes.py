@@ -103,12 +103,7 @@ async def abrir_dxf(
     conteudo = await _ler_dxf(arquivo)
     try:
         esboco, aviso = await run_in_threadpool(
-            _com_trava,
-            secoes.abrir_dxf,
-            arquivo.filename or "desenho.dxf",
-            conteudo,
-            camadas,
-            origem,
+            _com_trava, secoes.abrir_dxf, arquivo.filename or "desenho.dxf", conteudo, camadas, origem
         )
     except ed.ErroDeDxf as erro:
         raise HTTPException(422, str(erro)) from erro
@@ -175,13 +170,7 @@ async def varrer(pedido: s.PedidoDeVarredura) -> dict[str, Any]:
 async def faixa(pedido: s.PedidoDeFaixa) -> dict[str, Any]:
     """Muda a faixa de teste de uma letra (``_mudar_faixa``); vai junto com a seção salva."""
     esboco = await run_in_threadpool(
-        _validar,
-        secoes.mudar_faixa,
-        pedido.esboco,
-        pedido.letra,
-        pedido.de,
-        pedido.ate,
-        pedido.passo,
+        _validar, secoes.mudar_faixa, pedido.esboco, pedido.letra, pedido.de, pedido.ate, pedido.passo
     )
     return {"esboco": esboco}
 

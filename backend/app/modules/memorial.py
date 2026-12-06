@@ -27,9 +27,7 @@ from app.modules import secoes
 from app.schemas import analise_desenho as sa
 
 FERRAMENTAS = {
-    "formula": "Montador de fórmulas",
-    "drawing": "Análise sobre desenho",
-    "section": "Desenhar seção",
+    "formula": "Montador de fórmulas", "drawing": "Análise sobre desenho", "section": "Desenhar seção",
     "assembly": "Conjuntos mecânicos",
 }
 ORDEM = tuple(FERRAMENTAS)
@@ -50,9 +48,7 @@ def pendencias(documentos: Sequence[t.Documento]) -> list[str]:
             fonte = versoes.get(str(referencia.get("documento")))
             nome = referencia.get("nome")
             if fonte is None:
-                saida.append(
-                    f"{doc.nome}: a seção {nome} não está mais no projeto (referência quebrada)."
-                )
+                saida.append(f"{doc.nome}: a seção {nome} não está mais no projeto (referência quebrada).")
             elif fonte.versao > int(referencia.get("versao") or 0):
                 saida.append(
                     f"{doc.nome}: a seção {nome} mudou depois de escolhida "
@@ -78,11 +74,7 @@ def _memoriais(doc: t.Documento) -> list[tuple[str, bytes]]:
     if doc.tipo == "drawing" and (conteudo.get("estado") or {}).get("marcas"):
         estado = conteudo["estado"]
         pedido = sa.PedidoDeAnalise.model_validate(
-            {
-                "fundo": estado.get("fundo"),
-                "marcas": estado["marcas"],
-                "escala": estado.get("escala"),
-            }
+            {"fundo": estado.get("fundo"), "marcas": estado["marcas"], "escala": estado.get("escala")}
         )
         return [(f"{base}.docx", analise.relatorio(pedido))]
     if doc.tipo == "section" and conteudo.get("esboco"):
@@ -97,8 +89,7 @@ def consolidado(projeto: t.Projeto, documentos: Sequence[t.Documento]) -> bytes:
     if problemas:
         raise ErroDeEmissao("O memorial não pode sair como atual: " + " ".join(problemas))
     ordenados = sorted(
-        (d for d in documentos if d.tipo in FERRAMENTAS),
-        key=lambda d: (ORDEM.index(d.tipo), d.nome),
+        (d for d in documentos if d.tipo in FERRAMENTAS), key=lambda d: (ORDEM.index(d.tipo), d.nome)
     )
     linhas: list[tuple[t.Documento, list[str]]] = []
     arquivos: list[tuple[str, bytes]] = []
@@ -137,11 +128,8 @@ def consolidado(projeto: t.Projeto, documentos: Sequence[t.Documento]) -> bytes:
     )
     tabela = indice.add_table(rows=1, cols=5)
     tabela.style = "Table Grid"
-    for celula, texto in zip(
-        tabela.rows[0].cells,
-        ("Documento", "Ferramenta", "Versão", "Gravado em", "Arquivos"),
-        strict=True,
-    ):
+    for celula, texto in zip(tabela.rows[0].cells, ("Documento", "Ferramenta", "Versão", "Gravado em", "Arquivos"),
+                             strict=True):
         celula.text = texto
     for doc, nomes in linhas:
         celulas = tabela.add_row().cells
@@ -160,3 +148,4 @@ def consolidado(projeto: t.Projeto, documentos: Sequence[t.Documento]) -> bytes:
         for caminho, dados in arquivos:
             zip_.writestr(caminho, dados)
     return saida.getvalue()
+
