@@ -467,6 +467,50 @@
         }
       }
     },
+    "/api/v1/projects/{projeto_id}/memorial": {
+      "post": {
+        "tags": [
+          "projetos"
+        ],
+        "summary": "Memorial Consolidado",
+        "description": "O memorial consolidado (ZIP com índice e o memorial de cada documento).\n\nRecusado (409) se algum vínculo entre documentos estiver desatualizado ou quebrado.",
+        "operationId": "memorial_consolidado_api_v1_projects__projeto_id__memorial_post",
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/components": {
       "get": {
         "tags": [

@@ -520,9 +520,17 @@ test("vínculo com a seção: avisa quando a seção muda e atualiza a conta", a
 
   await page.getByRole("button", { name: "Documentação", exact: true }).click()
   await expect(page.getByText("Usa uma seção que mudou ou sumiu do projeto")).toBeVisible()
+  await expect(page.getByTestId("emitir-memorial")).toBeDisabled()
+  await expect(page.getByTestId("memorial-bloqueado")).toBeVisible()
   await page.getByRole("tab", { name: /^Montagem/ }).click()
   await titulo.click()
   await page.getByTestId("vinculo-n1").getByRole("button", { name: "Atualizar" }).click()
   await expect(page.getByText(`A seção ${nome} foi atualizada e a conta refeita.`)).toBeVisible()
   await expect(page.getByTestId("vinculo-n1")).toContainText("Vinculada ao documento de seção")
+  await expect(page.getByTestId("estado-de-salvamento")).toHaveText("Salvo")
+
+  await page.getByRole("button", { name: "Documentação", exact: true }).click()
+  await expect(page.getByTestId("memorial-bloqueado")).toHaveCount(0)
+  const [zip] = await Promise.all([page.waitForEvent("download"), page.getByTestId("emitir-memorial").click()])
+  expect(zip.suggestedFilename()).toBe("memorial-consolidado.zip")
 })

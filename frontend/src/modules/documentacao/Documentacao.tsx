@@ -3,11 +3,11 @@
  * entrega. "Abrir o memorial" leva ao modo Memorial do documento (Montador e Desenhar seção) ou
  * à Análise sobre desenho, onde fica o Word dela. O memorial consolidado num só arquivo é da E7.
  */
-import { useQueries } from "@tanstack/react-query"
+import { useMutation, useQueries } from "@tanstack/react-query"
 
 import { Botao, Secao, Vazio } from "@/components/ui"
 import { situacaoDaReferencia } from "@/modules/formula-studio/lib/referencias"
-import { obterDocumento } from "@/services/api"
+import { baixarMemorialConsolidado, obterDocumento } from "@/services/api"
 import { useProjeto } from "@/services/consultas"
 import { type Aba, useEstacao } from "@/stores/workspace"
 import type { ConteudoDeFormula } from "@/types/montador"
@@ -32,6 +32,16 @@ export function DocumentacaoDoProjeto() {
     const referencias = (conteudos[i]?.data?.conteudo as Partial<ConteudoDeFormula> | undefined)?.referencias ?? {}
     return Object.values(referencias).some((r) => situacaoDaReferencia(r, projeto.data!.documentos) !== "em dia")
   }).map((d) => d.id))
+  const emitir = useMutation({
+    mutationFn: () => baixarMemorialConsolidado(projetoId!),
+    onSuccess: (zip) => {
+      const link = document.createElement("a")
+      link.href = URL.createObjectURL(zip)
+      link.download = "memorial-consolidado.zip"
+      link.click()
+      window.setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+    },
+  })
   if (!projetoId) return <Vazio titulo="Nenhum projeto aberto">
     <Botao onClick={() => irPara("overview")}>Abrir projeto</Botao>
   </Vazio>
@@ -48,6 +58,17 @@ export function DocumentacaoDoProjeto() {
         : <p className="text-[12px] text-muted" data-testid="resumo-da-documentacao">
           {FERRAMENTAS.map((f) => `${f.titulo}: ${conhecidos.filter((d) => d.tipo === f.tipo).length}`).join(" · ")}
         </p>}
+      {conhecidos.length > 0 && <div className="mt-2">
+        <Botao variante="primario" data-testid="emitir-memorial" disabled={emitir.isPending || desatualizadas.size > 0}
+          title="ZIP com um índice (versão, data e motor de cada documento) e o memorial de cada um."
+          onClick={() => emitir.mutate()}>
+          {emitir.isPending ? "Emitindo…" : "Emitir memorial consolidado"}
+        </Botao>
+        {desatualizadas.size > 0 && <p className="mt-1 text-[12px] text-warn" data-testid="memorial-bloqueado">
+          Há montagem com seção que mudou ou sumiu: atualize ou mantenha fixada antes de emitir.
+        </p>}
+        {emitir.error && <p className="mt-1 text-[12px] text-err">{emitir.error.message}</p>}
+      </div>}
     </Secao>
     {FERRAMENTAS.map((ferramenta) => {
       const docs = conhecidos.filter((d) => d.tipo === ferramenta.tipo)

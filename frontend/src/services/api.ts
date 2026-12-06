@@ -295,3 +295,12 @@ export async function baixarMemorialDaSecao(esboco: Record<string, unknown>, for
   if (!resposta.ok) throw new ErroDaApi(detalhe(await resposta.json(), "O memorial não pôde ser gerado."), resposta.status)
   return resposta.blob()
 }
+
+export async function baixarMemorialConsolidado(projetoId: string): Promise<Blob> {
+  const resposta = await fetch(`/api/v1/projects/${projetoId}/memorial`, { method: "POST" })
+  if (!resposta.ok) {
+    const corpo: unknown = await resposta.json().catch(() => null)
+    throw new ErroDaApi(detalhe(corpo, "O memorial não pôde ser emitido."), resposta.status)
+  }
+  return resposta.blob()
+}

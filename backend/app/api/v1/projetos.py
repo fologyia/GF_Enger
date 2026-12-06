@@ -118,3 +118,27 @@ def apagar_documento(documento_id: str, banco: Banco) -> Response:
 @router.get("/documents/{documento_id}/revisions", response_model=list[s.Revisao])
 def listar_revisoes(documento_id: str, banco: Banco) -> list[t.RevisaoDeDocumento]:
     return list(_documento(banco, documento_id).revisoes)
+
+
+@router.post("/projects/{projeto_id}/memorial", response_class=Response, responses={
+    200: {"content": {"application/zip": {"schema": {"type": "string", "format": "binary"}}}},
+})
+def memorial_consolidado(projeto_id: str, banco: Banco) -> Response:
+    """O memorial consolidado (ZIP com índice e o memorial de cada documento).
+
+    Recusado (409) se algum vínculo entre documentos estiver desatualizado ou quebrado.
+    """
+    from app.modules import memorial
+
+    projeto = _projeto(banco, projeto_id)
+    try:
+        conteudo = memorial.consolidado(projeto, list(projeto.documentos))
+    except memorial.ErroDeEmissao as erro:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(erro)) from erro
+    except ValueError as erro:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(erro)) from erro
+    return Response(
+        conteudo,
+        media_type="application/zip",
+        headers={"Content-Disposition": 'attachment; filename="memorial-consolidado.zip"'},
+    )

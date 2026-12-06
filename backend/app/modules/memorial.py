@@ -1,0 +1,148 @@
+"""Memorial consolidado do projeto (IN-002).
+
+Um ZIP com um índice em Word e o memorial de cada documento, cada um gerado pelos mesmos geradores
+do original (Montador: Word e Excel; Análise sobre desenho: Word; Desenhar seção: Word e PNG).
+
+O índice diz de onde veio cada arquivo: documento, ferramenta, versão gravada, data e o motor
+(commit do núcleo e sha do manifesto). A emissão é recusada quando um vínculo entre documentos está
+desatualizado (a seção mudou depois de escolhida no Montador) ou quebrado (a seção saiu do projeto):
+o memorial não sai como atual com resultado que não corresponde mais à fonte.
+"""
+
+from __future__ import annotations
+
+import re
+import zipfile
+from collections.abc import Sequence
+from datetime import UTC, datetime
+from io import BytesIO
+
+from docx import Document as Word
+
+from app.engines import nucleo
+from app.engines.mathematics import montador as fachada
+from app.models import tabelas as t
+from app.modules import analise_desenho as analise
+from app.modules import secoes
+from app.schemas import analise_desenho as sa
+
+FERRAMENTAS = {"formula": "Montador de fórmulas", "drawing": "Análise sobre desenho", "section": "Desenhar seção"}
+ORDEM = tuple(FERRAMENTAS)
+
+
+class ErroDeEmissao(ValueError):
+    """O memorial não pode sair como atual; a mensagem diz por quê."""
+
+
+def pendencias(documentos: Sequence[t.Documento]) -> list[str]:
+    """Vínculos desatualizados ou quebrados das montagens com as seções do projeto."""
+    versoes = {d.id: d for d in documentos}
+    saida = []
+    for doc in documentos:
+        if doc.tipo != "formula":
+            continue
+        for referencia in ((doc.conteudo or {}).get("referencias") or {}).values():
+            fonte = versoes.get(str(referencia.get("documento")))
+            nome = referencia.get("nome")
+            if fonte is None:
+                saida.append(f"{doc.nome}: a seção {nome} não está mais no projeto (referência quebrada).")
+            elif fonte.versao > int(referencia.get("versao") or 0):
+                saida.append(
+                    f"{doc.nome}: a seção {nome} mudou depois de escolhida "
+                    f"(versão {referencia.get('versao')} → {fonte.versao}). Atualize ou mantenha fixada."
+                )
+    return saida
+
+
+def _arquivo(nome: str) -> str:
+    return re.sub(r"[^\w.-]+", "_", nome, flags=re.UNICODE).strip("_") or "documento"
+
+
+def _memoriais(doc: t.Documento) -> list[tuple[str, bytes]]:
+    """Os arquivos do memorial de um documento, ou nenhum se ele ainda não tem conteúdo."""
+    conteudo = doc.conteudo or {}
+    base = _arquivo(doc.nome)
+    if doc.tipo == "formula" and conteudo.get("estado"):
+        parte = str(conteudo.get("parte") or "solidos")
+        return [
+            (f"{base}.docx", fachada.exportar_relatorio(parte, conteudo["estado"], "docx")),
+            (f"{base}.xlsx", fachada.exportar_relatorio(parte, conteudo["estado"], "xlsx")),
+        ]
+    if doc.tipo == "drawing" and (conteudo.get("estado") or {}).get("marcas"):
+        estado = conteudo["estado"]
+        pedido = sa.PedidoDeAnalise.model_validate(
+            {"fundo": estado.get("fundo"), "marcas": estado["marcas"], "escala": estado.get("escala")}
+        )
+        return [(f"{base}.docx", analise.relatorio(pedido))]
+    if doc.tipo == "section" and conteudo.get("esboco"):
+        word, png = secoes.memorial(conteudo["esboco"])
+        return [(f"{base}.docx", word), (f"{base}.png", png)]
+    return []
+
+
+def consolidado(projeto: t.Projeto, documentos: Sequence[t.Documento]) -> bytes:
+    """O ZIP do memorial consolidado. Levanta ``ErroDeEmissao`` com o motivo da recusa."""
+    problemas = pendencias(documentos)
+    if problemas:
+        raise ErroDeEmissao("O memorial não pode sair como atual: " + " ".join(problemas))
+    ordenados = sorted(
+        (d for d in documentos if d.tipo in FERRAMENTAS), key=lambda d: (ORDEM.index(d.tipo), d.nome)
+    )
+    linhas: list[tuple[t.Documento, list[str]]] = []
+    arquivos: list[tuple[str, bytes]] = []
+    usados: set[str] = set()
+    for numero, doc in enumerate(ordenados, 1):
+        nomes = []
+        try:
+            gerados = _memoriais(doc)
+        except fachada.ErroDoMontador as erro:
+            # O gerador original recusa a montagem sem resposta completa: fica no índice, sem arquivo.
+            linhas.append((doc, [f"não entra: {erro}"]))
+            continue
+        for nome, dados in gerados:
+            caminho = f"{numero:02d}-{nome}"
+            while caminho in usados:
+                caminho = f"{numero:02d}-{doc.id[:6]}-{nome}"
+            usados.add(caminho)
+            arquivos.append((caminho, dados))
+            nomes.append(caminho)
+        linhas.append((doc, nomes))
+    if not arquivos:
+        raise ErroDeEmissao("Nenhum documento do projeto tem conteúdo para o memorial.")
+
+    motor = nucleo.procedencia()
+    indice = Word()
+    indice.add_heading(f"Memorial consolidado — {projeto.nome}", 0)
+    if projeto.descricao:
+        indice.add_paragraph(projeto.descricao)
+    indice.add_paragraph(
+        f"Responsável: {projeto.responsavel or '—'} · Revisão do projeto: {projeto.revisao or '—'} · "
+        f"Emitido em {datetime.now(UTC).strftime('%d/%m/%Y %H:%M')} (UTC)."
+    )
+    indice.add_paragraph(
+        f"Motor de cálculo: núcleo de {motor['repositorio']} no commit {motor['commit_nucleo']}, "
+        f"manifesto {str(motor['sha_manifesto'])[:12]}, GBEnger Studio {motor['versao_app']}."
+    )
+    tabela = indice.add_table(rows=1, cols=5)
+    tabela.style = "Table Grid"
+    for celula, texto in zip(tabela.rows[0].cells, ("Documento", "Ferramenta", "Versão", "Gravado em", "Arquivos"),
+                             strict=True):
+        celula.text = texto
+    for doc, nomes in linhas:
+        celulas = tabela.add_row().cells
+        celulas[0].text = doc.nome
+        celulas[1].text = FERRAMENTAS[doc.tipo]
+        celulas[2].text = str(doc.versao)
+        celulas[3].text = doc.atualizado_em.strftime("%d/%m/%Y %H:%M")
+        celulas[4].text = ", ".join(nomes) if nomes else "sem conteúdo"
+    indice.add_paragraph("Situação: todos os vínculos entre documentos estão em dia.")
+    buffer_indice = BytesIO()
+    indice.save(buffer_indice)
+
+    saida = BytesIO()
+    with zipfile.ZipFile(saida, "w", zipfile.ZIP_DEFLATED) as zip_:
+        zip_.writestr("00-indice.docx", buffer_indice.getvalue())
+        for caminho, dados in arquivos:
+            zip_.writestr(caminho, dados)
+    return saida.getvalue()
+
