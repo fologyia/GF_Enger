@@ -4,6 +4,7 @@ Registro reproduzido de [CONTINUACAO.md](../CONTINUACAO.md); não alterar crité
 
 1. Cache de “O que mais pesa” ignora casos de carga.
 2. Cache de `mt.montar` não acompanha alterações em catálogos de material ou seção.
+   *Contorno no Studio (autorizado em 06/12/2026):* ao gravar uma seção no catálogo, `app/engines/nucleo.py::esquecer_contas` esvazia o cache de `mt.montar`, sem editar o núcleo (teste `backend/tests_studio/test_secao_no_montador.py`). O catálogo de materiais continua com o defeito.
 3. Alguns blocos dependem de importação lateral de `core.montador_modelos`.
 4. Nomes de condições repetidos se fundem em dicionários de pesos e usos.
 5. Limite de 12 casos corresponde a 12 linhas extras; excedentes são descartados sem aviso.

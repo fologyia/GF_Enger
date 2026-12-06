@@ -21,6 +21,7 @@ from typing import Any
 
 import numpy as np
 
+from app.engines import nucleo
 from core import esboco as eb
 from core import esboco_regioes as er
 from core import secao_desenhada as sd
@@ -364,6 +365,7 @@ def salvar_no_catalogo(
         )
     except (sd.ErroDeSecao, catalogo.ErroDeCatalogo) as erro:
         return str(erro)
+    nucleo.esquecer_contas()
     return ""
 
 

@@ -288,8 +288,12 @@ commit e push. Prepare os contratos de conjuntos em paralelo aos trabalhos de ba
    - Já feito: seção → Montador como no original (`volta_da_secao`). O bloco Seção desenhada tem
      "Desenhar uma seção nova"; a seção aberta assim mostra o aviso de volta, "Salvar e voltar"
      (grava no catálogo e escolhe a seção no bloco) e "Voltar sem seção". Estado em
-     `stores/workspace.ts` (`volta`). Atenção ao defeito 2: o `lru_cache` de `mt.montar` não vê
-     uma seção regravada com o mesmo nome.
+     `stores/workspace.ts` (`volta`).
+   - Já feito: vínculo com versão. O documento da montagem guarda `referencias[no] = {documento,
+     nome, versao}` (fora do `montagem/v1`); o inspetor do bloco diz se está em dia, se a seção
+     mudou (Atualizar ou Manter fixada) ou se a referência quebrou; a Documentação marca a
+     montagem. O defeito 2 tem contorno autorizado: `app/engines/nucleo.py::esquecer_contas`,
+     chamado ao gravar no catálogo.
    - Identifique cada referência por origem, tipo, dimensão, unidade, revisão e dependências.
      Dê a opção de vínculo dinâmico, valor fixado na revisão ou cópia independente. Ao mudar a
      fonte, recalcule ou marque os dependentes como desatualizados conforme a política do

@@ -182,7 +182,11 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
     if (destino) abrirOutraAba(destino)
   }
   const salvarEVoltar = useMutation({
-    mutationFn: (nome: string) => salvarSecaoNoCatalogo(nome, esboco!, rascunho.data?.configuracoes ?? []),
+    mutationFn: async (nome: string) => {
+      // O vínculo guarda a versão do documento de seção: grava a seção no projeto antes.
+      if (consultas.getQueryData<Rascunho>(chave)?.alterado) await salvar.mutateAsync()
+      return salvarSecaoNoCatalogo(nome, esboco!, rascunho.data?.configuracoes ?? [])
+    },
     onSuccess: async (r, pedido) => {
       const nome = r.nome ?? pedido
       void consultasGerais.invalidateQueries({ queryKey: ["fontes-da-secao"] })
@@ -194,6 +198,8 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
           "escolha-a na lista do bloco Seção desenhada.")
       } else {
         await useFormulas.getState().executar(volta.montagem, [{ acao: "opcao", no: volta.no, chave: "desenho", texto: nome }])
+        const versaoDaSecao = consultas.getQueryData<Rascunho>(chave)?.versao ?? 0
+        useFormulas.getState().vincular(volta.montagem, volta.no, { documento, nome, versao: versaoDaSecao })
         avisar("ok", `A seção ${nome}, que você acabou de desenhar, já está no bloco.`)
       }
       voltarParaMontagem()
@@ -225,7 +231,10 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
         depois && { ...depois, versao: gravado.versao, alterado: depois.esboco !== atual.esboco },
       )
     },
-    onSuccess: () => avisar("ok", "Seção salva no projeto."),
+    onSuccess: () => {
+      avisar("ok", "Seção salva no projeto.")
+      void consultas.invalidateQueries({ queryKey: ["projeto"] })
+    },
     onError: (erro) => avisar("erro", erro.message),
   })
 

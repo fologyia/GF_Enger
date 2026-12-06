@@ -308,9 +308,18 @@ export type Acao =
   ))
 
 /** O conteúdo de um documento do tipo `formula` salvo pelo Studio. */
+/** De qual documento de seção, com que nome no catálogo e em que versão veio a seção de um bloco. */
+export interface ReferenciaDeSecao {
+  documento: string
+  nome: string
+  versao: number
+}
+
 export interface ConteudoDeFormula {
   formato: "gbenger-studio/documento-formula/v1"
   parte: string
   estado: EstadoDaMontagem
   assinatura: string
+  /** Vínculos dos blocos Seção desenhada (chave: id do bloco). Fica fora do ``montagem/v1``. */
+  referencias?: Record<string, ReferenciaDeSecao>
 }

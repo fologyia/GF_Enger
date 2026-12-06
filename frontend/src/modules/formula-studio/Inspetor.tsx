@@ -3,8 +3,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Crosshair } from "lucide-react"
 
 import { Botao, cx, Linha, Secao, Vazio } from "@/components/ui"
-import { criarDocumento } from "@/services/api"
-import { useCatalogo } from "@/services/consultas"
+import { criarDocumento, obterDocumento, salvarSecaoNoCatalogo } from "@/services/api"
+import { chaveDoCatalogo, useCatalogo, useProjeto } from "@/services/consultas"
 import { useFormulas } from "@/stores/formulas"
 import { useMensagens } from "@/stores/mensagens"
 import { useEstacao } from "@/stores/workspace"
@@ -15,6 +15,7 @@ import { EditorDeFormula } from "./EditorDeFormula"
 import { InspetorDeConjunto } from "./InspetorDeConjunto"
 import { useDocumentoAtivo, usePorChave } from "./contexto"
 import { nomeDoNo, noPeloCaminho, subfluxo } from "./lib/grafo"
+import { situacaoDaReferencia } from "./lib/referencias"
 import { descreverPorta, portasDoNo } from "./lib/portas"
 
 const CLASSE_DA_RESPOSTA: Record<string, string> = {
@@ -203,6 +204,55 @@ function ValoresDaMontagem({
 /** A opção do bloco Seção desenhada com o nome da seção salva (``OPCAO_DO_DESENHO`` do original). */
 const OPCAO_DO_DESENHO = "desenho"
 
+/** O vínculo do bloco com o documento de seção: em dia, desatualizado (a seção mudou) ou quebrado. */
+function VinculoDaSecao({ noId, escolhida }: { noId: string; escolhida: string }) {
+  const { aba, doc } = useDocumentoAtivo()
+  const projeto = useProjeto(aba?.projetoId ?? null)
+  const consultas = useQueryClient()
+  const avisar = useMensagens((s) => s.avisar)
+  const referencia = doc?.referencias[noId]
+  const atualizar = useMutation({
+    mutationFn: async () => {
+      const fonte = await obterDocumento(referencia!.documento)
+      const conteudo = fonte.conteudo as { esboco?: Record<string, unknown>; configuracoes?: unknown[] }
+      if (!conteudo.esboco) throw new Error("O documento de seção está vazio.")
+      await salvarSecaoNoCatalogo(referencia!.nome, conteudo.esboco, conteudo.configuracoes ?? [])
+      await consultas.refetchQueries({ queryKey: chaveDoCatalogo })
+      await useFormulas.getState().executar(aba!.documentoId, [], { historia: false })
+      useFormulas.getState().vincular(aba!.documentoId, noId, { ...referencia!, versao: fonte.versao })
+    },
+    onSuccess: () => avisar("ok", `A seção ${referencia!.nome} foi atualizada e a conta refeita.`),
+    onError: (erro) => avisar("erro", erro.message),
+  })
+  if (!aba || !referencia || referencia.nome !== escolhida || !projeto.data) return null
+  const situacao = situacaoDaReferencia(referencia, projeto.data.documentos)
+  const fonte = projeto.data.documentos.find((d) => d.id === referencia.documento)
+  if (situacao === "em dia") {
+    return <p className="mt-1 text-[11px] text-muted" data-testid={`vinculo-${noId}`}>
+      Vinculada ao documento de seção {fonte?.nome} (versão {referencia.versao}).
+    </p>
+  }
+  if (situacao === "quebrada") {
+    return <p className="mt-1 text-[11px] text-warn" data-testid={`vinculo-${noId}`}>
+      Referência quebrada: o documento da seção {referencia.nome} não está mais no projeto. A conta usa a seção
+      gravada no catálogo.
+    </p>
+  }
+  return (
+    <div className="mt-1 rounded border border-warn/40 bg-warn/10 p-1.5 text-[11px]" data-testid={`vinculo-${noId}`}>
+      <p>A seção {referencia.nome} mudou depois de escolhida (versão {referencia.versao} → {fonte?.versao}).</p>
+      <div className="mt-1 flex gap-1">
+        <Botao variante="primario" disabled={atualizar.isPending} onClick={() => atualizar.mutate()}
+          title="Grava a seção de agora no catálogo e refaz a conta.">Atualizar</Botao>
+        <Botao title="Continua com a seção que estava no catálogo, sem refazer a conta."
+          onClick={() => useFormulas.getState().vincular(aba.documentoId, noId, { ...referencia, versao: fonte!.versao })}>
+          Manter fixada
+        </Botao>
+      </div>
+    </div>
+  )
+}
+
 /** ``Desenhar uma seção nova``: abre uma seção no projeto que volta para este bloco ao salvar. */
 function DesenharSecaoNova({ noId }: { noId: string }) {
   const { aba } = useDocumentoAtivo()
@@ -299,6 +349,7 @@ function InspetorDoBloco({
                     <option key={e}>{e}</option>
                   ))}
                 </select>
+                {o.chave === OPCAO_DO_DESENHO && <VinculoDaSecao noId={noId} escolhida={atual} />}
                 {o.chave === OPCAO_DO_DESENHO && <DesenharSecaoNova noId={noId} />}
               </label>
             )
