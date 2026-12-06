@@ -6,7 +6,8 @@ formatado vira "0" ou "-0". O CI do GitHub roda em processadores diferentes de u
 O arredondamento para exibir também pode virar na última casa (12,345 vira "12,34" numa máquina
 e "12,35" noutra). Por isso: números em 1e-9 (relativo) ou 1e-7 (absoluto); nos textos, o que não
 é número tem que ser idêntico, e cada número pode diferir em uma unidade da última casa exibida
-("-0" conta como "0").
+("-0" conta como "0"), ou ficar a 1e-8 (relativo) do outro: o Cw da malha é exibido com mais
+casas do que a álgebra linear garante (diferenças de 2e-9 entre processadores).
 """
 
 import math
@@ -29,6 +30,8 @@ def _textos_parecidos(a: str, b: str) -> bool:
         return False
     for x, y in zip(_NUMERO.findall(a), _NUMERO.findall(b), strict=True):
         (vx, passo_x), (vy, passo_y) = _numero(x), _numero(y)
+        if math.isclose(vx, vy, rel_tol=1e-8):
+            continue
         if passo_x != passo_y or abs(vx - vy) > passo_x * 1.000001:
             return False
     return True

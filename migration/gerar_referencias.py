@@ -1021,6 +1021,17 @@ def _referencias_das_entradas_de_secao(commit: str) -> None:
     print(f"Referências das entradas de seção: {destino}")
 
 
+def _miniatura(png: bytes) -> list[list[int]]:
+    """A figura reduzida a 32×32 em tons de cinza: as últimas casas dos números mudam alguns pixels."""
+    from io import BytesIO
+
+    from PIL import Image
+
+    imagem = Image.open(BytesIO(png)).convert("L").resize((32, 32), Image.Resampling.BOX)
+    pixels = list(imagem.getdata())
+    return [pixels[i : i + 32] for i in range(0, 32 * 32, 32)]
+
+
 def _referencias_das_tensoes_de_secao(commit: str) -> None:
     """``_tensoes`` (com ``_juncoes`` e ``_nos_pontos_de_analise``) da tela de seção."""
     import base64
@@ -1044,7 +1055,8 @@ def _referencias_das_tensoes_de_secao(commit: str) -> None:
     salvos = {n: getattr(tela, n) for n in ("_cartao", "mostrar_figura", "tabela_de_verificacoes", "_esforcos_da_secao")}
     tela._cartao = lambda _c, r, v, u, a: registros["cartoes"].append({"rotulo": r, "valor": v, "unidade": u, "ajuda": a})
     tela.mostrar_figura = lambda figura, *_a, **_k: registros["figuras"].append(
-        {"sha256": hashlib.sha256(figura.png).hexdigest(), "legenda": figura.legenda})
+        {"sha256": hashlib.sha256(figura.png).hexdigest(), "miniatura": _miniatura(figura.png),
+         "legenda": figura.legenda})
     tela.tabela_de_verificacoes = lambda resultado, *_a, **_k: registros.__setitem__(
         "verificacoes", [asdict(v) for v in resultado.verificacoes])
     cenarios = [

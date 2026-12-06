@@ -10,10 +10,12 @@ import base64
 import hashlib
 import json
 import math
+from io import BytesIO
 from pathlib import Path
 
 import pytest
 from paridade import parecido
+from PIL import Image
 
 from app.modules import secoes
 
@@ -34,6 +36,19 @@ def _parecido(a: object, b: object) -> bool:
     return a == b
 
 
+def _miniatura(png: bytes) -> list[list[int]]:
+    """A mesma redução de ``migration/gerar_referencias.py::_miniatura``."""
+    imagem = Image.open(BytesIO(png)).convert("L").resize((32, 32), Image.Resampling.BOX)
+    pixels = list(imagem.getdata())
+    return [pixels[i : i + 32] for i in range(0, 32 * 32, 32)]
+
+
+def _mesma_figura(a: list[list[int]], b: list[list[int]]) -> bool:
+    diferencas = [abs(x - y) for la, lb in zip(a, b, strict=True) for x, y in zip(la, lb, strict=True)]
+    # Até 16 de 1024 células podem mudar (um rótulo da escala que mudou de casa); a média fica baixa.
+    return sum(d > 6 for d in diferencas) <= 16 and sum(diferencas) / len(diferencas) <= 0.5
+
+
 @pytest.mark.parametrize("ref", REF, ids=[f"{c['modelo']}-{i}" for i, c in enumerate(REF)])
 def test_tensoes_iguais_as_da_tela(ref: dict) -> None:
     r = secoes.tensoes(ref["esboco"], ref["esforcos"])
@@ -44,7 +59,9 @@ def test_tensoes_iguais_as_da_tela(ref: dict) -> None:
     assert _parecido(tabelas, ref["tabelas"])
     for rotulo, figura in ref["figuras"].items():
         png = base64.b64decode(r["figuras"][rotulo]["png"].split(",", 1)[1])
-        assert hashlib.sha256(png).hexdigest() == figura["sha256"], rotulo
+        if hashlib.sha256(png).hexdigest() != figura["sha256"]:
+            # As últimas casas da malha mudam conforme o processador e mexem em alguns pixels.
+            assert _mesma_figura(_miniatura(png), figura["miniatura"]), rotulo
         assert r["figuras"][rotulo]["legenda"] == figura["legenda"]
 
 
