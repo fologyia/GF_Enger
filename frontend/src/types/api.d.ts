@@ -848,6 +848,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assemblies/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Conferir
+         * @description Identidades, referenciais, interfaces e graus, leis, dimensões, casos e subfluxos versionados.
+         */
+        post: operations["conferir_api_v1_assemblies_validate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assemblies/units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Unidades
+         * @description As unidades aceitas em cada dimensão (base do Montador: N, mm, rad).
+         */
+        get: operations["unidades_api_v1_assemblies_units_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -958,15 +998,26 @@ export interface components {
             lista?: components["schemas"]["LinhaDeCaso"][] | null;
         };
         /** ArcoDeFundo */
-        ArcoDeFundo: {
+        "ArcoDeFundo-Input": {
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
             tipo: "arco";
-            c: components["schemas"]["Ponto"];
-            a: components["schemas"]["Ponto"];
-            b: components["schemas"]["Ponto"];
+            c: components["schemas"]["app__schemas__analise_desenho__Ponto"];
+            a: components["schemas"]["app__schemas__analise_desenho__Ponto"];
+            b: components["schemas"]["app__schemas__analise_desenho__Ponto"];
+        };
+        /** ArcoDeFundo */
+        "ArcoDeFundo-Output": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "arco";
+            c: components["schemas"]["Ponto-Output"];
+            a: components["schemas"]["Ponto-Output"];
+            b: components["schemas"]["Ponto-Output"];
         };
         /** Avaliacao */
         Avaliacao: {
@@ -1089,14 +1140,44 @@ export interface components {
              */
             motor: "exato" | "malha";
         };
+        /** CasoDeCarga */
+        CasoDeCarga: {
+            /** Id */
+            id: string;
+            /** Nome */
+            nome: string;
+            /** Parcelas */
+            parcelas: components["schemas"]["ParcelaDoCaso"][];
+            /**
+             * Regime
+             * @default
+             */
+            regime: string;
+            /**
+             * Fase
+             * @default
+             */
+            fase: string;
+        };
         /** CirculoDeFundo */
-        CirculoDeFundo: {
+        "CirculoDeFundo-Input": {
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
             tipo: "circulo";
-            c: components["schemas"]["Ponto"];
+            c: components["schemas"]["app__schemas__analise_desenho__Ponto"];
+            /** R */
+            r: number;
+        };
+        /** CirculoDeFundo */
+        "CirculoDeFundo-Output": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "circulo";
+            c: components["schemas"]["Ponto-Output"];
             /** R */
             r: number;
         };
@@ -1104,6 +1185,112 @@ export interface components {
         Comparacao: {
             /** Linhas */
             linhas: components["schemas"]["LinhaDaComparacao"][];
+        };
+        /** ConferenciaDoConjunto */
+        ConferenciaDoConjunto: {
+            estado: components["schemas"]["EstadoDoResultado"];
+            /** Diagnosticos */
+            diagnosticos: components["schemas"]["Diagnostico"][];
+        };
+        /**
+         * Conjunto
+         * @description ``Assembly``: tudo o que define o conjunto numa revisão.
+         */
+        Conjunto: {
+            /**
+             * Formato
+             * @default gbenger-studio/conjunto/v1
+             * @constant
+             */
+            formato: "gbenger-studio/conjunto/v1";
+            /** Id */
+            id: string;
+            /** Nome */
+            nome: string;
+            /**
+             * Revisao
+             * @default 1
+             */
+            revisao: number;
+            /**
+             * Referenciais
+             * @default []
+             */
+            referenciais: components["schemas"]["Referencial"][];
+            /**
+             * Instancias
+             * @default []
+             */
+            instancias: components["schemas"]["Instancia"][];
+            /**
+             * Interfaces
+             * @default []
+             */
+            interfaces: components["schemas"]["Interface"][];
+            /**
+             * Fontes
+             * @default []
+             */
+            fontes: components["schemas"]["Fonte"][];
+            /**
+             * Casos
+             * @default []
+             */
+            casos: components["schemas"]["CasoDeCarga"][];
+            /**
+             * Parametros
+             * @default []
+             */
+            parametros: components["schemas"]["Parametro"][];
+            /**
+             * Criterios
+             * @default []
+             */
+            criterios: components["schemas"]["Criterio"][];
+        };
+        /**
+         * Criterio
+         * @description Uma condição do subfluxo que entra na verificação do conjunto.
+         */
+        Criterio: {
+            /** Id */
+            id: string;
+            /** Instancia */
+            instancia: string;
+            /** Modelo */
+            modelo: string;
+            /** Condicao */
+            condicao: string;
+            limite?: components["schemas"]["Grandeza"] | null;
+        };
+        /**
+         * DefinicaoVersionada
+         * @description Uma versão de um conjunto da biblioteca do Montador (subfluxo matemático).
+         */
+        DefinicaoVersionada: {
+            /** Nome */
+            nome: string;
+            /** Versao */
+            versao: number;
+            /**
+             * Dominio
+             * @default solidos
+             */
+            dominio: string;
+        };
+        /** Diagnostico */
+        Diagnostico: {
+            /**
+             * Nivel
+             * @enum {string}
+             */
+            nivel: "erro" | "alerta";
+            /** Codigo */
+            codigo: string;
+            /** Onde */
+            onde: string;
+            /** Texto */
+            texto: string;
         };
         /** Documento */
         Documento: {
@@ -1278,6 +1465,11 @@ export interface components {
              */
             fs: number;
         };
+        /**
+         * EstadoDoResultado
+         * @enum {string}
+         */
+        EstadoDoResultado: "valido" | "desatualizado" | "indeterminado" | "incompativel" | "fora_do_dominio" | "sem_convergencia" | "sem_solucao_admissivel";
         /** Exploracao */
         Exploracao: {
             /**
@@ -1316,6 +1508,31 @@ export interface components {
             png: string;
             /** Legenda */
             legenda: string;
+        };
+        /**
+         * Fonte
+         * @description Uma ação conhecida ou variável, aplicada num ponto de uma instância.
+         */
+        Fonte: {
+            /** Id */
+            id: string;
+            tipo: components["schemas"]["TipoDeFonte"];
+            /** Instancia */
+            instancia: string;
+            ponto: components["schemas"]["app__schemas__conjuntos__Ponto"];
+            vetor: components["schemas"]["Vetor"];
+            /** Variavel */
+            variavel?: string | null;
+            /**
+             * Regime
+             * @default
+             */
+            regime: string;
+            /**
+             * Procedencia
+             * @default
+             */
+            procedencia: string;
         };
         /** FonteDeCatalogo */
         FonteDeCatalogo: {
@@ -1375,7 +1592,7 @@ export interface components {
             } | null;
         };
         /** Fundo */
-        Fundo: {
+        "Fundo-Input": {
             /**
              * Tipo
              * @enum {string}
@@ -1399,7 +1616,41 @@ export interface components {
              */
             altura: number;
             /** Curvas */
-            curvas?: (components["schemas"]["LinhaDeFundo"] | components["schemas"]["CirculoDeFundo"] | components["schemas"]["ArcoDeFundo"])[];
+            curvas?: (components["schemas"]["LinhaDeFundo-Input"] | components["schemas"]["CirculoDeFundo-Input"] | components["schemas"]["ArcoDeFundo-Input"])[];
+            /**
+             * Secao
+             * @default
+             */
+            secao: string;
+            /** Medidas */
+            medidas?: components["schemas"]["MedidaDoFundo"][];
+        };
+        /** Fundo */
+        "Fundo-Output": {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "imagem" | "dxf" | "esboco";
+            /** Nome */
+            nome: string;
+            /**
+             * Imagem
+             * @default
+             */
+            imagem: string;
+            /**
+             * Largura
+             * @default 0
+             */
+            largura: number;
+            /**
+             * Altura
+             * @default 0
+             */
+            altura: number;
+            /** Curvas */
+            curvas?: (components["schemas"]["LinhaDeFundo-Output"] | components["schemas"]["CirculoDeFundo-Output"] | components["schemas"]["ArcoDeFundo-Output"])[];
             /**
              * Secao
              * @default
@@ -1422,7 +1673,7 @@ export interface components {
         };
         /** FundoImportado */
         FundoImportado: {
-            fundo: components["schemas"]["Fundo"];
+            fundo: components["schemas"]["Fundo-Output"];
             /** Escala */
             escala: number | null;
             /**
@@ -1452,10 +1703,93 @@ export interface components {
             /** Series */
             series: components["schemas"]["SerieDeExploracao"][];
         };
+        /**
+         * Grandeza
+         * @description Um número com unidade e dimensão. A unidade é conferida contra a dimensão.
+         */
+        Grandeza: {
+            /** Valor */
+            valor: number;
+            /** Unidade */
+            unidade: string;
+            /** Dimensao */
+            dimensao: string;
+        };
+        /**
+         * GrauDeLiberdade
+         * @enum {string}
+         */
+        GrauDeLiberdade: "ux" | "uy" | "uz" | "rx" | "ry" | "rz";
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** Instancia */
+        Instancia: {
+            /** Id */
+            id: string;
+            /** Nome */
+            nome: string;
+            definicao?: components["schemas"]["DefinicaoVersionada"] | null;
+            /**
+             * Referencial
+             * @default global
+             */
+            referencial: string;
+            /**
+             * Parametros
+             * @default []
+             */
+            parametros: components["schemas"]["Parametro"][];
+            /**
+             * Regioes
+             * @default []
+             */
+            regioes: components["schemas"]["Regiao"][];
+            /**
+             * Portas
+             * @default []
+             */
+            portas: components["schemas"]["PortaFisica"][];
+            /**
+             * Modelos
+             * @default []
+             */
+            modelos: components["schemas"]["ModeloDeAnalise"][];
+            /** Esquema */
+            esquema?: [
+                number,
+                number
+            ] | null;
+            /** Dentro De */
+            dentro_de?: string | null;
+        };
+        /**
+         * Interface
+         * @description Quais movimentos e esforços passam, em que ponto e referencial, segundo qual lei.
+         */
+        Interface: {
+            /** Id */
+            id: string;
+            tipo: components["schemas"]["TipoDeInterface"];
+            a: components["schemas"]["LadoDaInterface"];
+            b?: components["schemas"]["LadoDaInterface"] | null;
+            /**
+             * Referencial
+             * @default global
+             */
+            referencial: string;
+            /** Transferidos */
+            transferidos?: components["schemas"]["GrauDeLiberdade"][] | null;
+            rigidez?: components["schemas"]["Grandeza"] | null;
+        };
+        /** LadoDaInterface */
+        LadoDaInterface: {
+            /** Instancia */
+            instancia: string;
+            /** Porta */
+            porta: string;
         };
         /** LetraDeBusca */
         LetraDeBusca: {
@@ -1518,14 +1852,24 @@ export interface components {
             };
         };
         /** LinhaDeFundo */
-        LinhaDeFundo: {
+        "LinhaDeFundo-Input": {
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
             tipo: "linha";
-            a: components["schemas"]["Ponto"];
-            b: components["schemas"]["Ponto"];
+            a: components["schemas"]["app__schemas__analise_desenho__Ponto"];
+            b: components["schemas"]["app__schemas__analise_desenho__Ponto"];
+        };
+        /** LinhaDeFundo */
+        "LinhaDeFundo-Output": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "linha";
+            a: components["schemas"]["Ponto-Output"];
+            b: components["schemas"]["Ponto-Output"];
         };
         /** LinhaDoCatalogo */
         LinhaDoCatalogo: {
@@ -1637,6 +1981,29 @@ export interface components {
             /** Padrao */
             padrao: number;
         };
+        /**
+         * ModeloDeAnalise
+         * @description A verificação local: um subfluxo versionado do Montador ligado a uma região.
+         */
+        ModeloDeAnalise: {
+            /** Id */
+            id: string;
+            /** Regiao */
+            regiao?: string | null;
+            subfluxo: components["schemas"]["DefinicaoVersionada"];
+            /**
+             * Entradas
+             * @default {}
+             */
+            entradas: {
+                [key: string]: string;
+            };
+            /**
+             * Hipoteses
+             * @default []
+             */
+            hipoteses: string[];
+        };
         /** ModeloDeSecao */
         ModeloDeSecao: {
             /** Id */
@@ -1673,9 +2040,50 @@ export interface components {
              */
             maximo_de_incognitas: number;
         };
+        /**
+         * Parametro
+         * @description Valor ou incógnita, com escopo (global ou de uma instância) e limites.
+         */
+        Parametro: {
+            /** Id */
+            id: string;
+            /**
+             * Escopo
+             * @default global
+             */
+            escopo: string;
+            /** Dimensao */
+            dimensao: string;
+            valor?: components["schemas"]["Grandeza"] | null;
+            /**
+             * Incognita
+             * @default false
+             */
+            incognita: boolean;
+            minimo?: components["schemas"]["Grandeza"] | null;
+            maximo?: components["schemas"]["Grandeza"] | null;
+            /**
+             * Origem
+             * @default
+             */
+            origem: string;
+            referencia?: components["schemas"]["Referencia"] | null;
+            /** De */
+            de?: string | null;
+        };
+        /** ParcelaDoCaso */
+        ParcelaDoCaso: {
+            /** Fonte */
+            fonte: string;
+            /**
+             * Fator
+             * @default 1
+             */
+            fator: number;
+        };
         /** PedidoDeAnalise */
         PedidoDeAnalise: {
-            fundo?: components["schemas"]["Fundo"] | null;
+            fundo?: components["schemas"]["Fundo-Input"] | null;
             /** Marcas */
             marcas?: components["schemas"]["Marca"][];
             /** Escala */
@@ -1939,7 +2347,7 @@ export interface components {
         };
         /** PedidoParaOMontador */
         PedidoParaOMontador: {
-            fundo?: components["schemas"]["Fundo"] | null;
+            fundo?: components["schemas"]["Fundo-Input"] | null;
             /** Marcas */
             marcas?: components["schemas"]["Marca"][];
             /** Escala */
@@ -1962,7 +2370,33 @@ export interface components {
             /** Manda Depois */
             manda_depois: string | null;
         };
-        Ponto: number[];
+        /**
+         * PoliticaDeReferencia
+         * @enum {string}
+         */
+        PoliticaDeReferencia: "vinculo" | "fixado" | "copia";
+        "Ponto-Output": number[];
+        /**
+         * PortaFisica
+         * @description Um ponto da peça por onde passam movimentos e esforços.
+         */
+        PortaFisica: {
+            /** Id */
+            id: string;
+            ponto: components["schemas"]["app__schemas__conjuntos__Ponto"];
+            /**
+             * Graus
+             * @default [
+             *       "rx",
+             *       "ry",
+             *       "rz",
+             *       "ux",
+             *       "uy",
+             *       "uz"
+             *     ]
+             */
+            graus: components["schemas"]["GrauDeLiberdade"][];
+        };
         /** PrintColado */
         PrintColado: {
             /** Imagem */
@@ -2036,6 +2470,105 @@ export interface components {
             cartoes: components["schemas"]["Cartao"][];
             /** Alertas */
             alertas: string[];
+        };
+        /**
+         * Referencia
+         * @description De onde vem um dado: documento do projeto, item de catálogo ou conjunto da biblioteca.
+         */
+        Referencia: {
+            /** Documento */
+            documento?: string | null;
+            /** Nome */
+            nome: string;
+            /** Versao */
+            versao?: number | null;
+            /** @default vinculo */
+            politica: components["schemas"]["PoliticaDeReferencia"];
+        };
+        /**
+         * Referencial
+         * @description Origem (mm) e eixos (linhas ortonormais) em relação ao referencial pai.
+         */
+        Referencial: {
+            /** Id */
+            id: string;
+            /** Pai */
+            pai?: string | null;
+            /**
+             * Origem
+             * @default [
+             *       0,
+             *       0,
+             *       0
+             *     ]
+             */
+            origem: [
+                number,
+                number,
+                number
+            ];
+            /**
+             * Eixos
+             * @default [
+             *       [
+             *         1,
+             *         0,
+             *         0
+             *       ],
+             *       [
+             *         0,
+             *         1,
+             *         0
+             *       ],
+             *       [
+             *         0,
+             *         0,
+             *         1
+             *       ]
+             *     ]
+             */
+            eixos: [
+                [
+                    number,
+                    number,
+                    number
+                ],
+                [
+                    number,
+                    number,
+                    number
+                ],
+                [
+                    number,
+                    number,
+                    number
+                ]
+            ];
+        };
+        /**
+         * Regiao
+         * @description Uma seção ou ponto de análise de uma peça.
+         */
+        Regiao: {
+            /** Id */
+            id: string;
+            posicao: components["schemas"]["app__schemas__conjuntos__Ponto"];
+            secao?: components["schemas"]["Referencia"] | null;
+            /**
+             * Material
+             * @default
+             */
+            material: string;
+            /**
+             * Revisao Geometrica
+             * @default 1
+             */
+            revisao_geometrica: number;
+            /**
+             * Origem
+             * @default
+             */
+            origem: string;
         };
         /** RestauracaoDoHistorico */
         RestauracaoDoHistorico: {
@@ -2240,6 +2773,16 @@ export interface components {
             } | null;
             motor: components["schemas"]["Motor"];
         };
+        /**
+         * TipoDeFonte
+         * @enum {string}
+         */
+        TipoDeFonte: "forca" | "momento" | "pressao" | "distribuida" | "deslocamento";
+        /**
+         * TipoDeInterface
+         * @enum {string}
+         */
+        TipoDeInterface: "rigida" | "articulacao" | "apoio_simples" | "engaste" | "rolamento" | "mola_linear" | "mola_rotacional" | "solda" | "parafuso";
         /** TrechoDeEixo */
         TrechoDeEixo: {
             /** Nome */
@@ -2272,6 +2815,45 @@ export interface components {
             nome: string;
             /** Versao */
             versao: number;
+        };
+        /**
+         * Vetor
+         * @description Componentes num referencial, com unidade e dimensão (força, momento, deslocamento...).
+         */
+        Vetor: {
+            /** Componentes */
+            componentes: [
+                number,
+                number,
+                number
+            ];
+            /** Unidade */
+            unidade: string;
+            /** Dimensao */
+            dimensao: string;
+            /**
+             * Referencial
+             * @default global
+             */
+            referencial: string;
+        };
+        app__schemas__analise_desenho__Ponto: number[];
+        /**
+         * Ponto
+         * @description Uma posição em mm num referencial.
+         */
+        app__schemas__conjuntos__Ponto: {
+            /** Coordenadas */
+            coordenadas: [
+                number,
+                number,
+                number
+            ];
+            /**
+             * Referencial
+             * @default global
+             */
+            referencial: string;
         };
     };
     responses: never;
@@ -3863,6 +4445,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    conferir_api_v1_assemblies_validate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Conjunto"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConferenciaDoConjunto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unidades_api_v1_assemblies_units_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string[];
+                    };
                 };
             };
         };

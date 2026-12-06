@@ -2095,6 +2095,77 @@
           }
         }
       }
+    },
+    "/api/v1/assemblies/validate": {
+      "post": {
+        "tags": [
+          "conjuntos"
+        ],
+        "summary": "Conferir",
+        "description": "Identidades, referenciais, interfaces e graus, leis, dimensões, casos e subfluxos versionados.",
+        "operationId": "conferir_api_v1_assemblies_validate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Conjunto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConferenciaDoConjunto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assemblies/units": {
+      "get": {
+        "tags": [
+          "conjuntos"
+        ],
+        "summary": "Unidades",
+        "description": "As unidades aceitas em cada dimensão (base do Montador: N, mm, rad).",
+        "operationId": "unidades_api_v1_assemblies_units_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "type": "object",
+                  "title": "Response Unidades Api V1 Assemblies Units Get"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2469,7 +2540,7 @@
         "type": "object",
         "title": "AlteracaoDeCasos"
       },
-      "ArcoDeFundo": {
+      "ArcoDeFundo-Input": {
         "properties": {
           "tipo": {
             "type": "string",
@@ -2477,13 +2548,39 @@
             "title": "Tipo"
           },
           "c": {
-            "$ref": "#/components/schemas/Ponto"
+            "$ref": "#/components/schemas/app__schemas__analise_desenho__Ponto"
           },
           "a": {
-            "$ref": "#/components/schemas/Ponto"
+            "$ref": "#/components/schemas/app__schemas__analise_desenho__Ponto"
           },
           "b": {
-            "$ref": "#/components/schemas/Ponto"
+            "$ref": "#/components/schemas/app__schemas__analise_desenho__Ponto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "c",
+          "a",
+          "b"
+        ],
+        "title": "ArcoDeFundo"
+      },
+      "ArcoDeFundo-Output": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "const": "arco",
+            "title": "Tipo"
+          },
+          "c": {
+            "$ref": "#/components/schemas/Ponto-Output"
+          },
+          "a": {
+            "$ref": "#/components/schemas/Ponto-Output"
+          },
+          "b": {
+            "$ref": "#/components/schemas/Ponto-Output"
           }
         },
         "type": "object",
@@ -2853,7 +2950,47 @@
         ],
         "title": "Cartao"
       },
-      "CirculoDeFundo": {
+      "CasoDeCarga": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "parcelas": {
+            "items": {
+              "$ref": "#/components/schemas/ParcelaDoCaso"
+            },
+            "type": "array",
+            "title": "Parcelas"
+          },
+          "regime": {
+            "type": "string",
+            "title": "Regime",
+            "default": ""
+          },
+          "fase": {
+            "type": "string",
+            "title": "Fase",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "nome",
+          "parcelas"
+        ],
+        "title": "CasoDeCarga"
+      },
+      "CirculoDeFundo-Input": {
         "properties": {
           "tipo": {
             "type": "string",
@@ -2861,7 +2998,30 @@
             "title": "Tipo"
           },
           "c": {
-            "$ref": "#/components/schemas/Ponto"
+            "$ref": "#/components/schemas/app__schemas__analise_desenho__Ponto"
+          },
+          "r": {
+            "type": "number",
+            "title": "R"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "c",
+          "r"
+        ],
+        "title": "CirculoDeFundo"
+      },
+      "CirculoDeFundo-Output": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "const": "circulo",
+            "title": "Tipo"
+          },
+          "c": {
+            "$ref": "#/components/schemas/Ponto-Output"
           },
           "r": {
             "type": "number",
@@ -2891,6 +3051,224 @@
           "linhas"
         ],
         "title": "Comparacao"
+      },
+      "ConferenciaDoConjunto": {
+        "properties": {
+          "estado": {
+            "$ref": "#/components/schemas/EstadoDoResultado"
+          },
+          "diagnosticos": {
+            "items": {
+              "$ref": "#/components/schemas/Diagnostico"
+            },
+            "type": "array",
+            "title": "Diagnosticos"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "estado",
+          "diagnosticos"
+        ],
+        "title": "ConferenciaDoConjunto"
+      },
+      "Conjunto": {
+        "properties": {
+          "formato": {
+            "type": "string",
+            "const": "gbenger-studio/conjunto/v1",
+            "title": "Formato",
+            "default": "gbenger-studio/conjunto/v1"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "revisao": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revisao",
+            "default": 1
+          },
+          "referenciais": {
+            "items": {
+              "$ref": "#/components/schemas/Referencial"
+            },
+            "type": "array",
+            "title": "Referenciais",
+            "default": []
+          },
+          "instancias": {
+            "items": {
+              "$ref": "#/components/schemas/Instancia"
+            },
+            "type": "array",
+            "title": "Instancias",
+            "default": []
+          },
+          "interfaces": {
+            "items": {
+              "$ref": "#/components/schemas/Interface"
+            },
+            "type": "array",
+            "title": "Interfaces",
+            "default": []
+          },
+          "fontes": {
+            "items": {
+              "$ref": "#/components/schemas/Fonte"
+            },
+            "type": "array",
+            "title": "Fontes",
+            "default": []
+          },
+          "casos": {
+            "items": {
+              "$ref": "#/components/schemas/CasoDeCarga"
+            },
+            "type": "array",
+            "title": "Casos",
+            "default": []
+          },
+          "parametros": {
+            "items": {
+              "$ref": "#/components/schemas/Parametro"
+            },
+            "type": "array",
+            "title": "Parametros",
+            "default": []
+          },
+          "criterios": {
+            "items": {
+              "$ref": "#/components/schemas/Criterio"
+            },
+            "type": "array",
+            "title": "Criterios",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "nome"
+        ],
+        "title": "Conjunto",
+        "description": "``Assembly``: tudo o que define o conjunto numa revisão."
+      },
+      "Criterio": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Id"
+          },
+          "instancia": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Instancia"
+          },
+          "modelo": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Modelo"
+          },
+          "condicao": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Condicao"
+          },
+          "limite": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Grandeza"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "instancia",
+          "modelo",
+          "condicao"
+        ],
+        "title": "Criterio",
+        "description": "Uma condição do subfluxo que entra na verificação do conjunto."
+      },
+      "DefinicaoVersionada": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "versao": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Versao"
+          },
+          "dominio": {
+            "type": "string",
+            "title": "Dominio",
+            "default": "solidos"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nome",
+          "versao"
+        ],
+        "title": "DefinicaoVersionada",
+        "description": "Uma versão de um conjunto da biblioteca do Montador (subfluxo matemático)."
+      },
+      "Diagnostico": {
+        "properties": {
+          "nivel": {
+            "type": "string",
+            "enum": [
+              "erro",
+              "alerta"
+            ],
+            "title": "Nivel"
+          },
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "onde": {
+            "type": "string",
+            "title": "Onde"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nivel",
+          "codigo",
+          "onde",
+          "texto"
+        ],
+        "title": "Diagnostico"
       },
       "Documento": {
         "properties": {
@@ -3206,6 +3584,19 @@
         "title": "Esforcos",
         "description": "Os campos de ``_esforcos_da_secao``: kN, kN·m e MPa, tração positiva."
       },
+      "EstadoDoResultado": {
+        "type": "string",
+        "enum": [
+          "valido",
+          "desatualizado",
+          "indeterminado",
+          "incompativel",
+          "fora_do_dominio",
+          "sem_convergencia",
+          "sem_solucao_admissivel"
+        ],
+        "title": "EstadoDoResultado"
+      },
       "Exploracao": {
         "properties": {
           "alvo": {
@@ -3308,6 +3699,62 @@
           "legenda"
         ],
         "title": "Figura"
+      },
+      "Fonte": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Id"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoDeFonte"
+          },
+          "instancia": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Instancia"
+          },
+          "ponto": {
+            "$ref": "#/components/schemas/app__schemas__conjuntos__Ponto"
+          },
+          "vetor": {
+            "$ref": "#/components/schemas/Vetor"
+          },
+          "variavel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variavel"
+          },
+          "regime": {
+            "type": "string",
+            "title": "Regime",
+            "default": ""
+          },
+          "procedencia": {
+            "type": "string",
+            "title": "Procedencia",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "tipo",
+          "instancia",
+          "ponto",
+          "vetor"
+        ],
+        "title": "Fonte",
+        "description": "Uma ação conhecida ou variável, aplicada num ponto de uma instância."
       },
       "FonteDeCatalogo": {
         "properties": {
@@ -3490,7 +3937,7 @@
         ],
         "title": "FotoDeMontagem"
       },
-      "Fundo": {
+      "Fundo-Input": {
         "properties": {
           "tipo": {
             "type": "string",
@@ -3527,21 +3974,99 @@
             "items": {
               "oneOf": [
                 {
-                  "$ref": "#/components/schemas/LinhaDeFundo"
+                  "$ref": "#/components/schemas/LinhaDeFundo-Input"
                 },
                 {
-                  "$ref": "#/components/schemas/CirculoDeFundo"
+                  "$ref": "#/components/schemas/CirculoDeFundo-Input"
                 },
                 {
-                  "$ref": "#/components/schemas/ArcoDeFundo"
+                  "$ref": "#/components/schemas/ArcoDeFundo-Input"
                 }
               ],
               "discriminator": {
                 "propertyName": "tipo",
                 "mapping": {
-                  "arco": "#/components/schemas/ArcoDeFundo",
-                  "circulo": "#/components/schemas/CirculoDeFundo",
-                  "linha": "#/components/schemas/LinhaDeFundo"
+                  "arco": "#/components/schemas/ArcoDeFundo-Input",
+                  "circulo": "#/components/schemas/CirculoDeFundo-Input",
+                  "linha": "#/components/schemas/LinhaDeFundo-Input"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Curvas"
+          },
+          "secao": {
+            "type": "string",
+            "title": "Secao",
+            "default": ""
+          },
+          "medidas": {
+            "items": {
+              "$ref": "#/components/schemas/MedidaDoFundo"
+            },
+            "type": "array",
+            "title": "Medidas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "nome"
+        ],
+        "title": "Fundo"
+      },
+      "Fundo-Output": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "imagem",
+              "dxf",
+              "esboco"
+            ],
+            "title": "Tipo"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "imagem": {
+            "type": "string",
+            "pattern": "^(?:|data:image/(?:png|jpeg);base64,[A-Za-z0-9+/=]+)$",
+            "title": "Imagem",
+            "default": ""
+          },
+          "largura": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Largura",
+            "default": 0
+          },
+          "altura": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Altura",
+            "default": 0
+          },
+          "curvas": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/LinhaDeFundo-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/CirculoDeFundo-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/ArcoDeFundo-Output"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "tipo",
+                "mapping": {
+                  "arco": "#/components/schemas/ArcoDeFundo-Output",
+                  "circulo": "#/components/schemas/CirculoDeFundo-Output",
+                  "linha": "#/components/schemas/LinhaDeFundo-Output"
                 }
               }
             },
@@ -3592,7 +4117,7 @@
       "FundoImportado": {
         "properties": {
           "fundo": {
-            "$ref": "#/components/schemas/Fundo"
+            "$ref": "#/components/schemas/Fundo-Output"
           },
           "escala": {
             "anyOf": [
@@ -3671,6 +4196,43 @@
         ],
         "title": "GraficoDeExploracao"
       },
+      "Grandeza": {
+        "properties": {
+          "valor": {
+            "type": "number",
+            "title": "Valor"
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade"
+          },
+          "dimensao": {
+            "type": "string",
+            "title": "Dimensao"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "valor",
+          "unidade",
+          "dimensao"
+        ],
+        "title": "Grandeza",
+        "description": "Um número com unidade e dimensão. A unidade é conferida contra a dimensão."
+      },
+      "GrauDeLiberdade": {
+        "type": "string",
+        "enum": [
+          "ux",
+          "uy",
+          "uz",
+          "rx",
+          "ry",
+          "rz"
+        ],
+        "title": "GrauDeLiberdade"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -3683,6 +4245,195 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "Instancia": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "definicao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DefinicaoVersionada"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "referencial": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Referencial",
+            "default": "global"
+          },
+          "parametros": {
+            "items": {
+              "$ref": "#/components/schemas/Parametro"
+            },
+            "type": "array",
+            "title": "Parametros",
+            "default": []
+          },
+          "regioes": {
+            "items": {
+              "$ref": "#/components/schemas/Regiao"
+            },
+            "type": "array",
+            "title": "Regioes",
+            "default": []
+          },
+          "portas": {
+            "items": {
+              "$ref": "#/components/schemas/PortaFisica"
+            },
+            "type": "array",
+            "title": "Portas",
+            "default": []
+          },
+          "modelos": {
+            "items": {
+              "$ref": "#/components/schemas/ModeloDeAnalise"
+            },
+            "type": "array",
+            "title": "Modelos",
+            "default": []
+          },
+          "esquema": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Esquema"
+          },
+          "dentro_de": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dentro De"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "nome"
+        ],
+        "title": "Instancia"
+      },
+      "Interface": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Id"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoDeInterface"
+          },
+          "a": {
+            "$ref": "#/components/schemas/LadoDaInterface"
+          },
+          "b": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LadoDaInterface"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "referencial": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Referencial",
+            "default": "global"
+          },
+          "transferidos": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/GrauDeLiberdade"
+                },
+                "type": "array",
+                "uniqueItems": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transferidos"
+          },
+          "rigidez": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Grandeza"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "tipo",
+          "a"
+        ],
+        "title": "Interface",
+        "description": "Quais movimentos e esforços passam, em que ponto e referencial, segundo qual lei."
+      },
+      "LadoDaInterface": {
+        "properties": {
+          "instancia": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Instancia"
+          },
+          "porta": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Porta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "instancia",
+          "porta"
+        ],
+        "title": "LadoDaInterface"
       },
       "LetraDeBusca": {
         "properties": {
@@ -3832,7 +4583,7 @@
         "type": "object",
         "title": "LinhaDeCaso"
       },
-      "LinhaDeFundo": {
+      "LinhaDeFundo-Input": {
         "properties": {
           "tipo": {
             "type": "string",
@@ -3840,10 +4591,32 @@
             "title": "Tipo"
           },
           "a": {
-            "$ref": "#/components/schemas/Ponto"
+            "$ref": "#/components/schemas/app__schemas__analise_desenho__Ponto"
           },
           "b": {
-            "$ref": "#/components/schemas/Ponto"
+            "$ref": "#/components/schemas/app__schemas__analise_desenho__Ponto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "a",
+          "b"
+        ],
+        "title": "LinhaDeFundo"
+      },
+      "LinhaDeFundo-Output": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "const": "linha",
+            "title": "Tipo"
+          },
+          "a": {
+            "$ref": "#/components/schemas/Ponto-Output"
+          },
+          "b": {
+            "$ref": "#/components/schemas/Ponto-Output"
           }
         },
         "type": "object",
@@ -4136,6 +4909,55 @@
         ],
         "title": "MedidaDoModelo"
       },
+      "ModeloDeAnalise": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Id"
+          },
+          "regiao": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regiao"
+          },
+          "subfluxo": {
+            "$ref": "#/components/schemas/DefinicaoVersionada"
+          },
+          "entradas": {
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
+            },
+            "type": "object",
+            "title": "Entradas",
+            "default": {}
+          },
+          "hipoteses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Hipoteses",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "subfluxo"
+        ],
+        "title": "ModeloDeAnalise",
+        "description": "A verificação local: um subfluxo versionado do Montador ligado a uma região."
+      },
       "ModeloDeSecao": {
         "properties": {
           "id": {
@@ -4239,12 +5061,121 @@
         ],
         "title": "OpcoesDeBusca"
       },
+      "Parametro": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Id"
+          },
+          "escopo": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Escopo",
+            "default": "global"
+          },
+          "dimensao": {
+            "type": "string",
+            "title": "Dimensao"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Grandeza"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "incognita": {
+            "type": "boolean",
+            "title": "Incognita",
+            "default": false
+          },
+          "minimo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Grandeza"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maximo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Grandeza"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "origem": {
+            "type": "string",
+            "title": "Origem",
+            "default": ""
+          },
+          "referencia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Referencia"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "de": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "De"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "dimensao"
+        ],
+        "title": "Parametro",
+        "description": "Valor ou incógnita, com escopo (global ou de uma instância) e limites."
+      },
+      "ParcelaDoCaso": {
+        "properties": {
+          "fonte": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Fonte"
+          },
+          "fator": {
+            "type": "number",
+            "title": "Fator",
+            "default": 1.0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fonte"
+        ],
+        "title": "ParcelaDoCaso"
+      },
       "PedidoDeAnalise": {
         "properties": {
           "fundo": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Fundo"
+                "$ref": "#/components/schemas/Fundo-Input"
               },
               {
                 "type": "null"
@@ -4792,7 +5723,7 @@
           "fundo": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Fundo"
+                "$ref": "#/components/schemas/Fundo-Input"
               },
               {
                 "type": "null"
@@ -4888,13 +5819,58 @@
         ],
         "title": "PesoNaResposta"
       },
-      "Ponto": {
+      "PoliticaDeReferencia": {
+        "type": "string",
+        "enum": [
+          "vinculo",
+          "fixado",
+          "copia"
+        ],
+        "title": "PoliticaDeReferencia"
+      },
+      "Ponto-Output": {
         "items": {
           "type": "number"
         },
         "type": "array",
         "maxItems": 2,
         "minItems": 2
+      },
+      "PortaFisica": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Id"
+          },
+          "ponto": {
+            "$ref": "#/components/schemas/app__schemas__conjuntos__Ponto"
+          },
+          "graus": {
+            "items": {
+              "$ref": "#/components/schemas/GrauDeLiberdade"
+            },
+            "type": "array",
+            "uniqueItems": true,
+            "title": "Graus",
+            "default": [
+              "rx",
+              "ry",
+              "rz",
+              "ux",
+              "uy",
+              "uz"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "ponto"
+        ],
+        "title": "PortaFisica",
+        "description": "Um ponto da peça por onde passam movimentos e esforços."
       },
       "PrintColado": {
         "properties": {
@@ -5082,6 +6058,217 @@
           "alertas"
         ],
         "title": "Quadro"
+      },
+      "Referencia": {
+        "properties": {
+          "documento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documento"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "versao": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versao"
+          },
+          "politica": {
+            "$ref": "#/components/schemas/PoliticaDeReferencia",
+            "default": "vinculo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nome"
+        ],
+        "title": "Referencia",
+        "description": "De onde vem um dado: documento do projeto, item de catálogo ou conjunto da biblioteca."
+      },
+      "Referencial": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Id"
+          },
+          "pai": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pai"
+          },
+          "origem": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Origem",
+            "default": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "eixos": {
+            "prefixItems": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 3,
+                "minItems": 3
+              },
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 3,
+                "minItems": 3
+              },
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 3,
+                "minItems": 3
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Eixos",
+            "default": [
+              [
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "Referencial",
+        "description": "Origem (mm) e eixos (linhas ortonormais) em relação ao referencial pai."
+      },
+      "Regiao": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Id"
+          },
+          "posicao": {
+            "$ref": "#/components/schemas/app__schemas__conjuntos__Ponto"
+          },
+          "secao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Referencia"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "material": {
+            "type": "string",
+            "title": "Material",
+            "default": ""
+          },
+          "revisao_geometrica": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revisao Geometrica",
+            "default": 1
+          },
+          "origem": {
+            "type": "string",
+            "title": "Origem",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "posicao"
+        ],
+        "title": "Regiao",
+        "description": "Uma seção ou ponto de análise de uma peça."
       },
       "RestauracaoDoHistorico": {
         "properties": {
@@ -5665,6 +6852,32 @@
         ],
         "title": "TensoesDaSecao"
       },
+      "TipoDeFonte": {
+        "type": "string",
+        "enum": [
+          "forca",
+          "momento",
+          "pressao",
+          "distribuida",
+          "deslocamento"
+        ],
+        "title": "TipoDeFonte"
+      },
+      "TipoDeInterface": {
+        "type": "string",
+        "enum": [
+          "rigida",
+          "articulacao",
+          "apoio_simples",
+          "engaste",
+          "rolamento",
+          "mola_linear",
+          "mola_rotacional",
+          "solda",
+          "parafuso"
+        ],
+        "title": "TipoDeInterface"
+      },
       "TrechoDeEixo": {
         "properties": {
           "nome": {
@@ -5755,6 +6968,92 @@
           "versao"
         ],
         "title": "VersaoDeConjunto"
+      },
+      "Vetor": {
+        "properties": {
+          "componentes": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Componentes"
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade"
+          },
+          "dimensao": {
+            "type": "string",
+            "title": "Dimensao"
+          },
+          "referencial": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Referencial",
+            "default": "global"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "componentes",
+          "unidade",
+          "dimensao"
+        ],
+        "title": "Vetor",
+        "description": "Componentes num referencial, com unidade e dimensão (força, momento, deslocamento...)."
+      },
+      "app__schemas__analise_desenho__Ponto": {
+        "items": {
+          "type": "number"
+        },
+        "type": "array",
+        "maxItems": 2,
+        "minItems": 2
+      },
+      "app__schemas__conjuntos__Ponto": {
+        "properties": {
+          "coordenadas": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Coordenadas"
+          },
+          "referencial": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Referencial",
+            "default": "global"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "coordenadas"
+        ],
+        "title": "Ponto",
+        "description": "Uma posição em mm num referencial."
       }
     }
   }

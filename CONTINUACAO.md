@@ -591,6 +591,21 @@ Uma geometria importada fornece representação. Materiais, contatos, cargas e l
 exigem dados e idealizações explícitos. Publique ferramentas com funcionamento comprovado e
 mantenha a versão Streamlit disponível durante a migração.
 
+### 10.5.1. Onde a P0 está (06/12/2026)
+
+- Contratos: `backend/app/schemas/conjuntos.py` (`Conjunto`, `Instancia`, `Regiao`, `PortaFisica`,
+  `Interface`, `Fonte`, `CasoDeCarga`, `ModeloDeAnalise`, `Criterio`, `Parametro`, `Referencia`,
+  `PedidoDeSolucao`, `ResultadoDoConjunto` com os sete estados). Formato `gbenger-studio/conjunto/v1`.
+- Unidades: `app/modules/conjuntos/unidades.py`, na base do Montador (N, mm, rad), com rigidez de
+  mola linear e rotacional. Mesmas potências não bastam (momento ≠ rigidez rotacional).
+- Física da P0: `app/modules/conjuntos/fisica.py` (cadeia de referenciais, transporte
+  `M_O = M_P + r_OP × F`, resultante de forças e momentos).
+- Conferência: `app/modules/conjuntos/validacao.py` e `POST /api/v1/assemblies/validate`; as versões
+  dos subfluxos vêm da biblioteca de conjuntos do Montador (versão mais nova só avisa).
+- Testes: `backend/tests_studio/test_conjuntos_p0.py`, com a viga biapoiada de referência (reações
+  35λ e 25λ kN pela resultante) e invariância sob rotação e translação.
+- Próximo: P2 (instâncias e esquema 2D na tela, equilíbrio determinado, cinco componentes).
+
 ### 10.6. Referências de cálculo e aceitação do Adendo
 
 Use a viga biapoiada de 2,0 m das figuras A.6 e A.7. Aplique `F` a 0,5 m de A e `Q` a 1,5 m de A.
