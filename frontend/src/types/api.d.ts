@@ -908,6 +908,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assemblies/frame/section": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Secao Da Peca
+         * @description A, I e W de um perfil do catálogo ou de uma seção salva, para uma peça do conjunto.
+         */
+        get: operations["secao_da_peca_api_v1_assemblies_frame_section_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assemblies/examples": {
         parameters: {
             query?: never;
@@ -3014,10 +3034,7 @@ export interface components {
             pecas: components["schemas"]["ResultadoDaPeca"][];
             /** Deslocamentos */
             deslocamentos: {
-                [key: string]: [
-                    number,
-                    number
-                ];
+                [key: string]: number[];
             };
         };
         /** ResultadoDoConjunto */
@@ -3104,10 +3121,7 @@ export interface components {
             pendencias: components["schemas"]["Pendencia"][];
             /** Modo Livre */
             modo_livre?: {
-                [key: string]: [
-                    number,
-                    number
-                ];
+                [key: string]: number[];
             } | null;
             /**
              * Avisos
@@ -5044,6 +5058,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultadoDoPortico"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    secao_da_peca_api_v1_assemblies_frame_section_get: {
+        parameters: {
+            query: {
+                nome: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecaoDaPeca"];
                 };
             };
             /** @description Validation Error */

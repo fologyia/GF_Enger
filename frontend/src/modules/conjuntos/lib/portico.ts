@@ -1,0 +1,174 @@
+/**
+ * Conjunto desenhado (v2): peças como barras ligadas por nós, apoios e cargas. Tudo em N, mm, rad;
+ * a tela mostra kN, kN·m e mm. As operações devolvem um pórtico novo (o rascunho é imutável).
+ */
+import type { components } from "@/types/api"
+
+export type Portico = components["schemas"]["Portico"]
+export type No = components["schemas"]["No"]
+export type Peca = components["schemas"]["Peca"]
+export type Apoio = components["schemas"]["Apoio"]
+export type Forca = components["schemas"]["Forca"]
+export type Momento = components["schemas"]["Momento"]
+export type Distribuida = components["schemas"]["Distribuida"]
+export type Carga = Forca | Momento | Distribuida
+export type SecaoDaPeca = components["schemas"]["SecaoDaPeca"]
+export type ResultadoDoPortico = components["schemas"]["ResultadoDoPortico"]
+export type ResultadoDaPeca = components["schemas"]["ResultadoDaPeca"]
+export type ResultadoDoCaso = components["schemas"]["ResultadoDoCaso"]
+
+export const FORMATO_V2 = "gbenger-studio/conjunto/v2"
+export const GRADE_MM = 50
+
+export const porticoVazio = (): Portico => ({ formato: FORMATO_V2, nos: [], pecas: [], apoios: [], cargas: [], casos: ["C1"] })
+
+export const NOME_DO_APOIO: Record<Apoio["tipo"], string> = {
+  engaste: "Engaste", pino: "Pino (articulado)", rolete: "Rolete", mola: "Mola",
+}
+export const NOME_DA_LIGACAO: Record<No["ligacao"] & string, string> = {
+  rigida: "Rígida", pino: "Pino", parafuso: "Parafuso (rígida)", solda: "Solda (rígida)",
+}
+export const NOME_DO_ESTADO: Record<ResultadoDoPortico["estado"], string> = {
+  vazio: "Vazio", isostatico: "Isostático", hiperestatico: "Hiperestático", mecanismo: "Mecanismo", invalido: "Incompleto",
+}
+
+export function novoId(prefixo: string, usados: Iterable<string>): string {
+  const ja = new Set(usados)
+  let n = 1
+  while (ja.has(`${prefixo}${n}`)) n++
+  return `${prefixo}${n}`
+}
+
+const todosOsIds = (p: Portico) => [
+  ...(p.nos ?? []).map((x) => x.id), ...(p.pecas ?? []).map((x) => x.id),
+  ...(p.apoios ?? []).map((x) => x.id), ...(p.cargas ?? []).map((x) => x.id),
+]
+
+export const noPorId = (p: Portico, id: string) => (p.nos ?? []).find((n) => n.id === id)
+
+export function comprimento(p: Portico, peca: Peca): number {
+  const a = noPorId(p, peca.no_i)!, b = noPorId(p, peca.no_j)!
+  return Math.hypot(b.x - a.x, b.y - a.y)
+}
+
+/** Ponto e direção a uma distância s (mm) do início da peça. */
+export function pontoNaPeca(p: Portico, peca: Peca, s: number): { x: number; y: number; c: number; sn: number } {
+  const a = noPorId(p, peca.no_i)!, b = noPorId(p, peca.no_j)!
+  const l = Math.hypot(b.x - a.x, b.y - a.y) || 1
+  const c = (b.x - a.x) / l, sn = (b.y - a.y) / l
+  return { x: a.x + c * s, y: a.y + sn * s, c, sn }
+}
+
+/** Projeção de um ponto sobre a peça: s ao longo e distância fora. */
+export function projetar(p: Portico, peca: Peca, x: number, y: number): { s: number; fora: number } {
+  const { x: x0, y: y0, c, sn } = pontoNaPeca(p, peca, 0)
+  const dx = x - x0, dy = y - y0
+  const s = Math.min(Math.max(dx * c + dy * sn, 0), comprimento(p, peca))
+  const px = x0 + c * s, py = y0 + sn * s
+  return { s, fora: Math.hypot(x - px, y - py) }
+}
+
+export const naGrade = (v: number, grade = GRADE_MM) => Math.round(v / grade) * grade
+
+/** O nó mais perto dentro da tolerância (mm). */
+export function noPerto(p: Portico, x: number, y: number, tol: number): No | undefined {
+  let melhor: No | undefined, d = tol
+  for (const n of p.nos ?? []) {
+    const dn = Math.hypot(n.x - x, n.y - y)
+    if (dn <= d) { melhor = n; d = dn }
+  }
+  return melhor
+}
+
+export function pecaPerto(p: Portico, x: number, y: number, tol: number): { peca: Peca; s: number } | undefined {
+  let melhor: { peca: Peca; s: number } | undefined, d = tol
+  for (const peca of p.pecas ?? []) {
+    const pr = projetar(p, peca, x, y)
+    if (pr.fora <= d) { melhor = { peca, s: pr.s }; d = pr.fora }
+  }
+  return melhor
+}
+
+/** Usa o nó que já está ali ou cria um. */
+export function garantirNo(p: Portico, x: number, y: number, tol: number): [Portico, string] {
+  const ja = noPerto(p, x, y, tol)
+  if (ja) return [p, ja.id]
+  const id = novoId("N", todosOsIds(p))
+  return [{ ...p, nos: [...(p.nos ?? []), { id, x, y, ligacao: "rigida" }] }, id]
+}
+
+export function adicionarPeca(p: Portico, a: { x: number; y: number }, b: { x: number; y: number }, tol: number): [Portico, string | null] {
+  if (Math.hypot(b.x - a.x, b.y - a.y) < 1) return [p, null]
+  let q = p, i: string, j: string
+  ;[q, i] = garantirNo(q, a.x, a.y, tol)
+  ;[q, j] = garantirNo(q, b.x, b.y, tol)
+  if (i === j) return [p, null]
+  const id = novoId("P", todosOsIds(q))
+  const n = (q.pecas ?? []).length + 1
+  return [{ ...q, pecas: [...(q.pecas ?? []), { id, nome: `Peça ${n}`, no_i: i, no_j: j, secao: null, modulo_elasticidade_MPa: 200000 }] }, id]
+}
+
+export function adicionarApoio(p: Portico, no: string, tipo: Apoio["tipo"]): [Portico, string] {
+  const resto = (p.apoios ?? []).filter((a) => a.no !== no)  // um apoio por nó: o novo troca o antigo
+  const id = novoId("A", todosOsIds(p))
+  const apoio: Apoio = { id, no, tipo, angulo_graus: 0, kx_N_mm: 0, ky_N_mm: tipo === "mola" ? 1000 : 0, kr_Nmm_rad: 0 }
+  return [{ ...p, apoios: [...resto, apoio] }, id]
+}
+
+export function adicionarCarga(p: Portico, carga: Omit<Forca, "id"> | Omit<Momento, "id"> | Omit<Distribuida, "id">): [Portico, string] {
+  const id = novoId(carga.tipo === "forca" ? "F" : carga.tipo === "momento" ? "M" : "q", todosOsIds(p))
+  return [{ ...p, cargas: [...(p.cargas ?? []), { ...carga, id } as Carga] }, id]
+}
+
+export function moverNo(p: Portico, id: string, x: number, y: number): Portico {
+  return { ...p, nos: (p.nos ?? []).map((n) => (n.id === id ? { ...n, x, y } : n)) }
+}
+
+export function trocar<T extends { id: string }>(p: Portico, chave: "nos" | "pecas" | "apoios" | "cargas", id: string, parcial: Partial<T>): Portico {
+  return { ...p, [chave]: ((p[chave] ?? []) as unknown as T[]).map((x) => (x.id === id ? { ...x, ...parcial } : x)) }
+}
+
+/** Remove e leva junto o que dependia: nó leva peças, apoios e cargas; peça leva suas cargas e nós soltos. */
+export function remover(p: Portico, id: string): Portico {
+  let q: Portico = p
+  const ehNo = (p.nos ?? []).some((n) => n.id === id)
+  const ehPeca = (p.pecas ?? []).some((x) => x.id === id)
+  if (ehNo) {
+    const pecas = (q.pecas ?? []).filter((x) => x.no_i === id || x.no_j === id).map((x) => x.id)
+    for (const pc of pecas) q = remover(q, pc)
+    q = { ...q, nos: (q.nos ?? []).filter((n) => n.id !== id), apoios: (q.apoios ?? []).filter((a) => a.no !== id),
+      cargas: (q.cargas ?? []).filter((c) => !("no" in c) || c.no !== id) }
+    return q
+  }
+  if (ehPeca) {
+    const peca = p.pecas!.find((x) => x.id === id)!
+    q = { ...q, pecas: (q.pecas ?? []).filter((x) => x.id !== id), cargas: (q.cargas ?? []).filter((c) => c.peca !== id) }
+    for (const nid of [peca.no_i, peca.no_j]) {
+      const usado = (q.pecas ?? []).some((x) => x.no_i === nid || x.no_j === nid)
+      if (!usado) q = { ...q, nos: (q.nos ?? []).filter((n) => n.id !== nid), apoios: (q.apoios ?? []).filter((a) => a.no !== nid),
+        cargas: (q.cargas ?? []).filter((c) => !("no" in c) || c.no !== nid) }
+    }
+    return q
+  }
+  return { ...q, apoios: (q.apoios ?? []).filter((a) => a.id !== id), cargas: (q.cargas ?? []).filter((c) => c.id !== id) }
+}
+
+/** Onde a carga está (para desenhar e para a seta). */
+export function pontoDaCarga(p: Portico, c: Forca | Momento): { x: number; y: number } | null {
+  if (c.peca) {
+    const peca = (p.pecas ?? []).find((x) => x.id === c.peca)
+    return peca ? pontoNaPeca(p, peca, c.s ?? 0) : null
+  }
+  const n = c.no ? noPorId(p, c.no) : undefined
+  return n ? { x: n.x, y: n.y } : null
+}
+
+// ------------------------------------------------------------------ números na tela
+
+export const kN = (n: number) => fmt(n / 1000)
+export const kNm = (nmm: number) => fmt(nmm / 1e6)
+export function fmt(v: number, casas = 3): string {
+  if (!Number.isFinite(v)) return "—"
+  const a = Math.abs(v) < 1e-9 ? 0 : v
+  return Number(a.toPrecision(casas + 1)).toLocaleString("pt-BR", { maximumFractionDigits: 3 })
+}

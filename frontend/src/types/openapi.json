@@ -2222,6 +2222,49 @@
         }
       }
     },
+    "/api/v1/assemblies/frame/section": {
+      "get": {
+        "tags": [
+          "conjuntos"
+        ],
+        "summary": "Secao Da Peca",
+        "description": "A, I e W de um perfil do catálogo ou de uma seção salva, para uma peça do conjunto.",
+        "operationId": "secao_da_peca_api_v1_assemblies_frame_section_get",
+        "parameters": [
+          {
+            "name": "nome",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Nome"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecaoDaPeca"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/assemblies/examples": {
       "get": {
         "tags": [
@@ -7239,17 +7282,10 @@
           },
           "deslocamentos": {
             "additionalProperties": {
-              "prefixItems": [
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "number"
-                }
-              ],
-              "type": "array",
-              "maxItems": 2,
-              "minItems": 2
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
             },
             "type": "object",
             "title": "Deslocamentos"
@@ -7407,17 +7443,10 @@
             "anyOf": [
               {
                 "additionalProperties": {
-                  "prefixItems": [
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "type": "number"
-                    }
-                  ],
-                  "type": "array",
-                  "maxItems": 2,
-                  "minItems": 2
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
                 },
                 "type": "object"
               },

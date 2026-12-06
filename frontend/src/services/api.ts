@@ -337,3 +337,11 @@ export const resolverConjunto = (conjunto: Conjunto, signal?: AbortSignal) =>
     api.POST("/api/v1/assemblies/solve", { body: { conjunto, revisao_de_entrada: conjunto.revisao, casos: [], metodo: "equilibrio", tolerancia: 1e-9 }, signal }),
     "Não foi possível resolver o conjunto.",
   )
+
+// ---------------------------------------------------------------- conjunto desenhado (v2)
+
+export const resolverPortico = (portico: components["schemas"]["Portico"], signal?: AbortSignal) =>
+  dados(api.POST("/api/v1/assemblies/frame/solve", { body: portico, signal }), "Não foi possível resolver o conjunto.")
+
+export const secaoDaPeca = (nome: string) =>
+  dados(api.GET("/api/v1/assemblies/frame/section", { params: { query: { nome } } }), "A seção não foi encontrada.")

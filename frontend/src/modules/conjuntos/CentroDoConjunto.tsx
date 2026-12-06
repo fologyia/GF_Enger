@@ -2,30 +2,38 @@
  * Conjuntos mecânicos no Studio (Adendo A, P2): o documento `assembly` do projeto, o esquema 2D,
  * as tabelas editáveis do modelo e o equilíbrio determinado resolvido pelo backend.
  *
- * Modos: **Modelo** (árvore, esquema e as tabelas Componentes, Interfaces, Fontes e casos e
- * Parâmetros, com a conferência ao lado) e **Resultados** (reações por interface e caso, em λ quando
- * λ é incógnita, resíduos de equilíbrio e caminho de carga destacado no esquema).
+ * Modos: **Montar** (paleta, prancheta e inspetor: desenhar peças, ligações, apoios e cargas),
+ * **Forças** (reações, deformada e diagramas sobre o desenho; corpo livre e N, V, M e flecha da peça
+ * escolhida) e **Avançado** (as tabelas do Adendo A, com λ e casos combinados).
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { FilePlus, Plus, Save, Trash2, Upload } from "lucide-react"
-import { useMemo, useState, type ReactNode } from "react"
+import { FilePlus, Plus, Save, Trash2, Undo2, Upload } from "lucide-react"
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 
 import { Botao, BotaoIcone, cx, Secao, Vazio } from "@/components/ui"
 import {
   conferirConjunto, criarDocumento, exemplosDeConjunto, gravarDocumento, obterDocumento, resolverConjunto,
-  unidadesDoConjunto,
+  resolverPortico, unidadesDoConjunto,
 } from "@/services/api"
 import { useMensagens } from "@/stores/mensagens"
 import { MODOS_DO_CONJUNTO, useEstacao, type ModoDoConjunto } from "@/stores/workspace"
 
 import { Esquema } from "./Esquema"
+import { InspetorDoConjunto } from "./InspetorDoConjunto"
+import { Paleta } from "./Paleta"
+import { Prancheta, type Diagrama, type Ferramenta } from "./Prancheta"
+import { ResultadosDaPeca, ResumoDasForcas } from "./ResultadosDaPeca"
+import {
+  FORMATO_V2, NOME_DO_ESTADO as NOME_DO_ESTADO_V2, porticoVazio, type Peca, type Portico, type ResultadoDoPortico,
+} from "./lib/portico"
+import { chaveDoRascunho } from "./lib/volta"
 import {
   aplicarCasos, aplicarComponentes, aplicarFontes, aplicarInterfaces, aplicarParametros, assinatura,
   conjuntoVazio, ErroDaTabela, FORMATO, linhasDeCasos, linhasDeComponentes, linhasDeFontes,
   linhasDeInterfaces, linhasDeParametros, TIPOS_DE_INTERFACE, textoDaReacao, type Conjunto,
 } from "./lib/conjunto"
 
-type Rascunho = { versao: number; conjunto: Conjunto; alterado: boolean }
+type Rascunho = { versao: number; conjunto: Conjunto; portico: Portico; alterado: boolean }
 const CAMPO = "h-6 w-full min-w-0 rounded border border-line bg-surface px-1 text-[12px]"
 const SUBABAS = ["Componentes", "Interfaces", "Fontes e casos", "Parâmetros"] as const
 const NOME_DO_ESTADO: Record<string, string> = {
@@ -38,7 +46,7 @@ export function CentroDoConjunto() {
   const avisar = useMensagens((s) => s.avisar)
   const aba = abas.find((a) => a.documentoId === abaAtiva && a.tipo === "assembly")
   const criar = useMutation({
-    mutationFn: (id: string) => criarDocumento(id, "assembly", "Conjunto", { formato: FORMATO, conjunto: conjuntoVazio() }),
+    mutationFn: (id: string) => criarDocumento(id, "assembly", "Conjunto", { formato: FORMATO, conjunto: conjuntoVazio(), portico: porticoVazio() }),
     onSuccess: (doc) => {
       abrirAba({ documentoId: doc.id, tipo: "assembly", nome: doc.nome, projetoId: doc.projeto_id })
       void consultas.invalidateQueries({ queryKey: ["projeto", doc.projeto_id] })
@@ -61,46 +69,67 @@ export function CentroDoConjunto() {
 function DocumentoDeConjunto({ documento }: { documento: string }) {
   const consultas = useQueryClient()
   const avisar = useMensagens((s) => s.avisar)
-  const chave = useMemo(() => ["rascunho-do-conjunto", documento], [documento])
-  const modo = useEstacao((s) => s.vistas[documento]?.modoDoConjunto) ?? "Modelo"
+  const chave = useMemo(() => chaveDoRascunho(documento), [documento])
+  const guardado = useEstacao((s) => s.vistas[documento]?.modoDoConjunto)
+  const modo: ModoDoConjunto = guardado && (MODOS_DO_CONJUNTO as readonly string[]).includes(guardado) ? guardado : "Montar"
   const trocarModo = useEstacao((s) => s.definirModoDoConjunto)
-  const [subaba, definirSubaba] = useState<(typeof SUBABAS)[number]>("Componentes")
-  const [selecionada, selecionar] = useState<string | null>(null)
+  const { abrirAba, definirVolta } = useEstacao()
+  const [ferramenta, definirFerramenta] = useState<Ferramenta>("peca")
+  const [selecao, selecionar] = useState<string | null>(null)
+  const [diagrama, definirDiagrama] = useState<Diagrama | null>("M")
+  const [deformada, definirDeformada] = useState(false)
+  const [caso, definirCaso] = useState("C1")
+  const historico = useRef<Portico[]>([])
 
   const rascunho = useQuery({
     queryKey: chave, staleTime: Infinity, gcTime: Infinity,
     queryFn: async (): Promise<Rascunho> => {
       const doc = await obterDocumento(documento)
-      const salvo = doc.conteudo as { formato?: string; conjunto?: Conjunto }
-      return { versao: doc.versao, conjunto: salvo.formato === FORMATO && salvo.conjunto ? salvo.conjunto : conjuntoVazio(), alterado: false }
+      const salvo = doc.conteudo as { formato?: string; conjunto?: Conjunto; portico?: Portico }
+      return {
+        versao: doc.versao,
+        conjunto: salvo.formato === FORMATO && salvo.conjunto ? salvo.conjunto : conjuntoVazio(),
+        portico: salvo.portico?.formato === FORMATO_V2 ? salvo.portico : porticoVazio(),
+        alterado: false,
+      }
     },
   })
-  const conjunto = rascunho.data?.conjunto
-  // Só o modelo (sem as posições do esquema) entra na chave: mover caixa não pede conta.
-  const chaveDoModelo = conjunto ? assinatura(conjunto) : ""
-  const conferencia = useQuery({
-    queryKey: ["conferencia-do-conjunto", chaveDoModelo],
-    queryFn: ({ signal }) => conferirConjunto(conjunto!, signal),
-    enabled: !!conjunto, placeholderData: (a) => a,
-  })
+  const portico = rascunho.data?.portico
   const resultado = useQuery({
-    queryKey: ["resultado-do-conjunto", chaveDoModelo],
-    queryFn: ({ signal }) => resolverConjunto(conjunto!, signal),
-    enabled: !!conjunto && conjunto.instancias.length > 0, placeholderData: (a) => a,
+    queryKey: ["resultado-do-portico", portico],
+    queryFn: ({ signal }) => resolverPortico(portico!, signal),
+    enabled: !!portico, placeholderData: (a) => a,
   })
-  const exemplos = useQuery({ queryKey: ["exemplos-de-conjunto"], queryFn: exemplosDeConjunto, staleTime: Infinity })
-  const unidades = useQuery({ queryKey: ["unidades-do-conjunto"], queryFn: unidadesDoConjunto, staleTime: Infinity })
 
-  function mudar(novo: Conjunto) {
+  function mudarPortico(novo: Portico) {
+    const antes = consultas.getQueryData<Rascunho>(chave)?.portico
+    if (antes) historico.current = [...historico.current.slice(-49), antes]
+    consultas.setQueryData<Rascunho>(chave, (atual) => atual && { ...atual, portico: novo, alterado: true })
+  }
+  function desfazer() {
+    const antes = historico.current.pop()
+    if (antes) consultas.setQueryData<Rascunho>(chave, (atual) => atual && { ...atual, portico: antes, alterado: true })
+  }
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !(e.target as HTMLElement)?.closest("input,select,textarea")) {
+        e.preventDefault()
+        desfazer()
+      }
+    }
+    window.addEventListener("keydown", tecla)
+    return () => window.removeEventListener("keydown", tecla)
+  })
+  function mudarConjunto(novo: Conjunto) {
     consultas.setQueryData<Rascunho>(chave, (atual) => atual && { ...atual, conjunto: novo, alterado: true })
   }
 
   const salvar = useMutation({
     mutationFn: async () => {
       const atual = consultas.getQueryData<Rascunho>(chave)!
-      const gravado = await gravarDocumento(documento, atual.versao, { formato: FORMATO, conjunto: atual.conjunto })
+      const gravado = await gravarDocumento(documento, atual.versao, { formato: FORMATO, conjunto: atual.conjunto, portico: atual.portico })
       consultas.setQueryData<Rascunho>(chave, (depois) =>
-        depois && { ...depois, versao: gravado.versao, alterado: depois.conjunto !== atual.conjunto })
+        depois && { ...depois, versao: gravado.versao, alterado: depois.conjunto !== atual.conjunto || depois.portico !== atual.portico })
     },
     onSuccess: () => {
       avisar("ok", "Conjunto salvo no projeto.")
@@ -109,16 +138,29 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
     onError: (erro) => avisar("erro", erro.message),
   })
 
-  if (!rascunho.data || !conjunto) {
+  const desenharSecao = useMutation({
+    mutationFn: async (peca: Peca) => {
+      const aba = useEstacao.getState().abas.find((a) => a.documentoId === documento)!
+      const doc = await criarDocumento(aba.projetoId, "section", `Seção de ${peca.nome || peca.id}`)
+      return { doc, peca, aba }
+    },
+    onSuccess: ({ doc, peca, aba }) => {
+      definirVolta({ secao: doc.id, montagem: documento, no: peca.id, rotulo: `${aba.nome}, ${peca.nome || peca.id}`, origem: "conjunto" })
+      abrirAba({ documentoId: doc.id, tipo: "section", nome: doc.nome, projetoId: doc.projeto_id })
+      void consultas.invalidateQueries({ queryKey: ["projeto", doc.projeto_id] })
+    },
+    onError: (erro) => avisar("erro", erro.message),
+  })
+
+  if (!rascunho.data || !portico) {
     return <Vazio titulo={rascunho.isError ? "O conjunto não abriu" : "Abrindo o conjunto…"}>{rascunho.error?.message}</Vazio>
   }
   const res = resultado.data
-  const casoMostrado = conjunto.casos[0]?.id
-  const caminho = new Set((res?.caminho?.[casoMostrado ?? ""] ?? []).flat())
-  const rotulos = Object.fromEntries((res?.reacoes ?? [])
-    .filter((r) => r.caso === casoMostrado && r.grau === "uy")
-    .map((r) => [r.interface, textoDaReacao(r)]))
-  const diagnosticos = conferencia.data?.diagnosticos ?? []
+  const casoMostrado = res?.casos.find((k) => k.caso === caso) ?? res?.casos[0]
+  const pecaSel = (portico.pecas ?? []).find((p) => p.id === selecao)
+  const resPeca = pecaSel && casoMostrado?.pecas.find((r) => r.peca === pecaSel.id)
+  const emForcas = modo === "Forças"
+  const graves = (res?.pendencias ?? []).filter((p) => p.grave)
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -126,35 +168,163 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
         <div role="tablist" aria-label="Modos do conjunto" className="flex items-center gap-0.5">
           {MODOS_DO_CONJUNTO.map((m: ModoDoConjunto) => (
             <button key={m} type="button" role="tab" aria-selected={modo === m} onClick={() => trocarModo(documento, m)}
+              data-testid={`modo-${m}`}
               className={cx("h-7 rounded px-2.5 text-[12px]", modo === m ? "bg-surface-2 font-semibold" : "text-muted hover:text-text")}>
               {m}
             </button>
           ))}
         </div>
-        <div className="ml-2 text-[11.5px] text-muted" data-testid="estado-do-conjunto">
-          {resultado.isFetching ? "Resolvendo…" : res ? NOME_DO_ESTADO[res.estado] : conjunto.instancias.length ? "" : "Conjunto vazio"}
-        </div>
+        {modo !== "Avançado" && <SeloDeEstado resultado={res} carregando={resultado.isFetching} />}
+        {emForcas && (
+          <div className="ml-2 flex items-center gap-1 text-[12px]">
+            <span className="text-muted">Desenho:</span>
+            {(["M", "V", "N", "flecha"] as const).map((d) => (
+              <button key={d} type="button" aria-pressed={diagrama === d} onClick={() => definirDiagrama(diagrama === d ? null : d)}
+                className={cx("h-6 rounded px-2", diagrama === d ? "bg-accent-soft text-accent" : "hover:bg-surface")}>{d === "flecha" ? "δ" : d}</button>
+            ))}
+            <label className="ml-1 flex items-center gap-1"><input type="checkbox" checked={deformada} onChange={(e) => definirDeformada(e.target.checked)} /> deformada</label>
+            {(portico.casos ?? []).length > 1 && (
+              <select className="h-6 rounded border border-line bg-surface text-[12px]" value={caso} onChange={(e) => definirCaso(e.target.value)}>
+                {(portico.casos ?? []).map((k) => <option key={k}>{k}</option>)}
+              </select>
+            )}
+          </div>
+        )}
         <div className="ml-auto flex items-center gap-1">
-          {(exemplos.data ?? []).map((ex) => (
-            <Botao key={ex.id} data-testid="carregar-exemplo"
-              onClick={() => mudar({ ...(ex as unknown as Conjunto), revisao: conjunto.revisao + 1 })}>
-              <Upload size={14} /> Carregar exemplo: {ex.nome.toLowerCase()}
-            </Botao>
-          ))}
+          {modo !== "Avançado" && (
+            <Botao disabled={!historico.current.length} onClick={desfazer} title="Desfazer (Ctrl+Z)"><Undo2 size={14} /></Botao>
+          )}
           <Botao disabled={!rascunho.data.alterado || salvar.isPending} onClick={() => salvar.mutate()} data-testid="salvar-conjunto">
             <Save size={14} /> {rascunho.data.alterado ? "Salvar conjunto" : "Salvo"}
           </Botao>
         </div>
       </div>
 
+      {modo === "Avançado" ? (
+        <ModoAvancado conjunto={rascunho.data.conjunto} aoMudar={mudarConjunto} />
+      ) : (
+        <div className={cx("grid min-h-0 flex-1", emForcas ? "grid-cols-[minmax(0,1fr)_340px]" : "grid-cols-[150px_minmax(0,1fr)_300px]")}>
+          {!emForcas && <Paleta ferramenta={ferramenta} definir={definirFerramenta} />}
+          <div className="flex min-h-0 min-w-0 flex-col gap-1 p-2">
+            {!emForcas && <GuiaDoQueFalta pendencias={res?.pendencias ?? []} avisos={res?.avisos ?? []} selecionar={selecionar} />}
+            <div className="min-h-0 flex-1">
+              <Prancheta portico={portico} aoMudar={mudarPortico} ferramenta={emForcas ? "selecionar" : ferramenta}
+                definirFerramenta={definirFerramenta} selecao={selecao} selecionar={selecionar}
+                caso={emForcas ? casoMostrado : undefined} diagrama={emForcas ? diagrama : null} deformada={emForcas && deformada}
+                modoLivre={res?.estado === "mecanismo" ? (res.modo_livre ?? null) : null} />
+            </div>
+          </div>
+          <aside className="min-h-0 overflow-y-auto border-l border-line bg-panel" aria-label="Detalhes">
+            {emForcas ? (
+              !casoMostrado ? (
+                <Secao titulo="Sem resultado">
+                  <p className="text-[12px] text-muted">{graves[0]?.mensagem ?? (res?.estado === "mecanismo" ? "O conjunto é um mecanismo: volte ao Montar e ponha apoio." : "Monte o conjunto no modo Montar.")}</p>
+                </Secao>
+              ) : pecaSel && resPeca ? (
+                <>
+                  <button type="button" className="m-2 text-[12px] text-accent" onClick={() => selecionar(null)}>← Resumo do conjunto</button>
+                  <ResultadosDaPeca portico={portico} peca={pecaSel} resultado={resPeca} caso={casoMostrado.caso} />
+                </>
+              ) : (
+                <ResumoDasForcas portico={portico} caso={casoMostrado} selecionar={selecionar} />
+              )
+            ) : (
+              <InspetorDoConjunto portico={portico} selecao={selecao} aoMudar={mudarPortico} selecionar={selecionar}
+                aoDesenharSecao={(peca) => desenharSecao.mutate(peca)} />
+            )}
+          </aside>
+        </div>
+      )}
+    </div>
+  )
+}
+
+const COR_DO_ESTADO: Record<string, string> = {
+  isostatico: "bg-ok/15 text-ok", hiperestatico: "bg-accent-soft text-accent", mecanismo: "bg-err/15 text-err",
+  invalido: "bg-warn/15 text-warn", vazio: "bg-surface text-muted",
+}
+
+function SeloDeEstado({ resultado, carregando }: { resultado?: ResultadoDoPortico; carregando: boolean }) {
+  if (!resultado) return <span className="ml-2 text-[11.5px] text-muted">{carregando ? "Resolvendo…" : ""}</span>
+  const titulo = resultado.estado === "hiperestatico" ? `Hiperestático (grau ${resultado.grau}): resolvido pela rigidez das peças`
+    : resultado.estado === "isostatico" ? "Isostático: as reações saem só do equilíbrio" : undefined
+  return (
+    <span title={titulo} data-testid="estado-do-conjunto"
+      className={cx("ml-2 rounded px-2 py-0.5 text-[11.5px] font-semibold", COR_DO_ESTADO[resultado.estado])}>
+      {NOME_DO_ESTADO_V2[resultado.estado]}{resultado.estado === "hiperestatico" ? ` (g = ${resultado.grau})` : ""}
+    </span>
+  )
+}
+
+function GuiaDoQueFalta({ pendencias, avisos, selecionar }: {
+  pendencias: ResultadoDoPortico["pendencias"]; avisos: string[]; selecionar: (id: string) => void
+}) {
+  const itens = [...(pendencias ?? []).map((p) => ({ texto: p.mensagem, alvo: p.alvo, grave: p.grave })), ...avisos.map((a) => ({ texto: a, alvo: null, grave: false }))]
+  if (!itens.length) return null
+  return (
+    <ul className="space-y-0.5 rounded border border-line bg-panel px-2 py-1 text-[12px]" data-testid="guia-do-que-falta" aria-label="O que falta">
+      {itens.map((i, k) => (
+        <li key={k} className={i.grave ? "text-warn" : "text-muted"}>
+          {i.grave ? "● " : "○ "}
+          {i.alvo ? <button type="button" className="underline" onClick={() => selecionar(i.alvo!)}>{i.texto}</button> : i.texto}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** As tabelas do Adendo A (v1), para quem quer digitar o modelo, usar λ e casos combinados. */
+function ModoAvancado({ conjunto, aoMudar }: { conjunto: Conjunto; aoMudar: (c: Conjunto) => void }) {
+  const [subaba, definirSubaba] = useState<(typeof SUBABAS)[number]>("Componentes")
+  const [ver, definirVer] = useState<"Modelo" | "Resultados">("Modelo")
+  const [selecionada, selecionar] = useState<string | null>(null)
+  const chaveDoModelo = assinatura(conjunto)
+  const conferencia = useQuery({
+    queryKey: ["conferencia-do-conjunto", chaveDoModelo],
+    queryFn: ({ signal }) => conferirConjunto(conjunto, signal),
+    placeholderData: (a) => a,
+  })
+  const resultado = useQuery({
+    queryKey: ["resultado-do-conjunto", chaveDoModelo],
+    queryFn: ({ signal }) => resolverConjunto(conjunto, signal),
+    enabled: conjunto.instancias.length > 0, placeholderData: (a) => a,
+  })
+  const exemplos = useQuery({ queryKey: ["exemplos-de-conjunto"], queryFn: exemplosDeConjunto, staleTime: Infinity })
+  const unidades = useQuery({ queryKey: ["unidades-do-conjunto"], queryFn: unidadesDoConjunto, staleTime: Infinity })
+  const res = resultado.data
+  const casoMostrado = conjunto.casos[0]?.id
+  const caminho = new Set((res?.caminho?.[casoMostrado ?? ""] ?? []).flat())
+  const rotulos = Object.fromEntries((res?.reacoes ?? [])
+    .filter((r) => r.caso === casoMostrado && r.grau === "uy")
+    .map((r) => [r.interface, textoDaReacao(r)]))
+  const diagnosticos = conferencia.data?.diagnosticos ?? []
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex h-8 shrink-0 items-center gap-1 border-b border-line px-2 text-[12px]">
+        {(["Modelo", "Resultados"] as const).map((m) => (
+          <button key={m} type="button" aria-pressed={ver === m} onClick={() => definirVer(m)} data-testid={`avancado-${m}`}
+            className={cx("h-6 rounded px-2", ver === m ? "bg-surface-2 font-semibold" : "text-muted")}>{m}</button>
+        ))}
+        <span className="ml-2 text-muted" data-testid="estado-do-avancado">
+          {resultado.isFetching ? "Resolvendo…" : res ? NOME_DO_ESTADO[res.estado] : conjunto.instancias.length ? "" : "Conjunto vazio"}
+        </span>
+        <div className="ml-auto flex items-center gap-1">
+          {(exemplos.data ?? []).map((ex) => (
+            <Botao key={ex.id} data-testid="carregar-exemplo"
+              onClick={() => aoMudar({ ...(ex as unknown as Conjunto), revisao: conjunto.revisao + 1 })}>
+              <Upload size={14} /> Carregar exemplo: {ex.nome.toLowerCase()}
+            </Botao>
+          ))}
+        </div>
+      </div>
       <div className="grid min-h-0 flex-1 grid-cols-[180px_minmax(0,1fr)]">
         <Arvore conjunto={conjunto} selecionada={selecionada} aoSelecionar={selecionar} />
         <div className="grid min-h-0 grid-rows-[minmax(180px,45%)_minmax(0,1fr)]">
           <div className="min-h-0 border-b border-line bg-bg p-2">
             {conjunto.instancias.length ? (
               <Esquema conjunto={conjunto} selecionada={selecionada} aoSelecionar={selecionar}
-                rotulos={modo === "Resultados" ? rotulos : {}} caminho={modo === "Resultados" ? caminho : undefined}
-                aoMover={(id, esquema) => mudar({
+                rotulos={ver === "Resultados" ? rotulos : {}} caminho={ver === "Resultados" ? caminho : undefined}
+                aoMover={(id, esquema) => aoMudar({
                   ...conjunto, instancias: conjunto.instancias.map((i) => (i.id === id ? { ...i, esquema } : i)),
                 })} />
             ) : (
@@ -162,7 +332,7 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
             )}
           </div>
           <div className="min-h-0 overflow-auto p-2">
-            {modo === "Modelo" ? (
+            {ver === "Modelo" ? (
               <>
                 <div role="tablist" aria-label="Tabelas do modelo" className="mb-2 flex gap-0.5">
                   {SUBABAS.map((s) => (
@@ -172,7 +342,7 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
                     </button>
                   ))}
                 </div>
-                <TabelasDoModelo subaba={subaba} conjunto={conjunto} aoMudar={mudar}
+                <TabelasDoModelo subaba={subaba} conjunto={conjunto} aoMudar={aoMudar}
                   unidadesDeForca={unidades.data?.forca ?? ["N", "kN"]} />
                 {diagnosticos.length > 0 && (
                   <Secao titulo="Conferência">

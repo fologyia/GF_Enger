@@ -27,6 +27,7 @@ import { MemorialDaSecao } from "./MemorialDaSecao"
 import { AnaliseDaSecao } from "./AnaliseDaSecao"
 import { PranchetaDaSecao } from "./PranchetaDaSecao"
 import { TesteDoDesenho } from "./TesteDoDesenho"
+import { levarSecaoAoConjunto } from "@/modules/conjuntos/lib/volta"
 
 const FORMATO = "gbenger-studio/secao/v1"
 /** Somado à versão quando o desenho é trocado por fora: o editor só aceita versão mais nova. */
@@ -204,6 +205,12 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
       const nome = r.nome ?? pedido
       void consultasGerais.invalidateQueries({ queryKey: ["fontes-da-secao"] })
       await consultasGerais.refetchQueries({ queryKey: chaveDoCatalogo })
+      if (volta?.origem === "conjunto") {
+        const ok = await levarSecaoAoConjunto(consultasGerais, volta.montagem, volta.no, nome)
+        avisar(ok ? "ok" : "alerta", ok ? `A seção ${nome} já está na peça do conjunto.` : `A seção ${nome} foi salva, mas a peça não está mais no conjunto.`)
+        voltarParaMontagem()
+        return
+      }
       const alvo = volta ? useFormulas.getState().docs[volta.montagem] : undefined
       const no = volta && alvo?.estado ? noPeloCaminho(alvo.estado.grafo, volta.no) : undefined
       if (!volta || !no) {
@@ -313,10 +320,10 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
             {volta && (
               <div className="m-2 rounded-md border border-accent/40 bg-accent-soft p-2 text-[12px]" data-testid="aviso-de-volta">
                 <p>
-                  Você veio do <b>Montador ({volta.rotulo})</b>. Desenhe a seção, dê um nome e clique em <b>Salvar e voltar</b> (no
+                  Você veio do <b>{volta.origem === "conjunto" ? "Conjunto" : "Montador"} ({volta.rotulo})</b>. Desenhe a seção, dê um nome e clique em <b>Salvar e voltar</b> (no
                   quadro Usar esta seção): ela volta já escolhida no bloco que a pediu.
                 </p>
-                <Botao className="mt-1.5" onClick={voltarParaMontagem} title={`Volta ao Montador (${volta.rotulo}) sem trazer seção nenhuma.`}>
+                <Botao className="mt-1.5" onClick={voltarParaMontagem} title={`Volta (${volta.rotulo}) sem trazer seção nenhuma.`}>
                   Voltar sem seção
                 </Botao>
               </div>

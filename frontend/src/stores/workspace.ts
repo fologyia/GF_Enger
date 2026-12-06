@@ -11,7 +11,7 @@ export const MODOS_DA_FORMULA = ["Modelo", "Resultados", "Exploração", "Memori
 export type ModoDaFormula = (typeof MODOS_DA_FORMULA)[number]
 export const MODOS_DA_SECAO = ["Geometria", "Propriedades", "Análise", "Memorial"] as const
 export type ModoDaSecao = (typeof MODOS_DA_SECAO)[number]
-export const MODOS_DO_CONJUNTO = ["Modelo", "Resultados"] as const
+export const MODOS_DO_CONJUNTO = ["Montar", "Forças", "Avançado"] as const
 export type ModoDoConjunto = (typeof MODOS_DO_CONJUNTO)[number]
 type Vista = { modo?: ModoDaFormula; modoDaSecao?: ModoDaSecao; modoDoConjunto?: ModoDoConjunto; abasDoPainel?: Partial<Record<ModoDaFormula, string>> }
 
@@ -21,6 +21,8 @@ export interface VoltaDaSecao {
   montagem: string
   no: string
   rotulo: string
+  /** De onde veio o pedido: um bloco do Montador (padrão) ou uma peça de um conjunto. */
+  origem?: "montador" | "conjunto"
 }
 
 export interface Aba {

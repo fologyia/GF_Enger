@@ -152,7 +152,7 @@ class ResultadoDoCaso(BaseModel):
     caso: str
     reacoes: list[ReacaoDoApoio]
     pecas: list[ResultadoDaPeca]
-    deslocamentos: dict[str, tuple[float, float]]
+    deslocamentos: dict[str, list[float]]
 
 
 class Pendencia(BaseModel):
@@ -168,5 +168,5 @@ class ResultadoDoPortico(BaseModel):
     grau: int = 0
     casos: list[ResultadoDoCaso] = []
     pendencias: list[Pendencia] = []
-    modo_livre: dict[str, tuple[float, float]] | None = None
+    modo_livre: dict[str, list[float]] | None = None
     avisos: list[str] = []
