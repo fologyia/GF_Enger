@@ -1,0 +1,595 @@
+"""Pórtico plano do conjunto desenhado: rigidez direta com 3 graus por nó.
+
+Cada peça é uma barra reta subdividida em segmentos (nos nós que caem sobre ela, nos pontos de carga e
+em ``DIVISOES`` partes iguais). Ligação "pino" dá a cada peça a sua própria rotação no nó. Apoios entram
+por multiplicadores de Lagrange (o multiplicador é a reação), molas somam rigidez. Isostático e
+hiperestático saem do mesmo sistema; mecanismo é sistema singular, e o vetor nulo é o modo livre.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from app.schemas import portico as p
+
+DIVISOES = 20
+TOL_MM = 1e-6
+SECAO_PADRAO = p.SecaoDaPeca(nome="padrão", area_mm2=1.0e4, inercia_mm4=1.0e8)
+
+
+@dataclass
+class _Segmento:
+    peca: str
+    a: int  # nó de cálculo
+    b: int
+    ra: int  # índice do grau de rotação
+    rb: int
+    s0: float
+    s1: float
+    c: float
+    sn: float
+    ea: float
+    ei: float
+    # carga distribuída local no segmento (axial px, transversal py) nas pontas
+    pxi: float = 0.0
+    pxj: float = 0.0
+    pyi: float = 0.0
+    pyj: float = 0.0
+
+    @property
+    def l(self) -> float:
+        return self.s1 - self.s0
+
+    def transformacao(self) -> np.ndarray:
+        c, s = self.c, self.sn
+        t = np.zeros((6, 6))
+        for k in (0, 3):
+            t[k, k], t[k, k + 1] = c, s
+            t[k + 1, k], t[k + 1, k + 1] = -s, c
+            t[k + 2, k + 2] = 1.0
+        return t
+
+    def rigidez_local(self) -> np.ndarray:
+        l, ea, ei = self.l, self.ea, self.ei
+        k = np.zeros((6, 6))
+        a = ea / l
+        k[0, 0] = k[3, 3] = a
+        k[0, 3] = k[3, 0] = -a
+        b = ei / l**3
+        idx = (1, 2, 4, 5)
+        m = b * np.array(
+            [
+                [12, 6 * l, -12, 6 * l],
+                [6 * l, 4 * l * l, -6 * l, 2 * l * l],
+                [-12, -6 * l, 12, -6 * l],
+                [6 * l, 2 * l * l, -6 * l, 4 * l * l],
+            ]
+        )
+        for i, ii in enumerate(idx):
+            for j, jj in enumerate(idx):
+                k[ii, jj] = m[i, j]
+        return k
+
+    def engastamento_local(self) -> np.ndarray:
+        """Forças nodais equivalentes (locais) da carga do segmento."""
+        l = self.l
+        fx = (l * (2 * self.pxi + self.pxj) / 6, l * (self.pxi + 2 * self.pxj) / 6)
+        wi, wj = self.pyi, self.pyj
+        fy = (
+            l * (7 * wi + 3 * wj) / 20,
+            l * l * (3 * wi + 2 * wj) / 60,
+            l * (3 * wi + 7 * wj) / 20,
+            -l * l * (2 * wi + 3 * wj) / 60,
+        )
+        return np.array([fx[0], fy[0], fy[1], fx[1], fy[2], fy[3]])
+
+    def graus(self) -> list[int]:
+        return [2 * self.a, 2 * self.a + 1, self.ra, 2 * self.b, 2 * self.b + 1, self.rb]
+
+
+@dataclass
+class _Modelo:
+    n_nos: int = 0
+    rot: dict[tuple[int, str | None], int] = field(default_factory=dict)
+    segmentos: list[_Segmento] = field(default_factory=list)
+    no_de_estrutura: dict[str, int] = field(default_factory=dict)
+    # por peça: lista ordenada (s, nó de cálculo)
+    estacoes: dict[str, list[tuple[float, int]]] = field(default_factory=dict)
+
+    def novo_no(self) -> int:
+        self.n_nos += 1
+        return self.n_nos - 1
+
+
+def _pendencias(portico: p.Portico) -> list[p.Pendencia]:
+    falta: list[p.Pendencia] = []
+    ids = {n.id for n in portico.nos}
+    pecas = {pc.id: pc for pc in portico.pecas}
+    if not portico.pecas:
+        falta.append(
+            p.Pendencia(
+                mensagem="Desenhe uma peça: escolha Peça na paleta e clique no início e no fim."
+            )
+        )
+        return falta
+    for pc in portico.pecas:
+        if pc.no_i not in ids or pc.no_j not in ids:
+            falta.append(p.Pendencia(mensagem=f"{pc.nome or pc.id}: ponta sem nó.", alvo=pc.id))
+    for a in portico.apoios:
+        if a.no not in ids:
+            falta.append(p.Pendencia(mensagem=f"Apoio {a.id} fora de um nó.", alvo=a.id))
+        if a.tipo == "mola" and not (a.kx_N_mm or a.ky_N_mm or a.kr_Nmm_rad):
+            falta.append(p.Pendencia(mensagem=f"A mola {a.id} precisa de rigidez.", alvo=a.id))
+    for c in portico.cargas:
+        if isinstance(c, p.Distribuida) or c.peca:
+            if c.peca not in pecas:
+                falta.append(p.Pendencia(mensagem=f"Carga {c.id} fora de uma peça.", alvo=c.id))
+        elif c.no not in ids:
+            falta.append(p.Pendencia(mensagem=f"Carga {c.id} fora de um nó.", alvo=c.id))
+    if not portico.apoios:
+        falta.append(p.Pendencia(mensagem="Ponha pelo menos um apoio: sem apoio o conjunto voa."))
+    if not portico.cargas:
+        falta.append(
+            p.Pendencia(mensagem="Ponha uma carga (força, momento ou distribuída).", grave=False)
+        )
+    return falta
+
+
+def _geometria(
+    portico: p.Portico,
+) -> tuple[dict[str, tuple[float, float]], dict[str, tuple[float, float, float, float]]]:
+    pos = {n.id: (n.x, n.y) for n in portico.nos}
+    eixo: dict[str, tuple[float, float, float, float]] = {}
+    for pc in portico.pecas:
+        (x0, y0), (x1, y1) = pos[pc.no_i], pos[pc.no_j]
+        comp = math.hypot(x1 - x0, y1 - y0)
+        if comp < TOL_MM:
+            raise ValueError(f"A peça {pc.nome or pc.id} tem comprimento zero.")
+        eixo[pc.id] = (x0, y0, (x1 - x0) / comp, (y1 - y0) / comp)
+    return pos, eixo
+
+
+def _comprimento(
+    eixo: dict[str, tuple[float, float, float, float]],
+    pos: dict[str, tuple[float, float]],
+    pc: p.Peca,
+) -> float:
+    x0, y0, _, _ = eixo[pc.id]
+    x1, y1 = pos[pc.no_j]
+    return math.hypot(x1 - x0, y1 - y0)
+
+
+def _montar(portico: p.Portico) -> tuple[_Modelo, dict[str, float], dict[str, bool]]:
+    pos, eixo = _geometria(portico)
+    nos_por_id = {n.id: n for n in portico.nos}
+    m = _Modelo()
+    for n in portico.nos:
+        m.no_de_estrutura[n.id] = m.novo_no()
+    comprimentos: dict[str, float] = {}
+    padrao: dict[str, bool] = {}
+    # nós que caem sobre cada peça (inclusive as pontas)
+    for pc in portico.pecas:
+        x0, y0, c, s = eixo[pc.id]
+        comp = _comprimento(eixo, pos, pc)
+        comprimentos[pc.id] = comp
+        tol = max(TOL_MM, comp * 1e-9) * 1e3
+        marcas: dict[float, int | None] = {
+            0.0: m.no_de_estrutura[pc.no_i],
+            comp: m.no_de_estrutura[pc.no_j],
+        }
+        for n in portico.nos:
+            if n.id in (pc.no_i, pc.no_j):
+                continue
+            dx, dy = n.x - x0, n.y - y0
+            ao_longo, fora = dx * c + dy * s, -dx * s + dy * c
+            if abs(fora) <= tol and tol < ao_longo < comp - tol:
+                marcas[ao_longo] = m.no_de_estrutura[n.id]
+        for carga in portico.cargas:
+            if getattr(carga, "peca", None) != pc.id:
+                continue
+            if isinstance(carga, p.Distribuida):
+                for v in (carga.a, comp if carga.b is None else carga.b):
+                    marcas.setdefault(min(max(v, 0.0), comp), None)
+            else:
+                marcas.setdefault(min(max(carga.s, 0.0), comp), None)
+        for k in range(1, DIVISOES):
+            marcas.setdefault(comp * k / DIVISOES, None)
+        ordenadas: list[tuple[float, int]] = []
+        for sv in sorted(marcas):
+            if ordenadas and sv - ordenadas[-1][0] < tol:
+                if marcas[sv] is not None:  # o nó de estrutura vence o ponto de divisão
+                    ordenadas[-1] = (ordenadas[-1][0], marcas[sv])  # type: ignore[assignment]
+                continue
+            no = marcas[sv]
+            ordenadas.append((sv, m.novo_no() if no is None else no))
+        m.estacoes[pc.id] = ordenadas
+        secao = pc.secao or SECAO_PADRAO
+        padrao[pc.id] = pc.secao is None
+        e = pc.modulo_elasticidade_MPa
+        estrutura = {v: k for k, v in m.no_de_estrutura.items()}
+
+        def rotacao(no: int, pc: p.Peca = pc, estrutura: dict[int, str] = estrutura) -> int:
+            nome = estrutura.get(no)
+            chave = (
+                (no, pc.id)
+                if nome is not None and nos_por_id[nome].ligacao == "pino"
+                else (no, None)
+            )
+            if chave not in m.rot:
+                m.rot[chave] = len(m.rot)
+            return m.rot[chave]
+
+        for (sa, na), (sb, nb) in zip(ordenadas, ordenadas[1:], strict=False):
+            m.segmentos.append(
+                _Segmento(
+                    pc.id,
+                    na,
+                    nb,
+                    rotacao(na),
+                    rotacao(nb),
+                    sa,
+                    sb,
+                    c,
+                    s,
+                    e * secao.area_mm2,
+                    e * secao.inercia_mm4,
+                )
+            )
+    return m, comprimentos, padrao
+
+
+def _rotacoes_do_no(m: _Modelo, no: int) -> list[int]:
+    return [v for (n, _), v in m.rot.items() if n == no]
+
+
+def _rotacao_da_peca_no_no(m: _Modelo, no: int, peca: str | None) -> int:
+    if peca is not None and (no, peca) in m.rot:
+        return m.rot[(no, peca)]
+    if (no, None) in m.rot:
+        return m.rot[(no, None)]
+    return _rotacoes_do_no(m, no)[0]
+
+
+def _no_na_peca(m: _Modelo, peca: str, s: float) -> int:
+    return min(m.estacoes[peca], key=lambda e: abs(e[0] - s))[1]
+
+
+def _carregar(
+    portico: p.Portico, m: _Modelo, caso: str, comprimentos: dict[str, float]
+) -> np.ndarray:
+    n_desl = 2 * m.n_nos
+    f = np.zeros(n_desl + len(m.rot))
+    for seg in m.segmentos:
+        seg.pxi = seg.pxj = seg.pyi = seg.pyj = 0.0
+    for carga in portico.cargas:
+        if carga.caso != caso:
+            continue
+        if isinstance(carga, p.Distribuida):
+            comp = comprimentos[carga.peca]
+            a, b = carga.a, comp if carga.b is None else carga.b
+            a, b = max(0.0, min(a, b)), min(comp, max(a, b))
+            wf = carga.wi if carga.wf is None else carga.wf
+            if b - a < TOL_MM:
+                continue
+
+            def w(
+                sv: float, a: float = a, b: float = b, wf: float = wf, wi: float = carga.wi
+            ) -> float:
+                return wi + (wf - wi) * (sv - a) / (b - a)
+
+            for seg in m.segmentos:
+                if seg.peca != carga.peca or seg.s1 <= a + TOL_MM or seg.s0 >= b - TOL_MM:
+                    continue
+                wa, wb = w(seg.s0), w(seg.s1)
+                if carga.direcao == "local":
+                    seg.pyi += wa
+                    seg.pyj += wb
+                else:  # vertical global por mm de peça: axial = w·sen, transversal = w·cos
+                    seg.pxi += wa * seg.sn
+                    seg.pxj += wb * seg.sn
+                    seg.pyi += wa * seg.c
+                    seg.pyj += wb * seg.c
+            continue
+        if carga.peca:
+            no = _no_na_peca(m, carga.peca, carga.s)
+            peca = carga.peca
+        else:
+            no = m.no_de_estrutura[carga.no]  # type: ignore[index]
+            peca = None
+        if isinstance(carga, p.Forca):
+            f[2 * no] += carga.fx
+            f[2 * no + 1] += carga.fy
+        else:
+            f[n_desl + _rotacao_da_peca_no_no(m, no, peca)] += carga.mz
+    for seg in m.segmentos:
+        fe = seg.transformacao().T @ seg.engastamento_local()
+        for g, v in zip(_graus_globais(seg, n_desl), fe, strict=True):
+            f[g] += v
+    return f
+
+
+def _graus_globais(seg: _Segmento, n_desl: int) -> list[int]:
+    return [2 * seg.a, 2 * seg.a + 1, n_desl + seg.ra, 2 * seg.b, 2 * seg.b + 1, n_desl + seg.rb]
+
+
+def _rigidez(m: _Modelo) -> np.ndarray:
+    n_desl = 2 * m.n_nos
+    n = n_desl + len(m.rot)
+    k = np.zeros((n, n))
+    for seg in m.segmentos:
+        t = seg.transformacao()
+        kg = t.T @ seg.rigidez_local() @ t
+        g = _graus_globais(seg, n_desl)
+        k[np.ix_(g, g)] += kg
+    return k
+
+
+def _restricoes(portico: p.Portico, m: _Modelo, k: np.ndarray) -> list[tuple[str, np.ndarray, str]]:
+    """Linhas de restrição (apoio, vetor, componente). Molas vão direto para k."""
+    n_desl = 2 * m.n_nos
+    linhas: list[tuple[str, np.ndarray, str]] = []
+
+    def linha(apoio: str, componentes: dict[int, float], qual: str) -> None:
+        v = np.zeros(k.shape[0])
+        for g, a in componentes.items():
+            v[g] = a
+        linhas.append((apoio, v, qual))
+
+    for a in portico.apoios:
+        no = m.no_de_estrutura[a.no]
+        rot = _rotacoes_do_no(m, no)
+        if a.tipo in ("engaste", "pino"):
+            linha(a.id, {2 * no: 1.0}, "x")
+            linha(a.id, {2 * no + 1: 1.0}, "y")
+            if a.tipo == "engaste":
+                for r in rot:
+                    linha(a.id, {n_desl + r: 1.0}, "r")
+        elif a.tipo == "rolete":
+            th = math.radians(a.angulo_graus)
+            linha(a.id, {2 * no: -math.sin(th), 2 * no + 1: math.cos(th)}, "n")
+        else:
+            k[2 * no, 2 * no] += a.kx_N_mm
+            k[2 * no + 1, 2 * no + 1] += a.ky_N_mm
+            for r in rot:
+                k[n_desl + r, n_desl + r] += a.kr_Nmm_rad / len(rot)
+    return linhas
+
+
+def _grau(portico: p.Portico, m: _Modelo, linhas: list) -> int:
+    reacoes = len(linhas) + sum(
+        (a.kx_N_mm > 0) + (a.ky_N_mm > 0) + (a.kr_Nmm_rad > 0)
+        for a in portico.apoios
+        if a.tipo == "mola"
+    )
+    return 3 * len(m.segmentos) + reacoes - (2 * m.n_nos + len(m.rot))
+
+
+def resolver(portico: p.Portico) -> p.ResultadoDoPortico:
+    pendencias = _pendencias(portico)
+    if any(x.grave for x in pendencias):
+        return p.ResultadoDoPortico(
+            estado="vazio" if not portico.pecas else "invalido", pendencias=pendencias
+        )
+    try:
+        m, comprimentos, padrao = _montar(portico)
+    except ValueError as erro:
+        return p.ResultadoDoPortico(estado="invalido", pendencias=[p.Pendencia(mensagem=str(erro))])
+    # nós soltos (sem peça) não entram na conta
+    usados = {seg.a for seg in m.segmentos} | {seg.b for seg in m.segmentos}
+    soltos = [nid for nid, idx in m.no_de_estrutura.items() if idx not in usados]
+    k = _rigidez(m)
+    for nid in soltos:
+        idx = m.no_de_estrutura[nid]
+        k[2 * idx, 2 * idx] = k[2 * idx + 1, 2 * idx + 1] = 1.0
+    linhas = _restricoes(portico, m, k)
+    apoio_solto = {a.id for a in portico.apoios if a.no in soltos}
+    linhas = [ln for ln in linhas if ln[0] not in apoio_solto]
+    n = k.shape[0]
+    c = np.array([v for _, v, _ in linhas]).reshape(len(linhas), n)
+    aumentada = np.block([[k, c.T], [c, np.zeros((len(linhas), len(linhas)))]])
+    # escala de Jacobi nos graus de liberdade; as linhas de restrição já são unitárias
+    d = np.ones(aumentada.shape[0])
+    diag = np.abs(np.diag(k))
+    d[:n] = 1.0 / np.sqrt(np.where(diag > 0, diag, 1.0))
+    for j in range(len(linhas)):  # cada restrição escalada para ter coeficientes de ordem 1
+        d[n + j] = 1.0 / max(np.abs(c[j] * d[:n]).max(), 1e-300)
+    escalada = aumentada * d[:, None] * d[None, :]
+    _, sv, vt = np.linalg.svd(escalada)
+    grau = _grau(portico, m, linhas)
+    nomes = {v: k_ for k_, v in m.no_de_estrutura.items()}
+    if sv[-1] < 1e-10 * sv[0]:
+        nulo = vt[-1] * d
+        modo = {nomes[i]: (float(nulo[2 * i]), float(nulo[2 * i + 1])) for i in nomes}
+        maior = max((math.hypot(*v) for v in modo.values()), default=1.0) or 1.0
+        modo = {kk: (v[0] / maior, v[1] / maior) for kk, v in modo.items()}
+        return p.ResultadoDoPortico(
+            estado="mecanismo",
+            grau=grau,
+            modo_livre=modo,
+            pendencias=pendencias
+            + [
+                p.Pendencia(
+                    mensagem="O conjunto se mexe sem resistência (mecanismo): falta apoio ou há pino demais. A animação mostra para onde ele escapa."
+                )
+            ],
+        )
+    resultados: list[p.ResultadoDoCaso] = []
+    for caso in portico.casos or ["C1"]:
+        f = _carregar(portico, m, caso, comprimentos)
+        rhs = np.concatenate([f, np.zeros(len(linhas))])
+        sol = np.linalg.solve(aumentada, rhs)
+        u, lam = sol[:n], sol[n:]
+        resultados.append(_pos_processar(portico, m, u, lam, linhas, caso, comprimentos, padrao))
+    avisos = []
+    if grau > 0 and any(padrao.values()):
+        avisos.append(
+            "Hiperestático com peça sem seção: as reações dependem das rigidezes. Escolha a seção de cada peça."
+        )
+    if any(padrao.values()):
+        avisos.append("Peça sem seção usa uma seção padrão: a flecha é só indicativa.")
+    return p.ResultadoDoPortico(
+        estado="isostatico" if grau == 0 else "hiperestatico",
+        grau=grau,
+        casos=resultados,
+        pendencias=pendencias,
+        avisos=avisos,
+    )
+
+
+def _pos_processar(
+    portico: p.Portico,
+    m: _Modelo,
+    u: np.ndarray,
+    lam: np.ndarray,
+    linhas: list[tuple[str, np.ndarray, str]],
+    caso: str,
+    comprimentos: dict[str, float],
+    padrao: dict[str, bool],
+) -> p.ResultadoDoCaso:
+    n_desl = 2 * m.n_nos
+    nomes = {v: k for k, v in m.no_de_estrutura.items()}
+    # reações: a força do apoio sobre a estrutura é -λ·c
+    reacoes: dict[str, list[float]] = {a.id: [0.0, 0.0, 0.0] for a in portico.apoios}
+    for (apoio, vetor, _), l_ in zip(linhas, lam, strict=True):
+        forca = -l_ * vetor
+        no = m.no_de_estrutura[next(a.no for a in portico.apoios if a.id == apoio)]
+        reacoes[apoio][0] += forca[2 * no]
+        reacoes[apoio][1] += forca[2 * no + 1]
+        reacoes[apoio][2] += forca[n_desl:].sum()
+    for a in portico.apoios:
+        if a.tipo == "mola":
+            no = m.no_de_estrutura[a.no]
+            rot = _rotacoes_do_no(m, no)
+            reacoes[a.id][0] -= a.kx_N_mm * u[2 * no]
+            reacoes[a.id][1] -= a.ky_N_mm * u[2 * no + 1]
+            reacoes[a.id][2] -= sum(a.kr_Nmm_rad / len(rot) * u[n_desl + r] for r in rot)
+    lista_reacoes = [
+        p.ReacaoDoApoio(
+            apoio=a.id, no=a.no, rx=reacoes[a.id][0], ry=reacoes[a.id][1], mz=reacoes[a.id][2]
+        )
+        for a in portico.apoios
+    ]
+
+    pecas: list[p.ResultadoDaPeca] = []
+    secoes = {pc.id: pc.secao for pc in portico.pecas}
+    for pc in portico.pecas:
+        segs = [s for s in m.segmentos if s.peca == pc.id]
+        pontos: list[p.PontoDoDiagrama] = []
+        fim_local: dict[int, np.ndarray] = {}
+        for seg in segs:
+            t = seg.transformacao()
+            g = _graus_globais(seg, n_desl)
+            ue = u[g]
+            fl = seg.rigidez_local() @ (t @ ue) - seg.engastamento_local()
+            # acumula força nodal (global) que o nó faz sobre a peça
+            fg = t.T @ fl
+            for no, parte in ((seg.a, fg[:3]), (seg.b, fg[3:])):
+                fim_local[no] = fim_local.get(no, np.zeros(3)) + parte
+            ul = t @ ue
+            for frac in (0.0, 0.5, 1.0):
+                x = frac * seg.l
+                dpx, dpy = seg.pxj - seg.pxi, seg.pyj - seg.pyi
+                int_px = seg.pxi * x + dpx * x * x / (2 * seg.l)
+                int_py = seg.pyi * x + dpy * x * x / (2 * seg.l)
+                mom_py = seg.pyi * x * x / 2 + dpy * x**3 / (6 * seg.l)
+                normal = -fl[0] - int_px
+                cortante = fl[1] + int_py
+                momento = -fl[2] + fl[1] * x + mom_py
+                # flecha: Hermite nas pontas (+ parcela da carga do segmento é pequena com 20 divisões)
+                xi = x / seg.l
+                h1, h2 = 1 - 3 * xi**2 + 2 * xi**3, seg.l * (xi - 2 * xi**2 + xi**3)
+                h3, h4 = 3 * xi**2 - 2 * xi**3, seg.l * (-(xi**2) + xi**3)
+                v = h1 * ul[1] + h2 * ul[2] + h3 * ul[4] + h4 * ul[5]
+                ua = (1 - xi) * ul[0] + xi * ul[3]
+                ux, uy = ua * seg.c - v * seg.sn, ua * seg.sn + v * seg.c
+                secao = secoes[pc.id]
+                sigma = None
+                if secao and secao.modulo_resistente_mm3:
+                    sigma = (
+                        abs(normal) / secao.area_mm2 + abs(momento) / secao.modulo_resistente_mm3
+                    )
+                pontos.append(
+                    p.PontoDoDiagrama(
+                        s=seg.s0 + x,
+                        N=normal,
+                        V=cortante,
+                        M=momento,
+                        flecha=v,
+                        ux=ux,
+                        uy=uy,
+                        sigma_max_MPa=sigma,
+                    )
+                )
+        # forças das ligações sobre a peça, nos nós de estrutura que tocam a peça
+        cargas_no_no: dict[int, np.ndarray] = {}
+        for carga in portico.cargas:
+            if carga.caso != caso or isinstance(carga, p.Distribuida) or carga.peca != pc.id:
+                continue
+            no = _no_na_peca(m, pc.id, carga.s)
+            v = cargas_no_no.setdefault(no, np.zeros(3))
+            if isinstance(carga, p.Forca):
+                v[0] += carga.fx
+                v[1] += carga.fy
+            else:
+                v[2] += carga.mz
+        ligacoes: list[p.ForcaNaPeca] = []
+        s_de = {no: sv for sv, no in m.estacoes[pc.id]}
+        for no, total in fim_local.items():
+            if no not in nomes:
+                continue
+            liq = total - cargas_no_no.get(no, np.zeros(3))
+            ligacoes.append(
+                p.ForcaNaPeca(
+                    no=nomes[no], s=s_de[no], fx=float(liq[0]), fy=float(liq[1]), mz=float(liq[2])
+                )
+            )
+        # conferência do corpo livre: ligações + cargas próprias (distribuídas por resultante)
+        no_i = next(n for n in portico.nos if n.id == pc.no_i)
+        x0, y0, c, s = no_i.x, no_i.y, segs[0].c, segs[0].sn
+        soma = np.zeros(3)
+        for lg in ligacoes:
+            px, py = x0 + c * lg.s, y0 + s * lg.s
+            soma += [lg.fx, lg.fy, lg.mz + px * lg.fy - py * lg.fx]
+        for no, carga in cargas_no_no.items():
+            sv = s_de[no]
+            px, py = x0 + c * sv, y0 + s * sv
+            soma += [carga[0], carga[1], carga[2] + px * carga[1] - py * carga[0]]
+        for seg in segs:
+            l = seg.l
+            for frac, peso in ((0.0, 1 / 6), (0.5, 4 / 6), (1.0, 1 / 6)):
+                px_ = seg.pxi + (seg.pxj - seg.pxi) * frac
+                py_ = seg.pyi + (seg.pyj - seg.pyi) * frac
+                gx, gy = (px_ * c - py_ * s) * l * peso, (px_ * s + py_ * c) * l * peso
+                sv = seg.s0 + frac * l
+                qx, qy = x0 + c * sv, y0 + s * sv
+                soma += [gx, gy, qx * gy - qy * gx]
+        escala = max(1.0, max((abs(lg.fx) + abs(lg.fy) for lg in ligacoes), default=1.0))
+        sigmas = [pt.sigma_max_MPa for pt in pontos if pt.sigma_max_MPa is not None]
+        pecas.append(
+            p.ResultadoDaPeca(
+                peca=pc.id,
+                comprimento=comprimentos[pc.id],
+                pontos=pontos,
+                forcas_nas_ligacoes=sorted(ligacoes, key=lambda x: x.s),
+                residuo_forca=float(math.hypot(soma[0], soma[1]) / escala),
+                residuo_momento=float(abs(soma[2]) / (escala * max(comprimentos[pc.id], 1.0))),
+                N_max=_maior(pontos, "N"),
+                V_max=_maior(pontos, "V"),
+                M_max=_maior(pontos, "M"),
+                flecha_max=_maior(pontos, "flecha"),
+                sigma_max_MPa=max(sigmas) if sigmas else None,
+                secao_padrao=padrao[pc.id],
+            )
+        )
+    deslocamentos = {nome: (float(u[2 * i]), float(u[2 * i + 1])) for i, nome in nomes.items()}
+    return p.ResultadoDoCaso(
+        caso=caso, reacoes=lista_reacoes, pecas=pecas, deslocamentos=deslocamentos
+    )
+
+
+def _maior(pontos: list[p.PontoDoDiagrama], atributo: str) -> float:
+    """O valor de maior módulo, com sinal."""
+    return max((getattr(pt, atributo) for pt in pontos), key=abs, default=0.0)

@@ -888,6 +888,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assemblies/frame/solve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resolver Portico
+         * @description Conjunto desenhado (v2): pórtico plano com reações, corpo livre e N, V, M e flecha por peça.
+         */
+        post: operations["resolver_portico_api_v1_assemblies_frame_solve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assemblies/examples": {
         parameters: {
             query?: never;
@@ -1036,6 +1056,39 @@ export interface components {
             letras?: string[] | null;
             /** Lista */
             lista?: components["schemas"]["LinhaDeCaso"][] | null;
+        };
+        /** Apoio */
+        Apoio: {
+            /** Id */
+            id: string;
+            /** No */
+            no: string;
+            /**
+             * Tipo
+             * @default pino
+             * @enum {string}
+             */
+            tipo: "engaste" | "pino" | "rolete" | "mola";
+            /**
+             * Angulo Graus
+             * @default 0
+             */
+            angulo_graus: number;
+            /**
+             * Kx N Mm
+             * @default 0
+             */
+            kx_N_mm: number;
+            /**
+             * Ky N Mm
+             * @default 0
+             */
+            ky_N_mm: number;
+            /**
+             * Kr Nmm Rad
+             * @default 0
+             */
+            kr_Nmm_rad: number;
         };
         /** ArcoDeFundo */
         ArcoDeFundo: {
@@ -1323,6 +1376,48 @@ export interface components {
             /** Texto */
             texto: string;
         };
+        /**
+         * Distribuida
+         * @description Carga linear de a até b (mm ao longo da peça). local = perpendicular à peça (+ à esquerda do sentido i→j);
+         *     global = vertical (+ para cima), por mm de peça.
+         */
+        Distribuida: {
+            /** Id */
+            id: string;
+            /**
+             * Tipo
+             * @default distribuida
+             * @constant
+             */
+            tipo: "distribuida";
+            /** Peca */
+            peca: string;
+            /**
+             * A
+             * @default 0
+             */
+            a: number;
+            /** B */
+            b?: number | null;
+            /**
+             * Wi
+             * @default 0
+             */
+            wi: number;
+            /** Wf */
+            wf?: number | null;
+            /**
+             * Direcao
+             * @default global
+             * @enum {string}
+             */
+            direcao: "local" | "global";
+            /**
+             * Caso
+             * @default C1
+             */
+            caso: string;
+        };
         /** Documento */
         Documento: {
             /** Id */
@@ -1593,6 +1688,60 @@ export interface components {
             salvas: string[];
             /** Lados */
             lados: string[];
+        };
+        /**
+         * Forca
+         * @description Força concentrada em componentes globais, num nó ou ao longo de uma peça (s em mm a partir de no_i).
+         */
+        Forca: {
+            /** Id */
+            id: string;
+            /**
+             * Tipo
+             * @default forca
+             * @constant
+             */
+            tipo: "forca";
+            /** No */
+            no?: string | null;
+            /** Peca */
+            peca?: string | null;
+            /**
+             * S
+             * @default 0
+             */
+            s: number;
+            /**
+             * Fx
+             * @default 0
+             */
+            fx: number;
+            /**
+             * Fy
+             * @default 0
+             */
+            fy: number;
+            /**
+             * Caso
+             * @default C1
+             */
+            caso: string;
+        };
+        /**
+         * ForcaNaPeca
+         * @description O que a ligação/apoio no nó faz sobre a peça (globais).
+         */
+        ForcaNaPeca: {
+            /** No */
+            no: string;
+            /** S */
+            s: number;
+            /** Fx */
+            fx: number;
+            /** Fy */
+            fy: number;
+            /** Mz */
+            mz: number;
         };
         /** Forma */
         Forma: {
@@ -2000,6 +2149,36 @@ export interface components {
             /** Medidas */
             medidas: components["schemas"]["MedidaDoModelo"][];
         };
+        /** Momento */
+        Momento: {
+            /** Id */
+            id: string;
+            /**
+             * Tipo
+             * @default momento
+             * @constant
+             */
+            tipo: "momento";
+            /** No */
+            no?: string | null;
+            /** Peca */
+            peca?: string | null;
+            /**
+             * S
+             * @default 0
+             */
+            s: number;
+            /**
+             * Mz
+             * @default 0
+             */
+            mz: number;
+            /**
+             * Caso
+             * @default C1
+             */
+            caso: string;
+        };
         /** Motor */
         Motor: {
             /** Repositorio */
@@ -2010,6 +2189,21 @@ export interface components {
             sha_manifesto: string;
             /** Versao App */
             versao_app: string;
+        };
+        /** No */
+        No: {
+            /** Id */
+            id: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /**
+             * Ligacao
+             * @default rigida
+             * @enum {string}
+             */
+            ligacao: "rigida" | "pino" | "parafuso" | "solda";
         };
         /** OpcoesDeBusca */
         OpcoesDeBusca: {
@@ -2067,6 +2261,26 @@ export interface components {
              * @default 1
              */
             fator: number;
+        };
+        /** Peca */
+        Peca: {
+            /** Id */
+            id: string;
+            /**
+             * Nome
+             * @default
+             */
+            nome: string;
+            /** No I */
+            no_i: string;
+            /** No J */
+            no_j: string;
+            secao?: components["schemas"]["SecaoDaPeca"] | null;
+            /**
+             * Modulo Elasticidade Mpa
+             * @default 200000
+             */
+            modulo_elasticidade_MPa: number;
         };
         /** PedidoDeAnalise */
         PedidoDeAnalise: {
@@ -2365,6 +2579,21 @@ export interface components {
             /** Marca */
             marca: string;
         };
+        /**
+         * Pendencia
+         * @description Um item do guia 'o que falta', apontando para o objeto.
+         */
+        Pendencia: {
+            /** Mensagem */
+            mensagem: string;
+            /** Alvo */
+            alvo?: string | null;
+            /**
+             * Grave
+             * @default true
+             */
+            grave: boolean;
+        };
         /** PesoNaResposta */
         PesoNaResposta: {
             /** Letra */
@@ -2385,6 +2614,25 @@ export interface components {
          * @enum {string}
          */
         PoliticaDeReferencia: "vinculo" | "fixado" | "copia";
+        /** PontoDoDiagrama */
+        PontoDoDiagrama: {
+            /** S */
+            s: number;
+            /** N */
+            N: number;
+            /** V */
+            V: number;
+            /** M */
+            M: number;
+            /** Flecha */
+            flecha: number;
+            /** Ux */
+            ux: number;
+            /** Uy */
+            uy: number;
+            /** Sigma Max Mpa */
+            sigma_max_MPa?: number | null;
+        };
         /**
          * PortaFisica
          * @description Um ponto da peça por onde passam movimentos e esforços.
@@ -2405,6 +2653,42 @@ export interface components {
              *     ]
              */
             graus: components["schemas"]["GrauDeLiberdade"][];
+        };
+        /** Portico */
+        Portico: {
+            /**
+             * Formato
+             * @default gbenger-studio/conjunto/v2
+             * @constant
+             */
+            formato: "gbenger-studio/conjunto/v2";
+            /**
+             * Nos
+             * @default []
+             */
+            nos: components["schemas"]["No"][];
+            /**
+             * Pecas
+             * @default []
+             */
+            pecas: components["schemas"]["Peca"][];
+            /**
+             * Apoios
+             * @default []
+             */
+            apoios: components["schemas"]["Apoio"][];
+            /**
+             * Cargas
+             * @default []
+             */
+            cargas: (components["schemas"]["Forca"] | components["schemas"]["Momento"] | components["schemas"]["Distribuida"])[];
+            /**
+             * Casos
+             * @default [
+             *       "C1"
+             *     ]
+             */
+            casos: string[];
         };
         /** PrintColado */
         PrintColado: {
@@ -2507,6 +2791,19 @@ export interface components {
             };
             /** Unidade */
             unidade: string;
+        };
+        /** ReacaoDoApoio */
+        ReacaoDoApoio: {
+            /** Apoio */
+            apoio: string;
+            /** No */
+            no: string;
+            /** Rx */
+            rx: number;
+            /** Ry */
+            ry: number;
+            /** Mz */
+            mz: number;
         };
         /**
          * Referencia
@@ -2638,6 +2935,36 @@ export interface components {
             /** Hipoteses */
             hipoteses: string[];
         };
+        /** ResultadoDaPeca */
+        ResultadoDaPeca: {
+            /** Peca */
+            peca: string;
+            /** Comprimento */
+            comprimento: number;
+            /** Pontos */
+            pontos: components["schemas"]["PontoDoDiagrama"][];
+            /** Forcas Nas Ligacoes */
+            forcas_nas_ligacoes: components["schemas"]["ForcaNaPeca"][];
+            /** Residuo Forca */
+            residuo_forca: number;
+            /** Residuo Momento */
+            residuo_momento: number;
+            /** N Max */
+            N_max: number;
+            /** V Max */
+            V_max: number;
+            /** M Max */
+            M_max: number;
+            /** Flecha Max */
+            flecha_max: number;
+            /** Sigma Max Mpa */
+            sigma_max_MPa?: number | null;
+            /**
+             * Secao Padrao
+             * @default false
+             */
+            secao_padrao: boolean;
+        };
         /** ResultadoDeCatalogo */
         ResultadoDeCatalogo: {
             /**
@@ -2676,6 +3003,22 @@ export interface components {
             /** Alertas */
             alertas: string[];
             mapa: components["schemas"]["MapaDaBusca"] | null;
+        };
+        /** ResultadoDoCaso */
+        ResultadoDoCaso: {
+            /** Caso */
+            caso: string;
+            /** Reacoes */
+            reacoes: components["schemas"]["ReacaoDoApoio"][];
+            /** Pecas */
+            pecas: components["schemas"]["ResultadoDaPeca"][];
+            /** Deslocamentos */
+            deslocamentos: {
+                [key: string]: [
+                    number,
+                    number
+                ];
+            };
         };
         /** ResultadoDoConjunto */
         ResultadoDoConjunto: {
@@ -2736,6 +3079,41 @@ export interface components {
              * @default []
              */
             faltam: string[];
+        };
+        /** ResultadoDoPortico */
+        ResultadoDoPortico: {
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "vazio" | "isostatico" | "hiperestatico" | "mecanismo" | "invalido";
+            /**
+             * Grau
+             * @default 0
+             */
+            grau: number;
+            /**
+             * Casos
+             * @default []
+             */
+            casos: components["schemas"]["ResultadoDoCaso"][];
+            /**
+             * Pendencias
+             * @default []
+             */
+            pendencias: components["schemas"]["Pendencia"][];
+            /** Modo Livre */
+            modo_livre?: {
+                [key: string]: [
+                    number,
+                    number
+                ];
+            } | null;
+            /**
+             * Avisos
+             * @default []
+             */
+            avisos: string[];
         };
         /** ResumoDeDocumento */
         ResumoDeDocumento: {
@@ -2825,6 +3203,26 @@ export interface components {
             /** Nome Automatico */
             nome_automatico?: string | null;
             motor: components["schemas"]["Motor"];
+        };
+        /** SecaoDaPeca */
+        SecaoDaPeca: {
+            /**
+             * Nome
+             * @default
+             */
+            nome: string;
+            /**
+             * Origem
+             * @default
+             * @enum {string}
+             */
+            origem: "catalogo" | "secao" | "manual" | "";
+            /** Area Mm2 */
+            area_mm2: number;
+            /** Inercia Mm4 */
+            inercia_mm4: number;
+            /** Modulo Resistente Mm3 */
+            modulo_resistente_mm3?: number | null;
         };
         /** SerieDeExploracao */
         SerieDeExploracao: {
@@ -4613,6 +5011,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultadoDoConjunto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resolver_portico_api_v1_assemblies_frame_solve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Portico"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoDoPortico"];
                 };
             };
             /** @description Validation Error */

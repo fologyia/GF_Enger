@@ -2180,6 +2180,48 @@
         }
       }
     },
+    "/api/v1/assemblies/frame/solve": {
+      "post": {
+        "tags": [
+          "conjuntos"
+        ],
+        "summary": "Resolver Portico",
+        "description": "Conjunto desenhado (v2): pórtico plano com reações, corpo livre e N, V, M e flecha por peça.",
+        "operationId": "resolver_portico_api_v1_assemblies_frame_solve_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Portico"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoDoPortico"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/assemblies/examples": {
       "get": {
         "tags": [
@@ -2607,6 +2649,58 @@
         },
         "type": "object",
         "title": "AlteracaoDeCasos"
+      },
+      "Apoio": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "no": {
+            "type": "string",
+            "title": "No"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "engaste",
+              "pino",
+              "rolete",
+              "mola"
+            ],
+            "title": "Tipo",
+            "default": "pino"
+          },
+          "angulo_graus": {
+            "type": "number",
+            "title": "Angulo Graus",
+            "default": 0.0
+          },
+          "kx_N_mm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Kx N Mm",
+            "default": 0.0
+          },
+          "ky_N_mm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Ky N Mm",
+            "default": 0.0
+          },
+          "kr_Nmm_rad": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Kr Nmm Rad",
+            "default": 0.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "no"
+        ],
+        "title": "Apoio"
       },
       "ArcoDeFundo": {
         "properties": {
@@ -3341,6 +3435,77 @@
         ],
         "title": "Diagnostico"
       },
+      "Distribuida": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "tipo": {
+            "type": "string",
+            "const": "distribuida",
+            "title": "Tipo",
+            "default": "distribuida"
+          },
+          "peca": {
+            "type": "string",
+            "title": "Peca"
+          },
+          "a": {
+            "type": "number",
+            "title": "A",
+            "default": 0.0
+          },
+          "b": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "B"
+          },
+          "wi": {
+            "type": "number",
+            "title": "Wi",
+            "default": 0.0
+          },
+          "wf": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wf"
+          },
+          "direcao": {
+            "type": "string",
+            "enum": [
+              "local",
+              "global"
+            ],
+            "title": "Direcao",
+            "default": "global"
+          },
+          "caso": {
+            "type": "string",
+            "title": "Caso",
+            "default": "C1"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "peca"
+        ],
+        "title": "Distribuida",
+        "description": "Carga linear de a até b (mm ao longo da peça). local = perpendicular à peça (+ à esquerda do sentido i→j);\nglobal = vertical (+ para cima), por mm de peça."
+      },
       "Documento": {
         "properties": {
           "id": {
@@ -3923,6 +4088,102 @@
           "lados"
         ],
         "title": "FontesDeSecao"
+      },
+      "Forca": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "tipo": {
+            "type": "string",
+            "const": "forca",
+            "title": "Tipo",
+            "default": "forca"
+          },
+          "no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No"
+          },
+          "peca": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peca"
+          },
+          "s": {
+            "type": "number",
+            "title": "S",
+            "default": 0.0
+          },
+          "fx": {
+            "type": "number",
+            "title": "Fx",
+            "default": 0.0
+          },
+          "fy": {
+            "type": "number",
+            "title": "Fy",
+            "default": 0.0
+          },
+          "caso": {
+            "type": "string",
+            "title": "Caso",
+            "default": "C1"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "Forca",
+        "description": "Força concentrada em componentes globais, num nó ou ao longo de uma peça (s em mm a partir de no_i)."
+      },
+      "ForcaNaPeca": {
+        "properties": {
+          "no": {
+            "type": "string",
+            "title": "No"
+          },
+          "s": {
+            "type": "number",
+            "title": "S"
+          },
+          "fx": {
+            "type": "number",
+            "title": "Fx"
+          },
+          "fy": {
+            "type": "number",
+            "title": "Fy"
+          },
+          "mz": {
+            "type": "number",
+            "title": "Mz"
+          }
+        },
+        "type": "object",
+        "required": [
+          "no",
+          "s",
+          "fx",
+          "fy",
+          "mz"
+        ],
+        "title": "ForcaNaPeca",
+        "description": "O que a ligação/apoio no nó faz sobre a peça (globais)."
       },
       "Forma": {
         "properties": {
@@ -4957,6 +5218,62 @@
         ],
         "title": "ModeloDeSecao"
       },
+      "Momento": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "tipo": {
+            "type": "string",
+            "const": "momento",
+            "title": "Tipo",
+            "default": "momento"
+          },
+          "no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No"
+          },
+          "peca": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peca"
+          },
+          "s": {
+            "type": "number",
+            "title": "S",
+            "default": 0.0
+          },
+          "mz": {
+            "type": "number",
+            "title": "Mz",
+            "default": 0.0
+          },
+          "caso": {
+            "type": "string",
+            "title": "Caso",
+            "default": "C1"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "Momento"
+      },
       "Motor": {
         "properties": {
           "repositorio": {
@@ -4984,6 +5301,40 @@
           "versao_app"
         ],
         "title": "Motor"
+      },
+      "No": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "title": "Y"
+          },
+          "ligacao": {
+            "type": "string",
+            "enum": [
+              "rigida",
+              "pino",
+              "parafuso",
+              "solda"
+            ],
+            "title": "Ligacao",
+            "default": "rigida"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "x",
+          "y"
+        ],
+        "title": "No"
       },
       "OpcoesDeBusca": {
         "properties": {
@@ -5142,6 +5493,50 @@
           "fonte"
         ],
         "title": "ParcelaDoCaso"
+      },
+      "Peca": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome",
+            "default": ""
+          },
+          "no_i": {
+            "type": "string",
+            "title": "No I"
+          },
+          "no_j": {
+            "type": "string",
+            "title": "No J"
+          },
+          "secao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SecaoDaPeca"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "modulo_elasticidade_MPa": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Modulo Elasticidade Mpa",
+            "default": 200000.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "no_i",
+          "no_j"
+        ],
+        "title": "Peca"
       },
       "PedidoDeAnalise": {
         "properties": {
@@ -5787,6 +6182,36 @@
         ],
         "title": "PedidoParaOMontador"
       },
+      "Pendencia": {
+        "properties": {
+          "mensagem": {
+            "type": "string",
+            "title": "Mensagem"
+          },
+          "alvo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alvo"
+          },
+          "grave": {
+            "type": "boolean",
+            "title": "Grave",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "mensagem"
+        ],
+        "title": "Pendencia",
+        "description": "Um item do guia 'o que falta', apontando para o objeto."
+      },
       "PesoNaResposta": {
         "properties": {
           "letra": {
@@ -5855,6 +6280,60 @@
         ],
         "title": "PoliticaDeReferencia"
       },
+      "PontoDoDiagrama": {
+        "properties": {
+          "s": {
+            "type": "number",
+            "title": "S"
+          },
+          "N": {
+            "type": "number",
+            "title": "N"
+          },
+          "V": {
+            "type": "number",
+            "title": "V"
+          },
+          "M": {
+            "type": "number",
+            "title": "M"
+          },
+          "flecha": {
+            "type": "number",
+            "title": "Flecha"
+          },
+          "ux": {
+            "type": "number",
+            "title": "Ux"
+          },
+          "uy": {
+            "type": "number",
+            "title": "Uy"
+          },
+          "sigma_max_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sigma Max Mpa"
+          }
+        },
+        "type": "object",
+        "required": [
+          "s",
+          "N",
+          "V",
+          "M",
+          "flecha",
+          "ux",
+          "uy"
+        ],
+        "title": "PontoDoDiagrama"
+      },
       "PortaFisica": {
         "properties": {
           "id": {
@@ -5890,6 +6369,70 @@
         ],
         "title": "PortaFisica",
         "description": "Um ponto da peça por onde passam movimentos e esforços."
+      },
+      "Portico": {
+        "properties": {
+          "formato": {
+            "type": "string",
+            "const": "gbenger-studio/conjunto/v2",
+            "title": "Formato",
+            "default": "gbenger-studio/conjunto/v2"
+          },
+          "nos": {
+            "items": {
+              "$ref": "#/components/schemas/No"
+            },
+            "type": "array",
+            "title": "Nos",
+            "default": []
+          },
+          "pecas": {
+            "items": {
+              "$ref": "#/components/schemas/Peca"
+            },
+            "type": "array",
+            "title": "Pecas",
+            "default": []
+          },
+          "apoios": {
+            "items": {
+              "$ref": "#/components/schemas/Apoio"
+            },
+            "type": "array",
+            "title": "Apoios",
+            "default": []
+          },
+          "cargas": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Forca"
+                },
+                {
+                  "$ref": "#/components/schemas/Momento"
+                },
+                {
+                  "$ref": "#/components/schemas/Distribuida"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Cargas",
+            "default": []
+          },
+          "casos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Casos",
+            "default": [
+              "C1"
+            ]
+          }
+        },
+        "type": "object",
+        "title": "Portico"
       },
       "PrintColado": {
         "properties": {
@@ -6133,6 +6676,39 @@
         ],
         "title": "Reacao",
         "description": "Um componente de reação numa interface, num caso, na base (N ou N·mm).\n\nSinal: é o esforço que o lado ``b`` (ou o solo) faz sobre o lado ``a``, nos eixos do\nreferencial da interface. ``coeficientes``: a parte que multiplica cada parâmetro variável\n(λ); o ``valor`` existe quando todos os parâmetros têm número."
+      },
+      "ReacaoDoApoio": {
+        "properties": {
+          "apoio": {
+            "type": "string",
+            "title": "Apoio"
+          },
+          "no": {
+            "type": "string",
+            "title": "No"
+          },
+          "rx": {
+            "type": "number",
+            "title": "Rx"
+          },
+          "ry": {
+            "type": "number",
+            "title": "Ry"
+          },
+          "mz": {
+            "type": "number",
+            "title": "Mz"
+          }
+        },
+        "type": "object",
+        "required": [
+          "apoio",
+          "no",
+          "rx",
+          "ry",
+          "mz"
+        ],
+        "title": "ReacaoDoApoio"
       },
       "Referencia": {
         "properties": {
@@ -6432,6 +7008,86 @@
         ],
         "title": "ResultadoDaMarca"
       },
+      "ResultadoDaPeca": {
+        "properties": {
+          "peca": {
+            "type": "string",
+            "title": "Peca"
+          },
+          "comprimento": {
+            "type": "number",
+            "title": "Comprimento"
+          },
+          "pontos": {
+            "items": {
+              "$ref": "#/components/schemas/PontoDoDiagrama"
+            },
+            "type": "array",
+            "title": "Pontos"
+          },
+          "forcas_nas_ligacoes": {
+            "items": {
+              "$ref": "#/components/schemas/ForcaNaPeca"
+            },
+            "type": "array",
+            "title": "Forcas Nas Ligacoes"
+          },
+          "residuo_forca": {
+            "type": "number",
+            "title": "Residuo Forca"
+          },
+          "residuo_momento": {
+            "type": "number",
+            "title": "Residuo Momento"
+          },
+          "N_max": {
+            "type": "number",
+            "title": "N Max"
+          },
+          "V_max": {
+            "type": "number",
+            "title": "V Max"
+          },
+          "M_max": {
+            "type": "number",
+            "title": "M Max"
+          },
+          "flecha_max": {
+            "type": "number",
+            "title": "Flecha Max"
+          },
+          "sigma_max_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sigma Max Mpa"
+          },
+          "secao_padrao": {
+            "type": "boolean",
+            "title": "Secao Padrao",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "peca",
+          "comprimento",
+          "pontos",
+          "forcas_nas_ligacoes",
+          "residuo_forca",
+          "residuo_momento",
+          "N_max",
+          "V_max",
+          "M_max",
+          "flecha_max"
+        ],
+        "title": "ResultadoDaPeca"
+      },
       "ResultadoDeCatalogo": {
         "properties": {
           "tipo": {
@@ -6561,6 +7217,53 @@
         ],
         "title": "ResultadoDeFaixas"
       },
+      "ResultadoDoCaso": {
+        "properties": {
+          "caso": {
+            "type": "string",
+            "title": "Caso"
+          },
+          "reacoes": {
+            "items": {
+              "$ref": "#/components/schemas/ReacaoDoApoio"
+            },
+            "type": "array",
+            "title": "Reacoes"
+          },
+          "pecas": {
+            "items": {
+              "$ref": "#/components/schemas/ResultadoDaPeca"
+            },
+            "type": "array",
+            "title": "Pecas"
+          },
+          "deslocamentos": {
+            "additionalProperties": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "object",
+            "title": "Deslocamentos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "caso",
+          "reacoes",
+          "pecas",
+          "deslocamentos"
+        ],
+        "title": "ResultadoDoCaso"
+      },
       "ResultadoDoConjunto": {
         "properties": {
           "revisao": {
@@ -6665,6 +7368,79 @@
           "estado"
         ],
         "title": "ResultadoDoConjunto"
+      },
+      "ResultadoDoPortico": {
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "vazio",
+              "isostatico",
+              "hiperestatico",
+              "mecanismo",
+              "invalido"
+            ],
+            "title": "Estado"
+          },
+          "grau": {
+            "type": "integer",
+            "title": "Grau",
+            "default": 0
+          },
+          "casos": {
+            "items": {
+              "$ref": "#/components/schemas/ResultadoDoCaso"
+            },
+            "type": "array",
+            "title": "Casos",
+            "default": []
+          },
+          "pendencias": {
+            "items": {
+              "$ref": "#/components/schemas/Pendencia"
+            },
+            "type": "array",
+            "title": "Pendencias",
+            "default": []
+          },
+          "modo_livre": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array",
+                  "maxItems": 2,
+                  "minItems": 2
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modo Livre"
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "estado"
+        ],
+        "title": "ResultadoDoPortico"
       },
       "ResumoDeDocumento": {
         "properties": {
@@ -6907,6 +7683,54 @@
           "motor"
         ],
         "title": "SecaoAvaliada"
+      },
+      "SecaoDaPeca": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome",
+            "default": ""
+          },
+          "origem": {
+            "type": "string",
+            "enum": [
+              "catalogo",
+              "secao",
+              "manual",
+              ""
+            ],
+            "title": "Origem",
+            "default": ""
+          },
+          "area_mm2": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Area Mm2"
+          },
+          "inercia_mm4": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Inercia Mm4"
+          },
+          "modulo_resistente_mm3": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modulo Resistente Mm3"
+          }
+        },
+        "type": "object",
+        "required": [
+          "area_mm2",
+          "inercia_mm4"
+        ],
+        "title": "SecaoDaPeca"
       },
       "SerieDeExploracao": {
         "properties": {

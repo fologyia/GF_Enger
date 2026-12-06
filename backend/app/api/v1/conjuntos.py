@@ -10,11 +10,12 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from app.modules.conjuntos import equilibrio, validacao
+from app.modules.conjuntos import equilibrio, portico, validacao
 from app.modules.conjuntos import unidades as un
 from app.repositories import banco
 from app.repositories import conjuntos as biblioteca
 from app.schemas import conjuntos as c
+from app.schemas import portico as pt
 
 router = APIRouter(prefix="/assemblies", tags=["conjuntos"])
 Banco = Annotated[Session, Depends(banco.sessao)]
@@ -25,9 +26,9 @@ EXEMPLOS = Path(__file__).resolve().parents[4] / "fixtures" / "exemplos"
 
 def _biblioteca(conjunto: c.Conjunto, sessao: Session) -> dict[tuple[str, str], list[int]]:
     versoes: dict[tuple[str, str], list[int]] = defaultdict(list)
-    dominios = {
-        m.subfluxo.dominio for i in conjunto.instancias for m in i.modelos
-    } | {i.definicao.dominio for i in conjunto.instancias if i.definicao}
+    dominios = {m.subfluxo.dominio for i in conjunto.instancias for m in i.modelos} | {
+        i.definicao.dominio for i in conjunto.instancias if i.definicao
+    }
     for dominio in dominios:
         for registro in biblioteca.listar(sessao, dominio):
             versoes[(dominio, registro.nome)].append(registro.versao)
@@ -44,6 +45,12 @@ def conferir(conjunto: c.Conjunto, sessao: Banco) -> c.ConferenciaDoConjunto:
 def resolver(pedido: c.PedidoDeSolucao, sessao: Banco) -> c.ResultadoDoConjunto:
     """Equilíbrio determinado no plano (P2): reações por interface e caso, resíduos e caminho de carga."""
     return equilibrio.resolver(pedido, _biblioteca(pedido.conjunto, sessao))
+
+
+@router.post("/frame/solve", response_model=pt.ResultadoDoPortico)
+def resolver_portico(pedido: pt.Portico) -> pt.ResultadoDoPortico:
+    """Conjunto desenhado (v2): pórtico plano com reações, corpo livre e N, V, M e flecha por peça."""
+    return portico.resolver(pedido)
 
 
 @router.get("/examples", response_model=list[c.Conjunto])
