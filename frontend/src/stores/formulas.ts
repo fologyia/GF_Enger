@@ -15,7 +15,7 @@ import { dadosDaFoto, type FotoDaMontagem } from "@/modules/formula-studio/lib/f
 import { subfluxo } from "@/modules/formula-studio/lib/grafo"
 import { avaliar, ErroDaApi, gravarDocumento, obterDocumento } from "@/services/api"
 import type { components } from "@/types/api"
-import type { Acao, Avaliacao, ConteudoDeFormula, EstadoDaMontagem, Grafo, ReferenciaDeSecao } from "@/types/montador"
+import type { Acao, Avaliacao, ConteudoDeFormula, EstadoDaMontagem, Grafo, OrigemNaAnalise, ReferenciaDeSecao } from "@/types/montador"
 
 import { useMensagens } from "./mensagens"
 
@@ -42,6 +42,7 @@ export interface DocumentoDeFormula {
   restauracoes: number
   vistasDaPrancheta: Record<string, { restauracao: number; viewport: Viewport }>
   referencias: Record<string, ReferenciaDeSecao>
+  origem: OrigemNaAnalise | null
 }
 
 interface EstadoDosDocumentos {
@@ -61,6 +62,7 @@ interface EstadoDosDocumentos {
   esquecerA: (documentoId: string) => void
   /** Guarda (ou tira, com ``null``) o vínculo de um bloco com um documento de seção. */
   vincular: (documentoId: string, no: string, referencia: ReferenciaDeSecao | null) => void
+  definirOrigem: (documentoId: string, origem: OrigemNaAnalise | null) => void
   voltarParaA: (documentoId: string) => Promise<void>
 }
 
@@ -87,6 +89,7 @@ function vazio(documentoId: string): DocumentoDeFormula {
     restauracoes: 0,
     vistasDaPrancheta: {},
     referencias: {},
+    origem: null,
   }
 }
 
@@ -148,7 +151,7 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
       try {
         const doc = await obterDocumento(id)
         const conteudo = doc.conteudo as Partial<ConteudoDeFormula>
-        mudar(id, { versao: doc.versao, assinaturaSalva: conteudo.assinatura ?? null, referencias: conteudo.referencias ?? {} })
+        mudar(id, { versao: doc.versao, assinaturaSalva: conteudo.assinatura ?? null, referencias: conteudo.referencias ?? {}, origem: conteudo.origem ?? null })
         if (conteudo.estado) {
           await pedir(id, conteudo.estado, [])
         } else {
@@ -251,6 +254,10 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
       mudar(id, { referencias: atuais, posicoesPendentes: true })
     },
 
+    definirOrigem(id, origem) {
+      mudar(id, { origem, posicoesPendentes: true })
+    },
+
     destacar(id, ids) {
       mudar(id, { destaque: ids })
     },
@@ -265,6 +272,7 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
         estado: doc.estado,
         assinatura: doc.avaliacao.resultado.assinatura,
         referencias: doc.referencias,
+        ...(doc.origem ? { origem: doc.origem } : {}),
       }
       try {
         const gravado = await gravarDocumento(id, doc.versao, conteudo as unknown as Record<string, unknown>, revisao)

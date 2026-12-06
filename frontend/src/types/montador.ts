@@ -323,4 +323,12 @@ export interface ConteudoDeFormula {
   assinatura: string
   /** Vínculos dos blocos Seção desenhada (chave: id do bloco). Fica fora do ``montagem/v1``. */
   referencias?: Record<string, ReferenciaDeSecao>
+  /** A marca da Análise sobre desenho que abriu esta montagem ("Abrir no Montador"). */
+  origem?: OrigemNaAnalise
+}
+
+export interface OrigemNaAnalise {
+  analise: string
+  marca: string
+  nome: string
 }

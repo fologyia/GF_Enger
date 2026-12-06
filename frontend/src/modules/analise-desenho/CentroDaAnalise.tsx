@@ -100,6 +100,7 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
         acao: "abrir_com_valores", nome: levado.modelo, valores: levado.valores, chave: levado.alvo,
         valor: levado.adotado ?? null,
       }], { historia: false })
+      useFormulas.getState().definirOrigem(doc.id, { analise: documento, marca: marca.id, nome: marca.nome || levado.modelo })
       void consultas.invalidateQueries({ queryKey: ["projeto", doc.projeto_id] })
     },
     onError: (erro) => avisar("erro", erro.message),

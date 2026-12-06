@@ -69,8 +69,23 @@ test("abre a marca no Montador numa montagem nova com os mesmos números", async
   await svg.click({ position: { x: 230, y: 230 } })
   await expect(page.getByTestId("resultado-da-marca")).toHaveText("F_lig ≤ 25,2 kN")
 
+  await page.getByRole("button", { name: "Salvar análise" }).click()
+  await expect(page.getByText("Análise salva no projeto.")).toBeVisible()
+
   await page.getByTestId("abrir-no-montador").click()
   await expect(page.getByTestId("modelo")).toHaveValue("Pino: força máxima")
   await expect(page.getByTestId("quadro-de-condicoes")).toContainText("25,2")
   await expect(page.getByRole("tab", { name: /^Montagem — Pino/ })).toBeVisible()
+
+  // A volta: o diâmetro muda no Montador e a marca recebe os números.
+  const diametro = page.getByTestId("valor-d_p")
+  await diametro.fill("24")
+  await diametro.press("Enter")
+  await expect(page.getByTestId("quadro-de-condicoes")).not.toContainText("25,2")
+  await page.getByTestId("voltar-ao-desenho").click()
+  await expect(page.getByText(/^Os números voltaram para a marca /)).toBeVisible()
+  await expect(page.getByTestId("prancheta-da-analise")).toBeVisible()
+  await page.getByRole("button", { name: /^1 · / }).click()
+  await expect(page.getByTestId("resultado-da-marca")).not.toHaveText("F_lig ≤ 25,2 kN")
+  await expect(page.getByTestId("resultado-da-marca")).toContainText("F_lig ≤")
 })

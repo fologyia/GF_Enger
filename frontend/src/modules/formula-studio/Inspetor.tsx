@@ -3,12 +3,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Crosshair } from "lucide-react"
 
 import { Botao, cx, Linha, Secao, Vazio } from "@/components/ui"
-import { criarDocumento, obterDocumento, salvarSecaoNoCatalogo } from "@/services/api"
+import { avaliarDesenho, criarDocumento, gravarDocumento, obterDocumento, salvarSecaoNoCatalogo } from "@/services/api"
 import { chaveDoCatalogo, useCatalogo, useProjeto } from "@/services/consultas"
 import { useFormulas } from "@/stores/formulas"
 import { useMensagens } from "@/stores/mensagens"
 import { useEstacao } from "@/stores/workspace"
-import type { Acao, EstadoDaMontagem, Resultado } from "@/types/montador"
+import type { Acao, EstadoDaMontagem, OrigemNaAnalise, Resultado } from "@/types/montador"
 
 import { CampoDeValor } from "./CampoDeValor"
 import { EditorDeFormula } from "./EditorDeFormula"
@@ -16,6 +16,7 @@ import { InspetorDeConjunto } from "./InspetorDeConjunto"
 import { useDocumentoAtivo, usePorChave } from "./contexto"
 import { nomeDoNo, noPeloCaminho, subfluxo } from "./lib/grafo"
 import { situacaoDaReferencia } from "./lib/referencias"
+import { type MarcaComValores, marcaComOsNumeros } from "./lib/volta"
 import { descreverPorta, portasDoNo } from "./lib/portas"
 
 const CLASSE_DA_RESPOSTA: Record<string, string> = {
@@ -57,6 +58,7 @@ export function InspetorDoMontador() {
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
+      {doc.origem && <VoltaParaODesenho origem={doc.origem} estado={estado} />}
       <CaixaDaResposta resultado={resultado} />
       {resultado.resposta?.manda && (
         <div className="px-3 pt-2">
@@ -197,6 +199,51 @@ function ValoresDaMontagem({
           </div>
         )
       })}
+    </div>
+  )
+}
+
+/** A montagem veio de uma marca da Análise sobre desenho: leva os números de volta para ela. */
+function VoltaParaODesenho({ origem, estado }: { origem: OrigemNaAnalise; estado: EstadoDaMontagem }) {
+  const consultas = useQueryClient()
+  const avisar = useMensagens((s) => s.avisar)
+  const { abas, abrirAba } = useEstacao()
+  const voltar = useMutation({
+    mutationFn: async () => {
+      const aberta = consultas.getQueryData<{ alterado: boolean }>(["rascunho-da-analise", origem.analise])
+      if (aberta?.alterado) throw new Error("A análise tem alterações não salvas: salve-a antes de trazer os números.")
+      const fonte = await obterDocumento(origem.analise)
+      const conteudo = fonte.conteudo as { estado?: { marcas?: { id: string }[]; fundo?: { tipo?: string } | null } }
+      const marcas = conteudo.estado?.marcas ?? []
+      if (!marcas.some((m) => m.id === origem.marca)) throw new Error(`A marca ${origem.nome} não está mais na análise.`)
+      // A marca gravada só tem o que foi mudado; a completa (com os valores padrão) vem da conta.
+      const fundo = conteudo.estado?.fundo
+      const calculadas = await avaliarDesenho({
+        marcas: marcas as Parameters<typeof avaliarDesenho>[0]["marcas"],
+        fundo: fundo?.tipo === "esboco" ? { ...fundo, curvas: [] } as unknown as Parameters<typeof avaliarDesenho>[0]["fundo"] : null,
+      })
+      const completa = calculadas.find((a) => a.marca.id === origem.marca)!.marca as MarcaComValores & { id: string }
+      const novas = marcas.map((m) => m.id === origem.marca ? marcaComOsNumeros(completa, {
+        valores: Object.fromEntries(Object.entries(estado.valores).filter((par): par is [string, number] => par[1] != null)), alvo: estado.alvo ?? null, adotado: estado.adotado ?? null,
+      }) : m)
+      await gravarDocumento(origem.analise, fonte.versao, { ...conteudo, estado: { ...conteudo.estado, marcas: novas } })
+      await consultas.resetQueries({ queryKey: ["rascunho-da-analise", origem.analise] })
+      void consultas.invalidateQueries({ queryKey: ["projeto"] })
+    },
+    onSuccess: () => {
+      avisar("ok", `Os números voltaram para a marca ${origem.nome}.`)
+      const aba = abas.find((a) => a.documentoId === origem.analise)
+      if (aba) abrirAba(aba)
+    },
+    onError: (erro) => avisar("erro", erro.message),
+  })
+  return (
+    <div className="mx-3 mt-3 rounded-md border border-accent/40 bg-accent-soft p-2 text-[12px]" data-testid="origem-na-analise">
+      <p>Esta montagem veio da marca <b>{origem.nome}</b> da Análise sobre desenho.</p>
+      <Botao className="mt-1.5" disabled={voltar.isPending} onClick={() => voltar.mutate()} data-testid="voltar-ao-desenho"
+        title="Grava na marca os valores, a letra pedida e o valor adotado desta montagem.">
+        Levar os números de volta ao desenho
+      </Botao>
     </div>
   )
 }
