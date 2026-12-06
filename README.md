@@ -17,9 +17,10 @@ navegador, em http://127.0.0.1:8765. Para encerrar, feche a janela preta.
 - **Primeira vez:** ele instala o `uv` (o Python do programa), se faltar, e monta a tela. Isso
   leva alguns minutos. A montagem precisa do Node.js LTS (https://nodejs.org).
 - **Depois de um `git pull`:** ele monta a tela de novo, sozinho.
-- **Atalho:** clique com o botão direito no `.bat` → *Enviar para* → *Área de trabalho (criar
-  atalho)*.
-- **Onde ficam os projetos:** `%LOCALAPPDATA%\GBEngerStudio`.
+- **Atalho:** na primeira vez, ele cria o atalho "GBEnger Studio" na área de trabalho. Depois,
+  abra o programa por ele.
+- **Onde ficam os projetos:** `%LOCALAPPDATA%\GBEngerStudio`. Até a versão 1.0, quando a
+  estrutura do banco muda, o programa começa vazio e o banco antigo fica em `descartados\`.
 
 ## Rodar
 

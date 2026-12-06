@@ -7,6 +7,9 @@ title GBEnger Studio
 cd /d "%~dp0"
 set "ENDERECO=http://127.0.0.1:8765"
 
+rem Atalho na area de trabalho (inclusive a do OneDrive), criado uma vez.
+powershell -NoProfile -Command "$d = [Environment]::GetFolderPath('Desktop'); $l = Join-Path $d 'GBEnger Studio.lnk'; if (-not (Test-Path $l)) { $s = (New-Object -ComObject WScript.Shell).CreateShortcut($l); $s.TargetPath = '%~f0'; $s.WorkingDirectory = '%~dp0'; $s.IconLocation = '%SystemRoot%\System32\shell32.dll,12'; $s.Description = 'Abrir o GBEnger Studio'; $s.Save(); Write-Host 'Atalho criado na area de trabalho.' }"
+
 rem Ja esta aberto? So abre o navegador.
 powershell -NoProfile -Command "try { Invoke-WebRequest -UseBasicParsing %ENDERECO%/api/v1/system/engine -TimeoutSec 2 | Out-Null; exit 0 } catch { exit 1 }"
 if %errorlevel%==0 (

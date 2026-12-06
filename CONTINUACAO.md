@@ -35,6 +35,13 @@ Regras que não se negociam:
 7. **Paridade e verificação independente são duas evidências.** Compare com o original para
    preservar comportamento. Valide os métodos por casos analíticos ou referências independentes,
    com tolerâncias justificadas. Registre divergências sem alterar critérios silenciosamente.
+8. **Até a versão estável 1.0, nada de dado é perpétuo** (decisão do usuário, 06/12/2026). Não
+   escreva migração de banco nem conversor de formato antigo de documento: mude a estrutura
+   quando precisar. Ao abrir, o banco SQLite local com estrutura diferente vai para
+   `%LOCALAPPDATA%\GBEngerStudio\descartados\` e começa um banco novo
+   (`app/repositories/banco.py`). A compatibilidade só passa a valer quando o usuário disser
+   que a 1.0 pode ser lançada. A leitura do `montagem/v1` do programa original **continua**
+   valendo: ela é paridade com o original, não dado do Studio.
 
 ## 2. Estado atual (o que está pronto e testado)
 
