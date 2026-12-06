@@ -24,7 +24,7 @@ const GRUPOS: { titulo: string; itens: { f: Ferramenta; rotulo: string; tecla: s
   ] },
 ]
 
-export function Paleta({ ferramenta, definir }: { ferramenta: Ferramenta; definir: (f: Ferramenta) => void }) {
+export function Paleta({ ferramenta, definir, compacta }: { ferramenta: Ferramenta; definir: (f: Ferramenta) => void; compacta?: boolean }) {
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement)?.closest("input,select,textarea")) return
@@ -38,14 +38,13 @@ export function Paleta({ ferramenta, definir }: { ferramenta: Ferramenta; defini
     <nav aria-label="Ferramentas do conjunto" className="min-h-0 overflow-y-auto border-r border-line bg-panel p-1.5 text-[12px]">
       {GRUPOS.map((g) => (
         <div key={g.titulo} className="mb-2">
-          <div className="px-1 pb-0.5 text-[10.5px] tracking-wide text-muted uppercase">{g.titulo}</div>
+          {compacta ? <div className="mx-1 mb-1 border-t border-line" /> : <div className="px-1 pb-0.5 text-[10.5px] tracking-wide text-muted uppercase">{g.titulo}</div>}
           {g.itens.map((i) => (
-            <button key={i.f} type="button" title={i.dica} onClick={() => definir(i.f)} data-testid={`ferramenta-${i.f}`}
+            <button key={i.f} type="button" title={compacta ? `${i.rotulo} (${i.tecla}): ${i.dica}` : i.dica} aria-label={i.rotulo} onClick={() => definir(i.f)} data-testid={`ferramenta-${i.f}`}
               aria-pressed={ferramenta === i.f}
-              className={cx("flex h-7 w-full items-center justify-between rounded px-2 text-left",
+              className={cx("flex h-7 w-full items-center rounded text-left", compacta ? "justify-center px-0" : "justify-between px-2",
                 ferramenta === i.f ? "bg-accent-soft font-semibold text-accent" : "hover:bg-surface")}>
-              {i.rotulo}
-              <kbd className="text-[10px] text-muted">{i.tecla}</kbd>
+              {compacta ? <span className="font-mono text-[12px]">{i.tecla}</span> : <>{i.rotulo}<kbd className="text-[10px] text-muted">{i.tecla}</kbd></>}
             </button>
           ))}
         </div>

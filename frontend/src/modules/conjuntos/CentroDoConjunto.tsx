@@ -7,8 +7,8 @@
  * escolhida) e **Avançado** (as tabelas do Adendo A, com λ e casos combinados).
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { FilePlus, Plus, Save, Trash2, Undo2, Upload } from "lucide-react"
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { FilePlus, PanelRightClose, PanelRightOpen, Plus, Save, Trash2, Undo2, Upload } from "lucide-react"
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 
 import { Botao, BotaoIcone, cx, Secao, Vazio } from "@/components/ui"
 import {
@@ -80,6 +80,21 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
   const [deformada, definirDeformada] = useState(false)
   const [caso, definirCaso] = useState("C1")
   const historico = useRef<Portico[]>([])
+  // Janela estreita: paleta só com as letras e o painel da direita por cima do desenho, recolhível.
+  const [estreito, definirEstreito] = useState(false)
+  const [painelAberto, definirPainelAberto] = useState(false)
+  // Ref de callback: a raiz só existe depois que o documento abre.
+  const raiz = useCallback((el: HTMLDivElement | null) => {
+    if (!el) return
+    const ro = new ResizeObserver(([e]) => e && definirEstreito(e.contentRect.width < 1000))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  // Abre sozinho só num clique para olhar (Forças ou Selecionar): desenhando, não cobre a prancheta.
+  function escolher(id: string | null) {
+    selecionar(id)
+    if (id && (modo === "Forças" || ferramenta === "selecionar")) definirPainelAberto(true)
+  }
 
   const rascunho = useQuery({
     queryKey: chave, staleTime: Infinity, gcTime: Infinity,
@@ -164,8 +179,8 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
   const graves = (res?.pendencias ?? []).filter((p) => p.grave)
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="flex h-9 shrink-0 items-center gap-1 border-b border-line bg-panel px-2">
+    <div ref={raiz} className="flex h-full min-h-0 flex-col">
+      <div className="flex h-9 shrink-0 items-center gap-1 overflow-x-auto border-b border-line bg-panel px-2">
         <div role="tablist" aria-label="Modos do conjunto" className="flex items-center gap-0.5">
           {MODOS_DO_CONJUNTO.map((m: ModoDoConjunto) => (
             <button key={m} type="button" role="tab" aria-selected={modo === m} onClick={() => trocarModo(documento, m)}
@@ -192,6 +207,12 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
           </div>
         )}
         <div className="ml-auto flex items-center gap-1">
+          {modo !== "Avançado" && estreito && (
+            <Botao onClick={() => definirPainelAberto((a) => !a)} aria-pressed={painelAberto} data-testid="alternar-painel"
+              title="Mostrar ou esconder o painel de detalhes">
+              {painelAberto ? <PanelRightClose size={14} /> : <PanelRightOpen size={14} />} Painel
+            </Botao>
+          )}
           {modo !== "Avançado" && (
             <Botao disabled={!historico.current.length} onClick={desfazer} title="Desfazer (Ctrl+Z)"><Undo2 size={14} /></Botao>
           )}
@@ -204,18 +225,27 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
       {modo === "Avançado" ? (
         <ModoAvancado conjunto={rascunho.data.conjunto} aoMudar={mudarConjunto} />
       ) : (
-        <div className={cx("grid min-h-0 flex-1", emForcas ? "grid-cols-[minmax(0,1fr)_340px]" : "grid-cols-[150px_minmax(0,1fr)_300px]")}>
-          {!emForcas && <Paleta ferramenta={ferramenta} definir={definirFerramenta} />}
+        <div className={cx("relative grid min-h-0 flex-1",
+          estreito ? (emForcas ? "grid-cols-[minmax(0,1fr)]" : "grid-cols-[44px_minmax(0,1fr)]")
+            : emForcas ? "grid-cols-[minmax(0,1fr)_340px]" : "grid-cols-[150px_minmax(0,1fr)_300px]")}>
+          {!emForcas && <Paleta ferramenta={ferramenta} definir={definirFerramenta} compacta={estreito} />}
           <div className="flex min-h-0 min-w-0 flex-col gap-1 p-2">
             {!emForcas && <GuiaDoQueFalta pendencias={res?.pendencias ?? []} avisos={res?.avisos ?? []} selecionar={selecionar} />}
             <div className="min-h-0 flex-1">
               <Prancheta portico={portico} aoMudar={mudarPortico} ferramenta={emForcas ? "selecionar" : ferramenta}
-                definirFerramenta={definirFerramenta} selecao={selecao} selecionar={selecionar}
+                definirFerramenta={definirFerramenta} selecao={selecao} selecionar={escolher}
                 caso={emForcas ? casoMostrado : undefined} travado={emForcas} diagrama={emForcas ? diagrama : null} deformada={emForcas && deformada}
                 modoLivre={res?.estado === "mecanismo" ? (res.modo_livre ?? null) : null} />
             </div>
           </div>
-          <aside className="min-h-0 overflow-y-auto border-l border-line bg-panel" aria-label="Detalhes">
+          <aside aria-label="Detalhes" data-testid="painel-do-conjunto"
+            className={cx("min-h-0 overflow-y-auto border-l border-line bg-panel",
+              estreito && "absolute top-0 right-0 bottom-0 z-10 w-[min(320px,85%)] shadow-xl",
+              estreito && !painelAberto && "hidden")}>
+            {estreito && (
+              <button type="button" className="float-right m-1 rounded px-1.5 text-[12px] text-muted hover:bg-surface"
+                onClick={() => definirPainelAberto(false)} aria-label="Fechar painel">✕</button>
+            )}
             {emForcas ? (
               !casoMostrado ? (
                 <Secao titulo="Sem resultado">
@@ -232,7 +262,7 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
                   <ResultadosDoNo portico={portico} caso={casoMostrado} no={noSel} documento={documento} />
                 </>
               ) : (
-                <ResumoDasForcas portico={portico} caso={casoMostrado} selecionar={selecionar} />
+                <ResumoDasForcas portico={portico} caso={casoMostrado} selecionar={escolher} />
               )
             ) : (
               <InspetorDoConjunto portico={portico} selecao={selecao} aoMudar={mudarPortico} selecionar={selecionar}
