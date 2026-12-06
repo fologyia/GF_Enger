@@ -33,7 +33,7 @@ test("aplica um modelo, muda uma medida, salva e reabre a seção do projeto", a
   await expect(teste).toContainText("Ponha uma letra numa cota")
 
   await page.getByTestId("salvar-secao").click()
-  await expect(page.getByText("Seção salva no projeto.")).toBeVisible()
+  await expect(page.getByText("Seção salva no projeto.").first()).toBeVisible()
   await page.reload()
   await page.getByRole("tab", { name: "Geometria" }).click()
   await expect(page.getByTestId("cartoes-da-secao")).toContainText("70,28")

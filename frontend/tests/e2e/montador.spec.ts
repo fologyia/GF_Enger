@@ -512,7 +512,7 @@ test("vínculo com a seção: avisa quando a seção muda e atualiza a conta", a
   await page.getByTestId("modelo-de-secao").selectOption("u")
   await page.getByTestId("aplicar-modelo").click()
   await page.getByTestId("salvar-secao").click()
-  await expect(page.getByText("Seção salva no projeto.")).toBeVisible()
+  await expect(page.getByText("Seção salva no projeto.").first()).toBeVisible()
   await page.getByRole("tab", { name: /^Montagem/ }).click()
   await titulo.click()
   await expect(page.getByTestId("vinculo-n1")).toContainText(`A seção ${nome} mudou depois de escolhida`)
@@ -549,7 +549,7 @@ test("cota com nome da seção vira variável no Montador, vinculada ao document
   await expect(page.getByTestId("cartoes-da-secao")).toContainText("Área")
   await page.getByTestId("nome-no-catalogo").fill(nome)
   await page.getByTestId("salvar-no-catalogo").click()
-  await expect(page.getByText("Seção salva no projeto.")).toBeVisible()
+  await expect(page.getByText("Seção salva no projeto.").first()).toBeVisible()
 
   await page.getByRole("tab", { name: /^Montagem/ }).click()
   await page.getByRole("button", { name: "Limpar a prancheta" }).click()
