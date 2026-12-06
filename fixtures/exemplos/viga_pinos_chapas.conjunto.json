@@ -1,0 +1,422 @@
+{
+  "formato": "gbenger-studio/conjunto/v1",
+  "id": "viga-pinos-chapas",
+  "nome": "Viga biapoiada com pinos e chapas",
+  "revisao": 1,
+  "instancias": [
+    {
+      "id": "viga",
+      "nome": "Viga",
+      "portas": [
+        {
+          "id": "A",
+          "ponto": {
+            "coordenadas": [
+              0.0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "B",
+          "ponto": {
+            "coordenadas": [
+              2000.0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "esquema": [
+        0,
+        0
+      ],
+      "regioes": [
+        {
+          "id": "r1",
+          "posicao": {
+            "coordenadas": [
+              1000,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "modelos": [
+        {
+          "id": "m1",
+          "regiao": "r1",
+          "subfluxo": {
+            "nome": "Viga biapoiada",
+            "versao": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "pinoA",
+      "nome": "Pino A",
+      "portas": [
+        {
+          "id": "p",
+          "ponto": {
+            "coordenadas": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "esquema": [
+        0,
+        -120
+      ],
+      "regioes": [
+        {
+          "id": "r1",
+          "posicao": {
+            "coordenadas": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "modelos": [
+        {
+          "id": "m1",
+          "regiao": "r1",
+          "subfluxo": {
+            "nome": "Pino",
+            "versao": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "chapaA",
+      "nome": "Chapa A",
+      "portas": [
+        {
+          "id": "p",
+          "ponto": {
+            "coordenadas": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "esquema": [
+        0,
+        -240
+      ],
+      "regioes": [
+        {
+          "id": "r1",
+          "posicao": {
+            "coordenadas": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "modelos": [
+        {
+          "id": "m1",
+          "regiao": "r1",
+          "subfluxo": {
+            "nome": "Chapa com furo",
+            "versao": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "pinoB",
+      "nome": "Pino B",
+      "portas": [
+        {
+          "id": "p",
+          "ponto": {
+            "coordenadas": [
+              2000,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "esquema": [
+        2000,
+        -120
+      ],
+      "regioes": [
+        {
+          "id": "r1",
+          "posicao": {
+            "coordenadas": [
+              2000,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "modelos": [
+        {
+          "id": "m1",
+          "regiao": "r1",
+          "subfluxo": {
+            "nome": "Pino",
+            "versao": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "chapaB",
+      "nome": "Chapa B",
+      "portas": [
+        {
+          "id": "p",
+          "ponto": {
+            "coordenadas": [
+              2000,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "esquema": [
+        2000,
+        -240
+      ],
+      "regioes": [
+        {
+          "id": "r1",
+          "posicao": {
+            "coordenadas": [
+              2000,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "modelos": [
+        {
+          "id": "m1",
+          "regiao": "r1",
+          "subfluxo": {
+            "nome": "Chapa com furo",
+            "versao": 1
+          }
+        }
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "i1",
+      "tipo": "articulacao",
+      "a": {
+        "instancia": "viga",
+        "porta": "A"
+      },
+      "b": {
+        "instancia": "pinoA",
+        "porta": "p"
+      }
+    },
+    {
+      "id": "i2",
+      "tipo": "rigida",
+      "a": {
+        "instancia": "pinoA",
+        "porta": "p"
+      },
+      "b": {
+        "instancia": "chapaA",
+        "porta": "p"
+      }
+    },
+    {
+      "id": "i3",
+      "tipo": "articulacao",
+      "a": {
+        "instancia": "viga",
+        "porta": "B"
+      },
+      "b": {
+        "instancia": "pinoB",
+        "porta": "p"
+      }
+    },
+    {
+      "id": "i4",
+      "tipo": "rigida",
+      "a": {
+        "instancia": "pinoB",
+        "porta": "p"
+      },
+      "b": {
+        "instancia": "chapaB",
+        "porta": "p"
+      }
+    },
+    {
+      "id": "i5",
+      "tipo": "engaste",
+      "a": {
+        "instancia": "chapaA",
+        "porta": "p"
+      }
+    },
+    {
+      "id": "i6",
+      "tipo": "engaste",
+      "a": {
+        "instancia": "chapaB",
+        "porta": "p"
+      },
+      "transferidos": [
+        "uy",
+        "rz"
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "id": "lambda",
+      "dimensao": "puro",
+      "incognita": true
+    }
+  ],
+  "fontes": [
+    {
+      "id": "F",
+      "tipo": "forca",
+      "instancia": "viga",
+      "ponto": {
+        "coordenadas": [
+          500,
+          0,
+          0
+        ]
+      },
+      "vetor": {
+        "componentes": [
+          0,
+          -40,
+          0
+        ],
+        "unidade": "kN",
+        "dimensao": "forca"
+      },
+      "variavel": "lambda"
+    },
+    {
+      "id": "Q",
+      "tipo": "forca",
+      "instancia": "viga",
+      "ponto": {
+        "coordenadas": [
+          1500,
+          0,
+          0
+        ]
+      },
+      "vetor": {
+        "componentes": [
+          0,
+          -20,
+          0
+        ],
+        "unidade": "kN",
+        "dimensao": "forca"
+      },
+      "variavel": "lambda"
+    }
+  ],
+  "casos": [
+    {
+      "id": "c1",
+      "nome": "Trajetória comum",
+      "parcelas": [
+        {
+          "fonte": "F"
+        },
+        {
+          "fonte": "Q"
+        }
+      ]
+    }
+  ],
+  "criterios": [
+    {
+      "id": "k1",
+      "instancia": "viga",
+      "modelo": "m1",
+      "condicao": "Momento na viga",
+      "limite": {
+        "valor": 28,
+        "unidade": "kN·m",
+        "dimensao": "momento"
+      }
+    },
+    {
+      "id": "k2",
+      "instancia": "pinoA",
+      "modelo": "m1",
+      "condicao": "Cisalhamento do pino A",
+      "limite": {
+        "valor": 70,
+        "unidade": "kN",
+        "dimensao": "forca"
+      }
+    },
+    {
+      "id": "k3",
+      "instancia": "chapaA",
+      "modelo": "m1",
+      "condicao": "Esmagamento da chapa A",
+      "limite": {
+        "valor": 49,
+        "unidade": "kN",
+        "dimensao": "forca"
+      }
+    },
+    {
+      "id": "k4",
+      "instancia": "pinoB",
+      "modelo": "m1",
+      "condicao": "Cisalhamento do pino B",
+      "limite": {
+        "valor": 45,
+        "unidade": "kN",
+        "dimensao": "forca"
+      }
+    },
+    {
+      "id": "k5",
+      "instancia": "chapaB",
+      "modelo": "m1",
+      "condicao": "Esmagamento da chapa B",
+      "limite": {
+        "valor": 60,
+        "unidade": "kN",
+        "dimensao": "forca"
+      }
+    }
+  ]
+}

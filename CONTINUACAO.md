@@ -591,7 +591,7 @@ Uma geometria importada fornece representação. Materiais, contatos, cargas e l
 exigem dados e idealizações explícitos. Publique ferramentas com funcionamento comprovado e
 mantenha a versão Streamlit disponível durante a migração.
 
-### 10.5.1. Onde a P0 está (06/12/2026)
+### 10.5.1. Onde o Adendo A está (06/12/2026)
 
 - Contratos: `backend/app/schemas/conjuntos.py` (`Conjunto`, `Instancia`, `Regiao`, `PortaFisica`,
   `Interface`, `Fonte`, `CasoDeCarga`, `ModeloDeAnalise`, `Criterio`, `Parametro`, `Referencia`,
@@ -604,7 +604,30 @@ mantenha a versão Streamlit disponível durante a migração.
   dos subfluxos vêm da biblioteca de conjuntos do Montador (versão mais nova só avisa).
 - Testes: `backend/tests_studio/test_conjuntos_p0.py`, com a viga biapoiada de referência (reações
   35λ e 25λ kN pela resultante) e invariância sob rotação e translação.
-- Próximo: P2 (instâncias e esquema 2D na tela, equilíbrio determinado, cinco componentes).
+- P2 (CA-002, parcial):
+  - equilíbrio no plano (ux, uy, rz) em `app/modules/conjuntos/equilibrio.py`;
+    `POST /api/v1/assemblies/solve` e `GET /api/v1/assemblies/examples`
+    (`fixtures/exemplos/*.conjunto.json`);
+  - uma incógnita por grau transferido em cada interface, no referencial dela (esforço do lado
+    b sobre o lado a); três equações por corpo; `lstsq` com posto: posto < incógnitas é
+    hiperestático, resíduo é mecanismo ou falta de apoio; os dois saem `indeterminado` com o
+    motivo;
+  - cada fonte é resolvida com fator 1 e os casos somam (linear): a parte ligada a um parâmetro
+    (λ) sai como coeficiente, e o valor só aparece quando o parâmetro tem número;
+  - subfluxo que falta na biblioteca vira aviso, não bloqueia: o equilíbrio não usa os modelos,
+    só os critérios da P3 usam;
+  - documento `assembly` no projeto (`{formato: "gbenger-studio/conjunto/v1", conjunto}`);
+    o memorial lista o tipo, ainda sem arquivo próprio;
+  - frontend `frontend/src/modules/conjuntos/`: modos Modelo e Resultados, árvore, esquema SVG
+    (arrastar só muda `esquema`, que não entra na assinatura, e não pede `/solve`), tabelas
+    Componentes, Interfaces, Fontes e casos e Parâmetros, conferência ao lado e o botão
+    "Carregar exemplo";
+  - testes: `backend/tests_studio/test_conjuntos_p2.py`, `frontend/tests/unit/conjunto.test.ts`
+    e `frontend/tests/e2e/conjuntos.spec.ts` (35λ e 25λ kN; F = 80 dá 65λ kN; salvar e
+    reabrir; mover sem conta).
+- Próximo: P3, os critérios ao longo da trajetória (λ máximo e quem governa: λ = 1,40, chapa A
+  governante, na tabela 10.6). Isso precisa dos subfluxos da viga, do pino e da chapa na
+  biblioteca do Montador.
 
 ### 10.6. Referências de cálculo e aceitação do Adendo
 

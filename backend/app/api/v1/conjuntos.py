@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import json
 from collections import defaultdict
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from app.modules.conjuntos import equilibrio, validacao
 from app.modules.conjuntos import unidades as un
-from app.modules.conjuntos import validacao
 from app.repositories import banco
 from app.repositories import conjuntos as biblioteca
 from app.schemas import conjuntos as c
@@ -18,9 +20,10 @@ router = APIRouter(prefix="/assemblies", tags=["conjuntos"])
 Banco = Annotated[Session, Depends(banco.sessao)]
 
 
-@router.post("/validate", response_model=c.ConferenciaDoConjunto)
-def conferir(conjunto: c.Conjunto, sessao: Banco) -> c.ConferenciaDoConjunto:
-    """Identidades, referenciais, interfaces e graus, leis, dimensões, casos e subfluxos versionados."""
+EXEMPLOS = Path(__file__).resolve().parents[4] / "fixtures" / "exemplos"
+
+
+def _biblioteca(conjunto: c.Conjunto, sessao: Session) -> dict[tuple[str, str], list[int]]:
     versoes: dict[tuple[str, str], list[int]] = defaultdict(list)
     dominios = {
         m.subfluxo.dominio for i in conjunto.instancias for m in i.modelos
@@ -28,7 +31,28 @@ def conferir(conjunto: c.Conjunto, sessao: Banco) -> c.ConferenciaDoConjunto:
     for dominio in dominios:
         for registro in biblioteca.listar(sessao, dominio):
             versoes[(dominio, registro.nome)].append(registro.versao)
-    return validacao.conferir(conjunto, versoes)
+    return versoes
+
+
+@router.post("/validate", response_model=c.ConferenciaDoConjunto)
+def conferir(conjunto: c.Conjunto, sessao: Banco) -> c.ConferenciaDoConjunto:
+    """Identidades, referenciais, interfaces e graus, leis, dimensões, casos e subfluxos versionados."""
+    return validacao.conferir(conjunto, _biblioteca(conjunto, sessao))
+
+
+@router.post("/solve", response_model=c.ResultadoDoConjunto)
+def resolver(pedido: c.PedidoDeSolucao, sessao: Banco) -> c.ResultadoDoConjunto:
+    """Equilíbrio determinado no plano (P2): reações por interface e caso, resíduos e caminho de carga."""
+    return equilibrio.resolver(pedido, _biblioteca(pedido.conjunto, sessao))
+
+
+@router.get("/examples", response_model=list[c.Conjunto])
+def exemplos() -> list[c.Conjunto]:
+    """Os conjuntos de referência do Adendo A (viga biapoiada com pinos e chapas)."""
+    return [
+        c.Conjunto.model_validate(json.loads(arquivo.read_text(encoding="utf-8")))
+        for arquivo in sorted(EXEMPLOS.glob("*.conjunto.json"))
+    ]
 
 
 @router.get("/units", response_model=dict[str, list[str]])

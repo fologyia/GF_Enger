@@ -2138,6 +2138,74 @@
         }
       }
     },
+    "/api/v1/assemblies/solve": {
+      "post": {
+        "tags": [
+          "conjuntos"
+        ],
+        "summary": "Resolver",
+        "description": "Equilíbrio determinado no plano (P2): reações por interface e caso, resíduos e caminho de carga.",
+        "operationId": "resolver_api_v1_assemblies_solve_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeSolucao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoDoConjunto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assemblies/examples": {
+      "get": {
+        "tags": [
+          "conjuntos"
+        ],
+        "summary": "Exemplos",
+        "description": "Os conjuntos de referência do Adendo A (viga biapoiada com pinos e chapas).",
+        "operationId": "exemplos_api_v1_assemblies_examples_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Conjunto"
+                  },
+                  "type": "array",
+                  "title": "Response Exemplos Api V1 Assemblies Examples Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/assemblies/units": {
       "get": {
         "tags": [
@@ -2540,7 +2608,7 @@
         "type": "object",
         "title": "AlteracaoDeCasos"
       },
-      "ArcoDeFundo-Input": {
+      "ArcoDeFundo": {
         "properties": {
           "tipo": {
             "type": "string",
@@ -2555,32 +2623,6 @@
           },
           "b": {
             "$ref": "#/components/schemas/app__schemas__analise_desenho__Ponto"
-          }
-        },
-        "type": "object",
-        "required": [
-          "tipo",
-          "c",
-          "a",
-          "b"
-        ],
-        "title": "ArcoDeFundo"
-      },
-      "ArcoDeFundo-Output": {
-        "properties": {
-          "tipo": {
-            "type": "string",
-            "const": "arco",
-            "title": "Tipo"
-          },
-          "c": {
-            "$ref": "#/components/schemas/Ponto-Output"
-          },
-          "a": {
-            "$ref": "#/components/schemas/Ponto-Output"
-          },
-          "b": {
-            "$ref": "#/components/schemas/Ponto-Output"
           }
         },
         "type": "object",
@@ -2990,7 +3032,7 @@
         ],
         "title": "CasoDeCarga"
       },
-      "CirculoDeFundo-Input": {
+      "CirculoDeFundo": {
         "properties": {
           "tipo": {
             "type": "string",
@@ -2999,29 +3041,6 @@
           },
           "c": {
             "$ref": "#/components/schemas/app__schemas__analise_desenho__Ponto"
-          },
-          "r": {
-            "type": "number",
-            "title": "R"
-          }
-        },
-        "type": "object",
-        "required": [
-          "tipo",
-          "c",
-          "r"
-        ],
-        "title": "CirculoDeFundo"
-      },
-      "CirculoDeFundo-Output": {
-        "properties": {
-          "tipo": {
-            "type": "string",
-            "const": "circulo",
-            "title": "Tipo"
-          },
-          "c": {
-            "$ref": "#/components/schemas/Ponto-Output"
           },
           "r": {
             "type": "number",
@@ -3051,6 +3070,58 @@
           "linhas"
         ],
         "title": "Comparacao"
+      },
+      "CondicaoAtiva": {
+        "properties": {
+          "instancia": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Instancia"
+          },
+          "regiao": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regiao"
+          },
+          "caso": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Caso"
+          },
+          "criterio": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Criterio"
+          },
+          "utilizacao": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utilizacao"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "instancia",
+          "regiao",
+          "caso",
+          "criterio",
+          "utilizacao"
+        ],
+        "title": "CondicaoAtiva"
       },
       "ConferenciaDoConjunto": {
         "properties": {
@@ -3285,7 +3356,8 @@
             "enum": [
               "formula",
               "drawing",
-              "section"
+              "section",
+              "assembly"
             ],
             "title": "Tipo"
           },
@@ -3377,7 +3449,8 @@
             "enum": [
               "formula",
               "drawing",
-              "section"
+              "section",
+              "assembly"
             ],
             "title": "Tipo"
           },
@@ -3937,7 +4010,7 @@
         ],
         "title": "FotoDeMontagem"
       },
-      "Fundo-Input": {
+      "Fundo": {
         "properties": {
           "tipo": {
             "type": "string",
@@ -3974,99 +4047,21 @@
             "items": {
               "oneOf": [
                 {
-                  "$ref": "#/components/schemas/LinhaDeFundo-Input"
+                  "$ref": "#/components/schemas/LinhaDeFundo"
                 },
                 {
-                  "$ref": "#/components/schemas/CirculoDeFundo-Input"
+                  "$ref": "#/components/schemas/CirculoDeFundo"
                 },
                 {
-                  "$ref": "#/components/schemas/ArcoDeFundo-Input"
+                  "$ref": "#/components/schemas/ArcoDeFundo"
                 }
               ],
               "discriminator": {
                 "propertyName": "tipo",
                 "mapping": {
-                  "arco": "#/components/schemas/ArcoDeFundo-Input",
-                  "circulo": "#/components/schemas/CirculoDeFundo-Input",
-                  "linha": "#/components/schemas/LinhaDeFundo-Input"
-                }
-              }
-            },
-            "type": "array",
-            "title": "Curvas"
-          },
-          "secao": {
-            "type": "string",
-            "title": "Secao",
-            "default": ""
-          },
-          "medidas": {
-            "items": {
-              "$ref": "#/components/schemas/MedidaDoFundo"
-            },
-            "type": "array",
-            "title": "Medidas"
-          }
-        },
-        "type": "object",
-        "required": [
-          "tipo",
-          "nome"
-        ],
-        "title": "Fundo"
-      },
-      "Fundo-Output": {
-        "properties": {
-          "tipo": {
-            "type": "string",
-            "enum": [
-              "imagem",
-              "dxf",
-              "esboco"
-            ],
-            "title": "Tipo"
-          },
-          "nome": {
-            "type": "string",
-            "title": "Nome"
-          },
-          "imagem": {
-            "type": "string",
-            "pattern": "^(?:|data:image/(?:png|jpeg);base64,[A-Za-z0-9+/=]+)$",
-            "title": "Imagem",
-            "default": ""
-          },
-          "largura": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Largura",
-            "default": 0
-          },
-          "altura": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Altura",
-            "default": 0
-          },
-          "curvas": {
-            "items": {
-              "oneOf": [
-                {
-                  "$ref": "#/components/schemas/LinhaDeFundo-Output"
-                },
-                {
-                  "$ref": "#/components/schemas/CirculoDeFundo-Output"
-                },
-                {
-                  "$ref": "#/components/schemas/ArcoDeFundo-Output"
-                }
-              ],
-              "discriminator": {
-                "propertyName": "tipo",
-                "mapping": {
-                  "arco": "#/components/schemas/ArcoDeFundo-Output",
-                  "circulo": "#/components/schemas/CirculoDeFundo-Output",
-                  "linha": "#/components/schemas/LinhaDeFundo-Output"
+                  "arco": "#/components/schemas/ArcoDeFundo",
+                  "circulo": "#/components/schemas/CirculoDeFundo",
+                  "linha": "#/components/schemas/LinhaDeFundo"
                 }
               }
             },
@@ -4117,7 +4112,7 @@
       "FundoImportado": {
         "properties": {
           "fundo": {
-            "$ref": "#/components/schemas/Fundo-Output"
+            "$ref": "#/components/schemas/Fundo"
           },
           "escala": {
             "anyOf": [
@@ -4583,7 +4578,7 @@
         "type": "object",
         "title": "LinhaDeCaso"
       },
-      "LinhaDeFundo-Input": {
+      "LinhaDeFundo": {
         "properties": {
           "tipo": {
             "type": "string",
@@ -4595,28 +4590,6 @@
           },
           "b": {
             "$ref": "#/components/schemas/app__schemas__analise_desenho__Ponto"
-          }
-        },
-        "type": "object",
-        "required": [
-          "tipo",
-          "a",
-          "b"
-        ],
-        "title": "LinhaDeFundo"
-      },
-      "LinhaDeFundo-Output": {
-        "properties": {
-          "tipo": {
-            "type": "string",
-            "const": "linha",
-            "title": "Tipo"
-          },
-          "a": {
-            "$ref": "#/components/schemas/Ponto-Output"
-          },
-          "b": {
-            "$ref": "#/components/schemas/Ponto-Output"
           }
         },
         "type": "object",
@@ -5175,7 +5148,7 @@
           "fundo": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Fundo-Input"
+                "$ref": "#/components/schemas/Fundo"
               },
               {
                 "type": "null"
@@ -5659,6 +5632,60 @@
         ],
         "title": "PedidoDeSecao"
       },
+      "PedidoDeSolucao": {
+        "properties": {
+          "conjunto": {
+            "$ref": "#/components/schemas/Conjunto"
+          },
+          "revisao_de_entrada": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revisao De Entrada"
+          },
+          "casos": {
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
+            },
+            "type": "array",
+            "title": "Casos",
+            "default": []
+          },
+          "trajetoria": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Trajetoria"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metodo": {
+            "type": "string",
+            "enum": [
+              "equilibrio",
+              "rigidez_linear",
+              "implicito"
+            ],
+            "title": "Metodo",
+            "default": "equilibrio"
+          },
+          "tolerancia": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Tolerancia",
+            "default": 1e-09
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "conjunto",
+          "revisao_de_entrada"
+        ],
+        "title": "PedidoDeSolucao"
+      },
       "PedidoDeTensoes": {
         "properties": {
           "esboco": {
@@ -5723,7 +5750,7 @@
           "fundo": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Fundo-Input"
+                "$ref": "#/components/schemas/Fundo"
               },
               {
                 "type": "null"
@@ -5827,14 +5854,6 @@
           "copia"
         ],
         "title": "PoliticaDeReferencia"
-      },
-      "Ponto-Output": {
-        "items": {
-          "type": "number"
-        },
-        "type": "array",
-        "maxItems": 2,
-        "minItems": 2
       },
       "PortaFisica": {
         "properties": {
@@ -6058,6 +6077,62 @@
           "alertas"
         ],
         "title": "Quadro"
+      },
+      "Reacao": {
+        "properties": {
+          "interface": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Interface"
+          },
+          "caso": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Caso"
+          },
+          "grau": {
+            "$ref": "#/components/schemas/GrauDeLiberdade"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor"
+          },
+          "fixo": {
+            "type": "number",
+            "title": "Fixo"
+          },
+          "coeficientes": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Coeficientes",
+            "default": {}
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "interface",
+          "caso",
+          "grau",
+          "valor",
+          "fixo",
+          "unidade"
+        ],
+        "title": "Reacao",
+        "description": "Um componente de reação numa interface, num caso, na base (N ou N·mm).\n\nSinal: é o esforço que o lado ``b`` (ou o solo) faz sobre o lado ``a``, nos eixos do\nreferencial da interface. ``coeficientes``: a parte que multiplica cada parâmetro variável\n(λ); o ``valor`` existe quando todos os parâmetros têm número."
       },
       "Referencia": {
         "properties": {
@@ -6486,6 +6561,111 @@
         ],
         "title": "ResultadoDeFaixas"
       },
+      "ResultadoDoConjunto": {
+        "properties": {
+          "revisao": {
+            "type": "integer",
+            "title": "Revisao"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/EstadoDoResultado"
+          },
+          "reacoes": {
+            "items": {
+              "$ref": "#/components/schemas/Reacao"
+            },
+            "type": "array",
+            "title": "Reacoes",
+            "default": []
+          },
+          "equilibrio": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Equilibrio",
+            "default": {}
+          },
+          "caminho": {
+            "additionalProperties": {
+              "items": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Caminho",
+            "default": {}
+          },
+          "por_caso": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Por Caso",
+            "default": {}
+          },
+          "condicoes_ativas": {
+            "items": {
+              "$ref": "#/components/schemas/CondicaoAtiva"
+            },
+            "type": "array",
+            "title": "Condicoes Ativas",
+            "default": []
+          },
+          "residuos": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Residuos",
+            "default": {}
+          },
+          "tolerancia": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tolerancia"
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos",
+            "default": []
+          },
+          "faltam": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Faltam",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "revisao",
+          "estado"
+        ],
+        "title": "ResultadoDoConjunto"
+      },
       "ResumoDeDocumento": {
         "properties": {
           "id": {
@@ -6501,7 +6681,8 @@
             "enum": [
               "formula",
               "drawing",
-              "section"
+              "section",
+              "assembly"
             ],
             "title": "Tipo"
           },
@@ -6877,6 +7058,31 @@
           "parafuso"
         ],
         "title": "TipoDeInterface"
+      },
+      "Trajetoria": {
+        "properties": {
+          "parametro": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Parametro"
+          },
+          "objetivo": {
+            "type": "string",
+            "enum": [
+              "maximo",
+              "minimo"
+            ],
+            "title": "Objetivo",
+            "default": "maximo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "parametro"
+        ],
+        "title": "Trajetoria",
+        "description": "A incógnita comum e como ela anda (carga máxima, dimensão comum...)."
       },
       "TrechoDeEixo": {
         "properties": {

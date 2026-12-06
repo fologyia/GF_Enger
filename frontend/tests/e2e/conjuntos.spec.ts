@@ -1,0 +1,56 @@
+import { expect, test } from "@playwright/test"
+
+/**
+ * Adendo A, P2: a viga biapoiada com pinos e chapas (fixtures/exemplos). Com F = 40λ e Q = 20λ kN
+ * a 0,5 m e 1,5 m, R_A = 35λ e R_B = 25λ kN; com F = 80λ, R_A = 0,75·80 + 0,25·20 = 65λ kN.
+ */
+test("carrega o exemplo, resolve, edita a força, salva e reabre o conjunto", async ({ page }) => {
+  await page.goto("/")
+  await page.getByTestId("nome-do-projeto").fill(`Conjunto E2E ${Date.now()}`)
+  await page.getByTestId("criar-projeto").click()
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByRole("button", { name: "Conjuntos", exact: true }).click()
+  await page.getByTestId("novo-conjunto").click()
+
+  await page.getByTestId("carregar-exemplo").click()
+  await expect(page.getByTestId("caixa-chapaB")).toBeVisible()
+  await page.getByRole("tab", { name: "Resultados" }).click()
+  await expect(page.getByTestId("estado-do-resultado")).toHaveText("Válido")
+  await expect(page.getByTestId("reacao-i1-uy")).toContainText("35λ kN")
+  await expect(page.getByTestId("reacao-i3-uy")).toContainText("25λ kN")
+  await expect(page.getByTestId("caminho-de-carga")).toContainText("viga → i1 → pinoA → i2 → chapaA → i5 → solo")
+  await expect(page.getByTestId("interface-i5")).toHaveAttribute("data-caminho", "sim")
+
+  // Mover uma caixa muda só o esquema: nenhum pedido de conta sai.
+  const pedidos: string[] = []
+  page.on("request", (r) => {
+    if (r.url().includes("/assemblies/solve")) pedidos.push(r.url())
+  })
+  const caixa = page.getByTestId("caixa-pinoA").locator("rect")
+  const viga = page.getByTestId("caixa-viga").locator("rect")
+  const antes = (await caixa.boundingBox())!
+  const distancia = antes.x - (await viga.boundingBox())!.x
+  await page.mouse.move(antes.x + 20, antes.y + 10)
+  await page.mouse.down()
+  await page.mouse.move(antes.x + 120, antes.y + 40, { steps: 5 })
+  await page.mouse.up()
+  // O esquema reenquadra depois de soltar: o que conta é a posição em relação à viga.
+  expect((await caixa.boundingBox())!.x - (await viga.boundingBox())!.x).toBeGreaterThan(distancia + 20)
+  await page.waitForTimeout(400)
+  expect(pedidos).toEqual([])
+
+  await page.getByRole("tab", { name: "Modelo" }).click()
+  await page.getByRole("tab", { name: "Fontes e casos" }).click()
+  const fy = page.getByTestId("Fontes-0-fy")
+  await fy.fill("-80")
+  await fy.press("Enter")
+  await page.getByRole("tab", { name: "Resultados" }).click()
+  await expect(page.getByTestId("reacao-i1-uy")).toContainText("65λ kN")
+
+  await page.getByTestId("salvar-conjunto").click()
+  await expect(page.getByText("Conjunto salvo no projeto.").first()).toBeVisible()
+  await page.reload()
+  await page.getByRole("tab", { name: "Resultados" }).click()
+  await expect(page.getByTestId("reacao-i1-uy")).toContainText("65λ kN")
+  await expect(page.getByTestId("reacao-i5-uy")).toContainText("65λ kN")
+})

@@ -6,7 +6,7 @@ import { BotaoIcone, cx, TituloDePainel } from "@/components/ui"
 import { useProjeto } from "@/services/consultas"
 import { useEstacao } from "@/stores/workspace"
 
-const NOME_DO_TIPO = { formula: "Montagem", drawing: "Desenho", section: "Seção" } as const
+const NOME_DO_TIPO = { formula: "Montagem", drawing: "Desenho", section: "Seção", assembly: "Conjunto" } as const
 
 export function Explorador({ aoNovaMontagem, children }: { aoNovaMontagem: () => void; children?: ReactNode }) {
   const { projetoId, abaAtiva, abrirAba, irPara } = useEstacao()

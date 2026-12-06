@@ -349,9 +349,31 @@ class CondicaoAtiva(Estrito):
     utilizacao: FiniteFloat | None
 
 
+class Reacao(Estrito):
+    """Um componente de reação numa interface, num caso, na base (N ou N·mm).
+
+    Sinal: é o esforço que o lado ``b`` (ou o solo) faz sobre o lado ``a``, nos eixos do
+    referencial da interface. ``coeficientes``: a parte que multiplica cada parâmetro variável
+    (λ); o ``valor`` existe quando todos os parâmetros têm número.
+    """
+
+    interface: Identificador
+    caso: Identificador
+    grau: GrauDeLiberdade
+    valor: FiniteFloat | None
+    fixo: FiniteFloat
+    coeficientes: dict[str, FiniteFloat] = {}
+    unidade: str
+
+
 class ResultadoDoConjunto(Estrito):
     revisao: int
     estado: EstadoDoResultado
+    reacoes: list[Reacao] = []
+    #: Resíduo do equilíbrio (ΣF e ΣM, na base) de cada instância e do conjunto, por caso.
+    equilibrio: dict[str, dict[str, FiniteFloat]] = {}
+    #: Por caso: os caminhos de carga, de cada instância carregada até o solo.
+    caminho: dict[str, list[list[str]]] = {}
     por_caso: dict[str, dict[str, FiniteFloat]] = {}
     condicoes_ativas: list[CondicaoAtiva] = []
     residuos: dict[str, FiniteFloat] = {}

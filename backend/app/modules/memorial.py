@@ -26,7 +26,10 @@ from app.modules import analise_desenho as analise
 from app.modules import secoes
 from app.schemas import analise_desenho as sa
 
-FERRAMENTAS = {"formula": "Montador de fórmulas", "drawing": "Análise sobre desenho", "section": "Desenhar seção"}
+FERRAMENTAS = {
+    "formula": "Montador de fórmulas", "drawing": "Análise sobre desenho", "section": "Desenhar seção",
+    "assembly": "Conjuntos mecânicos",
+}
 ORDEM = tuple(FERRAMENTAS)
 
 

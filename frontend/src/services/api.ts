@@ -63,7 +63,7 @@ export const criarProjeto = (nome: string, descricao = "") =>
 
 export const criarDocumento = (
   projetoId: string,
-  tipo: "formula" | "drawing" | "section",
+  tipo: "formula" | "drawing" | "section" | "assembly",
   nome: string,
   conteudo: Record<string, unknown> = {},
 ) =>
@@ -316,3 +316,24 @@ export async function baixarMemorialConsolidado(projetoId: string): Promise<Blob
   }
   return resposta.blob()
 }
+
+// ---------------------------------------------------------------- conjuntos (Adendo A)
+
+export type Conjunto = components["schemas"]["Conjunto"]
+export type ResultadoDoConjunto = components["schemas"]["ResultadoDoConjunto"]
+export type ConferenciaDoConjunto = components["schemas"]["ConferenciaDoConjunto"]
+
+export const exemplosDeConjunto = () =>
+  dados(api.GET("/api/v1/assemblies/examples"), "Não foi possível ler os exemplos.")
+
+export const unidadesDoConjunto = () =>
+  dados(api.GET("/api/v1/assemblies/units"), "Não foi possível ler as unidades.")
+
+export const conferirConjunto = (conjunto: Conjunto, signal?: AbortSignal) =>
+  dados(api.POST("/api/v1/assemblies/validate", { body: conjunto, signal }), "Não foi possível conferir o conjunto.")
+
+export const resolverConjunto = (conjunto: Conjunto, signal?: AbortSignal) =>
+  dados(
+    api.POST("/api/v1/assemblies/solve", { body: { conjunto, revisao_de_entrada: conjunto.revisao, casos: [], metodo: "equilibrio", tolerancia: 1e-9 }, signal }),
+    "Não foi possível resolver o conjunto.",
+  )

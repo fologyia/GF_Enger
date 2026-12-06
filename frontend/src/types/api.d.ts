@@ -868,6 +868,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assemblies/solve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resolver
+         * @description Equilíbrio determinado no plano (P2): reações por interface e caso, resíduos e caminho de carga.
+         */
+        post: operations["resolver_api_v1_assemblies_solve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assemblies/examples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Exemplos
+         * @description Os conjuntos de referência do Adendo A (viga biapoiada com pinos e chapas).
+         */
+        get: operations["exemplos_api_v1_assemblies_examples_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assemblies/units": {
         parameters: {
             query?: never;
@@ -998,7 +1038,7 @@ export interface components {
             lista?: components["schemas"]["LinhaDeCaso"][] | null;
         };
         /** ArcoDeFundo */
-        "ArcoDeFundo-Input": {
+        ArcoDeFundo: {
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -1007,17 +1047,6 @@ export interface components {
             c: components["schemas"]["app__schemas__analise_desenho__Ponto"];
             a: components["schemas"]["app__schemas__analise_desenho__Ponto"];
             b: components["schemas"]["app__schemas__analise_desenho__Ponto"];
-        };
-        /** ArcoDeFundo */
-        "ArcoDeFundo-Output": {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tipo: "arco";
-            c: components["schemas"]["Ponto-Output"];
-            a: components["schemas"]["Ponto-Output"];
-            b: components["schemas"]["Ponto-Output"];
         };
         /** Avaliacao */
         Avaliacao: {
@@ -1160,7 +1189,7 @@ export interface components {
             fase: string;
         };
         /** CirculoDeFundo */
-        "CirculoDeFundo-Input": {
+        CirculoDeFundo: {
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -1170,21 +1199,23 @@ export interface components {
             /** R */
             r: number;
         };
-        /** CirculoDeFundo */
-        "CirculoDeFundo-Output": {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tipo: "circulo";
-            c: components["schemas"]["Ponto-Output"];
-            /** R */
-            r: number;
-        };
         /** Comparacao */
         Comparacao: {
             /** Linhas */
             linhas: components["schemas"]["LinhaDaComparacao"][];
+        };
+        /** CondicaoAtiva */
+        CondicaoAtiva: {
+            /** Instancia */
+            instancia: string;
+            /** Regiao */
+            regiao: string | null;
+            /** Caso */
+            caso: string;
+            /** Criterio */
+            criterio: string;
+            /** Utilizacao */
+            utilizacao: number | null;
         };
         /** ConferenciaDoConjunto */
         ConferenciaDoConjunto: {
@@ -1302,7 +1333,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section";
+            tipo: "formula" | "drawing" | "section" | "assembly";
             /** Nome */
             nome: string;
             /** Versao */
@@ -1344,7 +1375,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section";
+            tipo: "formula" | "drawing" | "section" | "assembly";
             /** Nome */
             nome: string;
             /**
@@ -1592,7 +1623,7 @@ export interface components {
             } | null;
         };
         /** Fundo */
-        "Fundo-Input": {
+        Fundo: {
             /**
              * Tipo
              * @enum {string}
@@ -1616,41 +1647,7 @@ export interface components {
              */
             altura: number;
             /** Curvas */
-            curvas?: (components["schemas"]["LinhaDeFundo-Input"] | components["schemas"]["CirculoDeFundo-Input"] | components["schemas"]["ArcoDeFundo-Input"])[];
-            /**
-             * Secao
-             * @default
-             */
-            secao: string;
-            /** Medidas */
-            medidas?: components["schemas"]["MedidaDoFundo"][];
-        };
-        /** Fundo */
-        "Fundo-Output": {
-            /**
-             * Tipo
-             * @enum {string}
-             */
-            tipo: "imagem" | "dxf" | "esboco";
-            /** Nome */
-            nome: string;
-            /**
-             * Imagem
-             * @default
-             */
-            imagem: string;
-            /**
-             * Largura
-             * @default 0
-             */
-            largura: number;
-            /**
-             * Altura
-             * @default 0
-             */
-            altura: number;
-            /** Curvas */
-            curvas?: (components["schemas"]["LinhaDeFundo-Output"] | components["schemas"]["CirculoDeFundo-Output"] | components["schemas"]["ArcoDeFundo-Output"])[];
+            curvas?: (components["schemas"]["LinhaDeFundo"] | components["schemas"]["CirculoDeFundo"] | components["schemas"]["ArcoDeFundo"])[];
             /**
              * Secao
              * @default
@@ -1673,7 +1670,7 @@ export interface components {
         };
         /** FundoImportado */
         FundoImportado: {
-            fundo: components["schemas"]["Fundo-Output"];
+            fundo: components["schemas"]["Fundo"];
             /** Escala */
             escala: number | null;
             /**
@@ -1852,7 +1849,7 @@ export interface components {
             };
         };
         /** LinhaDeFundo */
-        "LinhaDeFundo-Input": {
+        LinhaDeFundo: {
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -1860,16 +1857,6 @@ export interface components {
             tipo: "linha";
             a: components["schemas"]["app__schemas__analise_desenho__Ponto"];
             b: components["schemas"]["app__schemas__analise_desenho__Ponto"];
-        };
-        /** LinhaDeFundo */
-        "LinhaDeFundo-Output": {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tipo: "linha";
-            a: components["schemas"]["Ponto-Output"];
-            b: components["schemas"]["Ponto-Output"];
         };
         /** LinhaDoCatalogo */
         LinhaDoCatalogo: {
@@ -2083,7 +2070,7 @@ export interface components {
         };
         /** PedidoDeAnalise */
         PedidoDeAnalise: {
-            fundo?: components["schemas"]["Fundo-Input"] | null;
+            fundo?: components["schemas"]["Fundo"] | null;
             /** Marcas */
             marcas?: components["schemas"]["Marca"][];
             /** Escala */
@@ -2314,6 +2301,29 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** PedidoDeSolucao */
+        PedidoDeSolucao: {
+            conjunto: components["schemas"]["Conjunto"];
+            /** Revisao De Entrada */
+            revisao_de_entrada: number;
+            /**
+             * Casos
+             * @default []
+             */
+            casos: string[];
+            trajetoria?: components["schemas"]["Trajetoria"] | null;
+            /**
+             * Metodo
+             * @default equilibrio
+             * @enum {string}
+             */
+            metodo: "equilibrio" | "rigidez_linear" | "implicito";
+            /**
+             * Tolerancia
+             * @default 1e-9
+             */
+            tolerancia: number;
+        };
         /** PedidoDeTensoes */
         PedidoDeTensoes: {
             /** Esboco */
@@ -2347,7 +2357,7 @@ export interface components {
         };
         /** PedidoParaOMontador */
         PedidoParaOMontador: {
-            fundo?: components["schemas"]["Fundo-Input"] | null;
+            fundo?: components["schemas"]["Fundo"] | null;
             /** Marcas */
             marcas?: components["schemas"]["Marca"][];
             /** Escala */
@@ -2375,7 +2385,6 @@ export interface components {
          * @enum {string}
          */
         PoliticaDeReferencia: "vinculo" | "fixado" | "copia";
-        "Ponto-Output": number[];
         /**
          * PortaFisica
          * @description Um ponto da peça por onde passam movimentos e esforços.
@@ -2470,6 +2479,34 @@ export interface components {
             cartoes: components["schemas"]["Cartao"][];
             /** Alertas */
             alertas: string[];
+        };
+        /**
+         * Reacao
+         * @description Um componente de reação numa interface, num caso, na base (N ou N·mm).
+         *
+         *     Sinal: é o esforço que o lado ``b`` (ou o solo) faz sobre o lado ``a``, nos eixos do
+         *     referencial da interface. ``coeficientes``: a parte que multiplica cada parâmetro variável
+         *     (λ); o ``valor`` existe quando todos os parâmetros têm número.
+         */
+        Reacao: {
+            /** Interface */
+            interface: string;
+            /** Caso */
+            caso: string;
+            grau: components["schemas"]["GrauDeLiberdade"];
+            /** Valor */
+            valor: number | null;
+            /** Fixo */
+            fixo: number;
+            /**
+             * Coeficientes
+             * @default {}
+             */
+            coeficientes: {
+                [key: string]: number;
+            };
+            /** Unidade */
+            unidade: string;
         };
         /**
          * Referencia
@@ -2640,6 +2677,66 @@ export interface components {
             alertas: string[];
             mapa: components["schemas"]["MapaDaBusca"] | null;
         };
+        /** ResultadoDoConjunto */
+        ResultadoDoConjunto: {
+            /** Revisao */
+            revisao: number;
+            estado: components["schemas"]["EstadoDoResultado"];
+            /**
+             * Reacoes
+             * @default []
+             */
+            reacoes: components["schemas"]["Reacao"][];
+            /**
+             * Equilibrio
+             * @default {}
+             */
+            equilibrio: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
+            /**
+             * Caminho
+             * @default {}
+             */
+            caminho: {
+                [key: string]: string[][];
+            };
+            /**
+             * Por Caso
+             * @default {}
+             */
+            por_caso: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
+            /**
+             * Condicoes Ativas
+             * @default []
+             */
+            condicoes_ativas: components["schemas"]["CondicaoAtiva"][];
+            /**
+             * Residuos
+             * @default {}
+             */
+            residuos: {
+                [key: string]: number;
+            };
+            /** Tolerancia */
+            tolerancia?: number | null;
+            /**
+             * Avisos
+             * @default []
+             */
+            avisos: string[];
+            /**
+             * Faltam
+             * @default []
+             */
+            faltam: string[];
+        };
         /** ResumoDeDocumento */
         ResumoDeDocumento: {
             /** Id */
@@ -2650,7 +2747,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section";
+            tipo: "formula" | "drawing" | "section" | "assembly";
             /** Nome */
             nome: string;
             /** Versao */
@@ -2783,6 +2880,20 @@ export interface components {
          * @enum {string}
          */
         TipoDeInterface: "rigida" | "articulacao" | "apoio_simples" | "engaste" | "rolamento" | "mola_linear" | "mola_rotacional" | "solda" | "parafuso";
+        /**
+         * Trajetoria
+         * @description A incógnita comum e como ela anda (carga máxima, dimensão comum...).
+         */
+        Trajetoria: {
+            /** Parametro */
+            parametro: string;
+            /**
+             * Objetivo
+             * @default maximo
+             * @enum {string}
+             */
+            objetivo: "maximo" | "minimo";
+        };
         /** TrechoDeEixo */
         TrechoDeEixo: {
             /** Nome */
@@ -4478,6 +4589,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resolver_api_v1_assemblies_solve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeSolucao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoDoConjunto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    exemplos_api_v1_assemblies_examples_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Conjunto"][];
                 };
             };
         };

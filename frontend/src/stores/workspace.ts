@@ -5,13 +5,15 @@
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
 
-export type Modulo = "overview" | "formula" | "drawing" | "section" | "library" | "documentation" | "settings"
+export type Modulo = "overview" | "formula" | "drawing" | "section" | "assembly" | "library" | "documentation" | "settings"
 export type Tema = "dark" | "light"
 export const MODOS_DA_FORMULA = ["Modelo", "Resultados", "Exploração", "Memorial"] as const
 export type ModoDaFormula = (typeof MODOS_DA_FORMULA)[number]
 export const MODOS_DA_SECAO = ["Geometria", "Propriedades", "Análise", "Memorial"] as const
 export type ModoDaSecao = (typeof MODOS_DA_SECAO)[number]
-type Vista = { modo?: ModoDaFormula; modoDaSecao?: ModoDaSecao; abasDoPainel?: Partial<Record<ModoDaFormula, string>> }
+export const MODOS_DO_CONJUNTO = ["Modelo", "Resultados"] as const
+export type ModoDoConjunto = (typeof MODOS_DO_CONJUNTO)[number]
+type Vista = { modo?: ModoDaFormula; modoDaSecao?: ModoDaSecao; modoDoConjunto?: ModoDoConjunto; abasDoPainel?: Partial<Record<ModoDaFormula, string>> }
 
 /** Quem pediu a seção que está sendo desenhada (``volta_da_secao`` do original). */
 export interface VoltaDaSecao {
@@ -24,7 +26,7 @@ export interface VoltaDaSecao {
 export interface Aba {
   documentoId: string
   projetoId: string
-  tipo: "formula" | "drawing" | "section"
+  tipo: "formula" | "drawing" | "section" | "assembly"
   nome: string
 }
 
@@ -41,6 +43,7 @@ interface EstadoDaEstacao {
   definirVolta: (volta: VoltaDaSecao | null) => void
   definirModo: (id: string, modo: ModoDaFormula) => void
   definirModoDaSecao: (id: string, modo: ModoDaSecao) => void
+  definirModoDoConjunto: (id: string, modo: ModoDoConjunto) => void
   definirAbaDoPainel: (id: string, modo: ModoDaFormula, aba: string) => void
   definirTema: (tema: Tema) => void
   irPara: (modulo: Modulo) => void
@@ -54,7 +57,7 @@ interface EstadoDaEstacao {
 }
 
 const moduloDaAba = (tipo: Aba["tipo"]): Modulo =>
-  tipo === "formula" ? "formula" : tipo === "drawing" ? "drawing" : "section"
+  tipo === "formula" ? "formula" : tipo === "drawing" ? "drawing" : tipo === "assembly" ? "assembly" : "section"
 
 export const useEstacao = create<EstadoDaEstacao>()(
   persist(
@@ -73,11 +76,13 @@ export const useEstacao = create<EstadoDaEstacao>()(
       definirModo: (id, modo) => set((s) => ({ vistas: { ...s.vistas, [id]: { ...s.vistas[id], modo } } })),
       definirModoDaSecao: (id, modoDaSecao) =>
         set((s) => ({ vistas: { ...s.vistas, [id]: { ...s.vistas[id], modoDaSecao } } })),
+      definirModoDoConjunto: (id, modoDoConjunto) =>
+        set((s) => ({ vistas: { ...s.vistas, [id]: { ...s.vistas[id], modoDoConjunto } } })),
       definirAbaDoPainel: (id, modo, aba) => set((s) => ({
         vistas: { ...s.vistas, [id]: { ...s.vistas[id], abasDoPainel: { ...s.vistas[id]?.abasDoPainel, [modo]: aba } } },
       })),
       irPara: (modulo) => set((s) => {
-        if (modulo !== "formula" && modulo !== "drawing" && modulo !== "section") return { modulo }
+        if (modulo !== "formula" && modulo !== "drawing" && modulo !== "section" && modulo !== "assembly") return { modulo }
         const atual = s.abas.find((a) => a.documentoId === s.abaAtiva && a.tipo === modulo && a.projetoId === s.projetoId)
         const aba = atual ?? s.abas.findLast((a) => a.tipo === modulo && a.projetoId === s.projetoId)
         return { modulo, abaAtiva: aba?.documentoId ?? null }
@@ -97,7 +102,7 @@ export const useEstacao = create<EstadoDaEstacao>()(
           const proxima = abas.at(-1)
           return {
             abas, abaAtiva: proxima?.documentoId ?? null,
-            ...(proxima && (s.modulo === "formula" || s.modulo === "drawing" || s.modulo === "section")
+            ...(proxima && (s.modulo === "formula" || s.modulo === "drawing" || s.modulo === "section" || s.modulo === "assembly")
               ? { modulo: moduloDaAba(proxima.tipo), projetoId: proxima.projetoId } : {}),
           }
         }),

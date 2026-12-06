@@ -7,6 +7,7 @@
  */
 import { useQueryClient } from "@tanstack/react-query"
 import {
+  Boxes,
   FileBox,
   PanelBottom,
   PanelLeft,
@@ -29,6 +30,7 @@ import { InspetorDoMontador } from "@/modules/formula-studio/Inspetor"
 import { PainelInferiorDoMontador } from "@/modules/formula-studio/PainelInferior"
 import { useArquivosDoMontador } from "@/modules/formula-studio/useArquivos"
 import { CentroDaBiblioteca } from "@/modules/library/Biblioteca"
+import { CentroDoConjunto } from "@/modules/conjuntos/CentroDoConjunto"
 import { CentroDaSecao } from "@/modules/secao/CentroDaSecao"
 import { CentroDaVisaoGeral, criarMontagem } from "@/modules/overview/VisaoGeral"
 import { CentroDeConfiguracoes } from "@/modules/settings/Configuracoes"
@@ -73,12 +75,18 @@ const MODULOS: DefinicaoDeModulo[] = [
     icone: <Square size={18} />,
     centro: () => <CentroDaSecao />,
   },
+  {
+    id: "assembly",
+    titulo: "Conjuntos",
+    icone: <Boxes size={18} />,
+    centro: () => <CentroDoConjunto />,
+  },
   { id: "library", titulo: "Bibliotecas", centro: () => <CentroDaBiblioteca /> },
   { id: "documentation", titulo: "Documentação", centro: () => <DocumentacaoDoProjeto /> },
   { id: "settings", titulo: "Configurações", centro: () => <CentroDeConfiguracoes /> },
 ]
 
-const ferramentas = MODULOS.filter((m) => m.id === "formula" || m.id === "drawing" || m.id === "section")
+const ferramentas = MODULOS.filter((m) => m.id === "formula" || m.id === "drawing" || m.id === "section" || m.id === "assembly")
 const areas = [["overview", "Projetos"], ["formula", "Engenharia"], ["library", "Bibliotecas"], ["documentation", "Documentação"]] as const
 
 function ModosDoDocumento() {
