@@ -26,13 +26,15 @@ interface Props {
   diagrama?: Diagrama | null
   deformada?: boolean
   modoLivre?: Record<string, number[]> | null
+  /** Só olhar (modo Forças): seleciona, mas não arrasta nem apaga. */
+  travado?: boolean
 }
 
 const PX_DE_ENCAIXE = 12
 const COR = { peca: "var(--color-text)", sel: "var(--color-accent)", carga: "#e5484d", reacao: "#30a46c", diag: "#3e63dd" }
 
 export function Prancheta(props: Props) {
-  const { portico, aoMudar, ferramenta, selecao, selecionar, caso, diagrama, deformada, modoLivre } = props
+  const { portico, aoMudar, ferramenta, selecao, selecionar, caso, diagrama, deformada, modoLivre, travado } = props
   const caixa = useRef<HTMLDivElement>(null)
   const [tam, definirTam] = useState({ w: 800, h: 500 })
   const [vista, definirVista] = useState<{ cx: number; cy: number; k: number } | null>(null)
@@ -75,7 +77,7 @@ export function Prancheta(props: Props) {
     const tecla = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.closest("input,select,textarea")) return
       if (e.key === "Escape") { definirInicio(null); props.definirFerramenta("selecionar") }
-      if ((e.key === "Delete" || e.key === "Backspace") && selecao) { aoMudar(remover(portico, selecao)); selecionar(null) }
+      if ((e.key === "Delete" || e.key === "Backspace") && selecao && !travado) { aoMudar(remover(portico, selecao)); selecionar(null) }
     }
     window.addEventListener("keydown", tecla)
     return () => window.removeEventListener("keydown", tecla)
@@ -266,6 +268,7 @@ export function Prancheta(props: Props) {
                   if (ferramenta !== "selecionar") return
                   e.stopPropagation()
                   selecionar(n.id)
+                  if (travado) return
                   arraste.current = { tipo: "no", id: n.id }
                   ;(e.currentTarget.ownerSVGElement as SVGSVGElement).setPointerCapture(e.pointerId)
                 }} />

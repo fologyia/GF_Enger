@@ -105,5 +105,5 @@ def relatorio(pedido: s.PedidoDeAnalise) -> Response:
 
 @router.post("/to-assembly", response_model=s.MarcaNoMontador)
 def para_o_montador(pedido: s.PedidoParaOMontador) -> s.MarcaNoMontador:
-    """"Abrir no Montador": a marca vira uma montagem com os mesmos números."""
+    """ "Abrir no Montador": a marca vira uma montagem com os mesmos números."""
     return _executar(analise.para_o_montador, pedido, pedido.marca)

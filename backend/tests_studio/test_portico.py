@@ -167,3 +167,24 @@ def test_pendencias_guiam_o_usuario() -> None:
         )
     )
     assert any("apoio" in x.mensagem for x in so_peca.pendencias)
+
+
+def test_leva_os_esforcos_ao_montador() -> None:
+    from app.modules.conjuntos.verificacao import opcoes
+
+    portico = p.Portico(
+        nos=_no(("A", 0, 0, "rigida"), ("B", 2000, 0, "rigida")),
+        pecas=[p.Peca(id="viga", no_i="A", no_j="B", secao=ACO)],
+        apoios=[p.Apoio(id="RA", no="A", tipo="pino"), p.Apoio(id="RB", no="B", tipo="rolete")],
+        cargas=[
+            p.Forca(id="F", peca="viga", s=500, fy=-40_000),
+            p.Forca(id="Q", peca="viga", s=1500, fy=-20_000),
+        ],
+    )
+    barra = opcoes(p.PedidoDeVerificacao(portico=portico, peca="viga"))
+    retangular = next(o for o in barra if o.modelo == "Base conhecida: achar a altura")
+    assert retangular.valores["M_x"] == pytest.approx(17.5e6)
+    assert retangular.valores["V_y"] == pytest.approx(35_000)
+    assert "S_y" in retangular.valores  # o resto vem do padrão do modelo
+    pino = opcoes(p.PedidoDeVerificacao(portico=portico, no="A"))
+    assert pino[0].valores["F_lig"] == pytest.approx(35_000)

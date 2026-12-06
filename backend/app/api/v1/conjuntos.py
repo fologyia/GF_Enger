@@ -10,7 +10,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from app.modules.conjuntos import equilibrio, portico, validacao
+from app.modules.conjuntos import equilibrio, portico, validacao, verificacao
 from app.modules.conjuntos import unidades as un
 from app.repositories import banco
 from app.repositories import conjuntos as biblioteca
@@ -51,6 +51,17 @@ def resolver(pedido: c.PedidoDeSolucao, sessao: Banco) -> c.ResultadoDoConjunto:
 def resolver_portico(pedido: pt.Portico) -> pt.ResultadoDoPortico:
     """Conjunto desenhado (v2): pórtico plano com reações, corpo livre e N, V, M e flecha por peça."""
     return portico.resolver(pedido)
+
+
+@router.post("/frame/verify", response_model=list[pt.VerificacaoNoMontador])
+def verificar_no_montador(pedido: pt.PedidoDeVerificacao) -> list[pt.VerificacaoNoMontador]:
+    """As contas do Montador que servem para uma peça (barra, eixo, coluna) ou ligação (pino, chapa)."""
+    from fastapi import HTTPException
+
+    try:
+        return verificacao.opcoes(pedido)
+    except ValueError as erro:
+        raise HTTPException(422, str(erro)) from erro
 
 
 @router.get("/frame/section", response_model=pt.SecaoDaPeca)

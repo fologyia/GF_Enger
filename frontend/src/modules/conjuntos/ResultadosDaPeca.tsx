@@ -6,6 +6,8 @@ import { useState } from "react"
 
 import { Linha, Secao } from "@/components/ui"
 
+import { VerificarNoMontador } from "./VerificarNoMontador"
+
 import {
   fmt, kN, kNm, NOME_DO_APOIO, pontoNaPeca, type Peca, type Portico, type ResultadoDaPeca, type ResultadoDoCaso,
 } from "./lib/portico"
@@ -50,7 +52,7 @@ export function ResumoDasForcas({ portico, caso, selecionar }: { portico: Portic
   )
 }
 
-export function ResultadosDaPeca({ portico, peca, resultado, caso }: { portico: Portico; peca: Peca; resultado: ResultadoDaPeca; caso: string }) {
+export function ResultadosDaPeca({ portico, peca, resultado, caso, documento }: { portico: Portico; peca: Peca; resultado: ResultadoDaPeca; caso: string; documento: string }) {
   const [cursor, definirCursor] = useState<number | null>(null)
   const ponto = cursor == null ? null : resultado.pontos.reduce((a, b) => (Math.abs(b.s - cursor) < Math.abs(a.s - cursor) ? b : a))
   return (
@@ -87,6 +89,35 @@ export function ResultadosDaPeca({ portico, peca, resultado, caso }: { portico: 
             indicativo={g === "flecha" && resultado.secao_padrao} testId={`grafico-${g}`} />
         ))}
       </Secao>
+      <VerificarNoMontador portico={portico} caso={caso} peca={peca.id} documento={documento} nome={peca.nome || peca.id} />
+    </>
+  )
+}
+
+/** Um nó (ligação ou apoio): as forças que passam por ele e as contas de pino e chapa. */
+export function ResultadosDoNo({ portico, caso, no, documento }: { portico: Portico; caso: ResultadoDoCaso; no: string; documento: string }) {
+  const forcas = caso.pecas.flatMap((r) => r.forcas_nas_ligacoes.filter((f) => f.no === no).map((f) => ({ ...f, peca: r.peca })))
+  const reacao = caso.reacoes.find((r) => r.no === no)
+  const nomeDaPeca = (id: string) => (portico.pecas ?? []).find((p) => p.id === id)?.nome || id
+  return (
+    <>
+      <Secao titulo={`Nó ${no} — o que passa por ele`}>
+        <table className="w-full text-[12px]" aria-label="Forças no nó" data-testid="forcas-no-no">
+          <thead><tr className="text-left text-muted"><th>Sobre</th><th>Fx kN</th><th>Fy kN</th><th>|F| kN</th><th>M kN·m</th></tr></thead>
+          <tbody>
+            {forcas.map((f) => (
+              <tr key={f.peca}><td>{nomeDaPeca(f.peca)}</td><td className="font-mono">{kN(f.fx)}</td><td className="font-mono">{kN(f.fy)}</td>
+                <td className="font-mono">{kN(Math.hypot(f.fx, f.fy))}</td><td className="font-mono">{kNm(f.mz)}</td></tr>
+            ))}
+            {reacao && (
+              <tr><td>Apoio {reacao.apoio}</td><td className="font-mono">{kN(reacao.rx)}</td><td className="font-mono">{kN(reacao.ry)}</td>
+                <td className="font-mono">{kN(Math.hypot(reacao.rx, reacao.ry))}</td><td className="font-mono">{kNm(reacao.mz)}</td></tr>
+            )}
+          </tbody>
+        </table>
+        <p className="mt-1 text-[11px] text-muted">Cada linha é a força que a ligação faz sobre aquela peça; a peça devolve o oposto (ação e reação).</p>
+      </Secao>
+      <VerificarNoMontador portico={portico} caso={caso.caso} no={no} documento={documento} nome={`nó ${no}`} />
     </>
   )
 }

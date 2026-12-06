@@ -120,9 +120,13 @@ def listar_revisoes(documento_id: str, banco: Banco) -> list[t.RevisaoDeDocument
     return list(_documento(banco, documento_id).revisoes)
 
 
-@router.post("/projects/{projeto_id}/memorial", response_class=Response, responses={
-    200: {"content": {"application/zip": {"schema": {"type": "string", "format": "binary"}}}},
-})
+@router.post(
+    "/projects/{projeto_id}/memorial",
+    response_class=Response,
+    responses={
+        200: {"content": {"application/zip": {"schema": {"type": "string", "format": "binary"}}}},
+    },
+)
 def memorial_consolidado(projeto_id: str, banco: Banco) -> Response:
     """O memorial consolidado (ZIP com índice e o memorial de cada documento).
 

@@ -908,6 +908,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assemblies/frame/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verificar No Montador
+         * @description As contas do Montador que servem para uma peça (barra, eixo, coluna) ou ligação (pino, chapa).
+         */
+        post: operations["verificar_no_montador_api_v1_assemblies_frame_verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assemblies/frame/section": {
         parameters: {
             query?: never;
@@ -2589,6 +2609,19 @@ export interface components {
             /** Letra */
             letra: string;
         };
+        /** PedidoDeVerificacao */
+        PedidoDeVerificacao: {
+            portico: components["schemas"]["Portico"];
+            /**
+             * Caso
+             * @default C1
+             */
+            caso: string;
+            /** Peca */
+            peca?: string | null;
+            /** No */
+            no?: string | null;
+        };
         /** PedidoParaOMontador */
         PedidoParaOMontador: {
             fundo?: components["schemas"]["Fundo"] | null;
@@ -3331,6 +3364,24 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /**
+         * VerificacaoNoMontador
+         * @description Uma conta do Montador já preenchida com os esforços do conjunto (base: N, mm, MPa).
+         */
+        VerificacaoNoMontador: {
+            /** Modelo */
+            modelo: string;
+            /** Rotulo */
+            rotulo: string;
+            /** Explicacao */
+            explicacao: string;
+            /** Valores */
+            valores: {
+                [key: string]: number;
+            };
+            /** Alvo */
+            alvo: string;
         };
         /** VersaoDeConjunto */
         VersaoDeConjunto: {
@@ -5058,6 +5109,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultadoDoPortico"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verificar_no_montador_api_v1_assemblies_frame_verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeVerificacao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerificacaoNoMontador"][];
                 };
             };
             /** @description Validation Error */

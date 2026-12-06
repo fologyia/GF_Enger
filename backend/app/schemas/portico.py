@@ -170,3 +170,23 @@ class ResultadoDoPortico(BaseModel):
     pendencias: list[Pendencia] = []
     modo_livre: dict[str, list[float]] | None = None
     avisos: list[str] = []
+
+
+# --- levar ao Montador ---------------------------------------------------------
+
+
+class PedidoDeVerificacao(BaseModel):
+    portico: Portico
+    caso: str = "C1"
+    peca: str | None = None
+    no: str | None = None
+
+
+class VerificacaoNoMontador(BaseModel):
+    """Uma conta do Montador já preenchida com os esforços do conjunto (base: N, mm, MPa)."""
+
+    modelo: str
+    rotulo: str
+    explicacao: str
+    valores: dict[str, float]
+    alvo: str

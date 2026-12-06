@@ -19,13 +19,20 @@ def _campos(marca: ad.Marca, medidas: set[str]) -> list[s.CampoDaMarca]:
     montagem = ad.montagem_da_analise(marca.analise)
     return [
         s.CampoDaMarca(
-            chave=g.chave, texto=g.texto, nome=g.nome, unidade=u.rotulo(g.dimensao),
-            valor=u.da_base(g.dimensao, marca.valores[g.chave]) if g.chave in marca.valores else None,
-            fator=u.fator(g.dimensao), deslocamento=u.deslocamento(g.dimensao),
+            chave=g.chave,
+            texto=g.texto,
+            nome=g.nome,
+            unidade=u.rotulo(g.dimensao),
+            valor=u.da_base(g.dimensao, marca.valores[g.chave])
+            if g.chave in marca.valores
+            else None,
+            fator=u.fator(g.dimensao),
+            deslocamento=u.deslocamento(g.dimensao),
             medivel=g.dimensao in ad.DE_COMPRIMENTO,
             ligada=marca.ligacoes.get(g.chave) if marca.ligacoes.get(g.chave) in medidas else None,
         )
-        for g in montagem.grandezas if g.chave != marca.alvo or marca.conferir
+        for g in montagem.grandezas
+        if g.chave != marca.alvo or marca.conferir
     ]
 
 
@@ -54,15 +61,23 @@ def analisar(pedido: s.PedidoDeAnalise) -> list[s.MarcaAnalisada]:
     with nucleo.TRAVA:
         nucleo.preparar()
         saida = []
-        medidas = {m.nome for m in pedido.fundo.medidas} if pedido.fundo and pedido.fundo.tipo == "esboco" else set()
+        medidas = (
+            {m.nome for m in pedido.fundo.medidas}
+            if pedido.fundo and pedido.fundo.tipo == "esboco"
+            else set()
+        )
         for i, (marca, efetiva, resultado) in enumerate(_calcular(pedido), 1):
-            nome = marca.nome or ("nota" if marca.analise == ad.NOTA else marca.analise.split(":")[0])
-            saida.append(s.MarcaAnalisada(
-                marca=s.Marca.model_validate(marca.como_dicionario()),
-                resultado=s.ResultadoDaMarca.model_validate(asdict(resultado)),
-                rotulo=f"{i} · {nome} — {resultado.resumo}",
-                campos=_campos(efetiva, medidas),
-            ))
+            nome = marca.nome or (
+                "nota" if marca.analise == ad.NOTA else marca.analise.split(":")[0]
+            )
+            saida.append(
+                s.MarcaAnalisada(
+                    marca=s.Marca.model_validate(marca.como_dicionario()),
+                    resultado=s.ResultadoDaMarca.model_validate(asdict(resultado)),
+                    rotulo=f"{i} · {nome} — {resultado.resumo}",
+                    campos=_campos(efetiva, medidas),
+                )
+            )
         return saida
 
 
@@ -92,11 +107,14 @@ def camadas_do_dxf(conteudo: bytes) -> tuple[str, ...]:
         raise ad.ErroDeDesenho(str(erro)) from erro
 
 
-def _fundo_importado(fundo: ad.Fundo, paginas: int = 0, pagina: int | None = None) -> s.FundoImportado:
+def _fundo_importado(
+    fundo: ad.Fundo, paginas: int = 0, pagina: int | None = None
+) -> s.FundoImportado:
     return s.FundoImportado(
         fundo=s.Fundo.model_validate(fundo.como_dicionario()),
         escala=1.0 if fundo.tipo in ("dxf", "esboco") else None,
-        paginas=paginas, pagina=pagina,
+        paginas=paginas,
+        pagina=pagina,
     )
 
 
@@ -126,8 +144,11 @@ def limite(pedido: s.PedidoDeLimiteDoEsboco) -> s.LimiteDoEsboco:
             raise ad.ErroDeDesenho("Ligue a letra do esboço a um valor da marca.")
         resultado = ad.limite_pelo_esboco(marca, pedido.secao, pedido.letras, pedido.letra)
         return s.LimiteDoEsboco(
-            letra=resultado.letra, texto=resultado.texto,
-            seguro=ad.redondo(resultado.valor, resultado.sentido) if resultado.valor is not None else None,
+            letra=resultado.letra,
+            texto=resultado.texto,
+            seguro=ad.redondo(resultado.valor, resultado.sentido)
+            if resultado.valor is not None
+            else None,
         )
 
 
@@ -137,9 +158,15 @@ def relatorio(pedido: s.PedidoDeAnalise) -> bytes:
         calculos = list(_calcular(pedido))
         fundo = pedido.fundo.model_dump() if pedido.fundo else None
         try:
-            return cast(bytes, ad.word_da_analise(
-                fundo, [m for _, m, _ in calculos], [r for _, _, r in calculos], pedido.escala,
-            ))
+            return cast(
+                bytes,
+                ad.word_da_analise(
+                    fundo,
+                    [m for _, m, _ in calculos],
+                    [r for _, _, r in calculos],
+                    pedido.escala,
+                ),
+            )
         except (ErroDeBase64, UnidentifiedImageError) as erro:
             raise ad.ErroDeDesenho("A imagem de fundo não é válida.") from erro
 
@@ -155,5 +182,7 @@ def para_o_montador(pedido: s.PedidoDeAnalise, marca_id: str) -> s.MarcaNoMontad
                 raise ad.ErroDeDesenho("Uma nota não tem conta para levar ao Montador.")
             adotado = efetiva.valores.get(efetiva.alvo) if efetiva.conferir else None
             valores = {k: v for k, v in efetiva.valores.items() if k != efetiva.alvo}
-            return s.MarcaNoMontador(modelo=efetiva.analise, valores=valores, alvo=efetiva.alvo, adotado=adotado)
+            return s.MarcaNoMontador(
+                modelo=efetiva.analise, valores=valores, alvo=efetiva.alvo, adotado=adotado
+            )
     raise ad.ErroDeDesenho(f"A marca {marca_id} não está no desenho.")

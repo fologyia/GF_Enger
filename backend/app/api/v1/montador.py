@@ -35,9 +35,9 @@ def catalogo(sessao: Banco, parte: str = "solidos") -> dict[str, Any]:
     """Blocos (com as portas tipadas), grupos, modelos prontos e seletores de unidade."""
     try:
         salvos = biblioteca.listar(sessao, fachada.parte(parte).dominio)
-        return fachada.catalogo(parte, [
-            conjuntos.catalogar(r.nome, r.versao, r.grafo, r.portas) for r in salvos
-        ])
+        return fachada.catalogo(
+            parte, [conjuntos.catalogar(r.nome, r.versao, r.grafo, r.portas) for r in salvos]
+        )
     except fachada.ErroDoMontador as erro:
         raise _erro(erro) from erro
 
@@ -69,7 +69,12 @@ async def avaliar(pedido: s.PedidoDeAvaliacao) -> dict[str, Any]:
     acoes = [a.model_dump(exclude_none=True) for a in pedido.acoes]
     try:
         saida = await run_in_threadpool(
-            fachada.avaliar, pedido.parte, pedido.estado, acoes, pedido.assinatura_salva, pedido.restauracao,
+            fachada.avaliar,
+            pedido.parte,
+            pedido.estado,
+            acoes,
+            pedido.assinatura_salva,
+            pedido.restauracao,
         )
     except fachada.ErroDoMontador as erro:
         raise _erro(erro) from erro
@@ -109,10 +114,18 @@ async def exportar(pedido: s.PedidoDeExportacao) -> Response:
     )
 
 
-@router.post("/formulas/report/{formato}", response_class=Response, responses={
-    200: {"content": {tipo: {"schema": {"type": "string", "format": "binary"}}
-                      for tipo in TIPO_DO_RELATORIO.values()}},
-})
+@router.post(
+    "/formulas/report/{formato}",
+    response_class=Response,
+    responses={
+        200: {
+            "content": {
+                tipo: {"schema": {"type": "string", "format": "binary"}}
+                for tipo in TIPO_DO_RELATORIO.values()
+            }
+        },
+    },
+)
 def baixar_relatorio(formato: Literal["docx", "xlsx"], pedido: s.PedidoDeExportacao) -> Response:
     """Baixa a conta completa como relatório Word ou planilha Excel com fórmulas."""
     try:

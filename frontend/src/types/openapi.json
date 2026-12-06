@@ -2222,6 +2222,52 @@
         }
       }
     },
+    "/api/v1/assemblies/frame/verify": {
+      "post": {
+        "tags": [
+          "conjuntos"
+        ],
+        "summary": "Verificar No Montador",
+        "description": "As contas do Montador que servem para uma peça (barra, eixo, coluna) ou ligação (pino, chapa).",
+        "operationId": "verificar_no_montador_api_v1_assemblies_frame_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeVerificacao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VerificacaoNoMontador"
+                  },
+                  "type": "array",
+                  "title": "Response Verificar No Montador Api V1 Assemblies Frame Verify Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/assemblies/frame/section": {
       "get": {
         "tags": [
@@ -6183,6 +6229,45 @@
         ],
         "title": "PedidoDeVarredura"
       },
+      "PedidoDeVerificacao": {
+        "properties": {
+          "portico": {
+            "$ref": "#/components/schemas/Portico"
+          },
+          "caso": {
+            "type": "string",
+            "title": "Caso",
+            "default": "C1"
+          },
+          "peca": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peca"
+          },
+          "no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No"
+          }
+        },
+        "type": "object",
+        "required": [
+          "portico"
+        ],
+        "title": "PedidoDeVerificacao"
+      },
       "PedidoParaOMontador": {
         "properties": {
           "fundo": {
@@ -8009,6 +8094,43 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VerificacaoNoMontador": {
+        "properties": {
+          "modelo": {
+            "type": "string",
+            "title": "Modelo"
+          },
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          },
+          "explicacao": {
+            "type": "string",
+            "title": "Explicacao"
+          },
+          "valores": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Valores"
+          },
+          "alvo": {
+            "type": "string",
+            "title": "Alvo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "modelo",
+          "rotulo",
+          "explicacao",
+          "valores",
+          "alvo"
+        ],
+        "title": "VerificacaoNoMontador",
+        "description": "Uma conta do Montador já preenchida com os esforços do conjunto (base: N, mm, MPa)."
       },
       "VersaoDeConjunto": {
         "properties": {

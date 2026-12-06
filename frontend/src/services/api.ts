@@ -345,3 +345,6 @@ export const resolverPortico = (portico: components["schemas"]["Portico"], signa
 
 export const secaoDaPeca = (nome: string) =>
   dados(api.GET("/api/v1/assemblies/frame/section", { params: { query: { nome } } }), "A seção não foi encontrada.")
+
+export const verificacoesNoMontador = (pedido: components["schemas"]["PedidoDeVerificacao"]) =>
+  dados(api.POST("/api/v1/assemblies/frame/verify", { body: pedido }), "Não foi possível montar a verificação.")

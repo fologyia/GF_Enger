@@ -98,6 +98,11 @@ test("desenha uma viga biapoiada e vê as forças", async ({ page }) => {
   await expect(page.getByTestId("conferencia-corpo-livre")).toContainText("conferidos")
   await expect(page.getByTestId("grafico-M")).toBeVisible()
 
+  // A peça vai ao Montador com M e V já preenchidos; o conjunto continua aberto noutra aba.
+  await page.getByTestId("verificar-Base conhecida: achar a altura").click()
+  await expect(page.getByText(/Montagem "Barra retangular: achar a altura" aberta/).first()).toBeVisible()
+  await page.getByRole("tab", { name: /^Conjunto/ }).first().click()
+
   await page.getByTestId("salvar-conjunto").click()
   await expect(page.getByText("Conjunto salvo no projeto.").first()).toBeVisible()
   await page.reload()

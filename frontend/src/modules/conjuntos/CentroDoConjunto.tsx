@@ -22,7 +22,7 @@ import { Esquema } from "./Esquema"
 import { InspetorDoConjunto } from "./InspetorDoConjunto"
 import { Paleta } from "./Paleta"
 import { Prancheta, type Diagrama, type Ferramenta } from "./Prancheta"
-import { ResultadosDaPeca, ResumoDasForcas } from "./ResultadosDaPeca"
+import { ResultadosDaPeca, ResultadosDoNo, ResumoDasForcas } from "./ResultadosDaPeca"
 import {
   FORMATO_V2, NOME_DO_ESTADO as NOME_DO_ESTADO_V2, porticoVazio, type Peca, type Portico, type ResultadoDoPortico,
 } from "./lib/portico"
@@ -159,6 +159,7 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
   const casoMostrado = res?.casos.find((k) => k.caso === caso) ?? res?.casos[0]
   const pecaSel = (portico.pecas ?? []).find((p) => p.id === selecao)
   const resPeca = pecaSel && casoMostrado?.pecas.find((r) => r.peca === pecaSel.id)
+  const noSel = (portico.nos ?? []).find((n) => n.id === selecao)?.id ?? (portico.apoios ?? []).find((a) => a.id === selecao)?.no
   const emForcas = modo === "Forças"
   const graves = (res?.pendencias ?? []).filter((p) => p.grave)
 
@@ -210,7 +211,7 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
             <div className="min-h-0 flex-1">
               <Prancheta portico={portico} aoMudar={mudarPortico} ferramenta={emForcas ? "selecionar" : ferramenta}
                 definirFerramenta={definirFerramenta} selecao={selecao} selecionar={selecionar}
-                caso={emForcas ? casoMostrado : undefined} diagrama={emForcas ? diagrama : null} deformada={emForcas && deformada}
+                caso={emForcas ? casoMostrado : undefined} travado={emForcas} diagrama={emForcas ? diagrama : null} deformada={emForcas && deformada}
                 modoLivre={res?.estado === "mecanismo" ? (res.modo_livre ?? null) : null} />
             </div>
           </div>
@@ -223,7 +224,12 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
               ) : pecaSel && resPeca ? (
                 <>
                   <button type="button" className="m-2 text-[12px] text-accent" onClick={() => selecionar(null)}>← Resumo do conjunto</button>
-                  <ResultadosDaPeca portico={portico} peca={pecaSel} resultado={resPeca} caso={casoMostrado.caso} />
+                  <ResultadosDaPeca portico={portico} peca={pecaSel} resultado={resPeca} caso={casoMostrado.caso} documento={documento} />
+                </>
+              ) : noSel ? (
+                <>
+                  <button type="button" className="m-2 text-[12px] text-accent" onClick={() => selecionar(null)}>← Resumo do conjunto</button>
+                  <ResultadosDoNo portico={portico} caso={casoMostrado} no={noSel} documento={documento} />
                 </>
               ) : (
                 <ResumoDasForcas portico={portico} caso={casoMostrado} selecionar={selecionar} />

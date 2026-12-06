@@ -77,8 +77,20 @@ class Acao(BaseModel):
     """
 
     acao: Literal[
-        "modelo", "limpar", "grafo", "valor", "alvo", "adotado", "unidades",
-        "opcao", "formula", "eixo", "casos", "catalogo", "conjunto", "abrir_com_valores",
+        "modelo",
+        "limpar",
+        "grafo",
+        "valor",
+        "alvo",
+        "adotado",
+        "unidades",
+        "opcao",
+        "formula",
+        "eixo",
+        "casos",
+        "catalogo",
+        "conjunto",
+        "abrir_com_valores",
     ]
     nome: str | None = None
     grafo: dict[str, Any] | None = None

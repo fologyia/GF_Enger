@@ -52,7 +52,9 @@ class Fundo(BaseModel):
     imagem: str = Field("", pattern=r"^(?:|data:image/(?:png|jpeg);base64,[A-Za-z0-9+/=]+)$")
     largura: int = Field(0, ge=0)
     altura: int = Field(0, ge=0)
-    curvas: list[Annotated[LinhaDeFundo | CirculoDeFundo | ArcoDeFundo, Field(discriminator="tipo")]] = Field(default_factory=list)
+    curvas: list[
+        Annotated[LinhaDeFundo | CirculoDeFundo | ArcoDeFundo, Field(discriminator="tipo")]
+    ] = Field(default_factory=list)
     secao: str = ""
     medidas: list[MedidaDoFundo] = Field(default_factory=list)
 

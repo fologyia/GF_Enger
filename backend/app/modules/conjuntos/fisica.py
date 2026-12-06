@@ -48,7 +48,10 @@ def ortonormais(eixos: tuple[V, V, V], tolerancia: float = 1e-9) -> bool:
             if abs(produto - (1.0 if i == j else 0.0)) > tolerancia:
                 return False
     # Mão direita: z = x × y.
-    return all(abs(a - b) <= tolerancia for a, b in zip(vetorial(eixos[0], eixos[1]), eixos[2], strict=True))
+    return all(
+        abs(a - b) <= tolerancia
+        for a, b in zip(vetorial(eixos[0], eixos[1]), eixos[2], strict=True)
+    )
 
 
 def cadeia(referenciais: Mapping[str, c.Referencial], id_: str) -> list[c.Referencial]:
@@ -94,7 +97,11 @@ def resultante(
     momento: V = (0.0, 0.0, 0.0)
     for fonte, fator in parcelas:
         bruto = fonte.vetor.na_base()
-        v = vetor_no_global(referenciais, (bruto[0] * fator, bruto[1] * fator, bruto[2] * fator), fonte.vetor.referencial)
+        v = vetor_no_global(
+            referenciais,
+            (bruto[0] * fator, bruto[1] * fator, bruto[2] * fator),
+            fonte.vetor.referencial,
+        )
         p = ponto_no_global(referenciais, fonte.ponto.coordenadas, fonte.ponto.referencial)
         if fonte.tipo == c.TipoDeFonte.forca:
             forca = _soma(forca, v)
@@ -102,7 +109,9 @@ def resultante(
         elif fonte.tipo == c.TipoDeFonte.momento:
             momento = _soma(momento, v)
         else:
-            raise ValueError(f"A fonte {fonte.id} ({fonte.tipo}) ainda não entra na resultante (P2).")
+            raise ValueError(
+                f"A fonte {fonte.id} ({fonte.tipo}) ainda não entra na resultante (P2)."
+            )
     return forca, momento
 
 

@@ -65,4 +65,3 @@ def preparar() -> None:
     material_catalog.ARQUIVO_USUARIO = pasta / "materiais_usuario.json"
     montador_conjuntos.ARQUIVO_USUARIO = pasta / "conjuntos_usuario.json"
     _preparado = True
-

@@ -212,9 +212,13 @@ GRAUS_PADRAO: dict[TipoDeInterface, frozenset[GrauDeLiberdade]] = {
     TipoDeInterface.engaste: TODOS_OS_GRAUS,
     TipoDeInterface.solda: TODOS_OS_GRAUS,
     TipoDeInterface.parafuso: TODOS_OS_GRAUS,
-    TipoDeInterface.articulacao: frozenset({GrauDeLiberdade.ux, GrauDeLiberdade.uy, GrauDeLiberdade.uz}),
+    TipoDeInterface.articulacao: frozenset(
+        {GrauDeLiberdade.ux, GrauDeLiberdade.uy, GrauDeLiberdade.uz}
+    ),
     TipoDeInterface.apoio_simples: frozenset({GrauDeLiberdade.uy}),
-    TipoDeInterface.rolamento: frozenset({GrauDeLiberdade.ux, GrauDeLiberdade.uy, GrauDeLiberdade.uz}),
+    TipoDeInterface.rolamento: frozenset(
+        {GrauDeLiberdade.ux, GrauDeLiberdade.uy, GrauDeLiberdade.uz}
+    ),
     TipoDeInterface.mola_linear: frozenset({GrauDeLiberdade.uy}),
     TipoDeInterface.mola_rotacional: frozenset({GrauDeLiberdade.rz}),
 }

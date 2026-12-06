@@ -30,7 +30,9 @@ UNIDADE = {G.ux: "N", G.uy: "N", G.rz: "N·mm"}
 _EIXO = {G.ux: (1.0, 0.0, 0.0), G.uy: (0.0, 1.0, 0.0), G.rz: (0.0, 0.0, 1.0)}
 
 
-def _ponto_da_porta(conjunto: c.Conjunto, refs: Mapping[str, c.Referencial], lado: c.LadoDaInterface) -> fisica.V:
+def _ponto_da_porta(
+    conjunto: c.Conjunto, refs: Mapping[str, c.Referencial], lado: c.LadoDaInterface
+) -> fisica.V:
     inst = next(i for i in conjunto.instancias if i.id == lado.instancia)
     porta = next(p for p in inst.portas if p.id == lado.porta)
     return fisica.ponto_no_global(refs, porta.ponto.coordenadas, porta.ponto.referencial)
@@ -42,24 +44,33 @@ def resolver(
     conjunto = pedido.conjunto
     if pedido.revisao_de_entrada != conjunto.revisao:
         return c.ResultadoDoConjunto(
-            revisao=conjunto.revisao, estado=c.EstadoDoResultado.desatualizado,
-            avisos=[f"O pedido é da revisão {pedido.revisao_de_entrada}; o conjunto está na {conjunto.revisao}."],
+            revisao=conjunto.revisao,
+            estado=c.EstadoDoResultado.desatualizado,
+            avisos=[
+                f"O pedido é da revisão {pedido.revisao_de_entrada}; o conjunto está na {conjunto.revisao}."
+            ],
         )
-    conferencia = validacao.conferir(conjunto, biblioteca if biblioteca is not None else _biblioteca_do_conjunto(conjunto))
+    conferencia = validacao.conferir(
+        conjunto, biblioteca if biblioteca is not None else _biblioteca_do_conjunto(conjunto)
+    )
     # O equilíbrio não usa os modelos das peças: subfluxo ausente só pesa nos critérios (P3).
     erros = [d for d in conferencia.diagnosticos if d.nivel == "erro"]
     bloqueiam = [d for d in erros if d.codigo != "subfluxo"]
     if bloqueiam:
         return c.ResultadoDoConjunto(
-            revisao=conjunto.revisao, estado=c.EstadoDoResultado.incompativel,
+            revisao=conjunto.revisao,
+            estado=c.EstadoDoResultado.incompativel,
             avisos=[f"{d.onde}: {d.texto}" for d in bloqueiam],
         )
 
     refs = {r.id: r for r in conjunto.referenciais}
     corpos = [i.id for i in conjunto.instancias]
     linha_do_corpo = {id_: 3 * k for k, id_ in enumerate(corpos)}
-    avisos: list[str] = [f"{d.onde}: {d.texto} Os critérios dele não poderão ser verificados." for d in erros
-                         if d.codigo == "subfluxo"]
+    avisos: list[str] = [
+        f"{d.onde}: {d.texto} Os critérios dele não poderão ser verificados."
+        for d in erros
+        if d.codigo == "subfluxo"
+    ]
 
     # Colunas: (interface, grau), com a ação no lado a e a reação no lado b.
     colunas: list[tuple[c.Interface, c.GrauDeLiberdade]] = []
@@ -73,7 +84,10 @@ def resolver(
                 continue
             direcao = fisica.vetor_no_global(refs, _EIXO[grau], itf.referencial)
             coluna = np.zeros(3 * len(corpos))
-            for corpo, sinal in ((itf.a.instancia, 1.0), (itf.b.instancia if itf.b else None, -1.0)):
+            for corpo, sinal in (
+                (itf.a.instancia, 1.0),
+                (itf.b.instancia if itf.b else None, -1.0),
+            ):
                 if corpo is None:
                     continue
                 k = linha_do_corpo[corpo]
@@ -95,7 +109,9 @@ def resolver(
     for fonte in conjunto.fontes:
         rhs = np.zeros(3 * len(corpos))
         if fonte.tipo not in (c.TipoDeFonte.forca, c.TipoDeFonte.momento):
-            avisos.append(f"{fonte.id}: ações de {fonte.tipo} entram na resolução numa fase seguinte.")
+            avisos.append(
+                f"{fonte.id}: ações de {fonte.tipo} entram na resolução numa fase seguinte."
+            )
             direitos[fonte.id] = rhs
             continue
         forca, momento = fisica.resultante(conjunto, [(fonte, 1.0)])
@@ -109,9 +125,13 @@ def resolver(
     posto = int(np.linalg.matrix_rank(a)) if n else 0
     if n and posto < n:
         return c.ResultadoDoConjunto(
-            revisao=conjunto.revisao, estado=c.EstadoDoResultado.indeterminado, avisos=avisos,
-            faltam=[f"O conjunto é hiperestático: {n} incógnitas de interface e só {posto} independentes. "
-                    "A distribuição depende da rigidez das peças e interfaces (P4)."],
+            revisao=conjunto.revisao,
+            estado=c.EstadoDoResultado.indeterminado,
+            avisos=avisos,
+            faltam=[
+                f"O conjunto é hiperestático: {n} incógnitas de interface e só {posto} independentes. "
+                "A distribuição depende da rigidez das peças e interfaces (P4)."
+            ],
         )
 
     escala = max([float(np.abs(r).max()) for r in direitos.values()] + [1.0])
@@ -127,12 +147,19 @@ def resolver(
         solucoes[id_] = x
     if sem_equilibrio:
         return c.ResultadoDoConjunto(
-            revisao=conjunto.revisao, estado=c.EstadoDoResultado.indeterminado, avisos=avisos,
-            faltam=[f"Sem equilíbrio em {', '.join(sorted(sem_equilibrio))}: falta apoio ou interface "
-                    "que segure o movimento (mecanismo)."],
+            revisao=conjunto.revisao,
+            estado=c.EstadoDoResultado.indeterminado,
+            avisos=avisos,
+            faltam=[
+                f"Sem equilíbrio em {', '.join(sorted(sem_equilibrio))}: falta apoio ou interface "
+                "que segure o movimento (mecanismo)."
+            ],
         )
 
-    parametros = {p.id: p for p in [*conjunto.parametros, *(q for i in conjunto.instancias for q in i.parametros)]}
+    parametros = {
+        p.id: p
+        for p in [*conjunto.parametros, *(q for i in conjunto.instancias for q in i.parametros)]
+    }
     fontes = {f.id: f for f in conjunto.fontes}
     casos = [k for k in conjunto.casos if not pedido.casos or k.id in pedido.casos]
     reacoes: list[c.Reacao] = []
@@ -165,25 +192,48 @@ def resolver(
                 assert valor is not None
                 total += x * valor.na_base()
         for j, (itf, grau) in enumerate(colunas):
-            reacoes.append(c.Reacao(
-                interface=itf.id, caso=caso.id, grau=grau, unidade=UNIDADE[grau],
-                valor=_limpo(total[j], escala) if completo else None, fixo=_limpo(fixo[j], escala),
-                coeficientes={p: _limpo(x[j], escala) for p, x in por_parametro.items()},
-            ))
+            reacoes.append(
+                c.Reacao(
+                    interface=itf.id,
+                    caso=caso.id,
+                    grau=grau,
+                    unidade=UNIDADE[grau],
+                    valor=_limpo(total[j], escala) if completo else None,
+                    fixo=_limpo(fixo[j], escala),
+                    coeficientes={p: _limpo(x[j], escala) for p, x in por_parametro.items()},
+                )
+            )
         if completo:
             residuo = (a @ total if n else np.zeros_like(rhs_total)) - rhs_total
             equilibrio[caso.id] = {
-                **{corpo: float(np.abs(residuo[k : k + 3]).max()) for corpo, k in linha_do_corpo.items()},
-                "conjunto": float(np.abs(residuo.reshape(-1, 3).sum(axis=0)).max()) if len(corpos) else 0.0,
+                **{
+                    corpo: float(np.abs(residuo[k : k + 3]).max())
+                    for corpo, k in linha_do_corpo.items()
+                },
+                "conjunto": float(np.abs(residuo.reshape(-1, 3).sum(axis=0)).max())
+                if len(corpos)
+                else 0.0,
             }
         # Para o caminho vale a combinação com λ = 1 quando λ é incógnita: o caminho não depende dele.
         intensidade = fixo + sum(por_parametro.values(), np.zeros(n))
-        caminhos[caso.id] = _caminhos(conjunto, colunas, intensidade, [fontes[p.fonte].instancia for p in caso.parcelas],
-                                      max(tolerancia, 1e-9 * float(np.abs(intensidade).max(initial=0.0))))
+        caminhos[caso.id] = _caminhos(
+            conjunto,
+            colunas,
+            intensidade,
+            [fontes[p.fonte].instancia for p in caso.parcelas],
+            max(tolerancia, 1e-9 * float(np.abs(intensidade).max(initial=0.0))),
+        )
     return c.ResultadoDoConjunto(
-        revisao=conjunto.revisao, estado=c.EstadoDoResultado.valido, reacoes=reacoes,
-        equilibrio=equilibrio, caminho=caminhos, avisos=avisos, tolerancia=tolerancia,
-        faltam=["Verificação dos critérios ao longo da trajetória (P3)."] if conjunto.criterios else [],
+        revisao=conjunto.revisao,
+        estado=c.EstadoDoResultado.valido,
+        reacoes=reacoes,
+        equilibrio=equilibrio,
+        caminho=caminhos,
+        avisos=avisos,
+        tolerancia=tolerancia,
+        faltam=["Verificação dos critérios ao longo da trajetória (P3)."]
+        if conjunto.criterios
+        else [],
     )
 
 
@@ -195,12 +245,17 @@ def _limpo(valor: float, escala: float) -> float:
 
 
 def _caminhos(
-    conjunto: c.Conjunto, colunas: Sequence[tuple[c.Interface, c.GrauDeLiberdade]], x: np.ndarray,
-    carregadas: Sequence[str], tolerancia: float,
+    conjunto: c.Conjunto,
+    colunas: Sequence[tuple[c.Interface, c.GrauDeLiberdade]],
+    x: np.ndarray,
+    carregadas: Sequence[str],
+    tolerancia: float,
 ) -> list[list[str]]:
     """De cada instância carregada até o solo, pelas interfaces que levam esforço."""
     vizinhos: dict[str, list[tuple[str, str]]] = defaultdict(list)
-    com_esforco = {itf.id for (itf, _), valor in zip(colunas, x, strict=True) if abs(valor) > tolerancia}
+    com_esforco = {
+        itf.id for (itf, _), valor in zip(colunas, x, strict=True) if abs(valor) > tolerancia
+    }
     for itf in conjunto.interfaces:
         if itf.id not in com_esforco:
             continue
@@ -228,7 +283,9 @@ def _biblioteca_do_conjunto(conjunto: c.Conjunto) -> dict[tuple[str, str], list[
     """Sem banco: aceita as versões que o conjunto usa (a API passa a biblioteca de verdade)."""
     usadas: dict[tuple[str, str], list[int]] = defaultdict(list)
     for inst in conjunto.instancias:
-        definicoes = [m.subfluxo for m in inst.modelos] + ([inst.definicao] if inst.definicao else [])
+        definicoes = [m.subfluxo for m in inst.modelos] + (
+            [inst.definicao] if inst.definicao else []
+        )
         for d in definicoes:
             usadas[(d.dominio, d.nome)].append(d.versao)
     return usadas
