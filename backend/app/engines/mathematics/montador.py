@@ -200,6 +200,15 @@ def _aplicar_acao(p: Parte, estado: dict[str, Any], acao: Mapping[str, Any]) -> 
                 if str(senha) not in feitas and isinstance(pares, Mapping):
                     pendentes[str(senha)] = {str(k): str(v) for k, v in pares.items()}
             estado["colar"] = pendentes
+    elif tipo == "abrir_com_valores":
+        nome = str(acao.get("nome") or "")
+        if nome not in p.por_nome:
+            raise ErroDoMontador(f"Modelo desconhecido: {nome}.")
+        valor = acao.get("valor")
+        sessao.abrir_com_valores(
+            p, estado, nome, dict(acao.get("valores") or {}), str(acao.get("chave") or ""),
+            None if valor is None else float(valor),
+        )
     else:
         raise ErroDoMontador(f"Ação desconhecida: {tipo}.")
 

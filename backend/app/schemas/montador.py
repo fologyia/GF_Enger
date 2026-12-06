@@ -72,11 +72,13 @@ class Acao(BaseModel):
     * ``casos``: ajusta os casos de carga, com os valores da tabela na unidade da tela.
     * ``catalogo``: aplica a peça de catálogo ``nome`` ao bloco ``no``.
     * ``conjunto``: agrupa, desagrupa, renomeia ou define as portas públicas no nível indicado.
+    * ``abrir_com_valores``: o modelo ``nome`` com ``valores`` (base do núcleo), a letra pedida
+      ``chave`` e o adotado ``valor``, como a Análise sobre desenho abre o Montador.
     """
 
     acao: Literal[
         "modelo", "limpar", "grafo", "valor", "alvo", "adotado", "unidades",
-        "opcao", "formula", "eixo", "casos", "catalogo", "conjunto",
+        "opcao", "formula", "eixo", "casos", "catalogo", "conjunto", "abrir_com_valores",
     ]
     nome: str | None = None
     grafo: dict[str, Any] | None = None
@@ -97,6 +99,7 @@ class Acao(BaseModel):
     operacao: Literal["agrupar", "desagrupar", "renomear", "portas"] | None = None
     caminho: list[str] = Field(default_factory=list)
     ids: list[str] | None = None
+    valores: dict[str, float] | None = None
     entradas_publicas: list[tuple[str, str]] | None = None
     saidas_publicas: list[tuple[str, str]] | None = None
 

@@ -210,6 +210,9 @@ export const abrirFundoDeEsboco = (nome: string, letras: Record<string, number> 
 export const limiteDoEsboco = (pedido: components["schemas"]["PedidoDeLimiteDoEsboco"]) =>
   dados(api.POST("/api/v1/drawing-analysis/sketch/limit", { body: pedido }), "Não foi possível achar o limite da letra.")
 
+export const marcaNoMontador = (pedido: components["schemas"]["PedidoParaOMontador"]) =>
+  dados(api.POST("/api/v1/drawing-analysis/to-assembly", { body: pedido }), "A marca não pôde ir ao Montador.")
+
 export async function baixarRelatorioDoDesenho(estado: components["schemas"]["PedidoDeAnalise"]): Promise<Blob> {
   const resposta = await fetch("/api/v1/drawing-analysis/report", {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(estado),

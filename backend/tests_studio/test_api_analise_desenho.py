@@ -109,3 +109,25 @@ def test_esboco_de_fundo_atualiza_a_medida_e_busca_o_limite(cliente: TestClient)
     limite = cliente.post(f"{BASE}/sketch/limit", json={"marca": marca, "secao": SECAO, "letra": "d"})
     assert limite.status_code == 200, limite.text
     assert limite.json()["seguro"] == pytest.approx(20.3)
+
+
+def test_abrir_no_montador_leva_o_mesmo_que_a_tela_original(cliente: TestClient) -> None:
+    """``_abrir_no_montador``: modelo, valores, letra pedida e adotado iguais aos do original."""
+    ref = json.loads(REFERENCIA.read_text(encoding="utf-8"))
+    for cenario in ref["cenarios"]:
+        pedido = {"marcas": [cenario["marca"]], "marca": cenario["marca"]["id"]}
+        resposta = cliente.post(f"{BASE}/to-assembly", json=pedido)
+        if "montador" not in cenario:
+            assert resposta.status_code == 422
+            continue
+        assert resposta.status_code == 200, resposta.text
+        assert resposta.json() == cenario["montador"], cenario["nome"]
+        levado = resposta.json()
+        conta = cliente.post("/api/v1/formulas/solve", json={"acoes": [{
+            "acao": "abrir_com_valores", "nome": levado["modelo"], "valores": levado["valores"],
+            "chave": levado["alvo"], "valor": levado["adotado"],
+        }]})
+        assert conta.status_code == 200, conta.text
+        estado = conta.json()["estado"]
+        assert estado["valores"] == levado["valores"]
+        assert (estado["alvo"], estado["adotado"]) == (levado["alvo"], levado["adotado"])

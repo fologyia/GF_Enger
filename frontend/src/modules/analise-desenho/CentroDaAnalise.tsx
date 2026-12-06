@@ -6,8 +6,9 @@ import { Botao, Linha, Secao, Vazio } from "@/components/ui"
 import { CampoDeValor } from "@/modules/formula-studio/CampoDeValor"
 import {
   abrirFundoDeEsboco, avaliarDesenho, baixarRelatorioDoDesenho, colarFundo, criarDocumento,
-  fontesDaAnalise, gravarDocumento, importarFundo, limiteDoEsboco, obterDocumento,
+  fontesDaAnalise, gravarDocumento, importarFundo, limiteDoEsboco, marcaNoMontador, obterDocumento,
 } from "@/services/api"
+import { useFormulas } from "@/stores/formulas"
 import { useMensagens } from "@/stores/mensagens"
 import { useEstacao } from "@/stores/workspace"
 import type { components } from "@/types/api"
@@ -85,6 +86,24 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
     placeholderData: (anterior) => anterior,
   })
   const resultados = new Map((consulta.data ?? []).map((a) => [a.marca.id, a]))
+  const { abrirAba, abas } = useEstacao()
+  const projetoDaAnalise = abas.find((a) => a.documentoId === documento)?.projetoId
+  // "Abrir no Montador" (``_abrir_no_montador``). O original sobrescrevia a montagem aberta; aqui
+  // a marca vira uma montagem nova no projeto, e o trabalho em andamento fica como estava.
+  const levar = useMutation({
+    mutationFn: async (marca: Marca) => {
+      const levado = await marcaNoMontador({ marcas, fundo: fundoDaConta, marca: marca.id })
+      const doc = await criarDocumento(projetoDaAnalise!, "formula", `Montagem — ${marca.nome || levado.modelo}`)
+      abrirAba({ documentoId: doc.id, tipo: "formula", nome: doc.nome, projetoId: doc.projeto_id })
+      await useFormulas.getState().carregar(doc.id)
+      await useFormulas.getState().executar(doc.id, [{
+        acao: "abrir_com_valores", nome: levado.modelo, valores: levado.valores, chave: levado.alvo,
+        valor: levado.adotado ?? null,
+      }], { historia: false })
+      void consultas.invalidateQueries({ queryKey: ["projeto", doc.projeto_id] })
+    },
+    onError: (erro) => avisar("erro", erro.message),
+  })
   const atual = marcas.find((m) => m.id === selecionada)
   const selecionadaCalculada = selecionada ? resultados.get(selecionada) : undefined
   const emEdicao = atual && (!atual.analise || atual.analise === selecionadaCalculada?.marca.analise)
@@ -254,6 +273,7 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
               selecionar(null); definirPedido(null); definirVersaoDaVista((n) => n + 1)
             }}
             medir={(chave, texto) => definirPedido({ n: ++numeroDoPedido.current, id: emEdicao.marca.id, chave, texto })}
+            levar={() => levar.mutate(emEdicao.marca)} levando={levar.isPending}
           />}
           {emEdicao && fundo?.tipo === "esboco" && <BuscaDoEsboco
             key={JSON.stringify([emEdicao.marca, letrasDoFundo(fundo)])}
@@ -300,10 +320,11 @@ function comValor(marca: Marca, chave: string, valor: number | null): Marca {
   return { ...marca, valores, ligacoes }
 }
 
-function InspetorDaMarca({ analisada, analises, nota, fundo, alterar, apagar, medir }: {
+function InspetorDaMarca({ analisada, analises, nota, fundo, alterar, apagar, medir, levar, levando }: {
   analisada: Analisada; analises: string[]; nota: string; fundo: Pedido["fundo"]
   alterar: (mudar: (m: Marca) => Marca) => void
   apagar: () => void; medir: (chave: string, texto: string) => void
+  levar: () => void; levando: boolean
 }) {
   const { marca, resultado, campos } = analisada
   return (
@@ -335,7 +356,13 @@ function InspetorDaMarca({ analisada, analises, nota, fundo, alterar, apagar, me
             if (nota !== marca.nota) alterar((m) => ({ ...m, nota }))
           }} />
         </label>
-        <Botao variante="fantasma" onClick={apagar}><Trash2 size={13} /> Apagar marca</Botao>
+        <div className="mt-2 flex flex-wrap gap-1">
+          {marca.analise !== nota && <Botao disabled={levando} onClick={levar} data-testid="abrir-no-montador"
+            title="Leva esta análise ao Montador de fórmulas, com os mesmos números, numa montagem nova do projeto.">
+            Abrir no Montador
+          </Botao>}
+          <Botao variante="fantasma" onClick={apagar}><Trash2 size={13} /> Apagar marca</Botao>
+        </div>
       </Secao>
       {!!campos.length && <Secao titulo="Valores da marca">
         {campos.map((c) => (

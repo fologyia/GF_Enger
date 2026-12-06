@@ -124,3 +124,16 @@ class LimiteDoEsboco(BaseModel):
     letra: str
     texto: str
     seguro: float | None
+
+
+class PedidoParaOMontador(PedidoDeAnalise):
+    marca: str
+
+
+class MarcaNoMontador(BaseModel):
+    """O que ``abrir_com_valores`` recebe: valores na base do núcleo (N, mm, MPa)."""
+
+    modelo: str
+    valores: dict[str, float]
+    alvo: str
+    adotado: float | None = None

@@ -48,3 +48,29 @@ test("importa o desenho, analisa uma marca e reabre o documento do projeto", asy
   await page.getByRole("button", { name: /Pino superior/ }).click()
   await expect(resultado).toContainText("passou")
 })
+
+test("abre a marca no Montador numa montagem nova com os mesmos números", async ({ page }) => {
+  await page.goto("/")
+  await page.getByTestId("nome-do-projeto").fill(`Desenho para o Montador ${Date.now()}`)
+  await page.getByTestId("criar-projeto").click()
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByRole("button", { name: "Análise sobre desenho", exact: true }).click()
+  await page.getByRole("button", { name: "Nova análise sobre desenho" }).click()
+  const prancheta = page.getByTestId("prancheta-da-analise")
+  const abrir = page.waitForEvent("filechooser")
+  await page.getByRole("button", { name: "Abrir fundo" }).click()
+  await (await abrir).setFiles({
+    name: "linha.png", mimeType: "image/png",
+    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jE1sAAAAASUVORK5CYII=", "base64"),
+  })
+  const svg = prancheta.getByLabel("Desenho com as marcas de análise")
+  await expect(svg.locator("image")).toHaveCount(1)
+  await prancheta.getByRole("button", { name: "Marcar", exact: true }).click()
+  await svg.click({ position: { x: 230, y: 230 } })
+  await expect(page.getByTestId("resultado-da-marca")).toHaveText("F_lig ≤ 25,2 kN")
+
+  await page.getByTestId("abrir-no-montador").click()
+  await expect(page.getByTestId("modelo")).toHaveValue("Pino: força máxima")
+  await expect(page.getByTestId("quadro-de-condicoes")).toContainText("25,2")
+  await expect(page.getByRole("tab", { name: /^Montagem — Pino/ })).toBeVisible()
+})

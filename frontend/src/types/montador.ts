@@ -296,6 +296,7 @@ export type Acao =
   | { acao: "adotado"; valor: number | null }
   | { acao: "unidades"; escolhas: Record<string, string> }
   | { acao: "opcao"; no: string; chave: string; texto: string }
+  | { acao: "abrir_com_valores"; nome: string; valores: Record<string, number>; chave: string; valor: number | null }
   | { acao: "formula"; no: string; texto?: string; dimensoes?: Record<string, string>; saida?: string }
   | { acao: "eixo"; no: string; trechos?: TrechoDeEixo[]; elementos?: ElementoDeEixo[] }
   | { acao: "casos"; casos: components["schemas"]["AlteracaoDeCasos"] }

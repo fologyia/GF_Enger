@@ -126,3 +126,18 @@ def relatorio(pedido: s.PedidoDeAnalise) -> bytes:
             ))
         except (ErroDeBase64, UnidentifiedImageError) as erro:
             raise ad.ErroDeDesenho("A imagem de fundo não é válida.") from erro
+
+
+def para_o_montador(pedido: s.PedidoDeAnalise, marca_id: str) -> s.MarcaNoMontador:
+    """``_abrir_no_montador`` (linha 392): o modelo, os valores, a letra pedida e o adotado."""
+    with nucleo.TRAVA:
+        nucleo.preparar()
+        for _marca, efetiva, _resultado in _calcular(pedido):
+            if efetiva.id != marca_id:
+                continue
+            if efetiva.analise == ad.NOTA:
+                raise ad.ErroDeDesenho("Uma nota não tem conta para levar ao Montador.")
+            adotado = efetiva.valores.get(efetiva.alvo) if efetiva.conferir else None
+            valores = {k: v for k, v in efetiva.valores.items() if k != efetiva.alvo}
+            return s.MarcaNoMontador(modelo=efetiva.analise, valores=valores, alvo=efetiva.alvo, adotado=adotado)
+    raise ad.ErroDeDesenho(f"A marca {marca_id} não está no desenho.")

@@ -486,6 +486,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/drawing-analysis/to-assembly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Para O Montador
+         * @description "Abrir no Montador": a marca vira uma montagem com os mesmos números.
+         */
+        post: operations["para_o_montador_api_v1_drawing_analysis_to_assembly_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sections/sources": {
         parameters: {
             query?: never;
@@ -807,13 +827,15 @@ export interface components {
          *     * ``casos``: ajusta os casos de carga, com os valores da tabela na unidade da tela.
          *     * ``catalogo``: aplica a peça de catálogo ``nome`` ao bloco ``no``.
          *     * ``conjunto``: agrupa, desagrupa, renomeia ou define as portas públicas no nível indicado.
+         *     * ``abrir_com_valores``: o modelo ``nome`` com ``valores`` (base do núcleo), a letra pedida
+         *       ``chave`` e o adotado ``valor``, como a Análise sobre desenho abre o Montador.
          */
         Acao: {
             /**
              * Acao
              * @enum {string}
              */
-            acao: "modelo" | "limpar" | "grafo" | "valor" | "alvo" | "adotado" | "unidades" | "opcao" | "formula" | "eixo" | "casos" | "catalogo" | "conjunto";
+            acao: "modelo" | "limpar" | "grafo" | "valor" | "alvo" | "adotado" | "unidades" | "opcao" | "formula" | "eixo" | "casos" | "catalogo" | "conjunto" | "abrir_com_valores";
             /** Nome */
             nome?: string | null;
             /** Grafo */
@@ -867,6 +889,10 @@ export interface components {
             caminho?: string[];
             /** Ids */
             ids?: string[] | null;
+            /** Valores */
+            valores?: {
+                [key: string]: number;
+            } | null;
             /** Entradas Publicas */
             entradas_publicas?: [
                 string,
@@ -1511,6 +1537,22 @@ export interface components {
             /** Campos */
             campos: components["schemas"]["CampoDaMarca"][];
         };
+        /**
+         * MarcaNoMontador
+         * @description O que ``abrir_com_valores`` recebe: valores na base do núcleo (N, mm, MPa).
+         */
+        MarcaNoMontador: {
+            /** Modelo */
+            modelo: string;
+            /** Valores */
+            valores: {
+                [key: string]: number;
+            };
+            /** Alvo */
+            alvo: string;
+            /** Adotado */
+            adotado?: number | null;
+        };
         /** MedidaDoFundo */
         MedidaDoFundo: {
             /** Nome */
@@ -1830,6 +1872,16 @@ export interface components {
             };
             /** Letra */
             letra: string;
+        };
+        /** PedidoParaOMontador */
+        PedidoParaOMontador: {
+            fundo?: components["schemas"]["Fundo"] | null;
+            /** Marcas */
+            marcas?: components["schemas"]["Marca"][];
+            /** Escala */
+            escala?: number | null;
+            /** Marca */
+            marca: string;
         };
         /** PesoNaResposta */
         PesoNaResposta: {
@@ -3157,6 +3209,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    para_o_montador_api_v1_drawing_analysis_to_assembly_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoParaOMontador"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarcaNoMontador"];
+                };
             };
             /** @description Validation Error */
             422: {

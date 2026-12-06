@@ -1341,6 +1341,48 @@
         }
       }
     },
+    "/api/v1/drawing-analysis/to-assembly": {
+      "post": {
+        "tags": [
+          "análise sobre desenho"
+        ],
+        "summary": "Para O Montador",
+        "description": "\"Abrir no Montador\": a marca vira uma montagem com os mesmos números.",
+        "operationId": "para_o_montador_api_v1_drawing_analysis_to_assembly_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoParaOMontador"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarcaNoMontador"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/sections/sources": {
       "get": {
         "tags": [
@@ -1969,7 +2011,8 @@
               "eixo",
               "casos",
               "catalogo",
-              "conjunto"
+              "conjunto",
+              "abrir_com_valores"
             ],
             "title": "Acao"
           },
@@ -2193,6 +2236,20 @@
             ],
             "title": "Ids"
           },
+          "valores": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valores"
+          },
           "entradas_publicas": {
             "anyOf": [
               {
@@ -2247,7 +2304,7 @@
           "acao"
         ],
         "title": "Acao",
-        "description": "Uma mudança aplicada antes da conta, como os callbacks da tela original.\n\n* ``modelo``: abre um modelo pronto (``nome``);\n* ``limpar``: prancheta vazia;\n* ``grafo``: o desenho mudou (``grafo``, ``so_posicao``, ``colados``);\n* ``valor``: número digitado num campo (``chave``, ``valor`` e ``unidade`` da tela);\n* ``alvo``: a letra pedida (``chave``);\n* ``adotado``: o valor adotado (``valor``, na unidade da tela);\n* ``unidades``: as unidades da tela (``escolhas``: dimensão → unidade);\n* ``opcao``: uma escolha de um bloco, como o material (``no``, ``chave``, ``texto``).\n* ``formula``: edita o bloco indicado por ``no`` (``texto``, ``dimensoes`` ou ``saida``).\n* ``eixo``: substitui as tabelas informadas para o bloco ``no``, na unidade da tela.\n* ``casos``: ajusta os casos de carga, com os valores da tabela na unidade da tela.\n* ``catalogo``: aplica a peça de catálogo ``nome`` ao bloco ``no``.\n* ``conjunto``: agrupa, desagrupa, renomeia ou define as portas públicas no nível indicado."
+        "description": "Uma mudança aplicada antes da conta, como os callbacks da tela original.\n\n* ``modelo``: abre um modelo pronto (``nome``);\n* ``limpar``: prancheta vazia;\n* ``grafo``: o desenho mudou (``grafo``, ``so_posicao``, ``colados``);\n* ``valor``: número digitado num campo (``chave``, ``valor`` e ``unidade`` da tela);\n* ``alvo``: a letra pedida (``chave``);\n* ``adotado``: o valor adotado (``valor``, na unidade da tela);\n* ``unidades``: as unidades da tela (``escolhas``: dimensão → unidade);\n* ``opcao``: uma escolha de um bloco, como o material (``no``, ``chave``, ``texto``).\n* ``formula``: edita o bloco indicado por ``no`` (``texto``, ``dimensoes`` ou ``saida``).\n* ``eixo``: substitui as tabelas informadas para o bloco ``no``, na unidade da tela.\n* ``casos``: ajusta os casos de carga, com os valores da tabela na unidade da tela.\n* ``catalogo``: aplica a peça de catálogo ``nome`` ao bloco ``no``.\n* ``conjunto``: agrupa, desagrupa, renomeia ou define as portas públicas no nível indicado.\n* ``abrir_com_valores``: o modelo ``nome`` com ``valores`` (base do núcleo), a letra pedida\n  ``chave`` e o adotado ``valor``, como a Análise sobre desenho abre o Montador."
       },
       "AlteracaoDeCasos": {
         "properties": {
@@ -3834,6 +3891,44 @@
         ],
         "title": "MarcaAnalisada"
       },
+      "MarcaNoMontador": {
+        "properties": {
+          "modelo": {
+            "type": "string",
+            "title": "Modelo"
+          },
+          "valores": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Valores"
+          },
+          "alvo": {
+            "type": "string",
+            "title": "Alvo"
+          },
+          "adotado": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adotado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "modelo",
+          "valores",
+          "alvo"
+        ],
+        "title": "MarcaNoMontador",
+        "description": "O que ``abrir_com_valores`` recebe: valores na base do núcleo (N, mm, MPa)."
+      },
       "MedidaDoFundo": {
         "properties": {
           "nome": {
@@ -4535,6 +4630,48 @@
           "letra"
         ],
         "title": "PedidoDeVarredura"
+      },
+      "PedidoParaOMontador": {
+        "properties": {
+          "fundo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fundo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "marcas": {
+            "items": {
+              "$ref": "#/components/schemas/Marca"
+            },
+            "type": "array",
+            "title": "Marcas"
+          },
+          "escala": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escala"
+          },
+          "marca": {
+            "type": "string",
+            "title": "Marca"
+          }
+        },
+        "type": "object",
+        "required": [
+          "marca"
+        ],
+        "title": "PedidoParaOMontador"
       },
       "PesoNaResposta": {
         "properties": {

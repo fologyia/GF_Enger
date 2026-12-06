@@ -294,6 +294,9 @@ commit e push. Prepare os contratos de conjuntos em paralelo aos trabalhos de ba
      mudou (Atualizar ou Manter fixada) ou se a referência quebrou; a Documentação marca a
      montagem. O defeito 2 tem contorno autorizado: `app/engines/nucleo.py::esquecer_contas`,
      chamado ao gravar no catálogo.
+   - Já feito: "Abrir no Montador" da marca da Análise (`/api/v1/drawing-analysis/to-assembly` e a
+     ação `abrir_com_valores` do Montador), igual ao `_abrir_no_montador` do original, mas numa
+     montagem nova do projeto, em vez de sobrescrever a aberta. Falta a volta do Montador ao desenho.
    - Identifique cada referência por origem, tipo, dimensão, unidade, revisão e dependências.
      Dê a opção de vínculo dinâmico, valor fixado na revisão ou cópia independente. Ao mudar a
      fonte, recalcule ou marque os dependentes como desatualizados conforme a política do

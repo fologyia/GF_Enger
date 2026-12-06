@@ -811,12 +811,24 @@ def _referencias_de_analise(commit: str) -> None:
             ("nota", replace(ad.trocar_analise(marca, ad.NOTA), nome="Apoio", nota="Verificar a ligação")),
         ]
         cenarios = []
+        levados: list[dict[str, Any]] = []
+        abrir = tela.montador_ui.abrir_com_valores
+        tela.montador_ui.abrir_com_valores = lambda _p, modelo, valores, alvo, adotado: levados.append(
+            {"modelo": modelo, "valores": dict(valores), "alvo": alvo, "adotado": adotado})
         for nome, item in alternativos:
             resultado = tela._resultado_da(item)
-            cenarios.append({
+            cenario = {
                 "nome": nome, "marca": item.como_dicionario(), "resultado": asdict(resultado),
                 "rotulo": tela._rotulo(1, item, resultado),
-            })
+            }
+            if item.analise != ad.NOTA:
+                # ``_abrir_no_montador``: o que o botão "Abrir no Montador" leva para lá.
+                tela._guardar([item])
+                levados.clear()
+                tela._abrir_no_montador(item.id)
+                cenario["montador"] = levados[0]
+            cenarios.append(cenario)
+        tela.montador_ui.abrir_com_valores = abrir
     finally:
         tela.st = original
 

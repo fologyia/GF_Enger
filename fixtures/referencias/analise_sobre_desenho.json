@@ -83,7 +83,24 @@
           "Pino maciço, com o furo do diâmetro dele. Corte a 0,577·S_y. Carga estática."
         ]
       },
-      "rotulo": "1 · Pino — F_lig ≤ 25,2 kN"
+      "rotulo": "1 · Pino — F_lig ≤ 25,2 kN",
+      "montador": {
+        "modelo": "Pino: força máxima",
+        "valores": {
+          "n_pi": 1.0,
+          "c_f": 1.0,
+          "n": 2.0,
+          "d_p": 20.0,
+          "t_a": 10.0,
+          "t_b": 16.0,
+          "w_c": 60.0,
+          "e_c": 40.0,
+          "S_y": 350.0,
+          "S_y_c": 250.0
+        },
+        "alvo": "F_lig",
+        "adotado": null
+      }
     },
     {
       "nome": "dentro-do-limite",
@@ -180,7 +197,24 @@
           "Pino maciço, com o furo do diâmetro dele. Corte a 0,577·S_y. Carga estática."
         ]
       },
-      "rotulo": "1 · Pino — passou · 99,8 %"
+      "rotulo": "1 · Pino — passou · 99,8 %",
+      "montador": {
+        "modelo": "Pino: força máxima",
+        "valores": {
+          "n_pi": 1.0,
+          "c_f": 1.0,
+          "n": 2.0,
+          "d_p": 20.0,
+          "t_a": 10.0,
+          "t_b": 16.0,
+          "w_c": 60.0,
+          "e_c": 40.0,
+          "S_y": 350.0,
+          "S_y_c": 250.0
+        },
+        "alvo": "F_lig",
+        "adotado": 25200.0
+      }
     },
     {
       "nome": "acima-do-limite",
@@ -277,7 +311,24 @@
           "Pino maciço, com o furo do diâmetro dele. Corte a 0,577·S_y. Carga estática."
         ]
       },
-      "rotulo": "1 · Pino — não passou · 251 %"
+      "rotulo": "1 · Pino — não passou · 251 %",
+      "montador": {
+        "modelo": "Pino: força máxima",
+        "valores": {
+          "n_pi": 1.0,
+          "c_f": 1.0,
+          "n": 2.0,
+          "d_p": 20.0,
+          "t_a": 10.0,
+          "t_b": 16.0,
+          "w_c": 60.0,
+          "e_c": 40.0,
+          "S_y": 350.0,
+          "S_y_c": 250.0
+        },
+        "alvo": "F_lig",
+        "adotado": 40000.0
+      }
     },
     {
       "nome": "chapa",
@@ -316,7 +367,21 @@
           "O esmagamento pelo pino e o rasgamento da borda estão no bloco Pino ao corte."
         ]
       },
-      "rotulo": "1 · Chapa com furo — t_c ≥ 5,01 mm"
+      "rotulo": "1 · Chapa com furo — t_c ≥ 5,01 mm",
+      "montador": {
+        "modelo": "Chapa com furo: espessura mínima",
+        "valores": {
+          "n_f": 1.0,
+          "n": 1.67,
+          "F_lig": 60000.0,
+          "w_c": 80.0,
+          "d_f": 22.0,
+          "S_y": 250.0,
+          "S_ut": 400.0
+        },
+        "alvo": "t_c",
+        "adotado": null
+      }
     },
     {
       "nome": "nota",
