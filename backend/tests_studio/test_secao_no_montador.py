@@ -1,8 +1,8 @@
-"""Seção desenhada regravada no catálogo chega ao Montador (IN-002, contorno do defeito 2).
+"""Seção desenhada regravada no catálogo chega ao Montador (IN-002, defeito 2).
 
-O ``lru_cache`` de ``core.montador.montar`` guarda a montagem pelo grafo, e o grafo só tem o
-nome da seção. No original, regravar a seção com o mesmo nome não muda a conta até reiniciar
-(defeito 2). O Studio esquece as contas do Montador ao gravar no catálogo, sem tocar no núcleo.
+O ``lru_cache`` de ``core.montador.montar`` guardava a montagem pelo grafo, que só tem o nome da
+seção: no original, regravar a seção com o mesmo nome não mudava a conta até reiniciar. Corrigido
+no núcleo em 06/12/2026 (o carimbo do catálogo entra na chave do cache; ``migration/correcoes.json``).
 """
 
 from app.engines import nucleo

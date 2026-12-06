@@ -192,12 +192,24 @@ export const fontesDaAnalise = () =>
 export const avaliarDesenho = (pedido: components["schemas"]["PedidoDeAnalise"], signal?: AbortSignal) =>
   dados(api.POST("/api/v1/drawing-analysis/evaluate", { body: pedido, signal }), "Não foi possível calcular as marcas.")
 
-export async function importarFundo(arquivo: File, pagina = 1): Promise<components["schemas"]["FundoImportado"]> {
+export async function importarFundo(arquivo: File, pagina = 1, camadas?: string[]): Promise<components["schemas"]["FundoImportado"]> {
   const corpo = new FormData()
   corpo.append("arquivo", arquivo)
-  const resposta = await fetch(`/api/v1/drawing-analysis/background/import?pagina=${pagina}`, { method: "POST", body: corpo })
+  const busca = new URLSearchParams({ pagina: String(pagina) })
+  for (const camada of camadas ?? []) busca.append("camadas", camada)
+  const resposta = await fetch(`/api/v1/drawing-analysis/background/import?${busca}`, { method: "POST", body: corpo })
   const json = await resposta.json()
   if (!resposta.ok) throw new ErroDaApi(detalhe(json, "O desenho não abriu."), resposta.status)
+  return json
+}
+
+/** As camadas de um DXF (defeito 7, parte 3: escolher as da peça quando passa de 600 curvas). */
+export async function camadasDoDxfNaAnalise(arquivo: File): Promise<components["schemas"]["CamadasDoDxf"]> {
+  const corpo = new FormData()
+  corpo.append("arquivo", arquivo)
+  const resposta = await fetch("/api/v1/drawing-analysis/background/layers", { method: "POST", body: corpo })
+  const json = await resposta.json()
+  if (!resposta.ok) throw new ErroDaApi(detalhe(json, "As camadas do DXF não abriram."), resposta.status)
   return json
 }
 

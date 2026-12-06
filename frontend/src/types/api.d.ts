@@ -423,6 +423,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/drawing-analysis/background/layers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Camadas Do Dxf
+         * @description As camadas de um DXF, para abrir só as da peça quando ele passa de 600 curvas.
+         */
+        post: operations["camadas_do_dxf_api_v1_drawing_analysis_background_layers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/drawing-analysis/background/paste": {
         parameters: {
             query?: never;
@@ -986,6 +1006,11 @@ export interface components {
             /** Arquivo */
             arquivo: string;
         };
+        /** Body_camadas_do_dxf_api_v1_drawing_analysis_background_layers_post */
+        Body_camadas_do_dxf_api_v1_drawing_analysis_background_layers_post: {
+            /** Arquivo */
+            arquivo: string;
+        };
         /** Body_importar_api_v1_formulas_import_post */
         Body_importar_api_v1_formulas_import_post: {
             /** Arquivo */
@@ -1006,6 +1031,13 @@ export interface components {
             resultado?: (components["schemas"]["ResultadoDeFaixas"] | components["schemas"]["ResultadoDeCatalogo"]) | null;
             /** Erro */
             erro?: string | null;
+        };
+        /** CamadasDoDxf */
+        CamadasDoDxf: {
+            /** Camadas */
+            camadas: string[];
+            /** Maximo De Curvas */
+            maximo_de_curvas: number;
         };
         /** CampoDaMarca */
         CampoDaMarca: {
@@ -1400,6 +1432,16 @@ export interface components {
             paginas: number;
             /** Pagina */
             pagina?: number | null;
+            /**
+             * Camadas
+             * @default []
+             */
+            camadas: string[];
+            /**
+             * Usadas
+             * @default []
+             */
+            usadas: string[];
         };
         /** GraficoDeExploracao */
         GraficoDeExploracao: {
@@ -3080,6 +3122,7 @@ export interface operations {
         parameters: {
             query?: {
                 pagina?: number;
+                camadas?: string[] | null;
             };
             header?: never;
             path?: never;
@@ -3098,6 +3141,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FundoImportado"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    camadas_do_dxf_api_v1_drawing_analysis_background_layers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_camadas_do_dxf_api_v1_drawing_analysis_background_layers_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CamadasDoDxf"];
                 };
             };
             /** @description Validation Error */

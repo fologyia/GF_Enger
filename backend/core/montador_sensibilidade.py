@@ -44,7 +44,7 @@ def _variar(
     chave: str,
     fator: float,
     base: float,
-) -> tuple[float | None, str | None]:
+) -> tuple[float | None, tuple[str, str] | None]:
     valor = valores[chave] * fator
     grandeza = conta.grandeza(chave)
     if grandeza is None or grandeza.problema_no_valor(valor):
@@ -55,7 +55,8 @@ def _variar(
         return None, None
     if resposta.valor is None or resposta.manda is None:
         return None, None
-    return resposta.valor / base - 1.0, resposta.manda.condicao.nome
+    manda = resposta.manda.condicao
+    return resposta.valor / base - 1.0, (manda.no, manda.nome)
 
 
 def pesos(resposta: mt.Resposta, passo: float = PASSO) -> list[Peso]:
@@ -63,12 +64,14 @@ def pesos(resposta: mt.Resposta, passo: float = PASSO) -> list[Peso]:
     conta = resposta.montagem
     if conta is None or resposta.valor is None or resposta.manda is None or resposta.faltam:
         return []
-    usos = {linha.nome: linha.uso for linha in resposta.conferencia}
+    # Correção do defeito 4 (06/12/2026): duas condições com o mesmo nome em blocos diferentes
+    # (duas seções com "Escoamento") não se fundem mais; a chave é o bloco e o nome.
+    usos = {(linha.no, linha.nome): linha.uso for linha in resposta.conferencia}
     manda = resposta.manda.condicao
     perto = tuple(
         c
         for c in conta.condicoes
-        if c is manda or c.igualdade or usos.get(c.nome, 0.0) >= USO_PERTO_DO_LIMITE
+        if c is manda or c.igualdade or usos.get((c.no, c.nome), 0.0) >= USO_PERTO_DO_LIMITE
     )
     reduzida = replace(conta, condicoes=perto)
     alvo = resposta.alvo.chave
@@ -83,7 +86,11 @@ def pesos(resposta: mt.Resposta, passo: float = PASSO) -> list[Peso]:
             reduzida, alvo, valores, chave, 1.0 - passo, resposta.valor
         )
         outra = next(
-            (nome for nome in (depois_de_subir, depois_de_descer) if nome and nome != manda.nome),
+            (
+                quem[1]
+                for quem in (depois_de_subir, depois_de_descer)
+                if quem and quem != (manda.no, manda.nome)
+            ),
             None,
         )
         lista.append(Peso(grandeza, valores[chave], sobe, desce, outra))

@@ -310,6 +310,10 @@ def ler_arquivo(nome_da_parte: str, conteudo: bytes) -> dict[str, Any]:
         estado = sessao.iniciar(p, vazio)
         assinatura = sessao.abrir_documento(estado, doc)
         resultado = _avaliar_estado(p, estado, assinatura)
+        resultado["avisos"] = [
+            *({"tipo": "alerta", "texto": texto} for texto in doc.get("avisos", ())),
+            *resultado["avisos"],
+        ]
         return {
             "estado": _estado_para_json(estado),
             "resultado": resultado,

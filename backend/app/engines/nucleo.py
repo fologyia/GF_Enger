@@ -66,12 +66,3 @@ def preparar() -> None:
     montador_conjuntos.ARQUIVO_USUARIO = pasta / "conjuntos_usuario.json"
     _preparado = True
 
-
-def esquecer_contas() -> None:
-    """Contorno do defeito 2: o ``lru_cache`` de ``core.montador.montar`` guarda a montagem pelo
-    grafo, que só tem o nome da seção ou do material. Depois de regravar um catálogo, a conta
-    tem que ser refeita. Não muda o núcleo: só esvazia o cache dele.
-    """
-    from core import montador as mt
-
-    mt.montar.cache_clear()

@@ -1,0 +1,75 @@
+--- a/core/montador.py
++++ b/core/montador.py
+@@ -13,6 +13,7 @@
+ from __future__ import annotations
+ 
+ import math
++import os
+ from collections.abc import Callable, Iterable, Mapping, Sequence
+ from dataclasses import dataclass, field, replace
+ from fractions import Fraction
+@@ -361,7 +362,24 @@
+         return next((item for item in self.grandezas if item.chave == chave), None)
+ 
+ 
+-@lru_cache(maxsize=256)
++def _carimbo_dos_catalogos() -> tuple[tuple[int, int] | None, ...]:
++    """Correção do defeito 2 (autorizada em 06/12/2026): o grafo só tem o nome da seção ou do
++    material. Regravado o catálogo do usuário com o mesmo nome, a montagem guardada ficava velha.
++    O carimbo (hora e tamanho dos arquivos) entra na chave do cache: mudou o arquivo, refaz.
++    """
++    from core import material_catalog, section_catalog
++
++    carimbos: list[tuple[int, int] | None] = []
++    for caminho in (section_catalog.ARQUIVO_USUARIO, material_catalog.ARQUIVO_USUARIO):
++        try:
++            dados = os.stat(caminho)
++        except OSError:
++            carimbos.append(None)
++        else:
++            carimbos.append((dados.st_mtime_ns, dados.st_size))
++    return tuple(carimbos)
++
++
+ def montar(grafo: Grafo, zeros: frozenset[str] = frozenset()) -> Montagem:
+     """``zeros``: letras com valor zero, que somem da conta em vez de virar 0/0 depois.
+ 
+@@ -369,6 +387,11 @@
+     lugar do valor, e uma igualdade a mais fecha a letra com o valor que de fato sai. Quem acha o
+     número são as letras do meio, em :mod:`core.montador_sistema`.
+     """
++    return _montar(grafo, zeros, _carimbo_dos_catalogos())
++
++
++@lru_cache(maxsize=256)
++def _montar(grafo: Grafo, zeros: frozenset[str], _carimbo: tuple[object, ...]) -> Montagem:
+     ordem, laco = _ordem(grafo)
+     cortes: dict[int, _Corte] = {}
+     if laco:
+@@ -453,7 +476,9 @@
+             calculado["condicao"] = [replace(c, no=no.id) for c in calculado["condicao"]]
+         saidas[no.id] = calculado
+         letras_do_bloco[no.id] = tuple(dict.fromkeys(contexto.proprias))
+-        if bloco.grupo == mb.GRUPO_SECAO and area is None:
++        # Correção do defeito 9 (06/12/2026): só bloco que devolve seção dá a área. A medida do
++        # desenho está no grupo Seção mas devolve só um comprimento.
++        if bloco.grupo == mb.GRUPO_SECAO and area is None and "saida" in calculado:
+             area = calculado["saida"].secao.area
+         if no.tipo == mb.RESULTADO and not tem_resultado:
+             tem_resultado = True
+@@ -1656,3 +1681,15 @@
+ 
+ def _texto_do_numero(valor: float) -> str:
+     return f"{valor:.4g}".replace(".", ",")
++
++
++# Quem já limpava o cache de ``montar`` continua limpando (o cache agora é o de ``_montar``).
++montar.cache_clear = _montar.cache_clear  # type: ignore[attr-defined]
++montar.cache_info = _montar.cache_info  # type: ignore[attr-defined]
++
++
++# Correção do defeito 3 (autorizada em 06/12/2026): os blocos de pino, chapa, limite num ponto,
++# medida do desenho, eixo, peças, térmico e processos se registram quando o módulo deles é
++# importado. Antes isso só acontecia se alguém importasse ``core.montador_modelos``; agora quem
++# usa o Montador já recebe todos. Fica no fim do arquivo porque esses módulos importam este.
++from core import montador_modelos as _montador_modelos  # noqa: E402,F401

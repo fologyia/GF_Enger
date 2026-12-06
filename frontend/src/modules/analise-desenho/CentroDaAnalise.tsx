@@ -6,13 +6,14 @@ import { Botao, Linha, Secao, Vazio } from "@/components/ui"
 import { CampoDeValor } from "@/modules/formula-studio/CampoDeValor"
 import {
   abrirFundoDeEsboco, avaliarDesenho, baixarRelatorioDoDesenho, colarFundo, criarDocumento,
-  fontesDaAnalise, gravarDocumento, importarFundo, limiteDoEsboco, marcaNoMontador, obterDocumento,
+  camadasDoDxfNaAnalise, fontesDaAnalise, gravarDocumento, importarFundo, limiteDoEsboco, marcaNoMontador, obterDocumento,
 } from "@/services/api"
 import { useFormulas } from "@/stores/formulas"
 import { useMensagens } from "@/stores/mensagens"
 import { useEstacao } from "@/stores/workspace"
 import type { components } from "@/types/api"
 
+import { marcasNoFundoNovo } from "./lib/fundo"
 import { PranchetaDeAnalise } from "./Prancheta"
 import type { DadosDaPrancheta, EventosDaPrancheta } from "./prancheta/analise.js"
 
@@ -25,6 +26,12 @@ type Rascunho = { versao: number; estado: Estado; alterado: boolean }
 
 const VAZIO: Estado = { fundo: null, escala: null, marcas: [] }
 const FORMATO = "gbenger-studio/analise-desenho/v1"
+/**
+ * Correção do defeito 7 (parte 2): quem muda as marcas por fora (fundo novo, seleção pela lista,
+ * exclusão) soma 1.000.000 à versão. A prancheta soma 1 a cada edição dela; com ``+ 1`` uma edição
+ * que ainda não tinha chegado aqui empatava com a troca e a troca era ignorada.
+ */
+const POR_FORA = 1_000_000
 const CAMPO = "w-full rounded border border-line bg-surface px-2 py-1.5 text-[12px]"
 
 function letrasDoFundo(fundo: Pedido["fundo"]) {
@@ -75,6 +82,7 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
   const numeroDoPedido = useRef(0)
   const arquivo = useRef<HTMLInputElement>(null)
   const [pdf, definirPdf] = useState<{ arquivo: File; paginas: number; pagina: number } | null>(null)
+  const [dxf, definirDxf] = useState<{ arquivo: File; camadas: string[]; marcadas: string[]; maximo?: number } | null>(null)
   const fontes = useQuery({ queryKey: ["fontes-da-analise"], queryFn: fontesDaAnalise })
   const estado = rascunho.data?.estado ?? VAZIO
   const { fundo, escala, marcas } = estado
@@ -134,20 +142,34 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
   })
 
   function trocarFundo(importado: FundoImportado) {
-    mudar((atual) => ({ ...atual, fundo: importado.fundo, escala: importado.escala ?? null }))
+    mudar((atual) => ({
+      ...atual, fundo: importado.fundo, escala: importado.escala ?? null,
+      marcas: marcasNoFundoNovo(atual.marcas, atual.fundo, importado.fundo),
+    }))
     definirPedido(null)
-    definirVersaoDaVista((n) => n + 1)
+    definirVersaoDaVista((n) => n + POR_FORA)
     definirAjuste((n) => n + 1)
   }
 
   const abrir = useMutation({
-    mutationFn: ({ arquivo, pagina }: { arquivo: File; pagina?: number }) => importarFundo(arquivo, pagina),
+    mutationFn: ({ arquivo, pagina, camadas }: { arquivo: File; pagina?: number; camadas?: string[] }) =>
+      importarFundo(arquivo, pagina, camadas),
     onSuccess: (importado, entrada) => {
       trocarFundo(importado)
       definirPdf(importado.paginas && importado.pagina
         ? { arquivo: entrada.arquivo, paginas: importado.paginas, pagina: importado.pagina } : null)
+      definirDxf(importado.camadas.length
+        ? { arquivo: entrada.arquivo, camadas: importado.camadas, marcadas: importado.usadas } : null)
     },
-    onError: (erro) => avisar("erro", erro.message),
+    onError: async (erro, entrada) => {
+      avisar("erro", erro.message)
+      // DXF recusado (curvas demais): oferece as camadas para abrir só as da peça.
+      if (!/\.dxf$/i.test(entrada.arquivo.name)) return
+      try {
+        const lidas = await camadasDoDxfNaAnalise(entrada.arquivo)
+        definirDxf({ arquivo: entrada.arquivo, camadas: lidas.camadas, marcadas: entrada.camadas ?? lidas.camadas, maximo: lidas.maximo_de_curvas })
+      } catch { definirDxf(null) }
+    },
   })
   const daBiblioteca = useMutation({
     mutationFn: (entrada: { nome: string; letras?: Record<string, number> }) => abrirFundoDeEsboco(entrada.nome, entrada.letras),
@@ -155,12 +177,13 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
       if (entrada.letras) mudar((atual) => ({ ...atual, fundo: importado.fundo }))
       else trocarFundo(importado)
       definirPdf(null)
+      definirDxf(null)
     },
     onError: (erro) => avisar("erro", erro.message),
   })
   const colar = useMutation({
     mutationFn: colarFundo,
-    onSuccess: (importado) => { trocarFundo(importado); definirPdf(null) },
+    onSuccess: (importado) => { trocarFundo(importado); definirPdf(null); definirDxf(null) },
     onError: (erro) => avisar("erro", erro.message),
   })
   const word = useMutation({
@@ -232,6 +255,20 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
           disabled={abrir.isPending} onChange={(e) => abrir.mutate({ arquivo: pdf.arquivo, pagina: Number(e.target.value) })}>
           {Array.from({ length: pdf.paginas }, (_, i) => <option key={i + 1}>{i + 1}</option>)}
         </select></label>}
+        {dxf && dxf.camadas.length > 0 && <details className="relative text-[12px]" data-testid="camadas-do-dxf">
+          <summary className="cursor-pointer px-1">Camadas ({dxf.marcadas.length}/{dxf.camadas.length})</summary>
+          <div className="absolute z-10 mt-1 max-h-72 w-64 overflow-y-auto rounded border border-line bg-panel p-2 shadow">
+            {dxf.maximo && <p className="mb-1 text-muted">A prancheta aguenta até {dxf.maximo} curvas: deixe só as camadas da peça.</p>}
+            {dxf.camadas.map((camada) => <label key={camada} className="flex items-center gap-1">
+              <input type="checkbox" checked={dxf.marcadas.includes(camada)} onChange={(e) => {
+                const marcadas = e.currentTarget.checked ? [...dxf.marcadas, camada] : dxf.marcadas.filter((c) => c !== camada)
+                definirDxf({ ...dxf, marcadas: dxf.camadas.filter((c) => marcadas.includes(c)) })
+              }} />{camada}
+            </label>)}
+            <Botao className="mt-1" disabled={!dxf.marcadas.length || abrir.isPending}
+              onClick={() => abrir.mutate({ arquivo: dxf.arquivo, camadas: dxf.marcadas })}>Abrir com estas camadas</Botao>
+          </div>
+        </details>}
         {!!fontes.data?.esbocos.length && <select aria-label="Seção salva como fundo" className="h-7 rounded border border-line bg-surface px-1 text-[12px]"
           value="" disabled={daBiblioteca.isPending} onChange={(e) => daBiblioteca.mutate({ nome: e.target.value })}>
           <option value="" disabled>Seção salva…</option>
@@ -259,7 +296,7 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
             {!marcas.length && <p className="text-[12px] text-muted">Use Marcar na prancheta para escolher um ponto.</p>}
             <ul>{marcas.map((m, i) => (
               <li key={m.id}><Botao variante={m.id === selecionada ? "normal" : "fantasma"} className="h-auto min-h-7 w-full justify-start text-left"
-                onClick={() => { selecionar(m.id); definirVersaoDaVista((n) => n + 1) }}>
+                onClick={() => { selecionar(m.id); definirVersaoDaVista((n) => n + POR_FORA) }}>
                 {resultados.get(m.id)?.rotulo ?? `Marca ${i + 1}`}
               </Botao></li>
             ))}</ul>
@@ -271,7 +308,7 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
             alterar={(mudar) => alterarMarca(emEdicao.marca.id, mudar)}
             apagar={() => {
               mudar((atual) => ({ ...atual, marcas: atual.marcas.filter((m) => m.id !== emEdicao.marca.id) }))
-              selecionar(null); definirPedido(null); definirVersaoDaVista((n) => n + 1)
+              selecionar(null); definirPedido(null); definirVersaoDaVista((n) => n + POR_FORA)
             }}
             medir={(chave, texto) => definirPedido({ n: ++numeroDoPedido.current, id: emEdicao.marca.id, chave, texto })}
             levar={() => levar.mutate(emEdicao.marca)} levando={levar.isPending}

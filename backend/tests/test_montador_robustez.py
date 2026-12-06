@@ -103,13 +103,22 @@ def test_bloco_que_quebra_sobe_no_modo_dos_testes():
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("adotado", [float("nan"), float("inf"), True, -40.0, 0.0, "40"])
+# -40.0 saiu da lista: correção do defeito 6 (autorizada em 06/12/2026), adotado negativo vale.
+@pytest.mark.parametrize("adotado", [float("nan"), float("inf"), True, 0.0, "40"])
 def test_valor_adotado_ruim_no_arquivo_fica_de_fora(adotado):
     _, _, doc = _resposta()
     bruto = json.loads(rg.em_json(doc))
     bruto["adotado"] = adotado
     lido = rg.ler_documento(json.dumps(bruto), mb.SOLIDOS, g.SISTEMA_SOLIDOS)
     assert lido["adotado"] is None
+
+
+def test_valor_adotado_negativo_no_arquivo_continua():
+    """Defeito 6 corrigido: letras com sinal podem ter adotado negativo, como na tela."""
+    _, _, doc = _resposta()
+    bruto = json.loads(rg.em_json(doc))
+    bruto["adotado"] = -40.0
+    assert rg.ler_documento(json.dumps(bruto), mb.SOLIDOS, g.SISTEMA_SOLIDOS)["adotado"] == -40.0
 
 
 def test_valor_adotado_bom_no_arquivo_continua():

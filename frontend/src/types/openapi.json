@@ -1147,6 +1147,25 @@
               "default": 1,
               "title": "Pagina"
             }
+          },
+          {
+            "name": "camadas",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Camadas"
+            }
           }
         ],
         "requestBody": {
@@ -1166,6 +1185,48 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FundoImportado"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/drawing-analysis/background/layers": {
+      "post": {
+        "tags": [
+          "análise sobre desenho"
+        ],
+        "summary": "Camadas Do Dxf",
+        "description": "As camadas de um DXF, para abrir só as da peça quando ele passa de 600 curvas.",
+        "operationId": "camadas_do_dxf_api_v1_drawing_analysis_background_layers_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_camadas_do_dxf_api_v1_drawing_analysis_background_layers_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CamadasDoDxf"
                 }
               }
             }
@@ -2529,6 +2590,20 @@
         ],
         "title": "Body_camadas_api_v1_sections_dxf_layers_post"
       },
+      "Body_camadas_do_dxf_api_v1_drawing_analysis_background_layers_post": {
+        "properties": {
+          "arquivo": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Arquivo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "arquivo"
+        ],
+        "title": "Body_camadas_do_dxf_api_v1_drawing_analysis_background_layers_post"
+      },
       "Body_importar_api_v1_formulas_import_post": {
         "properties": {
           "arquivo": {
@@ -2608,6 +2683,27 @@
           "fase"
         ],
         "title": "BuscaEmAndamento"
+      },
+      "CamadasDoDxf": {
+        "properties": {
+          "camadas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Camadas"
+          },
+          "maximo_de_curvas": {
+            "type": "integer",
+            "title": "Maximo De Curvas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "camadas",
+          "maximo_de_curvas"
+        ],
+        "title": "CamadasDoDxf"
       },
       "CampoDaMarca": {
         "properties": {
@@ -3524,6 +3620,22 @@
               }
             ],
             "title": "Pagina"
+          },
+          "camadas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Camadas",
+            "default": []
+          },
+          "usadas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Usadas",
+            "default": []
           }
         },
         "type": "object",

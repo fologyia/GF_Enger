@@ -37,15 +37,34 @@ def fontes() -> s.FontesDeAnalise:
     return analise.fontes()
 
 
-@router.post("/background/import", response_model=s.FundoImportado)
-async def abrir_fundo(
-    arquivo: Annotated[UploadFile, File()], pagina: Annotated[int, Query(ge=1)] = 1,
-) -> s.FundoImportado:
+async def _ler(arquivo: UploadFile) -> bytes:
     maximo = settings.obter().max_upload
     conteudo = await arquivo.read(maximo + 1)
     if len(conteudo) > maximo:
         raise HTTPException(413, "Arquivo grande demais.")
-    return await run_in_threadpool(_executar, analise.importar, arquivo.filename or "desenho", conteudo, pagina)
+    return conteudo
+
+
+@router.post("/background/import", response_model=s.FundoImportado)
+async def abrir_fundo(
+    arquivo: Annotated[UploadFile, File()],
+    pagina: Annotated[int, Query(ge=1)] = 1,
+    camadas: Annotated[list[str] | None, Query()] = None,
+) -> s.FundoImportado:
+    conteudo = await _ler(arquivo)
+    return await run_in_threadpool(
+        _executar, analise.importar, arquivo.filename or "desenho", conteudo, pagina, camadas
+    )
+
+
+@router.post("/background/layers", response_model=s.CamadasDoDxf)
+async def camadas_do_dxf(arquivo: Annotated[UploadFile, File()]) -> s.CamadasDoDxf:
+    """As camadas de um DXF, para abrir só as da peça quando ele passa de 600 curvas."""
+    from core.esboco_dxf import MAX_CURVAS
+
+    conteudo = await _ler(arquivo)
+    camadas = await run_in_threadpool(_executar, analise.camadas_do_dxf, conteudo)
+    return s.CamadasDoDxf(camadas=list(camadas), maximo_de_curvas=MAX_CURVAS)
 
 
 @router.post("/background/paste", response_model=s.FundoImportado)

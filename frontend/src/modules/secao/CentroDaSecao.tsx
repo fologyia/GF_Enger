@@ -534,6 +534,12 @@ function Propriedades({ resultado, children }: { resultado: SecaoAvaliada | unde
             </tbody>
           </table>
           <p className="mt-2 text-[11.5px] text-muted">{resultado.legenda}</p>
+          {/* Correção do defeito 8: o original dizia que tudo vinha do contorno (Green). */}
+          <p className="mt-1 text-[11.5px] text-muted" data-testid="motores-da-secao">
+            Esta tabela e os cartões vêm da malha (elementos finitos), que também dá J, Cw, centro de
+            cisalhamento e tensões. Área, centroide e inércias pelo contorno (teorema de Green), que o
+            Montador e o teste do desenho usam, estão ao lado em "Pelo contorno".
+          </p>
         </section>
         <div className="space-y-4">
           {resultado.exatas && (

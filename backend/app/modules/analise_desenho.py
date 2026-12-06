@@ -66,14 +66,30 @@ def analisar(pedido: s.PedidoDeAnalise) -> list[s.MarcaAnalisada]:
         return saida
 
 
-def importar(nome: str, conteudo: bytes, pagina: int) -> s.FundoImportado:
+def importar(
+    nome: str, conteudo: bytes, pagina: int, camadas: list[str] | None = None
+) -> s.FundoImportado:
     with nucleo.TRAVA:
         nucleo.preparar()
         paginas = ad.paginas_do_pdf(conteudo) if nome.lower().endswith(".pdf") else 0
         if paginas and pagina > paginas:
             raise ad.ErroDeDesenho(f"O PDF tem {paginas} página(s). Escolha uma página válida.")
-        fundo = ad.fundo_do_arquivo(nome, conteudo, pagina)
-        return _fundo_importado(fundo, paginas, pagina if paginas else None)
+        fundo = ad.fundo_do_arquivo(nome, conteudo, pagina, camadas or None)
+        importado = _fundo_importado(fundo, paginas, pagina if paginas else None)
+        if fundo.tipo == "dxf":
+            importado.camadas = list(camadas_do_dxf(conteudo))
+            importado.usadas = list(camadas) if camadas else importado.camadas
+        return importado
+
+
+def camadas_do_dxf(conteudo: bytes) -> tuple[str, ...]:
+    """As camadas com geometria, para escolher quais entram (defeito 7, parte 3)."""
+    from core import esboco_dxf as ed
+
+    try:
+        return tuple(ed.camadas(conteudo))
+    except ed.ErroDeDxf as erro:
+        raise ad.ErroDeDesenho(str(erro)) from erro
 
 
 def _fundo_importado(fundo: ad.Fundo, paginas: int = 0, pagina: int | None = None) -> s.FundoImportado:

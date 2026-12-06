@@ -1,0 +1,31 @@
+--- a/core/montador_casos.py
++++ b/core/montador_casos.py
+@@ -16,6 +16,9 @@
+ 
+ from core import montador as mt
+ 
++#: Casos além do primeiro (o dos valores do inspetor): 12 linhas a mais, 13 casos ao todo.
++#: Correção do defeito 5 (06/12/2026): o limite ficou dito com todas as letras, e quem lê um arquivo
++#: com linhas demais fica sabendo por ``descartados`` em vez de perdê-las calado.
+ MAXIMO_DE_CASOS = 12
+ TAMANHO_DO_NOME = 60
+ CASO_BASE = "Caso 1"
+@@ -31,8 +34,17 @@
+     return float(valor) if math.isfinite(valor) else None
+ 
+ 
++def descartados(bruto: Any) -> int:
++    """Quantas linhas de caso passam do limite e ficam de fora em ``normalizar``."""
++    if not isinstance(bruto, Mapping):
++        return 0
++    lista = bruto.get("lista")
++    return max(0, len(lista) - MAXIMO_DE_CASOS) if isinstance(lista, list | tuple) else 0
++
++
+ def normalizar(bruto: Any) -> dict[str, Any] | None:
+-    """O que veio da tela ou de um arquivo, conferido: nome curto, número de verdade, até 12 casos."""
++    """O que veio da tela ou de um arquivo, conferido: nome curto, número de verdade, até 12 casos
++    além do primeiro (13 ao todo)."""
+     if not isinstance(bruto, Mapping):
+         return None
+     letras = [str(x) for x in bruto.get("letras") or () if isinstance(x, str)]

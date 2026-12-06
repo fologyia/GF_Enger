@@ -1,0 +1,21 @@
+--- a/core/analise_desenho.py
++++ b/core/analise_desenho.py
+@@ -370,12 +370,16 @@
+     return Fundo("dxf", nome, curvas=tuple(curvas))
+ 
+ 
+-def fundo_do_arquivo(nome: str, conteudo: bytes, pagina: int = 1) -> Fundo:
++def fundo_do_arquivo(
++    nome: str, conteudo: bytes, pagina: int = 1, camadas: Sequence[str] | None = None
++) -> Fundo:
++    """Correção do defeito 7 (parte 3, 06/12/2026): ``camadas`` chega ao DXF. Antes o limite de
++    600 curvas recusava o arquivo sem deixar escolher as camadas da peça."""
+     extensao = nome.rsplit(".", 1)[-1].lower() if "." in nome else ""
+     if extensao == "pdf":
+         return fundo_de_pdf(nome, conteudo, pagina)
+     if extensao in ("dxf", "dwg"):
+-        return fundo_de_dxf(nome, conteudo)
++        return fundo_de_dxf(nome, conteudo, camadas)
+     return fundo_de_imagem(nome, conteudo)
+ 
+ 

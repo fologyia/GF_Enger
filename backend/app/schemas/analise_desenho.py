@@ -105,6 +105,14 @@ class FundoImportado(BaseModel):
     escala: float | None
     paginas: int = 0
     pagina: int | None = None
+    #: Só no DXF: todas as camadas com geometria e as que entraram no fundo.
+    camadas: list[str] = []
+    usadas: list[str] = []
+
+
+class CamadasDoDxf(BaseModel):
+    camadas: list[str]
+    maximo_de_curvas: int
 
 
 class FontesDeAnalise(BaseModel):

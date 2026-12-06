@@ -20,11 +20,13 @@ Regras que não se negociam:
 
 1. **O núcleo de cálculo é copiado, não reescrito.** `backend/core/` é a cópia literal do
    `core/` original no commit `7d2e5b2501085922a081d5362ef094468a81dfd0`. **Não edite nada em
-   `backend/core/`**. `migration/verificar_nucleo.py` acusa qualquer alteração.
+   `backend/core/`** sem autorização. `migration/verificar_nucleo.py` acusa qualquer alteração. As
+   únicas exceções são as correções autorizadas em `migration/correcoes.json` (patch e sha de cada
+   arquivo), registradas com `migration/registrar_correcoes.py --origem <clone do original>`.
 2. **O programa antigo é o oráculo.** Uma funcionalidade só conta como "migrada" quando há um teste
    que compara o Studio com o resultado do programa original.
 3. **Defeitos de engenharia são registrados, não corrigidos.** Nenhum critério ou cálculo muda sem
-   autorização do usuário. A lista de defeitos já achados está na seção 7.
+   autorização do usuário. A lista de defeitos achados (todos corrigidos com autorização) está na seção 7.
 4. **Nada de tela sem comportamento.** Botão sem efeito, resultado fixo ou gráfico simulado não
    contam como entrega.
 5. Textos da interface em **pt-BR**. Nomes de domínio iguais aos do núcleo (`nos`, `fios`,
@@ -137,21 +139,24 @@ VIRTUAL_ENV=../legacy-venv uv pip install -r ../engenering/requirements.txt -r .
 - Gravar só posições não muda a assinatura (`rg.assinatura` ignora x e y). Então não refaça conta
   depois de salvar.
 
-## 7. Defeitos achados no original (registrar, NÃO corrigir sem autorização)
+## 7. Defeitos achados no original (todos corrigidos com autorização em 06/12/2026)
 
-1. O cache de "O que mais pesa" (`_pesos`, em `montador_ui.py:2737`) ignora os casos de carga.
-2. O `lru_cache` de `mt.montar` não vê catálogos de material ou seção editados em execução.
-   Num servidor de longa duração isso pesa mais.
-3. Blocos registrados só por import lateral (`core.montador_modelos`).
-4. Nomes de condição repetidos se fundem em dicionários (`ms.pesos`, `_usos`).
-5. O limite de 12 casos significa 12 linhas extras (13 casos), e as linhas a mais caem sem aviso.
-6. `ler_documento` descarta um adotado negativo, mesmo em letras com sinal.
-7. Na Análise sobre desenho:
-   - coordenadas em pixel e em mm se misturam quando o fundo troca;
-   - há uma corrida de `versao` entre o Python e o JS;
-   - não dá para escolher camadas do DXF, mas o limite de 600 curvas existe.
-8. No Desenhar seção, `docs/desenhar_secao.md` diz que a página usa Green, mas os cartões e o
-   catálogo usam o motor de malha.
+Os 9 defeitos e onde cada correção está ficam em `documentation/defeitos_encontrados.md`. Os
+testes estão em `backend/tests_studio/test_correcoes_do_nucleo.py`. Resumo:
+
+1. "O que mais pesa" ignorava os casos de carga: o Studio recalcula sem o cache da tela.
+2. O cache de `mt.montar` não via catálogos regravados: o carimbo dos arquivos entra na chave.
+3. Blocos que dependiam de importar `core.montador_modelos`: `core/montador.py` importa.
+4. Condições com o mesmo nome se fundiam: a chave passou a ser bloco + nome.
+5. O limite de casos (12 além do primeiro, 13 no total) cortava sem aviso: agora avisa.
+6. Adotado negativo sumia ao abrir o arquivo: agora vale.
+7. Análise sobre desenho: marcas reposicionadas ao trocar o fundo, versão `+1.000.000` nas
+   trocas feitas por fora e escolha de camadas do DXF.
+8. A documentação da seção citava Green para tudo: `documentation/desenhar_secao.md` e a tela de
+   Propriedades dizem qual motor dá cada número.
+9. O bloco Medida do desenho sozinho quebrava a conta (`KeyError: 'saida'`).
+
+Defeitos novos voltam à regra 3: registrar e esperar autorização.
 
 ## 8. Roteiro da migração R0
 
@@ -292,8 +297,7 @@ commit e push. Prepare os contratos de conjuntos em paralelo aos trabalhos de ba
    - Já feito: vínculo com versão. O documento da montagem guarda `referencias[no] = {documento,
      nome, versao}` (fora do `montagem/v1`); o inspetor do bloco diz se está em dia, se a seção
      mudou (Atualizar ou Manter fixada) ou se a referência quebrou; a Documentação marca a
-     montagem. O defeito 2 tem contorno autorizado: `app/engines/nucleo.py::esquecer_contas`,
-     chamado ao gravar no catálogo.
+     montagem. O defeito 2 foi corrigido no núcleo (seção 7).
    - Já feito: "Abrir no Montador" da marca da Análise (`/api/v1/drawing-analysis/to-assembly` e a
      ação `abrir_com_valores` do Montador), igual ao `_abrir_no_montador` do original, mas numa
      montagem nova do projeto, em vez de sobrescrever a aberta. Também feito: "Voltar ao desenho" (a

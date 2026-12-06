@@ -47,7 +47,7 @@ export function EditorDeCasos({
     e.preventDefault()
     try {
       const matriz = lerPlanilha(bruto)
-      if (i + matriz.length > dados.limite) throw new Error(`A planilha aceita até ${dados.limite} casos adicionais.`)
+      if (i + matriz.length > dados.limite) throw new Error(`A planilha aceita até ${dados.limite} casos além do primeiro (${dados.limite + 1} ao todo).`)
       if (matriz.some((l) => coluna + l.length > letras.length + 1)) {
         throw new Error("A seleção colada tem mais colunas do que cabe a partir desta célula.")
       }
@@ -137,7 +137,7 @@ export function EditorDeCasos({
                 <p className="text-muted">
                   O caso principal usa os valores do inspetor. Deixe uma célula vazia para herdar o valor.
                   Você pode colar do Excel sem cabeçalhos, começando pela célula selecionada.
-                  Até {dados.limite} casos adicionais.
+                  Até {dados.limite} casos além do primeiro ({dados.limite + 1} ao todo).
                 </p>
                 <div className="overflow-x-auto">
                   <table aria-label="Planilha de casos de carga" className="w-full">

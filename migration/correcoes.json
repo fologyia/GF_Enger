@@ -1,0 +1,53 @@
+{
+  "autorizado_em": "2026-12-06",
+  "correcoes": [
+    {
+      "arquivo": "core/analise_desenho.py",
+      "defeitos": [
+        7
+      ],
+      "sha256_original": "dc0da6b4ce1f8b9a963fc63fc5bd7621b88585452a4b22c8ef98ead1c098b058",
+      "sha256_corrigido": "46c8e2d4d89571f6356ce23fc49891c7bf1ea67c70cbc5567106a215d6243d38",
+      "patch": "migration/correcoes/core__analise_desenho.py.patch"
+    },
+    {
+      "arquivo": "core/montador.py",
+      "defeitos": [
+        2,
+        3,
+        9
+      ],
+      "sha256_original": "ae45dd3671d561845a7306d2fba72266d7c4933134956577e2ee9599e1deabb2",
+      "sha256_corrigido": "824456bf9ae738963c1c6a844bcd326a3d068261e12420ef4c78142307b5bed4",
+      "patch": "migration/correcoes/core__montador.py.patch"
+    },
+    {
+      "arquivo": "core/montador_casos.py",
+      "defeitos": [
+        5
+      ],
+      "sha256_original": "fbf31faf9725b6d6c4e06b2c8c0af0ec56f02a7980448d234362059cf1eafe3a",
+      "sha256_corrigido": "737158cbfaee9b4ce8da3244e33f79293b20f613f01b58034b23f41b28936294",
+      "patch": "migration/correcoes/core__montador_casos.py.patch"
+    },
+    {
+      "arquivo": "core/montador_registro.py",
+      "defeitos": [
+        5,
+        6
+      ],
+      "sha256_original": "01d48bf4a5e69affaa3684850a4811794e13eddb0767b930bbce83269bfb4897",
+      "sha256_corrigido": "2f835924af7ede9515cac9edc27e3c9529e0e42d8b049e2b6131641ffa574be0",
+      "patch": "migration/correcoes/core__montador_registro.py.patch"
+    },
+    {
+      "arquivo": "core/montador_sensibilidade.py",
+      "defeitos": [
+        4
+      ],
+      "sha256_original": "733e048d3c192e0aeaf8ad4e990c2d8f46817f3fe5bd198b0c4baca4bef0c12a",
+      "sha256_corrigido": "0052e93c5471ed9ac3bec348c504d501c0d12d43db86918743cc25d03bd7b306",
+      "patch": "migration/correcoes/core__montador_sensibilidade.py.patch"
+    }
+  ]
+}

@@ -766,8 +766,12 @@ def quem_manda(resposta: mt.Resposta) -> str:
         return ""
     nome = manda.condicao.nome
     texto = f"{nome} é quem decide: nessa medida ela chega ao limite."
+    # Defeito 4 corrigido: a mesma condição é o mesmo bloco e o mesmo nome, não só o nome.
     outras = sorted(
-        (x for x in resposta.conferencia if x.nome != nome and not x.igualdade),
+        (
+            x for x in resposta.conferencia
+            if (x.no, x.nome) != (manda.condicao.no, nome) and not x.igualdade
+        ),
         key=lambda x: x.uso,
         reverse=True,
     )
@@ -915,11 +919,13 @@ def resposta_principal(p: Parte, resposta: mt.Resposta, u: Unidades) -> dict[str
 def quadro(resposta: mt.Resposta, u: Unidades) -> dict[str, Any]:
     """``_quadro`` (linha 2645): a tabela de condições, com a legenda e o aviso do adotado."""
     linhas = []
-    conferidas = {linha.nome: linha for linha in resposta.conferencia}
-    adotadas = {linha.nome: linha for linha in resposta.conferencia_adotada}
+    # Defeito 4 corrigido: chave (bloco, nome), para nomes repetidos em blocos diferentes.
+    conferidas = {(linha.no, linha.nome): linha for linha in resposta.conferencia}
+    adotadas = {(linha.no, linha.nome): linha for linha in resposta.conferencia_adotada}
     for item in resposta.isoladas:
         nome = item.condicao.nome
-        conferida = conferidas.get(nome)
+        chave = (item.condicao.no, nome)
+        conferida = conferidas.get(chave)
         pede = "não depende" if item.independente else "—"
         if item.valor is not None:
             texto = com_unidade(item.valor, resposta.alvo, u)
@@ -932,7 +938,7 @@ def quadro(resposta: mt.Resposta, u: Unidades) -> dict[str, Any]:
             "Uso (%)": round(conferida.uso * 100.0, 1) if conferida else None,
         }
         if adotadas:
-            adotada = adotadas.get(nome)
+            adotada = adotadas.get(chave)
             linha["Uso no adotado (%)"] = round(adotada.uso * 100.0, 1) if adotada else None
         linha["Manda"] = "●" if resposta.manda is not None and item is resposta.manda else ""
         # Fora da tabela original: a ligação com o bloco, para o rastreio na prancheta nova.

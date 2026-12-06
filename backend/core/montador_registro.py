@@ -158,12 +158,26 @@ def ler_documento(conteudo: bytes | str, dominio: str, sistema: Sistema) -> dict
             if isinstance(adotado, (int, float))
             and not isinstance(adotado, bool)
             and math.isfinite(adotado)
-            and adotado > 0.0
+            # Correção do defeito 6 (06/12/2026): letras com sinal (momento, força) podem ter
+            # adotado negativo, como a tela aceita. Só o zero continua sendo "sem adotado".
+            and adotado != 0.0
             else None
         ),
         "unidades": unidades,
         "casos": mcs.normalizar(doc.get("casos")),
+        "avisos": _avisos_dos_casos(doc.get("casos")),
     }
+
+
+def _avisos_dos_casos(casos: Any) -> list[str]:
+    """Correção do defeito 5: as linhas além do limite não somem caladas."""
+    fora = mcs.descartados(casos)
+    if not fora:
+        return []
+    return [
+        f"O arquivo tem {fora} caso(s) de carga além do limite de {mcs.MAXIMO_DE_CASOS} casos a mais "
+        f"({mcs.MAXIMO_DE_CASOS + 1} ao todo, com o primeiro). Esses ficaram de fora."
+    ]
 
 
 def _formula_em_texto(expressao: Any) -> str:
