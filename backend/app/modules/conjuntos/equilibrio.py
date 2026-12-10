@@ -21,7 +21,7 @@ from collections.abc import Mapping, Sequence
 
 import numpy as np
 
-from app.modules.conjuntos import fisica, validacao
+from app.modules.conjuntos import fisica, trajetoria, validacao
 from app.schemas import conjuntos as c
 
 G = c.GrauDeLiberdade
@@ -58,7 +58,7 @@ def resolver(
     refs = {r.id: r for r in conjunto.referenciais}
     corpos = [i.id for i in conjunto.instancias]
     linha_do_corpo = {id_: 3 * k for k, id_ in enumerate(corpos)}
-    avisos: list[str] = [f"{d.onde}: {d.texto} Os critérios dele não poderão ser verificados." for d in erros
+    avisos: list[str] = [f"{d.onde}: {d.texto} Os critérios dele usam só o limite R dado." for d in erros
                          if d.codigo == "subfluxo"]
 
     # Colunas: (interface, grau), com a ação no lado a e a reação no lado b.
@@ -180,10 +180,12 @@ def resolver(
         intensidade = fixo + sum(por_parametro.values(), np.zeros(n))
         caminhos[caso.id] = _caminhos(conjunto, colunas, intensidade, [fontes[p.fonte].instancia for p in caso.parcelas],
                                       max(tolerancia, 1e-9 * float(np.abs(intensidade).max(initial=0.0))))
+    # P3: os critérios ao longo da trajetória (ou nos valores dados, sem incógnita).
+    p3 = trajetoria.avaliar(pedido, reacoes, casos)
     return c.ResultadoDoConjunto(
-        revisao=conjunto.revisao, estado=c.EstadoDoResultado.valido, reacoes=reacoes,
-        equilibrio=equilibrio, caminho=caminhos, avisos=avisos, tolerancia=tolerancia,
-        faltam=["Verificação dos critérios ao longo da trajetória (P3)."] if conjunto.criterios else [],
+        revisao=conjunto.revisao, estado=p3.estado, reacoes=reacoes, capacidade=p3.capacidade,
+        condicoes_ativas=p3.condicoes_ativas, equilibrio=equilibrio, caminho=caminhos,
+        avisos=avisos + p3.avisos, tolerancia=tolerancia, faltam=p3.faltam,
     )
 
 

@@ -647,9 +647,29 @@ mantenha a versão Streamlit disponível durante a migração.
   - testes: `backend/tests_studio/test_portico.py` e `frontend/tests/e2e/conjuntos.spec.ts` (viga
     biapoiada desenhada; viga Gerber com engaste, pino e rolete: R_A = R_C = 5 kN, M_A = 5 kN·m,
     M = 0 no pino; salvar e reabrir).
-- Próximo: P3, os critérios ao longo da trajetória (λ máximo e quem governa: λ = 1,40, chapa A
-  governante, na tabela 10.6). Isso precisa dos subfluxos da viga, do pino e da chapa na
-  biblioteca do Montador.
+- P3 (CA-003, 10/12/2026), solução global em `app/modules/conjuntos/trajetoria.py`, chamada no fim
+  de `equilibrio.resolver`:
+  - cada `Criterio` ganhou `solicitacao` (S): `forca_na_interface` (resultante no plano),
+    `momento_na_interface` ou `momento_maximo` (peça reta entre as portas extremas, cortes antes e
+    depois de cada carga pontual). `limite` é R. `modelo` (subfluxo) ficou opcional: um critério
+    com R dado à mão não precisa dele;
+  - as reações são afins na incógnita t, e cada S(t) é convexo; então S ≤ R é um trecho fechado
+    (raiz de reta ou de parábola, sem iteração). Interseção dos trechos de todos os critérios e
+    casos e do domínio (mínimo do parâmetro, ou 0; máximo, se houver). Objetivo máximo ou mínimo;
+    governam os que tocam a solução (pode haver empate); sem trecho, `sem_solucao_admissivel`;
+  - a incógnita é a da `Trajetoria` do pedido, ou a única incógnita usada pelas fontes. Sem
+    incógnita, verifica U nos valores dados; várias incógnitas sem trajetória ficam para a P5;
+  - o resultado traz `capacidade` (valor, trecho, governantes, condições com S, R, U, trecho e
+    rastreamento, curvas U(t), ações na solução) e `condicoes_ativas`;
+  - tela: subaba Verificações no Avançado (tabela de critérios) e, em Resultados, a solução, a
+    tabela de condições com a trilha de S, as curvas (Plotly do Montador) e a comparação com uma
+    referência A (guardar, comparar, voltar);
+  - testes: `backend/tests_studio/test_conjuntos_p3.py` (os três cenários de trajetória da
+    tabela 10.6, empate, casos, domínio, verificação, sem solução), `frontend/tests/unit/conjunto.test.ts`
+    e o e2e "P3" em `conjuntos.spec.ts`;
+  - falta: R vir do subfluxo do Montador (hoje é dado), fontes distribuídas no momento máximo.
+- Próximo: P4, rigidez linear no modelo v1 (o cenário das duas molas da tabela 10.6) e
+  hiperestático pela rigidez.
 
 ### 10.6. Referências de cálculo e aceitação do Adendo
 

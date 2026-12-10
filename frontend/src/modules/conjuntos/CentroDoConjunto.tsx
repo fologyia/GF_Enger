@@ -18,6 +18,7 @@ import {
 import { useMensagens } from "@/stores/mensagens"
 import { MODOS_DO_CONJUNTO, useEstacao, type ModoDoConjunto } from "@/stores/workspace"
 
+import { CapacidadeDoConjunto, type Referencia } from "./Capacidade"
 import { Esquema } from "./Esquema"
 import { InspetorDoConjunto } from "./InspetorDoConjunto"
 import { Paleta } from "./Paleta"
@@ -28,16 +29,17 @@ import {
 } from "./lib/portico"
 import { chaveDoRascunho } from "./lib/volta"
 import {
-  aplicarCasos, aplicarComponentes, aplicarFontes, aplicarInterfaces, aplicarParametros, assinatura,
-  conjuntoVazio, ErroDaTabela, FORMATO, linhasDeCasos, linhasDeComponentes, linhasDeFontes,
-  linhasDeInterfaces, linhasDeParametros, TIPOS_DE_INTERFACE, textoDaReacao, type Conjunto,
+  aplicarCasos, aplicarComponentes, aplicarCriterios, aplicarFontes, aplicarInterfaces, aplicarParametros, assinatura,
+  conjuntoVazio, ErroDaTabela, FORMATO, linhasDeCasos, linhasDeComponentes, linhasDeCriterios, linhasDeFontes,
+  linhasDeInterfaces, linhasDeParametros, TIPOS_DE_INTERFACE, TIPOS_DE_SOLICITACAO, textoDaReacao, type Conjunto,
 } from "./lib/conjunto"
 
 type Rascunho = { versao: number; conjunto: Conjunto; portico: Portico; alterado: boolean }
 const CAMPO = "h-6 w-full min-w-0 rounded border border-line bg-surface px-1 text-[12px]"
-const SUBABAS = ["Componentes", "Interfaces", "Fontes e casos", "Parâmetros"] as const
+const SUBABAS = ["Componentes", "Interfaces", "Fontes e casos", "Parâmetros", "Verificações"] as const
 const NOME_DO_ESTADO: Record<string, string> = {
   valido: "Válido", indeterminado: "Indeterminado", incompativel: "Incompatível", desatualizado: "Desatualizado",
+  fora_do_dominio: "Fora do domínio", sem_convergencia: "Sem convergência", sem_solucao_admissivel: "Sem solução admissível",
 }
 
 export function CentroDoConjunto() {
@@ -314,6 +316,12 @@ function ModoAvancado({ conjunto, aoMudar }: { conjunto: Conjunto; aoMudar: (c: 
   const [subaba, definirSubaba] = useState<(typeof SUBABAS)[number]>("Componentes")
   const [ver, definirVer] = useState<"Modelo" | "Resultados">("Modelo")
   const [selecionada, selecionar] = useState<string | null>(null)
+  const [referencia, definirReferencia] = useState<Referencia | null>(null)
+  const incognitas = conjunto.parametros.filter((p) => p.incognita).map((p) => p.id)
+  const [escolhida, escolher] = useState<string | null>(null)
+  const [objetivo, definirObjetivo] = useState<"maximo" | "minimo">("maximo")
+  const parametro = escolhida && incognitas.includes(escolhida) ? escolhida : incognitas[0] ?? null
+  const trajetoria = parametro ? { parametro, objetivo } : null
   const chaveDoModelo = assinatura(conjunto)
   const conferencia = useQuery({
     queryKey: ["conferencia-do-conjunto", chaveDoModelo],
@@ -321,8 +329,8 @@ function ModoAvancado({ conjunto, aoMudar }: { conjunto: Conjunto; aoMudar: (c: 
     placeholderData: (a) => a,
   })
   const resultado = useQuery({
-    queryKey: ["resultado-do-conjunto", chaveDoModelo],
-    queryFn: ({ signal }) => resolverConjunto(conjunto, signal),
+    queryKey: ["resultado-do-conjunto", chaveDoModelo, trajetoria],
+    queryFn: ({ signal }) => resolverConjunto(conjunto, signal, trajetoria),
     enabled: conjunto.instancias.length > 0, placeholderData: (a) => a,
   })
   const exemplos = useQuery({ queryKey: ["exemplos-de-conjunto"], queryFn: exemplosDeConjunto, staleTime: Infinity })
@@ -344,6 +352,21 @@ function ModoAvancado({ conjunto, aoMudar }: { conjunto: Conjunto; aoMudar: (c: 
         <span className="ml-2 text-muted" data-testid="estado-do-avancado">
           {resultado.isFetching ? "Resolvendo…" : res ? NOME_DO_ESTADO[res.estado] : conjunto.instancias.length ? "" : "Conjunto vazio"}
         </span>
+        {trajetoria && (
+          <label className="ml-3 flex items-center gap-1 text-muted">
+            Trajetória:
+            {incognitas.length > 1 ? (
+              <select className="h-6 rounded border border-line bg-surface" value={parametro!} onChange={(e) => escolher(e.target.value)}
+                data-testid="parametro-da-trajetoria">
+                {incognitas.map((p) => <option key={p}>{p}</option>)}
+              </select>
+            ) : <b className="text-text">{parametro === "lambda" ? "λ" : parametro}</b>}
+            <select className="h-6 rounded border border-line bg-surface" value={objetivo} data-testid="objetivo-da-trajetoria"
+              onChange={(e) => definirObjetivo(e.target.value as "maximo" | "minimo")}>
+              <option value="maximo">máximo</option><option value="minimo">mínimo</option>
+            </select>
+          </label>
+        )}
         <div className="ml-auto flex items-center gap-1">
           {(exemplos.data ?? []).map((ex) => (
             <Botao key={ex.id} data-testid="carregar-exemplo"
@@ -379,7 +402,8 @@ function ModoAvancado({ conjunto, aoMudar }: { conjunto: Conjunto; aoMudar: (c: 
                   ))}
                 </div>
                 <TabelasDoModelo subaba={subaba} conjunto={conjunto} aoMudar={aoMudar}
-                  unidadesDeForca={unidades.data?.forca ?? ["N", "kN"]} />
+                  unidadesDeForca={unidades.data?.forca ?? ["N", "kN"]}
+                  unidadesDeLimite={[...(unidades.data?.forca ?? ["N", "kN"]), ...(unidades.data?.momento ?? ["N·mm", "kN·m"])]} />
                 {diagnosticos.length > 0 && (
                   <Secao titulo="Conferência">
                     <ul className="space-y-0.5 text-[12px]" data-testid="diagnosticos-do-conjunto">
@@ -393,7 +417,13 @@ function ModoAvancado({ conjunto, aoMudar }: { conjunto: Conjunto; aoMudar: (c: 
                 )}
               </>
             ) : (
-              <Resultados conjunto={conjunto} resultado={res} erro={resultado.error?.message} />
+              <>
+                {res && (
+                  <CapacidadeDoConjunto conjunto={conjunto} resultado={res} referencia={referencia} guardar={definirReferencia}
+                    restaurar={() => referencia && aoMudar({ ...referencia.conjunto, revisao: conjunto.revisao + 1 })} />
+                )}
+                <Resultados conjunto={conjunto} resultado={res} erro={resultado.error?.message} />
+              </>
             )}
           </div>
         </div>
@@ -498,10 +528,35 @@ function proximoId(prefixo: string, usados: string[]): string {
   return `${prefixo}${n}`
 }
 
-function TabelasDoModelo({ subaba, conjunto, aoMudar, unidadesDeForca }: {
-  subaba: (typeof SUBABAS)[number]; conjunto: Conjunto; aoMudar: (c: Conjunto) => void; unidadesDeForca: string[]
+function TabelasDoModelo({ subaba, conjunto, aoMudar, unidadesDeForca, unidadesDeLimite }: {
+  subaba: (typeof SUBABAS)[number]; conjunto: Conjunto; aoMudar: (c: Conjunto) => void; unidadesDeForca: string[]; unidadesDeLimite: string[]
 }) {
   const instancias = conjunto.instancias.map((i) => i.id)
+  if (subaba === "Verificações") {
+    return (
+      <>
+        <Tabela nome="Verificações" linhas={linhasDeCriterios(conjunto)}
+          colunas={[
+            { chave: "id", titulo: "Id", largura: "w-14" },
+            { chave: "instancia", titulo: "Peça", opcoes: instancias.map((i) => [i, i]) },
+            { chave: "condicao", titulo: "Condição" },
+            { chave: "solicitacao", titulo: "S: o que mede", opcoes: Object.entries(TIPOS_DE_SOLICITACAO) },
+            { chave: "interface", titulo: "Interface", opcoes: [["", "—"], ...conjunto.interfaces.map((i): [string, string] => [i.id, i.id])] },
+            { chave: "limite", titulo: "R (limite)", largura: "w-20" },
+            { chave: "unidade", titulo: "Unidade", opcoes: unidadesDeLimite.map((u) => [u, u]) },
+          ]}
+          aplicar={(l) => aoMudar(aplicarCriterios(conjunto, l))}
+          nova={() => ({
+            id: proximoId("k", conjunto.criterios.map((k) => k.id)), instancia: instancias[0] ?? "", condicao: "Critério",
+            solicitacao: "forca_na_interface" as const, interface: conjunto.interfaces[0]?.id ?? "", limite: "1", unidade: "kN",
+          })} />
+        <p className="text-[11.5px] text-muted">
+          Cada linha é U = S/R. S sai do equilíbrio (força ou momento numa interface, ou o momento máximo da peça);
+          R é o limite adotado. Com um parâmetro incógnito (λ), os Resultados dão o maior λ que atende todas as linhas em todos os casos.
+        </p>
+      </>
+    )
+  }
   if (subaba === "Componentes") {
     return <Tabela nome="Componentes" linhas={linhasDeComponentes(conjunto)}
       colunas={[{ chave: "id", titulo: "Id", largura: "w-28" }, { chave: "nome", titulo: "Nome" }, { chave: "portas", titulo: "Portas (nome=x;y em mm)" }]}

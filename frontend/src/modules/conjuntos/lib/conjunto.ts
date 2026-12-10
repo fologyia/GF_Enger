@@ -14,6 +14,8 @@ type Fonte = components["schemas"]["Fonte"]
 type Parametro = components["schemas"]["Parametro"]
 type Grau = components["schemas"]["GrauDeLiberdade"]
 type TipoDeInterface = components["schemas"]["TipoDeInterface"]
+type Criterio = components["schemas"]["Criterio"]
+export type TipoDeSolicitacao = components["schemas"]["TipoDeSolicitacao"]
 export type Reacao = components["schemas"]["Reacao"]
 
 export const FORMATO = "gbenger-studio/conjunto/v1" as const
@@ -27,6 +29,14 @@ export const TIPOS_DE_INTERFACE: Record<TipoDeInterface, string> = {
   mola_rotacional: "Mola rotacional",
   solda: "Solda",
   parafuso: "Parafuso",
+}
+export const TIPOS_DE_SOLICITACAO: Record<TipoDeSolicitacao, string> = {
+  forca_na_interface: "Força numa interface",
+  momento_na_interface: "Momento numa interface",
+  momento_maximo: "Momento máximo na peça",
+}
+const DIMENSAO_DA_SOLICITACAO: Record<TipoDeSolicitacao, string> = {
+  forca_na_interface: "forca", momento_na_interface: "momento", momento_maximo: "momento",
 }
 const GRAUS: Grau[] = ["ux", "uy", "uz", "rx", "ry", "rz"]
 const TODOS: Grau[] = [...GRAUS]
@@ -56,6 +66,9 @@ export interface LinhaDeInterface { id: string; tipo: TipoDeInterface; a: string
 export interface LinhaDeFonte { id: string; instancia: string; x: string; y: string; fx: string; fy: string; unidade: string; multiplicador: string }
 export interface LinhaDeCaso { id: string; nome: string; parcelas: string }
 export interface LinhaDeParametro { id: string; incognita: boolean; valor: string }
+export interface LinhaDeCriterio {
+  id: string; instancia: string; condicao: string; solicitacao: TipoDeSolicitacao; interface: string; limite: string; unidade: string
+}
 
 export const linhasDeComponentes = (c: Conjunto): LinhaDeComponente[] =>
   c.instancias.map((i) => ({
@@ -84,6 +97,13 @@ export const linhasDeCasos = (c: Conjunto): LinhaDeCaso[] =>
 
 export const linhasDeParametros = (c: Conjunto): LinhaDeParametro[] =>
   c.parametros.map((p) => ({ id: p.id, incognita: p.incognita, valor: p.valor ? fmt(p.valor.valor) : "" }))
+
+export const linhasDeCriterios = (c: Conjunto): LinhaDeCriterio[] =>
+  c.criterios.map((k) => ({
+    id: k.id, instancia: k.instancia, condicao: k.condicao,
+    solicitacao: k.solicitacao?.tipo ?? "forca_na_interface", interface: k.solicitacao?.interface ?? "",
+    limite: k.limite ? fmt(k.limite.valor) : "", unidade: k.limite?.unidade ?? "kN",
+  }))
 
 // ---------------------------------------------------------------- de volta ao contrato
 
@@ -183,6 +203,27 @@ export function aplicarParametros(c: Conjunto, linhas: LinhaDeParametro[]): Conj
     return { escopo: "global", dimensao: "puro", origem: "", ...antigos.get(id), id, incognita: l.incognita, valor }
   })
   return nova(c, { parametros })
+}
+
+/** Cada linha é um critério U = S/R: o que mede (S), onde e o limite R. */
+export function aplicarCriterios(c: Conjunto, linhas: LinhaDeCriterio[]): Conjunto {
+  const antigos = new Map(c.criterios.map((k) => [k.id, k]))
+  const criterios = linhas.map((l, n): Criterio => {
+    const id = idValido(l.id.trim(), `Critério ${n + 1}`)
+    const precisaInterface = l.solicitacao !== "momento_maximo"
+    if (precisaInterface && !l.interface.trim()) throw new ErroDaTabela(`${id}: diga por qual interface passa a força ou o momento.`)
+    const valor = numero(l.limite, `${id} limite`)
+    if (valor <= 0) throw new ErroDaTabela(`${id}: o limite R tem que ser positivo.`)
+    const antigo = antigos.get(id)
+    return {
+      ...antigo, id, instancia: l.instancia.trim(), condicao: l.condicao.trim() || id,
+      // O modelo do subfluxo só fica se a peça é a mesma.
+      modelo: antigo?.instancia === l.instancia.trim() ? (antigo.modelo ?? null) : null,
+      solicitacao: { tipo: l.solicitacao, interface: precisaInterface ? l.interface.trim() : null },
+      limite: { valor, unidade: l.unidade, dimensao: DIMENSAO_DA_SOLICITACAO[l.solicitacao] },
+    }
+  })
+  return nova(c, { criterios })
 }
 
 // ---------------------------------------------------------------- o que pede conta

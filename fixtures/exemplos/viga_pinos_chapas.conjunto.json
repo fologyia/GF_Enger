@@ -372,6 +372,9 @@
         "valor": 28,
         "unidade": "kN·m",
         "dimensao": "momento"
+      },
+      "solicitacao": {
+        "tipo": "momento_maximo"
       }
     },
     {
@@ -383,6 +386,10 @@
         "valor": 70,
         "unidade": "kN",
         "dimensao": "forca"
+      },
+      "solicitacao": {
+        "tipo": "forca_na_interface",
+        "interface": "i1"
       }
     },
     {
@@ -394,6 +401,10 @@
         "valor": 49,
         "unidade": "kN",
         "dimensao": "forca"
+      },
+      "solicitacao": {
+        "tipo": "forca_na_interface",
+        "interface": "i2"
       }
     },
     {
@@ -405,6 +416,10 @@
         "valor": 45,
         "unidade": "kN",
         "dimensao": "forca"
+      },
+      "solicitacao": {
+        "tipo": "forca_na_interface",
+        "interface": "i3"
       }
     },
     {
@@ -416,6 +431,10 @@
         "valor": 60,
         "unidade": "kN",
         "dimensao": "forca"
+      },
+      "solicitacao": {
+        "tipo": "forca_na_interface",
+        "interface": "i4"
       }
     }
   ]

@@ -9,7 +9,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-FORMATO_V2 = "gbenger-studio/conjunto/v2"
+FORMATO_V2: Literal["gbenger-studio/conjunto/v2"] = "gbenger-studio/conjunto/v2"
 
 TipoDeLigacao = Literal["rigida", "pino", "parafuso", "solda"]
 TipoDeApoio = Literal["engaste", "pino", "rolete", "mola"]

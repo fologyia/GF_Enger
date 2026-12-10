@@ -289,14 +289,41 @@ class CasoDeCarga(Estrito):
     fase: str = ""
 
 
+class TipoDeSolicitacao(StrEnum):
+    #: Resultante no plano (|Fx, Fy|) do esforço que passa pela interface.
+    forca_na_interface = "forca_na_interface"
+    #: |Mz| que passa pela interface.
+    momento_na_interface = "momento_na_interface"
+    #: |M| máximo ao longo da instância (peça reta entre as portas extremas, cargas pontuais).
+    momento_maximo = "momento_maximo"
+
+
+#: A dimensão do limite que cada solicitação pede.
+DIMENSAO_DA_SOLICITACAO = {
+    TipoDeSolicitacao.forca_na_interface: "forca",
+    TipoDeSolicitacao.momento_na_interface: "momento",
+    TipoDeSolicitacao.momento_maximo: "momento",
+}
+
+
+class Solicitacao(Estrito):
+    """O que o critério mede no conjunto (S em U = S/R)."""
+
+    tipo: TipoDeSolicitacao
+    interface: Identificador | None = None
+
+
 class Criterio(Estrito):
     """Uma condição do subfluxo que entra na verificação do conjunto."""
 
     id: Identificador
     instancia: Identificador
-    modelo: Identificador
+    #: O modelo de análise (subfluxo) de onde vem a condição; sem ele, o limite R é dado à mão.
+    modelo: Identificador | None = None
     condicao: Nome
+    #: R: a resistência adotada (de referência ou vinda do subfluxo); U = S/R.
     limite: Grandeza | None = None
+    solicitacao: Solicitacao | None = None
 
 
 class Conjunto(Estrito):
@@ -366,10 +393,57 @@ class Reacao(Estrito):
     unidade: str
 
 
+class LimiteDoCriterio(Estrito):
+    """Um critério num caso: o trecho admissível da incógnita e o uso na solução."""
+
+    criterio: Identificador
+    instancia: Identificador
+    regiao: Identificador | None
+    caso: Identificador
+    condicao: str
+    #: R e S na base (N ou N·mm); S é o da solução (ou dos valores dados, sem trajetória).
+    limite: FiniteFloat
+    solicitacao: FiniteFloat | None
+    unidade: str
+    utilizacao: FiniteFloat | None
+    #: Trecho da incógnita em que S ≤ R (None = sem limite daquele lado).
+    de: FiniteFloat | None = None
+    ate: FiniteFloat | None = None
+    #: Falso quando nenhum valor da incógnita atende este critério neste caso.
+    admissivel: bool = True
+    ativo: bool = False
+    #: Rastreamento: de onde vem S, em texto.
+    trilha: list[str] = []
+
+
+class CurvaDeUtilizacao(Estrito):
+    criterio: Identificador
+    caso: Identificador
+    x: list[FiniteFloat]
+    u: list[FiniteFloat]
+
+
+class Capacidade(Estrito):
+    """Solução global ao longo da trajetória: o valor da incógnita e quem governa."""
+
+    parametro: Identificador | None
+    objetivo: Literal["maximo", "minimo"] | None
+    valor: FiniteFloat | None
+    #: O trecho admissível inteiro (interseção de todos os critérios, casos e do domínio).
+    de: FiniteFloat | None = None
+    ate: FiniteFloat | None = None
+    governantes: list[Identificador] = []
+    condicoes: list[LimiteDoCriterio] = []
+    curvas: list[CurvaDeUtilizacao] = []
+    #: Cada fonte na solução (na base), para conferir o total.
+    fontes: dict[str, FiniteFloat] = {}
+
+
 class ResultadoDoConjunto(Estrito):
     revisao: int
     estado: EstadoDoResultado
     reacoes: list[Reacao] = []
+    capacidade: Capacidade | None = None
     #: Resíduo do equilíbrio (ΣF e ΣM, na base) de cada instância e do conjunto, por caso.
     equilibrio: dict[str, dict[str, FiniteFloat]] = {}
     #: Por caso: os caminhos de carga, de cada instância carregada até o solo.

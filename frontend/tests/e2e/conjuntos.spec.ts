@@ -179,3 +179,44 @@ test("duas peças ligadas por pino: reações, momento e salvar/reabrir", async 
   await page.getByTestId("modo-Forças").click()
   await conferirReacoes()
 })
+
+/**
+ * Adendo A, P3 (§10.6): na trajetória comum, λ = 1,40 com a chapa A governando (F = 56 e Q = 28 kN,
+ * total 84 kN). Reforçando a chapa A para 63 kN, λ = 1,60 e a viga passa a governar (total 96 kN).
+ */
+test("P3: λ máximo, governante e a troca de governante com a chapa A reforçada", async ({ page }) => {
+  await page.goto("/")
+  await page.getByTestId("nome-do-projeto").fill(`Trajetória ${Date.now()}`)
+  await page.getByTestId("criar-projeto").click()
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByRole("button", { name: "Conjuntos", exact: true }).click()
+  await page.getByTestId("novo-conjunto").click()
+  await page.getByTestId("modo-Avançado").click()
+  await page.getByTestId("carregar-exemplo").click()
+  await page.getByTestId("avancado-Resultados").click()
+
+  await expect(page.getByTestId("valor-da-trajetoria")).toHaveText("λ = 1,4")
+  await expect(page.getByTestId("governante")).toContainText("chapaA (Esmagamento da chapa A)")
+  await expect(page.getByTestId("total-das-acoes")).toHaveText("total 84 kN")
+  await expect(page.getByTestId("condicao-k3-c1")).toHaveAttribute("data-ativo", "sim")
+  await expect(page.getByTestId("condicao-k1-c1")).toHaveAttribute("data-ativo", "nao")
+  await page.getByTestId("condicao-k3-c1").click()
+  await expect(page.getByTestId("trilha-k3-c1")).toContainText("i2")
+  await expect(page.getByTestId("curvas-de-utilizacao").locator(".main-svg").first()).toBeVisible()
+
+  await page.getByTestId("guardar-referencia").click()
+  await page.getByTestId("avancado-Modelo").click()
+  await page.getByRole("tab", { name: "Verificações" }).click()
+  const limite = page.getByTestId("Verificações-2-limite")
+  await limite.fill("63")
+  await limite.press("Enter")
+  await page.getByTestId("avancado-Resultados").click()
+  await expect(page.getByTestId("valor-da-trajetoria")).toHaveText("λ = 1,6")
+  await expect(page.getByTestId("governante")).toContainText("viga (Momento na viga)")
+  await expect(page.getByTestId("total-das-acoes")).toHaveText("total 96 kN")
+  await expect(page.getByTestId("governante-mudou")).toContainText("k3 → k1")
+  await expect(page.getByTestId("comparacao-valor")).toHaveText("1,6")
+
+  await page.getByTestId("restaurar-referencia").click()
+  await expect(page.getByTestId("valor-da-trajetoria")).toHaveText("λ = 1,4")
+})

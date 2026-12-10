@@ -4,8 +4,8 @@ import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 
 import {
-  aplicarCasos, aplicarComponentes, aplicarFontes, aplicarInterfaces, aplicarParametros, assinatura,
-  ErroDaTabela, geometria, linhasDeCasos, linhasDeComponentes, linhasDeFontes, linhasDeInterfaces,
+  aplicarCasos, aplicarComponentes, aplicarCriterios, aplicarFontes, aplicarInterfaces, aplicarParametros, assinatura,
+  ErroDaTabela, geometria, linhasDeCasos, linhasDeComponentes, linhasDeCriterios, linhasDeFontes, linhasDeInterfaces,
   linhasDeParametros, textoDaReacao, type Conjunto,
 } from "@/modules/conjuntos/lib/conjunto"
 
@@ -82,5 +82,27 @@ describe("texto das reações", () => {
     expect(textoDaReacao({ ...base, valor: null, fixo: -30000, coeficientes: { lambda: 5000 } })).toBe("-30 + 5λ kN")
     expect(textoDaReacao({ ...base, valor: 49000, fixo: 0, coeficientes: { lambda: 35000 } })).toBe("49 kN")
     expect(textoDaReacao({ ...base, grau: "rz", unidade: "N·mm", valor: 2.5e6, fixo: 0, coeficientes: {} })).toBe("2,5 kN·m")
+  })
+})
+
+describe("critérios (P3)", () => {
+  it("mostra S e R do exemplo e volta igual", () => {
+    const linhas = linhasDeCriterios(exemplo)
+    expect(linhas[0]).toMatchObject({ id: "k1", instancia: "viga", solicitacao: "momento_maximo", limite: "28", unidade: "kN·m" })
+    expect(linhas[2]).toMatchObject({ id: "k3", solicitacao: "forca_na_interface", interface: "i2", limite: "49" })
+    const volta = aplicarCriterios(exemplo, linhas)
+    expect(volta.criterios).toEqual(exemplo.criterios.map((k) => ({ ...k, solicitacao: { interface: null, ...k.solicitacao } })))
+    expect(volta.revisao).toBe(exemplo.revisao + 1)
+  })
+
+  it("muda o limite e recusa o que não serve", () => {
+    const linhas = linhasDeCriterios(exemplo)
+    const reforcada = aplicarCriterios(exemplo, linhas.map((l) => (l.id === "k3" ? { ...l, limite: "63" } : l)))
+    expect(reforcada.criterios[2]!.limite).toEqual({ valor: 63, unidade: "kN", dimensao: "forca" })
+    expect(() => aplicarCriterios(exemplo, linhas.map((l) => (l.id === "k3" ? { ...l, limite: "-1" } : l)))).toThrow(ErroDaTabela)
+    expect(() => aplicarCriterios(exemplo, linhas.map((l) => (l.id === "k3" ? { ...l, interface: "" } : l)))).toThrow(/interface/)
+    // Trocar a peça solta o modelo do subfluxo, que é de outra peça.
+    const novo = aplicarCriterios(exemplo, linhas.map((l) => (l.id === "k3" ? { ...l, instancia: "pinoA" } : l)))
+    expect(novo.criterios[2]!.modelo).toBeNull()
   })
 })

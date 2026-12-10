@@ -1246,6 +1246,44 @@ export interface components {
             /** Manda */
             manda: string;
         };
+        /**
+         * Capacidade
+         * @description Solução global ao longo da trajetória: o valor da incógnita e quem governa.
+         */
+        Capacidade: {
+            /** Parametro */
+            parametro: string | null;
+            /** Objetivo */
+            objetivo: ("maximo" | "minimo") | null;
+            /** Valor */
+            valor: number | null;
+            /** De */
+            de?: number | null;
+            /** Ate */
+            ate?: number | null;
+            /**
+             * Governantes
+             * @default []
+             */
+            governantes: string[];
+            /**
+             * Condicoes
+             * @default []
+             */
+            condicoes: components["schemas"]["LimiteDoCriterio"][];
+            /**
+             * Curvas
+             * @default []
+             */
+            curvas: components["schemas"]["CurvaDeUtilizacao"][];
+            /**
+             * Fontes
+             * @default {}
+             */
+            fontes: {
+                [key: string]: number;
+            };
+        };
         /** Cartao */
         Cartao: {
             /** Rotulo */
@@ -1382,10 +1420,22 @@ export interface components {
             /** Instancia */
             instancia: string;
             /** Modelo */
-            modelo: string;
+            modelo?: string | null;
             /** Condicao */
             condicao: string;
             limite?: components["schemas"]["Grandeza"] | null;
+            solicitacao?: components["schemas"]["Solicitacao"] | null;
+        };
+        /** CurvaDeUtilizacao */
+        CurvaDeUtilizacao: {
+            /** Criterio */
+            criterio: string;
+            /** Caso */
+            caso: string;
+            /** X */
+            x: number[];
+            /** U */
+            u: number[];
         };
         /**
          * DefinicaoVersionada
@@ -1993,6 +2043,49 @@ export interface components {
             nome: string;
             /** Unidade */
             unidade: string;
+        };
+        /**
+         * LimiteDoCriterio
+         * @description Um critério num caso: o trecho admissível da incógnita e o uso na solução.
+         */
+        LimiteDoCriterio: {
+            /** Criterio */
+            criterio: string;
+            /** Instancia */
+            instancia: string;
+            /** Regiao */
+            regiao: string | null;
+            /** Caso */
+            caso: string;
+            /** Condicao */
+            condicao: string;
+            /** Limite */
+            limite: number;
+            /** Solicitacao */
+            solicitacao: number | null;
+            /** Unidade */
+            unidade: string;
+            /** Utilizacao */
+            utilizacao: number | null;
+            /** De */
+            de?: number | null;
+            /** Ate */
+            ate?: number | null;
+            /**
+             * Admissivel
+             * @default true
+             */
+            admissivel: boolean;
+            /**
+             * Ativo
+             * @default false
+             */
+            ativo: boolean;
+            /**
+             * Trilha
+             * @default []
+             */
+            trilha: string[];
         };
         /** LimiteDoEsboco */
         LimiteDoEsboco: {
@@ -3080,6 +3173,7 @@ export interface components {
              * @default []
              */
             reacoes: components["schemas"]["Reacao"][];
+            capacidade?: components["schemas"]["Capacidade"] | null;
             /**
              * Equilibrio
              * @default {}
@@ -3281,6 +3375,15 @@ export interface components {
                 number
             ][];
         };
+        /**
+         * Solicitacao
+         * @description O que o critério mede no conjunto (S em U = S/R).
+         */
+        Solicitacao: {
+            tipo: components["schemas"]["TipoDeSolicitacao"];
+            /** Interface */
+            interface?: string | null;
+        };
         /** TensoesDaSecao */
         TensoesDaSecao: {
             /** Esforcos */
@@ -3325,6 +3428,11 @@ export interface components {
          * @enum {string}
          */
         TipoDeInterface: "rigida" | "articulacao" | "apoio_simples" | "engaste" | "rolamento" | "mola_linear" | "mola_rotacional" | "solda" | "parafuso";
+        /**
+         * TipoDeSolicitacao
+         * @enum {string}
+         */
+        TipoDeSolicitacao: "forca_na_interface" | "momento_na_interface" | "momento_maximo";
         /**
          * Trajetoria
          * @description A incógnita comum e como ela anda (carga máxima, dimensão comum...).

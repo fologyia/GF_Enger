@@ -159,8 +159,28 @@ def conferir(conjunto: c.Conjunto, biblioteca: Biblioteca) -> c.ConferenciaDoCon
         dona = instancias.get(criterio.instancia)
         if dona is None:
             erro("criterio", criterio.id, f"A instância {criterio.instancia!r} não existe.")
-        elif not any(m.id == criterio.modelo for m in dona.modelos):
+        elif criterio.modelo is not None and not any(m.id == criterio.modelo for m in dona.modelos):
             erro("criterio", criterio.id, f"O modelo {criterio.modelo!r} não existe em {dona.id}.")
+        pedido = criterio.solicitacao
+        if pedido is None:
+            alerta("criterio", criterio.id, "Sem solicitação: o critério não entra na trajetória.")
+            continue
+        if criterio.limite is None:
+            alerta("criterio", criterio.id, "Sem limite R: o critério não entra na trajetória.")
+        elif not un.mesma_dimensao(criterio.limite.dimensao, c.DIMENSAO_DA_SOLICITACAO[pedido.tipo]):
+            erro("dimensao", criterio.id,
+                 f"O limite é {criterio.limite.dimensao}, mas {pedido.tipo} pede {c.DIMENSAO_DA_SOLICITACAO[pedido.tipo]}.")
+        elif criterio.limite.na_base() <= 0:
+            erro("criterio", criterio.id, "O limite R precisa ser positivo (U = S/R).")
+        if pedido.tipo == c.TipoDeSolicitacao.momento_maximo:
+            if pedido.interface is not None:
+                erro("criterio", criterio.id, "O momento máximo é da instância: não leva interface.")
+        else:
+            alvo = next((i for i in conjunto.interfaces if i.id == pedido.interface), None)
+            if alvo is None:
+                erro("criterio", criterio.id, f"A interface {pedido.interface!r} não existe.")
+            elif criterio.instancia not in (alvo.a.instancia, alvo.b.instancia if alvo.b else None):
+                alerta("criterio", criterio.id, f"A interface {alvo.id} não toca {criterio.instancia}.")
 
     estado = c.EstadoDoResultado.incompativel if any(d.nivel == "erro" for d in saida) else c.EstadoDoResultado.valido
     return c.ConferenciaDoConjunto(estado=estado, diagnosticos=saida)

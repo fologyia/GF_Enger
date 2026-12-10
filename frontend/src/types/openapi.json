@@ -3138,6 +3138,112 @@
         ],
         "title": "CandidatoDaGrade"
       },
+      "Capacidade": {
+        "properties": {
+          "parametro": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parametro"
+          },
+          "objetivo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "maximo",
+                  "minimo"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objetivo"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor"
+          },
+          "de": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "De"
+          },
+          "ate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ate"
+          },
+          "governantes": {
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
+            },
+            "type": "array",
+            "title": "Governantes",
+            "default": []
+          },
+          "condicoes": {
+            "items": {
+              "$ref": "#/components/schemas/LimiteDoCriterio"
+            },
+            "type": "array",
+            "title": "Condicoes",
+            "default": []
+          },
+          "curvas": {
+            "items": {
+              "$ref": "#/components/schemas/CurvaDeUtilizacao"
+            },
+            "type": "array",
+            "title": "Curvas",
+            "default": []
+          },
+          "fontes": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Fontes",
+            "default": {}
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "parametro",
+          "objetivo",
+          "valor"
+        ],
+        "title": "Capacidade",
+        "description": "Solução global ao longo da trajetória: o valor da incógnita e quem governa."
+      },
       "Cartao": {
         "properties": {
           "rotulo": {
@@ -3431,8 +3537,15 @@
             "title": "Instancia"
           },
           "modelo": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Modelo"
           },
           "condicao": {
@@ -3450,6 +3563,16 @@
                 "type": "null"
               }
             ]
+          },
+          "solicitacao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Solicitacao"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -3457,11 +3580,47 @@
         "required": [
           "id",
           "instancia",
-          "modelo",
           "condicao"
         ],
         "title": "Criterio",
         "description": "Uma condição do subfluxo que entra na verificação do conjunto."
+      },
+      "CurvaDeUtilizacao": {
+        "properties": {
+          "criterio": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Criterio"
+          },
+          "caso": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Caso"
+          },
+          "x": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "X"
+          },
+          "u": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "U"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "criterio",
+          "caso",
+          "x",
+          "u"
+        ],
+        "title": "CurvaDeUtilizacao"
       },
       "DefinicaoVersionada": {
         "properties": {
@@ -4822,6 +4981,126 @@
           "unidade"
         ],
         "title": "LetraDeBusca"
+      },
+      "LimiteDoCriterio": {
+        "properties": {
+          "criterio": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Criterio"
+          },
+          "instancia": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Instancia"
+          },
+          "regiao": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regiao"
+          },
+          "caso": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Caso"
+          },
+          "condicao": {
+            "type": "string",
+            "title": "Condicao"
+          },
+          "limite": {
+            "type": "number",
+            "title": "Limite"
+          },
+          "solicitacao": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solicitacao"
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade"
+          },
+          "utilizacao": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utilizacao"
+          },
+          "de": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "De"
+          },
+          "ate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ate"
+          },
+          "admissivel": {
+            "type": "boolean",
+            "title": "Admissivel",
+            "default": true
+          },
+          "ativo": {
+            "type": "boolean",
+            "title": "Ativo",
+            "default": false
+          },
+          "trilha": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Trilha",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "criterio",
+          "instancia",
+          "regiao",
+          "caso",
+          "condicao",
+          "limite",
+          "solicitacao",
+          "unidade",
+          "utilizacao"
+        ],
+        "title": "LimiteDoCriterio",
+        "description": "Um critério num caso: o trecho admissível da incógnita e o uso na solução."
       },
       "LimiteDoEsboco": {
         "properties": {
@@ -7402,6 +7681,16 @@
             "title": "Reacoes",
             "default": []
           },
+          "capacidade": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Capacidade"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "equilibrio": {
             "additionalProperties": {
               "additionalProperties": {
@@ -7877,6 +8166,32 @@
         ],
         "title": "SerieDeExploracao"
       },
+      "Solicitacao": {
+        "properties": {
+          "tipo": {
+            "$ref": "#/components/schemas/TipoDeSolicitacao"
+          },
+          "interface": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interface"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tipo"
+        ],
+        "title": "Solicitacao",
+        "description": "O que o critério mede no conjunto (S em U = S/R)."
+      },
       "TensoesDaSecao": {
         "properties": {
           "esforcos": {
@@ -7996,6 +8311,15 @@
           "parafuso"
         ],
         "title": "TipoDeInterface"
+      },
+      "TipoDeSolicitacao": {
+        "type": "string",
+        "enum": [
+          "forca_na_interface",
+          "momento_na_interface",
+          "momento_maximo"
+        ],
+        "title": "TipoDeSolicitacao"
       },
       "Trajetoria": {
         "properties": {

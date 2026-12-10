@@ -358,7 +358,7 @@ def _restricoes(portico: p.Portico, m: _Modelo, k: np.ndarray) -> list[tuple[str
     return linhas
 
 
-def _grau(portico: p.Portico, m: _Modelo, linhas: list) -> int:
+def _grau(portico: p.Portico, m: _Modelo, linhas: list[tuple[str, np.ndarray, str]]) -> int:
     reacoes = len(linhas) + sum(
         (a.kx_N_mm > 0) + (a.ky_N_mm > 0) + (a.kr_Nmm_rad > 0)
         for a in portico.apoios
@@ -402,9 +402,9 @@ def resolver(portico: p.Portico) -> p.ResultadoDoPortico:
     nomes = {v: k_ for k_, v in m.no_de_estrutura.items()}
     if sv[-1] < 1e-10 * sv[0]:
         nulo = vt[-1] * d
-        modo = {nomes[i]: (float(nulo[2 * i]), float(nulo[2 * i + 1])) for i in nomes}
+        modo = {nomes[i]: [float(nulo[2 * i]), float(nulo[2 * i + 1])] for i in nomes}
         maior = max((math.hypot(*v) for v in modo.values()), default=1.0) or 1.0
-        modo = {kk: (v[0] / maior, v[1] / maior) for kk, v in modo.items()}
+        modo = {kk: [v[0] / maior, v[1] / maior] for kk, v in modo.items()}
         return p.ResultadoDoPortico(
             estado="mecanismo",
             grau=grau,
@@ -553,10 +553,10 @@ def _pos_processar(
         for lg in ligacoes:
             px, py = x0 + c * lg.s, y0 + s * lg.s
             soma += [lg.fx, lg.fy, lg.mz + px * lg.fy - py * lg.fx]
-        for no, carga in cargas_no_no.items():
+        for no, vet in cargas_no_no.items():
             sv = s_de[no]
             px, py = x0 + c * sv, y0 + s * sv
-            soma += [carga[0], carga[1], carga[2] + px * carga[1] - py * carga[0]]
+            soma += [vet[0], vet[1], vet[2] + px * vet[1] - py * vet[0]]
         for seg in segs:
             l = seg.l
             for frac, peso in ((0.0, 1 / 6), (0.5, 4 / 6), (1.0, 1 / 6)):
@@ -584,7 +584,7 @@ def _pos_processar(
                 secao_padrao=padrao[pc.id],
             )
         )
-    deslocamentos = {nome: (float(u[2 * i]), float(u[2 * i + 1])) for i, nome in nomes.items()}
+    deslocamentos = {nome: [float(u[2 * i]), float(u[2 * i + 1])] for i, nome in nomes.items()}
     return p.ResultadoDoCaso(
         caso=caso, reacoes=lista_reacoes, pecas=pecas, deslocamentos=deslocamentos
     )

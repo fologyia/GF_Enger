@@ -332,9 +332,10 @@ export const unidadesDoConjunto = () =>
 export const conferirConjunto = (conjunto: Conjunto, signal?: AbortSignal) =>
   dados(api.POST("/api/v1/assemblies/validate", { body: conjunto, signal }), "Não foi possível conferir o conjunto.")
 
-export const resolverConjunto = (conjunto: Conjunto, signal?: AbortSignal) =>
+export type Trajetoria = components["schemas"]["Trajetoria"]
+export const resolverConjunto = (conjunto: Conjunto, signal?: AbortSignal, trajetoria: Trajetoria | null = null) =>
   dados(
-    api.POST("/api/v1/assemblies/solve", { body: { conjunto, revisao_de_entrada: conjunto.revisao, casos: [], metodo: "equilibrio", tolerancia: 1e-9 }, signal }),
+    api.POST("/api/v1/assemblies/solve", { body: { conjunto, revisao_de_entrada: conjunto.revisao, casos: [], metodo: "equilibrio", tolerancia: 1e-9, trajetoria }, signal }),
     "Não foi possível resolver o conjunto.",
   )
 
