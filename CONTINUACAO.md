@@ -206,7 +206,10 @@ commit e push. Prepare os contratos de conjuntos em paralelo aos trabalhos de ba
      Para regerar a referência a partir de `montador_eixo_ui.py`, rode
      `migration/gerar_referencias.py --origem <clone> --editor-eixo` com o Python do ambiente original;
    - casos de carga (implementado): planilha, herança do caso principal, colagem do Excel
-     e resposta por caso. Para regerar a referência de `_casos_de_carga`, rode
+     e resposta por caso. Refeito em 10/12/2026 (pedido 4): uma planilha só, com o caso principal
+     na primeira linha (nome editável, valores do inspetor), colunas tiradas no × e acrescentadas
+     em "+ letra", o que cada caso pede e quem manda na própria linha, o caso que manda destacado,
+     duplicar caso, e gravação ao sair da planilha (o contrato `acao: "casos"` não mudou). Para regerar a referência de `_casos_de_carga`, rode
      `migration/gerar_referencias.py --origem <clone> --casos-de-carga` com o Python do ambiente original;
    - Explorar (implementado): sensibilidade (`montador_sensibilidade.pesos`), curvas de uso
      (`mt.curvas`) e varredura (`mt.varrer`) com Plotly. Para regerar a referência das curvas
