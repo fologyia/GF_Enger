@@ -105,7 +105,7 @@ export function adicionarPeca(p: Portico, a: { x: number; y: number }, b: { x: n
   if (i === j) return [p, null]
   const id = novoId("P", todosOsIds(q))
   const n = (q.pecas ?? []).length + 1
-  return [{ ...q, pecas: [...(q.pecas ?? []), { id, nome: `Peça ${n}`, no_i: i, no_j: j, secao: null, modulo_elasticidade_MPa: 200000 }] }, id]
+  return [{ ...q, pecas: [...(q.pecas ?? []), { id, nome: `Peça ${n}`, no_i: i, no_j: j, secao: null, modulo_elasticidade_MPa: 200000, articulada_i: false, articulada_j: false }] }, id]
 }
 
 export function adicionarApoio(p: Portico, no: string, tipo: Apoio["tipo"]): [Portico, string] {
@@ -162,6 +162,100 @@ export function pontoDaCarga(p: Portico, c: Forca | Momento): { x: number; y: nu
   const n = c.no ? noPorId(p, c.no) : undefined
   return n ? { x: n.x, y: n.y } : null
 }
+
+// ------------------------------------------------------------------ ligações entre peças
+
+/** Folga para "o nó está sobre a peça": a mesma ordem da do servidor (1e-3 mm). */
+export const TOL_DA_LIGACAO = 1e-3
+
+export interface PecaNoNo { peca: Peca; onde: "início" | "fim" | "meio"; s: number }
+
+/** As peças que o nó liga: pelas pontas e pelo meio (nó sobre a peça, ligação em T). */
+export function pecasDoNo(p: Portico, no: string): PecaNoNo[] {
+  const n = noPorId(p, no)
+  if (!n) return []
+  const lista: PecaNoNo[] = []
+  for (const peca of p.pecas ?? []) {
+    if (peca.no_i === no) lista.push({ peca, onde: "início", s: 0 })
+    else if (peca.no_j === no) lista.push({ peca, onde: "fim", s: comprimento(p, peca) })
+    else {
+      const { s, fora } = projetar(p, peca, n.x, n.y)
+      if (fora <= TOL_DA_LIGACAO && s > TOL_DA_LIGACAO && s < comprimento(p, peca) - TOL_DA_LIGACAO) lista.push({ peca, onde: "meio", s })
+    }
+  }
+  return lista
+}
+
+/** Nós que caem no meio de uma peça: ali a peça que chega fica ligada à que passa (em T). */
+export function nosEmT(p: Portico): Set<string> {
+  return new Set((p.nos ?? []).filter((n) => pecasDoNo(p, n.id).some((x) => x.onde === "meio")).map((n) => n.id))
+}
+
+// ------------------------------------------------------------------ casos de carga
+
+export const casosDo = (p: Portico) => (p.casos?.length ? p.casos : ["C1"])
+
+export function adicionarCaso(p: Portico): [Portico, string] {
+  const casos = casosDo(p)
+  let n = casos.length + 1
+  while (casos.includes(`C${n}`)) n++
+  return [{ ...p, casos: [...casos, `C${n}`] }, `C${n}`]
+}
+
+export function renomearCaso(p: Portico, antigo: string, novo: string): Portico {
+  const nome = novo.trim()
+  if (!nome || nome === antigo || casosDo(p).includes(nome)) return p
+  return {
+    ...p,
+    casos: casosDo(p).map((c) => (c === antigo ? nome : c)),
+    cargas: (p.cargas ?? []).map((c) => ((c.caso ?? "C1") === antigo ? { ...c, caso: nome } : c)),
+  }
+}
+
+/** Tira o caso e as cargas dele; o último caso fica. */
+export function removerCaso(p: Portico, caso: string): Portico {
+  const casos = casosDo(p).filter((c) => c !== caso)
+  if (!casos.length) return p
+  return { ...p, casos, cargas: (p.cargas ?? []).filter((c) => (c.caso ?? "C1") !== caso) }
+}
+
+export const cargasDoCaso = (p: Portico, caso: string) => (p.cargas ?? []).filter((c) => (c.caso ?? "C1") === caso).length
+
+// ------------------------------------------------------------------ modelos prontos
+
+const ACO_E = 200000
+
+function montarModelo(nos: [string, number, number][], pecas: [string, string, string, Partial<Peca>?][], apoios: [string, Apoio["tipo"]][], cargas: Carga[]): Portico {
+  return {
+    formato: FORMATO_V2, casos: ["C1"],
+    nos: nos.map(([id, x, y]) => ({ id, x, y, ligacao: "rigida" })),
+    pecas: pecas.map(([id, i, j, extra], k) => ({ id, nome: `Peça ${k + 1}`, no_i: i, no_j: j, secao: null, modulo_elasticidade_MPa: ACO_E, articulada_i: false, articulada_j: false, ...extra })),
+    apoios: apoios.map(([no, tipo], k) => ({ id: `A${k + 1}`, no, tipo, angulo_graus: 0, kx_N_mm: 0, ky_N_mm: tipo === "mola" ? 1000 : 0, kr_Nmm_rad: 0 })),
+    cargas,
+  }
+}
+
+export const MODELOS_PRONTOS: { id: string; nome: string; dica: string; gerar: () => Portico }[] = [
+  { id: "biapoiada", nome: "Viga biapoiada", dica: "2 m, pino e rolete, 10 kN no meio.",
+    gerar: () => montarModelo([["N1", 0, 0], ["N2", 2000, 0]], [["P1", "N1", "N2"]], [["N1", "pino"], ["N2", "rolete"]],
+      [{ id: "F1", tipo: "forca", peca: "P1", no: null, s: 1000, fx: 0, fy: -10000, caso: "C1" }]) },
+  { id: "balanco", nome: "Balanço", dica: "1,5 m engastado, 5 kN/m na peça toda.",
+    gerar: () => montarModelo([["N1", 0, 0], ["N2", 1500, 0]], [["P1", "N1", "N2"]], [["N1", "engaste"]],
+      [{ id: "q1", tipo: "distribuida", peca: "P1", a: 0, b: null, wi: -5, wf: null, direcao: "global", caso: "C1" }]) },
+  { id: "mao-francesa", nome: "Mão francesa", dica: "Braço pinado na parede e escora articulada nas duas pontas, ligada no meio do braço.",
+    gerar: () => montarModelo(
+      [["N1", 0, 0], ["N2", 1500, 0], ["N3", 0, -1000], ["N4", 1000, 0]],
+      [["P1", "N1", "N2", { nome: "Braço" }], ["P2", "N3", "N4", { nome: "Escora", articulada_i: true, articulada_j: true }]],
+      [["N1", "pino"], ["N3", "pino"]],
+      [{ id: "F1", tipo: "forca", no: "N2", peca: null, s: 0, fx: 0, fy: -10000, caso: "C1" }]) },
+  { id: "portico", nome: "Pórtico simples", dica: "Duas colunas de 2 m engastadas e viga de 3 m; 4 kN/m na viga e 2 kN de vento.",
+    gerar: () => montarModelo(
+      [["N1", 0, 0], ["N2", 0, 2000], ["N3", 3000, 2000], ["N4", 3000, 0]],
+      [["P1", "N1", "N2", { nome: "Coluna esquerda" }], ["P2", "N2", "N3", { nome: "Viga" }], ["P3", "N4", "N3", { nome: "Coluna direita" }]],
+      [["N1", "engaste"], ["N4", "engaste"]],
+      [{ id: "q1", tipo: "distribuida", peca: "P2", a: 0, b: null, wi: -4, wf: null, direcao: "global", caso: "C1" },
+        { id: "F1", tipo: "forca", no: "N2", peca: null, s: 0, fx: 2000, fy: 0, caso: "C1" }]) },
+]
 
 // ------------------------------------------------------------------ números na tela
 

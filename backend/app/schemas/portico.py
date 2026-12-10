@@ -15,12 +15,21 @@ TipoDeLigacao = Literal["rigida", "pino", "parafuso", "solda"]
 TipoDeApoio = Literal["engaste", "pino", "rolete", "mola"]
 
 
+class Resistencia(BaseModel):
+    """O que o apoio ou a ligação aguenta ("resiste a"): força resultante e momento. Vazio = não confere."""
+
+    forca_N: float | None = Field(default=None, gt=0)
+    momento_Nmm: float | None = Field(default=None, gt=0)
+
+
 class No(BaseModel):
     id: str
     x: float
     y: float
     # "pino" libera a rotação de cada peça que chega ao nó; parafuso e solda contam como rígidas.
     ligacao: TipoDeLigacao = "rigida"
+    #: O que a ligação neste nó aguenta; a resposta diz o uso em cada caso.
+    capacidade: Resistencia | None = None
 
 
 class SecaoDaPeca(BaseModel):
@@ -41,6 +50,10 @@ class Peca(BaseModel):
     no_j: str
     secao: SecaoDaPeca | None = None
     modulo_elasticidade_MPa: float = Field(default=200_000.0, gt=0)
+    #: A ponta gira livre só nesta peça (pino da peça): biela, escora de mão francesa. As outras
+    #: peças que passam pelo nó continuam inteiras ali.
+    articulada_i: bool = False
+    articulada_j: bool = False
 
 
 class Apoio(BaseModel):
@@ -52,6 +65,7 @@ class Apoio(BaseModel):
     kx_N_mm: float = Field(default=0.0, ge=0)
     ky_N_mm: float = Field(default=0.0, ge=0)
     kr_Nmm_rad: float = Field(default=0.0, ge=0)
+    capacidade: Resistencia | None = None
 
 
 class Forca(BaseModel):
@@ -151,11 +165,25 @@ class ReacaoDoApoio(BaseModel):
     mz: float
 
 
+class UsoDaCapacidade(BaseModel):
+    """Esforço no apoio ou na ligação contra o que ele aguenta. uso = maior razão (1 = no limite)."""
+
+    alvo: str
+    tipo: Literal["apoio", "ligacao"]
+    no: str
+    forca_N: float
+    momento_Nmm: float
+    capacidade_forca_N: float | None
+    capacidade_momento_Nmm: float | None
+    uso: float
+
+
 class ResultadoDoCaso(BaseModel):
     caso: str
     reacoes: list[ReacaoDoApoio]
     pecas: list[ResultadoDaPeca]
     deslocamentos: dict[str, list[float]]
+    usos: list[UsoDaCapacidade] = []
 
 
 class Pendencia(BaseModel):

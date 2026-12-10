@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import pytest
 
 from app.modules.conjuntos.portico import resolver
@@ -155,6 +157,88 @@ def test_no_no_meio_da_peca_liga_em_t() -> None:
     caso = r.casos[0]
     assert _reacao(caso, "A").ry == pytest.approx(5_000, rel=1e-6)
     assert _reacao(caso, "B").ry == pytest.approx(5_000, rel=1e-6)
+
+
+def _mao_francesa(**capacidades: p.Resistencia) -> p.Portico:
+    """Braço de 1,5 m pinado na parede em A, escora de B (1 m abaixo de A) até C, a 1 m no braço;
+    10 kN na ponta. A escora é biela (articulada nas duas pontas); o braço passa inteiro por C."""
+    return p.Portico(
+        nos=[
+            p.No(id="A", x=0, y=0),
+            p.No(id="D", x=1500, y=0),
+            p.No(id="B", x=0, y=-1000),
+            p.No(id="C", x=1000, y=0, capacidade=capacidades.get("C")),
+        ],
+        pecas=[
+            p.Peca(id="braco", no_i="A", no_j="D", secao=ACO),
+            p.Peca(id="escora", no_i="B", no_j="C", secao=ACO, articulada_i=True, articulada_j=True),
+        ],
+        apoios=[
+            p.Apoio(id="RA", no="A", tipo="pino", capacidade=capacidades.get("RA")),
+            p.Apoio(id="RB", no="B", tipo="pino", capacidade=capacidades.get("RB")),
+        ],
+        cargas=[p.Forca(id="P", no="D", fy=-10_000)],
+    )
+
+
+def test_mao_francesa_com_escora_articulada() -> None:
+    """Momento em A: Fy_escora·1 m = 10 kN·1,5 m → 15 kN; a escora a 45° leva 15√2 kN só de normal."""
+    r = resolver(_mao_francesa())
+    assert r.estado == "isostatico", r.pendencias
+    caso = r.casos[0]
+    rb, ra = _reacao(caso, "RB"), _reacao(caso, "RA")
+    assert rb.rx == pytest.approx(15_000, rel=1e-6) and rb.ry == pytest.approx(15_000, rel=1e-6)
+    assert ra.rx == pytest.approx(-15_000, rel=1e-6) and ra.ry == pytest.approx(-5_000, rel=1e-6)
+    escora = next(x for x in caso.pecas if x.peca == "escora")
+    assert escora.N_max == pytest.approx(-15_000 * 2**0.5, rel=1e-6)
+    assert abs(escora.M_max) < 1e-3  # biela: sem flexão
+    braco = next(x for x in caso.pecas if x.peca == "braco")
+    assert braco.M_max == pytest.approx(-10_000 * 500, rel=1e-6)  # contínuo em C: P·0,5 m
+
+
+def test_no_com_pino_no_meio_da_peca_da_o_mesmo() -> None:
+    """Uma peça que passa pelo nó continua inteira com o pino no nó: no meio do braço, pino no nó
+    e escora articulada dão o mesmo resultado."""
+    portico = _mao_francesa()
+    portico.pecas[1].articulada_j = False
+    portico.nos[3].ligacao = "pino"
+    caso = resolver(portico).casos[0]
+    assert _reacao(caso, "RB").ry == pytest.approx(15_000, rel=1e-6)
+
+
+def test_ponta_articulada_so_solta_a_propria_peca() -> None:
+    """Dois trechos de braço terminam em B e a escora chega ali. Pino no nó solta os três (o trecho da
+    ponta gira livre: mecanismo); a escora articulada solta só ela, e o braço segue contínuo."""
+    nos = [p.No(id="A", x=0, y=0), p.No(id="B", x=1000, y=0), p.No(id="C", x=2000, y=0), p.No(id="E", x=1000, y=-1000)]
+    pecas = [
+        p.Peca(id="p1", no_i="A", no_j="B", secao=ACO),
+        p.Peca(id="p2", no_i="B", no_j="C", secao=ACO),
+        p.Peca(id="escora", no_i="E", no_j="B", secao=ACO, articulada_i=True, articulada_j=True),
+    ]
+    apoios = [p.Apoio(id="A", no="A", tipo="engaste"), p.Apoio(id="E", no="E", tipo="pino")]
+    cargas = [p.Forca(id="P", no="C", fy=-10_000)]
+    ok = resolver(p.Portico(nos=nos, pecas=pecas, apoios=apoios, cargas=cargas))
+    assert ok.estado == "hiperestatico" and ok.grau == 1
+    escora = next(x for x in ok.casos[0].pecas if x.peca == "escora")
+    assert abs(escora.M_max) < 1e-3
+    com_pino = [n.model_copy(update={"ligacao": "pino"}) if n.id == "B" else n for n in nos]
+    assert resolver(p.Portico(nos=com_pino, pecas=pecas, apoios=apoios, cargas=cargas)).estado == "mecanismo"
+
+
+def test_capacidade_do_apoio_e_da_ligacao() -> None:
+    cap = {
+        "RB": p.Resistencia(forca_N=20_000),  # 15√2 = 21,2 kN → 106 %
+        "RA": p.Resistencia(forca_N=40_000, momento_Nmm=1e6),
+        "C": p.Resistencia(forca_N=30_000),
+    }
+    usos = {u.alvo: u for u in resolver(_mao_francesa(**cap)).casos[0].usos}
+    assert usos["RB"].forca_N == pytest.approx(15_000 * 2**0.5, rel=1e-6)
+    assert usos["RB"].uso == pytest.approx(15_000 * 2**0.5 / 20_000, rel=1e-6)
+    assert usos["RA"].uso == pytest.approx(math.hypot(15_000, 5_000) / 40_000, rel=1e-6)
+    assert usos["C"].tipo == "ligacao" and usos["C"].forca_N == pytest.approx(15_000 * 2**0.5, rel=1e-6)
+    assert usos["C"].momento_Nmm == pytest.approx(0, abs=1e-3)
+    # sem capacidade não entra
+    assert "D" not in usos and resolver(_mao_francesa()).casos[0].usos == []
 
 
 def test_pendencias_guiam_o_usuario() -> None:

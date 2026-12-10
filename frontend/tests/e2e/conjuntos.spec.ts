@@ -84,6 +84,8 @@ test("desenha uma viga biapoiada e vê as forças", async ({ page }) => {
   await page.mouse.click(b.x, b.y)
   await page.getByTestId("ferramenta-forca").click()
   await page.mouse.click(f.x, f.y)
+  await page.mouse.click(f.x, f.y + 80)  // 2º clique: para onde a força aponta (para baixo)
+  await page.getByTestId("valor-da-carga-campo").press("Enter")  // 10 kN
   await expect(page.getByTestId("estado-do-conjunto")).toHaveText("Isostático")
 
   await page.getByTestId("modo-Forças").click()
@@ -149,6 +151,8 @@ test("duas peças ligadas por pino: reações, momento e salvar/reabrir", async 
   await clicar(2000)
   await page.getByTestId("ferramenta-forca").click()
   await clicar(1500)
+  await clicar(1500, -300)
+  await page.getByTestId("valor-da-carga-campo").press("Enter")
   const posicao = page.getByLabel("Posição na peça")
   await posicao.fill("500")
   await posicao.press("Enter")
@@ -279,6 +283,8 @@ test("vínculo da peça com a seção, memorial do conjunto e consolidado", asyn
   await page.mouse.click(b.x, b.y)
   await page.getByTestId("ferramenta-forca").click()
   await page.mouse.click(f.x, f.y)
+  await page.mouse.click(f.x, f.y + 80)  // 2º clique: para onde a força aponta (para baixo)
+  await page.getByTestId("valor-da-carga-campo").press("Enter")  // 10 kN
   await expect(page.getByTestId("estado-do-conjunto")).toHaveText("Isostático")
   const escolherPeca = async () => {
     await page.getByTestId("ferramenta-selecionar").click()
@@ -328,4 +334,102 @@ test("vínculo da peça com a seção, memorial do conjunto e consolidado", asyn
   await expect(page.getByRole("list", { name: "Conjuntos mecânicos" })).toBeVisible()
   const [zip] = await Promise.all([page.waitForEvent("download"), page.getByTestId("emitir-memorial").click()])
   expect(zip.suggestedFilename()).toBe("memorial-consolidado.zip")
+})
+
+/** Item 6 e 7: peça que nasce no meio de uma peça inclinada fica ligada; cargas com dois cliques; casos; "resiste a". */
+test("liga no meio da peça inclinada, cargas com dois cliques, casos e resiste a", async ({ page }) => {
+  await page.goto("/")
+  await page.getByTestId("nome-do-projeto").fill(`Conjunto ligado ${Date.now()}`)
+  await page.getByTestId("criar-projeto").click()
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByRole("button", { name: "Conjuntos", exact: true }).click()
+  await page.getByTestId("novo-conjunto").click()
+  const prancheta = page.getByTestId("prancheta-do-conjunto")
+  const inicial = (await prancheta.boundingBox())!
+  const k = Math.min(inicial.width / 3000, inicial.height / 1500)
+  const tela = async (x: number, y: number) => {
+    const caixa = (await prancheta.boundingBox())!
+    return { x: caixa.x + caixa.width / 2 + (x - 1000) * k, y: caixa.y + caixa.height / 2 - (y - 400) * k }
+  }
+  const clicar = async (x: number, y: number) => { const p = await tela(x, y); await page.mouse.click(p.x, p.y) }
+
+  // Braço inclinado (0;0)→(2000;1000) e um montante de (1000;0) que termina NO MEIO do braço.
+  await page.getByTestId("ferramenta-peca").click()
+  await clicar(0, 0)
+  await clicar(2000, 1000)
+  await page.keyboard.press("Escape")
+  await clicar(1000, 0)
+  const sobre = await tela(1000, 500)
+  await page.mouse.move(sobre.x, sobre.y)
+  await expect(page.getByTestId("dica-do-cursor")).toContainText("liga a ela")
+  await page.mouse.click(sobre.x, sobre.y)
+  await page.keyboard.press("Escape")
+  await expect(page.locator("[data-testid^='ligacao-em-t-']")).toHaveCount(1)
+
+  await page.getByTestId("ferramenta-apoio:pino").click()
+  await clicar(0, 0)
+  await page.getByTestId("ferramenta-apoio:rolete").click()
+  await clicar(2000, 1000)
+  await page.getByTestId("ferramenta-apoio:pino").click()
+  await clicar(1000, 0)
+
+  // Distribuída do início ao fim de um trecho do braço, com o valor digitado logo ali.
+  await page.getByTestId("ferramenta-distribuida").click()
+  await clicar(200, 100)
+  await clicar(1800, 900)
+  await page.getByTestId("valor-da-carga-campo").fill("4")
+  await page.getByTestId("valor-da-carga-campo").press("Enter")
+  await expect(page.getByTestId("w-inicio")).toHaveValue("-4")
+  await expect(page.getByTestId("estado-do-conjunto")).not.toHaveText("Mecanismo")
+
+  // Momento: ponto e um giro anti-horário do mouse em volta dele.
+  await page.getByTestId("ferramenta-momento").click()
+  const m = await tela(2000, 1000)
+  await page.mouse.click(m.x, m.y)
+  await page.mouse.move(m.x + 40, m.y)
+  await page.mouse.move(m.x + 28, m.y - 28)
+  await page.mouse.move(m.x, m.y - 40)
+  await page.mouse.click(m.x, m.y - 40)
+  await page.getByTestId("valor-da-carga-campo").fill("2")
+  await page.getByTestId("valor-da-carga-campo").press("Enter")
+  await expect(page.getByLabel("M (anti-horário +)")).toHaveValue("2")
+
+  // "Resiste a" no apoio do montante: 1 kN, pouco de propósito.
+  await page.getByTestId("ferramenta-selecionar").click()
+  const base = await tela(1000, 0)
+  await page.mouse.click(base.x, base.y + 14)
+  await page.getByTestId("resiste-forca").fill("1")
+  await page.getByTestId("resiste-forca").press("Enter")
+  await page.mouse.click(base.x, base.y)
+  await expect(page.getByTestId("liga-as-pecas")).toContainText("Só uma peça")
+
+  // Um segundo caso: a força nova entra nele.
+  await page.getByTestId("novo-caso").click()
+  await page.getByTestId("ferramenta-forca").click()
+  await clicar(2000, 1000)
+  await clicar(2000, 700)
+  await page.getByTestId("valor-da-carga-campo").press("Enter")
+  await expect(page.getByTestId("caso-da-carga")).toHaveValue("C2")
+
+  await page.getByTestId("modo-Forças").click()
+  await page.getByTestId("caso-mostrado").selectOption("C1")
+  await expect(page.getByTestId("usos-das-capacidades")).toBeVisible()
+  await expect(page.getByTestId("uso-A3")).toContainText("✗")
+})
+
+test("começa de um modelo pronto: mão francesa com escora articulada", async ({ page }) => {
+  await page.goto("/")
+  await page.getByTestId("nome-do-projeto").fill(`Mão francesa ${Date.now()}`)
+  await page.getByTestId("criar-projeto").click()
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByRole("button", { name: "Conjuntos", exact: true }).click()
+  await page.getByTestId("novo-conjunto").click()
+  await page.getByTestId("ferramenta-selecionar").click()
+  await page.getByTestId("modelo-pronto-mao-francesa").click()
+  await expect(page.getByTestId("estado-do-conjunto")).toHaveText("Isostático")
+  await expect(page.getByTestId("ponta-articulada-P2-i")).toBeAttached()
+  await expect(page.getByTestId("ligacao-em-t-N4")).toBeAttached()
+  await page.getByTestId("modo-Forças").click()
+  const ry = Number((await page.getByTestId("linha-reacao-A2").locator("td").nth(2).innerText()).replace(",", "."))
+  expect(ry).toBeCloseTo(15, 2)
 })

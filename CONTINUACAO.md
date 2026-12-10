@@ -743,6 +743,23 @@ mantenha a versão Streamlit disponível durante a migração.
     mola com λ) e o e2e "P4".
   - na prancheta do Montar, a faixa "o que falta" passou a flutuar sobre o desenho: ela mudava de
     altura e movia a prancheta sob o cursor (e fazia o e2e do pino falhar às vezes).
+- Conjunto desenhado, ligações e cargas (10/12/2026, pedidos 6 e 7 do usuário):
+  - o ponto sobre uma peça fica exatamente na linha dela (antes `Math.round` tirava a ponta de uma
+    peça inclinada da linha e ela não se ligava); a dica ao lado do cursor diz onde vai encaixar
+    ("termina no meio de Peça 1: liga a ela") e o anel tracejado marca a ligação em T;
+  - `Peca.articulada_i/j`: a ponta gira livre só naquela peça (escora de mão francesa, biela); o
+    pino no nó continua soltando todas as peças que terminam ali;
+  - `Resistencia` ("resiste a": força resultante e momento) opcional no apoio e no nó; cada caso
+    traz `usos` (esforço ÷ capacidade), mostrado em Forças com ✓/✗;
+  - cargas com dois cliques: força (ponto e direção, de 15 em 15°, Shift solta), momento (ponto e
+    o giro do mouse dá o sentido), distribuída (início e fim na peça; o mesmo ponto duas vezes =
+    peça inteira); o valor abre num campo ao lado da carga;
+  - casos de carga no Montar: barra com os casos (as cargas novas entram no ativo, as outras ficam
+    apagadas), "+ caso", duplo clique renomeia, × tira o caso e as cargas; o caso de cada carga no
+    painel dela;
+  - modelos prontos (biapoiada, balanço, mão francesa, pórtico) no painel sem seleção;
+  - testes: `test_portico.py` (mão francesa à mão, ponta articulada contra pino no nó, usos) e os
+    e2e "liga no meio da peça inclinada…" e "começa de um modelo pronto…".
 - Próximo: P5 (mapas multivariáveis, catálogos e métodos adicionais), só com demanda demonstrada
   (critério da tabela 10.5).
 

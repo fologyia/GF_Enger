@@ -1,13 +1,18 @@
 /**
- * Prancheta do conjunto: desenha peças (clique no início e no fim), põe apoios, ligações e cargas
- * com um clique e mostra, no modo Forças, as reações, a deformada e o diagrama escolhido sobre as
- * peças. Coordenadas do mundo em mm com y para cima; a vista guarda o centro e a escala (px/mm).
+ * Prancheta do conjunto: desenha peças (clique no início e no fim), põe apoios e ligações com um
+ * clique e cargas com dois (força: ponto e direção; momento: ponto e sentido; distribuída: início e
+ * fim na peça), abrindo o valor logo ali. No modo Forças mostra as reações, a deformada e o
+ * diagrama escolhido. Coordenadas do mundo em mm com y para cima; a vista guarda centro e escala.
+ *
+ * Ponto sobre a peça fica exatamente na linha dela (sem arredondar x e y), senão a peça inclinada
+ * não se liga: é o que faz uma peça nascer no meio de outra e ficar presa a ela (ligação em T).
  */
 import { useEffect, useMemo, useRef, useState, type PointerEvent as PE, type WheelEvent } from "react"
 
 import {
-  adicionarApoio, adicionarCarga, adicionarPeca, garantirNo, kN, kNm, moverNo, naGrade, noPerto, noPorId, pecaPerto,
-  pontoDaCarga, pontoNaPeca, remover, trocar, type Apoio, type No, type Distribuida, type Portico, type ResultadoDoCaso,
+  adicionarApoio, adicionarCarga, adicionarPeca, comprimento, garantirNo, kN, kNm, moverNo, naGrade, noPerto, noPorId, nosEmT,
+  pecaPerto, pontoDaCarga, pontoNaPeca, projetar, remover, trocar, type Apoio, type Carga, type No, type Distribuida, type Peca,
+  type Portico, type ResultadoDoCaso,
 } from "./lib/portico"
 
 export type Ferramenta =
@@ -28,18 +33,38 @@ interface Props {
   modoLivre?: Record<string, number[]> | null
   /** Só olhar (modo Forças): seleciona, mas não arrasta nem apaga. */
   travado?: boolean
+  /** O caso em que as cargas novas entram; as dos outros casos ficam apagadas. */
+  casoAtivo?: string
 }
+
+type Onde = { no: string | null; peca: string | null; s: number }
+type Encaixe = { x: number; y: number; no?: string; peca?: Peca; s?: number }
+/** Carga a meio caminho: o primeiro clique já foi. */
+type Pendente =
+  | { tipo: "forca"; x: number; y: number; onde: Onde }
+  | { tipo: "momento"; x: number; y: number; onde: Onde; ultimo: number | null; giro: number }
+  | { tipo: "distribuida"; x: number; y: number; pecas: string[] }
+/** O valor da carga recém-posta, num campo ao lado dela. */
+type Valor = { id: string; sx: number; sy: number; rotulo: string; unidade: string; inicial: number }
+
+const PASSO_NA_PECA = 10 // mm
+const GRAUS_DE_ENCAIXE = 15
 
 const PX_DE_ENCAIXE = 12
 const COR = { peca: "var(--color-text)", sel: "var(--color-accent)", carga: "#e5484d", reacao: "#30a46c", diag: "#3e63dd" }
 
 export function Prancheta(props: Props) {
   const { portico, aoMudar, ferramenta, selecao, selecionar, caso, diagrama, deformada, modoLivre, travado } = props
+  const casoAtivo = props.casoAtivo ?? "C1"
   const caixa = useRef<HTMLDivElement>(null)
   const [tam, definirTam] = useState({ w: 800, h: 500 })
   const [vista, definirVista] = useState<{ cx: number; cy: number; k: number } | null>(null)
-  const [cursor, definirCursor] = useState<{ x: number; y: number } | null>(null)
+  const [cursor, definirCursor] = useState<Encaixe | null>(null)
   const [inicio, definirInicio] = useState<{ x: number; y: number } | null>(null)
+  const [bruto, definirBruto] = useState<{ x: number; y: number; shift: boolean } | null>(null)
+  const [pendente, definirPendente] = useState<Pendente | null>(null)
+  const [valor, definirValor] = useState<Valor | null>(null)
+  useEffect(() => { definirPendente(null); definirInicio(null) }, [ferramenta])
   const arraste = useRef<{ tipo: "no"; id: string } | { tipo: "pan"; x: number; y: number; cx: number; cy: number } | null>(null)
   const [fase, definirFase] = useState(0)
   const porticoInicial = useRef(portico)
@@ -76,24 +101,86 @@ export function Prancheta(props: Props) {
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.closest("input,select,textarea")) return
-      if (e.key === "Escape") { definirInicio(null); props.definirFerramenta("selecionar") }
+      if (e.key === "Escape") {
+        // Esc desfaz o passo do meio; um segundo Esc volta para Selecionar.
+        if (pendente || inicio) { definirPendente(null); definirInicio(null) } else props.definirFerramenta("selecionar")
+      }
       if ((e.key === "Delete" || e.key === "Backspace") && selecao && !travado) { aoMudar(remover(portico, selecao)); selecionar(null) }
     }
     window.addEventListener("keydown", tecla)
     return () => window.removeEventListener("keydown", tecla)
   })
 
-  /** Encaixe: nó perto > ponto sobre peça > grade. */
-  function encaixar(x: number, y: number) {
+  /** Encaixe: nó perto > ponto sobre peça (de 10 em 10 mm ao longo dela, na linha exata) > grade. */
+  function encaixar(x: number, y: number): Encaixe {
     const n = noPerto(portico, x, y, tol)
-    if (n) return { x: n.x, y: n.y, no: n.id as string | undefined }
+    if (n) return { x: n.x, y: n.y, no: n.id }
     const sobre = pecaPerto(portico, x, y, tol)
     if (sobre) {
-      const grade = Math.max(10, naGrade(sobre.s, 10))
-      const pt = pontoNaPeca(portico, sobre.peca, Math.min(grade, sobre.s + 1e9))
-      return { x: Math.round(pt.x), y: Math.round(pt.y), no: undefined }
+      const l = comprimento(portico, sobre.peca)
+      const s = Math.min(l, Math.max(0, naGrade(sobre.s, PASSO_NA_PECA)))
+      const pt = pontoNaPeca(portico, sobre.peca, s)
+      return { x: pt.x, y: pt.y, peca: sobre.peca, s }
     }
-    return { x: naGrade(x), y: naGrade(y), no: undefined }
+    return { x: naGrade(x), y: naGrade(y) }
+  }
+
+  /** Onde uma carga concentrada fica: no nó, ou na peça a s do início. */
+  function ondeDaCarga(p: Encaixe): Onde | null {
+    if (p.no) return { no: p.no, peca: null, s: 0 }
+    if (p.peca) return { no: null, peca: p.peca.id, s: p.s ?? 0 }
+    return null
+  }
+
+  /** As peças que passam pelo ponto (para a distribuída: o segundo clique escolhe a mesma). */
+  function pecasNoPonto(x: number, y: number): string[] {
+    return (portico.pecas ?? []).filter((pc) => projetar(portico, pc, x, y).fora <= tol).map((pc) => pc.id)
+  }
+
+  /** A posição s na peça, presa às pontas e de 10 em 10 mm. */
+  function sNaPeca(peca: Peca, x: number, y: number) {
+    const l = comprimento(portico, peca)
+    const { s } = projetar(portico, peca, x, y)
+    if (s < tol) return 0
+    if (l - s < tol) return l
+    return Math.min(l, Math.max(0, naGrade(s, PASSO_NA_PECA)))
+  }
+
+  /** Direção do segundo clique da força: do ponto para o cursor, de 15 em 15° (Shift solta). */
+  function direcaoDaForca(pend: { x: number; y: number }, cursorBruto: { x: number; y: number; shift: boolean } | null): [number, number] {
+    if (!cursorBruto) return [0, -1]
+    const dx = cursorBruto.x - pend.x, dy = cursorBruto.y - pend.y
+    if (Math.hypot(dx, dy) * v.k < PX_DE_ENCAIXE) return [0, -1]
+    let ang = Math.atan2(dy, dx)
+    if (!cursorBruto.shift) { const passo = (GRAUS_DE_ENCAIXE * Math.PI) / 180; ang = Math.round(ang / passo) * passo }
+    return [Math.cos(ang), Math.sin(ang)]
+  }
+
+  function abrirValor(id: string, x: number, y: number, rotulo: string, unidade: string, inicial: number) {
+    const t = tela(x, y)
+    definirValor({ id, sx: t.x, sy: t.y, rotulo, unidade, inicial })
+  }
+
+  function gravarValor(texto: string) {
+    if (!valor) return
+    const numero = Number(texto.replace(",", "."))
+    definirValor(null)
+    if (!Number.isFinite(numero) || numero === valor.inicial) return
+    const c = (portico.cargas ?? []).find((x) => x.id === valor.id)
+    if (!c) return
+    const mod = Math.abs(numero)
+    let parcial: Partial<Carga>
+    if (c.tipo === "forca") {
+      const f = Math.hypot(c.fx ?? 0, c.fy ?? 0) || 1
+      const sinal = numero < 0 ? -1 : 1
+      parcial = { fx: ((c.fx ?? 0) / f) * mod * 1000 * sinal, fy: ((c.fy ?? 0) / f) * mod * 1000 * sinal }
+    } else if (c.tipo === "momento") {
+      parcial = { mz: Math.sign(c.mz || 1) * Math.sign(numero || 1) * mod * 1e6 }
+    } else {
+      const sinal = Math.sign(c.wi || -1) * Math.sign(numero || 1)
+      parcial = { wi: sinal * mod, wf: c.wf == null ? null : sinal * mod }
+    }
+    aoMudar(trocar<Carga>(portico, "cargas", c.id, parcial))
   }
 
   function local(e: PE | WheelEvent) {
@@ -132,30 +219,81 @@ export function Prancheta(props: Props) {
       selecionar(id)
       return
     }
-    if (ferramenta === "forca" || ferramenta === "momento" || ferramenta === "distribuida") {
-      const n = noPerto(portico, m.x, m.y, tol)
-      const sobre = pecaPerto(portico, m.x, m.y, tol)
-      if (ferramenta === "distribuida") {
-        if (!sobre) return
-        const [q, id] = adicionarCarga(portico, { tipo: "distribuida", peca: sobre.peca.id, a: 0, b: null, wi: -5, wf: null, direcao: "global", caso: "C1" } as Omit<Distribuida, "id">)
-        aoMudar(q); selecionar(id)
+    if (ferramenta === "forca" || ferramenta === "momento") {
+      if (!pendente) {
+        const p = encaixar(m.x, m.y)
+        const onde = ondeDaCarga(p)
+        if (!onde) return
+        definirPendente(ferramenta === "forca"
+          ? { tipo: "forca", x: p.x, y: p.y, onde }
+          : { tipo: "momento", x: p.x, y: p.y, onde, ultimo: null, giro: 0 })
         return
       }
-      const onde = n && !(sobre && sobre.s > 0) ? { no: n.id, peca: null, s: 0 } : sobre ? { no: null, peca: sobre.peca.id, s: Math.round(sobre.s) } : n ? { no: n.id, peca: null, s: 0 } : null
-      if (!onde) return
-      const [q, id] = ferramenta === "forca"
-        ? adicionarCarga(portico, { tipo: "forca", ...onde, fx: 0, fy: -10000, caso: "C1" })
-        : adicionarCarga(portico, { tipo: "momento", ...onde, mz: 1e6, caso: "C1" })
+      if (pendente.tipo === "forca") {
+        const [ux, uy] = direcaoDaForca(pendente, { x: m.x, y: m.y, shift: e.shiftKey })
+        const limpo = (n: number) => (Math.abs(n) < 1e-9 ? 0 : n)
+        const [q, id] = adicionarCarga(portico, { tipo: "forca", ...pendente.onde, fx: limpo(ux * 10000), fy: limpo(uy * 10000), caso: casoAtivo })
+        aoMudar(q); selecionar(id)
+        abrirValor(id, pendente.x, pendente.y, "Força", "kN", 10)
+      } else if (pendente.tipo === "momento") {
+        const sinal = pendente.giro < 0 ? -1 : 1
+        const [q, id] = adicionarCarga(portico, { tipo: "momento", ...pendente.onde, mz: sinal * 1e6, caso: casoAtivo })
+        aoMudar(q); selecionar(id)
+        abrirValor(id, pendente.x, pendente.y, sinal > 0 ? "Momento (anti-horário)" : "Momento (horário)", "kN·m", 1)
+      }
+      definirPendente(null)
+      return
+    }
+    if (ferramenta === "distribuida") {
+      if (!pendente || pendente.tipo !== "distribuida") {
+        const p = encaixar(m.x, m.y)
+        const pecas = pecasNoPonto(p.x, p.y)
+        if (pecas.length) definirPendente({ tipo: "distribuida", x: p.x, y: p.y, pecas })
+        return
+      }
+      const fim = encaixar(m.x, m.y)
+      const peca = trechoDaDistribuida(pendente, fim)
+      if (!peca) return  // o fim precisa estar na mesma peça
+      const [q, id] = adicionarCarga(portico, { tipo: "distribuida", peca: peca.peca.id, a: peca.a, b: peca.b, wi: -5, wf: null, direcao: "global", caso: casoAtivo } as Omit<Distribuida, "id">)
       aoMudar(q); selecionar(id)
+      const meio = pontoNaPeca(portico, peca.peca, (peca.a + (peca.b ?? comprimento(portico, peca.peca))) / 2)
+      abrirValor(id, meio.x, meio.y, "Distribuída (para baixo)", "kN/m", 5)
+      definirPendente(null)
       return
     }
     // selecionar: o alvo do clique já foi pego pelos elementos
+  }
+
+  /** O trecho da distribuída entre o primeiro clique e o ponto: a, b (null = até o fim) e a peça. */
+  function trechoDaDistribuida(pend: { x: number; y: number; pecas: string[] }, fim: { x: number; y: number }) {
+    const candidatas = (portico.pecas ?? []).filter((pc) => pend.pecas.includes(pc.id) && projetar(portico, pc, fim.x, fim.y).fora <= tol)
+    const peca = candidatas[0]
+    if (!peca) return null
+    const l = comprimento(portico, peca)
+    let a = sNaPeca(peca, pend.x, pend.y), b = sNaPeca(peca, fim.x, fim.y)
+    if (Math.abs(b - a) < PASSO_NA_PECA / 2) { a = 0; b = l }  // dois cliques no mesmo ponto: a peça inteira
+    if (b < a) [a, b] = [b, a]
+    return { peca, a, b: l - b < 1e-6 ? null : b }
   }
 
   function mover(e: PE<SVGSVGElement>) {
     const { sx, sy } = local(e)
     const m = mundo(sx, sy)
     definirCursor(encaixar(m.x, m.y))
+    definirBruto({ x: m.x, y: m.y, shift: e.shiftKey })
+    if (pendente?.tipo === "momento") {
+      // O sentido é o giro que o mouse faz em volta do ponto.
+      const dx = m.x - pendente.x, dy = m.y - pendente.y
+      if (Math.hypot(dx, dy) * v.k > PX_DE_ENCAIXE) {
+        const ang = Math.atan2(dy, dx)
+        if (pendente.ultimo !== null) {
+          let d = ang - pendente.ultimo
+          if (d > Math.PI) d -= 2 * Math.PI
+          if (d < -Math.PI) d += 2 * Math.PI
+          definirPendente({ ...pendente, ultimo: ang, giro: Math.max(-2 * Math.PI, Math.min(2 * Math.PI, pendente.giro + d)) })
+        } else definirPendente({ ...pendente, ultimo: ang })
+      }
+    }
     const a = arraste.current
     if (!a) return
     if (a.tipo === "pan") {
@@ -175,6 +313,7 @@ export function Prancheta(props: Props) {
   }
 
   const nos = portico.nos ?? [], pecas = portico.pecas ?? []
+  const emT = useMemo(() => nosEmT(portico), [portico])
   // Deslocamentos para a deformada (escala: o maior vira 8 % do tamanho do desenho)
   const desl = modoLivre ?? (deformada ? caso?.deslocamentos : null)
   const tamanho = Math.max(1, ...nos.map((n) => Math.abs(n.x)), ...nos.map((n) => Math.abs(n.y)))
@@ -223,6 +362,14 @@ export function Prancheta(props: Props) {
               <text x={meio.x} y={meio.y - 8} fontSize={11} textAnchor="middle" fill="var(--color-muted)" pointerEvents="none">
                 {peca.nome}{peca.secao ? ` · ${peca.secao.nome}` : ""}
               </text>
+              {/* ponta articulada: um anel na própria peça, logo antes do nó */}
+              {([[peca.articulada_i, ta, tb], [peca.articulada_j, tb, ta]] as const).map(([solta, de, para], k) => {
+                if (!solta) return null
+                const d = Math.hypot(para.x - de.x, para.y - de.y) || 1
+                const cx = de.x + ((para.x - de.x) / d) * 11, cy = de.y + ((para.y - de.y) / d) * 11
+                return <circle key={k} cx={cx} cy={cy} r={4} fill="var(--color-bg)" stroke={sel ? COR.sel : COR.peca} strokeWidth={1.6}
+                  pointerEvents="none" data-testid={`ponta-articulada-${peca.id}-${k ? "j" : "i"}`} />
+              })}
             </g>
           )
         })}
@@ -260,6 +407,13 @@ export function Prancheta(props: Props) {
           const sel = selecao === n.id
           return (
             <g key={n.id} data-testid={`no-${n.id}`}>
+              {emT.has(n.id) && (
+                <circle cx={t.x} cy={t.y} r={9} fill="none" stroke={COR.sel} strokeWidth={1.5} strokeDasharray="3 2" pointerEvents="none"
+                  data-testid={`ligacao-em-t-${n.id}`}><title>Ligada no meio de outra peça</title></circle>
+              )}
+              {n.capacidade && (
+                <text x={t.x + 9} y={t.y + 15} fontSize={10} fill="var(--color-muted)" pointerEvents="none">⛨</text>
+              )}
               {n.ligacao === "pino"
                 ? <circle cx={t.x} cy={t.y} r={6} fill="var(--color-bg)" stroke={sel ? COR.sel : COR.peca} strokeWidth={2} />
                 : <rect x={t.x - 3.5} y={t.y - 3.5} width={7} height={7} fill={sel ? COR.sel : COR.peca} />}
@@ -277,12 +431,14 @@ export function Prancheta(props: Props) {
         })}
         {/* cargas */}
         {(portico.cargas ?? []).map((c) => {
+          const outroCaso = (c.caso ?? "C1") !== casoAtivo
+          if (outroCaso && caso) return null  // no modo Forças, só as cargas do caso mostrado
           const sel = selecao === c.id
           const pegar = (e: PE) => { if (ferramenta === "selecionar") { e.stopPropagation(); selecionar(c.id) } }
           if (c.tipo === "distribuida") {
             const peca = pecas.find((x) => x.id === c.peca)
             if (!peca) return null
-            return <Distribuida key={c.id} carga={c} portico={portico} peca={peca} tela={tela} sel={sel} aoPegar={pegar} />
+            return <g key={c.id} opacity={outroCaso ? 0.25 : 1}><Distribuida carga={c} portico={portico} peca={peca} tela={tela} sel={sel} aoPegar={pegar} /></g>
           }
           const p = pontoDaCarga(portico, c)
           if (!p) return null
@@ -290,7 +446,7 @@ export function Prancheta(props: Props) {
           if (c.tipo === "momento") {
             const anti = (c.mz ?? 0) >= 0
             return (
-              <g key={c.id} onPointerDown={pegar} className="cursor-pointer" data-testid={`carga-${c.id}`}>
+              <g key={c.id} onPointerDown={pegar} className="cursor-pointer" data-testid={`carga-${c.id}`} opacity={outroCaso ? 0.25 : 1}>
                 <path d={`M ${t.x + 16} ${t.y} A 16 16 0 1 ${anti ? 0 : 1} ${t.x} ${t.y - 16}`} fill="none" stroke={sel ? COR.sel : COR.carga} strokeWidth={2} />
                 <polygon points={anti ? `${t.x},${t.y - 16} ${t.x + 7},${t.y - 21} ${t.x + 7},${t.y - 11}` : `${t.x},${t.y - 16} ${t.x - 7},${t.y - 21} ${t.x - 7},${t.y - 11}`} fill={sel ? COR.sel : COR.carga} />
                 <text x={t.x + 20} y={t.y - 14} fontSize={11} fill={COR.carga}>{kNm(c.mz ?? 0)} kN·m</text>
@@ -299,7 +455,7 @@ export function Prancheta(props: Props) {
           }
           const f = Math.hypot(c.fx ?? 0, c.fy ?? 0) || 1
           return (
-            <g key={c.id} onPointerDown={pegar} className="cursor-pointer" data-testid={`carga-${c.id}`}>
+            <g key={c.id} onPointerDown={pegar} className="cursor-pointer" data-testid={`carga-${c.id}`} opacity={outroCaso ? 0.25 : 1}>
               <Seta x={t.x} y={t.y} dx={(c.fx ?? 0) / f} dy={-(c.fy ?? 0) / f} comp={48} cor={sel ? COR.sel : COR.carga} chegando
                 texto={`${kN(f)} kN`} />
             </g>
@@ -330,15 +486,39 @@ export function Prancheta(props: Props) {
             </g>
           )
         })()}
+        {pendente && <Previa pendente={pendente} cursor={cursor} bruto={bruto} portico={portico} tela={tela}
+          direcao={pendente.tipo === "forca" ? direcaoDaForca(pendente, bruto) : null}
+          trecho={pendente.tipo === "distribuida" && cursor ? trechoDaDistribuida(pendente, cursor) : null} />}
         {ferramenta !== "selecionar" && cursor && (() => {
           const t = tela(cursor.x, cursor.y)
-          return <circle cx={t.x} cy={t.y} r={4} fill="none" stroke={COR.sel} pointerEvents="none" />
+          const dica = dicaDoCursor(ferramenta, pendente, cursor, !!inicio)
+          return (
+            <g pointerEvents="none">
+              <circle cx={t.x} cy={t.y} r={cursor.peca && !cursor.no ? 5 : 4} fill={cursor.peca && !cursor.no ? COR.sel : "none"} fillOpacity={0.25} stroke={COR.sel} />
+              {dica && (
+                <g data-testid="dica-do-cursor">
+                  <rect x={t.x + 10} y={t.y + 8} width={dica.length * 6.2 + 10} height={17} rx={3} fill="var(--color-panel)" stroke="var(--color-line)" opacity={0.95} />
+                  <text x={t.x + 15} y={t.y + 20} fontSize={11} fill="var(--color-text)">{dica}</text>
+                </g>
+              )}
+            </g>
+          )
         })()}
       </svg>
+      {valor && (
+        <form className="absolute z-20 flex items-center gap-1 rounded border border-line bg-panel px-1.5 py-1 text-[11.5px] shadow-lg"
+          style={{ left: Math.min(Math.max(4, valor.sx + 14), tam.w - 220), top: Math.min(Math.max(4, valor.sy - 40), tam.h - 36) }}
+          onSubmit={(e) => { e.preventDefault(); gravarValor(new FormData(e.currentTarget).get("valor") as string) }}
+          data-testid="valor-da-carga">
+          <span className="text-muted">{valor.rotulo}</span>
+          <CampoDoValor inicial={valor.inicial} aoGravar={gravarValor} aoDesistir={() => definirValor(null)} />
+          <span className="text-muted">{valor.unidade}</span>
+        </form>
+      )}
       <button type="button" className="absolute right-2 bottom-1 rounded border border-line bg-panel px-2 text-[11px] hover:bg-surface"
         onClick={() => definirVista(enquadrar(portico, tam))} data-testid="enquadrar">Enquadrar</button>
       <div className="pointer-events-none absolute bottom-1 left-2 text-[11px] text-muted">
-        {cursor ? `x ${Math.round(cursor.x)} · y ${Math.round(cursor.y)} mm` : ""} · roda = zoom, arrastar o fundo = mover
+        {cursor ? `x ${Math.round(cursor.x)} · y ${Math.round(cursor.y)} mm` : ""} · roda = zoom, arrastar o fundo = mover{pendente ? " · Esc desiste" : ""}
       </div>
     </div>
   )
@@ -449,3 +629,69 @@ function Distribuida({ carga, portico, peca, tela, sel, aoPegar }: {
 }
 
 const fmtW = (w: number) => Number(Math.abs(w).toPrecision(3)).toLocaleString("pt-BR")
+
+/**
+ * O campo do valor da carga recém-posta. O foco vem no tique seguinte: o clique que pôs a carga
+ * ainda vai tirar o foco de qualquer campo (o mousedown vem depois do pointerdown).
+ */
+function CampoDoValor({ inicial, aoGravar, aoDesistir }: { inicial: number; aoGravar: (texto: string) => void; aoDesistir: () => void }) {
+  const campo = useRef<HTMLInputElement>(null)
+  const pronto = useRef(false)
+  useEffect(() => {
+    const id = window.setTimeout(() => { campo.current?.focus(); campo.current?.select(); pronto.current = true }, 0)
+    return () => window.clearTimeout(id)
+  }, [])
+  return (
+    <input ref={campo} name="valor" defaultValue={String(inicial).replace(".", ",")}
+      className="h-6 w-16 rounded border border-line bg-surface px-1 text-right font-mono text-[12px]" data-testid="valor-da-carga-campo"
+      onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); aoDesistir() } }}
+      onBlur={(e) => { if (pronto.current) aoGravar(e.currentTarget.value) }} />
+  )
+}
+
+/** O texto ao lado do cursor: em que ele vai encaixar e qual é o próximo clique. */
+function dicaDoCursor(ferramenta: Ferramenta, pendente: Pendente | null, c: Encaixe, desenhando: boolean): string | null {
+  const alvo = c.no ? `nó ${c.no}` : c.peca ? `${c.peca.nome || c.peca.id} · ${Math.round(c.s ?? 0)} mm` : null
+  if (pendente?.tipo === "forca") return "2º clique: para onde a força aponta (Shift: ângulo livre)"
+  if (pendente?.tipo === "momento") return `2º clique: gire o mouse em volta para o sentido (${pendente.giro < 0 ? "horário" : "anti-horário"})`
+  if (pendente?.tipo === "distribuida") return c.peca || c.no ? `fim da distribuída: ${alvo ?? ""}` : "fim da distribuída: na mesma peça"
+  if (ferramenta === "peca") {
+    if (c.peca && !c.no) return `${desenhando ? "termina" : "começa"} no meio de ${c.peca.nome || c.peca.id}: liga a ela`
+    if (c.no) return `${desenhando ? "termina" : "começa"} no nó ${c.no}: liga às peças dele`
+    return null
+  }
+  if (ferramenta.startsWith("apoio:") || ferramenta === "ligacao:pino") return alvo ? `em ${alvo}` : "clique num nó ou sobre uma peça"
+  if (ferramenta === "forca" || ferramenta === "momento") return alvo ? `1º clique: ${alvo}` : "clique num nó ou sobre uma peça"
+  if (ferramenta === "distribuida") return alvo ? `início da distribuída: ${alvo}` : "clique no início, sobre uma peça"
+  return null
+}
+
+function Previa({ pendente, cursor, bruto, portico, tela, direcao, trecho }: {
+  pendente: Pendente; cursor: Encaixe | null; bruto: { x: number; y: number } | null; portico: Portico
+  tela: (x: number, y: number) => { x: number; y: number }; direcao: [number, number] | null
+  trecho: { peca: Peca; a: number; b: number | null } | null
+}) {
+  const t = tela(pendente.x, pendente.y)
+  if (pendente.tipo === "forca" && direcao) {
+    return <g pointerEvents="none" opacity={0.7}><Seta x={t.x} y={t.y} dx={direcao[0]} dy={-direcao[1]} comp={48} cor={COR.sel} chegando texto="10 kN" /></g>
+  }
+  if (pendente.tipo === "momento") {
+    const anti = pendente.giro >= 0
+    return (
+      <g pointerEvents="none" opacity={0.75}>
+        <path d={`M ${t.x + 18} ${t.y} A 18 18 0 1 ${anti ? 0 : 1} ${t.x} ${t.y - 18}`} fill="none" stroke={COR.sel} strokeWidth={2} />
+        <polygon points={anti ? `${t.x},${t.y - 18} ${t.x + 7},${t.y - 23} ${t.x + 7},${t.y - 13}` : `${t.x},${t.y - 18} ${t.x - 7},${t.y - 23} ${t.x - 7},${t.y - 13}`} fill={COR.sel} />
+        {bruto && (() => { const b = tela(bruto.x, bruto.y); return <line x1={t.x} y1={t.y} x2={b.x} y2={b.y} stroke={COR.sel} strokeDasharray="3 3" /> })()}
+      </g>
+    )
+  }
+  if (pendente.tipo === "distribuida") {
+    if (trecho) {
+      const carga: Distribuida = { id: "previa", tipo: "distribuida", peca: trecho.peca.id, a: trecho.a, b: trecho.b, wi: -5, wf: null, direcao: "global", caso: "" }
+      return <g pointerEvents="none" opacity={0.6}><Distribuida carga={carga} portico={portico} peca={trecho.peca} tela={tela} sel aoPegar={() => {}} /></g>
+    }
+    const c = cursor ? tela(cursor.x, cursor.y) : t
+    return <g pointerEvents="none"><circle cx={t.x} cy={t.y} r={4} fill={COR.sel} /><line x1={t.x} y1={t.y} x2={c.x} y2={c.y} stroke={COR.sel} strokeDasharray="4 3" /></g>
+  }
+  return null
+}

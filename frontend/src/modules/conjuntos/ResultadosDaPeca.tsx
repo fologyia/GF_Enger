@@ -4,7 +4,7 @@
  */
 import { useState } from "react"
 
-import { Linha, Secao } from "@/components/ui"
+import { cx, Linha, Secao } from "@/components/ui"
 
 import { VerificarNoMontador } from "./VerificarNoMontador"
 
@@ -16,6 +16,7 @@ export function ResumoDasForcas({ portico, caso, selecionar }: { portico: Portic
   const nomeDaPeca = (id: string) => (portico.pecas ?? []).find((p) => p.id === id)?.nome || id
   return (
     <>
+      <UsosDasResistencias caso={caso} selecionar={selecionar} />
       <Secao titulo="Reações nos apoios">
         <table className="w-full text-[12px]" aria-label="Reações nos apoios" data-testid="tabela-de-reacoes">
           <thead><tr className="text-left text-muted"><th>Apoio</th><th>Rx kN</th><th>Ry kN</th><th>M kN·m</th></tr></thead>
@@ -49,6 +50,36 @@ export function ResumoDasForcas({ portico, caso, selecionar }: { portico: Portic
         </table>
       </Secao>
     </>
+  )
+}
+
+/** "Resiste a" contra o que passa: o uso de cada apoio e ligação com capacidade, no caso mostrado. */
+export function UsosDasResistencias({ caso, selecionar, no }: { caso: ResultadoDoCaso; selecionar?: (id: string) => void; no?: string }) {
+  const usos = (caso.usos ?? []).filter((u) => !no || u.no === no)
+  if (!usos.length) return null
+  const pct = (v: number) => `${(v * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} %`
+  return (
+    <Secao titulo="Resiste a? (uso das capacidades)">
+      <table className="w-full text-[12px]" aria-label="Uso das capacidades" data-testid="usos-das-capacidades">
+        <thead><tr className="text-left text-muted"><th>Onde</th><th>|F| kN</th><th>M kN·m</th><th>Aguenta</th><th>Uso</th></tr></thead>
+        <tbody>
+          {usos.map((u) => (
+            <tr key={u.alvo} className={cx(selecionar && "cursor-pointer hover:bg-surface")} onClick={() => selecionar?.(u.alvo)} data-testid={`uso-${u.alvo}`}>
+              <td>{u.tipo === "apoio" ? `Apoio ${u.alvo}` : `Ligação ${u.alvo}`}</td>
+              <td className="font-mono">{kN(u.forca_N)}</td>
+              <td className="font-mono">{kNm(u.momento_Nmm)}</td>
+              <td className="font-mono text-muted">
+                {[u.capacidade_forca_N ? `${kN(u.capacidade_forca_N)} kN` : null, u.capacidade_momento_Nmm ? `${kNm(u.capacidade_momento_Nmm)} kN·m` : null].filter(Boolean).join(" · ")}
+              </td>
+              <td className={cx("font-mono font-semibold", u.uso > 1 ? "text-err" : u.uso > 0.9 ? "text-warn" : "text-ok")}>
+                {pct(u.uso)}{u.uso > 1 ? " ✗" : " ✓"}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-1 text-[11px] text-muted">Uso = esforço ÷ capacidade (a maior das duas). Na ligação, o maior esforço que ela passa a uma das peças.</p>
+    </Secao>
   )
 }
 
@@ -117,6 +148,7 @@ export function ResultadosDoNo({ portico, caso, no, documento }: { portico: Port
         </table>
         <p className="mt-1 text-[11px] text-muted">Cada linha é a força que a ligação faz sobre aquela peça; a peça devolve o oposto (ação e reação).</p>
       </Secao>
+      <UsosDasResistencias caso={caso} no={no} />
       <VerificarNoMontador portico={portico} caso={caso.caso} no={no} documento={documento} nome={`nó ${no}`} />
     </>
   )

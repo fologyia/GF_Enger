@@ -15,9 +15,12 @@ import { useMensagens } from "@/stores/mensagens"
 import { useEstacao } from "@/stores/workspace"
 
 import {
-  comprimento, fmt, NOME_DA_LIGACAO, NOME_DO_APOIO, remover, trocar, type Apoio, type Carga, type No, type Peca,
-  type Portico, type SecaoDaPeca,
+  casosDo, comprimento, fmt, MODELOS_PRONTOS, NOME_DA_LIGACAO, NOME_DO_APOIO, pecasDoNo, remover, trocar, type Apoio, type Carga,
+  type No, type Peca, type Portico, type SecaoDaPeca,
 } from "./lib/portico"
+import type { components } from "@/types/api"
+
+type Resistencia = components["schemas"]["Resistencia"]
 
 const CAMPO = "h-7 w-full min-w-0 rounded border border-line bg-surface px-1.5 text-[12px]"
 
@@ -44,16 +47,33 @@ export function InspetorDoConjunto({ portico, selecao, aoMudar, selecionar, aoDe
   const apoio = (portico.apoios ?? []).find((x) => x.id === selecao)
   const carga = (portico.cargas ?? []).find((x) => x.id === selecao)
   if (!selecao || !(no || peca || apoio || carga)) {
+    const vazio = !(portico.pecas ?? []).length
     return (
-      <Secao titulo="Como montar">
-        <ol className="list-decimal space-y-1 pl-4 text-[12px] text-muted">
-          <li><b>Peça (P)</b>: clique no início e no fim de cada barra. Pontas que se tocam viram uma ligação.</li>
-          <li><b>Apoios</b>: engaste, pino, rolete ou mola num nó.</li>
-          <li><b>Cargas</b>: força, momento ou distribuída sobre a peça.</li>
-          <li>Escolha a <b>seção</b> de cada peça (clique nela) para ter flecha e tensão.</li>
-          <li>Abra <b>Forças</b> para ver reações, corpo livre e diagramas.</li>
-        </ol>
-      </Secao>
+      <>
+        <Secao titulo="Como montar">
+          <ol className="list-decimal space-y-1 pl-4 text-[12px] text-muted">
+            <li><b>Peça (P)</b>: clique no início e no fim de cada barra. Terminar num nó ou <b>no meio de outra peça</b> liga as duas (o anel tracejado marca a ligação no meio).</li>
+            <li><b>Apoios</b>: engaste, pino, rolete ou mola num nó. No painel do apoio, "Resiste a" diz quanto ele aguenta.</li>
+            <li><b>Cargas</b> com dois cliques: força (ponto e direção), momento (ponto e sentido), distribuída (início e fim). O valor abre ao lado.</li>
+            <li>Escora de mão francesa: na peça, marque <b>ponta articulada</b> nas duas pontas (biela).</li>
+            <li>Escolha a <b>seção</b> de cada peça para ter flecha e tensão; abra <b>Forças</b> para as reações e os diagramas.</li>
+          </ol>
+        </Secao>
+        <Secao titulo={vazio ? "Começar de um modelo" : "Modelos prontos"}>
+          <div className="grid gap-1">
+            {MODELOS_PRONTOS.map((m) => (
+              <button key={m.id} type="button" title={m.dica} data-testid={`modelo-pronto-${m.id}`}
+                className="rounded border border-line px-2 py-1 text-left text-[12px] hover:bg-surface"
+                onClick={() => {
+                  if (!vazio && !window.confirm(`Trocar o desenho atual pelo modelo "${m.nome}"? (Ctrl+Z desfaz)`)) return
+                  aoMudar(m.gerar()); selecionar(null)
+                }}>
+                <b>{m.nome}</b><div className="text-[11px] text-muted">{m.dica}</div>
+              </button>
+            ))}
+          </div>
+        </Secao>
+      </>
     )
   }
   const apagar = (
@@ -75,6 +95,9 @@ export function InspetorDoConjunto({ portico, selecao, aoMudar, selecionar, aoDe
           </select>
         </label>
         <p className="mt-1 text-[11px] text-muted">Pino: cada peça gira livre no nó (momento zero ali). Parafuso e solda contam como rígidas.</p>
+        <LigaAs portico={portico} no={no.id} selecionar={selecionar} />
+        <CampoDeResistencia titulo="A ligação resiste a" valor={no.capacidade ?? null}
+          aoMudar={(capacidade) => aoMudar(trocar<No>(portico, "nos", no.id, { capacidade }))} />
         {apagar}
       </Secao>
     )
@@ -97,6 +120,8 @@ export function InspetorDoConjunto({ portico, selecao, aoMudar, selecionar, aoDe
             <Numero rotulo="kθ" valor={(apoio.kr_Nmm_rad ?? 0) / 1e6} unidade="kN·m/rad" aoMudar={(v) => mudar({ kr_Nmm_rad: Math.max(0, v * 1e6) })} />
           </>
         )}
+        <LigaAs portico={portico} no={apoio.no} selecionar={selecionar} />
+        <CampoDeResistencia titulo="O apoio resiste a" valor={apoio.capacidade ?? null} aoMudar={(capacidade) => mudar({ capacidade })} />
         {apagar}
       </Secao>
     )
@@ -104,8 +129,21 @@ export function InspetorDoConjunto({ portico, selecao, aoMudar, selecionar, aoDe
   return <InspetorDaCarga portico={portico} carga={carga!} aoMudar={aoMudar} apagar={apagar} />
 }
 
+function CasoDaCarga({ portico, carga, mudar }: { portico: Portico; carga: Carga; mudar: (p: Partial<Carga>) => void }) {
+  const casos = casosDo(portico)
+  return (
+    <label className="mb-1.5 grid grid-cols-[1fr_140px] items-center gap-1.5 text-[12px]">
+      <span className="text-muted">Caso de carga</span>
+      <select className={CAMPO} value={carga.caso ?? "C1"} data-testid="caso-da-carga" onChange={(e) => mudar({ caso: e.target.value })}>
+        {(casos.includes(carga.caso ?? "C1") ? casos : [...casos, carga.caso ?? "C1"]).map((c) => <option key={c}>{c}</option>)}
+      </select>
+    </label>
+  )
+}
+
 function InspetorDaCarga({ portico, carga, aoMudar, apagar }: { portico: Portico; carga: Carga; aoMudar: (p: Portico) => void; apagar: React.ReactNode }) {
   const mudar = (parcial: Partial<Carga>) => aoMudar(trocar<Carga>(portico, "cargas", carga.id, parcial))
+  const caso = <CasoDaCarga portico={portico} carga={carga} mudar={mudar} />
   const peca = (portico.pecas ?? []).find((x) => x.id === carga.peca)
   const l = peca ? comprimento(portico, peca) : 0
   const onde = peca ? `sobre ${peca.nome || peca.id}` : `no nó ${"no" in carga ? carga.no : ""}`
@@ -124,6 +162,7 @@ function InspetorDaCarga({ portico, carga, aoMudar, apagar }: { portico: Portico
           </select>
         </label>
         <p className="mt-1 text-[11px] text-muted">Negativo = para baixo (ou para a direita da peça, na perpendicular).</p>
+        {caso}
         {apagar}
       </Secao>
     )
@@ -134,6 +173,7 @@ function InspetorDaCarga({ portico, carga, aoMudar, apagar }: { portico: Portico
       <Secao titulo={`Momento ${carga.id} — ${onde}`}>
         <Numero rotulo="M (anti-horário +)" valor={(carga.mz ?? 0) / 1e6} unidade="kN·m" aoMudar={(v) => mudar({ mz: v * 1e6 })} />
         {posicao}
+        {caso}
         {apagar}
       </Secao>
     )
@@ -150,6 +190,7 @@ function InspetorDaCarga({ portico, carga, aoMudar, apagar }: { portico: Portico
       <Numero rotulo="Ângulo (−90 = para baixo)" valor={Math.round(ang * 100) / 100} unidade="°" aoMudar={(v) => polar(f, v)} />
       <div className="mb-1.5 text-[11px] text-muted">Fx = {fmt((carga.fx ?? 0) / 1000)} kN · Fy = {fmt((carga.fy ?? 0) / 1000)} kN</div>
       {posicao}
+      {caso}
       {apagar}
     </Secao>
   )
@@ -186,6 +227,20 @@ function InspetorDaPeca({ portico, peca, aoMudar, apagar, aoDesenharSecao }: {
         <input key={peca.nome} className={CAMPO} defaultValue={peca.nome ?? ""} onBlur={(e) => e.target.value !== peca.nome && mudar({ nome: e.target.value })} />
       </label>
       <div className="mb-2 text-[11px] text-muted">Comprimento {fmt(comprimento(portico, peca))} mm · nós {peca.no_i} → {peca.no_j}</div>
+      <div className="mb-2 rounded border border-line p-1.5 text-[12px]">
+        <div className="mb-0.5 font-semibold">Pontas</div>
+        {(["i", "j"] as const).map((ponta) => {
+          const chave = ponta === "i" ? "articulada_i" : "articulada_j"
+          return (
+            <label key={ponta} className="flex items-center gap-1.5">
+              <input type="checkbox" checked={!!peca[chave]} data-testid={`articulada-${ponta}`}
+                onChange={(e) => mudar({ [chave]: e.target.checked } as Partial<Peca>)} />
+              {ponta === "i" ? "Início" : "Fim"} ({ponta === "i" ? peca.no_i : peca.no_j}) articulado
+            </label>
+          )
+        })}
+        <p className="mt-0.5 text-[11px] text-muted">Articulada: esta peça gira livre na ponta (momento zero ali); as outras peças do nó não. Escora de mão francesa e biela: as duas pontas.</p>
+      </div>
       <div className="mb-1 text-[12px] font-semibold">Seção</div>
       <select className={CAMPO} value="" disabled={buscando} data-testid="secao-do-catalogo"
         onChange={(e) => void escolher(e.target.value.replace(/^★ /, ""))}>
@@ -252,6 +307,55 @@ function VinculoDaPeca({ secao, aoMudar }: { secao: SecaoDaPeca; aoMudar: (s: Se
           Manter fixada
         </Botao>
       </div>
+    </div>
+  )
+}
+
+/** As peças que o nó liga, cada uma clicável: "Peça 1 (no meio, a 1000 mm)". */
+function LigaAs({ portico, no, selecionar }: { portico: Portico; no: string; selecionar: (id: string) => void }) {
+  const lista = pecasDoNo(portico, no)
+  return (
+    <div className="mt-2 text-[12px]" data-testid="liga-as-pecas">
+      <div className="text-muted">{lista.length > 1 ? "Liga estas peças:" : lista.length ? "Só uma peça chega aqui:" : "Nenhuma peça passa aqui."}</div>
+      <ul className="mt-0.5 space-y-0.5">
+        {lista.map(({ peca, onde, s }) => (
+          <li key={peca.id}>
+            <button type="button" className="text-accent underline" onClick={() => selecionar(peca.id)}>{peca.nome || peca.id}</button>
+            <span className="text-muted"> — {onde === "meio" ? `no meio, a ${fmt(s)} mm do início` : `pela ponta (${onde})`}{(onde === "início" && peca.articulada_i) || (onde === "fim" && peca.articulada_j) ? ", articulada" : ""}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** "Resiste a": força e momento que o apoio ou a ligação aguenta; vazio = não confere. Em Forças sai o uso. */
+function CampoDeResistencia({ titulo, valor, aoMudar }: { titulo: string; valor: Resistencia | null; aoMudar: (v: Resistencia | null) => void }) {
+  const gravar = (parcial: Partial<Resistencia>) => {
+    const novo = { forca_N: valor?.forca_N ?? null, momento_Nmm: valor?.momento_Nmm ?? null, ...parcial }
+    aoMudar(novo.forca_N || novo.momento_Nmm ? novo : null)
+  }
+  const campo = (rotulo: string, atual: number | null | undefined, unidade: string, fator: number, chave: keyof Resistencia, testId: string) => (
+    <label className="mb-1 grid grid-cols-[1fr_96px_44px] items-center gap-1.5 text-[12px]">
+      <span className="text-muted">{rotulo}</span>
+      <input key={atual ?? "vazio"} className={CAMPO} placeholder="não confere" data-testid={testId}
+        defaultValue={atual ? Number((atual / fator).toPrecision(6)) : ""}
+        onBlur={(e) => {
+          const texto = e.target.value.trim().replace(",", ".")
+          const v = texto ? Number(texto) : null
+          if (v !== null && !(Number.isFinite(v) && v > 0)) return
+          if ((v === null ? null : v * fator) !== (atual ?? null)) gravar({ [chave]: v === null ? null : v * fator })
+        }}
+        onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()} />
+      <span className="text-[11px] text-muted">{unidade}</span>
+    </label>
+  )
+  return (
+    <div className="mt-2 rounded border border-line p-1.5" data-testid="resiste-a">
+      <div className="mb-1 text-[12px] font-semibold">{titulo}</div>
+      {campo("Força (resultante)", valor?.forca_N, "kN", 1000, "forca_N", "resiste-forca")}
+      {campo("Momento", valor?.momento_Nmm, "kN·m", 1e6, "momento_Nmm", "resiste-momento")}
+      <p className="text-[11px] text-muted">Em Forças aparece quanto disso cada caso usa. Deixe vazio para não conferir.</p>
     </div>
   )
 }

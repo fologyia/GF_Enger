@@ -214,13 +214,18 @@ def _montar(portico: p.Portico) -> tuple[_Modelo, dict[str, float], dict[str, bo
         e = pc.modulo_elasticidade_MPa
         estrutura = {v: k for k, v in m.no_de_estrutura.items()}
 
-        def rotacao(no: int, pc: p.Peca = pc, estrutura: dict[int, str] = estrutura) -> int:
+        soltas = {
+            m.no_de_estrutura[nid]
+            for nid, solta in ((pc.no_i, pc.articulada_i), (pc.no_j, pc.articulada_j))
+            if solta
+        }
+
+        def rotacao(
+            no: int, pc: p.Peca = pc, estrutura: dict[int, str] = estrutura, soltas: set[int] = soltas
+        ) -> int:
             nome = estrutura.get(no)
-            chave = (
-                (no, pc.id)
-                if nome is not None and nos_por_id[nome].ligacao == "pino"
-                else (no, None)
-            )
+            propria = no in soltas or (nome is not None and nos_por_id[nome].ligacao == "pino")
+            chave = (no, pc.id) if propria else (no, None)
             if chave not in m.rot:
                 m.rot[chave] = len(m.rot)
             return m.rot[chave]
@@ -646,8 +651,58 @@ def _pos_processar(
         )
     deslocamentos = {nome: [float(u[2 * i]), float(u[2 * i + 1])] for i, nome in nomes.items()}
     return p.ResultadoDoCaso(
-        caso=caso, reacoes=lista_reacoes, pecas=pecas, deslocamentos=deslocamentos
+        caso=caso,
+        reacoes=lista_reacoes,
+        pecas=pecas,
+        deslocamentos=deslocamentos,
+        usos=_usos(portico, lista_reacoes, pecas),
     )
+
+
+def _uso(cap: p.Resistencia, forca: float, momento: float) -> float:
+    razoes = [forca / cap.forca_N] if cap.forca_N else []
+    if cap.momento_Nmm:
+        razoes.append(momento / cap.momento_Nmm)
+    return max(razoes, default=0.0)
+
+
+def _usos(
+    portico: p.Portico, reacoes: list[p.ReacaoDoApoio], pecas: list[p.ResultadoDaPeca]
+) -> list[p.UsoDaCapacidade]:
+    """Esforço contra capacidade: no apoio, a reação; na ligação, o maior esforço que ela passa a uma
+    das peças que chegam ao nó (numa ligação de duas peças sem carga no nó, as duas são iguais)."""
+    usos: list[p.UsoDaCapacidade] = []
+    por_apoio = {r.apoio: r for r in reacoes}
+    for a in portico.apoios:
+        if not a.capacidade or a.id not in por_apoio:
+            continue
+        r = por_apoio[a.id]
+        forca, momento = math.hypot(r.rx, r.ry), abs(r.mz)
+        usos.append(
+            p.UsoDaCapacidade(
+                alvo=a.id, tipo="apoio", no=a.no, forca_N=forca, momento_Nmm=momento,
+                capacidade_forca_N=a.capacidade.forca_N,
+                capacidade_momento_Nmm=a.capacidade.momento_Nmm,
+                uso=_uso(a.capacidade, forca, momento),
+            )
+        )
+    for n in portico.nos:
+        if not n.capacidade:
+            continue
+        nas_pecas = [lg for r in pecas for lg in r.forcas_nas_ligacoes if lg.no == n.id]
+        if not nas_pecas:
+            continue
+        forca = max(math.hypot(lg.fx, lg.fy) for lg in nas_pecas)
+        momento = max(abs(lg.mz) for lg in nas_pecas)
+        usos.append(
+            p.UsoDaCapacidade(
+                alvo=n.id, tipo="ligacao", no=n.id, forca_N=forca, momento_Nmm=momento,
+                capacidade_forca_N=n.capacidade.forca_N,
+                capacidade_momento_Nmm=n.capacidade.momento_Nmm,
+                uso=_uso(n.capacidade, forca, momento),
+            )
+        )
+    return usos
 
 
 def _maior(pontos: list[p.PontoDoDiagrama], atributo: str) -> float:

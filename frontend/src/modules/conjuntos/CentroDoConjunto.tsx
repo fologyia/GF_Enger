@@ -25,7 +25,8 @@ import { Paleta } from "./Paleta"
 import { Prancheta, type Diagrama, type Ferramenta } from "./Prancheta"
 import { ResultadosDaPeca, ResultadosDoNo, ResumoDasForcas } from "./ResultadosDaPeca"
 import {
-  FORMATO_V2, NOME_DO_ESTADO as NOME_DO_ESTADO_V2, porticoVazio, type Peca, type Portico, type ResultadoDoPortico,
+  adicionarCaso, cargasDoCaso, casosDo, FORMATO_V2, NOME_DO_ESTADO as NOME_DO_ESTADO_V2, porticoVazio, removerCaso, renomearCaso,
+  type Peca, type Portico, type ResultadoDoPortico,
 } from "./lib/portico"
 import { chaveDoRascunho } from "./lib/volta"
 import {
@@ -196,6 +197,8 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
   }
   const res = resultado.data
   const casoMostrado = res?.casos.find((k) => k.caso === caso) ?? res?.casos[0]
+  // O caso em que as cargas novas entram (o mesmo que o modo Forças mostra).
+  const casoAtivo = casosDo(portico).includes(caso) ? caso : casosDo(portico)[0]!
   const pecaSel = (portico.pecas ?? []).find((p) => p.id === selecao)
   const resPeca = pecaSel && casoMostrado?.pecas.find((r) => r.peca === pecaSel.id)
   const noSel = (portico.nos ?? []).find((n) => n.id === selecao)?.id ?? (portico.apoios ?? []).find((a) => a.id === selecao)?.no
@@ -215,6 +218,9 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
           ))}
         </div>
         {modo !== "Avançado" && <SeloDeEstado resultado={res} carregando={resultado.isFetching} />}
+        {modo === "Montar" && (
+          <BarraDeCasos portico={portico} ativo={casoAtivo} definirAtivo={(c) => { definirCaso(c) }} aoMudar={mudarPortico} />
+        )}
         {emForcas && (
           <div className="ml-2 flex items-center gap-1 text-[12px]">
             <span className="text-muted">Desenho:</span>
@@ -223,10 +229,13 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
                 className={cx("h-6 rounded px-2", diagrama === d ? "bg-accent-soft text-accent" : "hover:bg-surface")}>{d === "flecha" ? "δ" : d}</button>
             ))}
             <label className="ml-1 flex items-center gap-1"><input type="checkbox" checked={deformada} onChange={(e) => definirDeformada(e.target.checked)} /> deformada</label>
-            {(portico.casos ?? []).length > 1 && (
-              <select className="h-6 rounded border border-line bg-surface text-[12px]" value={caso} onChange={(e) => definirCaso(e.target.value)}>
-                {(portico.casos ?? []).map((k) => <option key={k}>{k}</option>)}
-              </select>
+            {casosDo(portico).length > 1 && (
+              <label className="ml-1 flex items-center gap-1"><span className="text-muted">Caso</span>
+                <select className="h-6 rounded border border-line bg-surface text-[12px]" value={casoAtivo} onChange={(e) => definirCaso(e.target.value)}
+                  data-testid="caso-mostrado">
+                  {casosDo(portico).map((k) => <option key={k}>{k}</option>)}
+                </select>
+              </label>
             )}
           </div>
         )}
@@ -267,6 +276,7 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
             <div className="min-h-0 flex-1">
               <Prancheta portico={portico} aoMudar={mudarPortico} ferramenta={emForcas ? "selecionar" : ferramenta}
                 definirFerramenta={definirFerramenta} selecao={selecao} selecionar={escolher}
+                casoAtivo={emForcas ? (casoMostrado?.caso ?? caso) : casoAtivo}
                 caso={emForcas ? casoMostrado : undefined} travado={emForcas} diagrama={emForcas ? diagrama : null} deformada={emForcas && deformada}
                 modoLivre={res?.estado === "mecanismo" ? (res.modo_livre ?? null) : null} />
             </div>
@@ -696,6 +706,46 @@ function Resultados({ conjunto, resultado, erro }: {
           <ul data-testid="caminho-de-carga">{caminhos.map((c) => <li key={c.join()}>{c.join(" → ")}</li>)}</ul>
         </Secao>
       ))}
+    </div>
+  )
+}
+
+/**
+ * Os casos de carga do conjunto, no modo Montar: as cargas novas entram no caso ativo e as dos outros
+ * ficam apagadas na prancheta. Duplo clique renomeia; "+" cria; o × tira o caso e as cargas dele.
+ */
+function BarraDeCasos({ portico, ativo, definirAtivo, aoMudar }: {
+  portico: Portico; ativo: string; definirAtivo: (c: string) => void; aoMudar: (p: Portico) => void
+}) {
+  const [editando, definirEditando] = useState<string | null>(null)
+  const casos = casosDo(portico)
+  return (
+    <div className="ml-2 flex items-center gap-0.5 text-[12px]" role="tablist" aria-label="Casos de carga" data-testid="casos-do-conjunto">
+      <span className="mr-1 text-muted" title="As cargas que você põe entram no caso ativo. Cada caso é resolvido à parte.">Caso:</span>
+      {casos.map((c) => editando === c ? (
+        <input key={c} autoFocus defaultValue={c} className="h-6 w-20 rounded border border-accent bg-surface px-1 text-[12px]" data-testid="nome-do-caso"
+          onBlur={(e) => { const novo = e.target.value.trim(); if (novo && novo !== c) { aoMudar(renomearCaso(portico, c, novo)); if (ativo === c) definirAtivo(novo) } definirEditando(null) }}
+          onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); if (e.key === "Escape") definirEditando(null) }} />
+      ) : (
+        <span key={c} className={cx("group flex h-6 items-center rounded", c === ativo ? "bg-accent-soft text-accent" : "hover:bg-surface")}>
+          <button type="button" role="tab" aria-selected={c === ativo} className="px-2" data-testid={`caso-${c}`}
+            title={`${cargasDoCaso(portico, c)} cargas. Duplo clique para renomear.`}
+            onClick={() => definirAtivo(c)} onDoubleClick={() => definirEditando(c)}>
+            {c} <span className="text-[10.5px] text-muted">({cargasDoCaso(portico, c)})</span>
+          </button>
+          {casos.length > 1 && (
+            <button type="button" aria-label={`Tirar o caso ${c}`} className="hidden pr-1 text-muted group-hover:inline hover:text-err"
+              onClick={() => {
+                const n = cargasDoCaso(portico, c)
+                if (n && !window.confirm(`Tirar o caso ${c} e as ${n} cargas dele? (Ctrl+Z desfaz)`)) return
+                aoMudar(removerCaso(portico, c))
+                if (ativo === c) definirAtivo(casos.find((x) => x !== c)!)
+              }}>×</button>
+          )}
+        </span>
+      ))}
+      <button type="button" className="h-6 rounded px-1.5 text-muted hover:bg-surface hover:text-text" data-testid="novo-caso"
+        title="Novo caso de carga (fica ativo)" onClick={() => { const [q, novo] = adicionarCaso(portico); aoMudar(q); definirAtivo(novo) }}>+ caso</button>
     </div>
   )
 }

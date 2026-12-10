@@ -1213,6 +1213,7 @@ export interface components {
              * @default 0
              */
             kr_Nmm_rad: number;
+            capacidade?: components["schemas"]["Resistencia"] | null;
         };
         /** ArcoDeFundo */
         ArcoDeFundo: {
@@ -2521,6 +2522,7 @@ export interface components {
              * @enum {string}
              */
             ligacao: "rigida" | "pino" | "parafuso" | "solda";
+            capacidade?: components["schemas"]["Resistencia"] | null;
         };
         /** OpcoesDeBusca */
         OpcoesDeBusca: {
@@ -2653,6 +2655,16 @@ export interface components {
              * @default 200000
              */
             modulo_elasticidade_MPa: number;
+            /**
+             * Articulada I
+             * @default false
+             */
+            articulada_i: boolean;
+            /**
+             * Articulada J
+             * @default false
+             */
+            articulada_j: boolean;
         };
         /** PedidoDeAnalise */
         PedidoDeAnalise: {
@@ -3332,6 +3344,16 @@ export interface components {
              */
             origem: string;
         };
+        /**
+         * Resistencia
+         * @description O que o apoio ou a ligação aguenta ("resiste a"): força resultante e momento. Vazio = não confere.
+         */
+        Resistencia: {
+            /** Forca N */
+            forca_N?: number | null;
+            /** Momento Nmm */
+            momento_Nmm?: number | null;
+        };
         /** RestauracaoDoHistorico */
         RestauracaoDoHistorico: {
             /**
@@ -3444,6 +3466,11 @@ export interface components {
             deslocamentos: {
                 [key: string]: number[];
             };
+            /**
+             * Usos
+             * @default []
+             */
+            usos: components["schemas"]["UsoDaCapacidade"][];
         };
         /** ResultadoDoConjunto */
         ResultadoDoConjunto: {
@@ -3788,6 +3815,31 @@ export interface components {
             entalhe: string;
             /** Raio */
             raio: number;
+        };
+        /**
+         * UsoDaCapacidade
+         * @description Esforço no apoio ou na ligação contra o que ele aguenta. uso = maior razão (1 = no limite).
+         */
+        UsoDaCapacidade: {
+            /** Alvo */
+            alvo: string;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "apoio" | "ligacao";
+            /** No */
+            no: string;
+            /** Forca N */
+            forca_N: number;
+            /** Momento Nmm */
+            momento_Nmm: number;
+            /** Capacidade Forca N */
+            capacidade_forca_N: number | null;
+            /** Capacidade Momento Nmm */
+            capacidade_momento_Nmm: number | null;
+            /** Uso */
+            uso: number;
         };
         /** ValidationError */
         ValidationError: {

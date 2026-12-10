@@ -3002,6 +3002,16 @@
             "minimum": 0.0,
             "title": "Kr Nmm Rad",
             "default": 0.0
+          },
+          "capacidade": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Resistencia"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -6165,6 +6175,16 @@
             ],
             "title": "Ligacao",
             "default": "rigida"
+          },
+          "capacidade": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Resistencia"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -6473,6 +6493,16 @@
             "exclusiveMinimum": 0.0,
             "title": "Modulo Elasticidade Mpa",
             "default": 200000.0
+          },
+          "articulada_i": {
+            "type": "boolean",
+            "title": "Articulada I",
+            "default": false
+          },
+          "articulada_j": {
+            "type": "boolean",
+            "title": "Articulada J",
+            "default": false
           }
         },
         "type": "object",
@@ -8004,6 +8034,37 @@
         "title": "Regiao",
         "description": "Uma seção ou ponto de análise de uma peça."
       },
+      "Resistencia": {
+        "properties": {
+          "forca_N": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forca N"
+          },
+          "momento_Nmm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Momento Nmm"
+          }
+        },
+        "type": "object",
+        "title": "Resistencia",
+        "description": "O que o apoio ou a ligação aguenta (\"resiste a\"): força resultante e momento. Vazio = não confere."
+      },
       "RestauracaoDoHistorico": {
         "properties": {
           "operacao": {
@@ -8329,6 +8390,14 @@
             },
             "type": "object",
             "title": "Deslocamentos"
+          },
+          "usos": {
+            "items": {
+              "$ref": "#/components/schemas/UsoDaCapacidade"
+            },
+            "type": "array",
+            "title": "Usos",
+            "default": []
           }
         },
         "type": "object",
@@ -9154,6 +9223,73 @@
           "raio"
         ],
         "title": "TrechoDeEixo"
+      },
+      "UsoDaCapacidade": {
+        "properties": {
+          "alvo": {
+            "type": "string",
+            "title": "Alvo"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "apoio",
+              "ligacao"
+            ],
+            "title": "Tipo"
+          },
+          "no": {
+            "type": "string",
+            "title": "No"
+          },
+          "forca_N": {
+            "type": "number",
+            "title": "Forca N"
+          },
+          "momento_Nmm": {
+            "type": "number",
+            "title": "Momento Nmm"
+          },
+          "capacidade_forca_N": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacidade Forca N"
+          },
+          "capacidade_momento_Nmm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacidade Momento Nmm"
+          },
+          "uso": {
+            "type": "number",
+            "title": "Uso"
+          }
+        },
+        "type": "object",
+        "required": [
+          "alvo",
+          "tipo",
+          "no",
+          "forca_N",
+          "momento_Nmm",
+          "capacidade_forca_N",
+          "capacidade_momento_Nmm",
+          "uso"
+        ],
+        "title": "UsoDaCapacidade",
+        "description": "Esforço no apoio ou na ligação contra o que ele aguenta. uso = maior razão (1 = no limite)."
       },
       "ValidationError": {
         "properties": {

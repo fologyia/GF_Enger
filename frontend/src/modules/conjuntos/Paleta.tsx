@@ -8,8 +8,8 @@ import type { Ferramenta } from "./Prancheta"
 const GRUPOS: { titulo: string; itens: { f: Ferramenta; rotulo: string; tecla: string; dica: string }[] }[] = [
   { titulo: "Desenho", itens: [
     { f: "selecionar", rotulo: "Selecionar", tecla: "V", dica: "Clique para escolher; arraste um nó para mover. Delete apaga." },
-    { f: "peca", rotulo: "Peça", tecla: "P", dica: "Clique no início e no fim. Continua da ponta; Esc para." },
-    { f: "ligacao:pino", rotulo: "Pino entre peças", tecla: "J", dica: "Clique num nó: alterna rígida ↔ pino (libera a rotação)." },
+    { f: "peca", rotulo: "Peça", tecla: "P", dica: "Clique no início e no fim. Ponta num nó ou no meio de outra peça liga as duas. Continua da ponta; Esc para." },
+    { f: "ligacao:pino", rotulo: "Pino entre peças", tecla: "J", dica: "Clique num nó: alterna rígida ↔ pino (cada peça gira livre ali). Para soltar só uma peça (escora), use a ponta articulada no painel da peça." },
   ] },
   { titulo: "Apoios", itens: [
     { f: "apoio:engaste", rotulo: "Engaste", tecla: "E", dica: "Trava x, y e giro." },
@@ -18,9 +18,9 @@ const GRUPOS: { titulo: string; itens: { f: Ferramenta; rotulo: string; tecla: s
     { f: "apoio:mola", rotulo: "Mola", tecla: "K", dica: "Segura com rigidez (N/mm)." },
   ] },
   { titulo: "Cargas", itens: [
-    { f: "forca", rotulo: "Força", tecla: "F", dica: "Clique num nó ou sobre a peça." },
-    { f: "momento", rotulo: "Momento", tecla: "M", dica: "Clique num nó ou sobre a peça." },
-    { f: "distribuida", rotulo: "Distribuída", tecla: "D", dica: "Clique numa peça: carrega a peça inteira." },
+    { f: "forca", rotulo: "Força", tecla: "F", dica: "1º clique: o ponto (nó ou peça). 2º: para onde ela aponta. Depois digite o valor." },
+    { f: "momento", rotulo: "Momento", tecla: "M", dica: "1º clique: o ponto. Gire o mouse em volta para o sentido e clique de novo. Depois digite o valor." },
+    { f: "distribuida", rotulo: "Distribuída", tecla: "D", dica: "1º clique: o início na peça; 2º: o fim na mesma peça (dois cliques no mesmo ponto = peça inteira)." },
   ] },
 ]
 
