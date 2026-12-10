@@ -1034,6 +1034,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assemblies/frame/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Texto Da Estrutura
+         * @description A estrutura em texto (linguagem do original), se ela for uma barra reta.
+         */
+        post: operations["texto_da_estrutura_api_v1_assemblies_frame_text_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assemblies/frame/bar-section": {
         parameters: {
             query?: never;
@@ -4559,6 +4579,16 @@ export interface components {
             motor: components["schemas"]["Motor"];
         };
         /**
+         * TextoDaEstrutura
+         * @description A barra reta na linguagem do original; vazio, com o motivo, quando não é barra reta.
+         */
+        TextoDaEstrutura: {
+            /** Texto */
+            texto: string;
+            /** Motivo */
+            motivo: string;
+        };
+        /**
          * TipoDeFonte
          * @enum {string}
          */
@@ -6693,6 +6723,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Portico"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    texto_da_estrutura_api_v1_assemblies_frame_text_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Portico"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextoDaEstrutura"];
                 };
             };
             /** @description Validation Error */

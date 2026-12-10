@@ -71,6 +71,12 @@ def estrutura_da_viga(modelo: v.ModeloDaViga) -> pt.Portico:
     return estrutura.de_viga(modelo)
 
 
+@router.post("/frame/text", response_model=pt.TextoDaEstrutura)
+def texto_da_estrutura(portico: pt.Portico) -> pt.TextoDaEstrutura:
+    """A estrutura em texto (linguagem do original), se ela for uma barra reta."""
+    return estrutura.texto(portico)
+
+
 @router.post("/frame/bar-section", response_model=v.SecaoNaViga)
 def consulta_na_peca(pedido: pt.PedidoDeSecaoDaPeca) -> v.SecaoNaViga:
     """A consulta numa seção de qualquer peça: esforços, tensões, fadiga e as contas do Montador."""

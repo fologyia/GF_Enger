@@ -123,7 +123,7 @@ backend/app/modules/variaveis.py "Usada em" e pendências (compara o valor grava
 backend/app/modules/vigas.py  barra reta: desenho → linguagem de texto do original → beam_analysis; texto → desenho
 backend/app/modules/estrutura.py  Estruturas: um modelo (Portico), dois motores (pórtico plano; barra reta → núcleo de vigas)
 backend/app/schemas/barras.py  seção pela forma, material e combinação (comuns a vigas e estruturas)
-frontend/src/modules/vigas/   prancheta da barra, diagramas na mesma escala, inspetor e a tela (CentroDaViga)
+frontend/src/modules/conjuntos/  Estruturas (2D): prancheta, paleta, inspetor, detalhe da peça, texto e editores da barra
 ```
 
 ## 5. Ambiente do programa original (oráculo)
@@ -609,6 +609,9 @@ mudar o banco), com o mesmo núcleo (`beam_script`, `beam_analysis`, `beam_chart
 
 ### 9.9. Estruturas: Vigas e eixos e Conjuntos juntos (10/12/2026)
 
+(A tela de Vigas e eixos descrita em §9.8 saiu na fase 5; o servidor de vigas continua, usado por
+Estruturas para a barra reta, o texto, os modelos do original e o Word.)
+
 Pedido: uma ferramenta só, como um Ftool, sempre 2D (regra de projeto, nada em 3D). Plano em 5 fases,
 um commit por fase: (1) modelo e motor únicos no servidor; (2) uma ferramenta "Estruturas" no trilho
 no lugar de Conjuntos e Vigas e eixos; (3) N, V, M e deformada desenhados nas barras; (4) detalhe da
@@ -668,6 +671,17 @@ sentidos, C1, C2 e combinação; barra reta desenhada ao contrário; recusa e di
 com 4 workers: 4 rodadas; 3 inteiras e 1 com "Failed to fetch" ao salvar versão na biblioteca do
 Montador (montador.spec.ts:57). É erro de rede entre a tela e a API (via proxy do Vite), não de
 conta; causa não achada, fica em aberto para investigar.
+
+Fase 5 (feita): o Word da estrutura ("Memorial da estrutura") traz as combinações (reações e máximos
+de cada uma) e quem governa na envoltória; se a estrutura é barra reta, inclui o memorial do núcleo
+de vigas do original (`vigas.escrever_barra`, que agora escreve num Word aberto; `vigas.memorial`
+usa o mesmo). Painel sem seleção: os 9 modelos de barra do original (de `/beams/examples`, abertos
+como estrutura) e "Barra reta em texto" (`POST /assemblies/frame/text`, `estrutura.texto`): a
+estrutura na linguagem do original, para copiar, ou colar um texto e desenhar (`/beams/from-text`
+→ `/assemblies/frame/from-beam`); num pórtico, diz por que não há texto. Ida e volta testada nos 9
+exemplos (mesmas reações). A tela antiga (`frontend/src/modules/vigas/`) saiu; os editores de seção,
+material e combinações foram para `conjuntos/EditoresDaBarra.tsx`. As 5 fases de Estruturas estão
+feitas.
 
 Especificação "Engineering Dependency Graph", Revisão 04 (10/12/2026, PDF do usuário): avaliada
 contra o código. Bate: Montador (blocos, incógnita, sensibilidade, catálogo), Seção (contorno e

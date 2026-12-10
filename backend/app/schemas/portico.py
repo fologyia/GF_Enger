@@ -307,6 +307,13 @@ class PedidoDeDetalhe(BaseModel):
     selecao: str | None = None
 
 
+class TextoDaEstrutura(BaseModel):
+    """A barra reta na linguagem do original; vazio, com o motivo, quando não é barra reta."""
+
+    texto: str
+    motivo: str
+
+
 class PedidoDeSecaoDaPeca(BaseModel):
     """Uma seção de uma peça: s ao longo dela (mm, de i para j), num caso ou numa combinação."""
 

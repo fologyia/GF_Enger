@@ -16,7 +16,7 @@ import { chaveDoCatalogo, useProjeto } from "@/services/consultas"
 import { useMensagens } from "@/stores/mensagens"
 import { useEstacao } from "@/stores/workspace"
 
-import { EditorDaSecao, EditorDasCombinacoes, EditorDoMaterial } from "@/modules/vigas/Inspetor"
+import { EditorDaSecao, EditorDasCombinacoes, EditorDoMaterial } from "./EditoresDaBarra"
 
 import {
   casosDo, comprimento, fmt, MODELOS_PRONTOS, NOME_DA_LIGACAO, NOME_DO_APOIO, pecasDoNo, remover, trocar, type Apoio, type Carga,
@@ -24,6 +24,7 @@ import {
 } from "./lib/portico"
 import type { components } from "@/types/api"
 import { chaveDoCampo } from "./lib/variaveis"
+import { ModelosDoOriginal, TextoDaEstrutura } from "./TextoDaEstrutura"
 
 type Resistencia = components["schemas"]["Resistencia"]
 
@@ -101,6 +102,8 @@ export function InspetorDoConjunto({ portico, selecao, aoMudar, selecionar, aoDe
             ))}
           </div>
         </Secao>
+        <ModelosDoOriginal vazio={vazio} aoMudar={(p) => { aoMudar(p); selecionar(null) }} />
+        <TextoDaEstrutura portico={portico} vazio={vazio} aoMudar={(p) => { aoMudar(p); selecionar(null) }} />
       </>
     )
   }

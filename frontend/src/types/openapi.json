@@ -2535,6 +2535,48 @@
         }
       }
     },
+    "/api/v1/assemblies/frame/text": {
+      "post": {
+        "tags": [
+          "conjuntos"
+        ],
+        "summary": "Texto Da Estrutura",
+        "description": "A estrutura em texto (linguagem do original), se ela for uma barra reta.",
+        "operationId": "texto_da_estrutura_api_v1_assemblies_frame_text_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Portico"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TextoDaEstrutura"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/assemblies/frame/bar-section": {
       "post": {
         "tags": [
@@ -11006,6 +11048,25 @@
           "motor"
         ],
         "title": "TensoesDaSecao"
+      },
+      "TextoDaEstrutura": {
+        "properties": {
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "motivo": {
+            "type": "string",
+            "title": "Motivo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "texto",
+          "motivo"
+        ],
+        "title": "TextoDaEstrutura",
+        "description": "A barra reta na linguagem do original; vazio, com o motivo, quando não é barra reta."
       },
       "TipoDeFonte": {
         "type": "string",

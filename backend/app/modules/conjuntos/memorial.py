@@ -82,7 +82,7 @@ def gerar(nome: str, versao: int | None, dados_portico: pt.Portico | None, dados
     if not tem_portico(dados_portico) and not tem_conjunto(dados_conjunto):
         raise ValueError("O conjunto está vazio: desenhe peças ou preencha as tabelas antes do memorial.")
     doc = Word()
-    doc.add_heading(f"Memorial do conjunto — {nome}", 0)
+    doc.add_heading(f"Memorial da estrutura — {nome}", 0)
     motor = nucleo.procedencia()
     doc.add_paragraph(
         f"Versão do documento: {versao if versao is not None else 'não gravada'} · emitido em "
@@ -110,7 +110,7 @@ def _secao_portico(doc: Documento, p: pt.Portico, limitacoes: list[str]) -> None
 
     original = p
     p, _ = estrutura.preparar(p)
-    doc.add_heading("Conjunto desenhado (pórtico plano)", 1)
+    doc.add_heading("Estrutura desenhada (2D): conjunto desenhado no plano", 1)
     doc.add_heading("Premissas e método", 2)
     for texto in (
         "Cada peça é uma barra reta no plano, com três graus de liberdade por nó (ux, uy, rz).",
@@ -170,6 +170,47 @@ def _secao_portico(doc: Documento, p: pt.Portico, limitacoes: list[str]) -> None
              f"resíduo {r.residuo_forca:.1e} N")
             for r in caso.pecas
         ])
+    if res.combinacoes and original.combinacoes:
+        doc.add_heading("Combinações", 3)
+        _tabela(doc, ("Combinação", "Fatores"), [
+            (cb.nome, " + ".join(f"{_n(f, 3)}·{caso}" for caso, f in cb.fatores.items() if f)) for cb in original.combinacoes
+        ])
+        doc.add_paragraph()
+        nome_da_peca = {pc.id: pc.nome or pc.id for pc in p.pecas}
+        for comb in res.combinacoes:
+            doc.add_heading(f"Combinação {comb.caso}", 3)
+            _tabela(doc, ("Apoio", "Nó", "Rx (kN)", "Ry (kN)", "M (kN·m)"),
+                    [(r.apoio, r.no, _kn(r.rx), _kn(r.ry), _knm(r.mz)) for r in comb.reacoes])
+            doc.add_paragraph()
+            _tabela(doc, ("Peça", "N máx (kN)", "V máx (kN)", "M máx (kN·m)", "δ máx (mm)", "σ máx (MPa)"), [
+                (nome_da_peca[r.peca], _kn(r.N_max), _kn(r.V_max), _knm(r.M_max),
+                 "—" if r.secao_padrao else _n(r.flecha_max), _n(r.sigma_max_MPa))
+                for r in comb.pecas
+            ])
+        if res.governantes:
+            doc.add_heading("Envoltória: quem governa", 3)
+            unidade = {"N": ("kN", 1e3), "V": ("kN", 1e3), "M": ("kN·m", 1e6), "flecha": ("mm", 1.0)}
+            _tabela(doc, ("Grandeza", "Valor", "Combinação", "Peça", "s (mm)"), [
+                (g.grandeza, f"{_n(g.valor / unidade[g.grandeza][1])} {unidade[g.grandeza][0]}", g.combinacao,
+                 nome_da_peca.get(g.peca, g.peca), _n(g.s))
+                for g in res.governantes
+            ])
+            limitacoes.append("Envoltória: o maior e o menor de cada esforço vêm, cada um, da combinação que o "
+                              "governa; N, V e M da envoltória não acontecem juntos.")
+    if res.reta and res.estado in ("isostatico", "hiperestatico"):
+        modelo, _ = estrutura.para_viga(p)
+        if modelo is not None:
+            from app.modules import vigas
+
+            doc.add_heading("Barra reta pelo núcleo do programa original", 2)
+            doc.add_paragraph(
+                "A estrutura é uma barra reta: além do pórtico plano, ela foi resolvida pelo núcleo de "
+                "vigas do programa original (seção, tensões, verificações e diagramas abaixo)."
+            )
+            try:
+                vigas.escrever_barra(doc, modelo, nivel=3)
+            except vigas.ErroDoModelo as erro:
+                limitacoes.append(f"Barra reta pelo núcleo: {erro.mensagem}")
     if res.estado in ("mecanismo", "invalido", "vazio"):
         limitacoes.append("O conjunto desenhado não tem solução de equilíbrio: os resultados dele não entram.")
     limitacoes.append("Conjunto desenhado: análise linear e elástica no plano; sem instabilidade, contato ou "

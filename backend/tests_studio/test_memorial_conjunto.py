@@ -73,7 +73,7 @@ def test_api_do_memorial(cliente: TestClient) -> None:
                                                              "conjunto": EXEMPLO})
     assert r.status_code == 200, r.text
     texto = _texto(r.content)
-    assert "Conjunto desenhado" in texto and "Modelo das tabelas" in texto
+    assert "Estrutura desenhada" in texto and "Modelo das tabelas" in texto
     assert cliente.post("/api/v1/assemblies/report/docx", json={"nome": "x"}).status_code == 422
 
 
@@ -94,7 +94,7 @@ def test_consolidado_traz_o_conjunto_e_bloqueia_a_secao_da_peca_desatualizada(cl
     arquivos = zipfile.ZipFile(BytesIO(r.content))
     nomes = arquivos.namelist()
     conjunto = next(n for n in nomes if n.endswith("Gerber.docx"))
-    assert "Conjunto desenhado" in _texto(arquivos.read(conjunto))
+    assert "Estrutura desenhada" in _texto(arquivos.read(conjunto))
 
     # A seção muda depois de ir para a peça: o memorial não sai como atual.
     cliente.put(f"/api/v1/documents/{secao['id']}", json={"versao": secao["versao"], "conteudo": {

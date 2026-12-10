@@ -182,3 +182,31 @@ test("diagramas nas barras: valor nos extremos, leitura sob o mouse, escala e en
   await expect(page.getByTestId("nota-da-envoltoria")).toContainText("não acontecem juntos")
   await expect(page.getByTestId("governantes-da-estrutura")).toContainText("ELU")
 })
+
+test("modelos do original e a barra em texto: copiar, trocar o desenho e desenhar o texto de volta", async ({ page }) => {
+  await novoProjeto(page, "Texto")
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByRole("button", { name: "Estruturas", exact: true }).click()
+  await page.getByTestId("novo-conjunto").click()
+
+  // Um modelo de barra do programa original vira estrutura.
+  await page.getByTestId("modelo-do-original-0").click()
+  await expect(page.getByTestId("estado-do-conjunto")).toHaveText(/Isostático|Hiperestático/)
+  const estado = await page.getByTestId("estado-do-conjunto").innerText()
+  const texto = page.getByTestId("texto-da-estrutura")
+  await expect(texto).toHaveValue(/\S/)
+  const escrito = await texto.inputValue()
+
+  // Um pórtico não tem texto (e o painel diz por quê).
+  page.once("dialog", (d) => void d.accept())
+  await page.getByTestId("modelo-pronto-portico").click()
+  await expect(page.getByTestId("texto-indisponivel")).toContainText("pórtico")
+
+  // Colar o texto e desenhar: a barra volta.
+  await texto.fill(escrito)
+  page.once("dialog", (d) => void d.accept())
+  await page.getByTestId("desenhar-texto").click()
+  await expect(page.getByText("Texto desenhado como estrutura.").first()).toBeVisible()
+  await expect(page.getByTestId("estado-do-conjunto")).toHaveText(estado)
+  await expect(texto).toHaveValue(escrito)
+})

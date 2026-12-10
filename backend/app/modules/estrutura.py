@@ -466,6 +466,25 @@ def detalhe(portico: p.Portico, selecao: str | None = None) -> v.ResultadoDaViga
     return vigas.resolver(modelo)
 
 
+# ----------------------------------------------------------------------------- texto
+
+
+def texto(portico: p.Portico) -> p.TextoDaEstrutura:
+    """A estrutura na linguagem do programa original, quando ela é uma barra reta.
+
+    Usa o desenho como está (peso próprio como opção, não como carga), para que o texto volte ao
+    mesmo desenho por ``/beams/from-text`` e ``/assemblies/frame/from-beam``."""
+    modelo, motivo = para_viga(portico)
+    if modelo is None:
+        return p.TextoDaEstrutura(texto="", motivo=motivo)
+    modelo = modelo.model_copy(update={"peso_proprio": portico.peso_proprio})
+    try:
+        _, _, escrito = vigas.interpretar(modelo)
+    except vigas.ErroDoModelo as erro:
+        return p.TextoDaEstrutura(texto="", motivo=erro.mensagem)
+    return p.TextoDaEstrutura(texto=escrito, motivo="")
+
+
 # ----------------------------------------------------------------------------- seção de uma peça
 
 LIGACOES = "__ligacoes"

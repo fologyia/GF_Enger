@@ -1,30 +1,46 @@
 /**
- * O painel da barra: o item escolhido na prancheta, a barra, a seção, o material, os casos e as
- * combinações e as opções. Cada número aceita conta e unidade ("300 mm" num campo em m); o valor das
- * cargas aceita variável do projeto ("=F_pino").
+ * Editores da peça em Estruturas: a seção pela forma, o material e as combinações dos casos.
+ * Cada número aceita conta e unidade ("300 mm" num campo em m) e variável do projeto ("=F_pino").
+ * Vieram da antiga Vigas e eixos (fase 5 de Estruturas).
  */
 import { useQuery } from "@tanstack/react-query"
 import { Plus, Trash2 } from "lucide-react"
 
 import { Botao, cx, Secao } from "@/components/ui"
-import { textoDoNumero, lerValorDigitado } from "@/lib/numero"
-import { opcoesDaViga } from "@/services/api"
+import { lerValorDigitado, textoDoNumero } from "@/lib/numero"
 import { SeloDaVariavel, useEntradaComVariavel } from "@/modules/variaveis/contexto"
-
+import { opcoesDaViga } from "@/services/api"
 import type { components } from "@/types/api"
 
-import {
-  APOIOS, casosDoModelo, DEFINICAO_DA_CARGA, fmt, itemDe, comComprimento, modeloInicial, SECOES, semItem, trocarApoio, trocarCarga, trocarRotula,
-  type CargaDaViga, type CombinacaoDaViga, type MaterialDaViga, type ModeloDaViga, type ResultadoDaViga, type SecaoDaViga,
-  type TipoDeApoio, type TipoDeSecao,
-} from "./lib/viga"
-
-const CAMPO = "h-7 w-full min-w-0 rounded border border-line bg-surface px-1.5 text-[12px]"
+type SecaoDaViga = components["schemas"]["SecaoDaViga"]
+type MaterialDaViga = components["schemas"]["MaterialDaViga"]
+type CombinacaoDaViga = components["schemas"]["CombinacaoDaViga"]
+type TipoDeSecao = NonNullable<SecaoDaViga["tipo"]>
 type SecaoUsada = components["schemas"]["PropriedadesDaSecaoDaViga"]
 type MaterialUsado = components["schemas"]["MaterialUsado"]
+
+const CAMPO = "h-7 w-full min-w-0 rounded border border-line bg-surface px-1.5 text-[12px]"
 const formatar = (v: number) => String(Number(v.toPrecision(6))).replace(".", ",")
 
-/** Um número da barra: conta, unidade e, com ``chave``, variável do projeto. */
+export const SECOES: { tipo: TipoDeSecao; nome: string; medidas: string[]; padrao: number[] }[] = [
+  { tipo: "retangular", nome: "Retangular", medidas: ["Base b", "Altura h"], padrao: [100, 200] },
+  { tipo: "circular", nome: "Circular maciça", medidas: ["Diâmetro d"], padrao: [60] },
+  { tipo: "tubo", nome: "Tubo circular", medidas: ["Diâmetro externo", "Diâmetro interno"], padrao: [60.3, 54.3] },
+  { tipo: "tubo_retangular", nome: "Tubo retangular", medidas: ["Largura B", "Altura H", "Espessura t"], padrao: [100, 200, 6] },
+  { tipo: "perfil_i", nome: "Perfil I soldado", medidas: ["Altura h", "Largura da mesa", "Espessura da alma", "Espessura da mesa"], padrao: [300, 150, 8, 12] },
+  { tipo: "perfil", nome: "Perfil do catálogo", medidas: [], padrao: [] },
+]
+
+/** Número para a tela: 4 algarismos significativos, vírgula decimal, sem "-0". */
+export function fmt(v: number | null | undefined, algarismos = 4): string {
+  if (v == null || !Number.isFinite(v)) return "—"
+  const limpo = Math.abs(v) < 1e-9 ? 0 : v
+  const texto = Math.abs(limpo) >= 1e6 || (Math.abs(limpo) < 1e-3 && limpo !== 0)
+    ? limpo.toExponential(2)
+    : String(Number(limpo.toPrecision(algarismos)))
+  return texto.replace(".", ",")
+}
+
 export function Numero({ rotulo, valor, unidade, aoMudar, testId, chave, vazio, placeholder, nomeNoVinculo, dica }: {
   rotulo: string; valor: number | null | undefined; unidade: string; aoMudar: (v: number | null) => void; testId?: string
   chave?: string; vazio?: boolean; placeholder?: string; nomeNoVinculo?: string; dica?: string
@@ -51,118 +67,7 @@ export function Numero({ rotulo, valor, unidade, aoMudar, testId, chave, vazio, 
   )
 }
 
-export function InspetorDaViga({ modelo, resultado, selecao, aoMudar, selecionar }: {
-  modelo: ModeloDaViga; resultado: ResultadoDaViga | null; selecao: string | null
-  aoMudar: (m: ModeloDaViga) => void; selecionar: (id: string | null) => void
-}) {
-  const achado = itemDe(modelo, selecao)
-  return (
-    <>
-      {achado && (
-        <Secao titulo={achado.tipo === "apoio" ? `Apoio ${achado.item.id}` : achado.tipo === "rotula" ? `Rótula ${achado.item.id}`
-          : `${DEFINICAO_DA_CARGA[achado.item.tipo].nome} ${achado.item.id}`}>
-          {resultado?.erro && resultado.item === achado.item.id && <p className="mb-1.5 text-[11.5px] text-err">{resultado.erro}</p>}
-          {achado.tipo === "apoio" && (
-            <>
-              <label className="mb-1.5 grid grid-cols-[1fr_162px] items-center gap-1.5 text-[12px]">
-                <span className="text-muted">Tipo</span>
-                <select className={CAMPO} value={achado.item.tipo ?? "pino"} data-testid="tipo-do-apoio"
-                  onChange={(e) => {
-                    const tipo = e.target.value as TipoDeApoio
-                    aoMudar(trocarApoio(modelo, achado.item.id, { tipo, ...(tipo === "mola" && !achado.item.kv_N_mm && !achado.item.kr_Nmm_rad ? { kv_N_mm: 1000 } : {}) }))
-                  }}>
-                  {APOIOS.map((a) => <option key={a.tipo} value={a.tipo}>{a.nome}</option>)}
-                </select>
-              </label>
-              <p className="mb-1.5 text-[11px] text-muted">{APOIOS.find((a) => a.tipo === achado.item.tipo)?.dica}</p>
-              <Numero rotulo="Posição x" valor={achado.item.x_m} unidade="m" testId="x-do-item"
-                aoMudar={(v) => v != null && aoMudar(trocarApoio(modelo, achado.item.id, { x_m: v }))} />
-              {achado.item.tipo === "mola" && (
-                <>
-                  <Numero rotulo="Rigidez vertical kv" valor={achado.item.kv_N_mm ?? null} unidade="N/mm" vazio
-                    aoMudar={(v) => aoMudar(trocarApoio(modelo, achado.item.id, { kv_N_mm: v }))} />
-                  <Numero rotulo="Rigidez à rotação kr" valor={achado.item.kr_Nmm_rad ?? null} unidade="N·mm/rad" vazio
-                    aoMudar={(v) => aoMudar(trocarApoio(modelo, achado.item.id, { kr_Nmm_rad: v }))} />
-                </>
-              )}
-            </>
-          )}
-          {achado.tipo === "rotula" && (
-            <>
-              <p className="mb-1.5 text-[11px] text-muted">Articulação interna: passa cortante e normal, o momento é zero aqui.</p>
-              <Numero rotulo="Posição x" valor={achado.item.x_m} unidade="m" testId="x-do-item"
-                aoMudar={(v) => v != null && aoMudar(trocarRotula(modelo, achado.item.id, { x_m: v }))} />
-            </>
-          )}
-          {achado.tipo === "carga" && <EditorDaCarga carga={achado.item} modelo={modelo} aoMudar={aoMudar} />}
-          <Botao className="mt-1 w-full justify-center" onClick={() => { aoMudar(semItem(modelo, achado.item.id)); selecionar(null) }} data-testid="apagar-item">
-            <Trash2 size={13} /> Apagar (Delete)
-          </Botao>
-        </Secao>
-      )}
-      <Secao titulo="Barra">
-        <Numero rotulo="Comprimento L" valor={modelo.L_m ?? 6} unidade="m" testId="comprimento-da-barra"
-          aoMudar={(v) => v != null && v > 0 && aoMudar(comComprimento(modelo, v))} />
-        <p className="text-[11px] text-muted">O que está na ponta direita acompanha o novo comprimento.</p>
-      </Secao>
-      <EditorDaSecao secao={modelo.secao ?? modeloInicial().secao!} usada={resultado?.secao}
-        aoMudar={(secao) => aoMudar({ ...modelo, secao })} erro={resultado?.item === "secao" ? resultado.erro ?? "" : ""} />
-      <EditorDoMaterial material={modelo.material ?? modeloInicial().material!} usado={resultado?.material}
-        aoMudar={(material) => aoMudar({ ...modelo, material })} erro={resultado?.item === "material" ? resultado.erro ?? "" : ""} />
-      <EditorDasCombinacoes casos={casosDoModelo(modelo)} combinacoes={modelo.combinacoes ?? []}
-        aoMudar={(combinacoes) => aoMudar({ ...modelo, combinacoes })} />
-      <Secao titulo="Opções">
-        <label className="mb-1 flex items-center gap-1.5 text-[12px]">
-          <input type="checkbox" checked={!!modelo.peso_proprio} onChange={(e) => aoMudar({ ...modelo, peso_proprio: e.target.checked })}
-            data-testid="peso-proprio" />
-          Peso próprio (área × densidade × g)
-        </label>
-        <label className="mb-1.5 flex items-center gap-1.5 text-[12px]" title="A compressão amplifica a flecha e o momento (P–Δ).">
-          <input type="checkbox" checked={!!modelo.segunda_ordem} onChange={(e) => aoMudar({ ...modelo, segunda_ordem: e.target.checked })}
-            data-testid="segunda-ordem" />
-          Segunda ordem (efeito P–Δ)
-        </label>
-        <Numero rotulo="Flecha adm. L/" valor={modelo.limite_flecha ?? 350} unidade="" testId="limite-da-flecha"
-          aoMudar={(v) => v != null && v > 0 && aoMudar({ ...modelo, limite_flecha: v })} />
-      </Secao>
-    </>
-  )
-}
 
-function EditorDaCarga({ carga, modelo, aoMudar }: { carga: CargaDaViga; modelo: ModeloDaViga; aoMudar: (m: ModeloDaViga) => void }) {
-  const def = DEFINICAO_DA_CARGA[carga.tipo]
-  const mudar = (parcial: Partial<CargaDaViga>) => aoMudar(trocarCarga(modelo, carga.id, parcial))
-  const casos = casosDoModelo(modelo)
-  return (
-    <>
-      <p className="mb-1.5 text-[11px] text-muted">Positivo: {def.sentidos[0]}; negativo: {def.sentidos[1]}.</p>
-      <Numero rotulo={def.trecho ? "Início x" : "Posição x"} valor={carga.x_m} unidade="m" testId="x-do-item"
-        aoMudar={(v) => v != null && mudar({ x_m: v })} />
-      {def.trecho && (
-        <Numero rotulo="Fim x" valor={carga.x2_m ?? modelo.L_m ?? 6} unidade="m" testId="x2-do-item" aoMudar={(v) => v != null && mudar({ x2_m: v })} />
-      )}
-      <Numero rotulo={def.trecho ? "Valor no início" : "Valor"} valor={carga.valor} unidade={def.unidade} testId="valor-do-item"
-        chave={`${carga.id}:valor`} nomeNoVinculo={`${def.nome} ${carga.id}: valor`}
-        aoMudar={(v) => v != null && mudar({ valor: v })} />
-      {def.trecho && (
-        <Numero rotulo="Valor no fim" valor={carga.valor2 ?? null} unidade={def.unidade} vazio placeholder="igual" testId="valor2-do-item"
-          chave={`${carga.id}:valor2`} nomeNoVinculo={`${def.nome} ${carga.id}: valor no fim`}
-          dica="Vazio: constante. Diferente do início: trapezoidal ou triangular." aoMudar={(v) => mudar({ valor2: v })} />
-      )}
-      {carga.tipo === "axial" && (
-        <Numero rotulo="Excentricidade e" valor={carga.excentricidade_mm ?? null} unidade="mm" vazio placeholder="no centroide"
-          dica="Axial fora do centroide (+ acima): soma o momento −e·N no mesmo ponto." aoMudar={(v) => mudar({ excentricidade_mm: v })} />
-      )}
-      <label className="mb-1.5 grid grid-cols-[1fr_162px] items-center gap-1.5 text-[12px]">
-        <span className="text-muted">Caso de carga</span>
-        <input className={CAMPO} list="casos-da-viga" defaultValue={carga.caso || ""} key={carga.id + (carga.caso ?? "")} placeholder="Permanente"
-          data-testid="caso-do-item" onBlur={(e) => e.target.value.trim() !== (carga.caso ?? "") && mudar({ caso: e.target.value.trim() })}
-          onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
-        <datalist id="casos-da-viga">{[...new Set(["Permanente", "Sobrecarga", "Vento", ...casos])].map((c) => <option key={c} value={c} />)}</datalist>
-      </label>
-    </>
-  )
-}
 
 /** A seção pela forma (as medidas, um perfil do catálogo ou uma seção salva) e o que ela dá. */
 export function EditorDaSecao({ secao, usada, aoMudar, erro, titulo = "Seção" }: {

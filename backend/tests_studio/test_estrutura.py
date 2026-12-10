@@ -393,3 +393,52 @@ def test_secao_da_peca_sem_forma_diz_o_que_falta() -> None:
     )
     with pytest.raises(ValueError, match="Pela forma"):
         es.secao_da_peca(p.PedidoDeSecaoDaPeca(portico=portico, peca="P1", s_mm=1000.0))
+
+
+def _texto_do_word(dados: bytes) -> str:
+    from io import BytesIO
+
+    from docx import Document
+
+    doc = Document(BytesIO(dados))
+    partes = [x.text for x in doc.paragraphs]
+    for tabela in doc.tables:
+        partes += [c.text for linha in tabela.rows for c in linha.cells]
+    return "\n".join(partes)
+
+
+def test_memorial_da_estrutura_reta_traz_o_nucleo_de_vigas() -> None:
+    from app.modules.conjuntos import memorial as mc
+
+    portico = es.de_viga(next(iter(vigas.modelos_prontos())).modelo)
+    texto = _texto_do_word(mc.gerar("Viga", 1, portico, None))
+    assert "Memorial da estrutura" in texto
+    assert "Barra reta pelo núcleo do programa original" in texto
+    assert "Reações de apoio" in texto and "Modelo em texto" in texto
+
+
+def test_memorial_do_portico_traz_combinacoes_e_quem_governa() -> None:
+    from app.modules.conjuntos import memorial as mc
+
+    texto = _texto_do_word(mc.gerar("Pórtico", 1, _portal(), None))
+    assert "Combinação ELU" in texto and "Envoltória: quem governa" in texto
+    assert "Barra reta pelo núcleo" not in texto
+
+
+@pytest.mark.parametrize("k", range(9))
+def test_texto_da_barra_volta_ao_mesmo_desenho(k: int) -> None:
+    """Estrutura → texto → viga → estrutura: as mesmas reações (os 9 exemplos do original)."""
+    exemplo = list(vigas.modelos_prontos())[k]
+    portico = es.de_viga(exemplo.modelo)
+    t = es.texto(portico)
+    assert t.texto and not t.motivo
+    de_novo = es.de_viga(vigas.do_texto(t.texto))
+    r1, r2 = es.resolver(portico), es.resolver(de_novo)
+    assert r1.estado == r2.estado
+    for a, b_ in zip(r1.casos[0].reacoes, r2.casos[0].reacoes, strict=True):
+        assert (a.rx, a.ry, a.mz) == pytest.approx((b_.rx, b_.ry, b_.mz), abs=1e-3)
+
+
+def test_texto_de_um_portico_diz_por_que_nao() -> None:
+    t = es.texto(_portal())
+    assert not t.texto and "pórtico" in t.motivo

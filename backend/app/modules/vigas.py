@@ -569,13 +569,21 @@ def _br2(valor: float | None, casas: int = 3) -> str:
 
 def memorial(nome: str, modelo: v.ModeloDaViga) -> bytes:
     """O memorial da barra em Word: esquema, reações, extremos, verificações, diagramas e o texto."""
+    word = Word()
+    word.add_heading(nome, 0)
+    escrever_barra(word, modelo, nivel=1)
+    saida = BytesIO()
+    word.save(saida)
+    return saida.getvalue()
+
+
+def escrever_barra(word: Any, modelo: v.ModeloDaViga, nivel: int = 1) -> None:
+    """A barra reta pelo núcleo do original, dentro de um Word já aberto (títulos a partir de ``nivel``)."""
     from core.beam_charts import imagens_do_resultado
     from core.desenho_da_viga import figura_da_viga
 
     resultado, envoltoria, escrito = analisar(modelo)
     r = resolver(modelo)
-    word = Word()
-    word.add_heading(nome, 0)
     s, mat = r.secao, r.material
     assert s is not None and mat is not None
     word.add_paragraph(
@@ -589,7 +597,7 @@ def memorial(nome: str, modelo: v.ModeloDaViga) -> bytes:
         figura = figura_da_viga(resultado.viga)
         imagens = imagens_do_resultado(resultado, envoltoria=envoltoria)
     word.add_picture(BytesIO(figura.png), width=Cm(16))
-    word.add_heading("Reações de apoio", 1)
+    word.add_heading("Reações de apoio", nivel)
     _tabela(word, ("Apoio", "x (m)", "Tipo", "Fy (kN)", "Fx (kN)", "Mz (kN·m)", "Mt (kN·m)"), [
         (x.apoio, _br2(x.x_m, 4), NOME_DO_APOIO.get(TIPO_DO_NUCLEO.get(x.tipo, ""), x.tipo), _br2(x.fy_kN, 4),
          _br2(x.fx_kN, 4), _br2(x.mz_kNm, 4), _br2(x.mt_kNm, 4))
@@ -601,10 +609,10 @@ def memorial(nome: str, modelo: v.ModeloDaViga) -> bytes:
         f"ΣFy = {eq.get('residuo_fy_N', 0):.2e} N, ΣFx = {eq.get('residuo_fx_N', 0):.2e} N, "
         f"ΣM = {eq.get('residuo_mz_Nmm', 0):.2e} N·mm."
     )
-    word.add_heading("Valores extremos", 1)
+    word.add_heading("Valores extremos", nivel)
     _tabela(word, ("Grandeza", "Valor", "Unidade", "x (m)"),
             [(e.rotulo, _br2(e.valor, 4), e.unidade, _br2(e.x_m, 4)) for e in r.extremos])
-    word.add_heading("Verificações", 1)
+    word.add_heading("Verificações", nivel)
     if r.fator_seguranca is not None:
         word.add_paragraph(
             f"Fator de segurança ao escoamento (von Mises, Sy = {_br2(mat.Sy_MPa, 4)} MPa): "
@@ -628,20 +636,17 @@ def memorial(nome: str, modelo: v.ModeloDaViga) -> bytes:
     for aviso in r.avisos:
         word.add_paragraph(aviso, style="List Bullet")
     if r.envoltoria is not None:
-        word.add_heading("Envoltória das combinações", 1)
+        word.add_heading("Envoltória das combinações", nivel)
         _tabela(word, ("Grandeza", "Combinação", "Valor", "Unidade", "x (m)"), [
             (g.grandeza, g.combinacao, _br2(g.valor, 4), g.unidade, _br2(g.x_m, 4)) for g in r.envoltoria.governantes
         ])
-    word.add_heading("Diagramas", 1)
+    word.add_heading("Diagramas", nivel)
     for imagem in imagens:
         word.add_picture(BytesIO(imagem.png), width=Cm(16))
         if imagem.legenda:
             word.add_paragraph(imagem.legenda)
-    word.add_heading("Modelo em texto", 1)
+    word.add_heading("Modelo em texto", nivel)
     word.add_paragraph(escrito)
-    saida = BytesIO()
-    word.save(saida)
-    return saida.getvalue()
 
 
 def de_conteudo(conteudo: dict[str, Any] | None) -> v.ModeloDaViga | None:

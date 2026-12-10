@@ -389,19 +389,15 @@ export const secaoDaPeca = (nome: string) =>
 export const verificacoesNoMontador = (pedido: components["schemas"]["PedidoDeVerificacao"]) =>
   dados(api.POST("/api/v1/assemblies/frame/verify", { body: pedido }), "Não foi possível montar a verificação.")
 
-// ---------------------------------------------------------------- vigas e eixos
-
-type ModeloDaViga = components["schemas"]["ModeloDaViga"]
-
-export const resolverViga = (modelo: ModeloDaViga, signal?: AbortSignal) =>
-  dados(api.POST("/api/v1/beams/solve", { body: modelo, signal }), "Não foi possível resolver a barra.")
+// ---------------------------------------------------------------- barra reta (núcleo de vigas do original)
 
 /** Uma seção de qualquer peça da estrutura: esforços, tensões, fadiga e as contas do Montador. */
 export const consultaNaPeca = (pedido: components["schemas"]["PedidoDeSecaoDaPeca"], signal?: AbortSignal) =>
   dados(api.POST("/api/v1/assemblies/frame/bar-section", { body: pedido, signal }), "Não foi possível consultar a seção da peça.")
 
-export const secaoNaViga = (pedido: components["schemas"]["PedidoDeSecaoNaViga"], signal?: AbortSignal) =>
-  dados(api.POST("/api/v1/beams/section", { body: pedido, signal }), "Não foi possível consultar a seção.")
+/** A estrutura na linguagem do original, se for uma barra reta (senão, o motivo). */
+export const textoDaEstrutura = (portico: components["schemas"]["Portico"], signal?: AbortSignal) =>
+  dados(api.POST("/api/v1/assemblies/frame/text", { body: portico, signal }), "Não foi possível escrever a estrutura em texto.")
 
 export const vigaDoTexto = (texto: string) =>
   dados(api.POST("/api/v1/beams/from-text", { body: { texto } }), "O texto não virou uma barra.")
@@ -411,14 +407,3 @@ export const exemplosDeViga = () =>
 
 export const opcoesDaViga = () =>
   dados(api.GET("/api/v1/beams/options"), "Não foi possível ler os materiais e perfis.")
-
-export async function baixarMemorialDaViga(nome: string, modelo: ModeloDaViga): Promise<Blob> {
-  const resposta = await fetch("/api/v1/beams/report/docx", {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nome, modelo }),
-  })
-  if (!resposta.ok) {
-    const corpo: unknown = await resposta.json().catch(() => null)
-    throw new ErroDaApi(detalhe(corpo, "O memorial não pôde ser gerado."), resposta.status)
-  }
-  return resposta.blob()
-}
