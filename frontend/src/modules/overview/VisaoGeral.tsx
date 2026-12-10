@@ -1,10 +1,14 @@
-/** Visão geral: projetos, documentos de cada um e criação de montagens. */
+/**
+ * Visão geral: projetos, documentos de cada um e criação de montagens. "Exportar" grava o projeto
+ * inteiro num arquivo .gbenger.json (cópia de segurança ou para outro computador); "Importar"
+ * restaura um arquivo desses como projeto novo, sem tocar nos que já existem.
+ */
 import { useQueryClient, type QueryClient } from "@tanstack/react-query"
-import { FilePlus, FolderPlus } from "lucide-react"
-import { useState } from "react"
+import { Download, FilePlus, FolderPlus, Upload } from "lucide-react"
+import { useRef, useState } from "react"
 
 import { Botao, cx, Vazio } from "@/components/ui"
-import { criarDocumento, criarProjeto } from "@/services/api"
+import { criarDocumento, criarProjeto, exportarProjeto, importarProjeto } from "@/services/api"
 import { useProjeto, useProjetos } from "@/services/consultas"
 import { useMensagens } from "@/stores/mensagens"
 import { useEstacao } from "@/stores/workspace"
@@ -33,6 +37,38 @@ export function CentroDaVisaoGeral() {
   const { data: projetos, isLoading, error } = useProjetos()
   const { data: projeto } = useProjeto(estacao.projetoId)
   const [nome, setNome] = useState("")
+  const arquivo = useRef<HTMLInputElement>(null)
+
+  const exportar = async (id: string, nomeDoProjeto: string) => {
+    try {
+      const pacote = await exportarProjeto(id)
+      const link = document.createElement("a")
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(pacote, null, 1)], { type: "application/json" }))
+      link.download = `${nomeDoProjeto.replace(/[^\p{L}\p{N} ._-]+/gu, "_").trim() || "projeto"}.gbenger.json`
+      link.click()
+      window.setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+      avisar("ok", `Projeto ${nomeDoProjeto} exportado (${pacote.documentos.length} documentos, ${pacote.secoes.length} seções salvas).`)
+    } catch (e) {
+      avisar("erro", e instanceof Error ? e.message : String(e))
+    }
+  }
+
+  const importar = async (escolhido: File) => {
+    try {
+      let pacote: unknown
+      try {
+        pacote = JSON.parse(await escolhido.text())
+      } catch {
+        throw new Error("O arquivo não é um projeto do GBEnger Studio.")
+      }
+      const r = await importarProjeto(pacote as Parameters<typeof importarProjeto>[0])
+      await cliente.invalidateQueries({ queryKey: ["projetos"] })
+      estacao.abrirProjeto(r.projeto.id)
+      avisar(r.avisos.length ? "alerta" : "ok", [`Projeto ${r.projeto.nome} importado como projeto novo.`, ...r.avisos].join(" "))
+    } catch (e) {
+      avisar("erro", e instanceof Error ? e.message : String(e))
+    }
+  }
 
   const novoProjeto = async () => {
     const texto = nome.trim()
@@ -53,6 +89,16 @@ export function CentroDaVisaoGeral() {
         <section className="rounded-md border border-line bg-panel">
           <header className="flex items-center justify-between border-b border-line px-3 py-2">
             <h2 className="text-[13px] font-semibold">Projetos</h2>
+            <Botao onClick={() => arquivo.current?.click()} data-testid="importar-projeto"
+              title="Restaura um arquivo .gbenger.json como projeto novo.">
+              <Upload size={14} /> Importar
+            </Botao>
+            <input ref={arquivo} type="file" accept=".json,application/json" className="hidden" data-testid="arquivo-de-projeto"
+              onChange={(e) => {
+                const escolhido = e.target.files?.[0]
+                e.target.value = ""
+                if (escolhido) void importar(escolhido)
+              }} />
           </header>
           <form
             className="flex gap-2 border-b border-line p-3"
@@ -110,13 +156,19 @@ export function CentroDaVisaoGeral() {
                     Revisão {projeto.revisao} · criado em {new Date(projeto.criado_em).toLocaleDateString("pt-BR")}
                   </p>
                 </div>
-                <Botao
-                  variante="primario"
-                  onClick={() => void criarMontagem(estacao, cliente).catch((e: Error) => avisar("erro", e.message))}
-                  data-testid="nova-montagem"
-                >
-                  <FilePlus size={14} /> Nova montagem
-                </Botao>
+                <div className="flex shrink-0 gap-1.5">
+                  <Botao onClick={() => void exportar(projeto.id, projeto.nome)} data-testid="exportar-projeto"
+                    title="Grava o projeto inteiro num arquivo: cópia de segurança ou para abrir noutro computador.">
+                    <Download size={14} /> Exportar
+                  </Botao>
+                  <Botao
+                    variante="primario"
+                    onClick={() => void criarMontagem(estacao, cliente).catch((e: Error) => avisar("erro", e.message))}
+                    data-testid="nova-montagem"
+                  >
+                    <FilePlus size={14} /> Nova montagem
+                  </Botao>
+                </div>
               </header>
               {projeto.documentos.length === 0 ? (
                 <p className="p-3 text-[12px] text-muted">O projeto ainda não tem documentos.</p>

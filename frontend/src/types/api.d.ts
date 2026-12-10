@@ -59,6 +59,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Importar Projeto
+         * @description Restaura um projeto exportado como projeto novo (ids novos, vínculos refeitos).
+         */
+        post: operations["importar_projeto_api_v1_projects_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Exportar Projeto
+         * @description O projeto inteiro num arquivo: documentos com versão e revisões e as seções salvas que eles usam.
+         */
+        get: operations["exportar_projeto_api_v1_projects__projeto_id__export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projeto_id}": {
         parameters: {
             query?: never;
@@ -1600,6 +1640,35 @@ export interface components {
             /** Revisao */
             revisao?: string | null;
         };
+        /** DocumentoNoPacote */
+        DocumentoNoPacote: {
+            /** Id */
+            id: string;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "formula" | "drawing" | "section" | "assembly";
+            /** Nome */
+            nome: string;
+            /**
+             * Versao
+             * @default 1
+             */
+            versao: number;
+            /**
+             * Conteudo
+             * @default {}
+             */
+            conteudo: {
+                [key: string]: unknown;
+            };
+            /**
+             * Revisoes
+             * @default []
+             */
+            revisoes: components["schemas"]["RevisaoNoPacote"][];
+        };
         /** DocumentoNovo */
         DocumentoNovo: {
             /**
@@ -2401,6 +2470,43 @@ export interface components {
             maximo_de_incognitas: number;
         };
         /**
+         * PacoteDeProjeto
+         * @description O projeto inteiro num arquivo: dados, documentos com versão e revisões, e as seções salvas que usam.
+         */
+        PacoteDeProjeto: {
+            /**
+             * Formato
+             * @default gbenger-studio/projeto/v1
+             * @constant
+             */
+            formato: "gbenger-studio/projeto/v1";
+            /** Exportado Em */
+            exportado_em?: string | null;
+            /**
+             * Motor
+             * @default {}
+             */
+            motor: {
+                [key: string]: unknown;
+            };
+            projeto: components["schemas"]["ProjetoNovo"];
+            /**
+             * Revisao
+             * @default 0
+             */
+            revisao: string;
+            /**
+             * Documentos
+             * @default []
+             */
+            documentos: components["schemas"]["DocumentoNoPacote"][];
+            /**
+             * Secoes
+             * @default []
+             */
+            secoes: components["schemas"]["SecaoNoPacote"][];
+        };
+        /**
          * Parametro
          * @description Valor ou incógnita, com escopo (global ou de uma instância) e limites.
          */
@@ -2951,6 +3057,15 @@ export interface components {
             /** Revisao */
             revisao?: string | null;
         };
+        /** ProjetoImportado */
+        ProjetoImportado: {
+            projeto: components["schemas"]["Projeto"];
+            /**
+             * Avisos
+             * @default []
+             */
+            avisos: string[];
+        };
         /** ProjetoNovo */
         ProjetoNovo: {
             /** Nome */
@@ -3371,6 +3486,25 @@ export interface components {
              */
             criado_em: string;
         };
+        /** RevisaoNoPacote */
+        RevisaoNoPacote: {
+            /** Numero */
+            numero: number;
+            /**
+             * Motivo
+             * @default
+             */
+            motivo: string;
+            /**
+             * Conteudo
+             * @default {}
+             */
+            conteudo: {
+                [key: string]: unknown;
+            };
+            /** Criado Em */
+            criado_em?: string | null;
+        };
         /** RodadaDaBusca */
         RodadaDaBusca: {
             /** Numero */
@@ -3443,6 +3577,18 @@ export interface components {
             documento?: string | null;
             /** Versao */
             versao?: number | null;
+        };
+        /**
+         * SecaoNoPacote
+         * @description Seção salva do catálogo que algum documento cita pelo nome (o esboço como o catálogo guarda).
+         */
+        SecaoNoPacote: {
+            /** Nome */
+            nome: string;
+            /** Esboco */
+            esboco: {
+                [key: string]: unknown;
+            };
         };
         /** SerieDeExploracao */
         SerieDeExploracao: {
@@ -3709,6 +3855,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Projeto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    importar_projeto_api_v1_projects_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PacoteDeProjeto"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjetoImportado"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    exportar_projeto_api_v1_projects__projeto_id__export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PacoteDeProjeto"];
                 };
             };
             /** @description Validation Error */

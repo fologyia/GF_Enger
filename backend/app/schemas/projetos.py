@@ -75,3 +75,48 @@ class Revisao(BaseModel):
     numero: int
     motivo: str
     criado_em: datetime
+
+
+# --- cópia do projeto em arquivo (backup e restauração) ------------------------------------------
+
+FORMATO_DO_PACOTE: Literal["gbenger-studio/projeto/v1"] = "gbenger-studio/projeto/v1"
+
+
+class RevisaoNoPacote(BaseModel):
+    numero: int
+    motivo: str = ""
+    conteudo: dict[str, Any] = {}
+    criado_em: datetime | None = None
+
+
+class DocumentoNoPacote(BaseModel):
+    id: str
+    tipo: TipoDeDocumento
+    nome: str = Field(min_length=1, max_length=200)
+    versao: int = Field(default=1, ge=1)
+    conteudo: dict[str, Any] = {}
+    revisoes: list[RevisaoNoPacote] = []
+
+
+class SecaoNoPacote(BaseModel):
+    """Seção salva do catálogo que algum documento cita pelo nome (o esboço como o catálogo guarda)."""
+
+    nome: str
+    esboco: dict[str, Any]
+
+
+class PacoteDeProjeto(BaseModel):
+    """O projeto inteiro num arquivo: dados, documentos com versão e revisões, e as seções salvas que usam."""
+
+    formato: Literal["gbenger-studio/projeto/v1"] = FORMATO_DO_PACOTE
+    exportado_em: datetime | None = None
+    motor: dict[str, Any] = {}
+    projeto: ProjetoNovo
+    revisao: str = "0"
+    documentos: list[DocumentoNoPacote] = []
+    secoes: list[SecaoNoPacote] = []
+
+
+class ProjetoImportado(BaseModel):
+    projeto: Projeto
+    avisos: list[str] = []

@@ -61,6 +61,14 @@ export const obterProjeto = (id: string) =>
 export const criarProjeto = (nome: string, descricao = "") =>
   dados(api.POST("/api/v1/projects", { body: { nome, descricao, responsavel: "" } }), "Não foi possível criar.")
 
+/** O projeto inteiro num arquivo (backup): documentos com versão e revisões e as seções salvas que usam. */
+export const exportarProjeto = (id: string) =>
+  dados(api.GET("/api/v1/projects/{projeto_id}/export", { params: { path: { projeto_id: id } } }), "O projeto não foi exportado.")
+
+/** Restaura um arquivo de projeto como projeto novo. */
+export const importarProjeto = (pacote: components["schemas"]["PacoteDeProjeto"]) =>
+  dados(api.POST("/api/v1/projects/import", { body: pacote }), "O arquivo não é um projeto do GBEnger Studio.")
+
 export const criarDocumento = (
   projetoId: string,
   tipo: "formula" | "drawing" | "section" | "assembly",

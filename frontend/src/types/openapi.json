@@ -119,6 +119,91 @@
         }
       }
     },
+    "/api/v1/projects/import": {
+      "post": {
+        "tags": [
+          "projetos"
+        ],
+        "summary": "Importar Projeto",
+        "description": "Restaura um projeto exportado como projeto novo (ids novos, vínculos refeitos).",
+        "operationId": "importar_projeto_api_v1_projects_import_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PacoteDeProjeto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjetoImportado"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/export": {
+      "get": {
+        "tags": [
+          "projetos"
+        ],
+        "summary": "Exportar Projeto",
+        "description": "O projeto inteiro num arquivo: documentos com versão e revisões e as seções salvas que eles usam.",
+        "operationId": "exportar_projeto_api_v1_projects__projeto_id__export_get",
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PacoteDeProjeto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{projeto_id}": {
       "get": {
         "tags": [
@@ -3949,6 +4034,57 @@
         "title": "DocumentoGravado",
         "description": "Gravação com controle de concorrência: ``versao`` é a que o editor leu."
       },
+      "DocumentoNoPacote": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "formula",
+              "drawing",
+              "section",
+              "assembly"
+            ],
+            "title": "Tipo"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "versao": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Versao",
+            "default": 1
+          },
+          "conteudo": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Conteudo",
+            "default": {}
+          },
+          "revisoes": {
+            "items": {
+              "$ref": "#/components/schemas/RevisaoNoPacote"
+            },
+            "type": "array",
+            "title": "Revisoes",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "tipo",
+          "nome"
+        ],
+        "title": "DocumentoNoPacote"
+      },
       "DocumentoNovo": {
         "properties": {
           "tipo": {
@@ -5847,6 +5983,64 @@
         ],
         "title": "OpcoesDeBusca"
       },
+      "PacoteDeProjeto": {
+        "properties": {
+          "formato": {
+            "type": "string",
+            "const": "gbenger-studio/projeto/v1",
+            "title": "Formato",
+            "default": "gbenger-studio/projeto/v1"
+          },
+          "exportado_em": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exportado Em"
+          },
+          "motor": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Motor",
+            "default": {}
+          },
+          "projeto": {
+            "$ref": "#/components/schemas/ProjetoNovo"
+          },
+          "revisao": {
+            "type": "string",
+            "title": "Revisao",
+            "default": "0"
+          },
+          "documentos": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentoNoPacote"
+            },
+            "type": "array",
+            "title": "Documentos",
+            "default": []
+          },
+          "secoes": {
+            "items": {
+              "$ref": "#/components/schemas/SecaoNoPacote"
+            },
+            "type": "array",
+            "title": "Secoes",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "projeto"
+        ],
+        "title": "PacoteDeProjeto",
+        "description": "O projeto inteiro num arquivo: dados, documentos com versão e revisões, e as seções salvas que usam."
+      },
       "Parametro": {
         "properties": {
           "id": {
@@ -7114,6 +7308,26 @@
         "type": "object",
         "title": "ProjetoAlterado"
       },
+      "ProjetoImportado": {
+        "properties": {
+          "projeto": {
+            "$ref": "#/components/schemas/Projeto"
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "projeto"
+        ],
+        "title": "ProjetoImportado"
+      },
       "ProjetoNovo": {
         "properties": {
           "nome": {
@@ -8081,6 +8295,42 @@
         ],
         "title": "Revisao"
       },
+      "RevisaoNoPacote": {
+        "properties": {
+          "numero": {
+            "type": "integer",
+            "title": "Numero"
+          },
+          "motivo": {
+            "type": "string",
+            "title": "Motivo",
+            "default": ""
+          },
+          "conteudo": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Conteudo",
+            "default": {}
+          },
+          "criado_em": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Criado Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "numero"
+        ],
+        "title": "RevisaoNoPacote"
+      },
       "RodadaDaBusca": {
         "properties": {
           "numero": {
@@ -8313,6 +8563,26 @@
           "inercia_mm4"
         ],
         "title": "SecaoDaPeca"
+      },
+      "SecaoNoPacote": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "esboco": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Esboco"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "esboco"
+        ],
+        "title": "SecaoNoPacote",
+        "description": "Seção salva do catálogo que algum documento cita pelo nome (o esboço como o catálogo guarda)."
       },
       "SerieDeExploracao": {
         "properties": {

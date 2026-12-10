@@ -44,6 +44,23 @@ def criar_projeto(dados: s.ProjetoNovo, banco: Banco) -> t.Projeto:
     return projeto
 
 
+@router.post("/projects/import", response_model=s.ProjetoImportado, status_code=status.HTTP_201_CREATED)
+def importar_projeto(pacote: s.PacoteDeProjeto, banco: Banco) -> dict[str, object]:
+    """Restaura um projeto exportado como projeto novo (ids novos, vínculos refeitos)."""
+    from app.modules import pacote as modulo
+
+    projeto, avisos = modulo.importar(banco, pacote)
+    return {"projeto": projeto, "avisos": avisos}
+
+
+@router.get("/projects/{projeto_id}/export", response_model=s.PacoteDeProjeto)
+def exportar_projeto(projeto_id: str, banco: Banco) -> s.PacoteDeProjeto:
+    """O projeto inteiro num arquivo: documentos com versão e revisões e as seções salvas que eles usam."""
+    from app.modules import pacote as modulo
+
+    return modulo.exportar(_projeto(banco, projeto_id))
+
+
 @router.get("/projects/{projeto_id}", response_model=s.Projeto)
 def obter_projeto(projeto_id: str, banco: Banco) -> t.Projeto:
     return _projeto(banco, projeto_id)

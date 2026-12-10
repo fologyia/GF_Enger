@@ -331,6 +331,11 @@ commit e push. Prepare os contratos de conjuntos em paralelo aos trabalhos de ba
      cargas, reações e máximos por caso, e o modelo das tabelas com método, reações afins,
      deslocamentos e a solução global; versão do documento, motor e limitações. O consolidado
      traz o Word de cada conjunto e recusa a peça com seção desatualizada (CA-005).
+   - Já feito: importação e exportação do projeto (`app/modules/pacote.py`,
+     `GET /api/v1/projects/{id}/export` e `POST /api/v1/projects/import`, botões Exportar e Importar
+     na Visão geral). O arquivo `gbenger-studio/projeto/v1` leva documentos com versão e revisões e
+     as seções salvas do catálogo que eles citam; importar nunca sobrescreve: cria projeto novo e
+     troca os ids antigos pelos novos em todo o conteúdo. É também o backup do uso local (E8).
    - Entregue o memorial individual de cada módulo e a consolidação na área global Documentação.
      Identifique a avaliação, a revisão e a versão do motor que fundamentam cada emissão. Se
      houver resultado desatualizado, bloqueie a emissão como atual ou identifique a revisão
