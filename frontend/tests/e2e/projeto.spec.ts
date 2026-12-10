@@ -5,6 +5,7 @@ test("renomeia o documento pela aba e pelo explorador", async ({ page }) => {
   await page.goto("/")
   await page.getByTestId("nome-do-projeto").fill(`Renomear ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
   await page.getByTestId("nova-montagem").click()
   const aba = page.getByRole("tablist", { name: "Documentos abertos" })
   await expect(aba.getByRole("tab", { name: "Montagem" })).toBeVisible()
@@ -39,7 +40,10 @@ test("exporta o projeto num arquivo e importa como projeto novo", async ({ page 
   const nome = `Backup ${Date.now()}`
   await page.getByTestId("nome-do-projeto").fill(nome)
   await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
   await page.getByTestId("nova-montagem").click()
+  // A montagem abre quando o servidor responde; só então ir para Projetos (senão ela puxa a tela de volta).
+  await expect(page.getByRole("tab", { name: /Montagem/ }).first()).toBeVisible()
   await page.getByRole("button", { name: "Projetos", exact: true }).click()
   await expect(page.locator("tbody tr", { hasText: "Montagem" })).toHaveCount(1)
 

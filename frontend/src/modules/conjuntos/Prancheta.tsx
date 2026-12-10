@@ -9,16 +9,20 @@
  */
 import { useEffect, useMemo, useRef, useState, type PointerEvent as PE, type WheelEvent } from "react"
 
+import type { components } from "@/types/api"
+
 import {
   adicionarApoio, adicionarCarga, adicionarPeca, comprimento, garantirNo, kN, kNm, moverNo, naGrade, noPerto, noPorId, nosEmT,
-  pecaPerto, pontoDaCarga, pontoNaPeca, projetar, remover, trocar, type Apoio, type Carga, type No, type Distribuida, type Peca,
+  fmt, pecaPerto, pontoDaCarga, pontoNaPeca, projetar, remover, trocar, type Apoio, type Carga, type No, type Distribuida, type Peca,
   type Portico, type ResultadoDoCaso,
 } from "./lib/portico"
+import { NOME, extremos, leitura as lerNaPeca, texto, valorEm as interpola, type Grandeza } from "./lib/diagramas"
 
 export type Ferramenta =
   | "selecionar" | "peca" | "apoio:engaste" | "apoio:pino" | "apoio:rolete" | "apoio:mola" | "apoio:deslizante"
   | "ligacao:pino" | "forca" | "momento" | "distribuida" | "torque"
-export type Diagrama = "M" | "V" | "N" | "flecha"
+export type Diagrama = Grandeza
+type Envoltoria = components["schemas"]["EnvoltoriaDaPeca"]
 
 interface Props {
   portico: Portico
@@ -37,6 +41,10 @@ interface Props {
   casoAtivo?: string
   /** O item que impede a conta (pendência grave), marcado no desenho. */
   destaque?: string | null
+  /** Multiplica o tamanho do diagrama e da deformada no desenho. */
+  escala?: number
+  /** Envoltória das combinações: o diagrama sai com a curva do maior e a do menor. */
+  envoltoria?: Envoltoria[] | null
 }
 
 type Onde = { no: string | null; peca: string | null; s: number }
@@ -56,7 +64,9 @@ const PX_DE_ENCAIXE = 12
 const COR = { peca: "var(--color-text)", sel: "var(--color-accent)", carga: "#e5484d", reacao: "#30a46c", diag: "#3e63dd", erro: "#f5a524" }
 
 export function Prancheta(props: Props) {
-  const { portico, aoMudar, ferramenta, selecao, selecionar, caso, diagrama, deformada, modoLivre, travado, destaque } = props
+  const { portico, aoMudar, ferramenta, selecao, selecionar, caso, diagrama, deformada, modoLivre, travado, destaque, envoltoria } = props
+  const escala = props.escala ?? 1
+  const [lendo, definirLendo] = useState<{ peca: string; s: number; sx: number; sy: number } | null>(null)
   const casoAtivo = props.casoAtivo ?? "C1"
   const caixa = useRef<HTMLDivElement>(null)
   const [tam, definirTam] = useState({ w: 800, h: 500 })
@@ -298,6 +308,11 @@ export function Prancheta(props: Props) {
     const m = mundo(sx, sy)
     definirCursor(encaixar(m.x, m.y))
     definirBruto({ x: m.x, y: m.y, shift: e.shiftKey })
+    // Olhando (Forças): o valor dos esforços no ponto da peça sob o mouse.
+    if (travado && (caso || envoltoria)) {
+      const perto = pecaPerto(portico, m.x, m.y, tol * 1.5)
+      definirLendo(perto ? { peca: perto.peca.id, s: perto.s, sx, sy } : null)
+    }
     if (pendente?.tipo === "momento") {
       // O sentido é o giro que o mouse faz em volta do ponto.
       const dx = m.x - pendente.x, dy = m.y - pendente.y
@@ -334,33 +349,62 @@ export function Prancheta(props: Props) {
   // Deslocamentos para a deformada (escala: o maior vira 8 % do tamanho do desenho)
   const desl = modoLivre ?? (deformada ? caso?.deslocamentos : null)
   const tamanho = Math.max(1, ...nos.map((n) => Math.abs(n.x)), ...nos.map((n) => Math.abs(n.y)))
-  const maiorDesl = desl ? Math.max(1e-12, ...Object.values(desl).map(([a = 0, b = 0]) => Math.hypot(a, b))) : 1
-  const escalaDesl = modoLivre ? (0.08 * tamanho / maiorDesl) * fase : (0.08 * tamanho) / maiorDesl
-  const maiorDiag = diagrama && caso ? Math.max(1e-12, ...caso.pecas.flatMap((r) => r.pontos.map((p) => Math.abs(p[diagrama === "flecha" ? "flecha" : diagrama])))) : 1
+  // O maior deslocamento ao longo das peças (no meio do vão pode ser bem maior que nos nós).
+  const maiorDesl = desl ? Math.max(1e-12, ...Object.values(desl).map(([a = 0, b = 0]) => Math.hypot(a, b)),
+    ...(!modoLivre && caso ? caso.pecas.flatMap((r) => r.pontos.map((q) => Math.hypot(q.ux, q.uy))) : [])) : 1
+  const escalaDesl = modoLivre ? (0.08 * tamanho / maiorDesl) * fase : (0.08 * tamanho * escala) / maiorDesl
+  // As curvas de cada peça: do caso (uma) ou da envoltória (o maior e o menor em cada ponto).
+  const curvas = useMemo(() => {
+    if (!diagrama) return []
+    if (envoltoria) {
+      const ch = (k: "max" | "min") => `${diagrama}_${k}` as const
+      return envoltoria.flatMap((e) => [
+        { peca: e.peca, s: e.s, v: e[ch("max")], tipo: "max" as const },
+        { peca: e.peca, s: e.s, v: e[ch("min")], tipo: "min" as const },
+      ])
+    }
+    return (caso?.pecas ?? []).map((r) => ({ peca: r.peca, s: r.pontos.map((p) => p.s), v: r.pontos.map((p) => p[diagrama]), tipo: "caso" as const }))
+  }, [diagrama, envoltoria, caso])
+  const maiorDiag = Math.max(1e-12, ...curvas.flatMap((c) => c.v.map(Math.abs)))
   const maiorReacao = caso ? Math.max(1e-9, ...caso.reacoes.map((r) => Math.hypot(r.rx, r.ry))) : 1
 
   return (
     <div ref={caixa} className="relative h-full min-h-0 w-full overflow-hidden rounded border border-line bg-bg" data-testid="prancheta-do-conjunto">
       <svg width={tam.w} height={tam.h} className={ferramenta === "selecionar" ? "cursor-default" : "cursor-crosshair"}
-        onPointerDown={clicar} onPointerMove={mover} onPointerUp={() => { arraste.current = null }}
+        onPointerDown={clicar} onPointerMove={mover} onPointerUp={() => { arraste.current = null }} onPointerLeave={() => definirLendo(null)}
         onWheel={zoom} onContextMenu={(e) => e.preventDefault()} role="application" aria-label="Prancheta do conjunto">
         <Grade v={v} tam={tam} tela={tela} />
-        {/* diagrama sobre as peças */}
-        {diagrama && caso?.pecas.map((r) => {
-          const peca = pecas.find((x) => x.id === r.peca)
-          if (!peca) return null
-          const alt = 0.12 * Math.min(tam.w, tam.h)
-          const chave = diagrama === "flecha" ? "flecha" : diagrama
-          const pts = r.pontos.map((p) => {
-            const base = pontoNaPeca(portico, peca, p.s)
+        {/* diagrama sobre as peças, com o valor nos extremos (M do lado tracionado) */}
+        {curvas.map((curva) => {
+          const peca = pecas.find((x) => x.id === curva.peca)
+          if (!peca || curva.s.length < 2) return null
+          const alt = 0.12 * Math.min(tam.w, tam.h) * escala
+          const sinal = diagrama === "M" ? -1 : 1
+          const fora = (s: number, valor: number, mais = 0) => {
+            const base = pontoNaPeca(portico, peca, s)
             const t = tela(base.x, base.y)
-            const d = (p[chave] / maiorDiag) * alt * (diagrama === "M" ? -1 : 1)  // M desenhado do lado tracionado
-            return `${t.x - base.sn * d},${t.y - base.c * d}`
-          })
-          const a = tela(...xy(pontoNaPeca(portico, peca, 0))), b = tela(...xy(pontoNaPeca(portico, peca, r.comprimento)))
+            const d = (valor / maiorDiag) * alt * sinal
+            const extra = d === 0 ? 0 : Math.sign(d) * mais
+            return { x: t.x - base.sn * (d + extra), y: t.y - base.c * (d + extra) }
+          }
+          const pts = curva.s.map((s, i) => fora(s, curva.v[i] ?? 0))
+          const a = tela(...xy(pontoNaPeca(portico, peca, curva.s[0]!))), b = tela(...xy(pontoNaPeca(portico, peca, curva.s[curva.s.length - 1]!)))
+          const cor = curva.tipo === "min" ? COR.carga : COR.diag
+          const rotulos = extremos(curva.s, curva.v, maiorDiag).filter((e) => curva.tipo === "caso" || (curva.tipo === "max" ? e.v > 0 : e.v < 0))
           return (
-            <polygon key={`d-${r.peca}`} points={`${a.x},${a.y} ${pts.join(" ")} ${b.x},${b.y}`}
-              fill={COR.diag} fillOpacity={0.15} stroke={COR.diag} strokeWidth={1.2} pointerEvents="none" />
+            <g key={`d-${curva.peca}-${curva.tipo}`} pointerEvents="none" data-testid={`diagrama-${curva.peca}${curva.tipo === "caso" ? "" : `-${curva.tipo}`}`}>
+              <polygon points={`${a.x},${a.y} ${pts.map((q) => `${q.x},${q.y}`).join(" ")} ${b.x},${b.y}`}
+                fill={cor} fillOpacity={curva.tipo === "caso" ? 0.15 : 0.08} stroke={cor} strokeWidth={1.2} />
+              {rotulos.map((e) => {
+                const q = fora(e.s, e.v, 12)
+                return (
+                  <text key={e.v > 0 ? "mais" : "menos"} x={q.x} y={q.y + 4} fontSize={11} textAnchor="middle" fill={cor}
+                    stroke="var(--color-bg)" strokeWidth={3} paintOrder="stroke" data-testid={`rotulo-${curva.peca}-${e.v > 0 ? "mais" : "menos"}${curva.tipo === "min" ? "-env" : ""}`}>
+                    {texto(diagrama!, e.v)}
+                  </text>
+                )
+              })}
+            </g>
           )
         })}
         {/* peças */}
@@ -552,7 +596,44 @@ export function Prancheta(props: Props) {
             </g>
           )
         })()}
+        {lendo && (() => {
+          const peca = pecas.find((x) => x.id === lendo.peca)
+          if (!peca) return null
+          const base = pontoNaPeca(portico, peca, lendo.s), q = tela(base.x, base.y)
+          const nx = base.sn, ny = base.c  // perpendicular à peça, na tela
+          return <line x1={q.x - nx * 40} y1={q.y - ny * 40} x2={q.x + nx * 40} y2={q.y + ny * 40} stroke={COR.sel} strokeWidth={1} strokeDasharray="3 2" pointerEvents="none" />
+        })()}
       </svg>
+      {lendo && (() => {
+        const peca = pecas.find((x) => x.id === lendo.peca)
+        if (!peca) return null
+        const env = envoltoria?.find((e) => e.peca === peca.id)
+        const pontos = caso?.pecas.find((r) => r.peca === peca.id)?.pontos
+        const linhas: [string, string][] = []
+        if (env && diagrama) {
+          const ler = (k: "max" | "min") => {
+            const vs = env[`${diagrama}_${k}`], pts = env.s.map((s) => ({ s }))
+            return texto(diagrama, interpola(pts, vs, lendo.s))
+          }
+          linhas.push([`${NOME[diagrama]} maior`, ler("max")], [`${NOME[diagrama]} menor`, ler("min")])
+        } else if (pontos) {
+          const v = lerNaPeca(pontos, lendo.s)
+          for (const g of ["N", "V", "M", "flecha"] as const) linhas.push([NOME[g], texto(g, v[g])])
+        }
+        if (!linhas.length) return null
+        return (
+          <div className="pointer-events-none absolute z-20 rounded border border-line bg-panel px-2 py-1 font-mono text-[11px] shadow-lg"
+            style={{ left: Math.min(lendo.sx + 14, tam.w - 170), top: Math.min(lendo.sy + 14, tam.h - 110) }} data-testid="leitura-da-peca">
+            <div className="font-sans text-muted">{peca.nome || peca.id} · s = {fmt(lendo.s / 1000)} m</div>
+            {linhas.map(([r, v]) => <div key={r}>{r} = {v}</div>)}
+          </div>
+        )
+      })()}
+      {deformada && desl && !modoLivre && (
+        <div className="pointer-events-none absolute top-1 left-2 text-[11px] text-muted" data-testid="fator-da-deformada">
+          deformada ampliada {fmt(escalaDesl, 2)}×
+        </div>
+      )}
       {valor && (
         <form className="absolute z-20 flex items-center gap-1 rounded border border-line bg-panel px-1.5 py-1 text-[11.5px] shadow-lg"
           style={{ left: Math.min(Math.max(4, valor.sx + 14), tam.w - 220), top: Math.min(Math.max(4, valor.sy - 40), tam.h - 36) }}

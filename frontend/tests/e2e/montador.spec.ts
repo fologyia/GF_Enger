@@ -8,6 +8,7 @@ async function abrirMontagem(page: Page) {
   await page.goto("/")
   await page.getByTestId("nome-do-projeto").fill(`Teste E2E ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
   await page.getByTestId("nova-montagem").click()
   await expect(page.getByTestId("modelo")).toBeVisible()
 }

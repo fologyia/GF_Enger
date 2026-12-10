@@ -626,6 +626,39 @@ contrário, rótula, mola, deslizante, axial excêntrica, os 9 exemplos de viga)
 eixo dela (peça desenhada de j para i: M com o sinal trocado; V e N iguais). Torque só vale na barra
 reta: num pórtico vira pendência no torque.
 
+Fase 2 (feita): "Estruturas" no trilho abre os documentos `assembly` e `beam` (sem migração do banco;
+a viga antiga vira estrutura ao abrir, com os vínculos de variável mapeados, e é gravada como
+estrutura; o memorial trata `beam` com `portico` como estrutura). Reações e o item que impede a conta
+aparecem no desenho já no Montar. Paleta com deslizante (S) e torque (T); painel com forma/material
+da peça, direção da força (local) e excentricidade, distribuída axial, trilho do deslizante, peso
+próprio, 2ª ordem, L/n e combinações (no seletor de casos). Deslizante com trilho ao longo de uma
+barra reta não tem par no núcleo de vigas: vira pendência.
+
+Fase 3 (feita): diagramas nas barras (modo Forças). Cada peça mostra o valor nos extremos (maior
+positivo e menor negativo, sem rótulo para ruído abaixo de 2 % do maior); parado sobre uma peça, lê
+N, V, M e δ no ponto (`lib/diagramas.ts`, interpolação dos pontos do motor); escala do diagrama e da
+deformada (0,25× a 8×) e o fator real de ampliação da deformada no canto. A deformada passou a usar o
+maior deslocamento ao longo das peças (antes só o dos nós, e numa biapoiada ela saía da tela).
+"Envoltória" no seletor (com combinações): curva do maior (azul) e do menor (vermelho) em cada ponto,
+com a nota de que N, V e M da envoltória não são simultâneos e a tabela dos governantes; verificação
+usa uma combinação por vez (a envoltória não alimenta nenhuma conta). Seção: o cartão
+"f_y ÷ von Mises" diz o coeficiente pedido e fica vermelho se não atende (a tabela de verificações
+já reprovava; só o cartão não comparava). Testes intermitentes investigados (Rev. 04, AT-06): as
+Variáveis gravavam cada mudança em paralelo com a mesma versão e, com o servidor lento, a segunda
+voltava 409 ("Não gravado"): agora gravam em fila. E2E de exportação ia para Projetos antes de a
+montagem nova abrir (ela puxava a tela de volta). E os e2e que criam projeto seguiam antes de o
+servidor responder ("Nova estrutura" sem projeto aberto leva a Projetos): agora esperam o campo do
+nome esvaziar, que é quando o projeto já está aberto. Suíte e2e passou inteira com 4 workers, duas
+vezes seguidas.
+
+Especificação "Engineering Dependency Graph", Revisão 04 (10/12/2026, PDF do usuário): avaliada
+contra o código. Bate: Montador (blocos, incógnita, sensibilidade, catálogo), Seção (contorno e
+malha, fy/FS), variáveis com desatualizado/quebrado, seção da peça com documento e versão, números da
+mão francesa (teste em `test_portico.py`). Falta: "Verificar no Montador" cria uma cópia, não um
+vínculo (AT-03); o modo Avançado já calcula a capacidade por um parâmetro (base da etapa F) e deve
+ficar. Ordem combinada: fases 4–5 de Estruturas (etapa B), depois vínculos persistentes (C),
+execução em cadeia (D) e o painel da Análise integrada (E).
+
 ## 10. Análise integrada de conjuntos mecânicos (Adendo A)
 
 O Adendo A (páginas 34–49 do PDF) complementa as decisões de arquitetura, Montador, integração,

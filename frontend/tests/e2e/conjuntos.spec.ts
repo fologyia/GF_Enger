@@ -8,6 +8,7 @@ test("Avançado: carrega o exemplo, resolve, edita a força, salva e reabre o co
   await page.goto("/")
   await page.getByTestId("nome-do-projeto").fill(`Conjunto E2E ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
   await page.getByRole("button", { name: "Estruturas", exact: true }).click()
   await page.getByTestId("novo-conjunto").click()
@@ -66,6 +67,7 @@ test("desenha uma viga biapoiada e vê as forças", async ({ page }) => {
   await page.goto("/")
   await page.getByTestId("nome-do-projeto").fill(`Conjunto desenhado ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
   await page.getByRole("button", { name: "Estruturas", exact: true }).click()
   await page.getByTestId("novo-conjunto").click()
@@ -121,6 +123,7 @@ test("duas peças ligadas por pino: reações, momento e salvar/reabrir", async 
   await page.goto("/")
   await page.getByTestId("nome-do-projeto").fill(`Conjunto com pino ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
   await page.getByRole("button", { name: "Estruturas", exact: true }).click()
   await page.getByTestId("novo-conjunto").click()
@@ -197,6 +200,7 @@ test("P3: λ máximo, governante e a troca de governante com a chapa A reforçad
   await page.goto("/")
   await page.getByTestId("nome-do-projeto").fill(`Trajetória ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
   await page.getByRole("button", { name: "Estruturas", exact: true }).click()
   await page.getByTestId("novo-conjunto").click()
@@ -235,6 +239,7 @@ test("P4: duas molas paralelas dividem a força pela rigidez", async ({ page }) 
   await page.goto("/")
   await page.getByTestId("nome-do-projeto").fill(`Molas ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
   await page.getByRole("button", { name: "Estruturas", exact: true }).click()
   await page.getByTestId("novo-conjunto").click()
@@ -266,6 +271,7 @@ test("vínculo da peça com a seção, memorial do conjunto e consolidado", asyn
   await page.goto("/")
   await page.getByTestId("nome-do-projeto").fill(`Conjunto com seção ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
   await page.getByRole("button", { name: "Estruturas", exact: true }).click()
   await page.getByTestId("novo-conjunto").click()
@@ -341,6 +347,7 @@ test("liga no meio da peça inclinada, cargas com dois cliques, casos e resiste 
   await page.goto("/")
   await page.getByTestId("nome-do-projeto").fill(`Conjunto ligado ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
   await page.getByRole("button", { name: "Estruturas", exact: true }).click()
   await page.getByTestId("novo-conjunto").click()
@@ -421,6 +428,7 @@ test("começa de um modelo pronto: mão francesa com escora articulada", async (
   await page.goto("/")
   await page.getByTestId("nome-do-projeto").fill(`Mão francesa ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
   await page.getByRole("button", { name: "Estruturas", exact: true }).click()
   await page.getByTestId("novo-conjunto").click()

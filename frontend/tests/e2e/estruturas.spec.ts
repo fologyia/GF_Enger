@@ -10,8 +10,14 @@ async function novoProjeto(page: Page, nome: string): Promise<string> {
   await page.goto("/")
   await page.getByTestId("nome-do-projeto").fill(`${nome} ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
   await expect(page.getByRole("button", { name: "Engenharia", exact: true })).toBeVisible()
-  return page.evaluate(() => JSON.parse(localStorage.getItem("gbenger-studio:estacao")!).state.projetoId as string)
+  const lerProjeto = () => page.evaluate(() => {
+    const salvo = localStorage.getItem("gbenger-studio:estacao")
+    return salvo ? (JSON.parse(salvo) as { state: { projetoId?: string | null } }).state.projetoId ?? null : null
+  })
+  await expect.poll(lerProjeto).not.toBeNull()
+  return (await lerProjeto())!
 }
 
 test("a viga de Vigas e eixos abre em Estruturas e é gravada como estrutura", async ({ page, request }) => {
@@ -114,4 +120,48 @@ test("desenhando: reações no desenho, forma da seção, deslizante e torque ma
   await page.getByTestId("trilho-do-apoio").fill("90")
   await page.getByTestId("trilho-do-apoio").press("Enter")
   await expect(page.getByTestId("estado-do-conjunto")).toHaveText(/Hiperestático/)
+})
+
+test("diagramas nas barras: valor nos extremos, leitura sob o mouse, escala e envoltória das combinações", async ({ page, request }) => {
+  const projeto = await novoProjeto(page, "Diagramas")
+  // Biapoiada de 6 m: 10 kN/m (C1) e 5 kN/m (C2). ELU = 1,4·(C1 + C2) → M = 21·6²/8 = 94,5 kN·m.
+  const portico = {
+    formato: "gbenger-studio/conjunto/v2",
+    nos: [{ id: "N1", x: 0, y: 0 }, { id: "N2", x: 6000, y: 0 }],
+    pecas: [{ id: "P1", no_i: "N1", no_j: "N2", secao: { nome: "Teste", area_mm2: 5000, inercia_mm4: 5e7 } }],
+    apoios: [{ id: "A1", no: "N1", tipo: "pino" }, { id: "A2", no: "N2", tipo: "rolete" }],
+    cargas: [
+      { id: "q1", tipo: "distribuida", peca: "P1", a: 0, b: null, wi: -10, wf: null, caso: "C1" },
+      { id: "q2", tipo: "distribuida", peca: "P1", a: 0, b: null, wi: -5, wf: null, caso: "C2" },
+    ],
+    casos: ["C1", "C2"],
+    combinacoes: [{ nome: "ELU", fatores: { C1: 1.4, C2: 1.4 } }, { nome: "Só C1", fatores: { C1: 1 } }],
+  }
+  const criado = await request.post(`/api/v1/projects/${projeto}/documents`, { data: { tipo: "assembly", nome: "Viga", conteudo: { portico } } })
+  expect(criado.ok()).toBeTruthy()
+  await page.reload()
+  await page.locator('button[title^="Estrutura · versão"]').click()
+  await page.getByTestId("modo-Forças").click()
+
+  await page.getByTestId("caso-mostrado").selectOption("ELU")
+  // M do lado tracionado, com o valor no maior ponto.
+  await expect(page.getByTestId("rotulo-P1-mais")).toHaveText("94,5 kN·m")
+
+  await page.getByTestId("escala-mais").click()
+  await expect(page.getByTestId("escala-do-desenho")).toHaveText("2×")
+  await page.getByTestId("mostrar-deformada").check()
+  await expect(page.getByTestId("fator-da-deformada")).toContainText("deformada ampliada")
+
+  // Parado sobre a barra: N, V, M e δ naquele ponto.
+  const barra = (await page.getByTestId("peca-P1").locator("line").first().boundingBox())!
+  await page.mouse.move(barra.x + barra.width / 2, barra.y + barra.height / 2)
+  await expect(page.getByTestId("leitura-da-peca")).toContainText("M = 9")
+  await expect(page.getByTestId("leitura-da-peca")).toContainText(/s = (2,9|3)[\d,]* m/)
+
+  // Envoltória: a curva do maior e a do menor, com o aviso de que não são simultâneas.
+  await page.getByTestId("caso-mostrado").selectOption("__envoltoria")
+  await expect(page.getByTestId("diagrama-P1-max")).toBeVisible()
+  await expect(page.getByTestId("diagrama-P1-min")).toBeAttached()
+  await expect(page.getByTestId("nota-da-envoltoria")).toContainText("não acontecem juntos")
+  await expect(page.getByTestId("governantes-da-estrutura")).toContainText("ELU")
 })

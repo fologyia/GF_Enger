@@ -5,6 +5,7 @@ test("aplica um modelo, muda uma medida, salva e reabre a seção do projeto", a
   await page.goto("/")
   await page.getByTestId("nome-do-projeto").fill(`Seção E2E ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
   await page.getByRole("button", { name: "Desenhar seção", exact: true }).click()
   await page.getByTestId("nova-secao").click()
@@ -43,6 +44,7 @@ test("abre um DXF, salva no catálogo, reabre e encosta um perfil", async ({ pag
   await page.goto("/")
   await page.getByTestId("nome-do-projeto").fill(`Seção DXF ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
   await page.getByRole("button", { name: "Desenhar seção", exact: true }).click()
   await page.getByTestId("nova-secao").click()
@@ -70,6 +72,7 @@ test("calcula as tensões da seção com os mapas e as junções", async ({ page
   await page.goto("/")
   await page.getByTestId("nome-do-projeto").fill(`Seção tensões ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
   await page.getByRole("button", { name: "Desenhar seção", exact: true }).click()
   await page.getByTestId("nova-secao").click()
@@ -109,6 +112,7 @@ test("testa o desenho com letras: faixa, regras e configurações", async ({ pag
   await page.goto("/")
   await page.getByTestId("nome-do-projeto").fill(`Seção letras ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
   await page.getByRole("button", { name: "Desenhar seção", exact: true }).click()
   await page.getByTestId("nova-secao").click()
@@ -129,6 +133,7 @@ test("gera o memorial da seção: Word e desenho", async ({ page }) => {
   await page.goto("/")
   await page.getByTestId("nome-do-projeto").fill(`Seção memorial ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
   await page.getByRole("button", { name: "Desenhar seção", exact: true }).click()
   await page.getByTestId("nova-secao").click()
@@ -148,6 +153,7 @@ test("três ferramentas em abas no mesmo projeto e a documentação reunida", as
   await page.goto("/")
   await page.getByTestId("nome-do-projeto").fill(`Projeto completo ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
   await page.getByTestId("nova-montagem").click()
   await page.getByTestId("modelo").selectOption({ label: "Fórmula própria" })
   await expect(page.getByTestId("quadro-de-condicoes")).toContainText("34,41 mm")

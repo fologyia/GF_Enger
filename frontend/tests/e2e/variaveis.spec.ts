@@ -9,6 +9,7 @@ test("variáveis do projeto: conjunto e montagem recebem a variável, avisam qua
   await page.goto("/")
   await page.getByTestId("nome-do-projeto").fill(`Variáveis ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
   await page.getByTestId("modulo-variables").click()
   await page.getByTestId("criar-variaveis-exemplo").click()

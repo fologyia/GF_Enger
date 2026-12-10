@@ -120,12 +120,23 @@ export function AnaliseDaSecao({ esboco }: { esboco: Record<string, unknown> | n
                 </p>
               </section>
               <section className="grid content-start gap-1.5 sm:grid-cols-2" data-testid="cartoes-de-tensao">
-                {r.cartoes.map((c) => (
-                  <div key={c.rotulo} className="rounded border border-line bg-panel px-2 py-1" title={c.ajuda}>
-                    <div className="text-[10.5px] text-muted">{c.rotulo}</div>
-                    <div className="font-mono text-[13px] font-semibold">{c.valor} <span className="font-sans text-[11px] font-normal text-muted">{c.unidade}</span></div>
-                  </div>
-                ))}
+                {r.cartoes.map((c) => {
+                  // f_y ÷ von Mises sozinho não diz se atende: compara com o coeficiente pedido.
+                  const pedido = c.rotulo.startsWith("f_y ÷") ? Number(r.esforcos.fs) : null
+                  const razao = Number(String(c.valor).replace(/\./g, "").replace(",", "."))
+                  const falta = pedido !== null && Number.isFinite(razao) && razao < pedido
+                  return (
+                    <div key={c.rotulo} className={cx("rounded border bg-panel px-2 py-1", falta ? "border-err" : "border-line")} title={c.ajuda}>
+                      <div className="text-[10.5px] text-muted">{c.rotulo}</div>
+                      <div className={cx("font-mono text-[13px] font-semibold", falta && "text-err")}>{c.valor} <span className="font-sans text-[11px] font-normal text-muted">{c.unidade}</span></div>
+                      {pedido !== null && Number.isFinite(pedido) && (
+                        <div className={cx("text-[10.5px]", falta ? "text-err" : "text-muted")} data-testid="coeficiente-pedido">
+                          pede {pedido.toLocaleString("pt-BR")}{falta ? ": não atende" : ": atende"}
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
               </section>
             </div>
             {[...r.avisos, ...r.avisos_da_norma].map((a) => <p key={a} className="text-[12px] text-warn">{a}</p>)}

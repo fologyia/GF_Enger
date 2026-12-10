@@ -94,11 +94,18 @@ function EditorDasVariaveis({ documento, documentos }: { documento: ResumoDeDocu
   })
   const avaliada = useMemo(() => avaliarTabela(linhas ?? []), [linhas])
 
+  // Uma gravação por vez: duas mudanças seguidas com o servidor lento mandariam a mesma versão e a
+  // segunda voltaria como conflito (409). Cada uma espera a anterior e parte da versão que ela deu.
+  const fila = useRef<Promise<unknown>>(Promise.resolve())
   const gravar = useMutation({
-    mutationFn: async (novas: LinhaDeVariavel[]) => {
-      const gravado = await gravarDocumento(documento.id, versao.current, conteudoDasVariaveis(novas) as unknown as Record<string, unknown>)
-      versao.current = gravado.versao
-      return gravado
+    mutationFn: (novas: LinhaDeVariavel[]) => {
+      const vez = fila.current.catch(() => undefined).then(async () => {
+        const gravado = await gravarDocumento(documento.id, versao.current, conteudoDasVariaveis(novas) as unknown as Record<string, unknown>)
+        versao.current = gravado.versao
+        return gravado
+      })
+      fila.current = vez
+      return vez
     },
     onSuccess: (gravado) => {
       consultas.setQueryData(["documento-das-variaveis", gravado.id, gravado.versao], gravado)

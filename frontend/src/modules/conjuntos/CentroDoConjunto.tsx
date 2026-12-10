@@ -24,6 +24,7 @@ import { EditorDeGraus, EditorDeLado, EditorDeParcelas, EditorDePortas, EditorDe
 import { Esquema } from "./Esquema"
 import { InspetorDoConjunto } from "./InspetorDoConjunto"
 import { Paleta } from "./Paleta"
+import { proximaEscala, texto } from "./lib/diagramas"
 import { Prancheta, type Diagrama, type Ferramenta } from "./Prancheta"
 import { ResultadosDaPeca, ResultadosDoNo, ResumoDasForcas } from "./ResultadosDaPeca"
 import {
@@ -40,6 +41,8 @@ import {
   conjuntoVazio, ErroDaTabela, FORMATO, linhasDeCasos, linhasDeComponentes, linhasDeCriterios, linhasDeFontes,
   linhasDeInterfaces, linhasDeParametros, TIPOS_DE_INTERFACE, TIPOS_DE_SOLICITACAO, textoDaReacao, textoDoDeslocamento, type Conjunto,
 } from "./lib/conjunto"
+
+const ENVOLTORIA = "__envoltoria"
 
 type Rascunho = { versao: number; conjunto: Conjunto; portico: Portico; alterado: boolean; variaveis: Record<string, VinculoDeVariavel> }
 const SEM_VINCULOS: Record<string, VinculoDeVariavel> = {}
@@ -101,6 +104,7 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
   const [selecao, selecionar] = useState<string | null>(null)
   const [diagrama, definirDiagrama] = useState<Diagrama | null>("M")
   const [deformada, definirDeformada] = useState(false)
+  const [escala, definirEscala] = useState(1)
   const [caso, definirCaso] = useState("C1")
   const historico = useRef<Portico[]>([])
   // Janela estreita: paleta só com as letras e o painel da direita por cima do desenho, recolhível.
@@ -244,7 +248,11 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
   const res = resultado.data
   // Os casos e, depois deles, as combinações (a soma dos casos com os fatores).
   const resultados = [...(res?.casos ?? []), ...(res?.combinacoes ?? [])]
-  const casoMostrado = resultados.find((k) => k.caso === caso) ?? resultados[0]
+  // "Envoltória": o maior e o menor de cada esforço entre as combinações, ponto a ponto. Não são
+  // simultâneos (cada um pode vir de uma combinação); verificação usa uma combinação de cada vez.
+  const pecaDoId = (id: string) => { const pc = portico.pecas.find((x) => x.id === id); return pc?.nome || id }
+  const naEnvoltoria = caso === ENVOLTORIA && (res?.envoltoria ?? []).length > 0
+  const casoMostrado = naEnvoltoria ? undefined : resultados.find((k) => k.caso === caso) ?? resultados[0]
   // O caso em que as cargas novas entram (o mesmo que o modo Forças mostra).
   const casoAtivo = casosDo(portico).includes(caso) ? caso : casosDo(portico)[0]!
   const pecaSel = (portico.pecas ?? []).find((p) => p.id === selecao)
@@ -278,15 +286,24 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
               <button key={d} type="button" aria-pressed={diagrama === d} onClick={() => definirDiagrama(diagrama === d ? null : d)}
                 className={cx("h-6 rounded px-2", diagrama === d ? "bg-accent-soft text-accent" : "hover:bg-surface")}>{d === "flecha" ? "δ" : d}</button>
             ))}
-            <label className="ml-1 flex items-center gap-1"><input type="checkbox" checked={deformada} onChange={(e) => definirDeformada(e.target.checked)} /> deformada</label>
+            <label className="ml-1 flex items-center gap-1"><input type="checkbox" checked={deformada} disabled={naEnvoltoria}
+              onChange={(e) => definirDeformada(e.target.checked)} data-testid="mostrar-deformada" /> deformada</label>
+            <span className="ml-1 flex items-center gap-0.5" title="Tamanho do diagrama e da deformada no desenho">
+              <button type="button" className="h-6 w-6 rounded hover:bg-surface" onClick={() => definirEscala((e) => proximaEscala(e, -1))}
+                aria-label="Diagrama menor" data-testid="escala-menos">−</button>
+              <span className="w-9 text-center font-mono text-muted" data-testid="escala-do-desenho">{escala.toLocaleString("pt-BR")}×</span>
+              <button type="button" className="h-6 w-6 rounded hover:bg-surface" onClick={() => definirEscala((e) => proximaEscala(e, 1))}
+                aria-label="Diagrama maior" data-testid="escala-mais">+</button>
+            </span>
             {resultados.length > 1 && (
               <label className="ml-1 flex items-center gap-1"><span className="text-muted">Caso</span>
-                <select className="h-6 rounded border border-line bg-surface text-[12px]" value={casoMostrado?.caso ?? casoAtivo}
+                <select className="h-6 rounded border border-line bg-surface text-[12px]" value={naEnvoltoria ? ENVOLTORIA : casoMostrado?.caso ?? casoAtivo}
                   onChange={(e) => definirCaso(e.target.value)} data-testid="caso-mostrado">
                   {(res?.casos ?? []).map((k) => <option key={k.caso}>{k.caso}</option>)}
                   {(res?.combinacoes ?? []).length > 0 && (
                     <optgroup label="Combinações">
                       {(res?.combinacoes ?? []).map((k) => <option key={`c-${k.caso}`} value={k.caso}>{k.caso}</option>)}
+                      {(res?.envoltoria ?? []).length > 0 && <option value={ENVOLTORIA}>Envoltória (maior e menor)</option>}
                     </optgroup>
                   )}
                 </select>
@@ -309,7 +326,7 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
             <FileText size={14} /> {memorial.isPending ? "Gerando…" : "Memorial"}
           </Botao>
           <Botao disabled={!rascunho.data.alterado || salvar.isPending} onClick={() => salvar.mutate()} data-testid="salvar-conjunto">
-            <Save size={14} /> {rascunho.data.alterado ? "Salvar conjunto" : "Salvo"}
+            <Save size={14} /> {rascunho.data.alterado ? "Salvar estrutura" : "Salvo"}
           </Botao>
         </div>
       </div>
@@ -333,7 +350,8 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
                 definirFerramenta={definirFerramenta} selecao={selecao} selecionar={escolher}
                 casoAtivo={emForcas ? (casoMostrado?.caso ?? caso) : casoAtivo}
                 caso={res?.estado === "mecanismo" ? undefined : casoMostrado} travado={emForcas} diagrama={emForcas ? diagrama : null}
-                deformada={emForcas && deformada} destaque={destaque}
+                deformada={emForcas && deformada} destaque={destaque} escala={escala}
+                envoltoria={emForcas && naEnvoltoria ? res?.envoltoria : null}
                 modoLivre={res?.estado === "mecanismo" ? (res.modo_livre ?? null) : null} />
             </div>
           </div>
@@ -352,7 +370,28 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
               }}
               aoSoltar={(itens) => itens.forEach((c) => vincular(c.chave, null))} />
             {emForcas ? (
-              !casoMostrado ? (
+              naEnvoltoria ? (
+                <Secao titulo="Envoltória">
+                  <p className="text-[12px] text-muted" data-testid="nota-da-envoltoria">
+                    Em azul o maior e em vermelho o menor de cada esforço, ponto a ponto, entre as combinações. Os
+                    valores de N, V e M da envoltória não acontecem juntos: cada um pode vir de uma combinação. Para
+                    verificar uma peça, escolha a combinação no seletor.
+                  </p>
+                  {(res?.governantes ?? []).length > 0 && (
+                    <table className="mt-2 text-[12px]" data-testid="governantes-da-estrutura">
+                      <tbody>
+                        {(res?.governantes ?? []).map((g) => (
+                          <tr key={g.grandeza}>
+                            <td className="pr-2 font-semibold">{g.grandeza === "flecha" ? "δ" : g.grandeza}</td>
+                            <td className="pr-2 font-mono">{texto(g.grandeza as Diagrama, g.valor)}</td>
+                            <td className="text-muted">{g.combinacao} · {pecaDoId(g.peca)} · s = {(g.s / 1000).toLocaleString("pt-BR")} m</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </Secao>
+              ) : !casoMostrado ? (
                 <Secao titulo="Sem resultado">
                   <p className="text-[12px] text-muted">{graves[0]?.mensagem ?? (res?.estado === "mecanismo" ? "O conjunto é um mecanismo: volte ao Montar e ponha apoio." : "Monte o conjunto no modo Montar.")}</p>
                 </Secao>
