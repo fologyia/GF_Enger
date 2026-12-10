@@ -2535,6 +2535,48 @@
         }
       }
     },
+    "/api/v1/assemblies/frame/bar-section": {
+      "post": {
+        "tags": [
+          "conjuntos"
+        ],
+        "summary": "Consulta Na Peca",
+        "description": "A consulta numa seção de qualquer peça: esforços, tensões, fadiga e as contas do Montador.",
+        "operationId": "consulta_na_peca_api_v1_assemblies_frame_bar_section_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeSecaoDaPeca"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecaoNaViga"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/assemblies/frame/verify": {
       "post": {
         "tags": [
@@ -8259,6 +8301,39 @@
           "esboco"
         ],
         "title": "PedidoDeSecao"
+      },
+      "PedidoDeSecaoDaPeca": {
+        "properties": {
+          "portico": {
+            "$ref": "#/components/schemas/Portico"
+          },
+          "selecao": {
+            "type": "string",
+            "title": "Selecao",
+            "default": "C1"
+          },
+          "peca": {
+            "type": "string",
+            "title": "Peca"
+          },
+          "s_mm": {
+            "type": "number",
+            "title": "S Mm",
+            "default": 0.0
+          },
+          "eixo_girante": {
+            "type": "boolean",
+            "title": "Eixo Girante",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "portico",
+          "peca"
+        ],
+        "title": "PedidoDeSecaoDaPeca",
+        "description": "Uma seção de uma peça: s ao longo dela (mm, de i para j), num caso ou numa combinação."
       },
       "PedidoDeSecaoNaViga": {
         "properties": {

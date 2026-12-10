@@ -1,12 +1,18 @@
 /**
  * Modo Forças, painel da direita: sem seleção, o resumo (reações e esforços máximos por peça);
- * com uma peça selecionada, o corpo livre dela e os diagramas N, V, M e flecha com cursor.
+ * com uma peça selecionada, o corpo livre dela, os diagramas N, V, M e flecha alinhados (cursor e
+ * clique para fixar), a consulta numa seção (tensões, fadiga, Montador) e, na envoltória, o maior e
+ * o menor de cada esforço ao longo da peça.
  */
-import { useState } from "react"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
+import { ExternalLink } from "lucide-react"
+import { useEffect, useState } from "react"
 
-import { cx, Linha, Secao } from "@/components/ui"
+import { Botao, cx, Linha, Secao } from "@/components/ui"
+import { consultaNaPeca } from "@/services/api"
+import type { components } from "@/types/api"
 
-import { VerificarNoMontador } from "./VerificarNoMontador"
+import { VerificarNoMontador, useLevarAoMontador } from "./VerificarNoMontador"
 
 import {
   fmt, kN, kNm, NOME_DO_APOIO, pontoNaPeca, type Peca, type Portico, type ResultadoDaPeca, type ResultadoDoCaso,
@@ -85,6 +91,9 @@ export function UsosDasResistencias({ caso, selecionar, no }: { caso: ResultadoD
 
 export function ResultadosDaPeca({ portico, peca, resultado, caso, documento }: { portico: Portico; peca: Peca; resultado: ResultadoDaPeca; caso: string; documento: string }) {
   const [cursor, definirCursor] = useState<number | null>(null)
+  // A seção consultada (s em mm), fixada com um clique num diagrama, digitada ou escolhida.
+  const [fixado, definirFixado] = useState<number | null>(null)
+  useEffect(() => definirFixado(null), [peca.id])
   const ponto = cursor == null ? null : resultado.pontos.reduce((a, b) => (Math.abs(b.s - cursor) < Math.abs(a.s - cursor) ? b : a))
   return (
     <>
@@ -117,9 +126,12 @@ export function ResultadosDaPeca({ portico, peca, resultado, caso, documento }: 
           <Grafico key={g} titulo={{ N: "Normal N (kN)", V: "Cortante V (kN)", M: "Momento M (kN·m)", flecha: "Flecha δ (mm)" }[g]}
             pontos={resultado.pontos.map((p) => [p.s, g === "M" ? p.M / 1e6 : g === "flecha" ? p.flecha : p[g] / 1000])}
             comprimento={resultado.comprimento} cursor={cursor} aoCursor={definirCursor} invertido={g === "M"}
+            fixado={fixado} aoFixar={definirFixado}
             indicativo={g === "flecha" && resultado.secao_padrao} testId={`grafico-${g}`} />
         ))}
       </Secao>
+      <ConsultaNaPeca portico={portico} peca={peca} resultado={resultado} caso={caso} documento={documento}
+        fixado={fixado} aoFixar={definirFixado} />
       <VerificarNoMontador portico={portico} caso={caso} peca={peca.id} documento={documento} nome={peca.nome || peca.id} />
     </>
   )
@@ -154,35 +166,159 @@ export function ResultadosDoNo({ portico, caso, no, documento }: { portico: Port
   )
 }
 
-function Grafico({ titulo, pontos, comprimento, cursor, aoCursor, invertido, indicativo, testId }: {
+function Grafico({ titulo, pontos, pontos2, comprimento, cursor, aoCursor, fixado, aoFixar, invertido, indicativo, testId }: {
   titulo: string; pontos: [number, number][]; comprimento: number; cursor: number | null; aoCursor: (s: number | null) => void
+  /** Segunda curva (envoltória: o menor), em vermelho. */
+  pontos2?: [number, number][]
+  fixado?: number | null; aoFixar?: (s: number) => void
   invertido?: boolean; indicativo?: boolean; testId: string
 }) {
   const W = 300, H = 74, M = 4
-  const vals = pontos.map((p) => p[1])
+  const vals = [...pontos, ...(pontos2 ?? [])].map((p) => p[1])
   const maior = Math.max(1e-12, ...vals.map(Math.abs))
-  const ext = vals.reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a), 0)
+  const max = Math.max(...vals), min = Math.min(...vals)
   const sx = (s: number) => M + (s / (comprimento || 1)) * (W - 2 * M)
   const sy = (v: number) => H / 2 - (invertido ? -1 : 1) * (v / maior) * (H / 2 - 8)
-  const caminho = `M ${sx(0)} ${H / 2} ` + pontos.map(([s, v]) => `L ${sx(s)} ${sy(v)}`).join(" ") + ` L ${sx(comprimento)} ${H / 2} Z`
-  const iExt = vals.indexOf(ext)
+  const area = (pts: [number, number][]) => `M ${sx(0)} ${H / 2} ` + pts.map(([s, v]) => `L ${sx(s)} ${sy(v)}`).join(" ") + ` L ${sx(comprimento)} ${H / 2} Z`
+  const ponto = (v: number) => [...pontos, ...(pontos2 ?? [])].find((p) => p[1] === v)
+  const sDoEvento = (e: { clientX: number; currentTarget: Element }) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    return Math.min(Math.max(((e.clientX - r.left) / r.width * W - M) / (W - 2 * M), 0), 1) * comprimento
+  }
+  const piso = 1e-9 * Math.max(1, maior)
   return (
     <div className="mb-1.5" data-testid={testId}>
       <div className="flex justify-between text-[11px] text-muted">
         <span>{titulo}{indicativo ? " — indicativa (sem seção)" : ""}</span>
-        <span className="font-mono">máx {fmt(ext)}</span>
+        <span className="font-mono" data-testid={`${testId}-extremos`}>
+          {max > piso && `máx ${fmt(max)}`}{max > piso && min < -piso && " · "}{min < -piso && `mín ${fmt(min)}`}{max <= piso && min >= -piso && "0"}
+        </span>
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" onPointerLeave={() => aoCursor(null)}
-        onPointerMove={(e) => {
-          const r = e.currentTarget.getBoundingClientRect()
-          aoCursor(Math.min(Math.max(((e.clientX - r.left) / r.width * W - M) / (W - 2 * M), 0), 1) * comprimento)
-        }}>
+      <svg viewBox={`0 0 ${W} ${H}`} className={cx("w-full", aoFixar && "cursor-crosshair")} onPointerLeave={() => aoCursor(null)}
+        onPointerMove={(e) => aoCursor(sDoEvento(e))} onClick={(e) => aoFixar?.(sDoEvento(e))}>
         <line x1={M} y1={H / 2} x2={W - M} y2={H / 2} stroke="var(--color-line)" />
-        <path d={caminho} fill="#3e63dd" fillOpacity={0.18} stroke="#3e63dd" strokeWidth={1.3} />
-        {iExt >= 0 && pontos[iExt] && <circle cx={sx(pontos[iExt]![0])} cy={sy(ext)} r={2.5} fill="#e5484d" />}
+        <path d={area(pontos)} fill="#3e63dd" fillOpacity={0.18} stroke="#3e63dd" strokeWidth={1.3} />
+        {pontos2 && <path d={area(pontos2)} fill="#e5484d" fillOpacity={0.12} stroke="#e5484d" strokeWidth={1.2} />}
+        {[max, min].filter((v) => Math.abs(v) > piso).map((v) => {
+          const q = ponto(v)
+          return q ? <circle key={v} cx={sx(q[0])} cy={sy(v)} r={2.5} fill="#e5484d" /> : null
+        })}
         {cursor != null && <line x1={sx(cursor)} y1={0} x2={sx(cursor)} y2={H} stroke="var(--color-muted)" strokeDasharray="2 2" />}
+        {fixado != null && <line x1={sx(fixado)} y1={0} x2={sx(fixado)} y2={H} stroke="var(--color-accent)" strokeWidth={1.3} />}
       </svg>
     </div>
+  )
+}
+
+type SecaoConsultada = components["schemas"]["SecaoNaViga"]
+type EnvoltoriaDaPecaApi = components["schemas"]["EnvoltoriaDaPeca"]
+
+/** As seções que costumam importar: pontas e os extremos de M, V e N. */
+function notaveis(resultado: ResultadoDaPeca): [string, number][] {
+  const pts = resultado.pontos
+  if (!pts.length) return []
+  const em = (g: "N" | "V" | "M", maior: boolean) => pts.reduce((a, b) => ((maior ? b[g] > a[g] : b[g] < a[g]) ? b : a))
+  // Resto de conta não vira seção notável: só o que passa de 0,5 N ou 0,5 N·m (como nas reações).
+  const saida: [string, number][] = [["Ponta i", 0], ["Ponta j", resultado.comprimento]]
+  const mMax = em("M", true), mMin = em("M", false)
+  if (mMax.M > 500) saida.push([`Maior M (${kNm(mMax.M)} kN·m)`, mMax.s])
+  if (mMin.M < -500) saida.push([`Menor M (${kNm(mMin.M)} kN·m)`, mMin.s])
+  const v = pts.reduce((a, b) => (Math.abs(b.V) > Math.abs(a.V) ? b : a))
+  if (Math.abs(v.V) > 0.5) saida.push([`Maior |V| (${kN(v.V)} kN)`, v.s])
+  const n = pts.reduce((a, b) => (Math.abs(b.N) > Math.abs(a.N) ? b : a))
+  if (Math.abs(n.N) > 0.5) saida.push([`Maior |N| (${kN(n.N)} kN)`, n.s])
+  return saida
+}
+
+/** A consulta numa seção da peça: esforços, tensões e fadiga pelo núcleo do original, e o Montador. */
+function ConsultaNaPeca({ portico, peca, resultado, caso, documento, fixado, aoFixar }: {
+  portico: Portico; peca: Peca; resultado: ResultadoDaPeca; caso: string; documento: string
+  fixado: number | null; aoFixar: (s: number | null) => void
+}) {
+  const [girante, definirGirante] = useState(false)
+  const [texto, definirTexto] = useState("")
+  useEffect(() => definirTexto(fixado != null ? fmt(fixado / 1000, 6) : ""), [fixado])
+  const consulta = useQuery({
+    queryKey: ["secao-da-peca", portico, caso, peca.id, fixado, girante],
+    queryFn: ({ signal }) => consultaNaPeca({ portico, selecao: caso, peca: peca.id, s_mm: fixado ?? 0, eixo_girante: girante }, signal),
+    enabled: fixado != null,
+    placeholderData: keepPreviousData,
+  })
+  const levar = useLevarAoMontador(documento, `${peca.nome || peca.id}, ${caso}`)
+  const c: SecaoConsultada | undefined = fixado != null ? consulta.data : undefined
+  return (
+    <Secao titulo="Consulta numa seção">
+      <div className="mb-1.5 flex items-center gap-1 text-[12px]">
+        <span className="text-muted">s =</span>
+        <input className="h-7 w-20 rounded border border-line bg-surface px-1.5 text-right font-mono text-[12px]" value={texto} inputMode="decimal"
+          data-testid="s-da-consulta" placeholder="clique" aria-label="Posição da seção ao longo da peça (m)"
+          onChange={(e) => definirTexto(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter") return
+            const s = Number(texto.replace(",", "."))
+            if (Number.isFinite(s)) aoFixar(Math.min(Math.max(s * 1000, 0), resultado.comprimento))
+          }} />
+        <span className="text-muted">m</span>
+        <select className="ml-auto h-7 max-w-[160px] rounded border border-line bg-surface px-1 text-[11.5px]" value=""
+          onChange={(e) => e.target.value && aoFixar(Number(e.target.value))} data-testid="secoes-notaveis-da-peca">
+          <option value="">Seções notáveis…</option>
+          {notaveis(resultado).map(([rotulo, s]) => <option key={rotulo} value={s}>{rotulo}</option>)}
+        </select>
+      </div>
+      {fixado == null && <p className="text-[11.5px] text-muted">Clique num diagrama acima, digite s (de {peca.no_i} para {peca.no_j}) ou escolha uma seção notável.</p>}
+      {consulta.isError && fixado != null && <p className="text-[11.5px] text-err">{consulta.error.message}</p>}
+      {c && (
+        <>
+          <table className="w-full font-mono text-[12px]" data-testid="valores-da-consulta-da-peca">
+            <tbody>
+              {([["s", c.x_m, "m"], ["N", c.N_kN, "kN"], ["V", c.V_kN, "kN"], ["M", c.M_kNm, "kN·m"], ["T", c.T_kNm, "kN·m"],
+                ["Flecha", c.flecha_mm, "mm"], ["σ", c.sigma_MPa, "MPa"], ["τ", c.tau_MPa, "MPa"],
+                ["von Mises", c.von_mises_MPa, "MPa"]] as const).map(([r, v, u]) => (
+                <tr key={r} data-testid={`consulta-peca-${r}`}><td className="font-sans text-muted">{r}</td><td className="text-right">{fmt(v)}</td><td className="pl-1 text-[11px] text-muted">{u}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-0.5 text-[11px] text-muted">Ponto governante: {c.ponto.toLowerCase()}. Tensões pelo núcleo do programa original, com a seção da peça.</p>
+          <label className="mt-1.5 flex items-center gap-1.5 text-[12px]" title="Eixo girando: cada fibra passa por tração e compressão a cada volta.">
+            <input type="checkbox" checked={girante} onChange={(e) => definirGirante(e.target.checked)} data-testid="peca-girante" />
+            A peça gira (eixo): fadiga
+          </label>
+          {girante && (
+            <p className="text-[11.5px] font-mono" data-testid="fadiga-da-peca">
+              σa {fmt(c.sigma_alternada_MPa)} · σm {fmt(c.sigma_media_MPa)} · τ {fmt(c.tau_torcao_MPa)} MPa
+            </p>
+          )}
+          <div className="mt-2 space-y-1" data-testid="consulta-ao-montador">
+            <div className="text-[11.5px] font-semibold">Dimensionar esta seção no Montador</div>
+            {(c.montador ?? []).map((v) => (
+              <div key={v.modelo}>
+                <Botao className="w-full justify-between" disabled={levar.isPending} onClick={() => levar.mutate(v)} data-testid={`consulta-montador-${v.modelo}`}>
+                  {v.rotulo} <ExternalLink size={12} />
+                </Botao>
+                <p className="mt-0.5 text-[11px] text-muted">{v.explicacao}</p>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </Secao>
+  )
+}
+
+/** Na envoltória: o maior (azul) e o menor (vermelho) de cada esforço ao longo da peça. */
+export function EnvoltoriaDaPeca({ peca, envoltoria }: { peca: Peca; envoltoria: EnvoltoriaDaPecaApi }) {
+  const [cursor, definirCursor] = useState<number | null>(null)
+  const s = envoltoria.s
+  const L = s[s.length - 1] ?? 0
+  const curva = (vs: number[], k: number) => s.map((x, i) => [x, (vs[i] ?? 0) / k] as [number, number])
+  return (
+    <Secao titulo={`Envoltória — ${peca.nome || peca.id}`}>
+      {([["N", "Normal N (kN)", 1000], ["V", "Cortante V (kN)", 1000], ["M", "Momento M (kN·m)", 1e6], ["flecha", "Flecha δ (mm)", 1]] as const).map(([g, titulo, k]) => (
+        <Grafico key={g} titulo={titulo} pontos={curva(envoltoria[`${g}_max`], k)} pontos2={curva(envoltoria[`${g}_min`], k)}
+          comprimento={L} cursor={cursor} aoCursor={definirCursor} invertido={g === "M"} testId={`envoltoria-${g}`} />
+      ))}
+      <p className="text-[11px] text-muted">Azul: o maior; vermelho: o menor, ponto a ponto entre as combinações. Para consultar uma seção, escolha uma combinação.</p>
+    </Secao>
   )
 }
 

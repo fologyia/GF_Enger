@@ -26,7 +26,7 @@ import { InspetorDoConjunto } from "./InspetorDoConjunto"
 import { Paleta } from "./Paleta"
 import { proximaEscala, texto } from "./lib/diagramas"
 import { Prancheta, type Diagrama, type Ferramenta } from "./Prancheta"
-import { ResultadosDaPeca, ResultadosDoNo, ResumoDasForcas } from "./ResultadosDaPeca"
+import { EnvoltoriaDaPeca, ResultadosDaPeca, ResultadosDoNo, ResumoDasForcas } from "./ResultadosDaPeca"
 import {
   adicionarCaso, cargasDoCaso, casosDo, FORMATO_V2, NOME_DO_ESTADO as NOME_DO_ESTADO_V2, porticoVazio, removerCaso, renomearCaso,
   type Peca, type Portico, type ResultadoDoPortico,
@@ -370,7 +370,12 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
               }}
               aoSoltar={(itens) => itens.forEach((c) => vincular(c.chave, null))} />
             {emForcas ? (
-              naEnvoltoria ? (
+              naEnvoltoria && pecaSel && res?.envoltoria?.some((e) => e.peca === pecaSel.id) ? (
+                <>
+                  <button type="button" className="m-2 text-[12px] text-accent" onClick={() => selecionar(null)}>← Resumo da envoltória</button>
+                  <EnvoltoriaDaPeca peca={pecaSel} envoltoria={res.envoltoria.find((e) => e.peca === pecaSel.id)!} />
+                </>
+              ) : naEnvoltoria ? (
                 <Secao titulo="Envoltória">
                   <p className="text-[12px] text-muted" data-testid="nota-da-envoltoria">
                     Em azul o maior e em vermelho o menor de cada esforço, ponto a ponto, entre as combinações. Os

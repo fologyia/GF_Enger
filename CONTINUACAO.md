@@ -651,6 +651,24 @@ servidor responder ("Nova estrutura" sem projeto aberto leva a Projetos): agora 
 nome esvaziar, que é quando o projeto já está aberto. Suíte e2e passou inteira com 4 workers, duas
 vezes seguidas.
 
+Fase 4 (feita): detalhe da peça (modo Forças, peça selecionada). Diagramas N, V, M e δ alinhados
+com máx e mín, cursor e clique para fixar a seção; "Consulta numa seção" (s digitado, clicado ou
+escolhido entre as seções notáveis: pontas e extremos de M, V e N) com N, V, M, T, flecha, σ, τ, von
+Mises, ponto governante, fadiga (peça girante: σa, σm, τ) e as contas do Montador daquela seção.
+Servidor: `POST /assemblies/frame/bar-section` (`estrutura.secao_da_peca`). Barra reta: núcleo de
+vigas na linha toda (com torque). Pórtico: a peça isolada (`_isolada`), engastada na ponta j, com o
+que as ligações fazem sobre ela num caso à parte (`__ligacoes`) somado à seleção numa combinação
+(`__selecao`); pelo equilíbrio, N, V e M são os do pórtico, e tensões e fadiga saem do núcleo do
+original sem fórmula copiada. A flecha vem do pórtico. Valores no eixo da peça (de i para j); a
+posição devolvida é a estação do núcleo mais perto (≈1 mm). Limites: com 2ª ordem, a peça isolada é
+de 1ª ordem (N, V e M podem diferir um pouco do pórtico); só A e I (sem forma) o núcleo recusa as
+tensões (falta Q e t) e a mensagem pede a forma. Na envoltória, a peça selecionada mostra o maior e
+o menor de N, V, M e δ ao longo dela. Testes: `test_estrutura.py` (pórtico com coluna nos dois
+sentidos, C1, C2 e combinação; barra reta desenhada ao contrário; recusa e dica) e e2e. Suíte e2e
+com 4 workers: 4 rodadas; 3 inteiras e 1 com "Failed to fetch" ao salvar versão na biblioteca do
+Montador (montador.spec.ts:57). É erro de rede entre a tela e a API (via proxy do Vite), não de
+conta; causa não achada, fica em aberto para investigar.
+
 Especificação "Engineering Dependency Graph", Revisão 04 (10/12/2026, PDF do usuário): avaliada
 contra o código. Bate: Montador (blocos, incógnita, sensibilidade, catálogo), Seção (contorno e
 malha, fy/FS), variáveis com desatualizado/quebrado, seção da peça com documento e versão, números da

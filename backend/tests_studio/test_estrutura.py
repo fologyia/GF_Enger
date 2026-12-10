@@ -309,3 +309,87 @@ def test_viga_gravada_como_estrutura_tem_memorial_de_estrutura():
     for doc in (antiga, nova):
         arquivos = memorial._memoriais(doc)  # type: ignore[arg-type]
         assert arquivos and arquivos[0][1][:2] == b"PK"
+
+
+# ----------------------------------------------------------------------------- seção de uma peça
+
+
+def _portal(inverter_coluna: bool = False) -> p.Portico:
+    """Pórtico engastado de 3 m × 2 m (coluna direita desenhada de cima para baixo, se pedido),
+    q na viga (C1), vento no topo (C2), uma força no meio de uma coluna e uma combinação."""
+    nos = [p.No(id="N1", x=0, y=0), p.No(id="N2", x=0, y=2000), p.No(id="N3", x=3000, y=2000), p.No(id="N4", x=3000, y=0)]
+    direita = ("N3", "N4") if inverter_coluna else ("N4", "N3")
+    return p.Portico(
+        nos=nos,
+        pecas=[
+            p.Peca(id="P1", no_i="N1", no_j="N2", forma=RET),
+            p.Peca(id="P2", no_i="N2", no_j="N3", forma=RET),
+            p.Peca(id="P3", no_i=direita[0], no_j=direita[1], forma=RET),
+        ],
+        apoios=[p.Apoio(id="A1", no="N1", tipo="engaste"), p.Apoio(id="A2", no="N4", tipo="pino")],
+        cargas=[
+            p.Distribuida(id="q", peca="P2", a=0, wi=-4.0, caso="C1"),
+            p.Forca(id="F", no="N2", fx=2000.0, caso="C2"),
+            p.Forca(id="Fc", peca="P1", s=800.0, fx=1500.0, caso="C2"),
+        ],
+        casos=["C1", "C2"],
+        combinacoes=[b.CombinacaoDaViga(nome="ELU", fatores={"C1": 1.4, "C2": 0.84})],
+    )
+
+
+@pytest.mark.parametrize("inverter", [False, True])
+@pytest.mark.parametrize("selecao", ["C1", "C2", "ELU"])
+def test_secao_da_peca_no_portico_bate_com_os_diagramas(inverter: bool, selecao: str) -> None:
+    """A peça isolada (ligações como cargas, engaste na ponta j) dá os mesmos N, V e M do pórtico."""
+    portico = _portal(inverter)
+    res = es.resolver(portico)
+    alvo = next(c for c in [*res.casos, *res.combinacoes] if c.caso == selecao)
+    for peca in ("P1", "P2", "P3"):
+        rp = next(r for r in alvo.pecas if r.peca == peca)
+        xs = [q.s for q in rp.pontos]
+        for s in (130.0, 0.37 * rp.comprimento, 0.81 * rp.comprimento):
+            sec = es.secao_da_peca(p.PedidoDeSecaoDaPeca(portico=portico, selecao=selecao, peca=peca, s_mm=s))
+            assert sec.x_m == pytest.approx(s / 1000, abs=0.005)  # a estação do núcleo mais perto
+            s = sec.x_m * 1000
+            assert sec.N_kN == pytest.approx(_interp(xs, [q.N for q in rp.pontos], s) / 1e3, abs=2e-3), (peca, s)
+            assert sec.V_kN == pytest.approx(_interp(xs, [q.V for q in rp.pontos], s) / 1e3, abs=2e-3), (peca, s)
+            # Entre estações do pórtico a interpolação linear corta a parábola do M (até q·h²/8).
+            assert sec.M_kNm == pytest.approx(_interp(xs, [q.M for q in rp.pontos], s) / 1e6, abs=0.015), (peca, s)
+            assert sec.flecha_mm == pytest.approx(_interp(xs, [q.flecha for q in rp.pontos], s))
+            assert sec.von_mises_MPa > 0
+
+
+def test_secao_da_peca_na_barra_reta_usa_a_linha_toda() -> None:
+    """Biapoiada de 6 m com 10 kN/m: M = 45 kN·m no meio; σ = M/W da seção 100×200."""
+    portico = p.Portico(
+        nos=[p.No(id="N1", x=0, y=0), p.No(id="N2", x=6000, y=0)],
+        pecas=[p.Peca(id="P1", no_i="N2", no_j="N1", forma=RET)],  # desenhada da direita para a esquerda
+        apoios=[p.Apoio(id="A", no="N1", tipo="pino"), p.Apoio(id="B", no="N2", tipo="rolete")],
+        cargas=[p.Distribuida(id="q", peca="P1", a=0, wi=-10.0)],
+    )
+    sec = es.secao_da_peca(p.PedidoDeSecaoDaPeca(portico=portico, peca="P1", s_mm=3000.0))
+    rp = es.resolver(portico).casos[0].pecas[0]
+    m_meio = _interp([q.s for q in rp.pontos], [q.M for q in rp.pontos], 3000.0) / 1e6
+    assert sec.M_kNm == pytest.approx(m_meio, abs=1e-3)
+    assert abs(sec.M_kNm) == pytest.approx(45.0, rel=1e-6)
+    assert abs(sec.sigma_MPa) == pytest.approx(45e6 / (100 * 200**2 / 6), rel=1e-3)
+    assert any("altura" in o.rotulo or "altura" in o.modelo for o in sec.montador)
+
+
+def test_secao_da_peca_recusa_peca_ou_caso_que_nao_existe() -> None:
+    with pytest.raises(ValueError, match="não existe"):
+        es.secao_da_peca(p.PedidoDeSecaoDaPeca(portico=_portal(), peca="P9", s_mm=0))
+    with pytest.raises(ValueError, match="não existe"):
+        es.secao_da_peca(p.PedidoDeSecaoDaPeca(portico=_portal(), selecao="C7", peca="P1", s_mm=0))
+
+
+def test_secao_da_peca_sem_forma_diz_o_que_falta() -> None:
+    """Só A e I: o núcleo não tem Q e t para o cisalhamento; a mensagem pede a forma da seção."""
+    portico = p.Portico(
+        nos=[p.No(id="N1", x=0, y=0), p.No(id="N2", x=6000, y=0)],
+        pecas=[p.Peca(id="P1", no_i="N1", no_j="N2", secao=p.SecaoDaPeca(area_mm2=5000, inercia_mm4=5e7))],
+        apoios=[p.Apoio(id="A", no="N1", tipo="pino"), p.Apoio(id="B", no="N2", tipo="rolete")],
+        cargas=[p.Distribuida(id="q", peca="P1", a=0, wi=-10.0)],
+    )
+    with pytest.raises(ValueError, match="Pela forma"):
+        es.secao_da_peca(p.PedidoDeSecaoDaPeca(portico=portico, peca="P1", s_mm=1000.0))

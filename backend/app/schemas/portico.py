@@ -307,6 +307,17 @@ class PedidoDeDetalhe(BaseModel):
     selecao: str | None = None
 
 
+class PedidoDeSecaoDaPeca(BaseModel):
+    """Uma seção de uma peça: s ao longo dela (mm, de i para j), num caso ou numa combinação."""
+
+    portico: Portico
+    selecao: str = "C1"
+    peca: str
+    s_mm: float = 0.0
+    #: Eixo girando: a flexão vira tensão alternada (fadiga); peça parada: tudo é média.
+    eixo_girante: bool = False
+
+
 class PedidoDeVerificacao(BaseModel):
     portico: Portico
     caso: str = "C1"

@@ -235,6 +235,23 @@ def _rel(theta: float, alfa: float) -> float:
     return min(d, 180.0 - d)
 
 
+def _eixo(pos: dict[str, tuple[float, float]], usados: list[str]) -> tuple[float, float, float, float, float] | None:
+    """A linha da barra reta: origem, direção (x crescente; na vertical, para cima) e comprimento."""
+
+    def dist(a: str, c: str) -> float:
+        return math.hypot(pos[a][0] - pos[c][0], pos[a][1] - pos[c][1])
+
+    b_ = max(usados, key=lambda n: dist(usados[0], n))
+    a_ = max(usados, key=lambda n: dist(b_, n))
+    L = dist(a_, b_)
+    if L < fr.TOL_MM:
+        return None
+    ux, uy = (pos[b_][0] - pos[a_][0]) / L, (pos[b_][1] - pos[a_][1]) / L
+    if ux < -1e-9 or (abs(ux) <= 1e-9 and uy < 0):
+        ux, uy, a_ = -ux, -uy, b_
+    return pos[a_][0], pos[a_][1], ux, uy, L
+
+
 def para_viga(portico: p.Portico, selecao: str | None = None) -> tuple[v.ModeloDaViga | None, str]:
     """A estrutura como a barra do original, se todas as peças estão numa linha reta.
 
@@ -252,15 +269,10 @@ def para_viga(portico: p.Portico, selecao: str | None = None) -> tuple[v.ModeloD
     def dist(a: str, c: str) -> float:
         return math.hypot(pos[a][0] - pos[c][0], pos[a][1] - pos[c][1])
 
-    b_ = max(usados, key=lambda n: dist(usados[0], n))
-    a_ = max(usados, key=lambda n: dist(b_, n))
-    L = dist(a_, b_)
-    if L < fr.TOL_MM:
+    eixo = _eixo(pos, usados)
+    if eixo is None:
         return None, "A barra tem comprimento zero."
-    ux, uy = (pos[b_][0] - pos[a_][0]) / L, (pos[b_][1] - pos[a_][1]) / L
-    if ux < -1e-9 or (abs(ux) <= 1e-9 and uy < 0):
-        ux, uy, a_ = -ux, -uy, b_
-    ox, oy = pos[a_]
+    ox, oy, ux, uy, L = eixo
     tol = max(1e-6 * L, 1e-6)
 
     def proj(no: str) -> tuple[float, float]:
@@ -452,6 +464,106 @@ def detalhe(portico: p.Portico, selecao: str | None = None) -> v.ResultadoDaViga
     if modelo is None:
         return v.ResultadoDaViga(erro=motivo)
     return vigas.resolver(modelo)
+
+
+# ----------------------------------------------------------------------------- seção de uma peça
+
+LIGACOES = "__ligacoes"
+SELECAO = "__selecao"
+
+
+def _isolada(preparado: p.Portico, peca: p.Peca, resultado: p.ResultadoDaPeca, selecao: str) -> p.Portico:
+    """A peça sozinha, engastada na ponta j, com o que as ligações fazem sobre ela (caso à parte)
+    e as cargas próprias dela. Pelo equilíbrio, N, V e M ao longo dela são os mesmos do pórtico."""
+    nos = [n.model_copy(update={"ligacao": "rigida", "capacidade": None}) for n in preparado.nos if n.id in (peca.no_i, peca.no_j)]
+    L = resultado.comprimento
+    cargas: list[p.Carga] = [c for c in preparado.cargas if getattr(c, "peca", None) == peca.id]
+    for k, lg in enumerate(resultado.forcas_nas_ligacoes):
+        if lg.no == peca.no_j and abs(lg.s - L) <= fr.TOL_MM:
+            continue  # o engaste faz este papel
+        cargas.append(p.Forca(id=f"lig{k}", peca=peca.id, s=lg.s, fx=lg.fx, fy=lg.fy, direcao="global", caso=LIGACOES))
+        if abs(lg.mz) > 0:
+            cargas.append(p.Momento(id=f"ligM{k}", peca=peca.id, s=lg.s, mz=lg.mz, caso=LIGACOES))
+    casos = list(preparado.casos or ["C1"])
+    combinacao = next((c for c in _combinacoes(preparado) if c.nome == selecao), None)
+    fatores = dict(combinacao.fatores) if combinacao else {selecao: 1.0}
+    return preparado.model_copy(update={
+        "nos": nos, "apoios": [p.Apoio(id="engaste", no=peca.no_j, tipo="engaste")],
+        "pecas": [peca.model_copy(update={"articulada_i": False, "articulada_j": False})],
+        "cargas": cargas, "casos": [*casos, LIGACOES],
+        "combinacoes": [b.CombinacaoDaViga(nome=SELECAO, fatores={**fatores, LIGACOES: 1.0})],
+        "peso_proprio": False, "segunda_ordem": False,
+    })
+
+
+def secao_da_peca(pedido: p.PedidoDeSecaoDaPeca) -> v.SecaoNaViga:
+    """A consulta numa seção de qualquer peça: esforços, tensões, fadiga e as contas do Montador.
+
+    Barra reta: pelo núcleo de vigas na linha toda (com o torque). Pórtico: a peça isolada com o
+    que as ligações fazem sobre ela, pelo mesmo núcleo; a flecha vem do pórtico. Valores no eixo
+    da peça (de i para j), como os diagramas do desenho.
+    """
+    portico = pedido.portico
+    preparado, pendencias = preparar(portico)
+    grave = next((x for x in pendencias if x.grave), None)
+    if grave is not None:
+        raise ValueError(grave.mensagem)
+    peca = next((x for x in preparado.pecas if x.id == pedido.peca), None)
+    if peca is None:
+        raise ValueError(f"A peça {pedido.peca} não existe.")
+    resultado = resolver(portico)
+    if resultado.estado not in ("isostatico", "hiperestatico"):
+        raise ValueError(next((x.mensagem for x in resultado.pendencias if x.grave), "A estrutura não tem solução."))
+    alvo = next((c for c in [*resultado.casos, *resultado.combinacoes] if c.caso == pedido.selecao), None)
+    if alvo is None:
+        raise ValueError(f"O caso {pedido.selecao} não existe.")
+    rp = next(r for r in alvo.pecas if r.peca == peca.id)
+    s = min(max(pedido.s_mm, 0.0), rp.comprimento)
+    pos = {n.id: (n.x, n.y) for n in preparado.nos}
+    (xi, yi), (xj, yj) = pos[peca.no_i], pos[peca.no_j]
+    c_, s_ = (xj - xi) / rp.comprimento, (yj - yi) / rp.comprimento
+    px, py = xi + c_ * s, yi + s_ * s
+
+    if resultado.reta:
+        selecao = pedido.selecao if pedido.selecao in (preparado.casos or ["C1"]) or any(
+            c.nome == pedido.selecao for c in preparado.combinacoes) else None
+        modelo, motivo = para_viga(preparado, selecao)
+        linha = preparado
+    else:
+        linha = _isolada(preparado, peca, rp, pedido.selecao)
+        modelo, motivo = para_viga(linha, SELECAO)
+    if modelo is None:
+        raise ValueError(motivo)
+    usados = sorted({q.no_i for q in linha.pecas} | {q.no_j for q in linha.pecas})
+    eixo = _eixo({n.id: (n.x, n.y) for n in linha.nos}, usados)
+    if eixo is None:
+        raise ValueError("A barra tem comprimento zero.")
+    ox, oy, ux, uy, _ = eixo
+    x = (px - ox) * ux + (py - oy) * uy
+    sentido = 1.0 if c_ * ux + s_ * uy >= 0 else -1.0
+    try:
+        saida = vigas.secao_em(v.PedidoDeSecaoNaViga(modelo=modelo, x_m=x / 1000.0, eixo_girante=pedido.eixo_girante))
+    except vigas.ErroDoModelo as erro:
+        dica = "" if peca.forma is not None else " Dê a forma da seção da peça (Pela forma) para as tensões."
+        raise ValueError(erro.mensagem + dica) from None
+    # O núcleo responde na estação dele mais perto de x: a posição devolvida é a que ele usou.
+    xr = saida.x_m * 1000.0
+    s = min(max((ox + ux * xr - xi) * c_ + (oy + uy * xr - yi) * s_, 0.0), rp.comprimento)
+    pontos = rp.pontos
+    flecha = float(_interpolar([q.s for q in pontos], [q.flecha for q in pontos], s))
+    return saida.model_copy(update={
+        "x_m": s / 1000.0, "M_kNm": sentido * saida.M_kNm, "T_kNm": sentido * saida.T_kNm, "flecha_mm": flecha,
+    })
+
+
+def _interpolar(xs: list[float], ys: list[float], x: float) -> float:
+    if not xs:
+        return 0.0
+    for k in range(1, len(xs)):
+        if x <= xs[k]:
+            t = (x - xs[k - 1]) / (xs[k] - xs[k - 1]) if xs[k] > xs[k - 1] else 1.0
+            return ys[k - 1] + t * (ys[k] - ys[k - 1])
+    return ys[-1]
 
 
 # ----------------------------------------------------------------------------- resolver

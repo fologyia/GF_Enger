@@ -396,6 +396,10 @@ type ModeloDaViga = components["schemas"]["ModeloDaViga"]
 export const resolverViga = (modelo: ModeloDaViga, signal?: AbortSignal) =>
   dados(api.POST("/api/v1/beams/solve", { body: modelo, signal }), "Não foi possível resolver a barra.")
 
+/** Uma seção de qualquer peça da estrutura: esforços, tensões, fadiga e as contas do Montador. */
+export const consultaNaPeca = (pedido: components["schemas"]["PedidoDeSecaoDaPeca"], signal?: AbortSignal) =>
+  dados(api.POST("/api/v1/assemblies/frame/bar-section", { body: pedido, signal }), "Não foi possível consultar a seção da peça.")
+
 export const secaoNaViga = (pedido: components["schemas"]["PedidoDeSecaoNaViga"], signal?: AbortSignal) =>
   dados(api.POST("/api/v1/beams/section", { body: pedido, signal }), "Não foi possível consultar a seção.")
 

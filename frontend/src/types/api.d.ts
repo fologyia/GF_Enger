@@ -1034,6 +1034,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assemblies/frame/bar-section": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Consulta Na Peca
+         * @description A consulta numa seção de qualquer peça: esforços, tensões, fadiga e as contas do Montador.
+         */
+        post: operations["consulta_na_peca_api_v1_assemblies_frame_bar_section_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assemblies/frame/verify": {
         parameters: {
             query?: never;
@@ -3399,6 +3419,30 @@ export interface components {
             esboco: {
                 [key: string]: unknown;
             };
+        };
+        /**
+         * PedidoDeSecaoDaPeca
+         * @description Uma seção de uma peça: s ao longo dela (mm, de i para j), num caso ou numa combinação.
+         */
+        PedidoDeSecaoDaPeca: {
+            portico: components["schemas"]["Portico"];
+            /**
+             * Selecao
+             * @default C1
+             */
+            selecao: string;
+            /** Peca */
+            peca: string;
+            /**
+             * S Mm
+             * @default 0
+             */
+            s_mm: number;
+            /**
+             * Eixo Girante
+             * @default false
+             */
+            eixo_girante: boolean;
         };
         /** PedidoDeSecaoNaViga */
         PedidoDeSecaoNaViga: {
@@ -6649,6 +6693,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Portico"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    consulta_na_peca_api_v1_assemblies_frame_bar_section_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeSecaoDaPeca"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecaoNaViga"];
                 };
             };
             /** @description Validation Error */

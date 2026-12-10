@@ -71,6 +71,17 @@ def estrutura_da_viga(modelo: v.ModeloDaViga) -> pt.Portico:
     return estrutura.de_viga(modelo)
 
 
+@router.post("/frame/bar-section", response_model=v.SecaoNaViga)
+def consulta_na_peca(pedido: pt.PedidoDeSecaoDaPeca) -> v.SecaoNaViga:
+    """A consulta numa seção de qualquer peça: esforços, tensões, fadiga e as contas do Montador."""
+    from fastapi import HTTPException
+
+    try:
+        return estrutura.secao_da_peca(pedido)
+    except ValueError as erro:
+        raise HTTPException(422, str(erro)) from erro
+
+
 @router.post("/frame/verify", response_model=list[pt.VerificacaoNoMontador])
 def verificar_no_montador(pedido: pt.PedidoDeVerificacao) -> list[pt.VerificacaoNoMontador]:
     """As contas do Montador que servem para uma peça (barra, eixo, coluna) ou ligação (pino, chapa)."""

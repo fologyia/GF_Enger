@@ -178,8 +178,8 @@ test("duas peças ligadas por pino: reações, momento e salvar/reabrir", async 
 
   await page.getByTestId("maximos-P1").click()
   await expect(page.getByTestId("conferencia-corpo-livre")).toContainText("conferidos")
-  const maximoDeM = await page.getByTestId("grafico-M").getByText(/^máx/).innerText()
-  expect(Math.abs(numero(maximoDeM))).toBeCloseTo(5, 2)
+  // O M desta peça é só negativo: o cabeçalho do gráfico mostra o mínimo.
+  await expect(page.getByTestId("grafico-M-extremos")).toHaveText(/^mín -5$/)
   // O pino não passa momento: a força da ligação B sobre a peça AB não tem M.
   const linhaDoPino = page.getByRole("table", { name: "Forças das ligações sobre a peça" }).locator("tr", { hasText: /^N2/ })
   expect(Math.abs(numero(await linhaDoPino.locator("td").nth(4).innerText()))).toBeCloseTo(0, 3)

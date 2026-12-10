@@ -128,7 +128,7 @@ test("diagramas nas barras: valor nos extremos, leitura sob o mouse, escala e en
   const portico = {
     formato: "gbenger-studio/conjunto/v2",
     nos: [{ id: "N1", x: 0, y: 0 }, { id: "N2", x: 6000, y: 0 }],
-    pecas: [{ id: "P1", no_i: "N1", no_j: "N2", secao: { nome: "Teste", area_mm2: 5000, inercia_mm4: 5e7 } }],
+    pecas: [{ id: "P1", no_i: "N1", no_j: "N2", forma: { tipo: "retangular", medidas: [100, 300] } }],
     apoios: [{ id: "A1", no: "N1", tipo: "pino" }, { id: "A2", no: "N2", tipo: "rolete" }],
     cargas: [
       { id: "q1", tipo: "distribuida", peca: "P1", a: 0, b: null, wi: -10, wf: null, caso: "C1" },
@@ -158,8 +158,25 @@ test("diagramas nas barras: valor nos extremos, leitura sob o mouse, escala e en
   await expect(page.getByTestId("leitura-da-peca")).toContainText("M = 9")
   await expect(page.getByTestId("leitura-da-peca")).toContainText(/s = (2,9|3)[\d,]* m/)
 
+  // Detalhe da barra: diagramas alinhados com máx/mín e a consulta numa seção (núcleo do original).
+  await page.getByTestId("peca-P1").locator("line").first().click({ force: true })
+  await expect(page.getByTestId("grafico-M-extremos")).toContainText("máx 94,5")
+  await page.getByTestId("secoes-notaveis-da-peca").selectOption({ label: "Maior M (94,5 kN·m)" })
+  await expect(page.getByTestId("s-da-consulta")).toHaveValue("3")
+  await expect(page.getByTestId("consulta-peca-M")).toContainText("94,5")
+  await expect(page.getByTestId("consulta-peca-σ")).toContainText("63")  // M/W = 94,5e6 / (100·300²/6)
+  await page.getByTestId("peca-girante").check()
+  await expect(page.getByTestId("fadiga-da-peca")).toContainText("σa")
+  await expect(page.getByTestId("consulta-ao-montador").getByRole("button").first()).toBeVisible()
+  // Digitar s também consulta.
+  await page.getByTestId("s-da-consulta").fill("1,5")
+  await page.getByTestId("s-da-consulta").press("Enter")
+  await expect(page.getByTestId("consulta-peca-M")).toContainText("70,8")
+
   // Envoltória: a curva do maior e a do menor, com o aviso de que não são simultâneas.
   await page.getByTestId("caso-mostrado").selectOption("__envoltoria")
+  await expect(page.getByTestId("envoltoria-M")).toBeVisible()
+  await page.getByText("← Resumo da envoltória").click()
   await expect(page.getByTestId("diagrama-P1-max")).toBeVisible()
   await expect(page.getByTestId("diagrama-P1-min")).toBeAttached()
   await expect(page.getByTestId("nota-da-envoltoria")).toContainText("não acontecem juntos")
