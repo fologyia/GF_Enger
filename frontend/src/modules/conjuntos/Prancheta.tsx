@@ -176,9 +176,11 @@ export function Prancheta(props: Props) {
       parcial = { fx: ((c.fx ?? 0) / f) * mod * 1000 * sinal, fy: ((c.fy ?? 0) / f) * mod * 1000 * sinal }
     } else if (c.tipo === "momento") {
       parcial = { mz: Math.sign(c.mz || 1) * Math.sign(numero || 1) * mod * 1e6 }
-    } else {
+    } else if (c.tipo === "distribuida") {
       const sinal = Math.sign(c.wi || -1) * Math.sign(numero || 1)
       parcial = { wi: sinal * mod, wf: c.wf == null ? null : sinal * mod }
+    } else {
+      parcial = { t: Math.sign(c.t || 1) * Math.sign(numero || 1) * mod * 1e6 }
     }
     aoMudar(trocar<Carga>(portico, "cargas", c.id, parcial))
   }
@@ -232,7 +234,7 @@ export function Prancheta(props: Props) {
       if (pendente.tipo === "forca") {
         const [ux, uy] = direcaoDaForca(pendente, { x: m.x, y: m.y, shift: e.shiftKey })
         const limpo = (n: number) => (Math.abs(n) < 1e-9 ? 0 : n)
-        const [q, id] = adicionarCarga(portico, { tipo: "forca", ...pendente.onde, fx: limpo(ux * 10000), fy: limpo(uy * 10000), caso: casoAtivo })
+        const [q, id] = adicionarCarga(portico, { tipo: "forca", ...pendente.onde, fx: limpo(ux * 10000), fy: limpo(uy * 10000), direcao: "global", caso: casoAtivo })
         aoMudar(q); selecionar(id)
         abrirValor(id, pendente.x, pendente.y, "Força", "kN", 10)
       } else if (pendente.tipo === "momento") {
@@ -440,6 +442,7 @@ export function Prancheta(props: Props) {
             if (!peca) return null
             return <g key={c.id} opacity={outroCaso ? 0.25 : 1}><Distribuida carga={c} portico={portico} peca={peca} tela={tela} sel={sel} aoPegar={pegar} /></g>
           }
+          if (c.tipo === "torque") return null // torque: só na barra reta (eixo), no detalhe da barra
           const p = pontoDaCarga(portico, c)
           if (!p) return null
           const t = tela(p.x, p.y)

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 
-from app.modules.conjuntos.portico import resolver
+from app.modules.estrutura import preparar, resolver
 from app.schemas import portico as p
 
 
@@ -34,6 +34,7 @@ def _modelo(
 
 def opcoes(pedido: p.PedidoDeVerificacao) -> list[p.VerificacaoNoMontador]:
     resultado = resolver(pedido.portico)
+    pedido = pedido.model_copy(update={"portico": preparar(pedido.portico)[0]})
     caso = next((c for c in resultado.casos if c.caso == pedido.caso), None)
     if caso is None:
         raise ValueError("Resolva o conjunto antes de verificar: " + resultado.estado + ".")

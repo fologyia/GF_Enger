@@ -1,6 +1,10 @@
 """Conjunto desenhado (v2): peças como barras num pórtico plano, ligações, apoios e cargas.
 
 Unidades de base: N, mm, rad (iguais às do Montador). O frontend mostra kN e kN·m.
+
+É também o modelo da barra reta (Vigas e eixos): a peça pode ter a forma da seção e o material na
+linguagem do original, há axial, axial distribuída, torque, excentricidade, apoio deslizante, peso
+próprio e combinações. Só plano (2D): o torque vale numa barra reta (eixo).
 """
 
 from __future__ import annotations
@@ -9,10 +13,12 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from app.schemas.barras import CombinacaoDaViga, MaterialDaViga, SecaoDaViga
+
 FORMATO_V2: Literal["gbenger-studio/conjunto/v2"] = "gbenger-studio/conjunto/v2"
 
 TipoDeLigacao = Literal["rigida", "pino", "parafuso", "solda"]
-TipoDeApoio = Literal["engaste", "pino", "rolete", "mola"]
+TipoDeApoio = Literal["engaste", "pino", "rolete", "mola", "deslizante"]
 
 
 class Resistencia(BaseModel):
@@ -34,7 +40,7 @@ class No(BaseModel):
 
 class SecaoDaPeca(BaseModel):
     nome: str = ""
-    origem: Literal["catalogo", "secao", "manual", ""] = ""
+    origem: Literal["catalogo", "secao", "manual", "forma", ""] = ""
     area_mm2: float = Field(gt=0)
     inercia_mm4: float = Field(gt=0)
     modulo_resistente_mm3: float | None = Field(default=None, gt=0)
@@ -54,13 +60,19 @@ class Peca(BaseModel):
     #: peças que passam pelo nó continuam inteiras ali.
     articulada_i: bool = False
     articulada_j: bool = False
+    #: A seção pela forma (retangular, tubo, perfil do catálogo…) e o material, como em Vigas e eixos:
+    #: com a forma, A, I e W saem dela (e o E e a densidade, do material) e valem mais que ``secao``.
+    forma: SecaoDaViga | None = None
+    material: MaterialDaViga | None = None
 
 
 class Apoio(BaseModel):
     id: str
     no: str
     tipo: TipoDeApoio = "pino"
-    # Rolete: ângulo (graus) da superfície em que rola; 0 = chão horizontal (trava só y).
+    # Rolete: ângulo (graus) da superfície em que rola; 0 = chão horizontal (trava só y); 90 = parede
+    # (trava só x, a "trava axial" de uma viga). Deslizante: a direção do trilho; trava o giro e a
+    # translação perpendicular ao trilho (90 = engaste deslizante de viga, que desce livre).
     angulo_graus: float = 0.0
     kx_N_mm: float = Field(default=0.0, ge=0)
     ky_N_mm: float = Field(default=0.0, ge=0)
@@ -78,6 +90,11 @@ class Forca(BaseModel):
     s: float = 0.0
     fx: float = 0.0
     fy: float = 0.0
+    #: local (só numa peça): fx ao longo da peça (de i para j) e fy perpendicular (+ à esquerda).
+    direcao: Literal["global", "local"] = "global"
+    #: Distância da linha de ação ao eixo da peça (mm, + à esquerda de i→j): a parte axial da força
+    #: soma o momento −e·N no mesmo ponto.
+    excentricidade_mm: float | None = None
     caso: str = "C1"
 
 
@@ -93,7 +110,7 @@ class Momento(BaseModel):
 
 class Distribuida(BaseModel):
     """Carga linear de a até b (mm ao longo da peça). local = perpendicular à peça (+ à esquerda do sentido i→j);
-    global = vertical (+ para cima), por mm de peça."""
+    global = vertical (+ para cima), por mm de peça; axial = ao longo da peça (+ de i para j)."""
 
     id: str
     tipo: Literal["distribuida"] = "distribuida"
@@ -102,11 +119,23 @@ class Distribuida(BaseModel):
     b: float | None = None
     wi: float = 0.0  # N/mm
     wf: float | None = None
-    direcao: Literal["local", "global"] = "global"
+    direcao: Literal["local", "global", "axial"] = "global"
     caso: str = "C1"
 
 
-Carga = Forca | Momento | Distribuida
+class Torque(BaseModel):
+    """Torque em torno do eixo da peça (N·mm, + no sentido de i para j, mão direita). Sai do plano:
+    só vale quando a estrutura é uma barra reta (eixo), que o núcleo de vigas resolve."""
+
+    id: str
+    tipo: Literal["torque"] = "torque"
+    peca: str
+    s: float = 0.0
+    t: float = 0.0
+    caso: str = "C1"
+
+
+Carga = Forca | Momento | Distribuida | Torque
 
 
 class Portico(BaseModel):
@@ -116,6 +145,14 @@ class Portico(BaseModel):
     apoios: list[Apoio] = []
     cargas: list[Carga] = []
     casos: list[str] = ["C1"]
+    #: Cada combinação pesa os casos (o que não aparece entra com zero); a envoltória sai delas.
+    combinacoes: list[CombinacaoDaViga] = []
+    #: Peso de cada peça (A · densidade · g), para baixo, no primeiro caso.
+    peso_proprio: bool = False
+    #: Efeito P–Δ na barra reta (núcleo de vigas).
+    segunda_ordem: bool = False
+    #: Flecha admissível L/n.
+    limite_flecha: float = Field(default=350.0, gt=0)
 
 
 # --- resultado -----------------------------------------------------------------
@@ -186,6 +223,31 @@ class ResultadoDoCaso(BaseModel):
     usos: list[UsoDaCapacidade] = []
 
 
+class EnvoltoriaDaPeca(BaseModel):
+    """O maior e o menor de cada esforço em cada ponto da peça, entre as combinações."""
+
+    peca: str
+    s: list[float]
+    N_max: list[float]
+    N_min: list[float]
+    V_max: list[float]
+    V_min: list[float]
+    M_max: list[float]
+    M_min: list[float]
+    flecha_max: list[float]
+    flecha_min: list[float]
+
+
+class GovernanteDaEstrutura(BaseModel):
+    """Que combinação dá o maior |esforço| e onde."""
+
+    grandeza: Literal["N", "V", "M", "flecha"]
+    combinacao: str
+    peca: str
+    s: float
+    valor: float
+
+
 class Pendencia(BaseModel):
     """Um item do guia 'o que falta', apontando para o objeto."""
 
@@ -201,6 +263,15 @@ class ResultadoDoPortico(BaseModel):
     pendencias: list[Pendencia] = []
     modo_livre: dict[str, list[float]] | None = None
     avisos: list[str] = []
+    #: As combinações resolvidas (soma dos casos com os fatores) e, com duas ou mais, a envoltória.
+    #: Com mais de um caso e sem combinação, "Todas as cargas" (fator 1 em todos) entra sozinha.
+    combinacoes: list[ResultadoDoCaso] = []
+    envoltoria: list[EnvoltoriaDaPeca] = []
+    governantes: list[GovernanteDaEstrutura] = []
+    #: A estrutura é uma barra reta: o detalhe da barra usa o núcleo de vigas do original (torque,
+    #: tensões, fadiga, flambagem, segunda ordem). Se não for, o motivo.
+    reta: bool = False
+    por_que_nao_reta: str = ""
 
 
 # --- levar ao Montador ---------------------------------------------------------
@@ -213,6 +284,12 @@ class PedidoDeMemorial(BaseModel):
     versao: int | None = None
     portico: Portico | None = None
     conjunto: dict[str, Any] | None = None  # gbenger-studio/conjunto/v1, conferido no memorial
+
+
+class PedidoDeDetalhe(BaseModel):
+    portico: Portico
+    #: Um caso, uma combinação ou None (todas as cargas, com a envoltória das combinações).
+    selecao: str | None = None
 
 
 class PedidoDeVerificacao(BaseModel):

@@ -121,6 +121,8 @@ frontend/src/lib/variaveis.ts conta das variáveis do projeto (grandeza, unidade
 frontend/src/modules/variaveis/  editor da tabela, campo com "=nome" e o aviso "mudou → Atualizar"
 backend/app/modules/variaveis.py "Usada em" e pendências (compara o valor gravado, não refaz conta)
 backend/app/modules/vigas.py  barra reta: desenho → linguagem de texto do original → beam_analysis; texto → desenho
+backend/app/modules/estrutura.py  Estruturas: um modelo (Portico), dois motores (pórtico plano; barra reta → núcleo de vigas)
+backend/app/schemas/barras.py  seção pela forma, material e combinação (comuns a vigas e estruturas)
 frontend/src/modules/vigas/   prancheta da barra, diagramas na mesma escala, inspetor e a tela (CentroDaViga)
 ```
 
@@ -604,6 +606,25 @@ mudar o banco), com o mesmo núcleo (`beam_script`, `beam_analysis`, `beam_chart
   kN·m, erros por item, volta dos 9 exemplos), `frontend/tests/unit/viga.test.ts` e
   `frontend/tests/e2e/vigas.spec.ts` (clique, valor, arrasto 45/35, erro e desfazer, comprimento,
   consulta, distribuída em dois cliques, texto, Word, recarregar).
+
+### 9.9. Estruturas: Vigas e eixos e Conjuntos juntos (10/12/2026)
+
+Pedido: uma ferramenta só, como um Ftool, sempre 2D (regra de projeto, nada em 3D). Plano em 5 fases,
+um commit por fase: (1) modelo e motor únicos no servidor; (2) uma ferramenta "Estruturas" no trilho
+no lugar de Conjuntos e Vigas e eixos; (3) N, V, M e deformada desenhados nas barras; (4) detalhe da
+barra (diagramas alinhados, consulta, tensões, fadiga, Montador); (5) Word, modelos prontos, texto, e2e.
+
+Fase 1 (feita): o `Portico` (conjunto v2) ganhou forma da seção e material por peça (a linguagem do
+original: A, I, W, E e densidade saem do interpretador), força ao longo da peça (`direcao="local"`)
+com excentricidade, distribuída axial, torque, apoio deslizante (e rolete a 90° = trava axial), peso
+próprio, combinações com envoltória e governantes, segunda ordem e L/n. `app/modules/estrutura.py`
+prepara (forma → seção, peso → carga), resolve pelo pórtico plano, combina os casos e, se todas as
+peças estão numa linha reta, converte para `ModeloDaViga` (`para_viga`) para o detalhe pelo núcleo de
+vigas (`/assemblies/frame/detail`). `de_viga` (e `/assemblies/frame/from-beam`) leva a viga antiga
+para a estrutura. Os dois motores concordam (`tests_studio/test_estrutura.py`: inclinadas, peças ao
+contrário, rótula, mola, deslizante, axial excêntrica, os 9 exemplos de viga). O M de cada peça é no
+eixo dela (peça desenhada de j para i: M com o sinal trocado; V e N iguais). Torque só vale na barra
+reta: num pórtico vira pendência no torque.
 
 ## 10. Análise integrada de conjuntos mecânicos (Adendo A)
 

@@ -204,6 +204,17 @@ function InspetorDaCarga({ portico, carga, aoMudar, apagar }: { portico: Portico
       </Secao>
     )
   }
+  if (carga.tipo === "torque") {
+    return (
+      <Secao titulo={`Torque ${carga.id} — ${onde}`}>
+        <Numero rotulo="T (no eixo da peça)" valor={(carga.t ?? 0) / 1e6} unidade="kN·m" aoMudar={(v) => mudar({ t: (v ?? 0) * 1e6 })}
+          chave={chaveDoCampo(carga.id, "t")} nomeNoVinculo={`Torque ${carga.id}`} />
+        {posicao}
+        {caso}
+        {apagar}
+      </Secao>
+    )
+  }
   const f = Math.hypot(carga.fx ?? 0, carga.fy ?? 0)
   const ang = (Math.atan2(carga.fy ?? 0, carga.fx ?? 0) * 180) / Math.PI
   const polar = (mod: number, graus: number) => {

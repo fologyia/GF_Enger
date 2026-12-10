@@ -2415,7 +2415,7 @@
           "conjuntos"
         ],
         "summary": "Resolver Portico",
-        "description": "Conjunto desenhado (v2): pórtico plano com reações, corpo livre e N, V, M e flecha por peça.",
+        "description": "A estrutura desenhada (pórtico plano): reações, corpo livre e N, V, M e flecha por peça, por caso,\npor combinação e a envoltória. Diz também se é uma barra reta (o detalhe pelo núcleo de vigas).",
         "operationId": "resolver_portico_api_v1_assemblies_frame_solve_post",
         "requestBody": {
           "content": {
@@ -2434,6 +2434,90 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ResultadoDoPortico"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assemblies/frame/detail": {
+      "post": {
+        "tags": [
+          "conjuntos"
+        ],
+        "summary": "Detalhe Da Barra",
+        "description": "A barra reta pelo núcleo de vigas do original: diagramas alinhados, tensões, torque, fadiga,\nflambagem e segunda ordem, de um caso, de uma combinação ou de todas as cargas.",
+        "operationId": "detalhe_da_barra_api_v1_assemblies_frame_detail_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeDetalhe"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoDaViga"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assemblies/frame/from-beam": {
+      "post": {
+        "tags": [
+          "conjuntos"
+        ],
+        "summary": "Estrutura Da Viga",
+        "description": "A barra de Vigas e eixos como estrutura (peças cortadas nas rótulas, apoios nos nós).",
+        "operationId": "estrutura_da_viga_api_v1_assemblies_frame_from_beam_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModeloDaViga"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Portico"
                 }
               }
             }
@@ -3232,7 +3316,8 @@
               "engaste",
               "pino",
               "rolete",
-              "mola"
+              "mola",
+              "deslizante"
             ],
             "title": "Tipo",
             "default": "pino"
@@ -4668,7 +4753,8 @@
             "type": "string",
             "enum": [
               "local",
-              "global"
+              "global",
+              "axial"
             ],
             "title": "Direcao",
             "default": "global"
@@ -4685,7 +4771,7 @@
           "peca"
         ],
         "title": "Distribuida",
-        "description": "Carga linear de a até b (mm ao longo da peça). local = perpendicular à peça (+ à esquerda do sentido i→j);\nglobal = vertical (+ para cima), por mm de peça."
+        "description": "Carga linear de a até b (mm ao longo da peça). local = perpendicular à peça (+ à esquerda do sentido i→j);\nglobal = vertical (+ para cima), por mm de peça; axial = ao longo da peça (+ de i para j)."
       },
       "Documento": {
         "properties": {
@@ -4978,6 +5064,92 @@
           "texto"
         ],
         "title": "EntradaDeVarredura"
+      },
+      "EnvoltoriaDaPeca": {
+        "properties": {
+          "peca": {
+            "type": "string",
+            "title": "Peca"
+          },
+          "s": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "S"
+          },
+          "N_max": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "N Max"
+          },
+          "N_min": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "N Min"
+          },
+          "V_max": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "V Max"
+          },
+          "V_min": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "V Min"
+          },
+          "M_max": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "M Max"
+          },
+          "M_min": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "M Min"
+          },
+          "flecha_max": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Flecha Max"
+          },
+          "flecha_min": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Flecha Min"
+          }
+        },
+        "type": "object",
+        "required": [
+          "peca",
+          "s",
+          "N_max",
+          "N_min",
+          "V_max",
+          "V_min",
+          "M_max",
+          "M_min",
+          "flecha_max",
+          "flecha_min"
+        ],
+        "title": "EnvoltoriaDaPeca",
+        "description": "O maior e o menor de cada esforço em cada ponto da peça, entre as combinações."
       },
       "EnvoltoriaDaViga": {
         "properties": {
@@ -5513,6 +5685,26 @@
             "title": "Fy",
             "default": 0.0
           },
+          "direcao": {
+            "type": "string",
+            "enum": [
+              "global",
+              "local"
+            ],
+            "title": "Direcao",
+            "default": "global"
+          },
+          "excentricidade_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excentricidade Mm"
+          },
           "caso": {
             "type": "string",
             "title": "Caso",
@@ -5833,6 +6025,46 @@
           "x_m"
         ],
         "title": "GovernanteDaEnvoltoria"
+      },
+      "GovernanteDaEstrutura": {
+        "properties": {
+          "grandeza": {
+            "type": "string",
+            "enum": [
+              "N",
+              "V",
+              "M",
+              "flecha"
+            ],
+            "title": "Grandeza"
+          },
+          "combinacao": {
+            "type": "string",
+            "title": "Combinacao"
+          },
+          "peca": {
+            "type": "string",
+            "title": "Peca"
+          },
+          "s": {
+            "type": "number",
+            "title": "S"
+          },
+          "valor": {
+            "type": "number",
+            "title": "Valor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "grandeza",
+          "combinacao",
+          "peca",
+          "s",
+          "valor"
+        ],
+        "title": "GovernanteDaEstrutura",
+        "description": "Que combinação dá o maior |esforço| e onde."
       },
       "GraficoDeExploracao": {
         "properties": {
@@ -7424,6 +7656,26 @@
             "type": "boolean",
             "title": "Articulada J",
             "default": false
+          },
+          "forma": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SecaoDaViga"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "material": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaterialDaViga"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -7604,6 +7856,29 @@
           "no"
         ],
         "title": "PedidoDeConjunto"
+      },
+      "PedidoDeDetalhe": {
+        "properties": {
+          "portico": {
+            "$ref": "#/components/schemas/Portico"
+          },
+          "selecao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selecao"
+          }
+        },
+        "type": "object",
+        "required": [
+          "portico"
+        ],
+        "title": "PedidoDeDetalhe"
       },
       "PedidoDeExploracao": {
         "properties": {
@@ -8479,6 +8754,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/Distribuida"
+                },
+                {
+                  "$ref": "#/components/schemas/Torque"
                 }
               ]
             },
@@ -8495,6 +8773,30 @@
             "default": [
               "C1"
             ]
+          },
+          "combinacoes": {
+            "items": {
+              "$ref": "#/components/schemas/CombinacaoDaViga"
+            },
+            "type": "array",
+            "title": "Combinacoes",
+            "default": []
+          },
+          "peso_proprio": {
+            "type": "boolean",
+            "title": "Peso Proprio",
+            "default": false
+          },
+          "segunda_ordem": {
+            "type": "boolean",
+            "title": "Segunda Ordem",
+            "default": false
+          },
+          "limite_flecha": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Limite Flecha",
+            "default": 350.0
           }
         },
         "type": "object",
@@ -9841,6 +10143,40 @@
             "type": "array",
             "title": "Avisos",
             "default": []
+          },
+          "combinacoes": {
+            "items": {
+              "$ref": "#/components/schemas/ResultadoDoCaso"
+            },
+            "type": "array",
+            "title": "Combinacoes",
+            "default": []
+          },
+          "envoltoria": {
+            "items": {
+              "$ref": "#/components/schemas/EnvoltoriaDaPeca"
+            },
+            "type": "array",
+            "title": "Envoltoria",
+            "default": []
+          },
+          "governantes": {
+            "items": {
+              "$ref": "#/components/schemas/GovernanteDaEstrutura"
+            },
+            "type": "array",
+            "title": "Governantes",
+            "default": []
+          },
+          "reta": {
+            "type": "boolean",
+            "title": "Reta",
+            "default": false
+          },
+          "por_que_nao_reta": {
+            "type": "string",
+            "title": "Por Que Nao Reta",
+            "default": ""
           }
         },
         "type": "object",
@@ -10193,6 +10529,7 @@
               "catalogo",
               "secao",
               "manual",
+              "forma",
               ""
             ],
             "title": "Origem",
@@ -10587,6 +10924,46 @@
           "momento_maximo"
         ],
         "title": "TipoDeSolicitacao"
+      },
+      "Torque": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "tipo": {
+            "type": "string",
+            "const": "torque",
+            "title": "Tipo",
+            "default": "torque"
+          },
+          "peca": {
+            "type": "string",
+            "title": "Peca"
+          },
+          "s": {
+            "type": "number",
+            "title": "S",
+            "default": 0.0
+          },
+          "t": {
+            "type": "number",
+            "title": "T",
+            "default": 0.0
+          },
+          "caso": {
+            "type": "string",
+            "title": "Caso",
+            "default": "C1"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "peca"
+        ],
+        "title": "Torque",
+        "description": "Torque em torno do eixo da peça (N·mm, + no sentido de i para j, mão direita). Sai do plano:\nsó vale quando a estrutura é uma barra reta (eixo), que o núcleo de vigas resolve."
       },
       "Trajetoria": {
         "properties": {

@@ -11,7 +11,8 @@ export type Apoio = components["schemas"]["Apoio"]
 export type Forca = components["schemas"]["Forca"]
 export type Momento = components["schemas"]["Momento"]
 export type Distribuida = components["schemas"]["Distribuida"]
-export type Carga = Forca | Momento | Distribuida
+export type Torque = components["schemas"]["Torque"]
+export type Carga = Forca | Momento | Distribuida | Torque
 export type SecaoDaPeca = components["schemas"]["SecaoDaPeca"]
 export type ResultadoDoPortico = components["schemas"]["ResultadoDoPortico"]
 export type ResultadoDaPeca = components["schemas"]["ResultadoDaPeca"]
@@ -20,10 +21,13 @@ export type ResultadoDoCaso = components["schemas"]["ResultadoDoCaso"]
 export const FORMATO_V2 = "gbenger-studio/conjunto/v2"
 export const GRADE_MM = 50
 
-export const porticoVazio = (): Portico => ({ formato: FORMATO_V2, nos: [], pecas: [], apoios: [], cargas: [], casos: ["C1"] })
+/** O que a estrutura traz por omissão além do desenho (combinações, peso próprio, 2ª ordem, L/n). */
+export const OPCOES_PADRAO = { combinacoes: [], peso_proprio: false, segunda_ordem: false, limite_flecha: 350 } as const
+
+export const porticoVazio = (): Portico => ({ formato: FORMATO_V2, nos: [], pecas: [], apoios: [], cargas: [], casos: ["C1"], ...OPCOES_PADRAO, combinacoes: [] })
 
 export const NOME_DO_APOIO: Record<Apoio["tipo"], string> = {
-  engaste: "Engaste", pino: "Pino (articulado)", rolete: "Rolete", mola: "Mola",
+  engaste: "Engaste", pino: "Pino (articulado)", rolete: "Rolete", mola: "Mola", deslizante: "Engaste deslizante",
 }
 export const NOME_DA_LIGACAO: Record<No["ligacao"] & string, string> = {
   rigida: "Rígida", pino: "Pino", parafuso: "Parafuso (rígida)", solda: "Solda (rígida)",
@@ -227,7 +231,7 @@ const ACO_E = 200000
 
 function montarModelo(nos: [string, number, number][], pecas: [string, string, string, Partial<Peca>?][], apoios: [string, Apoio["tipo"]][], cargas: Carga[]): Portico {
   return {
-    formato: FORMATO_V2, casos: ["C1"],
+    formato: FORMATO_V2, casos: ["C1"], ...OPCOES_PADRAO, combinacoes: [],
     nos: nos.map(([id, x, y]) => ({ id, x, y, ligacao: "rigida" })),
     pecas: pecas.map(([id, i, j, extra], k) => ({ id, nome: `Peça ${k + 1}`, no_i: i, no_j: j, secao: null, modulo_elasticidade_MPa: ACO_E, articulada_i: false, articulada_j: false, ...extra })),
     apoios: apoios.map(([no, tipo], k) => ({ id: `A${k + 1}`, no, tipo, angulo_graus: 0, kx_N_mm: 0, ky_N_mm: tipo === "mola" ? 1000 : 0, kr_Nmm_rad: 0 })),
@@ -238,7 +242,7 @@ function montarModelo(nos: [string, number, number][], pecas: [string, string, s
 export const MODELOS_PRONTOS: { id: string; nome: string; dica: string; gerar: () => Portico }[] = [
   { id: "biapoiada", nome: "Viga biapoiada", dica: "2 m, pino e rolete, 10 kN no meio.",
     gerar: () => montarModelo([["N1", 0, 0], ["N2", 2000, 0]], [["P1", "N1", "N2"]], [["N1", "pino"], ["N2", "rolete"]],
-      [{ id: "F1", tipo: "forca", peca: "P1", no: null, s: 1000, fx: 0, fy: -10000, caso: "C1" }]) },
+      [{ id: "F1", tipo: "forca", peca: "P1", no: null, s: 1000, fx: 0, fy: -10000, direcao: "global", caso: "C1" }]) },
   { id: "balanco", nome: "Balanço", dica: "1,5 m engastado, 5 kN/m na peça toda.",
     gerar: () => montarModelo([["N1", 0, 0], ["N2", 1500, 0]], [["P1", "N1", "N2"]], [["N1", "engaste"]],
       [{ id: "q1", tipo: "distribuida", peca: "P1", a: 0, b: null, wi: -5, wf: null, direcao: "global", caso: "C1" }]) },
@@ -247,14 +251,14 @@ export const MODELOS_PRONTOS: { id: string; nome: string; dica: string; gerar: (
       [["N1", 0, 0], ["N2", 1500, 0], ["N3", 0, -1000], ["N4", 1000, 0]],
       [["P1", "N1", "N2", { nome: "Braço" }], ["P2", "N3", "N4", { nome: "Escora", articulada_i: true, articulada_j: true }]],
       [["N1", "pino"], ["N3", "pino"]],
-      [{ id: "F1", tipo: "forca", no: "N2", peca: null, s: 0, fx: 0, fy: -10000, caso: "C1" }]) },
+      [{ id: "F1", tipo: "forca", no: "N2", peca: null, s: 0, fx: 0, fy: -10000, direcao: "global", caso: "C1" }]) },
   { id: "portico", nome: "Pórtico simples", dica: "Duas colunas de 2 m engastadas e viga de 3 m; 4 kN/m na viga e 2 kN de vento.",
     gerar: () => montarModelo(
       [["N1", 0, 0], ["N2", 0, 2000], ["N3", 3000, 2000], ["N4", 3000, 0]],
       [["P1", "N1", "N2", { nome: "Coluna esquerda" }], ["P2", "N2", "N3", { nome: "Viga" }], ["P3", "N4", "N3", { nome: "Coluna direita" }]],
       [["N1", "engaste"], ["N4", "engaste"]],
       [{ id: "q1", tipo: "distribuida", peca: "P2", a: 0, b: null, wi: -4, wf: null, direcao: "global", caso: "C1" },
-        { id: "F1", tipo: "forca", no: "N2", peca: null, s: 0, fx: 2000, fy: 0, caso: "C1" }]) },
+        { id: "F1", tipo: "forca", no: "N2", peca: null, s: 0, fx: 2000, fy: 0, direcao: "global", caso: "C1" }]) },
 ]
 
 // ------------------------------------------------------------------ números na tela

@@ -226,7 +226,7 @@ function CorpoLivre({ portico, peca, resultado, caso }: { portico: Portico; peca
         ? seta(k.s ?? 0, k.fx ?? 0, k.fy ?? 0, "#e5484d", `${kN(Math.hypot(k.fx ?? 0, k.fy ?? 0))} kN`, k.id)
         : k.tipo === "momento"
           ? <text key={k.id} x={sx(k.s ?? 0)} y={y - 12} fontSize={10} fill="#e5484d" textAnchor="middle">↺ {kNm(k.mz ?? 0)} kN·m</text>
-          : <rect key={k.id} x={sx(k.a ?? 0)} y={y - 10} width={Math.max(1, sx(k.b ?? l) - sx(k.a ?? 0))} height={6} fill="#e5484d" opacity={0.35} />)}
+          : k.tipo === "torque" ? null : <rect key={k.id} x={sx(k.a ?? 0)} y={y - 10} width={Math.max(1, sx(k.b ?? l) - sx(k.a ?? 0))} height={6} fill="#e5484d" opacity={0.35} />)}
     </svg>
   )
 }

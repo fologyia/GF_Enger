@@ -983,9 +983,51 @@ export interface paths {
         put?: never;
         /**
          * Resolver Portico
-         * @description Conjunto desenhado (v2): pórtico plano com reações, corpo livre e N, V, M e flecha por peça.
+         * @description A estrutura desenhada (pórtico plano): reações, corpo livre e N, V, M e flecha por peça, por caso,
+         *     por combinação e a envoltória. Diz também se é uma barra reta (o detalhe pelo núcleo de vigas).
          */
         post: operations["resolver_portico_api_v1_assemblies_frame_solve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assemblies/frame/detail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Detalhe Da Barra
+         * @description A barra reta pelo núcleo de vigas do original: diagramas alinhados, tensões, torque, fadiga,
+         *     flambagem e segunda ordem, de um caso, de uma combinação ou de todas as cargas.
+         */
+        post: operations["detalhe_da_barra_api_v1_assemblies_frame_detail_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assemblies/frame/from-beam": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Estrutura Da Viga
+         * @description A barra de Vigas e eixos como estrutura (peças cortadas nas rótulas, apoios nos nós).
+         */
+        post: operations["estrutura_da_viga_api_v1_assemblies_frame_from_beam_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1326,7 +1368,7 @@ export interface components {
              * @default pino
              * @enum {string}
              */
-            tipo: "engaste" | "pino" | "rolete" | "mola";
+            tipo: "engaste" | "pino" | "rolete" | "mola" | "deslizante";
             /**
              * Angulo Graus
              * @default 0
@@ -1834,7 +1876,7 @@ export interface components {
         /**
          * Distribuida
          * @description Carga linear de a até b (mm ao longo da peça). local = perpendicular à peça (+ à esquerda do sentido i→j);
-         *     global = vertical (+ para cima), por mm de peça.
+         *     global = vertical (+ para cima), por mm de peça; axial = ao longo da peça (+ de i para j).
          */
         Distribuida: {
             /** Id */
@@ -1866,7 +1908,7 @@ export interface components {
              * @default global
              * @enum {string}
              */
-            direcao: "local" | "global";
+            direcao: "local" | "global" | "axial";
             /**
              * Caso
              * @default C1
@@ -2006,6 +2048,32 @@ export interface components {
             nome: string;
             /** Texto */
             texto: string;
+        };
+        /**
+         * EnvoltoriaDaPeca
+         * @description O maior e o menor de cada esforço em cada ponto da peça, entre as combinações.
+         */
+        EnvoltoriaDaPeca: {
+            /** Peca */
+            peca: string;
+            /** S */
+            s: number[];
+            /** N Max */
+            N_max: number[];
+            /** N Min */
+            N_min: number[];
+            /** V Max */
+            V_max: number[];
+            /** V Min */
+            V_min: number[];
+            /** M Max */
+            M_max: number[];
+            /** M Min */
+            M_min: number[];
+            /** Flecha Max */
+            flecha_max: number[];
+            /** Flecha Min */
+            flecha_min: number[];
         };
         /** EnvoltoriaDaViga */
         EnvoltoriaDaViga: {
@@ -2250,6 +2318,14 @@ export interface components {
              */
             fy: number;
             /**
+             * Direcao
+             * @default global
+             * @enum {string}
+             */
+            direcao: "global" | "local";
+            /** Excentricidade Mm */
+            excentricidade_mm?: number | null;
+            /**
              * Caso
              * @default C1
              */
@@ -2380,6 +2456,25 @@ export interface components {
             unidade: string;
             /** X M */
             x_m: number;
+        };
+        /**
+         * GovernanteDaEstrutura
+         * @description Que combinação dá o maior |esforço| e onde.
+         */
+        GovernanteDaEstrutura: {
+            /**
+             * Grandeza
+             * @enum {string}
+             */
+            grandeza: "N" | "V" | "M" | "flecha";
+            /** Combinacao */
+            combinacao: string;
+            /** Peca */
+            peca: string;
+            /** S */
+            s: number;
+            /** Valor */
+            valor: number;
         };
         /** GraficoDeExploracao */
         GraficoDeExploracao: {
@@ -3036,6 +3131,8 @@ export interface components {
              * @default false
              */
             articulada_j: boolean;
+            forma?: components["schemas"]["SecaoDaViga"] | null;
+            material?: components["schemas"]["MaterialDaViga"] | null;
         };
         /** PedidoDeAnalise */
         PedidoDeAnalise: {
@@ -3111,6 +3208,12 @@ export interface components {
             };
             /** No */
             no: string;
+        };
+        /** PedidoDeDetalhe */
+        PedidoDeDetalhe: {
+            portico: components["schemas"]["Portico"];
+            /** Selecao */
+            selecao?: string | null;
         };
         /** PedidoDeExploracao */
         PedidoDeExploracao: {
@@ -3508,7 +3611,7 @@ export interface components {
              * Cargas
              * @default []
              */
-            cargas: (components["schemas"]["Forca"] | components["schemas"]["Momento"] | components["schemas"]["Distribuida"])[];
+            cargas: (components["schemas"]["Forca"] | components["schemas"]["Momento"] | components["schemas"]["Distribuida"] | components["schemas"]["Torque"])[];
             /**
              * Casos
              * @default [
@@ -3516,6 +3619,26 @@ export interface components {
              *     ]
              */
             casos: string[];
+            /**
+             * Combinacoes
+             * @default []
+             */
+            combinacoes: components["schemas"]["CombinacaoDaViga"][];
+            /**
+             * Peso Proprio
+             * @default false
+             */
+            peso_proprio: boolean;
+            /**
+             * Segunda Ordem
+             * @default false
+             */
+            segunda_ordem: boolean;
+            /**
+             * Limite Flecha
+             * @default 350
+             */
+            limite_flecha: number;
         };
         /** PrintColado */
         PrintColado: {
@@ -4071,6 +4194,31 @@ export interface components {
              * @default []
              */
             avisos: string[];
+            /**
+             * Combinacoes
+             * @default []
+             */
+            combinacoes: components["schemas"]["ResultadoDoCaso"][];
+            /**
+             * Envoltoria
+             * @default []
+             */
+            envoltoria: components["schemas"]["EnvoltoriaDaPeca"][];
+            /**
+             * Governantes
+             * @default []
+             */
+            governantes: components["schemas"]["GovernanteDaEstrutura"][];
+            /**
+             * Reta
+             * @default false
+             */
+            reta: boolean;
+            /**
+             * Por Que Nao Reta
+             * @default
+             */
+            por_que_nao_reta: string;
         };
         /** ResumoDeDocumento */
         ResumoDeDocumento: {
@@ -4212,7 +4360,7 @@ export interface components {
              * @default
              * @enum {string}
              */
-            origem: "catalogo" | "secao" | "manual" | "";
+            origem: "catalogo" | "secao" | "manual" | "forma" | "";
             /** Area Mm2 */
             area_mm2: number;
             /** Inercia Mm4 */
@@ -4366,6 +4514,38 @@ export interface components {
          * @enum {string}
          */
         TipoDeSolicitacao: "forca_na_interface" | "momento_na_interface" | "momento_maximo";
+        /**
+         * Torque
+         * @description Torque em torno do eixo da peça (N·mm, + no sentido de i para j, mão direita). Sai do plano:
+         *     só vale quando a estrutura é uma barra reta (eixo), que o núcleo de vigas resolve.
+         */
+        Torque: {
+            /** Id */
+            id: string;
+            /**
+             * Tipo
+             * @default torque
+             * @constant
+             */
+            tipo: "torque";
+            /** Peca */
+            peca: string;
+            /**
+             * S
+             * @default 0
+             */
+            s: number;
+            /**
+             * T
+             * @default 0
+             */
+            t: number;
+            /**
+             * Caso
+             * @default C1
+             */
+            caso: string;
+        };
         /**
          * Trajetoria
          * @description A incógnita comum e como ela anda (carga máxima, dimensão comum...).
@@ -6388,6 +6568,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultadoDoPortico"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    detalhe_da_barra_api_v1_assemblies_frame_detail_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeDetalhe"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoDaViga"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    estrutura_da_viga_api_v1_assemblies_frame_from_beam_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModeloDaViga"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Portico"];
                 };
             };
             /** @description Validation Error */

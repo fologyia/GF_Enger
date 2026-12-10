@@ -10,13 +10,15 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Response
 from sqlalchemy.orm import Session
 
-from app.modules.conjuntos import equilibrio, portico, validacao, verificacao
+from app.modules import estrutura
+from app.modules.conjuntos import equilibrio, validacao, verificacao
 from app.modules.conjuntos import memorial as memorial_do_conjunto
 from app.modules.conjuntos import unidades as un
 from app.repositories import banco
 from app.repositories import conjuntos as biblioteca
 from app.schemas import conjuntos as c
 from app.schemas import portico as pt
+from app.schemas import vigas as v
 
 router = APIRouter(prefix="/assemblies", tags=["conjuntos"])
 Banco = Annotated[Session, Depends(banco.sessao)]
@@ -51,8 +53,22 @@ def resolver(pedido: c.PedidoDeSolucao, sessao: Banco) -> c.ResultadoDoConjunto:
 
 @router.post("/frame/solve", response_model=pt.ResultadoDoPortico)
 def resolver_portico(pedido: pt.Portico) -> pt.ResultadoDoPortico:
-    """Conjunto desenhado (v2): pórtico plano com reações, corpo livre e N, V, M e flecha por peça."""
-    return portico.resolver(pedido)
+    """A estrutura desenhada (pórtico plano): reações, corpo livre e N, V, M e flecha por peça, por caso,
+    por combinação e a envoltória. Diz também se é uma barra reta (o detalhe pelo núcleo de vigas)."""
+    return estrutura.resolver(pedido)
+
+
+@router.post("/frame/detail", response_model=v.ResultadoDaViga)
+def detalhe_da_barra(pedido: pt.PedidoDeDetalhe) -> v.ResultadoDaViga:
+    """A barra reta pelo núcleo de vigas do original: diagramas alinhados, tensões, torque, fadiga,
+    flambagem e segunda ordem, de um caso, de uma combinação ou de todas as cargas."""
+    return estrutura.detalhe(pedido.portico, pedido.selecao)
+
+
+@router.post("/frame/from-beam", response_model=pt.Portico)
+def estrutura_da_viga(modelo: v.ModeloDaViga) -> pt.Portico:
+    """A barra de Vigas e eixos como estrutura (peças cortadas nas rótulas, apoios nos nós)."""
+    return estrutura.de_viga(modelo)
 
 
 @router.post("/frame/verify", response_model=list[pt.VerificacaoNoMontador])

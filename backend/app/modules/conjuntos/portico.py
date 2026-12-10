@@ -101,6 +101,8 @@ class _Modelo:
     no_de_estrutura: dict[str, int] = field(default_factory=dict)
     # por peça: lista ordenada (s, nó de cálculo)
     estacoes: dict[str, list[tuple[float, int]]] = field(default_factory=dict)
+    # por peça: cosseno e seno do eixo (de i para j)
+    eixo: dict[str, tuple[float, float]] = field(default_factory=dict)
 
     def novo_no(self) -> int:
         self.n_nos += 1
@@ -127,11 +129,13 @@ def _pendencias(portico: p.Portico) -> list[p.Pendencia]:
         if a.tipo == "mola" and not (a.kx_N_mm or a.ky_N_mm or a.kr_Nmm_rad):
             falta.append(p.Pendencia(mensagem=f"A mola {a.id} precisa de rigidez.", alvo=a.id))
     for c in portico.cargas:
-        if isinstance(c, p.Distribuida) or c.peca:
+        if isinstance(c, p.Distribuida | p.Torque) or c.peca:
             if c.peca not in pecas:
                 falta.append(p.Pendencia(mensagem=f"Carga {c.id} fora de uma peça.", alvo=c.id))
         elif c.no not in ids:
             falta.append(p.Pendencia(mensagem=f"Carga {c.id} fora de um nó.", alvo=c.id))
+        elif isinstance(c, p.Forca) and c.direcao == "local":
+            falta.append(p.Pendencia(mensagem=f"A força {c.id} ao longo da peça precisa estar numa peça.", alvo=c.id))
     if not portico.apoios:
         falta.append(p.Pendencia(mensagem="Ponha pelo menos um apoio: sem apoio o conjunto voa."))
     if not portico.cargas:
@@ -209,6 +213,7 @@ def _montar(portico: p.Portico) -> tuple[_Modelo, dict[str, float], dict[str, bo
             no = marcas[sv]
             ordenadas.append((sv, m.novo_no() if no is None else no))
         m.estacoes[pc.id] = ordenadas
+        m.eixo[pc.id] = (c, s)
         secao = pc.secao or SECAO_PADRAO
         padrao[pc.id] = pc.secao is None
         e = pc.modulo_elasticidade_MPa
@@ -265,6 +270,21 @@ def _no_na_peca(m: _Modelo, peca: str, s: float) -> int:
     return min(m.estacoes[peca], key=lambda e: abs(e[0] - s))[1]
 
 
+def _componentes(carga: p.Forca | p.Momento, m: _Modelo) -> tuple[float, float, float]:
+    """A força ou o momento em componentes globais (fx, fy, mz), com a excentricidade da axial."""
+    if isinstance(carga, p.Momento):
+        return 0.0, 0.0, carga.mz
+    c, s = m.eixo.get(carga.peca or "", (1.0, 0.0))
+    if carga.direcao == "local" and carga.peca:
+        fx, fy = carga.fx * c - carga.fy * s, carga.fx * s + carga.fy * c
+    else:
+        fx, fy = carga.fx, carga.fy
+    mz = 0.0
+    if carga.excentricidade_mm and carga.peca:
+        mz = -carga.excentricidade_mm * (fx * c + fy * s)
+    return fx, fy, mz
+
+
 def _carregar(
     portico: p.Portico, m: _Modelo, caso: str, comprimentos: dict[str, float]
 ) -> np.ndarray:
@@ -295,11 +315,16 @@ def _carregar(
                 if carga.direcao == "local":
                     seg.pyi += wa
                     seg.pyj += wb
+                elif carga.direcao == "axial":
+                    seg.pxi += wa
+                    seg.pxj += wb
                 else:  # vertical global por mm de peça: axial = w·sen, transversal = w·cos
                     seg.pxi += wa * seg.sn
                     seg.pxj += wb * seg.sn
                     seg.pyi += wa * seg.c
                     seg.pyj += wb * seg.c
+            continue
+        if isinstance(carga, p.Torque):  # sai do plano: fica com o núcleo de vigas (barra reta)
             continue
         if carga.peca:
             no = _no_na_peca(m, carga.peca, carga.s)
@@ -307,11 +332,11 @@ def _carregar(
         else:
             no = m.no_de_estrutura[carga.no]  # type: ignore[index]
             peca = None
-        if isinstance(carga, p.Forca):
-            f[2 * no] += carga.fx
-            f[2 * no + 1] += carga.fy
-        else:
-            f[n_desl + _rotacao_da_peca_no_no(m, no, peca)] += carga.mz
+        fx, fy, mz = _componentes(carga, m)
+        f[2 * no] += fx
+        f[2 * no + 1] += fy
+        if mz:
+            f[n_desl + _rotacao_da_peca_no_no(m, no, peca)] += mz
     for seg in m.segmentos:
         fe = seg.transformacao().T @ seg.engastamento_local()
         for g, v in zip(_graus_globais(seg, n_desl), fe, strict=True):
@@ -364,9 +389,12 @@ def _restricoes(portico: p.Portico, m: _Modelo, k: sparse.lil_matrix) -> list[tu
             if a.tipo == "engaste":
                 for r in rot:
                     linha(a.id, {n_desl + r: 1.0}, "r")
-        elif a.tipo == "rolete":
+        elif a.tipo in ("rolete", "deslizante"):
             th = math.radians(a.angulo_graus)
             linha(a.id, {2 * no: -math.sin(th), 2 * no + 1: math.cos(th)}, "n")
+            if a.tipo == "deslizante":
+                for r in rot:
+                    linha(a.id, {n_desl + r: 1.0}, "r")
         else:
             k[2 * no, 2 * no] += a.kx_N_mm
             k[2 * no + 1, 2 * no + 1] += a.ky_N_mm
@@ -591,15 +619,11 @@ def _pos_processar(
         # forças das ligações sobre a peça, nos nós de estrutura que tocam a peça
         cargas_no_no: dict[int, np.ndarray] = {}
         for carga in portico.cargas:
-            if carga.caso != caso or isinstance(carga, p.Distribuida) or carga.peca != pc.id:
+            if carga.caso != caso or isinstance(carga, p.Distribuida | p.Torque) or carga.peca != pc.id:
                 continue
             no = _no_na_peca(m, pc.id, carga.s)
             v = cargas_no_no.setdefault(no, np.zeros(3))
-            if isinstance(carga, p.Forca):
-                v[0] += carga.fx
-                v[1] += carga.fy
-            else:
-                v[2] += carga.mz
+            v += _componentes(carga, m)
         ligacoes: list[p.ForcaNaPeca] = []
         s_de = {no: sv for sv, no in m.estacoes[pc.id]}
         for no, total in fim_local.items():

@@ -26,7 +26,7 @@ from docx.shared import Cm
 from PIL import Image, ImageDraw
 
 from app.engines import nucleo
-from app.modules.conjuntos import equilibrio, portico
+from app.modules.conjuntos import equilibrio
 from app.schemas import conjuntos as c
 from app.schemas import portico as pt
 from core.beam_charts import _fonte  # a mesma escolha de fonte das figuras do núcleo (com acentos)
@@ -106,6 +106,10 @@ def gerar(nome: str, versao: int | None, dados_portico: pt.Portico | None, dados
 
 
 def _secao_portico(doc: Documento, p: pt.Portico, limitacoes: list[str]) -> None:
+    from app.modules import estrutura  # a seção pela forma, o peso próprio e as combinações
+
+    original = p
+    p, _ = estrutura.preparar(p)
     doc.add_heading("Conjunto desenhado (pórtico plano)", 1)
     doc.add_heading("Premissas e método", 2)
     for texto in (
@@ -146,7 +150,7 @@ def _secao_portico(doc: Documento, p: pt.Portico, limitacoes: list[str]) -> None
     doc.add_heading("Cargas", 2)
     _tabela(doc, ("Carga", "Caso", "Onde", "Valor"), [(k.id, k.caso, *_carga(k)) for k in p.cargas])
 
-    res = portico.resolver(p)
+    res = estrutura.resolver(original)
     doc.add_heading("Resultados", 2)
     doc.add_paragraph(f"Estado: {NOME_DO_ESTADO_V2.get(res.estado, res.estado)}"
                       + (f", grau {res.grau}." if res.estado == "hiperestatico" else "."))
@@ -172,15 +176,22 @@ def _secao_portico(doc: Documento, p: pt.Portico, limitacoes: list[str]) -> None
                       "plasticidade. A verificação de resistência de cada peça é feita no Montador.")
 
 
+DIRECAO = {"local": "perpendicular", "global": "vertical", "axial": "ao longo da peça"}
+
+
 def _carga(k: pt.Carga) -> tuple[str, str]:
     if isinstance(k, pt.Distribuida):
         fim = "fim" if k.b is None else f"{_n(k.b)} mm"
         wf = k.wi if k.wf is None else k.wf
         return (f"peça {k.peca}, de {_n(k.a)} mm a {fim}",
-                f"{_n(k.wi)} a {_n(wf)} kN/m ({'perpendicular' if k.direcao == 'local' else 'vertical'})")
-    onde = f"peça {k.peca}, s = {_n(k.s)} mm" if k.peca else f"nó {k.no}"
+                f"{_n(k.wi)} a {_n(wf)} kN/m ({DIRECAO.get(k.direcao, k.direcao)})")
+    onde = f"peça {k.peca}, s = {_n(k.s)} mm" if k.peca else f"nó {getattr(k, 'no', '')}"
     if isinstance(k, pt.Forca):
-        return onde, f"Fx = {_kn(k.fx)} kN, Fy = {_kn(k.fy)} kN"
+        eixos = ("ao longo", "perpendicular") if k.direcao == "local" else ("Fx", "Fy")
+        e = f", e = {_n(k.excentricidade_mm)} mm" if k.excentricidade_mm else ""
+        return onde, f"{eixos[0]} = {_kn(k.fx)} kN, {eixos[1]} = {_kn(k.fy)} kN{e}"
+    if isinstance(k, pt.Torque):
+        return onde, f"T = {_knm(k.t)} kN·m (torque no eixo da peça)"
     return onde, f"M = {_knm(k.mz)} kN·m (anti-horário +)"
 
 
@@ -246,7 +257,7 @@ def _figura_do_portico(p: pt.Portico, largura: int = 1400, altura: int = 700) ->
             comp = math.dist((a.x, a.y), (b.x, b.y)) or 1.0
             px, py = a.x + (b.x - a.x) * carga.s / comp, a.y + (b.y - a.y) * carga.s / comp
         else:
-            px, py = nos[carga.no or ""].x, nos[carga.no or ""].y
+            px, py = nos[getattr(carga, "no", None) or ""].x, nos[getattr(carga, "no", None) or ""].y
         x, y = tela(px, py)
         if isinstance(carga, pt.Forca):
             f = math.hypot(carga.fx, carga.fy) or 1.0
@@ -255,6 +266,8 @@ def _figura_do_portico(p: pt.Portico, largura: int = 1400, altura: int = 700) ->
             d.polygon([(x, y), (x - ux * 18 - uy * 8, y - uy * 18 + ux * 8), (x - ux * 18 + uy * 8, y - uy * 18 - ux * 8)],
                       fill=vermelho)
             d.text((x - ux * 70 + 6, y - uy * 70 - 24), f"{carga.id}: {_kn(f)} kN", fill=vermelho, font=letra)
+        elif isinstance(carga, pt.Torque):
+            d.text((x + 10, y - 34), f"{carga.id}: T = {_knm(carga.t)} kN·m", fill=vermelho, font=letra)
         else:
             d.arc([x - 26, y - 26, x + 26, y + 26], 200, 520, fill=vermelho, width=3)
             d.text((x + 28, y - 34), f"{carga.id}: {_knm(carga.mz)} kN·m", fill=vermelho, font=letra)

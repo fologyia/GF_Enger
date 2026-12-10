@@ -30,7 +30,7 @@ describe("conjunto desenhado (v2)", () => {
   it("apagar a peça leva as cargas, os nós soltos e os apoios deles", () => {
     let [p, peca] = adicionarPeca(porticoVazio(), { x: 0, y: 0 }, { x: 1000, y: 0 }, 5)
     ;[p] = adicionarApoio(p, "N1", "pino")
-    ;[p] = adicionarCarga(p, { tipo: "forca", peca: peca!, s: 300, fx: 0, fy: -1000, caso: "C1", no: null })
+    ;[p] = adicionarCarga(p, { tipo: "forca", peca: peca!, s: 300, fx: 0, fy: -1000, direcao: "global", caso: "C1", no: null })
     p = remover(p, peca!)
     expect(p.pecas).toHaveLength(0)
     expect(p.nos).toHaveLength(0)
