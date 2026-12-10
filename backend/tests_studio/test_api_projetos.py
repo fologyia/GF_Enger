@@ -42,6 +42,22 @@ def test_documento_grava_com_controle_de_versao(cliente: TestClient):
     assert [d["nome"] for d in lista] == ["Eixo"]
 
 
+def test_renomear_documento_nao_muda_a_versao(cliente: TestClient):
+    projeto = cliente.post("/api/v1/projects", json={"nome": "P"}).json()
+    doc = cliente.post(
+        f"/api/v1/projects/{projeto['id']}/documents",
+        json={"tipo": "formula", "nome": "Montagem", "conteudo": {"estado": {}}},
+    ).json()
+    renomeado = cliente.patch(f"/api/v1/documents/{doc['id']}", json={"nome": "  Eixo da bomba  "})
+    assert renomeado.status_code == 200
+    assert renomeado.json()["nome"] == "Eixo da bomba" and renomeado.json()["versao"] == 1
+    # O editor que leu a versão 1 continua gravando.
+    gravado = cliente.put(f"/api/v1/documents/{doc['id']}", json={"versao": 1, "conteudo": {"a": 1}})
+    assert gravado.status_code == 200 and gravado.json()["nome"] == "Eixo da bomba"
+    assert cliente.patch(f"/api/v1/documents/{doc['id']}", json={"nome": "   "}).status_code == 422
+    assert cliente.patch("/api/v1/documents/nada", json={"nome": "X"}).status_code == 404
+
+
 def test_revisao_registrada_guarda_a_foto(cliente: TestClient):
     projeto = cliente.post("/api/v1/projects", json={"nome": "P"}).json()
     doc = cliente.post(

@@ -64,6 +64,12 @@ class DocumentoGravado(BaseModel):
     revisao: str | None = None
 
 
+class DocumentoRenomeado(BaseModel):
+    """Só o nome: não é mudança técnica, então a versão do documento não muda."""
+
+    nome: str = Field(min_length=1, max_length=200)
+
+
 class Documento(ResumoDeDocumento):
     conteudo: dict[str, Any]
 

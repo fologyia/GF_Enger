@@ -55,6 +55,52 @@
         }
       }
     },
+    "/api/v1/system/log": {
+      "get": {
+        "tags": [
+          "sistema"
+        ],
+        "summary": "Ultimas Linhas Do Registro",
+        "description": "O fim do registro do servidor (para anexar a um relato de problema) e onde fica o arquivo.",
+        "operationId": "ultimas_linhas_do_registro_api_v1_system_log_get",
+        "parameters": [
+          {
+            "name": "linhas",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 200,
+              "title": "Linhas"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Ultimas Linhas Do Registro Api V1 System Log Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects": {
       "get": {
         "tags": [
@@ -445,6 +491,57 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/DocumentoGravado"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Documento"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "projetos"
+        ],
+        "summary": "Renomear Documento",
+        "description": "Troca o nome sem mexer na versão: o editor aberto continua gravando sem conflito.",
+        "operationId": "renomear_documento_api_v1_documents__documento_id__patch",
+        "parameters": [
+          {
+            "name": "documento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Documento Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentoRenomeado"
               }
             }
           }
@@ -4116,6 +4213,22 @@
           "nome"
         ],
         "title": "DocumentoNovo"
+      },
+      "DocumentoRenomeado": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Nome"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome"
+        ],
+        "title": "DocumentoRenomeado",
+        "description": "Só o nome: não é mudança técnica, então a versão do documento não muda."
       },
       "ElementoDeEixo": {
         "properties": {

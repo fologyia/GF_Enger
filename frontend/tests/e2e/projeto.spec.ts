@@ -1,5 +1,38 @@
 import { expect, test } from "@playwright/test"
 
+/** Botão direito na aba e no explorador renomeia o documento; a versão não muda e o nome fica gravado. */
+test("renomeia o documento pela aba e pelo explorador", async ({ page }) => {
+  await page.goto("/")
+  await page.getByTestId("nome-do-projeto").fill(`Renomear ${Date.now()}`)
+  await page.getByTestId("criar-projeto").click()
+  await page.getByTestId("nova-montagem").click()
+  const aba = page.getByRole("tablist", { name: "Documentos abertos" })
+  await expect(aba.getByRole("tab", { name: "Montagem" })).toBeVisible()
+
+  await aba.getByRole("tab", { name: "Montagem" }).click({ button: "right" })
+  await page.getByTestId("menu-de-contexto").getByRole("menuitem", { name: "Renomear" }).click()
+  await page.getByTestId("novo-nome").fill("Eixo da bomba")
+  await page.getByTestId("novo-nome").press("Enter")
+  await expect(aba.getByRole("tab", { name: "Eixo da bomba" })).toBeVisible()
+  const explorador = page.locator("[data-testid^='documento-']", { hasText: "Eixo da bomba" })
+  await expect(explorador).toBeVisible()
+
+  await explorador.click({ button: "right" })
+  await page.getByTestId("menu-de-contexto").getByRole("menuitem", { name: "Renomear" }).click()
+  await page.getByTestId("novo-nome").fill("Eixo intermediário")
+  await page.getByTestId("novo-nome").press("Enter")
+  await expect(aba.getByRole("tab", { name: "Eixo intermediário" })).toBeVisible()
+
+  // Esc desiste e o duplo clique também abre a edição.
+  await aba.getByRole("tab", { name: "Eixo intermediário" }).dblclick()
+  await page.getByTestId("novo-nome").fill("Não grava")
+  await page.getByTestId("novo-nome").press("Escape")
+  await expect(aba.getByRole("tab", { name: "Eixo intermediário" })).toBeVisible()
+
+  await page.reload()
+  await expect(page.locator("[data-testid^='documento-']", { hasText: "Eixo intermediário" })).toBeVisible()
+})
+
 /** E7/E8: o projeto vai para um arquivo e volta como projeto novo, com os documentos e as versões. */
 test("exporta o projeto num arquivo e importa como projeto novo", async ({ page }) => {
   await page.goto("/")

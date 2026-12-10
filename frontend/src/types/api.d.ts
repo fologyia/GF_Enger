@@ -41,6 +41,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/system/log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ultimas Linhas Do Registro
+         * @description O fim do registro do servidor (para anexar a um relato de problema) e onde fica o arquivo.
+         */
+        get: operations["ultimas_linhas_do_registro_api_v1_system_log_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects": {
         parameters: {
             query?: never;
@@ -151,7 +171,11 @@ export interface paths {
         delete: operations["apagar_documento_api_v1_documents__documento_id__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Renomear Documento
+         * @description Troca o nome sem mexer na versão: o editor aberto continua gravando sem conflito.
+         */
+        patch: operations["renomear_documento_api_v1_documents__documento_id__patch"];
         trace?: never;
     };
     "/api/v1/documents/{documento_id}/revisions": {
@@ -1685,6 +1709,14 @@ export interface components {
             conteudo: {
                 [key: string]: unknown;
             };
+        };
+        /**
+         * DocumentoRenomeado
+         * @description Só o nome: não é mudança técnica, então a versão do documento não muda.
+         */
+        DocumentoRenomeado: {
+            /** Nome */
+            nome: string;
         };
         /** ElementoDeEixo */
         ElementoDeEixo: {
@@ -3815,6 +3847,39 @@ export interface operations {
             };
         };
     };
+    ultimas_linhas_do_registro_api_v1_system_log_get: {
+        parameters: {
+            query?: {
+                linhas?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     listar_projetos_api_v1_projects_get: {
         parameters: {
             query?: never;
@@ -4145,6 +4210,41 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    renomear_documento_api_v1_documents__documento_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documento_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentoRenomeado"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Documento"];
+                };
             };
             /** @description Validation Error */
             422: {

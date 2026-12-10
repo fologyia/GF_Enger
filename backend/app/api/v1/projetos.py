@@ -125,6 +125,19 @@ def gravar_documento(documento_id: str, dados: s.DocumentoGravado, banco: Banco)
     return documento
 
 
+@router.patch("/documents/{documento_id}", response_model=s.Documento)
+def renomear_documento(documento_id: str, dados: s.DocumentoRenomeado, banco: Banco) -> t.Documento:
+    """Troca o nome sem mexer na versão: o editor aberto continua gravando sem conflito."""
+    documento = _documento(banco, documento_id)
+    nome = dados.nome.strip()
+    if not nome:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "O nome não pode ficar vazio.")
+    documento.nome = nome
+    banco.commit()
+    banco.refresh(documento)
+    return documento
+
+
 @router.delete("/documents/{documento_id}", status_code=status.HTTP_204_NO_CONTENT)
 def apagar_documento(documento_id: str, banco: Banco) -> Response:
     banco.delete(_documento(banco, documento_id))

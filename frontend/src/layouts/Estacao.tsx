@@ -12,15 +12,17 @@ import {
   PanelBottom,
   PanelLeft,
   PanelRight,
+  Pencil,
   PenTool,
   Settings,
   Sigma,
   Square,
   X,
 } from "lucide-react"
-import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react"
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { Panel, PanelGroup, PanelResizeHandle, type ImperativePanelHandle } from "react-resizable-panels"
 
+import { NomeEditavel, useMenuDeContexto } from "@/components/MenuDeContexto"
 import { BotaoIcone, cx, TituloDePainel } from "@/components/ui"
 import { CentroDaAnalise } from "@/modules/analise-desenho/CentroDaAnalise"
 import { DocumentacaoDoProjeto } from "@/modules/documentacao/Documentacao"
@@ -34,6 +36,7 @@ import { CentroDoConjunto } from "@/modules/conjuntos/CentroDoConjunto"
 import { CentroDaSecao } from "@/modules/secao/CentroDaSecao"
 import { CentroDaVisaoGeral, criarMontagem } from "@/modules/overview/VisaoGeral"
 import { CentroDeConfiguracoes } from "@/modules/settings/Configuracoes"
+import { useRenomearDocumento } from "@/services/renomear"
 import { executarComando } from "@/stores/comandos"
 import { useMensagens } from "@/stores/mensagens"
 import { MODOS_DA_FORMULA, useEstacao, type Modulo } from "@/stores/workspace"
@@ -115,22 +118,43 @@ const Puxador = ({ vertical = false }: { vertical?: boolean }) => (
 
 function AbasDeDocumentos() {
   const { abas, abaAtiva, ativarAba, fecharAba } = useEstacao()
+  const { abrir, menu } = useMenuDeContexto()
+  const renomear = useRenomearDocumento()
+  const [editando, definirEditando] = useState<string | null>(null)
   if (!abas.length) return null
   return (
     <div className="flex h-8 shrink-0 items-end gap-px overflow-x-auto border-b border-line bg-bg px-1" role="tablist" aria-label="Documentos abertos">
+      {menu}
       {abas.map((a) => (
         <div
           key={a.documentoId}
+          data-testid={`aba-${a.documentoId}`}
+          onContextMenu={(e) => abrir(e, [
+            { rotulo: "Renomear", icone: <Pencil size={13} />, atalho: "F2", aoEscolher: () => definirEditando(a.documentoId) },
+            { rotulo: "Fechar", icone: <X size={13} />, aoEscolher: () => fecharAba(a.documentoId) },
+            { rotulo: "Fechar as outras", desligado: abas.length < 2,
+              aoEscolher: () => abas.filter((o) => o.documentoId !== a.documentoId).forEach((o) => fecharAba(o.documentoId)) },
+          ])}
           className={cx(
             "group flex h-7 max-w-56 cursor-default items-center gap-1.5 rounded-t border border-b-0 px-2 text-[12px]",
             a.documentoId === abaAtiva ? "border-line bg-panel text-text" : "border-transparent text-muted hover:text-text",
           )}
         >
-          <button type="button" role="tab" aria-selected={a.documentoId === abaAtiva}
-            className="flex h-full min-w-0 items-center gap-1.5" onClick={() => ativarAba(a.documentoId)}>
-            <FileBox size={13} className="shrink-0" />
-            <span className="truncate">{a.nome}</span>
-          </button>
+          {editando === a.documentoId ? (
+            <span className="flex h-full min-w-0 items-center gap-1.5">
+              <FileBox size={13} className="shrink-0" />
+              <NomeEditavel nome={a.nome} className="w-40" aoSair={() => definirEditando(null)}
+                aoGravar={(nome) => renomear.mutate({ id: a.documentoId, nome })} />
+            </span>
+          ) : (
+            <button type="button" role="tab" aria-selected={a.documentoId === abaAtiva} title="Duplo clique ou botão direito para renomear"
+              className="flex h-full min-w-0 items-center gap-1.5" onClick={() => ativarAba(a.documentoId)}
+              onDoubleClick={() => definirEditando(a.documentoId)}
+              onKeyDown={(e) => { if (e.key === "F2") { e.preventDefault(); definirEditando(a.documentoId) } }}>
+              <FileBox size={13} className="shrink-0" />
+              <span className="truncate">{a.nome}</span>
+            </button>
+          )}
           <button
             type="button"
             aria-label={`Fechar ${a.nome}`}

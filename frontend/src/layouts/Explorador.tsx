@@ -1,9 +1,11 @@
 /** O explorador lateral: o projeto aberto com os documentos dele e o conteúdo do módulo ativo. */
-import { FilePlus, FileText, FolderOpen } from "lucide-react"
-import type { ReactNode } from "react"
+import { FilePlus, FileText, FolderOpen, Pencil, SquareArrowOutUpRight } from "lucide-react"
+import { useState, type ReactNode } from "react"
 
+import { NomeEditavel, useMenuDeContexto } from "@/components/MenuDeContexto"
 import { BotaoIcone, cx, TituloDePainel } from "@/components/ui"
 import { useProjeto } from "@/services/consultas"
+import { useRenomearDocumento } from "@/services/renomear"
 import { useEstacao } from "@/stores/workspace"
 
 const NOME_DO_TIPO = { formula: "Montagem", drawing: "Desenho", section: "Seção", assembly: "Conjunto" } as const
@@ -11,8 +13,12 @@ const NOME_DO_TIPO = { formula: "Montagem", drawing: "Desenho", section: "Seçã
 export function Explorador({ aoNovaMontagem, children }: { aoNovaMontagem: () => void; children?: ReactNode }) {
   const { projetoId, abaAtiva, abrirAba, irPara } = useEstacao()
   const { data: projeto } = useProjeto(projetoId)
+  const { abrir, menu } = useMenuDeContexto()
+  const renomear = useRenomearDocumento()
+  const [editando, definirEditando] = useState<string | null>(null)
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      {menu}
       <TituloDePainel titulo="Projeto">
         <BotaoIcone rotulo="Abrir lista de projetos" onClick={() => irPara("overview")}>
           <FolderOpen size={14} />
@@ -30,22 +36,40 @@ export function Explorador({ aoNovaMontagem, children }: { aoNovaMontagem: () =>
               {projeto.nome}
             </div>
             {projeto.documentos.length === 0 && <p className="px-3 text-[12px] text-muted">Sem documentos.</p>}
-            {projeto.documentos.map((d) => (
-              <button
-                key={d.id}
-                type="button"
-                onClick={() => abrirAba({ documentoId: d.id, projetoId: projeto.id, tipo: d.tipo, nome: d.nome })}
-                className={cx(
-                  "flex w-full items-center gap-1.5 py-1 pr-2 pl-5 text-left text-[12px] hover:bg-surface",
-                  d.id === abaAtiva && "bg-accent-soft text-accent",
-                )}
-                title={`${NOME_DO_TIPO[d.tipo]} · versão ${d.versao}`}
-              >
-                <FileText size={13} className="shrink-0" />
-                <span className="truncate">{d.nome}</span>
-                <span className="ml-auto text-[10px] text-muted">{NOME_DO_TIPO[d.tipo]}</span>
-              </button>
-            ))}
+            {projeto.documentos.map((d) => {
+              const abrirDoc = () => abrirAba({ documentoId: d.id, projetoId: projeto.id, tipo: d.tipo, nome: d.nome })
+              if (editando === d.id) {
+                return (
+                  <div key={d.id} className="flex w-full items-center gap-1.5 py-0.5 pr-2 pl-5">
+                    <FileText size={13} className="shrink-0 text-muted" />
+                    <NomeEditavel nome={d.nome} className="flex-1" aoSair={() => definirEditando(null)}
+                      aoGravar={(nome) => renomear.mutate({ id: d.id, nome })} />
+                  </div>
+                )
+              }
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  data-testid={`documento-${d.id}`}
+                  onClick={abrirDoc}
+                  onKeyDown={(e) => { if (e.key === "F2") { e.preventDefault(); definirEditando(d.id) } }}
+                  onContextMenu={(e) => abrir(e, [
+                    { rotulo: "Abrir", icone: <SquareArrowOutUpRight size={13} />, aoEscolher: abrirDoc },
+                    { rotulo: "Renomear", icone: <Pencil size={13} />, atalho: "F2", aoEscolher: () => definirEditando(d.id) },
+                  ])}
+                  className={cx(
+                    "flex w-full items-center gap-1.5 py-1 pr-2 pl-5 text-left text-[12px] hover:bg-surface",
+                    d.id === abaAtiva && "bg-accent-soft text-accent",
+                  )}
+                  title={`${NOME_DO_TIPO[d.tipo]} · versão ${d.versao} · botão direito para renomear`}
+                >
+                  <FileText size={13} className="shrink-0" />
+                  <span className="truncate">{d.nome}</span>
+                  <span className="ml-auto text-[10px] text-muted">{NOME_DO_TIPO[d.tipo]}</span>
+                </button>
+              )
+            })}
           </>
         )}
       </div>

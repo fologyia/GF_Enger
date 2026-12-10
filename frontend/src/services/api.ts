@@ -103,6 +103,13 @@ export const gravarDocumento = (
     "Nada foi gravado.",
   )
 
+/** Troca só o nome do documento; a versão não muda (o editor aberto continua gravando). */
+export const renomearDocumento = (id: string, nome: string) =>
+  dados(
+    api.PATCH("/api/v1/documents/{documento_id}", { params: { path: { documento_id: id } }, body: { nome } }),
+    "O documento não foi renomeado.",
+  )
+
 // ---------------------------------------------------------------- montador
 
 export const obterCatalogo = (parte = "solidos") =>
