@@ -146,9 +146,9 @@ VIRTUAL_ENV=../legacy-venv uv pip install -r ../engenering/requirements.txt -r .
 - Gravar só posições não muda a assinatura (`rg.assinatura` ignora x e y). Então não refaça conta
   depois de salvar.
 
-## 7. Defeitos achados no original (todos corrigidos com autorização em 06/12/2026)
+## 7. Defeitos achados no original (corrigidos com autorização: 1 a 9 em 06/12/2026, 10 em 10/12/2026)
 
-Os 9 defeitos e onde cada correção está ficam em `documentation/defeitos_encontrados.md`. Os
+Os 10 defeitos e onde cada correção está ficam em `documentation/defeitos_encontrados.md`. Os
 testes estão em `backend/tests_studio/test_correcoes_do_nucleo.py`. Resumo:
 
 1. "O que mais pesa" ignorava os casos de carga: o Studio recalcula sem o cache da tela.
@@ -162,6 +162,8 @@ testes estão em `backend/tests_studio/test_correcoes_do_nucleo.py`. Resumo:
 8. A documentação da seção citava Green para tudo: `documentation/desenhar_secao.md` e a tela de
    Propriedades dizem qual motor dá cada número.
 9. O bloco Medida do desenho sozinho quebrava a conta (`KeyError: 'saida'`).
+10. Análise da seção: junções falsas na ponta das formas redondas (só saltos de largura de verdade),
+    mapa em escada (canvas interpolado nos nós da malha, geometria exata) e VPS sem fonte TrueType.
 
 Defeitos novos voltam à regra 3: registrar e esperar autorização.
 

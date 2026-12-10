@@ -1317,6 +1317,43 @@ export interface components {
             /** Ligada */
             ligada?: string | null;
         };
+        /**
+         * CampoDeTensoes
+         * @description Os valores do mapa nos nós da malha, para a tela desenhar em alta resolução.
+         *
+         *     ``tau_x``, ``tau_y`` e ``mises`` são float32 em base64, na ordem ``i·len(ys) + j`` (NaN sem nó).
+         */
+        CampoDeTensoes: {
+            /** Caixa */
+            caixa: number[];
+            /** Xs */
+            xs: number[];
+            /** Ys */
+            ys: number[];
+            /** Tau X */
+            tau_x: string;
+            /** Tau Y */
+            tau_y: string;
+            /** Mises */
+            mises: string;
+            sigma: components["schemas"]["PlanoDeSigma"];
+            /** Sigma Max */
+            sigma_max: number;
+            /** Sigma Min */
+            sigma_min: number;
+            /** Tau Max */
+            tau_max: number;
+            /** Mises Max */
+            mises_max: number;
+            /** Ponto Tau */
+            ponto_tau: number[] | null;
+            /** Ponto Mises */
+            ponto_mises: number[] | null;
+            /** Linha Neutra */
+            linha_neutra: number[][] | null;
+            /** Partes */
+            partes: components["schemas"]["ParteDoMapa"][];
+        };
         /** CandidatoDaGrade */
         CandidatoDaGrade: {
             /** Valores */
@@ -2579,6 +2616,24 @@ export interface components {
              */
             fator: number;
         };
+        /** ParteDoMapa */
+        ParteDoMapa: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "circulo" | "poligono";
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** R */
+            r: number;
+            /** Furo */
+            furo: boolean;
+            /** Pontos */
+            pontos: number[][];
+        };
         /** Peca */
         Peca: {
             /** Id */
@@ -2956,6 +3011,22 @@ export interface components {
             desce: number | null;
             /** Manda Depois */
             manda_depois: string | null;
+        };
+        /**
+         * PlanoDeSigma
+         * @description σ = a + b·(x − xc) + c·(y − yc), em MPa (exato, da flexão).
+         */
+        PlanoDeSigma: {
+            /** A */
+            a: number;
+            /** B */
+            b: number;
+            /** C */
+            c: number;
+            /** Xc */
+            xc: number;
+            /** Yc */
+            yc: number;
         };
         /**
          * PoliticaDeReferencia
@@ -3669,6 +3740,7 @@ export interface components {
             pontos: {
                 [key: string]: unknown;
             }[];
+            campo: components["schemas"]["CampoDeTensoes"];
             /** Critico */
             critico: {
                 [key: string]: number;

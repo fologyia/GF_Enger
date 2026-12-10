@@ -10,7 +10,18 @@ import { cx, Vazio } from "@/components/ui"
 import { CampoDeValor } from "@/modules/formula-studio/CampoDeValor"
 import { tensoesDaSecao, type EsforcosDaSecao } from "@/services/api"
 
+import { type TipoDeMapa } from "./lib/campo"
+import { MapaDeTensoes } from "./MapaDeTensoes"
+
 const MAPAS = ["σ normal", "τ cisalhamento", "von Mises"] as const
+const TIPO: Record<(typeof MAPAS)[number], TipoDeMapa> = { "σ normal": "sigma", "τ cisalhamento": "tau", "von Mises": "mises" }
+
+function pontosDoMapa(linhas: Record<string, unknown>[]) {
+  return linhas.flatMap((l) => {
+    const x = l["x (mm)"], y = l["y (mm)"]
+    return typeof x === "number" && typeof y === "number" ? [{ nome: String(l["Ponto"] ?? ""), x, y }] : []
+  })
+}
 const PADRAO: EsforcosDaSecao = {
   n: 0, mx: 10, my: 0, t: 0, vx: 0, vy: 0, pelo: "Centro de cisalhamento", fy: 250, fs: 1.5,
 }
@@ -52,6 +63,7 @@ function Tabela({ titulo, linhas, legenda }: { titulo: string; linhas: Record<st
 export function AnaliseDaSecao({ esboco }: { esboco: Record<string, unknown> | null }) {
   const [esforcos, definirEsforcos] = useState<EsforcosDaSecao>(PADRAO)
   const [mapa, escolherMapa] = useState<(typeof MAPAS)[number]>("σ normal")
+  const [figuraOriginal, definirFiguraOriginal] = useState(false)
   const conta = useQuery({
     queryKey: ["tensoes-da-secao", esboco, esforcos],
     queryFn: ({ signal }) => tensoesDaSecao(esboco!, esforcos, signal),
@@ -85,14 +97,27 @@ export function AnaliseDaSecao({ esboco }: { esboco: Record<string, unknown> | n
           <div className="mx-auto max-w-6xl space-y-4">
             <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
               <section className="rounded-md border border-line bg-panel p-3">
-                <div role="tablist" aria-label="Mapa" className="mb-2 flex gap-0.5">
-                  {MAPAS.map((m) => (
-                    <button key={m} type="button" role="tab" aria-selected={mapa === m} onClick={() => escolherMapa(m)}
-                      className={cx("h-7 rounded px-2.5 text-[12px]", mapa === m ? "bg-surface-2 font-semibold" : "text-muted hover:text-text")}>{m}</button>
-                  ))}
+                <div className="mb-2 flex items-center gap-2">
+                  <div role="tablist" aria-label="Mapa" className="flex gap-0.5">
+                    {MAPAS.map((m) => (
+                      <button key={m} type="button" role="tab" aria-selected={mapa === m} onClick={() => escolherMapa(m)}
+                        className={cx("h-7 rounded px-2.5 text-[12px]", mapa === m ? "bg-surface-2 font-semibold" : "text-muted hover:text-text")}>{m}</button>
+                    ))}
+                  </div>
+                  <label className="ml-auto flex items-center gap-1 text-[11px] text-muted" title="A figura do memorial, como o programa antigo desenhava">
+                    <input type="checkbox" checked={figuraOriginal} onChange={(e) => definirFiguraOriginal(e.target.checked)} data-testid="figura-original" />
+                    Figura do memorial
+                  </label>
                 </div>
-                <img src={r.figuras[mapa]?.png} alt={`Mapa de ${mapa}`} className="mx-auto max-w-full rounded bg-white" data-testid="mapa-de-tensoes" />
-                <p className="mt-1 text-[11.5px] text-muted">{r.figuras[mapa]?.legenda}</p>
+                {figuraOriginal ? (
+                  <img src={r.figuras[mapa]?.png} alt={`Mapa de ${mapa}`} className="mx-auto max-w-full rounded bg-white" data-testid="figura-de-tensoes" />
+                ) : (
+                  <MapaDeTensoes campo={r.campo} tipo={TIPO[mapa]} pontos={pontosDoMapa(r.pontos)} />
+                )}
+                <p className="mt-1 text-[11.5px] text-muted">
+                  {figuraOriginal ? r.figuras[mapa]?.legenda
+                    : "Valores interpolados nos nós da malha, recortados pela geometria exata. Roda do mouse aproxima, arrastar move, duplo clique enquadra; parado sobre a seção, lê σ, τ e von Mises."}
+                </p>
               </section>
               <section className="grid content-start gap-1.5 sm:grid-cols-2" data-testid="cartoes-de-tensao">
                 {r.cartoes.map((c) => (

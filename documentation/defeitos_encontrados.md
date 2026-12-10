@@ -46,3 +46,18 @@ original: as correções só mudam os casos descritos abaixo.
 9. **O bloco Medida do desenho sozinho quebrava a conta.** Ele está no grupo Seção mas não devolve
    seção; como primeiro bloco do grupo, `mt.montar` levantava `KeyError: 'saida'`. **Corrigido no
    núcleo** (`core/montador.py`): a área só vem de bloco que devolve seção.
+10. **Junções falsas nas formas redondas e mapa granulado na Análise da seção.**
+    - `core.geometria_da_secao.niveis_de_juncao` aceita qualquer par de faixas com mais de 20 % de
+      diferença; na ponta de uma barra redonda, tubo ou eixo a corda vai de quase zero ao primeiro
+      nível e isso aparecia como "junção" de largura 0,0 a 0,5 mm (q sem sentido para a solda).
+      **Corrigido no Studio** (`app/modules/secoes.py`, `niveis_de_juncao`): só conta o salto entre
+      dois níveis colados (os dois lados da aresta de uma parte) com as duas larguras não nulas. Os
+      perfis de chapa (I, U, T, caixão, C enrijecido etc.) dão as mesmas junções de antes; o tubo e
+      a barra redonda não dão nenhuma, e o rasgo da chaveta continua.
+    - a figura pinta cada célula da malha de uma cor só e sai em escada. **Melhorado no Studio:** a
+      resposta traz os valores nos nós (`campo`) e a tela desenha o mapa em canvas na densidade do
+      monitor, bilinear dentro de cada célula e recortado pela geometria exata, com zoom, leitura
+      de σ, τ e von Mises no ponto e textos fora da imagem. Nenhum número muda; a figura do memorial
+      continua igual à do original ("Figura do memorial").
+    - na VPS não havia fonte TrueType e os textos das figuras saíam sem acento. **Corrigido**
+      (`scripts/vps_ativar.sh` instala `fonts-dejavu-core` se faltar).

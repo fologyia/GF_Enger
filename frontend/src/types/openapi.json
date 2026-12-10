@@ -3313,6 +3313,134 @@
         ],
         "title": "CampoDaMarca"
       },
+      "CampoDeTensoes": {
+        "properties": {
+          "caixa": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Caixa"
+          },
+          "xs": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Xs"
+          },
+          "ys": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Ys"
+          },
+          "tau_x": {
+            "type": "string",
+            "title": "Tau X"
+          },
+          "tau_y": {
+            "type": "string",
+            "title": "Tau Y"
+          },
+          "mises": {
+            "type": "string",
+            "title": "Mises"
+          },
+          "sigma": {
+            "$ref": "#/components/schemas/PlanoDeSigma"
+          },
+          "sigma_max": {
+            "type": "number",
+            "title": "Sigma Max"
+          },
+          "sigma_min": {
+            "type": "number",
+            "title": "Sigma Min"
+          },
+          "tau_max": {
+            "type": "number",
+            "title": "Tau Max"
+          },
+          "mises_max": {
+            "type": "number",
+            "title": "Mises Max"
+          },
+          "ponto_tau": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ponto Tau"
+          },
+          "ponto_mises": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ponto Mises"
+          },
+          "linha_neutra": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linha Neutra"
+          },
+          "partes": {
+            "items": {
+              "$ref": "#/components/schemas/ParteDoMapa"
+            },
+            "type": "array",
+            "title": "Partes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "caixa",
+          "xs",
+          "ys",
+          "tau_x",
+          "tau_y",
+          "mises",
+          "sigma",
+          "sigma_max",
+          "sigma_min",
+          "tau_max",
+          "mises_max",
+          "ponto_tau",
+          "ponto_mises",
+          "linha_neutra",
+          "partes"
+        ],
+        "title": "CampoDeTensoes",
+        "description": "Os valores do mapa nos nós da malha, para a tela desenhar em alta resolução.\n\n``tau_x``, ``tau_y`` e ``mises`` são float32 em base64, na ordem ``i·len(ys) + j`` (NaN sem nó)."
+      },
       "CandidatoDaGrade": {
         "properties": {
           "valores": {
@@ -6263,6 +6391,54 @@
         ],
         "title": "ParcelaDoCaso"
       },
+      "ParteDoMapa": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "circulo",
+              "poligono"
+            ],
+            "title": "Tipo"
+          },
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "title": "Y"
+          },
+          "r": {
+            "type": "number",
+            "title": "R"
+          },
+          "furo": {
+            "type": "boolean",
+            "title": "Furo"
+          },
+          "pontos": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Pontos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "x",
+          "y",
+          "r",
+          "furo",
+          "pontos"
+        ],
+        "title": "ParteDoMapa"
+      },
       "Peca": {
         "properties": {
           "id": {
@@ -7123,6 +7299,40 @@
           "manda_depois"
         ],
         "title": "PesoNaResposta"
+      },
+      "PlanoDeSigma": {
+        "properties": {
+          "a": {
+            "type": "number",
+            "title": "A"
+          },
+          "b": {
+            "type": "number",
+            "title": "B"
+          },
+          "c": {
+            "type": "number",
+            "title": "C"
+          },
+          "xc": {
+            "type": "number",
+            "title": "Xc"
+          },
+          "yc": {
+            "type": "number",
+            "title": "Yc"
+          }
+        },
+        "type": "object",
+        "required": [
+          "a",
+          "b",
+          "c",
+          "xc",
+          "yc"
+        ],
+        "title": "PlanoDeSigma",
+        "description": "σ = a + b·(x − xc) + c·(y − yc), em MPa (exato, da flexão)."
       },
       "PoliticaDeReferencia": {
         "type": "string",
@@ -8815,6 +9025,9 @@
             "type": "array",
             "title": "Pontos"
           },
+          "campo": {
+            "$ref": "#/components/schemas/CampoDeTensoes"
+          },
           "critico": {
             "anyOf": [
               {
@@ -8843,6 +9056,7 @@
           "avisos_da_norma",
           "juncoes",
           "pontos",
+          "campo",
           "critico",
           "motor"
         ],

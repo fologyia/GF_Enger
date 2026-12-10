@@ -23,6 +23,11 @@ tar -xzf "$pacote" -C "$release"
 cd "$release/backend"
 UV_PYTHON_INSTALL_DIR=/opt/gbenger/python uv sync --locked --no-dev --link-mode copy --python 3.12
 chmod -R a+rX "$release"
+# As figuras do núcleo (memorial, mapas, diagramas) escrevem acentos e letras gregas com uma fonte
+# TrueType do sistema; sem nenhuma, o Pillow cai na embutida e "tração" sai "tra��o".
+if ! dpkg -s fonts-dejavu-core >/dev/null 2>&1; then
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends fonts-dejavu-core
+fi
 install -d -m 0700 "$backup"
 printf '%s\n' "$previous" > "$backup/versao-anterior"
 secret=$(mktemp /var/tmp/gbenger-deploy-password.XXXXXXXX)

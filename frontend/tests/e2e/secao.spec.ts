@@ -86,7 +86,16 @@ test("calcula as tensões da seção com os mapas e as junções", async ({ page
   await vy.press("Enter")
   await expect(page.getByText("Cisalhamento nas junções (para a solda)")).toBeVisible()
   await page.getByRole("tab", { name: "von Mises" }).click()
-  await expect(page.getByTestId("mapa-de-tensoes")).toHaveAttribute("alt", "Mapa de von Mises")
+  const mapa = page.getByTestId("mapa-de-tensoes")
+  await expect(mapa).toHaveAttribute("data-tipo", "mises")
+  await expect(page.getByTestId("rodape-do-mapa")).toContainText("von Mises máx.")
+  // Parado sobre o centro da seção, o mapa lê as tensões do ponto.
+  const caixa = (await mapa.locator("canvas").boundingBox())!
+  await page.mouse.move(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2)
+  await expect(page.getByTestId("leitura-do-mapa")).toContainText("VM")
+  // A figura do memorial continua à mão.
+  await page.getByTestId("figura-original").check()
+  await expect(page.getByTestId("figura-de-tensoes")).toHaveAttribute("alt", "Mapa de von Mises")
   await expect(page.getByTestId("verificacoes-de-tensao")).toContainText("Tensão normal")
 })
 

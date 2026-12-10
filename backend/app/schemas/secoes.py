@@ -131,6 +131,48 @@ class Figura(BaseModel):
     legenda: str
 
 
+class PlanoDeSigma(BaseModel):
+    """σ = a + b·(x − xc) + c·(y − yc), em MPa (exato, da flexão)."""
+
+    a: float
+    b: float
+    c: float
+    xc: float
+    yc: float
+
+
+class ParteDoMapa(BaseModel):
+    tipo: Literal["circulo", "poligono"]
+    x: float
+    y: float
+    r: float
+    furo: bool
+    pontos: list[list[float]]
+
+
+class CampoDeTensoes(BaseModel):
+    """Os valores do mapa nos nós da malha, para a tela desenhar em alta resolução.
+
+    ``tau_x``, ``tau_y`` e ``mises`` são float32 em base64, na ordem ``i·len(ys) + j`` (NaN sem nó).
+    """
+
+    caixa: list[float]
+    xs: list[float]
+    ys: list[float]
+    tau_x: str
+    tau_y: str
+    mises: str
+    sigma: PlanoDeSigma
+    sigma_max: float
+    sigma_min: float
+    tau_max: float
+    mises_max: float
+    ponto_tau: list[float] | None
+    ponto_mises: list[float] | None
+    linha_neutra: list[list[float]] | None
+    partes: list[ParteDoMapa]
+
+
 class TensoesDaSecao(BaseModel):
     esforcos: dict[str, Any]
     figuras: dict[str, Figura]
@@ -140,6 +182,7 @@ class TensoesDaSecao(BaseModel):
     avisos_da_norma: list[str]
     juncoes: list[dict[str, str]]
     pontos: list[dict[str, Any]]
+    campo: CampoDeTensoes
     critico: dict[str, float] | None
     motor: Motor
 

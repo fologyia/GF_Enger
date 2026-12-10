@@ -407,8 +407,35 @@ def geometria_das_partes(analise: sd.Analise) -> Any:
     return gs.Geometria(cheios, vazados, circulos=circulos)
 
 
+def niveis_de_juncao(y: np.ndarray, b: np.ndarray) -> list[int]:
+    """As junções de verdade: onde a largura **salta** de uma vez, não onde ela muda aos poucos.
+
+    ``core.geometria_da_secao.niveis_de_juncao`` aceita qualquer par de faixas vizinhas com mais de
+    20 % de diferença. Na ponta de uma forma curva (barra redonda, tubo, eixo) a corda vai de quase
+    zero ao primeiro nível da integração e isso aparecia como "junção" de largura 0,0 ou 0,3 mm
+    (defeito 10). Um salto real fica entre dois níveis separados só pela folga do corte (1e-7 da
+    altura), dos dois lados da aresta de uma parte; e as duas larguras não são nulas.
+    """
+    from core import geometria_da_secao as gs
+
+    altura = float(abs(y[0] - y[-1])) or 1.0
+    juntas = 1e-5 * altura  # mais que as duas folgas de 1e-7, bem menos que uma faixa
+    niveis = []
+    for i in range(len(y) - 1):
+        menor, maior = sorted((float(b[i]), float(b[i + 1])))
+        if not (maior > 0 and menor > 1e-6 * maior and (maior - menor) / maior > gs.SALTO_DE_LARGURA):
+            continue
+        if abs(float(y[i] - y[i + 1])) > juntas:
+            continue
+        niveis.append(i if b[i] < b[i + 1] else i + 1)
+    return niveis
+
+
 def juncoes(analise: sd.Analise, vx: float, vy: float) -> list[dict[str, str]]:
-    """``_juncoes`` (linha 615): q nas junções (alma e mesa), o que a solda precisa levar."""
+    """``_juncoes`` (linha 615): q nas junções (alma e mesa), o que a solda precisa levar.
+
+    Só os saltos de largura de verdade (``niveis_de_juncao``, defeito 10 corrigido).
+    """
     from core import geometria_da_secao as gs
 
     geometria = geometria_das_partes(analise)
@@ -420,7 +447,7 @@ def juncoes(analise: sd.Analise, vx: float, vy: float) -> list[dict[str, str]]:
             faixas = gs.faixas_da_secao(geo)
         except ValueError:
             continue
-        for i in gs.niveis_de_juncao(faixas.y, faixas.b):
+        for i in niveis_de_juncao(faixas.y, faixas.b):
             q = abs(cortante) * 1e3 * abs(float(faixas.q[i])) / faixas.inercia  # N/mm = kN/m
             posicao = float(faixas.y[i]) + faixas.y_centro
             linhas.append(
@@ -469,6 +496,66 @@ def nos_pontos_de_analise(
             }
         )
     return linhas
+
+
+def _f32(valores: np.ndarray) -> str:
+    import base64
+
+    return base64.b64encode(np.ascontiguousarray(valores, dtype="<f4").tobytes()).decode("ascii")
+
+
+def campo_do_mapa(analise: sd.Analise, mapa: sd.MapaDeTensoes) -> dict[str, Any]:
+    """Os mesmos números do mapa, para a tela desenhar em alta resolução.
+
+    A figura do original pinta cada célula da malha de uma cor só (a média dos nós), por isso sai
+    granulada. Aqui vão os valores nos nós da grade (τx, τy e von Mises, na ordem ``i·len(ys) + j``,
+    NaN onde não há nó), o plano de σ, que é exato, e as partes da seção: a tela interpola dentro de
+    cada célula (bilinear, como a função de forma Q4 da malha) e recorta pela geometria exata.
+    Nenhum valor muda; só o desenho.
+    """
+    m, p = analise.malha, analise.prop
+    nx, ny = len(m.xs), len(m.ys)
+    tau_x = np.full(nx * ny, np.nan)
+    tau_y = np.full(nx * ny, np.nan)
+    mises = np.full(nx * ny, np.nan)
+    if len(mapa.no_x):
+        i = np.clip(np.searchsorted(m.xs, mapa.no_x), 0, nx - 1)
+        j = np.clip(np.searchsorted(m.ys, mapa.no_y), 0, ny - 1)
+        k = i * ny + j
+        tau_x[k], tau_y[k], mises[k] = mapa.no_tau_x, mapa.no_tau_y, mapa.no_mises
+    partes = []
+    for parte in analise.partes:
+        if parte.forma == sd.CIRC:
+            partes.append({"tipo": "circulo", "x": parte.x, "y": parte.y, "r": parte.b / 2.0,
+                           "furo": parte.furo, "pontos": []})
+        else:
+            partes.append({"tipo": "poligono", "x": 0.0, "y": 0.0, "r": 0.0, "furo": parte.furo,
+                           "pontos": [[float(a), float(b)] for a, b in parte.cantos]})
+    linha = _linha_neutra(mapa, p)
+    return {
+        "caixa": [float(p.x0), float(p.y0), float(p.x0 + p.largura), float(p.y0 + p.altura)],
+        "xs": [float(v) for v in m.xs],
+        "ys": [float(v) for v in m.ys],
+        "tau_x": _f32(tau_x),
+        "tau_y": _f32(tau_y),
+        "mises": _f32(mises),
+        "sigma": {"a": mapa.a, "b": mapa.b, "c": mapa.c, "xc": p.xc, "yc": p.yc},
+        "sigma_max": mapa.sigma_max,
+        "sigma_min": mapa.sigma_min,
+        "tau_max": mapa.tau_max,
+        "mises_max": mapa.mises,
+        "ponto_tau": [float(v) for v in mapa.ponto_tau] if mapa.tau_max > 0 else None,
+        "ponto_mises": [float(v) for v in mapa.ponto_mises] if mapa.mises > 0 else None,
+        "linha_neutra": [[float(v) for v in ponto] for ponto in linha] if linha else None,
+        "partes": partes,
+    }
+
+
+def _linha_neutra(mapa: sd.MapaDeTensoes, p: Any) -> tuple[tuple[float, float], tuple[float, float]] | None:
+    from core import desenho_estatica as de
+
+    linha: tuple[tuple[float, float], tuple[float, float]] | None = de._linha_neutra(mapa, p)
+    return linha
 
 
 def tensoes(esboco: Mapping[str, Any], esforcos: Mapping[str, Any]) -> dict[str, Any]:
@@ -543,6 +630,7 @@ def tensoes(esboco: Mapping[str, Any], esforcos: Mapping[str, Any]) -> dict[str,
         "avisos_da_norma": list(avisos_da_norma),
         "juncoes": juncoes(analise, vx, vy) if (vx or vy) else [],
         "pontos": nos_pontos_de_analise(esboco, analise, mapa),
+        "campo": campo_do_mapa(analise, mapa),
         "critico": {
             "x": float(mapa.ponto_mises[0]),
             "y": float(mapa.ponto_mises[1]),
