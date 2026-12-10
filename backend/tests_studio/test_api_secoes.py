@@ -103,7 +103,7 @@ def test_tensoes_pela_api(cliente: TestClient) -> None:
 
 
 def test_testar_o_desenho_pela_api(cliente: TestClient) -> None:
-    ref = json.loads((Path(__file__).resolve().parents[2] / "fixtures/referencias/secoes_teste.json").read_text())
+    ref = json.loads((Path(__file__).resolve().parents[2] / "fixtures/referencias/secoes_teste.json").read_text(encoding="utf-8"))
     base = ref["faixa"]["base"]
     teste = cliente.post("/api/v1/sections/test", json={"esboco": base}).json()
     assert teste["letras"] == ["d", "h"] and teste["faixas"]

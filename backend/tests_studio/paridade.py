@@ -47,3 +47,19 @@ def parecido(a: Any, b: Any) -> bool:
     if isinstance(a, str) and isinstance(b, str):
         return _textos_parecidos(a, b)
     return bool(a == b)
+
+
+#: As referências de figura (sha256 e miniaturas) foram gravadas no Linux, onde o núcleo escreve os
+#: rótulos com a DejaVuSans. No Windows ele acha antes a Segoe UI (``core.beam_charts._FONTES_SISTEMA``)
+#: e o mesmo texto sai com outros pixels: lá a comparação pixel a pixel não diz nada sobre a conta.
+FONTE_DAS_REFERENCIAS = "DejaVuSans.ttf"
+
+
+def fonte_das_referencias() -> bool:
+    """Se as figuras saem com a mesma fonte das referências (só então os pixels são comparáveis)."""
+    from pathlib import Path
+
+    from core.beam_charts import _fonte
+
+    caminho = getattr(_fonte(12), "path", "")
+    return Path(str(caminho)).name == FONTE_DAS_REFERENCIAS

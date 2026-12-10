@@ -24,7 +24,7 @@ def _abrir(cliente: TestClient, modelo: str) -> dict:
 def test_motor_informa_a_procedencia(cliente: TestClient):
     motor = cliente.get("/api/v1/system/engine").json()
     manifesto = json.loads(
-        (Path(__file__).resolve().parents[2] / "migration" / "manifesto_nucleo.json").read_text()
+        (Path(__file__).resolve().parents[2] / "migration" / "manifesto_nucleo.json").read_text(encoding="utf-8")
     )
     assert motor["commit_nucleo"] == manifesto["origem"]["commit"]
     assert len(motor["sha_manifesto"]) == 64

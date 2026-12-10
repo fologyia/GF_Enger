@@ -370,6 +370,29 @@ originais migradas, compartilhar referências e invalidar resultados quando a fo
 evidência reproduzível, tolerâncias, hipóteses, avisos, divergências e limites. A expansão para
 outras disciplinas fica depois dessa entrega, conforme as prioridades de evolução do PDF.
 
+**Situação do fechamento (10/12/2026).** As 21 linhas das funções originais (MF, AD, DS) e as
+duas de integração (IN) estão `migrado` na matriz, com evidência em teste:
+- criar, salvar e reabrir projetos e documentos, alternar ferramentas: IN-001 e MF-004;
+- três motores e funções originais: MF-001 a MF-014, AD-001, DS-001 a DS-006;
+- compartilhar referências e invalidar quando a fonte muda: IN-002 (Montador e peça do conjunto,
+  Atualizar ou Manter fixada, referência quebrada, memorial consolidado recusado).
+Evidência reproduzível: `uv run pytest -n 4` no backend (6182 passam, 0 falham no Windows desde
+esta data), `pnpm test` e `pnpm e2e` no frontend, e `python scripts/conferir_matriz.py`.
+Tolerâncias: `backend/tests_studio/paridade.py` (1e-9 relativo; uma unidade da última casa
+exibida). Divergência registrada: as figuras de referência foram gravadas no Linux, com a
+DejaVuSans. No Windows o núcleo usa a Segoe UI, e a comparação pixel a pixel só roda quando a fonte
+é a das referências (`paridade.fonte_das_referencias`); números, tabelas e legendas são sempre
+comparados. Também do fechamento: dois defeitos do Windows corrigidos, que antes eram as "10
+falhas antigas" (banco que não descartava por conexão aberta, e leituras sem UTF-8).
+Limites que ficam abertos e registrados:
+- a política do vínculo hoje é uma só: dinâmico com aviso, Atualizar e Manter fixada. A cópia
+  independente explícita não existe; digitar A, I ou W na peça solta o vínculo;
+- ciclos entre documentos não ocorrem (a seção não depende de nada); os ciclos de subfluxos são
+  detectados na conferência do conjunto (CA-001);
+- CA-002 segue `parcial` no escopo do Adendo A (pressão, distribuída e deslocamento como fontes;
+  problema fora do plano), assim como a P5;
+- E8 sem Docker, PostgreSQL de produção e uso compartilhado (decisão de uso local).
+
 ## 9. Arquitetura de navegação e painéis
 
 A revisão do protótipo em tema claro define três níveis de navegação. A estação atual já tem

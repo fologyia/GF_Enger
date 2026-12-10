@@ -21,7 +21,7 @@ def test_estrutura_nova_recomeca_e_guarda_o_antigo(tmp_path: Path, monkeypatch: 
     banco.motor.cache_clear()
     banco.criar_tabelas()
     arquivo = tmp_path / "studio.sqlite3"
-    assert arquivo.is_file() and (tmp_path / "esquema.txt").read_text() == banco.assinatura_do_esquema()
+    assert arquivo.is_file() and (tmp_path / "esquema.txt").read_text(encoding="utf-8") == banco.assinatura_do_esquema()
 
     banco.criar_tabelas()  # mesma estrutura: nada muda
     assert not (tmp_path / "descartados").exists()

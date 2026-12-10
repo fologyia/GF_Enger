@@ -16,12 +16,17 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.config import settings
 from app.models.tabelas import Base
 
+#: Os motores criados, para fechar as conexões antes de mover o arquivo do banco: no Windows,
+#: arquivo com conexão aberta não pode ser movido.
+_ABERTOS: list[Engine] = []
+
 
 @lru_cache
 def motor(url: str | None = None) -> Engine:
     url = url or settings.obter().url_do_banco
     argumentos = {"check_same_thread": False} if url.startswith("sqlite") else {}
     engine = create_engine(url, connect_args=argumentos)
+    _ABERTOS.append(engine)
     if url.startswith("sqlite"):
 
         @event.listens_for(engine, "connect")
@@ -63,6 +68,9 @@ def _recomecar_se_mudou(arquivo: Path) -> None:
         destino = arquivo.parent / "descartados"
         destino.mkdir(parents=True, exist_ok=True)
         guardado = destino / f"studio-{datetime.now():%Y%m%d-%H%M%S}.sqlite3"
+        for aberto in _ABERTOS:
+            aberto.dispose()
+        _ABERTOS.clear()
         motor.cache_clear()
         shutil.move(arquivo, guardado)
         logging.getLogger(__name__).warning(

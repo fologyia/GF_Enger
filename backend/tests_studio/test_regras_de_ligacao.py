@@ -16,7 +16,7 @@ def test_regras_de_ligacao_gravadas_sao_as_do_nucleo():
     assert especificacao and especificacao.loader
     modulo = importlib.util.module_from_spec(especificacao)
     especificacao.loader.exec_module(modulo)
-    gravadas = json.loads((RAIZ / "fixtures" / "referencias" / "ligacoes.json").read_text())
+    gravadas = json.loads((RAIZ / "fixtures" / "referencias" / "ligacoes.json").read_text(encoding="utf-8"))
     assert gravadas == modulo.regras()
     # Sanidade: há pares que ligam e pares que não ligam.
     assert {p[2] for p in gravadas["pares"]} == {True, False}
