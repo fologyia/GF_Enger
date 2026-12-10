@@ -7,10 +7,11 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy.orm import Session
 
 from app.modules.conjuntos import equilibrio, portico, validacao, verificacao
+from app.modules.conjuntos import memorial as memorial_do_conjunto
 from app.modules.conjuntos import unidades as un
 from app.repositories import banco
 from app.repositories import conjuntos as biblioteca
@@ -21,6 +22,7 @@ router = APIRouter(prefix="/assemblies", tags=["conjuntos"])
 Banco = Annotated[Session, Depends(banco.sessao)]
 
 
+MIME_DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 EXEMPLOS = Path(__file__).resolve().parents[4] / "fixtures" / "exemplos"
 
 
@@ -62,6 +64,23 @@ def verificar_no_montador(pedido: pt.PedidoDeVerificacao) -> list[pt.Verificacao
         return verificacao.opcoes(pedido)
     except ValueError as erro:
         raise HTTPException(422, str(erro)) from erro
+
+
+@router.post("/report/docx", response_class=Response,
+             responses={200: {"content": {MIME_DOCX: {}}, "description": "Memorial do conjunto em Word."}})
+def memorial(pedido: pt.PedidoDeMemorial) -> Response:
+    """Memorial do conjunto (premissas, esquema, resultados, revisão, procedência e limitações)."""
+    from fastapi import HTTPException
+    from pydantic import ValidationError
+
+    try:
+        conjunto = c.Conjunto.model_validate(pedido.conjunto) if pedido.conjunto and pedido.conjunto.get("instancias") else None
+        dados = memorial_do_conjunto.gerar(pedido.nome, pedido.versao, pedido.portico, conjunto)
+    except ValidationError as erro:
+        raise HTTPException(422, f"O modelo das tabelas não é válido: {erro.errors()[0]['msg']}") from erro
+    except ValueError as erro:
+        raise HTTPException(422, str(erro)) from erro
+    return Response(dados, media_type=MIME_DOCX)
 
 
 @router.get("/frame/section", response_model=pt.SecaoDaPeca)

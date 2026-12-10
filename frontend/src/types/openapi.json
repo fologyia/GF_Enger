@@ -2268,6 +2268,44 @@
         }
       }
     },
+    "/api/v1/assemblies/report/docx": {
+      "post": {
+        "tags": [
+          "conjuntos"
+        ],
+        "summary": "Memorial",
+        "description": "Memorial do conjunto (premissas, esquema, resultados, revisão, procedência e limitações).",
+        "operationId": "memorial_api_v1_assemblies_report_docx_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeMemorial"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Memorial do conjunto em Word.",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/assemblies/frame/section": {
       "get": {
         "tags": [
@@ -6305,6 +6343,51 @@
         ],
         "title": "PedidoDeLimiteDoEsboco"
       },
+      "PedidoDeMemorial": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome",
+            "default": "Conjunto"
+          },
+          "versao": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versao"
+          },
+          "portico": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Portico"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "conjunto": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conjunto"
+          }
+        },
+        "type": "object",
+        "title": "PedidoDeMemorial",
+        "description": "O documento do conjunto, para o Word: os dois modelos, o nome e a versão gravada."
+      },
       "PedidoDeModelo": {
         "properties": {
           "id": {
@@ -8199,6 +8282,29 @@
               }
             ],
             "title": "Modulo Resistente Mm3"
+          },
+          "documento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documento"
+          },
+          "versao": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versao"
           }
         },
         "type": "object",

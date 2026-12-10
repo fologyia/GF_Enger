@@ -323,6 +323,14 @@ commit e push. Prepare os contratos de conjuntos em paralelo aos trabalhos de ba
      documentos por ferramenta com "Abrir o memorial". Também feito: memorial consolidado (ZIP com
      índice e procedência, `POST /api/v1/projects/{id}/memorial`), recusado com vínculo
      desatualizado ou quebrado. IN-002 migrado.
+   - Já feito: conjuntos na integração. A seção desenhada para a peça volta com `secao.documento` e
+     `secao.versao` (em `SecaoDaPeca`); o inspetor da peça diz se está em dia, se mudou (Atualizar
+     ou Manter fixada) ou se quebrou; digitar A, I ou W deixa a seção manual e solta o vínculo.
+     Memorial do conjunto em Word (`app/modules/conjuntos/memorial.py`,
+     `POST /api/v1/assemblies/report/docx`, botão "Memorial"): premissas, esquema em PNG, peças,
+     cargas, reações e máximos por caso, e o modelo das tabelas com método, reações afins,
+     deslocamentos e a solução global; versão do documento, motor e limitações. O consolidado
+     traz o Word de cada conjunto e recusa a peça com seção desatualizada (CA-005).
    - Entregue o memorial individual de cada módulo e a consolidação na área global Documentação.
      Identifique a avaliação, a revisão e a versão do motor que fundamentam cada emissão. Se
      houver resultado desatualizado, bloqueie a emissão como atual ou identifique a revisão

@@ -7,12 +7,12 @@
  * escolhida) e **Avançado** (as tabelas do Adendo A, com λ e casos combinados).
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { FilePlus, PanelRightClose, PanelRightOpen, Plus, Save, Trash2, Undo2, Upload } from "lucide-react"
+import { FilePlus, FileText, PanelRightClose, PanelRightOpen, Plus, Save, Trash2, Undo2, Upload } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 
 import { Botao, BotaoIcone, cx, Secao, Vazio } from "@/components/ui"
 import {
-  conferirConjunto, criarDocumento, exemplosDeConjunto, gravarDocumento, obterDocumento, resolverConjunto,
+  baixarMemorialDoConjunto, conferirConjunto, criarDocumento, exemplosDeConjunto, gravarDocumento, obterDocumento, resolverConjunto,
   resolverPortico, unidadesDoConjunto,
 } from "@/services/api"
 import { useMensagens } from "@/stores/mensagens"
@@ -155,6 +155,28 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
     onError: (erro) => avisar("erro", erro.message),
   })
 
+  // O memorial é do que está na tela; sem salvar, sai como "versão não gravada".
+  const memorial = useMutation({
+    mutationFn: async () => {
+      const atual = consultas.getQueryData<Rascunho>(chave)!
+      const nome = useEstacao.getState().abas.find((a) => a.documentoId === documento)?.nome ?? "Conjunto"
+      const word = await baixarMemorialDoConjunto({
+        nome, versao: atual.alterado ? null : atual.versao,
+        portico: atual.portico.pecas?.length ? atual.portico : null,
+        conjunto: atual.conjunto.instancias?.length ? (atual.conjunto as unknown as Record<string, unknown>) : null,
+      })
+      return { word, nome }
+    },
+    onSuccess: ({ word, nome }) => {
+      const link = document.createElement("a")
+      link.href = URL.createObjectURL(word)
+      link.download = `${nome}.docx`
+      link.click()
+      window.setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+    },
+    onError: (erro) => avisar("erro", erro.message),
+  })
+
   const desenharSecao = useMutation({
     mutationFn: async (peca: Peca) => {
       const aba = useEstacao.getState().abas.find((a) => a.documentoId === documento)!
@@ -218,6 +240,10 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
           {modo !== "Avançado" && (
             <Botao disabled={!historico.current.length} onClick={desfazer} title="Desfazer (Ctrl+Z)"><Undo2 size={14} /></Botao>
           )}
+          <Botao disabled={memorial.isPending} onClick={() => memorial.mutate()} data-testid="memorial-do-conjunto"
+            title="Word com premissas, esquema, resultados, versão, motor e limitações do conjunto.">
+            <FileText size={14} /> {memorial.isPending ? "Gerando…" : "Memorial"}
+          </Botao>
           <Botao disabled={!rascunho.data.alterado || salvar.isPending} onClick={() => salvar.mutate()} data-testid="salvar-conjunto">
             <Save size={14} /> {rascunho.data.alterado ? "Salvar conjunto" : "Salvo"}
           </Botao>

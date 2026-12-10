@@ -319,6 +319,17 @@ export async function baixarMemorialConsolidado(projetoId: string): Promise<Blob
 
 // ---------------------------------------------------------------- conjuntos (Adendo A)
 
+export async function baixarMemorialDoConjunto(pedido: components["schemas"]["PedidoDeMemorial"]): Promise<Blob> {
+  const resposta = await fetch("/api/v1/assemblies/report/docx", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pedido),
+  })
+  if (!resposta.ok) {
+    const corpo: unknown = await resposta.json().catch(() => null)
+    throw new ErroDaApi(detalhe(corpo, "O memorial não pôde ser gerado."), resposta.status)
+  }
+  return resposta.blob()
+}
+
 export type Conjunto = components["schemas"]["Conjunto"]
 export type ResultadoDoConjunto = components["schemas"]["ResultadoDoConjunto"]
 export type ConferenciaDoConjunto = components["schemas"]["ConferenciaDoConjunto"]

@@ -1,7 +1,7 @@
 """Memorial consolidado do projeto (IN-002).
 
 Um ZIP com um índice em Word e o memorial de cada documento, cada um gerado pelos mesmos geradores
-do original (Montador: Word e Excel; Análise sobre desenho: Word; Desenhar seção: Word e PNG).
+do original (Montador: Word e Excel; Análise sobre desenho: Word; Desenhar seção: Word e PNG; Conjuntos: Word).
 
 O índice diz de onde veio cada arquivo: documento, ferramenta, versão gravada, data e o motor
 (commit do núcleo e sha do manifesto). A emissão é recusada quando um vínculo entre documentos está
@@ -16,6 +16,7 @@ import zipfile
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from io import BytesIO
+from typing import Any
 
 from docx import Document as Word
 
@@ -24,6 +25,7 @@ from app.engines.mathematics import montador as fachada
 from app.models import tabelas as t
 from app.modules import analise_desenho as analise
 from app.modules import secoes
+from app.modules.conjuntos import memorial as memorial_do_conjunto
 from app.schemas import analise_desenho as sa
 
 FERRAMENTAS = {
@@ -37,14 +39,23 @@ class ErroDeEmissao(ValueError):
     """O memorial não pode sair como atual; a mensagem diz por quê."""
 
 
+def _referencias(doc: t.Documento) -> list[dict[str, Any]]:
+    """As referências a documentos de seção: blocos do Montador e peças do conjunto desenhado."""
+    conteudo = doc.conteudo or {}
+    if doc.tipo == "formula":
+        return list((conteudo.get("referencias") or {}).values())
+    if doc.tipo == "assembly":
+        pecas = ((conteudo.get("portico") or {}).get("pecas")) or []
+        return [p["secao"] for p in pecas if isinstance(p.get("secao"), dict) and p["secao"].get("documento")]
+    return []
+
+
 def pendencias(documentos: Sequence[t.Documento]) -> list[str]:
-    """Vínculos desatualizados ou quebrados das montagens com as seções do projeto."""
+    """Vínculos desatualizados ou quebrados das montagens e dos conjuntos com as seções do projeto."""
     versoes = {d.id: d for d in documentos}
     saida = []
     for doc in documentos:
-        if doc.tipo != "formula":
-            continue
-        for referencia in ((doc.conteudo or {}).get("referencias") or {}).values():
+        for referencia in _referencias(doc):
             fonte = versoes.get(str(referencia.get("documento")))
             nome = referencia.get("nome")
             if fonte is None:
@@ -80,6 +91,10 @@ def _memoriais(doc: t.Documento) -> list[tuple[str, bytes]]:
     if doc.tipo == "section" and conteudo.get("esboco"):
         word, png = secoes.memorial(conteudo["esboco"])
         return [(f"{base}.docx", word), (f"{base}.png", png)]
+    if doc.tipo == "assembly":
+        portico, conjunto = memorial_do_conjunto.de_conteudo(conteudo)
+        if memorial_do_conjunto.tem_portico(portico) or memorial_do_conjunto.tem_conjunto(conjunto):
+            return [(f"{base}.docx", memorial_do_conjunto.gerar(doc.nome, doc.versao, portico, conjunto))]
     return []
 
 

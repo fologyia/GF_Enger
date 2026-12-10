@@ -928,6 +928,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assemblies/report/docx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Memorial
+         * @description Memorial do conjunto (premissas, esquema, resultados, revisão, procedência e limitações).
+         */
+        post: operations["memorial_api_v1_assemblies_report_docx_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assemblies/frame/section": {
         parameters: {
             query?: never;
@@ -2601,6 +2621,24 @@ export interface components {
             /** Letra */
             letra: string;
         };
+        /**
+         * PedidoDeMemorial
+         * @description O documento do conjunto, para o Word: os dois modelos, o nome e a versão gravada.
+         */
+        PedidoDeMemorial: {
+            /**
+             * Nome
+             * @default Conjunto
+             */
+            nome: string;
+            /** Versao */
+            versao?: number | null;
+            portico?: components["schemas"]["Portico"] | null;
+            /** Conjunto */
+            conjunto?: {
+                [key: string]: unknown;
+            } | null;
+        };
         /** PedidoDeModelo */
         PedidoDeModelo: {
             /** Id */
@@ -3401,6 +3439,10 @@ export interface components {
             inercia_mm4: number;
             /** Modulo Resistente Mm3 */
             modulo_resistente_mm3?: number | null;
+            /** Documento */
+            documento?: string | null;
+            /** Versao */
+            versao?: number | null;
         };
         /** SerieDeExploracao */
         SerieDeExploracao: {
@@ -5287,6 +5329,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VerificacaoNoMontador"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    memorial_api_v1_assemblies_report_docx_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeMemorial"];
+            };
+        };
+        responses: {
+            /** @description Memorial do conjunto em Word. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
                 };
             };
             /** @description Validation Error */

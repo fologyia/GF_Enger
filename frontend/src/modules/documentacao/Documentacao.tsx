@@ -1,7 +1,8 @@
 /**
  * Documentação do projeto: os documentos reunidos por ferramenta, com o que o memorial de cada um
  * entrega. "Abrir o memorial" leva ao modo Memorial do documento (Montador e Desenhar seção) ou
- * à Análise sobre desenho, onde fica o Word dela. O memorial consolidado num só arquivo é da E7.
+ * à Análise sobre desenho, onde fica o Word dela. O memorial consolidado junta todos num ZIP e não
+ * sai enquanto uma montagem ou peça de conjunto usar uma seção que mudou ou sumiu do projeto.
  */
 import { useMutation, useQueries } from "@tanstack/react-query"
 
@@ -16,22 +17,32 @@ const FERRAMENTAS: { tipo: Aba["tipo"]; titulo: string; saidas: string }[] = [
   { tipo: "formula", titulo: "Montador de fórmulas", saidas: "Word e Excel da montagem" },
   { tipo: "drawing", titulo: "Análise sobre desenho", saidas: "Word da análise" },
   { tipo: "section", titulo: "Desenhar seção", saidas: "Word e PNG da seção" },
+  { tipo: "assembly", titulo: "Conjuntos mecânicos", saidas: "Word do conjunto (esquema e resultados)" },
 ]
+
+type Vinculo = { documento: string; nome: string; versao: number }
+
+/** As seções do projeto de que o documento depende: blocos do Montador e peças do conjunto desenhado. */
+function vinculos(tipo: string, conteudo: unknown): Vinculo[] {
+  if (tipo === "formula") return Object.values((conteudo as Partial<ConteudoDeFormula> | undefined)?.referencias ?? {})
+  const pecas = (conteudo as { portico?: { pecas?: { secao?: { documento?: string | null; nome: string; versao?: number | null } | null }[] } } | undefined)
+    ?.portico?.pecas ?? []
+  return pecas.flatMap((p) => (p.secao?.documento ? [{ documento: p.secao.documento, nome: p.secao.nome, versao: p.secao.versao ?? 0 }] : []))
+}
 
 export function DocumentacaoDoProjeto() {
   const { projetoId, irPara, abrirAba, definirModo, definirModoDaSecao } = useEstacao()
   const projeto = useProjeto(projetoId)
-  const montagens = (projeto.data?.documentos ?? []).filter((d) => d.tipo === "formula")
+  const montagens = (projeto.data?.documentos ?? []).filter((d) => d.tipo === "formula" || d.tipo === "assembly")
   const conteudos = useQueries({
     queries: montagens.map((d) => ({
       queryKey: ["documentacao", d.id, d.versao],
       queryFn: () => obterDocumento(d.id),
     })),
   })
-  const desatualizadas = new Set(montagens.filter((_, i) => {
-    const referencias = (conteudos[i]?.data?.conteudo as Partial<ConteudoDeFormula> | undefined)?.referencias ?? {}
-    return Object.values(referencias).some((r) => situacaoDaReferencia(r, projeto.data!.documentos) !== "em dia")
-  }).map((d) => d.id))
+  const desatualizadas = new Set(montagens.filter((d, i) =>
+    vinculos(d.tipo, conteudos[i]?.data?.conteudo).some((r) => situacaoDaReferencia(r, projeto.data!.documentos) !== "em dia"),
+  ).map((d) => d.id))
   const emitir = useMutation({
     mutationFn: () => baixarMemorialConsolidado(projetoId!),
     onSuccess: (zip) => {
@@ -65,7 +76,7 @@ export function DocumentacaoDoProjeto() {
           {emitir.isPending ? "Emitindo…" : "Emitir memorial consolidado"}
         </Botao>
         {desatualizadas.size > 0 && <p className="mt-1 text-[12px] text-warn" data-testid="memorial-bloqueado">
-          Há montagem com seção que mudou ou sumiu: atualize ou mantenha fixada antes de emitir.
+          Há montagem ou conjunto com seção que mudou ou sumiu: atualize ou mantenha fixada antes de emitir.
         </p>}
         {emitir.error && <p className="mt-1 text-[12px] text-err">{emitir.error.message}</p>}
       </div>}

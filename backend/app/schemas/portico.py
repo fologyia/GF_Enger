@@ -5,7 +5,7 @@ Unidades de base: N, mm, rad (iguais às do Montador). O frontend mostra kN e kN
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -29,6 +29,9 @@ class SecaoDaPeca(BaseModel):
     area_mm2: float = Field(gt=0)
     inercia_mm4: float = Field(gt=0)
     modulo_resistente_mm3: float | None = Field(default=None, gt=0)
+    #: Vínculo com o documento de seção do projeto (origem "secao"): a versão usada nas contas.
+    documento: str | None = None
+    versao: int | None = Field(default=None, ge=1)
 
 
 class Peca(BaseModel):
@@ -173,6 +176,15 @@ class ResultadoDoPortico(BaseModel):
 
 
 # --- levar ao Montador ---------------------------------------------------------
+
+
+class PedidoDeMemorial(BaseModel):
+    """O documento do conjunto, para o Word: os dois modelos, o nome e a versão gravada."""
+
+    nome: str = "Conjunto"
+    versao: int | None = None
+    portico: Portico | None = None
+    conjunto: dict[str, Any] | None = None  # gbenger-studio/conjunto/v1, conferido no memorial
 
 
 class PedidoDeVerificacao(BaseModel):

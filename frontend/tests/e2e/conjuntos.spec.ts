@@ -253,3 +253,79 @@ test("P4: duas molas paralelas dividem a força pela rigidez", async ({ page }) 
   await expect(page.getByTestId("reacao-m2-uy")).toContainText("50 kN")
   await expect(page.getByTestId("deslocamento-placa-uy")).toContainText("-0,25 mm")
 })
+
+/**
+ * E7: a seção desenhada para a peça volta com o vínculo de versão. Se a seção mudar depois, a peça
+ * avisa e o memorial consolidado não sai até atualizar (ou manter fixada). O conjunto tem o Word dele.
+ */
+test("vínculo da peça com a seção, memorial do conjunto e consolidado", async ({ page }) => {
+  await page.goto("/")
+  await page.getByTestId("nome-do-projeto").fill(`Conjunto com seção ${Date.now()}`)
+  await page.getByTestId("criar-projeto").click()
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByRole("button", { name: "Conjuntos", exact: true }).click()
+  await page.getByTestId("novo-conjunto").click()
+
+  const caixa = (await page.getByTestId("prancheta-do-conjunto").boundingBox())!
+  const ponto = (fx: number) => ({ x: caixa.x + caixa.width * fx, y: caixa.y + caixa.height * 0.5 })
+  const [a, b, f, meio] = [ponto(0.25), ponto(0.75), ponto(0.4), ponto(0.6)]
+  await page.getByTestId("ferramenta-peca").click()
+  await page.mouse.click(a.x, a.y)
+  await page.mouse.click(b.x, b.y)
+  await page.keyboard.press("Escape")
+  await page.getByTestId("ferramenta-apoio:pino").click()
+  await page.mouse.click(a.x, a.y)
+  await page.getByTestId("ferramenta-apoio:rolete").click()
+  await page.mouse.click(b.x, b.y)
+  await page.getByTestId("ferramenta-forca").click()
+  await page.mouse.click(f.x, f.y)
+  await expect(page.getByTestId("estado-do-conjunto")).toHaveText("Isostático")
+  const escolherPeca = async () => {
+    await page.getByTestId("ferramenta-selecionar").click()
+    await page.mouse.click(meio.x, meio.y)
+    await expect(page.getByTestId("desenhar-secao-da-peca")).toBeVisible()
+  }
+
+  // O Word do conjunto, antes de salvar.
+  const [word] = await Promise.all([page.waitForEvent("download"), page.getByTestId("memorial-do-conjunto").click()])
+  expect(word.suggestedFilename()).toMatch(/\.docx$/)
+
+  await escolherPeca()
+  await page.getByTestId("desenhar-secao-da-peca").click()
+  await page.getByTestId("modelo-de-secao").selectOption("i")
+  await page.getByTestId("aplicar-modelo").click()
+  await expect(page.getByTestId("cartoes-da-secao")).toContainText("58,08")
+  const nome = `I da peça ${Date.now()}`
+  await page.getByTestId("nome-no-catalogo").fill(nome)
+  await page.getByTestId("salvar-e-voltar").click()
+  await expect(page.getByText(`A seção ${nome} já está na peça do conjunto.`)).toBeVisible()
+  await escolherPeca()
+  await expect(page.getByTestId("vinculo-da-peca")).toContainText("Vinculada ao documento de seção")
+  await page.getByTestId("salvar-conjunto").click()
+  await expect(page.getByText("Conjunto salvo no projeto.").first()).toBeVisible()
+
+  // A seção muda e é salva no projeto: a peça fica desatualizada e o consolidado, bloqueado.
+  await page.getByRole("tab", { name: /^Seção/ }).click()
+  await page.getByTestId("modelo-de-secao").selectOption("u")
+  await page.getByTestId("aplicar-modelo").click()
+  await page.getByTestId("salvar-secao").click()
+  await expect(page.getByText("Seção salva no projeto.").first()).toBeVisible()
+  await page.getByRole("button", { name: "Documentação", exact: true }).click()
+  await expect(page.getByTestId("memorial-bloqueado")).toBeVisible()
+  await expect(page.getByTestId("emitir-memorial")).toBeDisabled()
+
+  await page.getByRole("tab", { name: /^Conjunto/ }).first().click()
+  await escolherPeca()
+  await expect(page.getByTestId("vinculo-da-peca")).toContainText(`A seção ${nome} mudou depois de ir para a peça`)
+  await page.getByTestId("atualizar-secao-da-peca").click()
+  await expect(page.getByText(`A seção ${nome} foi atualizada na peça.`)).toBeVisible()
+  await expect(page.getByTestId("vinculo-da-peca")).toContainText("Vinculada ao documento de seção")
+  await page.getByTestId("salvar-conjunto").click()
+  await expect(page.getByText("Conjunto salvo no projeto.").first()).toBeVisible()
+
+  await page.getByRole("button", { name: "Documentação", exact: true }).click()
+  await expect(page.getByTestId("memorial-bloqueado")).toHaveCount(0)
+  await expect(page.getByRole("list", { name: "Conjuntos mecânicos" })).toBeVisible()
+  const [zip] = await Promise.all([page.waitForEvent("download"), page.getByTestId("emitir-memorial").click()])
+  expect(zip.suggestedFilename()).toBe("memorial-consolidado.zip")
+})

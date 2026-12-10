@@ -206,7 +206,9 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
       void consultasGerais.invalidateQueries({ queryKey: ["fontes-da-secao"] })
       await consultasGerais.refetchQueries({ queryKey: chaveDoCatalogo })
       if (volta?.origem === "conjunto") {
-        const ok = await levarSecaoAoConjunto(consultasGerais, volta.montagem, volta.no, nome)
+        const versaoDaSecao = consultas.getQueryData<Rascunho>(chave)?.versao ?? 0
+        const vinculo = versaoDaSecao > 0 ? { documento, versao: versaoDaSecao } : null
+        const ok = await levarSecaoAoConjunto(consultasGerais, volta.montagem, volta.no, nome, vinculo)
         avisar(ok ? "ok" : "alerta", ok ? `A seção ${nome} já está na peça do conjunto.` : `A seção ${nome} foi salva, mas a peça não está mais no conjunto.`)
         voltarParaMontagem()
         return

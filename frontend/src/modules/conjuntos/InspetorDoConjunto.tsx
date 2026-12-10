@@ -3,13 +3,16 @@
  * guarda N e mm. Peça escolhe a seção do catálogo, de uma seção salva, digitada à mão, ou manda
  * desenhar na Seção (com volta para cá).
  */
-import { useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { PenTool, Trash2 } from "lucide-react"
 import { useState } from "react"
 
 import { Botao, Secao } from "@/components/ui"
-import { fontesDaSecao, secaoDaPeca } from "@/services/api"
+import { situacaoDaReferencia } from "@/modules/formula-studio/lib/referencias"
+import { fontesDaSecao, obterDocumento, salvarSecaoNoCatalogo, secaoDaPeca } from "@/services/api"
+import { chaveDoCatalogo, useProjeto } from "@/services/consultas"
 import { useMensagens } from "@/stores/mensagens"
+import { useEstacao } from "@/stores/workspace"
 
 import {
   comprimento, fmt, NOME_DA_LIGACAO, NOME_DO_APOIO, remover, trocar, type Apoio, type Carga, type No, type Peca,
@@ -172,7 +175,9 @@ function InspetorDaPeca({ portico, peca, aoMudar, apagar, aoDesenharSecao }: {
     }
   }
   const manual = (parcial: Partial<SecaoDaPeca>) =>
-    mudar({ secao: { nome: "manual", origem: "manual", area_mm2: 1000, inercia_mm4: 1e6, modulo_resistente_mm3: null, ...s, ...parcial } })
+    // Valor digitado deixa a seção manual: o vínculo com o documento de seção não vale mais.
+    mudar({ secao: { nome: "manual", area_mm2: 1000, inercia_mm4: 1e6, modulo_resistente_mm3: null, ...s, ...parcial,
+      origem: "manual", documento: null, versao: null } })
   const nomes = [...(fontes.data?.salvas ?? []).map((n) => `★ ${n}`), ...(fontes.data?.perfis ?? [])]
   return (
     <Secao titulo={`Peça ${peca.id}`}>
@@ -187,6 +192,7 @@ function InspetorDaPeca({ portico, peca, aoMudar, apagar, aoDesenharSecao }: {
         <option value="">{s ? `${s.nome} (trocar…)` : "Escolher do catálogo…"}</option>
         {nomes.map((n) => <option key={n} value={n}>{n}</option>)}
       </select>
+      {s?.documento && <VinculoDaPeca secao={s} aoMudar={(secao) => mudar({ secao })} />}
       <Botao className="mt-1.5 w-full justify-center" onClick={() => aoDesenharSecao(peca)} data-testid="desenhar-secao-da-peca">
         <PenTool size={13} /> Desenhar a seção (e voltar)
       </Botao>
@@ -199,5 +205,53 @@ function InspetorDaPeca({ portico, peca, aoMudar, apagar, aoDesenharSecao }: {
       {!s && <p className="text-[11px] text-warn">Sem seção: as reações saem certas no isostático, mas flecha e tensão não.</p>}
       {apagar}
     </Secao>
+  )
+}
+
+/** O vínculo da peça com o documento de seção do projeto: em dia, desatualizado (a seção mudou) ou quebrado. */
+function VinculoDaPeca({ secao, aoMudar }: { secao: SecaoDaPeca; aoMudar: (s: SecaoDaPeca) => void }) {
+  const projeto = useProjeto(useEstacao((e) => e.projetoId))
+  const consultas = useQueryClient()
+  const avisar = useMensagens((m) => m.avisar)
+  const atualizar = useMutation({
+    mutationFn: async () => {
+      const fonte = await obterDocumento(secao.documento!)
+      const conteudo = fonte.conteudo as { esboco?: Record<string, unknown>; configuracoes?: unknown[] }
+      if (!conteudo.esboco) throw new Error("O documento de seção está vazio.")
+      await salvarSecaoNoCatalogo(secao.nome, conteudo.esboco, conteudo.configuracoes ?? [])
+      await consultas.refetchQueries({ queryKey: chaveDoCatalogo })
+      const nova = await secaoDaPeca(secao.nome)
+      aoMudar({ ...nova, origem: "secao", documento: secao.documento, versao: fonte.versao })
+    },
+    onSuccess: () => avisar("ok", `A seção ${secao.nome} foi atualizada na peça.`),
+    onError: (erro) => avisar("erro", erro.message),
+  })
+  if (!projeto.data || !secao.documento) return null
+  const referencia = { documento: secao.documento, nome: secao.nome, versao: secao.versao ?? 0 }
+  const situacao = situacaoDaReferencia(referencia, projeto.data.documentos)
+  const fonte = projeto.data.documentos.find((d) => d.id === secao.documento)
+  if (situacao === "em dia") {
+    return <p className="mt-1 text-[11px] text-muted" data-testid="vinculo-da-peca">
+      Vinculada ao documento de seção {fonte?.nome} (versão {secao.versao}).
+    </p>
+  }
+  if (situacao === "quebrada") {
+    return <p className="mt-1 text-[11px] text-warn" data-testid="vinculo-da-peca">
+      Referência quebrada: o documento da seção {secao.nome} não está mais no projeto. A peça usa os valores
+      gravados nela. O memorial consolidado não sai assim.
+    </p>
+  }
+  return (
+    <div className="mt-1 rounded border border-warn/40 bg-warn/10 p-1.5 text-[11px]" data-testid="vinculo-da-peca">
+      <p>A seção {secao.nome} mudou depois de ir para a peça (versão {secao.versao} → {fonte?.versao}).</p>
+      <div className="mt-1 flex gap-1">
+        <Botao variante="primario" disabled={atualizar.isPending} onClick={() => atualizar.mutate()} data-testid="atualizar-secao-da-peca"
+          title="Grava a seção de agora no catálogo e traz A, I e W novos para a peça.">Atualizar</Botao>
+        <Botao title="Continua com os valores que estão na peça." data-testid="fixar-secao-da-peca"
+          onClick={() => aoMudar({ ...secao, versao: fonte!.versao })}>
+          Manter fixada
+        </Botao>
+      </div>
+    </div>
   )
 }
