@@ -189,6 +189,8 @@ def avaliar(
             dominio = None
 
     condicoes: list[c.LimiteDoCriterio] = []
+    #: O trecho do próprio critério, sem o domínio: decide quem governa.
+    pontas: dict[tuple[str, str], Trecho] = {}
     termos_de: dict[tuple[str, str], tuple[Termos, float]] = {}
     for caso in casos:
         for k in criterios:
@@ -202,13 +204,14 @@ def avaliar(
             trecho = termos.trecho(r)
             no_dominio = _cruzar(dominio, trecho)
             termos_de[(k.id, caso.id)] = (termos, r)
+            pontas[(k.id, caso.id)] = trecho
             trilha.append(f"R = {_kn(r, momento)} ({k.condicao}).")
             condicoes.append(c.LimiteDoCriterio(
                 criterio=k.id, instancia=k.instancia,
                 regiao=regiao_do_modelo.get((k.instancia, k.modelo)) if k.modelo else None,
                 caso=caso.id, condicao=k.condicao, limite=r, solicitacao=None,
                 unidade="N·mm" if momento else "N", utilizacao=None,
-                de=_finito(trecho[0]) if trecho else None, ate=_finito(trecho[1]) if trecho else None,
+                de=_finito(no_dominio[0]) if no_dominio else None, ate=_finito(no_dominio[1]) if no_dominio else None,
                 admissivel=no_dominio is not None, trilha=trilha,
             ))
             if no_dominio is None:
@@ -255,8 +258,9 @@ def avaliar(
         termos, r = termos_de[(cond.criterio, cond.caso)]
         s = termos.em(valor)
         cond.solicitacao, cond.utilizacao = s, s / r
-        ponta = cond.ate if objetivo == "maximo" else cond.de
-        cond.ativo = ponta is not None and abs(ponta - valor) <= folga
+        proprio = pontas[(cond.criterio, cond.caso)]
+        ponta = None if proprio is None else proprio[1] if objetivo == "maximo" else proprio[0]
+        cond.ativo = ponta is not None and math.isfinite(ponta) and abs(ponta - valor) <= folga
         cond.trilha.append(f"Admissível: {_texto_trecho(cond.de, cond.ate, nome_t)}; em {nome_t} = {_num(valor)}, "
                            f"U = {_num(s / r)}.")
     governantes = list(dict.fromkeys(cond.criterio for cond in condicoes if cond.ativo))

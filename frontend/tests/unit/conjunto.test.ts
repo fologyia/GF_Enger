@@ -40,7 +40,7 @@ describe("tabelas ↔ contrato", () => {
     expect(aplicarFontes(exemplo, linhas).fontes[0]!.vetor.componentes).toEqual([0, -80.5, 0])
     const casos = aplicarCasos(exemplo, [{ id: "c2", nome: "Majorado", parcelas: "1,4×F, Q" }]).casos
     expect(casos[0]!.parcelas).toEqual([{ fonte: "F", fator: 1.4 }, { fonte: "Q", fator: 1 }])
-    const itf = aplicarInterfaces(exemplo, [{ id: "x", tipo: "apoio_simples", a: "viga.A", b: "solo", graus: "padrão" }]).interfaces[0]!
+    const itf = aplicarInterfaces(exemplo, [{ id: "x", tipo: "apoio_simples", a: "viga.A", b: "solo", graus: "padrão", rigidez: "" }]).interfaces[0]!
     expect(itf.b).toBeNull()
     expect(itf.transferidos).toBeNull()
   })
@@ -49,8 +49,8 @@ describe("tabelas ↔ contrato", () => {
     const linhas = linhasDeComponentes(exemplo)
     linhas[0] = { ...linhas[0]!, portas: "A=0" }
     expect(() => aplicarComponentes(exemplo, linhas)).toThrow(ErroDaTabela)
-    expect(() => aplicarInterfaces(exemplo, [{ id: "i", tipo: "rigida", a: "viga", b: "solo", graus: "" }])).toThrow(/peça|componente\.porta/)
-    expect(() => aplicarInterfaces(exemplo, [{ id: "i", tipo: "rigida", a: "viga.A", b: "solo", graus: "uw" }])).toThrow(/não é grau/)
+    expect(() => aplicarInterfaces(exemplo, [{ id: "i", tipo: "rigida", a: "viga", b: "solo", graus: "", rigidez: "" }])).toThrow(/peça|componente\.porta/)
+    expect(() => aplicarInterfaces(exemplo, [{ id: "i", tipo: "rigida", a: "viga.A", b: "solo", graus: "uw", rigidez: "" }])).toThrow(/não é grau/)
   })
 })
 
@@ -104,5 +104,18 @@ describe("critérios (P3)", () => {
     // Trocar a peça solta o modelo do subfluxo, que é de outra peça.
     const novo = aplicarCriterios(exemplo, linhas.map((l) => (l.id === "k3" ? { ...l, instancia: "pinoA" } : l)))
     expect(novo.criterios[2]!.modelo).toBeNull()
+  })
+})
+
+describe("molas (P4)", () => {
+  it("lê a rigidez da mola e ignora nas outras interfaces", () => {
+    const linha = { id: "m1", tipo: "mola_linear" as const, a: "viga.A", b: "solo", graus: "padrão", rigidez: "200 kN/mm" }
+    const mola = aplicarInterfaces(exemplo, [linha]).interfaces[0]!
+    expect(mola.rigidez).toEqual({ valor: 200, unidade: "kN/mm", dimensao: "rigidez" })
+    expect(linhasDeInterfaces({ ...exemplo, interfaces: [mola] })[0]!.rigidez).toBe("200 kN/mm")
+    const giro = aplicarInterfaces(exemplo, [{ ...linha, tipo: "mola_rotacional", rigidez: "50" }]).interfaces[0]!
+    expect(giro.rigidez).toEqual({ valor: 50, unidade: "kN·m/rad", dimensao: "rigidez_rotacional" })
+    expect(aplicarInterfaces(exemplo, [{ ...linha, tipo: "rigida" }]).interfaces[0]!.rigidez).toBeNull()
+    expect(() => aplicarInterfaces(exemplo, [{ ...linha, rigidez: "" }])).toThrow(/rigidez/)
   })
 })

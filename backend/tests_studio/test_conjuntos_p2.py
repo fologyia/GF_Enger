@@ -129,8 +129,7 @@ def test_conferencia_com_erro_bloqueia_e_revisao_antiga_fica_desatualizada() -> 
 def test_api_resolve_o_exemplo_e_o_documento_grava(cliente: TestClient) -> None:
     exemplos = cliente.get("/api/v1/assemblies/examples")
     assert exemplos.status_code == 200
-    conjunto = exemplos.json()[0]
-    assert conjunto["id"] == "viga-pinos-chapas"
+    conjunto = next(x for x in exemplos.json() if x["id"] == "viga-pinos-chapas")
     resposta = cliente.post("/api/v1/assemblies/solve", json={"conjunto": conjunto, "revisao_de_entrada": 1})
     assert resposta.status_code == 200, resposta.text
     # A biblioteca do banco está vazia: o equilíbrio sai, e o subfluxo ausente vira aviso.

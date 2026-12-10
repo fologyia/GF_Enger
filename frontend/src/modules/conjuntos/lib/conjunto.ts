@@ -62,7 +62,7 @@ const fmt = (n: number) => String(n).replace(".", ",")
 // ---------------------------------------------------------------- linhas das tabelas
 
 export interface LinhaDeComponente { id: string; nome: string; portas: string }
-export interface LinhaDeInterface { id: string; tipo: TipoDeInterface; a: string; b: string; graus: string }
+export interface LinhaDeInterface { id: string; tipo: TipoDeInterface; a: string; b: string; graus: string; rigidez: string }
 export interface LinhaDeFonte { id: string; instancia: string; x: string; y: string; fx: string; fy: string; unidade: string; multiplicador: string }
 export interface LinhaDeCaso { id: string; nome: string; parcelas: string }
 export interface LinhaDeParametro { id: string; incognita: boolean; valor: string }
@@ -80,6 +80,7 @@ export const linhasDeInterfaces = (c: Conjunto): LinhaDeInterface[] =>
   c.interfaces.map((i) => ({
     id: i.id, tipo: i.tipo, a: `${i.a.instancia}.${i.a.porta}`, b: i.b ? `${i.b.instancia}.${i.b.porta}` : "solo",
     graus: i.transferidos ? GRAUS.filter((g) => i.transferidos!.includes(g)).join(" ") : "padrão",
+    rigidez: i.rigidez ? `${fmt(i.rigidez.valor)} ${i.rigidez.unidade}` : "",
   }))
 
 export const linhasDeFontes = (c: Conjunto): LinhaDeFonte[] =>
@@ -145,6 +146,17 @@ function lado(texto: string, onde: string): { instancia: string; porta: string }
   return { instancia, porta }
 }
 
+/** "200 kN/mm" numa mola; vazio nas outras interfaces. */
+function rigidez(l: LinhaDeInterface, id: string): Interface["rigidez"] {
+  const dimensao = l.tipo === "mola_linear" ? "rigidez" : l.tipo === "mola_rotacional" ? "rigidez_rotacional" : null
+  const texto = (l.rigidez ?? "").trim()
+  if (!dimensao) return null
+  const m = /^([-+\d.,eE]+)\s*(.*)$/.exec(texto)
+  if (!m) throw new ErroDaTabela(`${id}: uma mola precisa da rigidez, como "200 kN/mm" ou "50 kN·m/rad".`)
+  const unidade = m[2]!.trim() || (dimensao === "rigidez" ? "kN/mm" : "kN·m/rad")
+  return { valor: numero(m[1]!, `${id} rigidez`), unidade, dimensao }
+}
+
 export function aplicarInterfaces(c: Conjunto, linhas: LinhaDeInterface[]): Conjunto {
   const antigas = new Map(c.interfaces.map((i) => [i.id, i]))
   const interfaces = linhas.map((l, k): Interface => {
@@ -158,7 +170,7 @@ export function aplicarInterfaces(c: Conjunto, linhas: LinhaDeInterface[]): Conj
       })
     }
     const b = l.b.trim().toLowerCase() === "solo" || !l.b.trim() ? null : lado(l.b, id)
-    return { referencial: "global", ...antigas.get(id), id, tipo: l.tipo, a: lado(l.a, id), b, transferidos }
+    return { referencial: "global", ...antigas.get(id), id, tipo: l.tipo, a: lado(l.a, id), b, transferidos, rigidez: rigidez(l, id) }
   })
   return nova(c, { interfaces })
 }
@@ -297,5 +309,15 @@ export function textoDaReacao(r: Reacao): string {
   const termos = Object.entries(r.coeficientes ?? {}).filter(([, v]) => v !== 0)
     .map(([p, v]) => `${numeroBr(v * fator)}${p === "lambda" ? "λ" : `·${p}`}`)
   const partes = [...(r.fixo !== 0 || !termos.length ? [numeroBr(r.fixo * fator)] : []), ...termos]
+  return `${partes.join(" + ").replace("+ -", "− ")} ${unidade}`
+}
+
+/** Deslocamento em mm (ou rad no giro), com o termo em cada parâmetro variável. */
+export function textoDoDeslocamento(d: components["schemas"]["Deslocamento"]): string {
+  const unidade = d.unidade
+  if (d.valor !== null && d.valor !== undefined) return `${numeroBr(d.valor)} ${unidade}`
+  const termos = Object.entries(d.coeficientes ?? {}).filter(([, v]) => v !== 0)
+    .map(([p, v]) => `${numeroBr(v)}${p === "lambda" ? "λ" : `·${p}`}`)
+  const partes = [...(d.fixo !== 0 || !termos.length ? [numeroBr(d.fixo)] : []), ...termos]
   return `${partes.join(" + ").replace("+ -", "− ")} ${unidade}`
 }

@@ -13,7 +13,7 @@ test("Avançado: carrega o exemplo, resolve, edita a força, salva e reabre o co
   await page.getByTestId("novo-conjunto").click()
   await page.getByTestId("modo-Avançado").click()
 
-  await page.getByTestId("carregar-exemplo").click()
+  await page.getByTestId("carregar-exemplo-viga-pinos-chapas").click()
   await expect(page.getByTestId("caixa-chapaB")).toBeVisible()
   await page.getByTestId("avancado-Resultados").click()
   await expect(page.getByTestId("estado-do-resultado")).toHaveText("Válido")
@@ -124,11 +124,16 @@ test("duas peças ligadas por pino: reações, momento e salvar/reabrir", async 
   await page.getByTestId("novo-conjunto").click()
   await expect(page.getByTestId("guia-do-que-falta")).toContainText("Desenhe uma peça")
 
-  // Conjunto vazio: a vista fica centrada em (1000; 400) mm com k = min(w/3000, h/1500) px/mm.
-  const caixa = (await page.getByTestId("prancheta-do-conjunto").boundingBox())!
-  const k = Math.min(caixa.width / 3000, caixa.height / 1500)
-  const tela = (x: number, y = 0) => ({ x: caixa.x + caixa.width / 2 + (x - 1000) * k, y: caixa.y + caixa.height / 2 - (y - 400) * k })
-  const clicar = async (x: number) => { const p = tela(x); await page.mouse.click(p.x, p.y) }
+  // Conjunto vazio: a vista fica centrada em (1000; 400) mm com k = min(w/3000, h/1500) px/mm, fixado
+  // na primeira medida. A faixa "o que falta" muda de altura e move a prancheta: a caixa se mede a
+  // cada clique, com o mesmo k.
+  const prancheta = page.getByTestId("prancheta-do-conjunto")
+  const inicial = (await prancheta.boundingBox())!
+  const k = Math.min(inicial.width / 3000, inicial.height / 1500)
+  const clicar = async (x: number, y = 0) => {
+    const caixa = (await prancheta.boundingBox())!
+    await page.mouse.click(caixa.x + caixa.width / 2 + (x - 1000) * k, caixa.y + caixa.height / 2 - (y - 400) * k)
+  }
 
   await page.getByTestId("ferramenta-peca").click()
   await clicar(0)
@@ -192,7 +197,7 @@ test("P3: λ máximo, governante e a troca de governante com a chapa A reforçad
   await page.getByRole("button", { name: "Conjuntos", exact: true }).click()
   await page.getByTestId("novo-conjunto").click()
   await page.getByTestId("modo-Avançado").click()
-  await page.getByTestId("carregar-exemplo").click()
+  await page.getByTestId("carregar-exemplo-viga-pinos-chapas").click()
   await page.getByTestId("avancado-Resultados").click()
 
   await expect(page.getByTestId("valor-da-trajetoria")).toHaveText("λ = 1,4")
@@ -219,4 +224,32 @@ test("P3: λ máximo, governante e a troca de governante com a chapa A reforçad
 
   await page.getByTestId("restaurar-referencia").click()
   await expect(page.getByTestId("valor-da-trajetoria")).toHaveText("λ = 1,4")
+})
+
+/** Adendo A, P4 (§10.6): duas molas paralelas, F = 100 kN, k₁ = 200 e k₂ = 100 kN/mm. */
+test("P4: duas molas paralelas dividem a força pela rigidez", async ({ page }) => {
+  await page.goto("/")
+  await page.getByTestId("nome-do-projeto").fill(`Molas ${Date.now()}`)
+  await page.getByTestId("criar-projeto").click()
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByRole("button", { name: "Conjuntos", exact: true }).click()
+  await page.getByTestId("novo-conjunto").click()
+  await page.getByTestId("modo-Avançado").click()
+  await page.getByTestId("carregar-exemplo-duas-molas").click()
+  await page.getByTestId("avancado-Resultados").click()
+
+  await expect(page.getByTestId("metodo-do-conjunto")).toBeVisible()
+  await expect(page.getByTestId("reacao-m1-uy")).toContainText("66,667 kN")
+  await expect(page.getByTestId("reacao-m2-uy")).toContainText("33,333 kN")
+  await expect(page.getByTestId("deslocamento-placa-uy")).toContainText("-0,33333 mm")
+
+  // Molas iguais: metade para cada uma e 0,25 mm.
+  await page.getByTestId("avancado-Modelo").click()
+  await page.getByRole("tab", { name: "Interfaces" }).click()
+  const k2 = page.getByTestId("Interfaces-1-rigidez")
+  await k2.fill("200 kN/mm")
+  await k2.press("Enter")
+  await page.getByTestId("avancado-Resultados").click()
+  await expect(page.getByTestId("reacao-m2-uy")).toContainText("50 kN")
+  await expect(page.getByTestId("deslocamento-placa-uy")).toContainText("-0,25 mm")
 })

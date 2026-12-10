@@ -31,7 +31,7 @@ import { chaveDoRascunho } from "./lib/volta"
 import {
   aplicarCasos, aplicarComponentes, aplicarCriterios, aplicarFontes, aplicarInterfaces, aplicarParametros, assinatura,
   conjuntoVazio, ErroDaTabela, FORMATO, linhasDeCasos, linhasDeComponentes, linhasDeCriterios, linhasDeFontes,
-  linhasDeInterfaces, linhasDeParametros, TIPOS_DE_INTERFACE, TIPOS_DE_SOLICITACAO, textoDaReacao, type Conjunto,
+  linhasDeInterfaces, linhasDeParametros, TIPOS_DE_INTERFACE, TIPOS_DE_SOLICITACAO, textoDaReacao, textoDoDeslocamento, type Conjunto,
 } from "./lib/conjunto"
 
 type Rascunho = { versao: number; conjunto: Conjunto; portico: Portico; alterado: boolean }
@@ -231,8 +231,13 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
           estreito ? (emForcas ? "grid-cols-[minmax(0,1fr)]" : "grid-cols-[44px_minmax(0,1fr)]")
             : emForcas ? "grid-cols-[minmax(0,1fr)_340px]" : "grid-cols-[150px_minmax(0,1fr)_300px]")}>
           {!emForcas && <Paleta ferramenta={ferramenta} definir={definirFerramenta} compacta={estreito} />}
-          <div className="flex min-h-0 min-w-0 flex-col gap-1 p-2">
-            {!emForcas && <GuiaDoQueFalta pendencias={res?.pendencias ?? []} avisos={res?.avisos ?? []} selecionar={selecionar} />}
+          <div className="relative flex min-h-0 min-w-0 flex-col p-2">
+            {/* Por cima do desenho: a faixa muda de altura e não pode mover a prancheta sob o cursor. */}
+            {!emForcas && (
+              <div className="pointer-events-none absolute top-3 right-3 left-3 z-10 flex justify-center">
+                <GuiaDoQueFalta pendencias={res?.pendencias ?? []} avisos={res?.avisos ?? []} selecionar={selecionar} />
+              </div>
+            )}
             <div className="min-h-0 flex-1">
               <Prancheta portico={portico} aoMudar={mudarPortico} ferramenta={emForcas ? "selecionar" : ferramenta}
                 definirFerramenta={definirFerramenta} selecao={selecao} selecionar={escolher}
@@ -300,7 +305,8 @@ function GuiaDoQueFalta({ pendencias, avisos, selecionar }: {
   const itens = [...(pendencias ?? []).map((p) => ({ texto: p.mensagem, alvo: p.alvo, grave: p.grave })), ...avisos.map((a) => ({ texto: a, alvo: null, grave: false }))]
   if (!itens.length) return null
   return (
-    <ul className="space-y-0.5 rounded border border-line bg-panel px-2 py-1 text-[12px]" data-testid="guia-do-que-falta" aria-label="O que falta">
+    <ul className="pointer-events-auto max-h-28 max-w-full space-y-0.5 overflow-y-auto rounded border border-line bg-panel/95 px-2 py-1 text-[12px] shadow"
+      data-testid="guia-do-que-falta" aria-label="O que falta">
       {itens.map((i, k) => (
         <li key={k} className={i.grave ? "text-warn" : "text-muted"}>
           {i.grave ? "● " : "○ "}
@@ -369,7 +375,7 @@ function ModoAvancado({ conjunto, aoMudar }: { conjunto: Conjunto; aoMudar: (c: 
         )}
         <div className="ml-auto flex items-center gap-1">
           {(exemplos.data ?? []).map((ex) => (
-            <Botao key={ex.id} data-testid="carregar-exemplo"
+            <Botao key={ex.id} data-testid={`carregar-exemplo-${ex.id}`}
               onClick={() => aoMudar({ ...(ex as unknown as Conjunto), revisao: conjunto.revisao + 1 })}>
               <Upload size={14} /> Carregar exemplo: {ex.nome.toLowerCase()}
             </Botao>
@@ -570,9 +576,10 @@ function TabelasDoModelo({ subaba, conjunto, aoMudar, unidadesDeForca, unidadesD
         { chave: "tipo", titulo: "Tipo", opcoes: Object.entries(TIPOS_DE_INTERFACE) },
         { chave: "a", titulo: "Lado a (peça.porta)" }, { chave: "b", titulo: "Lado b (peça.porta ou solo)" },
         { chave: "graus", titulo: "Graus transferidos" },
+        { chave: "rigidez", titulo: "Rigidez (molas)", largura: "w-28" },
       ]}
       aplicar={(l) => aoMudar(aplicarInterfaces(conjunto, l))}
-      nova={() => ({ id: proximoId("i", conjunto.interfaces.map((i) => i.id)), tipo: "articulacao" as const, a: `${instancias[0] ?? "peca"}.p`, b: "solo", graus: "padrão" })} />
+      nova={() => ({ id: proximoId("i", conjunto.interfaces.map((i) => i.id)), tipo: "articulacao" as const, a: `${instancias[0] ?? "peca"}.p`, b: "solo", graus: "padrão", rigidez: "" })} />
   }
   if (subaba === "Parâmetros") {
     return <Tabela nome="Parâmetros" linhas={linhasDeParametros(conjunto)}
@@ -618,6 +625,26 @@ function Resultados({ conjunto, resultado, erro }: {
         {resultado.faltam.map((f) => <p key={f} className="text-muted">Falta: {f}</p>)}
         {resultado.avisos.map((a) => <p key={a} className="text-warn">{a}</p>)}
       </div>
+      {resultado.metodo === "rigidez_linear" && (
+        <p className="text-muted" data-testid="metodo-do-conjunto">
+          Resolvido pela rigidez linear: as molas cedem e as demais interfaces são rígidas (peças como corpos rígidos).
+        </p>
+      )}
+      {resultado.deslocamentos.length > 0 && (
+        <Secao titulo="Deslocamentos dos corpos (na origem global)">
+          <table className="w-full border-collapse" aria-label="Deslocamentos">
+            <thead><tr className="text-left text-muted"><th>Corpo</th><th>Caso</th><th>Grau</th><th>Valor</th></tr></thead>
+            <tbody>
+              {resultado.deslocamentos.map((d) => (
+                <tr key={`${d.instancia}-${d.caso}-${d.grau}`} data-testid={`deslocamento-${d.instancia}-${d.grau}`}>
+                  <td>{d.instancia}</td><td>{nomeDoCaso[d.caso] ?? d.caso}</td><td>{d.grau}</td>
+                  <td className="font-mono">{textoDoDeslocamento(d)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Secao>
+      )}
       {resultado.reacoes.length > 0 && (
         <Secao titulo="Reações nas interfaces (esforço do lado b sobre o lado a)">
           <table className="w-full border-collapse" aria-label="Reações">

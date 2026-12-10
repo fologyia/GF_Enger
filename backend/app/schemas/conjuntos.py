@@ -393,6 +393,21 @@ class Reacao(Estrito):
     unidade: str
 
 
+class Deslocamento(Estrito):
+    """Movimento de um corpo (na origem global) num caso, pela rigidez linear (P4).
+
+    ux e uy em mm, rz em rad. Como nas reações, ``coeficientes`` é a parte em cada parâmetro (λ).
+    """
+
+    instancia: Identificador
+    caso: Identificador
+    grau: GrauDeLiberdade
+    valor: FiniteFloat | None
+    fixo: FiniteFloat
+    coeficientes: dict[str, FiniteFloat] = {}
+    unidade: str
+
+
 class LimiteDoCriterio(Estrito):
     """Um critério num caso: o trecho admissível da incógnita e o uso na solução."""
 
@@ -443,6 +458,9 @@ class ResultadoDoConjunto(Estrito):
     revisao: int
     estado: EstadoDoResultado
     reacoes: list[Reacao] = []
+    #: Como as reações saíram: só do equilíbrio ou pela rigidez (molas e compatibilidade).
+    metodo: Literal["equilibrio", "rigidez_linear"] = "equilibrio"
+    deslocamentos: list[Deslocamento] = []
     capacidade: Capacidade | None = None
     #: Resíduo do equilíbrio (ΣF e ΣM, na base) de cada instância e do conjunto, por caso.
     equilibrio: dict[str, dict[str, FiniteFloat]] = {}

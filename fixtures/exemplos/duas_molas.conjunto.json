@@ -1,0 +1,114 @@
+{
+  "formato": "gbenger-studio/conjunto/v1",
+  "id": "duas-molas",
+  "nome": "Placa sobre duas molas paralelas",
+  "revisao": 1,
+  "instancias": [
+    {
+      "id": "placa",
+      "nome": "Placa",
+      "portas": [
+        {
+          "id": "p1",
+          "ponto": {
+            "coordenadas": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "p2",
+          "ponto": {
+            "coordenadas": [
+              1000,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "esquema": [
+        0,
+        0
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "m1",
+      "tipo": "mola_linear",
+      "a": {
+        "instancia": "placa",
+        "porta": "p1"
+      },
+      "rigidez": {
+        "valor": 200,
+        "unidade": "kN/mm",
+        "dimensao": "rigidez"
+      }
+    },
+    {
+      "id": "m2",
+      "tipo": "mola_linear",
+      "a": {
+        "instancia": "placa",
+        "porta": "p2"
+      },
+      "rigidez": {
+        "valor": 100,
+        "unidade": "kN/mm",
+        "dimensao": "rigidez"
+      }
+    },
+    {
+      "id": "guia",
+      "tipo": "rigida",
+      "a": {
+        "instancia": "placa",
+        "porta": "p1"
+      },
+      "transferidos": [
+        "ux",
+        "rz"
+      ]
+    }
+  ],
+  "fontes": [
+    {
+      "id": "F",
+      "tipo": "forca",
+      "instancia": "placa",
+      "ponto": {
+        "coordenadas": [
+          500,
+          0,
+          0
+        ]
+      },
+      "vetor": {
+        "componentes": [
+          0,
+          -100,
+          0
+        ],
+        "unidade": "kN",
+        "dimensao": "forca"
+      }
+    }
+  ],
+  "casos": [
+    {
+      "id": "c1",
+      "nome": "F = 100 kN",
+      "parcelas": [
+        {
+          "fonte": "F"
+        }
+      ]
+    }
+  ],
+  "parametros": [],
+  "criterios": []
+}

@@ -3650,6 +3650,62 @@
         "title": "DefinicaoVersionada",
         "description": "Uma versão de um conjunto da biblioteca do Montador (subfluxo matemático)."
       },
+      "Deslocamento": {
+        "properties": {
+          "instancia": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Instancia"
+          },
+          "caso": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Caso"
+          },
+          "grau": {
+            "$ref": "#/components/schemas/GrauDeLiberdade"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor"
+          },
+          "fixo": {
+            "type": "number",
+            "title": "Fixo"
+          },
+          "coeficientes": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Coeficientes",
+            "default": {}
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "instancia",
+          "caso",
+          "grau",
+          "valor",
+          "fixo",
+          "unidade"
+        ],
+        "title": "Deslocamento",
+        "description": "Movimento de um corpo (na origem global) num caso, pela rigidez linear (P4).\n\nux e uy em mm, rz em rad. Como nas reações, ``coeficientes`` é a parte em cada parâmetro (λ)."
+      },
       "Diagnostico": {
         "properties": {
           "nivel": {
@@ -7679,6 +7735,23 @@
             },
             "type": "array",
             "title": "Reacoes",
+            "default": []
+          },
+          "metodo": {
+            "type": "string",
+            "enum": [
+              "equilibrio",
+              "rigidez_linear"
+            ],
+            "title": "Metodo",
+            "default": "equilibrio"
+          },
+          "deslocamentos": {
+            "items": {
+              "$ref": "#/components/schemas/Deslocamento"
+            },
+            "type": "array",
+            "title": "Deslocamentos",
             "default": []
           },
           "capacidade": {

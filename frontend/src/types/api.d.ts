@@ -1452,6 +1452,32 @@ export interface components {
              */
             dominio: string;
         };
+        /**
+         * Deslocamento
+         * @description Movimento de um corpo (na origem global) num caso, pela rigidez linear (P4).
+         *
+         *     ux e uy em mm, rz em rad. Como nas reações, ``coeficientes`` é a parte em cada parâmetro (λ).
+         */
+        Deslocamento: {
+            /** Instancia */
+            instancia: string;
+            /** Caso */
+            caso: string;
+            grau: components["schemas"]["GrauDeLiberdade"];
+            /** Valor */
+            valor: number | null;
+            /** Fixo */
+            fixo: number;
+            /**
+             * Coeficientes
+             * @default {}
+             */
+            coeficientes: {
+                [key: string]: number;
+            };
+            /** Unidade */
+            unidade: string;
+        };
         /** Diagnostico */
         Diagnostico: {
             /**
@@ -3173,6 +3199,17 @@ export interface components {
              * @default []
              */
             reacoes: components["schemas"]["Reacao"][];
+            /**
+             * Metodo
+             * @default equilibrio
+             * @enum {string}
+             */
+            metodo: "equilibrio" | "rigidez_linear";
+            /**
+             * Deslocamentos
+             * @default []
+             */
+            deslocamentos: components["schemas"]["Deslocamento"][];
             capacidade?: components["schemas"]["Capacidade"] | null;
             /**
              * Equilibrio

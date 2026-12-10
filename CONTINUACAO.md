@@ -668,8 +668,27 @@ mantenha a versão Streamlit disponível durante a migração.
     tabela 10.6, empate, casos, domínio, verificação, sem solução), `frontend/tests/unit/conjunto.test.ts`
     e o e2e "P3" em `conjuntos.spec.ts`;
   - falta: R vir do subfluxo do Montador (hoje é dado), fontes distribuídas no momento máximo.
-- Próximo: P4, rigidez linear no modelo v1 (o cenário das duas molas da tabela 10.6) e
-  hiperestático pela rigidez.
+- P4 (CA-004, 10/12/2026), rigidez linear no modelo das tabelas (`_Rigidez` em
+  `app/modules/conjuntos/equilibrio.py`):
+  - entra sozinha quando há mola (ou com `metodo: "rigidez_linear"`); as peças são corpos rígidos
+    (u = ux, uy, rz na origem global), mola linear cede em ux/uy e mola rotacional em rz; as
+    demais interfaces são rígidas (aᵀu = 0, a força é o multiplicador). A coluna ``a`` de
+    equilíbrio da interface é também a cinemática (trabalhos virtuais): K = Σ k·a·aᵀ;
+  - antes do teste de posto, o giro é escalado pelo maior braço e K pela maior rigidez (sem isso,
+    a restrição de giro some no ruído e o conjunto parece mecanismo);
+  - diagnósticos: ligações rígidas redundantes (pede mola ou o conjunto desenhado) e mecanismo;
+    `metodo: "implicito"` é recusado com o motivo;
+  - o resultado traz `metodo` e `deslocamentos` (afins em λ, como as reações); a P3 roda por cima;
+  - tela: coluna Rigidez na tabela de Interfaces ("200 kN/mm"), deslocamentos nos Resultados e o
+    exemplo `fixtures/exemplos/duas_molas.conjunto.json`; o botão de exemplo ganhou o id no
+    `data-testid` (`carregar-exemplo-<id>`);
+  - testes: `backend/tests_studio/test_conjuntos_p4.py` (as duas molas da tabela 10.6, centro de
+    rigidez, compatibilidade com giro, mola rotacional, redundância, mecanismo, critério numa
+    mola com λ) e o e2e "P4".
+  - na prancheta do Montar, a faixa "o que falta" passou a flutuar sobre o desenho: ela mudava de
+    altura e movia a prancheta sob o cursor (e fazia o e2e do pino falhar às vezes).
+- Próximo: P5 (mapas multivariáveis, catálogos e métodos adicionais), só com demanda demonstrada
+  (critério da tabela 10.5).
 
 ### 10.6. Referências de cálculo e aceitação do Adendo
 
