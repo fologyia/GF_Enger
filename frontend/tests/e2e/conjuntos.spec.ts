@@ -46,7 +46,7 @@ test("Avançado: carrega o exemplo, resolve, edita a força, salva e reabre o co
   expect(pedidos).toEqual([])
 
   await page.getByTestId("avancado-Modelo").click()
-  await page.getByRole("tab", { name: "Fontes e casos" }).click()
+  await page.getByRole("tab", { name: /Cargas e casos/ }).click()
   const fy = page.getByTestId("Fontes-0-fy")
   await fy.fill("-80")
   await fy.press("Enter")
@@ -215,7 +215,7 @@ test("P3: λ máximo, governante e a troca de governante com a chapa A reforçad
 
   await page.getByTestId("guardar-referencia").click()
   await page.getByTestId("avancado-Modelo").click()
-  await page.getByRole("tab", { name: "Verificações" }).click()
+  await page.getByRole("tab", { name: /Verificações/ }).click()
   const limite = page.getByTestId("Verificações-2-limite")
   await limite.fill("63")
   await limite.press("Enter")
@@ -249,7 +249,7 @@ test("P4: duas molas paralelas dividem a força pela rigidez", async ({ page }) 
 
   // Molas iguais: metade para cada uma e 0,25 mm.
   await page.getByTestId("avancado-Modelo").click()
-  await page.getByRole("tab", { name: "Interfaces" }).click()
+  await page.getByRole("tab", { name: /Ligações/ }).click()
   const k2 = page.getByTestId("Interfaces-1-rigidez")
   await k2.fill("200 kN/mm")
   await k2.press("Enter")

@@ -19,6 +19,7 @@ import { useMensagens } from "@/stores/mensagens"
 import { MODOS_DO_CONJUNTO, useEstacao, type ModoDoConjunto } from "@/stores/workspace"
 
 import { CapacidadeDoConjunto, type Referencia } from "./Capacidade"
+import { EditorDeGraus, EditorDeLado, EditorDeParcelas, EditorDePortas, EditorDeRigidez } from "./EditoresDoAvancado"
 import { Esquema } from "./Esquema"
 import { InspetorDoConjunto } from "./InspetorDoConjunto"
 import { Paleta } from "./Paleta"
@@ -37,7 +38,16 @@ import {
 
 type Rascunho = { versao: number; conjunto: Conjunto; portico: Portico; alterado: boolean }
 const CAMPO = "h-6 w-full min-w-0 rounded border border-line bg-surface px-1 text-[12px]"
-const SUBABAS = ["Componentes", "Interfaces", "Fontes e casos", "Parâmetros", "Verificações"] as const
+const SUBABAS = ["1. Peças", "2. Ligações", "3. Cargas e casos", "4. Parâmetros", "5. Verificações"] as const
+type Subaba = (typeof SUBABAS)[number]
+/** O que cada passo pede, em uma frase, e um exemplo. */
+const AJUDA: Record<Subaba, string> = {
+  "1. Peças": "Cada peça do equipamento (viga, pino, chapa…) e as portas dela: os pontos, em mm, onde ela encosta nas outras ou no chão. Ex.: uma viga de 1 m com portas esq (0; 0) e dir (1000; 0).",
+  "2. Ligações": "Como as portas se ligam: escolha a peça e a porta de cada lado (o lado b pode ser o chão). O tipo diz o que passa (articulação: Fx e Fy; engaste: também Mz); marque à mão só para fugir do padrão. Molas pedem a rigidez.",
+  "3. Cargas e casos": "As cargas (força num ponto de uma peça, em kN ou N) e os casos: cada caso soma as cargas com um fator (vazio = não entra). Um multiplicador (λ) numa carga faz ela crescer junto na trajetória.",
+  "4. Parâmetros": "Números com nome usados como multiplicador das cargas. Marque \"incógnita\" para o λ: os Resultados dão o maior λ que passa em todas as verificações.",
+  "5. Verificações": "Cada linha é U = S/R: S é o que o equilíbrio dá (força ou momento numa ligação, ou o momento máximo da peça) e R o limite que você adota. U ≤ 1 passa.",
+}
 const NOME_DO_ESTADO: Record<string, string> = {
   valido: "Válido", indeterminado: "Indeterminado", incompativel: "Incompatível", desatualizado: "Desatualizado",
   fora_do_dominio: "Fora do domínio", sem_convergencia: "Sem convergência", sem_solucao_admissivel: "Sem solução admissível",
@@ -355,7 +365,7 @@ function GuiaDoQueFalta({ pendencias, avisos, selecionar }: {
 
 /** As tabelas do Adendo A (v1), para quem quer digitar o modelo, usar λ e casos combinados. */
 function ModoAvancado({ conjunto, aoMudar }: { conjunto: Conjunto; aoMudar: (c: Conjunto) => void }) {
-  const [subaba, definirSubaba] = useState<(typeof SUBABAS)[number]>("Componentes")
+  const [subaba, definirSubaba] = useState<Subaba>("1. Peças")
   const [ver, definirVer] = useState<"Modelo" | "Resultados">("Modelo")
   const [selecionada, selecionar] = useState<string | null>(null)
   const [referencia, definirReferencia] = useState<Referencia | null>(null)
@@ -429,20 +439,29 @@ function ModoAvancado({ conjunto, aoMudar }: { conjunto: Conjunto; aoMudar: (c: 
                   ...conjunto, instancias: conjunto.instancias.map((i) => (i.id === id ? { ...i, esquema } : i)),
                 })} />
             ) : (
-              <p className="p-4 text-[12px] text-muted">Sem componentes. Carregue o exemplo ou acrescente na tabela Componentes.</p>
+              <p className="p-4 text-[12px] text-muted">Sem peças. Carregue um exemplo ou comece pelo passo 1. Peças.</p>
             )}
           </div>
           <div className="min-h-0 overflow-auto p-2">
             {ver === "Modelo" ? (
               <>
-                <div role="tablist" aria-label="Tabelas do modelo" className="mb-2 flex gap-0.5">
-                  {SUBABAS.map((s) => (
-                    <button key={s} type="button" role="tab" aria-selected={subaba === s} onClick={() => definirSubaba(s)}
-                      className={cx("h-7 rounded px-2.5 text-[12px]", subaba === s ? "bg-surface-2 font-semibold" : "text-muted hover:text-text")}>
-                      {s}
-                    </button>
-                  ))}
+                <div role="tablist" aria-label="Passos do modelo" className="mb-1 flex flex-wrap items-center gap-0.5" data-testid="passos-do-avancado">
+                  {SUBABAS.map((s, k) => {
+                    const n = quantos(conjunto, s)
+                    return (
+                      <span key={s} className="flex items-center">
+                        {k > 0 && <span className="px-0.5 text-muted">›</span>}
+                        <button type="button" role="tab" aria-selected={subaba === s} onClick={() => definirSubaba(s)}
+                          title={AJUDA[s]}
+                          className={cx("flex h-7 items-center gap-1 rounded px-2.5 text-[12px]", subaba === s ? "bg-surface-2 font-semibold" : "text-muted hover:text-text")}>
+                          {s}
+                          <span className={cx("rounded px-1 text-[10.5px]", n ? "bg-ok/15 text-ok" : "bg-surface text-muted")}>{n || "—"}</span>
+                        </button>
+                      </span>
+                    )
+                  })}
                 </div>
+                <p className="mb-2 max-w-4xl text-[11.5px] text-muted" data-testid="ajuda-do-passo">{AJUDA[subaba]}</p>
                 <TabelasDoModelo subaba={subaba} conjunto={conjunto} aoMudar={aoMudar}
                   unidadesDeForca={unidades.data?.forca ?? ["N", "kN"]}
                   unidadesDeLimite={[...(unidades.data?.forca ?? ["N", "kN"]), ...(unidades.data?.momento ?? ["N·mm", "kN·m"])]} />
@@ -499,7 +518,11 @@ function Arvore({ conjunto, selecionada, aoSelecionar }: { conjunto: Conjunto; s
 
 // ---------------------------------------------------------------- tabelas editáveis
 
-interface Coluna<L> { chave: keyof L & string; titulo: string; opcoes?: [string, string][]; largura?: string }
+interface Coluna<L> {
+  chave: keyof L & string; titulo: string; opcoes?: [string, string][]; largura?: string
+  /** Campo próprio no lugar do texto: recebe o texto da célula e devolve o texto novo. */
+  editor?: (valor: string, trocar: (v: string) => void, k: number, linha: L) => ReactNode
+}
 
 /**
  * Tabela de linhas de texto: a edição fica local até sair da célula (ou Enter); então a tabela
@@ -520,6 +543,7 @@ function Tabela<L extends object>({ nome, linhas, colunas, aplicar, nova }: {
   }
   const celula = (k: number, c: Coluna<L>, valor: string): ReactNode => {
     const trocar = (v: string | boolean) => gravar(linhas.map((l, j) => (j === k ? { ...l, [c.chave]: v } : l)))
+    if (c.editor) return c.editor(valor, trocar, k, linhas[k]!)
     if (typeof (linhas[k] as Record<string, unknown>)[c.chave] === "boolean") {
       return <input type="checkbox" aria-label={`${c.titulo} da linha ${k + 1}`} checked={(linhas[k] as Record<string, unknown>)[c.chave] as boolean}
         onChange={(e) => trocar(e.target.checked)} />
@@ -570,20 +594,27 @@ function proximoId(prefixo: string, usados: string[]): string {
   return `${prefixo}${n}`
 }
 
+/** Quantas linhas o passo já tem (o selo verde do guia). */
+function quantos(c: Conjunto, s: Subaba): number {
+  return s === "1. Peças" ? c.instancias.length : s === "2. Ligações" ? c.interfaces.length
+    : s === "3. Cargas e casos" ? c.fontes.length : s === "4. Parâmetros" ? c.parametros.length : c.criterios.length
+}
+
 function TabelasDoModelo({ subaba, conjunto, aoMudar, unidadesDeForca, unidadesDeLimite }: {
-  subaba: (typeof SUBABAS)[number]; conjunto: Conjunto; aoMudar: (c: Conjunto) => void; unidadesDeForca: string[]; unidadesDeLimite: string[]
+  subaba: Subaba; conjunto: Conjunto; aoMudar: (c: Conjunto) => void; unidadesDeForca: string[]; unidadesDeLimite: string[]
 }) {
   const instancias = conjunto.instancias.map((i) => i.id)
-  if (subaba === "Verificações") {
+  const nomeDe = (id: string) => conjunto.instancias.find((i) => i.id === id)?.nome || id
+  if (subaba === "5. Verificações") {
     return (
       <>
         <Tabela nome="Verificações" linhas={linhasDeCriterios(conjunto)}
           colunas={[
             { chave: "id", titulo: "Id", largura: "w-14" },
-            { chave: "instancia", titulo: "Peça", opcoes: instancias.map((i) => [i, i]) },
-            { chave: "condicao", titulo: "Condição" },
+            { chave: "instancia", titulo: "Peça", opcoes: instancias.map((i) => [i, nomeDe(i)]) },
+            { chave: "condicao", titulo: "Nome da condição" },
             { chave: "solicitacao", titulo: "S: o que mede", opcoes: Object.entries(TIPOS_DE_SOLICITACAO) },
-            { chave: "interface", titulo: "Interface", opcoes: [["", "—"], ...conjunto.interfaces.map((i): [string, string] => [i.id, i.id])] },
+            { chave: "interface", titulo: "Em qual ligação", opcoes: [["", "—"], ...conjunto.interfaces.map((i): [string, string] => [i.id, `${i.id} (${nomeDe(i.a.instancia)} – ${i.b ? nomeDe(i.b.instancia) : "chão"})`])] },
             { chave: "limite", titulo: "R (limite)", largura: "w-20" },
             { chave: "unidade", titulo: "Unidade", opcoes: unidadesDeLimite.map((u) => [u, u]) },
           ]}
@@ -599,25 +630,28 @@ function TabelasDoModelo({ subaba, conjunto, aoMudar, unidadesDeForca, unidadesD
       </>
     )
   }
-  if (subaba === "Componentes") {
+  if (subaba === "1. Peças") {
     return <Tabela nome="Componentes" linhas={linhasDeComponentes(conjunto)}
-      colunas={[{ chave: "id", titulo: "Id", largura: "w-28" }, { chave: "nome", titulo: "Nome" }, { chave: "portas", titulo: "Portas (nome=x;y em mm)" }]}
+      colunas={[{ chave: "id", titulo: "Id", largura: "w-28" }, { chave: "nome", titulo: "Nome", largura: "w-40" },
+        { chave: "portas", titulo: "Portas: onde ela se liga (nome, x, y em mm)",
+          editor: (v, trocar, _k, l) => <EditorDePortas valor={v} trocar={trocar} id={l.id} /> }]}
       aplicar={(l) => aoMudar(aplicarComponentes(conjunto, l))}
       nova={() => ({ id: proximoId("peca", instancias), nome: "Peça", portas: "p=0;0" })} />
   }
-  if (subaba === "Interfaces") {
+  if (subaba === "2. Ligações") {
     return <Tabela nome="Interfaces" linhas={linhasDeInterfaces(conjunto)}
       colunas={[
-        { chave: "id", titulo: "Id", largura: "w-20" },
-        { chave: "tipo", titulo: "Tipo", opcoes: Object.entries(TIPOS_DE_INTERFACE) },
-        { chave: "a", titulo: "Lado a (peça.porta)" }, { chave: "b", titulo: "Lado b (peça.porta ou solo)" },
-        { chave: "graus", titulo: "Graus transferidos" },
-        { chave: "rigidez", titulo: "Rigidez (molas)", largura: "w-28" },
+        { chave: "id", titulo: "Id", largura: "w-16" },
+        { chave: "tipo", titulo: "Tipo", opcoes: Object.entries(TIPOS_DE_INTERFACE), largura: "w-32" },
+        { chave: "a", titulo: "Liga (peça e porta)", editor: (v, trocar, k) => <EditorDeLado valor={v} trocar={trocar} conjunto={conjunto} rotulo={`Ligação ${k + 1}, lado a`} testId={`Interfaces-${k}-a`} /> },
+        { chave: "b", titulo: "a (peça e porta, ou chão)", editor: (v, trocar, k) => <EditorDeLado valor={v} trocar={trocar} conjunto={conjunto} permitirSolo rotulo={`Ligação ${k + 1}, lado b`} testId={`Interfaces-${k}-b`} /> },
+        { chave: "graus", titulo: "O que passa", editor: (v, trocar, k) => <EditorDeGraus valor={v} trocar={trocar} testId={`Interfaces-${k}-graus`} /> },
+        { chave: "rigidez", titulo: "Rigidez (molas)", editor: (v, trocar, k, l) => <EditorDeRigidez valor={v} trocar={trocar} tipo={l.tipo} testId={`Interfaces-${k}-rigidez`} /> },
       ]}
       aplicar={(l) => aoMudar(aplicarInterfaces(conjunto, l))}
       nova={() => ({ id: proximoId("i", conjunto.interfaces.map((i) => i.id)), tipo: "articulacao" as const, a: `${instancias[0] ?? "peca"}.p`, b: "solo", graus: "padrão", rigidez: "" })} />
   }
-  if (subaba === "Parâmetros") {
+  if (subaba === "4. Parâmetros") {
     return <Tabela nome="Parâmetros" linhas={linhasDeParametros(conjunto)}
       colunas={[{ chave: "id", titulo: "Id", largura: "w-28" }, { chave: "incognita", titulo: "Incógnita (λ da trajetória)" }, { chave: "valor", titulo: "Valor (vazio = sem número)" }]}
       aplicar={(l) => aoMudar(aplicarParametros(conjunto, l))}
@@ -628,16 +662,18 @@ function TabelasDoModelo({ subaba, conjunto, aoMudar, unidadesDeForca, unidadesD
       <Tabela nome="Fontes" linhas={linhasDeFontes(conjunto)}
         colunas={[
           { chave: "id", titulo: "Id", largura: "w-16" },
-          { chave: "instancia", titulo: "Peça", opcoes: instancias.map((i) => [i, i]) },
-          { chave: "x", titulo: "x (mm)" }, { chave: "y", titulo: "y (mm)" },
-          { chave: "fx", titulo: "Fx" }, { chave: "fy", titulo: "Fy" },
+          { chave: "instancia", titulo: "Na peça", opcoes: instancias.map((i) => [i, nomeDe(i)]) },
+          { chave: "x", titulo: "x (mm)", largura: "w-24" }, { chave: "y", titulo: "y (mm)", largura: "w-24" },
+          { chave: "fx", titulo: "Fx (→ +)", largura: "w-24" }, { chave: "fy", titulo: "Fy (↑ +)", largura: "w-24" },
           { chave: "unidade", titulo: "Unidade", opcoes: unidadesDeForca.map((u) => [u, u]) },
-          { chave: "multiplicador", titulo: "Multiplicador" },
+          { chave: "multiplicador", titulo: "Multiplicador", opcoes: [["", "— (fixa)"], ...conjunto.parametros.map((p): [string, string] => [p.id, p.id === "lambda" ? "λ" : p.id])] },
         ]}
         aplicar={(l) => aoMudar(aplicarFontes(conjunto, l))}
         nova={() => ({ id: proximoId("F", conjunto.fontes.map((f) => f.id)), instancia: instancias[0] ?? "", x: "0", y: "0", fx: "0", fy: "-1", unidade: "kN", multiplicador: "" })} />
       <Tabela nome="Casos" linhas={linhasDeCasos(conjunto)}
-        colunas={[{ chave: "id", titulo: "Id", largura: "w-16" }, { chave: "nome", titulo: "Nome" }, { chave: "parcelas", titulo: "Parcelas (fonte ou fator×fonte)" }]}
+        colunas={[{ chave: "id", titulo: "Id", largura: "w-16" }, { chave: "nome", titulo: "Nome do caso", largura: "w-40" },
+          { chave: "parcelas", titulo: "Fator de cada carga neste caso (vazio = não entra)",
+            editor: (v, trocar, _k, l) => <EditorDeParcelas valor={v} trocar={trocar} conjunto={conjunto} caso={l.id} /> }]}
         aplicar={(l) => aoMudar(aplicarCasos(conjunto, l))}
         nova={() => ({ id: proximoId("c", conjunto.casos.map((k) => k.id)), nome: "Caso", parcelas: conjunto.fontes.map((f) => f.id).join(", ") })} />
     </>

@@ -760,6 +760,12 @@ mantenha a versão Streamlit disponível durante a migração.
   - modelos prontos (biapoiada, balanço, mão francesa, pórtico) no painel sem seleção;
   - testes: `test_portico.py` (mão francesa à mão, ponta articulada contra pino no nó, usos) e os
     e2e "liga no meio da peça inclinada…" e "começa de um modelo pronto…".
+- Modo Avançado mais simples (10/12/2026, pedido 8): passos numerados com o número de linhas de
+  cada um e uma frase do que o passo pede; no lugar do texto em código, campos
+  (`EditoresDoAvancado.tsx`): portas com nome, x e y; lado da ligação com peça e porta (ou chão);
+  "o que passa" com Fx, Fy e Mz (3D: Fz, Mx, My) ou "do tipo"; rigidez com número e unidade;
+  fator de cada carga por caso; multiplicador escolhido da lista de parâmetros. Os editores montam
+  o mesmo texto que `aplicar*` já lia, então o contrato e as conferências não mudaram.
 - Próximo: P5 (mapas multivariáveis, catálogos e métodos adicionais), só com demanda demonstrada
   (critério da tabela 10.5).
 
