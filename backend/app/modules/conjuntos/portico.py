@@ -10,8 +10,11 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
+from typing import Any
 
 import numpy as np
+from scipy import sparse
+from scipy.sparse.linalg import splu
 
 from app.schemas import portico as p
 
@@ -315,19 +318,28 @@ def _graus_globais(seg: _Segmento, n_desl: int) -> list[int]:
     return [2 * seg.a, 2 * seg.a + 1, n_desl + seg.ra, 2 * seg.b, 2 * seg.b + 1, n_desl + seg.rb]
 
 
-def _rigidez(m: _Modelo) -> np.ndarray:
+def _rigidez(m: _Modelo) -> sparse.lil_matrix:
+    """Rigidez global esparsa (cada peça é subdividida: a matriz densa cresceria com o quadrado)."""
     n_desl = 2 * m.n_nos
     n = n_desl + len(m.rot)
-    k = np.zeros((n, n))
+    linhas: list[np.ndarray] = []
+    colunas: list[np.ndarray] = []
+    valores: list[np.ndarray] = []
     for seg in m.segmentos:
         t = seg.transformacao()
         kg = t.T @ seg.rigidez_local() @ t
-        g = _graus_globais(seg, n_desl)
-        k[np.ix_(g, g)] += kg
-    return k
+        g = np.array(_graus_globais(seg, n_desl))
+        linhas.append(np.repeat(g, 6))
+        colunas.append(np.tile(g, 6))
+        valores.append(kg.ravel())
+    if not valores:
+        return sparse.lil_matrix((n, n))
+    return sparse.coo_matrix(
+        (np.concatenate(valores), (np.concatenate(linhas), np.concatenate(colunas))), shape=(n, n)
+    ).tolil()
 
 
-def _restricoes(portico: p.Portico, m: _Modelo, k: np.ndarray) -> list[tuple[str, np.ndarray, str]]:
+def _restricoes(portico: p.Portico, m: _Modelo, k: sparse.lil_matrix) -> list[tuple[str, np.ndarray, str]]:
     """Linhas de restrição (apoio, vetor, componente). Molas vão direto para k."""
     n_desl = 2 * m.n_nos
     linhas: list[tuple[str, np.ndarray, str]] = []
@@ -367,6 +379,52 @@ def _grau(portico: p.Portico, m: _Modelo, linhas: list[tuple[str, np.ndarray, st
     return 3 * len(m.segmentos) + reacoes - (2 * m.n_nos + len(m.rot))
 
 
+def _fatorar(a: sparse.csc_matrix, tolerancia: float = 1e-10) -> tuple[Any, np.ndarray | None]:
+    """LU esparsa da matriz (simétrica, já escalada) e, se for mecanismo, o vetor do modo livre.
+
+    O mecanismo é a matriz (quase) singular: σ_min < tolerância·σ_max. σ_max vem de iteração de
+    potência e σ_min, com o vetor correspondente, de iteração inversa sobre a mesma fatoração; num
+    mecanismo a razão entre o menor autovalor e o seguinte é enorme e converge em poucos passos.
+    Só a matriz exatamente singular (a LU recusa) cai na SVD densa.
+    """
+    n = a.shape[0]
+    gerador = np.random.default_rng(0)
+    v = gerador.standard_normal(n)
+    v /= np.linalg.norm(v)
+    sigma_max = 1.0
+    for _ in range(30):
+        w = a @ v
+        sigma_max = float(np.linalg.norm(w)) or 1.0
+        v = w / sigma_max
+
+    def menor(fator: Any) -> tuple[float, np.ndarray]:
+        """Iteração inversa: o menor |autovalor| (≈ σ_min, a matriz é simétrica) e o vetor dele."""
+        x = gerador.standard_normal(n)
+        x /= np.linalg.norm(x)
+        sigma = math.inf
+        for _ in range(30):
+            y = fator.solve(x)
+            norma = float(np.linalg.norm(y))
+            if not math.isfinite(norma) or norma == 0.0:
+                return 0.0, x
+            anterior, sigma = sigma, 1.0 / norma
+            x = y / norma
+            if abs(anterior - sigma) <= 1e-3 * sigma:
+                break
+        return sigma, x
+
+    try:
+        fator = splu(a)
+    except RuntimeError:
+        # Exatamente singular: o modo livre sai da matriz com um deslocamento mínimo na diagonal.
+        deslocada = splu((a + sparse.identity(n, format="csc") * (1e-13 * sigma_max)).tocsc())
+        return None, menor(deslocada)[1]
+    sigma_min, x = menor(fator)
+    if sigma_min < tolerancia * sigma_max:
+        return None, x
+    return fator, None
+
+
 def resolver(portico: p.Portico) -> p.ResultadoDoPortico:
     pendencias = _pendencias(portico)
     if any(x.grave for x in pendencias):
@@ -388,20 +446,22 @@ def resolver(portico: p.Portico) -> p.ResultadoDoPortico:
     apoio_solto = {a.id for a in portico.apoios if a.no in soltos}
     linhas = [ln for ln in linhas if ln[0] not in apoio_solto]
     n = k.shape[0]
-    c = np.array([v for _, v, _ in linhas]).reshape(len(linhas), n)
-    aumentada = np.block([[k, c.T], [c, np.zeros((len(linhas), len(linhas)))]])
+    c = sparse.csr_matrix(np.array([v for _, v, _ in linhas]).reshape(len(linhas), n))
+    rigidez = k.tocsr()
+    aumentada = sparse.bmat([[rigidez, c.T], [c, None]], format="csc") if linhas else rigidez.tocsc()
     # escala de Jacobi nos graus de liberdade; as linhas de restrição já são unitárias
     d = np.ones(aumentada.shape[0])
-    diag = np.abs(np.diag(k))
+    diag = np.abs(rigidez.diagonal())
     d[:n] = 1.0 / np.sqrt(np.where(diag > 0, diag, 1.0))
-    for j in range(len(linhas)):  # cada restrição escalada para ter coeficientes de ordem 1
-        d[n + j] = 1.0 / max(np.abs(c[j] * d[:n]).max(), 1e-300)
-    escalada = aumentada * d[:, None] * d[None, :]
-    _, sv, vt = np.linalg.svd(escalada)
+    if linhas:  # cada restrição escalada para ter coeficientes de ordem 1
+        d[n:] = 1.0 / np.maximum(abs(c @ sparse.diags(d[:n])).max(axis=1).toarray().ravel(), 1e-300)
+    escala = sparse.diags(d)
+    escalada = (escala @ aumentada @ escala).tocsc()
+    fator, livre = _fatorar(escalada)
     grau = _grau(portico, m, linhas)
     nomes = {v: k_ for k_, v in m.no_de_estrutura.items()}
-    if sv[-1] < 1e-10 * sv[0]:
-        nulo = vt[-1] * d
+    if livre is not None:
+        nulo = livre * d
         modo = {nomes[i]: [float(nulo[2 * i]), float(nulo[2 * i + 1])] for i in nomes}
         maior = max((math.hypot(*v) for v in modo.values()), default=1.0) or 1.0
         modo = {kk: [v[0] / maior, v[1] / maior] for kk, v in modo.items()}
@@ -420,7 +480,7 @@ def resolver(portico: p.Portico) -> p.ResultadoDoPortico:
     for caso in portico.casos or ["C1"]:
         f = _carregar(portico, m, caso, comprimentos)
         rhs = np.concatenate([f, np.zeros(len(linhas))])
-        sol = np.linalg.solve(aumentada, rhs)
+        sol = fator.solve(rhs * d) * d
         u, lam = sol[:n], sol[n:]
         resultados.append(_pos_processar(portico, m, u, lam, linhas, caso, comprimentos, padrao))
     avisos = []

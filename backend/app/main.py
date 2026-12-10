@@ -18,6 +18,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
+from app import registro
 from app.api.v1 import analise_desenho, buscas, conjuntos, montador, projetos, secoes, sistema
 from app.config import settings
 from app.engines import nucleo
@@ -39,6 +40,7 @@ async def _ciclo(app: FastAPI) -> AsyncIterator[None]:
 
 def criar_app() -> FastAPI:
     configuracao = settings.obter()
+    registro.configurar(configuracao.data_dir)
     app = FastAPI(
         title="GBEnger Studio",
         version=settings.VERSAO_DO_APP,
@@ -57,6 +59,7 @@ def criar_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    registro.medir(app)
     for modulo in (sistema, projetos, montador, buscas, analise_desenho, secoes, conjuntos):
         app.include_router(modulo.router, prefix="/api/v1")
     _servir_tela(app)

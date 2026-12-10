@@ -6,6 +6,8 @@ from typing import Any
 
 from fastapi import APIRouter
 
+from app import registro
+from app.config import settings
 from app.engines import nucleo
 
 router = APIRouter(tags=["sistema"])
@@ -20,3 +22,10 @@ def saude() -> dict[str, str]:
 def motor() -> dict[str, Any]:
     """De onde veio o motor de cálculo: commit do GBEnger e sha do manifesto da cópia."""
     return nucleo.procedencia()
+
+
+@router.get("/system/log")
+def ultimas_linhas_do_registro(linhas: int = 200) -> dict[str, Any]:
+    """O fim do registro do servidor (para anexar a um relato de problema) e onde fica o arquivo."""
+    pasta = settings.obter().data_dir
+    return {"arquivo": str(registro.arquivo(pasta)), "linhas": registro.fim(pasta, max(1, min(linhas, 2000)))}

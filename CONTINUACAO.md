@@ -352,6 +352,17 @@ commit e push. Prepare os contratos de conjuntos em paralelo aos trabalhos de ba
      isolamento de projetos em uso compartilhado. Valide PostgreSQL e o armazenamento de
      artefatos no ambiente de produção conforme o uso. SQLite segue disponível no desenvolvimento
      e no uso local. Avalie Docker e armazenamento de objetos por necessidade de implantação.
+   - Já feito (uso local): registro em `<pasta de dados>/logs/studio.log` com rodízio
+     (`app/registro.py`): `Server-Timing` em toda chamada, aviso de chamada lenta (> 2 s), erro não
+     tratado com traceback, e `GET /api/v1/system/log` com o fim do arquivo. Backup e restauração
+     pelo projeto em arquivo (E7, acima). Medição: `scripts/medir_desempenho.py` (tempo e memória
+     com tamanhos crescentes). Ela achou o conjunto desenhado quadrático/cúbico (matriz densa e
+     SVD sobre todos os subtrechos: 20 vãos em 2 s, 100 vãos com mais de 300 MB, mecanismo de 100
+     vãos em 105 s); agora a rigidez é esparsa, uma LU (`splu`) resolve todos os casos e o
+     mecanismo sai por iteração inversa: 200 vãos e 3 casos em 1,3 s e 84 MB, mecanismo em 0,1 s
+     (`tests_studio/test_desempenho.py`).
+   - Não feito, por decisão de uso local: Docker, PostgreSQL de produção, armazenamento de objetos e
+     isolamento entre usuários. Entram quando houver implantação compartilhada.
 
 **Critério de fechamento do R0 (páginas 28–29 do PDF).** Demonstre, na matriz, os fluxos de criar,
 salvar e reabrir projetos e documentos, alternar ferramentas, usar os três motores e as funções
