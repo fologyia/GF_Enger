@@ -363,6 +363,13 @@ commit e push. Prepare os contratos de conjuntos em paralelo aos trabalhos de ba
      (`tests_studio/test_desempenho.py`).
    - Não feito, por decisão de uso local: Docker, PostgreSQL de produção, armazenamento de objetos e
      isolamento entre usuários. Entram quando houver implantação compartilhada.
+   - VPS (Hostinger, `srv2238535.hstgr.cloud`, Ubuntu): serviço `gbenger` com
+     `scripts/servir_online.py` (usuário `studio` e senha em `/etc/gbenger/studio-password`) atrás
+     do Caddy, dados em `/var/lib/gbenger`. Para atualizar com o commit atual, da raiz:
+     `powershell -File scripts/atualizar_vps.ps1` (chave `~/.ssh/gbenger_hostinger_ed25519`). Ele
+     compila a tela, monta o pacote só com o que está no git e roda `scripts/vps_ativar.sh`: guarda
+     os dados em `/var/backups/gbenger/<release>`, troca `/opt/gbenger/app`, confere a saúde e
+     volta sozinho se falhar. Atualizada em 10/12/2026 para o commit cdea268.
 
 **Critério de fechamento do R0 (páginas 28–29 do PDF).** Demonstre, na matriz, os fluxos de criar,
 salvar e reabrir projetos e documentos, alternar ferramentas, usar os três motores e as funções
