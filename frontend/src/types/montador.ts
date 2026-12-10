@@ -325,6 +325,8 @@ export interface ConteudoDeFormula {
   referencias?: Record<string, ReferenciaDeSecao>
   /** A marca da Análise sobre desenho que abriu esta montagem ("Abrir no Montador"). */
   origem?: OrigemNaAnalise
+  /** Letras que recebem variável do projeto ("=F_pino"), pela chave da letra. */
+  variaveis?: Record<string, import("@/lib/variaveis").VinculoDeVariavel>
 }
 
 export interface OrigemNaAnalise {

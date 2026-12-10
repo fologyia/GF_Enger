@@ -7,7 +7,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-TipoDeDocumento = Literal["formula", "drawing", "section", "assembly"]
+TipoDeDocumento = Literal["formula", "drawing", "section", "assembly", "variables"]
 
 
 class ProjetoNovo(BaseModel):
@@ -72,6 +72,21 @@ class DocumentoRenomeado(BaseModel):
 
 class Documento(ResumoDeDocumento):
     conteudo: dict[str, Any]
+
+
+class UsoDeVariavel(BaseModel):
+    """Um campo de um documento que recebe o valor de variáveis do projeto ("=F_pino")."""
+
+    documento: str
+    nome_do_documento: str
+    tipo: TipoDeDocumento
+    chave: str
+    rotulo: str
+    expressao: str
+    variaveis: list[str]
+    valor: float | None = None
+    unidade: str = ""
+    situacao: Literal["em dia", "desatualizado", "quebrado"]
 
 
 class Revisao(BaseModel):

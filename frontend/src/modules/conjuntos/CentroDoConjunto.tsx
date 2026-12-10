@@ -30,13 +30,17 @@ import {
   type Peca, type Portico, type ResultadoDoPortico,
 } from "./lib/portico"
 import { chaveDoRascunho } from "./lib/volta"
+import { campoDaChave, gravarNaChave, vinculosQueValem } from "./lib/variaveis"
+import type { VinculoDeVariavel } from "@/lib/variaveis"
+import { AvisoDeVariaveis, ProvedorDeVinculos, useVinculosConferidos } from "@/modules/variaveis/contexto"
 import {
   aplicarCasos, aplicarComponentes, aplicarCriterios, aplicarFontes, aplicarInterfaces, aplicarParametros, assinatura,
   conjuntoVazio, ErroDaTabela, FORMATO, linhasDeCasos, linhasDeComponentes, linhasDeCriterios, linhasDeFontes,
   linhasDeInterfaces, linhasDeParametros, TIPOS_DE_INTERFACE, TIPOS_DE_SOLICITACAO, textoDaReacao, textoDoDeslocamento, type Conjunto,
 } from "./lib/conjunto"
 
-type Rascunho = { versao: number; conjunto: Conjunto; portico: Portico; alterado: boolean }
+type Rascunho = { versao: number; conjunto: Conjunto; portico: Portico; alterado: boolean; variaveis: Record<string, VinculoDeVariavel> }
+const SEM_VINCULOS: Record<string, VinculoDeVariavel> = {}
 const CAMPO = "h-6 w-full min-w-0 rounded border border-line bg-surface px-1 text-[12px]"
 const SUBABAS = ["1. Peças", "2. Ligações", "3. Cargas e casos", "4. Parâmetros", "5. Verificações"] as const
 type Subaba = (typeof SUBABAS)[number]
@@ -113,16 +117,19 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
     queryKey: chave, staleTime: Infinity, gcTime: Infinity,
     queryFn: async (): Promise<Rascunho> => {
       const doc = await obterDocumento(documento)
-      const salvo = doc.conteudo as { formato?: string; conjunto?: Conjunto; portico?: Portico }
+      const salvo = doc.conteudo as { formato?: string; conjunto?: Conjunto; portico?: Portico; variaveis?: Record<string, VinculoDeVariavel> }
       return {
         versao: doc.versao,
         conjunto: salvo.formato === FORMATO && salvo.conjunto ? salvo.conjunto : conjuntoVazio(),
         portico: salvo.portico?.formato === FORMATO_V2 ? salvo.portico : porticoVazio(),
         alterado: false,
+        variaveis: salvo.variaveis ?? {},
       }
     },
   })
   const portico = rascunho.data?.portico
+  const vinculos = rascunho.data?.variaveis ?? SEM_VINCULOS
+  const conferidos = useVinculosConferidos(vinculos, (campo) => (portico ? campoDaChave(portico, campo) : null))
   const resultado = useQuery({
     queryKey: ["resultado-do-portico", portico],
     queryFn: ({ signal }) => resolverPortico(portico!, signal),
@@ -148,6 +155,15 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
     window.addEventListener("keydown", tecla)
     return () => window.removeEventListener("keydown", tecla)
   })
+  const vincular = useCallback((campo: string, vinculo: VinculoDeVariavel | null) => {
+    consultas.setQueryData<Rascunho>(chave, (atual) => {
+      if (!atual) return atual
+      const variaveis = { ...atual.variaveis }
+      if (vinculo) variaveis[campo] = vinculo
+      else delete variaveis[campo]
+      return { ...atual, variaveis, alterado: true }
+    })
+  }, [consultas, chave])
   function mudarConjunto(novo: Conjunto) {
     consultas.setQueryData<Rascunho>(chave, (atual) => atual && { ...atual, conjunto: novo, alterado: true })
   }
@@ -155,9 +171,15 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
   const salvar = useMutation({
     mutationFn: async () => {
       const atual = consultas.getQueryData<Rascunho>(chave)!
-      const gravado = await gravarDocumento(documento, atual.versao, { formato: FORMATO, conjunto: atual.conjunto, portico: atual.portico })
+      const variaveis = vinculosQueValem(atual.portico, atual.variaveis)
+      const gravado = await gravarDocumento(documento, atual.versao, {
+        formato: FORMATO, conjunto: atual.conjunto, portico: atual.portico, ...(Object.keys(variaveis).length ? { variaveis } : {}),
+      })
       consultas.setQueryData<Rascunho>(chave, (depois) =>
-        depois && { ...depois, versao: gravado.versao, alterado: depois.conjunto !== atual.conjunto || depois.portico !== atual.portico })
+        depois && {
+          ...depois, versao: gravado.versao,
+          alterado: depois.conjunto !== atual.conjunto || depois.portico !== atual.portico || depois.variaveis !== atual.variaveis,
+        })
     },
     onSuccess: () => {
       avisar("ok", "Conjunto salvo no projeto.")
@@ -299,6 +321,12 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
               <button type="button" className="float-right m-1 rounded px-1.5 text-[12px] text-muted hover:bg-surface"
                 onClick={() => definirPainelAberto(false)} aria-label="Fechar painel">✕</button>
             )}
+            <AvisoDeVariaveis className="m-2" conferidos={conferidos}
+              aoAtualizar={(itens) => {
+                mudarPortico(itens.reduce((p, c) => gravarNaChave(p, c.chave, c.novo!.valor), portico))
+                itens.forEach((c) => vincular(c.chave, c.novo))
+              }}
+              aoSoltar={(itens) => itens.forEach((c) => vincular(c.chave, null))} />
             {emForcas ? (
               !casoMostrado ? (
                 <Secao titulo="Sem resultado">
@@ -318,8 +346,10 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
                 <ResumoDasForcas portico={portico} caso={casoMostrado} selecionar={escolher} />
               )
             ) : (
-              <InspetorDoConjunto portico={portico} selecao={selecao} aoMudar={mudarPortico} selecionar={selecionar}
-                aoDesenharSecao={(peca) => desenharSecao.mutate(peca)} />
+              <ProvedorDeVinculos vinculos={vinculos} vincular={vincular}>
+                <InspetorDoConjunto portico={portico} selecao={selecao} aoMudar={mudarPortico} selecionar={selecionar}
+                  aoDesenharSecao={(peca) => desenharSecao.mutate(peca)} />
+              </ProvedorDeVinculos>
             )}
           </aside>
         </div>

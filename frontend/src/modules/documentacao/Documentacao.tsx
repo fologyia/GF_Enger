@@ -2,18 +2,20 @@
  * Documentação do projeto: os documentos reunidos por ferramenta, com o que o memorial de cada um
  * entrega. "Abrir o memorial" leva ao modo Memorial do documento (Montador e Desenhar seção) ou
  * à Análise sobre desenho, onde fica o Word dela. O memorial consolidado junta todos num ZIP e não
- * sai enquanto uma montagem ou peça de conjunto usar uma seção que mudou ou sumiu do projeto.
+ * sai enquanto uma montagem ou peça de conjunto usar uma seção que mudou ou sumiu do projeto, ou um
+ * campo usar variável do projeto que mudou depois de ir para ele.
  */
-import { useMutation, useQueries } from "@tanstack/react-query"
+import { useMutation, useQueries, useQuery } from "@tanstack/react-query"
 
 import { Botao, Secao, Vazio } from "@/components/ui"
 import { situacaoDaReferencia } from "@/modules/formula-studio/lib/referencias"
-import { baixarMemorialConsolidado, obterDocumento } from "@/services/api"
+import { baixarMemorialConsolidado, obterDocumento, usosDasVariaveis } from "@/services/api"
 import { useProjeto } from "@/services/consultas"
 import { type Aba, useEstacao } from "@/stores/workspace"
 import type { ConteudoDeFormula } from "@/types/montador"
 
 const FERRAMENTAS: { tipo: Aba["tipo"]; titulo: string; saidas: string }[] = [
+  { tipo: "variables", titulo: "Variáveis do projeto", saidas: "Word com a tabela das variáveis" },
   { tipo: "formula", titulo: "Montador de fórmulas", saidas: "Word e Excel da montagem" },
   { tipo: "drawing", titulo: "Análise sobre desenho", saidas: "Word da análise" },
   { tipo: "section", titulo: "Desenhar seção", saidas: "Word e PNG da seção" },
@@ -43,6 +45,14 @@ export function DocumentacaoDoProjeto() {
   const desatualizadas = new Set(montagens.filter((d, i) =>
     vinculos(d.tipo, conteudos[i]?.data?.conteudo).some((r) => situacaoDaReferencia(r, projeto.data!.documentos) !== "em dia"),
   ).map((d) => d.id))
+  // Campos com variável do projeto que mudou ou sumiu (o servidor confere com o valor gravado).
+  const assinatura = (projeto.data?.documentos ?? []).map((d) => `${d.id}:${d.versao}`).join(",")
+  const usos = useQuery({
+    queryKey: ["usos-das-variaveis", projetoId, assinatura],
+    queryFn: () => usosDasVariaveis(projetoId!), enabled: !!projetoId && !!projeto.data,
+  })
+  const comVariavelAtrasada = new Set((usos.data ?? []).filter((u) => u.situacao !== "em dia").map((u) => u.documento))
+  const bloqueado = desatualizadas.size > 0 || comVariavelAtrasada.size > 0
   const emitir = useMutation({
     mutationFn: () => baixarMemorialConsolidado(projetoId!),
     onSuccess: (zip) => {
@@ -67,16 +77,20 @@ export function DocumentacaoDoProjeto() {
       {conhecidos.length === 0
         ? <p className="text-[12px] text-muted">O projeto ainda não tem documentos.</p>
         : <p className="text-[12px] text-muted" data-testid="resumo-da-documentacao">
-          {FERRAMENTAS.map((f) => `${f.titulo}: ${conhecidos.filter((d) => d.tipo === f.tipo).length}`).join(" · ")}
+          {FERRAMENTAS.filter((f) => f.tipo !== "variables" || conhecidos.some((d) => d.tipo === "variables"))
+            .map((f) => `${f.titulo}: ${conhecidos.filter((d) => d.tipo === f.tipo).length}`).join(" · ")}
         </p>}
       {conhecidos.length > 0 && <div className="mt-2">
-        <Botao variante="primario" data-testid="emitir-memorial" disabled={emitir.isPending || desatualizadas.size > 0}
+        <Botao variante="primario" data-testid="emitir-memorial" disabled={emitir.isPending || bloqueado}
           title="ZIP com um índice (versão, data e motor de cada documento) e o memorial de cada um."
           onClick={() => emitir.mutate()}>
           {emitir.isPending ? "Emitindo…" : "Emitir memorial consolidado"}
         </Botao>
         {desatualizadas.size > 0 && <p className="mt-1 text-[12px] text-warn" data-testid="memorial-bloqueado">
           Há montagem ou conjunto com seção que mudou ou sumiu: atualize ou mantenha fixada antes de emitir.
+        </p>}
+        {comVariavelAtrasada.size > 0 && <p className="mt-1 text-[12px] text-warn" data-testid="memorial-bloqueado-por-variavel">
+          Há campo com variável do projeto que mudou ou sumiu: abra o documento e use Atualizar (ou Soltar da variável).
         </p>}
         {emitir.error && <p className="mt-1 text-[12px] text-err">{emitir.error.message}</p>}
       </div>}
@@ -93,8 +107,12 @@ export function DocumentacaoDoProjeto() {
               {desatualizadas.has(doc.id) && <p className="text-warn" data-testid={`desatualizada-${doc.id}`}>
                 Usa uma seção que mudou ou sumiu do projeto: confira antes de emitir.
               </p>}
+              {comVariavelAtrasada.has(doc.id) && <p className="text-warn" data-testid={`variavel-atrasada-${doc.id}`}>
+                Usa variável do projeto que mudou: abra e atualize antes de emitir.
+              </p>}
             </div>
             <Botao aria-label={`Abrir ${doc.nome}`} onClick={() => {
+              if (doc.tipo === "variables") return abrirAba({ documentoId: doc.id, projetoId: id, nome: doc.nome, tipo: "variables" })
               if (doc.tipo === "formula") definirModo(doc.id, "Memorial")
               if (doc.tipo === "section") definirModoDaSecao(doc.id, "Memorial")
               abrirAba({ documentoId: doc.id, projetoId: id, nome: doc.nome, tipo: doc.tipo as Aba["tipo"] })

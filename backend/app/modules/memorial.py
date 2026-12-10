@@ -5,7 +5,8 @@ do original (Montador: Word e Excel; Análise sobre desenho: Word; Desenhar seç
 
 O índice diz de onde veio cada arquivo: documento, ferramenta, versão gravada, data e o motor
 (commit do núcleo e sha do manifesto). A emissão é recusada quando um vínculo entre documentos está
-desatualizado (a seção mudou depois de escolhida no Montador) ou quebrado (a seção saiu do projeto):
+desatualizado (a seção mudou depois de escolhida no Montador, ou uma variável do projeto mudou depois
+de ir para um campo) ou quebrado (a seção ou a variável saiu do projeto):
 o memorial não sai como atual com resultado que não corresponde mais à fonte.
 """
 
@@ -24,11 +25,12 @@ from app.engines import nucleo
 from app.engines.mathematics import montador as fachada
 from app.models import tabelas as t
 from app.modules import analise_desenho as analise
-from app.modules import secoes
+from app.modules import secoes, variaveis
 from app.modules.conjuntos import memorial as memorial_do_conjunto
 from app.schemas import analise_desenho as sa
 
 FERRAMENTAS = {
+    "variables": "Variáveis do projeto",
     "formula": "Montador de fórmulas", "drawing": "Análise sobre desenho", "section": "Desenhar seção",
     "assembly": "Conjuntos mecânicos",
 }
@@ -65,7 +67,7 @@ def pendencias(documentos: Sequence[t.Documento]) -> list[str]:
                     f"{doc.nome}: a seção {nome} mudou depois de escolhida "
                     f"(versão {referencia.get('versao')} → {fonte.versao}). Atualize ou mantenha fixada."
                 )
-    return saida
+    return saida + variaveis.pendencias(documentos)
 
 
 def _arquivo(nome: str) -> str:
@@ -91,6 +93,9 @@ def _memoriais(doc: t.Documento) -> list[tuple[str, bytes]]:
     if doc.tipo == "section" and conteudo.get("esboco"):
         word, png = secoes.memorial(conteudo["esboco"])
         return [(f"{base}.docx", word), (f"{base}.png", png)]
+    if doc.tipo == variaveis.TIPO:
+        tabela = variaveis.memorial(doc)
+        return [(f"{base}.docx", tabela)] if tabela else []
     if doc.tipo == "assembly":
         portico, conjunto = memorial_do_conjunto.de_conteudo(conteudo)
         if memorial_do_conjunto.tem_portico(portico) or memorial_do_conjunto.tem_conjunto(conjunto):

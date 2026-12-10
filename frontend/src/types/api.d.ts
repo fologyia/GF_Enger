@@ -195,6 +195,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projeto_id}/variables/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Usos Das Variaveis
+         * @description Onde cada variável do projeto é usada, e se o campo está em dia com o valor de agora.
+         */
+        get: operations["usos_das_variaveis_api_v1_projects__projeto_id__variables_usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projeto_id}/memorial": {
         parameters: {
             query?: never;
@@ -1666,7 +1686,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "variables";
             /** Nome */
             nome: string;
             /** Versao */
@@ -1710,7 +1730,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "variables";
             /** Nome */
             nome: string;
             /**
@@ -1737,7 +1757,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "variables";
             /** Nome */
             nome: string;
             /**
@@ -3586,7 +3606,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "variables";
             /** Nome */
             nome: string;
             /** Versao */
@@ -3840,6 +3860,41 @@ export interface components {
             capacidade_momento_Nmm: number | null;
             /** Uso */
             uso: number;
+        };
+        /**
+         * UsoDeVariavel
+         * @description Um campo de um documento que recebe o valor de variáveis do projeto ("=F_pino").
+         */
+        UsoDeVariavel: {
+            /** Documento */
+            documento: string;
+            /** Nome Do Documento */
+            nome_do_documento: string;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "formula" | "drawing" | "section" | "assembly" | "variables";
+            /** Chave */
+            chave: string;
+            /** Rotulo */
+            rotulo: string;
+            /** Expressao */
+            expressao: string;
+            /** Variaveis */
+            variaveis: string[];
+            /** Valor */
+            valor?: number | null;
+            /**
+             * Unidade
+             * @default
+             */
+            unidade: string;
+            /**
+             * Situacao
+             * @enum {string}
+             */
+            situacao: "em dia" | "desatualizado" | "quebrado";
         };
         /** ValidationError */
         ValidationError: {
@@ -4399,6 +4454,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Revisao"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    usos_das_variaveis_api_v1_projects__projeto_id__variables_usage_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsoDeVariavel"][];
                 };
             };
             /** @description Validation Error */

@@ -5,7 +5,10 @@
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
 
-export type Modulo = "overview" | "formula" | "drawing" | "section" | "assembly" | "library" | "documentation" | "settings"
+export type Modulo = "overview" | "formula" | "drawing" | "section" | "assembly" | "variables" | "library" | "documentation" | "settings"
+/** Os módulos que abrem documentos em abas. */
+export const MODULOS_DE_DOCUMENTO = ["formula", "drawing", "section", "assembly", "variables"] as const
+const deDocumento = (m: Modulo): m is Aba["tipo"] => (MODULOS_DE_DOCUMENTO as readonly string[]).includes(m)
 export type Tema = "dark" | "light"
 export const MODOS_DA_FORMULA = ["Modelo", "Resultados", "Exploração", "Memorial"] as const
 export type ModoDaFormula = (typeof MODOS_DA_FORMULA)[number]
@@ -28,7 +31,7 @@ export interface VoltaDaSecao {
 export interface Aba {
   documentoId: string
   projetoId: string
-  tipo: "formula" | "drawing" | "section" | "assembly"
+  tipo: (typeof MODULOS_DE_DOCUMENTO)[number]
   nome: string
 }
 
@@ -58,8 +61,7 @@ interface EstadoDaEstacao {
   alternarMaximizado: () => void
 }
 
-const moduloDaAba = (tipo: Aba["tipo"]): Modulo =>
-  tipo === "formula" ? "formula" : tipo === "drawing" ? "drawing" : tipo === "assembly" ? "assembly" : "section"
+const moduloDaAba = (tipo: Aba["tipo"]): Modulo => tipo
 
 export const useEstacao = create<EstadoDaEstacao>()(
   persist(
@@ -84,7 +86,7 @@ export const useEstacao = create<EstadoDaEstacao>()(
         vistas: { ...s.vistas, [id]: { ...s.vistas[id], abasDoPainel: { ...s.vistas[id]?.abasDoPainel, [modo]: aba } } },
       })),
       irPara: (modulo) => set((s) => {
-        if (modulo !== "formula" && modulo !== "drawing" && modulo !== "section" && modulo !== "assembly") return { modulo }
+        if (!deDocumento(modulo)) return { modulo }
         const atual = s.abas.find((a) => a.documentoId === s.abaAtiva && a.tipo === modulo && a.projetoId === s.projetoId)
         const aba = atual ?? s.abas.findLast((a) => a.tipo === modulo && a.projetoId === s.projetoId)
         return { modulo, abaAtiva: aba?.documentoId ?? null }
@@ -104,7 +106,7 @@ export const useEstacao = create<EstadoDaEstacao>()(
           const proxima = abas.at(-1)
           return {
             abas, abaAtiva: proxima?.documentoId ?? null,
-            ...(proxima && (s.modulo === "formula" || s.modulo === "drawing" || s.modulo === "section" || s.modulo === "assembly")
+            ...(proxima && deDocumento(s.modulo)
               ? { modulo: moduloDaAba(proxima.tipo), projetoId: proxima.projetoId } : {}),
           }
         }),

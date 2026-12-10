@@ -17,6 +17,7 @@ import {
   Settings,
   Sigma,
   Square,
+  Variable,
   X,
 } from "lucide-react"
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
@@ -34,12 +35,13 @@ import { useArquivosDoMontador } from "@/modules/formula-studio/useArquivos"
 import { CentroDaBiblioteca } from "@/modules/library/Biblioteca"
 import { CentroDoConjunto } from "@/modules/conjuntos/CentroDoConjunto"
 import { CentroDaSecao } from "@/modules/secao/CentroDaSecao"
+import { CentroDasVariaveis } from "@/modules/variaveis/CentroDasVariaveis"
 import { CentroDaVisaoGeral, criarMontagem } from "@/modules/overview/VisaoGeral"
 import { CentroDeConfiguracoes } from "@/modules/settings/Configuracoes"
 import { useRenomearDocumento } from "@/services/renomear"
 import { executarComando } from "@/stores/comandos"
 import { useMensagens } from "@/stores/mensagens"
-import { MODOS_DA_FORMULA, useEstacao, type Modulo } from "@/stores/workspace"
+import { MODOS_DA_FORMULA, MODULOS_DE_DOCUMENTO, useEstacao, type Modulo } from "@/stores/workspace"
 
 import { BarraDeMenus } from "./BarraDeMenus"
 import { BarraDeStatus } from "./BarraDeStatus"
@@ -84,12 +86,18 @@ const MODULOS: DefinicaoDeModulo[] = [
     icone: <Boxes size={18} />,
     centro: () => <CentroDoConjunto />,
   },
+  {
+    id: "variables",
+    titulo: "Variáveis do projeto",
+    icone: <Variable size={18} />,
+    centro: () => <CentroDasVariaveis />,
+  },
   { id: "library", titulo: "Bibliotecas", centro: () => <CentroDaBiblioteca /> },
   { id: "documentation", titulo: "Documentação", centro: () => <DocumentacaoDoProjeto /> },
   { id: "settings", titulo: "Configurações", centro: () => <CentroDeConfiguracoes /> },
 ]
 
-const ferramentas = MODULOS.filter((m) => m.id === "formula" || m.id === "drawing" || m.id === "section" || m.id === "assembly")
+const ferramentas = MODULOS.filter((m) => (MODULOS_DE_DOCUMENTO as readonly string[]).includes(m.id))
 const areas = [["overview", "Projetos"], ["formula", "Engenharia"], ["library", "Bibliotecas"], ["documentation", "Documentação"]] as const
 
 function ModosDoDocumento() {

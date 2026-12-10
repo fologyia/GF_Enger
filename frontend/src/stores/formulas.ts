@@ -13,6 +13,7 @@ import type { Viewport } from "@xyflow/react"
 
 import { dadosDaFoto, type FotoDaMontagem } from "@/modules/formula-studio/lib/foto"
 import { subfluxo } from "@/modules/formula-studio/lib/grafo"
+import { vinculoDoCampo, type VinculoDeVariavel } from "@/lib/variaveis"
 import { avaliar, ErroDaApi, gravarDocumento, obterDocumento } from "@/services/api"
 import type { components } from "@/types/api"
 import type { Acao, Avaliacao, ConteudoDeFormula, EstadoDaMontagem, Grafo, OrigemNaAnalise, ReferenciaDeSecao } from "@/types/montador"
@@ -43,6 +44,8 @@ export interface DocumentoDeFormula {
   vistasDaPrancheta: Record<string, { restauracao: number; viewport: Viewport }>
   referencias: Record<string, ReferenciaDeSecao>
   origem: OrigemNaAnalise | null
+  /** Letras que recebem variável do projeto (chave da letra → vínculo). */
+  variaveis: Record<string, VinculoDeVariavel>
 }
 
 interface EstadoDosDocumentos {
@@ -62,6 +65,8 @@ interface EstadoDosDocumentos {
   esquecerA: (documentoId: string) => void
   /** Guarda (ou tira, com ``null``) o vínculo de um bloco com um documento de seção. */
   vincular: (documentoId: string, no: string, referencia: ReferenciaDeSecao | null) => void
+  /** Guarda (ou tira) o vínculo de uma letra com as variáveis do projeto. */
+  vincularVariavel: (documentoId: string, chave: string, vinculo: VinculoDeVariavel | null) => void
   definirOrigem: (documentoId: string, origem: OrigemNaAnalise | null) => void
   voltarParaA: (documentoId: string) => Promise<void>
 }
@@ -90,7 +95,17 @@ function vazio(documentoId: string): DocumentoDeFormula {
     vistasDaPrancheta: {},
     referencias: {},
     origem: null,
+    variaveis: {},
   }
+}
+
+/** Só os vínculos cuja letra ainda tem o número que veio da variável (desfazer ou digitar solta). */
+function vinculosQueValem(doc: DocumentoDeFormula): Record<string, VinculoDeVariavel> {
+  const campos = doc.avaliacao?.resultado.marcas.campos ?? {}
+  return Object.fromEntries(Object.entries(doc.variaveis).filter(([chave, v]) => {
+    const campo = campos[chave]
+    return !!campo && !campo.alvo && !!vinculoDoCampo(v, campo.v, campo.u)
+  }))
 }
 
 export const precisaGravar = (d: DocumentoDeFormula | undefined): boolean =>
@@ -151,7 +166,10 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
       try {
         const doc = await obterDocumento(id)
         const conteudo = doc.conteudo as Partial<ConteudoDeFormula>
-        mudar(id, { versao: doc.versao, assinaturaSalva: conteudo.assinatura ?? null, referencias: conteudo.referencias ?? {}, origem: conteudo.origem ?? null })
+        mudar(id, {
+          versao: doc.versao, assinaturaSalva: conteudo.assinatura ?? null, referencias: conteudo.referencias ?? {},
+          origem: conteudo.origem ?? null, variaveis: conteudo.variaveis ?? {},
+        })
         if (conteudo.estado) {
           await pedir(id, conteudo.estado, [])
         } else {
@@ -254,6 +272,13 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
       mudar(id, { referencias: atuais, posicoesPendentes: true })
     },
 
+    vincularVariavel(id, chave, vinculo) {
+      const atuais = { ...(get().docs[id]?.variaveis ?? {}) }
+      if (vinculo) atuais[chave] = vinculo
+      else delete atuais[chave]
+      mudar(id, { variaveis: atuais, posicoesPendentes: true })
+    },
+
     definirOrigem(id, origem) {
       mudar(id, { origem, posicoesPendentes: true })
     },
@@ -273,6 +298,7 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
         assinatura: doc.avaliacao.resultado.assinatura,
         referencias: doc.referencias,
         ...(doc.origem ? { origem: doc.origem } : {}),
+        ...(Object.keys(doc.variaveis).length ? { variaveis: vinculosQueValem(doc) } : {}),
       }
       try {
         const gravado = await gravarDocumento(id, doc.versao, conteudo as unknown as Record<string, unknown>, revisao)

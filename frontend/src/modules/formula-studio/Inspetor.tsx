@@ -1,6 +1,7 @@
 /** O inspetor do Montador: a resposta, a letra pedida, as unidades e o bloco selecionado. */
 import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query"
 import { Crosshair } from "lucide-react"
+import { useCallback } from "react"
 
 import { Botao, cx, Linha, Secao, Vazio } from "@/components/ui"
 import { avaliarDesenho, criarDocumento, gravarDocumento, obterDocumento, salvarSecaoNoCatalogo } from "@/services/api"
@@ -9,6 +10,8 @@ import { useFormulas } from "@/stores/formulas"
 import { useMensagens } from "@/stores/mensagens"
 import { useEstacao } from "@/stores/workspace"
 import type { Acao, EstadoDaMontagem, OrigemNaAnalise, Resultado } from "@/types/montador"
+import type { VinculoDeVariavel } from "@/lib/variaveis"
+import { AvisoDeVariaveis, ProvedorDeVinculos, useVinculosConferidos } from "@/modules/variaveis/contexto"
 
 import { CampoDeValor } from "./CampoDeValor"
 import { EditorDeFormula } from "./EditorDeFormula"
@@ -178,9 +181,25 @@ function ValoresDaMontagem({
   fazer: (acoes: Acao[]) => void
 }) {
   const campos = resultado.marcas.campos
+  const { aba, doc } = useDocumentoAtivo()
+  const id = aba?.documentoId
+  const vinculos = doc?.variaveis ?? SEM_VINCULOS
+  const vincular = useCallback((chave: string, v: VinculoDeVariavel | null) => {
+    if (id) useFormulas.getState().vincularVariavel(id, chave, v)
+  }, [id])
+  const conferidos = useVinculosConferidos(vinculos, (chave) => {
+    const campo = campos[chave]
+    return campo && !campo.alvo ? { valor: campo.v, unidade: campo.u } : null
+  })
   if (!chaves.length) return <p className="text-[12px] text-muted">A montagem ainda não tem letras.</p>
   return (
-    <div>
+    <ProvedorDeVinculos vinculos={vinculos} vincular={vincular}>
+      <AvisoDeVariaveis className="mb-1.5" conferidos={conferidos}
+        aoAtualizar={(itens) => {
+          for (const c of itens) vincular(c.chave, c.novo)
+          fazer(itens.map((c) => ({ acao: "valor", chave: c.chave, valor: c.novo!.valor, unidade: c.novo!.unidade })))
+        }}
+        aoSoltar={(itens) => itens.forEach((c) => vincular(c.chave, null))} />
       {chaves.map((chave) => {
         const campo = campos[chave]
         if (!campo) return null
@@ -195,13 +214,16 @@ function ValoresDaMontagem({
               marcador={campo.alvo ? "letra pedida" : "letra"}
               aoConfirmar={(v) => fazer([{ acao: "valor", chave, valor: v, unidade: campo.u }])}
               testId={`valor-${chave}`}
+              chave={campo.alvo ? undefined : chave}
             />
           </div>
         )
       })}
-    </div>
+    </ProvedorDeVinculos>
   )
 }
+
+const SEM_VINCULOS: Record<string, VinculoDeVariavel> = {}
 
 /** A montagem veio de uma marca da Análise sobre desenho: leva os números de volta para ela. */
 function VoltaParaODesenho({ origem, estado }: { origem: OrigemNaAnalise; estado: EstadoDaMontagem }) {

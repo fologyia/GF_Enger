@@ -71,7 +71,7 @@ export const importarProjeto = (pacote: components["schemas"]["PacoteDeProjeto"]
 
 export const criarDocumento = (
   projetoId: string,
-  tipo: "formula" | "drawing" | "section" | "assembly",
+  tipo: "formula" | "drawing" | "section" | "assembly" | "variables",
   nome: string,
   conteudo: Record<string, unknown> = {},
 ) =>
@@ -81,6 +81,13 @@ export const criarDocumento = (
       body: { tipo, nome, conteudo },
     }),
     "Não foi possível criar o documento.",
+  )
+
+/** Onde cada variável do projeto é usada e se o campo está em dia. */
+export const usosDasVariaveis = (projetoId: string) =>
+  dados(
+    api.GET("/api/v1/projects/{projeto_id}/variables/usage", { params: { path: { projeto_id: projetoId } } }),
+    "Não foi possível ler onde as variáveis são usadas.",
   )
 
 export const obterDocumento = (id: string) =>

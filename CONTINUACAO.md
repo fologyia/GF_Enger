@@ -117,6 +117,9 @@ frontend/src/layouts/         Estacao (shell), BarraDeMenus, BarraDeStatus, Expl
 frontend/src/modules/formula-studio/  Canvas, BlocoNode, Inspetor, PainelInferior, lib/portas.ts, lib/grafo.ts
 frontend/src/stores/          workspace (abas, painéis, tema), formulas (documentos e conta), comandos
 frontend/src/lib/numero.ts    leitura de números portada do editor_numerico.js
+frontend/src/lib/variaveis.ts conta das variáveis do projeto (grandeza, unidade, ciclo) e vínculo de campo
+frontend/src/modules/variaveis/  editor da tabela, campo com "=nome" e o aviso "mudou → Atualizar"
+backend/app/modules/variaveis.py "Usada em" e pendências (compara o valor gravado, não refaz conta)
 ```
 
 ## 5. Ambiente do programa original (oráculo)
@@ -536,6 +539,30 @@ restaurar o estado de cada um. Nas entregas correspondentes, teste a edição de
 a conferência em Resultados, a exploração em cópia até a aplicação explícita e a procedência da
 revisão num memorial consolidado. Registre as funcionalidades entregues na matriz de equivalência
 e use as referências de cálculo para comprovar a paridade.
+
+### 9.7. Variáveis do projeto (10/12/2026, pedido 3)
+
+A "segunda camada de integração" entre os documentos: uma tabela por projeto (documento do tipo
+`variables`, sem mudar o banco) com nome, conta, unidade e descrição. Exemplo do pedido:
+`F = 10 kN`, `F_pino = 25% * F`, `F_braco = F - F_pino`, `M_braco = F_braco * 300 mm`.
+
+- **Conta** (`frontend/src/lib/variaveis.ts`, sem `eval`): `+ − * / ^`, parênteses, `25%`, `1/4`,
+  unidade colada no número (`2 kN`, `300 mm`, `30°`), `raiz`, `sen/cos/tan` (pedem ângulo com
+  unidade), `asen/acos/atan/atan2`, `min/max` (argumentos com `;`), `exp/ln/log`, `pi`. A base é
+  N, mm e s, e a grandeza é conferida (força + comprimento é erro; um número sozinho vale na
+  unidade da linha). Ciclo, nome repetido e "usa variável com erro" ficam na linha.
+- **Campo com variável**: em Montador (valores da montagem) e no conjunto desenhado (intensidade da
+  força, momento, distribuída e "resiste a"), digitar `=` abre a lista; `=F_pino` ou `=F/4` leva o
+  valor na unidade do campo (kN, kN·m, kN/m…). O documento guarda em `conteudo.variaveis` a conta,
+  o valor de cada variável usada e o resultado na base. O selo `=F_pino` ao lado do campo põe a conta
+  para editar; digitar um número solta da variável. Vínculo cujo campo mudou por outro caminho
+  (desfazer, arrastar) é descartado ao salvar.
+- **Mudou**: o documento mostra "As variáveis do projeto mudaram: 2,5 → 3 kN" com **Atualizar**
+  (e **Soltar da variável** quando ela saiu ou tem erro). "Usada em", na tabela, lista os campos e
+  quais estão a atualizar. O memorial consolidado traz a tabela em Word e é recusado (409) com campo
+  desatualizado ou quebrado: o servidor só compara o valor gravado de cada variável usada.
+- Ainda não recebem variável: a planilha de casos do Montador, o modo Avançado do conjunto e as
+  medidas de peças e nós. Entram pela mesma `useEntradaComVariavel` e uma chave no documento.
 
 ## 10. Análise integrada de conjuntos mecânicos (Adendo A)
 

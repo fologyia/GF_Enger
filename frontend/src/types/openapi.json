@@ -649,6 +649,53 @@
         }
       }
     },
+    "/api/v1/projects/{projeto_id}/variables/usage": {
+      "get": {
+        "tags": [
+          "projetos"
+        ],
+        "summary": "Usos Das Variaveis",
+        "description": "Onde cada variável do projeto é usada, e se o campo está em dia com o valor de agora.",
+        "operationId": "usos_das_variaveis_api_v1_projects__projeto_id__variables_usage_get",
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UsoDeVariavel"
+                  },
+                  "title": "Response Usos Das Variaveis Api V1 Projects  Projeto Id  Variables Usage Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{projeto_id}/memorial": {
       "post": {
         "tags": [
@@ -4184,7 +4231,8 @@
               "formula",
               "drawing",
               "section",
-              "assembly"
+              "assembly",
+              "variables"
             ],
             "title": "Tipo"
           },
@@ -4281,7 +4329,8 @@
               "formula",
               "drawing",
               "section",
-              "assembly"
+              "assembly",
+              "variables"
             ],
             "title": "Tipo"
           },
@@ -4328,7 +4377,8 @@
               "formula",
               "drawing",
               "section",
-              "assembly"
+              "assembly",
+              "variables"
             ],
             "title": "Tipo"
           },
@@ -8623,7 +8673,8 @@
               "formula",
               "drawing",
               "section",
-              "assembly"
+              "assembly",
+              "variables"
             ],
             "title": "Tipo"
           },
@@ -9290,6 +9341,86 @@
         ],
         "title": "UsoDaCapacidade",
         "description": "Esforço no apoio ou na ligação contra o que ele aguenta. uso = maior razão (1 = no limite)."
+      },
+      "UsoDeVariavel": {
+        "properties": {
+          "documento": {
+            "type": "string",
+            "title": "Documento"
+          },
+          "nome_do_documento": {
+            "type": "string",
+            "title": "Nome Do Documento"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "formula",
+              "drawing",
+              "section",
+              "assembly",
+              "variables"
+            ],
+            "title": "Tipo"
+          },
+          "chave": {
+            "type": "string",
+            "title": "Chave"
+          },
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          },
+          "expressao": {
+            "type": "string",
+            "title": "Expressao"
+          },
+          "variaveis": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Variaveis"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor"
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade",
+            "default": ""
+          },
+          "situacao": {
+            "type": "string",
+            "enum": [
+              "em dia",
+              "desatualizado",
+              "quebrado"
+            ],
+            "title": "Situacao"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento",
+          "nome_do_documento",
+          "tipo",
+          "chave",
+          "rotulo",
+          "expressao",
+          "variaveis",
+          "situacao"
+        ],
+        "title": "UsoDeVariavel",
+        "description": "Um campo de um documento que recebe o valor de variáveis do projeto (\"=F_pino\")."
       },
       "ValidationError": {
         "properties": {

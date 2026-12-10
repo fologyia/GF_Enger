@@ -90,6 +90,9 @@ def apagar_projeto(projeto_id: str, banco: Banco) -> Response:
 )
 def criar_documento(projeto_id: str, dados: s.DocumentoNovo, banco: Banco) -> t.Documento:
     projeto = _projeto(banco, projeto_id)
+    if dados.tipo == "variables" and any(d.tipo == "variables" for d in projeto.documentos):
+        # Uma tabela por projeto: o nome da variável vale para todos os documentos.
+        raise HTTPException(status.HTTP_409_CONFLICT, "O projeto já tem as variáveis: abra o documento que existe.")
     documento = t.Documento(projeto_id=projeto.id, **dados.model_dump())
     banco.add(documento)
     banco.commit()
@@ -148,6 +151,14 @@ def apagar_documento(documento_id: str, banco: Banco) -> Response:
 @router.get("/documents/{documento_id}/revisions", response_model=list[s.Revisao])
 def listar_revisoes(documento_id: str, banco: Banco) -> list[t.RevisaoDeDocumento]:
     return list(_documento(banco, documento_id).revisoes)
+
+
+@router.get("/projects/{projeto_id}/variables/usage", response_model=list[s.UsoDeVariavel])
+def usos_das_variaveis(projeto_id: str, banco: Banco) -> list[dict[str, object]]:
+    """Onde cada variável do projeto é usada, e se o campo está em dia com o valor de agora."""
+    from app.modules import variaveis
+
+    return variaveis.usos(list(_projeto(banco, projeto_id).documentos))
 
 
 @router.post("/projects/{projeto_id}/memorial", response_class=Response, responses={

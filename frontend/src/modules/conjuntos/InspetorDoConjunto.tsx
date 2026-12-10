@@ -7,7 +7,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { PenTool, Trash2 } from "lucide-react"
 import { useState } from "react"
 
-import { Botao, Secao } from "@/components/ui"
+import { Botao, cx, Secao } from "@/components/ui"
+import { lerValorDigitado } from "@/lib/numero"
+import { SeloDaVariavel, useEntradaComVariavel } from "@/modules/variaveis/contexto"
 import { situacaoDaReferencia } from "@/modules/formula-studio/lib/referencias"
 import { fontesDaSecao, obterDocumento, salvarSecaoNoCatalogo, secaoDaPeca } from "@/services/api"
 import { chaveDoCatalogo, useProjeto } from "@/services/consultas"
@@ -19,22 +21,43 @@ import {
   type No, type Peca, type Portico, type SecaoDaPeca,
 } from "./lib/portico"
 import type { components } from "@/types/api"
+import { chaveDoCampo } from "./lib/variaveis"
 
 type Resistencia = components["schemas"]["Resistencia"]
 
 const CAMPO = "h-7 w-full min-w-0 rounded border border-line bg-surface px-1.5 text-[12px]"
 
-function Numero({ rotulo, valor, unidade, aoMudar, testId, passo }: {
-  rotulo: string; valor: number; unidade: string; aoMudar: (v: number) => void; testId?: string; passo?: number
+const formatar = (v: number) => String(Number(v.toPrecision(6))).replace(".", ",")
+
+/**
+ * Número do inspetor: aceita conta e unidade (300/2, 1,5 m) e, com `chave`, "=F_pino" (as variáveis
+ * do projeto). `vazio` deixa apagar o campo (o "resiste a" vazio não confere).
+ */
+function Numero({ rotulo, valor, unidade, aoMudar, testId, chave, vazio, placeholder, nomeNoVinculo }: {
+  rotulo: string; valor: number | null; unidade: string; aoMudar: (v: number | null) => void; testId?: string
+  chave?: string; vazio?: boolean; placeholder?: string
+  /** O nome do campo em "Usada em" ("Força F1: intensidade"); sem ele, o rótulo. */
+  nomeNoVinculo?: string
 }) {
+  const campo = useEntradaComVariavel({
+    chave, valor, unidade, rotulo: nomeNoVinculo ?? rotulo, aoMudar, formatar,
+    lerNumero: (texto) => (texto.trim() === "" ? (vazio ? { valor: null } : { erro: "Digite um número." }) : lerValorDigitado(texto, valor ?? 0, unidade)),
+  })
   return (
-    <label className="mb-1.5 grid grid-cols-[1fr_96px_44px] items-center gap-1.5 text-[12px]">
-      <span className="text-muted">{rotulo}</span>
-      <input key={valor} type="number" step={passo ?? "any"} className={CAMPO} defaultValue={Number(valor.toPrecision(6))} data-testid={testId}
-        onBlur={(e) => { const v = Number(e.target.value.replace(",", ".")); if (Number.isFinite(v) && v !== valor) aoMudar(v) }}
-        onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()} />
-      <span className="text-[11px] text-muted">{unidade}</span>
-    </label>
+    <div className="mb-1.5">
+      <label className="relative grid grid-cols-[1fr_112px_44px] items-center gap-1.5 text-[12px]">
+        <span className="text-muted">{rotulo}</span>
+        <span className={cx("flex h-7 items-center gap-0.5 rounded border bg-surface pr-1 focus-within:border-accent",
+          campo.erro ? "border-err" : campo.vinculo ? "border-accent/50" : "border-line")}>
+          <input {...campo.entrada} inputMode="decimal" className="h-full w-full min-w-0 bg-transparent px-1.5 text-[12px] outline-none"
+            data-testid={testId} placeholder={placeholder} aria-label={rotulo} />
+          <SeloDaVariavel vinculo={campo.vinculo} editar={campo.editarConta} />
+        </span>
+        <span className="text-[11px] text-muted">{unidade}</span>
+        {campo.sugestoes}
+      </label>
+      {campo.erro && <p className="mt-0.5 text-right text-[11px] text-err">{campo.erro}</p>}
+    </div>
   )
 }
 
@@ -85,8 +108,8 @@ export function InspetorDoConjunto({ portico, selecao, aoMudar, selecionar, aoDe
   if (no) {
     return (
       <Secao titulo={`Nó ${no.id}`}>
-        <Numero rotulo="x" valor={no.x} unidade="mm" aoMudar={(x) => aoMudar(trocar<No>(portico, "nos", no.id, { x }))} />
-        <Numero rotulo="y" valor={no.y} unidade="mm" aoMudar={(y) => aoMudar(trocar<No>(portico, "nos", no.id, { y }))} />
+        <Numero rotulo="x" valor={no.x} unidade="mm" aoMudar={(x) => x !== null && aoMudar(trocar<No>(portico, "nos", no.id, { x }))} />
+        <Numero rotulo="y" valor={no.y} unidade="mm" aoMudar={(y) => y !== null && aoMudar(trocar<No>(portico, "nos", no.id, { y }))} />
         <label className="grid grid-cols-[1fr_140px] items-center gap-1.5 text-[12px]">
           <span className="text-muted">Ligação</span>
           <select className={CAMPO} value={no.ligacao ?? "rigida"} data-testid="ligacao-do-no"
@@ -96,7 +119,7 @@ export function InspetorDoConjunto({ portico, selecao, aoMudar, selecionar, aoDe
         </label>
         <p className="mt-1 text-[11px] text-muted">Pino: cada peça gira livre no nó (momento zero ali). Parafuso e solda contam como rígidas.</p>
         <LigaAs portico={portico} no={no.id} selecionar={selecionar} />
-        <CampoDeResistencia titulo="A ligação resiste a" valor={no.capacidade ?? null}
+        <CampoDeResistencia titulo="A ligação resiste a" id={no.id} valor={no.capacidade ?? null}
           aoMudar={(capacidade) => aoMudar(trocar<No>(portico, "nos", no.id, { capacidade }))} />
         {apagar}
       </Secao>
@@ -112,16 +135,16 @@ export function InspetorDoConjunto({ portico, selecao, aoMudar, selecionar, aoDe
             {Object.entries(NOME_DO_APOIO).map(([v, r]) => <option key={v} value={v}>{r}</option>)}
           </select>
         </label>
-        {apoio.tipo === "rolete" && <Numero rotulo="Inclinação do chão" valor={apoio.angulo_graus ?? 0} unidade="°" aoMudar={(v) => mudar({ angulo_graus: v })} />}
+        {apoio.tipo === "rolete" && <Numero rotulo="Inclinação do chão" valor={apoio.angulo_graus ?? 0} unidade="°" aoMudar={(v) => mudar({ angulo_graus: v ?? 0 })} />}
         {apoio.tipo === "mola" && (
           <>
-            <Numero rotulo="kx" valor={apoio.kx_N_mm ?? 0} unidade="N/mm" aoMudar={(v) => mudar({ kx_N_mm: Math.max(0, v) })} />
-            <Numero rotulo="ky" valor={apoio.ky_N_mm ?? 0} unidade="N/mm" aoMudar={(v) => mudar({ ky_N_mm: Math.max(0, v) })} />
-            <Numero rotulo="kθ" valor={(apoio.kr_Nmm_rad ?? 0) / 1e6} unidade="kN·m/rad" aoMudar={(v) => mudar({ kr_Nmm_rad: Math.max(0, v * 1e6) })} />
+            <Numero rotulo="kx" valor={apoio.kx_N_mm ?? 0} unidade="N/mm" aoMudar={(v) => mudar({ kx_N_mm: Math.max(0, v ?? 0) })} />
+            <Numero rotulo="ky" valor={apoio.ky_N_mm ?? 0} unidade="N/mm" aoMudar={(v) => mudar({ ky_N_mm: Math.max(0, v ?? 0) })} />
+            <Numero rotulo="kθ" valor={(apoio.kr_Nmm_rad ?? 0) / 1e6} unidade="kN·m/rad" aoMudar={(v) => mudar({ kr_Nmm_rad: Math.max(0, (v ?? 0) * 1e6) })} />
           </>
         )}
         <LigaAs portico={portico} no={apoio.no} selecionar={selecionar} />
-        <CampoDeResistencia titulo="O apoio resiste a" valor={apoio.capacidade ?? null} aoMudar={(capacidade) => mudar({ capacidade })} />
+        <CampoDeResistencia titulo="O apoio resiste a" id={apoio.id} valor={apoio.capacidade ?? null} aoMudar={(capacidade) => mudar({ capacidade })} />
         {apagar}
       </Secao>
     )
@@ -150,10 +173,12 @@ function InspetorDaCarga({ portico, carga, aoMudar, apagar }: { portico: Portico
   if (carga.tipo === "distribuida") {
     return (
       <Secao titulo={`Distribuída ${carga.id} — ${onde}`}>
-        <Numero rotulo="w no início" valor={carga.wi ?? 0} unidade="kN/m" aoMudar={(v) => mudar({ wi: v })} testId="w-inicio" />
-        <Numero rotulo="w no fim" valor={carga.wf ?? carga.wi ?? 0} unidade="kN/m" aoMudar={(v) => mudar({ wf: v })} />
-        <Numero rotulo="de" valor={carga.a ?? 0} unidade="mm" aoMudar={(v) => mudar({ a: Math.min(Math.max(0, v), l) })} />
-        <Numero rotulo="até" valor={carga.b ?? l} unidade="mm" aoMudar={(v) => mudar({ b: Math.min(Math.max(0, v), l) })} />
+        <Numero rotulo="w no início" valor={carga.wi ?? 0} unidade="kN/m" aoMudar={(v) => mudar({ wi: v ?? 0 })} testId="w-inicio"
+          chave={chaveDoCampo(carga.id, "wi")} nomeNoVinculo={`Distribuída ${carga.id}: w no início`} />
+        <Numero rotulo="w no fim" valor={carga.wf ?? carga.wi ?? 0} unidade="kN/m" aoMudar={(v) => mudar({ wf: v ?? 0 })}
+          chave={chaveDoCampo(carga.id, "wf")} nomeNoVinculo={`Distribuída ${carga.id}: w no fim`} />
+        <Numero rotulo="de" valor={carga.a ?? 0} unidade="mm" aoMudar={(v) => mudar({ a: Math.min(Math.max(0, v ?? 0), l) })} />
+        <Numero rotulo="até" valor={carga.b ?? l} unidade="mm" aoMudar={(v) => mudar({ b: Math.min(Math.max(0, v ?? l), l) })} />
         <label className="grid grid-cols-[1fr_140px] items-center gap-1.5 text-[12px]">
           <span className="text-muted">Direção</span>
           <select className={CAMPO} value={carga.direcao ?? "global"} onChange={(e) => mudar({ direcao: e.target.value as "local" | "global" })}>
@@ -167,11 +192,12 @@ function InspetorDaCarga({ portico, carga, aoMudar, apagar }: { portico: Portico
       </Secao>
     )
   }
-  const posicao = peca && <Numero rotulo="Posição na peça" valor={carga.s ?? 0} unidade="mm" aoMudar={(v) => mudar({ s: Math.min(Math.max(0, v), l) })} />
+  const posicao = peca && <Numero rotulo="Posição na peça" valor={carga.s ?? 0} unidade="mm" aoMudar={(v) => mudar({ s: Math.min(Math.max(0, v ?? 0), l) })} />
   if (carga.tipo === "momento") {
     return (
       <Secao titulo={`Momento ${carga.id} — ${onde}`}>
-        <Numero rotulo="M (anti-horário +)" valor={(carga.mz ?? 0) / 1e6} unidade="kN·m" aoMudar={(v) => mudar({ mz: v * 1e6 })} />
+        <Numero rotulo="M (anti-horário +)" valor={(carga.mz ?? 0) / 1e6} unidade="kN·m" aoMudar={(v) => mudar({ mz: (v ?? 0) * 1e6 })}
+          chave={chaveDoCampo(carga.id, "mz")} nomeNoVinculo={`Momento ${carga.id}`} />
         {posicao}
         {caso}
         {apagar}
@@ -186,8 +212,9 @@ function InspetorDaCarga({ portico, carga, aoMudar, apagar }: { portico: Portico
   }
   return (
     <Secao titulo={`Força ${carga.id} — ${onde}`}>
-      <Numero rotulo="Intensidade" valor={f / 1000} unidade="kN" aoMudar={(v) => polar(v * 1000, ang)} testId="forca-intensidade" />
-      <Numero rotulo="Ângulo (−90 = para baixo)" valor={Math.round(ang * 100) / 100} unidade="°" aoMudar={(v) => polar(f, v)} />
+      <Numero rotulo="Intensidade" valor={f / 1000} unidade="kN" aoMudar={(v) => polar((v ?? 0) * 1000, ang)} testId="forca-intensidade"
+        chave={chaveDoCampo(carga.id, "intensidade")} nomeNoVinculo={`Força ${carga.id}: intensidade`} />
+      <Numero rotulo="Ângulo (−90 = para baixo)" valor={Math.round(ang * 100) / 100} unidade="°" aoMudar={(v) => polar(f, v ?? ang)} />
       <div className="mb-1.5 text-[11px] text-muted">Fx = {fmt((carga.fx ?? 0) / 1000)} kN · Fy = {fmt((carga.fy ?? 0) / 1000)} kN</div>
       {posicao}
       {caso}
@@ -252,10 +279,10 @@ function InspetorDaPeca({ portico, peca, aoMudar, apagar, aoDesenharSecao }: {
         <PenTool size={13} /> Desenhar a seção (e voltar)
       </Botao>
       <div className="mt-2">
-        <Numero rotulo="Área A" valor={s?.area_mm2 ?? 0} unidade="mm²" aoMudar={(v) => v > 0 && manual({ area_mm2: v })} />
-        <Numero rotulo="Inércia I" valor={(s?.inercia_mm4 ?? 0) / 1e4} unidade="cm⁴" aoMudar={(v) => v > 0 && manual({ inercia_mm4: v * 1e4 })} />
-        <Numero rotulo="Módulo W" valor={(s?.modulo_resistente_mm3 ?? 0) / 1e3} unidade="cm³" aoMudar={(v) => v > 0 && manual({ modulo_resistente_mm3: v * 1e3 })} />
-        <Numero rotulo="E" valor={(peca.modulo_elasticidade_MPa ?? 200000) / 1000} unidade="GPa" aoMudar={(v) => v > 0 && mudar({ modulo_elasticidade_MPa: v * 1000 })} />
+        <Numero rotulo="Área A" valor={s?.area_mm2 ?? 0} unidade="mm²" aoMudar={(v) => v && v > 0 && manual({ area_mm2: v })} />
+        <Numero rotulo="Inércia I" valor={(s?.inercia_mm4 ?? 0) / 1e4} unidade="cm⁴" aoMudar={(v) => v && v > 0 && manual({ inercia_mm4: v * 1e4 })} />
+        <Numero rotulo="Módulo W" valor={(s?.modulo_resistente_mm3 ?? 0) / 1e3} unidade="cm³" aoMudar={(v) => v && v > 0 && manual({ modulo_resistente_mm3: v * 1e3 })} />
+        <Numero rotulo="E" valor={(peca.modulo_elasticidade_MPa ?? 200000) / 1000} unidade="GPa" aoMudar={(v) => v && v > 0 && mudar({ modulo_elasticidade_MPa: v * 1000 })} />
       </div>
       {!s && <p className="text-[11px] text-warn">Sem seção: as reações saem certas no isostático, mas flecha e tensão não.</p>}
       {apagar}
@@ -330,31 +357,21 @@ function LigaAs({ portico, no, selecionar }: { portico: Portico; no: string; sel
 }
 
 /** "Resiste a": força e momento que o apoio ou a ligação aguenta; vazio = não confere. Em Forças sai o uso. */
-function CampoDeResistencia({ titulo, valor, aoMudar }: { titulo: string; valor: Resistencia | null; aoMudar: (v: Resistencia | null) => void }) {
+function CampoDeResistencia({ titulo, id, valor, aoMudar }: { titulo: string; id: string; valor: Resistencia | null; aoMudar: (v: Resistencia | null) => void }) {
   const gravar = (parcial: Partial<Resistencia>) => {
     const novo = { forca_N: valor?.forca_N ?? null, momento_Nmm: valor?.momento_Nmm ?? null, ...parcial }
     aoMudar(novo.forca_N || novo.momento_Nmm ? novo : null)
   }
-  const campo = (rotulo: string, atual: number | null | undefined, unidade: string, fator: number, chave: keyof Resistencia, testId: string) => (
-    <label className="mb-1 grid grid-cols-[1fr_96px_44px] items-center gap-1.5 text-[12px]">
-      <span className="text-muted">{rotulo}</span>
-      <input key={atual ?? "vazio"} className={CAMPO} placeholder="não confere" data-testid={testId}
-        defaultValue={atual ? Number((atual / fator).toPrecision(6)) : ""}
-        onBlur={(e) => {
-          const texto = e.target.value.trim().replace(",", ".")
-          const v = texto ? Number(texto) : null
-          if (v !== null && !(Number.isFinite(v) && v > 0)) return
-          if ((v === null ? null : v * fator) !== (atual ?? null)) gravar({ [chave]: v === null ? null : v * fator })
-        }}
-        onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()} />
-      <span className="text-[11px] text-muted">{unidade}</span>
-    </label>
-  )
+  const positivo = (v: number | null) => (v !== null && v > 0 ? v : null)
   return (
     <div className="mt-2 rounded border border-line p-1.5" data-testid="resiste-a">
       <div className="mb-1 text-[12px] font-semibold">{titulo}</div>
-      {campo("Força (resultante)", valor?.forca_N, "kN", 1000, "forca_N", "resiste-forca")}
-      {campo("Momento", valor?.momento_Nmm, "kN·m", 1e6, "momento_Nmm", "resiste-momento")}
+      <Numero rotulo="Força (resultante)" valor={valor?.forca_N ? valor.forca_N / 1000 : null} unidade="kN" vazio placeholder="não confere"
+        testId="resiste-forca" chave={chaveDoCampo(id, "resiste_forca")} nomeNoVinculo={`${titulo} (${id}): força`}
+        aoMudar={(v) => gravar({ forca_N: positivo(v) === null ? null : v! * 1000 })} />
+      <Numero rotulo="Momento" valor={valor?.momento_Nmm ? valor.momento_Nmm / 1e6 : null} unidade="kN·m" vazio placeholder="não confere"
+        testId="resiste-momento" chave={chaveDoCampo(id, "resiste_momento")} nomeNoVinculo={`${titulo} (${id}): momento`}
+        aoMudar={(v) => gravar({ momento_Nmm: positivo(v) === null ? null : v! * 1e6 })} />
       <p className="text-[11px] text-muted">Em Forças aparece quanto disso cada caso usa. Deixe vazio para não conferir.</p>
     </div>
   )

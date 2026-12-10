@@ -8,7 +8,7 @@ import { useProjeto } from "@/services/consultas"
 import { useRenomearDocumento } from "@/services/renomear"
 import { useEstacao } from "@/stores/workspace"
 
-const NOME_DO_TIPO = { formula: "Montagem", drawing: "Desenho", section: "Seção", assembly: "Conjunto" } as const
+const NOME_DO_TIPO = { formula: "Montagem", drawing: "Desenho", section: "Seção", assembly: "Conjunto", variables: "Variáveis" } as const
 
 export function Explorador({ aoNovaMontagem, children }: { aoNovaMontagem: () => void; children?: ReactNode }) {
   const { projetoId, abaAtiva, abrirAba, irPara } = useEstacao()
