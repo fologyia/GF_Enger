@@ -14,6 +14,7 @@ import {
   PanelRight,
   Pencil,
   PenTool,
+  Ruler,
   Settings,
   Sigma,
   Square,
@@ -36,6 +37,7 @@ import { CentroDaBiblioteca } from "@/modules/library/Biblioteca"
 import { CentroDoConjunto } from "@/modules/conjuntos/CentroDoConjunto"
 import { CentroDaSecao } from "@/modules/secao/CentroDaSecao"
 import { CentroDasVariaveis } from "@/modules/variaveis/CentroDasVariaveis"
+import { CentroDaViga } from "@/modules/vigas/CentroDaViga"
 import { CentroDaVisaoGeral, criarMontagem } from "@/modules/overview/VisaoGeral"
 import { CentroDeConfiguracoes } from "@/modules/settings/Configuracoes"
 import { useRenomearDocumento } from "@/services/renomear"
@@ -85,6 +87,12 @@ const MODULOS: DefinicaoDeModulo[] = [
     titulo: "Conjuntos",
     icone: <Boxes size={18} />,
     centro: () => <CentroDoConjunto />,
+  },
+  {
+    id: "beam",
+    titulo: "Vigas e eixos",
+    icone: <Ruler size={18} />,
+    centro: () => <CentroDaViga />,
   },
   {
     id: "variables",

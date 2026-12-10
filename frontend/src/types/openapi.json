@@ -2632,6 +2632,216 @@
           }
         }
       }
+    },
+    "/api/v1/beams/solve": {
+      "post": {
+        "tags": [
+          "vigas"
+        ],
+        "summary": "Resolver",
+        "description": "Reações, diagramas, extremos, tensões, flecha e envoltória; com erro, o item culpado e o motivo.",
+        "operationId": "resolver_api_v1_beams_solve_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModeloDaViga"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoDaViga"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/beams/section": {
+      "post": {
+        "tags": [
+          "vigas"
+        ],
+        "summary": "Secao",
+        "description": "A consulta numa seção x: esforços, tensões, fadiga e as contas do Montador que ela preenche.",
+        "operationId": "secao_api_v1_beams_section_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeSecaoNaViga"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecaoNaViga"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/beams/from-text": {
+      "post": {
+        "tags": [
+          "vigas"
+        ],
+        "summary": "Do Texto",
+        "description": "O modelo em texto (a linguagem do programa original) vira o desenho.",
+        "operationId": "do_texto_api_v1_beams_from_text_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeTexto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModeloDaViga"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/beams/examples": {
+      "get": {
+        "tags": [
+          "vigas"
+        ],
+        "summary": "Exemplos",
+        "operationId": "exemplos_api_v1_beams_examples_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ModeloDeViga"
+                  },
+                  "type": "array",
+                  "title": "Response Exemplos Api V1 Beams Examples Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/beams/options": {
+      "get": {
+        "tags": [
+          "vigas"
+        ],
+        "summary": "Opcoes",
+        "description": "Os materiais prontos, os do catálogo e os perfis (com as seções salvas).",
+        "operationId": "opcoes_api_v1_beams_options_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpcoesDaViga"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/beams/report/docx": {
+      "post": {
+        "tags": [
+          "vigas"
+        ],
+        "summary": "Memorial",
+        "operationId": "memorial_api_v1_beams_report_docx_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeMemorialDaViga"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Memorial da barra em Word",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3067,6 +3277,61 @@
           "no"
         ],
         "title": "Apoio"
+      },
+      "ApoioDaViga": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "pino",
+              "rolete",
+              "engaste",
+              "deslizante",
+              "trava_axial",
+              "mola"
+            ],
+            "title": "Tipo",
+            "default": "pino"
+          },
+          "x_m": {
+            "type": "number",
+            "title": "X M"
+          },
+          "kv_N_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kv N Mm"
+          },
+          "kr_Nmm_rad": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kr Nmm Rad"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "x_m"
+        ],
+        "title": "ApoioDaViga"
       },
       "ArcoDeFundo": {
         "properties": {
@@ -3649,6 +3914,80 @@
         "title": "Capacidade",
         "description": "Solução global ao longo da trajetória: o valor da incógnita e quem governa."
       },
+      "CargaDaViga": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "forca",
+              "momento",
+              "distribuida",
+              "axial",
+              "axial_distribuida",
+              "torque"
+            ],
+            "title": "Tipo"
+          },
+          "x_m": {
+            "type": "number",
+            "title": "X M"
+          },
+          "x2_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X2 M"
+          },
+          "valor": {
+            "type": "number",
+            "title": "Valor"
+          },
+          "valor2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor2"
+          },
+          "caso": {
+            "type": "string",
+            "title": "Caso",
+            "default": ""
+          },
+          "excentricidade_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excentricidade Mm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "tipo",
+          "x_m",
+          "valor"
+        ],
+        "title": "CargaDaViga"
+      },
       "Cartao": {
         "properties": {
           "rotulo": {
@@ -3748,6 +4087,26 @@
           "r"
         ],
         "title": "CirculoDeFundo"
+      },
+      "CombinacaoDaViga": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "fatores": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Fatores"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome"
+        ],
+        "title": "CombinacaoDaViga"
       },
       "Comparacao": {
         "properties": {
@@ -4144,6 +4503,119 @@
         ],
         "title": "Diagnostico"
       },
+      "DiagramasDaViga": {
+        "properties": {
+          "x_m": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "X M"
+          },
+          "V_kN": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "V Kn"
+          },
+          "M_kNm": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "M Knm"
+          },
+          "N_kN": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "N Kn"
+          },
+          "T_kNm": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "T Knm"
+          },
+          "flecha_mm": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Flecha Mm"
+          },
+          "rotacao_mrad": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Rotacao Mrad"
+          },
+          "giro_graus": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Giro Graus"
+          },
+          "sigma_sup_MPa": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Sigma Sup Mpa"
+          },
+          "sigma_inf_MPa": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Sigma Inf Mpa"
+          },
+          "tau_V_MPa": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Tau V Mpa"
+          },
+          "tau_T_MPa": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Tau T Mpa"
+          },
+          "von_mises_MPa": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Von Mises Mpa"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x_m",
+          "V_kN",
+          "M_kNm",
+          "N_kN",
+          "T_kNm",
+          "flecha_mm",
+          "rotacao_mrad",
+          "giro_graus",
+          "sigma_sup_MPa",
+          "sigma_inf_MPa",
+          "tau_V_MPa",
+          "tau_T_MPa",
+          "von_mises_MPa"
+        ],
+        "title": "DiagramasDaViga",
+        "description": "Uma lista por grandeza, na ordem de x; um salto tem dois pontos no mesmo x."
+      },
       "Distribuida": {
         "properties": {
           "id": {
@@ -4232,6 +4704,7 @@
               "drawing",
               "section",
               "assembly",
+              "beam",
               "variables"
             ],
             "title": "Tipo"
@@ -4330,6 +4803,7 @@
               "drawing",
               "section",
               "assembly",
+              "beam",
               "variables"
             ],
             "title": "Tipo"
@@ -4378,6 +4852,7 @@
               "drawing",
               "section",
               "assembly",
+              "beam",
               "variables"
             ],
             "title": "Tipo"
@@ -4503,6 +4978,94 @@
           "texto"
         ],
         "title": "EntradaDeVarredura"
+      },
+      "EnvoltoriaDaViga": {
+        "properties": {
+          "combinacoes": {
+            "items": {
+              "$ref": "#/components/schemas/CombinacaoDaViga"
+            },
+            "type": "array",
+            "title": "Combinacoes"
+          },
+          "casos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Casos"
+          },
+          "x_m": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "X M"
+          },
+          "V_max_kN": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "V Max Kn"
+          },
+          "V_min_kN": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "V Min Kn"
+          },
+          "M_max_kNm": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "M Max Knm"
+          },
+          "M_min_kNm": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "M Min Knm"
+          },
+          "flecha_max_mm": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Flecha Max Mm"
+          },
+          "flecha_min_mm": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Flecha Min Mm"
+          },
+          "governantes": {
+            "items": {
+              "$ref": "#/components/schemas/GovernanteDaEnvoltoria"
+            },
+            "type": "array",
+            "title": "Governantes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "combinacoes",
+          "casos",
+          "x_m",
+          "V_max_kN",
+          "V_min_kN",
+          "M_max_kNm",
+          "M_min_kNm",
+          "flecha_max_mm",
+          "flecha_min_mm",
+          "governantes"
+        ],
+        "title": "EnvoltoriaDaViga"
       },
       "EsbocoComAviso": {
         "properties": {
@@ -4670,6 +5233,39 @@
         },
         "type": "object",
         "title": "Exploracao"
+      },
+      "ExtremoDaViga": {
+        "properties": {
+          "grandeza": {
+            "type": "string",
+            "title": "Grandeza"
+          },
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          },
+          "valor": {
+            "type": "number",
+            "title": "Valor"
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade"
+          },
+          "x_m": {
+            "type": "number",
+            "title": "X M"
+          }
+        },
+        "type": "object",
+        "required": [
+          "grandeza",
+          "rotulo",
+          "valor",
+          "unidade",
+          "x_m"
+        ],
+        "title": "ExtremoDaViga"
       },
       "FaixaNaTela": {
         "properties": {
@@ -5204,6 +5800,39 @@
           "escala"
         ],
         "title": "FundoImportado"
+      },
+      "GovernanteDaEnvoltoria": {
+        "properties": {
+          "grandeza": {
+            "type": "string",
+            "title": "Grandeza"
+          },
+          "combinacao": {
+            "type": "string",
+            "title": "Combinacao"
+          },
+          "valor": {
+            "type": "number",
+            "title": "Valor"
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade"
+          },
+          "x_m": {
+            "type": "number",
+            "title": "X M"
+          }
+        },
+        "type": "object",
+        "required": [
+          "grandeza",
+          "combinacao",
+          "valor",
+          "unidade",
+          "x_m"
+        ],
+        "title": "GovernanteDaEnvoltoria"
       },
       "GraficoDeExploracao": {
         "properties": {
@@ -5991,6 +6620,126 @@
         "title": "MarcaNoMontador",
         "description": "O que ``abrir_com_valores`` recebe: valores na base do núcleo (N, mm, MPa)."
       },
+      "MaterialDaViga": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "pronto",
+              "catalogo",
+              "proprio",
+              "texto"
+            ],
+            "title": "Tipo",
+            "default": "pronto"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome",
+            "default": "aco"
+          },
+          "E_GPa": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "E Gpa"
+          },
+          "G_GPa": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "G Gpa"
+          },
+          "Sy_MPa": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sy Mpa"
+          },
+          "densidade_kg_m3": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Densidade Kg M3"
+          },
+          "linha": {
+            "type": "string",
+            "title": "Linha",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "MaterialDaViga"
+      },
+      "MaterialUsado": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "E_GPa": {
+            "type": "number",
+            "title": "E Gpa"
+          },
+          "G_GPa": {
+            "type": "number",
+            "title": "G Gpa"
+          },
+          "Sy_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sy Mpa"
+          },
+          "densidade_kg_m3": {
+            "type": "number",
+            "title": "Densidade Kg M3"
+          },
+          "fonte": {
+            "type": "string",
+            "title": "Fonte",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "E_GPa",
+          "G_GPa",
+          "Sy_MPa",
+          "densidade_kg_m3"
+        ],
+        "title": "MaterialUsado"
+      },
       "MedidaDoFundo": {
         "properties": {
           "nome": {
@@ -6041,6 +6790,73 @@
           "padrao"
         ],
         "title": "MedidaDoModelo"
+      },
+      "ModeloDaViga": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome",
+            "default": "Viga"
+          },
+          "L_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "L M",
+            "default": 6.0
+          },
+          "secao": {
+            "$ref": "#/components/schemas/SecaoDaViga"
+          },
+          "material": {
+            "$ref": "#/components/schemas/MaterialDaViga"
+          },
+          "apoios": {
+            "items": {
+              "$ref": "#/components/schemas/ApoioDaViga"
+            },
+            "type": "array",
+            "title": "Apoios"
+          },
+          "rotulas": {
+            "items": {
+              "$ref": "#/components/schemas/RotulaDaViga"
+            },
+            "type": "array",
+            "title": "Rotulas"
+          },
+          "cargas": {
+            "items": {
+              "$ref": "#/components/schemas/CargaDaViga"
+            },
+            "type": "array",
+            "title": "Cargas"
+          },
+          "combinacoes": {
+            "items": {
+              "$ref": "#/components/schemas/CombinacaoDaViga"
+            },
+            "type": "array",
+            "title": "Combinacoes"
+          },
+          "peso_proprio": {
+            "type": "boolean",
+            "title": "Peso Proprio",
+            "default": false
+          },
+          "segunda_ordem": {
+            "type": "boolean",
+            "title": "Segunda Ordem",
+            "default": false
+          },
+          "limite_flecha": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Limite Flecha",
+            "default": 350.0
+          }
+        },
+        "type": "object",
+        "title": "ModeloDaViga"
       },
       "ModeloDeAnalise": {
         "properties": {
@@ -6116,6 +6932,28 @@
           "medidas"
         ],
         "title": "ModeloDeSecao"
+      },
+      "ModeloDeViga": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "descricao": {
+            "type": "string",
+            "title": "Descricao"
+          },
+          "modelo": {
+            "$ref": "#/components/schemas/ModeloDaViga"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "descricao",
+          "modelo"
+        ],
+        "title": "ModeloDeViga"
       },
       "Momento": {
         "properties": {
@@ -6244,6 +7082,39 @@
           "y"
         ],
         "title": "No"
+      },
+      "OpcoesDaViga": {
+        "properties": {
+          "materiais_prontos": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Materiais Prontos"
+          },
+          "materiais_do_catalogo": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Materiais Do Catalogo"
+          },
+          "perfis": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Perfis"
+          }
+        },
+        "type": "object",
+        "required": [
+          "materiais_prontos",
+          "materiais_do_catalogo",
+          "perfis"
+        ],
+        "title": "OpcoesDaViga",
+        "description": "O que os seletores da barra oferecem."
       },
       "OpcoesDeBusca": {
         "properties": {
@@ -6951,6 +7822,23 @@
         "title": "PedidoDeMemorial",
         "description": "O documento do conjunto, para o Word: os dois modelos, o nome e a versão gravada."
       },
+      "PedidoDeMemorialDaViga": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome",
+            "default": "Viga"
+          },
+          "modelo": {
+            "$ref": "#/components/schemas/ModeloDaViga"
+          }
+        },
+        "type": "object",
+        "required": [
+          "modelo"
+        ],
+        "title": "PedidoDeMemorialDaViga"
+      },
       "PedidoDeModelo": {
         "properties": {
           "id": {
@@ -7097,6 +7985,28 @@
         ],
         "title": "PedidoDeSecao"
       },
+      "PedidoDeSecaoNaViga": {
+        "properties": {
+          "modelo": {
+            "$ref": "#/components/schemas/ModeloDaViga"
+          },
+          "x_m": {
+            "type": "number",
+            "title": "X M"
+          },
+          "eixo_girante": {
+            "type": "boolean",
+            "title": "Eixo Girante",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "modelo",
+          "x_m"
+        ],
+        "title": "PedidoDeSecaoNaViga"
+      },
       "PedidoDeSolucao": {
         "properties": {
           "conjunto": {
@@ -7190,6 +8100,19 @@
           "esboco"
         ],
         "title": "PedidoDeTeste"
+      },
+      "PedidoDeTexto": {
+        "properties": {
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "texto"
+        ],
+        "title": "PedidoDeTexto"
       },
       "PedidoDeVarredura": {
         "properties": {
@@ -7756,6 +8679,54 @@
         ],
         "title": "ProjetoNovo"
       },
+      "PropriedadesDaSecaoDaViga": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "descricao": {
+            "type": "string",
+            "title": "Descricao",
+            "default": ""
+          },
+          "area_mm2": {
+            "type": "number",
+            "title": "Area Mm2"
+          },
+          "inercia_mm4": {
+            "type": "number",
+            "title": "Inercia Mm4"
+          },
+          "c_superior_mm": {
+            "type": "number",
+            "title": "C Superior Mm"
+          },
+          "c_inferior_mm": {
+            "type": "number",
+            "title": "C Inferior Mm"
+          },
+          "W_mm3": {
+            "type": "number",
+            "title": "W Mm3"
+          },
+          "modulo_torcao_mm3": {
+            "type": "number",
+            "title": "Modulo Torcao Mm3"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "area_mm2",
+          "inercia_mm4",
+          "c_superior_mm",
+          "c_inferior_mm",
+          "W_mm3",
+          "modulo_torcao_mm3"
+        ],
+        "title": "PropriedadesDaSecaoDaViga"
+      },
       "Quadro": {
         "properties": {
           "forma": {
@@ -7839,6 +8810,49 @@
         ],
         "title": "Reacao",
         "description": "Um componente de reação numa interface, num caso, na base (N ou N·mm).\n\nSinal: é o esforço que o lado ``b`` (ou o solo) faz sobre o lado ``a``, nos eixos do\nreferencial da interface. ``coeficientes``: a parte que multiplica cada parâmetro variável\n(λ); o ``valor`` existe quando todos os parâmetros têm número."
+      },
+      "ReacaoDaViga": {
+        "properties": {
+          "apoio": {
+            "type": "string",
+            "title": "Apoio"
+          },
+          "x_m": {
+            "type": "number",
+            "title": "X M"
+          },
+          "tipo": {
+            "type": "string",
+            "title": "Tipo"
+          },
+          "fy_kN": {
+            "type": "number",
+            "title": "Fy Kn"
+          },
+          "fx_kN": {
+            "type": "number",
+            "title": "Fx Kn"
+          },
+          "mz_kNm": {
+            "type": "number",
+            "title": "Mz Knm"
+          },
+          "mt_kNm": {
+            "type": "number",
+            "title": "Mt Knm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "apoio",
+          "x_m",
+          "tipo",
+          "fy_kN",
+          "fx_kN",
+          "mz_kNm",
+          "mt_kNm"
+        ],
+        "title": "ReacaoDaViga"
       },
       "ReacaoDoApoio": {
         "properties": {
@@ -8282,6 +9296,184 @@
         ],
         "title": "ResultadoDaPeca"
       },
+      "ResultadoDaViga": {
+        "properties": {
+          "erro": {
+            "type": "string",
+            "title": "Erro",
+            "default": ""
+          },
+          "item": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item"
+          },
+          "faltam": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Faltam"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto",
+            "default": ""
+          },
+          "grau_hiperestaticidade": {
+            "type": "integer",
+            "title": "Grau Hiperestaticidade",
+            "default": 0
+          },
+          "reacoes": {
+            "items": {
+              "$ref": "#/components/schemas/ReacaoDaViga"
+            },
+            "type": "array",
+            "title": "Reacoes"
+          },
+          "equilibrio": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Equilibrio"
+          },
+          "extremos": {
+            "items": {
+              "$ref": "#/components/schemas/ExtremoDaViga"
+            },
+            "type": "array",
+            "title": "Extremos"
+          },
+          "diagramas": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DiagramasDaViga"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "secao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PropriedadesDaSecaoDaViga"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "material": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaterialUsado"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "flecha": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerificacaoDaFlecha"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fator_seguranca": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fator Seguranca"
+          },
+          "critica": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SecaoCritica"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fator_carga_critica": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fator Carga Critica"
+          },
+          "fator_carga_critica_transversal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fator Carga Critica Transversal"
+          },
+          "segunda_ordem": {
+            "type": "boolean",
+            "title": "Segunda Ordem",
+            "default": false
+          },
+          "numero_elementos": {
+            "type": "integer",
+            "title": "Numero Elementos",
+            "default": 0
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos"
+          },
+          "notaveis": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Notaveis"
+          },
+          "envoltoria": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EnvoltoriaDaViga"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "ResultadoDaViga",
+        "description": "Sem ``erro``: tudo preenchido. Com ``erro``: só a mensagem, o item culpado e o texto."
+      },
       "ResultadoDeCatalogo": {
         "properties": {
           "tipo": {
@@ -8674,6 +9866,7 @@
               "drawing",
               "section",
               "assembly",
+              "beam",
               "variables"
             ],
             "title": "Tipo"
@@ -8816,6 +10009,24 @@
         ],
         "title": "RodadaDaBusca"
       },
+      "RotulaDaViga": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "x_m": {
+            "type": "number",
+            "title": "X M"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "x_m"
+        ],
+        "title": "RotulaDaViga"
+      },
       "SecaoAvaliada": {
         "properties": {
           "partes": {
@@ -8936,6 +10147,39 @@
         ],
         "title": "SecaoAvaliada"
       },
+      "SecaoCritica": {
+        "properties": {
+          "x_m": {
+            "type": "number",
+            "title": "X M"
+          },
+          "ponto": {
+            "type": "string",
+            "title": "Ponto"
+          },
+          "sigma_MPa": {
+            "type": "number",
+            "title": "Sigma Mpa"
+          },
+          "tau_MPa": {
+            "type": "number",
+            "title": "Tau Mpa"
+          },
+          "von_mises_MPa": {
+            "type": "number",
+            "title": "Von Mises Mpa"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x_m",
+          "ponto",
+          "sigma_MPa",
+          "tau_MPa",
+          "von_mises_MPa"
+        ],
+        "title": "SecaoCritica"
+      },
       "SecaoDaPeca": {
         "properties": {
           "nome": {
@@ -9006,6 +10250,133 @@
           "inercia_mm4"
         ],
         "title": "SecaoDaPeca"
+      },
+      "SecaoDaViga": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "retangular",
+              "circular",
+              "tubo",
+              "tubo_retangular",
+              "perfil_i",
+              "perfil",
+              "texto"
+            ],
+            "title": "Tipo",
+            "default": "retangular"
+          },
+          "medidas": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Medidas"
+          },
+          "perfil": {
+            "type": "string",
+            "title": "Perfil",
+            "default": ""
+          },
+          "eixo": {
+            "type": "string",
+            "enum": [
+              "x",
+              "y"
+            ],
+            "title": "Eixo",
+            "default": "x"
+          },
+          "linha": {
+            "type": "string",
+            "title": "Linha",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "SecaoDaViga"
+      },
+      "SecaoNaViga": {
+        "properties": {
+          "x_m": {
+            "type": "number",
+            "title": "X M"
+          },
+          "N_kN": {
+            "type": "number",
+            "title": "N Kn"
+          },
+          "V_kN": {
+            "type": "number",
+            "title": "V Kn"
+          },
+          "M_kNm": {
+            "type": "number",
+            "title": "M Knm"
+          },
+          "T_kNm": {
+            "type": "number",
+            "title": "T Knm"
+          },
+          "flecha_mm": {
+            "type": "number",
+            "title": "Flecha Mm"
+          },
+          "sigma_MPa": {
+            "type": "number",
+            "title": "Sigma Mpa"
+          },
+          "tau_MPa": {
+            "type": "number",
+            "title": "Tau Mpa"
+          },
+          "von_mises_MPa": {
+            "type": "number",
+            "title": "Von Mises Mpa"
+          },
+          "ponto": {
+            "type": "string",
+            "title": "Ponto"
+          },
+          "sigma_alternada_MPa": {
+            "type": "number",
+            "title": "Sigma Alternada Mpa"
+          },
+          "sigma_media_MPa": {
+            "type": "number",
+            "title": "Sigma Media Mpa"
+          },
+          "tau_torcao_MPa": {
+            "type": "number",
+            "title": "Tau Torcao Mpa"
+          },
+          "montador": {
+            "items": {
+              "$ref": "#/components/schemas/VerificacaoNoMontador"
+            },
+            "type": "array",
+            "title": "Montador"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x_m",
+          "N_kN",
+          "V_kN",
+          "M_kNm",
+          "T_kNm",
+          "flecha_mm",
+          "sigma_MPa",
+          "tau_MPa",
+          "von_mises_MPa",
+          "ponto",
+          "sigma_alternada_MPa",
+          "sigma_media_MPa",
+          "tau_torcao_MPa"
+        ],
+        "title": "SecaoNaViga",
+        "description": "Os esforços e as tensões de uma seção (consulta em x) e o que vai para o Montador."
       },
       "SecaoNoPacote": {
         "properties": {
@@ -9359,6 +10730,7 @@
               "drawing",
               "section",
               "assembly",
+              "beam",
               "variables"
             ],
             "title": "Tipo"
@@ -9461,6 +10833,44 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VerificacaoDaFlecha": {
+        "properties": {
+          "vao_m": {
+            "type": "number",
+            "title": "Vao M"
+          },
+          "criterio": {
+            "type": "string",
+            "title": "Criterio"
+          },
+          "flecha_mm": {
+            "type": "number",
+            "title": "Flecha Mm"
+          },
+          "admissivel_mm": {
+            "type": "number",
+            "title": "Admissivel Mm"
+          },
+          "utilizacao": {
+            "type": "number",
+            "title": "Utilizacao"
+          },
+          "atende": {
+            "type": "boolean",
+            "title": "Atende"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vao_m",
+          "criterio",
+          "flecha_mm",
+          "admissivel_mm",
+          "utilizacao",
+          "atende"
+        ],
+        "title": "VerificacaoDaFlecha"
       },
       "VerificacaoNoMontador": {
         "properties": {

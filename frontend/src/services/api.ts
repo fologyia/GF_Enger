@@ -71,7 +71,7 @@ export const importarProjeto = (pacote: components["schemas"]["PacoteDeProjeto"]
 
 export const criarDocumento = (
   projetoId: string,
-  tipo: "formula" | "drawing" | "section" | "assembly" | "variables",
+  tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables",
   nome: string,
   conteudo: Record<string, unknown> = {},
 ) =>
@@ -382,3 +382,33 @@ export const secaoDaPeca = (nome: string) =>
 
 export const verificacoesNoMontador = (pedido: components["schemas"]["PedidoDeVerificacao"]) =>
   dados(api.POST("/api/v1/assemblies/frame/verify", { body: pedido }), "Não foi possível montar a verificação.")
+
+// ---------------------------------------------------------------- vigas e eixos
+
+type ModeloDaViga = components["schemas"]["ModeloDaViga"]
+
+export const resolverViga = (modelo: ModeloDaViga, signal?: AbortSignal) =>
+  dados(api.POST("/api/v1/beams/solve", { body: modelo, signal }), "Não foi possível resolver a barra.")
+
+export const secaoNaViga = (pedido: components["schemas"]["PedidoDeSecaoNaViga"], signal?: AbortSignal) =>
+  dados(api.POST("/api/v1/beams/section", { body: pedido, signal }), "Não foi possível consultar a seção.")
+
+export const vigaDoTexto = (texto: string) =>
+  dados(api.POST("/api/v1/beams/from-text", { body: { texto } }), "O texto não virou uma barra.")
+
+export const exemplosDeViga = () =>
+  dados(api.GET("/api/v1/beams/examples"), "Não foi possível ler os modelos prontos.")
+
+export const opcoesDaViga = () =>
+  dados(api.GET("/api/v1/beams/options"), "Não foi possível ler os materiais e perfis.")
+
+export async function baixarMemorialDaViga(nome: string, modelo: ModeloDaViga): Promise<Blob> {
+  const resposta = await fetch("/api/v1/beams/report/docx", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nome, modelo }),
+  })
+  if (!resposta.ok) {
+    const corpo: unknown = await resposta.json().catch(() => null)
+    throw new ErroDaApi(detalhe(corpo, "O memorial não pôde ser gerado."), resposta.status)
+  }
+  return resposta.blob()
+}

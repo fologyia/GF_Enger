@@ -120,6 +120,8 @@ frontend/src/lib/numero.ts    leitura de números portada do editor_numerico.js
 frontend/src/lib/variaveis.ts conta das variáveis do projeto (grandeza, unidade, ciclo) e vínculo de campo
 frontend/src/modules/variaveis/  editor da tabela, campo com "=nome" e o aviso "mudou → Atualizar"
 backend/app/modules/variaveis.py "Usada em" e pendências (compara o valor gravado, não refaz conta)
+backend/app/modules/vigas.py  barra reta: desenho → linguagem de texto do original → beam_analysis; texto → desenho
+frontend/src/modules/vigas/   prancheta da barra, diagramas na mesma escala, inspetor e a tela (CentroDaViga)
 ```
 
 ## 5. Ambiente do programa original (oráculo)
@@ -563,6 +565,45 @@ A "segunda camada de integração" entre os documentos: uma tabela por projeto (
   desatualizado ou quebrado: o servidor só compara o valor gravado de cada variável usada.
 - Ainda não recebem variável: a planilha de casos do Montador, o modo Avançado do conjunto e as
   medidas de peças e nós. Entram pela mesma `useEntradaComVariavel` e uma chave no documento.
+
+### 9.8. Vigas e eixos (10/12/2026, pedido 1)
+
+A página `vigas_eixos` do programa antigo virou uma ferramenta de consulta (documento `beam`, sem
+mudar o banco), com o mesmo núcleo (`beam_script`, `beam_analysis`, `beam_charts`, `desenho_da_viga`).
+
+- **Contrato**: a prancheta guarda um modelo JSON (barra, seção, material, apoios, rótulas, cargas,
+  combinações). O servidor escreve esse modelo na linguagem de texto do original, uma linha por item
+  (`backend/app/modules/vigas.py`, `linhas`), e o interpretador do núcleo valida e resolve. Erro de
+  linha volta com o id do item, e a prancheta pinta o culpado ("B fora da barra", "mola sem
+  rigidez", "a barra não fica de pé"). O caminho inverso (`/beams/from-text`) lê o texto e devolve o
+  desenho; seção ou material que o desenho não sabe representar ficam como linha de texto.
+- **Prancheta** (`Prancheta.tsx`): apoios Pino, Rolete, Engaste, Deslizante, Trava axial e Mola;
+  rótula; força, momento, distribuída trapezoidal (dois cliques), axial com excentricidade, axial
+  distribuída e torque. Um clique põe e abre o valor ali mesmo, com o sentido. Arrastar move e
+  encaixa nos pontos que existem e na grade de ≈ L/60 (Alt solta). As pontas da distribuída mudam o
+  trecho, e a ponta da barra muda L, levando junto o que estava nela. Delete apaga, e Ctrl+Z/Ctrl+Y
+  desfazem 80 passos. As reações aparecem em verde no desenho, com a cadeia de cotas embaixo.
+- **Diagramas** (`Diagramas.tsx`): V, M, flecha, rotação, N, T, σ (sup. e inf.) e von Mises, na
+  mesma escala de x da prancheta. A linha do mouse lê todos os diagramas no mesmo x, e cada um marca
+  o máximo e o mínimo. N e T entram sozinhos quando a barra tem axial ou torque. "M do lado
+  tracionado" inverte o momento.
+- **Resultados**: reações com o equilíbrio conferido e o grau hiperestático; extremos (um clique leva
+  à consulta); escoamento por von Mises; flecha contra L/n; flambagem no plano e fora dele; seção
+  crítica. A consulta numa seção dá esforços, σ, τ e von Mises; com "a barra gira", também a fadiga.
+  Ela abre no Montador as contas que servem ("Barra retangular: achar a altura", "Eixo: achar o
+  diâmetro", fadiga, coluna), com o mesmo `useLevarAoMontador` do conjunto. Com combinações, a
+  envoltória de V e M mostra qual combinação governa.
+- **Casos**: cada carga tem um caso (vazio = Permanente). Uma combinação pesa os casos, e os
+  diagramas de cima usam as cargas sem fator.
+- **Variáveis**: o valor de cada carga (e o do fim do trecho) aceita `=nome`, chave `id:valor` /
+  `id:valor2`. O aviso "mudou → Atualizar" é o mesmo das outras ferramentas.
+- **Saídas**: Word da barra (esquema, reações, equilíbrio, extremos, verificações, envoltória,
+  diagramas e o texto do modelo) e o memorial consolidado; barra que não resolve fica de fora.
+  Os 9 modelos prontos do original estão no menu e fazem a volta desenho → texto → desenho nos testes.
+- Provas: `backend/tests_studio/test_vigas.py` (biapoiada 55/55, contínua 37,5/125/37,5, ELU 198
+  kN·m, erros por item, volta dos 9 exemplos), `frontend/tests/unit/viga.test.ts` e
+  `frontend/tests/e2e/vigas.spec.ts` (clique, valor, arrasto 45/35, erro e desfazer, comprimento,
+  consulta, distribuída em dois cliques, texto, Word, recarregar).
 
 ## 10. Análise integrada de conjuntos mecânicos (Adendo A)
 

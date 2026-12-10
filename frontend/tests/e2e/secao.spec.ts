@@ -171,7 +171,7 @@ test("três ferramentas em abas no mesmo projeto e a documentação reunida", as
 
   await page.getByRole("button", { name: "Documentação", exact: true }).click()
   await expect(page.getByTestId("resumo-da-documentacao")).toHaveText(
-    "Montador de fórmulas: 1 · Análise sobre desenho: 1 · Desenhar seção: 1 · Conjuntos mecânicos: 0")
+    "Montador de fórmulas: 1 · Análise sobre desenho: 1 · Desenhar seção: 1 · Conjuntos mecânicos: 0 · Vigas e eixos: 0")
   await page.getByRole("list", { name: "Desenhar seção" }).getByRole("button", { name: /^Abrir / }).click()
   await expect(page.getByTestId("desenho-da-secao")).toBeVisible()
   await expect(page.getByTestId("gerar-word")).toBeEnabled()

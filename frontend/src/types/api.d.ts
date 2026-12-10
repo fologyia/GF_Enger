@@ -1092,6 +1092,120 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/beams/solve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resolver
+         * @description Reações, diagramas, extremos, tensões, flecha e envoltória; com erro, o item culpado e o motivo.
+         */
+        post: operations["resolver_api_v1_beams_solve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/beams/section": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Secao
+         * @description A consulta numa seção x: esforços, tensões, fadiga e as contas do Montador que ela preenche.
+         */
+        post: operations["secao_api_v1_beams_section_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/beams/from-text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Do Texto
+         * @description O modelo em texto (a linguagem do programa original) vira o desenho.
+         */
+        post: operations["do_texto_api_v1_beams_from_text_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/beams/examples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exemplos */
+        get: operations["exemplos_api_v1_beams_examples_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/beams/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Opcoes
+         * @description Os materiais prontos, os do catálogo e os perfis (com as seções salvas).
+         */
+        get: operations["opcoes_api_v1_beams_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/beams/report/docx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Memorial */
+        post: operations["memorial_api_v1_beams_report_docx_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1234,6 +1348,23 @@ export interface components {
              */
             kr_Nmm_rad: number;
             capacidade?: components["schemas"]["Resistencia"] | null;
+        };
+        /** ApoioDaViga */
+        ApoioDaViga: {
+            /** Id */
+            id: string;
+            /**
+             * Tipo
+             * @default pino
+             * @enum {string}
+             */
+            tipo: "pino" | "rolete" | "engaste" | "deslizante" | "trava_axial" | "mola";
+            /** X M */
+            x_m: number;
+            /** Kv N Mm */
+            kv_N_mm?: number | null;
+            /** Kr Nmm Rad */
+            kr_Nmm_rad?: number | null;
         };
         /** ArcoDeFundo */
         ArcoDeFundo: {
@@ -1426,6 +1557,31 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** CargaDaViga */
+        CargaDaViga: {
+            /** Id */
+            id: string;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "forca" | "momento" | "distribuida" | "axial" | "axial_distribuida" | "torque";
+            /** X M */
+            x_m: number;
+            /** X2 M */
+            x2_m?: number | null;
+            /** Valor */
+            valor: number;
+            /** Valor2 */
+            valor2?: number | null;
+            /**
+             * Caso
+             * @default
+             */
+            caso: string;
+            /** Excentricidade Mm */
+            excentricidade_mm?: number | null;
+        };
         /** Cartao */
         Cartao: {
             /** Rotulo */
@@ -1471,6 +1627,15 @@ export interface components {
             c: components["schemas"]["app__schemas__analise_desenho__Ponto"];
             /** R */
             r: number;
+        };
+        /** CombinacaoDaViga */
+        CombinacaoDaViga: {
+            /** Nome */
+            nome: string;
+            /** Fatores */
+            fatores?: {
+                [key: string]: number;
+            };
         };
         /** Comparacao */
         Comparacao: {
@@ -1635,6 +1800,38 @@ export interface components {
             texto: string;
         };
         /**
+         * DiagramasDaViga
+         * @description Uma lista por grandeza, na ordem de x; um salto tem dois pontos no mesmo x.
+         */
+        DiagramasDaViga: {
+            /** X M */
+            x_m: number[];
+            /** V Kn */
+            V_kN: number[];
+            /** M Knm */
+            M_kNm: number[];
+            /** N Kn */
+            N_kN: number[];
+            /** T Knm */
+            T_kNm: number[];
+            /** Flecha Mm */
+            flecha_mm: number[];
+            /** Rotacao Mrad */
+            rotacao_mrad: number[];
+            /** Giro Graus */
+            giro_graus: number[];
+            /** Sigma Sup Mpa */
+            sigma_sup_MPa: number[];
+            /** Sigma Inf Mpa */
+            sigma_inf_MPa: number[];
+            /** Tau V Mpa */
+            tau_V_MPa: number[];
+            /** Tau T Mpa */
+            tau_T_MPa: number[];
+            /** Von Mises Mpa */
+            von_mises_MPa: number[];
+        };
+        /**
          * Distribuida
          * @description Carga linear de a até b (mm ao longo da peça). local = perpendicular à peça (+ à esquerda do sentido i→j);
          *     global = vertical (+ para cima), por mm de peça.
@@ -1686,7 +1883,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "variables";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables";
             /** Nome */
             nome: string;
             /** Versao */
@@ -1730,7 +1927,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "variables";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables";
             /** Nome */
             nome: string;
             /**
@@ -1757,7 +1954,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "variables";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables";
             /** Nome */
             nome: string;
             /**
@@ -1809,6 +2006,29 @@ export interface components {
             nome: string;
             /** Texto */
             texto: string;
+        };
+        /** EnvoltoriaDaViga */
+        EnvoltoriaDaViga: {
+            /** Combinacoes */
+            combinacoes: components["schemas"]["CombinacaoDaViga"][];
+            /** Casos */
+            casos: string[];
+            /** X M */
+            x_m: number[];
+            /** V Max Kn */
+            V_max_kN: number[];
+            /** V Min Kn */
+            V_min_kN: number[];
+            /** M Max Knm */
+            M_max_kNm: number[];
+            /** M Min Knm */
+            M_min_kNm: number[];
+            /** Flecha Max Mm */
+            flecha_max_mm: number[];
+            /** Flecha Min Mm */
+            flecha_min_mm: number[];
+            /** Governantes */
+            governantes: components["schemas"]["GovernanteDaEnvoltoria"][];
         };
         /** EsbocoComAviso */
         EsbocoComAviso: {
@@ -1911,6 +2131,19 @@ export interface components {
             curvas_limitadas: boolean;
             uso?: components["schemas"]["GraficoDeExploracao"] | null;
             varredura?: components["schemas"]["GraficoDeExploracao"] | null;
+        };
+        /** ExtremoDaViga */
+        ExtremoDaViga: {
+            /** Grandeza */
+            grandeza: string;
+            /** Rotulo */
+            rotulo: string;
+            /** Valor */
+            valor: number;
+            /** Unidade */
+            unidade: string;
+            /** X M */
+            x_m: number;
         };
         /** FaixaNaTela */
         FaixaNaTela: {
@@ -2134,6 +2367,19 @@ export interface components {
              * @default []
              */
             usadas: string[];
+        };
+        /** GovernanteDaEnvoltoria */
+        GovernanteDaEnvoltoria: {
+            /** Grandeza */
+            grandeza: string;
+            /** Combinacao */
+            combinacao: string;
+            /** Valor */
+            valor: number;
+            /** Unidade */
+            unidade: string;
+            /** X M */
+            x_m: number;
         };
         /** GraficoDeExploracao */
         GraficoDeExploracao: {
@@ -2435,6 +2681,51 @@ export interface components {
             /** Adotado */
             adotado?: number | null;
         };
+        /** MaterialDaViga */
+        MaterialDaViga: {
+            /**
+             * Tipo
+             * @default pronto
+             * @enum {string}
+             */
+            tipo: "pronto" | "catalogo" | "proprio" | "texto";
+            /**
+             * Nome
+             * @default aco
+             */
+            nome: string;
+            /** E Gpa */
+            E_GPa?: number | null;
+            /** G Gpa */
+            G_GPa?: number | null;
+            /** Sy Mpa */
+            Sy_MPa?: number | null;
+            /** Densidade Kg M3 */
+            densidade_kg_m3?: number | null;
+            /**
+             * Linha
+             * @default
+             */
+            linha: string;
+        };
+        /** MaterialUsado */
+        MaterialUsado: {
+            /** Nome */
+            nome: string;
+            /** E Gpa */
+            E_GPa: number;
+            /** G Gpa */
+            G_GPa: number;
+            /** Sy Mpa */
+            Sy_MPa: number | null;
+            /** Densidade Kg M3 */
+            densidade_kg_m3: number;
+            /**
+             * Fonte
+             * @default
+             */
+            fonte: string;
+        };
         /** MedidaDoFundo */
         MedidaDoFundo: {
             /** Nome */
@@ -2454,6 +2745,44 @@ export interface components {
             ajuda: string;
             /** Padrao */
             padrao: number;
+        };
+        /** ModeloDaViga */
+        ModeloDaViga: {
+            /**
+             * Nome
+             * @default Viga
+             */
+            nome: string;
+            /**
+             * L M
+             * @default 6
+             */
+            L_m: number;
+            secao?: components["schemas"]["SecaoDaViga"];
+            material?: components["schemas"]["MaterialDaViga"];
+            /** Apoios */
+            apoios?: components["schemas"]["ApoioDaViga"][];
+            /** Rotulas */
+            rotulas?: components["schemas"]["RotulaDaViga"][];
+            /** Cargas */
+            cargas?: components["schemas"]["CargaDaViga"][];
+            /** Combinacoes */
+            combinacoes?: components["schemas"]["CombinacaoDaViga"][];
+            /**
+             * Peso Proprio
+             * @default false
+             */
+            peso_proprio: boolean;
+            /**
+             * Segunda Ordem
+             * @default false
+             */
+            segunda_ordem: boolean;
+            /**
+             * Limite Flecha
+             * @default 350
+             */
+            limite_flecha: number;
         };
         /**
          * ModeloDeAnalise
@@ -2486,6 +2815,14 @@ export interface components {
             nome: string;
             /** Medidas */
             medidas: components["schemas"]["MedidaDoModelo"][];
+        };
+        /** ModeloDeViga */
+        ModeloDeViga: {
+            /** Nome */
+            nome: string;
+            /** Descricao */
+            descricao: string;
+            modelo: components["schemas"]["ModeloDaViga"];
         };
         /** Momento */
         Momento: {
@@ -2543,6 +2880,20 @@ export interface components {
              */
             ligacao: "rigida" | "pino" | "parafuso" | "solda";
             capacidade?: components["schemas"]["Resistencia"] | null;
+        };
+        /**
+         * OpcoesDaViga
+         * @description O que os seletores da barra oferecem.
+         */
+        OpcoesDaViga: {
+            /** Materiais Prontos */
+            materiais_prontos: {
+                [key: string]: string;
+            };
+            /** Materiais Do Catalogo */
+            materiais_do_catalogo: string[];
+            /** Perfis */
+            perfis: string[];
         };
         /** OpcoesDeBusca */
         OpcoesDeBusca: {
@@ -2864,6 +3215,15 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        /** PedidoDeMemorialDaViga */
+        PedidoDeMemorialDaViga: {
+            /**
+             * Nome
+             * @default Viga
+             */
+            nome: string;
+            modelo: components["schemas"]["ModeloDaViga"];
+        };
         /** PedidoDeModelo */
         PedidoDeModelo: {
             /** Id */
@@ -2937,6 +3297,17 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** PedidoDeSecaoNaViga */
+        PedidoDeSecaoNaViga: {
+            modelo: components["schemas"]["ModeloDaViga"];
+            /** X M */
+            x_m: number;
+            /**
+             * Eixo Girante
+             * @default false
+             */
+            eixo_girante: boolean;
+        };
         /** PedidoDeSolucao */
         PedidoDeSolucao: {
             conjunto: components["schemas"]["Conjunto"];
@@ -2981,6 +3352,11 @@ export interface components {
             configuracoes: {
                 [key: string]: unknown;
             }[];
+        };
+        /** PedidoDeTexto */
+        PedidoDeTexto: {
+            /** Texto */
+            texto: string;
         };
         /** PedidoDeVarredura */
         PedidoDeVarredura: {
@@ -3216,6 +3592,28 @@ export interface components {
              */
             responsavel: string;
         };
+        /** PropriedadesDaSecaoDaViga */
+        PropriedadesDaSecaoDaViga: {
+            /** Nome */
+            nome: string;
+            /**
+             * Descricao
+             * @default
+             */
+            descricao: string;
+            /** Area Mm2 */
+            area_mm2: number;
+            /** Inercia Mm4 */
+            inercia_mm4: number;
+            /** C Superior Mm */
+            c_superior_mm: number;
+            /** C Inferior Mm */
+            c_inferior_mm: number;
+            /** W Mm3 */
+            W_mm3: number;
+            /** Modulo Torcao Mm3 */
+            modulo_torcao_mm3: number;
+        };
         /** Quadro */
         Quadro: {
             forma: components["schemas"]["Forma"];
@@ -3251,6 +3649,23 @@ export interface components {
             };
             /** Unidade */
             unidade: string;
+        };
+        /** ReacaoDaViga */
+        ReacaoDaViga: {
+            /** Apoio */
+            apoio: string;
+            /** X M */
+            x_m: number;
+            /** Tipo */
+            tipo: string;
+            /** Fy Kn */
+            fy_kN: number;
+            /** Fx Kn */
+            fx_kN: number;
+            /** Mz Knm */
+            mz_kNm: number;
+            /** Mt Knm */
+            mt_kNm: number;
         };
         /** ReacaoDoApoio */
         ReacaoDoApoio: {
@@ -3435,6 +3850,67 @@ export interface components {
              */
             secao_padrao: boolean;
         };
+        /**
+         * ResultadoDaViga
+         * @description Sem ``erro``: tudo preenchido. Com ``erro``: só a mensagem, o item culpado e o texto.
+         */
+        ResultadoDaViga: {
+            /**
+             * Erro
+             * @default
+             */
+            erro: string;
+            /** Item */
+            item?: string | null;
+            /** Faltam */
+            faltam?: string[];
+            /**
+             * Texto
+             * @default
+             */
+            texto: string;
+            /**
+             * Grau Hiperestaticidade
+             * @default 0
+             */
+            grau_hiperestaticidade: number;
+            /** Reacoes */
+            reacoes?: components["schemas"]["ReacaoDaViga"][];
+            /** Equilibrio */
+            equilibrio?: {
+                [key: string]: number;
+            };
+            /** Extremos */
+            extremos?: components["schemas"]["ExtremoDaViga"][];
+            diagramas?: components["schemas"]["DiagramasDaViga"] | null;
+            secao?: components["schemas"]["PropriedadesDaSecaoDaViga"] | null;
+            material?: components["schemas"]["MaterialUsado"] | null;
+            flecha?: components["schemas"]["VerificacaoDaFlecha"] | null;
+            /** Fator Seguranca */
+            fator_seguranca?: number | null;
+            critica?: components["schemas"]["SecaoCritica"] | null;
+            /** Fator Carga Critica */
+            fator_carga_critica?: number | null;
+            /** Fator Carga Critica Transversal */
+            fator_carga_critica_transversal?: number | null;
+            /**
+             * Segunda Ordem
+             * @default false
+             */
+            segunda_ordem: boolean;
+            /**
+             * Numero Elementos
+             * @default 0
+             */
+            numero_elementos: number;
+            /** Avisos */
+            avisos?: string[];
+            /** Notaveis */
+            notaveis?: {
+                [key: string]: number;
+            };
+            envoltoria?: components["schemas"]["EnvoltoriaDaViga"] | null;
+        };
         /** ResultadoDeCatalogo */
         ResultadoDeCatalogo: {
             /**
@@ -3606,7 +4082,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "variables";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables";
             /** Nome */
             nome: string;
             /** Versao */
@@ -3666,6 +4142,13 @@ export interface components {
             /** Area */
             area: number | null;
         };
+        /** RotulaDaViga */
+        RotulaDaViga: {
+            /** Id */
+            id: string;
+            /** X M */
+            x_m: number;
+        };
         /** SecaoAvaliada */
         SecaoAvaliada: {
             /** Partes */
@@ -3704,6 +4187,19 @@ export interface components {
             nome_automatico?: string | null;
             motor: components["schemas"]["Motor"];
         };
+        /** SecaoCritica */
+        SecaoCritica: {
+            /** X M */
+            x_m: number;
+            /** Ponto */
+            ponto: string;
+            /** Sigma Mpa */
+            sigma_MPa: number;
+            /** Tau Mpa */
+            tau_MPa: number;
+            /** Von Mises Mpa */
+            von_mises_MPa: number;
+        };
         /** SecaoDaPeca */
         SecaoDaPeca: {
             /**
@@ -3727,6 +4223,67 @@ export interface components {
             documento?: string | null;
             /** Versao */
             versao?: number | null;
+        };
+        /** SecaoDaViga */
+        SecaoDaViga: {
+            /**
+             * Tipo
+             * @default retangular
+             * @enum {string}
+             */
+            tipo: "retangular" | "circular" | "tubo" | "tubo_retangular" | "perfil_i" | "perfil" | "texto";
+            /** Medidas */
+            medidas?: number[];
+            /**
+             * Perfil
+             * @default
+             */
+            perfil: string;
+            /**
+             * Eixo
+             * @default x
+             * @enum {string}
+             */
+            eixo: "x" | "y";
+            /**
+             * Linha
+             * @default
+             */
+            linha: string;
+        };
+        /**
+         * SecaoNaViga
+         * @description Os esforços e as tensões de uma seção (consulta em x) e o que vai para o Montador.
+         */
+        SecaoNaViga: {
+            /** X M */
+            x_m: number;
+            /** N Kn */
+            N_kN: number;
+            /** V Kn */
+            V_kN: number;
+            /** M Knm */
+            M_kNm: number;
+            /** T Knm */
+            T_kNm: number;
+            /** Flecha Mm */
+            flecha_mm: number;
+            /** Sigma Mpa */
+            sigma_MPa: number;
+            /** Tau Mpa */
+            tau_MPa: number;
+            /** Von Mises Mpa */
+            von_mises_MPa: number;
+            /** Ponto */
+            ponto: string;
+            /** Sigma Alternada Mpa */
+            sigma_alternada_MPa: number;
+            /** Sigma Media Mpa */
+            sigma_media_MPa: number;
+            /** Tau Torcao Mpa */
+            tau_torcao_MPa: number;
+            /** Montador */
+            montador?: components["schemas"]["VerificacaoNoMontador"][];
         };
         /**
          * SecaoNoPacote
@@ -3874,7 +4431,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "variables";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables";
             /** Chave */
             chave: string;
             /** Rotulo */
@@ -3908,6 +4465,21 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** VerificacaoDaFlecha */
+        VerificacaoDaFlecha: {
+            /** Vao M */
+            vao_m: number;
+            /** Criterio */
+            criterio: string;
+            /** Flecha Mm */
+            flecha_mm: number;
+            /** Admissivel Mm */
+            admissivel_mm: number;
+            /** Utilizacao */
+            utilizacao: number;
+            /** Atende */
+            atende: boolean;
         };
         /**
          * VerificacaoNoMontador
@@ -5964,6 +6536,178 @@ export interface operations {
                     "application/json": {
                         [key: string]: string[];
                     };
+                };
+            };
+        };
+    };
+    resolver_api_v1_beams_solve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModeloDaViga"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoDaViga"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    secao_api_v1_beams_section_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeSecaoNaViga"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecaoNaViga"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    do_texto_api_v1_beams_from_text_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeTexto"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModeloDaViga"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    exemplos_api_v1_beams_examples_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModeloDeViga"][];
+                };
+            };
+        };
+    };
+    opcoes_api_v1_beams_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpcoesDaViga"];
+                };
+            };
+        };
+    };
+    memorial_api_v1_beams_report_docx_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeMemorialDaViga"];
+            };
+        };
+        responses: {
+            /** @description Memorial da barra em Word */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

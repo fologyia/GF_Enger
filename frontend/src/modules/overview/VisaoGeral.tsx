@@ -14,7 +14,7 @@ import { useMensagens } from "@/stores/mensagens"
 import { useEstacao } from "@/stores/workspace"
 
 type Estacao = ReturnType<typeof useEstacao.getState>
-const NOME_DO_TIPO = { formula: "Montagem", drawing: "Análise sobre desenho", section: "Seção", assembly: "Conjunto", variables: "Variáveis do projeto" } as const
+const NOME_DO_TIPO = { formula: "Montagem", drawing: "Análise sobre desenho", section: "Seção", assembly: "Conjunto", beam: "Viga ou eixo", variables: "Variáveis do projeto" } as const
 
 /** Cria uma montagem no projeto aberto (ou num projeto novo, se não houver) e abre em aba. */
 export async function criarMontagem(estacao: Estacao, cliente: QueryClient, nome?: string) {

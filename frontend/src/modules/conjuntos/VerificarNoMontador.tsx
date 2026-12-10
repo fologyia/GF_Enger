@@ -19,28 +19,11 @@ type Verificacao = components["schemas"]["VerificacaoNoMontador"]
 export function VerificarNoMontador({ portico, caso, peca, no, documento, nome }: {
   portico: Portico; caso: string; peca?: string; no?: string; documento: string; nome: string
 }) {
-  const consultas = useQueryClient()
-  const avisar = useMensagens((s) => s.avisar)
   const opcoes = useQuery({
     queryKey: ["verificacoes-do-conjunto", portico, caso, peca, no],
     queryFn: () => verificacoesNoMontador({ portico, caso, peca: peca ?? null, no: no ?? null }),
   })
-  const levar = useMutation({
-    mutationFn: async (v: Verificacao) => {
-      const projeto = useEstacao.getState().abas.find((a) => a.documentoId === documento)?.projetoId
-      if (!projeto) throw new Error("Abra o conjunto num projeto.")
-      const doc = await criarDocumento(projeto, "formula", `${v.rotulo} — ${nome}`)
-      useEstacao.getState().abrirAba({ documentoId: doc.id, tipo: "formula", nome: doc.nome, projetoId: doc.projeto_id })
-      await useFormulas.getState().carregar(doc.id)
-      await useFormulas.getState().executar(doc.id, [{
-        acao: "abrir_com_valores", nome: v.modelo, valores: v.valores, chave: v.alvo, valor: null,
-      }], { historia: false })
-      void consultas.invalidateQueries({ queryKey: ["projeto", doc.projeto_id] })
-      return v
-    },
-    onSuccess: (v) => avisar("ok", `Montagem "${v.rotulo}" aberta com os esforços de ${nome}. Ajuste material e medidas.`),
-    onError: (erro) => avisar("erro", erro.message),
-  })
+  const levar = useLevarAoMontador(documento, nome)
   return (
     <Secao titulo="Verificar no Montador">
       {opcoes.isError && <p className="text-[12px] text-warn">{opcoes.error.message}</p>}
@@ -58,4 +41,26 @@ export function VerificarNoMontador({ portico, caso, peca, no, documento, nome }
       </div>
     </Secao>
   )
+}
+
+/** Abre uma montagem nova no projeto com a conta do Montador já preenchida (de um conjunto ou de uma viga). */
+export function useLevarAoMontador(documento: string, nome: string) {
+  const consultas = useQueryClient()
+  const avisar = useMensagens((s) => s.avisar)
+  return useMutation({
+    mutationFn: async (v: Verificacao) => {
+      const projeto = useEstacao.getState().abas.find((a) => a.documentoId === documento)?.projetoId
+      if (!projeto) throw new Error("Abra o documento num projeto.")
+      const doc = await criarDocumento(projeto, "formula", `${v.rotulo} — ${nome}`)
+      useEstacao.getState().abrirAba({ documentoId: doc.id, tipo: "formula", nome: doc.nome, projetoId: doc.projeto_id })
+      await useFormulas.getState().carregar(doc.id)
+      await useFormulas.getState().executar(doc.id, [{
+        acao: "abrir_com_valores", nome: v.modelo, valores: v.valores, chave: v.alvo, valor: null,
+      }], { historia: false })
+      void consultas.invalidateQueries({ queryKey: ["projeto", doc.projeto_id] })
+      return v
+    },
+    onSuccess: (v) => avisar("ok", `Montagem "${v.rotulo}" aberta com os esforços de ${nome}. Ajuste material e medidas.`),
+    onError: (erro) => avisar("erro", erro.message),
+  })
 }

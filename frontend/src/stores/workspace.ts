@@ -5,9 +5,9 @@
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
 
-export type Modulo = "overview" | "formula" | "drawing" | "section" | "assembly" | "variables" | "library" | "documentation" | "settings"
+export type Modulo = "overview" | "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "library" | "documentation" | "settings"
 /** Os módulos que abrem documentos em abas. */
-export const MODULOS_DE_DOCUMENTO = ["formula", "drawing", "section", "assembly", "variables"] as const
+export const MODULOS_DE_DOCUMENTO = ["formula", "drawing", "section", "assembly", "beam", "variables"] as const
 const deDocumento = (m: Modulo): m is Aba["tipo"] => (MODULOS_DE_DOCUMENTO as readonly string[]).includes(m)
 export type Tema = "dark" | "light"
 export const MODOS_DA_FORMULA = ["Modelo", "Resultados", "Exploração", "Memorial"] as const

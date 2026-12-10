@@ -25,14 +25,14 @@ from app.engines import nucleo
 from app.engines.mathematics import montador as fachada
 from app.models import tabelas as t
 from app.modules import analise_desenho as analise
-from app.modules import secoes, variaveis
+from app.modules import secoes, variaveis, vigas
 from app.modules.conjuntos import memorial as memorial_do_conjunto
 from app.schemas import analise_desenho as sa
 
 FERRAMENTAS = {
     "variables": "Variáveis do projeto",
     "formula": "Montador de fórmulas", "drawing": "Análise sobre desenho", "section": "Desenhar seção",
-    "assembly": "Conjuntos mecânicos",
+    "assembly": "Conjuntos mecânicos", "beam": "Vigas e eixos",
 }
 ORDEM = tuple(FERRAMENTAS)
 
@@ -96,6 +96,11 @@ def _memoriais(doc: t.Documento) -> list[tuple[str, bytes]]:
     if doc.tipo == variaveis.TIPO:
         tabela = variaveis.memorial(doc)
         return [(f"{base}.docx", tabela)] if tabela else []
+    if doc.tipo == "beam":
+        modelo = vigas.de_conteudo(conteudo)
+        if modelo is None or not modelo.apoios:
+            return []
+        return [(f"{base}.docx", vigas.memorial(doc.nome, modelo))]
     if doc.tipo == "assembly":
         portico, conjunto = memorial_do_conjunto.de_conteudo(conteudo)
         if memorial_do_conjunto.tem_portico(portico) or memorial_do_conjunto.tem_conjunto(conjunto):
@@ -118,8 +123,8 @@ def consolidado(projeto: t.Projeto, documentos: Sequence[t.Documento]) -> bytes:
         nomes = []
         try:
             gerados = _memoriais(doc)
-        except fachada.ErroDoMontador as erro:
-            # O gerador original recusa a montagem sem resposta completa: fica no índice, sem arquivo.
+        except (fachada.ErroDoMontador, vigas.ErroDoModelo) as erro:
+            # A montagem sem resposta completa e a barra que não resolve ficam no índice, sem arquivo.
             linhas.append((doc, [f"não entra: {erro}"]))
             continue
         for nome, dados in gerados:

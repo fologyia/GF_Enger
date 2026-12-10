@@ -20,6 +20,7 @@ const FERRAMENTAS: { tipo: Aba["tipo"]; titulo: string; saidas: string }[] = [
   { tipo: "drawing", titulo: "Análise sobre desenho", saidas: "Word da análise" },
   { tipo: "section", titulo: "Desenhar seção", saidas: "Word e PNG da seção" },
   { tipo: "assembly", titulo: "Conjuntos mecânicos", saidas: "Word do conjunto (esquema e resultados)" },
+  { tipo: "beam", titulo: "Vigas e eixos", saidas: "Word da barra (esquema, reações e diagramas)" },
 ]
 
 type Vinculo = { documento: string; nome: string; versao: number }

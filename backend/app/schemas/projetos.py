@@ -7,7 +7,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-TipoDeDocumento = Literal["formula", "drawing", "section", "assembly", "variables"]
+TipoDeDocumento = Literal["formula", "drawing", "section", "assembly", "beam", "variables"]
 
 
 class ProjetoNovo(BaseModel):
