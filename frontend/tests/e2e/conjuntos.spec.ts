@@ -108,3 +108,74 @@ test("desenha uma viga biapoiada e vê as forças", async ({ page }) => {
   await page.reload()
   await expect(page.getByTestId("estado-do-conjunto")).toHaveText("Isostático")
 })
+
+/**
+ * Duas peças ligadas por pino (viga Gerber): engaste em A (x = 0), pino em B (x = 1 m), rolete em
+ * C (x = 2 m) e 10 kN para baixo a 0,5 m de B. Na peça BC: R_C = V_B = 5 kN. Na AB (balanço com
+ * 5 kN na ponta): R_A = 5 kN e M_A = 5·1 = 5 kN·m. O momento no pino é zero; o máximo da BC é
+ * 5·0,5 = 2,5 kN·m.
+ */
+test("duas peças ligadas por pino: reações, momento e salvar/reabrir", async ({ page }) => {
+  await page.goto("/")
+  await page.getByTestId("nome-do-projeto").fill(`Conjunto com pino ${Date.now()}`)
+  await page.getByTestId("criar-projeto").click()
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByRole("button", { name: "Conjuntos", exact: true }).click()
+  await page.getByTestId("novo-conjunto").click()
+  await expect(page.getByTestId("guia-do-que-falta")).toContainText("Desenhe uma peça")
+
+  // Conjunto vazio: a vista fica centrada em (1000; 400) mm com k = min(w/3000, h/1500) px/mm.
+  const caixa = (await page.getByTestId("prancheta-do-conjunto").boundingBox())!
+  const k = Math.min(caixa.width / 3000, caixa.height / 1500)
+  const tela = (x: number, y = 0) => ({ x: caixa.x + caixa.width / 2 + (x - 1000) * k, y: caixa.y + caixa.height / 2 - (y - 400) * k })
+  const clicar = async (x: number) => { const p = tela(x); await page.mouse.click(p.x, p.y) }
+
+  await page.getByTestId("ferramenta-peca").click()
+  await clicar(0)
+  await clicar(1000)
+  await clicar(2000)  // a segunda peça continua da ponta da primeira
+  await page.keyboard.press("Escape")
+  await page.getByTestId("ferramenta-ligacao:pino").click()
+  await clicar(1000)
+  await expect(page.getByTestId("ligacao-do-no")).toHaveValue("pino")
+  await page.getByTestId("ferramenta-apoio:engaste").click()
+  await clicar(0)
+  await page.getByTestId("ferramenta-apoio:rolete").click()
+  await clicar(2000)
+  await page.getByTestId("ferramenta-forca").click()
+  await clicar(1500)
+  const posicao = page.getByLabel("Posição na peça")
+  await posicao.fill("500")
+  await posicao.press("Enter")
+  await expect(page.getByTestId("estado-do-conjunto")).toHaveText("Isostático")
+
+  const numero = (texto: string) => Number(texto.replace(/[^\d,.\-−]/g, "").replace("−", "-").replace(/\./g, "").replace(",", "."))
+  const celula = (linha: string, coluna: number) => page.getByTestId(linha).locator("td").nth(coluna)
+  const conferirReacoes = async () => {
+    await expect(page.getByTestId("tabela-de-reacoes")).toBeVisible()
+    await expect(async () => {
+      expect(numero(await celula("linha-reacao-A1", 2).innerText())).toBeCloseTo(5, 2)  // R_A
+      expect(Math.abs(numero(await celula("linha-reacao-A1", 3).innerText()))).toBeCloseTo(5, 2)  // M_A
+      expect(numero(await celula("linha-reacao-A2", 2).innerText())).toBeCloseTo(5, 2)  // R_C
+    }).toPass()
+  }
+
+  await page.getByTestId("modo-Forças").click()
+  await conferirReacoes()
+  expect(Math.abs(numero(await celula("maximos-P2", 3).innerText()))).toBeCloseTo(2.5, 2)
+
+  await page.getByTestId("maximos-P1").click()
+  await expect(page.getByTestId("conferencia-corpo-livre")).toContainText("conferidos")
+  const maximoDeM = await page.getByTestId("grafico-M").getByText(/^máx/).innerText()
+  expect(Math.abs(numero(maximoDeM))).toBeCloseTo(5, 2)
+  // O pino não passa momento: a força da ligação B sobre a peça AB não tem M.
+  const linhaDoPino = page.getByRole("table", { name: "Forças das ligações sobre a peça" }).locator("tr", { hasText: /^N2/ })
+  expect(Math.abs(numero(await linhaDoPino.locator("td").nth(4).innerText()))).toBeCloseTo(0, 3)
+
+  await page.getByTestId("salvar-conjunto").click()
+  await expect(page.getByText("Conjunto salvo no projeto.").first()).toBeVisible()
+  await page.reload()
+  await expect(page.getByTestId("estado-do-conjunto")).toHaveText("Isostático")
+  await page.getByTestId("modo-Forças").click()
+  await conferirReacoes()
+})

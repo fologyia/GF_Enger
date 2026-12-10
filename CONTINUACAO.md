@@ -632,6 +632,21 @@ mantenha a versão Streamlit disponível durante a migração.
   - testes: `backend/tests_studio/test_conjuntos_p2.py`, `frontend/tests/unit/conjunto.test.ts`
     e `frontend/tests/e2e/conjuntos.spec.ts` (35λ e 25λ kN; F = 80 dá 65λ kN; salvar e
     reabrir; mover sem conta).
+- Conjuntos v2, montar desenhando (fechado em 10/12/2026):
+  - o conjunto é um pórtico plano de peças: `app/modules/conjuntos/portico.py` (rigidez direta,
+    3 GDL por nó, pino libera a rotação, mola como rigidez; mecanismo aponta o modo livre) e
+    diagramas N, V, M e flecha por peça; contrato em `schemas/portico.py`, formato
+    `gbenger-studio/conjunto/v2`;
+  - o documento `assembly` guarda os dois: `portico` (v2, modos Montar e Forças) e `conjunto` (v1,
+    modo Avançado, com tabelas, λ e casos combinados). `Esquema.tsx` continua, porque é o desenho
+    do modelo v1 no Avançado; a `Prancheta.tsx` desenha só o v2;
+  - não há conversor do v1 para o v2: pela regra 8 (seção 1), nada de migração antes da 1.0. Um
+    documento antigo abre com o pórtico vazio e as tabelas intactas no Avançado;
+  - "Verificar no Montador" leva os esforços da peça (barra, eixo, coluna) ou da ligação (pino,
+    chapa) para uma montagem nova (`app/modules/conjuntos/verificacao.py`);
+  - testes: `backend/tests_studio/test_portico.py` e `frontend/tests/e2e/conjuntos.spec.ts` (viga
+    biapoiada desenhada; viga Gerber com engaste, pino e rolete: R_A = R_C = 5 kN, M_A = 5 kN·m,
+    M = 0 no pino; salvar e reabrir).
 - Próximo: P3, os critérios ao longo da trajetória (λ máximo e quem governa: λ = 1,40, chapa A
   governante, na tabela 10.6). Isso precisa dos subfluxos da viga, do pino e da chapa na
   biblioteca do Montador.
