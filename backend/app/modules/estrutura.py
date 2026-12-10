@@ -40,7 +40,7 @@ class ErroDaPeca(ValueError):
 
 
 @lru_cache(maxsize=256)
-def _propriedades(forma_json: str, material_json: str) -> tuple[p.SecaoDaPeca, float, float]:
+def _propriedades(forma_json: str, material_json: str) -> tuple[p.SecaoDaPeca, float, float, b.PropriedadesDaSecaoDaViga, b.MaterialUsado]:
     forma = b.SecaoDaViga.model_validate_json(forma_json)
     material = b.MaterialDaViga.model_validate_json(material_json)
     texto = f"viga 1\n{vigas.linha_da_secao(forma)}\n{vigas.linha_do_material(material)}\napoio 0 engaste\n"
@@ -56,11 +56,22 @@ def _propriedades(forma_json: str, material_json: str) -> tuple[p.SecaoDaPeca, f
         nome=s.nome, origem="forma", area_mm2=s.area_mm2, inercia_mm4=s.inercia_mm4,
         modulo_resistente_mm3=s.inercia_mm4 / c if c > 0 else None,
     )
-    return secao, m.modulo_elasticidade_MPa, m.densidade_kg_m3
+    usada = b.PropriedadesDaSecaoDaViga(
+        nome=s.nome, descricao=s.descricao, area_mm2=s.area_mm2, inercia_mm4=s.inercia_mm4,
+        c_superior_mm=s.c_superior_mm, c_inferior_mm=s.c_inferior_mm, W_mm3=s.inercia_mm4 / c if c > 0 else 0.0,
+        modulo_torcao_mm3=s.modulo_torcao_mm3,
+    )
+    usado = b.MaterialUsado(
+        nome=m.nome, E_GPa=m.modulo_elasticidade_MPa / 1e3, G_GPa=m.modulo_cisalhamento_MPa / 1e3,
+        Sy_MPa=m.escoamento_MPa, densidade_kg_m3=m.densidade_kg_m3, fonte=m.fonte,
+    )
+    return secao, m.modulo_elasticidade_MPa, m.densidade_kg_m3, usada, usado
 
 
-def propriedades(forma: b.SecaoDaViga, material: b.MaterialDaViga | None) -> tuple[p.SecaoDaPeca, float, float]:
-    """A seção (A, I, W), o E (MPa) e a densidade (kg/m³) que a forma e o material dão no núcleo."""
+def propriedades(
+    forma: b.SecaoDaViga, material: b.MaterialDaViga | None
+) -> tuple[p.SecaoDaPeca, float, float, b.PropriedadesDaSecaoDaViga, b.MaterialUsado]:
+    """A seção (A, I, W), o E (MPa), a densidade (kg/m³) e o que o núcleo leu da forma e do material."""
     return _propriedades(forma.model_dump_json(), (material or b.MaterialDaViga()).model_dump_json())
 
 
@@ -69,8 +80,10 @@ def _caso_do_peso(portico: p.Portico) -> str:
     return CASO_PADRAO if CASO_PADRAO in casos else casos[0]
 
 
-def preparar(portico: p.Portico) -> tuple[p.Portico, list[p.Pendencia]]:
-    """O pórtico com a seção de cada peça tirada da forma e o peso próprio como carga."""
+def preparar(portico: p.Portico, usadas: list[p.PropriedadesDaPeca] | None = None) -> tuple[p.Portico, list[p.Pendencia]]:
+    """O pórtico com a seção de cada peça tirada da forma e o peso próprio como carga.
+
+    ``usadas``, se vier, recebe o que o núcleo leu da forma e do material de cada peça."""
     pendencias: list[p.Pendencia] = []
     pecas: list[p.Peca] = []
     densidades: dict[str, float] = {}
@@ -79,20 +92,24 @@ def preparar(portico: p.Portico) -> tuple[p.Portico, list[p.Pendencia]]:
         if pc.forma is None:
             if pc.material is not None:
                 try:
-                    _, e, rho = propriedades(b.SecaoDaViga(), pc.material)
+                    _, e, rho, _, mat = propriedades(b.SecaoDaViga(), pc.material)
                     pc = pc.model_copy(update={"modulo_elasticidade_MPa": e})
                     densidades[pc.id] = rho
+                    if usadas is not None:
+                        usadas.append(p.PropriedadesDaPeca(peca=pc.id, material=mat))
                 except ErroDaPeca as erro:
                     pendencias.append(p.Pendencia(mensagem=f"{pc.nome or pc.id}: {erro}", alvo=pc.id))
             pecas.append(pc)
             continue
         try:
-            secao, e, rho = propriedades(pc.forma, pc.material)
+            secao, e, rho, sec, mat = propriedades(pc.forma, pc.material)
         except ErroDaPeca as erro:
             pendencias.append(p.Pendencia(mensagem=f"{pc.nome or pc.id}: {erro}", alvo=pc.id))
             pecas.append(pc)
             continue
         densidades[pc.id] = rho
+        if usadas is not None:
+            usadas.append(p.PropriedadesDaPeca(peca=pc.id, secao=sec, material=mat))
         pecas.append(pc.model_copy(update={"secao": secao, "modulo_elasticidade_MPa": e}))
     cargas = list(portico.cargas)
     if portico.peso_proprio:
@@ -441,7 +458,8 @@ def detalhe(portico: p.Portico, selecao: str | None = None) -> v.ResultadoDaViga
 
 
 def resolver(portico: p.Portico) -> p.ResultadoDoPortico:
-    preparado, pendencias = preparar(portico)
+    usadas: list[p.PropriedadesDaPeca] = []
+    preparado, pendencias = preparar(portico, usadas)
     modelo, motivo = para_viga(preparado)
     torques = [c for c in portico.cargas if isinstance(c, p.Torque)]
     if torques and modelo is None:
@@ -450,11 +468,12 @@ def resolver(portico: p.Portico) -> p.ResultadoDoPortico:
         ))
     if any(x.grave for x in pendencias):
         return p.ResultadoDoPortico(
-            estado="invalido", pendencias=pendencias, reta=modelo is not None, por_que_nao_reta=motivo,
+            estado="invalido", pendencias=pendencias, reta=modelo is not None, por_que_nao_reta=motivo, propriedades=usadas,
         )
     resultado = fr.resolver(preparado)
     resultado.pendencias = pendencias + resultado.pendencias
     resultado.reta, resultado.por_que_nao_reta = modelo is not None, motivo
+    resultado.propriedades = usadas
     if resultado.casos:
         combinados = [combinar(preparado, resultado, c) for c in _combinacoes(preparado)]
         resultado.combinacoes = combinados

@@ -9,7 +9,7 @@ test("Avançado: carrega o exemplo, resolve, edita a força, salva e reabre o co
   await page.getByTestId("nome-do-projeto").fill(`Conjunto E2E ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByRole("button", { name: "Conjuntos", exact: true }).click()
+  await page.getByRole("button", { name: "Estruturas", exact: true }).click()
   await page.getByTestId("novo-conjunto").click()
   await page.getByTestId("modo-Avançado").click()
 
@@ -54,7 +54,7 @@ test("Avançado: carrega o exemplo, resolve, edita a força, salva e reabre o co
   await expect(page.getByTestId("reacao-i1-uy")).toContainText("65λ kN")
 
   await page.getByTestId("salvar-conjunto").click()
-  await expect(page.getByText("Conjunto salvo no projeto.").first()).toBeVisible()
+  await expect(page.getByText("Estrutura salva no projeto.").first()).toBeVisible()
   await page.reload()
   await page.getByTestId("avancado-Resultados").click()
   await expect(page.getByTestId("reacao-i1-uy")).toContainText("65λ kN")
@@ -67,7 +67,7 @@ test("desenha uma viga biapoiada e vê as forças", async ({ page }) => {
   await page.getByTestId("nome-do-projeto").fill(`Conjunto desenhado ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByRole("button", { name: "Conjuntos", exact: true }).click()
+  await page.getByRole("button", { name: "Estruturas", exact: true }).click()
   await page.getByTestId("novo-conjunto").click()
   await expect(page.getByTestId("guia-do-que-falta")).toContainText("Desenhe uma peça")
 
@@ -103,10 +103,10 @@ test("desenha uma viga biapoiada e vê as forças", async ({ page }) => {
   // A peça vai ao Montador com M e V já preenchidos; o conjunto continua aberto noutra aba.
   await page.getByTestId("verificar-Base conhecida: achar a altura").click()
   await expect(page.getByText(/Montagem "Barra retangular: achar a altura" aberta/).first()).toBeVisible()
-  await page.getByRole("tab", { name: /^Conjunto/ }).first().click()
+  await page.getByRole("tab", { name: /^Estrutura/ }).first().click()
 
   await page.getByTestId("salvar-conjunto").click()
-  await expect(page.getByText("Conjunto salvo no projeto.").first()).toBeVisible()
+  await expect(page.getByText("Estrutura salva no projeto.").first()).toBeVisible()
   await page.reload()
   await expect(page.getByTestId("estado-do-conjunto")).toHaveText("Isostático")
 })
@@ -122,7 +122,7 @@ test("duas peças ligadas por pino: reações, momento e salvar/reabrir", async 
   await page.getByTestId("nome-do-projeto").fill(`Conjunto com pino ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByRole("button", { name: "Conjuntos", exact: true }).click()
+  await page.getByRole("button", { name: "Estruturas", exact: true }).click()
   await page.getByTestId("novo-conjunto").click()
   await expect(page.getByTestId("guia-do-que-falta")).toContainText("Desenhe uma peça")
 
@@ -182,7 +182,7 @@ test("duas peças ligadas por pino: reações, momento e salvar/reabrir", async 
   expect(Math.abs(numero(await linhaDoPino.locator("td").nth(4).innerText()))).toBeCloseTo(0, 3)
 
   await page.getByTestId("salvar-conjunto").click()
-  await expect(page.getByText("Conjunto salvo no projeto.").first()).toBeVisible()
+  await expect(page.getByText("Estrutura salva no projeto.").first()).toBeVisible()
   await page.reload()
   await expect(page.getByTestId("estado-do-conjunto")).toHaveText("Isostático")
   await page.getByTestId("modo-Forças").click()
@@ -198,7 +198,7 @@ test("P3: λ máximo, governante e a troca de governante com a chapa A reforçad
   await page.getByTestId("nome-do-projeto").fill(`Trajetória ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByRole("button", { name: "Conjuntos", exact: true }).click()
+  await page.getByRole("button", { name: "Estruturas", exact: true }).click()
   await page.getByTestId("novo-conjunto").click()
   await page.getByTestId("modo-Avançado").click()
   await page.getByTestId("carregar-exemplo-viga-pinos-chapas").click()
@@ -236,7 +236,7 @@ test("P4: duas molas paralelas dividem a força pela rigidez", async ({ page }) 
   await page.getByTestId("nome-do-projeto").fill(`Molas ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByRole("button", { name: "Conjuntos", exact: true }).click()
+  await page.getByRole("button", { name: "Estruturas", exact: true }).click()
   await page.getByTestId("novo-conjunto").click()
   await page.getByTestId("modo-Avançado").click()
   await page.getByTestId("carregar-exemplo-duas-molas").click()
@@ -267,7 +267,7 @@ test("vínculo da peça com a seção, memorial do conjunto e consolidado", asyn
   await page.getByTestId("nome-do-projeto").fill(`Conjunto com seção ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByRole("button", { name: "Conjuntos", exact: true }).click()
+  await page.getByRole("button", { name: "Estruturas", exact: true }).click()
   await page.getByTestId("novo-conjunto").click()
 
   const caixa = (await page.getByTestId("prancheta-do-conjunto").boundingBox())!
@@ -308,7 +308,7 @@ test("vínculo da peça com a seção, memorial do conjunto e consolidado", asyn
   await escolherPeca()
   await expect(page.getByTestId("vinculo-da-peca")).toContainText("Vinculada ao documento de seção")
   await page.getByTestId("salvar-conjunto").click()
-  await expect(page.getByText("Conjunto salvo no projeto.").first()).toBeVisible()
+  await expect(page.getByText("Estrutura salva no projeto.").first()).toBeVisible()
 
   // A seção muda e é salva no projeto: a peça fica desatualizada e o consolidado, bloqueado.
   await page.getByRole("tab", { name: /^Seção/ }).click()
@@ -320,18 +320,18 @@ test("vínculo da peça com a seção, memorial do conjunto e consolidado", asyn
   await expect(page.getByTestId("memorial-bloqueado")).toBeVisible()
   await expect(page.getByTestId("emitir-memorial")).toBeDisabled()
 
-  await page.getByRole("tab", { name: /^Conjunto/ }).first().click()
+  await page.getByRole("tab", { name: /^Estrutura/ }).first().click()
   await escolherPeca()
   await expect(page.getByTestId("vinculo-da-peca")).toContainText(`A seção ${nome} mudou depois de ir para a peça`)
   await page.getByTestId("atualizar-secao-da-peca").click()
   await expect(page.getByText(`A seção ${nome} foi atualizada na peça.`)).toBeVisible()
   await expect(page.getByTestId("vinculo-da-peca")).toContainText("Vinculada ao documento de seção")
   await page.getByTestId("salvar-conjunto").click()
-  await expect(page.getByText("Conjunto salvo no projeto.").first()).toBeVisible()
+  await expect(page.getByText("Estrutura salva no projeto.").first()).toBeVisible()
 
   await page.getByRole("button", { name: "Documentação", exact: true }).click()
   await expect(page.getByTestId("memorial-bloqueado")).toHaveCount(0)
-  await expect(page.getByRole("list", { name: "Conjuntos mecânicos" })).toBeVisible()
+  await expect(page.getByRole("list", { name: "Estruturas" })).toBeVisible()
   const [zip] = await Promise.all([page.waitForEvent("download"), page.getByTestId("emitir-memorial").click()])
   expect(zip.suggestedFilename()).toBe("memorial-consolidado.zip")
 })
@@ -342,7 +342,7 @@ test("liga no meio da peça inclinada, cargas com dois cliques, casos e resiste 
   await page.getByTestId("nome-do-projeto").fill(`Conjunto ligado ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByRole("button", { name: "Conjuntos", exact: true }).click()
+  await page.getByRole("button", { name: "Estruturas", exact: true }).click()
   await page.getByTestId("novo-conjunto").click()
   const prancheta = page.getByTestId("prancheta-do-conjunto")
   const inicial = (await prancheta.boundingBox())!
@@ -422,7 +422,7 @@ test("começa de um modelo pronto: mão francesa com escora articulada", async (
   await page.getByTestId("nome-do-projeto").fill(`Mão francesa ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByRole("button", { name: "Conjuntos", exact: true }).click()
+  await page.getByRole("button", { name: "Estruturas", exact: true }).click()
   await page.getByTestId("novo-conjunto").click()
   await page.getByTestId("ferramenta-selecionar").click()
   await page.getByTestId("modelo-pronto-mao-francesa").click()

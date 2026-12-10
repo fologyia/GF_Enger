@@ -16,8 +16,8 @@ import {
 } from "./lib/portico"
 
 export type Ferramenta =
-  | "selecionar" | "peca" | "apoio:engaste" | "apoio:pino" | "apoio:rolete" | "apoio:mola"
-  | "ligacao:pino" | "forca" | "momento" | "distribuida"
+  | "selecionar" | "peca" | "apoio:engaste" | "apoio:pino" | "apoio:rolete" | "apoio:mola" | "apoio:deslizante"
+  | "ligacao:pino" | "forca" | "momento" | "distribuida" | "torque"
 export type Diagrama = "M" | "V" | "N" | "flecha"
 
 interface Props {
@@ -35,6 +35,8 @@ interface Props {
   travado?: boolean
   /** O caso em que as cargas novas entram; as dos outros casos ficam apagadas. */
   casoAtivo?: string
+  /** O item que impede a conta (pendência grave), marcado no desenho. */
+  destaque?: string | null
 }
 
 type Onde = { no: string | null; peca: string | null; s: number }
@@ -51,10 +53,10 @@ const PASSO_NA_PECA = 10 // mm
 const GRAUS_DE_ENCAIXE = 15
 
 const PX_DE_ENCAIXE = 12
-const COR = { peca: "var(--color-text)", sel: "var(--color-accent)", carga: "#e5484d", reacao: "#30a46c", diag: "#3e63dd" }
+const COR = { peca: "var(--color-text)", sel: "var(--color-accent)", carga: "#e5484d", reacao: "#30a46c", diag: "#3e63dd", erro: "#f5a524" }
 
 export function Prancheta(props: Props) {
-  const { portico, aoMudar, ferramenta, selecao, selecionar, caso, diagrama, deformada, modoLivre, travado } = props
+  const { portico, aoMudar, ferramenta, selecao, selecionar, caso, diagrama, deformada, modoLivre, travado, destaque } = props
   const casoAtivo = props.casoAtivo ?? "C1"
   const caixa = useRef<HTMLDivElement>(null)
   const [tam, definirTam] = useState({ w: 800, h: 500 })
@@ -244,6 +246,19 @@ export function Prancheta(props: Props) {
         abrirValor(id, pendente.x, pendente.y, sinal > 0 ? "Momento (anti-horário)" : "Momento (horário)", "kN·m", 1)
       }
       definirPendente(null)
+      return
+    }
+    if (ferramenta === "torque") {
+      // Torque no eixo de uma peça (eixo, barra reta): um clique sobre ela e o valor ao lado.
+      const p = encaixar(m.x, m.y)
+      const onde = ondeDaCarga(p)
+      const peca = onde?.peca ?? (onde?.no ? (portico.pecas ?? []).find((pc) => pc.no_i === onde.no || pc.no_j === onde.no)?.id : null)
+      if (!peca) return
+      const pc = (portico.pecas ?? []).find((x) => x.id === peca)!
+      const s = onde?.peca ? onde.s : pc.no_i === onde?.no ? 0 : comprimento(portico, pc)
+      const [q, id] = adicionarCarga(portico, { tipo: "torque", peca, s, t: 1e6, caso: casoAtivo })
+      aoMudar(q); selecionar(id)
+      abrirValor(id, p.x, p.y, "Torque (no eixo)", "kN·m", 1)
       return
     }
     if (ferramenta === "distribuida") {
@@ -442,7 +457,22 @@ export function Prancheta(props: Props) {
             if (!peca) return null
             return <g key={c.id} opacity={outroCaso ? 0.25 : 1}><Distribuida carga={c} portico={portico} peca={peca} tela={tela} sel={sel} aoPegar={pegar} /></g>
           }
-          if (c.tipo === "torque") return null // torque: só na barra reta (eixo), no detalhe da barra
+          if (c.tipo === "torque") {
+            const peca = pecas.find((x) => x.id === c.peca)
+            if (!peca) return null
+            const base = pontoNaPeca(portico, peca, c.s ?? 0)
+            const t = tela(base.x, base.y)
+            // seta dupla ao longo do eixo da peça (regra da mão direita), um pouco acima dela
+            const dx = base.c * Math.sign(c.t || 1), dy = -base.sn * Math.sign(c.t || 1)
+            const ox = t.x - base.sn * 16, oy = t.y - base.c * 16
+            return (
+              <g key={c.id} onPointerDown={pegar} className="cursor-pointer" data-testid={`carga-${c.id}`} opacity={outroCaso ? 0.25 : 1}>
+                <Seta x={ox + dx * 18} y={oy + dy * 18} dx={dx} dy={dy} comp={36} cor={sel ? COR.sel : COR.carga} chegando />
+                <Seta x={ox + dx * 26} y={oy + dy * 26} dx={dx} dy={dy} comp={10} cor={sel ? COR.sel : COR.carga} chegando />
+                <text x={ox + 22} y={oy - 8} fontSize={11} fill={COR.carga}>T {kNm(Math.abs(c.t ?? 0))} kN·m</text>
+              </g>
+            )
+          }
           const p = pontoDaCarga(portico, c)
           if (!p) return null
           const t = tela(p.x, p.y)
@@ -456,11 +486,13 @@ export function Prancheta(props: Props) {
               </g>
             )
           }
-          const f = Math.hypot(c.fx ?? 0, c.fy ?? 0) || 1
+          // Força ao longo da peça e perpendicular a ela (local): em componentes globais para a seta.
+          const [gx, gy] = componentesGlobais(portico, c)
+          const f = Math.hypot(gx, gy) || 1
           return (
             <g key={c.id} onPointerDown={pegar} className="cursor-pointer" data-testid={`carga-${c.id}`} opacity={outroCaso ? 0.25 : 1}>
-              <Seta x={t.x} y={t.y} dx={(c.fx ?? 0) / f} dy={-(c.fy ?? 0) / f} comp={48} cor={sel ? COR.sel : COR.carga} chegando
-                texto={`${kN(f)} kN`} />
+              <Seta x={t.x} y={t.y} dx={gx / f} dy={-gy / f} comp={48} cor={sel ? COR.sel : COR.carga} chegando
+                texto={`${kN(f)} kN${c.excentricidade_mm ? ` · e ${Math.round(c.excentricidade_mm)} mm` : ""}`} />
             </g>
           )
         })}
@@ -478,6 +510,19 @@ export function Prancheta(props: Props) {
             </g>
           )
         })}
+        {/* o que impede a conta */}
+        {destaque && (() => {
+          const alvo = posicaoDoItem(portico, destaque)
+          if (!alvo) return null
+          if (alvo.tipo === "peca") {
+            const a = tela(alvo.a.x, alvo.a.y), b = tela(alvo.b.x, alvo.b.y)
+            return <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={COR.erro} strokeWidth={11} strokeOpacity={0.35} strokeLinecap="round"
+              pointerEvents="none" data-testid={`destaque-${destaque}`} />
+          }
+          const q = tela(alvo.x, alvo.y)
+          return <circle cx={q.x} cy={q.y} r={22} fill={COR.erro} fillOpacity={0.15} stroke={COR.erro} strokeWidth={2} strokeDasharray="4 3"
+            pointerEvents="none" data-testid={`destaque-${destaque}`} />
+        })()}
         {/* peça sendo desenhada */}
         {ferramenta === "peca" && inicio && cursor && (() => {
           const a = tela(inicio.x, inicio.y), b = tela(cursor.x, cursor.y)
@@ -528,6 +573,37 @@ export function Prancheta(props: Props) {
 }
 
 const xy = (p: { x: number; y: number }): [number, number] => [p.x, p.y]
+
+/** A força em componentes globais (a local vai ao longo e perpendicular à peça). */
+function componentesGlobais(p: Portico, c: Extract<Carga, { tipo: "forca" }>): [number, number] {
+  const fx = c.fx ?? 0, fy = c.fy ?? 0
+  if (c.direcao !== "local" || !c.peca) return [fx, fy]
+  const peca = (p.pecas ?? []).find((x) => x.id === c.peca)
+  if (!peca) return [fx, fy]
+  const b = pontoNaPeca(p, peca, 0)
+  return [fx * b.c - fy * b.sn, fx * b.sn + fy * b.c]
+}
+
+/** Onde fica um item do desenho, para marcá-lo: a peça inteira ou um ponto. */
+function posicaoDoItem(p: Portico, id: string): { tipo: "peca"; a: { x: number; y: number }; b: { x: number; y: number } } | { tipo: "ponto"; x: number; y: number } | null {
+  const peca = (p.pecas ?? []).find((x) => x.id === id)
+  if (peca) {
+    const a = noPorId(p, peca.no_i), b = noPorId(p, peca.no_j)
+    return a && b ? { tipo: "peca", a, b } : null
+  }
+  const no = noPorId(p, id) ?? noPorId(p, (p.apoios ?? []).find((a) => a.id === id)?.no ?? "")
+  if (no) return { tipo: "ponto", x: no.x, y: no.y }
+  const carga = (p.cargas ?? []).find((c) => c.id === id)
+  if (!carga) return null
+  if (carga.tipo === "distribuida" || carga.tipo === "torque") {
+    const pc = (p.pecas ?? []).find((x) => x.id === carga.peca)
+    if (!pc) return null
+    const pt = pontoNaPeca(p, pc, carga.tipo === "torque" ? (carga.s ?? 0) : ((carga.a ?? 0) + (carga.b ?? comprimento(p, pc))) / 2)
+    return { tipo: "ponto", x: pt.x, y: pt.y }
+  }
+  const pt = pontoDaCarga(p, carga)
+  return pt ? { tipo: "ponto", ...pt } : null
+}
 
 function enquadrar(p: Portico, tam: { w: number; h: number }) {
   const nos = p.nos ?? []
@@ -586,6 +662,16 @@ function SimboloDeApoio({ tipo, x, y, angulo, sel }: { tipo: Apoio["tipo"]; x: n
           ) : <line x1={x - 13} y1={y + 18} x2={x + 13} y2={y + 18} />}
         </>
       )}
+      {tipo === "deslizante" && (
+        // engaste sobre roletes: trava o giro e a direção perpendicular ao trilho, corre ao longo dele
+        <>
+          <line x1={x - 14} y1={y + 3} x2={x + 14} y2={y + 3} strokeWidth={3} />
+          <circle cx={x - 7} cy={y + 9} r={3} />
+          <circle cx={x + 7} cy={y + 9} r={3} />
+          <line x1={x - 15} y1={y + 13} x2={x + 15} y2={y + 13} />
+          {[-12, -4, 4, 12].map((d) => <line key={d} x1={x + d} y1={y + 14} x2={x + d - 5} y2={y + 19} />)}
+        </>
+      )}
       {tipo === "mola" && (
         <>
           <polyline points={`${x},${y + 3} ${x - 6},${y + 7} ${x + 6},${y + 11} ${x - 6},${y + 15} ${x + 6},${y + 19} ${x},${y + 23}`} />
@@ -616,7 +702,8 @@ function Distribuida({ carga, portico, peca, tela, sel, aoPegar }: {
     const base = pontoNaPeca(portico, peca, s)
     const t = tela(base.x, base.y)
     // direção da carga em tela
-    const [dx, dy] = carga.direcao === "local" ? [-base.sn * Math.sign(w), -base.c * Math.sign(w)] : [0, -Math.sign(w)]
+    const [dx, dy] = carga.direcao === "local" ? [-base.sn * Math.sign(w), -base.c * Math.sign(w)]
+      : carga.direcao === "axial" ? [base.c * Math.sign(w), -base.sn * Math.sign(w)] : [0, -Math.sign(w)]
     const comp = 10 + 22 * (Math.abs(w) / maior)
     topo.push(`${t.x - dx * comp},${t.y - dy * comp}`)
     if (Math.abs(w) > 1e-9) setas.push(<Seta key={k} x={t.x} y={t.y} dx={dx} dy={dy} comp={comp} cor={cor} chegando />)
@@ -666,6 +753,7 @@ function dicaDoCursor(ferramenta: Ferramenta, pendente: Pendente | null, c: Enca
   if (ferramenta.startsWith("apoio:") || ferramenta === "ligacao:pino") return alvo ? `em ${alvo}` : "clique num nó ou sobre uma peça"
   if (ferramenta === "forca" || ferramenta === "momento") return alvo ? `1º clique: ${alvo}` : "clique num nó ou sobre uma peça"
   if (ferramenta === "distribuida") return alvo ? `início da distribuída: ${alvo}` : "clique no início, sobre uma peça"
+  if (ferramenta === "torque") return alvo ? `torque em ${alvo}` : "clique sobre a peça (eixo)"
   return null
 }
 

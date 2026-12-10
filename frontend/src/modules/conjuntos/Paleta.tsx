@@ -15,12 +15,14 @@ const GRUPOS: { titulo: string; itens: { f: Ferramenta; rotulo: string; tecla: s
     { f: "apoio:engaste", rotulo: "Engaste", tecla: "E", dica: "Trava x, y e giro." },
     { f: "apoio:pino", rotulo: "Pino", tecla: "A", dica: "Trava x e y; deixa girar." },
     { f: "apoio:rolete", rotulo: "Rolete", tecla: "R", dica: "Trava só a direção perpendicular ao chão." },
+    { f: "apoio:deslizante", rotulo: "Deslizante", tecla: "S", dica: "Engaste que corre num trilho: trava o giro e a direção perpendicular ao trilho. Ângulo no painel (90 = desce livre)." },
     { f: "apoio:mola", rotulo: "Mola", tecla: "K", dica: "Segura com rigidez (N/mm)." },
   ] },
   { titulo: "Cargas", itens: [
     { f: "forca", rotulo: "Força", tecla: "F", dica: "1º clique: o ponto (nó ou peça). 2º: para onde ela aponta. Depois digite o valor." },
     { f: "momento", rotulo: "Momento", tecla: "M", dica: "1º clique: o ponto. Gire o mouse em volta para o sentido e clique de novo. Depois digite o valor." },
-    { f: "distribuida", rotulo: "Distribuída", tecla: "D", dica: "1º clique: o início na peça; 2º: o fim na mesma peça (dois cliques no mesmo ponto = peça inteira)." },
+    { f: "distribuida", rotulo: "Distribuída", tecla: "D", dica: "1º clique: o início na peça; 2º: o fim na mesma peça (dois cliques no mesmo ponto = peça inteira). No painel: vertical, perpendicular ou ao longo da peça." },
+    { f: "torque", rotulo: "Torque", tecla: "T", dica: "Um clique sobre a peça: torque no eixo dela. Vale numa barra reta (eixo); o detalhe da barra mostra o giro e a tensão." },
   ] },
 ]
 
@@ -35,7 +37,7 @@ export function Paleta({ ferramenta, definir, compacta }: { ferramenta: Ferramen
     return () => window.removeEventListener("keydown", tecla)
   }, [definir])
   return (
-    <nav aria-label="Ferramentas do conjunto" className="min-h-0 overflow-y-auto border-r border-line bg-panel p-1.5 text-[12px]">
+    <nav aria-label="Ferramentas da estrutura" className="min-h-0 overflow-y-auto border-r border-line bg-panel p-1.5 text-[12px]">
       {GRUPOS.map((g) => (
         <div key={g.titulo} className="mb-2">
           {compacta ? <div className="mx-1 mb-1 border-t border-line" /> : <div className="px-1 pb-0.5 text-[10.5px] tracking-wide text-muted uppercase">{g.titulo}</div>}

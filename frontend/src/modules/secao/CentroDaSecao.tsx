@@ -322,7 +322,7 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
             {volta && (
               <div className="m-2 rounded-md border border-accent/40 bg-accent-soft p-2 text-[12px]" data-testid="aviso-de-volta">
                 <p>
-                  Você veio do <b>{volta.origem === "conjunto" ? "Conjunto" : "Montador"} ({volta.rotulo})</b>. Desenhe a seção, dê um nome e clique em <b>Salvar e voltar</b> (no
+                  Você veio do <b>{volta.origem === "conjunto" ? "Estruturas" : "Montador"} ({volta.rotulo})</b>. Desenhe a seção, dê um nome e clique em <b>Salvar e voltar</b> (no
                   quadro Usar esta seção): ela volta já escolhida no bloco que a pediu.
                 </p>
                 <Botao className="mt-1.5" onClick={voltarParaMontagem} title={`Volta (${volta.rotulo}) sem trazer seção nenhuma.`}>

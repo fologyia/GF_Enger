@@ -32,7 +32,7 @@ from app.schemas import analise_desenho as sa
 FERRAMENTAS = {
     "variables": "Variáveis do projeto",
     "formula": "Montador de fórmulas", "drawing": "Análise sobre desenho", "section": "Desenhar seção",
-    "assembly": "Conjuntos mecânicos", "beam": "Vigas e eixos",
+    "assembly": "Estruturas", "beam": "Estruturas (vigas e eixos)",
 }
 ORDEM = tuple(FERRAMENTAS)
 
@@ -46,7 +46,7 @@ def _referencias(doc: t.Documento) -> list[dict[str, Any]]:
     conteudo = doc.conteudo or {}
     if doc.tipo == "formula":
         return list((conteudo.get("referencias") or {}).values())
-    if doc.tipo == "assembly":
+    if doc.tipo in ("assembly", "beam"):  # a viga aberta em Estruturas guarda a estrutura
         pecas = ((conteudo.get("portico") or {}).get("pecas")) or []
         return [p["secao"] for p in pecas if isinstance(p.get("secao"), dict) and p["secao"].get("documento")]
     return []
@@ -96,12 +96,12 @@ def _memoriais(doc: t.Documento) -> list[tuple[str, bytes]]:
     if doc.tipo == variaveis.TIPO:
         tabela = variaveis.memorial(doc)
         return [(f"{base}.docx", tabela)] if tabela else []
-    if doc.tipo == "beam":
+    if doc.tipo == "beam" and not isinstance(conteudo.get("portico"), dict):
         modelo = vigas.de_conteudo(conteudo)
         if modelo is None or not modelo.apoios:
             return []
         return [(f"{base}.docx", vigas.memorial(doc.nome, modelo))]
-    if doc.tipo == "assembly":
+    if doc.tipo in ("assembly", "beam"):
         portico, conjunto = memorial_do_conjunto.de_conteudo(conteudo)
         if memorial_do_conjunto.tem_portico(portico) or memorial_do_conjunto.tem_conjunto(conjunto):
             return [(f"{base}.docx", memorial_do_conjunto.gerar(doc.nome, doc.versao, portico, conjunto))]

@@ -8981,6 +8981,40 @@
         ],
         "title": "ProjetoNovo"
       },
+      "PropriedadesDaPeca": {
+        "properties": {
+          "peca": {
+            "type": "string",
+            "title": "Peca"
+          },
+          "secao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PropriedadesDaSecaoDaViga"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "material": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaterialUsado"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "peca"
+        ],
+        "title": "PropriedadesDaPeca",
+        "description": "O que a forma e o material da peça deram no interpretador do original."
+      },
       "PropriedadesDaSecaoDaViga": {
         "properties": {
           "nome": {
@@ -10177,6 +10211,14 @@
             "type": "string",
             "title": "Por Que Nao Reta",
             "default": ""
+          },
+          "propriedades": {
+            "items": {
+              "$ref": "#/components/schemas/PropriedadesDaPeca"
+            },
+            "type": "array",
+            "title": "Propriedades",
+            "default": []
           }
         },
         "type": "object",

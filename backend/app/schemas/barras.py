@@ -12,7 +12,9 @@ from pydantic import BaseModel, Field
 
 TipoDeSecaoDaViga = Literal["retangular", "circular", "tubo", "tubo_retangular", "perfil_i", "perfil", "texto"]
 
-__all__ = ["CombinacaoDaViga", "MaterialDaViga", "SecaoDaViga", "TipoDeSecaoDaViga"]
+__all__ = [
+    "CombinacaoDaViga", "MaterialDaViga", "MaterialUsado", "PropriedadesDaSecaoDaViga", "SecaoDaViga", "TipoDeSecaoDaViga",
+]
 
 
 class SecaoDaViga(BaseModel):
@@ -42,3 +44,23 @@ class CombinacaoDaViga(BaseModel):
     nome: str
     #: Fator de cada caso; o caso que não aparece entra com zero.
     fatores: dict[str, float] = Field(default_factory=dict)
+
+
+class PropriedadesDaSecaoDaViga(BaseModel):
+    nome: str
+    descricao: str = ""
+    area_mm2: float
+    inercia_mm4: float
+    c_superior_mm: float
+    c_inferior_mm: float
+    W_mm3: float
+    modulo_torcao_mm3: float
+
+
+class MaterialUsado(BaseModel):
+    nome: str
+    E_GPa: float
+    G_GPa: float
+    Sy_MPa: float | None
+    densidade_kg_m3: float
+    fonte: str = ""

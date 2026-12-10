@@ -61,7 +61,7 @@ test("variáveis do projeto: conjunto e montagem recebem a variável, avisam qua
   await forca.fill("=F_pino")
   await forca.press("Enter")
   await page.getByTestId("salvar-conjunto").click()
-  await expect(page.getByText("Conjunto salvo no projeto.").first()).toBeVisible()
+  await expect(page.getByText("Estrutura salva no projeto.").first()).toBeVisible()
 
   // Montagem: o momento vem de =M_braco.
   await page.getByRole("button", { name: "Nova montagem", exact: true }).first().click()
@@ -87,7 +87,7 @@ test("variáveis do projeto: conjunto e montagem recebem a variável, avisam qua
   await expect(page.getByTestId("emitir-memorial")).toBeDisabled()
 
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByRole("tab", { name: /^Conjunto/ }).click()
+  await page.getByRole("tab", { name: /^Estrutura/ }).click()
   await expect(page.getByTestId("aviso-de-variaveis")).toContainText("2,5 → 3 kN")
   await page.getByTestId("atualizar-variaveis").click()
   await expect(page.getByTestId("aviso-de-variaveis")).toHaveCount(0)
@@ -99,7 +99,7 @@ test("variáveis do projeto: conjunto e montagem recebem a variável, avisam qua
   }).toPass()
   await page.getByTestId("modo-Montar").click()
   await page.getByTestId("salvar-conjunto").click()
-  await expect(page.getByText("Conjunto salvo no projeto.").first()).toBeVisible()
+  await expect(page.getByText("Estrutura salva no projeto.").first()).toBeVisible()
 
   await page.getByRole("tab", { name: /^Montagem/ }).click()
   await expect(page.getByTestId("aviso-de-variaveis")).toContainText("2,25 → 2,7 kN·m")

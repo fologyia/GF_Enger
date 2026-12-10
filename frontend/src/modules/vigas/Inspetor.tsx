@@ -11,6 +11,8 @@ import { textoDoNumero, lerValorDigitado } from "@/lib/numero"
 import { opcoesDaViga } from "@/services/api"
 import { SeloDaVariavel, useEntradaComVariavel } from "@/modules/variaveis/contexto"
 
+import type { components } from "@/types/api"
+
 import {
   APOIOS, casosDoModelo, DEFINICAO_DA_CARGA, fmt, itemDe, comComprimento, modeloInicial, SECOES, semItem, trocarApoio, trocarCarga, trocarRotula,
   type CargaDaViga, type CombinacaoDaViga, type MaterialDaViga, type ModeloDaViga, type ResultadoDaViga, type SecaoDaViga,
@@ -18,6 +20,8 @@ import {
 } from "./lib/viga"
 
 const CAMPO = "h-7 w-full min-w-0 rounded border border-line bg-surface px-1.5 text-[12px]"
+type SecaoUsada = components["schemas"]["PropriedadesDaSecaoDaViga"]
+type MaterialUsado = components["schemas"]["MaterialUsado"]
 const formatar = (v: number) => String(Number(v.toPrecision(6))).replace(".", ",")
 
 /** Um número da barra: conta, unidade e, com ``chave``, variável do projeto. */
@@ -101,11 +105,12 @@ export function InspetorDaViga({ modelo, resultado, selecao, aoMudar, selecionar
           aoMudar={(v) => v != null && v > 0 && aoMudar(comComprimento(modelo, v))} />
         <p className="text-[11px] text-muted">O que está na ponta direita acompanha o novo comprimento.</p>
       </Secao>
-      <EditorDaSecao secao={modelo.secao ?? modeloInicial().secao!} resultado={resultado}
-        aoMudar={(secao) => aoMudar({ ...modelo, secao })} erro={resultado?.item === "secao" ? resultado.erro : ""} />
-      <EditorDoMaterial material={modelo.material ?? modeloInicial().material!} resultado={resultado}
-        aoMudar={(material) => aoMudar({ ...modelo, material })} erro={resultado?.item === "material" ? resultado.erro : ""} />
-      <EditorDasCombinacoes modelo={modelo} aoMudar={aoMudar} />
+      <EditorDaSecao secao={modelo.secao ?? modeloInicial().secao!} usada={resultado?.secao}
+        aoMudar={(secao) => aoMudar({ ...modelo, secao })} erro={resultado?.item === "secao" ? resultado.erro ?? "" : ""} />
+      <EditorDoMaterial material={modelo.material ?? modeloInicial().material!} usado={resultado?.material}
+        aoMudar={(material) => aoMudar({ ...modelo, material })} erro={resultado?.item === "material" ? resultado.erro ?? "" : ""} />
+      <EditorDasCombinacoes casos={casosDoModelo(modelo)} combinacoes={modelo.combinacoes ?? []}
+        aoMudar={(combinacoes) => aoMudar({ ...modelo, combinacoes })} />
       <Secao titulo="Opções">
         <label className="mb-1 flex items-center gap-1.5 text-[12px]">
           <input type="checkbox" checked={!!modelo.peso_proprio} onChange={(e) => aoMudar({ ...modelo, peso_proprio: e.target.checked })}
@@ -159,15 +164,16 @@ function EditorDaCarga({ carga, modelo, aoMudar }: { carga: CargaDaViga; modelo:
   )
 }
 
-function EditorDaSecao({ secao, resultado, aoMudar, erro }: {
-  secao: SecaoDaViga; resultado: ResultadoDaViga | null; aoMudar: (s: SecaoDaViga) => void; erro: string
+/** A seção pela forma (as medidas, um perfil do catálogo ou uma seção salva) e o que ela dá. */
+export function EditorDaSecao({ secao, usada, aoMudar, erro, titulo = "Seção" }: {
+  secao: SecaoDaViga; usada?: SecaoUsada | null; aoMudar: (s: SecaoDaViga) => void; erro: string; titulo?: string
 }) {
   const opcoes = useQuery({ queryKey: ["opcoes-da-viga"], queryFn: opcoesDaViga, staleTime: Infinity })
   const tipo = secao.tipo ?? "retangular"
   const def = SECOES.find((s) => s.tipo === tipo)
-  const props = resultado?.secao
+  const props = usada
   return (
-    <Secao titulo="Seção">
+    <Secao titulo={titulo}>
       <select className={cx(CAMPO, "mb-1.5")} value={tipo} data-testid="tipo-da-secao"
         onChange={(e) => {
           const novo = e.target.value as TipoDeSecao
@@ -215,12 +221,12 @@ function EditorDaSecao({ secao, resultado, aoMudar, erro }: {
   )
 }
 
-function EditorDoMaterial({ material, resultado, aoMudar, erro }: {
-  material: MaterialDaViga; resultado: ResultadoDaViga | null; aoMudar: (m: MaterialDaViga) => void; erro: string
+/** O material: típico, do catálogo ou próprio (E, G, Sy, densidade), e o que ele dá. */
+export function EditorDoMaterial({ material, usado, aoMudar, erro }: {
+  material: MaterialDaViga; usado?: MaterialUsado | null; aoMudar: (m: MaterialDaViga) => void; erro: string
 }) {
   const opcoes = useQuery({ queryKey: ["opcoes-da-viga"], queryFn: opcoesDaViga, staleTime: Infinity })
   const tipo = material.tipo ?? "pronto"
-  const usado = resultado?.material
   return (
     <Secao titulo="Material">
       <div className="mb-1.5 grid grid-cols-3 gap-1 text-[11.5px]">
@@ -271,10 +277,11 @@ function EditorDoMaterial({ material, resultado, aoMudar, erro }: {
   )
 }
 
-function EditorDasCombinacoes({ modelo, aoMudar }: { modelo: ModeloDaViga; aoMudar: (m: ModeloDaViga) => void }) {
-  const casos = casosDoModelo(modelo)
-  const combinacoes = modelo.combinacoes ?? []
-  const trocar = (k: number, c: CombinacaoDaViga) => aoMudar({ ...modelo, combinacoes: combinacoes.map((x, i) => (i === k ? c : x)) })
+/** As combinações dos casos de carga: cada uma pesa os casos; a envoltória mostra a pior em cada ponto. */
+export function EditorDasCombinacoes({ casos, combinacoes, aoMudar }: {
+  casos: string[]; combinacoes: CombinacaoDaViga[]; aoMudar: (c: CombinacaoDaViga[]) => void
+}) {
+  const trocar = (k: number, c: CombinacaoDaViga) => aoMudar(combinacoes.map((x, i) => (i === k ? c : x)))
   return (
     <Secao titulo="Casos e combinações">
       <p className="mb-1.5 text-[11px] text-muted">
@@ -286,7 +293,7 @@ function EditorDasCombinacoes({ modelo, aoMudar }: { modelo: ModeloDaViga; aoMud
             <input className={CAMPO} defaultValue={c.nome} key={c.nome} aria-label="Nome da combinação"
               onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== c.nome && trocar(k, { ...c, nome: e.target.value.trim() })} />
             <button type="button" className="rounded p-1 text-muted hover:text-err" title="Apagar a combinação"
-              onClick={() => aoMudar({ ...modelo, combinacoes: combinacoes.filter((_, i) => i !== k) })}><Trash2 size={13} /></button>
+              onClick={() => aoMudar(combinacoes.filter((_, i) => i !== k))}><Trash2 size={13} /></button>
           </div>
           {casos.map((caso) => (
             <Numero key={caso} rotulo={caso} valor={(c.fatores ?? {})[caso] ?? 0} unidade="×" testId={`fator-${k}-${caso}`}
@@ -295,12 +302,10 @@ function EditorDasCombinacoes({ modelo, aoMudar }: { modelo: ModeloDaViga; aoMud
         </div>
       ))}
       <Botao className="w-full justify-center" data-testid="nova-combinacao" disabled={!casos.length}
-        onClick={() => aoMudar({
-          ...modelo, combinacoes: [...combinacoes, {
-            nome: combinacoes.length ? `C${combinacoes.length + 1}` : "ELU",
-            fatores: Object.fromEntries(casos.map((caso) => [caso, combinacoes.length ? 1 : caso === "Permanente" ? 1.4 : 1.5])),
-          }],
-        })}>
+        onClick={() => aoMudar([...combinacoes, {
+          nome: combinacoes.length ? `Comb ${combinacoes.length + 1}` : "ELU",
+          fatores: Object.fromEntries(casos.map((caso, k) => [caso, combinacoes.length ? 1 : caso === "Permanente" || k === 0 ? 1.4 : 1.5])),
+        }])}>
         <Plus size={13} /> Nova combinação
       </Botao>
     </Secao>

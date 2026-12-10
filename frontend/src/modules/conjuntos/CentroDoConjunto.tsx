@@ -1,6 +1,7 @@
 /**
- * Conjuntos mecânicos no Studio (Adendo A, P2): o documento `assembly` do projeto, o esquema 2D,
- * as tabelas editáveis do modelo e o equilíbrio determinado resolvido pelo backend.
+ * Estruturas (2D): vigas, eixos, barras inclinadas, pórticos e conjuntos de peças num desenho só.
+ * Abre o documento `assembly` e também a viga antiga de Vigas e eixos (`beam`), que vira estrutura
+ * ao abrir e é gravada como estrutura. As reações aparecem no desenho enquanto se monta.
  *
  * Modos: **Montar** (paleta, prancheta e inspetor: desenhar peças, ligações, apoios e cargas),
  * **Forças** (reações, deformada e diagramas sobre o desenho; corpo livre e N, V, M e flecha da peça
@@ -12,8 +13,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 
 import { Botao, BotaoIcone, cx, Secao, Vazio } from "@/components/ui"
 import {
-  baixarMemorialDoConjunto, conferirConjunto, criarDocumento, exemplosDeConjunto, gravarDocumento, obterDocumento, resolverConjunto,
-  resolverPortico, unidadesDoConjunto,
+  baixarMemorialDoConjunto, conferirConjunto, criarDocumento, estruturaDaViga, exemplosDeConjunto, gravarDocumento, obterDocumento,
+  resolverConjunto, resolverPortico, unidadesDoConjunto,
 } from "@/services/api"
 import { useMensagens } from "@/stores/mensagens"
 import { MODOS_DO_CONJUNTO, useEstacao, type ModoDoConjunto } from "@/stores/workspace"
@@ -30,8 +31,9 @@ import {
   type Peca, type Portico, type ResultadoDoPortico,
 } from "./lib/portico"
 import { chaveDoRascunho } from "./lib/volta"
-import { campoDaChave, gravarNaChave, vinculosQueValem } from "./lib/variaveis"
+import { campoDaChave, gravarNaChave, vinculosDaViga, vinculosQueValem } from "./lib/variaveis"
 import type { VinculoDeVariavel } from "@/lib/variaveis"
+import type { components } from "@/types/api"
 import { AvisoDeVariaveis, ProvedorDeVinculos, useVinculosConferidos } from "@/modules/variaveis/contexto"
 import {
   aplicarCasos, aplicarComponentes, aplicarCriterios, aplicarFontes, aplicarInterfaces, aplicarParametros, assinatura,
@@ -61,9 +63,9 @@ export function CentroDoConjunto() {
   const { abas, abaAtiva, projetoId, abrirAba, irPara } = useEstacao()
   const consultas = useQueryClient()
   const avisar = useMensagens((s) => s.avisar)
-  const aba = abas.find((a) => a.documentoId === abaAtiva && a.tipo === "assembly")
+  const aba = abas.find((a) => a.documentoId === abaAtiva && (a.tipo === "assembly" || a.tipo === "beam"))
   const criar = useMutation({
-    mutationFn: (id: string) => criarDocumento(id, "assembly", "Conjunto", { formato: FORMATO, conjunto: conjuntoVazio(), portico: porticoVazio() }),
+    mutationFn: (id: string) => criarDocumento(id, "assembly", "Estrutura", { formato: FORMATO, conjunto: conjuntoVazio(), portico: porticoVazio() }),
     onSuccess: (doc) => {
       abrirAba({ documentoId: doc.id, tipo: "assembly", nome: doc.nome, projetoId: doc.projeto_id })
       void consultas.invalidateQueries({ queryKey: ["projeto", doc.projeto_id] })
@@ -72,10 +74,14 @@ export function CentroDoConjunto() {
   })
   if (!aba) {
     return (
-      <Vazio titulo="Conjuntos mecânicos">
+      <Vazio titulo="Estruturas">
+        <p className="mb-2 max-w-md text-center text-[12px] text-muted">
+          Vigas, eixos, barras inclinadas, pórticos e peças ligadas, no plano: desenhe, ponha apoios e cargas e veja as
+          reações e os esforços no próprio desenho.
+        </p>
         <Botao variante="primario" disabled={criar.isPending} data-testid="novo-conjunto"
           onClick={() => (projetoId ? criar.mutate(projetoId) : irPara("overview"))}>
-          <FilePlus size={14} /> {projetoId ? "Novo conjunto" : "Abrir um projeto"}
+          <FilePlus size={14} /> {projetoId ? "Nova estrutura" : "Abrir um projeto"}
         </Botao>
       </Vazio>
     )
@@ -117,7 +123,15 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
     queryKey: chave, staleTime: Infinity, gcTime: Infinity,
     queryFn: async (): Promise<Rascunho> => {
       const doc = await obterDocumento(documento)
-      const salvo = doc.conteudo as { formato?: string; conjunto?: Conjunto; portico?: Portico; variaveis?: Record<string, VinculoDeVariavel> }
+      const salvo = doc.conteudo as {
+        formato?: string; conjunto?: Conjunto; portico?: Portico; variaveis?: Record<string, VinculoDeVariavel>
+        modelo?: components["schemas"]["ModeloDaViga"]
+      }
+      // Viga de Vigas e eixos: vira estrutura (peças cortadas nas rótulas); ao salvar, grava como estrutura.
+      if (!salvo.portico && salvo.modelo) {
+        const portico = await estruturaDaViga(salvo.modelo)
+        return { versao: doc.versao, conjunto: conjuntoVazio(), portico, alterado: false, variaveis: vinculosDaViga(salvo.variaveis ?? {}, portico) }
+      }
       return {
         versao: doc.versao,
         conjunto: salvo.formato === FORMATO && salvo.conjunto ? salvo.conjunto : conjuntoVazio(),
@@ -182,7 +196,7 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
         })
     },
     onSuccess: () => {
-      avisar("ok", "Conjunto salvo no projeto.")
+      avisar("ok", "Estrutura salva no projeto.")
       void consultas.invalidateQueries({ queryKey: ["projeto"] })
     },
     onError: (erro) => avisar("erro", erro.message),
@@ -225,10 +239,12 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
   })
 
   if (!rascunho.data || !portico) {
-    return <Vazio titulo={rascunho.isError ? "O conjunto não abriu" : "Abrindo o conjunto…"}>{rascunho.error?.message}</Vazio>
+    return <Vazio titulo={rascunho.isError ? "A estrutura não abriu" : "Abrindo a estrutura…"}>{rascunho.error?.message}</Vazio>
   }
   const res = resultado.data
-  const casoMostrado = res?.casos.find((k) => k.caso === caso) ?? res?.casos[0]
+  // Os casos e, depois deles, as combinações (a soma dos casos com os fatores).
+  const resultados = [...(res?.casos ?? []), ...(res?.combinacoes ?? [])]
+  const casoMostrado = resultados.find((k) => k.caso === caso) ?? resultados[0]
   // O caso em que as cargas novas entram (o mesmo que o modo Forças mostra).
   const casoAtivo = casosDo(portico).includes(caso) ? caso : casosDo(portico)[0]!
   const pecaSel = (portico.pecas ?? []).find((p) => p.id === selecao)
@@ -236,6 +252,8 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
   const noSel = (portico.nos ?? []).find((n) => n.id === selecao)?.id ?? (portico.apoios ?? []).find((a) => a.id === selecao)?.no
   const emForcas = modo === "Forças"
   const graves = (res?.pendencias ?? []).filter((p) => p.grave)
+  // O item que impede a conta fica marcado no desenho.
+  const destaque = graves.find((p) => p.alvo)?.alvo ?? null
 
   return (
     <div ref={raiz} className="flex h-full min-h-0 flex-col">
@@ -261,11 +279,16 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
                 className={cx("h-6 rounded px-2", diagrama === d ? "bg-accent-soft text-accent" : "hover:bg-surface")}>{d === "flecha" ? "δ" : d}</button>
             ))}
             <label className="ml-1 flex items-center gap-1"><input type="checkbox" checked={deformada} onChange={(e) => definirDeformada(e.target.checked)} /> deformada</label>
-            {casosDo(portico).length > 1 && (
+            {resultados.length > 1 && (
               <label className="ml-1 flex items-center gap-1"><span className="text-muted">Caso</span>
-                <select className="h-6 rounded border border-line bg-surface text-[12px]" value={casoAtivo} onChange={(e) => definirCaso(e.target.value)}
-                  data-testid="caso-mostrado">
-                  {casosDo(portico).map((k) => <option key={k}>{k}</option>)}
+                <select className="h-6 rounded border border-line bg-surface text-[12px]" value={casoMostrado?.caso ?? casoAtivo}
+                  onChange={(e) => definirCaso(e.target.value)} data-testid="caso-mostrado">
+                  {(res?.casos ?? []).map((k) => <option key={k.caso}>{k.caso}</option>)}
+                  {(res?.combinacoes ?? []).length > 0 && (
+                    <optgroup label="Combinações">
+                      {(res?.combinacoes ?? []).map((k) => <option key={`c-${k.caso}`} value={k.caso}>{k.caso}</option>)}
+                    </optgroup>
+                  )}
                 </select>
               </label>
             )}
@@ -309,7 +332,8 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
               <Prancheta portico={portico} aoMudar={mudarPortico} ferramenta={emForcas ? "selecionar" : ferramenta}
                 definirFerramenta={definirFerramenta} selecao={selecao} selecionar={escolher}
                 casoAtivo={emForcas ? (casoMostrado?.caso ?? caso) : casoAtivo}
-                caso={emForcas ? casoMostrado : undefined} travado={emForcas} diagrama={emForcas ? diagrama : null} deformada={emForcas && deformada}
+                caso={res?.estado === "mecanismo" ? undefined : casoMostrado} travado={emForcas} diagrama={emForcas ? diagrama : null}
+                deformada={emForcas && deformada} destaque={destaque}
                 modoLivre={res?.estado === "mecanismo" ? (res.modo_livre ?? null) : null} />
             </div>
           </div>
@@ -348,7 +372,7 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
             ) : (
               <ProvedorDeVinculos vinculos={vinculos} vincular={vincular}>
                 <InspetorDoConjunto portico={portico} selecao={selecao} aoMudar={mudarPortico} selecionar={selecionar}
-                  aoDesenharSecao={(peca) => desenharSecao.mutate(peca)} />
+                  aoDesenharSecao={(peca) => desenharSecao.mutate(peca)} resultado={res} />
               </ProvedorDeVinculos>
             )}
           </aside>

@@ -3715,6 +3715,16 @@ export interface components {
              */
             responsavel: string;
         };
+        /**
+         * PropriedadesDaPeca
+         * @description O que a forma e o material da peça deram no interpretador do original.
+         */
+        PropriedadesDaPeca: {
+            /** Peca */
+            peca: string;
+            secao?: components["schemas"]["PropriedadesDaSecaoDaViga"] | null;
+            material?: components["schemas"]["MaterialUsado"] | null;
+        };
         /** PropriedadesDaSecaoDaViga */
         PropriedadesDaSecaoDaViga: {
             /** Nome */
@@ -4219,6 +4229,11 @@ export interface components {
              * @default
              */
             por_que_nao_reta: string;
+            /**
+             * Propriedades
+             * @default []
+             */
+            propriedades: components["schemas"]["PropriedadesDaPeca"][];
         };
         /** ResumoDeDocumento */
         ResumoDeDocumento: {

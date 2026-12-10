@@ -85,6 +85,48 @@ export const CAMPOS_COM_VARIAVEL: Record<string, CampoComVariavel> = {
   },
   resiste_forca: resistencia("forca_N", 1000),
   resiste_momento: resistencia("momento_Nmm", 1e6),
+  // Componentes da força (as forças e axiais que vieram de Vigas e eixos) e o torque.
+  fx: componente("fx"),
+  fy: componente("fy"),
+  t: {
+    unidade: "kN·m",
+    ler: (p, id) => {
+      const c = carga(p, id)
+      return c?.tipo === "torque" ? (c.t ?? 0) / 1e6 : null
+    },
+    gravar: (p, id, v) => trocar<Carga>(p, "cargas", id, { t: v * 1e6 }),
+  },
+}
+
+function componente(eixo: "fx" | "fy"): CampoComVariavel {
+  return {
+    unidade: "kN",
+    ler: (p, id) => {
+      const c = carga(p, id)
+      return c?.tipo === "forca" ? (c[eixo] ?? 0) / 1000 : null
+    },
+    gravar: (p, id, v) => trocar<Carga>(p, "cargas", id, { [eixo]: v * 1000 }),
+  }
+}
+
+/**
+ * Os vínculos de uma viga de Vigas e eixos ("<carga>:valor" e ":valor2") nas chaves da estrutura: a força
+ * vira fy, a axial fx, o momento mz, o torque t e a distribuída wi e wf. Os que não batem caem ao salvar.
+ */
+export function vinculosDaViga(vinculos: Record<string, VinculoDeVariavel>, p: Portico): Record<string, VinculoDeVariavel> {
+  const saida: Record<string, VinculoDeVariavel> = {}
+  for (const [chave, vinculo] of Object.entries(vinculos)) {
+    const k = chave.lastIndexOf(":")
+    const id = chave.slice(0, k), campo = chave.slice(k + 1)
+    const c = carga(p, id)
+    if (!c) continue
+    const novo = c.tipo === "distribuida" ? (campo === "valor2" ? "wf" : "wi")
+      : campo !== "valor" ? null
+        : c.tipo === "forca" ? ((c.fx ?? 0) !== 0 && (c.fy ?? 0) === 0 ? "fx" : "fy")
+          : c.tipo === "momento" ? "mz" : "t"
+    if (novo) saida[`${id}:${novo}`] = vinculo
+  }
+  return saida
 }
 
 export const chaveDoCampo = (id: string, campo: keyof typeof CAMPOS_COM_VARIAVEL) => `${id}:${campo}`

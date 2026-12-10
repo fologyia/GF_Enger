@@ -119,8 +119,8 @@ export function adicionarApoio(p: Portico, no: string, tipo: Apoio["tipo"]): [Po
   return [{ ...p, apoios: [...resto, apoio] }, id]
 }
 
-export function adicionarCarga(p: Portico, carga: Omit<Forca, "id"> | Omit<Momento, "id"> | Omit<Distribuida, "id">): [Portico, string] {
-  const id = novoId(carga.tipo === "forca" ? "F" : carga.tipo === "momento" ? "M" : "q", todosOsIds(p))
+export function adicionarCarga(p: Portico, carga: Omit<Forca, "id"> | Omit<Momento, "id"> | Omit<Distribuida, "id"> | Omit<Torque, "id">): [Portico, string] {
+  const id = novoId(carga.tipo === "forca" ? "F" : carga.tipo === "momento" ? "M" : carga.tipo === "torque" ? "T" : "q", todosOsIds(p))
   return [{ ...p, cargas: [...(p.cargas ?? []), { ...carga, id } as Carga] }, id]
 }
 

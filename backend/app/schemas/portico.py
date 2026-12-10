@@ -13,7 +13,13 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-from app.schemas.barras import CombinacaoDaViga, MaterialDaViga, SecaoDaViga
+from app.schemas.barras import (
+    CombinacaoDaViga,
+    MaterialDaViga,
+    MaterialUsado,
+    PropriedadesDaSecaoDaViga,
+    SecaoDaViga,
+)
 
 FORMATO_V2: Literal["gbenger-studio/conjunto/v2"] = "gbenger-studio/conjunto/v2"
 
@@ -223,6 +229,14 @@ class ResultadoDoCaso(BaseModel):
     usos: list[UsoDaCapacidade] = []
 
 
+class PropriedadesDaPeca(BaseModel):
+    """O que a forma e o material da peça deram no interpretador do original."""
+
+    peca: str
+    secao: PropriedadesDaSecaoDaViga | None = None
+    material: MaterialUsado | None = None
+
+
 class EnvoltoriaDaPeca(BaseModel):
     """O maior e o menor de cada esforço em cada ponto da peça, entre as combinações."""
 
@@ -272,6 +286,7 @@ class ResultadoDoPortico(BaseModel):
     #: tensões, fadiga, flambagem, segunda ordem). Se não for, o motivo.
     reta: bool = False
     por_que_nao_reta: str = ""
+    propriedades: list[PropriedadesDaPeca] = []
 
 
 # --- levar ao Montador ---------------------------------------------------------

@@ -61,7 +61,10 @@ interface EstadoDaEstacao {
   alternarMaximizado: () => void
 }
 
-const moduloDaAba = (tipo: Aba["tipo"]): Modulo => tipo
+/** A viga (``beam``) abre em Estruturas, junto com o conjunto (``assembly``): uma ferramenta só. */
+const moduloDaAba = (tipo: Aba["tipo"]): Modulo => (tipo === "beam" ? "assembly" : tipo)
+/** As abas que o módulo mostra. */
+export const abasDoModulo = (modulo: Modulo): readonly string[] => (modulo === "assembly" ? ["assembly", "beam"] : [modulo])
 
 export const useEstacao = create<EstadoDaEstacao>()(
   persist(
@@ -85,10 +88,12 @@ export const useEstacao = create<EstadoDaEstacao>()(
       definirAbaDoPainel: (id, modo, aba) => set((s) => ({
         vistas: { ...s.vistas, [id]: { ...s.vistas[id], abasDoPainel: { ...s.vistas[id]?.abasDoPainel, [modo]: aba } } },
       })),
-      irPara: (modulo) => set((s) => {
-        if (!deDocumento(modulo)) return { modulo }
-        const atual = s.abas.find((a) => a.documentoId === s.abaAtiva && a.tipo === modulo && a.projetoId === s.projetoId)
-        const aba = atual ?? s.abas.findLast((a) => a.tipo === modulo && a.projetoId === s.projetoId)
+      irPara: (pedido) => set((s) => {
+        if (!deDocumento(pedido)) return { modulo: pedido }
+        const modulo = moduloDaAba(pedido)
+        const tipos = abasDoModulo(modulo)
+        const atual = s.abas.find((a) => a.documentoId === s.abaAtiva && tipos.includes(a.tipo) && a.projetoId === s.projetoId)
+        const aba = atual ?? s.abas.findLast((a) => tipos.includes(a.tipo) && a.projetoId === s.projetoId)
         return { modulo, abaAtiva: aba?.documentoId ?? null }
       }),
       abrirProjeto: (projetoId) => set({ projetoId }),
@@ -123,7 +128,13 @@ export const useEstacao = create<EstadoDaEstacao>()(
     }),
     {
       name: "gbenger-studio:estacao",
-      version: 1,
+      version: 2,
+      // v2: Vigas e eixos entrou em Estruturas (o módulo "beam" não existe mais no trilho).
+      migrate: (salvo, versao) => {
+        const s = salvo as { modulo?: Modulo }
+        if (versao < 2 && s?.modulo === "beam") s.modulo = "assembly"
+        return s as EstadoDaEstacao
+      },
       storage: createJSONStorage(() => {
         try {
           return window.localStorage

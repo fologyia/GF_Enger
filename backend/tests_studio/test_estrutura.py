@@ -294,3 +294,18 @@ def test_rotas_e_memorial_com_forma_torque_e_peso():
     convertido = cliente.post("/api/v1/assemblies/frame/from-beam", json=viga.model_dump(mode="json")).json()
     assert convertido["pecas"]
     assert memorial.gerar("Eixo", 1, po, None)[:2] == b"PK"
+
+
+def test_viga_gravada_como_estrutura_tem_memorial_de_estrutura():
+    from types import SimpleNamespace
+
+    from app.modules import memorial
+
+    modelo = next(m for m in vigas.modelos_prontos()).modelo
+    antiga = SimpleNamespace(tipo="beam", nome="Viga", versao=1, conteudo={"formato": "gbenger-studio/viga/v1", "modelo": modelo.model_dump(mode="json")})
+    nova = SimpleNamespace(tipo="beam", nome="Viga", versao=2, conteudo={
+        "formato": "gbenger-studio/conjunto/v1", "portico": es.de_viga(modelo).model_dump(mode="json"),
+    })
+    for doc in (antiga, nova):
+        arquivos = memorial._memoriais(doc)  # type: ignore[arg-type]
+        assert arquivos and arquivos[0][1][:2] == b"PK"

@@ -369,13 +369,19 @@ export type Trajetoria = components["schemas"]["Trajetoria"]
 export const resolverConjunto = (conjunto: Conjunto, signal?: AbortSignal, trajetoria: Trajetoria | null = null) =>
   dados(
     api.POST("/api/v1/assemblies/solve", { body: { conjunto, revisao_de_entrada: conjunto.revisao, casos: [], metodo: "equilibrio", tolerancia: 1e-9, trajetoria }, signal }),
-    "Não foi possível resolver o conjunto.",
+    "Não foi possível resolver a estrutura.",
   )
 
 // ---------------------------------------------------------------- conjunto desenhado (v2)
 
 export const resolverPortico = (portico: components["schemas"]["Portico"], signal?: AbortSignal) =>
   dados(api.POST("/api/v1/assemblies/frame/solve", { body: portico, signal }), "Não foi possível resolver o conjunto.")
+
+export const estruturaDaViga = (modelo: components["schemas"]["ModeloDaViga"]) =>
+  dados(api.POST("/api/v1/assemblies/frame/from-beam", { body: modelo }), "Não foi possível abrir a viga em Estruturas.")
+
+export const detalheDaBarra = (portico: components["schemas"]["Portico"], selecao: string | null, signal?: AbortSignal) =>
+  dados(api.POST("/api/v1/assemblies/frame/detail", { body: { portico, selecao }, signal }), "Não foi possível detalhar a barra.")
 
 export const secaoDaPeca = (nome: string) =>
   dados(api.GET("/api/v1/assemblies/frame/section", { params: { query: { nome } } }), "A seção não foi encontrada.")

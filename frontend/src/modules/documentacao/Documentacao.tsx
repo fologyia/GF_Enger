@@ -14,13 +14,13 @@ import { useProjeto } from "@/services/consultas"
 import { type Aba, useEstacao } from "@/stores/workspace"
 import type { ConteudoDeFormula } from "@/types/montador"
 
-const FERRAMENTAS: { tipo: Aba["tipo"]; titulo: string; saidas: string }[] = [
-  { tipo: "variables", titulo: "Variáveis do projeto", saidas: "Word com a tabela das variáveis" },
-  { tipo: "formula", titulo: "Montador de fórmulas", saidas: "Word e Excel da montagem" },
-  { tipo: "drawing", titulo: "Análise sobre desenho", saidas: "Word da análise" },
-  { tipo: "section", titulo: "Desenhar seção", saidas: "Word e PNG da seção" },
-  { tipo: "assembly", titulo: "Conjuntos mecânicos", saidas: "Word do conjunto (esquema e resultados)" },
-  { tipo: "beam", titulo: "Vigas e eixos", saidas: "Word da barra (esquema, reações e diagramas)" },
+/** Cada ferramenta e os tipos de documento dela (Estruturas também abre as vigas antigas). */
+const FERRAMENTAS: { tipo: Aba["tipo"]; tipos: string[]; titulo: string; saidas: string }[] = [
+  { tipo: "variables", tipos: ["variables"], titulo: "Variáveis do projeto", saidas: "Word com a tabela das variáveis" },
+  { tipo: "formula", tipos: ["formula"], titulo: "Montador de fórmulas", saidas: "Word e Excel da montagem" },
+  { tipo: "drawing", tipos: ["drawing"], titulo: "Análise sobre desenho", saidas: "Word da análise" },
+  { tipo: "section", tipos: ["section"], titulo: "Desenhar seção", saidas: "Word e PNG da seção" },
+  { tipo: "assembly", tipos: ["assembly", "beam"], titulo: "Estruturas", saidas: "Word da estrutura (esquema, reações e diagramas)" },
 ]
 
 type Vinculo = { documento: string; nome: string; versao: number }
@@ -72,14 +72,14 @@ export function DocumentacaoDoProjeto() {
   </Vazio>
 
   const { id, nome, documentos } = projeto.data
-  const conhecidos = documentos.filter((d) => FERRAMENTAS.some((f) => f.tipo === d.tipo))
+  const conhecidos = documentos.filter((d) => FERRAMENTAS.some((f) => f.tipos.includes(d.tipo)))
   return <div className="h-full overflow-y-auto p-3" data-testid="documentacao">
     <Secao titulo={nome}>
       {conhecidos.length === 0
         ? <p className="text-[12px] text-muted">O projeto ainda não tem documentos.</p>
         : <p className="text-[12px] text-muted" data-testid="resumo-da-documentacao">
           {FERRAMENTAS.filter((f) => f.tipo !== "variables" || conhecidos.some((d) => d.tipo === "variables"))
-            .map((f) => `${f.titulo}: ${conhecidos.filter((d) => d.tipo === f.tipo).length}`).join(" · ")}
+            .map((f) => `${f.titulo}: ${conhecidos.filter((d) => f.tipos.includes(d.tipo)).length}`).join(" · ")}
         </p>}
       {conhecidos.length > 0 && <div className="mt-2">
         <Botao variante="primario" data-testid="emitir-memorial" disabled={emitir.isPending || bloqueado}
@@ -97,7 +97,7 @@ export function DocumentacaoDoProjeto() {
       </div>}
     </Secao>
     {FERRAMENTAS.map((ferramenta) => {
-      const docs = conhecidos.filter((d) => d.tipo === ferramenta.tipo)
+      const docs = conhecidos.filter((d) => ferramenta.tipos.includes(d.tipo))
       if (!docs.length) return null
       return <Secao key={ferramenta.tipo} titulo={ferramenta.titulo}>
         <ul className="divide-y divide-line" aria-label={ferramenta.titulo}>

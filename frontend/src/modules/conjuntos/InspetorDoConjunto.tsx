@@ -16,9 +16,11 @@ import { chaveDoCatalogo, useProjeto } from "@/services/consultas"
 import { useMensagens } from "@/stores/mensagens"
 import { useEstacao } from "@/stores/workspace"
 
+import { EditorDaSecao, EditorDasCombinacoes, EditorDoMaterial } from "@/modules/vigas/Inspetor"
+
 import {
   casosDo, comprimento, fmt, MODELOS_PRONTOS, NOME_DA_LIGACAO, NOME_DO_APOIO, pecasDoNo, remover, trocar, type Apoio, type Carga,
-  type No, type Peca, type Portico, type SecaoDaPeca,
+  type No, type Peca, type Portico, type ResultadoDoPortico, type SecaoDaPeca,
 } from "./lib/portico"
 import type { components } from "@/types/api"
 import { chaveDoCampo } from "./lib/variaveis"
@@ -61,9 +63,9 @@ function Numero({ rotulo, valor, unidade, aoMudar, testId, chave, vazio, placeho
   )
 }
 
-export function InspetorDoConjunto({ portico, selecao, aoMudar, selecionar, aoDesenharSecao }: {
+export function InspetorDoConjunto({ portico, selecao, aoMudar, selecionar, aoDesenharSecao, resultado }: {
   portico: Portico; selecao: string | null; aoMudar: (p: Portico) => void; selecionar: (id: string | null) => void
-  aoDesenharSecao: (peca: Peca) => void
+  aoDesenharSecao: (peca: Peca) => void; resultado?: ResultadoDoPortico
 }) {
   const no = (portico.nos ?? []).find((x) => x.id === selecao)
   const peca = (portico.pecas ?? []).find((x) => x.id === selecao)
@@ -75,13 +77,16 @@ export function InspetorDoConjunto({ portico, selecao, aoMudar, selecionar, aoDe
       <>
         <Secao titulo="Como montar">
           <ol className="list-decimal space-y-1 pl-4 text-[12px] text-muted">
-            <li><b>Peça (P)</b>: clique no início e no fim de cada barra. Terminar num nó ou <b>no meio de outra peça</b> liga as duas (o anel tracejado marca a ligação no meio).</li>
-            <li><b>Apoios</b>: engaste, pino, rolete ou mola num nó. No painel do apoio, "Resiste a" diz quanto ele aguenta.</li>
-            <li><b>Cargas</b> com dois cliques: força (ponto e direção), momento (ponto e sentido), distribuída (início e fim). O valor abre ao lado.</li>
-            <li>Escora de mão francesa: na peça, marque <b>ponta articulada</b> nas duas pontas (biela).</li>
-            <li>Escolha a <b>seção</b> de cada peça para ter flecha e tensão; abra <b>Forças</b> para as reações e os diagramas.</li>
+            <li><b>Peça (P)</b>: clique no início e no fim de cada barra (viga, eixo, coluna, escora). Terminar num nó ou <b>no meio de outra peça</b> liga as duas (o anel tracejado marca a ligação no meio).</li>
+            <li><b>Apoios</b>: engaste, pino, rolete, deslizante ou mola num nó. No painel do apoio, "Resiste a" diz quanto ele aguenta.</li>
+            <li><b>Cargas</b> com dois cliques: força (ponto e direção), momento (ponto e sentido), distribuída (início e fim); torque com um. O valor abre ao lado.</li>
+            <li>As <b>reações</b> aparecem em verde no desenho enquanto você monta; o que impede a conta fica marcado em laranja.</li>
+            <li>Escolha a <b>seção</b> de cada peça (pela forma ou do catálogo) para ter flecha e tensão; abra <b>Forças</b> para os diagramas.</li>
           </ol>
         </Secao>
+        <OpcoesDaEstrutura portico={portico} aoMudar={aoMudar} />
+        <EditorDasCombinacoes casos={casosDo(portico)} combinacoes={portico.combinacoes ?? []}
+          aoMudar={(combinacoes) => aoMudar({ ...portico, combinacoes })} />
         <Secao titulo={vazio ? "Começar de um modelo" : "Modelos prontos"}>
           <div className="grid gap-1">
             {MODELOS_PRONTOS.map((m) => (
@@ -104,7 +109,12 @@ export function InspetorDoConjunto({ portico, selecao, aoMudar, selecionar, aoDe
       <Trash2 size={13} /> Apagar
     </Botao>
   )
-  if (peca) return <InspetorDaPeca portico={portico} peca={peca} aoMudar={aoMudar} apagar={apagar} aoDesenharSecao={aoDesenharSecao} />
+  if (peca) {
+    const usadas = resultado?.propriedades?.find((x) => x.peca === peca.id)
+    const pendencia = resultado?.pendencias?.find((x) => x.alvo === peca.id)?.mensagem ?? ""
+    return <InspetorDaPeca portico={portico} peca={peca} aoMudar={aoMudar} apagar={apagar} aoDesenharSecao={aoDesenharSecao}
+      usadas={usadas} erro={pendencia} />
+  }
   if (no) {
     return (
       <Secao titulo={`Nó ${no.id}`}>
@@ -136,6 +146,13 @@ export function InspetorDoConjunto({ portico, selecao, aoMudar, selecionar, aoDe
           </select>
         </label>
         {apoio.tipo === "rolete" && <Numero rotulo="Inclinação do chão" valor={apoio.angulo_graus ?? 0} unidade="°" aoMudar={(v) => mudar({ angulo_graus: v ?? 0 })} />}
+        {apoio.tipo === "rolete" && <p className="mb-1.5 text-[11px] text-muted">90° = parede: trava só o horizontal (a trava axial de uma viga).</p>}
+        {apoio.tipo === "deslizante" && (
+          <>
+            <Numero rotulo="Direção do trilho" valor={apoio.angulo_graus ?? 0} unidade="°" testId="trilho-do-apoio" aoMudar={(v) => mudar({ angulo_graus: v ?? 0 })} />
+            <p className="mb-1.5 text-[11px] text-muted">Trava o giro e a direção perpendicular ao trilho. 0° corre na horizontal; 90° desce livre (o engaste deslizante da viga).</p>
+          </>
+        )}
         {apoio.tipo === "mola" && (
           <>
             <Numero rotulo="kx" valor={apoio.kx_N_mm ?? 0} unidade="N/mm" aoMudar={(v) => mudar({ kx_N_mm: Math.max(0, v ?? 0) })} />
@@ -181,12 +198,16 @@ function InspetorDaCarga({ portico, carga, aoMudar, apagar }: { portico: Portico
         <Numero rotulo="até" valor={carga.b ?? l} unidade="mm" aoMudar={(v) => mudar({ b: Math.min(Math.max(0, v ?? l), l) })} />
         <label className="grid grid-cols-[1fr_140px] items-center gap-1.5 text-[12px]">
           <span className="text-muted">Direção</span>
-          <select className={CAMPO} value={carga.direcao ?? "global"} onChange={(e) => mudar({ direcao: e.target.value as "local" | "global" })}>
+          <select className={CAMPO} value={carga.direcao ?? "global"} data-testid="direcao-da-distribuida"
+            onChange={(e) => mudar({ direcao: e.target.value as "local" | "global" | "axial" })}>
             <option value="global">Vertical (peso)</option>
             <option value="local">Perpendicular à peça</option>
+            <option value="axial">Ao longo da peça (axial)</option>
           </select>
         </label>
-        <p className="mt-1 text-[11px] text-muted">Negativo = para baixo (ou para a direita da peça, na perpendicular).</p>
+        <p className="mt-1 text-[11px] text-muted">
+          {carga.direcao === "axial" ? "Positivo = do início para o fim da peça." : "Negativo = para baixo (ou para a direita da peça, na perpendicular)."}
+        </p>
         {caso}
         {apagar}
       </Secao>
@@ -215,6 +236,21 @@ function InspetorDaCarga({ portico, carga, aoMudar, apagar }: { portico: Portico
       </Secao>
     )
   }
+  if (carga.direcao === "local" && peca) {
+    return (
+      <Secao titulo={`Força ${carga.id} — ${onde}`}>
+        <DirecaoDaForca carga={carga} mudar={mudar} />
+        <Numero rotulo="Ao longo da peça (+ para o fim)" valor={(carga.fx ?? 0) / 1000} unidade="kN" testId="forca-ao-longo"
+          chave={chaveDoCampo(carga.id, "fx")} nomeNoVinculo={`Força ${carga.id}: ao longo`} aoMudar={(v) => mudar({ fx: (v ?? 0) * 1000 })} />
+        <Numero rotulo="Perpendicular (+ à esquerda)" valor={(carga.fy ?? 0) / 1000} unidade="kN" testId="forca-perpendicular"
+          chave={chaveDoCampo(carga.id, "fy")} nomeNoVinculo={`Força ${carga.id}: perpendicular`} aoMudar={(v) => mudar({ fy: (v ?? 0) * 1000 })} />
+        <Excentricidade carga={carga} mudar={mudar} />
+        {posicao}
+        {caso}
+        {apagar}
+      </Secao>
+    )
+  }
   const f = Math.hypot(carga.fx ?? 0, carga.fy ?? 0)
   const ang = (Math.atan2(carga.fy ?? 0, carga.fx ?? 0) * 180) / Math.PI
   const polar = (mod: number, graus: number) => {
@@ -227,6 +263,8 @@ function InspetorDaCarga({ portico, carga, aoMudar, apagar }: { portico: Portico
         chave={chaveDoCampo(carga.id, "intensidade")} nomeNoVinculo={`Força ${carga.id}: intensidade`} />
       <Numero rotulo="Ângulo (−90 = para baixo)" valor={Math.round(ang * 100) / 100} unidade="°" aoMudar={(v) => polar(f, v ?? ang)} />
       <div className="mb-1.5 text-[11px] text-muted">Fx = {fmt((carga.fx ?? 0) / 1000)} kN · Fy = {fmt((carga.fy ?? 0) / 1000)} kN</div>
+      {peca && <DirecaoDaForca carga={carga} mudar={mudar} />}
+      {peca && <Excentricidade carga={carga} mudar={mudar} />}
       {posicao}
       {caso}
       {apagar}
@@ -234,8 +272,9 @@ function InspetorDaCarga({ portico, carga, aoMudar, apagar }: { portico: Portico
   )
 }
 
-function InspetorDaPeca({ portico, peca, aoMudar, apagar, aoDesenharSecao }: {
+function InspetorDaPeca({ portico, peca, aoMudar, apagar, aoDesenharSecao, usadas, erro }: {
   portico: Portico; peca: Peca; aoMudar: (p: Portico) => void; apagar: React.ReactNode; aoDesenharSecao: (peca: Peca) => void
+  usadas?: NonNullable<ResultadoDoPortico["propriedades"]>[number]; erro: string
 }) {
   const avisar = useMensagens((s) => s.avisar)
   const fontes = useQuery({ queryKey: ["fontes-da-secao"], queryFn: fontesDaSecao, staleTime: Infinity })
@@ -279,7 +318,27 @@ function InspetorDaPeca({ portico, peca, aoMudar, apagar, aoDesenharSecao }: {
         })}
         <p className="mt-0.5 text-[11px] text-muted">Articulada: esta peça gira livre na ponta (momento zero ali); as outras peças do nó não. Escora de mão francesa e biela: as duas pontas.</p>
       </div>
-      <div className="mb-1 text-[12px] font-semibold">Seção</div>
+      <div className="mb-1 flex items-center gap-1 text-[12px]" role="group" aria-label="Como dar a seção">
+        <span className="mr-1 font-semibold">Seção</span>
+        {([["forma", "Pela forma"], ["propriedades", "A, I, W"]] as const).map(([k, rotulo]) => (
+          <button key={k} type="button" data-testid={`secao-por-${k}`}
+            className={cx("rounded border px-1.5 py-0.5 text-[11.5px]", (k === "forma") === !!peca.forma ? "border-accent bg-accent-soft text-accent" : "border-line")}
+            onClick={() => mudar(k === "forma"
+              ? { forma: peca.forma ?? { tipo: "retangular", medidas: [100, 200], perfil: "", eixo: "x", linha: "" }, material: peca.material ?? { tipo: "pronto", nome: "aco", linha: "" } }
+              : { forma: null })}>
+            {rotulo}
+          </button>
+        ))}
+      </div>
+      {peca.forma ? (
+        <>
+          <p className="mb-1 text-[11px] text-muted">Retangular, circular, tubo, perfil I ou do catálogo: A, I, W saem da forma; E e o peso, do material.</p>
+          <EditorDaSecao titulo="Forma" secao={peca.forma} usada={usadas?.secao} erro={erro} aoMudar={(forma) => mudar({ forma })} />
+          <EditorDoMaterial material={peca.material ?? { tipo: "pronto", nome: "aco", linha: "" }} usado={usadas?.material} erro=""
+            aoMudar={(material) => mudar({ material })} />
+          {apagar}
+        </>
+      ) : <>
       <select className={CAMPO} value="" disabled={buscando} data-testid="secao-do-catalogo"
         onChange={(e) => void escolher(e.target.value.replace(/^★ /, ""))}>
         <option value="">{s ? `${s.nome} (trocar…)` : "Escolher do catálogo…"}</option>
@@ -297,7 +356,52 @@ function InspetorDaPeca({ portico, peca, aoMudar, apagar, aoDesenharSecao }: {
       </div>
       {!s && <p className="text-[11px] text-warn">Sem seção: as reações saem certas no isostático, mas flecha e tensão não.</p>}
       {apagar}
+      </>}
     </Secao>
+  )
+}
+
+/** Peso próprio, segunda ordem e flecha admissível: valem para a estrutura toda. */
+function OpcoesDaEstrutura({ portico, aoMudar }: { portico: Portico; aoMudar: (p: Portico) => void }) {
+  return (
+    <Secao titulo="Opções da estrutura">
+      <label className="mb-1 flex items-center gap-1.5 text-[12px]">
+        <input type="checkbox" checked={!!portico.peso_proprio} data-testid="peso-proprio"
+          onChange={(e) => aoMudar({ ...portico, peso_proprio: e.target.checked })} />
+        Peso próprio das peças (no caso {casosDo(portico).includes("Permanente") ? "Permanente" : casosDo(portico)[0]})
+      </label>
+      <label className="mb-1 flex items-center gap-1.5 text-[12px]" title="Efeito P–Δ: vale para a barra reta, no detalhe da barra.">
+        <input type="checkbox" checked={!!portico.segunda_ordem} data-testid="segunda-ordem"
+          onChange={(e) => aoMudar({ ...portico, segunda_ordem: e.target.checked })} />
+        Segunda ordem (P–Δ, barra reta)
+      </label>
+      <Numero rotulo="Flecha adm. L/" valor={portico.limite_flecha ?? 350} unidade="" testId="limite-da-flecha"
+        aoMudar={(v) => v != null && v > 0 && aoMudar({ ...portico, limite_flecha: v })} />
+    </Secao>
+  )
+}
+
+type Forca = Extract<Carga, { tipo: "forca" }>
+
+/** Força em x e y (global) ou ao longo da peça e perpendicular a ela (local). */
+function DirecaoDaForca({ carga, mudar }: { carga: Forca; mudar: (p: Partial<Carga>) => void }) {
+  return (
+    <label className="mb-1.5 grid grid-cols-[1fr_140px] items-center gap-1.5 text-[12px]">
+      <span className="text-muted">Direção</span>
+      <select className={CAMPO} value={carga.direcao ?? "global"} data-testid="direcao-da-forca"
+        onChange={(e) => mudar({ direcao: e.target.value as "global" | "local" })}>
+        <option value="global">Pelo ângulo (x, y)</option>
+        <option value="local">Ao longo e perpendicular à peça</option>
+      </select>
+    </label>
+  )
+}
+
+/** Excentricidade: a parte axial da força a uma distância do eixo soma o momento −e·N ali. */
+function Excentricidade({ carga, mudar }: { carga: Forca; mudar: (p: Partial<Carga>) => void }) {
+  return (
+    <Numero rotulo="Excentricidade e" valor={carga.excentricidade_mm ?? null} unidade="mm" vazio placeholder="no eixo" testId="excentricidade"
+      aoMudar={(v) => mudar({ excentricidade_mm: v || null })} />
   )
 }
 

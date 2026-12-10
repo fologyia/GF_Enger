@@ -12,6 +12,8 @@ from pydantic import BaseModel, Field
 
 from app.schemas.barras import CombinacaoDaViga as CombinacaoDaViga
 from app.schemas.barras import MaterialDaViga as MaterialDaViga
+from app.schemas.barras import MaterialUsado as MaterialUsado
+from app.schemas.barras import PropriedadesDaSecaoDaViga as PropriedadesDaSecaoDaViga
 from app.schemas.barras import SecaoDaViga as SecaoDaViga
 from app.schemas.portico import VerificacaoNoMontador
 
@@ -98,26 +100,6 @@ class DiagramasDaViga(BaseModel):
     tau_V_MPa: list[float]
     tau_T_MPa: list[float]
     von_mises_MPa: list[float]
-
-
-class PropriedadesDaSecaoDaViga(BaseModel):
-    nome: str
-    descricao: str = ""
-    area_mm2: float
-    inercia_mm4: float
-    c_superior_mm: float
-    c_inferior_mm: float
-    W_mm3: float
-    modulo_torcao_mm3: float
-
-
-class MaterialUsado(BaseModel):
-    nome: str
-    E_GPa: float
-    G_GPa: float
-    Sy_MPa: float | None
-    densidade_kg_m3: float
-    fonte: str = ""
 
 
 class VerificacaoDaFlecha(BaseModel):
