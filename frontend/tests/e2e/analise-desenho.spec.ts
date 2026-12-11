@@ -30,6 +30,10 @@ test("importa o desenho, analisa uma marca e reabre o documento do projeto", asy
 
   await prancheta.getByRole("button", { name: "Marcar", exact: true }).click()
   await svg.click({ position: { x: 230, y: 230 } })
+  // "O que é isto?" abre na marca nova; fechada, a marca fica com a análise padrão.
+  await expect(page.getByTestId("o-que-e-isto")).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(page.getByTestId("o-que-e-isto")).toHaveCount(0)
   const resultado = page.getByTestId("resultado-da-marca")
   await expect(resultado).toHaveText("F_lig ≤ 25,2 kN")
   const nome = page.getByRole("textbox", { name: "Nome da marca" })
@@ -69,6 +73,7 @@ test("abre a marca no Montador numa montagem nova com os mesmos números", async
   await expect(svg.locator("image")).toHaveCount(1)
   await prancheta.getByRole("button", { name: "Marcar", exact: true }).click()
   await svg.click({ position: { x: 230, y: 230 } })
+  await page.getByTestId("o-que-e-isto").getByRole("button", { name: "Fechar" }).click()
   await expect(page.getByTestId("resultado-da-marca")).toHaveText("F_lig ≤ 25,2 kN")
 
   await page.getByRole("button", { name: "Salvar análise" }).click()

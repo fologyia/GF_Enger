@@ -9,10 +9,20 @@ from __future__ import annotations
 import copy
 import re
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import replace
 from typing import Any, Literal, cast
 
 from app.calculo import nucleo
-from app.calculo.formulas import buscar, comparar, conjuntos, editor, eixo, explorar, sessao
+from app.calculo.formulas import (
+    buscar,
+    comparar,
+    conjuntos,
+    editor,
+    eixo,
+    explorar,
+    pecas_do_studio,
+    sessao,
+)
 from app.schemas import buscas as b
 from app.schemas.montador import Comparacao, Exploracao, PedidoDeComparacao, RestauracaoDoHistorico
 from core import montador as mt
@@ -26,8 +36,11 @@ from core import montador_word as mw
 from core.montador_modelos import PARTE_SOLIDOS, Parte
 
 #: As partes do Montador servidas pelo Studio. Fluidos, térmico e processos usam o mesmo motor e
-#: entram aqui quando forem migradas.
-PARTES: dict[str, Parte] = {"solidos": PARTE_SOLIDOS}
+#: entram aqui quando forem migradas. Os sólidos levam também os modelos do Studio (parafuso, solda,
+#: barras), que ficam fora do núcleo copiado.
+PARTES: dict[str, Parte] = {
+    "solidos": replace(PARTE_SOLIDOS, modelos=pecas_do_studio.modelos_do_montador(PARTE_SOLIDOS.modelos)),
+}
 
 
 class ErroDoMontador(ValueError):

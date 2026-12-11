@@ -7,6 +7,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from app.calculo.formulas.pecas_do_studio import BLOCOS_DO_STUDIO, MODELOS_DO_STUDIO
 from core.montador_modelos import PARTE_SOLIDOS
 
 EXEMPLOS = Path(__file__).resolve().parents[2] / "fixtures" / "exemplos"
@@ -32,9 +33,13 @@ def test_motor_informa_a_procedencia(cliente: TestClient):
 
 def test_catalogo_tem_os_blocos_os_grupos_e_os_modelos_da_tela_original(cliente: TestClient):
     catalogo = cliente.get("/api/v1/components", params={"parte": "solidos"}).json()
-    assert len(catalogo["blocos"]) == 52  # os 52 blocos da biblioteca de Sólidos
+    # Os 52 blocos da biblioteca de Sólidos, mais os 3 do Studio (parafuso ao corte, parafuso
+    # tracionado e solda de filete), que ficam fora do núcleo copiado.
+    assert len(catalogo["blocos"]) == 52 + len(BLOCOS_DO_STUDIO)
     assert catalogo["grupos"][0] == "Seção"
-    assert {m["nome"] for m in catalogo["modelos"]} == {m.nome for m in PARTE_SOLIDOS.modelos}
+    assert {m["nome"] for m in catalogo["modelos"]} == {
+        m.nome for m in (*PARTE_SOLIDOS.modelos, *MODELOS_DO_STUDIO)
+    }
     von_mises = next(b for b in catalogo["blocos"] if b["chave"] == "von_mises")
     assert [p["tipo"] for p in von_mises["entradas"]] == ["secao", "material"]
     assert catalogo["maximo_de_casos"] == 12

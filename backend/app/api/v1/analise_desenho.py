@@ -100,6 +100,12 @@ def relatorio(pedido: s.PedidoDeAnalise) -> Response:
     )
 
 
+@router.post("/frame-forces", response_model=s.EsforcosDaEstrutura)
+def esforcos_da_estrutura(pedido: s.PedidoDeEsforcos) -> s.EsforcosDaEstrutura:
+    """Os esforços de uma estrutura de Estruturas, para puxar a força de um pino ou de uma peça."""
+    return _executar(analise.esforcos_da_estrutura, pedido)
+
+
 @router.post("/to-assembly", response_model=s.MarcaNoMontador)
 def para_o_montador(pedido: s.PedidoParaOMontador) -> s.MarcaNoMontador:
     """"Abrir no Montador": a marca vira uma montagem com os mesmos números."""

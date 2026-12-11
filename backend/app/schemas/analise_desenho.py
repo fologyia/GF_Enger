@@ -1,8 +1,17 @@
 """Estado e contratos de Análise sobre desenho no Studio."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field, FiniteFloat
+
+
+class OrigemDoValor(BaseModel):
+    """O valor do campo veio de uma estrutura do projeto (Estruturas): de onde, para atualizar."""
+
+    documento: str
+    caso: str
+    item: str
+    rotulo: str
 
 
 class Marca(BaseModel):
@@ -16,6 +25,12 @@ class Marca(BaseModel):
     conferir: bool = False
     nota: str = ""
     ligacoes: dict[str, str] = Field(default_factory=dict)
+    #: A peça e o jeito de trabalhar escolhidos em "O que é isto?" (``pecas_da_analise``).
+    variante: str = ""
+    #: Letra → vínculo com uma variável do projeto ("=F_pino"), como nos campos do Montador.
+    vinculos: dict[str, dict[str, Any]] = Field(default_factory=dict)
+    #: Letra → a estrutura de onde o valor veio.
+    origens: dict[str, OrigemDoValor] = Field(default_factory=dict)
 
 
 type Ponto = Annotated[list[FiniteFloat], Field(min_length=2, max_length=2)]
@@ -73,6 +88,8 @@ class CampoDaMarca(BaseModel):
     deslocamento: FiniteFloat
     medivel: bool
     ligada: str | None = None
+    #: O que a letra é, para puxar o valor de Estruturas: força, momento, comprimento ou outro.
+    tipo: Literal["forca", "momento", "comprimento", "outro"] = "outro"
 
 
 class LinhaDaMarca(BaseModel):
@@ -115,10 +132,32 @@ class CamadasDoDxf(BaseModel):
     maximo_de_curvas: int
 
 
+class AlvoDaVariante(BaseModel):
+    chave: str
+    texto: str
+
+
+class VarianteDaPeca(BaseModel):
+    id: str
+    nome: str
+    descricao: str
+    modelo: str
+    alvos: list[AlvoDaVariante]
+
+
+class FamiliaDePeca(BaseModel):
+    id: str
+    nome: str
+    descricao: str
+    variantes: list[VarianteDaPeca]
+
+
 class FontesDeAnalise(BaseModel):
     analises: tuple[str, ...]
     esbocos: tuple[str, ...]
     nota: str
+    #: "O que é isto?": as peças, cada uma com as formas de trabalhar.
+    familias: list[FamiliaDePeca] = Field(default_factory=list)
 
 
 class PedidoDeLimiteDoEsboco(BaseModel):
@@ -145,3 +184,26 @@ class MarcaNoMontador(BaseModel):
     valores: dict[str, float]
     alvo: str
     adotado: float | None = None
+
+
+class PedidoDeEsforcos(BaseModel):
+    """Uma estrutura de Estruturas (o pórtico salvo no documento) e o caso de carga."""
+
+    portico: dict[str, Any]
+    caso: str = ""
+
+
+class EsforcoDaEstrutura(BaseModel):
+    """Um número da estrutura resolvida que pode ir para um campo da marca (base: N, N·mm, mm)."""
+
+    item: str
+    grupo: str
+    rotulo: str
+    tipo: Literal["forca", "momento", "comprimento"]
+    valor: float
+
+
+class EsforcosDaEstrutura(BaseModel):
+    casos: list[str]
+    caso: str
+    esforcos: list[EsforcoDaEstrutura]

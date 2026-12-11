@@ -932,6 +932,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/drawing-analysis/frame-forces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Esforcos Da Estrutura
+         * @description Os esforços de uma estrutura de Estruturas, para puxar a força de um pino ou de uma peça.
+         */
+        post: operations["esforcos_da_estrutura_api_v1_drawing_analysis_frame_forces_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/drawing-analysis/to-assembly": {
         parameters: {
             query?: never;
@@ -1417,6 +1437,13 @@ export interface components {
             /** Lista */
             lista?: components["schemas"]["LinhaDeCaso"][] | null;
         };
+        /** AlvoDaVariante */
+        AlvoDaVariante: {
+            /** Chave */
+            chave: string;
+            /** Texto */
+            texto: string;
+        };
         /** Apoio */
         Apoio: {
             /** Id */
@@ -1572,6 +1599,12 @@ export interface components {
             medivel: boolean;
             /** Ligada */
             ligada?: string | null;
+            /**
+             * Tipo
+             * @default outro
+             * @enum {string}
+             */
+            tipo: "forca" | "momento" | "comprimento" | "outro";
         };
         /**
          * CampoDeTensoes
@@ -2190,6 +2223,25 @@ export interface components {
             };
         };
         /**
+         * EsforcoDaEstrutura
+         * @description Um número da estrutura resolvida que pode ir para um campo da marca (base: N, N·mm, mm).
+         */
+        EsforcoDaEstrutura: {
+            /** Item */
+            item: string;
+            /** Grupo */
+            grupo: string;
+            /** Rotulo */
+            rotulo: string;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "forca" | "momento" | "comprimento";
+            /** Valor */
+            valor: number;
+        };
+        /**
          * Esforcos
          * @description Os campos de ``_esforcos_da_secao``: kN, kN·m e MPa, tração positiva.
          */
@@ -2241,6 +2293,15 @@ export interface components {
              */
             fs: number;
         };
+        /** EsforcosDaEstrutura */
+        EsforcosDaEstrutura: {
+            /** Casos */
+            casos: string[];
+            /** Caso */
+            caso: string;
+            /** Esforcos */
+            esforcos: components["schemas"]["EsforcoDaEstrutura"][];
+        };
         /**
          * EstadoDoResultado
          * @enum {string}
@@ -2290,6 +2351,17 @@ export interface components {
             ate: number;
             /** Passo */
             passo: number;
+        };
+        /** FamiliaDePeca */
+        FamiliaDePeca: {
+            /** Id */
+            id: string;
+            /** Nome */
+            nome: string;
+            /** Descricao */
+            descricao: string;
+            /** Variantes */
+            variantes: components["schemas"]["VarianteDaPeca"][];
         };
         /** FerramentaDoModulo */
         FerramentaDoModulo: {
@@ -2354,6 +2426,8 @@ export interface components {
             esbocos: string[];
             /** Nota */
             nota: string;
+            /** Familias */
+            familias?: components["schemas"]["FamiliaDePeca"][];
         };
         /** FontesDeSecao */
         FontesDeSecao: {
@@ -2831,6 +2905,21 @@ export interface components {
             ligacoes?: {
                 [key: string]: string;
             };
+            /**
+             * Variante
+             * @default
+             */
+            variante: string;
+            /** Vinculos */
+            vinculos?: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+            /** Origens */
+            origens?: {
+                [key: string]: components["schemas"]["OrigemDoValor"];
+            };
         };
         /** MarcaAnalisada */
         MarcaAnalisada: {
@@ -3109,6 +3198,20 @@ export interface components {
             maximo_de_incognitas: number;
         };
         /**
+         * OrigemDoValor
+         * @description O valor do campo veio de uma estrutura do projeto (Estruturas): de onde, para atualizar.
+         */
+        OrigemDoValor: {
+            /** Documento */
+            documento: string;
+            /** Caso */
+            caso: string;
+            /** Item */
+            item: string;
+            /** Rotulo */
+            rotulo: string;
+        };
+        /**
          * PacoteDeProjeto
          * @description O projeto inteiro num arquivo: dados, documentos com versão e revisões, e as seções salvas que usam.
          */
@@ -3316,6 +3419,21 @@ export interface components {
             portico: components["schemas"]["Portico"];
             /** Selecao */
             selecao?: string | null;
+        };
+        /**
+         * PedidoDeEsforcos
+         * @description Uma estrutura de Estruturas (o pórtico salvo no documento) e o caso de carga.
+         */
+        PedidoDeEsforcos: {
+            /** Portico */
+            portico: {
+                [key: string]: unknown;
+            };
+            /**
+             * Caso
+             * @default
+             */
+            caso: string;
         };
         /** PedidoDeExploracao */
         PedidoDeExploracao: {
@@ -4805,6 +4923,19 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** VarianteDaPeca */
+        VarianteDaPeca: {
+            /** Id */
+            id: string;
+            /** Nome */
+            nome: string;
+            /** Descricao */
+            descricao: string;
+            /** Modelo */
+            modelo: string;
+            /** Alvos */
+            alvos: components["schemas"]["AlvoDaVariante"][];
         };
         /** VerificacaoDaFlecha */
         VerificacaoDaFlecha: {
@@ -6806,6 +6937,48 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    esforcos_da_estrutura_api_v1_drawing_analysis_frame_forces_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeEsforcos"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EsforcosDaEstrutura"];
+                };
             };
             /** @description Módulo não liberado para esta conta. */
             403: {

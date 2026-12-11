@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Download, FilePlus, FolderOpen, Ruler, Save, Trash2 } from "lucide-react"
+import { Download, FilePlus, FolderOpen, Ruler, Save, Shapes, Trash2 } from "lucide-react"
 import { useRef, useState } from "react"
 
 import { useLarguraDoPainel } from "@/components/LarguraDoPainel"
@@ -14,7 +14,10 @@ import { useMensagens } from "@/stores/mensagens"
 import { useEstacao } from "@/stores/workspace"
 import type { components } from "@/types/api"
 
+import { DesenhoDaPeca } from "./figuras"
 import { marcasNoFundoNovo } from "./lib/fundo"
+import { comValor } from "./lib/marca"
+import { acharVariante, type Familia, FichaDaPeca, OQueEIsto, PuxarDeEstruturas, type Variante, VinculosDaMarca } from "./PecaDaMarca"
 import { PranchetaDeAnalise } from "./Prancheta"
 import type { DadosDaPrancheta, EventosDaPrancheta } from "./prancheta/analise.js"
 
@@ -80,6 +83,9 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
   const [ajuste, definirAjuste] = useState(0)
   const largura = useLarguraDoPainel("analise", 320)
   const [selecionada, selecionar] = useState<string | null>(null)
+  /** "O que é isto?" aberto para a marca (nova ou trocando a peça) e a ficha da peça com as cotas. */
+  const [perguntar, definirPerguntar] = useState<string | null>(null)
+  const [ficha, definirFicha] = useState<string | null>(null)
   const [pedido, definirPedido] = useState<DadosDaPrancheta["pedido"]>(null)
   const numeroDoPedido = useRef(0)
   const arquivo = useRef<HTMLInputElement>(null)
@@ -220,12 +226,14 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
   function aoEvento<K extends keyof EventosDaPrancheta>(evento: K, dados: EventosDaPrancheta[K]) {
     if (evento === "edicao") {
       const e = dados as EventosDaPrancheta["edicao"]
+      const novas = e.marcas.filter((m) => !marcas.some((a) => a.id === m.id))
+      if (novas.length === 1 && fontes.data?.familias?.length) definirPerguntar(novas[0]!.id)
       selecionar(e.selecionada)
       definirVersaoDaVista(e.versao)
       mudar((atual) => ({
         ...atual, escala: e.escala,
         marcas: e.marcas.map((m) => ({
-          ...(atual.marcas.find((a) => a.id === m.id) ?? { nome: "", alvo: "", conferir: false, nota: "" }), ...m,
+          ...(atual.marcas.find((a) => a.id === m.id) ?? { nome: "", alvo: "", conferir: false, nota: "", variante: "" }), ...m,
         })),
       }))
     } else if (evento === "medida") {
@@ -239,6 +247,21 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
       colar.mutate((dados as EventosDaPrancheta["colar"]).imagem)
     }
   }
+
+  const familias: Familia[] = fontes.data?.familias ?? []
+  function escolherPeca(id: string, variante: Variante) {
+    alterarMarca(id, (m) => ({ ...m, variante: variante.id, analise: variante.modelo, alvo: "", valores: {}, ligacoes: {}, conferir: false }))
+    definirPerguntar(null)
+    selecionar(id)
+    definirVersaoDaVista((n) => n + POR_FORA)
+    definirFicha(id)
+  }
+  function soNota(id: string) {
+    alterarMarca(id, (m) => ({ ...m, variante: "", analise: fontes.data?.nota ?? m.analise, alvo: "", valores: {}, ligacoes: {}, conferir: false }))
+    definirPerguntar(null)
+  }
+  const peca = emEdicao ? acharVariante(familias, emEdicao.marca.variante) : null
+  const marcaPerguntada = marcas.find((m) => m.id === perguntar)
 
   if (!rascunho.data) return <Vazio titulo={rascunho.isError ? "A análise não abriu" : "Abrindo a análise…"}>{rascunho.error?.message}</Vazio>
 
@@ -305,7 +328,8 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
           </Secao>
           {consulta.isError && <p role="alert" className="p-3 text-[12px] text-err">{consulta.error.message}</p>}
           {emEdicao && fontes.data && <InspetorDaMarca
-            key={`${emEdicao.marca.id}:${emEdicao.marca.analise}`} analisada={emEdicao}
+            key={`${emEdicao.marca.id}:${emEdicao.marca.analise}`} analisada={emEdicao} peca={peca}
+            abrirFicha={() => definirFicha(emEdicao.marca.id)} escolherPeca={() => definirPerguntar(emEdicao.marca.id)}
             analises={fontes.data.analises} nota={fontes.data.nota} fundo={fundo}
             alterar={(mudar) => alterarMarca(emEdicao.marca.id, mudar)}
             apagar={() => {
@@ -321,6 +345,14 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
         </aside>
         {largura.puxador}
       </div>
+      {marcaPerguntada && <OQueEIsto familias={familias} inicial={marcaPerguntada.variante}
+        aoEscolher={(v) => escolherPeca(marcaPerguntada.id, v)} aoNota={() => soNota(marcaPerguntada.id)}
+        aoFechar={() => definirPerguntar(null)} />}
+      {!marcaPerguntada && ficha && emEdicao?.marca.id === ficha && peca && <FichaDaPeca
+        analisada={emEdicao} familia={peca.familia} variante={peca.variante}
+        alterar={(mudar) => alterarMarca(emEdicao.marca.id, mudar)}
+        levar={() => levar.mutate(emEdicao.marca)} levando={levar.isPending}
+        trocar={() => definirPerguntar(emEdicao.marca.id)} aoFechar={() => definirFicha(null)} />}
     </div>
   )
 }
@@ -352,17 +384,9 @@ function BuscaDoEsboco({ marca, fundo, ocupado, aplicar }: {
   </Secao>
 }
 
-function comValor(marca: Marca, chave: string, valor: number | null): Marca {
-  const valores = { ...marca.valores }
-  const ligacoes = { ...marca.ligacoes }
-  if (valor == null) delete valores[chave]
-  else valores[chave] = valor
-  delete ligacoes[chave]
-  return { ...marca, valores, ligacoes }
-}
-
-function InspetorDaMarca({ analisada, analises, nota, fundo, alterar, apagar, medir, levar, levando }: {
+function InspetorDaMarca({ analisada, peca, abrirFicha, escolherPeca, analises, nota, fundo, alterar, apagar, medir, levar, levando }: {
   analisada: Analisada; analises: string[]; nota: string; fundo: Pedido["fundo"]
+  peca: { familia: Familia; variante: Variante } | null; abrirFicha: () => void; escolherPeca: () => void
   alterar: (mudar: (m: Marca) => Marca) => void
   apagar: () => void; medir: (chave: string, texto: string) => void
   levar: () => void; levando: boolean
@@ -370,6 +394,23 @@ function InspetorDaMarca({ analisada, analises, nota, fundo, alterar, apagar, me
   const { marca, resultado, campos } = analisada
   return (
     <>
+      <Secao titulo="Peça">
+        {peca ? <div className="flex gap-2">
+          <button type="button" onClick={abrirFicha} title="Ver a figura e as cotas" className="shrink-0 rounded border border-line bg-surface hover:border-accent">
+            <DesenhoDaPeca id={peca.variante.id} className="h-16 w-28" />
+          </button>
+          <div className="min-w-0">
+            <p className="text-[12.5px] font-semibold" data-testid="peca-da-marca">{peca.familia.nome} · {peca.variante.nome}</p>
+            <div className="mt-1 flex flex-wrap gap-1">
+              <Botao variante="primario" onClick={abrirFicha} data-testid="abrir-ficha">Figura e cotas</Botao>
+              <Botao onClick={escolherPeca}>Trocar</Botao>
+            </div>
+          </div>
+        </div> : <>
+          <p className="mb-1 text-[11.5px] text-muted">Diga que peça está aqui e veja a figura dela com as cotas.</p>
+          <Botao variante="primario" onClick={escolherPeca} data-testid="o-que-e-isto-botao"><Shapes size={13} /> O que é isto?</Botao>
+        </>}
+      </Secao>
       <Secao titulo="Editar marca">
         <label className="block text-[11px] text-muted">Nome da marca
           <input className={CAMPO} defaultValue={marca.nome} onBlur={(e) => {
@@ -377,10 +418,10 @@ function InspetorDaMarca({ analisada, analises, nota, fundo, alterar, apagar, me
             if (nome !== marca.nome) alterar((m) => ({ ...m, nome }))
           }} />
         </label>
-        <label className="mt-2 block text-[11px] text-muted">Análise
+        <label className="mt-2 block text-[11px] text-muted">Análise (modelo do Montador)
           <select className={CAMPO} value={marca.analise ?? ""} onChange={(e) => {
             const analise = e.target.value
-            alterar((m) => ({ ...m, analise, alvo: "", valores: {}, ligacoes: {}, conferir: false }))
+            alterar((m) => ({ ...m, analise, variante: "", alvo: "", valores: {}, ligacoes: {}, conferir: false }))
           }}>
             {analises.map((a) => <option key={a}>{a}</option>)}
           </select>
@@ -405,11 +446,11 @@ function InspetorDaMarca({ analisada, analises, nota, fundo, alterar, apagar, me
           <Botao variante="fantasma" onClick={apagar}><Trash2 size={13} /> Apagar marca</Botao>
         </div>
       </Secao>
-      {!!campos.length && <Secao titulo="Valores da marca">
+      {!!campos.length && <Secao titulo="Valores da marca"><VinculosDaMarca marca={marca} campos={campos} alterar={alterar}>
         {campos.map((c) => (
           <div key={c.chave} title={c.nome}>
             <div className="flex items-center gap-1">
-            <div className="min-w-0 flex-1"><CampoDeValor rotulo={c.texto} valor={c.valor ?? null} unidade={c.unidade} desabilitado={!!c.ligada}
+            <div className="min-w-0 flex-1"><CampoDeValor rotulo={c.texto} valor={c.valor ?? null} unidade={c.unidade} desabilitado={!!c.ligada} chave={c.chave}
               aoConfirmar={(v) => alterar((m) => comValor(m, c.chave, v === null ? null : v * c.fator + c.deslocamento))} /></div>
             {fundo && c.medivel && !c.ligada && <Botao variante="fantasma" title={`Medir ${c.texto} na prancheta`} aria-label={`Medir ${c.texto}`} onClick={() => medir(c.chave, c.texto)}>
               <Ruler size={13} />
@@ -425,9 +466,11 @@ function InspetorDaMarca({ analisada, analises, nota, fundo, alterar, apagar, me
               <option value="">Medida digitada ou medida na prancheta</option>
               {fundo.medidas.map((m) => typeof m.nome === "string" && <option key={m.nome}>{m.nome}</option>)}
             </select>}
+            {marca.origens?.[c.chave] && <p className="mb-1 truncate text-[10.5px] text-accent" title={marca.origens[c.chave]!.rotulo}>de {marca.origens[c.chave]!.rotulo}</p>}
           </div>
         ))}
-      </Secao>}
+      </VinculosDaMarca></Secao>}
+      {marca.analise !== nota && !!campos.length && <PuxarDeEstruturas marca={marca} campos={campos} alterar={alterar} />}
       <Secao titulo="Resultado">
         <p className="text-[13px] font-semibold" data-testid="resultado-da-marca">{resultado.resumo}</p>
         <p className="mt-1 text-[12px] text-muted">{resultado.texto}</p>
