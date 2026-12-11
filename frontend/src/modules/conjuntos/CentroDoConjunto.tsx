@@ -11,6 +11,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { FilePlus, FileText, PanelRightClose, PanelRightOpen, Plus, Save, Trash2, Undo2, Upload } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 
+import { useLarguraDoPainel } from "@/components/LarguraDoPainel"
 import { Botao, BotaoIcone, cx, Secao, Vazio } from "@/components/ui"
 import {
   baixarMemorialDoConjunto, conferirConjunto, criarDocumento, estruturaDaViga, exemplosDeConjunto, gravarDocumento, obterDocumento,
@@ -110,6 +111,8 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
   // Janela estreita: paleta só com as letras e o painel da direita por cima do desenho, recolhível.
   const [estreito, definirEstreito] = useState(false)
   const [painelAberto, definirPainelAberto] = useState(false)
+  const larguraDasForcas = useLarguraDoPainel("conjunto-forcas", 420)
+  const larguraDoMontar = useLarguraDoPainel("conjunto-montar", 320)
   // Ref de callback: a raiz só existe depois que o documento abre.
   const raiz = useCallback((el: HTMLDivElement | null) => {
     if (!el) return
@@ -334,9 +337,9 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
       {modo === "Avançado" ? (
         <ModoAvancado conjunto={rascunho.data.conjunto} aoMudar={mudarConjunto} />
       ) : (
-        <div className={cx("relative grid min-h-0 flex-1",
-          estreito ? (emForcas ? "grid-cols-[minmax(0,1fr)]" : "grid-cols-[44px_minmax(0,1fr)]")
-            : emForcas ? "grid-cols-[minmax(0,1fr)_340px]" : "grid-cols-[150px_minmax(0,1fr)_300px]")}>
+        <div className="relative grid min-h-0 flex-1" style={{ gridTemplateColumns:
+          estreito ? (emForcas ? "minmax(0,1fr)" : "44px minmax(0,1fr)")
+            : emForcas ? `minmax(0,1fr) ${larguraDasForcas.largura}px` : `150px minmax(0,1fr) ${larguraDoMontar.largura}px` }}>
           {!emForcas && <Paleta ferramenta={ferramenta} definir={definirFerramenta} compacta={estreito} />}
           <div className="relative flex min-h-0 min-w-0 flex-col p-2">
             {/* Por cima do desenho: a faixa muda de altura e não pode mover a prancheta sob o cursor. */}
@@ -420,6 +423,7 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
               </ProvedorDeVinculos>
             )}
           </aside>
+          {!estreito && (emForcas ? larguraDasForcas : larguraDoMontar).puxador}
         </div>
       )}
     </div>

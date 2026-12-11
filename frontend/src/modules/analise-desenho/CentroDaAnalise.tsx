@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Download, FilePlus, FolderOpen, Ruler, Save, Trash2 } from "lucide-react"
 import { useRef, useState } from "react"
 
+import { useLarguraDoPainel } from "@/components/LarguraDoPainel"
 import { Botao, Linha, Secao, Vazio } from "@/components/ui"
 import { CampoDeValor } from "@/modules/formula-studio/CampoDeValor"
 import {
@@ -77,6 +78,7 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
   })
   const [versaoDaVista, definirVersaoDaVista] = useState(0)
   const [ajuste, definirAjuste] = useState(0)
+  const largura = useLarguraDoPainel("analise", 320)
   const [selecionada, selecionar] = useState<string | null>(null)
   const [pedido, definirPedido] = useState<DadosDaPrancheta["pedido"]>(null)
   const numeroDoPedido = useRef(0)
@@ -277,7 +279,7 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
         <Botao disabled={!marcas.length || word.isPending} onClick={() => word.mutate()}><Download size={14} /> Word</Botao>
         <Botao className="ml-auto" disabled={!rascunho.data.alterado || salvar.isPending} onClick={() => salvar.mutate()}><Save size={14} /> Salvar análise</Botao>
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(225px,320px)]">
+      <div className="relative grid min-h-0 flex-1" style={{ gridTemplateColumns: `minmax(0,1fr) ${largura.largura}px` }}>
         <div className="flex min-h-0 min-w-0 flex-col p-2">
           <PranchetaDeAnalise aoEvento={aoEvento} dados={{
             fundo: fundo ?? null, escala, versao: versaoDaVista, ajustar: ajuste, selecionada, pedido,
@@ -317,6 +319,7 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
             key={JSON.stringify([emEdicao.marca, letrasDoFundo(fundo)])}
             marca={emEdicao.marca} fundo={fundo} ocupado={daBiblioteca.isPending} aplicar={redesenhar} />}
         </aside>
+        {largura.puxador}
       </div>
     </div>
   )

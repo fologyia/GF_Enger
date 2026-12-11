@@ -195,7 +195,16 @@ export function Estacao() {
     void criarMontagem(estacao, cliente).catch((e: Error) => avisar("erro", e.message))
   }
 
+  /** Clicar de novo no que já está aberto recolhe ou reabre o painel da esquerda: mais espaço para o desenho. */
+  function alternarExplorador() {
+    if (maximizado) {
+      alternarMaximizado()
+      alternarPainel("explorador", true)
+    } else alternarPainel("explorador")
+  }
+
   function selecionarModulo(manifesto: ModuloDoCatalogo) {
+    if (manifesto.id === idDoModulo) return alternarExplorador()
     const disponivel = manifesto.ferramentas.map((f) => vistaDaFerramenta(manifesto, f))
     const vista = disponivel.includes(modulo) ? modulo : disponivel.find(Boolean)
     irPara(vista ?? `modulo:${manifesto.id}`)
@@ -275,7 +284,8 @@ export function Estacao() {
           const ativo = id === "engenharia" ? emEngenharia : id === modulo || ferramentaAtual?.area === area
           return <button key={id} type="button" aria-current={ativo ? "page" : undefined}
             className={cx("rounded px-3 py-1 text-[12px]", ativo ? "bg-accent-soft text-accent" : "text-muted hover:bg-surface")}
-            onClick={() => id === "engenharia" ? irParaEngenharia() : irPara(id)}>
+            title={ativo ? "Clique de novo para esconder ou mostrar o painel da esquerda" : undefined}
+            onClick={() => ativo ? alternarExplorador() : id === "engenharia" ? irParaEngenharia() : irPara(id)}>
             {titulo}
           </button>
         })}

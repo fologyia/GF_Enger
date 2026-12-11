@@ -237,3 +237,35 @@ test("modo Forças: peças pintadas pela utilização U = S/R, com resumo e lege
   await expect(page.getByTestId("resumo-da-utilizacao")).toHaveCount(0)
   await page.getByTestId("mostrar-utilizacao").click()
 })
+
+test("clicar no módulo aberto esconde o painel da esquerda; o painel de dados alarga arrastando", async ({ page }) => {
+  await novoProjeto(page, "Espaço")
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByTestId("modulo-estruturas").click()
+  await page.getByTestId("novo-conjunto").click()
+  const explorador = page.locator('[data-panel-id="explorador"]')
+  const larguraDo = async (l: ReturnType<Page["locator"]>) => (await l.boundingBox())?.width ?? 0
+  expect(await larguraDo(explorador)).toBeGreaterThan(50)
+  const prancheta = page.getByTestId("prancheta-do-conjunto")
+  const antes = await larguraDo(prancheta)
+
+  // O mesmo ícone esconde e mostra.
+  await page.getByTestId("modulo-estruturas").click()
+  await expect.poll(() => larguraDo(explorador)).toBeLessThan(2)
+  await expect.poll(() => larguraDo(prancheta)).toBeGreaterThan(antes + 50)
+  await page.getByTestId("modulo-estruturas").click()
+  await expect.poll(() => larguraDo(explorador)).toBeGreaterThan(50)
+
+  // A borda do painel de dados arrasta; o duplo clique volta ao padrão.
+  const painel = page.getByTestId("painel-do-conjunto")
+  const l0 = await larguraDo(painel)
+  const puxador = page.getByTestId("puxador-conjunto-montar")
+  const c = (await puxador.boundingBox())!
+  await page.mouse.move(c.x + c.width / 2, c.y + 200)
+  await page.mouse.down()
+  await page.mouse.move(c.x + c.width / 2 - 150, c.y + 200, { steps: 5 })
+  await page.mouse.up()
+  await expect.poll(() => larguraDo(painel)).toBeGreaterThan(l0 + 120)
+  await puxador.dblclick()
+  await expect.poll(() => larguraDo(painel)).toBeLessThan(l0 + 5)
+})
