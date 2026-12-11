@@ -168,3 +168,29 @@ test("modo Forças: cartão de leitura com legenda, extremos e valor sob o curso
   await page.getByTestId("recolher-leitura").click()
   await expect(page.getByTestId("extremos-do-diagrama")).toHaveCount(0)
 })
+
+test("cotas ficam translúcidas e podem ser arrastadas e restauradas", async ({ page }) => {
+  await novoProjeto(page, "Cotas")
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByTestId("modulo-estruturas").click()
+  await page.getByTestId("novo-conjunto").click()
+  const prancheta = page.getByTestId("prancheta-do-conjunto")
+  const i = (await prancheta.boundingBox())!
+  const k = Math.min(i.width / 3000, i.height / 1500)
+  const tela = (x: number, y: number) => ({ x: i.x + i.width / 2 + (x - 1000) * k, y: i.y + i.height / 2 - (y - 400) * k })
+  await page.getByTestId("ferramenta-peca").click()
+  for (const [x, y] of [[0, 0], [2000, 0]] as const) await page.mouse.click(tela(x, y).x, tela(x, y).y)
+  await page.keyboard.press("Escape")
+  await page.getByTestId("ferramenta-selecionar").click()
+  await page.getByTestId("cotas-das-pecas").click()
+  const cota = page.getByTestId("cota-P1-1")
+  expect(await cota.evaluate((el) => parseFloat(getComputedStyle(el).opacity))).toBeLessThan(0.9)
+  const linha = async () => (await cota.locator("line").nth(2).boundingBox())!
+  const antes = await linha()
+  const alca = (await page.getByTestId("pegar-cota-P1-1").boundingBox())!
+  const x0 = alca.x + alca.width / 2, y0 = alca.y + alca.height / 2
+  await page.mouse.move(x0, y0); await page.mouse.down(); await page.mouse.move(x0, y0 + 60, { steps: 5 }); await page.mouse.up()
+  expect(Math.abs((await linha()).y - antes.y)).toBeGreaterThan(40)
+  await page.getByTestId("pegar-cota-P1-1").dblclick({ force: true })
+  await expect.poll(async () => Math.abs((await linha()).y - antes.y)).toBeLessThan(2)
+})

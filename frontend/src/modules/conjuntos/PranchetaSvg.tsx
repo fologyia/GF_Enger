@@ -29,12 +29,20 @@ function anguloLegivel(graus: number): number {
   return a
 }
 
-function UmaCota({ cota, tela }: { cota: Cota; tela: Tela }) {
+/** O quanto o usuário arrastou a cota: n afasta a linha (px, ao longo do normal) e t desliza o texto ao longo dela. */
+export interface AjusteDaCota { n: number; t: number }
+/** A geometria na tela no começo do arraste, para quem recebe o evento projetar o movimento do mouse. */
+export interface EixosDaCota { nx: number; ny: number; ux: number; uy: number }
+
+function UmaCota({ cota, tela, ajuste, aoPegar, aoRestaurar }: {
+  cota: Cota; tela: Tela; ajuste: AjusteDaCota
+  aoPegar?: (id: string, eixos: EixosDaCota, e: React.PointerEvent) => void; aoRestaurar?: (id: string) => void
+}) {
   const tx = useEscalaDoTexto()
   const A = tela(cota.a.x, cota.a.y), B = tela(cota.b.x, cota.b.y)
   const OA = tela(cota.origemA.x, cota.origemA.y), OB = tela(cota.origemB.x, cota.origemB.y)
   const nx = cota.normal.x, ny = -cota.normal.y  // o normal é do mundo (y para cima); na tela o y desce
-  const afastamento = (cota.tipo === "peca" ? 26 : 46) + 24 * cota.nivel
+  const afastamento = (cota.tipo === "peca" ? 26 : 46) + 24 * cota.nivel + ajuste.n
   const a = { x: A.x + nx * afastamento, y: A.y + ny * afastamento }
   const b = { x: B.x + nx * afastamento, y: B.y + ny * afastamento }
   const comp = Math.hypot(b.x - a.x, b.y - a.y)
@@ -47,11 +55,11 @@ function UmaCota({ cota, tela }: { cota: Cota; tela: Tela }) {
   const chamada = (o: { x: number; y: number }, p: { x: number; y: number }) => (
     <line x1={o.x + nx * 6} y1={o.y + ny * 6} x2={p.x + nx * 5} y2={p.y + ny * 5} stroke="var(--color-muted)" strokeWidth={0.8} opacity={0.7} />
   )
-  const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+  const m = { x: (a.x + b.x) / 2 + ux * ajuste.t, y: (a.y + b.y) / 2 + uy * ajuste.t }
   const ang = anguloLegivel((Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI)
   const cabe = comp > cota.texto.length * 6.4 * tx * 0.6
   return (
-    <g data-testid={`cota-${cota.id}`}>
+    <g data-testid={`cota-${cota.id}`} className="opacity-60 transition-opacity hover:opacity-100">
       {chamada(OA, a)}{chamada(OB, b)}
       <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--color-muted)" strokeWidth={1} />
       {tique(a)}{tique(b)}
@@ -60,12 +68,27 @@ function UmaCota({ cota, tela }: { cota: Cota; tela: Tela }) {
           {cota.texto}
         </text>
       )}
+      {aoPegar && (
+        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="transparent" strokeWidth={16} pointerEvents="stroke" className="cursor-move"
+          data-testid={`pegar-cota-${cota.id}`}
+          onPointerDown={(e) => { e.stopPropagation(); aoPegar(cota.id, { nx, ny, ux, uy }, e) }}
+          onDoubleClick={() => aoRestaurar?.(cota.id)}><title>Arraste para afastar ou deslizar a cota; duplo clique volta ao lugar</title></line>
+      )}
     </g>
   )
 }
 
-export function Cotas({ cotas, tela }: { cotas: Cota[]; tela: Tela }) {
-  return <g pointerEvents="none" data-testid="cotas">{cotas.map((c) => <UmaCota key={c.id} cota={c} tela={tela} />)}</g>
+const SEM_AJUSTE: AjusteDaCota = { n: 0, t: 0 }
+
+export function Cotas({ cotas, tela, ajustes, aoPegar, aoRestaurar }: {
+  cotas: Cota[]; tela: Tela; ajustes: Record<string, AjusteDaCota>
+  aoPegar?: (id: string, eixos: EixosDaCota, e: React.PointerEvent) => void; aoRestaurar?: (id: string) => void
+}) {
+  return (
+    <g pointerEvents="none" data-testid="cotas">
+      {cotas.map((c) => <UmaCota key={c.id} cota={c} tela={tela} ajuste={ajustes[c.id] ?? SEM_AJUSTE} aoPegar={aoPegar} aoRestaurar={aoRestaurar} />)}
+    </g>
+  )
 }
 
 /** O que o cursor pegou: o marcador do tipo, as guias de alinhamento e a etiqueta do tipo. */

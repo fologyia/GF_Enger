@@ -27,7 +27,7 @@ import {
   BarraDaPrancheta, CartaoDeLeitura, EntradaNumerica, EXIBICAO_PADRAO, type AcoesDaSelecao, type DadosDaLeitura, type Exibicao, type PontoExtremo,
   PainelDaSelecao, type ValoresDigitados,
 } from "./PranchetaPaineis"
-import { Cotas, EscalaDoTexto, JanelaDeSelecao, MarcaDoEncaixe, Medidas, useEscalaDoTexto, type Medida } from "./PranchetaSvg"
+import { Cotas, EscalaDoTexto, JanelaDeSelecao, MarcaDoEncaixe, Medidas, useEscalaDoTexto, type AjusteDaCota, type EixosDaCota, type Medida } from "./PranchetaSvg"
 
 export type Ferramenta =
   | "selecionar" | "peca" | "apoio:engaste" | "apoio:pino" | "apoio:rolete" | "apoio:mola" | "apoio:deslizante"
@@ -88,6 +88,7 @@ type Arraste =
   | { tipo: "no"; id: string }
   | { tipo: "pan"; x: number; y: number; cx: number; cy: number }
   | { tipo: "grupo"; ids: string[]; ref: { x: number; y: number }; m0: { x: number; y: number }; base: Portico; moveu: boolean; id: string }
+  | { tipo: "cota"; id: string; x0: number; y0: number; base: AjusteDaCota; eixos: EixosDaCota }
   | { tipo: "janela"; a: { x: number; y: number }; b: { x: number; y: number }; soma: boolean }
 
 export function Prancheta(props: Props) {
@@ -111,6 +112,7 @@ export function Prancheta(props: Props) {
   })
   const [multi, definirMulti] = useState<string[]>(() => (props.selecao ? [props.selecao] : []))
   const [janela, definirJanela] = useState<{ a: { x: number; y: number }; b: { x: number; y: number } } | null>(null)
+  const [ajustesDasCotas, definirAjustesDasCotas] = useState<Record<string, AjusteDaCota>>({})
   const [medidas, definirMedidas] = useState<Medida[]>([])
   const [medindoDe, definirMedindoDe] = useState<{ x: number; y: number } | null>(null)
   const [entrada, definirEntrada] = useState<{ modo: "peca" | "ponto"; inicial: string } | null>(null)
@@ -464,6 +466,9 @@ export function Prancheta(props: Props) {
     if (!a) return
     if (a.tipo === "pan") {
       definirVista({ k: v.k, cx: a.cx - (sx - a.x) / v.k, cy: a.cy + (sy - a.y) / v.k })
+    } else if (a.tipo === "cota") {
+      const dx = sx - a.x0, dy = sy - a.y0, e = a.eixos
+      definirAjustesDasCotas((m) => ({ ...m, [a.id]: { n: a.base.n + dx * e.nx + dy * e.ny, t: a.base.t + dx * e.ux + dy * e.uy } }))
     } else if (a.tipo === "janela") {
       a.b = { x: sx, y: sy }
       definirJanela({ a: a.a, b: a.b })
@@ -487,6 +492,7 @@ export function Prancheta(props: Props) {
     const a = arraste.current
     arraste.current = null
     if (!a) return
+    if (a.tipo === "cota") return
     if (a.tipo === "janela") {
       definirJanela(null)
       const largo = Math.abs(a.b.x - a.a.x) > 4 || Math.abs(a.b.y - a.a.y) > 4
@@ -499,6 +505,20 @@ export function Prancheta(props: Props) {
     if (a.tipo === "grupo" && !a.moveu) definirSelecao([a.id])  // clicou num item da seleção: fica só ele
     if (arrastando) aoMudar(arrastando)
     definirArrastando(null)
+  }
+
+  const ultimoCliqueNaCota = useRef<{ id: string; t: number } | null>(null)
+  function pegarCota(id: string, eixos: EixosDaCota, e: PE) {
+    // Duplo clique (o ponteiro capturado não deixa o dblclick chegar à linha): a cota volta ao lugar.
+    const agora = Date.now(), ult = ultimoCliqueNaCota.current
+    ultimoCliqueNaCota.current = { id, t: agora }
+    if (ult && ult.id === id && agora - ult.t < 400) {
+      definirAjustesDasCotas((m) => { const { [id]: _, ...resto } = m; return resto })
+      return
+    }
+    const { sx, sy } = local(e)
+    arraste.current = { tipo: "cota", id, x0: sx, y0: sy, base: ajustesDasCotas[id] ?? { n: 0, t: 0 }, eixos }
+    ;(e.currentTarget as SVGElement).ownerSVGElement!.setPointerCapture(e.pointerId)
   }
 
   /** Segura um item da seleção (nó ou peça) para mover todos de uma vez. */
@@ -837,7 +857,10 @@ export function Prancheta(props: Props) {
             pointerEvents="none" data-testid={`destaque-${destaque}`} />
         })()}
         {/* cotas e medidas */}
-        {cotas.length > 0 && <Cotas cotas={cotas} tela={tela} />}
+        {cotas.length > 0 && (
+          <Cotas cotas={cotas} tela={tela} ajustes={ajustesDasCotas} aoPegar={ferramenta === "selecionar" ? pegarCota : undefined}
+            aoRestaurar={(id) => definirAjustesDasCotas((m) => { const { [id]: _, ...resto } = m; return resto })} />
+        )}
         {(medidas.length > 0 || medindoDe) && (
           <Medidas medidas={medidas} tela={tela}
             curso={medindoDe && cursor && ferramenta === "medir" ? { a: medindoDe, b: { x: cursor.x, y: cursor.y } } : null} />
