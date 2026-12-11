@@ -10,7 +10,11 @@ import { useEstacao } from "@/stores/workspace"
 
 const NOME_DO_TIPO = { formula: "Montagem", drawing: "Desenho", section: "Seção", assembly: "Estrutura", beam: "Estrutura (viga)", variables: "Variáveis" } as const
 
-export function Explorador({ aoNovaMontagem, children }: { aoNovaMontagem: () => void; children?: ReactNode }) {
+export function Explorador({ aoNovaMontagem, navegacao, children }: {
+  aoNovaMontagem: () => void
+  navegacao?: ReactNode
+  children?: ReactNode
+}) {
   const { projetoId, abaAtiva, abrirAba, irPara } = useEstacao()
   const { data: projeto } = useProjeto(projetoId)
   const { abrir, menu } = useMenuDeContexto()
@@ -73,6 +77,7 @@ export function Explorador({ aoNovaMontagem, children }: { aoNovaMontagem: () =>
           </>
         )}
       </div>
+      {navegacao}
       {children && (
         <div className="flex min-h-0 flex-1 flex-col border-t border-line">
           <TituloDePainel titulo="Biblioteca de blocos" />

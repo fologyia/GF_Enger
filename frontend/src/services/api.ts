@@ -12,6 +12,8 @@ export const api = createClient<paths>({ baseUrl: "" })
 export type Projeto = components["schemas"]["Projeto"]
 export type Documento = components["schemas"]["Documento"]
 export type ResumoDeDocumento = components["schemas"]["ResumoDeDocumento"]
+export type ManifestoDeModulo = components["schemas"]["ManifestoDeModulo"]
+export type FerramentaDoModulo = components["schemas"]["FerramentaDoModulo"]
 
 export class ErroDaApi extends Error {
   constructor(
@@ -46,6 +48,9 @@ async function dados<T>(
 
 export const obterMotor = () =>
   dados(api.GET("/api/v1/system/engine"), "Não foi possível ler o motor.") as unknown as Promise<Motor>
+
+export const listarModulos = () =>
+  dados(api.GET("/api/v1/platform/modules"), "Não foi possível listar os módulos.")
 
 // ---------------------------------------------------------------- projetos
 

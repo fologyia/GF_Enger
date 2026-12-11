@@ -6,6 +6,7 @@ import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
 
 export type Modulo = "overview" | "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "library" | "documentation" | "settings"
+  | `modulo:${string}` | `ferramenta:${string}`
 /** Os módulos que abrem documentos em abas. */
 export const MODULOS_DE_DOCUMENTO = ["formula", "drawing", "section", "assembly", "beam", "variables"] as const
 const deDocumento = (m: Modulo): m is Aba["tipo"] => (MODULOS_DE_DOCUMENTO as readonly string[]).includes(m)
@@ -62,7 +63,7 @@ interface EstadoDaEstacao {
 }
 
 /** A viga (``beam``) abre em Estruturas, junto com o conjunto (``assembly``): uma ferramenta só. */
-const moduloDaAba = (tipo: Aba["tipo"]): Modulo => (tipo === "beam" ? "assembly" : tipo)
+export const moduloDaAba = (tipo: Aba["tipo"]): Modulo => (tipo === "beam" ? "assembly" : tipo)
 /** As abas que o módulo mostra. */
 export const abasDoModulo = (modulo: Modulo): readonly string[] => (modulo === "assembly" ? ["assembly", "beam"] : [modulo])
 

@@ -68,7 +68,7 @@ test("a viga de Vigas e eixos abre em Estruturas e é gravada como estrutura", a
 test("desenhando: reações no desenho, forma da seção, deslizante e torque marcado num pórtico", async ({ page }) => {
   await novoProjeto(page, "Estruturas")
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByRole("button", { name: "Estruturas", exact: true }).click()
+  await page.getByTestId("modulo-estruturas").click()
   await page.getByTestId("novo-conjunto").click()
 
   const caixa = (await page.getByTestId("prancheta-do-conjunto").boundingBox())!
@@ -186,7 +186,7 @@ test("diagramas nas barras: valor nos extremos, leitura sob o mouse, escala e en
 test("modelos do original e a barra em texto: copiar, trocar o desenho e desenhar o texto de volta", async ({ page }) => {
   await novoProjeto(page, "Texto")
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByRole("button", { name: "Estruturas", exact: true }).click()
+  await page.getByTestId("modulo-estruturas").click()
   await page.getByTestId("novo-conjunto").click()
 
   // Um modelo de barra do programa original vira estrutura.

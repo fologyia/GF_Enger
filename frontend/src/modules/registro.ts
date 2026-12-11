@@ -1,0 +1,30 @@
+import type { ComponentType } from "react"
+
+import type { Modulo } from "@/stores/workspace"
+
+export interface TelaDaFerramenta {
+  vista?: Modulo
+  centro: ComponentType
+  inspetor?: ComponentType
+  inferior?: ComponentType
+  explorador?: ComponentType
+  comandos?: ComponentType
+}
+
+type TelasDoModulo = Record<string, TelaDaFerramenta>
+
+const pacotes = import.meta.glob<TelasDoModulo>("./*/modulo.tsx", { eager: true, import: "telas" })
+
+const telas = Object.entries(pacotes).flatMap(([caminho, ferramentas]) => {
+  const [, modulo] = caminho.split("/")
+  return Object.entries(ferramentas).map(([ferramenta, tela]) => ({
+    ...tela, modulo, ferramenta, vista: tela.vista ?? `ferramenta:${modulo}/${ferramenta}` as const,
+  }))
+})
+
+export const telaDaVista = (vista: Modulo) => telas.find((tela) => tela.vista === vista)
+export const telaDaFerramenta = (modulo: string, ferramenta: string) =>
+  telas.find((tela) => tela.modulo === modulo && tela.ferramenta === ferramenta)
+
+export const comandosDosModulos = telas.flatMap((tela) =>
+  tela.comandos ? [{ id: tela.vista, Comandos: tela.comandos }] : [])

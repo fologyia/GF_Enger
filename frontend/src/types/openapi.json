@@ -740,6 +740,640 @@
         }
       }
     },
+    "/api/v1/sections/sources": {
+      "get": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Fontes",
+        "description": "Modelos prontos, perfis do catálogo, seções salvas e os lados para encostar um perfil.",
+        "operationId": "fontes_api_v1_sections_sources_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FontesDeSecao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/profile": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Perfil",
+        "description": "Põe um perfil do catálogo no desenho, encostado no lado escolhido (``_por_perfil``).",
+        "operationId": "perfil_api_v1_sections_profile_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDePerfil"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EsbocoComAviso"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/saved/open": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Abrir Salva",
+        "description": "Abre uma seção salva no catálogo (``_abrir_salva``).",
+        "operationId": "abrir_salva_api_v1_sections_saved_open_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDePerfil"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EsbocoComAviso"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/catalog": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Salvar",
+        "description": "Grava a seção no catálogo de perfis (``_salvar``): passa a aparecer nas listas de perfis.",
+        "operationId": "salvar_api_v1_sections_catalog_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeSalvar"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Salvar Api V1 Sections Catalog Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/dxf/layers": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Camadas",
+        "description": "As camadas com geometria do DXF (``_ao_escolher_dxf``).",
+        "operationId": "camadas_api_v1_sections_dxf_layers_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_camadas_api_v1_sections_dxf_layers_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "title": "Response Camadas Api V1 Sections Dxf Layers Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/dxf/open": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Abrir Dxf",
+        "description": "Abre o DXF no esboço com as camadas escolhidas (``_abrir_dxf``).",
+        "operationId": "abrir_dxf_api_v1_sections_dxf_open_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_abrir_dxf_api_v1_sections_dxf_open_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EsbocoComAviso"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/model": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Modelo",
+        "description": "O esboço de um modelo pronto (``_aplicar_modelo``) com as medidas dadas, em mm.",
+        "operationId": "modelo_api_v1_sections_model_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeModelo"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EsbocoDoModelo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/evaluate": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Avaliar",
+        "description": "Partes, problemas e propriedades do esboço, com o motor que gerou cada valor.",
+        "operationId": "avaliar_api_v1_sections_evaluate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeSecao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecaoAvaliada"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/stresses": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Tensoes",
+        "description": "Tensões na seção para os esforços dados (``_tensoes``): mapas, verificações, junções e pontos.",
+        "operationId": "tensoes_api_v1_sections_stresses_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeTensoes"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TensoesDaSecao"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/test": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Testar",
+        "description": "Testar o desenho: situação, até onde vai cada letra, regras e configurações.",
+        "operationId": "testar_api_v1_sections_test_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeTeste"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Testar Api V1 Sections Test Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/sweep": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Varrer",
+        "description": "As medidas da seção ao longo da faixa de uma letra (``_varredura``).",
+        "operationId": "varrer_api_v1_sections_sweep_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeVarredura"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Varrer Api V1 Sections Sweep Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/range": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Faixa",
+        "description": "Muda a faixa de teste de uma letra (``_mudar_faixa``); vai junto com a seção salva.",
+        "operationId": "faixa_api_v1_sections_range_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeFaixa"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EsbocoDoModelo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/rules": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Regras",
+        "description": "Aplica as regras de projeto (``_aplicar_regras``): uma inequação por linha.",
+        "operationId": "regras_api_v1_sections_rules_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeRegras"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EsbocoDoModelo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/report/docx": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Memorial Word",
+        "description": "O Word da seção (``Gerar o Word`` da tela).",
+        "operationId": "memorial_word_api_v1_sections_report_docx_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeSecao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sections/report/png": {
+      "post": {
+        "tags": [
+          "desenhar seção"
+        ],
+        "summary": "Memorial Png",
+        "description": "A imagem da seção em escala (``Baixar o desenho`` da tela).",
+        "operationId": "memorial_png_api_v1_sections_report_png_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeSecao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/modules": {
+      "get": {
+        "tags": [
+          "plataforma"
+        ],
+        "summary": "Listar Modulos",
+        "description": "Catálogo de módulos e ferramentas do Studio, na ordem de navegação.",
+        "operationId": "listar_modulos_api_v1_platform_modules_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ManifestoDeModulo"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Modulos Api V1 Platform Modules Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/components": {
       "get": {
         "tags": [
@@ -1703,614 +2337,6 @@
                 }
               }
             }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/sections/sources": {
-      "get": {
-        "tags": [
-          "desenhar seção"
-        ],
-        "summary": "Fontes",
-        "description": "Modelos prontos, perfis do catálogo, seções salvas e os lados para encostar um perfil.",
-        "operationId": "fontes_api_v1_sections_sources_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FontesDeSecao"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/sections/profile": {
-      "post": {
-        "tags": [
-          "desenhar seção"
-        ],
-        "summary": "Perfil",
-        "description": "Põe um perfil do catálogo no desenho, encostado no lado escolhido (``_por_perfil``).",
-        "operationId": "perfil_api_v1_sections_profile_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PedidoDePerfil"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EsbocoComAviso"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/sections/saved/open": {
-      "post": {
-        "tags": [
-          "desenhar seção"
-        ],
-        "summary": "Abrir Salva",
-        "description": "Abre uma seção salva no catálogo (``_abrir_salva``).",
-        "operationId": "abrir_salva_api_v1_sections_saved_open_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PedidoDePerfil"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EsbocoComAviso"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/sections/catalog": {
-      "post": {
-        "tags": [
-          "desenhar seção"
-        ],
-        "summary": "Salvar",
-        "description": "Grava a seção no catálogo de perfis (``_salvar``): passa a aparecer nas listas de perfis.",
-        "operationId": "salvar_api_v1_sections_catalog_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PedidoDeSalvar"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "type": "object",
-                  "title": "Response Salvar Api V1 Sections Catalog Post"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/sections/dxf/layers": {
-      "post": {
-        "tags": [
-          "desenhar seção"
-        ],
-        "summary": "Camadas",
-        "description": "As camadas com geometria do DXF (``_ao_escolher_dxf``).",
-        "operationId": "camadas_api_v1_sections_dxf_layers_post",
-        "requestBody": {
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/Body_camadas_api_v1_sections_dxf_layers_post"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "type": "string"
-                  },
-                  "type": "array",
-                  "title": "Response Camadas Api V1 Sections Dxf Layers Post"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/sections/dxf/open": {
-      "post": {
-        "tags": [
-          "desenhar seção"
-        ],
-        "summary": "Abrir Dxf",
-        "description": "Abre o DXF no esboço com as camadas escolhidas (``_abrir_dxf``).",
-        "operationId": "abrir_dxf_api_v1_sections_dxf_open_post",
-        "requestBody": {
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/Body_abrir_dxf_api_v1_sections_dxf_open_post"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EsbocoComAviso"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/sections/model": {
-      "post": {
-        "tags": [
-          "desenhar seção"
-        ],
-        "summary": "Modelo",
-        "description": "O esboço de um modelo pronto (``_aplicar_modelo``) com as medidas dadas, em mm.",
-        "operationId": "modelo_api_v1_sections_model_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PedidoDeModelo"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EsbocoDoModelo"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/sections/evaluate": {
-      "post": {
-        "tags": [
-          "desenhar seção"
-        ],
-        "summary": "Avaliar",
-        "description": "Partes, problemas e propriedades do esboço, com o motor que gerou cada valor.",
-        "operationId": "avaliar_api_v1_sections_evaluate_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PedidoDeSecao"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SecaoAvaliada"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/sections/stresses": {
-      "post": {
-        "tags": [
-          "desenhar seção"
-        ],
-        "summary": "Tensoes",
-        "description": "Tensões na seção para os esforços dados (``_tensoes``): mapas, verificações, junções e pontos.",
-        "operationId": "tensoes_api_v1_sections_stresses_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PedidoDeTensoes"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TensoesDaSecao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/sections/test": {
-      "post": {
-        "tags": [
-          "desenhar seção"
-        ],
-        "summary": "Testar",
-        "description": "Testar o desenho: situação, até onde vai cada letra, regras e configurações.",
-        "operationId": "testar_api_v1_sections_test_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PedidoDeTeste"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "type": "object",
-                  "title": "Response Testar Api V1 Sections Test Post"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/sections/sweep": {
-      "post": {
-        "tags": [
-          "desenhar seção"
-        ],
-        "summary": "Varrer",
-        "description": "As medidas da seção ao longo da faixa de uma letra (``_varredura``).",
-        "operationId": "varrer_api_v1_sections_sweep_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PedidoDeVarredura"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "type": "object",
-                  "title": "Response Varrer Api V1 Sections Sweep Post"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/sections/range": {
-      "post": {
-        "tags": [
-          "desenhar seção"
-        ],
-        "summary": "Faixa",
-        "description": "Muda a faixa de teste de uma letra (``_mudar_faixa``); vai junto com a seção salva.",
-        "operationId": "faixa_api_v1_sections_range_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PedidoDeFaixa"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EsbocoDoModelo"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/sections/rules": {
-      "post": {
-        "tags": [
-          "desenhar seção"
-        ],
-        "summary": "Regras",
-        "description": "Aplica as regras de projeto (``_aplicar_regras``): uma inequação por linha.",
-        "operationId": "regras_api_v1_sections_rules_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PedidoDeRegras"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EsbocoDoModelo"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/sections/report/docx": {
-      "post": {
-        "tags": [
-          "desenhar seção"
-        ],
-        "summary": "Memorial Word",
-        "description": "O Word da seção (``Gerar o Word`` da tela).",
-        "operationId": "memorial_word_api_v1_sections_report_docx_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PedidoDeSecao"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/sections/report/png": {
-      "post": {
-        "tags": [
-          "desenhar seção"
-        ],
-        "summary": "Memorial Png",
-        "description": "A imagem da seção em escala (``Baixar o desenho`` da tela).",
-        "operationId": "memorial_png_api_v1_sections_report_png_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PedidoDeSecao"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -3527,6 +3553,15 @@
           "b"
         ],
         "title": "ArcoDeFundo"
+      },
+      "AreaDaPlataforma": {
+        "type": "string",
+        "enum": [
+          "projetos",
+          "bibliotecas",
+          "documentacao",
+          "configuracoes"
+        ]
       },
       "Avaliacao": {
         "properties": {
@@ -5551,6 +5586,60 @@
         ],
         "title": "FaixaNaTela"
       },
+      "FerramentaDoModulo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Id"
+          },
+          "titulo": {
+            "$ref": "#/components/schemas/TituloDeModulo"
+          },
+          "secao": {
+            "type": "string",
+            "title": "Secao"
+          },
+          "outros_nomes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Outros Nomes"
+          },
+          "tipos_documento": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tipos Documento"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoDaFerramenta"
+          },
+          "area": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AreaDaPlataforma"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "titulo",
+          "secao",
+          "outros_nomes",
+          "tipos_documento",
+          "situacao",
+          "area"
+        ],
+        "title": "FerramentaDoModulo"
+      },
       "Figura": {
         "properties": {
           "png": {
@@ -6751,6 +6840,59 @@
           "passa"
         ],
         "title": "LinhaDoCatalogo"
+      },
+      "ManifestoDeModulo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Id"
+          },
+          "titulo": {
+            "$ref": "#/components/schemas/TituloDeModulo"
+          },
+          "icone": {
+            "type": "string",
+            "title": "Icone"
+          },
+          "ordem": {
+            "type": "integer",
+            "title": "Ordem"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoDaFerramenta"
+          },
+          "prefixo_api": {
+            "type": "string",
+            "title": "Prefixo Api"
+          },
+          "dados_do_projeto": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Dados Do Projeto"
+          },
+          "ferramentas": {
+            "items": {
+              "$ref": "#/components/schemas/FerramentaDoModulo"
+            },
+            "type": "array",
+            "title": "Ferramentas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "titulo",
+          "icone",
+          "ordem",
+          "situacao",
+          "prefixo_api",
+          "dados_do_projeto",
+          "ferramentas"
+        ],
+        "title": "ManifestoDeModulo"
       },
       "MapaDaBusca": {
         "properties": {
@@ -10925,6 +11067,14 @@
         ],
         "title": "SerieDeExploracao"
       },
+      "SituacaoDaFerramenta": {
+        "type": "string",
+        "enum": [
+          "disponivel",
+          "em_migracao",
+          "planejado"
+        ]
+      },
       "Solicitacao": {
         "properties": {
           "tipo": {
@@ -11102,6 +11252,24 @@
           "momento_maximo"
         ],
         "title": "TipoDeSolicitacao"
+      },
+      "TituloDeModulo": {
+        "properties": {
+          "pt_br": {
+            "type": "string",
+            "title": "Pt Br"
+          },
+          "en": {
+            "type": "string",
+            "title": "En"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pt_br",
+          "en"
+        ],
+        "title": "TituloDeModulo"
       },
       "Torque": {
         "properties": {

@@ -1,0 +1,90 @@
+import { Search, X } from "lucide-react"
+import { useRef, useState, type KeyboardEvent, type RefObject } from "react"
+
+import { BotaoIcone } from "@/components/ui"
+import type { ManifestoDeModulo } from "@/services/api"
+import type { Modulo } from "@/stores/workspace"
+
+import { situacaoDaFerramenta, vistaDaFerramenta } from "./NavegacaoDeModulos"
+
+const normalizar = (texto: string) => texto.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("pt-BR")
+
+export function BuscaDeFerramentas({ dialogo, modulos, carregando, erro, abrir }: {
+  dialogo: RefObject<HTMLDialogElement | null>
+  modulos: ManifestoDeModulo[]
+  carregando: boolean
+  erro: boolean
+  abrir: (vista: Modulo) => void
+}) {
+  const [busca, definirBusca] = useState("")
+  const entrada = useRef<HTMLInputElement>(null)
+  const lista = useRef<HTMLUListElement>(null)
+  const termos = normalizar(busca.trim()).split(/\s+/).filter(Boolean)
+  const resultados = modulos.flatMap((modulo) => modulo.ferramentas
+    .filter((ferramenta) => {
+      const nomes = [ferramenta.titulo.pt_br, ferramenta.titulo.en, ...ferramenta.outros_nomes].map(normalizar)
+      return termos.every((termo) => nomes.some((nome) => nome.includes(termo)))
+    })
+    .map((ferramenta) => ({ modulo, ferramenta, vista: vistaDaFerramenta(modulo, ferramenta) })))
+
+  function escolher(vista: Modulo) {
+    dialogo.current?.close()
+    abrir(vista)
+  }
+
+  function navegar(e: KeyboardEvent) {
+    if (e.key === "Escape") {
+      e.preventDefault()
+      e.stopPropagation()
+      dialogo.current?.close()
+      return
+    }
+    const opcoes = Array.from(lista.current?.querySelectorAll("button") ?? [])
+    const primeira = opcoes[0]
+    if (e.key === "Enter" && e.target === entrada.current && primeira) {
+      e.preventDefault()
+      primeira.click()
+    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault()
+      const atual = opcoes.findIndex((opcao) => opcao === e.target)
+      if (e.key === "ArrowUp" && atual <= 0) entrada.current?.focus()
+      else opcoes[atual + (e.key === "ArrowDown" ? 1 : -1)]?.focus()
+    }
+  }
+
+  return (
+    <dialog ref={dialogo} aria-label="Buscar ferramentas" onClose={() => definirBusca("")} onKeyDown={navegar}
+      className="fixed inset-x-0 top-[12vh] mx-auto max-h-[72vh] w-[min(36rem,calc(100%-2rem))] overflow-hidden rounded-lg border border-line bg-panel p-0 text-text shadow-xl backdrop:bg-black/45">
+      <div className="flex items-center gap-3 border-b border-line px-4 py-3">
+        <Search size={17} className="shrink-0 text-muted" />
+        <input ref={entrada} autoFocus type="search" aria-label="Nome ou apelido da ferramenta"
+          placeholder="Nome ou apelido da ferramenta" value={busca} onChange={(e) => definirBusca(e.target.value)}
+          className="h-8 min-w-0 flex-1 bg-transparent text-sm outline-none" />
+        <BotaoIcone rotulo="Fechar busca" onClick={() => dialogo.current?.close()}><X size={16} /></BotaoIcone>
+      </div>
+      {carregando && <p role="status" className="px-4 py-3 text-[12px] text-muted">Carregando ferramentas…</p>}
+      {erro && <p role="status" className="px-4 py-3 text-[12px] text-muted">O catálogo de ferramentas não carregou.</p>}
+      {!carregando && !erro && !resultados.length && (
+        <p role="status" className="px-4 py-3 text-[12px] text-muted">Nenhuma ferramenta encontrada.</p>
+      )}
+      <ul ref={lista} className="max-h-[56vh] overflow-y-auto py-1">
+        {resultados.map(({ modulo, ferramenta, vista }) => (
+          <li key={`${modulo.id}:${ferramenta.id}`}>
+            {vista ? (
+              <button type="button" onClick={() => escolher(vista)}
+                className="flex w-full items-center justify-between gap-3 px-4 py-2 text-left text-[13px] outline-none hover:bg-surface focus:bg-accent-soft">
+                <span>{ferramenta.titulo.pt_br}</span>
+                <span className="shrink-0 text-[11px] text-muted">{modulo.titulo.pt_br}</span>
+              </button>
+            ) : (
+              <div className="flex items-center justify-between gap-3 px-4 py-2 text-[13px] text-muted">
+                <span>{ferramenta.titulo.pt_br}</span>
+                <span className="shrink-0 text-[11px]">{modulo.titulo.pt_br} · {situacaoDaFerramenta(ferramenta.situacao)}</span>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </dialog>
+  )
+}

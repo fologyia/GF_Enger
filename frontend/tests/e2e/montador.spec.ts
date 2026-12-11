@@ -549,6 +549,7 @@ test("cota com nome da seção vira variável no Montador, vinculada ao document
 
   await abrirMontagem(page)
   // A seção vira documento do projeto e é gravada no catálogo com o mesmo nome.
+  await page.getByRole("button", { name: "Bibliotecas", exact: true }).click()
   await page.getByRole("button", { name: "Desenhar seção", exact: true }).click()
   await page.getByTestId("nova-secao").click()
   await page.getByTestId("abrir-salva").selectOption(nome)

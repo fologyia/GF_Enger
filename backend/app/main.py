@@ -19,19 +19,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
 from app import registro
-from app.api.v1 import (
-    analise_desenho,
-    buscas,
-    conjuntos,
-    montador,
-    projetos,
-    secoes,
-    sistema,
-    vigas,
-)
 from app.calculo import nucleo
 from app.calculo.formulas.executor_busca import ExecutorDeBuscas
 from app.config import settings
+from app.modules.descoberta import registrar_modulos
 from app.repositories import banco
 
 
@@ -69,8 +60,7 @@ def criar_app() -> FastAPI:
         allow_headers=["*"],
     )
     registro.medir(app)
-    for modulo in (sistema, projetos, montador, buscas, analise_desenho, secoes, conjuntos, vigas):
-        app.include_router(modulo.router, prefix="/api/v1")
+    registrar_modulos(app)
     _servir_tela(app)
     return app
 

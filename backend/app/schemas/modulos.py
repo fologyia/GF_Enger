@@ -1,0 +1,40 @@
+"""Contrato público do catálogo da plataforma."""
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+type AreaDaPlataforma = Literal["projetos", "bibliotecas", "documentacao", "configuracoes"]
+type SituacaoDaFerramenta = Literal["disponivel", "em_migracao", "planejado"]
+
+
+class TituloDeModulo(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    pt_br: str
+    en: str
+
+
+class FerramentaDoModulo(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    id: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
+    titulo: TituloDeModulo
+    secao: str
+    outros_nomes: tuple[str, ...]
+    tipos_documento: tuple[str, ...]
+    situacao: SituacaoDaFerramenta
+    area: AreaDaPlataforma | None
+
+
+class ManifestoDeModulo(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    id: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
+    titulo: TituloDeModulo
+    icone: str
+    ordem: int
+    situacao: SituacaoDaFerramenta
+    prefixo_api: str
+    dados_do_projeto: tuple[str, ...]
+    ferramentas: tuple[FerramentaDoModulo, ...]

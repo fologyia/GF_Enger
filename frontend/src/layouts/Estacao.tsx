@@ -3,103 +3,45 @@
  * documentos, área central, inspetor, painel inferior e barra de status.
  *
  * Os painéis são redimensionáveis, recolhíveis e lembrados entre sessões (autoSaveId). Cada
- * módulo entrega o conteúdo dos painéis; um módulo novo entra em `MODULOS` sem mexer no resto.
+ * módulo entrega o conteúdo dos painéis pelo registro de telas.
  */
 import { useQueryClient } from "@tanstack/react-query"
 import {
-  Boxes,
   FileBox,
   PanelBottom,
   PanelLeft,
   PanelRight,
   Pencil,
-  PenTool,
+  Search,
   Settings,
-  Sigma,
-  Square,
-  Variable,
   X,
 } from "lucide-react"
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Panel, PanelGroup, PanelResizeHandle, type ImperativePanelHandle } from "react-resizable-panels"
 
 import { NomeEditavel, useMenuDeContexto } from "@/components/MenuDeContexto"
-import { BotaoIcone, cx, TituloDePainel } from "@/components/ui"
-import { CentroDaAnalise } from "@/modules/analise-desenho/CentroDaAnalise"
-import { DocumentacaoDoProjeto } from "@/modules/documentacao/Documentacao"
-import { CentroDoMontador } from "@/modules/formula-studio/CentroDoMontador"
-import { ExploradorDoMontador } from "@/modules/formula-studio/Explorador"
-import { InspetorDoMontador } from "@/modules/formula-studio/Inspetor"
-import { PainelInferiorDoMontador } from "@/modules/formula-studio/PainelInferior"
-import { useArquivosDoMontador } from "@/modules/formula-studio/useArquivos"
-import { CentroDaBiblioteca } from "@/modules/library/Biblioteca"
-import { CentroDoConjunto } from "@/modules/conjuntos/CentroDoConjunto"
-import { CentroDaSecao } from "@/modules/secao/CentroDaSecao"
-import { CentroDasVariaveis } from "@/modules/variaveis/CentroDasVariaveis"
-import { CentroDaVisaoGeral, criarMontagem } from "@/modules/overview/VisaoGeral"
-import { CentroDeConfiguracoes } from "@/modules/settings/Configuracoes"
+import { BotaoIcone, cx, TituloDePainel, Vazio } from "@/components/ui"
+import { criarMontagem } from "@/modules/overview/VisaoGeral"
+import { comandosDosModulos, telaDaVista } from "@/modules/registro"
+import type { ManifestoDeModulo } from "@/services/api"
+import { useModulos } from "@/services/consultas"
 import { useRenomearDocumento } from "@/services/renomear"
 import { executarComando } from "@/stores/comandos"
 import { useMensagens } from "@/stores/mensagens"
-import { MODOS_DA_FORMULA, MODULOS_DE_DOCUMENTO, useEstacao, type Modulo } from "@/stores/workspace"
+import { MODOS_DA_FORMULA, moduloDaAba, useEstacao } from "@/stores/workspace"
 
 import { BarraDeMenus } from "./BarraDeMenus"
 import { BarraDeStatus } from "./BarraDeStatus"
+import { BuscaDeFerramentas } from "./BuscaDeFerramentas"
 import { Explorador } from "./Explorador"
+import { FerramentasDoModulo, TrilhoDeModulos, vistaDaFerramenta } from "./NavegacaoDeModulos"
 
-interface DefinicaoDeModulo {
-  id: Modulo
-  titulo: string
-  icone?: ReactNode
-  centro: () => ReactNode
-  inspetor?: () => ReactNode
-  inferior?: () => ReactNode
-  explorador?: () => ReactNode
-}
-
-const MODULOS: DefinicaoDeModulo[] = [
-  { id: "overview", titulo: "Projetos", centro: () => <CentroDaVisaoGeral /> },
-  {
-    id: "formula",
-    titulo: "Montador de fórmulas",
-    icone: <Sigma size={18} />,
-    centro: () => <CentroDoMontador />,
-    inspetor: () => <InspetorDoMontador />,
-    inferior: () => <PainelInferiorDoMontador />,
-    explorador: () => <ExploradorDoMontador />,
-  },
-  {
-    id: "drawing",
-    titulo: "Análise sobre desenho",
-    icone: <PenTool size={18} />,
-    centro: () => <CentroDaAnalise />,
-  },
-  {
-    id: "section",
-    titulo: "Desenhar seção",
-    icone: <Square size={18} />,
-    centro: () => <CentroDaSecao />,
-  },
-  {
-    // Estruturas: vigas, eixos, barras inclinadas, pórticos e conjuntos de peças, só no plano (2D).
-    id: "assembly",
-    titulo: "Estruturas",
-    icone: <Boxes size={18} />,
-    centro: () => <CentroDoConjunto />,
-  },
-  {
-    id: "variables",
-    titulo: "Variáveis do projeto",
-    icone: <Variable size={18} />,
-    centro: () => <CentroDasVariaveis />,
-  },
-  { id: "library", titulo: "Bibliotecas", centro: () => <CentroDaBiblioteca /> },
-  { id: "documentation", titulo: "Documentação", centro: () => <DocumentacaoDoProjeto /> },
-  { id: "settings", titulo: "Configurações", centro: () => <CentroDeConfiguracoes /> },
-]
-
-const ferramentas = MODULOS.filter((m) => (MODULOS_DE_DOCUMENTO as readonly string[]).includes(m.id))
-const areas = [["overview", "Projetos"], ["formula", "Engenharia"], ["library", "Bibliotecas"], ["documentation", "Documentação"]] as const
+const areas = [
+  ["overview", "Projetos", "projetos"],
+  ["engenharia", "Engenharia", null],
+  ["library", "Bibliotecas", "bibliotecas"],
+  ["documentation", "Documentação", "documentacao"],
+] as const
 
 function ModosDoDocumento() {
   const { modulo, abaAtiva, vistas, definirModo, alternarPainel, maximizado, alternarMaximizado } = useEstacao()
@@ -205,15 +147,25 @@ function Avisos() {
 export function Estacao() {
   const estacao = useEstacao()
   const { tema, modulo, irPara, paineis, alternarPainel, maximizado, alternarMaximizado } = estacao
-  const emEngenharia = ferramentas.some((m) => m.id === modulo)
-  const ferramentaAtiva = estacao.abas.find((a) => a.documentoId === estacao.abaAtiva && a.projetoId === estacao.projetoId)?.tipo
-  const definicao = useMemo(() => MODULOS.find((m) => m.id === modulo) ?? MODULOS[0], [modulo]) as DefinicaoDeModulo
+  const catalogo = useModulos()
+  const modulos = catalogo.data ?? []
+  const modulosDeEngenharia = modulos.filter((m) => m.id !== "plataforma")
+  const tela = telaDaVista(modulo)
+  const idDoModulo = tela?.modulo ?? (modulo.startsWith("modulo:") ? modulo.slice("modulo:".length) : undefined)
+  const moduloAtual = modulos.find((m) => m.id === idDoModulo)
+  const ferramentaAtual = moduloAtual?.ferramentas.find((f) => f.id === tela?.ferramenta)
+  const emEngenharia = !!idDoModulo && idDoModulo !== "plataforma"
+  const ferramentas = moduloAtual?.ferramentas.filter((f) => emEngenharia || f.area === ferramentaAtual?.area) ?? []
+  const Centro = tela?.centro
+  const ConteudoDoExplorador = tela?.explorador
+  const PainelInferior = tela?.inferior
+  const Inspetor = tela?.inspetor
+  const busca = useRef<HTMLDialogElement>(null)
   const explorador = useRef<ImperativePanelHandle>(null)
   const inspetor = useRef<ImperativePanelHandle>(null)
   const inferior = useRef<ImperativePanelHandle>(null)
   const cliente = useQueryClient()
   const avisar = useMensagens((s) => s.avisar)
-  useArquivosDoMontador()
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = tema
@@ -231,10 +183,31 @@ export function Estacao() {
       if (aberto && ref.current.isCollapsed()) ref.current.expand()
       if (!aberto && !ref.current.isCollapsed()) ref.current.collapse()
     }
-  }, [paineis, maximizado, definicao])
+  }, [paineis, maximizado, tela])
 
   const novaMontagem = () =>
     void criarMontagem(estacao, cliente).catch((e: Error) => avisar("erro", e.message))
+
+  function selecionarModulo(manifesto: ManifestoDeModulo) {
+    const disponivel = manifesto.ferramentas.map((f) => vistaDaFerramenta(manifesto, f))
+    const vista = disponivel.includes(modulo) ? modulo : disponivel.find(Boolean)
+    irPara(vista ?? `modulo:${manifesto.id}`)
+    if (!maximizado) alternarPainel("explorador", true)
+  }
+
+  function irParaEngenharia() {
+    if (emEngenharia) return
+    const aba = estacao.abas.find((a) => a.documentoId === estacao.abaAtiva && a.projetoId === estacao.projetoId)
+    const vista = aba && moduloDaAba(aba.tipo)
+    const moduloDaAbaAtiva = vista && telaDaVista(vista)?.modulo
+    if (vista && moduloDaAbaAtiva && moduloDaAbaAtiva !== "plataforma") irPara(vista)
+    else if (modulosDeEngenharia[0]) selecionarModulo(modulosDeEngenharia[0])
+    else irPara("formula")
+  }
+
+  function abrirBusca() {
+    if (!busca.current?.open) busca.current?.showModal()
+  }
 
   // Atalhos globais.
   useEffect(() => {
@@ -243,7 +216,12 @@ export function Estacao() {
       const digitando = alvo.closest("input, textarea, select, [contenteditable=true]") !== null
       const ctrl = e.ctrlKey || e.metaKey
       const tecla = e.key.toLowerCase()
-      if (ctrl && tecla === "s") {
+      if (ctrl && tecla === "k") {
+        e.preventDefault()
+        abrirBusca()
+      } else if (busca.current?.open) {
+        return
+      } else if (ctrl && tecla === "s") {
         e.preventDefault()
         executarComando("salvar")
       } else if (ctrl && e.shiftKey && tecla === "m") {
@@ -282,32 +260,28 @@ export function Estacao() {
 
   return (
     <div className="flex h-full flex-col">
+      {comandosDosModulos.map(({ id, Comandos }) => <Comandos key={id} />)}
       <BarraDeMenus aoNovaMontagem={novaMontagem} />
       <nav aria-label="Navegação global" className="flex h-9 shrink-0 items-center gap-1 border-b border-line bg-panel px-2">
-        {areas.map(([id, titulo]) => {
-          const ativo = id === "formula" ? emEngenharia : id === modulo
+        {areas.map(([id, titulo, area]) => {
+          const ativo = id === "engenharia" ? emEngenharia : id === modulo || ferramentaAtual?.area === area
           return <button key={id} type="button" aria-current={ativo ? "page" : undefined}
             className={cx("rounded px-3 py-1 text-[12px]", ativo ? "bg-accent-soft text-accent" : "text-muted hover:bg-surface")}
-            onClick={() => irPara(id === "formula" ? (emEngenharia ? modulo : ferramentaAtiva ?? "formula") : id)}>
+            onClick={() => id === "engenharia" ? irParaEngenharia() : irPara(id)}>
             {titulo}
           </button>
         })}
-        <BotaoIcone className="ml-auto" rotulo="Configurações" ativo={modulo === "settings"} onClick={() => irPara("settings")}>
+        <BotaoIcone className="ml-auto" rotulo="Buscar ferramentas" atalho="Ctrl+K"
+          aria-keyshortcuts="Control+K Meta+K" onClick={abrirBusca}>
+          <Search size={16} />
+        </BotaoIcone>
+        <BotaoIcone rotulo="Configurações" ativo={modulo === "settings"} onClick={() => irPara("settings")}>
           <Settings size={16} />
         </BotaoIcone>
       </nav>
       <div className="flex min-h-0 flex-1">
         <div className="flex w-11 shrink-0 flex-col items-center gap-1 border-r border-line bg-panel py-2">
-          {emEngenharia && (
-            <nav aria-label="Ferramentas de engenharia" className="flex flex-col gap-1">
-              {ferramentas.map((m) => (
-                <BotaoIcone key={m.id} rotulo={m.titulo} ativo={m.id === modulo} onClick={() => irPara(m.id)}
-                  className="h-9 w-9" data-testid={`modulo-${m.id}`}>
-                  {m.icone}
-                </BotaoIcone>
-              ))}
-            </nav>
-          )}
+          {emEngenharia && <TrilhoDeModulos modulos={modulosDeEngenharia} ativo={idDoModulo} selecionar={selecionarModulo} />}
           <div className="mt-auto flex flex-col items-center gap-1">
             <BotaoIcone rotulo="Explorador" atalho="Ctrl+B" ativo={paineis.explorador} onClick={() => alternarPainel("explorador")}>
               <PanelLeft size={16} />
@@ -333,7 +307,10 @@ export function Estacao() {
             onExpand={() => !paineis.explorador && alternarPainel("explorador", true)}
             className="flex flex-col bg-panel"
           >
-            <Explorador aoNovaMontagem={novaMontagem}>{definicao.explorador?.()}</Explorador>
+            <Explorador aoNovaMontagem={novaMontagem} navegacao={moduloAtual &&
+              <FerramentasDoModulo modulo={moduloAtual} ferramentas={ferramentas} vista={modulo} abrir={irPara} />}>
+              {ConteudoDoExplorador && <ConteudoDoExplorador />}
+            </Explorador>
           </Panel>
           <Puxador />
           <Panel id="centro" order={2} minSize={30} className="flex min-w-0 flex-col">
@@ -341,11 +318,17 @@ export function Estacao() {
             <ModosDoDocumento />
             <PanelGroup direction="vertical" autoSaveId="gbenger-studio:paineis-v" className="min-h-0 flex-1">
               <Panel id="trabalho" order={1} minSize={25} className="min-h-0">
-                <main className="h-full min-h-0 bg-bg" aria-label={definicao.titulo}>
-                  {definicao.centro()}
+                <main className="h-full min-h-0 bg-bg" aria-label={ferramentaAtual?.titulo.pt_br ?? moduloAtual?.titulo.pt_br}>
+                  {Centro ? <Centro /> : moduloAtual ? (
+                    <div className="h-full overflow-y-auto p-5">
+                      <h1 className="text-base font-semibold">{moduloAtual.titulo.pt_br}</h1>
+                      {paineis.explorador && !maximizado ? <p className="mt-2 text-[12px] text-muted">Ferramentas planejadas</p> :
+                        <FerramentasDoModulo modulo={moduloAtual} ferramentas={ferramentas} vista={modulo} abrir={irPara} noCentro />}
+                    </div>
+                  ) : <Vazio titulo={catalogo.isPending ? "Carregando módulos…" : "Módulo indisponível"} />}
                 </main>
               </Panel>
-              {definicao.inferior && (
+              {PainelInferior && (
                 <>
                   <Puxador vertical />
                   <Panel
@@ -359,13 +342,13 @@ export function Estacao() {
                     onCollapse={() => paineis.inferior && !maximizado && alternarPainel("inferior", false)}
                     onExpand={() => !paineis.inferior && alternarPainel("inferior", true)}
                   >
-                    {definicao.inferior()}
+                    <PainelInferior />
                   </Panel>
                 </>
               )}
             </PanelGroup>
           </Panel>
-          {definicao.inspetor && (
+          {Inspetor && (
             <>
               <Puxador />
               <Panel
@@ -381,12 +364,13 @@ export function Estacao() {
                 className="flex flex-col bg-panel"
               >
                 <TituloDePainel titulo="Inspetor" />
-                {definicao.inspetor()}
+                <Inspetor />
               </Panel>
             </>
           )}
         </PanelGroup>
       </div>
+      <BuscaDeFerramentas dialogo={busca} modulos={modulos} carregando={catalogo.isPending} erro={catalogo.isError} abrir={irPara} />
       <BarraDeStatus />
       <Avisos />
     </div>

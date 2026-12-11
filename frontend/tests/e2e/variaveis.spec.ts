@@ -10,8 +10,7 @@ test("variáveis do projeto: conjunto e montagem recebem a variável, avisam qua
   await page.getByTestId("nome-do-projeto").fill(`Variáveis ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByTestId("modulo-variables").click()
+  await page.getByRole("button", { name: "Variáveis do projeto", exact: true }).click()
   await page.getByTestId("criar-variaveis-exemplo").click()
   await expect(page.getByTestId("variavel-1-valor")).toHaveText("2,5 kN")
   await expect(page.getByTestId("variavel-3-valor")).toHaveText("2,25 kN·m")
@@ -28,7 +27,8 @@ test("variáveis do projeto: conjunto e montagem recebem a variável, avisam qua
   await expect(page.getByTestId("estado-das-variaveis")).toHaveText("Gravado")
 
   // Conjunto: viga biapoiada e uma força que recebe =F_pino (a lista aparece ao digitar "=").
-  await page.getByTestId("modulo-assembly").click()
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByTestId("modulo-estruturas").click()
   await page.getByTestId("novo-conjunto").click()
   const caixa = (await page.getByTestId("prancheta-do-conjunto").boundingBox())!
   const ponto = (fx: number) => ({ x: caixa.x + caixa.width * fx, y: caixa.y + caixa.height * 0.5 })

@@ -1,7 +1,7 @@
 /** Consultas do TanStack Query compartilhadas pelos módulos. */
 import { useQuery } from "@tanstack/react-query"
 
-import { listarProjetos, obterCatalogo, obterMotor, obterProjeto } from "./api"
+import { listarModulos, listarProjetos, obterCatalogo, obterMotor, obterProjeto } from "./api"
 
 export const chaveDoCatalogo = ["catalogo", "solidos"] as const
 
@@ -9,6 +9,8 @@ export const useCatalogo = () =>
   useQuery({ queryKey: chaveDoCatalogo, queryFn: () => obterCatalogo("solidos"), staleTime: Infinity })
 
 export const useMotor = () => useQuery({ queryKey: ["motor"], queryFn: obterMotor, staleTime: Infinity })
+
+export const useModulos = () => useQuery({ queryKey: ["modulos"], queryFn: listarModulos, staleTime: Infinity })
 
 export const useProjetos = () => useQuery({ queryKey: ["projetos"], queryFn: listarProjetos })
 

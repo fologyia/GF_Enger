@@ -1029,3 +1029,28 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
 - Verificações finais: Ruff e mypy, 6.264 testes Python aprovados e 4 pulados, typecheck,
   247 unitários e 42 E2E no frontend com quatro workers, matriz válida e manifesto do núcleo
   conferido.
+
+### 11.2. Frente A1 — Catálogo e navegação
+
+- `GET /api/v1/platform/modules` entrega a plataforma e os nove módulos, com títulos em
+  pt-BR e inglês, ícone, ordem, situação, prefixo público, ferramentas e dados de projeto
+  consumidos. O catálogo inclui as 68 páginas do menu original e as entradas próprias do Studio.
+- O catálogo leva as seções e os apelidos de `core/navegacao.py` pelo adaptador
+  `app/calculo/metadados_de_navegacao.py`. As ferramentas planejadas são consultáveis no catálogo
+  e na busca. Desenhar seção fica em Bibliotecas e Variáveis do projeto fica em Projetos.
+- Para incluir um módulo, declare `MANIFESTO` em `app/modules/<id>/modulo.py` e, quando houver
+  rotas, exporte `router` de `api.py` com os caminhos relativos a `/api/v1`. O servidor descobre
+  os pacotes com `pkgutil`. Os prefixos legados de Cálculo, Estruturas e Plataforma continuam
+  servidos pelos respectivos pacotes. Os 66 caminhos anteriores mantiveram o mesmo contrato.
+- As ferramentas com tela exportam `telas` em `frontend/src/modules/<id>/modulo.tsx`.
+  O registro encontra as telas por `import.meta.glob`, e a estação usa o catálogo da API para
+  compor o trilho, o explorador por seção e a busca Ctrl+K. Os tipos de documento existentes
+  preservam suas vistas, inclusive `beam` em Estruturas.
+- **PL-001 migrado.** O teste de catálogo compara as páginas e os apelidos com o menu original
+  e registra um pacote temporário com manifesto e rota. O E2E verifica grupos, ferramentas
+  planejadas, busca por apelido e navegação para Estruturas e Desenhar seção.
+- O diálogo trata Escape diretamente: no Chromium a tecla primeiro limpava o campo de busca
+  e deixava o diálogo aberto. A verificação do teclado passou no teste isolado e na suíte.
+- Verificações finais: Ruff e mypy, 6.266 testes Python aprovados e 4 pulados, typecheck,
+  247 unitários e 43 E2E no frontend com quatro workers, matriz válida e manifesto do núcleo
+  conferido.
