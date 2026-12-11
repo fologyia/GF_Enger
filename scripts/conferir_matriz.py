@@ -28,7 +28,7 @@ def conferir(caminho: Path = MATRIZ) -> list[str]:
         for numero, linha in enumerate(leitor, 2):
             identificador = (linha.get("id") or "").strip()
             estado = (linha.get("situacao") or "").strip()
-            if not re.fullmatch(r"(?:MF|AD|DS|IN|CA)-\d{3}", identificador):
+            if not re.fullmatch(r"(?:MF|AD|DS|IN|CA|PL|PJ|BI|CV|ME|EM|EL|AA|FL|TE)-\d{3}", identificador):
                 erros.append(f"Linha {numero}: ID inválido: {identificador!r}.")
             if identificador in ids:
                 erros.append(f"Linha {numero}: ID duplicado: {identificador}.")

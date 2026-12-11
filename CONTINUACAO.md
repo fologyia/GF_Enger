@@ -29,7 +29,8 @@ Regras que não se negociam:
    autorização do usuário. A lista de defeitos achados (todos corrigidos com autorização) está na seção 7.
 4. **Nada de tela sem comportamento.** Botão sem efeito, resultado fixo ou gráfico simulado não
    contam como entrega.
-5. Textos da interface em **pt-BR**. Nomes de domínio iguais aos do núcleo (`nos`, `fios`,
+5. Textos da interface em **pt-BR e inglês** (padrão pt-BR, catálogos de idioma; ADR 0009). Os
+   memoriais Word e PDF ficam em pt-BR por enquanto. Nomes de domínio iguais aos do núcleo (`nos`, `fios`,
    `valores`, `alvo`, `adotado`, `origens`, `casos`).
 6. O usuário trabalha no **Windows**: toda instrução de execução precisa funcionar lá.
 7. **Paridade e verificação independente são duas evidências.** Compare com o original para
@@ -42,6 +43,17 @@ Regras que não se negociam:
    (`app/repositories/banco.py`). A compatibilidade só passa a valer quando o usuário disser
    que a 1.0 pode ser lançada. A leitura do `montagem/v1` do programa original **continua**
    valendo: ela é paridade com o original, não dado do Studio.
+9. **2D e 3D** (decisão do usuário, 11/12/2026):
+   - o Montador de fórmulas e Estruturas são 2D, e o 3D ali só entra com decisão nova;
+   - os módulos que vêm do original mantêm o 3D, sempre em WebGL (three.js), nunca em SVG (ADR 0008);
+   - o 2D continua em SVG.
+10. **Plataforma modular** (11/12/2026). Valem as regras de
+    [`documentation/plano_de_modulos.md`](documentation/plano_de_modulos.md):
+    - núcleo de cálculo unificado;
+    - liberação de módulo por conta, aplicada no servidor;
+    - memorial separado e geral com o código do original;
+    - uma pasta por módulo;
+    - frentes em paralelo.
 
 ## 2. Estado atual (o que está pronto e testado)
 
@@ -124,7 +136,14 @@ backend/app/modules/vigas.py  barra reta: desenho → linguagem de texto do orig
 backend/app/modules/estrutura.py  Estruturas: um modelo (Portico), dois motores (pórtico plano; barra reta → núcleo de vigas)
 backend/app/schemas/barras.py  seção pela forma, material e combinação (comuns a vigas e estruturas)
 frontend/src/modules/conjuntos/  Estruturas (2D): prancheta, paleta, inspetor, detalhe da peça, texto e editores da barra
+documentation/plano_de_modulos.md  plataforma, módulos, regras e frentes da migração do restante (11/12/2026)
 ```
+
+Planejado no plano dos módulos (ainda não existe):
+- `backend/app/calculo/`: núcleo de cálculo do Studio (frente N). Recebe o cálculo que hoje está em
+  `app/modules`.
+- `backend/app/modules/<id>/` e `frontend/src/modules/<id>/`: uma pasta por módulo, com o mesmo id
+  nos dois lados.
 
 ## 5. Ambiente do programa original (oráculo)
 
@@ -437,6 +456,11 @@ sobre os recursos existentes.
 Configurações, ajuda e perfil ficam em comandos auxiliares. Calcular, salvar, registrar revisão e
 exportar são comandos do contexto ativo. Modelo, Resultados e Exploração aparecem no documento
 da ferramenta a que pertencem.
+
+**Atualização de 11/12/2026:** o trilho de Engenharia passa a ser **por módulo**, com as
+ferramentas do módulo no explorador, cadeado quando bloqueado e busca por Ctrl+K. Está no §2 de
+[`documentation/plano_de_modulos.md`](documentation/plano_de_modulos.md). O texto abaixo descreve a
+organização anterior, que continua valendo para os modos de cada ferramenta.
 
 Engenharia deve aceitar futuras ferramentas agrupadas por disciplina dentro da mesma área global.
 As possibilidades incluem engenharia geral (fórmulas e unidades), geometria (desenhos e seções),
@@ -951,3 +975,30 @@ forças e momentos, método, unidades, referencial, hipóteses, tolerâncias, pr
 pendentes. Só aceite uma análise como completa com componentes relevantes modelados, interfaces
 definidas e resolução válida. Registre os testes na matriz à medida que as funcionalidades forem
 entregues.
+
+## 11. Plataforma modular e migração do restante (11/12/2026)
+
+O plano está em [`documentation/plano_de_modulos.md`](documentation/plano_de_modulos.md). Ele
+contém a vistoria do original, a estrutura do site, as regras, as frentes, o roteiro de cada página
+e o mapa das 68 páginas. As decisões estão nos ADRs 0006 a 0009. Cada página tem uma linha na
+matriz, com os prefixos PJ, BI, CV, ME, EM, EL, AA, FL e TE; a plataforma usa o prefixo PL.
+
+Resumo:
+- **Estrutura:** GBEnger Studio → plataforma (sempre liberada) + 9 módulos:
+  - `calculo` e `estruturas`, já migrados;
+  - `cargas`, `modelo`, `metalica`, `maquinas`, `analises`, `fluidos` e `termica`.
+- **Liberação:** vale no servidor (`exigir_modulo`). Começa com tudo liberado.
+- **Contas:** uma por pessoa, e cada conta vê os próprios projetos.
+- **Núcleo de cálculo unificado:** `backend/core/` (original) mais `backend/app/calculo/` (Studio). Os módulos não fazem conta.
+- **Memorial:**
+  - separado por componente (`memorial_trecho`) e geral (`project_report`, Word e PDF), os dois com o código do original e a partir do registro técnico v2;
+  - em pt-BR por enquanto.
+- **3D:** em WebGL (three.js), nunca SVG. O Montador e Estruturas ficam 2D.
+- **Idioma:** a tela em pt-BR e inglês.
+- **Frentes:**
+  - onda 1: N, A1, A2, A3, M, V e L1;
+  - onda 2: B, C, D, E, F1, F2, F3, G, H, I, J e L2;
+  - todas em paralelo, cada uma na sua pasta.
+- **Vistoria:** faltam 117 arquivos do núcleo (51 mil linhas). Cada frente copia o que a página usa.
+
+Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos prefixos de id.
