@@ -1,0 +1,309 @@
+/**
+ * Os painéis HTML por cima da prancheta: a barra de exibição (cotas, ortogonal, grade, tamanho do
+ * texto), o painel da seleção (editar vários itens), a entrada numérica ao desenhar e o cartão de
+ * leitura dos resultados no modo Forças.
+ */
+import { ChevronDown, ChevronRight, FlipHorizontal2, FlipVertical2, Copy, Trash2, X } from "lucide-react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
+
+import { cx } from "@/components/ui"
+
+import { NOME } from "./lib/diagramas"
+import type { Grandeza } from "./lib/diagramas"
+import { NOME_DO_APOIO, type Apoio } from "./lib/portico"
+
+const BOTAO = "h-6 rounded border px-2 text-[12px] whitespace-nowrap"
+
+function Alternar({ ligado, aoAlternar, children, titulo, testId }: { ligado: boolean; aoAlternar: () => void; children: ReactNode; titulo: string; testId: string }) {
+  return (
+    <button type="button" aria-pressed={ligado} title={titulo} onClick={aoAlternar} data-testid={testId}
+      className={cx(BOTAO, ligado ? "border-accent bg-accent-soft font-semibold text-accent" : "border-line bg-surface hover:bg-surface-2")}>
+      {children}
+    </button>
+  )
+}
+
+export interface Exibicao { cotasPecas: boolean; cotasEixos: boolean; ortogonal: boolean; grade: boolean; texto: number }
+export const EXIBICAO_PADRAO: Exibicao = { cotasPecas: false, cotasEixos: false, ortogonal: false, grade: true, texto: 1 }
+export const TAMANHOS_DO_TEXTO = [1, 1.25, 1.5, 1.75] as const
+
+export function BarraDaPrancheta({ exibicao, mudar, travado, medidas, limparMedidas }: {
+  exibicao: Exibicao; mudar: (parcial: Partial<Exibicao>) => void; travado: boolean; medidas: number; limparMedidas: () => void
+}) {
+  const i = TAMANHOS_DO_TEXTO.findIndex((t) => t >= exibicao.texto - 1e-9)
+  const passo = (d: 1 | -1) => TAMANHOS_DO_TEXTO[Math.min(TAMANHOS_DO_TEXTO.length - 1, Math.max(0, (i < 0 ? 0 : i) + d))]!
+  return (
+    <div className="pointer-events-auto flex flex-wrap items-center gap-1 rounded border border-line bg-panel/95 p-1 shadow" data-testid="barra-da-prancheta" role="toolbar" aria-label="Exibição da prancheta">
+      <Alternar ligado={exibicao.cotasPecas} aoAlternar={() => mudar({ cotasPecas: !exibicao.cotasPecas })} testId="cotas-das-pecas"
+        titulo="Comprimento de cada peça (e o ângulo das inclinadas), partido onde há carga">Cotas das peças</Alternar>
+      <Alternar ligado={exibicao.cotasEixos} aoAlternar={() => mudar({ cotasEixos: !exibicao.cotasEixos })} testId="cotas-dos-eixos"
+        titulo="Distâncias entre os nós em x (embaixo) e em y (à esquerda), com o total">Cotas dos eixos</Alternar>
+      {!travado && (
+        <>
+          <span className="mx-0.5 h-4 w-px bg-line" />
+          <Alternar ligado={exibicao.ortogonal} aoAlternar={() => mudar({ ortogonal: !exibicao.ortogonal })} testId="ortogonal"
+            titulo="Ortogonal (O): a peça sai só na horizontal ou na vertical a partir do ponto inicial">Ortogonal</Alternar>
+          <Alternar ligado={exibicao.grade} aoAlternar={() => mudar({ grade: !exibicao.grade })} testId="encaixe-na-grade"
+            titulo="Encaixe na grade (G): os pontos livres arredondam para a grade">Grade</Alternar>
+        </>
+      )}
+      <span className="mx-0.5 h-4 w-px bg-line" />
+      <span className="flex items-center gap-0.5" title="Tamanho dos textos do desenho">
+        <button type="button" className={cx(BOTAO, "border-line bg-surface px-1.5 hover:bg-surface-2")} aria-label="Texto menor" data-testid="texto-menor"
+          disabled={i <= 0} onClick={() => mudar({ texto: passo(-1) })}>A−</button>
+        <span className="w-9 text-center font-mono text-[11px] text-muted" data-testid="tamanho-do-texto">{Math.round(exibicao.texto * 100)}%</span>
+        <button type="button" className={cx(BOTAO, "border-line bg-surface px-1.5 hover:bg-surface-2")} aria-label="Texto maior" data-testid="texto-maior"
+          disabled={i >= TAMANHOS_DO_TEXTO.length - 1} onClick={() => mudar({ texto: passo(1) })}>A+</button>
+      </span>
+      {medidas > 0 && (
+        <button type="button" className={cx(BOTAO, "border-line bg-surface hover:bg-surface-2")} onClick={limparMedidas} data-testid="limpar-medidas">
+          Limpar {medidas === 1 ? "a medida" : `${medidas} medidas`}
+        </button>
+      )}
+    </div>
+  )
+}
+
+// ------------------------------------------------------------------ seleção múltipla
+
+export interface AcoesDaSelecao {
+  mover: (dx: number, dy: number) => void
+  duplicar: () => void
+  espelhar: (eixo: "vertical" | "horizontal") => void
+  excluir: () => void
+  limpar: () => void
+  apoio: (tipo: Apoio["tipo"]) => void
+  caso: (caso: string) => void
+  ligacao: (l: "rigida" | "pino") => void
+  pontas: (articulada: boolean) => void
+  modulo: (mpa: number) => void
+}
+
+const numero = (t: string) => Number(t.trim().replace(",", "."))
+
+function Plural({ n, um, varios }: { n: number; um: string; varios: string }) {
+  return n ? <span>{n} {n === 1 ? um : varios}</span> : null
+}
+
+export function PainelDaSelecao({ contagem, casos, acoes }: {
+  contagem: { nos: number; pecas: number; apoios: number; cargas: number }; casos: string[]; acoes: AcoesDaSelecao
+}) {
+  const [dx, definirDx] = useState("0"), [dy, definirDy] = useState("0"), [modulo, definirModulo] = useState("")
+  const aplicarMover = () => {
+    const x = numero(dx), y = numero(dy)
+    if (Number.isFinite(x) && Number.isFinite(y) && (x !== 0 || y !== 0)) { acoes.mover(x, y); definirDx("0"); definirDy("0") }
+  }
+  const campo = "h-6 w-[72px] rounded border border-line bg-surface px-1 text-right font-mono text-[12px]"
+  const lista = "h-6 rounded border border-line bg-surface px-1 text-[12px]"
+  return (
+    <div className="pointer-events-auto flex max-w-[94%] flex-wrap items-center gap-x-3 gap-y-1.5 rounded border border-accent/60 bg-panel/97 px-2.5 py-1.5 text-[12px] shadow-lg"
+      role="group" aria-label="Edição da seleção" data-testid="painel-da-selecao">
+      <strong className="flex items-center gap-1.5 text-accent" data-testid="resumo-da-selecao">
+        <Plural n={contagem.pecas} um="peça" varios="peças" />
+        <Plural n={contagem.nos} um="nó" varios="nós" />
+        <Plural n={contagem.apoios} um="apoio" varios="apoios" />
+        <Plural n={contagem.cargas} um="carga" varios="cargas" />
+      </strong>
+      <span className="flex items-center gap-1">
+        <span className="text-muted">Mover</span>
+        Δx <input className={campo} value={dx} onChange={(e) => definirDx(e.target.value)} aria-label="Deslocamento em x, mm"
+          onKeyDown={(e) => { if (e.key === "Enter") aplicarMover() }} data-testid="mover-dx" />
+        Δy <input className={campo} value={dy} onChange={(e) => definirDy(e.target.value)} aria-label="Deslocamento em y, mm"
+          onKeyDown={(e) => { if (e.key === "Enter") aplicarMover() }} data-testid="mover-dy" />
+        <span className="text-muted">mm</span>
+        <button type="button" className={cx(BOTAO, "border-line bg-surface hover:bg-surface-2")} onClick={aplicarMover} data-testid="aplicar-mover">Mover</button>
+      </span>
+      <span className="flex items-center gap-1">
+        <button type="button" className={cx(BOTAO, "flex items-center gap-1 border-line bg-surface hover:bg-surface-2")} onClick={acoes.duplicar} data-testid="duplicar-selecao"
+          title="Copia com um deslocamento (Ctrl+D). Ctrl+C e Ctrl+V também copiam e colam.">
+          <Copy size={13} /> Duplicar
+        </button>
+        <button type="button" className={cx(BOTAO, "flex items-center gap-1 border-line bg-surface hover:bg-surface-2")} onClick={() => acoes.espelhar("vertical")} data-testid="espelhar-vertical"
+          title="Espelha em volta de uma linha vertical pelo centro da seleção (esquerda ↔ direita), com as cargas">
+          <FlipHorizontal2 size={13} /> Espelhar ↔
+        </button>
+        <button type="button" className={cx(BOTAO, "flex items-center gap-1 border-line bg-surface hover:bg-surface-2")} onClick={() => acoes.espelhar("horizontal")} data-testid="espelhar-horizontal"
+          title="Espelha em volta de uma linha horizontal pelo centro da seleção (em cima ↕ embaixo), com as cargas">
+          <FlipVertical2 size={13} /> Espelhar ↕
+        </button>
+      </span>
+      {contagem.apoios > 0 && (
+        <label className="flex items-center gap-1"><span className="text-muted">Apoios</span>
+          <select className={lista} value="" onChange={(e) => e.target.value && acoes.apoio(e.target.value as Apoio["tipo"])} data-testid="lote-apoio">
+            <option value="">trocar tipo…</option>
+            {(Object.keys(NOME_DO_APOIO) as Apoio["tipo"][]).map((t) => <option key={t} value={t}>{NOME_DO_APOIO[t]}</option>)}
+          </select>
+        </label>
+      )}
+      {contagem.cargas > 0 && casos.length > 1 && (
+        <label className="flex items-center gap-1"><span className="text-muted">Cargas</span>
+          <select className={lista} value="" onChange={(e) => e.target.value && acoes.caso(e.target.value)} data-testid="lote-caso">
+            <option value="">mudar de caso…</option>
+            {casos.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </label>
+      )}
+      {(contagem.nos > 0 || contagem.pecas > 0) && (
+        <label className="flex items-center gap-1"><span className="text-muted">Nós</span>
+          <select className={lista} value="" onChange={(e) => e.target.value && acoes.ligacao(e.target.value as "rigida" | "pino")} data-testid="lote-ligacao">
+            <option value="">ligação…</option>
+            <option value="rigida">Rígida</option>
+            <option value="pino">Pino</option>
+          </select>
+        </label>
+      )}
+      {contagem.pecas > 0 && (
+        <>
+          <label className="flex items-center gap-1"><span className="text-muted">Pontas</span>
+            <select className={lista} value="" onChange={(e) => e.target.value && acoes.pontas(e.target.value === "soltas")} data-testid="lote-pontas">
+              <option value="">das peças…</option>
+              <option value="soltas">Articular as duas</option>
+              <option value="presas">Prender as duas</option>
+            </select>
+          </label>
+          <span className="flex items-center gap-1"><span className="text-muted">E</span>
+            <input className={campo} value={modulo} placeholder="200000" onChange={(e) => definirModulo(e.target.value)} aria-label="Módulo de elasticidade, MPa"
+              onKeyDown={(e) => { const v = numero(modulo); if (e.key === "Enter" && v > 0) { acoes.modulo(v); definirModulo("") } }} data-testid="lote-modulo" />
+            <span className="text-muted">MPa</span>
+          </span>
+        </>
+      )}
+      <span className="ml-auto flex items-center gap-1">
+        <button type="button" className={cx(BOTAO, "flex items-center gap-1 border-err/50 bg-surface text-err hover:bg-err/10")} onClick={acoes.excluir} data-testid="excluir-selecao"
+          title="Apaga tudo o que está escolhido (Delete)"><Trash2 size={13} /> Excluir</button>
+        <button type="button" className={cx(BOTAO, "border-line bg-surface px-1.5 hover:bg-surface-2")} onClick={acoes.limpar} aria-label="Limpar a seleção" title="Limpar a seleção (Esc)"><X size={13} /></button>
+      </span>
+    </div>
+  )
+}
+
+// ------------------------------------------------------------------ entrada numérica ao desenhar
+
+export interface ValoresDigitados { comprimento: number | null; angulo: number | null; x: number | null; y: number | null }
+
+/**
+ * Digitar em vez de arrastar. Peça: comprimento (mm) e ângulo (° a partir do eixo x, anti-horário; vazio =
+ * a direção do cursor). Ponto: x e y em mm. Tab troca de campo, Enter confirma, Esc desiste.
+ */
+export function EntradaNumerica({ modo, inicial, anguloDoCursor, esquerda, topo, aoMudar, aoConfirmar, aoDesistir }: {
+  modo: "peca" | "ponto"; inicial: string; anguloDoCursor: number; esquerda: number; topo: number
+  aoMudar: (v: ValoresDigitados) => void; aoConfirmar: (v: ValoresDigitados) => void; aoDesistir: () => void
+}) {
+  const [a, definirA] = useState(inicial), [b, definirB] = useState("")
+  const primeiro = useRef<HTMLInputElement>(null)
+  useEffect(() => { primeiro.current?.focus(); primeiro.current?.setSelectionRange(inicial.length, inicial.length) }, [inicial])
+  const ler = (t: string): number | null => { const v = Number(t.trim().replace(",", ".")); return t.trim() !== "" && Number.isFinite(v) ? v : null }
+  const valores = (ta: string, tb: string): ValoresDigitados => modo === "peca"
+    ? { comprimento: ler(ta), angulo: ler(tb), x: null, y: null } : { comprimento: null, angulo: null, x: ler(ta), y: ler(tb) }
+  const atual = valores(a, b)
+  const pronto = modo === "peca" ? atual.comprimento !== null && atual.comprimento > 0 : atual.x !== null && atual.y !== null
+  const campo = "h-7 w-24 rounded border border-line bg-surface px-1.5 text-right font-mono text-[13px] outline-none focus:border-accent"
+  const tecla = (e: React.KeyboardEvent) => {
+    e.stopPropagation()
+    if (e.key === "Escape") { e.preventDefault(); aoDesistir() }
+    if (e.key === "Enter") { e.preventDefault(); if (pronto) aoConfirmar(atual) }
+  }
+  return (
+    <form className="absolute z-30 rounded border border-accent bg-panel px-2.5 py-2 text-[12.5px] shadow-xl" style={{ left: esquerda, top: topo }}
+      onSubmit={(e) => e.preventDefault()} data-testid="entrada-numerica" aria-label={modo === "peca" ? "Medidas da peça" : "Coordenadas do ponto"}>
+      <div className="mb-1 font-semibold text-accent">{modo === "peca" ? "Medidas da peça" : "Ponto por coordenadas"}</div>
+      <div className="grid grid-cols-[auto_auto_auto] items-center gap-x-1.5 gap-y-1">
+        <span className="text-muted">{modo === "peca" ? "Comprimento" : "x"}</span>
+        <input ref={primeiro} className={campo} value={a} inputMode="decimal" onKeyDown={tecla} data-testid="entrada-a"
+          onChange={(e) => { definirA(e.target.value); aoMudar(valores(e.target.value, b)) }} aria-label={modo === "peca" ? "Comprimento, mm" : "x, mm"} />
+        <span className="text-muted">mm</span>
+        <span className="text-muted">{modo === "peca" ? "Ângulo" : "y"}</span>
+        <input className={campo} value={b} inputMode="decimal" onKeyDown={tecla} data-testid="entrada-b"
+          placeholder={modo === "peca" ? String(Math.round(anguloDoCursor * 10) / 10).replace(".", ",") : ""}
+          onChange={(e) => { definirB(e.target.value); aoMudar(valores(a, e.target.value)) }} aria-label={modo === "peca" ? "Ângulo, graus" : "y, mm"} />
+        <span className="text-muted">{modo === "peca" ? "°" : "mm"}</span>
+      </div>
+      <div className="mt-1 text-[11.5px] text-muted">
+        {modo === "peca" ? "Ângulo vazio = direção do cursor. 0° → direita, 90° ↑. " : ""}Tab troca de campo · Enter {pronto ? "confirma" : "(falta um número)"} · Esc desiste
+      </div>
+    </form>
+  )
+}
+
+// ------------------------------------------------------------------ leitura dos resultados
+
+export interface PontoExtremo { valor: number; peca: string; s: number }
+
+export interface DadosDaLeitura {
+  diagrama: Grandeza | null
+  /** "Caso C1", "Combinação ELU" ou "Envoltória". */
+  origem: string
+  envoltoria: boolean
+  maior: PontoExtremo | null
+  menor: PontoExtremo | null
+  textoDoValor: (v: number) => string
+  fatorDaDeformada: number | null
+  escalaDoDesenho: number
+  cursor: { peca: string; s: number; linhas: [string, string][] } | null
+}
+
+const NOME_COMPLETO: Record<Grandeza, string> = { M: "Momento fletor", V: "Esforço cortante", N: "Esforço normal", flecha: "Deslocamento (flecha)" }
+
+/** A faixa de leitura dos resultados, embaixo do desenho: o que o diagrama mostra, os extremos e o valor sob o cursor. */
+export function CartaoDeLeitura({ dados, fmtS }: { dados: DadosDaLeitura; fmtS: (s: number) => string }) {
+  const [aberto, definirAberto] = useState(true)
+  const d = dados
+  const Seta = aberto ? ChevronDown : ChevronRight
+  return (
+    <div className="pointer-events-auto w-full rounded border border-line bg-panel/97 text-[13px] shadow-lg" data-testid="cartao-de-leitura">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-2.5 py-1.5">
+        <button type="button" className="flex items-center gap-1.5 rounded px-1 py-0.5 text-left font-semibold hover:bg-surface" aria-expanded={aberto}
+          onClick={() => definirAberto((x) => !x)} data-testid="recolher-leitura" title={aberto ? "Recolher a leitura" : "Mostrar a leitura"}>
+          <Seta size={14} />
+          <span>{d.diagrama ? `${NOME_COMPLETO[d.diagrama]} (${NOME[d.diagrama]})` : "Resultados"}</span>
+          <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[11.5px] font-normal text-muted">{d.origem}</span>
+        </button>
+        {aberto && d.diagrama && (
+          <>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5" data-testid="legenda-do-diagrama">
+              {d.envoltoria ? (
+                <>
+                  <Legenda cor="var(--color-accent)" texto="maior entre as combinações" />
+                  <Legenda cor="#e5484d" texto="menor entre as combinações" />
+                </>
+              ) : (
+                <Legenda cor="#3e63dd" texto={d.diagrama === "M" ? "momento, desenhado do lado tracionado" : `${NOME_COMPLETO[d.diagrama].toLowerCase()}, com sinal`} />
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5" data-testid="extremos-do-diagrama">
+              {d.maior && <span><span className="text-muted">Maior </span><b className="font-mono">{d.textoDoValor(d.maior.valor)}</b> <span className="text-muted">{d.maior.peca} · s = {fmtS(d.maior.s)} m</span></span>}
+              {d.menor && <span><span className="text-muted">Menor </span><b className="font-mono">{d.textoDoValor(d.menor.valor)}</b> <span className="text-muted">{d.menor.peca} · s = {fmtS(d.menor.s)} m</span></span>}
+              {!d.maior && !d.menor && <span className="text-muted">Sem valores relevantes neste caso.</span>}
+            </div>
+            <span className="text-[12px] text-muted" data-testid="escala-na-leitura">ampliação do desenho {d.escalaDoDesenho.toLocaleString("pt-BR")}× (+ e − na barra)</span>
+          </>
+        )}
+        {aberto && !d.diagrama && <span className="text-[12.5px] text-muted">Escolha M, V, N ou δ na barra acima para desenhar o diagrama.</span>}
+        {aberto && d.fatorDaDeformada !== null && (
+          <span className="text-[12.5px]" data-testid="fator-da-deformada">
+            Veja a deformada ampliada {d.fatorDaDeformada.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}×: o deslocamento real é bem menor.
+          </span>
+        )}
+      </div>
+      {aberto && (
+        <div className="border-t border-line px-3 py-1.5" data-testid={d.cursor ? "leitura-da-peca" : "leitura-vazia"}>
+          {d.cursor ? (
+            <div className="flex flex-wrap items-baseline gap-x-5 gap-y-0.5">
+              <span className="text-muted">{d.cursor.peca} · s = {fmtS(d.cursor.s)} m</span>
+              {d.cursor.linhas.map(([r, v]) => <span key={r} className="font-mono text-[13.5px]">{r} = {v}</span>)}
+            </div>
+          ) : <span className="text-[12.5px] text-muted">Passe o mouse sobre uma peça para ler N, V, M e δ naquele ponto.</span>}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Legenda({ cor, texto }: { cor: string; texto: string }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="inline-block h-3 w-5 shrink-0 rounded-sm border" style={{ background: `color-mix(in srgb, ${cor} 25%, transparent)`, borderColor: cor }} />
+      <span>{texto}</span>
+    </div>
+  )
+}

@@ -7,8 +7,9 @@ import type { Ferramenta } from "./Prancheta"
 
 const GRUPOS: { titulo: string; itens: { f: Ferramenta; rotulo: string; tecla: string; dica: string }[] }[] = [
   { titulo: "Desenho", itens: [
-    { f: "selecionar", rotulo: "Selecionar", tecla: "V", dica: "Clique para escolher; arraste um nó para mover. Delete apaga." },
-    { f: "peca", rotulo: "Peça", tecla: "P", dica: "Clique no início e no fim. Ponta num nó ou no meio de outra peça liga as duas. Continua da ponta; Esc para." },
+    { f: "selecionar", rotulo: "Selecionar", tecla: "V", dica: "Clique para escolher; Shift soma ou tira. Arraste o fundo para uma janela (esquerda→direita pega o que está inteiro dentro; direita→esquerda, o que toca). Arraste um nó para mover; com vários escolhidos, move todos. Ctrl+A tudo, Ctrl+C/V/D copia, Delete apaga." },
+    { f: "peca", rotulo: "Peça", tecla: "P", dica: "Clique no início e no fim. Ponta num nó ou no meio de outra peça liga as duas. Digite números para dar o comprimento e o ângulo (Tab troca de campo, Enter confirma). O: ortogonal. Continua da ponta; Esc para." },
+    { f: "medir", rotulo: "Medir", tecla: "C", dica: "Clique em dois pontos: distância, Δx, Δy e ângulo. Pega nó, ponto médio e alinhamentos. As medidas ficam até limpar (barra do desenho); Esc desiste." },
     { f: "ligacao:pino", rotulo: "Pino entre peças", tecla: "J", dica: "Clique num nó: alterna rígida ↔ pino (cada peça gira livre ali). Para soltar só uma peça (escora), use a ponta articulada no painel da peça." },
   ] },
   { titulo: "Apoios", itens: [

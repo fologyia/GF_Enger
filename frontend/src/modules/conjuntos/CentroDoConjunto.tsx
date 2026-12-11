@@ -341,7 +341,7 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
           <div className="relative flex min-h-0 min-w-0 flex-col p-2">
             {/* Por cima do desenho: a faixa muda de altura e não pode mover a prancheta sob o cursor. */}
             {!emForcas && (
-              <div className="pointer-events-none absolute top-3 right-3 left-3 z-10 flex justify-center">
+              <div className="pointer-events-none absolute top-12 right-3 left-3 z-10 flex justify-center">
                 <GuiaDoQueFalta pendencias={res?.pendencias ?? []} avisos={res?.avisos ?? []} selecionar={selecionar} />
               </div>
             )}

@@ -1,0 +1,170 @@
+import { expect, test, type Page } from "@playwright/test"
+
+/**
+ * Estruturas 2D: seleção por janela e edição em lote, cotas e medidas, encaixe visível, entrada
+ * numérica ao desenhar e o cartão de leitura dos resultados (modo Forças).
+ */
+
+async function novoProjeto(page: Page, nome: string): Promise<string> {
+  await page.goto("/")
+  await page.getByTestId("nome-do-projeto").fill(`${nome} ${Date.now()}`)
+  await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")
+  await expect(page.getByRole("button", { name: "Engenharia", exact: true })).toBeVisible()
+  const lerProjeto = () => page.evaluate(() => {
+    const salvo = localStorage.getItem("gbenger-studio:estacao")
+    return salvo ? (JSON.parse(salvo) as { state: { projetoId?: string | null } }).state.projetoId ?? null : null
+  })
+  await expect.poll(lerProjeto).not.toBeNull()
+  return (await lerProjeto())!
+}
+
+test("janela de seleção, edição em lote, cotas, medidas, encaixe e entrada numérica", async ({ page }) => {
+  await novoProjeto(page, "Estruturas 2D")
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByTestId("modulo-estruturas").click()
+  await page.getByTestId("novo-conjunto").click()
+  const prancheta = page.getByTestId("prancheta-do-conjunto")
+  const inicial = (await prancheta.boundingBox())!
+  const k = Math.min(inicial.width / 3000, inicial.height / 1500)
+  const tela = async (x: number, y: number) => {
+    const caixa = (await prancheta.boundingBox())!
+    return { x: caixa.x + caixa.width / 2 + (x - 1000) * k, y: caixa.y + caixa.height / 2 - (y - 400) * k }
+  }
+  const clicar = async (x: number, y: number) => { const p = await tela(x, y); await page.mouse.click(p.x, p.y) }
+  const ir = async (x: number, y: number) => { const p = await tela(x, y); await page.mouse.move(p.x, p.y) }
+
+  // Um pórtico: dois pilares e a viga, desenhados com o mouse.
+  await page.getByTestId("ferramenta-peca").click()
+  await clicar(0, 0); await clicar(0, 1000); await clicar(2000, 1000); await clicar(2000, 0)
+  await page.keyboard.press("Escape")
+  await expect(page.locator("[data-testid^='peca-']")).toHaveCount(3)
+
+  // Encaixe visível: o tipo do que o cursor pegou aparece na marca.
+  await page.getByTestId("ferramenta-peca").click()
+  const marca = page.getByTestId("marca-do-encaixe")
+  await ir(0, 1000)
+  await expect(marca).toHaveAttribute("data-tipo", "no")
+  await ir(1000, 1000)
+  await expect(marca).toHaveAttribute("data-tipo", "meio")
+  await expect(page.getByTestId("dica-do-cursor")).toContainText("ponto médio")
+  await ir(15, -600)  // fora das peças, na vertical do pilar: alinha com ele
+  await expect(marca).toHaveAttribute("data-tipo", "alinhado")
+  await ir(1337, -700)
+  await expect(marca).toHaveAttribute("data-tipo", "grade")
+  await page.keyboard.press("g")
+  await expect(page.getByTestId("encaixe-na-grade")).toHaveAttribute("aria-pressed", "false")
+  await page.keyboard.press("g")
+  await expect(page.getByTestId("encaixe-na-grade")).toHaveAttribute("aria-pressed", "true")
+
+  // Cotas das peças e dos eixos.
+  await page.getByTestId("ferramenta-selecionar").click()
+  await page.getByTestId("cotas-das-pecas").click()
+  await expect(page.getByTestId("cota-P1-1")).toContainText("1.000 mm")
+  await expect(page.getByTestId("cota-P2-1")).toContainText("2.000 mm")
+  await page.getByTestId("cotas-dos-eixos").click()
+  await expect(page.getByTestId("cota-eixo-x-1")).toContainText("2.000 mm")
+  await expect(page.getByTestId("cota-eixo-y-1")).toContainText("1.000 mm")
+  await page.getByTestId("cotas-das-pecas").click()
+  await page.getByTestId("cotas-dos-eixos").click()
+  await expect(page.getByTestId("cotas")).toHaveCount(0)
+
+  // Medir: do nó (0;0) ao nó (2000;1000).
+  await page.getByTestId("ferramenta-medir").click()
+  await clicar(0, 0)
+  await clicar(2000, 1000)
+  await expect(page.getByTestId("medida")).toContainText("2.236 mm")
+  await expect(page.getByTestId("medida")).toContainText("26,57°")
+  await page.getByTestId("limpar-medidas").click()
+  await expect(page.getByTestId("medida")).toHaveCount(0)
+
+  // Janela da esquerda para a direita: só o pilar esquerdo (inteiro dentro) e os nós dele.
+  await page.getByTestId("ferramenta-selecionar").click()
+  const a = await tela(-300, 1300), b = await tela(300, -300)
+  await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(b.x, b.y, { steps: 6 })
+  await expect(page.getByTestId("janela-de-selecao")).toBeVisible()
+  await page.mouse.up()
+  await expect(page.getByTestId("resumo-da-selecao")).toContainText("1 peça")
+  await expect(page.getByTestId("resumo-da-selecao")).toContainText("2 nós")
+
+  // Ctrl+A pega tudo; mover por valor leva a seleção toda e é uma só entrada no desfazer.
+  await page.keyboard.press("Control+a")
+  await expect(page.getByTestId("resumo-da-selecao")).toContainText("3 peças")
+  const antes = (await page.getByTestId("no-N1").locator("rect").boundingBox())!
+  await page.getByTestId("mover-dx").fill("500")
+  await page.getByTestId("aplicar-mover").click()
+  await expect.poll(async () => (await page.getByTestId("no-N1").locator("rect").boundingBox())!.x - antes.x).toBeGreaterThan(450 * k)
+  await page.keyboard.press("Control+z")
+  await expect.poll(async () => Math.abs((await page.getByTestId("no-N1").locator("rect").boundingBox())!.x - antes.x)).toBeLessThan(2)
+
+  // Duplicar copia peças com nós novos; Delete apaga a cópia (que fica escolhida).
+  await page.getByTestId("duplicar-selecao").click()
+  await expect(page.locator("[data-testid^='peca-']")).toHaveCount(6)
+  await page.getByTestId("espelhar-vertical").click()  // não quebra e a cópia continua escolhida
+  await expect(page.getByTestId("resumo-da-selecao")).toContainText("3 peças")
+  await page.keyboard.press("Delete")
+  await expect(page.locator("[data-testid^='peca-']")).toHaveCount(3)
+
+  // Entrada numérica: digitar 1500 e ângulo 0 cria a peça de 1,5 m a partir do ponto clicado.
+  await page.getByTestId("ferramenta-peca").click()
+  await clicar(500, -500)
+  await page.keyboard.press("1")
+  await expect(page.getByTestId("entrada-numerica")).toBeVisible()
+  await page.keyboard.type("500")
+  await page.keyboard.press("Tab")
+  await page.keyboard.type("0")
+  await page.keyboard.press("Enter")
+  await expect(page.locator("[data-testid^='peca-']")).toHaveCount(4)
+  await page.keyboard.press("Escape")
+  await page.keyboard.press("Escape")
+  await page.getByTestId("ferramenta-selecionar").click()
+  await page.getByTestId("cotas-das-pecas").click()
+  await expect(page.getByTestId("cota-P4-1")).toContainText("1.500 mm")
+  await expect(page.getByTestId("cota-eixo-x-1")).toHaveCount(0)
+})
+
+test("modo Forças: cartão de leitura com legenda, extremos e valor sob o cursor; texto ajustável", async ({ page, request }) => {
+  const projeto = await novoProjeto(page, "Leitura")
+  const portico = {
+    formato: "gbenger-studio/conjunto/v2",
+    nos: [{ id: "N1", x: 0, y: 0 }, { id: "N2", x: 6000, y: 0 }],
+    pecas: [{ id: "P1", no_i: "N1", no_j: "N2", forma: { tipo: "retangular", medidas: [100, 300] } }],
+    apoios: [{ id: "A1", no: "N1", tipo: "pino" }, { id: "A2", no: "N2", tipo: "rolete" }],
+    cargas: [{ id: "q1", tipo: "distribuida", peca: "P1", a: 0, b: null, wi: -10, wf: null, caso: "C1" }],
+    casos: ["C1"], combinacoes: [],
+  }
+  const criado = await request.post(`/api/v1/projects/${projeto}/documents`, { data: { tipo: "assembly", nome: "Viga", conteudo: { portico } } })
+  expect(criado.ok()).toBeTruthy()
+  await page.reload()
+  await page.locator('button[title^="Estrutura · versão"]').click()
+  await page.getByTestId("modo-Forças").click()
+
+  const cartao = page.getByTestId("cartao-de-leitura")
+  await expect(cartao).toContainText("Momento fletor")
+  await expect(cartao).toContainText("Caso C1")
+  // M = q·L²/8 = 10·6²/8 = 45 kN·m, no meio do vão.
+  await expect(page.getByTestId("extremos-do-diagrama")).toContainText("45 kN·m")
+  await expect(page.getByTestId("extremos-do-diagrama")).toContainText("s = 3 m")
+  await expect(page.getByTestId("legenda-do-diagrama")).toContainText("lado tracionado")
+  await expect(page.getByTestId("leitura-vazia")).toContainText("Passe o mouse")
+
+  await page.getByTestId("mostrar-deformada").check()
+  await expect(page.getByTestId("fator-da-deformada")).toContainText("deformada ampliada")
+
+  const barra = (await page.getByTestId("peca-P1").locator("line").first().boundingBox())!
+  await page.mouse.move(barra.x + barra.width / 2, barra.y + barra.height / 2)
+  await expect(page.getByTestId("leitura-da-peca")).toContainText("M = 4")
+  // O texto do cartão é legível: 13 px ou mais.
+  expect(await cartao.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(13)
+
+  // A+ aumenta os textos do desenho.
+  const tamanho = () => page.getByTestId("rotulo-P1-mais").getAttribute("font-size").then(Number)
+  const antes = await tamanho()
+  await page.getByTestId("texto-maior").click()
+  await expect(page.getByTestId("tamanho-do-texto")).toHaveText("125%")
+  expect(await tamanho()).toBeGreaterThan(antes)
+
+  // Recolher o cartão deixa só o título.
+  await page.getByTestId("recolher-leitura").click()
+  await expect(page.getByTestId("extremos-do-diagrama")).toHaveCount(0)
+})
