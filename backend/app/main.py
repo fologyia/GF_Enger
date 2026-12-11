@@ -29,9 +29,9 @@ from app.api.v1 import (
     sistema,
     vigas,
 )
+from app.calculo import nucleo
+from app.calculo.formulas.executor_busca import ExecutorDeBuscas
 from app.config import settings
-from app.engines import nucleo
-from app.modules.formulas.executor_busca import ExecutorDeBuscas
 from app.repositories import banco
 
 

@@ -14,7 +14,7 @@ import ezdxf
 import pytest
 from fastapi.testclient import TestClient
 
-from app.engines import nucleo
+from app.calculo import nucleo
 from core import material_catalog
 from core import montador as mt
 from core import montador_blocos as mb
@@ -73,7 +73,7 @@ def test_defeito_4_condicoes_com_o_mesmo_nome_nao_se_fundem(cliente: TestClient)
     """Dois blocos von Mises dão "von Mises na fibra externa"; a tabela tem que manter as duas."""
     from dataclasses import replace
 
-    from app.modules.formulas import sessao
+    from app.calculo.formulas import sessao
 
     atual = _modelo(cliente, "Base conhecida: achar a altura")
     dados = atual["estado"]["grafo"]

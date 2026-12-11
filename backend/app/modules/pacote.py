@@ -16,23 +16,18 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.engines import nucleo
+from app.calculo import nucleo, secoes
 from app.models import tabelas as t
-from app.modules import secoes
 from app.schemas import projetos as s
 
 
 def _secoes_citadas(documentos: Sequence[t.Documento]) -> list[s.SecaoNoPacote]:
-    from core import section_catalog as catalogo
-
     texto = json.dumps([d.conteudo for d in documentos], ensure_ascii=False)
-    with nucleo.TRAVA:
-        nucleo.preparar()
-        cadastradas = catalogo.listar_cadastrados()
+    cadastradas = nucleo.executar(secoes.esbocos_cadastrados, editaveis=True)
     return [
-        s.SecaoNoPacote(nome=nome, esboco=dict(cad.esboco))
-        for nome, cad in sorted(cadastradas.items())
-        if cad.editavel and cad.esboco and json.dumps(nome, ensure_ascii=False)[1:-1] in texto
+        s.SecaoNoPacote(nome=nome, esboco=esboco)
+        for nome, esboco in sorted(cadastradas.items())
+        if esboco and json.dumps(nome, ensure_ascii=False)[1:-1] in texto
     ]
 
 
@@ -88,15 +83,13 @@ def importar(banco: Session, pacote: s.PacoteDeProjeto) -> tuple[t.Projeto, list
 
 
 def _devolver_secoes(lista: Sequence[s.SecaoNoPacote]) -> list[str]:
-    from core import section_catalog as catalogo
-
     avisos = []
     with nucleo.TRAVA:
         nucleo.preparar()
         for secao in lista:
-            existente = catalogo.listar_cadastrados().get(secao.nome)
+            existente = secoes.esbocos_cadastrados().get(secao.nome)
             if existente is not None:
-                if dict(existente.esboco or {}) != secao.esboco:
+                if existente != secao.esboco:
                     avisos.append(f"A seção {secao.nome} já existe no catálogo com outro desenho: ficou a de lá.")
                 continue
             esboco = dict(secao.esboco)

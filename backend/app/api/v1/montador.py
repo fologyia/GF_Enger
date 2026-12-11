@@ -10,13 +10,12 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.calculo.formulas import conjuntos
+from app.calculo.formulas import montador as fachada
 from app.config import settings
-from app.engines.mathematics import montador as fachada
-from app.modules.formulas import conjuntos
 from app.repositories import banco
 from app.repositories import conjuntos as biblioteca
 from app.schemas import montador as s
-from core.montador_conjuntos import ErroDeConjunto
 
 router = APIRouter(tags=["montador"])
 Banco = Annotated[Session, Depends(banco.sessao)]
@@ -49,7 +48,7 @@ def salvar_conjunto(pedido: s.PedidoDeConjunto, sessao: Banco) -> s.VersaoDeConj
         dominio = fachada.parte(pedido.parte).dominio
         conjunto = conjuntos.para_biblioteca(pedido.grafo, pedido.no, dominio)
         registro = biblioteca.salvar(sessao, dominio, conjunto)
-    except (ErroDeConjunto, fachada.ErroDoMontador) as erro:
+    except (conjuntos.ErroDeConjunto, fachada.ErroDoMontador) as erro:
         raise HTTPException(422, str(erro)) from erro
     except IntegrityError as erro:
         sessao.rollback()

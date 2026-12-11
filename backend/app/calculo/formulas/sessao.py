@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 import sympy as sp
 
-from app.modules.formulas import eixo
+from app.calculo.formulas import eixo
 from core import diagnostico as dg
 from core import montador as mt
 from core import montador_blocos as mb

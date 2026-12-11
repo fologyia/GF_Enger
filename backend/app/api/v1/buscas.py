@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, Request, status
 
-from app.engines.mathematics import montador
-from app.modules.formulas.executor_busca import ExecutorDeBuscas, FilaOcupada
+from app.calculo.formulas import montador
+from app.calculo.formulas.executor_busca import ExecutorDeBuscas, FilaOcupada
 from app.schemas import buscas as s
 
 router = APIRouter(prefix="/formulas/search", tags=["montador"])

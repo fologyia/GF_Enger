@@ -21,11 +21,12 @@ from typing import Any
 
 from docx import Document as Word
 
-from app.engines import nucleo
-from app.engines.mathematics import montador as fachada
+from app.calculo import analise_desenho as analise
+from app.calculo import nucleo, secoes
+from app.calculo.formulas import montador as fachada
+from app.calculo.vigas import ErroDoModelo
 from app.models import tabelas as t
-from app.modules import analise_desenho as analise
-from app.modules import secoes, variaveis, vigas
+from app.modules import variaveis, vigas
 from app.modules.conjuntos import memorial as memorial_do_conjunto
 from app.schemas import analise_desenho as sa
 
@@ -123,7 +124,7 @@ def consolidado(projeto: t.Projeto, documentos: Sequence[t.Documento]) -> bytes:
         nomes = []
         try:
             gerados = _memoriais(doc)
-        except (fachada.ErroDoMontador, vigas.ErroDoModelo) as erro:
+        except (fachada.ErroDoMontador, ErroDoModelo) as erro:
             # A montagem sem resposta completa e a barra que não resolve ficam no índice, sem arquivo.
             linhas.append((doc, [f"não entra: {erro}"]))
             continue

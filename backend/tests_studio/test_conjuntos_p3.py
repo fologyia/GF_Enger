@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from app.modules.conjuntos import equilibrio, validacao
+from app.calculo.conjuntos import equilibrio, validacao
 from app.schemas import conjuntos as c
 
 EXEMPLO = json.loads(

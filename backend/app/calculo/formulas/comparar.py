@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass
 
-from app.modules.formulas import sessao
+from app.calculo.formulas import sessao
 from app.schemas.montador import Comparacao, FotoDeMontagem, LinhaDaComparacao
 from core import montador as mt
 from core import montador_blocos as mb

@@ -24,7 +24,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, StringConstraints, model_validator
 
-from app.modules.conjuntos import unidades as un
+from app.calculo.conjuntos import unidades as un
 
 Identificador = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_.:-]{1,64}$")]
 Nome = Annotated[str, StringConstraints(min_length=1, max_length=200, strip_whitespace=True)]

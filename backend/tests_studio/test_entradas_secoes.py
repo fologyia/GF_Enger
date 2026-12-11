@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from paridade import parecido
 
-from app.modules import secoes
+from app.calculo import secoes
 from core import section_catalog as catalogo
 
 RAIZ = Path(__file__).resolve().parents[2]

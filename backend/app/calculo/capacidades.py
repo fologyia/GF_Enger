@@ -1,0 +1,151 @@
+"""Catálogo interno dos cálculos disponíveis no Studio."""
+
+from dataclasses import dataclass
+from types import MappingProxyType
+from typing import Any
+
+from app.schemas import analise_desenho, buscas, conjuntos, montador, portico, secoes, vigas
+
+
+@dataclass(frozen=True)
+class Campo:
+    nome: str
+    tipo: type[Any]
+    # Modelos compostos declaram aqui suas unidades físicas ou de exibição.
+    unidade: str | None
+
+
+@dataclass(frozen=True)
+class Capacidade:
+    id: str
+    versao: str
+    metodo: str
+    normas: tuple[str, ...]
+    entradas: tuple[Campo, ...]
+    saidas: tuple[Campo, ...]
+    modulos: tuple[str, ...]
+
+
+REGISTRO = MappingProxyType({
+    capacidade.id: capacidade
+    for capacidade in (
+        Capacidade(
+            "montador.avaliar", "1.0", "Solução do grafo de equações e verificação por caso de carga",
+            (),
+            (Campo("pedido", montador.PedidoDeAvaliacao, "unidade de cada grandeza"),),
+            (Campo("avaliacao", montador.Avaliacao, "unidade de cada grandeza"),),
+            ("calculo",),
+        ),
+        Capacidade(
+            "montador.eixo", "1.0", "Seções críticas calculadas por trecho, entalhe e carregamento",
+            (),
+            (
+                Campo("trechos", list[montador.TrechoDeEixo], "unidade de comprimento do Montador"),
+                Campo("elementos", list[montador.ElementoDeEixo], "unidade de comprimento e massa do Montador"),
+            ),
+            (Campo("secoes", list[dict[str, Any]], "unidade de cada grandeza"),),
+            ("calculo",),
+        ),
+        Capacidade(
+            "montador.explorar", "1.0", "Sensibilidade, curvas de uso e varredura paramétrica",
+            (),
+            (Campo("pedido", montador.PedidoDeExploracao, "unidade de cada grandeza"),),
+            (Campo("exploracao", montador.Exploracao, "unidade de cada eixo; uso adimensional"),),
+            ("calculo",),
+        ),
+        Capacidade(
+            "montador.comparar", "1.0", "Avaliação de duas montagens nas mesmas unidades",
+            (),
+            (Campo("pedido", montador.PedidoDeComparacao, "unidades selecionadas"),),
+            (Campo("comparacao", montador.Comparacao, "unidades selecionadas"),),
+            ("calculo",),
+        ),
+        Capacidade(
+            "montador.buscar_faixas", "1.0", "Busca em grade nas faixas das grandezas selecionadas",
+            (),
+            (Campo("pedido", buscas.PedidoDeFaixas, "unidade de cada grandeza"),),
+            (Campo("resultado", buscas.ResultadoDeFaixas, "unidade de cada grandeza; uso adimensional"),),
+            ("calculo",),
+        ),
+        Capacidade(
+            "montador.buscar_catalogo", "1.0", "Teste dos candidatos das famílias de catálogo selecionadas",
+            (),
+            (Campo("pedido", buscas.PedidoDeCatalogo, "unidade de cada grandeza"),),
+            (Campo("resultado", buscas.ResultadoDeCatalogo, "kg/m; uso adimensional"),),
+            ("calculo",),
+        ),
+        Capacidade(
+            "desenho.analisar", "1.0", "Medidas calibradas do desenho e avaliação das marcas pelo Montador",
+            (),
+            (Campo("pedido", analise_desenho.PedidoDeAnalise, "base N, mm, rad; coordenadas conforme o fundo"),),
+            (Campo("marcas", list[analise_desenho.MarcaAnalisada], "unidade de cada grandeza"),),
+            ("calculo",),
+        ),
+        Capacidade(
+            "desenho.limite", "1.0", "Limite de uma medida vinculada a uma marca de análise",
+            (),
+            (Campo("pedido", analise_desenho.PedidoDeLimiteDoEsboco, "mm; base N, mm, rad na marca"),),
+            (Campo("limite", analise_desenho.LimiteDoEsboco, "mm"),),
+            ("calculo",),
+        ),
+        Capacidade(
+            "secao.propriedades", "1.0", "Integrais de contorno pelo teorema de Green e malha da seção",
+            (),
+            (Campo("pedido", secoes.PedidoDeSecao, "mm"),),
+            (Campo("propriedades", secoes.SecaoAvaliada, "mm, cm², cm³, cm⁴, cm⁶, kg/m conforme o campo"),),
+            ("plataforma",),
+        ),
+        Capacidade(
+            "secao.tensoes", "1.0", "Campos de tensão por malha, verificações e avaliações em pontos",
+            ("ABNT NBR 8800, 5.4.3 (quando aplicável à verificação de cisalhamento)",),
+            (Campo("pedido", secoes.PedidoDeTensoes, "mm, kN, kN·m, MPa"),),
+            (Campo("tensoes", secoes.TensoesDaSecao, "MPa; coordenadas em mm"),),
+            ("plataforma",),
+        ),
+        Capacidade(
+            "secao.testar", "1.0", "Varredura paramétrica de contornos, regras e configurações",
+            (),
+            (Campo("pedido", secoes.PedidoDeTeste, "mm"),),
+            (Campo("resultado", dict[str, Any], "unidade de cada propriedade da seção"),),
+            ("plataforma",),
+        ),
+        Capacidade(
+            "secao.varrer", "1.0", "Avaliação das propriedades ao longo da faixa de uma letra",
+            (),
+            (Campo("pedido", secoes.PedidoDeVarredura, "mm"),),
+            (Campo("resultado", dict[str, Any], "unidade de cada propriedade da seção"),),
+            ("plataforma",),
+        ),
+        Capacidade(
+            "estruturas.secao_do_catalogo", "1.0", "Propriedades do perfil e módulo resistente pela fibra extrema",
+            (),
+            (Campo("nome", str, None),),
+            (Campo("propriedades", portico.SecaoDaPeca, "mm², mm³, mm⁴"),),
+            ("estruturas",),
+        ),
+        Capacidade(
+            "estruturas.portico", "1.0", "Rigidez direta de pórtico plano e envoltória por combinação",
+            (),
+            (Campo("portico", portico.Portico, "unidade de cada campo; inclui mm, kN e kN·m"),),
+            (Campo("resultado", portico.ResultadoDoPortico, "N, N·mm, mm, rad"),),
+            ("estruturas",),
+        ),
+        Capacidade(
+            "estruturas.viga", "1.0", "Rigidez direta de Euler–Bernoulli e esforços analíticos por trecho",
+            (),
+            (Campo("modelo", vigas.ModeloDaViga, "unidade de cada campo; inclui m, kN, kN·m"),),
+            (
+                Campo("resultado", vigas.ResultadoDaViga, "unidade de cada campo"),
+                Campo("secao", vigas.SecaoNaViga, "kN, kN·m, mm, MPa"),
+            ),
+            ("estruturas",),
+        ),
+        Capacidade(
+            "estruturas.conjunto", "1.0", "Equilíbrio ou rigidez linear de corpos rígidos e solução por trajetória",
+            (),
+            (Campo("pedido", conjuntos.PedidoDeSolucao, "unidades declaradas no modelo"),),
+            (Campo("resultado", conjuntos.ResultadoDoConjunto, "base N, mm, rad"),),
+            ("estruturas",),
+        ),
+    )
+})

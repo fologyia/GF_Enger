@@ -17,7 +17,7 @@ import pytest
 from paridade import fonte_das_referencias, parecido
 from PIL import Image
 
-from app.modules import secoes
+from app.calculo import secoes
 
 REF = json.loads(
     (Path(__file__).resolve().parents[2] / "fixtures/referencias/secoes_tensoes.json").read_text(

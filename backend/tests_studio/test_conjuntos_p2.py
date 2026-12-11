@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app.modules.conjuntos import equilibrio, fisica
+from app.calculo.conjuntos import equilibrio, fisica
 from app.schemas import conjuntos as c
 
 EXEMPLO = json.loads(

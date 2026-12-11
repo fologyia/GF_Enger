@@ -22,7 +22,8 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "backend"))
 
-from app.modules.conjuntos import equilibrio, memorial, portico  # noqa: E402
+from app.calculo.conjuntos import equilibrio, portico  # noqa: E402
+from app.modules.conjuntos import memorial  # noqa: E402
 from app.schemas import conjuntos as c  # noqa: E402
 from app.schemas import portico as pt  # noqa: E402
 

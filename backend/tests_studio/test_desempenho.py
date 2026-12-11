@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
 from medir_desempenho import viga_continua  # noqa: E402
 
-from app.modules.conjuntos import portico  # noqa: E402
+from app.calculo.conjuntos import portico  # noqa: E402
 
 
 def _tempo(modelo: object) -> tuple[float, object]:

@@ -6,7 +6,7 @@ import json
 from collections.abc import Mapping
 from typing import Any
 
-from app.modules.formulas import conjuntos
+from app.calculo.formulas import conjuntos
 from core import montador_blocos as mb
 from core import montador_conjuntos as mc
 from core import montador_formula as mf

@@ -6,7 +6,7 @@ import json
 
 from fastapi.testclient import TestClient
 
-from app.engines import nucleo
+from app.calculo import nucleo
 from core import section_catalog as catalogo
 
 

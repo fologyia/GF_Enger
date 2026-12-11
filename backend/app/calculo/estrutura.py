@@ -2,11 +2,11 @@
 
 Um modelo só (``app.schemas.portico.Portico``) e dois motores:
 
-* o **pórtico plano** (``app.modules.conjuntos.portico``, rigidez direta) resolve qualquer desenho
+* o **pórtico plano** (``app.calculo.conjuntos.portico``, rigidez direta) resolve qualquer desenho
   e dá o que se vê nele: reações, N, V, M e flecha de cada peça, por caso e por combinação, e a
   envoltória;
 * quando todas as peças estão numa linha reta, a estrutura também vira a barra do programa original
-  (``app.modules.vigas``, núcleo ``beam_analysis``) para o detalhe da barra: torque, τ, von Mises,
+  (``app.calculo.vigas``, núcleo ``beam_analysis``) para o detalhe da barra: torque, τ, von Mises,
   fadiga, flambagem, segunda ordem e o memorial de viga. Os dois concordam (os testes conferem).
 
 Aqui só se traduz e organiza: a física é dos dois motores. Só plano (2D), regra de projeto.
@@ -19,9 +19,8 @@ import math
 from collections.abc import Iterable
 from functools import lru_cache
 
-from app.engines import nucleo
-from app.modules import vigas
-from app.modules.conjuntos import portico as fr
+from app.calculo import nucleo, vigas
+from app.calculo.conjuntos import portico as fr
 from app.schemas import barras as b
 from app.schemas import portico as p
 from app.schemas import vigas as v
@@ -707,4 +706,22 @@ def de_viga(modelo: v.ModeloDaViga) -> p.Portico:
         nos=nos, pecas=pecas, apoios=apoios, cargas=cargas, casos=_casos(modelo.cargas, modelo.peso_proprio),
         combinacoes=combinacoes, peso_proprio=modelo.peso_proprio, segunda_ordem=modelo.segunda_ordem,
         limite_flecha=modelo.limite_flecha,
+    )
+
+
+def secao_do_catalogo(nome: str) -> p.SecaoDaPeca:
+    from core import section_catalog as catalogo
+
+    try:
+        perfil = catalogo.obter_perfil(nome)
+    except Exception as erro:  # noqa: BLE001 - o catálogo levanta tipos variados
+        raise LookupError(f"Seção {nome!r} não encontrada no catálogo.") from erro
+    c_y = perfil.centroide_y_mm or perfil.altura_mm / 2
+    fibra = max(c_y, perfil.altura_mm - c_y)
+    return p.SecaoDaPeca(
+        nome=nome,
+        origem="catalogo",
+        area_mm2=perfil.area_mm2,
+        inercia_mm4=perfil.ix_mm4,
+        modulo_resistente_mm3=perfil.ix_mm4 / fibra if fibra > 0 else None,
     )

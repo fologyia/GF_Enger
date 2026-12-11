@@ -26,8 +26,8 @@ def _erros_sobem(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.fixture(autouse=True)
 def dados_do_studio(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
     """Pasta de dados, banco e catálogos do usuário só deste teste."""
+    from app.calculo import nucleo
     from app.config import settings
-    from app.engines import nucleo
     from app.repositories import banco
     from core import material_catalog, montador_conjuntos, section_catalog
 

@@ -20,7 +20,7 @@ DESTINO = RAIZ / "fixtures" / "referencias" / "ligacoes.json"
 
 
 def regras() -> dict:
-    from app.engines.mathematics import montador
+    from app.calculo.formulas import montador
 
     catalogo = montador.catalogo("solidos")
     vistas: dict[tuple, dict] = {}

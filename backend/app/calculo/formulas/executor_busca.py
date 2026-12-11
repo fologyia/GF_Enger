@@ -14,8 +14,8 @@ from uuid import uuid4
 
 from pydantic import TypeAdapter
 
+from app.calculo.nucleo import RAIZ_DO_BACKEND
 from app.config import settings
-from app.engines.nucleo import RAIZ_DO_BACKEND
 from app.schemas import buscas as s
 
 log = logging.getLogger(__name__)
@@ -52,7 +52,7 @@ class ExecutorDeBuscas:
             if self._fechado or sum(v.acabou is None for v in self._trabalhos.values()) >= 2:
                 raise FilaOcupada("Aguarde ou cancele uma das buscas em andamento.")
             processo = subprocess.Popen(
-                [sys.executable, "-m", "app.modules.formulas.worker_busca"],
+                [sys.executable, "-m", "app.calculo.formulas.worker_busca"],
                 cwd=RAIZ_DO_BACKEND,
                 env={
                     **os.environ,

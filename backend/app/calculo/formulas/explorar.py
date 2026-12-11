@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from app.modules.formulas.sessao import com_unidade
+from app.calculo.formulas.sessao import com_unidade
 from app.schemas import montador as s
 from core import montador as mt
 from core import montador_sensibilidade as ms

@@ -5,7 +5,8 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel
 
-from app.modules import vigas
+from app.calculo import vigas
+from app.modules import vigas as memorial_da_viga
 from app.schemas import vigas as v
 
 router = APIRouter(prefix="/beams", tags=["vigas"])
@@ -56,7 +57,7 @@ class PedidoDeMemorialDaViga(BaseModel):
              responses={200: {"content": {MIME_DOCX: {}}, "description": "Memorial da barra em Word"}})
 def memorial(pedido: PedidoDeMemorialDaViga) -> Response:
     try:
-        conteudo = vigas.memorial(pedido.nome, pedido.modelo)
+        conteudo = memorial_da_viga.memorial(pedido.nome, pedido.modelo)
     except vigas.ErroDoModelo as erro:
         raise HTTPException(422, erro.mensagem) from None
     return Response(conteudo, media_type=MIME_DOCX)

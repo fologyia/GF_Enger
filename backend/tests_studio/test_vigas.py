@@ -10,7 +10,7 @@ import pytest
 from docx import Document
 from fastapi.testclient import TestClient
 
-from app.modules import vigas
+from app.calculo import vigas
 from app.schemas import vigas as v
 from core import beam_script as escrita
 

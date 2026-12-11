@@ -21,7 +21,7 @@ from collections.abc import Mapping, Sequence
 
 import numpy as np
 
-from app.modules.conjuntos import fisica, trajetoria, validacao
+from app.calculo.conjuntos import fisica, trajetoria, validacao
 from app.schemas import conjuntos as c
 
 G = c.GrauDeLiberdade

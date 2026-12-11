@@ -7,9 +7,11 @@ from typing import cast
 
 from PIL import UnidentifiedImageError
 
-from app.engines import nucleo
+from app.calculo import nucleo
 from app.schemas import analise_desenho as s
 from core import analise_desenho as ad
+from core.analise_desenho import ErroDeDesenho as ErroDeDesenho
+from core.esboco_dxf import MAX_CURVAS as MAX_CURVAS
 
 
 def _campos(marca: ad.Marca, medidas: set[str]) -> list[s.CampoDaMarca]:

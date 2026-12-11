@@ -25,11 +25,11 @@ from docx.document import Document as Documento
 from docx.shared import Cm
 from PIL import Image, ImageDraw
 
-from app.engines import nucleo
-from app.modules.conjuntos import equilibrio
+from app.calculo import nucleo
+from app.calculo.conjuntos import equilibrio
+from app.calculo.vigas import ErroDoModelo, fonte_da_figura
 from app.schemas import conjuntos as c
 from app.schemas import portico as pt
-from core.beam_charts import _fonte  # a mesma escolha de fonte das figuras do núcleo (com acentos)
 
 NOME_DO_ESTADO_V2 = {
     "vazio": "vazio", "isostatico": "isostático (as reações saem só do equilíbrio)",
@@ -106,7 +106,7 @@ def gerar(nome: str, versao: int | None, dados_portico: pt.Portico | None, dados
 
 
 def _secao_portico(doc: Documento, p: pt.Portico, limitacoes: list[str]) -> None:
-    from app.modules import estrutura  # a seção pela forma, o peso próprio e as combinações
+    from app.calculo import estrutura  # a seção pela forma, o peso próprio e as combinações
 
     original = p
     p, _ = estrutura.preparar(p)
@@ -209,7 +209,7 @@ def _secao_portico(doc: Documento, p: pt.Portico, limitacoes: list[str]) -> None
             )
             try:
                 vigas.escrever_barra(doc, modelo, nivel=3)
-            except vigas.ErroDoModelo as erro:
+            except ErroDoModelo as erro:
                 limitacoes.append(f"Barra reta pelo núcleo: {erro.mensagem}")
     if res.estado in ("mecanismo", "invalido", "vazio"):
         limitacoes.append("O conjunto desenhado não tem solução de equilíbrio: os resultados dele não entram.")
@@ -251,8 +251,8 @@ def _figura_do_portico(p: pt.Portico, largura: int = 1400, altura: int = 700) ->
 
     imagem = Image.new("RGB", (largura, altura), "white")
     d = ImageDraw.Draw(imagem)
-    letra = _fonte(22)
-    menor = _fonte(18)
+    letra = fonte_da_figura(22)
+    menor = fonte_da_figura(18)
     nos = {n.id: n for n in p.nos}
     for pc in p.pecas:
         a, b = nos[pc.no_i], nos[pc.no_j]

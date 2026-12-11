@@ -14,8 +14,8 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from app.modules.conjuntos import fisica, validacao
-from app.modules.conjuntos import unidades as un
+from app.calculo.conjuntos import fisica, validacao
+from app.calculo.conjuntos import unidades as un
 from app.schemas import conjuntos as c
 
 BIBLIOTECA = {("solidos", "Viga biapoiada"): [1], ("solidos", "Pino"): [1, 2], ("solidos", "Chapa com furo"): [1]}

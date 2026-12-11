@@ -10,10 +10,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Response
 from sqlalchemy.orm import Session
 
-from app.modules import estrutura
-from app.modules.conjuntos import equilibrio, validacao, verificacao
+from app.calculo import estrutura
+from app.calculo.conjuntos import equilibrio, validacao, verificacao
+from app.calculo.conjuntos import unidades as un
 from app.modules.conjuntos import memorial as memorial_do_conjunto
-from app.modules.conjuntos import unidades as un
 from app.repositories import banco
 from app.repositories import conjuntos as biblioteca
 from app.schemas import conjuntos as c
@@ -121,21 +121,10 @@ def secao_da_peca(nome: str) -> pt.SecaoDaPeca:
     """A, I e W de um perfil do catálogo ou de uma seção salva, para uma peça do conjunto."""
     from fastapi import HTTPException
 
-    from core import section_catalog as catalogo
-
     try:
-        perfil = catalogo.obter_perfil(nome)
-    except Exception as erro:  # noqa: BLE001 - o catálogo levanta tipos variados
-        raise HTTPException(404, f"Seção {nome!r} não encontrada no catálogo.") from erro
-    c_y = perfil.centroide_y_mm or perfil.altura_mm / 2
-    fibra = max(c_y, perfil.altura_mm - c_y)
-    return pt.SecaoDaPeca(
-        nome=nome,
-        origem="catalogo",
-        area_mm2=perfil.area_mm2,
-        inercia_mm4=perfil.ix_mm4,
-        modulo_resistente_mm3=perfil.ix_mm4 / fibra if fibra > 0 else None,
-    )
+        return estrutura.secao_do_catalogo(nome)
+    except LookupError as erro:
+        raise HTTPException(404, str(erro)) from erro
 
 
 @router.get("/examples", response_model=list[c.Conjunto])

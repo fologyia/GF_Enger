@@ -5,8 +5,7 @@ seção: no original, regravar a seção com o mesmo nome não mudava a conta at
 no núcleo em 06/12/2026 (o carimbo do catálogo entra na chave do cache; ``migration/correcoes.json``).
 """
 
-from app.engines import nucleo
-from app.modules import secoes
+from app.calculo import nucleo, secoes
 from core import montador as mt
 
 GRAFO = {"nos": [{"id": "n1", "tipo": "desenhada", "opcoes": {"desenho": "Seção do vínculo"}, "x": 0, "y": 0}],

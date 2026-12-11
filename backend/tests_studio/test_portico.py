@@ -6,7 +6,7 @@ import math
 
 import pytest
 
-from app.modules.conjuntos.portico import resolver
+from app.calculo.conjuntos.portico import resolver
 from app.schemas import portico as p
 
 ACO = p.SecaoDaPeca(nome="teste", area_mm2=5_000.0, inercia_mm4=8.0e7, modulo_resistente_mm3=5.0e5)
@@ -254,7 +254,7 @@ def test_pendencias_guiam_o_usuario() -> None:
 
 
 def test_leva_os_esforcos_ao_montador() -> None:
-    from app.modules.conjuntos.verificacao import opcoes
+    from app.calculo.conjuntos.verificacao import opcoes
 
     portico = p.Portico(
         nos=_no(("A", 0, 0, "rigida"), ("B", 2000, 0, "rigida")),

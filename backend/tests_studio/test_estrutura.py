@@ -7,8 +7,8 @@ import math
 
 import pytest
 
-from app.modules import estrutura as es
-from app.modules import vigas
+from app.calculo import estrutura as es
+from app.calculo import vigas
 from app.schemas import barras as b
 from app.schemas import portico as p
 from app.schemas import vigas as v

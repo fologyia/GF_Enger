@@ -5,7 +5,7 @@ original (``migration/gerar_referencias.py``): ``pagina`` é o que a página Str
 verdade (caixa-preta, ``AppTest``) e ``funcoes`` é o que as funções da tela original devolveram
 ou desenharam com o mesmo estado (caixa-branca).
 
-Aqui cada modelo é aberto do zero no pipeline do Studio (``app.modules.formulas.sessao``),
+Aqui cada modelo é aberto do zero no pipeline do Studio (``app.calculo.formulas.sessao``),
 como a página abre: ``iniciar`` → ``aplicar`` (o modelo) → ``avaliar``. O resultado tem de ser
 o mesmo, campo a campo.
 """
@@ -19,7 +19,7 @@ from typing import Any
 
 import pytest
 
-from app.modules.formulas import sessao
+from app.calculo.formulas import sessao
 from core.montador_modelos import PARTE_SOLIDOS
 
 PASTA = Path(__file__).resolve().parents[2] / "fixtures" / "referencias" / "montador"

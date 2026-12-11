@@ -167,6 +167,8 @@ test("encaixa automaticamente o esforço entre a seção e o critério e descrev
 test("mover bloco não dispara cálculo", async ({ page }) => {
   await abrirMontagem(page)
   await escolherEixo(page)
+  // O menu indica "Salvo" assim que o PUT responde, antes da conferência da assinatura no motor.
+  await expect(page.getByTestId("situacao")).toContainText(" · salvo · ")
   const bloco = page.locator('.react-flow__node[data-id="n5"]')
   const cabecalho = page.getByTestId("bloco-n5").locator("div.truncate").first()
   await expect(cabecalho).toBeInViewport({ ratio: 0.9 })

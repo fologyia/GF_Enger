@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 
-from app.modules.estrutura import preparar, resolver
+from app.calculo.estrutura import preparar, resolver
 from app.schemas import portico as p
 
 

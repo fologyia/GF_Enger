@@ -1002,3 +1002,30 @@ Resumo:
 - **Vistoria:** faltam 117 arquivos do núcleo (51 mil linhas). Cada frente copia o que a página usa.
 
 Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos prefixos de id.
+
+### 11.1. Frente N — Núcleo de cálculo unificado
+
+- `backend/app/calculo/` concentra a conta de Estruturas, Vigas, Conjuntos, Seções, Montador e
+  Análise sobre desenho. As rotas e a orquestração de documentos e memoriais consomem essa camada.
+  A antiga fachada de `app/engines` e a trava reentrante foram movidas para o mesmo pacote.
+- O subprocesso das buscas, seu cancelamento e os caches de cálculo existentes ficam nessa camada.
+  Foram preservadas as chaves e políticas de cache de cada cálculo.
+- `capacidade.id`, versão, método, normas aplicáveis, campos com tipo e unidade e módulos usuários
+  estão em `app/calculo/capacidades.py`. Uma lista de normas vazia indica que a capacidade em si
+  não fixa uma norma. As unidades de campos compostos seguem os contratos de suas ferramentas.
+- `app/calculo/registros.py` usa `core.technical_records.criar_registro_tecnico` para gerar o
+  envelope v2, incluindo o método e a versão da capacidade e o `hash_calculo` do original.
+  A emissão pelo fluxo das ferramentas, a persistência e os novos memoriais entram na frente M.
+- **PL-004 parcial.** `backend/tests_studio/test_nucleo_unificado.py` verifica a fronteira de
+  imports em `app/` e o contrato v2 do registro. O OpenAPI regenerado é idêntico ao anterior.
+- No E2E de arrastar um bloco, o rastreamento mostrou duas assinaturas durante o salvamento
+  inicial do modelo. O JSON do navegador devolve valores como `500000.0` em forma inteira
+  (`500000`), e isso muda o hash. O teste agora espera a indicação de assinatura salva no motor
+  antes de começar a contar chamadas do arraste. A assinatura continua a ser calculada pelo
+  código original.
+- Na primeira rodada E2E, atualizar o vínculo com uma seção terminou com "Erro ao gravar".
+  O teste passou em 12 execuções focadas com rastreamento de falhas e na rodada completa de
+  diagnóstico. A falha inicial ficou sem resposta HTTP registrada e a causa segue em aberto.
+- Verificações finais: Ruff e mypy, 6.264 testes Python aprovados e 4 pulados, typecheck,
+  247 unitários e 42 E2E no frontend com quatro workers, matriz válida e manifesto do núcleo
+  conferido.

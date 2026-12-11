@@ -8,7 +8,7 @@ from contextlib import redirect_stdout
 
 from pydantic import TypeAdapter
 
-from app.engines.mathematics import montador
+from app.calculo.formulas import montador
 from app.schemas.buscas import PedidoDeBusca
 
 

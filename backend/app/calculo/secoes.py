@@ -25,6 +25,9 @@ from core import esboco as eb
 from core import esboco_regioes as er
 from core import secao_desenhada as sd
 from core import secao_relatorio as sr
+from core.esboco_dxf import ErroDeDxf as ErroDeDxf
+from core.secao_desenhada import ErroDeSecao as ErroDeSecao
+from core.section_catalog import ErroDeCatalogo as ErroDeCatalogo
 
 MOTOR_EXATO = "exato"
 MOTOR_MALHA = "malha"
@@ -228,6 +231,17 @@ def salvas() -> list[str]:
     from core import section_catalog as catalogo
 
     return sorted(n for n, i in catalogo.listar_cadastrados().items() if i.desenho)
+
+
+def esbocos_cadastrados(*, editaveis: bool = False) -> dict[str, dict[str, Any]]:
+    """Instantâneo dos esboços de catálogo, inclusive perfis sem esboço."""
+    from core import section_catalog as catalogo
+
+    return {
+        nome: dict(cadastro.esboco or {})
+        for nome, cadastro in catalogo.listar_cadastrados().items()
+        if not editaveis or cadastro.editavel
+    }
 
 
 def lados() -> list[str]:

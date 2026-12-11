@@ -15,7 +15,7 @@ from typing import Any
 import pytest
 from paridade import parecido
 
-from app.modules import secoes
+from app.calculo import secoes
 from core import esboco as eb
 from core import secao_desenhada as sd
 

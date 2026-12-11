@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from app.modules import secoes
+from app.calculo import secoes
 
 REF = json.loads(
     (Path(__file__).resolve().parents[2] / "fixtures/referencias/secoes_teste.json").read_text(

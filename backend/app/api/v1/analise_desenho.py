@@ -8,10 +8,9 @@ from fastapi import APIRouter, File, HTTPException, Query, Response, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, FiniteFloat
 
+from app.calculo import analise_desenho as analise
 from app.config import settings
-from app.modules import analise_desenho as analise
 from app.schemas import analise_desenho as s
-from core.analise_desenho import ErroDeDesenho
 
 router = APIRouter(prefix="/drawing-analysis", tags=["análise sobre desenho"])
 
@@ -28,7 +27,7 @@ class FundoDeEsboco(BaseModel):
 def _executar[T](funcao: Callable[..., T], *args: Any) -> T:
     try:
         return funcao(*args)
-    except ErroDeDesenho as erro:
+    except analise.ErroDeDesenho as erro:
         raise HTTPException(422, str(erro)) from erro
 
 
@@ -60,11 +59,9 @@ async def abrir_fundo(
 @router.post("/background/layers", response_model=s.CamadasDoDxf)
 async def camadas_do_dxf(arquivo: Annotated[UploadFile, File()]) -> s.CamadasDoDxf:
     """As camadas de um DXF, para abrir só as da peça quando ele passa de 600 curvas."""
-    from core.esboco_dxf import MAX_CURVAS
-
     conteudo = await _ler(arquivo)
     camadas = await run_in_threadpool(_executar, analise.camadas_do_dxf, conteudo)
-    return s.CamadasDoDxf(camadas=list(camadas), maximo_de_curvas=MAX_CURVAS)
+    return s.CamadasDoDxf(camadas=list(camadas), maximo_de_curvas=analise.MAX_CURVAS)
 
 
 @router.post("/background/paste", response_model=s.FundoImportado)

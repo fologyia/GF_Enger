@@ -7,8 +7,8 @@ from typing import Any
 from fastapi import APIRouter
 
 from app import registro
+from app.calculo import nucleo
 from app.config import settings
-from app.engines import nucleo
 
 router = APIRouter(tags=["sistema"])
 

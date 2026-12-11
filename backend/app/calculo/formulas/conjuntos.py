@@ -8,6 +8,7 @@ from core import montador_conjuntos as mc
 from core import montador_historico as mh
 from core import montador_registro as rg
 from core.montador import grafo_de_dados
+from core.montador_conjuntos import ErroDeConjunto as ErroDeConjunto
 
 
 def _obter(grafo: Mapping[str, Any], no_id: str) -> Mapping[str, Any]:

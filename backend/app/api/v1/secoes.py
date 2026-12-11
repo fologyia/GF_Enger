@@ -7,21 +7,11 @@ from typing import Annotated, Any
 from fastapi import APIRouter, File, Form, HTTPException, Response, UploadFile
 from fastapi.concurrency import run_in_threadpool
 
+from app.calculo import nucleo, secoes
 from app.config import settings
-from app.engines import nucleo
-from app.modules import secoes
 from app.schemas import secoes as s
-from core import esboco_dxf as ed
-from core import secao_desenhada as sd
-from core import section_catalog as catalogo
 
 router = APIRouter(prefix="/sections", tags=["desenhar seção"])
-
-
-def _com_trava(funcao: Any, *args: Any) -> Any:
-    with nucleo.TRAVA:
-        nucleo.preparar()
-        return funcao(*args)
 
 
 @router.get("/sources", response_model=s.FontesDeSecao)
@@ -36,7 +26,7 @@ def fontes() -> dict[str, Any]:
             "lados": secoes.lados(),
         }
 
-    return dict(_com_trava(ler))
+    return dict(nucleo.executar(ler))
 
 
 @router.post("/profile", response_model=s.EsbocoComAviso)
@@ -44,9 +34,9 @@ async def perfil(pedido: s.PedidoDePerfil) -> dict[str, Any]:
     """Põe um perfil do catálogo no desenho, encostado no lado escolhido (``_por_perfil``)."""
     try:
         esboco, aviso = await run_in_threadpool(
-            _com_trava, secoes.por_perfil, pedido.esboco, pedido.nome, pedido.lado
+            nucleo.executar, secoes.por_perfil, pedido.esboco, pedido.nome, pedido.lado
         )
-    except (sd.ErroDeSecao, catalogo.ErroDeCatalogo, KeyError) as erro:
+    except (secoes.ErroDeSecao, secoes.ErroDeCatalogo, KeyError) as erro:
         raise HTTPException(422, str(erro)) from erro
     return {"esboco": esboco, "aviso": aviso}
 
@@ -56,9 +46,9 @@ async def abrir_salva(pedido: s.PedidoDePerfil) -> dict[str, Any]:
     """Abre uma seção salva no catálogo (``_abrir_salva``)."""
     try:
         esboco, configuracoes, aviso = await run_in_threadpool(
-            _com_trava, secoes.abrir_salva, pedido.nome
+            nucleo.executar, secoes.abrir_salva, pedido.nome
         )
-    except (sd.ErroDeSecao, catalogo.ErroDeCatalogo, KeyError) as erro:
+    except (secoes.ErroDeSecao, secoes.ErroDeCatalogo, KeyError) as erro:
         raise HTTPException(422, str(erro)) from erro
     return {"esboco": esboco, "aviso": aviso, "configuracoes": configuracoes}
 
@@ -67,7 +57,7 @@ async def abrir_salva(pedido: s.PedidoDePerfil) -> dict[str, Any]:
 async def salvar(pedido: s.PedidoDeSalvar) -> dict[str, str]:
     """Grava a seção no catálogo de perfis (``_salvar``): passa a aparecer nas listas de perfis."""
     erro = await run_in_threadpool(
-        _com_trava, secoes.salvar_no_catalogo, pedido.nome, pedido.esboco, pedido.configuracoes
+        nucleo.executar, secoes.salvar_no_catalogo, pedido.nome, pedido.esboco, pedido.configuracoes
     )
     if erro:
         raise HTTPException(422, erro)
@@ -88,8 +78,8 @@ async def camadas(arquivo: Annotated[UploadFile, File()]) -> list[str]:
     """As camadas com geometria do DXF (``_ao_escolher_dxf``)."""
     conteudo = await _ler_dxf(arquivo)
     try:
-        return list(await run_in_threadpool(_com_trava, secoes.camadas_do_dxf, conteudo))
-    except ed.ErroDeDxf as erro:
+        return list(await run_in_threadpool(nucleo.executar, secoes.camadas_do_dxf, conteudo))
+    except secoes.ErroDeDxf as erro:
         raise HTTPException(422, str(erro)) from erro
 
 
@@ -103,9 +93,9 @@ async def abrir_dxf(
     conteudo = await _ler_dxf(arquivo)
     try:
         esboco, aviso = await run_in_threadpool(
-            _com_trava, secoes.abrir_dxf, arquivo.filename or "desenho.dxf", conteudo, camadas, origem
+            nucleo.executar, secoes.abrir_dxf, arquivo.filename or "desenho.dxf", conteudo, camadas, origem
         )
-    except ed.ErroDeDxf as erro:
+    except secoes.ErroDeDxf as erro:
         raise HTTPException(422, str(erro)) from erro
     return {"esboco": esboco, "aviso": aviso}
 
@@ -115,9 +105,9 @@ async def modelo(pedido: s.PedidoDeModelo) -> dict[str, Any]:
     """O esboço de um modelo pronto (``_aplicar_modelo``) com as medidas dadas, em mm."""
     try:
         esboco = await run_in_threadpool(
-            _com_trava, secoes.esboco_do_modelo, pedido.id, pedido.medidas
+            nucleo.executar, secoes.esboco_do_modelo, pedido.id, pedido.medidas
         )
-    except sd.ErroDeSecao as erro:
+    except secoes.ErroDeSecao as erro:
         raise HTTPException(422, str(erro)) from erro
     return {"esboco": esboco}
 
@@ -125,7 +115,7 @@ async def modelo(pedido: s.PedidoDeModelo) -> dict[str, Any]:
 @router.post("/evaluate", response_model=s.SecaoAvaliada)
 async def avaliar(pedido: s.PedidoDeSecao) -> dict[str, Any]:
     """Partes, problemas e propriedades do esboço, com o motor que gerou cada valor."""
-    resultado: dict[str, Any] = await run_in_threadpool(_com_trava, secoes.avaliar, pedido.esboco)
+    resultado: dict[str, Any] = await run_in_threadpool(nucleo.executar, secoes.avaliar, pedido.esboco)
     return {**resultado, "motor": nucleo.procedencia()}
 
 
@@ -134,17 +124,17 @@ async def tensoes(pedido: s.PedidoDeTensoes) -> dict[str, Any]:
     """Tensões na seção para os esforços dados (``_tensoes``): mapas, verificações, junções e pontos."""
     try:
         resultado: dict[str, Any] = await run_in_threadpool(
-            _com_trava, secoes.tensoes, pedido.esboco, pedido.esforcos.model_dump()
+            nucleo.executar, secoes.tensoes, pedido.esboco, pedido.esforcos.model_dump()
         )
-    except sd.ErroDeSecao as erro:
+    except secoes.ErroDeSecao as erro:
         raise HTTPException(422, str(erro)) from erro
     return {**resultado, "motor": nucleo.procedencia()}
 
 
 def _validar(funcao: Any, *args: Any) -> Any:
     try:
-        return _com_trava(funcao, *args)
-    except (ValueError, sd.ErroDeSecao) as erro:
+        return nucleo.executar(funcao, *args)
+    except (ValueError, secoes.ErroDeSecao) as erro:
         raise HTTPException(422, str(erro)) from erro
 
 

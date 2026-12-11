@@ -6,7 +6,7 @@ import math
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
-from app.modules.formulas import sessao
+from app.calculo.formulas import sessao
 from app.schemas import buscas as s
 from core import montador as mt
 from core import montador_busca as bs

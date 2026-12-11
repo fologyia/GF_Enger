@@ -2,9 +2,8 @@
 
 * Procedência: commit de origem e sha256 do manifesto (``migration/manifesto_nucleo.json``),
   anexados a toda resposta de cálculo.
-* Trava: partes do núcleo guardam estado global sem proteção entre threads (o registro de
-  esboços de ``core.montador_secoes`` e os ``lru_cache``). Na fase 1 toda chamada ao motor passa
-  por uma trava única (ADR 0001).
+* Trava: as chamadas que acessam estado compartilhado do motor usam a mesma trava reentrante
+  (ADR 0001 e ADR 0007).
 * Catálogos do usuário: os caminhos são atributos dos módulos do núcleo
   (``section_catalog.ARQUIVO_USUARIO`` e outros). ``preparar`` os aponta para a pasta de dados do
   Studio — o mesmo mecanismo que o ``conftest.py`` do original usa — sem editar o núcleo.
@@ -15,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 import threading
+from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -42,6 +42,13 @@ def procedencia() -> dict[str, Any]:
         "sha_manifesto": sha,
         "versao_app": settings.VERSAO_DO_APP,
     }
+
+
+def executar[**P, T](funcao: Callable[P, T], *args: P.args, **kwargs: P.kwargs) -> T:
+    """Executa na mesma trava usada pelos adaptadores que acessam estado do motor."""
+    with TRAVA:
+        preparar()
+        return funcao(*args, **kwargs)
 
 
 _preparado = False

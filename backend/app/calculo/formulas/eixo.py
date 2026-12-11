@@ -12,7 +12,7 @@ from typing import Any
 
 import sympy as sp
 
-from app.modules.formulas import conjuntos
+from app.calculo.formulas import conjuntos
 from core import desenho_do_eixo as de
 from core import montador as mt
 from core import montador_blocos as mb

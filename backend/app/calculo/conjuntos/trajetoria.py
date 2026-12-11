@@ -24,7 +24,7 @@ import math
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 
-from app.modules.conjuntos import fisica
+from app.calculo.conjuntos import fisica
 from app.schemas import conjuntos as c
 
 G = c.GrauDeLiberdade

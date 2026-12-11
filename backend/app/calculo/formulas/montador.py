@@ -1,7 +1,7 @@
 """Fachada do Montador de fórmulas sobre o núcleo copiado.
 
 Só converte e organiza: a conta é de ``core.montador`` e a sequência da tela é a de
-``app.modules.formulas.sessao`` (extraída de ``components/montador_ui.py``).
+``app.calculo.formulas.sessao`` (extraída de ``components/montador_ui.py``).
 """
 
 from __future__ import annotations
@@ -11,8 +11,8 @@ import re
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any, Literal, cast
 
-from app.engines import nucleo
-from app.modules.formulas import buscar, comparar, conjuntos, editor, eixo, explorar, sessao
+from app.calculo import nucleo
+from app.calculo.formulas import buscar, comparar, conjuntos, editor, eixo, explorar, sessao
 from app.schemas import buscas as b
 from app.schemas.montador import Comparacao, Exploracao, PedidoDeComparacao, RestauracaoDoHistorico
 from core import montador as mt

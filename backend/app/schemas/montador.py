@@ -3,7 +3,7 @@
 Os campos de domínio têm os nomes do núcleo (``grafo``, ``nos``, ``fios``, ``valores``, ``alvo``,
 ``adotado``, ``origens``, ``casos``), os mesmos do arquivo ``mecanica-toolkit/montagem/v1``.
 O conteúdo de ``resultado`` é o que a tela original mostrava (ver
-``app.modules.formulas.sessao.avaliar``).
+``app.calculo.formulas.sessao.avaliar``).
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, FiniteFloat
 
-from core.montador_casos import MAXIMO_DE_CASOS, TAMANHO_DO_NOME
+from app.calculo.formulas.limites import MAXIMO_DE_CASOS, TAMANHO_DO_NOME
 
 
 class Motor(BaseModel):

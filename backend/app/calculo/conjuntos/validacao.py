@@ -11,8 +11,8 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping
 
-from app.modules.conjuntos import fisica
-from app.modules.conjuntos import unidades as un
+from app.calculo.conjuntos import fisica
+from app.calculo.conjuntos import unidades as un
 from app.schemas import conjuntos as c
 
 #: (domínio, nome) → versões guardadas na biblioteca de conjuntos do Montador.

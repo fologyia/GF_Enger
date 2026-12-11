@@ -8,7 +8,7 @@ from pathlib import Path
 from docx import Document
 from fastapi.testclient import TestClient
 
-from app.engines import nucleo
+from app.calculo import nucleo
 
 REF_ANALISE = Path(__file__).resolve().parents[2] / "fixtures/referencias/analise_sobre_desenho.json"
 
