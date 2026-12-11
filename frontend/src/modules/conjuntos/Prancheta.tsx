@@ -261,6 +261,7 @@ export function Prancheta(props: Props) {
       if (ctrl || e.altKey) return
       if (e.key.toLowerCase() === "o") { mudarExibicao({ ortogonal: !exibicao.ortogonal }); return }
       if (e.key.toLowerCase() === "g") { mudarExibicao({ grade: !exibicao.grade }); return }
+      if (e.key.toLowerCase() === "l") { mudarExibicao({ polar: !exibicao.polar }); return }
       // Digitar números enquanto desenha a peça: comprimento e ângulo (ou, sem ponto inicial, as coordenadas).
       if (ferramenta === "peca" && /^[0-9]$/.test(e.key) && !entrada && (inicio || cursor)) {
         e.preventDefault()
@@ -276,9 +277,10 @@ export function Prancheta(props: Props) {
   function encaixar(x: number, y: number): Encaixe {
     const partida = ferramenta === "peca" ? inicio : ferramenta === "medir" ? medindoDe : null
     return encaixarPonto(portico, x, y, {
-      tol, grade: exibicao.grade, passoNaPeca: PASSO_NA_PECA, passoDaGrade: GRADE_MM,
+      tol, grade: exibicao.grade, passoNaPeca: PASSO_NA_PECA, passoDaGrade: exibicao.passoDaGrade,
       referencias: partida ? [{ x: partida.x, y: partida.y, nome: "o início" }] : [],
       ortogonalDe: exibicao.ortogonal && partida ? partida : null,
+      polarDe: exibicao.polar && partida ? partida : null,
     })
   }
 
@@ -498,7 +500,7 @@ export function Prancheta(props: Props) {
       definirJanela({ a: a.a, b: a.b })
     } else if (a.tipo === "grupo") {
       // O nó (ou a peça) que se segura anda na grade; o resto da seleção anda junto, na mesma distância.
-      const arredonda = (n: number) => (exibicao.grade ? naGrade(n) : Math.round(n))
+      const arredonda = (n: number) => (exibicao.grade ? naGrade(n, exibicao.passoDaGrade) : Math.round(n))
       const dx = arredonda(a.ref.x + (m.x - a.m0.x)) - a.ref.x, dy = arredonda(a.ref.y + (m.y - a.m0.y)) - a.ref.y
       if (dx === 0 && dy === 0) { definirArrastando(null); return }
       if (colidiria(a.base, a.ids, dx, dy)) return
@@ -701,7 +703,7 @@ export function Prancheta(props: Props) {
       <svg width={tam.w} height={tam.h} className={ferramenta === "selecionar" ? "cursor-default" : "cursor-crosshair"}
         onPointerDown={clicar} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar} onPointerLeave={() => definirLendo(null)}
         onWheel={zoom} onContextMenu={(e) => e.preventDefault()} role="application" aria-label="Prancheta do conjunto">
-        <Grade v={v} tam={tam} tela={tela} />
+        <Grade v={v} tam={tam} tela={tela} passoDeEncaixe={exibicao.grade ? exibicao.passoDaGrade : null} />
         {/* diagrama sobre as peças, com o valor nos extremos (M do lado tracionado) */}
         {curvas.map((curva) => {
           const peca = pecas.find((x) => x.id === curva.peca)
@@ -962,7 +964,8 @@ export function Prancheta(props: Props) {
             <g pointerEvents="none" data-testid="previa-da-peca">
               <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={COR.sel} strokeWidth={3} strokeDasharray="6 4" />
               <circle cx={a.x} cy={a.y} r={4} fill={COR.sel} />
-              <text x={b.x + 12} y={b.y - 12} fontSize={13 * tx} fontWeight={600} fill={COR.sel} {...HALO}>
+              {/* Acima da etiqueta do encaixe (que fica logo à direita do cursor). */}
+              <text x={b.x + 12} y={b.y - 30 * tx} fontSize={13 * tx} fontWeight={600} fill={COR.sel} {...HALO}>
                 {Math.round(l).toLocaleString("pt-BR")} mm · {ang.toLocaleString("pt-BR")}°
               </text>
             </g>
@@ -1073,10 +1076,15 @@ function enquadrar(p: Portico, tam: { w: number; h: number }, baixo = 0) {
   return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 + (topo - baixo) / 2 / k - 25 / k, k }
 }
 
-function Grade({ v, tam, tela }: { v: { cx: number; cy: number; k: number }; tam: { w: number; h: number }; tela: (x: number, y: number) => { x: number; y: number } }) {
-  // passo da grade em mm que dá ~40 px
-  const bruto = 40 / v.k
-  const passo = [10, 50, 100, 250, 500, 1000, 2500, 5000].find((s) => s >= bruto) ?? 10000
+function Grade({ v, tam, tela, passoDeEncaixe }: {
+  v: { cx: number; cy: number; k: number }; tam: { w: number; h: number }; tela: (x: number, y: number) => { x: number; y: number }
+  passoDeEncaixe: number | null
+}) {
+  // Com encaixe: as linhas caem nos pontos de encaixe (o passo, ou um múltiplo dele com ao menos 14 px).
+  // Sem encaixe: o passo em mm que dá ~40 px.
+  const passo = passoDeEncaixe
+    ? passoDeEncaixe * ([1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find((m) => passoDeEncaixe * m * v.k >= 14) ?? 1000)
+    : [10, 50, 100, 250, 500, 1000, 2500, 5000].find((s) => s >= 40 / v.k) ?? 10000
   const x0 = Math.floor((v.cx - tam.w / 2 / v.k) / passo) * passo, x1 = v.cx + tam.w / 2 / v.k
   const y0 = Math.floor((v.cy - tam.h / 2 / v.k) / passo) * passo, y1 = v.cy + tam.h / 2 / v.k
   const linhas = []

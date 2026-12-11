@@ -7,7 +7,7 @@
  */
 import { comprimento, naGrade, noPerto, pecaPerto, pontoNaPeca, type Peca, type Portico } from "./portico"
 
-export type TipoDeEncaixe = "no" | "meio" | "peca" | "alinhado" | "grade" | "livre"
+export type TipoDeEncaixe = "no" | "meio" | "peca" | "alinhado" | "polar" | "grade" | "livre"
 
 /** Uma linha tracejada de alinhamento: o eixo, a coordenada e o ponto de referência de onde ela sai. */
 export interface Guia { eixo: "x" | "y"; valor: number; de: { x: number; y: number }; nome: string }
@@ -37,10 +37,14 @@ export interface OpcoesDeEncaixe {
   referencias?: { x: number; y: number; nome: string }[]
   /** Modo ortogonal: o ponto fica preso ao eixo x ou y que passa por este ponto. */
   ortogonalDe?: { x: number; y: number } | null
+  /** Ângulo polar: a direção a partir deste ponto anda de `passoPolar` em `passoPolar` graus. */
+  polarDe?: { x: number; y: number } | null
+  /** Graus (padrão 15). */
+  passoPolar?: number
 }
 
 export const NOME_DO_ENCAIXE: Record<TipoDeEncaixe, string> = {
-  no: "Nó", meio: "Meio", peca: "Na peça", alinhado: "Alinhado", grade: "Grade", livre: "Livre",
+  no: "Nó", meio: "Meio", peca: "Na peça", alinhado: "Alinhado", polar: "Polar", grade: "Grade", livre: "Livre",
 }
 
 const nomeDaPeca = (p: Peca) => p.nome || p.id
@@ -54,6 +58,22 @@ export function encaixarPonto(p: Portico, x: number, y: number, o: OpcoesDeEncai
   }
   const n = noPerto(p, px, py, o.tol)
   if (n) return { x: n.x, y: n.y, tipo: "no", no: n.id, guias: [], rotulo: `Nó ${n.id}` }
+  const pol = !ort ? o.polarDe : null
+  if (pol) {
+    // Direção de passo em passo; o comprimento anda na grade (ou de 1 em 1 mm sem grade).
+    const dx = x - pol.x, dy = y - pol.y, r = Math.hypot(dx, dy)
+    if (r > o.tol) {
+      const passo = o.passoPolar ?? 15
+      const ang = Math.round((Math.atan2(dy, dx) * 180) / Math.PI / passo) * passo
+      const l = o.grade ? Math.max(o.passoDaGrade, naGrade(r, o.passoDaGrade)) : Math.max(1, Math.round(r))
+      const qx = pol.x + l * Math.cos((ang * Math.PI) / 180), qy = pol.y + l * Math.sin((ang * Math.PI) / 180)
+      const limpo = (v: number) => Math.round(v * 1000) / 1000
+      const alvo = noPerto(p, qx, qy, o.tol)
+      if (alvo) return { x: alvo.x, y: alvo.y, tipo: "no", no: alvo.id, guias: [], rotulo: `Nó ${alvo.id}` }
+      const norm = ((ang % 360) + 360) % 360
+      return { x: limpo(qx), y: limpo(qy), tipo: "polar", guias: [], rotulo: `Polar ${norm}° · ${Math.round(l)} mm` }
+    }
+  }
   if (!ort) {
     const sobre = pecaPerto(p, px, py, o.tol)
     if (sobre) {

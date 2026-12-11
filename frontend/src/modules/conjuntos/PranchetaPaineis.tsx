@@ -24,8 +24,17 @@ function Alternar({ ligado, aoAlternar, children, titulo, testId }: { ligado: bo
   )
 }
 
-export interface Exibicao { cotasPecas: boolean; cotasEixos: boolean; ortogonal: boolean; grade: boolean; texto: number; utilizacao: boolean }
-export const EXIBICAO_PADRAO: Exibicao = { cotasPecas: false, cotasEixos: false, ortogonal: false, grade: true, texto: 1, utilizacao: true }
+export interface Exibicao {
+  cotasPecas: boolean; cotasEixos: boolean; ortogonal: boolean; grade: boolean; texto: number; utilizacao: boolean
+  /** A peça sai de 15 em 15° a partir do início. */
+  polar: boolean
+  /** Passo da grade de encaixe, mm. */
+  passoDaGrade: number
+}
+export const EXIBICAO_PADRAO: Exibicao = {
+  cotasPecas: false, cotasEixos: false, ortogonal: false, grade: true, texto: 1, utilizacao: true, polar: false, passoDaGrade: 50,
+}
+export const PASSOS_DA_GRADE = [10, 25, 50, 100, 250, 500, 1000] as const
 export const TAMANHOS_DO_TEXTO = [1, 1.25, 1.5, 1.75] as const
 
 export function BarraDaPrancheta({ exibicao, mudar, travado, medidas, limparMedidas }: {
@@ -51,8 +60,15 @@ export function BarraDaPrancheta({ exibicao, mudar, travado, medidas, limparMedi
           <span className="mx-0.5 h-4 w-px bg-line" />
           <Alternar ligado={exibicao.ortogonal} aoAlternar={() => mudar({ ortogonal: !exibicao.ortogonal })} testId="ortogonal"
             titulo="Ortogonal (O): a peça sai só na horizontal ou na vertical a partir do ponto inicial">Ortogonal</Alternar>
+          <Alternar ligado={exibicao.polar} aoAlternar={() => mudar({ polar: !exibicao.polar })} testId="polar"
+            titulo="Ângulo polar (L): a peça sai de 15 em 15° (0, 15, 30, 45…) e o comprimento anda na grade">Polar 15°</Alternar>
           <Alternar ligado={exibicao.grade} aoAlternar={() => mudar({ grade: !exibicao.grade })} testId="encaixe-na-grade"
             titulo="Encaixe na grade (G): os pontos livres arredondam para a grade">Grade</Alternar>
+          <select className="h-6 rounded border border-line bg-surface px-0.5 text-[12px]" value={exibicao.passoDaGrade}
+            disabled={!exibicao.grade} aria-label="Passo da grade" title="Passo da grade de encaixe" data-testid="passo-da-grade"
+            onChange={(e) => mudar({ passoDaGrade: Number(e.target.value) })}>
+            {PASSOS_DA_GRADE.map((p) => <option key={p} value={p}>{p.toLocaleString("pt-BR")} mm</option>)}
+          </select>
         </>
       )}
       <span className="mx-0.5 h-4 w-px bg-line" />

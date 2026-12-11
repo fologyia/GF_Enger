@@ -15,7 +15,7 @@ export const EscalaDoTexto = createContext(1)
 export const useEscalaDoTexto = () => useContext(EscalaDoTexto)
 
 export const COR_DO_ENCAIXE: Record<TipoDeEncaixe, string> = {
-  no: "#30a46c", meio: "#e5a50a", peca: "#3e63dd", alinhado: "#8e4ec6", grade: "#8b8d98", livre: "#8b8d98",
+  no: "#30a46c", meio: "#e5a50a", peca: "#3e63dd", alinhado: "#8e4ec6", polar: "#0090ff", grade: "#8b8d98", livre: "#8b8d98",
 }
 const COR_DA_MEDIDA = "#e5a50a"
 

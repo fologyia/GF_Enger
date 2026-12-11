@@ -36,7 +36,7 @@ import { chaveDoRascunho } from "./lib/volta"
 import { campoDaChave, gravarNaChave, vinculosDaViga, vinculosQueValem } from "./lib/variaveis"
 import type { VinculoDeVariavel } from "@/lib/variaveis"
 import type { components } from "@/types/api"
-import { AvisoDeVariaveis, ProvedorDeVinculos, useVinculosConferidos } from "@/modules/variaveis/contexto"
+import { AvisoDeVariaveis, NovaVariavelNaHora, ProvedorDeVinculos, useVinculosConferidos } from "@/modules/variaveis/contexto"
 import {
   aplicarCasos, aplicarComponentes, aplicarCriterios, aplicarFontes, aplicarInterfaces, aplicarParametros, assinatura,
   conjuntoVazio, ErroDaTabela, FORMATO, linhasDeCasos, linhasDeComponentes, linhasDeCriterios, linhasDeFontes,
@@ -44,6 +44,8 @@ import {
 } from "./lib/conjunto"
 
 const ENVOLTORIA = "__envoltoria"
+/** Um número sem unidade na variável criada na hora fica nesta: o desenho trabalha em mm. */
+const UNIDADES_DA_VARIAVEL = ["mm", "kN", "kN·m", "kN/m", "N/mm", "MPa", "°", ""] as const
 
 type Rascunho = { versao: number; conjunto: Conjunto; portico: Portico; alterado: boolean; variaveis: Record<string, VinculoDeVariavel> }
 const SEM_VINCULOS: Record<string, VinculoDeVariavel> = {}
@@ -315,6 +317,7 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
           </div>
         )}
         <div className="ml-auto flex items-center gap-1">
+          <NovaVariavelNaHora unidades={UNIDADES_DA_VARIAVEL} />
           {modo !== "Avançado" && estreito && (
             <Botao onClick={() => definirPainelAberto((a) => !a)} aria-pressed={painelAberto} data-testid="alternar-painel"
               title="Mostrar ou esconder o painel de detalhes">
@@ -338,13 +341,13 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
         <ModoAvancado conjunto={rascunho.data.conjunto} aoMudar={mudarConjunto} />
       ) : (
         <div className="relative grid min-h-0 flex-1" style={{ gridTemplateColumns:
-          estreito ? (emForcas ? "minmax(0,1fr)" : "44px minmax(0,1fr)")
-            : emForcas ? `minmax(0,1fr) ${larguraDasForcas.largura}px` : `150px minmax(0,1fr) ${larguraDoMontar.largura}px` }}>
-          {!emForcas && <Paleta ferramenta={ferramenta} definir={definirFerramenta} compacta={estreito} />}
+          estreito ? "minmax(0,1fr)"
+            : `minmax(0,1fr) ${(emForcas ? larguraDasForcas : larguraDoMontar).largura}px` }}>
           <div className="relative flex min-h-0 min-w-0 flex-col p-2">
+            {!emForcas && <Paleta ferramenta={ferramenta} definir={definirFerramenta} />}
             {/* Por cima do desenho: a faixa muda de altura e não pode mover a prancheta sob o cursor. */}
             {!emForcas && (
-              <div className="pointer-events-none absolute top-12 right-3 left-3 z-10 flex justify-center">
+              <div className="pointer-events-none absolute top-24 right-3 left-3 z-10 flex justify-center">
                 <GuiaDoQueFalta pendencias={res?.pendencias ?? []} avisos={res?.avisos ?? []} selecionar={selecionar} />
               </div>
             )}

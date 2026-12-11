@@ -120,3 +120,48 @@ test("variáveis do projeto: conjunto e montagem recebem a variável, avisam qua
   await expect(momento).toHaveValue("2,7")
   await expect(page.getByTestId("selo-da-variavel").first()).toHaveText("=M_braco")
 })
+
+test("cria a variável na hora: no campo (nome = valor) e pelo botão Variável, na unidade de trabalho", async ({ page }) => {
+  await page.goto("/")
+  await page.getByTestId("nome-do-projeto").fill(`Na hora ${Date.now()}`)
+  await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByTestId("modulo-estruturas").click()
+  await page.getByTestId("novo-conjunto").click()
+
+  // Pelo botão, sem tabela de variáveis ainda: "22" fica em mm.
+  await page.getByTestId("nova-variavel-na-hora").click()
+  await page.getByTestId("texto-da-nova-variavel").fill("aba_longa = 22")
+  await expect(page.getByTestId("unidade-da-nova-variavel")).toHaveValue("mm")
+  await page.getByTestId("texto-da-nova-variavel").press("Enter")
+  await expect(page.getByTestId("lista-das-variaveis-na-hora")).toContainText("aba_longa22 mm")
+  await page.keyboard.press("Escape")
+
+  // No campo da força: "carga = 3" cria a variável em kN e o campo já fica ligado a ela.
+  const caixa = (await page.getByTestId("prancheta-do-conjunto").boundingBox())!
+  const ponto = (fx: number) => ({ x: caixa.x + caixa.width * fx, y: caixa.y + caixa.height * 0.5 })
+  const [a, b, f] = [ponto(0.25), ponto(0.75), ponto(0.4)]
+  await page.getByTestId("ferramenta-peca").click()
+  await page.mouse.click(a.x, a.y)
+  await page.mouse.click(b.x, b.y)
+  await page.keyboard.press("Escape")
+  await page.getByTestId("ferramenta-forca").click()
+  await page.mouse.click(f.x, f.y)
+  await page.mouse.click(f.x, f.y + 80)
+  await page.getByTestId("valor-da-carga-campo").press("Enter")
+  const forca = page.getByTestId("forca-intensidade")
+  await forca.fill("carga = 3")
+  await expect(page.getByTestId("aviso-de-nova-variavel")).toContainText("carga")
+  await forca.press("Enter")
+  await expect(forca).toHaveValue("3")
+  await expect(page.getByTestId("selo-da-variavel")).toHaveText("=carga")
+
+  // As duas estão na tabela do projeto.
+  await page.getByRole("button", { name: "Projetos", exact: true }).click()
+  await page.getByRole("button", { name: "Variáveis do projeto", exact: true }).click()
+  await expect(page.getByTestId("variavel-0-nome")).toHaveValue("aba_longa")
+  await expect(page.getByTestId("variavel-0-valor")).toHaveText("22 mm")
+  await expect(page.getByTestId("variavel-1-nome")).toHaveValue("carga")
+  await expect(page.getByTestId("variavel-1-valor")).toHaveText("3 kN")
+})

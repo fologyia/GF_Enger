@@ -8,7 +8,11 @@ import { useCatalogo } from "@/services/consultas"
 import { useComandos } from "@/stores/comandos"
 import { useFormulas } from "@/stores/formulas"
 import { useMensagens } from "@/stores/mensagens"
+import { NovaVariavelNaHora } from "@/modules/variaveis/contexto"
 import type { Grafo } from "@/types/montador"
+
+/** Um número sem unidade na variável criada na hora fica nesta (a primeira é a de trabalho). */
+const UNIDADES_DA_VARIAVEL = ["mm", "kN", "N", "kN·m", "N·mm", "MPa", "°", "%", ""] as const
 
 import { Prancheta } from "./Canvas"
 import { useDocumentoAtivo, usePorChave, usePrancheta } from "./contexto"
@@ -118,6 +122,8 @@ export function CentroDoMontador() {
         <BotaoIcone rotulo="Agrupar blocos selecionados" disabled={selecionados.length < 2 || doc.calculando} onClick={() => void agrupar()}>
           <Group size={15} />
         </BotaoIcone>
+        <div className="mx-1 h-5 w-px bg-line" />
+        <NovaVariavelNaHora unidades={UNIDADES_DA_VARIAVEL} />
         <div className="mx-1 h-5 w-px bg-line" />
         <div className="flex items-center rounded border border-line" role="group" aria-label="Detalhe dos blocos">
           {(["compacto", "normal", "expandido"] as const).map((d) => (
