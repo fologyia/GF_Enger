@@ -28,6 +28,7 @@ def test_por_conta_protege_as_rotas_e_mantem_a_plataforma(cliente: TestClient, m
         "/drawing-analysis": "Cálculo e desenho",
         "/assemblies": "Estruturas",
         "/beams": "Estruturas",
+        "/modelo/scenes": "Modelo estrutural",
     }
     protegidos = 0
     for caminho, rotas in caminhos.items():

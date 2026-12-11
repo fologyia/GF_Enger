@@ -53,6 +53,25 @@ export const obterMotor = () =>
 export const listarModulos = () =>
   dados(api.GET("/api/v1/platform/modules"), "Não foi possível listar os módulos.")
 
+// ---------------------------------------------------------------- cena 3D
+
+export type CenaEmJson = components["schemas"]["CenaEmJson-Input"]
+type PedidoDeFigura3D = components["schemas"]["PedidoDeFigura3D"]
+
+// openapi-fetch alarga as tuplas aninhadas na resposta. O servidor devolve as tuplas do contrato.
+export const exemploDeCena = () =>
+  dados(api.GET("/api/v1/modelo/scenes/example"), "Não foi possível obter o exemplo 3D.") as
+    Promise<components["schemas"]["CenaParaVisualizar"]>
+
+export const prepararCena = (cena: CenaEmJson) =>
+  dados(api.POST("/api/v1/modelo/scenes", { body: cena }), "Não foi possível preparar a cena 3D.") as
+    Promise<components["schemas"]["CenaParaVisualizar"]>
+
+export const baixarWordDaCena = (pedido: PedidoDeFigura3D) =>
+  baixarEmissao("/api/v1/modelo/scenes/report/docx", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pedido),
+  })
+
 // ---------------------------------------------------------------- projetos
 
 export const listarProjetos = () =>
@@ -67,8 +86,8 @@ export const registrarDocumento = (documentoId: string, versao: number) =>
     params: { path: { documento_id: documentoId } }, body: { versao_documento: versao },
   }), "Não foi possível registrar o cálculo.")
 
-async function baixarEmissao(caminho: string): Promise<Blob> {
-  const resposta = await fetch(caminho)
+async function baixarEmissao(caminho: string, opcoes?: RequestInit): Promise<Blob> {
+  const resposta = await fetch(caminho, opcoes)
   if (!resposta.ok) {
     throw new ErroDaApi(detalhe(await resposta.json(), "O memorial não pôde ser emitido."), resposta.status)
   }

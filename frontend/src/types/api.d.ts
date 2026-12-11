@@ -1376,6 +1376,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/modelo/scenes/example": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exemplo */
+        get: operations["exemplo_api_v1_modelo_scenes_example_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/modelo/scenes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preparar */
+        post: operations["preparar_api_v1_modelo_scenes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/modelo/scenes/report/docx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Memorial */
+        post: operations["memorial_api_v1_modelo_scenes_report_docx_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1788,6 +1839,336 @@ export interface components {
              * @default
              */
             fase: string;
+        };
+        /**
+         * CenaEmJson
+         * @description O mesmo formato que o núcleo guarda em registros técnicos.
+         */
+        "CenaEmJson-Input": {
+            /** Barras */
+            barras?: [
+                string,
+                [
+                    number,
+                    number,
+                    number
+                ],
+                [
+                    number,
+                    number,
+                    number
+                ],
+                [
+                    string,
+                    number,
+                    number,
+                    number,
+                    number
+                ] | null,
+                [
+                    number,
+                    number,
+                    number
+                ] | null,
+                string,
+                string,
+                boolean,
+                string
+            ][];
+            /** Paineis */
+            paineis?: ([
+                string,
+                [
+                    number,
+                    number,
+                    number
+                ][],
+                string,
+                number,
+                string,
+                boolean
+            ] | [
+                string,
+                [
+                    number,
+                    number,
+                    number
+                ][],
+                string,
+                number,
+                string
+            ])[];
+            /** Setas */
+            setas?: [
+                [
+                    number,
+                    number,
+                    number
+                ],
+                [
+                    number,
+                    number,
+                    number
+                ],
+                string,
+                string,
+                boolean,
+                string,
+                boolean,
+                number | null
+            ][];
+            /** Distribuidas */
+            distribuidas?: [
+                [
+                    number,
+                    number,
+                    number
+                ],
+                [
+                    number,
+                    number,
+                    number
+                ],
+                [
+                    number,
+                    number,
+                    number
+                ],
+                string,
+                string,
+                string
+            ][];
+            /** Apoios */
+            apoios?: [
+                [
+                    number,
+                    number,
+                    number
+                ],
+                string,
+                string,
+                string
+            ][];
+            /** Textos */
+            textos?: [
+                [
+                    number,
+                    number,
+                    number
+                ],
+                string,
+                string
+            ][];
+            /**
+             * Titulo
+             * @default
+             */
+            titulo: string;
+            /**
+             * Subtitulo
+             * @default
+             */
+            subtitulo: string;
+            /** Legenda */
+            legenda?: [
+                string,
+                string
+            ][];
+            /** Escala */
+            escala?: [
+                number,
+                number,
+                string,
+                string,
+                string[]
+            ] | null;
+            /**
+             * Eixo Vertical
+             * @default Y
+             */
+            eixo_vertical: string;
+        };
+        /**
+         * CenaEmJson
+         * @description O mesmo formato que o núcleo guarda em registros técnicos.
+         */
+        "CenaEmJson-Output": {
+            /** Barras */
+            barras: [
+                string,
+                [
+                    number,
+                    number,
+                    number
+                ],
+                [
+                    number,
+                    number,
+                    number
+                ],
+                [
+                    string,
+                    number,
+                    number,
+                    number,
+                    number
+                ] | null,
+                [
+                    number,
+                    number,
+                    number
+                ] | null,
+                string,
+                string,
+                boolean,
+                string
+            ][];
+            /** Paineis */
+            paineis: ([
+                string,
+                [
+                    number,
+                    number,
+                    number
+                ][],
+                string,
+                number,
+                string,
+                boolean
+            ] | [
+                string,
+                [
+                    number,
+                    number,
+                    number
+                ][],
+                string,
+                number,
+                string
+            ])[];
+            /** Setas */
+            setas: [
+                [
+                    number,
+                    number,
+                    number
+                ],
+                [
+                    number,
+                    number,
+                    number
+                ],
+                string,
+                string,
+                boolean,
+                string,
+                boolean,
+                number | null
+            ][];
+            /** Distribuidas */
+            distribuidas: [
+                [
+                    number,
+                    number,
+                    number
+                ],
+                [
+                    number,
+                    number,
+                    number
+                ],
+                [
+                    number,
+                    number,
+                    number
+                ],
+                string,
+                string,
+                string
+            ][];
+            /** Apoios */
+            apoios: [
+                [
+                    number,
+                    number,
+                    number
+                ],
+                string,
+                string,
+                string
+            ][];
+            /** Textos */
+            textos: [
+                [
+                    number,
+                    number,
+                    number
+                ],
+                string,
+                string
+            ][];
+            /**
+             * Titulo
+             * @default
+             */
+            titulo: string;
+            /**
+             * Subtitulo
+             * @default
+             */
+            subtitulo: string;
+            /** Legenda */
+            legenda: [
+                string,
+                string
+            ][];
+            /** Escala */
+            escala: [
+                number,
+                number,
+                string,
+                string,
+                string[]
+            ] | null;
+            /**
+             * Eixo Vertical
+             * @default Y
+             */
+            eixo_vertical: string;
+        };
+        /** CenaParaVisualizar */
+        CenaParaVisualizar: {
+            cena: components["schemas"]["CenaEmJson-Output"];
+            /** Perfis */
+            perfis: [
+                number,
+                number
+            ][][];
+            /** Varreduras */
+            varreduras: (components["schemas"]["Varredura"] | null)[];
+            /** Normais Dos Paineis */
+            normais_dos_paineis: ([
+                number,
+                number,
+                number
+            ] | null)[];
+            /** Eixos */
+            eixos: [
+                string,
+                [
+                    number,
+                    number,
+                    number
+                ]
+            ][];
+            /** Vistas */
+            vistas: [
+                string,
+                number,
+                number
+            ][];
+            /** Avisos */
+            avisos: string[];
         };
         /** CirculoDeFundo */
         CirculoDeFundo: {
@@ -3452,6 +3833,14 @@ export interface components {
             /** Objetivo */
             objetivo: string;
         };
+        /** PedidoDeFigura3D */
+        PedidoDeFigura3D: {
+            cena: components["schemas"]["CenaEmJson-Input"];
+            /** Azimute */
+            azimute?: number | null;
+            /** Elevacao */
+            elevacao?: number | null;
+        };
         /** PedidoDeLigacao */
         PedidoDeLigacao: {
             /** Saida */
@@ -4938,6 +5327,23 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** Varredura */
+        Varredura: {
+            /** Perfil */
+            perfil: number;
+            /** Mesa */
+            mesa: [
+                number,
+                number,
+                number
+            ];
+            /** Alma */
+            alma: [
+                number,
+                number,
+                number
+            ];
         };
         /** VerificacaoDaFlecha */
         VerificacaoDaFlecha: {
@@ -7820,6 +8226,119 @@ export interface operations {
         };
         responses: {
             /** @description Memorial da barra em Word */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    exemplo_api_v1_modelo_scenes_example_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CenaParaVisualizar"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+        };
+    };
+    preparar_api_v1_modelo_scenes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CenaEmJson-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CenaParaVisualizar"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    memorial_api_v1_modelo_scenes_report_docx_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeFigura3D"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;

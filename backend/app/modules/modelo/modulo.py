@@ -10,7 +10,7 @@ MANIFESTO = manifesto(
         ferramenta("nomes_das_barras", "Member names"),
         ferramenta("colunas_do_modelo", "Model columns"),
         ferramenta("sensores_do_modelo", "Model sensors"),
-        ferramenta("modelo_3d", "3D model"),
+        ferramenta("modelo_3d", "3D model", situacao="disponivel"),
         ferramenta("lista_de_material", "Bill of materials"),
     ),
     dados_do_projeto=("base_tecnica", "plano_de_cargas", "combinacoes_carga"),

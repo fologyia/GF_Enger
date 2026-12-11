@@ -18,7 +18,11 @@ def test_catalogo_preserva_paginas_e_apelidos_do_original(cliente: TestClient) -
         "plataforma", "calculo", "estruturas", "cargas", "modelo", "metalica", "maquinas",
         "analises", "fluidos", "termica",
     ]
-    assert [m.situacao for m in catalogo] == ["em_migracao", "disponivel", "disponivel", *["planejado"] * 7]
+    assert {m.id: m.situacao for m in catalogo} == {
+        "plataforma": "em_migracao", "calculo": "disponivel", "estruturas": "disponivel", "cargas": "planejado",
+        "modelo": "em_migracao", "metalica": "planejado", "maquinas": "planejado", "analises": "planejado",
+        "fluidos": "planejado", "termica": "planejado",
+    }
     ferramentas = {f.id: f for m in catalogo for f in m.ferramentas}
     assert len(ferramentas) == sum(len(m.ferramentas) for m in catalogo)
     for item in todos_os_itens():
@@ -30,6 +34,7 @@ def test_catalogo_preserva_paginas_e_apelidos_do_original(cliente: TestClient) -
             assert ferramenta.secao == item.secao
     assert ferramentas["vigas_eixos"].tipos_documento == ("assembly", "beam")
     assert ferramentas["desenhar_secao"].area == "bibliotecas"
+    assert ferramentas["modelo_3d"].situacao == "disponivel"
 
 
 def test_descobre_manifesto_e_rotas_de_um_novo_pacote(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

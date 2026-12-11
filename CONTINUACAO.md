@@ -1120,3 +1120,28 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
 - Verificações finais passaram em Ruff, mypy, typecheck, matriz e manifesto, com 6.271 testes
   Python aprovados e 4 pulados, 247 unitários de frontend e 45 E2E com quatro workers.
   OpenAPI e tipos foram regerados com quatro rotas novas e uma adição ao pacote de projeto.
+
+### 11.5. Frente V — Cena 3D em WebGL
+
+- O Núcleo entrega o JSON nativo de `core/cena_3d` em `/api/v1/modelo/scenes`. A resposta inclui
+  os contornos e as bases da seção calculados pelo Núcleo para varrer o perfil sem refazer suas
+  regras na tela. O exemplo e a emissão Word usam as rotas do módulo Modelo estrutural.
+- **Modelo estrutural → Modelo em 3D** abre uma cena de exemplo ou um arquivo JSON no formato do
+  Núcleo. O componente comum da plataforma usa three.js com WebGL 2, órbita, zoom, vistas
+  predefinidas e seleção de barras e painéis. O canvas desenha apoios, cargas, reações e
+  perfis varridos. Os rótulos são texto HTML projetado na tela. Montador e Estruturas mantêm o 2D.
+- Os perfis iguais são instanciados na GPU. A tela exibe o maior cenário do teste original,
+  de 2.500 colunas, com 110.000 triângulos e duas chamadas de desenho. O teste automatizado
+  mede do envio do JSON ao primeiro quadro e verifica a geometria exibida.
+- A cena é independente do renderizador. O adaptador aceita WebGPU por opção do componente e
+  volta ao WebGL quando a inicialização de WebGPU falha. O Studio abre em WebGL 2.
+- O Word recebe um PNG de `core/cena_3d_png` gerado da mesma cena e da orientação da câmera. O
+  teste compara o PNG dentro do Word com a saída do Núcleo. Os renderizadores do Núcleo mantêm
+  o limite de faces na projeção PNG para os memoriais.
+- **PL-006 migrado.** **ME-008 parcial.** A visualização está disponível, e os fluxos de
+  importação e vínculo do modelo estrutural no projeto entram na frente E.
+- Na suíte com quatro workers, o Chromium com WebGL por software chegou ao primeiro quadro
+  das 2.500 colunas em 920 ms. A verificação de navegador foi em WebGL.
+- Passaram Ruff, mypy, typecheck, build, matriz e manifesto do núcleo, com 6.273 testes Python
+  aprovados e 4 pulados, 247 unitários de frontend e 47 E2E. O OpenAPI e os tipos gerados
+  incluem as três rotas novas da cena.
