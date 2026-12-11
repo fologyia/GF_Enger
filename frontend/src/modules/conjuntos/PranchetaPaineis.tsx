@@ -11,6 +11,7 @@ import { cx } from "@/components/ui"
 import { NOME } from "./lib/diagramas"
 import type { Grandeza } from "./lib/diagramas"
 import { NOME_DO_APOIO, type Apoio } from "./lib/portico"
+import { COR_DA_FAIXA, NOME_DA_FAIXA, faixaDaUtilizacao, textoDoUso, type Faixa } from "./lib/utilizacao"
 
 const BOTAO = "h-6 rounded border px-2 text-[12px] whitespace-nowrap"
 
@@ -23,8 +24,8 @@ function Alternar({ ligado, aoAlternar, children, titulo, testId }: { ligado: bo
   )
 }
 
-export interface Exibicao { cotasPecas: boolean; cotasEixos: boolean; ortogonal: boolean; grade: boolean; texto: number }
-export const EXIBICAO_PADRAO: Exibicao = { cotasPecas: false, cotasEixos: false, ortogonal: false, grade: true, texto: 1 }
+export interface Exibicao { cotasPecas: boolean; cotasEixos: boolean; ortogonal: boolean; grade: boolean; texto: number; utilizacao: boolean }
+export const EXIBICAO_PADRAO: Exibicao = { cotasPecas: false, cotasEixos: false, ortogonal: false, grade: true, texto: 1, utilizacao: true }
 export const TAMANHOS_DO_TEXTO = [1, 1.25, 1.5, 1.75] as const
 
 export function BarraDaPrancheta({ exibicao, mudar, travado, medidas, limparMedidas }: {
@@ -38,6 +39,13 @@ export function BarraDaPrancheta({ exibicao, mudar, travado, medidas, limparMedi
         titulo="Comprimento de cada peça (e o ângulo das inclinadas), partido onde há carga">Cotas das peças</Alternar>
       <Alternar ligado={exibicao.cotasEixos} aoAlternar={() => mudar({ cotasEixos: !exibicao.cotasEixos })} testId="cotas-dos-eixos"
         titulo="Distâncias entre os nós em x (embaixo) e em y (à esquerda), com o total">Cotas dos eixos</Alternar>
+      {travado && (
+        <>
+          <span className="mx-0.5 h-4 w-px bg-line" />
+          <Alternar ligado={exibicao.utilizacao} aoAlternar={() => mudar({ utilizacao: !exibicao.utilizacao })} testId="mostrar-utilizacao"
+            titulo="Pinta as peças por U = S/R (tensão contra Sy e flecha contra L/limite) e as ligações e apoios pela capacidade">Utilização</Alternar>
+        </>
+      )}
       {!travado && (
         <>
           <span className="mx-0.5 h-4 w-px bg-line" />
@@ -204,10 +212,10 @@ export function EntradaNumerica({ modo, inicial, anguloDoCursor, esquerda, topo,
     if (e.key === "Enter") { e.preventDefault(); if (pronto) aoConfirmar(atual) }
   }
   return (
-    <form className="absolute z-30 rounded border border-accent bg-panel px-2.5 py-2 text-[12.5px] shadow-xl" style={{ left: esquerda, top: topo }}
+    <form className="absolute z-30 w-[250px] rounded border border-accent bg-panel/97 px-2.5 py-2 text-[12.5px] shadow-xl" style={{ left: esquerda, top: topo }}
       onSubmit={(e) => e.preventDefault()} data-testid="entrada-numerica" aria-label={modo === "peca" ? "Medidas da peça" : "Coordenadas do ponto"}>
       <div className="mb-1 font-semibold text-accent">{modo === "peca" ? "Medidas da peça" : "Ponto por coordenadas"}</div>
-      <div className="grid grid-cols-[auto_auto_auto] items-center gap-x-1.5 gap-y-1">
+      <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-1.5 gap-y-1">
         <span className="text-muted">{modo === "peca" ? "Comprimento" : "x"}</span>
         <input ref={primeiro} className={campo} value={a} inputMode="decimal" onKeyDown={tecla} data-testid="entrada-a"
           onChange={(e) => { definirA(e.target.value); aoMudar(valores(e.target.value, b)) }} aria-label={modo === "peca" ? "Comprimento, mm" : "x, mm"} />
@@ -240,6 +248,13 @@ export interface DadosDaLeitura {
   fatorDaDeformada: number | null
   escalaDoDesenho: number
   cursor: { peca: string; s: number; linhas: [string, string][] } | null
+  /** Resumo da utilização pintada no desenho (null quando desligada). */
+  utilizacao?: {
+    pior: { nome: string; u: number; governa: string; caso: string } | null
+    piorLigacao: { nome: string; u: number; tipo: string; caso: string } | null
+    semVerificacao: number
+    falham: number
+  } | null
 }
 
 const NOME_COMPLETO: Record<Grandeza, string> = { M: "Momento fletor", V: "Esforço cortante", N: "Esforço normal", flecha: "Deslocamento (flecha)" }
@@ -279,6 +294,7 @@ export function CartaoDeLeitura({ dados, fmtS }: { dados: DadosDaLeitura; fmtS: 
           </>
         )}
         {aberto && !d.diagrama && <span className="text-[12.5px] text-muted">Escolha M, V, N ou δ na barra acima para desenhar o diagrama.</span>}
+        {aberto && d.utilizacao && <ResumoDaUtilizacao u={d.utilizacao} envoltoria={d.envoltoria} />}
         {aberto && d.fatorDaDeformada !== null && (
           <span className="text-[12.5px]" data-testid="fator-da-deformada">
             Veja a deformada ampliada {d.fatorDaDeformada.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}×: o deslocamento real é bem menor.
@@ -295,6 +311,35 @@ export function CartaoDeLeitura({ dados, fmtS }: { dados: DadosDaLeitura; fmtS: 
           ) : <span className="text-[12.5px] text-muted">Passe o mouse sobre uma peça para ler N, V, M e δ naquele ponto.</span>}
         </div>
       )}
+    </div>
+  )
+}
+
+function ResumoDaUtilizacao({ u, envoltoria }: { u: NonNullable<DadosDaLeitura["utilizacao"]>; envoltoria: boolean }) {
+  const Marca = ({ faixa }: { faixa: Faixa }) => (
+    <span className="flex items-center gap-1"><span className="inline-block h-1.5 w-5 rounded-full" style={{ background: COR_DA_FAIXA[faixa] }} />{NOME_DA_FAIXA[faixa]}</span>
+  )
+  const Valor = ({ v }: { v: number }) => <b className="font-mono" style={{ color: COR_DA_FAIXA[faixaDaUtilizacao(v)] }}>{textoDoUso(v)}</b>
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[12.5px]" data-testid="resumo-da-utilizacao">
+      <span className="font-semibold">Utilização U = S/R</span>
+      {u.pior ? (
+        <span data-testid="pior-utilizacao">
+          <span className="text-muted">Pior peça </span><Valor v={u.pior.u} />{" "}
+          <span className="text-muted">{u.pior.nome} · {u.pior.governa}{envoltoria ? ` · ${u.pior.caso}` : ""}</span>
+        </span>
+      ) : <span className="text-muted">Dê seção e material às peças para verificar tensão e flecha.</span>}
+      {u.piorLigacao && (
+        <span data-testid="pior-ligacao">
+          <span className="text-muted">Pior {u.piorLigacao.tipo} </span><Valor v={u.piorLigacao.u} />{" "}
+          <span className="text-muted">{u.piorLigacao.nome}{envoltoria ? ` · ${u.piorLigacao.caso}` : ""}</span>
+        </span>
+      )}
+      {u.falham > 0 && <span className="font-semibold text-err" data-testid="pecas-que-falham">{u.falham === 1 ? "1 peça não passa" : `${u.falham} peças não passam`}</span>}
+      <span className="flex flex-wrap items-center gap-x-3 text-[11.5px] text-muted" data-testid="legenda-da-utilizacao">
+        <Marca faixa="ok" /><Marca faixa="atencao" /><Marca faixa="falha" />
+        {u.semVerificacao > 0 && <span>{u.semVerificacao === 1 ? "1 peça" : `${u.semVerificacao} peças`} sem verificação (em cinza)</span>}
+      </span>
     </div>
   )
 }

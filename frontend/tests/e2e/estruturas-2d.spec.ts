@@ -194,3 +194,46 @@ test("cotas ficam translúcidas e podem ser arrastadas e restauradas", async ({ 
   await page.getByTestId("pegar-cota-P1-1").dblclick({ force: true })
   await expect.poll(async () => Math.abs((await linha()).y - antes.y)).toBeLessThan(2)
 })
+
+test("modo Forças: peças pintadas pela utilização U = S/R, com resumo e legenda", async ({ page }) => {
+  await novoProjeto(page, "Utilização")
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByTestId("modulo-estruturas").click()
+  await page.getByTestId("novo-conjunto").click()
+  const caixa = (await page.getByTestId("prancheta-do-conjunto").boundingBox())!
+  const ponto = (fx: number, fy = 0.6) => ({ x: caixa.x + caixa.width * fx, y: caixa.y + caixa.height * fy })
+  const [a, b, f] = [ponto(0.25), ponto(0.65), ponto(0.45)]
+  await page.getByTestId("ferramenta-peca").click()
+  await page.mouse.click(a.x, a.y); await page.mouse.click(b.x, b.y)
+  await page.keyboard.press("Escape")
+  await page.getByTestId("ferramenta-apoio:pino").click(); await page.mouse.click(a.x, a.y)
+  await page.getByTestId("ferramenta-apoio:rolete").click(); await page.mouse.click(b.x, b.y)
+  await page.getByTestId("ferramenta-forca").click()
+  await page.mouse.click(f.x, f.y); await page.mouse.click(f.x, f.y + 80)
+  await page.getByTestId("valor-da-carga-campo").press("Enter")
+  await expect(page.getByTestId("estado-do-conjunto")).toHaveText("Isostático")
+
+  // Sem seção: a peça fica sem verificação e o resumo diz o que falta.
+  await page.getByTestId("modo-Forças").click()
+  await expect(page.getByTestId("mostrar-utilizacao")).toHaveAttribute("aria-pressed", "true")
+  await expect(page.getByTestId("resumo-da-utilizacao")).toContainText("Dê seção e material")
+  await expect(page.getByTestId("peca-P1")).toHaveAttribute("data-faixa", "sem")
+
+  // Com a seção pela forma (aço): tensão e flecha entram e a peça ganha cor e rótulo.
+  await page.getByTestId("modo-Montar").click()
+  await page.getByTestId("ferramenta-selecionar").click()
+  await page.getByTestId("peca-P1").locator("line").first().click({ force: true })
+  await page.getByTestId("secao-por-forma").click()
+  await expect(page.getByTestId("propriedades-da-secao")).toContainText("mm²")
+  await page.getByTestId("modo-Forças").click()
+  await expect(page.getByTestId("uso-P1")).toContainText(/U \d+,\d\d/)
+  await expect(page.getByTestId("peca-P1")).toHaveAttribute("data-faixa", /ok|atencao|falha/)
+  await expect(page.getByTestId("pior-utilizacao")).toContainText("Peça 1")
+  await expect(page.getByTestId("legenda-da-utilizacao")).toContainText("U > 1")
+
+  // Desligar tira as cores.
+  await page.getByTestId("mostrar-utilizacao").click()
+  await expect(page.getByTestId("uso-P1")).toHaveCount(0)
+  await expect(page.getByTestId("resumo-da-utilizacao")).toHaveCount(0)
+  await page.getByTestId("mostrar-utilizacao").click()
+})

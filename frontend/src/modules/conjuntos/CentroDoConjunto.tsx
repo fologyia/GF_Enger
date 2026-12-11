@@ -351,7 +351,7 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
                 casoAtivo={emForcas ? (casoMostrado?.caso ?? caso) : casoAtivo}
                 caso={res?.estado === "mecanismo" ? undefined : casoMostrado} travado={emForcas} diagrama={emForcas ? diagrama : null}
                 deformada={emForcas && deformada} destaque={destaque} escala={escala}
-                envoltoria={emForcas && naEnvoltoria ? res?.envoltoria : null}
+                envoltoria={emForcas && naEnvoltoria ? res?.envoltoria : null} resultado={res}
                 modoLivre={res?.estado === "mecanismo" ? (res.modo_livre ?? null) : null} />
             </div>
           </div>
