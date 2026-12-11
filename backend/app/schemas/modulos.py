@@ -38,3 +38,12 @@ class ManifestoDeModulo(BaseModel):
     prefixo_api: str
     dados_do_projeto: tuple[str, ...]
     ferramentas: tuple[FerramentaDoModulo, ...]
+
+
+class ModuloDoCatalogo(ManifestoDeModulo):
+    liberado: bool
+    motivo_bloqueio: str | None
+
+
+class ErroDeLiberacao(BaseModel):
+    detail: str

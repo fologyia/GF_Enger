@@ -1054,3 +1054,27 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
 - Verificações finais: Ruff e mypy, 6.266 testes Python aprovados e 4 pulados, typecheck,
   247 unitários e 43 E2E no frontend com quatro workers, matriz válida e manifesto do núcleo
   conferido.
+
+### 11.3. Frente A2 — Liberação de módulos
+
+- O registro dos roteadores aplica `exigir_modulo(id)` a todas as rotas de cada pacote.
+  Montador, buscas e Análise sobre desenho são de `calculo`. Conjuntos e vigas são de
+  `estruturas`. Seções pertencem à plataforma, sempre liberada.
+- A política inicial `todos` permite todos os módulos. Com
+  `GBENGER_POLITICA_DE_MODULOS=por_conta`, o servidor aceita apenas os ids autorizados
+  por `liberacoes_da_conta`. Esse provedor fica vazio até ser ligado às sessões e às
+  liberações persistentes na frente A3. O catálogo devolve `liberado` e `motivo_bloqueio`
+  da mesma decisão que produz o 403.
+- O trilho mostra cadeado. Explorador e busca indicam o bloqueio. Os atalhos para um
+  destino bloqueado ficam desligados com o motivo. Abrir um documento bloqueado conserva a
+  aba e exibe o nome e o motivo no lugar do editor. Projetos, documentos, revisões e backup
+  continuam consultáveis.
+- Gerar um ZIP novo do memorial consolidado reexecuta os cálculos. A emissão exige que
+  os módulos dos documentos do projeto estejam liberados. Os documentos continuam listados
+  em Documentação e os memoriais já baixados continuam disponíveis como arquivos.
+- **PL-002 parcial.** A API e a tela aplicam a política, com testes de bloqueio das rotas,
+  liberação seletiva, preservação dos dados e atalho desativado. O cadastro das liberações
+  por conta entra com as contas na frente A3.
+- Verificações finais: Ruff e mypy, 6.269 testes Python aprovados e 4 pulados, typecheck,
+  247 unitários e 44 E2E no frontend com quatro workers, matriz válida e manifesto do núcleo
+  conferido. O OpenAPI manteve os 67 caminhos e documentou o 403 em 41 operações.

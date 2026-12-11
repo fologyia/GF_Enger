@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -30,6 +31,7 @@ class Configuracao(BaseSettings):
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
     #: Tamanho máximo de arquivo enviado (bytes).
     max_upload: int = 20 * 1024 * 1024
+    politica_de_modulos: Literal["todos", "por_conta"] = "todos"
 
     @property
     def url_do_banco(self) -> str:

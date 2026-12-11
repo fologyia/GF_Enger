@@ -19,6 +19,7 @@ import {
 } from "@/services/api"
 import { noPeloCaminho } from "@/modules/formula-studio/lib/grafo"
 import { chaveDoCatalogo } from "@/services/consultas"
+import { useMotivoDoModulo } from "@/services/liberacao"
 import { useFormulas } from "@/stores/formulas"
 import { useMensagens } from "@/stores/mensagens"
 import { MODOS_DA_SECAO, useEstacao } from "@/stores/workspace"
@@ -188,6 +189,9 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
   })
 
   const volta = useEstacao((s) => (s.volta?.secao === documento ? s.volta : null))
+  const motivoDoMontador = useMotivoDoModulo("calculo")
+  const motivoDaEstrutura = useMotivoDoModulo("estruturas")
+  const motivoDaVolta = volta?.origem === "conjunto" ? motivoDaEstrutura : motivoDoMontador
   const { definirVolta, abrirAba: abrirOutraAba } = useEstacao()
   const voltarParaMontagem = () => {
     const destino = useEstacao.getState().abas.find((a) => a.documentoId === volta?.montagem)
@@ -196,6 +200,7 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
   }
   const salvarEVoltar = useMutation({
     mutationFn: async (nome: string) => {
+      if (motivoDaVolta) throw new Error(motivoDaVolta)
       // O vínculo guarda a versão do documento de seção: grava a seção no projeto antes.
       if (consultas.getQueryData<Rascunho>(chave)?.catalogo !== nome) mudar({ catalogo: nome })
       if (consultas.getQueryData<Rascunho>(chave)?.alterado) await salvar.mutateAsync()
@@ -204,7 +209,11 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
     onSuccess: async (r, pedido) => {
       const nome = r.nome ?? pedido
       void consultasGerais.invalidateQueries({ queryKey: ["fontes-da-secao"] })
-      await consultasGerais.refetchQueries({ queryKey: chaveDoCatalogo })
+      if (motivoDoMontador) {
+        await consultasGerais.invalidateQueries({ queryKey: chaveDoCatalogo, refetchType: "none" })
+      } else {
+        await consultasGerais.refetchQueries({ queryKey: chaveDoCatalogo })
+      }
       if (volta?.origem === "conjunto") {
         const versaoDaSecao = consultas.getQueryData<Rascunho>(chave)?.versao ?? 0
         const vinculo = versaoDaSecao > 0 ? { documento, versao: versaoDaSecao } : null
@@ -325,9 +334,11 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
                   Você veio do <b>{volta.origem === "conjunto" ? "Estruturas" : "Montador"} ({volta.rotulo})</b>. Desenhe a seção, dê um nome e clique em <b>Salvar e voltar</b> (no
                   quadro Usar esta seção): ela volta já escolhida no bloco que a pediu.
                 </p>
-                <Botao className="mt-1.5" onClick={voltarParaMontagem} title={`Volta (${volta.rotulo}) sem trazer seção nenhuma.`}>
+                <Botao className="mt-1.5" disabled={!!motivoDaVolta} onClick={voltarParaMontagem}
+                  title={motivoDaVolta ?? `Volta (${volta.rotulo}) sem trazer seção nenhuma.`}>
                   Voltar sem seção
                 </Botao>
+                {motivoDaVolta && <p className="mt-1 text-warn">{motivoDaVolta}</p>}
               </div>
             )}
             <Secao titulo="Modelo pronto">
@@ -436,7 +447,8 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
                 </Botao>
                 {volta && (
                   <Botao className="mt-1.5 w-full justify-center"
-                    disabled={salvarEVoltar.isPending || resultado.pedacos !== 1}
+                    disabled={salvarEVoltar.isPending || resultado.pedacos !== 1 || !!motivoDaVolta}
+                    title={motivoDaVolta ?? undefined}
                     onClick={() => salvarEVoltar.mutate(nomeNoCatalogo.trim() || resultado.nome_automatico || "Seção")}
                     data-testid="salvar-e-voltar">
                     Salvar e voltar

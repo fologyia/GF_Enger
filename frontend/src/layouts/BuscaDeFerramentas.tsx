@@ -2,7 +2,8 @@ import { Search, X } from "lucide-react"
 import { useRef, useState, type KeyboardEvent, type RefObject } from "react"
 
 import { BotaoIcone } from "@/components/ui"
-import type { ManifestoDeModulo } from "@/services/api"
+import type { ModuloDoCatalogo } from "@/services/api"
+import { motivoDeBloqueio } from "@/services/liberacao"
 import type { Modulo } from "@/stores/workspace"
 
 import { situacaoDaFerramenta, vistaDaFerramenta } from "./NavegacaoDeModulos"
@@ -11,7 +12,7 @@ const normalizar = (texto: string) => texto.normalize("NFD").replace(/\p{M}/gu, 
 
 export function BuscaDeFerramentas({ dialogo, modulos, carregando, erro, abrir }: {
   dialogo: RefObject<HTMLDialogElement | null>
-  modulos: ManifestoDeModulo[]
+  modulos: ModuloDoCatalogo[]
   carregando: boolean
   erro: boolean
   abrir: (vista: Modulo) => void
@@ -25,7 +26,9 @@ export function BuscaDeFerramentas({ dialogo, modulos, carregando, erro, abrir }
       const nomes = [ferramenta.titulo.pt_br, ferramenta.titulo.en, ...ferramenta.outros_nomes].map(normalizar)
       return termos.every((termo) => nomes.some((nome) => nome.includes(termo)))
     })
-    .map((ferramenta) => ({ modulo, ferramenta, vista: vistaDaFerramenta(modulo, ferramenta) })))
+    .map((ferramenta) => ({
+      modulo, ferramenta, vista: vistaDaFerramenta(modulo, ferramenta), motivo: motivoDeBloqueio(modulo),
+    })))
 
   function escolher(vista: Modulo) {
     dialogo.current?.close()
@@ -68,7 +71,7 @@ export function BuscaDeFerramentas({ dialogo, modulos, carregando, erro, abrir }
         <p role="status" className="px-4 py-3 text-[12px] text-muted">Nenhuma ferramenta encontrada.</p>
       )}
       <ul ref={lista} className="max-h-[56vh] overflow-y-auto py-1">
-        {resultados.map(({ modulo, ferramenta, vista }) => (
+        {resultados.map(({ modulo, ferramenta, vista, motivo }) => (
           <li key={`${modulo.id}:${ferramenta.id}`}>
             {vista ? (
               <button type="button" onClick={() => escolher(vista)}
@@ -77,9 +80,9 @@ export function BuscaDeFerramentas({ dialogo, modulos, carregando, erro, abrir }
                 <span className="shrink-0 text-[11px] text-muted">{modulo.titulo.pt_br}</span>
               </button>
             ) : (
-              <div className="flex items-center justify-between gap-3 px-4 py-2 text-[13px] text-muted">
+              <div title={motivo ?? undefined} className="flex items-center justify-between gap-3 px-4 py-2 text-[13px] text-muted">
                 <span>{ferramenta.titulo.pt_br}</span>
-                <span className="shrink-0 text-[11px]">{modulo.titulo.pt_br} · {situacaoDaFerramenta(ferramenta.situacao)}</span>
+                <span className="shrink-0 text-[11px]">{modulo.titulo.pt_br} · {situacaoDaFerramenta(ferramenta.situacao, motivo)}</span>
               </div>
             )}
           </li>

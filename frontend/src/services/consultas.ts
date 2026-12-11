@@ -5,12 +5,12 @@ import { listarModulos, listarProjetos, obterCatalogo, obterMotor, obterProjeto 
 
 export const chaveDoCatalogo = ["catalogo", "solidos"] as const
 
-export const useCatalogo = () =>
-  useQuery({ queryKey: chaveDoCatalogo, queryFn: () => obterCatalogo("solidos"), staleTime: Infinity })
+export const useCatalogo = (habilitado = true) =>
+  useQuery({ queryKey: chaveDoCatalogo, queryFn: () => obterCatalogo("solidos"), staleTime: Infinity, enabled: habilitado })
 
 export const useMotor = () => useQuery({ queryKey: ["motor"], queryFn: obterMotor, staleTime: Infinity })
 
-export const useModulos = () => useQuery({ queryKey: ["modulos"], queryFn: listarModulos, staleTime: Infinity })
+export const useModulos = () => useQuery({ queryKey: ["modulos"], queryFn: listarModulos, staleTime: 30_000 })
 
 export const useProjetos = () => useQuery({ queryKey: ["projetos"], queryFn: listarProjetos })
 

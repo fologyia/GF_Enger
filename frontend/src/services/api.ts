@@ -12,7 +12,7 @@ export const api = createClient<paths>({ baseUrl: "" })
 export type Projeto = components["schemas"]["Projeto"]
 export type Documento = components["schemas"]["Documento"]
 export type ResumoDeDocumento = components["schemas"]["ResumoDeDocumento"]
-export type ManifestoDeModulo = components["schemas"]["ManifestoDeModulo"]
+export type ModuloDoCatalogo = components["schemas"]["ModuloDoCatalogo"]
 export type FerramentaDoModulo = components["schemas"]["FerramentaDoModulo"]
 
 export class ErroDaApi extends Error {

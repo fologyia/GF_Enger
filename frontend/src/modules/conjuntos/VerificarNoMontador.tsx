@@ -7,6 +7,7 @@ import { ExternalLink } from "lucide-react"
 
 import { Botao, Secao } from "@/components/ui"
 import { criarDocumento, verificacoesNoMontador } from "@/services/api"
+import { useMotivoDoModulo } from "@/services/liberacao"
 import { useFormulas } from "@/stores/formulas"
 import { useMensagens } from "@/stores/mensagens"
 import { useEstacao } from "@/stores/workspace"
@@ -19,11 +20,18 @@ type Verificacao = components["schemas"]["VerificacaoNoMontador"]
 export function VerificarNoMontador({ portico, caso, peca, no, documento, nome }: {
   portico: Portico; caso: string; peca?: string; no?: string; documento: string; nome: string
 }) {
+  const levar = useLevarAoMontador(documento, nome)
   const opcoes = useQuery({
     queryKey: ["verificacoes-do-conjunto", portico, caso, peca, no],
     queryFn: () => verificacoesNoMontador({ portico, caso, peca: peca ?? null, no: no ?? null }),
+    enabled: !levar.motivo,
   })
-  const levar = useLevarAoMontador(documento, nome)
+  if (levar.motivo) return (
+    <Secao titulo="Montador de fórmulas">
+      <Botao disabled title={levar.motivo}>Verificar no Montador <ExternalLink size={12} /></Botao>
+      <p className="mt-1 text-[11px] text-warn">{levar.motivo}</p>
+    </Secao>
+  )
   return (
     <Secao titulo="Verificar no Montador">
       {opcoes.isError && <p className="text-[12px] text-warn">{opcoes.error.message}</p>}
@@ -47,8 +55,10 @@ export function VerificarNoMontador({ portico, caso, peca, no, documento, nome }
 export function useLevarAoMontador(documento: string, nome: string) {
   const consultas = useQueryClient()
   const avisar = useMensagens((s) => s.avisar)
-  return useMutation({
+  const motivo = useMotivoDoModulo("calculo")
+  const mutacao = useMutation({
     mutationFn: async (v: Verificacao) => {
+      if (motivo) throw new Error(motivo)
       const projeto = useEstacao.getState().abas.find((a) => a.documentoId === documento)?.projetoId
       if (!projeto) throw new Error("Abra o documento num projeto.")
       const doc = await criarDocumento(projeto, "formula", `${v.rotulo} — ${nome}`)
@@ -63,4 +73,5 @@ export function useLevarAoMontador(documento: string, nome: string) {
     onSuccess: (v) => avisar("ok", `Montagem "${v.rotulo}" aberta com os esforços de ${nome}. Ajuste material e medidas.`),
     onError: (erro) => avisar("erro", erro.message),
   })
+  return { ...mutacao, motivo }
 }

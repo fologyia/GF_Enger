@@ -4,9 +4,10 @@ from importlib import import_module
 from importlib.util import find_spec
 from pkgutil import iter_modules
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 
 from app import modules
+from app.modules.liberacao import RESPOSTA_DE_BLOQUEIO, exigir_modulo
 from app.schemas.modulos import ManifestoDeModulo
 
 
@@ -25,7 +26,11 @@ def descobrir() -> list[tuple[str, ManifestoDeModulo]]:
 def registrar_modulos(app: FastAPI) -> None:
     modulos = descobrir()
     app.state.catalogo_de_modulos = tuple(manifesto for _, manifesto in modulos)
-    for pacote, _ in modulos:
+    for pacote, manifesto in modulos:
         if find_spec(f"{pacote}.api") is not None:
             api = import_module(f"{pacote}.api")
-            app.include_router(api.router, prefix="/api/v1")
+            app.include_router(
+                api.router, prefix="/api/v1",
+                dependencies=[Depends(exigir_modulo(manifesto.id))],
+                responses={403: RESPOSTA_DE_BLOQUEIO} if manifesto.id != "plataforma" else {},
+            )

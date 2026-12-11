@@ -1,8 +1,9 @@
-import { Box, Boxes, Building2, ChartNoAxesCombined, Cog, Droplet, LayoutGrid, Sigma, Thermometer, Wind } from "lucide-react"
+import { Box, Boxes, Building2, ChartNoAxesCombined, Cog, Droplet, LayoutGrid, LockKeyhole, Sigma, Thermometer, Wind } from "lucide-react"
 
 import { BotaoIcone, cx, TituloDePainel } from "@/components/ui"
 import { telaDaFerramenta } from "@/modules/registro"
-import type { FerramentaDoModulo, ManifestoDeModulo } from "@/services/api"
+import type { FerramentaDoModulo, ModuloDoCatalogo } from "@/services/api"
+import { motivoDeBloqueio } from "@/services/liberacao"
 import type { Modulo } from "@/stores/workspace"
 
 const icones = {
@@ -10,27 +11,31 @@ const icones = {
   droplet: Droplet, layout: LayoutGrid, sigma: Sigma, thermometer: Thermometer, wind: Wind,
 }
 
-export function situacaoDaFerramenta(situacao: FerramentaDoModulo["situacao"]) {
-  if (situacao === "disponivel") return "Indisponível"
+export function situacaoDaFerramenta(situacao: FerramentaDoModulo["situacao"], motivo?: string | null) {
+  if (situacao === "disponivel") return motivo ? "Não liberado" : "Indisponível"
   return situacao === "em_migracao" ? "Em migração" : "Planejado"
 }
 
-export const vistaDaFerramenta = (modulo: ManifestoDeModulo, ferramenta: FerramentaDoModulo) =>
-  ferramenta.situacao === "disponivel" ? telaDaFerramenta(modulo.id, ferramenta.id)?.vista : undefined
+export const vistaDaFerramenta = (modulo: ModuloDoCatalogo, ferramenta: FerramentaDoModulo) =>
+  modulo.liberado && ferramenta.situacao === "disponivel" ? telaDaFerramenta(modulo.id, ferramenta.id)?.vista : undefined
 
 export function TrilhoDeModulos({ modulos, ativo, selecionar }: {
-  modulos: ManifestoDeModulo[]
+  modulos: ModuloDoCatalogo[]
   ativo?: string
-  selecionar: (modulo: ManifestoDeModulo) => void
+  selecionar: (modulo: ModuloDoCatalogo) => void
 }) {
   return (
     <nav aria-label="Módulos de engenharia" className="flex min-h-0 flex-col gap-1 overflow-y-auto">
       {modulos.map((modulo) => {
         const Icone = Object.hasOwn(icones, modulo.icone) ? icones[modulo.icone as keyof typeof icones] : LayoutGrid
+        const motivo = motivoDeBloqueio(modulo)
         return (
           <BotaoIcone key={modulo.id} rotulo={modulo.titulo.pt_br} ativo={ativo === modulo.id}
-            className="h-9 w-9 shrink-0" data-testid={`modulo-${modulo.id}`} onClick={() => selecionar(modulo)}>
+            dica={motivo ?? undefined} title={motivo ?? undefined}
+            className="relative h-9 w-9 shrink-0" data-testid={`modulo-${modulo.id}`} onClick={() => selecionar(modulo)}>
             <Icone size={18} />
+            {motivo && <LockKeyhole size={11} aria-hidden="true" className="absolute right-0.5 bottom-0.5 rounded bg-panel text-warn"
+              data-testid={`cadeado-${modulo.id}`} />}
           </BotaoIcone>
         )
       })}
@@ -39,13 +44,14 @@ export function TrilhoDeModulos({ modulos, ativo, selecionar }: {
 }
 
 export function FerramentasDoModulo({ modulo, ferramentas, vista, abrir, noCentro = false }: {
-  modulo: ManifestoDeModulo
+  modulo: ModuloDoCatalogo
   ferramentas: readonly FerramentaDoModulo[]
   vista: Modulo
   abrir: (vista: Modulo) => void
   noCentro?: boolean
 }) {
   if (!ferramentas.length) return null
+  const motivo = motivoDeBloqueio(modulo)
   const secoes = new Map<string, FerramentaDoModulo[]>()
   for (const ferramenta of ferramentas) {
     const secao = secoes.get(ferramenta.secao)
@@ -71,9 +77,9 @@ export function FerramentasDoModulo({ modulo, ferramentas, vista, abrir, noCentr
                           destino === vista && "bg-accent-soft text-accent")}
                         onClick={() => abrir(destino)}>{ferramenta.titulo.pt_br}</button>
                     ) : (
-                      <div className="flex items-center justify-between gap-2 px-3 py-1.5 text-[12px] text-muted">
+                      <div title={motivo ?? undefined} className="flex items-center justify-between gap-2 px-3 py-1.5 text-[12px] text-muted">
                         <span>{ferramenta.titulo.pt_br}</span>
-                        <span className="shrink-0 text-[10px]">{situacaoDaFerramenta(ferramenta.situacao)}</span>
+                        <span className="shrink-0 text-[10px]">{situacaoDaFerramenta(ferramenta.situacao, motivo)}</span>
                       </div>
                     )}
                   </li>

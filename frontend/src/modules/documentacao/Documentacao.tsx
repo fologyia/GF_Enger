@@ -10,7 +10,8 @@ import { useMutation, useQueries, useQuery } from "@tanstack/react-query"
 import { Botao, Secao, Vazio } from "@/components/ui"
 import { situacaoDaReferencia } from "@/modules/formula-studio/lib/referencias"
 import { baixarMemorialConsolidado, obterDocumento, usosDasVariaveis } from "@/services/api"
-import { useProjeto } from "@/services/consultas"
+import { useModulos, useProjeto } from "@/services/consultas"
+import { motivoDoDocumento } from "@/services/liberacao"
 import { type Aba, useEstacao } from "@/stores/workspace"
 import type { ConteudoDeFormula } from "@/types/montador"
 
@@ -36,6 +37,7 @@ function vinculos(tipo: string, conteudo: unknown): Vinculo[] {
 export function DocumentacaoDoProjeto() {
   const { projetoId, irPara, abrirAba, definirModo, definirModoDaSecao } = useEstacao()
   const projeto = useProjeto(projetoId)
+  const catalogo = useModulos()
   const montagens = (projeto.data?.documentos ?? []).filter((d) => d.tipo === "formula" || d.tipo === "assembly")
   const conteudos = useQueries({
     queries: montagens.map((d) => ({
@@ -73,6 +75,8 @@ export function DocumentacaoDoProjeto() {
 
   const { id, nome, documentos } = projeto.data
   const conhecidos = documentos.filter((d) => FERRAMENTAS.some((f) => f.tipos.includes(d.tipo)))
+  const bloqueios = new Map(conhecidos.map((doc) => [doc.id, motivoDoDocumento(catalogo.data ?? [], doc.tipo)]))
+  const motivos = [...new Set([...bloqueios.values()].filter(Boolean))]
   return <div className="h-full overflow-y-auto p-3" data-testid="documentacao">
     <Secao titulo={nome}>
       {conhecidos.length === 0
@@ -82,11 +86,15 @@ export function DocumentacaoDoProjeto() {
             .map((f) => `${f.titulo}: ${conhecidos.filter((d) => f.tipos.includes(d.tipo)).length}`).join(" · ")}
         </p>}
       {conhecidos.length > 0 && <div className="mt-2">
-        <Botao variante="primario" data-testid="emitir-memorial" disabled={emitir.isPending || bloqueado}
-          title="ZIP com um índice (versão, data e motor de cada documento) e o memorial de cada um."
+        <Botao variante="primario" data-testid="emitir-memorial"
+          disabled={emitir.isPending || bloqueado || !catalogo.data || motivos.length > 0}
+          title={motivos[0] ?? "ZIP com um índice (versão, data e motor de cada documento) e o memorial de cada um."}
           onClick={() => emitir.mutate()}>
           {emitir.isPending ? "Emitindo…" : "Emitir memorial consolidado"}
         </Botao>
+        {motivos.length > 0 && <p className="mt-1 text-[12px] text-warn" data-testid="memorial-bloqueado-por-modulo">
+          {motivos.join(". ")}
+        </p>}
         {desatualizadas.size > 0 && <p className="mt-1 text-[12px] text-warn" data-testid="memorial-bloqueado">
           Há montagem ou conjunto com seção que mudou ou sumiu: atualize ou mantenha fixada antes de emitir.
         </p>}
@@ -105,6 +113,7 @@ export function DocumentacaoDoProjeto() {
             <div className="text-[12px]">
               <p className="font-medium">{doc.nome}</p>
               <p className="text-muted">Versão {doc.versao} · {ferramenta.saidas}</p>
+              {bloqueios.get(doc.id) && <p className="text-warn">Não liberado</p>}
               {desatualizadas.has(doc.id) && <p className="text-warn" data-testid={`desatualizada-${doc.id}`}>
                 Usa uma seção que mudou ou sumiu do projeto: confira antes de emitir.
               </p>}
@@ -117,7 +126,7 @@ export function DocumentacaoDoProjeto() {
               if (doc.tipo === "formula") definirModo(doc.id, "Memorial")
               if (doc.tipo === "section") definirModoDaSecao(doc.id, "Memorial")
               abrirAba({ documentoId: doc.id, projetoId: id, nome: doc.nome, tipo: doc.tipo as Aba["tipo"] })
-            }}>Abrir o memorial</Botao>
+            }}>{bloqueios.get(doc.id) ? "Abrir documento" : "Abrir o memorial"}</Botao>
           </li>)}
         </ul>
       </Secao>

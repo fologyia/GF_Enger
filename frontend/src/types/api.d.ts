@@ -2160,6 +2160,11 @@ export interface components {
             /** Governantes */
             governantes: components["schemas"]["GovernanteDaEnvoltoria"][];
         };
+        /** ErroDeLiberacao */
+        ErroDeLiberacao: {
+            /** Detail */
+            detail: string;
+        };
         /** EsbocoComAviso */
         EsbocoComAviso: {
             /** Esboco */
@@ -2775,23 +2780,6 @@ export interface components {
             /** Passa */
             passa: boolean;
         };
-        /** ManifestoDeModulo */
-        ManifestoDeModulo: {
-            /** Id */
-            id: string;
-            titulo: components["schemas"]["TituloDeModulo"];
-            /** Icone */
-            icone: string;
-            /** Ordem */
-            ordem: number;
-            situacao: components["schemas"]["SituacaoDaFerramenta"];
-            /** Prefixo Api */
-            prefixo_api: string;
-            /** Dados Do Projeto */
-            dados_do_projeto: string[];
-            /** Ferramentas */
-            ferramentas: components["schemas"]["FerramentaDoModulo"][];
-        };
         /** MapaDaBusca */
         MapaDaBusca: {
             /** X */
@@ -3011,6 +2999,27 @@ export interface components {
             /** Descricao */
             descricao: string;
             modelo: components["schemas"]["ModeloDaViga"];
+        };
+        /** ModuloDoCatalogo */
+        ModuloDoCatalogo: {
+            /** Id */
+            id: string;
+            titulo: components["schemas"]["TituloDeModulo"];
+            /** Icone */
+            icone: string;
+            /** Ordem */
+            ordem: number;
+            situacao: components["schemas"]["SituacaoDaFerramenta"];
+            /** Prefixo Api */
+            prefixo_api: string;
+            /** Dados Do Projeto */
+            dados_do_projeto: string[];
+            /** Ferramentas */
+            ferramentas: components["schemas"]["FerramentaDoModulo"][];
+            /** Liberado */
+            liberado: boolean;
+            /** Motivo Bloqueio */
+            motivo_bloqueio: string | null;
         };
         /** Momento */
         Momento: {
@@ -5421,6 +5430,15 @@ export interface operations {
                     "application/zip": string;
                 };
             };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -5931,7 +5949,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ManifestoDeModulo"][];
+                    "application/json": components["schemas"]["ModuloDoCatalogo"][];
                 };
             };
         };
@@ -5956,6 +5974,15 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
             /** @description Validation Error */
@@ -5991,6 +6018,15 @@ export interface operations {
                     "application/json": components["schemas"]["VersaoDeConjunto"];
                 };
             };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -6022,6 +6058,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Avaliacao"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
             /** @description Validation Error */
@@ -6059,6 +6104,15 @@ export interface operations {
                     "application/json": components["schemas"]["Avaliacao"];
                 };
             };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -6090,6 +6144,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
             /** @description Validation Error */
@@ -6128,6 +6191,15 @@ export interface operations {
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -6163,6 +6235,15 @@ export interface operations {
                     };
                 };
             };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -6194,6 +6275,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Exploracao"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
             /** @description Validation Error */
@@ -6229,6 +6319,15 @@ export interface operations {
                     "application/json": components["schemas"]["Comparacao"];
                 };
             };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -6260,6 +6359,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OpcoesDeBusca"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
             /** @description Validation Error */
@@ -6295,6 +6403,15 @@ export interface operations {
                     "application/json": components["schemas"]["BuscaEmAndamento"];
                 };
             };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -6324,6 +6441,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BuscaEmAndamento"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
             /** @description Validation Error */
@@ -6357,6 +6483,15 @@ export interface operations {
                     "application/json": components["schemas"]["BuscaEmAndamento"];
                 };
             };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -6386,6 +6521,15 @@ export interface operations {
                     "application/json": components["schemas"]["FontesDeAnalise"];
                 };
             };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
         };
     };
     abrir_fundo_api_v1_drawing_analysis_background_import_post: {
@@ -6411,6 +6555,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FundoImportado"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
             /** @description Validation Error */
@@ -6446,6 +6599,15 @@ export interface operations {
                     "application/json": components["schemas"]["CamadasDoDxf"];
                 };
             };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -6477,6 +6639,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FundoImportado"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
             /** @description Validation Error */
@@ -6512,6 +6683,15 @@ export interface operations {
                     "application/json": components["schemas"]["FundoImportado"];
                 };
             };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -6543,6 +6723,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MarcaAnalisada"][];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
             /** @description Validation Error */
@@ -6578,6 +6767,15 @@ export interface operations {
                     "application/json": components["schemas"]["LimiteDoEsboco"];
                 };
             };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -6608,6 +6806,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -6640,6 +6847,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MarcaNoMontador"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
             /** @description Validation Error */
@@ -6675,6 +6891,15 @@ export interface operations {
                     "application/json": components["schemas"]["ConferenciaDoConjunto"];
                 };
             };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -6706,6 +6931,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultadoDoConjunto"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
             /** @description Validation Error */
@@ -6741,6 +6975,15 @@ export interface operations {
                     "application/json": components["schemas"]["ResultadoDoPortico"];
                 };
             };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -6772,6 +7015,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultadoDaViga"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
             /** @description Validation Error */
@@ -6807,6 +7059,15 @@ export interface operations {
                     "application/json": components["schemas"]["Portico"];
                 };
             };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -6838,6 +7099,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TextoDaEstrutura"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
             /** @description Validation Error */
@@ -6873,6 +7143,15 @@ export interface operations {
                     "application/json": components["schemas"]["SecaoNaViga"];
                 };
             };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -6904,6 +7183,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VerificacaoNoMontador"][];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
             /** @description Validation Error */
@@ -6939,6 +7227,15 @@ export interface operations {
                     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
                 };
             };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -6970,6 +7267,15 @@ export interface operations {
                     "application/json": components["schemas"]["SecaoDaPeca"];
                 };
             };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -6999,6 +7305,15 @@ export interface operations {
                     "application/json": components["schemas"]["Conjunto"][];
                 };
             };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
         };
     };
     unidades_api_v1_assemblies_units_get: {
@@ -7019,6 +7334,15 @@ export interface operations {
                     "application/json": {
                         [key: string]: string[];
                     };
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
         };
@@ -7043,6 +7367,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultadoDaViga"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
             /** @description Validation Error */
@@ -7078,6 +7411,15 @@ export interface operations {
                     "application/json": components["schemas"]["SecaoNaViga"];
                 };
             };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -7111,6 +7453,15 @@ export interface operations {
                     "application/json": components["schemas"]["ModeloDaViga"];
                 };
             };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -7140,6 +7491,15 @@ export interface operations {
                     "application/json": components["schemas"]["ModeloDeViga"][];
                 };
             };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
         };
     };
     opcoes_api_v1_beams_options_get: {
@@ -7158,6 +7518,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OpcoesDaViga"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
         };
@@ -7182,6 +7551,15 @@ export interface operations {
                 };
                 content: {
                     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
             /** @description Validation Error */

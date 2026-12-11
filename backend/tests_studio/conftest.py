@@ -34,6 +34,7 @@ def dados_do_studio(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator
     pasta = tmp_path / "studio"
     pasta.mkdir()
     monkeypatch.setenv("GBENGER_DATA_DIR", str(pasta))
+    monkeypatch.setenv("GBENGER_POLITICA_DE_MODULOS", "todos")
     monkeypatch.delenv("GBENGER_DATABASE_URL", raising=False)
     for modulo, nome in (
         (section_catalog, "perfis_usuario.json"),

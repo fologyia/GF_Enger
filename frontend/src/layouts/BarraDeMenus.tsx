@@ -14,18 +14,21 @@ function Item({
   aoEscolher,
   atalho,
   desabilitado,
+  motivo,
 }: {
   children: ReactNode
   comando?: NomeDoComando
   aoEscolher?: () => void
   atalho?: string
   desabilitado?: boolean
+  motivo?: string | null
 }) {
   const acao = useComandos((s) => (comando ? s.comandos[comando] : undefined))
   const efeito = aoEscolher ?? acao
   return (
     <Menu.Item
-      disabled={desabilitado || !efeito}
+      disabled={desabilitado || !!motivo || !efeito}
+      title={motivo ?? undefined}
       onSelect={() => efeito?.()}
       className="flex h-7 cursor-default items-center justify-between gap-6 rounded px-2 text-[12px] outline-none data-[disabled]:opacity-40 data-[highlighted]:bg-accent data-[highlighted]:text-white"
     >
@@ -56,9 +59,12 @@ function MenuDoTopo({ titulo, children }: { titulo: string; children: ReactNode 
   )
 }
 
-export function BarraDeMenus({ aoNovaMontagem }: { aoNovaMontagem: () => void }) {
+export function BarraDeMenus({ aoNovaMontagem, motivoNovaMontagem }: {
+  aoNovaMontagem: () => void
+  motivoNovaMontagem: string | null
+}) {
   const { tema, definirTema, irPara, alternarPainel, alternarMaximizado, abaAtiva, abas } = useEstacao()
-  const doc = useFormulas((s) => (abaAtiva ? s.docs[abaAtiva] : undefined))
+  const doc = useFormulas((s) => (abaAtiva && !motivoNovaMontagem ? s.docs[abaAtiva] : undefined))
   const salvar = useComandos((s) => s.comandos.salvar)
   const aba = abas.find((a) => a.documentoId === abaAtiva)
   const naoSalvo = precisaGravar(doc)
@@ -78,7 +84,7 @@ export function BarraDeMenus({ aoNovaMontagem }: { aoNovaMontagem: () => void })
       <nav className="flex items-center" aria-label="Menus">
         <MenuDoTopo titulo="Projeto">
           <Item aoEscolher={() => irPara("overview")}>Projetos…</Item>
-          <Item aoEscolher={aoNovaMontagem}>Nova montagem</Item>
+          <Item aoEscolher={aoNovaMontagem} motivo={motivoNovaMontagem}>Nova montagem</Item>
           <Separador />
           <Item comando="salvar" atalho="Ctrl+S" desabilitado={processando}>
             Salvar

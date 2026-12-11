@@ -4,16 +4,16 @@ import { useCatalogo, useMotor } from "@/services/consultas"
 import { precisaGravar, useFormulas } from "@/stores/formulas"
 import { useEstacao } from "@/stores/workspace"
 
-export function BarraDeStatus() {
+export function BarraDeStatus({ montadorLiberado }: { montadorLiberado: boolean }) {
   const { abaAtiva, modulo } = useEstacao()
   const doc = useFormulas((s) => (abaAtiva ? s.docs[abaAtiva] : undefined))
   const { data: motor } = useMotor()
-  const { data: catalogo } = useCatalogo()
+  const { data: catalogo } = useCatalogo(montadorLiberado)
   const situacao = doc?.avaliacao?.resultado.marcas.situacao
   const unidades = doc?.estado?.unidades ?? []
   return (
     <footer className="flex h-6 shrink-0 items-center gap-4 border-t border-line bg-panel px-3 text-[11px] text-muted">
-      {modulo === "formula" && doc ? (
+      {montadorLiberado && modulo === "formula" && doc ? (
         <>
           <span
             className={cx(

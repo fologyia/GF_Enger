@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import tabelas as t
+from app.modules.liberacao import RESPOSTA_DE_BLOQUEIO, Acesso
 from app.repositories.banco import sessao
 from app.schemas import projetos as s
 
@@ -163,8 +164,9 @@ def usos_das_variaveis(projeto_id: str, banco: Banco) -> list[dict[str, object]]
 
 @router.post("/projects/{projeto_id}/memorial", response_class=Response, responses={
     200: {"content": {"application/zip": {"schema": {"type": "string", "format": "binary"}}}},
+    403: RESPOSTA_DE_BLOQUEIO,
 })
-def memorial_consolidado(projeto_id: str, banco: Banco) -> Response:
+def memorial_consolidado(projeto_id: str, banco: Banco, acesso: Acesso) -> Response:
     """O memorial consolidado (ZIP com índice e o memorial de cada documento).
 
     Recusado (409) se algum vínculo entre documentos estiver desatualizado ou quebrado.
@@ -172,8 +174,13 @@ def memorial_consolidado(projeto_id: str, banco: Banco) -> Response:
     from app.modules import memorial
 
     projeto = _projeto(banco, projeto_id)
+    documentos = list(projeto.documentos)
+    # Emitir um ZIP novo executa os motores. Os documentos e o backup continuam acessíveis.
+    for documento in documentos:
+        if modulo := acesso.modulo_do_documento(documento.tipo):
+            acesso.exigir(modulo)
     try:
-        conteudo = memorial.consolidado(projeto, list(projeto.documentos))
+        conteudo = memorial.consolidado(projeto, documentos)
     except memorial.ErroDeEmissao as erro:
         raise HTTPException(status.HTTP_409_CONFLICT, str(erro)) from erro
     except ValueError as erro:

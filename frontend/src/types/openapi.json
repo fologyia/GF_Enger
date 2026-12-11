@@ -727,6 +727,16 @@
               }
             }
           },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1363,7 +1373,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/ManifestoDeModulo"
+                    "$ref": "#/components/schemas/ModuloDoCatalogo"
                   },
                   "type": "array",
                   "title": "Response Listar Modulos Api V1 Platform Modules Get"
@@ -1403,6 +1413,16 @@
                   "type": "object",
                   "additionalProperties": true,
                   "title": "Response Catalogo Api V1 Components Get"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
                 }
               }
             }
@@ -1449,6 +1469,16 @@
               }
             }
           },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1487,6 +1517,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Avaliacao"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
                 }
               }
             }
@@ -1545,6 +1585,16 @@
               }
             }
           },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1582,6 +1632,16 @@
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
               }
             }
           },
@@ -1649,6 +1709,16 @@
               }
             }
           },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1695,6 +1765,16 @@
               }
             }
           },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1733,6 +1813,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Exploracao"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
                 }
               }
             }
@@ -1779,6 +1869,16 @@
               }
             }
           },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1816,6 +1916,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OpcoesDeBusca"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
                 }
               }
             }
@@ -1876,6 +1986,16 @@
               }
             }
           },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1914,6 +2034,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BuscaEmAndamento"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
                 }
               }
             }
@@ -1958,6 +2088,16 @@
               }
             }
           },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1985,6 +2125,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FontesDeAnalise"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
                 }
               }
             }
@@ -2052,6 +2202,16 @@
               }
             }
           },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -2090,6 +2250,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CamadasDoDxf"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
                 }
               }
             }
@@ -2135,6 +2305,16 @@
               }
             }
           },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -2172,6 +2352,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FundoImportado"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
                 }
               }
             }
@@ -2221,6 +2411,16 @@
               }
             }
           },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -2262,6 +2462,16 @@
               }
             }
           },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -2295,6 +2505,16 @@
         "responses": {
           "200": {
             "description": "Successful Response"
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -2334,6 +2554,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MarcaNoMontador"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
                 }
               }
             }
@@ -2380,6 +2610,16 @@
               }
             }
           },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -2418,6 +2658,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ResultadoDoConjunto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
                 }
               }
             }
@@ -2464,6 +2714,16 @@
               }
             }
           },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -2502,6 +2762,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ResultadoDaViga"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
                 }
               }
             }
@@ -2548,6 +2818,16 @@
               }
             }
           },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -2590,6 +2870,16 @@
               }
             }
           },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -2628,6 +2918,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SecaoNaViga"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
                 }
               }
             }
@@ -2678,6 +2978,16 @@
               }
             }
           },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -2714,6 +3024,16 @@
             "description": "Memorial do conjunto em Word.",
             "content": {
               "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
             }
           },
           "422": {
@@ -2759,6 +3079,16 @@
               }
             }
           },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -2794,6 +3124,16 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
           }
         }
       }
@@ -2820,6 +3160,16 @@
                   },
                   "type": "object",
                   "title": "Response Unidades Api V1 Assemblies Units Get"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
                 }
               }
             }
@@ -2852,6 +3202,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ResultadoDaViga"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
                 }
               }
             }
@@ -2898,6 +3258,16 @@
               }
             }
           },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -2940,6 +3310,16 @@
               }
             }
           },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -2974,6 +3354,16 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
           }
         }
       }
@@ -2993,6 +3383,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OpcoesDaViga"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
                 }
               }
             }
@@ -3022,6 +3422,16 @@
             "description": "Memorial da barra em Word",
             "content": {
               "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
             }
           },
           "422": {
@@ -5358,6 +5768,19 @@
         ],
         "title": "EnvoltoriaDaViga"
       },
+      "ErroDeLiberacao": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ErroDeLiberacao"
+      },
       "EsbocoComAviso": {
         "properties": {
           "esboco": {
@@ -6841,59 +7264,6 @@
         ],
         "title": "LinhaDoCatalogo"
       },
-      "ManifestoDeModulo": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9_]*$",
-            "title": "Id"
-          },
-          "titulo": {
-            "$ref": "#/components/schemas/TituloDeModulo"
-          },
-          "icone": {
-            "type": "string",
-            "title": "Icone"
-          },
-          "ordem": {
-            "type": "integer",
-            "title": "Ordem"
-          },
-          "situacao": {
-            "$ref": "#/components/schemas/SituacaoDaFerramenta"
-          },
-          "prefixo_api": {
-            "type": "string",
-            "title": "Prefixo Api"
-          },
-          "dados_do_projeto": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Dados Do Projeto"
-          },
-          "ferramentas": {
-            "items": {
-              "$ref": "#/components/schemas/FerramentaDoModulo"
-            },
-            "type": "array",
-            "title": "Ferramentas"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "titulo",
-          "icone",
-          "ordem",
-          "situacao",
-          "prefixo_api",
-          "dados_do_projeto",
-          "ferramentas"
-        ],
-        "title": "ManifestoDeModulo"
-      },
       "MapaDaBusca": {
         "properties": {
           "x": {
@@ -7412,6 +7782,76 @@
           "modelo"
         ],
         "title": "ModeloDeViga"
+      },
+      "ModuloDoCatalogo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Id"
+          },
+          "titulo": {
+            "$ref": "#/components/schemas/TituloDeModulo"
+          },
+          "icone": {
+            "type": "string",
+            "title": "Icone"
+          },
+          "ordem": {
+            "type": "integer",
+            "title": "Ordem"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoDaFerramenta"
+          },
+          "prefixo_api": {
+            "type": "string",
+            "title": "Prefixo Api"
+          },
+          "dados_do_projeto": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Dados Do Projeto"
+          },
+          "ferramentas": {
+            "items": {
+              "$ref": "#/components/schemas/FerramentaDoModulo"
+            },
+            "type": "array",
+            "title": "Ferramentas"
+          },
+          "liberado": {
+            "type": "boolean",
+            "title": "Liberado"
+          },
+          "motivo_bloqueio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo Bloqueio"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "titulo",
+          "icone",
+          "ordem",
+          "situacao",
+          "prefixo_api",
+          "dados_do_projeto",
+          "ferramentas",
+          "liberado",
+          "motivo_bloqueio"
+        ],
+        "title": "ModuloDoCatalogo"
       },
       "Momento": {
         "properties": {

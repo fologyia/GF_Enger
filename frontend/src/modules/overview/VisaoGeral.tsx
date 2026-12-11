@@ -10,6 +10,7 @@ import { useRef, useState } from "react"
 import { Botao, cx, Vazio } from "@/components/ui"
 import { criarDocumento, criarProjeto, exportarProjeto, importarProjeto } from "@/services/api"
 import { useProjeto, useProjetos } from "@/services/consultas"
+import { useMotivoDoModulo } from "@/services/liberacao"
 import { useMensagens } from "@/stores/mensagens"
 import { useEstacao } from "@/stores/workspace"
 
@@ -36,6 +37,7 @@ export function CentroDaVisaoGeral() {
   const avisar = useMensagens((s) => s.avisar)
   const { data: projetos, isLoading, error } = useProjetos()
   const { data: projeto } = useProjeto(estacao.projetoId)
+  const motivoNovaMontagem = useMotivoDoModulo("calculo")
   const [nome, setNome] = useState("")
   const arquivo = useRef<HTMLInputElement>(null)
 
@@ -163,6 +165,8 @@ export function CentroDaVisaoGeral() {
                   </Botao>
                   <Botao
                     variante="primario"
+                    disabled={!!motivoNovaMontagem}
+                    title={motivoNovaMontagem ?? undefined}
                     onClick={() => void criarMontagem(estacao, cliente).catch((e: Error) => avisar("erro", e.message))}
                     data-testid="nova-montagem"
                   >

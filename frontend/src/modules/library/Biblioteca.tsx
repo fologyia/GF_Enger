@@ -4,12 +4,15 @@ import { useMemo, useState } from "react"
 import { cx, Linha, Vazio } from "@/components/ui"
 import { descreverPorta } from "@/modules/formula-studio/lib/portas"
 import { useCatalogo } from "@/services/consultas"
+import { useMotivoDoModulo } from "@/services/liberacao"
 
 export function CentroDaBiblioteca() {
-  const { data: catalogo, isLoading, error } = useCatalogo()
+  const motivo = useMotivoDoModulo("calculo")
+  const { data: catalogo, isLoading, error } = useCatalogo(!motivo)
   const [escolhido, setEscolhido] = useState<string | null>(null)
   const bloco = useMemo(() => catalogo?.blocos.find((b) => b.chave === escolhido) ?? catalogo?.blocos[0], [catalogo, escolhido])
 
+  if (motivo) return <Vazio titulo="Biblioteca de blocos">{motivo}</Vazio>
   if (isLoading) return <Vazio titulo="Carregando a biblioteca…" />
   if (error || !catalogo) return <Vazio titulo="A biblioteca não carregou">{error?.message}</Vazio>
 

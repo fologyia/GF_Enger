@@ -16,7 +16,7 @@ type TelasDoModulo = Record<string, TelaDaFerramenta>
 const pacotes = import.meta.glob<TelasDoModulo>("./*/modulo.tsx", { eager: true, import: "telas" })
 
 const telas = Object.entries(pacotes).flatMap(([caminho, ferramentas]) => {
-  const [, modulo] = caminho.split("/")
+  const modulo = caminho.slice("./".length, -"/modulo.tsx".length)
   return Object.entries(ferramentas).map(([ferramenta, tela]) => ({
     ...tela, modulo, ferramenta, vista: tela.vista ?? `ferramenta:${modulo}/${ferramenta}` as const,
   }))
@@ -27,4 +27,4 @@ export const telaDaFerramenta = (modulo: string, ferramenta: string) =>
   telas.find((tela) => tela.modulo === modulo && tela.ferramenta === ferramenta)
 
 export const comandosDosModulos = telas.flatMap((tela) =>
-  tela.comandos ? [{ id: tela.vista, Comandos: tela.comandos }] : [])
+  tela.comandos ? [{ id: tela.vista, modulo: tela.modulo, Comandos: tela.comandos }] : [])

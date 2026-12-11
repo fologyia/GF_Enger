@@ -30,12 +30,13 @@ export function BotaoIcone({
   rotulo,
   atalho,
   ativo,
+  dica,
   className,
   children,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { rotulo: string; atalho?: string; ativo?: boolean }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & { rotulo: string; atalho?: string; ativo?: boolean; dica?: string }) {
   return (
-    <Dica texto={atalho ? `${rotulo} (${atalho})` : rotulo}>
+    <Dica texto={dica ?? (atalho ? `${rotulo} (${atalho})` : rotulo)}>
       <button
         type="button"
         aria-label={rotulo}

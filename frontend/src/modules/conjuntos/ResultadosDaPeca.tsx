@@ -290,9 +290,11 @@ function ConsultaNaPeca({ portico, peca, resultado, caso, documento, fixado, aoF
           )}
           <div className="mt-2 space-y-1" data-testid="consulta-ao-montador">
             <div className="text-[11.5px] font-semibold">Dimensionar esta seção no Montador</div>
+            {levar.motivo && <p className="text-[11px] text-warn">{levar.motivo}</p>}
             {(c.montador ?? []).map((v) => (
               <div key={v.modelo}>
-                <Botao className="w-full justify-between" disabled={levar.isPending} onClick={() => levar.mutate(v)} data-testid={`consulta-montador-${v.modelo}`}>
+                <Botao className="w-full justify-between" disabled={levar.isPending || !!levar.motivo}
+                  title={levar.motivo ?? undefined} onClick={() => levar.mutate(v)} data-testid={`consulta-montador-${v.modelo}`}>
                   {v.rotulo} <ExternalLink size={12} />
                 </Botao>
                 <p className="mt-0.5 text-[11px] text-muted">{v.explicacao}</p>

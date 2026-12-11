@@ -23,8 +23,9 @@ import { NomeEditavel, useMenuDeContexto } from "@/components/MenuDeContexto"
 import { BotaoIcone, cx, TituloDePainel, Vazio } from "@/components/ui"
 import { criarMontagem } from "@/modules/overview/VisaoGeral"
 import { comandosDosModulos, telaDaVista } from "@/modules/registro"
-import type { ManifestoDeModulo } from "@/services/api"
+import type { ModuloDoCatalogo } from "@/services/api"
 import { useModulos } from "@/services/consultas"
+import { motivoDeBloqueio, motivoDoModulo } from "@/services/liberacao"
 import { useRenomearDocumento } from "@/services/renomear"
 import { executarComando } from "@/stores/comandos"
 import { useMensagens } from "@/stores/mensagens"
@@ -156,10 +157,14 @@ export function Estacao() {
   const ferramentaAtual = moduloAtual?.ferramentas.find((f) => f.id === tela?.ferramenta)
   const emEngenharia = !!idDoModulo && idDoModulo !== "plataforma"
   const ferramentas = moduloAtual?.ferramentas.filter((f) => emEngenharia || f.area === ferramentaAtual?.area) ?? []
-  const Centro = tela?.centro
-  const ConteudoDoExplorador = tela?.explorador
-  const PainelInferior = tela?.inferior
-  const Inspetor = tela?.inspetor
+  const motivoAtual = moduloAtual && motivoDeBloqueio(moduloAtual)
+  const podeAbrir = !emEngenharia || moduloAtual?.liberado === true
+  const motivoNovaMontagem = motivoDoModulo(catalogo.data, "calculo")
+  const documentoAtivo = tela && estacao.abas.find((a) => a.documentoId === estacao.abaAtiva && moduloDaAba(a.tipo) === modulo)
+  const Centro = podeAbrir ? tela?.centro : undefined
+  const ConteudoDoExplorador = podeAbrir ? tela?.explorador : undefined
+  const PainelInferior = podeAbrir ? tela?.inferior : undefined
+  const Inspetor = podeAbrir ? tela?.inspetor : undefined
   const busca = useRef<HTMLDialogElement>(null)
   const explorador = useRef<ImperativePanelHandle>(null)
   const inspetor = useRef<ImperativePanelHandle>(null)
@@ -183,12 +188,14 @@ export function Estacao() {
       if (aberto && ref.current.isCollapsed()) ref.current.expand()
       if (!aberto && !ref.current.isCollapsed()) ref.current.collapse()
     }
-  }, [paineis, maximizado, tela])
+  }, [paineis, maximizado, tela, podeAbrir])
 
-  const novaMontagem = () =>
+  const novaMontagem = () => {
+    if (motivoNovaMontagem) return
     void criarMontagem(estacao, cliente).catch((e: Error) => avisar("erro", e.message))
+  }
 
-  function selecionarModulo(manifesto: ManifestoDeModulo) {
+  function selecionarModulo(manifesto: ModuloDoCatalogo) {
     const disponivel = manifesto.ferramentas.map((f) => vistaDaFerramenta(manifesto, f))
     const vista = disponivel.includes(modulo) ? modulo : disponivel.find(Boolean)
     irPara(vista ?? `modulo:${manifesto.id}`)
@@ -260,8 +267,9 @@ export function Estacao() {
 
   return (
     <div className="flex h-full flex-col">
-      {comandosDosModulos.map(({ id, Comandos }) => <Comandos key={id} />)}
-      <BarraDeMenus aoNovaMontagem={novaMontagem} />
+      {comandosDosModulos.map(({ id, modulo: dono, Comandos }) =>
+        motivoDoModulo(catalogo.data, dono) === null && <Comandos key={id} />)}
+      <BarraDeMenus aoNovaMontagem={novaMontagem} motivoNovaMontagem={motivoNovaMontagem} />
       <nav aria-label="Navegação global" className="flex h-9 shrink-0 items-center gap-1 border-b border-line bg-panel px-2">
         {areas.map(([id, titulo, area]) => {
           const ativo = id === "engenharia" ? emEngenharia : id === modulo || ferramentaAtual?.area === area
@@ -307,7 +315,7 @@ export function Estacao() {
             onExpand={() => !paineis.explorador && alternarPainel("explorador", true)}
             className="flex flex-col bg-panel"
           >
-            <Explorador aoNovaMontagem={novaMontagem} navegacao={moduloAtual &&
+            <Explorador aoNovaMontagem={novaMontagem} motivoNovaMontagem={motivoNovaMontagem} navegacao={moduloAtual &&
               <FerramentasDoModulo modulo={moduloAtual} ferramentas={ferramentas} vista={modulo} abrir={irPara} />}>
               {ConteudoDoExplorador && <ConteudoDoExplorador />}
             </Explorador>
@@ -315,11 +323,16 @@ export function Estacao() {
           <Puxador />
           <Panel id="centro" order={2} minSize={30} className="flex min-w-0 flex-col">
             <AbasDeDocumentos />
-            <ModosDoDocumento />
+            {podeAbrir && <ModosDoDocumento />}
             <PanelGroup direction="vertical" autoSaveId="gbenger-studio:paineis-v" className="min-h-0 flex-1">
               <Panel id="trabalho" order={1} minSize={25} className="min-h-0">
                 <main className="h-full min-h-0 bg-bg" aria-label={ferramentaAtual?.titulo.pt_br ?? moduloAtual?.titulo.pt_br}>
-                  {Centro ? <Centro /> : moduloAtual ? (
+                  {motivoAtual ? (
+                    <Vazio titulo={documentoAtivo ? "Documento não liberado" : "Módulo não liberado"}>
+                      {documentoAtivo && <p className="font-medium">{documentoAtivo.nome}</p>}
+                      <p>{motivoAtual}</p>
+                    </Vazio>
+                  ) : Centro ? <Centro /> : moduloAtual ? (
                     <div className="h-full overflow-y-auto p-5">
                       <h1 className="text-base font-semibold">{moduloAtual.titulo.pt_br}</h1>
                       {paineis.explorador && !maximizado ? <p className="mt-2 text-[12px] text-muted">Ferramentas planejadas</p> :
@@ -371,7 +384,7 @@ export function Estacao() {
         </PanelGroup>
       </div>
       <BuscaDeFerramentas dialogo={busca} modulos={modulos} carregando={catalogo.isPending} erro={catalogo.isError} abrir={irPara} />
-      <BarraDeStatus />
+      <BarraDeStatus montadorLiberado={!motivoNovaMontagem} />
       <Avisos />
     </div>
   )

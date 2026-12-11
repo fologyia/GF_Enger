@@ -10,8 +10,9 @@ import { useEstacao } from "@/stores/workspace"
 
 const NOME_DO_TIPO = { formula: "Montagem", drawing: "Desenho", section: "Seção", assembly: "Estrutura", beam: "Estrutura (viga)", variables: "Variáveis" } as const
 
-export function Explorador({ aoNovaMontagem, navegacao, children }: {
+export function Explorador({ aoNovaMontagem, motivoNovaMontagem, navegacao, children }: {
   aoNovaMontagem: () => void
+  motivoNovaMontagem: string | null
   navegacao?: ReactNode
   children?: ReactNode
 }) {
@@ -27,7 +28,8 @@ export function Explorador({ aoNovaMontagem, navegacao, children }: {
         <BotaoIcone rotulo="Abrir lista de projetos" onClick={() => irPara("overview")}>
           <FolderOpen size={14} />
         </BotaoIcone>
-        <BotaoIcone rotulo="Nova montagem" onClick={aoNovaMontagem} disabled={!projetoId}>
+        <BotaoIcone rotulo="Nova montagem" onClick={aoNovaMontagem}
+          disabled={!projetoId || !!motivoNovaMontagem} title={motivoNovaMontagem ?? undefined}>
           <FilePlus size={14} />
         </BotaoIcone>
       </TituloDePainel>
