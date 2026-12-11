@@ -1,7 +1,9 @@
+import { useTranslation } from "react-i18next"
 import { Search, X } from "lucide-react"
 import { useRef, useState, type KeyboardEvent, type RefObject } from "react"
 
 import { BotaoIcone } from "@/components/ui"
+import { tituloNoIdioma } from "@/idioma"
 import type { ModuloDoCatalogo } from "@/services/api"
 import { motivoDeBloqueio } from "@/services/liberacao"
 import type { Modulo } from "@/stores/workspace"
@@ -17,6 +19,7 @@ export function BuscaDeFerramentas({ dialogo, modulos, carregando, erro, abrir }
   erro: boolean
   abrir: (vista: Modulo) => void
 }) {
+  const { t } = useTranslation()
   const [busca, definirBusca] = useState("")
   const entrada = useRef<HTMLInputElement>(null)
   const lista = useRef<HTMLUListElement>(null)
@@ -56,19 +59,19 @@ export function BuscaDeFerramentas({ dialogo, modulos, carregando, erro, abrir }
   }
 
   return (
-    <dialog ref={dialogo} aria-label="Buscar ferramentas" onClose={() => definirBusca("")} onKeyDown={navegar}
+    <dialog ref={dialogo} aria-label={t("shell.find")} onClose={() => definirBusca("")} onKeyDown={navegar}
       className="fixed inset-x-0 top-[12vh] mx-auto max-h-[72vh] w-[min(36rem,calc(100%-2rem))] overflow-hidden rounded-lg border border-line bg-panel p-0 text-text shadow-xl backdrop:bg-black/45">
       <div className="flex items-center gap-3 border-b border-line px-4 py-3">
         <Search size={17} className="shrink-0 text-muted" />
-        <input ref={entrada} autoFocus type="search" aria-label="Nome ou apelido da ferramenta"
-          placeholder="Nome ou apelido da ferramenta" value={busca} onChange={(e) => definirBusca(e.target.value)}
+        <input ref={entrada} autoFocus type="search" aria-label={t("shell.searchPlaceholder")}
+          placeholder={t("shell.searchPlaceholder")} value={busca} onChange={(e) => definirBusca(e.target.value)}
           className="h-8 min-w-0 flex-1 bg-transparent text-sm outline-none" />
-        <BotaoIcone rotulo="Fechar busca" onClick={() => dialogo.current?.close()}><X size={16} /></BotaoIcone>
+        <BotaoIcone rotulo={t("shell.closeSearch")} onClick={() => dialogo.current?.close()}><X size={16} /></BotaoIcone>
       </div>
-      {carregando && <p role="status" className="px-4 py-3 text-[12px] text-muted">Carregando ferramentas…</p>}
-      {erro && <p role="status" className="px-4 py-3 text-[12px] text-muted">O catálogo de ferramentas não carregou.</p>}
+      {carregando && <p role="status" className="px-4 py-3 text-[12px] text-muted">{t("shell.loadingTools")}</p>}
+      {erro && <p role="status" className="px-4 py-3 text-[12px] text-muted">{t("shell.toolsUnavailable")}</p>}
       {!carregando && !erro && !resultados.length && (
-        <p role="status" className="px-4 py-3 text-[12px] text-muted">Nenhuma ferramenta encontrada.</p>
+        <p role="status" className="px-4 py-3 text-[12px] text-muted">{t("shell.noTools")}</p>
       )}
       <ul ref={lista} className="max-h-[56vh] overflow-y-auto py-1">
         {resultados.map(({ modulo, ferramenta, vista, motivo }) => (
@@ -76,13 +79,13 @@ export function BuscaDeFerramentas({ dialogo, modulos, carregando, erro, abrir }
             {vista ? (
               <button type="button" onClick={() => escolher(vista)}
                 className="flex w-full items-center justify-between gap-3 px-4 py-2 text-left text-[13px] outline-none hover:bg-surface focus:bg-accent-soft">
-                <span>{ferramenta.titulo.pt_br}</span>
-                <span className="shrink-0 text-[11px] text-muted">{modulo.titulo.pt_br}</span>
+                <span>{tituloNoIdioma(ferramenta.titulo)}</span>
+                <span className="shrink-0 text-[11px] text-muted">{tituloNoIdioma(modulo.titulo)}</span>
               </button>
             ) : (
               <div title={motivo ?? undefined} className="flex items-center justify-between gap-3 px-4 py-2 text-[13px] text-muted">
-                <span>{ferramenta.titulo.pt_br}</span>
-                <span className="shrink-0 text-[11px]">{modulo.titulo.pt_br} · {situacaoDaFerramenta(ferramenta.situacao, motivo)}</span>
+                <span>{tituloNoIdioma(ferramenta.titulo)}</span>
+                <span className="shrink-0 text-[11px]">{tituloNoIdioma(modulo.titulo)} · {situacaoDaFerramenta(ferramenta.situacao, motivo)}</span>
               </div>
             )}
           </li>

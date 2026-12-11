@@ -4,6 +4,7 @@
  */
 import createClient from "openapi-fetch"
 
+import { idiomaAtual, traduzir } from "@/idioma"
 import type { components, paths } from "@/types/api"
 import type { Acao, Avaliacao, Catalogo, EstadoDaMontagem, Grafo, Motor } from "@/types/montador"
 
@@ -17,21 +18,48 @@ export type ModuloDoCatalogo = components["schemas"]["ModuloDoCatalogo"]
 export type FerramentaDoModulo = components["schemas"]["FerramentaDoModulo"]
 
 export class ErroDaApi extends Error {
+  readonly codigo?: string
+
   constructor(
-    mensagem: string,
+    private readonly corpo: unknown,
     readonly status: number,
+    private readonly padrao: string,
   ) {
-    super(mensagem)
+    super(detalhe(corpo, padrao))
+    if (corpo && typeof corpo === "object" && "codigo" in corpo && typeof corpo.codigo === "string") {
+      this.codigo = corpo.codigo
+    }
+  }
+
+  noIdioma(): string {
+    return detalhe(this.corpo, this.padrao)
   }
 }
 
+export function mensagemDoErro(erro: unknown): string {
+  if (erro instanceof ErroDaApi) return erro.noIdioma()
+  return erro instanceof Error ? erro.message : String(erro)
+}
+
 function detalhe(erro: unknown, padrao: string): string {
-  if (erro && typeof erro === "object" && "detail" in erro) {
-    const d = (erro as { detail: unknown }).detail
-    if (typeof d === "string") return d
-    if (Array.isArray(d)) return d.map((x) => (x as { msg?: string }).msg ?? String(x)).join("; ")
+  if (erro && typeof erro === "object") {
+    if ("codigo" in erro && typeof erro.codigo === "string" && "mensagem" in erro && typeof erro.mensagem === "string") {
+      if (idiomaAtual() === "pt-BR") return erro.mensagem
+      const parametros = "parametros" in erro && erro.parametros && typeof erro.parametros === "object"
+        ? erro.parametros as Record<string, string | number> : {}
+      return traduzir(`api.${erro.codigo}`, {
+        ...parametros,
+        modulo: parametros.titulo_en ?? parametros.modulo,
+        defaultValue: erro.mensagem,
+      })
+    }
+    if ("detail" in erro) {
+      const d = erro.detail
+      if (typeof d === "string") return d
+      if (Array.isArray(d)) return d.map((x) => (x as { msg?: string }).msg ?? String(x)).join("; ")
+    }
   }
-  return padrao
+  return traduzir(`api.fallback.${padrao}`, { defaultValue: padrao })
 }
 
 async function dados<T>(
@@ -40,7 +68,7 @@ async function dados<T>(
 ): Promise<T> {
   const { data, error, response } = await pedido
   if (error !== undefined || data === undefined) {
-    throw new ErroDaApi(detalhe(error, padrao), response.status)
+    throw new ErroDaApi(error, response.status, padrao)
   }
   return data
 }
@@ -89,7 +117,7 @@ export const registrarDocumento = (documentoId: string, versao: number) =>
 async function baixarEmissao(caminho: string, opcoes?: RequestInit): Promise<Blob> {
   const resposta = await fetch(caminho, opcoes)
   if (!resposta.ok) {
-    throw new ErroDaApi(detalhe(await resposta.json(), "O memorial não pôde ser emitido."), resposta.status)
+    throw new ErroDaApi(await resposta.json(), resposta.status, "O memorial não pôde ser emitido.")
   }
   return resposta.blob()
 }
@@ -205,7 +233,7 @@ export async function importarMontagem(arquivo: File): Promise<Avaliacao> {
   corpo.append("arquivo", arquivo)
   const resposta = await fetch("/api/v1/formulas/import?parte=solidos", { method: "POST", body: corpo })
   const json = await resposta.json()
-  if (!resposta.ok) throw new ErroDaApi(detalhe(json, "Arquivo não aberto."), resposta.status)
+  if (!resposta.ok) throw new ErroDaApi(json, resposta.status, "Arquivo não aberto.")
   return json as Avaliacao
 }
 
@@ -244,7 +272,7 @@ async function baixarMontagem(caminho: string, estado: EstadoDaMontagem): Promis
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ parte: "solidos", estado }),
   })
-  if (!resposta.ok) throw new ErroDaApi(detalhe(await resposta.json(), "Falha ao exportar."), resposta.status)
+  if (!resposta.ok) throw new ErroDaApi(await resposta.json(), resposta.status, "Falha ao exportar.")
   return resposta.blob()
 }
 
@@ -269,7 +297,7 @@ export async function importarFundo(arquivo: File, pagina = 1, camadas?: string[
   for (const camada of camadas ?? []) busca.append("camadas", camada)
   const resposta = await fetch(`/api/v1/drawing-analysis/background/import?${busca}`, { method: "POST", body: corpo })
   const json = await resposta.json()
-  if (!resposta.ok) throw new ErroDaApi(detalhe(json, "O desenho não abriu."), resposta.status)
+  if (!resposta.ok) throw new ErroDaApi(json, resposta.status, "O desenho não abriu.")
   return json
 }
 
@@ -279,7 +307,7 @@ export async function camadasDoDxfNaAnalise(arquivo: File): Promise<components["
   corpo.append("arquivo", arquivo)
   const resposta = await fetch("/api/v1/drawing-analysis/background/layers", { method: "POST", body: corpo })
   const json = await resposta.json()
-  if (!resposta.ok) throw new ErroDaApi(detalhe(json, "As camadas do DXF não abriram."), resposta.status)
+  if (!resposta.ok) throw new ErroDaApi(json, resposta.status, "As camadas do DXF não abriram.")
   return json
 }
 
@@ -299,7 +327,7 @@ export async function baixarRelatorioDoDesenho(estado: components["schemas"]["Pe
   const resposta = await fetch("/api/v1/drawing-analysis/report", {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(estado),
   })
-  if (!resposta.ok) throw new ErroDaApi(detalhe(await resposta.json(), "O relatório não pôde ser gerado."), resposta.status)
+  if (!resposta.ok) throw new ErroDaApi(await resposta.json(), resposta.status, "O relatório não pôde ser gerado.")
   return resposta.blob()
 }
 
@@ -331,7 +359,7 @@ async function enviarDxf<T>(caminho: string, arquivo: File, extra: (c: FormData)
   extra(corpo)
   const resposta = await fetch(caminho, { method: "POST", body: corpo })
   const json = await resposta.json()
-  if (!resposta.ok) throw new ErroDaApi(detalhe(json, padrao), resposta.status)
+  if (!resposta.ok) throw new ErroDaApi(json, resposta.status, padrao)
   return json as T
 }
 
@@ -374,7 +402,7 @@ export async function baixarMemorialDaSecao(esboco: Record<string, unknown>, for
   const resposta = await fetch(`/api/v1/sections/report/${formato}`, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ esboco }),
   })
-  if (!resposta.ok) throw new ErroDaApi(detalhe(await resposta.json(), "O memorial não pôde ser gerado."), resposta.status)
+  if (!resposta.ok) throw new ErroDaApi(await resposta.json(), resposta.status, "O memorial não pôde ser gerado.")
   return resposta.blob()
 }
 
@@ -382,7 +410,7 @@ export async function baixarMemorialConsolidado(projetoId: string): Promise<Blob
   const resposta = await fetch(`/api/v1/projects/${projetoId}/memorial`, { method: "POST" })
   if (!resposta.ok) {
     const corpo: unknown = await resposta.json().catch(() => null)
-    throw new ErroDaApi(detalhe(corpo, "O memorial não pôde ser emitido."), resposta.status)
+    throw new ErroDaApi(corpo, resposta.status, "O memorial não pôde ser emitido.")
   }
   return resposta.blob()
 }
@@ -395,7 +423,7 @@ export async function baixarMemorialDoConjunto(pedido: components["schemas"]["Pe
   })
   if (!resposta.ok) {
     const corpo: unknown = await resposta.json().catch(() => null)
-    throw new ErroDaApi(detalhe(corpo, "O memorial não pôde ser gerado."), resposta.status)
+    throw new ErroDaApi(corpo, resposta.status, "O memorial não pôde ser gerado.")
   }
   return resposta.blob()
 }

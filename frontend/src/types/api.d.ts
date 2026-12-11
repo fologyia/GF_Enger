@@ -2609,8 +2609,33 @@ export interface components {
             /** Governantes */
             governantes: components["schemas"]["GovernanteDaEnvoltoria"][];
         };
+        /** ErroDaApi */
+        ErroDaApi: {
+            /** Codigo */
+            codigo: string;
+            /** Mensagem */
+            mensagem: string;
+            /** Parametros */
+            parametros: {
+                [key: string]: string | number;
+            };
+            /** Detail */
+            detail: string | {
+                [key: string]: unknown;
+            }[] | {
+                [key: string]: unknown;
+            };
+        };
         /** ErroDeLiberacao */
         ErroDeLiberacao: {
+            /** Codigo */
+            codigo: string;
+            /** Mensagem */
+            mensagem: string;
+            /** Parametros */
+            parametros: {
+                [key: string]: string | number;
+            };
             /** Detail */
             detail: string;
         };
@@ -3032,11 +3057,6 @@ export interface components {
          * @enum {string}
          */
         GrauDeLiberdade: "ux" | "uy" | "uz" | "rx" | "ry" | "rz";
-        /** HTTPValidationError */
-        HTTPValidationError: {
-            /** Detail */
-            detail?: components["schemas"]["ValidationError"][];
-        };
         /** Instancia */
         Instancia: {
             /** Id */
@@ -4903,6 +4923,10 @@ export interface components {
             situacao: "atual" | "superado";
             /** Motivo */
             motivo: string | null;
+            /** Motivo Codigo */
+            motivo_codigo: ("documento_removido" | "versao_atual" | "vinculos_pendentes") | null;
+            /** Versao Atual */
+            versao_atual: number | null;
             /**
              * Criado Em
              * Format: date-time
@@ -5315,19 +5339,6 @@ export interface components {
              */
             situacao: "em dia" | "desatualizado" | "quebrado";
         };
-        /** ValidationError */
-        ValidationError: {
-            /** Location */
-            loc: (string | number)[];
-            /** Message */
-            msg: string;
-            /** Error Type */
-            type: string;
-            /** Input */
-            input?: unknown;
-            /** Context */
-            ctx?: Record<string, never>;
-        };
         /** Varredura */
         Varredura: {
             /** Perfil */
@@ -5453,6 +5464,15 @@ export interface operations {
                     };
                 };
             };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
         };
     };
     motor_api_v1_system_engine_get: {
@@ -5473,6 +5493,15 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -5499,13 +5528,13 @@ export interface operations {
                     };
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -5526,6 +5555,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Projeto"][];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -5552,13 +5590,13 @@ export interface operations {
                     "application/json": components["schemas"]["Projeto"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -5585,13 +5623,13 @@ export interface operations {
                     "application/json": components["schemas"]["ProjetoImportado"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -5616,13 +5654,13 @@ export interface operations {
                     "application/json": components["schemas"]["PacoteDeProjeto"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -5647,13 +5685,13 @@ export interface operations {
                     "application/json": components["schemas"]["Projeto"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -5676,13 +5714,13 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -5711,13 +5749,13 @@ export interface operations {
                     "application/json": components["schemas"]["Projeto"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -5746,13 +5784,13 @@ export interface operations {
                     "application/json": components["schemas"]["Documento"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -5777,13 +5815,13 @@ export interface operations {
                     "application/json": components["schemas"]["Documento"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -5812,13 +5850,13 @@ export interface operations {
                     "application/json": components["schemas"]["Documento"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -5841,13 +5879,13 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -5876,13 +5914,13 @@ export interface operations {
                     "application/json": components["schemas"]["Documento"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -5907,13 +5945,13 @@ export interface operations {
                     "application/json": components["schemas"]["Revisao"][];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -5938,13 +5976,13 @@ export interface operations {
                     "application/json": components["schemas"]["UsoDeVariavel"][];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -5978,13 +6016,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6005,6 +6043,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FontesDeSecao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6031,13 +6078,13 @@ export interface operations {
                     "application/json": components["schemas"]["EsbocoComAviso"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6064,13 +6111,13 @@ export interface operations {
                     "application/json": components["schemas"]["EsbocoComAviso"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6099,13 +6146,13 @@ export interface operations {
                     };
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6132,13 +6179,13 @@ export interface operations {
                     "application/json": string[];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6165,13 +6212,13 @@ export interface operations {
                     "application/json": components["schemas"]["EsbocoComAviso"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6198,13 +6245,13 @@ export interface operations {
                     "application/json": components["schemas"]["EsbocoDoModelo"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6231,13 +6278,13 @@ export interface operations {
                     "application/json": components["schemas"]["SecaoAvaliada"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6264,13 +6311,13 @@ export interface operations {
                     "application/json": components["schemas"]["TensoesDaSecao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6299,13 +6346,13 @@ export interface operations {
                     };
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6334,13 +6381,13 @@ export interface operations {
                     };
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6367,13 +6414,13 @@ export interface operations {
                     "application/json": components["schemas"]["EsbocoDoModelo"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6400,13 +6447,13 @@ export interface operations {
                     "application/json": components["schemas"]["EsbocoDoModelo"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6431,13 +6478,13 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6462,13 +6509,13 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6506,13 +6553,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6537,13 +6584,13 @@ export interface operations {
                     "application/json": components["schemas"]["ResumoDeRegistro"][];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6569,13 +6616,13 @@ export interface operations {
                     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6604,13 +6651,13 @@ export interface operations {
                     "application/pdf": unknown;
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6631,6 +6678,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ModuloDoCatalogo"][];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6666,13 +6722,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6708,13 +6764,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6750,13 +6806,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6794,13 +6850,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6836,13 +6892,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6881,13 +6937,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6925,13 +6981,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -6967,13 +7023,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7009,13 +7065,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7051,13 +7107,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7093,13 +7149,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7133,13 +7189,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7173,13 +7229,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7209,6 +7265,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7247,13 +7312,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7289,13 +7354,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7331,13 +7396,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7373,13 +7438,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7415,13 +7480,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7457,13 +7522,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7497,13 +7562,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7539,13 +7604,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7581,13 +7646,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7623,13 +7688,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7665,13 +7730,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7707,13 +7772,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7749,13 +7814,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7791,13 +7856,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7833,13 +7898,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7875,13 +7940,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7917,13 +7982,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7957,13 +8022,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -7995,6 +8060,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
         };
     };
     unidades_api_v1_assemblies_units_get: {
@@ -8024,6 +8098,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -8059,13 +8142,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -8101,13 +8184,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -8143,13 +8226,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -8181,6 +8264,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
         };
     };
     opcoes_api_v1_beams_options_get: {
@@ -8208,6 +8300,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -8243,13 +8344,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -8279,6 +8380,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -8314,13 +8424,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };
@@ -8356,13 +8466,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeLiberacao"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDaApi"];
                 };
             };
         };

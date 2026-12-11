@@ -2,6 +2,7 @@
  * Menu do botão direito e nome editável no lugar. O menu abre onde o mouse está, fecha com Esc, com
  * um clique fora ou ao escolher; as setas e o Enter também escolhem.
  */
+import { useTranslation } from "react-i18next"
 import { useEffect, useRef, useState, type MouseEvent as ME, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 
@@ -88,6 +89,7 @@ function MenuFlutuante({ x, y, itens, fechar }: { x: number; y: number; itens: I
 export function NomeEditavel({ nome, aoGravar, aoSair, className }: {
   nome: string; aoGravar: (nome: string) => void; aoSair: () => void; className?: string
 }) {
+  const { t } = useTranslation()
   const campo = useRef<HTMLInputElement>(null)
   const feito = useRef(false)
   useEffect(() => { campo.current?.focus(); campo.current?.select() }, [])
@@ -99,7 +101,7 @@ export function NomeEditavel({ nome, aoGravar, aoSair, className }: {
     aoSair()
   }
   return (
-    <input ref={campo} defaultValue={nome} aria-label="Novo nome" data-testid="novo-nome" maxLength={200}
+    <input ref={campo} defaultValue={nome} aria-label={t("shell.newName")} data-testid="novo-nome" maxLength={200}
       className={cx("h-6 min-w-0 rounded border border-accent bg-surface px-1 text-[12px] text-text outline-none", className)}
       onClick={(e) => e.stopPropagation()}
       onKeyDown={(e) => {

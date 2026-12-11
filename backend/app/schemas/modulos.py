@@ -4,6 +4,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.erros import ErroDaApi
+
 type AreaDaPlataforma = Literal["projetos", "bibliotecas", "documentacao", "configuracoes"]
 type SituacaoDaFerramenta = Literal["disponivel", "em_migracao", "planejado"]
 
@@ -45,5 +47,5 @@ class ModuloDoCatalogo(ManifestoDeModulo):
     motivo_bloqueio: str | None
 
 
-class ErroDeLiberacao(BaseModel):
+class ErroDeLiberacao(ErroDaApi):
     detail: str

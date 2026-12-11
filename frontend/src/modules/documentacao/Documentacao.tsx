@@ -5,11 +5,12 @@
  * sai enquanto uma montagem ou peça de conjunto usar uma seção que mudou ou sumiu do projeto, ou um
  * campo usar variável do projeto que mudou depois de ir para ele.
  */
+import { useTranslation } from "react-i18next"
 import { useMutation, useQueries, useQuery } from "@tanstack/react-query"
 
 import { Botao, Secao, Vazio } from "@/components/ui"
 import { situacaoDaReferencia } from "@/modules/formula-studio/lib/referencias"
-import { baixarMemorialConsolidado, obterDocumento, usosDasVariaveis } from "@/services/api"
+import { baixarMemorialConsolidado, obterDocumento, usosDasVariaveis, mensagemDoErro } from "@/services/api"
 import { useModulos, useProjeto } from "@/services/consultas"
 import { motivoDoDocumento } from "@/services/liberacao"
 import { type Aba, useEstacao } from "@/stores/workspace"
@@ -18,12 +19,12 @@ import type { ConteudoDeFormula } from "@/types/montador"
 import { MemoriaisRegistrados } from "./MemoriaisRegistrados"
 
 /** Cada ferramenta e os tipos de documento dela (Estruturas também abre as vigas antigas). */
-const FERRAMENTAS: { tipo: Aba["tipo"]; tipos: string[]; titulo: string; saidas: string }[] = [
-  { tipo: "variables", tipos: ["variables"], titulo: "Variáveis do projeto", saidas: "Word com a tabela das variáveis" },
-  { tipo: "formula", tipos: ["formula"], titulo: "Montador de fórmulas", saidas: "Word e Excel da montagem" },
-  { tipo: "drawing", tipos: ["drawing"], titulo: "Análise sobre desenho", saidas: "Word da análise" },
-  { tipo: "section", tipos: ["section"], titulo: "Desenhar seção", saidas: "Word e PNG da seção" },
-  { tipo: "assembly", tipos: ["assembly", "beam"], titulo: "Estruturas", saidas: "Word da estrutura (esquema, reações e diagramas)" },
+const FERRAMENTAS: { tipo: Aba["tipo"]; tipos: string[] }[] = [
+  { tipo: "variables", tipos: ["variables"] },
+  { tipo: "formula", tipos: ["formula"] },
+  { tipo: "drawing", tipos: ["drawing"] },
+  { tipo: "section", tipos: ["section"] },
+  { tipo: "assembly", tipos: ["assembly", "beam"] },
 ]
 
 type Vinculo = { documento: string; nome: string; versao: number }
@@ -37,6 +38,7 @@ function vinculos(tipo: string, conteudo: unknown): Vinculo[] {
 }
 
 export function DocumentacaoDoProjeto() {
+  const { t } = useTranslation()
   const { projetoId, irPara, abrirAba, definirModo, definirModoDaSecao } = useEstacao()
   const projeto = useProjeto(projetoId)
   const catalogo = useModulos()
@@ -68,11 +70,11 @@ export function DocumentacaoDoProjeto() {
       window.setTimeout(() => URL.revokeObjectURL(link.href), 1000)
     },
   })
-  if (!projetoId) return <Vazio titulo="Nenhum projeto aberto">
-    <Botao onClick={() => irPara("overview")}>Abrir projeto</Botao>
+  if (!projetoId) return <Vazio titulo={t("docs.noProject")}>
+    <Botao onClick={() => irPara("overview")}>{t("docs.openProject")}</Botao>
   </Vazio>
-  if (!projeto.data) return <Vazio titulo={projeto.isError ? "O projeto não abriu" : "Abrindo o projeto…"}>
-    {projeto.error?.message}
+  if (!projeto.data) return <Vazio titulo={projeto.isError ? t("docs.projectFailed") : t("docs.projectLoading")}>
+    {projeto.error && mensagemDoErro(projeto.error)}
   </Vazio>
 
   const { id, nome, documentos } = projeto.data
@@ -82,54 +84,54 @@ export function DocumentacaoDoProjeto() {
   return <div className="h-full overflow-y-auto p-3" data-testid="documentacao">
     <Secao titulo={nome}>
       {conhecidos.length === 0
-        ? <p className="text-[12px] text-muted">O projeto ainda não tem documentos.</p>
+        ? <p className="text-[12px] text-muted">{t("projects.noDocuments")}</p>
         : <p className="text-[12px] text-muted" data-testid="resumo-da-documentacao">
           {FERRAMENTAS.filter((f) => f.tipo !== "variables" || conhecidos.some((d) => d.tipo === "variables"))
-            .map((f) => `${f.titulo}: ${conhecidos.filter((d) => f.tipos.includes(d.tipo)).length}`).join(" · ")}
+            .map((f) => `${t(`docs.group.${f.tipo}`)}: ${conhecidos.filter((d) => f.tipos.includes(d.tipo)).length}`).join(" · ")}
         </p>}
       {conhecidos.length > 0 && <div className="mt-2">
         <Botao variante="primario" data-testid="emitir-memorial"
           disabled={emitir.isPending || bloqueado || !catalogo.data || motivos.length > 0}
-          title={motivos[0] ?? "ZIP com um índice (versão, data e motor de cada documento) e o memorial de cada um."}
+          title={motivos[0] ?? t("docs.zipHint")}
           onClick={() => emitir.mutate()}>
-          {emitir.isPending ? "Emitindo…" : "Emitir memorial consolidado"}
+          {emitir.isPending ? t("docs.generating") : t("docs.zip")}
         </Botao>
         {motivos.length > 0 && <p className="mt-1 text-[12px] text-warn" data-testid="memorial-bloqueado-por-modulo">
           {motivos.join(". ")}
         </p>}
         {desatualizadas.size > 0 && <p className="mt-1 text-[12px] text-warn" data-testid="memorial-bloqueado">
-          Há montagem ou conjunto com seção que mudou ou sumiu: atualize ou mantenha fixada antes de emitir.
+          {t("docs.sectionPending")}
         </p>}
         {comVariavelAtrasada.size > 0 && <p className="mt-1 text-[12px] text-warn" data-testid="memorial-bloqueado-por-variavel">
-          Há campo com variável do projeto que mudou ou sumiu: abra o documento e use Atualizar (ou Soltar da variável).
+          {t("docs.variablePending")}
         </p>}
-        {emitir.error && <p className="mt-1 text-[12px] text-err">{emitir.error.message}</p>}
+        {emitir.error && <p className="mt-1 text-[12px] text-err">{mensagemDoErro(emitir.error)}</p>}
       </div>}
     </Secao>
     <MemoriaisRegistrados projetoId={id} versoes={assinatura} />
     {FERRAMENTAS.map((ferramenta) => {
       const docs = conhecidos.filter((d) => ferramenta.tipos.includes(d.tipo))
       if (!docs.length) return null
-      return <Secao key={ferramenta.tipo} titulo={ferramenta.titulo}>
-        <ul className="divide-y divide-line" aria-label={ferramenta.titulo}>
+      return <Secao key={ferramenta.tipo} titulo={t(`docs.group.${ferramenta.tipo}`)}>
+        <ul className="divide-y divide-line" aria-label={t(`docs.group.${ferramenta.tipo}`)}>
           {docs.map((doc) => <li key={doc.id} className="flex items-center justify-between gap-3 py-2">
             <div className="text-[12px]">
               <p className="font-medium">{doc.nome}</p>
-              <p className="text-muted">Versão {doc.versao} · {ferramenta.saidas}</p>
-              {bloqueios.get(doc.id) && <p className="text-warn">Não liberado</p>}
+              <p className="text-muted">{t("docs.version", { versao: doc.versao })} · {t(`docs.output.${ferramenta.tipo}`)}</p>
+              {bloqueios.get(doc.id) && <p className="text-warn">{t("shell.notAllowed")}</p>}
               {desatualizadas.has(doc.id) && <p className="text-warn" data-testid={`desatualizada-${doc.id}`}>
-                Usa uma seção que mudou ou sumiu do projeto: confira antes de emitir.
+                {t("docs.sectionReview")}
               </p>}
               {comVariavelAtrasada.has(doc.id) && <p className="text-warn" data-testid={`variavel-atrasada-${doc.id}`}>
-                Usa variável do projeto que mudou: abra e atualize antes de emitir.
+                {t("docs.variableReview")}
               </p>}
             </div>
-            <Botao aria-label={`Abrir ${doc.nome}`} onClick={() => {
+            <Botao aria-label={t("docs.openNamed", { nome: doc.nome })} onClick={() => {
               if (doc.tipo === "variables") return abrirAba({ documentoId: doc.id, projetoId: id, nome: doc.nome, tipo: "variables" })
               if (doc.tipo === "formula") definirModo(doc.id, "Memorial")
               if (doc.tipo === "section") definirModoDaSecao(doc.id, "Memorial")
               abrirAba({ documentoId: doc.id, projetoId: id, nome: doc.nome, tipo: doc.tipo as Aba["tipo"] })
-            }}>{bloqueios.get(doc.id) ? "Abrir documento" : "Abrir o memorial"}</Botao>
+            }}>{bloqueios.get(doc.id) ? t("docs.openDocument") : t("docs.openReport")}</Botao>
           </li>)}
         </ul>
       </Secao>

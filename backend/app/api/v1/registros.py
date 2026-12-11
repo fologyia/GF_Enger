@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, Response
 
 from app.api.v1.projetos import Banco, _documento, _projeto
 from app.calculo import memoriais
+from app.erros import FalhaDaApi
 from app.models import tabelas as t
 from app.modules import registros
 from app.modules.liberacao import RESPOSTA_DE_BLOQUEIO, Acesso
@@ -28,7 +29,7 @@ def registrar(documento_id: str, pedido: PedidoDeRegistro, banco: Banco, acesso:
     doc = _documento(banco, documento_id)
     modulo = acesso.modulo_do_documento(doc.tipo)
     if doc.tipo not in {"formula", "section", "assembly", "beam"} or modulo is None:
-        raise HTTPException(422, "Este tipo de documento ainda não gera registro técnico.")
+        raise FalhaDaApi(422, "tipo_sem_registro", "Este tipo de documento ainda não gera registro técnico.")
     acesso.exigir(modulo)
     try:
         salvos = registros.salvar(banco, doc, pedido.versao_documento, modulo)
@@ -51,7 +52,7 @@ def memorial_separado(projeto_id: str, registro_id: str, banco: Banco) -> Respon
     projeto = _projeto(banco, projeto_id)
     registro = banco.get(t.Registro, registro_id)
     if registro is None or registro.projeto_id != projeto_id:
-        raise HTTPException(404, "Registro técnico não encontrado.")
+        raise FalhaDaApi(404, "registro_nao_encontrado", "Registro técnico não encontrado.")
     resumo = registros.resumir([registro], projeto.documentos)[0]
     conteudo = registro.conteudo if resumo.motivo else registros.conteudo_do_trecho(banco, registro)
     return _arquivo(memoriais.trecho(conteudo, motivo=resumo.motivo), "memorial-do-componente", "docx")
@@ -66,6 +67,6 @@ def memorial_geral(
     try:
         documento = registros.compor(projeto, registros.listar(banco, projeto_id))
     except registros.RegistroInaplicavel as erro:
-        raise HTTPException(409, str(erro)) from erro
+        raise FalhaDaApi(409, "memorial_sem_registros", str(erro)) from erro
     dados = memoriais.geral(documento, formato, somente_capitulos)
     return _arquivo(dados, "memorial-geral", formato)

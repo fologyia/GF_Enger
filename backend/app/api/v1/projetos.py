@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.erros import FalhaDaApi
 from app.models import tabelas as t
 from app.modules.liberacao import RESPOSTA_DE_BLOQUEIO, Acesso
 from app.repositories.banco import sessao
@@ -20,14 +21,14 @@ Banco = Annotated[Session, Depends(sessao)]
 def _projeto(banco: Session, projeto_id: str) -> t.Projeto:
     projeto = banco.get(t.Projeto, projeto_id)
     if projeto is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Projeto não encontrado.")
+        raise FalhaDaApi(404, "projeto_nao_encontrado", "Projeto não encontrado.")
     return projeto
 
 
 def _documento(banco: Session, documento_id: str) -> t.Documento:
     documento = banco.get(t.Documento, documento_id)
     if documento is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Documento não encontrado.")
+        raise FalhaDaApi(404, "documento_nao_encontrado", "Documento não encontrado.")
     return documento
 
 
@@ -53,7 +54,7 @@ def importar_projeto(pacote: s.PacoteDeProjeto, banco: Banco) -> dict[str, objec
     try:
         projeto, avisos = modulo.importar(banco, pacote)
     except ValueError as erro:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(erro)) from erro
+        raise FalhaDaApi(422, "pacote_invalido", str(erro)) from erro
     return {"projeto": projeto, "avisos": avisos}
 
 
@@ -97,7 +98,7 @@ def criar_documento(projeto_id: str, dados: s.DocumentoNovo, banco: Banco) -> t.
     projeto = _projeto(banco, projeto_id)
     if dados.tipo == "variables" and any(d.tipo == "variables" for d in projeto.documentos):
         # Uma tabela por projeto: o nome da variável vale para todos os documentos.
-        raise HTTPException(status.HTTP_409_CONFLICT, "O projeto já tem as variáveis: abra o documento que existe.")
+        raise FalhaDaApi(409, "variaveis_existentes", "O projeto já tem as variáveis: abra o documento que existe.")
     documento = t.Documento(projeto_id=projeto.id, **dados.model_dump())
     banco.add(documento)
     banco.commit()
@@ -114,10 +115,11 @@ def obter_documento(documento_id: str, banco: Banco) -> t.Documento:
 def gravar_documento(documento_id: str, dados: s.DocumentoGravado, banco: Banco) -> t.Documento:
     documento = _documento(banco, documento_id)
     if dados.versao != documento.versao:
-        raise HTTPException(
-            status.HTTP_409_CONFLICT,
+        raise FalhaDaApi(
+            409, "versao_do_documento",
             f"O documento mudou desde a leitura (versão {documento.versao}, lida {dados.versao}). "
             "Nada foi gravado.",
+            atual=documento.versao, lida=dados.versao,
         )
     documento.conteudo = dados.conteudo
     if dados.nome:
@@ -139,7 +141,7 @@ def renomear_documento(documento_id: str, dados: s.DocumentoRenomeado, banco: Ba
     documento = _documento(banco, documento_id)
     nome = dados.nome.strip()
     if not nome:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "O nome não pode ficar vazio.")
+        raise FalhaDaApi(422, "nome_vazio", "O nome não pode ficar vazio.")
     documento.nome = nome
     banco.commit()
     banco.refresh(documento)

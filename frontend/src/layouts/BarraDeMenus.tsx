@@ -1,4 +1,5 @@
 /** Barra superior global: identidade, menus, salvar, processamento e alterações não salvas. */
+import { useTranslation } from "react-i18next"
 import * as Menu from "@radix-ui/react-dropdown-menu"
 import { Loader2, Moon, Save, Sun } from "lucide-react"
 import type { ReactNode } from "react"
@@ -63,6 +64,7 @@ export function BarraDeMenus({ aoNovaMontagem, motivoNovaMontagem }: {
   aoNovaMontagem: () => void
   motivoNovaMontagem: string | null
 }) {
+  const { t } = useTranslation()
   const { tema, definirTema, irPara, alternarPainel, alternarMaximizado, abaAtiva, abas } = useEstacao()
   const doc = useFormulas((s) => (abaAtiva && !motivoNovaMontagem ? s.docs[abaAtiva] : undefined))
   const salvar = useComandos((s) => s.comandos.salvar)
@@ -81,76 +83,76 @@ export function BarraDeMenus({ aoNovaMontagem, motivoNovaMontagem }: {
           GBEnger <span className="font-normal text-muted">Studio</span>
         </span>
       </div>
-      <nav className="flex items-center" aria-label="Menus">
-        <MenuDoTopo titulo="Projeto">
-          <Item aoEscolher={() => irPara("overview")}>Projetos…</Item>
-          <Item aoEscolher={aoNovaMontagem} motivo={motivoNovaMontagem}>Nova montagem</Item>
+      <nav className="flex items-center" aria-label={t("shell.menus")}>
+        <MenuDoTopo titulo={t("shell.project")}>
+          <Item aoEscolher={() => irPara("overview")}>{t("shell.projectMenu")}</Item>
+          <Item aoEscolher={aoNovaMontagem} motivo={motivoNovaMontagem}>{t("shell.newAssembly")}</Item>
           <Separador />
           <Item comando="salvar" atalho="Ctrl+S" desabilitado={processando}>
-            Salvar
+            {t("shell.save")}
           </Item>
-          <Item comando="salvarRevisao" desabilitado={processando}>Registrar revisão…</Item>
+          <Item comando="salvarRevisao" desabilitado={processando}>{t("shell.saveRevision")}</Item>
           <Separador />
-          <Item comando="importar">Abrir montagem (.json)…</Item>
-          <Item comando="exportar">Exportar montagem (.json)</Item>
-          <Item comando="baixarWord" desabilitado={processando}>Baixar em Word (.docx)</Item>
-          <Item comando="baixarExcel" desabilitado={processando}>Baixar em Excel (.xlsx)</Item>
+          <Item comando="importar">{t("shell.importAssembly")}</Item>
+          <Item comando="exportar">{t("shell.exportAssembly")}</Item>
+          <Item comando="baixarWord" desabilitado={processando}>{t("shell.downloadWord")}</Item>
+          <Item comando="baixarExcel" desabilitado={processando}>{t("shell.downloadExcel")}</Item>
         </MenuDoTopo>
-        <MenuDoTopo titulo="Editar">
+        <MenuDoTopo titulo={t("shell.edit")}>
           <Item comando="desfazer" atalho="Ctrl+Z">
-            Desfazer
+            {t("shell.undo")}
           </Item>
           <Item comando="refazer" atalho="Ctrl+Y">
-            Refazer
+            {t("shell.redo")}
           </Item>
           <Separador />
           <Item comando="copiar" atalho="Ctrl+C">
-            Copiar blocos
+            {t("shell.copyBlocks")}
           </Item>
           <Item comando="colar" atalho="Ctrl+V">
-            Colar blocos
+            {t("shell.pasteBlocks")}
           </Item>
           <Item comando="excluir" atalho="Del">
-            Excluir seleção
+            {t("shell.deleteSelection")}
           </Item>
           <Item comando="selecionarTudo" atalho="Ctrl+A">
-            Selecionar tudo
+            {t("shell.selectAll")}
           </Item>
           <Separador />
-          <Item comando="limpar">Limpar a prancheta</Item>
+          <Item comando="limpar">{t("shell.clearBoard")}</Item>
         </MenuDoTopo>
-        <MenuDoTopo titulo="Inserir">
-          <Item aoEscolher={() => alternarPainel("explorador", true)}>Bloco da biblioteca…</Item>
+        <MenuDoTopo titulo={t("shell.insert")}>
+          <Item aoEscolher={() => alternarPainel("explorador", true)}>{t("shell.insertBlock")}</Item>
         </MenuDoTopo>
-        <MenuDoTopo titulo="Ferramentas">
-          <Item comando="organizar">Organizar automaticamente</Item>
-          <Item comando="rastrear">Rastrear o resultado</Item>
+        <MenuDoTopo titulo={t("shell.tools")}>
+          <Item comando="organizar">{t("shell.autoLayout")}</Item>
+          <Item comando="rastrear">{t("shell.trace")}</Item>
         </MenuDoTopo>
-        <MenuDoTopo titulo="Visualização">
+        <MenuDoTopo titulo={t("shell.view")}>
           <Item comando="ajustar" atalho="F">
-            Ajustar à tela
+            {t("shell.fit")}
           </Item>
           <Item aoEscolher={alternarMaximizado} atalho="Ctrl+Shift+M">
-            Maximizar a área de trabalho
+            {t("shell.maximize")}
           </Item>
           <Separador />
           <Item aoEscolher={() => alternarPainel("explorador")} atalho="Ctrl+B">
-            Explorador
+            {t("shell.explorer")}
           </Item>
           <Item aoEscolher={() => alternarPainel("inspetor")} atalho="Ctrl+Alt+I">
-            Inspetor
+            {t("shell.inspector")}
           </Item>
           <Item aoEscolher={() => alternarPainel("inferior")} atalho="Ctrl+J">
-            Painel inferior
+            {t("shell.lowerPanel")}
           </Item>
           <Separador />
           <Item aoEscolher={() => definirTema(tema === "dark" ? "light" : "dark")}>
-            Tema {tema === "dark" ? "claro" : "escuro"}
+            {tema === "dark" ? t("shell.lightTheme") : t("shell.darkTheme")}
           </Item>
         </MenuDoTopo>
-        <MenuDoTopo titulo="Ajuda">
-          <Item aoEscolher={() => window.open("/api/docs", "_blank", "noopener")}>Documentação da API</Item>
-          <Item aoEscolher={() => irPara("settings")}>Sobre o motor de cálculo</Item>
+        <MenuDoTopo titulo={t("shell.help")}>
+          <Item aoEscolher={() => window.open("/api/docs", "_blank", "noopener")}>{t("shell.apiDocs")}</Item>
+          <Item aoEscolher={() => irPara("settings")}>{t("shell.aboutEngine")}</Item>
         </MenuDoTopo>
       </nav>
       <div className="ml-auto flex items-center gap-2">
@@ -161,7 +163,7 @@ export function BarraDeMenus({ aoNovaMontagem, motivoNovaMontagem }: {
         )}
         {processando && (
           <span className="inline-flex items-center gap-1 text-[11.5px] text-muted" role="status">
-            <Loader2 size={13} className="animate-spin" /> {doc?.gravando ? "Gravando" : "Calculando"}
+            <Loader2 size={13} className="animate-spin" /> {doc?.gravando ? t("shell.saving") : t("shell.calculating")}
           </span>
         )}
         {doc && (
@@ -169,14 +171,14 @@ export function BarraDeMenus({ aoNovaMontagem, motivoNovaMontagem }: {
             className={cx("text-[11.5px]", naoSalvo ? "text-warn" : "text-muted")}
             data-testid="estado-de-salvamento"
           >
-            {doc.erroAoGravar ? "Erro ao gravar" : naoSalvo ? "● Alterações não salvas" : "Salvo"}
+            {doc.erroAoGravar ? t("shell.saveError") : naoSalvo ? `● ${t("shell.unsaved")}` : t("shell.saved")}
           </span>
         )}
-        <BotaoIcone rotulo="Salvar" atalho="Ctrl+S" disabled={!salvar || processando} onClick={() => salvar?.()}>
+        <BotaoIcone rotulo={t("shell.save")} atalho="Ctrl+S" disabled={!salvar || processando} onClick={() => salvar?.()}>
           <Save size={15} />
         </BotaoIcone>
         <BotaoIcone
-          rotulo={tema === "dark" ? "Tema claro" : "Tema escuro"}
+          rotulo={tema === "dark" ? t("shell.lightTheme") : t("shell.darkTheme")}
           onClick={() => definirTema(tema === "dark" ? "light" : "dark")}
         >
           {tema === "dark" ? <Sun size={15} /> : <Moon size={15} />}

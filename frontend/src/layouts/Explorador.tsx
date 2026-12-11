@@ -1,4 +1,5 @@
 /** O explorador lateral: o projeto aberto com os documentos dele e o conteúdo do módulo ativo. */
+import { useTranslation } from "react-i18next"
 import { FilePlus, FileText, FolderOpen, Pencil, SquareArrowOutUpRight } from "lucide-react"
 import { useState, type ReactNode } from "react"
 
@@ -8,14 +9,13 @@ import { useProjeto } from "@/services/consultas"
 import { useRenomearDocumento } from "@/services/renomear"
 import { useEstacao } from "@/stores/workspace"
 
-const NOME_DO_TIPO = { formula: "Montagem", drawing: "Desenho", section: "Seção", assembly: "Estrutura", beam: "Estrutura (viga)", variables: "Variáveis" } as const
-
 export function Explorador({ aoNovaMontagem, motivoNovaMontagem, navegacao, children }: {
   aoNovaMontagem: () => void
   motivoNovaMontagem: string | null
   navegacao?: ReactNode
   children?: ReactNode
 }) {
+  const { t } = useTranslation()
   const { projetoId, abaAtiva, abrirAba, irPara } = useEstacao()
   const { data: projeto } = useProjeto(projetoId)
   const { abrir, menu } = useMenuDeContexto()
@@ -24,24 +24,24 @@ export function Explorador({ aoNovaMontagem, motivoNovaMontagem, navegacao, chil
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {menu}
-      <TituloDePainel titulo="Projeto">
-        <BotaoIcone rotulo="Abrir lista de projetos" onClick={() => irPara("overview")}>
+      <TituloDePainel titulo={t("shell.project")}>
+        <BotaoIcone rotulo={t("shell.projectList")} onClick={() => irPara("overview")}>
           <FolderOpen size={14} />
         </BotaoIcone>
-        <BotaoIcone rotulo="Nova montagem" onClick={aoNovaMontagem}
+        <BotaoIcone rotulo={t("shell.newAssembly")} onClick={aoNovaMontagem}
           disabled={!projetoId || !!motivoNovaMontagem} title={motivoNovaMontagem ?? undefined}>
           <FilePlus size={14} />
         </BotaoIcone>
       </TituloDePainel>
       <div className="max-h-[38%] shrink-0 overflow-y-auto py-1">
         {!projeto ? (
-          <p className="px-3 py-2 text-[12px] text-muted">Nenhum projeto aberto. Abra um na Visão geral.</p>
+          <p className="px-3 py-2 text-[12px] text-muted">{t("shell.noProjectHelp")}</p>
         ) : (
           <>
             <div className="truncate px-3 py-1 text-[12px] font-semibold" title={projeto.nome}>
               {projeto.nome}
             </div>
-            {projeto.documentos.length === 0 && <p className="px-3 text-[12px] text-muted">Sem documentos.</p>}
+            {projeto.documentos.length === 0 && <p className="px-3 text-[12px] text-muted">{t("shell.noDocs")}</p>}
             {projeto.documentos.map((d) => {
               const abrirDoc = () => abrirAba({ documentoId: d.id, projetoId: projeto.id, tipo: d.tipo, nome: d.nome })
               if (editando === d.id) {
@@ -61,18 +61,18 @@ export function Explorador({ aoNovaMontagem, motivoNovaMontagem, navegacao, chil
                   onClick={abrirDoc}
                   onKeyDown={(e) => { if (e.key === "F2") { e.preventDefault(); definirEditando(d.id) } }}
                   onContextMenu={(e) => abrir(e, [
-                    { rotulo: "Abrir", icone: <SquareArrowOutUpRight size={13} />, aoEscolher: abrirDoc },
-                    { rotulo: "Renomear", icone: <Pencil size={13} />, atalho: "F2", aoEscolher: () => definirEditando(d.id) },
+                    { rotulo: t("shell.open"), icone: <SquareArrowOutUpRight size={13} />, aoEscolher: abrirDoc },
+                    { rotulo: t("shell.rename"), icone: <Pencil size={13} />, atalho: "F2", aoEscolher: () => definirEditando(d.id) },
                   ])}
                   className={cx(
                     "flex w-full items-center gap-1.5 py-1 pr-2 pl-5 text-left text-[12px] hover:bg-surface",
                     d.id === abaAtiva && "bg-accent-soft text-accent",
                   )}
-                  title={`${NOME_DO_TIPO[d.tipo]} · versão ${d.versao} · botão direito para renomear`}
+                  title={t("shell.explorerDoc", { tipo: t(`shortType.${d.tipo}`), versao: d.versao })}
                 >
                   <FileText size={13} className="shrink-0" />
                   <span className="truncate">{d.nome}</span>
-                  <span className="ml-auto text-[10px] text-muted">{NOME_DO_TIPO[d.tipo]}</span>
+                  <span className="ml-auto text-[10px] text-muted">{t(`shortType.${d.tipo}`)}</span>
                 </button>
               )
             })}
@@ -82,7 +82,7 @@ export function Explorador({ aoNovaMontagem, motivoNovaMontagem, navegacao, chil
       {navegacao}
       {children && (
         <div className="flex min-h-0 flex-1 flex-col border-t border-line">
-          <TituloDePainel titulo="Biblioteca de blocos" />
+          <TituloDePainel titulo={t("shell.blockLibrary")} />
           {children}
         </div>
       )}

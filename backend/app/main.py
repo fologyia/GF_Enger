@@ -22,6 +22,7 @@ from app import registro
 from app.calculo import nucleo
 from app.calculo.formulas.executor_busca import ExecutorDeBuscas
 from app.config import settings
+from app.erros import registrar_erros
 from app.modules.descoberta import registrar_modulos
 from app.repositories import banco
 
@@ -60,6 +61,7 @@ def criar_app() -> FastAPI:
         allow_headers=["*"],
     )
     registro.medir(app)
+    registrar_erros(app)
     registrar_modulos(app)
     _servir_tela(app)
     return app

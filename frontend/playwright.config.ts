@@ -5,7 +5,7 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 20_000 },
   workers: 1,
-  use: { baseURL: "http://127.0.0.1:15173", viewport: { width: 1600, height: 1000 } },
+  use: { locale: "pt-BR", baseURL: "http://127.0.0.1:15173", viewport: { width: 1600, height: 1000 } },
   webServer: [
     {
       command: "uv run python ../scripts/servidor_e2e.py",

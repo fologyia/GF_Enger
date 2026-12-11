@@ -3,10 +3,12 @@
 from importlib import import_module
 from importlib.util import find_spec
 from pkgutil import iter_modules
+from typing import Any
 
 from fastapi import Depends, FastAPI
 
 from app import modules
+from app.erros import RESPOSTA_DE_ERRO
 from app.modules.liberacao import RESPOSTA_DE_BLOQUEIO, exigir_modulo
 from app.schemas.modulos import ManifestoDeModulo
 
@@ -29,8 +31,10 @@ def registrar_modulos(app: FastAPI) -> None:
     for pacote, manifesto in modulos:
         if find_spec(f"{pacote}.api") is not None:
             api = import_module(f"{pacote}.api")
+            respostas: dict[int | str, dict[str, Any]] = {"4XX": RESPOSTA_DE_ERRO}
+            if manifesto.id != "plataforma":
+                respostas["403"] = RESPOSTA_DE_BLOQUEIO
             app.include_router(
                 api.router, prefix="/api/v1",
-                dependencies=[Depends(exigir_modulo(manifesto.id))],
-                responses={403: RESPOSTA_DE_BLOQUEIO} if manifesto.id != "plataforma" else {},
+                dependencies=[Depends(exigir_modulo(manifesto.id))], responses=respostas,
             )

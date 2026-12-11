@@ -4,9 +4,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Annotated, Literal, cast
 
-from fastapi import Depends, HTTPException, Request
+from fastapi import Depends, Request
 
 from app.config import settings
+from app.erros import FalhaDaApi
 from app.schemas.modulos import ErroDeLiberacao, ManifestoDeModulo
 
 RESPOSTA_DE_BLOQUEIO = {"model": ErroDeLiberacao, "description": "Módulo não liberado para esta conta."}
@@ -31,7 +32,11 @@ class AcessoAosModulos:
 
     def exigir(self, id_do_modulo: str) -> None:
         if motivo := self.motivo(id_do_modulo):
-            raise HTTPException(status_code=403, detail=motivo)
+            titulo = next((m.titulo for m in self.catalogo if m.id == id_do_modulo), None)
+            raise FalhaDaApi(
+                403, "modulo_bloqueado", motivo, modulo=id_do_modulo,
+                titulo_pt_br=titulo.pt_br if titulo else id_do_modulo, titulo_en=titulo.en if titulo else id_do_modulo,
+            )
 
     def modulo_do_documento(self, tipo: str) -> str | None:
         return next(

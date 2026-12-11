@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
+import { useEffect, useId, useRef, useState } from "react"
 import {
   AmbientLight, DirectionalLight, GridHelper, OrthographicCamera, Raycaster, Scene, Vector2, Vector3,
 } from "three"
@@ -46,6 +47,8 @@ export function Cena3D({ dados, backend = "webgl", aoOrientar }: {
   backend?: Backend3D
   aoOrientar?: (orientacao: Orientacao) => void
 }) {
+  const { t } = useTranslation()
+  const idDaDescricao = useId()
   const suporte = useRef<HTMLDivElement>(null)
   const rotulos = useRef<HTMLDivElement>(null)
   const mudarVista = useRef<(vista: readonly [string, number, number]) => void>(null)
@@ -95,7 +98,7 @@ export function Cena3D({ dados, backend = "webgl", aoOrientar }: {
       camera.up.set(0, 0, 1)
       canvas.className = "absolute inset-0 block h-full w-full touch-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
       canvas.tabIndex = 0
-      canvas.setAttribute("aria-label", "Prancheta 3D. Arraste para orbitar, role para aproximar e clique para selecionar uma peça.")
+      canvas.setAttribute("aria-labelledby", idDaDescricao)
       painel.append(canvas)
       const controles = new OrbitControls(camera, canvas)
       controles.listenToKeyEvents(canvas)
@@ -187,7 +190,7 @@ export function Cena3D({ dados, backend = "webgl", aoOrientar }: {
       const perderContexto = (event: Event) => {
         event.preventDefault()
         perdido = true
-        definirErro("O contexto gráfico foi interrompido.")
+        definirErro("scene.interrupted")
       }
       const recuperarContexto = () => {
         perdido = false
@@ -222,22 +225,23 @@ export function Cena3D({ dados, backend = "webgl", aoOrientar }: {
         mudarVista.current = null
         alterarRotulos.current = null
       }
-    }).catch(() => { if (!cancelado) definirErro("Não foi possível iniciar a renderização 3D. Verifique se o navegador tem WebGL 2 habilitado.") })
+    }).catch(() => { if (!cancelado) definirErro("scene.noWebGL") })
     return () => { cancelado = true; limpar?.() }
-  }, [backend, dados, temGeometria])
+  }, [backend, dados, idDaDescricao, temGeometria])
 
   return (
     <div className="flex h-full min-h-[16rem] flex-col overflow-hidden rounded-md border border-line">
+      <span id={idDaDescricao} className="sr-only">{t("scene.canvas")}</span>
       <div className="flex flex-wrap items-center gap-2 border-b border-line bg-panel px-2 py-1.5">
         {dados.vistas.map((vista, i) => <Botao key={vista[0]} disabled={!quadro} onClick={() => mudarVista.current?.(vista)}
-          title={i === 0 ? "Retoma o enquadramento inicial" : undefined}>{vista[0]}</Botao>)}
+          title={i === 0 ? t("scene.initialView") : undefined}>{t(`scene.view.${vista[0]}`, { defaultValue: vista[0] })}</Botao>)}
         <label className="ml-auto flex items-center gap-1.5 text-[12px] text-muted">
           <input type="checkbox" checked={mostrarRotulos} onChange={(event) => {
             exibirRotulos.current = event.target.checked
             definirMostrarRotulos(event.target.checked)
             alterarRotulos.current?.()
           }} />
-          Rótulos
+          {t("scene.labels")}
         </label>
       </div>
       <div className="relative min-h-0 flex-1 overflow-hidden bg-bg" ref={suporte} data-testid="prancheta-3d"
@@ -245,17 +249,16 @@ export function Cena3D({ dados, backend = "webgl", aoOrientar }: {
         <div ref={rotulos} hidden={!mostrarRotulos} className="pointer-events-none absolute inset-0 z-10" />
         {(!quadro || erro) && <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center p-6 text-center text-[13px] text-muted">
           <p role={erro ? "alert" : "status"} className="rounded bg-panel px-3 py-2">
-            {erro || (temGeometria ? "Preparando a cena 3D…" : "A cena não tem geometria para exibir.")}
+            {erro ? t(erro) : temGeometria ? t("scene.preparing") : t("scene.empty")}
           </p>
         </div>}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-panel px-2 py-1.5 text-[11px]">
-        <output aria-label="Seleção na cena" className="min-w-0 truncate">
-          {selecionado ? [selecionado.nome, selecionado.grupo, selecionado.perfil].filter(Boolean).join(" · ") : "Clique numa peça ou painel para selecionar."}
+        <output aria-label={t("scene.selection")} className="min-w-0 truncate">
+          {selecionado ? [selecionado.nome, selecionado.grupo, selecionado.perfil].filter(Boolean).join(" · ") : t("scene.select")}
         </output>
         <span className="text-muted">
-          {cena.barras.length.toLocaleString("pt-BR")} {cena.barras.length === 1 ? "barra" : "barras"}
-          {" · "}{cena.paineis.length.toLocaleString("pt-BR")} {cena.paineis.length === 1 ? "painel" : "painéis"}
+          {t("scene.bars", { count: cena.barras.length })} · {t("scene.panels", { count: cena.paineis.length })}
         </span>
       </div>
     </div>

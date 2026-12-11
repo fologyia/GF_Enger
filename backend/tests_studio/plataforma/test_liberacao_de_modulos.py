@@ -40,7 +40,12 @@ def test_por_conta_protege_as_rotas_e_mantem_a_plataforma(cliente: TestClient, m
         for metodo, rota in rotas.items():
             resposta = cliente.request(metodo, url)
             assert resposta.status_code == 403, (metodo, url, resposta.text)
-            assert resposta.json() == {"detail": f"Módulo {modulo} não liberado para esta conta"}
+            mensagem = f"Módulo {modulo} não liberado para esta conta"
+            erro = resposta.json()
+            assert erro["codigo"] == "modulo_bloqueado"
+            assert erro["mensagem"] == erro["detail"] == mensagem
+            assert erro["parametros"]["titulo_pt_br"] == modulo
+            assert erro["parametros"]["titulo_en"]
             assert "403" in rota["responses"]
             protegidos += 1
     assert protegidos >= 40

@@ -1145,3 +1145,22 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
 - Passaram Ruff, mypy, typecheck, build, matriz e manifesto do núcleo, com 6.273 testes Python
   aprovados e 4 pulados, 247 unitários de frontend e 47 E2E. O OpenAPI e os tipos gerados
   incluem as três rotas novas da cena.
+
+### 11.6. Frente L1 — Idioma da plataforma
+
+- A plataforma usa i18next com catálogos em pt-BR e inglês. Configurações → Idioma permite escolher
+  explicitamente ou seguir o navegador. A primeira preferência de navegador com tradução é usada.
+  O padrão para idiomas sem catálogo é pt-BR. O seletor atualiza a interface e o atributo `lang` sem
+  recarregar. A preferência fica no navegador até a introdução das contas na frente A3.
+- Menus, navegação, busca, explorador, Projetos, Bibliotecas, Documentação, Configurações e os
+  controles comuns de registro e 3D usam os catálogos. Os títulos de módulos e ferramentas vêm
+  dos manifestos. A busca aceita os dois títulos e os apelidos originais em qualquer idioma.
+- As falhas HTTP da API incluem `codigo`, `mensagem` em pt-BR e `parametros` de interpolação. O campo
+  `detail` conserva o formato anterior. A tela usa o código para traduzir mensagens conhecidas e
+  exibe os diagnósticos livres do núcleo em português. Word e PDF usam os geradores em pt-BR.
+- **PL-007 parcial.** A plataforma tem os dois catálogos. A tradução das telas técnicas que já
+  existiam entra na frente L2. Rótulos e resultados do motor permanecem em português.
+- Verificações finais passaram em Ruff, mypy, typecheck, build, matriz e manifesto do núcleo, com
+  6.275 testes Python aprovados e 4 pulados, 247 unitários de frontend e 50 E2E com quatro
+  workers. OpenAPI e tipos foram regerados para as respostas de erro. Os 74 caminhos e
+  seus contratos de sucesso foram preservados.

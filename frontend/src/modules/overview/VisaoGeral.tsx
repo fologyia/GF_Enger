@@ -3,35 +3,37 @@
  * inteiro num arquivo .gbenger.json (cópia de segurança ou para outro computador); "Importar"
  * restaura um arquivo desses como projeto novo, sem tocar nos que já existem.
  */
+import { useTranslation } from "react-i18next"
 import { useQueryClient, type QueryClient } from "@tanstack/react-query"
 import { Download, FilePlus, FolderPlus, Upload } from "lucide-react"
 import { useRef, useState } from "react"
 
+import { idiomaAtual, traduzir } from "@/idioma"
 import { Botao, cx, Vazio } from "@/components/ui"
-import { criarDocumento, criarProjeto, exportarProjeto, importarProjeto } from "@/services/api"
+import { criarDocumento, criarProjeto, exportarProjeto, importarProjeto, mensagemDoErro } from "@/services/api"
 import { useProjeto, useProjetos } from "@/services/consultas"
 import { useMotivoDoModulo } from "@/services/liberacao"
 import { useMensagens } from "@/stores/mensagens"
 import { useEstacao } from "@/stores/workspace"
 
 type Estacao = ReturnType<typeof useEstacao.getState>
-const NOME_DO_TIPO = { formula: "Montagem", drawing: "Análise sobre desenho", section: "Seção", assembly: "Estrutura", beam: "Estrutura (viga ou eixo)", variables: "Variáveis do projeto" } as const
 
 /** Cria uma montagem no projeto aberto (ou num projeto novo, se não houver) e abre em aba. */
 export async function criarMontagem(estacao: Estacao, cliente: QueryClient, nome?: string) {
   let projetoId = estacao.projetoId
   if (!projetoId) {
-    const projeto = await criarProjeto("Projeto sem nome")
+    const projeto = await criarProjeto(traduzir("projects.anonymous"))
     projetoId = projeto.id
     estacao.abrirProjeto(projetoId)
   }
-  const doc = await criarDocumento(projetoId, "formula", nome ?? "Montagem", {})
+  const doc = await criarDocumento(projetoId, "formula", nome ?? traduzir("projects.initialAssembly"), {})
   await cliente.invalidateQueries({ queryKey: ["projeto", projetoId] })
   await cliente.invalidateQueries({ queryKey: ["projetos"] })
   estacao.abrirAba({ documentoId: doc.id, projetoId, tipo: "formula", nome: doc.nome })
 }
 
 export function CentroDaVisaoGeral() {
+  const { t } = useTranslation()
   const estacao = useEstacao()
   const cliente = useQueryClient()
   const avisar = useMensagens((s) => s.avisar)
@@ -49,9 +51,9 @@ export function CentroDaVisaoGeral() {
       link.download = `${nomeDoProjeto.replace(/[^\p{L}\p{N} ._-]+/gu, "_").trim() || "projeto"}.gbenger.json`
       link.click()
       window.setTimeout(() => URL.revokeObjectURL(link.href), 1000)
-      avisar("ok", `Projeto ${nomeDoProjeto} exportado (${pacote.documentos.length} documentos, ${pacote.secoes.length} seções salvas).`)
+      avisar("ok", t("projects.exported", { nome: nomeDoProjeto, documentos: pacote.documentos.length, secoes: pacote.secoes.length }))
     } catch (e) {
-      avisar("erro", e instanceof Error ? e.message : String(e))
+      avisar("erro", mensagemDoErro(e))
     }
   }
 
@@ -61,14 +63,14 @@ export function CentroDaVisaoGeral() {
       try {
         pacote = JSON.parse(await escolhido.text())
       } catch {
-        throw new Error("O arquivo não é um projeto do GBEnger Studio.")
+        throw new Error(t("projects.invalidFile"))
       }
       const r = await importarProjeto(pacote as Parameters<typeof importarProjeto>[0])
       await cliente.invalidateQueries({ queryKey: ["projetos"] })
       estacao.abrirProjeto(r.projeto.id)
-      avisar(r.avisos.length ? "alerta" : "ok", [`Projeto ${r.projeto.nome} importado como projeto novo.`, ...r.avisos].join(" "))
+      avisar(r.avisos.length ? "alerta" : "ok", [t("projects.imported", { nome: r.projeto.nome }), ...r.avisos].join(" "))
     } catch (e) {
-      avisar("erro", e instanceof Error ? e.message : String(e))
+      avisar("erro", mensagemDoErro(e))
     }
   }
 
@@ -81,7 +83,7 @@ export function CentroDaVisaoGeral() {
       estacao.abrirProjeto(criado.id)
       await cliente.invalidateQueries({ queryKey: ["projetos"] })
     } catch (e) {
-      avisar("erro", e instanceof Error ? e.message : String(e))
+      avisar("erro", mensagemDoErro(e))
     }
   }
 
@@ -90,10 +92,10 @@ export function CentroDaVisaoGeral() {
       <div className="mx-auto grid max-w-6xl gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <section className="rounded-md border border-line bg-panel">
           <header className="flex items-center justify-between border-b border-line px-3 py-2">
-            <h2 className="text-[13px] font-semibold">Projetos</h2>
+            <h2 className="text-[13px] font-semibold">{t("shell.projects")}</h2>
             <Botao onClick={() => arquivo.current?.click()} data-testid="importar-projeto"
-              title="Restaura um arquivo .gbenger.json como projeto novo.">
-              <Upload size={14} /> Importar
+              title={t("projects.importHint")}>
+              <Upload size={14} /> {t("projects.import")}
             </Botao>
             <input ref={arquivo} type="file" accept=".json,application/json" className="hidden" data-testid="arquivo-de-projeto"
               onChange={(e) => {
@@ -112,17 +114,17 @@ export function CentroDaVisaoGeral() {
             <input
               value={nome}
               onChange={(e) => setNome(e.target.value)}
-              placeholder="Nome do novo projeto"
-              aria-label="Nome do novo projeto"
+              placeholder={t("projects.newName")}
+              aria-label={t("projects.newName")}
               className="h-7 min-w-0 flex-1 rounded border border-line bg-surface px-2 text-[12px] outline-none focus:border-accent"
               data-testid="nome-do-projeto"
             />
             <Botao type="submit" variante="primario" disabled={!nome.trim()} data-testid="criar-projeto">
-              <FolderPlus size={14} /> Criar
+              <FolderPlus size={14} /> {t("projects.create")}
             </Botao>
           </form>
-          {isLoading && <p className="p-3 text-muted">Carregando…</p>}
-          {error && <p className="p-3 text-err">A API não respondeu: {error.message}</p>}
+          {isLoading && <p className="p-3 text-muted">{t("projects.loading")}</p>}
+          {error && <p className="p-3 text-err">{t("projects.apiUnavailable", { erro: mensagemDoErro(error) })}</p>}
           <ul>
             {(projetos ?? []).map((p) => (
               <li key={p.id}>
@@ -136,18 +138,18 @@ export function CentroDaVisaoGeral() {
                 >
                   <span className="truncate text-[12.5px] font-medium">{p.nome}</span>
                   <span className="shrink-0 text-[11px] text-muted">
-                    {p.documentos.length} doc. · {new Date(p.atualizado_em).toLocaleDateString("pt-BR")}
+                    {t("projects.count", { count: p.documentos.length, data: new Date(p.atualizado_em).toLocaleDateString(idiomaAtual()) })}
                   </span>
                 </button>
               </li>
             ))}
           </ul>
-          {projetos?.length === 0 && <p className="p-3 text-[12px] text-muted">Nenhum projeto ainda.</p>}
+          {projetos?.length === 0 && <p className="p-3 text-[12px] text-muted">{t("projects.noProjects")}</p>}
         </section>
         <section className="rounded-md border border-line bg-panel">
           {!projeto ? (
-            <Vazio titulo="Escolha ou crie um projeto">
-              Cada projeto reúne as montagens do Montador de fórmulas e, quando forem migrados, os desenhos e as seções.
+            <Vazio titulo={t("projects.choose")}>
+              {t("projects.description")}
             </Vazio>
           ) : (
             <>
@@ -155,13 +157,13 @@ export function CentroDaVisaoGeral() {
                 <div className="min-w-0">
                   <h2 className="truncate text-[13px] font-semibold">{projeto.nome}</h2>
                   <p className="text-[11px] text-muted">
-                    Revisão {projeto.revisao} · criado em {new Date(projeto.criado_em).toLocaleDateString("pt-BR")}
+                    {t("projects.revision", { revisao: projeto.revisao, data: new Date(projeto.criado_em).toLocaleDateString(idiomaAtual()) })}
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-1.5">
                   <Botao onClick={() => void exportar(projeto.id, projeto.nome)} data-testid="exportar-projeto"
-                    title="Grava o projeto inteiro num arquivo: cópia de segurança ou para abrir noutro computador.">
-                    <Download size={14} /> Exportar
+                    title={t("projects.backupHint")}>
+                    <Download size={14} /> {t("projects.export")}
                   </Botao>
                   <Botao
                     variante="primario"
@@ -170,20 +172,20 @@ export function CentroDaVisaoGeral() {
                     onClick={() => void criarMontagem(estacao, cliente).catch((e: Error) => avisar("erro", e.message))}
                     data-testid="nova-montagem"
                   >
-                    <FilePlus size={14} /> Nova montagem
+                    <FilePlus size={14} /> {t("shell.newAssembly")}
                   </Botao>
                 </div>
               </header>
               {projeto.documentos.length === 0 ? (
-                <p className="p-3 text-[12px] text-muted">O projeto ainda não tem documentos.</p>
+                <p className="p-3 text-[12px] text-muted">{t("projects.noDocuments")}</p>
               ) : (
                 <table className="w-full text-[12px]">
                   <thead>
                     <tr className="text-left text-[11px] text-muted">
-                      <th className="px-3 py-1.5 font-medium">Documento</th>
-                      <th className="px-3 py-1.5 font-medium">Tipo</th>
-                      <th className="px-3 py-1.5 font-medium">Versão</th>
-                      <th className="px-3 py-1.5 font-medium">Atualizado</th>
+                      <th className="px-3 py-1.5 font-medium">{t("projects.document")}</th>
+                      <th className="px-3 py-1.5 font-medium">{t("projects.type")}</th>
+                      <th className="px-3 py-1.5 font-medium">{t("projects.version")}</th>
+                      <th className="px-3 py-1.5 font-medium">{t("projects.updated")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -194,9 +196,9 @@ export function CentroDaVisaoGeral() {
                         onClick={() => estacao.abrirAba({ documentoId: d.id, projetoId: projeto.id, tipo: d.tipo, nome: d.nome })}
                       >
                         <td className="px-3 py-1.5 font-medium">{d.nome}</td>
-                        <td className="px-3 py-1.5 text-muted">{NOME_DO_TIPO[d.tipo]}</td>
+                        <td className="px-3 py-1.5 text-muted">{t(`type.${d.tipo}`)}</td>
                         <td className="px-3 py-1.5 font-mono">{d.versao}</td>
-                        <td className="px-3 py-1.5 text-muted">{new Date(d.atualizado_em).toLocaleString("pt-BR")}</td>
+                        <td className="px-3 py-1.5 text-muted">{new Date(d.atualizado_em).toLocaleString(idiomaAtual())}</td>
                       </tr>
                     ))}
                   </tbody>

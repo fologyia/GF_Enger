@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import * as Menu from "@radix-ui/react-dropdown-menu"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { ChevronDown } from "lucide-react"
@@ -14,13 +15,14 @@ export function RegistrarNoProjeto({ projetoId, documentoId, versao, motivo }: {
   versao: number
   motivo?: string
 }) {
+  const { t } = useTranslation()
   const consultas = useQueryClient()
   const avisar = useMensagens((s) => s.avisar)
   const registrar = useMutation({
     mutationFn: () => registrarDocumento(documentoId, versao),
     onSuccess: (registros) => {
       void consultas.invalidateQueries({ queryKey: ["registros", projetoId] })
-      avisar("ok", registros.length > 1 ? `${registros.length} cálculos registrados no projeto.` : "Cálculo registrado no projeto.")
+      avisar("ok", t("docs.registered", { count: registros.length }))
     },
     onError: (erro) => avisar("erro", erro.message),
   })
@@ -37,12 +39,12 @@ export function RegistrarNoProjeto({ projetoId, documentoId, versao, motivo }: {
   return <>
     <Botao disabled={registrar.isPending || !!motivo || versao < 1} title={motivo}
       data-testid="registrar-no-projeto" onClick={() => registrar.mutate()}>
-      {registrar.isPending ? "Registrando…" : "Registrar no projeto"}
+      {registrar.isPending ? t("docs.registering") : t("docs.register")}
     </Botao>
     {componentes.length > 1 ? (
       <Menu.Root>
         <Menu.Trigger asChild>
-          <Botao disabled={trecho.isPending}>Memorial separado <ChevronDown size={12} /></Botao>
+          <Botao disabled={trecho.isPending}>{t("docs.separate")} <ChevronDown size={12} /></Botao>
         </Menu.Trigger>
         <Menu.Portal>
           <Menu.Content align="end" sideOffset={2}
@@ -56,8 +58,8 @@ export function RegistrarNoProjeto({ projetoId, documentoId, versao, motivo }: {
       </Menu.Root>
     ) : (
       <Botao disabled={trecho.isPending || !primeiro} onClick={primeiro && (() => baixar(primeiro.id))}
-        title={primeiro ? "Word da versão registrada no projeto." : "Registre o cálculo para emitir o memorial separado."}>
-        Memorial separado
+        title={primeiro ? t("docs.separateHint") : t("docs.mustRegister")}>
+        {t("docs.separate")}
       </Botao>
     )}
   </>

@@ -27,6 +27,16 @@
                 }
               }
             }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
           }
         }
       }
@@ -48,6 +58,16 @@
                   "additionalProperties": true,
                   "type": "object",
                   "title": "Response Motor Api V1 System Engine Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -88,12 +108,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -119,6 +139,16 @@
                   },
                   "type": "array",
                   "title": "Response Listar Projetos Api V1 Projects Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -152,12 +182,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -194,12 +224,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -237,12 +267,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -279,12 +309,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -329,12 +359,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -362,12 +392,12 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -414,12 +444,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -456,12 +486,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -506,12 +536,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -557,12 +587,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -590,12 +620,12 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -636,12 +666,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -683,12 +713,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -727,22 +757,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -765,6 +795,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FontesDeSecao"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -801,12 +841,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -843,12 +883,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -889,12 +929,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -935,12 +975,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -977,12 +1017,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -1019,12 +1059,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -1061,12 +1101,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -1103,12 +1143,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -1147,12 +1187,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -1191,12 +1231,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -1233,12 +1273,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -1275,12 +1315,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -1310,12 +1350,12 @@
           "200": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -1345,12 +1385,12 @@
           "200": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -1401,22 +1441,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -1457,12 +1497,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -1504,12 +1544,12 @@
               "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -1566,12 +1606,12 @@
               "application/pdf": {}
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -1598,6 +1638,16 @@
                   },
                   "type": "array",
                   "title": "Response Listar Modulos Api V1 Platform Modules Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -1638,22 +1688,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -1690,22 +1740,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -1742,22 +1792,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -1806,22 +1856,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -1856,22 +1906,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -1930,22 +1980,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -1986,22 +2036,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -2038,22 +2088,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -2090,22 +2140,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -2141,22 +2191,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -2207,22 +2257,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -2259,22 +2309,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -2309,22 +2359,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -2346,6 +2396,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FontesDeAnalise"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -2423,22 +2483,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -2475,22 +2535,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -2526,22 +2586,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -2577,22 +2637,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -2632,22 +2692,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -2683,22 +2743,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -2727,22 +2787,22 @@
           "200": {
             "description": "Successful Response"
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -2779,22 +2839,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -2831,22 +2891,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -2883,22 +2943,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -2935,22 +2995,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -2987,22 +3047,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -3039,22 +3099,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -3091,22 +3151,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -3143,22 +3203,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -3199,22 +3259,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -3247,22 +3307,22 @@
               "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -3300,22 +3360,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -3342,6 +3402,16 @@
                   },
                   "type": "array",
                   "title": "Response Exemplos Api V1 Assemblies Examples Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -3381,6 +3451,16 @@
                   },
                   "type": "object",
                   "title": "Response Unidades Api V1 Assemblies Units Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -3427,22 +3507,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -3479,22 +3559,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -3531,22 +3611,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -3572,6 +3652,16 @@
                   },
                   "type": "array",
                   "title": "Response Exemplos Api V1 Beams Examples Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -3604,6 +3694,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OpcoesDaViga"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -3645,22 +3745,22 @@
               "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -3682,6 +3782,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CenaParaVisualizar"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
                 }
               }
             }
@@ -3727,22 +3837,22 @@
               }
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -3774,22 +3884,22 @@
               "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
             }
           },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Módulo não liberado para esta conta.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -7217,8 +7327,83 @@
         ],
         "title": "EnvoltoriaDaViga"
       },
+      "ErroDaApi": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "mensagem": {
+            "type": "string",
+            "title": "Mensagem"
+          },
+          "parametros": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Parametros"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "mensagem",
+          "parametros",
+          "detail"
+        ],
+        "title": "ErroDaApi"
+      },
       "ErroDeLiberacao": {
         "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "mensagem": {
+            "type": "string",
+            "title": "Mensagem"
+          },
+          "parametros": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Parametros"
+          },
           "detail": {
             "type": "string",
             "title": "Detail"
@@ -7226,6 +7411,9 @@
         },
         "type": "object",
         "required": [
+          "codigo",
+          "mensagem",
+          "parametros",
           "detail"
         ],
         "title": "ErroDeLiberacao"
@@ -8173,19 +8361,6 @@
           "rz"
         ],
         "title": "GrauDeLiberdade"
-      },
-      "HTTPValidationError": {
-        "properties": {
-          "detail": {
-            "items": {
-              "$ref": "#/components/schemas/ValidationError"
-            },
-            "type": "array",
-            "title": "Detail"
-          }
-        },
-        "type": "object",
-        "title": "HTTPValidationError"
       },
       "Instancia": {
         "properties": {
@@ -12600,6 +12775,33 @@
             ],
             "title": "Motivo"
           },
+          "motivo_codigo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "documento_removido",
+                  "versao_atual",
+                  "vinculos_pendentes"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo Codigo"
+          },
+          "versao_atual": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versao Atual"
+          },
           "criado_em": {
             "type": "string",
             "format": "date-time",
@@ -12618,6 +12820,8 @@
           "status",
           "situacao",
           "motivo",
+          "motivo_codigo",
+          "versao_atual",
           "criado_em"
         ],
         "title": "ResumoDeRegistro"
@@ -13599,46 +13803,6 @@
         ],
         "title": "UsoDeVariavel",
         "description": "Um campo de um documento que recebe o valor de variáveis do projeto (\"=F_pino\")."
-      },
-      "ValidationError": {
-        "properties": {
-          "loc": {
-            "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                }
-              ]
-            },
-            "type": "array",
-            "title": "Location"
-          },
-          "msg": {
-            "type": "string",
-            "title": "Message"
-          },
-          "type": {
-            "type": "string",
-            "title": "Error Type"
-          },
-          "input": {
-            "title": "Input"
-          },
-          "ctx": {
-            "type": "object",
-            "title": "Context"
-          }
-        },
-        "type": "object",
-        "required": [
-          "loc",
-          "msg",
-          "type"
-        ],
-        "title": "ValidationError"
       },
       "Varredura": {
         "properties": {

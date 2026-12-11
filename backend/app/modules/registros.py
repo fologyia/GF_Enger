@@ -3,7 +3,7 @@
 from base64 import b64encode
 from collections.abc import Sequence
 from datetime import UTC
-from typing import Any
+from typing import Any, Literal
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -106,19 +106,24 @@ def resumir(registros: Sequence[t.Registro], documentos: Sequence[t.Documento]) 
     for registro in registros:
         fonte = fontes.get(registro.documento_id)
         motivo: str | None
+        codigo: Literal["documento_removido", "versao_atual", "vinculos_pendentes"] | None
         if fonte is None:
             motivo = "O documento de origem foi removido."
+            codigo = "documento_removido"
         elif fonte.versao != registro.versao_documento:
             motivo = f"O documento de origem está na versão {fonte.versao}."
+            codigo = "versao_atual"
         else:
             if fonte.id not in pendencias:
                 pendencias[fonte.id] = " ".join(memorial.pendencias(documentos, documento_id=fonte.id)) or None
             motivo = pendencias[fonte.id]
+            codigo = "vinculos_pendentes" if motivo else None
         saida.append(ResumoDeRegistro(
             id=registro.id, documento_id=registro.documento_id, versao_documento=registro.versao_documento,
             modulo=registro.modulo, capacidade=registro.capacidade, componente=registro.componente,
             titulo=registro.conteudo["titulo"], status=registro.conteudo["status"],
             situacao="superado" if motivo else "atual", motivo=motivo,
+            motivo_codigo=codigo, versao_atual=fonte.versao if fonte else None,
             criado_em=registro.criado_em.replace(tzinfo=UTC) if registro.criado_em.tzinfo is None else registro.criado_em,
         ))
     return saida

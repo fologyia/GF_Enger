@@ -5,6 +5,7 @@
  * Os painéis são redimensionáveis, recolhíveis e lembrados entre sessões (autoSaveId). Cada
  * módulo entrega o conteúdo dos painéis pelo registro de telas.
  */
+import { useTranslation } from "react-i18next"
 import { useQueryClient } from "@tanstack/react-query"
 import {
   FileBox,
@@ -23,6 +24,7 @@ import { NomeEditavel, useMenuDeContexto } from "@/components/MenuDeContexto"
 import { BotaoIcone, cx, TituloDePainel, Vazio } from "@/components/ui"
 import { criarMontagem } from "@/modules/overview/VisaoGeral"
 import { comandosDosModulos, telaDaVista } from "@/modules/registro"
+import { tituloNoIdioma } from "@/idioma"
 import type { ModuloDoCatalogo } from "@/services/api"
 import { useModulos } from "@/services/consultas"
 import { motivoDeBloqueio, motivoDoModulo } from "@/services/liberacao"
@@ -38,10 +40,10 @@ import { Explorador } from "./Explorador"
 import { FerramentasDoModulo, TrilhoDeModulos, vistaDaFerramenta } from "./NavegacaoDeModulos"
 
 const areas = [
-  ["overview", "Projetos", "projetos"],
-  ["engenharia", "Engenharia", null],
-  ["library", "Bibliotecas", "bibliotecas"],
-  ["documentation", "Documentação", "documentacao"],
+  ["overview", "shell.projects", "projetos"],
+  ["engenharia", "shell.engineering", null],
+  ["library", "shell.libraries", "bibliotecas"],
+  ["documentation", "shell.documentation", "documentacao"],
 ] as const
 
 function ModosDoDocumento() {
@@ -69,22 +71,23 @@ const Puxador = ({ vertical = false }: { vertical?: boolean }) => (
 )
 
 function AbasDeDocumentos() {
+  const { t } = useTranslation()
   const { abas, abaAtiva, ativarAba, fecharAba } = useEstacao()
   const { abrir, menu } = useMenuDeContexto()
   const renomear = useRenomearDocumento()
   const [editando, definirEditando] = useState<string | null>(null)
   if (!abas.length) return null
   return (
-    <div className="flex h-8 shrink-0 items-end gap-px overflow-x-auto border-b border-line bg-bg px-1" role="tablist" aria-label="Documentos abertos">
+    <div className="flex h-8 shrink-0 items-end gap-px overflow-x-auto border-b border-line bg-bg px-1" role="tablist" aria-label={t("shell.openTabs")}>
       {menu}
       {abas.map((a) => (
         <div
           key={a.documentoId}
           data-testid={`aba-${a.documentoId}`}
           onContextMenu={(e) => abrir(e, [
-            { rotulo: "Renomear", icone: <Pencil size={13} />, atalho: "F2", aoEscolher: () => definirEditando(a.documentoId) },
-            { rotulo: "Fechar", icone: <X size={13} />, aoEscolher: () => fecharAba(a.documentoId) },
-            { rotulo: "Fechar as outras", desligado: abas.length < 2,
+            { rotulo: t("shell.rename"), icone: <Pencil size={13} />, atalho: "F2", aoEscolher: () => definirEditando(a.documentoId) },
+            { rotulo: t("shell.close"), icone: <X size={13} />, aoEscolher: () => fecharAba(a.documentoId) },
+            { rotulo: t("shell.closeOthers"), desligado: abas.length < 2,
               aoEscolher: () => abas.filter((o) => o.documentoId !== a.documentoId).forEach((o) => fecharAba(o.documentoId)) },
           ])}
           className={cx(
@@ -99,7 +102,7 @@ function AbasDeDocumentos() {
                 aoGravar={(nome) => renomear.mutate({ id: a.documentoId, nome })} />
             </span>
           ) : (
-            <button type="button" role="tab" aria-selected={a.documentoId === abaAtiva} title="Duplo clique ou botão direito para renomear"
+            <button type="button" role="tab" aria-selected={a.documentoId === abaAtiva} title={t("shell.renameTab")}
               className="flex h-full min-w-0 items-center gap-1.5" onClick={() => ativarAba(a.documentoId)}
               onDoubleClick={() => definirEditando(a.documentoId)}
               onKeyDown={(e) => { if (e.key === "F2") { e.preventDefault(); definirEditando(a.documentoId) } }}>
@@ -109,7 +112,7 @@ function AbasDeDocumentos() {
           )}
           <button
             type="button"
-            aria-label={`Fechar ${a.nome}`}
+            aria-label={t("shell.closeTab", { nome: a.nome })}
             className="rounded opacity-60 hover:bg-surface hover:opacity-100"
             onClick={() => fecharAba(a.documentoId)}
           >
@@ -146,6 +149,7 @@ function Avisos() {
 }
 
 export function Estacao() {
+  const { t } = useTranslation()
   const estacao = useEstacao()
   const { tema, modulo, irPara, paineis, alternarPainel, maximizado, alternarMaximizado } = estacao
   const catalogo = useModulos()
@@ -270,20 +274,20 @@ export function Estacao() {
       {comandosDosModulos.map(({ id, modulo: dono, Comandos }) =>
         motivoDoModulo(catalogo.data, dono) === null && <Comandos key={id} />)}
       <BarraDeMenus aoNovaMontagem={novaMontagem} motivoNovaMontagem={motivoNovaMontagem} />
-      <nav aria-label="Navegação global" className="flex h-9 shrink-0 items-center gap-1 border-b border-line bg-panel px-2">
+      <nav aria-label={t("shell.navigation")} className="flex h-9 shrink-0 items-center gap-1 border-b border-line bg-panel px-2">
         {areas.map(([id, titulo, area]) => {
           const ativo = id === "engenharia" ? emEngenharia : id === modulo || ferramentaAtual?.area === area
           return <button key={id} type="button" aria-current={ativo ? "page" : undefined}
             className={cx("rounded px-3 py-1 text-[12px]", ativo ? "bg-accent-soft text-accent" : "text-muted hover:bg-surface")}
             onClick={() => id === "engenharia" ? irParaEngenharia() : irPara(id)}>
-            {titulo}
+            {t(titulo)}
           </button>
         })}
-        <BotaoIcone className="ml-auto" rotulo="Buscar ferramentas" atalho="Ctrl+K"
+        <BotaoIcone className="ml-auto" rotulo={t("shell.find")} atalho="Ctrl+K"
           aria-keyshortcuts="Control+K Meta+K" onClick={abrirBusca}>
           <Search size={16} />
         </BotaoIcone>
-        <BotaoIcone rotulo="Configurações" ativo={modulo === "settings"} onClick={() => irPara("settings")}>
+        <BotaoIcone rotulo={t("shell.settings")} ativo={modulo === "settings"} onClick={() => irPara("settings")}>
           <Settings size={16} />
         </BotaoIcone>
       </nav>
@@ -291,13 +295,13 @@ export function Estacao() {
         <div className="flex w-11 shrink-0 flex-col items-center gap-1 border-r border-line bg-panel py-2">
           {emEngenharia && <TrilhoDeModulos modulos={modulosDeEngenharia} ativo={idDoModulo} selecionar={selecionarModulo} />}
           <div className="mt-auto flex flex-col items-center gap-1">
-            <BotaoIcone rotulo="Explorador" atalho="Ctrl+B" ativo={paineis.explorador} onClick={() => alternarPainel("explorador")}>
+            <BotaoIcone rotulo={t("shell.explorer")} atalho="Ctrl+B" ativo={paineis.explorador} onClick={() => alternarPainel("explorador")}>
               <PanelLeft size={16} />
             </BotaoIcone>
-            <BotaoIcone rotulo="Painel inferior" atalho="Ctrl+J" ativo={paineis.inferior} onClick={() => alternarPainel("inferior")}>
+            <BotaoIcone rotulo={t("shell.lowerPanel")} atalho="Ctrl+J" ativo={paineis.inferior} onClick={() => alternarPainel("inferior")}>
               <PanelBottom size={16} />
             </BotaoIcone>
-            <BotaoIcone rotulo="Inspetor" atalho="Ctrl+Alt+I" ativo={paineis.inspetor} onClick={() => alternarPainel("inspetor")}>
+            <BotaoIcone rotulo={t("shell.inspector")} atalho="Ctrl+Alt+I" ativo={paineis.inspetor} onClick={() => alternarPainel("inspetor")}>
               <PanelRight size={16} />
             </BotaoIcone>
           </div>
@@ -326,19 +330,19 @@ export function Estacao() {
             {podeAbrir && <ModosDoDocumento />}
             <PanelGroup direction="vertical" autoSaveId="gbenger-studio:paineis-v" className="min-h-0 flex-1">
               <Panel id="trabalho" order={1} minSize={25} className="min-h-0">
-                <main className="h-full min-h-0 bg-bg" aria-label={ferramentaAtual?.titulo.pt_br ?? moduloAtual?.titulo.pt_br}>
+                <main className="h-full min-h-0 bg-bg" aria-label={tituloNoIdioma(ferramentaAtual?.titulo ?? moduloAtual?.titulo)}>
                   {motivoAtual ? (
-                    <Vazio titulo={documentoAtivo ? "Documento não liberado" : "Módulo não liberado"}>
+                    <Vazio titulo={documentoAtivo ? t("shell.docDenied") : t("shell.moduleDenied")}>
                       {documentoAtivo && <p className="font-medium">{documentoAtivo.nome}</p>}
                       <p>{motivoAtual}</p>
                     </Vazio>
                   ) : Centro ? <Centro /> : moduloAtual ? (
                     <div className="h-full overflow-y-auto p-5">
-                      <h1 className="text-base font-semibold">{moduloAtual.titulo.pt_br}</h1>
-                      {paineis.explorador && !maximizado ? <p className="mt-2 text-[12px] text-muted">Ferramentas planejadas</p> :
+                      <h1 className="text-base font-semibold">{tituloNoIdioma(moduloAtual.titulo)}</h1>
+                      {paineis.explorador && !maximizado ? <p className="mt-2 text-[12px] text-muted">{t("shell.plannedTools")}</p> :
                         <FerramentasDoModulo modulo={moduloAtual} ferramentas={ferramentas} vista={modulo} abrir={irPara} noCentro />}
                     </div>
-                  ) : <Vazio titulo={catalogo.isPending ? "Carregando módulos…" : "Módulo indisponível"} />}
+                  ) : <Vazio titulo={catalogo.isPending ? t("shell.loadingModules") : t("shell.moduleUnavailable")} />}
                 </main>
               </Panel>
               {PainelInferior && (
@@ -376,7 +380,7 @@ export function Estacao() {
                 onExpand={() => !paineis.inspetor && alternarPainel("inspetor", true)}
                 className="flex flex-col bg-panel"
               >
-                <TituloDePainel titulo="Inspetor" />
+                <TituloDePainel titulo={t("shell.inspector")} />
                 <Inspetor />
               </Panel>
             </>

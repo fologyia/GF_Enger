@@ -21,6 +21,8 @@ class ResumoDeRegistro(BaseModel):
     status: str
     situacao: Literal["atual", "superado"]
     motivo: str | None
+    motivo_codigo: Literal["documento_removido", "versao_atual", "vinculos_pendentes"] | None
+    versao_atual: int | None
     criado_em: datetime
 
 
