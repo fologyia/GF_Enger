@@ -7,7 +7,8 @@ import { Copy, Crosshair } from "lucide-react"
 
 import { Tex, TextoMarcado } from "@/components/Tex"
 import { Botao, BotaoIcone, cx, Vazio } from "@/components/ui"
-import { useFormulas } from "@/stores/formulas"
+import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
+import { precisaGravar, useFormulas } from "@/stores/formulas"
 import { useMensagens } from "@/stores/mensagens"
 import { useComandos } from "@/stores/comandos"
 import { useEstacao, type ModoDaFormula } from "@/stores/workspace"
@@ -61,6 +62,11 @@ export function PainelInferiorDoMontador() {
 
   if (modo === "Memorial") return <section className="h-full overflow-y-auto bg-panel p-3" aria-label="Memorial da montagem">
     <div className="mb-2 flex gap-2">
+      {documento && doc && <RegistrarNoProjeto projetoId={documento.projetoId} documentoId={documento.documentoId}
+        versao={doc.versao} motivo={doc.calculando || doc.gravando || precisaGravar(doc)
+          ? "Aguarde o cálculo e salve a montagem antes de registrar."
+          : resultado?.resposta?.valor == null || resultado.resposta.faltam.length
+            ? "Complete a conta da montagem para registrar." : undefined} />}
       <Botao disabled={!baixarWord || doc?.calculando} onClick={baixarWord}>Baixar em Word</Botao>
       <Botao disabled={!baixarExcel || doc?.calculando} onClick={baixarExcel}>Baixar em Excel</Botao>
     </div>

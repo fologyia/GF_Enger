@@ -1,0 +1,147 @@
+"""Ciclo dos registros de documentos e composição do projeto."""
+
+from base64 import b64encode
+from collections.abc import Sequence
+from datetime import UTC
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.calculo import memoriais, nucleo, registros_estruturais, secoes
+from app.calculo.formulas import montador
+from app.models import tabelas as t
+from app.modules import memorial, vigas
+from app.modules.conjuntos import memorial as conjuntos
+from app.schemas.registros import ResumoDeRegistro
+
+
+class RegistroInaplicavel(ValueError):
+    """A versão pedida não pode ser registrada ou emitida como atual."""
+
+
+def _avaliar(doc: t.Documento) -> list[tuple[str, dict[str, Any]]]:
+    conteudo = doc.conteudo or {}
+    if doc.tipo == "formula" and (estado := conteudo.get("estado")):
+        return [("montagem", montador.registrar(conteudo.get("parte") or "solidos", estado, doc.nome))]
+    if doc.tipo == "section" and (esboco := conteudo.get("esboco")):
+        return [("secao", secoes.registrar(esboco, doc.nome))]
+    if doc.tipo in {"assembly", "beam"}:
+        portico, conjunto = conjuntos.de_conteudo(conteudo)
+        registros = []
+        if portico and portico.pecas:
+            registros = registros_estruturais.registrar_portico(portico, doc.nome)
+            if registros:
+                registros[0][1]["figura_studio"] = b64encode(conjuntos.figura_do_portico(portico)).decode("ascii")
+        elif doc.tipo == "beam" and (modelo := vigas.de_conteudo(conteudo)):
+            registros.append(("viga", registros_estruturais.registrar_viga(modelo, doc.nome)))
+        if conjunto and conjunto.instancias:
+            registros.extend(registros_estruturais.registrar_conjunto(conjunto, doc.nome))
+        return registros
+    return []
+
+
+def _da_versao(banco: Session, documento_id: str, versao: int) -> list[t.Registro]:
+    return list(banco.scalars(
+        select(t.Registro).where(t.Registro.documento_id == documento_id, t.Registro.versao_documento == versao)
+        .order_by(t.Registro.criado_em, t.Registro.id)
+    ))
+
+
+def salvar(banco: Session, doc: t.Documento, versao: int, modulo: str) -> list[t.Registro]:
+    if doc.versao != versao:
+        raise RegistroInaplicavel("A versão do documento mudou. Reabra ou salve a versão atual para registrar.")
+    if problemas := memorial.pendencias(doc.projeto.documentos, documento_id=doc.id):
+        raise RegistroInaplicavel(" ".join(problemas))
+    if existentes := _da_versao(banco, doc.id, versao):
+        return existentes
+    avaliados = nucleo.executar(_avaliar, doc)
+    if not avaliados:
+        raise RegistroInaplicavel("O documento ainda não tem um cálculo gravado para registrar.")
+    banco.refresh(doc)
+    if doc.versao != versao:
+        raise RegistroInaplicavel("O documento mudou durante a conta. Confira a versão atual antes de registrar.")
+    novos = []
+    for chave, avaliado in avaliados:
+        conteudo = memoriais.fechar_registro(avaliado, versao, doc.nome, f"{doc.id}/{chave}")
+        novos.append(t.Registro(
+            id=conteudo["id"], projeto_id=doc.projeto_id, documento_id=doc.id, versao_documento=versao,
+            modulo=modulo, capacidade=conteudo["capacidade_id"], componente=chave, conteudo=conteudo,
+        ))
+    # Uma cópia por versão do documento, compartilhada pelas peças da mesma estrutura.
+    novos[0].conteudo["documento_registrado"] = doc.conteudo
+    banco.add_all(novos)
+    try:
+        banco.commit()
+    except IntegrityError:
+        banco.rollback()
+        if existentes := _da_versao(banco, doc.id, versao):
+            return existentes
+        raise
+    return novos
+
+
+def listar(banco: Session, projeto_id: str) -> list[t.Registro]:
+    return list(banco.scalars(
+        select(t.Registro).where(t.Registro.projeto_id == projeto_id)
+        .order_by(t.Registro.criado_em, t.Registro.id)
+    ))
+
+
+def conteudo_do_trecho(banco: Session, registro: t.Registro) -> dict[str, Any]:
+    conteudo = registro.conteudo
+    if registro.capacidade != "estruturas.portico" or conteudo.get("figura_studio"):
+        return conteudo
+    for outro in _da_versao(banco, registro.documento_id, registro.versao_documento):
+        if outro.projeto_id == registro.projeto_id and (figura := outro.conteudo.get("figura_studio")):
+            return {**conteudo, "figura_studio": figura}
+    return conteudo
+
+
+def resumir(registros: Sequence[t.Registro], documentos: Sequence[t.Documento]) -> list[ResumoDeRegistro]:
+    fontes = {doc.id: doc for doc in documentos}
+    pendencias: dict[str, str | None] = {}
+    saida = []
+    for registro in registros:
+        fonte = fontes.get(registro.documento_id)
+        motivo: str | None
+        if fonte is None:
+            motivo = "O documento de origem foi removido."
+        elif fonte.versao != registro.versao_documento:
+            motivo = f"O documento de origem está na versão {fonte.versao}."
+        else:
+            if fonte.id not in pendencias:
+                pendencias[fonte.id] = " ".join(memorial.pendencias(documentos, documento_id=fonte.id)) or None
+            motivo = pendencias[fonte.id]
+        saida.append(ResumoDeRegistro(
+            id=registro.id, documento_id=registro.documento_id, versao_documento=registro.versao_documento,
+            modulo=registro.modulo, capacidade=registro.capacidade, componente=registro.componente,
+            titulo=registro.conteudo["titulo"], status=registro.conteudo["status"],
+            situacao="superado" if motivo else "atual", motivo=motivo,
+            criado_em=registro.criado_em.replace(tzinfo=UTC) if registro.criado_em.tzinfo is None else registro.criado_em,
+        ))
+    return saida
+
+
+def compor(projeto: t.Projeto, registros: Sequence[t.Registro]) -> dict[str, Any]:
+    vigentes = []
+    ultimos: dict[tuple[str, str, str], ResumoDeRegistro] = {}
+    for item, resumo in zip(registros, resumir(registros, projeto.documentos), strict=True):
+        ultimos[item.documento_id, item.capacidade, item.componente] = resumo
+        if resumo.situacao == "atual":
+            vigentes.append(item.conteudo)
+    if not vigentes:
+        raise RegistroInaplicavel("Registre ao menos um cálculo atual para emitir o memorial geral.")
+    return {
+        "nome": projeto.nome, "descricao": projeto.descricao,
+        "responsavel": projeto.responsavel, "revisao": projeto.revisao,
+        "componentes": [
+            {"id": item["componentes_ids"][0], "descricao": item["titulo"]} for item in vigentes
+        ],
+        "registros_tecnicos": vigentes,
+        "avisos_de_registros": [
+            f"{r.titulo} (versão {r.versao_documento}). Registro e figuras omitidos. {r.motivo}"
+            for r in ultimos.values() if r.motivo
+        ],
+    }

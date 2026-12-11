@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Response
 
-from app.api.v1 import projetos, secoes, sistema
+from app.api.v1 import projetos, registros, secoes, sistema
 from app.modules.liberacao import Acesso
 from app.schemas.modulos import ModuloDoCatalogo
 
@@ -8,6 +8,7 @@ router = APIRouter()
 router.include_router(sistema.router)
 router.include_router(projetos.router)
 router.include_router(secoes.router)
+router.include_router(registros.router)
 
 
 @router.get("/platform/modules", tags=["plataforma"], response_model=list[ModuloDoCatalogo])

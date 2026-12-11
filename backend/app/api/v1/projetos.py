@@ -50,7 +50,10 @@ def importar_projeto(pacote: s.PacoteDeProjeto, banco: Banco) -> dict[str, objec
     """Restaura um projeto exportado como projeto novo (ids novos, vínculos refeitos)."""
     from app.modules import pacote as modulo
 
-    projeto, avisos = modulo.importar(banco, pacote)
+    try:
+        projeto, avisos = modulo.importar(banco, pacote)
+    except ValueError as erro:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(erro)) from erro
     return {"projeto": projeto, "avisos": avisos}
 
 
@@ -58,8 +61,9 @@ def importar_projeto(pacote: s.PacoteDeProjeto, banco: Banco) -> dict[str, objec
 def exportar_projeto(projeto_id: str, banco: Banco) -> s.PacoteDeProjeto:
     """O projeto inteiro num arquivo: documentos com versão e revisões e as seções salvas que eles usam."""
     from app.modules import pacote as modulo
+    from app.modules.registros import listar as listar_registros
 
-    return modulo.exportar(_projeto(banco, projeto_id))
+    return modulo.exportar(_projeto(banco, projeto_id), listar_registros(banco, projeto_id))
 
 
 @router.get("/projects/{projeto_id}", response_model=s.Projeto)

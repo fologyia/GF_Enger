@@ -12,6 +12,7 @@ from collections.abc import Callable, Mapping, Sequence
 from typing import Any, Literal, cast
 
 from app.calculo import nucleo
+from app.calculo.capacidades import REGISTRO
 from app.calculo.formulas import buscar, comparar, conjuntos, editor, eixo, explorar, sessao
 from app.schemas import buscas as b
 from app.schemas.montador import Comparacao, Exploracao, PedidoDeComparacao, RestauracaoDoHistorico
@@ -24,6 +25,7 @@ from core import montador_planilha as mp
 from core import montador_registro as rg
 from core import montador_word as mw
 from core.montador_modelos import PARTE_SOLIDOS, Parte
+from core.technical_records import normalizar_registro_tecnico
 
 #: As partes do Montador servidas pelo Studio. Fluidos, térmico e processos usam o mesmo motor e
 #: entram aqui quando forem migradas.
@@ -292,6 +294,32 @@ def exportar_relatorio(
             titulo, atual["grafo"], resposta, u, valores, origens, faces,
             rg.texto_da_resposta(resposta, u), sessao.hipoteses(p, base),
         ))
+
+
+def registrar(nome_da_parte: str, estado: Mapping[str, Any], titulo: str) -> dict[str, Any]:
+    """Refaz a conta da versão gravada e usa o mesmo registro do Montador original."""
+    with nucleo.TRAVA:
+        nucleo.preparar()
+        p = parte(nome_da_parte)
+        atual = _estado_limpo(estado)
+        _grafo, base, conta, alvo, _avisos = sessao.preparar_conta(p, atual)
+        resposta, falha = sessao.resolver(p, atual, base, conta, alvo)
+        if falha:
+            raise ErroDoMontador(falha)
+        if resposta is None or resposta.valor is None or resposta.faltam:
+            raise ErroDoMontador("Preencha todos os valores da montagem para registrar.")
+        u = sessao.unidades_do_estado(p, atual)
+        doc = rg.documento(
+            p.dominio, atual["grafo"], atual["valores"], atual["origens"],
+            alvo, atual.get("adotado"), atual["unidades"], atual.get("casos"),
+        )
+        registro = rg.registro_tecnico(
+            modulo=p.titulo, modulo_id=p.modulo_id, dominio=p.dominio, titulo=titulo,
+            resposta=resposta, montagem=resposta.montagem or base, doc=doc, u=u,
+        )
+        capacidade = REGISTRO["montador.avaliar"]
+        registro.update(capacidade_id=capacidade.id, metodo_versao=capacidade.versao)
+        return cast(dict[str, Any], normalizar_registro_tecnico(registro))
 
 
 def ler_arquivo(nome_da_parte: str, conteudo: bytes) -> dict[str, Any]:

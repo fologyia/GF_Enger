@@ -499,6 +499,7 @@ test("desenha uma seção nova pelo bloco e ela volta escolhida no bloco", async
 test("vínculo com a seção: avisa quando a seção muda e atualiza a conta", async ({ page }) => {
   await abrirMontagem(page)
   await page.getByRole("button", { name: "Limpar a prancheta" }).click()
+  await expect(page.getByTestId("situacao")).toContainText("Prancheta vazia")
   await page.getByRole("textbox", { name: "Buscar na biblioteca" }).fill("desenhada")
   await page.getByTestId("biblioteca-desenhada").click()
   const titulo = page.getByTestId("bloco-n1").locator("div.truncate").first()
@@ -555,17 +556,37 @@ test("cota com nome da seção vira variável no Montador, vinculada ao document
   await page.getByTestId("abrir-salva").selectOption(nome)
   await expect(page.getByTestId("cartoes-da-secao")).toContainText("Área")
   await page.getByTestId("nome-no-catalogo").fill(nome)
+  const secaoGravada = page.waitForResponse((r) =>
+    r.url().includes("/api/v1/documents/") && r.request().method() === "PUT" &&
+    r.request().postDataJSON().conteudo.catalogo === nome,
+  )
   await page.getByTestId("salvar-no-catalogo").click()
+  const urlDaSecao = (await secaoGravada).url()
   await expect(page.getByText("Seção salva no projeto.").first()).toBeVisible()
+
+  // A seção já existe no catálogo, mas o Montador ainda precisa buscar o documento do vínculo.
+  let liberarSecao!: () => void
+  const consultaPendente = new Promise<void>((resolver) => { liberarSecao = resolver })
+  await page.route(urlDaSecao, async (route) => {
+    await consultaPendente
+    await route.continue()
+  }, { times: 1 })
 
   await page.getByRole("tab", { name: /^Montagem/ }).click()
   await page.getByRole("button", { name: "Limpar a prancheta" }).click()
+  await expect(page.getByTestId("situacao")).toContainText("Prancheta vazia")
   // Como no original: a seção desenhada primeiro (o bloco Medida sozinho cai no defeito 9).
   const busca = page.getByRole("textbox", { name: "Buscar na biblioteca" })
   await busca.fill("desenhada")
   await page.getByTestId("biblioteca-desenhada").click()
   await page.getByTestId("bloco-n1").locator("div.truncate").first().click()
-  await page.getByTestId("opcao-n1-desenho").selectOption(nome)
+  const secaoDoBloco = page.getByTestId("opcao-n1-desenho")
+  try {
+    await expect(secaoDoBloco).toBeDisabled({ timeout: 5_000 })
+  } finally {
+    liberarSecao()
+  }
+  await secaoDoBloco.selectOption(nome)
   await expect(page.getByTestId("vinculo-n1")).toContainText("Vinculada ao documento de seção")
   await busca.fill("medida do desenho")
   await page.getByTestId("biblioteca-medida_do_desenho").click()

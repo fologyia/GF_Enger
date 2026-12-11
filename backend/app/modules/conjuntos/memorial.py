@@ -123,7 +123,7 @@ def _secao_portico(doc: Documento, p: pt.Portico, limitacoes: list[str]) -> None
         doc.add_paragraph(texto, style="List Bullet")
 
     doc.add_heading("Esquema", 2)
-    imagem = _figura_do_portico(p)
+    imagem = figura_do_portico(p)
     doc.add_picture(BytesIO(imagem), width=Cm(15.5))
 
     nos = {n.id: n for n in p.nos}
@@ -236,7 +236,7 @@ def _carga(k: pt.Carga) -> tuple[str, str]:
     return onde, f"M = {_knm(k.mz)} kN·m (anti-horário +)"
 
 
-def _figura_do_portico(p: pt.Portico, largura: int = 1400, altura: int = 700) -> bytes:
+def figura_do_portico(p: pt.Portico, largura: int = 1400, altura: int = 700) -> bytes:
     """Peças, nós, apoios e cargas, em escala, num PNG."""
     xs = [n.x for n in p.nos] or [0.0]
     ys = [n.y for n in p.nos] or [0.0]

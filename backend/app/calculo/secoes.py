@@ -25,6 +25,7 @@ from core import esboco as eb
 from core import esboco_regioes as er
 from core import secao_desenhada as sd
 from core import secao_relatorio as sr
+from core.elementos_base import Resultado, dados_do_registro
 from core.esboco_dxf import ErroDeDxf as ErroDeDxf
 from core.secao_desenhada import ErroDeSecao as ErroDeSecao
 from core.section_catalog import ErroDeCatalogo as ErroDeCatalogo
@@ -851,10 +852,7 @@ def configuracoes_da_secao(modelo: Any, linhas: Sequence[Mapping[str, Any]]) -> 
 DENSIDADE_DO_MEMORIAL = 7850.0
 
 
-def memorial(esboco: Mapping[str, Any]) -> tuple[bytes, bytes]:
-    """``_registro`` (linha 791): o Word e o PNG do desenho, como os botões de download da tela."""
-    from core.elementos_word import gerar_word_do_caso
-
+def _dados_do_memorial(esboco: Mapping[str, Any]) -> tuple[dict[str, Any], Resultado]:
     partes = derivar_partes(esboco)[0]
     if not partes:
         raise sd.ErroDeSecao("Feche um contorno no esboço para gerar o memorial.")
@@ -862,5 +860,28 @@ def memorial(esboco: Mapping[str, Any]) -> tuple[bytes, bytes]:
     linhas = tuple(sr.linha_da_parte(p) for p in partes)
     valores: dict[str, Any] = {"partes": linhas, "densidade_kg_m3": DENSIDADE_DO_MEMORIAL}
     resultado = sr.resultado_da_secao(analise, DENSIDADE_DO_MEMORIAL)
+    return valores, resultado
+
+
+def registrar(esboco: Mapping[str, Any], titulo: str) -> dict[str, Any]:
+    """As propriedades e a figura do mesmo caso usado pelo memorial da seção."""
+    from app.calculo.registros import criar_registro_tecnico
+
+    valores, resultado = _dados_do_memorial(esboco)
+    dados = dados_do_registro(sr.CASO, valores, resultado, modulo="Desenhar seção", modulo_id="desenhar_secao")
+    dados.pop("titulo")
+    dados.pop("modulo")
+    dados.pop("modulo_id")
+    return criar_registro_tecnico(
+        "secao.propriedades", modulo="plataforma", id_tecnico="desenhar_secao",
+        titulo_do_modulo="Desenhar seção", titulo=titulo, **dados,
+    )
+
+
+def memorial(esboco: Mapping[str, Any]) -> tuple[bytes, bytes]:
+    """``_registro`` (linha 791): o Word e o PNG do desenho, como os botões de download da tela."""
+    from core.elementos_word import gerar_word_do_caso
+
+    valores, resultado = _dados_do_memorial(esboco)
     word = gerar_word_do_caso(sr.CASO, valores, resultado, projeto=None)
     return word, resultado.figuras[0].png

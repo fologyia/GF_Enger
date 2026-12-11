@@ -1078,3 +1078,45 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
 - Verificações finais: Ruff e mypy, 6.269 testes Python aprovados e 4 pulados, typecheck,
   247 unitários e 44 E2E no frontend com quatro workers, matriz válida e manifesto do núcleo
   conferido. O OpenAPI manteve os 67 caminhos e documentou o 403 em 41 operações.
+
+### 11.4. Frente M — Registros e memoriais
+
+- A tabela `registros` guarda snapshots técnicos v2 por projeto, documento, versão, capacidade
+  e componente. Usa a criação de tabelas da versão de desenvolvimento. O botão **Registrar no
+  projeto** avalia a versão salva. Um novo pedido para a mesma versão devolve os registros já
+  gravados. Montador, Desenhar seção e Estruturas têm o comando.
+- O Montador e a Seção usam os dados de registro do original. Estruturas guarda os esforços por
+  peça no pórtico ou as reações por componente no modelo de tabelas, além do resultado global
+  desse modelo. A viga antiga também pode registrar. As entradas, resultados, método, versão do
+  documento, procedência do motor e `hash_calculo` acompanham o registro.
+- A situação `atual` ou `superado` é derivada da versão, da existência do documento e dos vínculos
+  com seção e variáveis. O memorial geral usa os registros atuais e traz o motivo da omissão
+  dos cálculos e figuras que precisam ser atualizados. O Word separado pode ser emitido para
+  o histórico, com o motivo e sem a figura do registro superado.
+- Montador, Estruturas e Desenhar seção emitem o memorial separado em Word a partir da versão
+  registrada. Estruturas permite escolher a peça quando há mais de um componente. Documentação
+  reúne esses mesmos trechos e o memorial geral em Word e PDF, em pt-BR, incluindo o perfil para
+  incorporar em outro documento. As rotas usam `memorial_trecho`, `memorial_do_projeto.juntar` e
+  os geradores de `project_report`, com provedores de esquemas de Estruturas e avisos em
+  `report_plugins`. O esquema usa o modelo do pórtico da versão registrada. As prévias de
+  memorial das ferramentas e o ZIP legado continuam disponíveis.
+- A seleção de seção e de cota no Montador agora aguarda os documentos de origem. Com a consulta
+  atrasada, o catálogo oferecia a opção antes da revisão do documento e a escolha perdia o vínculo.
+  O E2E segura a consulta para cobrir a corrida e aguarda o resultado de limpar a prancheta antes
+  de inserir o bloco.
+- O pacote `projeto/v1` leva os registros. Ao restaurar, os ids de documentos e registros são
+  atualizados e o hash v2 é atualizado para os novos vínculos. Pacotes anteriores podem ser abertos.
+- `memorial_do_projeto.py` e `project_records.py` foram acrescentados literalmente do commit
+  `7d2e5b2` pelo copiador com `--somente-novos`. Essa opção conserva os arquivos que já estavam
+  no manifesto, incluindo os que têm correção autorizada.
+- **PL-005 migrado.** Os testes cobrem o registro nas três ferramentas, o histórico e a emissão.
+  **PJ-007 parcial.** O memorial geral já usa a composição do original. As demais fontes de
+  dados do projeto e os outros módulos entram nas suas frentes.
+- A rodada inicial de E2E na árvore isolada reaproveitava o `node_modules` por junção.
+  O Vite bloqueou as fontes do KaTeX fora da árvore e uma página recarregou durante um
+  teste. A instalação local eliminou os bloqueios de fontes. A origem exata da recarga
+  ainda não foi confirmada. A rodada com cache frio e as suítes com dependências locais
+  concluíram o cenário das três ferramentas.
+- Verificações finais passaram em Ruff, mypy, typecheck, matriz e manifesto, com 6.271 testes
+  Python aprovados e 4 pulados, 247 unitários de frontend e 45 E2E com quatro workers.
+  OpenAPI e tipos foram regerados com quatro rotas novas e uma adição ao pacote de projeto.

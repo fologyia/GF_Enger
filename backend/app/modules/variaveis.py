@@ -82,10 +82,12 @@ def usos(documentos: Sequence[t.Documento]) -> list[dict[str, Any]]:
     return saida
 
 
-def pendencias(documentos: Sequence[t.Documento]) -> list[str]:
+def pendencias(documentos: Sequence[t.Documento], *, documento_id: str | None = None) -> list[str]:
     """Campos com variável desatualizada ou quebrada: o memorial não sai como atual assim."""
     saida = []
     for uso in usos(documentos):
+        if documento_id is not None and uso["documento"] != documento_id:
+            continue
         if uso["situacao"] == "desatualizado":
             saida.append(
                 f"{uso['nome_do_documento']}: {uso['rotulo']} (={uso['expressao']}) usa variável que mudou. Atualize."

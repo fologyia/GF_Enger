@@ -10,6 +10,7 @@ export const telas = {
   inicio: { vista: "overview", centro: CentroDaVisaoGeral },
   biblioteca_de_blocos: { vista: "library", centro: CentroDaBiblioteca },
   documentacao: { vista: "documentation", centro: DocumentacaoDoProjeto },
+  central_relatorios: { centro: DocumentacaoDoProjeto },
   configuracoes: { vista: "settings", centro: CentroDeConfiguracoes },
   desenhar_secao: { vista: "section", centro: CentroDaSecao },
   variaveis: { vista: "variables", centro: CentroDasVariaveis },

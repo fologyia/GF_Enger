@@ -537,6 +537,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/documents/{documento_id}/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registrar */
+        post: operations["registrar_api_v1_documents__documento_id__records_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar */
+        get: operations["listar_api_v1_projects__projeto_id__records_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/records/{registro_id}/report/docx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Memorial Separado */
+        get: operations["memorial_separado_api_v1_projects__projeto_id__records__registro_id__report_docx_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/report/{formato}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Memorial Geral */
+        get: operations["memorial_geral_api_v1_projects__projeto_id__report__formato__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/modules": {
         parameters: {
             query?: never;
@@ -3144,6 +3212,11 @@ export interface components {
              * @default []
              */
             secoes: components["schemas"]["SecaoNoPacote"][];
+            /**
+             * Registros
+             * @default []
+             */
+            registros: components["schemas"]["RegistroNoPacote"][];
         };
         /**
          * Parametro
@@ -3465,6 +3538,11 @@ export interface components {
             esboco?: {
                 [key: string]: unknown;
             } | null;
+        };
+        /** PedidoDeRegistro */
+        PedidoDeRegistro: {
+            /** Versao Documento */
+            versao_documento: number;
         };
         /** PedidoDeRegras */
         PedidoDeRegras: {
@@ -4038,6 +4116,30 @@ export interface components {
              */
             origem: string;
         };
+        /** RegistroNoPacote */
+        RegistroNoPacote: {
+            /** Id */
+            id: string;
+            /** Documento Id */
+            documento_id: string;
+            /** Versao Documento */
+            versao_documento: number;
+            /** Modulo */
+            modulo: string;
+            /** Capacidade */
+            capacidade: string;
+            /** Componente */
+            componente: string;
+            /** Conteudo */
+            conteudo: {
+                [key: string]: unknown;
+            };
+            /**
+             * Criado Em
+             * Format: date-time
+             */
+            criado_em: string;
+        };
         /**
          * Resistencia
          * @description O que o apoio ou a ligação aguenta ("resiste a"): força resultante e momento. Vazio = não confere.
@@ -4386,6 +4488,37 @@ export interface components {
              * Format: date-time
              */
             atualizado_em: string;
+        };
+        /** ResumoDeRegistro */
+        ResumoDeRegistro: {
+            /** Id */
+            id: string;
+            /** Documento Id */
+            documento_id: string;
+            /** Versao Documento */
+            versao_documento: number;
+            /** Modulo */
+            modulo: string;
+            /** Capacidade */
+            capacidade: string;
+            /** Componente */
+            componente: string;
+            /** Titulo */
+            titulo: string;
+            /** Status */
+            status: string;
+            /**
+             * Situacao
+             * @enum {string}
+             */
+            situacao: "atual" | "superado";
+            /** Motivo */
+            motivo: string | null;
+            /**
+             * Criado Em
+             * Format: date-time
+             */
+            criado_em: string;
         };
         /** Revisao */
         Revisao: {
@@ -5922,6 +6055,148 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    registrar_api_v1_documents__documento_id__records_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documento_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeRegistro"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumoDeRegistro"][];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_api_v1_projects__projeto_id__records_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumoDeRegistro"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    memorial_separado_api_v1_projects__projeto_id__records__registro_id__report_docx_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                registro_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    memorial_geral_api_v1_projects__projeto_id__report__formato__get: {
+        parameters: {
+            query?: {
+                somente_capitulos?: boolean;
+            };
+            header?: never;
+            path: {
+                projeto_id: string;
+                formato: "docx" | "pdf";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
+                    "application/pdf": unknown;
+                };
             };
             /** @description Validation Error */
             422: {

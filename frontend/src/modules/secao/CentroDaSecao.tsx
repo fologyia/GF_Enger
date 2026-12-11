@@ -76,7 +76,7 @@ export function CentroDaSecao() {
       </Vazio>
     )
   }
-  return <DocumentoDeSecao key={aba.documentoId} documento={aba.documentoId} />
+  return <DocumentoDeSecao key={aba.documentoId} documento={aba.documentoId} projetoId={aba.projetoId} />
 }
 
 function Selo({ motor }: { motor: string }) {
@@ -93,7 +93,7 @@ function Selo({ motor }: { motor: string }) {
   )
 }
 
-function DocumentoDeSecao({ documento }: { documento: string }) {
+function DocumentoDeSecao({ documento, projetoId }: { documento: string; projetoId: string }) {
   const consultas = useQueryClient()
   const avisar = useMensagens((s) => s.avisar)
   const chave = useMemo(() => ["rascunho-da-secao", documento], [documento])
@@ -263,9 +263,9 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
         depois && { ...depois, versao: gravado.versao, alterado: depois.esboco !== atual.esboco },
       )
     },
-    onSuccess: () => {
+    onSuccess: async () => {
+      await consultas.invalidateQueries({ queryKey: ["projeto", projetoId] })
       avisar("ok", "Seção salva no projeto.")
-      void consultas.invalidateQueries({ queryKey: ["projeto"] })
     },
     onError: (erro) => avisar("erro", erro.message),
   })
@@ -476,7 +476,8 @@ function DocumentoDeSecao({ documento }: { documento: string }) {
       ) : modo === "Análise" ? (
         <AnaliseDaSecao esboco={resultado?.quadro ? esboco : null} />
       ) : (
-        <MemorialDaSecao esboco={resultado?.quadro ? esboco : null} />
+        <MemorialDaSecao esboco={resultado?.quadro ? esboco : null} projetoId={projetoId}
+          documentoId={documento} versao={rascunho.data.versao} alterado={rascunho.data.alterado} />
       )}
     </div>
   )

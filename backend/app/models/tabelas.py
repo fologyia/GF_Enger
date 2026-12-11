@@ -11,7 +11,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -82,6 +82,24 @@ class RevisaoDeDocumento(Base):
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_agora)
 
     documento: Mapped[Documento] = relationship(back_populates="revisoes")
+
+
+class Registro(Base):
+    """Snapshot técnico imutável de uma capacidade e componente numa versão gravada."""
+
+    __tablename__ = "registros"
+    __table_args__ = (UniqueConstraint("documento_id", "versao_documento", "capacidade", "componente"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    projeto_id: Mapped[str] = mapped_column(ForeignKey("projetos.id", ondelete="CASCADE"), index=True)
+    # O identificador fica no histórico mesmo se o documento for removido.
+    documento_id: Mapped[str] = mapped_column(String(32))
+    versao_documento: Mapped[int] = mapped_column(Integer)
+    modulo: Mapped[str] = mapped_column(String(60))
+    capacidade: Mapped[str] = mapped_column(String(100))
+    componente: Mapped[str] = mapped_column(String(200), default="")
+    conteudo: Mapped[dict[str, Any]] = mapped_column(JSON)
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_agora)
 
 
 class ConjuntoDaBiblioteca(Base):

@@ -1358,6 +1358,227 @@
         }
       }
     },
+    "/api/v1/documents/{documento_id}/records": {
+      "post": {
+        "tags": [
+          "registros técnicos"
+        ],
+        "summary": "Registrar",
+        "operationId": "registrar_api_v1_documents__documento_id__records_post",
+        "parameters": [
+          {
+            "name": "documento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Documento Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeRegistro"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ResumoDeRegistro"
+                  },
+                  "title": "Response Registrar Api V1 Documents  Documento Id  Records Post"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/records": {
+      "get": {
+        "tags": [
+          "registros técnicos"
+        ],
+        "summary": "Listar",
+        "operationId": "listar_api_v1_projects__projeto_id__records_get",
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ResumoDeRegistro"
+                  },
+                  "title": "Response Listar Api V1 Projects  Projeto Id  Records Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/records/{registro_id}/report/docx": {
+      "get": {
+        "tags": [
+          "registros técnicos"
+        ],
+        "summary": "Memorial Separado",
+        "operationId": "memorial_separado_api_v1_projects__projeto_id__records__registro_id__report_docx_get",
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "registro_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Registro Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/report/{formato}": {
+      "get": {
+        "tags": [
+          "registros técnicos"
+        ],
+        "summary": "Memorial Geral",
+        "operationId": "memorial_geral_api_v1_projects__projeto_id__report__formato__get",
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "formato",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "docx",
+                "pdf"
+              ],
+              "type": "string",
+              "title": "Formato"
+            }
+          },
+          {
+            "name": "somente_capitulos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Somente Capitulos"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {},
+              "application/pdf": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/platform/modules": {
       "get": {
         "tags": [
@@ -8112,6 +8333,14 @@
             "type": "array",
             "title": "Secoes",
             "default": []
+          },
+          "registros": {
+            "items": {
+              "$ref": "#/components/schemas/RegistroNoPacote"
+            },
+            "type": "array",
+            "title": "Registros",
+            "default": []
           }
         },
         "type": "object",
@@ -8863,6 +9092,20 @@
           "nome"
         ],
         "title": "PedidoDePerfil"
+      },
+      "PedidoDeRegistro": {
+        "properties": {
+          "versao_documento": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Versao Documento"
+          }
+        },
+        "type": "object",
+        "required": [
+          "versao_documento"
+        ],
+        "title": "PedidoDeRegistro"
       },
       "PedidoDeRegras": {
         "properties": {
@@ -10133,6 +10376,67 @@
         "title": "Regiao",
         "description": "Uma seção ou ponto de análise de uma peça."
       },
+      "RegistroNoPacote": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Id"
+          },
+          "documento_id": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Documento Id"
+          },
+          "versao_documento": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Versao Documento"
+          },
+          "modulo": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Modulo"
+          },
+          "capacidade": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Capacidade"
+          },
+          "componente": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Componente"
+          },
+          "conteudo": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Conteudo"
+          },
+          "criado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criado Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "documento_id",
+          "versao_documento",
+          "modulo",
+          "capacidade",
+          "componente",
+          "conteudo",
+          "criado_em"
+        ],
+        "title": "RegistroNoPacote"
+      },
       "Resistencia": {
         "properties": {
           "forca_N": {
@@ -10978,6 +11282,81 @@
           "atualizado_em"
         ],
         "title": "ResumoDeDocumento"
+      },
+      "ResumoDeRegistro": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "documento_id": {
+            "type": "string",
+            "title": "Documento Id"
+          },
+          "versao_documento": {
+            "type": "integer",
+            "title": "Versao Documento"
+          },
+          "modulo": {
+            "type": "string",
+            "title": "Modulo"
+          },
+          "capacidade": {
+            "type": "string",
+            "title": "Capacidade"
+          },
+          "componente": {
+            "type": "string",
+            "title": "Componente"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "situacao": {
+            "type": "string",
+            "enum": [
+              "atual",
+              "superado"
+            ],
+            "title": "Situacao"
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
+          },
+          "criado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criado Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "documento_id",
+          "versao_documento",
+          "modulo",
+          "capacidade",
+          "componente",
+          "titulo",
+          "status",
+          "situacao",
+          "motivo",
+          "criado_em"
+        ],
+        "title": "ResumoDeRegistro"
       },
       "Revisao": {
         "properties": {

@@ -12,6 +12,7 @@ export const api = createClient<paths>({ baseUrl: "" })
 export type Projeto = components["schemas"]["Projeto"]
 export type Documento = components["schemas"]["Documento"]
 export type ResumoDeDocumento = components["schemas"]["ResumoDeDocumento"]
+export type ResumoDeRegistro = components["schemas"]["ResumoDeRegistro"]
 export type ModuloDoCatalogo = components["schemas"]["ModuloDoCatalogo"]
 export type FerramentaDoModulo = components["schemas"]["FerramentaDoModulo"]
 
@@ -56,6 +57,29 @@ export const listarModulos = () =>
 
 export const listarProjetos = () =>
   dados(api.GET("/api/v1/projects"), "Não foi possível listar os projetos.")
+
+export const listarRegistros = (projetoId: string) =>
+  dados(api.GET("/api/v1/projects/{projeto_id}/records", { params: { path: { projeto_id: projetoId } } }),
+    "Não foi possível listar os registros.")
+
+export const registrarDocumento = (documentoId: string, versao: number) =>
+  dados(api.POST("/api/v1/documents/{documento_id}/records", {
+    params: { path: { documento_id: documentoId } }, body: { versao_documento: versao },
+  }), "Não foi possível registrar o cálculo.")
+
+async function baixarEmissao(caminho: string): Promise<Blob> {
+  const resposta = await fetch(caminho)
+  if (!resposta.ok) {
+    throw new ErroDaApi(detalhe(await resposta.json(), "O memorial não pôde ser emitido."), resposta.status)
+  }
+  return resposta.blob()
+}
+
+export const baixarMemorialGeral = (projetoId: string, formato: "docx" | "pdf", somenteCapitulos: boolean) =>
+  baixarEmissao(`/api/v1/projects/${projetoId}/report/${formato}?somente_capitulos=${somenteCapitulos}`)
+
+export const baixarTrecho = (projetoId: string, registroId: string) =>
+  baixarEmissao(`/api/v1/projects/${projetoId}/records/${registroId}/report/docx`)
 
 export const obterProjeto = (id: string) =>
   dados(

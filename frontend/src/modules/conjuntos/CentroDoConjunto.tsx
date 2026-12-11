@@ -12,6 +12,7 @@ import { FilePlus, FileText, PanelRightClose, PanelRightOpen, Plus, Save, Trash2
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 
 import { Botao, BotaoIcone, cx, Secao, Vazio } from "@/components/ui"
+import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
 import {
   baixarMemorialDoConjunto, conferirConjunto, criarDocumento, estruturaDaViga, exemplosDeConjunto, gravarDocumento, obterDocumento,
   resolverConjunto, resolverPortico, unidadesDoConjunto,
@@ -89,10 +90,10 @@ export function CentroDoConjunto() {
       </Vazio>
     )
   }
-  return <DocumentoDeConjunto key={aba.documentoId} documento={aba.documentoId} />
+  return <DocumentoDeConjunto key={aba.documentoId} documento={aba.documentoId} projetoId={aba.projetoId} />
 }
 
-function DocumentoDeConjunto({ documento }: { documento: string }) {
+function DocumentoDeConjunto({ documento, projetoId }: { documento: string; projetoId: string }) {
   const consultas = useQueryClient()
   const avisar = useMensagens((s) => s.avisar)
   const chave = useMemo(() => chaveDoRascunho(documento), [documento])
@@ -325,6 +326,10 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
             title="Word com premissas, esquema, resultados, versão, motor e limitações do conjunto.">
             <FileText size={14} /> {memorial.isPending ? "Gerando…" : "Memorial"}
           </Botao>
+          <RegistrarNoProjeto projetoId={projetoId} documentoId={documento} versao={rascunho.data.versao}
+            motivo={rascunho.data.alterado ? "Salve a estrutura no projeto antes de registrar."
+              : !res?.casos.length && !rascunho.data.conjunto.instancias.length
+                ? "Resolva a estrutura para registrar." : undefined} />
           <Botao disabled={!rascunho.data.alterado || salvar.isPending} onClick={() => salvar.mutate()} data-testid="salvar-conjunto">
             <Save size={14} /> {rascunho.data.alterado ? "Salvar estrutura" : "Salvo"}
           </Botao>

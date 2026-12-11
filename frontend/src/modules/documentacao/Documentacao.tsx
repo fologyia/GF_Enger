@@ -15,6 +15,8 @@ import { motivoDoDocumento } from "@/services/liberacao"
 import { type Aba, useEstacao } from "@/stores/workspace"
 import type { ConteudoDeFormula } from "@/types/montador"
 
+import { MemoriaisRegistrados } from "./MemoriaisRegistrados"
+
 /** Cada ferramenta e os tipos de documento dela (Estruturas também abre as vigas antigas). */
 const FERRAMENTAS: { tipo: Aba["tipo"]; tipos: string[]; titulo: string; saidas: string }[] = [
   { tipo: "variables", tipos: ["variables"], titulo: "Variáveis do projeto", saidas: "Word com a tabela das variáveis" },
@@ -104,6 +106,7 @@ export function DocumentacaoDoProjeto() {
         {emitir.error && <p className="mt-1 text-[12px] text-err">{emitir.error.message}</p>}
       </div>}
     </Secao>
+    <MemoriaisRegistrados projetoId={id} versoes={assinatura} />
     {FERRAMENTAS.map((ferramenta) => {
       const docs = conhecidos.filter((d) => ferramenta.tipos.includes(d.tipo))
       if (!docs.length) return null

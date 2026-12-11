@@ -7,6 +7,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.registros import RegistroNoPacote
+
 TipoDeDocumento = Literal["formula", "drawing", "section", "assembly", "beam", "variables"]
 
 
@@ -136,6 +138,7 @@ class PacoteDeProjeto(BaseModel):
     revisao: str = "0"
     documentos: list[DocumentoNoPacote] = []
     secoes: list[SecaoNoPacote] = []
+    registros: list[RegistroNoPacote] = []
 
 
 class ProjetoImportado(BaseModel):

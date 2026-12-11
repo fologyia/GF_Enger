@@ -274,17 +274,20 @@ function VoltaParaODesenho({ origem, estado }: { origem: OrigemNaAnalise; estado
 const OPCAO_DO_DESENHO = "desenho"
 
 /** Os documentos de seção do projeto com o nome com que cada um foi gravado no catálogo. */
-function useSecoesDoProjeto(): { id: string; versao: number; catalogo: string | null }[] {
+function useSecoesDoProjeto() {
   const { aba } = useDocumentoAtivo()
   const projeto = useProjeto(aba?.projetoId ?? null)
   const secoes = (projeto.data?.documentos ?? []).filter((d) => d.tipo === "section")
   const conteudos = useQueries({
     queries: secoes.map((d) => ({ queryKey: ["catalogo-da-secao", d.id, d.versao], queryFn: () => obterDocumento(d.id) })),
   })
-  return secoes.map((d, i) => ({
-    id: d.id, versao: d.versao,
-    catalogo: ((conteudos[i]?.data?.conteudo as { catalogo?: string | null } | undefined)?.catalogo) ?? null,
-  }))
+  return {
+    secoes: secoes.map((d, i) => ({
+      id: d.id, versao: d.versao,
+      catalogo: ((conteudos[i]?.data?.conteudo as { catalogo?: string | null } | undefined)?.catalogo) ?? null,
+    })),
+    secoesPendentes: projeto.isPending || conteudos.some((consulta) => consulta.isPending),
+  }
 }
 
 /** O vínculo do bloco com o documento de seção: em dia, desatualizado (a seção mudou) ou quebrado. */
@@ -380,7 +383,7 @@ function InspetorDoBloco({
   erroDoPedido: string | null
 }) {
   const porChave = usePorChave()
-  const secoes = useSecoesDoProjeto()
+  const { secoes, secoesPendentes } = useSecoesDoProjeto()
   const { aba: abaAtual } = useDocumentoAtivo()
   const vincularPelaOpcao = (chave: string, valor: string) => {
     const nome = secaoDaOpcao(chave, valor)
@@ -427,11 +430,13 @@ function InspetorDoBloco({
         <Secao titulo="Opções">
           {bloco.opcoes.map((o) => {
             const atual = String(no.opcoes?.[o.chave] ?? o.padrao)
+            const aguardaVinculo = secoesPendentes && (o.chave === OPCAO_DO_DESENHO || o.chave === "medida")
             return (
-              <label key={o.chave} className="block py-0.5" title={o.ajuda}>
+              <label key={o.chave} className="block py-0.5" title={aguardaVinculo ? "Carregando os documentos de seção…" : o.ajuda}>
                 <span className="block text-[11px] text-muted">{o.rotulo}</span>
                 <select
                   value={o.escolhas.includes(atual) ? atual : o.padrao}
+                  disabled={aguardaVinculo}
                   onChange={(e) => {
                     fazer([{ acao: "opcao", no: noId, chave: o.chave, texto: e.target.value }])
                     vincularPelaOpcao(o.chave, e.target.value)
