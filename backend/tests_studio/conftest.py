@@ -35,6 +35,7 @@ def dados_do_studio(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator
     pasta.mkdir()
     monkeypatch.setenv("GBENGER_DATA_DIR", str(pasta))
     monkeypatch.setenv("GBENGER_POLITICA_DE_MODULOS", "todos")
+    monkeypatch.setenv("GBENGER_MODO_DE_ACESSO", "local")
     monkeypatch.delenv("GBENGER_DATABASE_URL", raising=False)
     for modulo, nome in (
         (section_catalog, "perfis_usuario.json"),
@@ -54,5 +55,5 @@ def dados_do_studio(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator
 def cliente(dados_do_studio: Path) -> Iterator[TestClient]:
     from app.main import criar_app
 
-    with TestClient(criar_app()) as c:
+    with TestClient(criar_app(), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as c:
         yield c

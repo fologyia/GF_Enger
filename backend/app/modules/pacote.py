@@ -64,9 +64,9 @@ def _trocar_ids(valor: Any, novos: dict[str, str]) -> Any:
     return valor
 
 
-def importar(banco: Session, pacote: s.PacoteDeProjeto) -> tuple[t.Projeto, list[str]]:
+def importar(banco: Session, pacote: s.PacoteDeProjeto, *, dono_id: str) -> tuple[t.Projeto, list[str]]:
     avisos: list[str] = []
-    projeto = t.Projeto(**pacote.projeto.model_dump(), revisao=pacote.revisao)
+    projeto = t.Projeto(**pacote.projeto.model_dump(), revisao=pacote.revisao, dono_id=dono_id)
     banco.add(projeto)
     banco.flush()
     novos = {d.id: t.Documento(projeto_id=projeto.id, tipo=d.tipo, nome=d.nome, versao=d.versao) for d in pacote.documentos}

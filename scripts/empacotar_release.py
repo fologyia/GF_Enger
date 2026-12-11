@@ -5,7 +5,7 @@ Rodar da raiz do repositório, depois de ``pnpm build`` no frontend::
     python scripts/empacotar_release.py <saida.tar.gz>
 
 Entram: o backend (sem testes), ``migration/manifesto_nucleo.json`` (procedência do motor),
-``fixtures/exemplos`` (exemplos de conjunto), ``scripts/servir_online.py``, a tela compilada
+``fixtures/exemplos`` (exemplos de conjunto), os scripts de serviço e de conta, a tela compilada
 (``frontend/dist``) e ``VERSAO`` com o commit. Arquivo fora do git não entra (nada de .venv, banco
 ou segredo), exceto a tela compilada.
 """
@@ -18,7 +18,10 @@ import tarfile
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-ENTRAM = ("backend/", "migration/manifesto_nucleo.json", "fixtures/exemplos/", "scripts/servir_online.py")
+ENTRAM = (
+    "backend/", "migration/manifesto_nucleo.json", "fixtures/exemplos/",
+    "scripts/servir_online.py", "scripts/criar_conta.py",
+)
 FICAM_FORA = ("backend/tests_studio/", "backend/tests/")
 
 

@@ -17,13 +17,16 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+from sqlalchemy.orm import Session
 
 from app import registro
 from app.calculo import nucleo
 from app.calculo.formulas.executor_busca import ExecutorDeBuscas
 from app.config import settings
 from app.erros import registrar_erros
+from app.modules import contas
 from app.modules.descoberta import registrar_modulos
+from app.protecao_http import ProtegerNavegador
 from app.repositories import banco
 
 
@@ -31,6 +34,10 @@ from app.repositories import banco
 async def _ciclo(app: FastAPI) -> AsyncIterator[None]:
     nucleo.preparar()
     banco.criar_tabelas()
+    if settings.obter().modo_de_acesso == "local":
+        with Session(banco.motor(), expire_on_commit=False) as sessao:
+            contas.preparar_conta_local(sessao)
+    app.state.limite_de_login = contas.LimiteDeLogin()
     executor = ExecutorDeBuscas()
     app.state.executor_de_buscas = executor
     try:
@@ -39,7 +46,7 @@ async def _ciclo(app: FastAPI) -> AsyncIterator[None]:
         executor.fechar()
 
 
-def criar_app() -> FastAPI:
+def criar_app(*, servir_tela: bool = True) -> FastAPI:
     configuracao = settings.obter()
     registro.configurar(configuracao.data_dir)
     app = FastAPI(
@@ -54,16 +61,19 @@ def criar_app() -> FastAPI:
         redoc_url=None,
         lifespan=_ciclo,
     )
+    local = configuracao.modo_de_acesso == "local"
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=configuracao.cors_origins,
+        allow_origins=configuracao.cors_origins if local else [],
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    app.add_middleware(ProtegerNavegador, local=local, origens_locais=configuracao.cors_origins)
     registro.medir(app)
     registrar_erros(app)
     registrar_modulos(app)
-    _servir_tela(app)
+    if servir_tela:
+        _servir_tela(app)
     return app
 
 

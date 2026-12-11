@@ -31,6 +31,7 @@ class Configuracao(BaseSettings):
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
     #: Tamanho máximo de arquivo enviado (bytes).
     max_upload: int = 20 * 1024 * 1024
+    modo_de_acesso: Literal["local", "online"] = "local"
     politica_de_modulos: Literal["todos", "por_conta"] = "todos"
 
     @property

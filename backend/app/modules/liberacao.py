@@ -5,17 +5,20 @@ from dataclasses import dataclass
 from typing import Annotated, Literal, cast
 
 from fastapi import Depends, Request
+from sqlalchemy import select
 
-from app.config import settings
+from app.dependencias_de_conta import Configuracao, UsuarioAtual
 from app.erros import FalhaDaApi
+from app.models.tabelas import Liberacao
+from app.modules.contas import politica_atual
+from app.repositories.banco import Banco
 from app.schemas.modulos import ErroDeLiberacao, ManifestoDeModulo
 
 RESPOSTA_DE_BLOQUEIO = {"model": ErroDeLiberacao, "description": "Módulo não liberado para esta conta."}
 
 
-def liberacoes_da_conta() -> frozenset[str]:
-    """Ponto de integração com o provedor de sessão e de liberações da frente A3."""
-    return frozenset()
+def liberacoes_da_conta(conta: UsuarioAtual, banco: Banco) -> frozenset[str]:
+    return frozenset(banco.scalars(select(Liberacao.modulo).where(Liberacao.usuario_id == conta.id)))
 
 
 @dataclass(frozen=True)
@@ -23,6 +26,7 @@ class AcessoAosModulos:
     politica: Literal["todos", "por_conta"]
     liberacoes: frozenset[str]
     catalogo: tuple[ManifestoDeModulo, ...]
+    administrador: bool
 
     def motivo(self, id_do_modulo: str) -> str | None:
         if self.politica == "todos" or id_do_modulo == "plataforma" or id_do_modulo in self.liberacoes:
@@ -47,11 +51,15 @@ class AcessoAosModulos:
 
 def acesso_aos_modulos(
     request: Request,
-    configuracao: Annotated[settings.Configuracao, Depends(settings.obter)],
+    configuracao: Configuracao,
+    banco: Banco,
+    conta: UsuarioAtual,
     liberacoes: Annotated[frozenset[str], Depends(liberacoes_da_conta)],
 ) -> AcessoAosModulos:
     catalogo = cast(tuple[ManifestoDeModulo, ...], request.app.state.catalogo_de_modulos)
-    return AcessoAosModulos(configuracao.politica_de_modulos, liberacoes, catalogo)
+    return AcessoAosModulos(
+        politica_atual(banco, configuracao.politica_de_modulos), liberacoes, catalogo, conta.papel == "admin",
+    )
 
 
 Acesso = Annotated[AcessoAosModulos, Depends(acesso_aos_modulos)]

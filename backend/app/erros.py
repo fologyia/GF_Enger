@@ -43,11 +43,14 @@ async def _erro_http(_pedido: Request, excecao: Exception) -> JSONResponse:
     return JSONResponse(corpo.model_dump(mode="json"), status_code=erro.status_code, headers=erro.headers)
 
 
-async def _erro_de_validacao(_pedido: Request, excecao: Exception) -> JSONResponse:
+async def _erro_de_validacao(pedido: Request, excecao: Exception) -> JSONResponse:
     erro = cast(RequestValidationError, excecao)
+    detalhes = erro.errors()
+    if pedido.url.path in {"/api/v1/auth/login", "/api/v1/admin/accounts"}:
+        detalhes = [{k: v for k, v in item.items() if k not in {"input", "ctx"}} for item in detalhes]
     corpo = ErroDaApi(
         codigo="validacao_requisicao", mensagem="Os dados enviados são inválidos.",
-        parametros={}, detail=jsonable_encoder(erro.errors()),
+        parametros={}, detail=jsonable_encoder(detalhes),
     )
     return JSONResponse(corpo.model_dump(mode="json"), status_code=422)
 

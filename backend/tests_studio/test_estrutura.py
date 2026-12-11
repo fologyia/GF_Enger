@@ -6,6 +6,7 @@ from __future__ import annotations
 import math
 
 import pytest
+from fastapi.testclient import TestClient
 
 from app.calculo import estrutura as es
 from app.calculo import vigas
@@ -272,10 +273,8 @@ def test_viga_com_trecho_que_cruza_rotula_e_apoio_no_meio():
         assert r.ry == pytest.approx(original[r.apoio].fy_kN * 1e3, abs=1.0)
 
 
-def test_rotas_e_memorial_com_forma_torque_e_peso():
-    from fastapi.testclient import TestClient
+def test_rotas_e_memorial_com_forma_torque_e_peso(cliente: TestClient):
 
-    from app.main import app
     from app.modules.conjuntos import memorial
 
     nos, pecas, _ = _barra(n=2)
@@ -284,7 +283,6 @@ def test_rotas_e_memorial_com_forma_torque_e_peso():
         apoios=[p.Apoio(id="A", no="N0", tipo="engaste")],
         cargas=[p.Torque(id="T", peca="P2", s=3000, t=2e6), p.Forca(id="N", no="N2", fx=-1000, excentricidade_mm=10)],
     )
-    cliente = TestClient(app)
     res = cliente.post("/api/v1/assemblies/frame/solve", json=po.model_dump(mode="json")).json()
     assert res["reta"] is True and res["estado"] == "isostatico"
     det = cliente.post("/api/v1/assemblies/frame/detail", json={"portico": po.model_dump(mode="json")}).json()

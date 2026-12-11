@@ -1164,3 +1164,28 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
   6.275 testes Python aprovados e 4 pulados, 247 unitários de frontend e 50 E2E com quatro
   workers. OpenAPI e tipos foram regerados para as respostas de erro. Os 74 caminhos e
   seus contratos de sucesso foram preservados.
+
+### 11.7. Frente A3 — Contas e projetos por dono
+
+- O Studio online usa contas individuais. As senhas são gravadas com `hashlib.scrypt` e sal
+  individual. O servidor guarda o hash do token, com expiração de 12 horas. O navegador
+  recebe cookie `HttpOnly`, `Secure` e `SameSite=Strict`. Sair revoga a sessão no servidor.
+- O atalho `GBEnger Studio.bat` abre a conta de administrador local via loopback. O acesso
+  online usa o formulário de login e preserva a verificação de origem das gravações.
+- O administrador vê todos os projetos. Cada usuário vê os seus, incluindo os documentos,
+  registros, memoriais e backups a que tem acesso. A cópia de projeto usa a conta que
+  importa como dona. Buscas em andamento pertencem à conta que as iniciou.
+- A Administração lista e cria contas e guarda as marcações de módulos por conta. A
+  política começa em Todos e pode passar para Por conta pela tela. O idioma escolhido
+  online fica na conta. A conta local única usa a preferência do navegador.
+- SQLite da instalação segue a regra 8. A estrutura anterior fica guardada em
+  `descartados/` e os arquivos `projeto/v1` permitem restaurar na conta de administrador.
+  O [roteiro da VPS](documentation/restaurar_projetos_vps.md) cobre a exportação, a criação
+  da primeira conta com `scripts/criar_conta.py` e a importação. O push é separado do deploy.
+- **PL-002 e PL-003 migrados.** O administrador alterna a política e grava as liberações
+  na plataforma. O servidor reúne autenticação, autorização de projeto e bloqueio de módulo.
+- Ruff, mypy, typecheck, build, matriz e manifesto do núcleo passaram. O backend aprovou
+  6.278 testes e pulou 4. O frontend aprovou 247 unitários e 52 E2E com quatro workers.
+  OpenAPI e tipos foram regerados para as rotas de conta, propriedade e mensagens.
+- O build foi servido localmente atrás de um proxy HTTPS de teste. O ensaio confirmou
+  cookie, saída, troca de conta, idioma por conta e acesso à Administração.

@@ -9,8 +9,10 @@ from collections.abc import Iterator
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
+from typing import Annotated
 
-from sqlalchemy import Engine, create_engine, event
+from fastapi import Depends
+from sqlalchemy import Engine, create_engine, event, inspect
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import settings
@@ -57,7 +59,15 @@ def criar_tabelas() -> None:
     configuracao = settings.obter()
     if not configuracao.database_url:
         _recomecar_se_mudou(configuracao.data_dir / "studio.sqlite3")
-    Base.metadata.create_all(motor())
+    engine = motor()
+    exigir_esquema_atual(engine)
+    Base.metadata.create_all(engine)
+
+
+def exigir_esquema_atual(engine: Engine) -> None:
+    esquema = inspect(engine)
+    if esquema.has_table("projetos") and not any(c["name"] == "dono_id" for c in esquema.get_columns("projetos")):
+        raise RuntimeError("O banco tem a estrutura anterior às contas. Use um banco novo e restaure os projetos.")
 
 
 def _recomecar_se_mudou(arquivo: Path) -> None:
@@ -85,3 +95,6 @@ def sessao() -> Iterator[Session]:
     fabrica = sessionmaker(bind=motor(), expire_on_commit=False)
     with fabrica() as s:
         yield s
+
+
+Banco = Annotated[Session, Depends(sessao)]

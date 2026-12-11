@@ -15,6 +15,7 @@ import {
   Pencil,
   Search,
   Settings,
+  UserRound,
   X,
 } from "lucide-react"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
@@ -289,6 +290,10 @@ export function Estacao() {
         </BotaoIcone>
         <BotaoIcone rotulo={t("shell.settings")} ativo={modulo === "settings"} onClick={() => irPara("settings")}>
           <Settings size={16} />
+        </BotaoIcone>
+        <BotaoIcone rotulo={t("accounts.account")} ativo={modulo === "ferramenta:plataforma/conta"}
+          onClick={() => irPara("ferramenta:plataforma/conta")}>
+          <UserRound size={16} />
         </BotaoIcone>
       </nav>
       <div className="flex min-h-0 flex-1">

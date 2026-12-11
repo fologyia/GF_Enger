@@ -100,6 +100,41 @@ export const baixarWordDaCena = (pedido: PedidoDeFigura3D) =>
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pedido),
   })
 
+// ---------------------------------------------------------------- contas
+
+export type SessaoPublica = components["schemas"]["SessaoPublica"]
+export type ContaNova = components["schemas"]["ContaNova"]
+export type ContaAdministrada = components["schemas"]["ContaAdministrada"]
+export type QuadroDeContas = components["schemas"]["QuadroDeContas"]
+
+export const obterSessao = () =>
+  dados(api.GET("/api/v1/auth/session"), "Não foi possível consultar a sessão.")
+
+export const entrar = (credenciais: components["schemas"]["Credenciais"]) =>
+  dados(api.POST("/api/v1/auth/login", { body: credenciais }), "Não foi possível entrar.")
+
+export async function sair() {
+  const { response, error } = await api.POST("/api/v1/auth/logout")
+  if (!response.ok && response.status !== 401) throw new ErroDaApi(error, response.status, "Não foi possível sair.")
+}
+
+export const definirIdiomaDaConta = (idioma: SessaoPublica["conta"]["idioma"]) =>
+  dados(api.PUT("/api/v1/auth/language", { body: { idioma } }), "Não foi possível salvar o idioma.")
+
+export const listarContas = () =>
+  dados(api.GET("/api/v1/admin/accounts"), "Não foi possível listar as contas.")
+
+export const criarConta = (conta: ContaNova) =>
+  dados(api.POST("/api/v1/admin/accounts", { body: conta }), "Não foi possível criar a conta.")
+
+export const definirModulosDaConta = (usuarioId: string, modulos: string[]) =>
+  dados(api.PUT("/api/v1/admin/accounts/{usuario_id}/modules", {
+    params: { path: { usuario_id: usuarioId } }, body: { modulos },
+  }), "Não foi possível salvar as liberações.")
+
+export const definirPoliticaDeModulos = (politica: QuadroDeContas["politica"]) =>
+  dados(api.PUT("/api/v1/admin/module-policy", { body: { politica } }), "Não foi possível salvar a política de liberação.")
+
 // ---------------------------------------------------------------- projetos
 
 export const listarProjetos = () =>

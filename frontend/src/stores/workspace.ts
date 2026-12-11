@@ -67,6 +67,8 @@ export const moduloDaAba = (tipo: Aba["tipo"]): Modulo => (tipo === "beam" ? "as
 /** As abas que o módulo mostra. */
 export const abasDoModulo = (modulo: Modulo): readonly string[] => (modulo === "assembly" ? ["assembly", "beam"] : [modulo])
 
+const CHAVE_DA_ESTACAO = "gbenger-studio:estacao"
+
 export const useEstacao = create<EstadoDaEstacao>()(
   persist(
     (set) => ({
@@ -128,7 +130,8 @@ export const useEstacao = create<EstadoDaEstacao>()(
       alternarMaximizado: () => set((s) => ({ maximizado: !s.maximizado })),
     }),
     {
-      name: "gbenger-studio:estacao",
+      name: CHAVE_DA_ESTACAO,
+      skipHydration: true,
       version: 2,
       // v2: Vigas e eixos entrou em Estruturas (o módulo "beam" não existe mais no trilho).
       migrate: (salvo, versao) => {
@@ -152,3 +155,17 @@ export const useEstacao = create<EstadoDaEstacao>()(
     },
   ),
 )
+
+let estacaoCarregada: string | undefined
+
+export async function carregarEstacao(contaId?: string): Promise<boolean> {
+  const nome = contaId ? `${CHAVE_DA_ESTACAO}:${contaId}` : CHAVE_DA_ESTACAO
+  if (estacaoCarregada && estacaoCarregada !== nome) {
+    window.location.reload()
+    return false
+  }
+  estacaoCarregada = nome
+  useEstacao.persist.setOptions({ name: nome })
+  await useEstacao.persist.rehydrate()
+  return true
+}

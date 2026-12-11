@@ -30,12 +30,10 @@ if ! dpkg -s fonts-dejavu-core >/dev/null 2>&1; then
 fi
 install -d -m 0700 "$backup"
 printf '%s\n' "$previous" > "$backup/versao-anterior"
-secret=$(mktemp /var/tmp/gbenger-deploy-password.XXXXXXXX)
 parado=0
 trocado=0
 voltar() {
     status=$?
-    rm -f -- "$secret"
     if [ "$status" -ne 0 ] && [ "$parado" -eq 1 ]; then
         echo "Falhou: voltando a versão anterior e os dados guardados." >&2
         systemctl stop gbenger || true
@@ -49,8 +47,6 @@ voltar() {
     fi
 }
 trap voltar EXIT
-cp /etc/gbenger/studio-password "$secret"
-chown gbenger:gbenger "$secret"
 systemctl stop gbenger
 parado=1
 tar -czf "$backup/dados.tar.gz" -C /var/lib gbenger
@@ -60,14 +56,10 @@ mv -Tf -- "$next" "$current"
 trocado=1
 export PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1
 runuser -u gbenger -- "$release/backend/.venv/bin/python" "$release/scripts/servir_online.py" \
-    --frontend "$release/frontend/dist" --dados "$live" --senha-arquivo "$secret" --somente-preparar
+    --frontend "$release/frontend/dist" --dados "$live" --somente-preparar
 systemctl start gbenger
-gb_request() {
-    printf 'user = "studio:%s"\n' "$(cat /etc/gbenger/studio-password)" |
-        curl --config - -fsS --retry 15 --retry-connrefused --retry-delay 1 "$1"
-}
-gb_request http://127.0.0.1:18777/api/v1/system/health |
+curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:18777/api/v1/system/health |
     python3 -c 'import json, sys; assert json.load(sys.stdin)["situacao"] == "ok"'
-gb_request http://127.0.0.1:18777/api/v1/projects | python3 -c 'import json, sys; assert isinstance(json.load(sys.stdin), list)'
-gb_request http://127.0.0.1:18777/api/v1/assemblies/examples | python3 -c 'import json, sys; assert json.load(sys.stdin)'
+[[ "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:18777/api/v1/projects)" == 401 ]]
+[[ "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:18777/api/v1/assemblies/examples)" == 401 ]]
 printf 'Versão ativa: %s (commit %s)\nDados anteriores: %s\n' "$release" "$(cat "$release/VERSAO")" "$backup/dados.tar.gz"

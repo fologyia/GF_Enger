@@ -21,6 +21,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Entrar */
+        post: operations["entrar_api_v1_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Consultar */
+        get: operations["consultar_api_v1_auth_session_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sair */
+        post: operations["sair_api_v1_auth_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/language": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Definir Idioma */
+        put: operations["definir_idioma_api_v1_auth_language_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar */
+        get: operations["listar_api_v1_admin_accounts_get"];
+        put?: never;
+        /** Cadastrar */
+        post: operations["cadastrar_api_v1_admin_accounts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/accounts/{usuario_id}/modules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Atualizar Modulos */
+        put: operations["atualizar_modulos_api_v1_admin_accounts__usuario_id__modules_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/module-policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Definir Politica */
+        put: operations["definir_politica_api_v1_admin_module_policy_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/system/engine": {
         parameters: {
             query?: never;
@@ -2214,6 +2334,10 @@ export interface components {
             /** Diagnosticos */
             diagnosticos: components["schemas"]["Diagnostico"][];
         };
+        /** ConfiguracaoDeLiberacao */
+        ConfiguracaoDeLiberacao: {
+            politica: components["schemas"]["Politica"];
+        };
         /**
          * Conjunto
          * @description ``Assembly``: tudo o que define o conjunto numa revisão.
@@ -2269,6 +2393,46 @@ export interface components {
              * @default []
              */
             criterios: components["schemas"]["Criterio"][];
+        };
+        /** ContaAdministrada */
+        ContaAdministrada: {
+            /** Id */
+            id: string;
+            /** Email */
+            email: string;
+            papel: components["schemas"]["Papel"];
+            idioma: components["schemas"]["Idioma"] | null;
+            /** Modulos */
+            modulos: string[];
+        };
+        /** ContaNova */
+        ContaNova: {
+            email: components["schemas"]["Email"];
+            /**
+             * Senha
+             * Format: password
+             */
+            senha: string;
+            /** @default usuario */
+            papel: components["schemas"]["Papel"];
+        };
+        /** ContaPublica */
+        ContaPublica: {
+            /** Id */
+            id: string;
+            /** Email */
+            email: string;
+            papel: components["schemas"]["Papel"];
+            idioma: components["schemas"]["Idioma"] | null;
+        };
+        /** Credenciais */
+        Credenciais: {
+            email: components["schemas"]["Email"];
+            /**
+             * Senha
+             * Format: password
+             */
+            senha: string;
         };
         /**
          * Criterio
@@ -2551,6 +2715,7 @@ export interface components {
             /** Engrenagem */
             engrenagem: boolean;
         };
+        Email: string;
         /** EntradaDeVarredura */
         EntradaDeVarredura: {
             /** Chave */
@@ -3057,6 +3222,8 @@ export interface components {
          * @enum {string}
          */
         GrauDeLiberdade: "ux" | "uy" | "uz" | "rx" | "ry" | "rz";
+        /** @enum {string} */
+        Idioma: "pt-BR" | "en";
         /** Instancia */
         Instancia: {
             /** Id */
@@ -3490,6 +3657,11 @@ export interface components {
             /** Motivo Bloqueio */
             motivo_bloqueio: string | null;
         };
+        /** ModulosLiberados */
+        ModulosLiberados: {
+            /** Modulos */
+            modulos: string[];
+        };
         /** Momento */
         Momento: {
             /** Id */
@@ -3619,6 +3791,8 @@ export interface components {
              */
             registros: components["schemas"]["RegistroNoPacote"][];
         };
+        /** @enum {string} */
+        Papel: "admin" | "usuario";
         /**
          * Parametro
          * @description Valor ou incógnita, com escopo (global ou de uma instância) e limites.
@@ -4152,6 +4326,8 @@ export interface components {
             /** Yc */
             yc: number;
         };
+        /** @enum {string} */
+        Politica: "todos" | "por_conta";
         /**
          * PoliticaDeReferencia
          * @enum {string}
@@ -4253,6 +4429,10 @@ export interface components {
              */
             limite_flecha: number;
         };
+        /** PreferenciaDeIdioma */
+        PreferenciaDeIdioma: {
+            idioma: components["schemas"]["Idioma"] | null;
+        };
         /** PrintColado */
         PrintColado: {
             /** Imagem */
@@ -4269,6 +4449,8 @@ export interface components {
         Projeto: {
             /** Id */
             id: string;
+            /** Dono Id */
+            dono_id: string;
             /** Nome */
             nome: string;
             /** Descricao */
@@ -4367,6 +4549,12 @@ export interface components {
             cartoes: components["schemas"]["Cartao"][];
             /** Alertas */
             alertas: string[];
+        };
+        /** QuadroDeContas */
+        QuadroDeContas: {
+            politica: components["schemas"]["Politica"];
+            /** Contas */
+            contas: components["schemas"]["ContaAdministrada"][];
         };
         /**
          * Reacao
@@ -5142,6 +5330,12 @@ export interface components {
                 number
             ][];
         };
+        /** SessaoPublica */
+        SessaoPublica: {
+            conta: components["schemas"]["ContaPublica"];
+            /** Local */
+            local: boolean;
+        };
         /** @enum {string} */
         SituacaoDaFerramenta: "disponivel" | "em_migracao" | "planejado";
         /**
@@ -5462,6 +5656,258 @@ export interface operations {
                     "application/json": {
                         [key: string]: string;
                     };
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    entrar_api_v1_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Credenciais"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessaoPublica"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    consultar_api_v1_auth_session_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessaoPublica"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    sair_api_v1_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    definir_idioma_api_v1_auth_language_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreferenciaDeIdioma"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContaPublica"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    listar_api_v1_admin_accounts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuadroDeContas"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    cadastrar_api_v1_admin_accounts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContaNova"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContaPublica"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    atualizar_modulos_api_v1_admin_accounts__usuario_id__modules_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                usuario_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModulosLiberados"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModulosLiberados"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    definir_politica_api_v1_admin_module_policy_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfiguracaoDeLiberacao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfiguracaoDeLiberacao"];
                 };
             };
             /** @description Falha da API com código e mensagem em português. */

@@ -41,6 +41,346 @@
         }
       }
     },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "contas"
+        ],
+        "summary": "Entrar",
+        "operationId": "entrar_api_v1_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credenciais"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoPublica"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/session": {
+      "get": {
+        "tags": [
+          "contas"
+        ],
+        "summary": "Consultar",
+        "operationId": "consultar_api_v1_auth_session_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoPublica"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "contas"
+        ],
+        "summary": "Sair",
+        "operationId": "sair_api_v1_auth_logout_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/language": {
+      "put": {
+        "tags": [
+          "contas"
+        ],
+        "summary": "Definir Idioma",
+        "operationId": "definir_idioma_api_v1_auth_language_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreferenciaDeIdioma"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContaPublica"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/accounts": {
+      "get": {
+        "tags": [
+          "contas"
+        ],
+        "summary": "Listar",
+        "operationId": "listar_api_v1_admin_accounts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuadroDeContas"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "contas"
+        ],
+        "summary": "Cadastrar",
+        "operationId": "cadastrar_api_v1_admin_accounts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContaNova"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContaPublica"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/accounts/{usuario_id}/modules": {
+      "put": {
+        "tags": [
+          "contas"
+        ],
+        "summary": "Atualizar Modulos",
+        "operationId": "atualizar_modulos_api_v1_admin_accounts__usuario_id__modules_put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "usuario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Usuario Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModulosLiberados"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModulosLiberados"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/module-policy": {
+      "put": {
+        "tags": [
+          "contas"
+        ],
+        "summary": "Definir Politica",
+        "operationId": "definir_politica_api_v1_admin_module_policy_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfiguracaoDeLiberacao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracaoDeLiberacao"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/system/engine": {
       "get": {
         "tags": [
@@ -72,7 +412,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/system/log": {
@@ -83,6 +428,11 @@
         "summary": "Ultimas Linhas Do Registro",
         "description": "O fim do registro do servidor (para anexar a um relato de problema) e onde fica o arquivo.",
         "operationId": "ultimas_linhas_do_registro_api_v1_system_log_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "linhas",
@@ -153,7 +503,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -192,7 +547,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/projects/import": {
@@ -234,7 +594,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/projects/{projeto_id}/export": {
@@ -245,6 +610,11 @@
         "summary": "Exportar Projeto",
         "description": "O projeto inteiro num arquivo: documentos com versão e revisões e as seções salvas que eles usam.",
         "operationId": "exportar_projeto_api_v1_projects__projeto_id__export_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "projeto_id",
@@ -287,6 +657,11 @@
         ],
         "summary": "Obter Projeto",
         "operationId": "obter_projeto_api_v1_projects__projeto_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "projeto_id",
@@ -327,6 +702,11 @@
         ],
         "summary": "Alterar Projeto",
         "operationId": "alterar_projeto_api_v1_projects__projeto_id__patch",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "projeto_id",
@@ -377,6 +757,11 @@
         ],
         "summary": "Apagar Projeto",
         "operationId": "apagar_projeto_api_v1_projects__projeto_id__delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "projeto_id",
@@ -412,6 +797,11 @@
         ],
         "summary": "Criar Documento",
         "operationId": "criar_documento_api_v1_projects__projeto_id__documents_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "projeto_id",
@@ -464,6 +854,11 @@
         ],
         "summary": "Obter Documento",
         "operationId": "obter_documento_api_v1_documents__documento_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "documento_id",
@@ -504,6 +899,11 @@
         ],
         "summary": "Gravar Documento",
         "operationId": "gravar_documento_api_v1_documents__documento_id__put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "documento_id",
@@ -555,6 +955,11 @@
         "summary": "Renomear Documento",
         "description": "Troca o nome sem mexer na versão: o editor aberto continua gravando sem conflito.",
         "operationId": "renomear_documento_api_v1_documents__documento_id__patch",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "documento_id",
@@ -605,6 +1010,11 @@
         ],
         "summary": "Apagar Documento",
         "operationId": "apagar_documento_api_v1_documents__documento_id__delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "documento_id",
@@ -640,6 +1050,11 @@
         ],
         "summary": "Listar Revisoes",
         "operationId": "listar_revisoes_api_v1_documents__documento_id__revisions_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "documento_id",
@@ -687,6 +1102,11 @@
         "summary": "Usos Das Variaveis",
         "description": "Onde cada variável do projeto é usada, e se o campo está em dia com o valor de agora.",
         "operationId": "usos_das_variaveis_api_v1_projects__projeto_id__variables_usage_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "projeto_id",
@@ -734,6 +1154,11 @@
         "summary": "Memorial Consolidado",
         "description": "O memorial consolidado (ZIP com índice e o memorial de cada documento).\n\nRecusado (409) se algum vínculo entre documentos estiver desatualizado ou quebrado.",
         "operationId": "memorial_consolidado_api_v1_projects__projeto_id__memorial_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "projeto_id",
@@ -809,7 +1234,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/sections/profile": {
@@ -851,7 +1281,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/sections/saved/open": {
@@ -893,7 +1328,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/sections/catalog": {
@@ -939,7 +1379,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/sections/dxf/layers": {
@@ -985,7 +1430,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/sections/dxf/open": {
@@ -1027,7 +1477,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/sections/model": {
@@ -1069,7 +1524,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/sections/evaluate": {
@@ -1111,7 +1571,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/sections/stresses": {
@@ -1153,7 +1618,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/sections/test": {
@@ -1197,7 +1667,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/sections/sweep": {
@@ -1241,7 +1716,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/sections/range": {
@@ -1283,7 +1763,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/sections/rules": {
@@ -1325,7 +1810,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/sections/report/docx": {
@@ -1360,7 +1850,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/sections/report/png": {
@@ -1395,7 +1890,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/documents/{documento_id}/records": {
@@ -1405,6 +1905,11 @@
         ],
         "summary": "Registrar",
         "operationId": "registrar_api_v1_documents__documento_id__records_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "documento_id",
@@ -1471,6 +1976,11 @@
         ],
         "summary": "Listar",
         "operationId": "listar_api_v1_projects__projeto_id__records_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "projeto_id",
@@ -1517,6 +2027,11 @@
         ],
         "summary": "Memorial Separado",
         "operationId": "memorial_separado_api_v1_projects__projeto_id__records__registro_id__report_docx_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "projeto_id",
@@ -1564,6 +2079,11 @@
         ],
         "summary": "Memorial Geral",
         "operationId": "memorial_geral_api_v1_projects__projeto_id__report__formato__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "projeto_id",
@@ -1652,7 +2172,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/components": {
@@ -1663,6 +2188,11 @@
         "summary": "Catalogo",
         "description": "Blocos (com as portas tipadas), grupos, modelos prontos e seletores de unidade.",
         "operationId": "catalogo_api_v1_components_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "parte",
@@ -1760,7 +2290,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/formulas/solve": {
@@ -1812,7 +2347,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/formulas/import": {
@@ -1823,6 +2363,11 @@
         "summary": "Importar",
         "description": "Abre um arquivo ``mecanica-toolkit/montagem/v1`` (do programa antigo ou do Studio).",
         "operationId": "importar_api_v1_formulas_import_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "parte",
@@ -1926,7 +2471,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/formulas/report/{formato}": {
@@ -1937,6 +2487,11 @@
         "summary": "Baixar Relatorio",
         "description": "Baixa a conta completa como relatório Word ou planilha Excel com fórmulas.",
         "operationId": "baixar_relatorio_api_v1_formulas_report__formato__post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "formato",
@@ -2056,7 +2611,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/formulas/explore": {
@@ -2108,7 +2668,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/formulas/compare": {
@@ -2160,7 +2725,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/formulas/search/options": {
@@ -2211,7 +2781,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/formulas/search": {
@@ -2277,7 +2852,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/formulas/search/{busca_id}": {
@@ -2287,6 +2867,11 @@
         ],
         "summary": "Consultar",
         "operationId": "consultar_api_v1_formulas_search__busca_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "busca_id",
@@ -2337,6 +2922,11 @@
         ],
         "summary": "Cancelar",
         "operationId": "cancelar_api_v1_formulas_search__busca_id__delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "busca_id",
@@ -2420,7 +3010,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/drawing-analysis/background/import": {
@@ -2430,6 +3025,11 @@
         ],
         "summary": "Abrir Fundo",
         "operationId": "abrir_fundo_api_v1_drawing_analysis_background_import_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "pagina",
@@ -2555,7 +3155,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/drawing-analysis/background/paste": {
@@ -2606,7 +3211,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/drawing-analysis/background/sketch": {
@@ -2657,7 +3267,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/drawing-analysis/evaluate": {
@@ -2712,7 +3327,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/drawing-analysis/sketch/limit": {
@@ -2763,7 +3383,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/drawing-analysis/report": {
@@ -2807,7 +3432,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/drawing-analysis/to-assembly": {
@@ -2859,7 +3489,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/assemblies/validate": {
@@ -2911,7 +3546,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/assemblies/solve": {
@@ -2963,7 +3603,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/assemblies/frame/solve": {
@@ -3015,7 +3660,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/assemblies/frame/detail": {
@@ -3067,7 +3717,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/assemblies/frame/from-beam": {
@@ -3119,7 +3774,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/assemblies/frame/text": {
@@ -3171,7 +3831,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/assemblies/frame/bar-section": {
@@ -3223,7 +3888,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/assemblies/frame/verify": {
@@ -3279,7 +3949,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/assemblies/report/docx": {
@@ -3327,7 +4002,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/assemblies/frame/section": {
@@ -3338,6 +4018,11 @@
         "summary": "Secao Da Peca",
         "description": "A, I e W de um perfil do catálogo ou de uma seção salva, para uma peça do conjunto.",
         "operationId": "secao_da_peca_api_v1_assemblies_frame_section_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "nome",
@@ -3426,7 +4111,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/assemblies/units": {
@@ -3475,7 +4165,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/beams/solve": {
@@ -3527,7 +4222,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/beams/section": {
@@ -3579,7 +4279,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/beams/from-text": {
@@ -3631,7 +4336,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/beams/examples": {
@@ -3676,7 +4386,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/beams/options": {
@@ -3718,7 +4433,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/beams/report/docx": {
@@ -3765,7 +4485,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/modelo/scenes/example": {
@@ -3806,7 +4531,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/modelo/scenes": {
@@ -3857,7 +4587,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/v1/modelo/scenes/report/docx": {
@@ -3904,7 +4639,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     }
   },
@@ -6370,6 +7110,18 @@
         ],
         "title": "ConferenciaDoConjunto"
       },
+      "ConfiguracaoDeLiberacao": {
+        "properties": {
+          "politica": {
+            "$ref": "#/components/schemas/Politica"
+          }
+        },
+        "type": "object",
+        "required": [
+          "politica"
+        ],
+        "title": "ConfiguracaoDeLiberacao"
+      },
       "Conjunto": {
         "properties": {
           "formato": {
@@ -6460,6 +7212,122 @@
         ],
         "title": "Conjunto",
         "description": "``Assembly``: tudo o que define o conjunto numa revisão."
+      },
+      "ContaAdministrada": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "papel": {
+            "$ref": "#/components/schemas/Papel"
+          },
+          "idioma": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Idioma"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "modulos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Modulos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "papel",
+          "idioma",
+          "modulos"
+        ],
+        "title": "ContaAdministrada"
+      },
+      "ContaNova": {
+        "properties": {
+          "email": {
+            "$ref": "#/components/schemas/Email"
+          },
+          "senha": {
+            "type": "string",
+            "format": "password",
+            "title": "Senha",
+            "writeOnly": true
+          },
+          "papel": {
+            "$ref": "#/components/schemas/Papel",
+            "default": "usuario"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "senha"
+        ],
+        "title": "ContaNova"
+      },
+      "ContaPublica": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "papel": {
+            "$ref": "#/components/schemas/Papel"
+          },
+          "idioma": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Idioma"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "papel",
+          "idioma"
+        ],
+        "title": "ContaPublica"
+      },
+      "Credenciais": {
+        "properties": {
+          "email": {
+            "$ref": "#/components/schemas/Email"
+          },
+          "senha": {
+            "type": "string",
+            "format": "password",
+            "title": "Senha",
+            "writeOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "senha"
+        ],
+        "title": "Credenciais"
       },
       "Criterio": {
         "properties": {
@@ -7129,6 +7997,11 @@
           "engrenagem"
         ],
         "title": "ElementoDeEixo"
+      },
+      "Email": {
+        "type": "string",
+        "maxLength": 254,
+        "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
       },
       "EntradaDeVarredura": {
         "properties": {
@@ -8362,6 +9235,13 @@
         ],
         "title": "GrauDeLiberdade"
       },
+      "Idioma": {
+        "type": "string",
+        "enum": [
+          "pt-BR",
+          "en"
+        ]
+      },
       "Instancia": {
         "properties": {
           "id": {
@@ -9477,6 +10357,23 @@
         ],
         "title": "ModuloDoCatalogo"
       },
+      "ModulosLiberados": {
+        "properties": {
+          "modulos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 128,
+            "title": "Modulos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "modulos"
+        ],
+        "title": "ModulosLiberados"
+      },
       "Momento": {
         "properties": {
           "id": {
@@ -9752,6 +10649,13 @@
         ],
         "title": "PacoteDeProjeto",
         "description": "O projeto inteiro num arquivo: dados, documentos com versão e revisões, e as seções salvas que usam."
+      },
+      "Papel": {
+        "type": "string",
+        "enum": [
+          "admin",
+          "usuario"
+        ]
       },
       "Parametro": {
         "properties": {
@@ -10993,6 +11897,13 @@
         "title": "PlanoDeSigma",
         "description": "σ = a + b·(x − xc) + c·(y − yc), em MPa (exato, da flexão)."
       },
+      "Politica": {
+        "type": "string",
+        "enum": [
+          "todos",
+          "por_conta"
+        ]
+      },
       "PoliticaDeReferencia": {
         "type": "string",
         "enum": [
@@ -11183,6 +12094,25 @@
         "type": "object",
         "title": "Portico"
       },
+      "PreferenciaDeIdioma": {
+        "properties": {
+          "idioma": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Idioma"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "idioma"
+        ],
+        "title": "PreferenciaDeIdioma"
+      },
       "PrintColado": {
         "properties": {
           "imagem": {
@@ -11217,6 +12147,10 @@
           "id": {
             "type": "string",
             "title": "Id"
+          },
+          "dono_id": {
+            "type": "string",
+            "title": "Dono Id"
           },
           "nome": {
             "type": "string",
@@ -11256,6 +12190,7 @@
         "type": "object",
         "required": [
           "id",
+          "dono_id",
           "nome",
           "descricao",
           "responsavel",
@@ -11471,6 +12406,26 @@
           "alertas"
         ],
         "title": "Quadro"
+      },
+      "QuadroDeContas": {
+        "properties": {
+          "politica": {
+            "$ref": "#/components/schemas/Politica"
+          },
+          "contas": {
+            "items": {
+              "$ref": "#/components/schemas/ContaAdministrada"
+            },
+            "type": "array",
+            "title": "Contas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "politica",
+          "contas"
+        ],
+        "title": "QuadroDeContas"
       },
       "Reacao": {
         "properties": {
@@ -13354,6 +14309,23 @@
         ],
         "title": "SerieDeExploracao"
       },
+      "SessaoPublica": {
+        "properties": {
+          "conta": {
+            "$ref": "#/components/schemas/ContaPublica"
+          },
+          "local": {
+            "type": "boolean",
+            "title": "Local"
+          }
+        },
+        "type": "object",
+        "required": [
+          "conta",
+          "local"
+        ],
+        "title": "SessaoPublica"
+      },
       "SituacaoDaFerramenta": {
         "type": "string",
         "enum": [
@@ -14031,6 +15003,13 @@
         ],
         "title": "Ponto",
         "description": "Uma posição em mm num referencial."
+      }
+    },
+    "securitySchemes": {
+      "APIKeyCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-gbenger-sessao"
       }
     }
   }

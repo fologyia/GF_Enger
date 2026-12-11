@@ -31,6 +31,7 @@ class FilaOcupada(RuntimeError):
 class _Trabalho:
     processo: subprocess.Popen[str]
     dados: s.BuscaEmAndamento
+    dono_id: str
     acabou: float | None = None
 
 
@@ -40,7 +41,7 @@ class ExecutorDeBuscas:
         self._trabalhos: dict[str, _Trabalho] = {}
         self._fechado = False
 
-    def iniciar(self, pedido: s.PedidoDeBusca) -> s.BuscaEmAndamento:
+    def iniciar(self, pedido: s.PedidoDeBusca, *, dono_id: str) -> s.BuscaEmAndamento:
         entrada = _pedido.dump_json(pedido).decode()
         with self._trava:
             agora = time.monotonic()
@@ -68,20 +69,20 @@ class ExecutorDeBuscas:
                 situacao="executando",
                 fase="Preparando a montagem",
             )
-            trabalho = _Trabalho(processo, dados)
+            trabalho = _Trabalho(processo, dados, dono_id)
             self._trabalhos[dados.id] = trabalho
             threading.Thread(target=self._acompanhar, args=(trabalho, entrada), daemon=True).start()
             return dados.model_copy()
 
-    def consultar(self, id_: str) -> s.BuscaEmAndamento | None:
+    def consultar(self, id_: str, *, dono_id: str) -> s.BuscaEmAndamento | None:
         with self._trava:
             trabalho = self._trabalhos.get(id_)
-            return trabalho.dados.model_copy() if trabalho else None
+            return trabalho.dados.model_copy() if trabalho and trabalho.dono_id == dono_id else None
 
-    def cancelar(self, id_: str) -> s.BuscaEmAndamento | None:
+    def cancelar(self, id_: str, *, dono_id: str) -> s.BuscaEmAndamento | None:
         with self._trava:
             trabalho = self._trabalhos.get(id_)
-            if trabalho is None:
+            if trabalho is None or trabalho.dono_id != dono_id:
                 return None
             if trabalho.dados.situacao == "executando":
                 trabalho.dados.situacao = "cancelando"
@@ -92,9 +93,9 @@ class ExecutorDeBuscas:
     def fechar(self) -> None:
         with self._trava:
             self._fechado = True
-            ids = [k for k, t in self._trabalhos.items() if t.acabou is None]
-        for id_ in ids:
-            self.cancelar(id_)
+            ids = [(k, t.dono_id) for k, t in self._trabalhos.items() if t.acabou is None]
+        for id_, dono_id in ids:
+            self.cancelar(id_, dono_id=dono_id)
 
     def _acompanhar(self, trabalho: _Trabalho, entrada: str) -> None:
         processo = trabalho.processo

@@ -41,6 +41,7 @@ class Projeto(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: str
+    dono_id: str
     nome: str
     descricao: str
     responsavel: str

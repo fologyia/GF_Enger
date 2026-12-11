@@ -4,12 +4,14 @@ from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Response
 
-from app.api.v1.projetos import Banco, _documento, _projeto
+from app.api.v1.projetos import _documento, _projeto
 from app.calculo import memoriais
+from app.dependencias_de_conta import UsuarioAtual
 from app.erros import FalhaDaApi
 from app.models import tabelas as t
 from app.modules import registros
 from app.modules.liberacao import RESPOSTA_DE_BLOQUEIO, Acesso
+from app.repositories.banco import Banco
 from app.schemas.registros import PedidoDeRegistro, ResumoDeRegistro
 
 router = APIRouter(tags=["registros técnicos"])
@@ -25,8 +27,10 @@ def _arquivo(dados: bytes, nome: str, formato: Literal["docx", "pdf"]) -> Respon
 
 @router.post("/documents/{documento_id}/records", response_model=list[ResumoDeRegistro],
              responses={403: RESPOSTA_DE_BLOQUEIO})
-def registrar(documento_id: str, pedido: PedidoDeRegistro, banco: Banco, acesso: Acesso) -> list[ResumoDeRegistro]:
-    doc = _documento(banco, documento_id)
+def registrar(
+    documento_id: str, pedido: PedidoDeRegistro, banco: Banco, conta: UsuarioAtual, acesso: Acesso,
+) -> list[ResumoDeRegistro]:
+    doc = _documento(banco, documento_id, conta)
     modulo = acesso.modulo_do_documento(doc.tipo)
     if doc.tipo not in {"formula", "section", "assembly", "beam"} or modulo is None:
         raise FalhaDaApi(422, "tipo_sem_registro", "Este tipo de documento ainda não gera registro técnico.")
@@ -41,15 +45,15 @@ def registrar(documento_id: str, pedido: PedidoDeRegistro, banco: Banco, acesso:
 
 
 @router.get("/projects/{projeto_id}/records", response_model=list[ResumoDeRegistro])
-def listar(projeto_id: str, banco: Banco) -> list[ResumoDeRegistro]:
-    projeto = _projeto(banco, projeto_id)
+def listar(projeto_id: str, banco: Banco, conta: UsuarioAtual) -> list[ResumoDeRegistro]:
+    projeto = _projeto(banco, projeto_id, conta)
     return registros.resumir(registros.listar(banco, projeto_id), projeto.documentos)
 
 
 @router.get("/projects/{projeto_id}/records/{registro_id}/report/docx", response_class=Response,
             responses={200: {"content": {MIME["docx"]: {}}}})
-def memorial_separado(projeto_id: str, registro_id: str, banco: Banco) -> Response:
-    projeto = _projeto(banco, projeto_id)
+def memorial_separado(projeto_id: str, registro_id: str, banco: Banco, conta: UsuarioAtual) -> Response:
+    projeto = _projeto(banco, projeto_id, conta)
     registro = banco.get(t.Registro, registro_id)
     if registro is None or registro.projeto_id != projeto_id:
         raise FalhaDaApi(404, "registro_nao_encontrado", "Registro técnico não encontrado.")
@@ -61,9 +65,9 @@ def memorial_separado(projeto_id: str, registro_id: str, banco: Banco) -> Respon
 @router.get("/projects/{projeto_id}/report/{formato}", response_class=Response,
             responses={200: {"content": {MIME["docx"]: {}, MIME["pdf"]: {}}}})
 def memorial_geral(
-    projeto_id: str, formato: Literal["docx", "pdf"], banco: Banco, somente_capitulos: bool = False
+    projeto_id: str, formato: Literal["docx", "pdf"], banco: Banco, conta: UsuarioAtual, somente_capitulos: bool = False,
 ) -> Response:
-    projeto = _projeto(banco, projeto_id)
+    projeto = _projeto(banco, projeto_id, conta)
     try:
         documento = registros.compor(projeto, registros.listar(banco, projeto_id))
     except registros.RegistroInaplicavel as erro:

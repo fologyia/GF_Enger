@@ -54,6 +54,10 @@ export function escolherIdioma(preferencia: PreferenciaDeIdioma) {
   void instancia.changeLanguage(resolver(preferencia))
 }
 
+export function aplicarIdiomaDaConta(idioma: Idioma | null) {
+  void instancia.changeLanguage(idioma ?? idiomaDoNavegador())
+}
+
 export function tituloNoIdioma(titulo: { pt_br: string; en: string } | undefined): string | undefined {
   return titulo?.[instancia.resolvedLanguage === "en" ? "en" : "pt_br"]
 }

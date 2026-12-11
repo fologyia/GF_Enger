@@ -34,6 +34,9 @@ def registrar_modulos(app: FastAPI) -> None:
             respostas: dict[int | str, dict[str, Any]] = {"4XX": RESPOSTA_DE_ERRO}
             if manifesto.id != "plataforma":
                 respostas["403"] = RESPOSTA_DE_BLOQUEIO
+            publico = getattr(api, "router_publico", None)
+            if publico is not None:
+                app.include_router(publico, prefix="/api/v1", responses=respostas)
             app.include_router(
                 api.router, prefix="/api/v1",
                 dependencies=[Depends(exigir_modulo(manifesto.id))], responses=respostas,

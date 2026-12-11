@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal
 
 from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
@@ -27,10 +27,44 @@ class Base(DeclarativeBase):
     type_annotation_map = {dict[str, Any]: JSON}
 
 
+class Usuario(Base):
+    __tablename__ = "usuarios"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_novo_id)
+    email: Mapped[str] = mapped_column(String(254), unique=True)
+    senha_hash: Mapped[str | None] = mapped_column(String(160))
+    papel: Mapped[Literal["admin", "usuario"]] = mapped_column(String(12), default="usuario")
+    idioma: Mapped[Literal["pt-BR", "en"] | None] = mapped_column(String(5))
+
+
+class Liberacao(Base):
+    __tablename__ = "liberacoes"
+
+    usuario_id: Mapped[str] = mapped_column(ForeignKey("usuarios.id", ondelete="CASCADE"), primary_key=True)
+    modulo: Mapped[str] = mapped_column(String(60), primary_key=True)
+
+
+class Sessao(Base):
+    __tablename__ = "sessoes"
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    usuario_id: Mapped[str] = mapped_column(ForeignKey("usuarios.id", ondelete="CASCADE"), index=True)
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_agora)
+    expira_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class ConfiguracaoDeAcesso(Base):
+    __tablename__ = "configuracao_de_acesso"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    politica: Mapped[Literal["todos", "por_conta"]] = mapped_column(String(12))
+
+
 class Projeto(Base):
     __tablename__ = "projetos"
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_novo_id)
+    dono_id: Mapped[str] = mapped_column(ForeignKey("usuarios.id"), index=True)
     nome: Mapped[str] = mapped_column(String(200))
     descricao: Mapped[str] = mapped_column(Text, default="")
     responsavel: Mapped[str] = mapped_column(String(200), default="")

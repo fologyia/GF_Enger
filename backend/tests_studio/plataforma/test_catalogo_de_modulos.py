@@ -57,7 +57,7 @@ def test_descobre_manifesto_e_rotas_de_um_novo_pacote(tmp_path: Path, monkeypatc
     monkeypatch.setattr(modules, "__path__", [*modules.__path__, str(tmp_path)])
     nome = f"{modules.__name__}.{pacote.name}"
     try:
-        with TestClient(criar_app()) as cliente:
+        with TestClient(criar_app(), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as cliente:
             assert cliente.get("/api/v1/platform/modules").json()[-1]["id"] == "exemplo_a1"
             assert cliente.get("/api/v1/exemplo_a1/teste").json() == {"descoberto": True}
     finally:

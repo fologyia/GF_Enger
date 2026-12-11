@@ -1,16 +1,27 @@
 /** Configurações da estação e procedência do motor de cálculo. */
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 import { useState } from "react"
 
 import { escolherIdioma, preferenciaDeIdioma, type PreferenciaDeIdioma } from "@/idioma"
 import { Botao, Linha } from "@/components/ui"
 import { usePrancheta } from "@/modules/formula-studio/contexto"
+import { CHAVE_DA_SESSAO, useContaAtual } from "@/modules/contas/contexto"
+import { definirIdiomaDaConta, mensagemDoErro, type SessaoPublica } from "@/services/api"
 import { useMotor } from "@/services/consultas"
 import { useEstacao } from "@/stores/workspace"
 
 export function CentroDeConfiguracoes() {
   const { t } = useTranslation()
-  const [preferencia, definirPreferencia] = useState(preferenciaDeIdioma)
+  const { conta, local } = useContaAtual()
+  const consultas = useQueryClient()
+  const [preferenciaLocal, definirPreferenciaLocal] = useState(preferenciaDeIdioma)
+  const preferencia = local ? preferenciaLocal : (conta.idioma ?? "navegador")
+  const alterarIdioma = useMutation({
+    mutationFn: definirIdiomaDaConta,
+    onSuccess: (atualizada) => consultas.setQueryData<SessaoPublica>(CHAVE_DA_SESSAO, (sessao) =>
+      sessao && { ...sessao, conta: atualizada }),
+  })
   const { tema, definirTema, alternarPainel } = useEstacao()
   const { densidade, definirDensidade } = usePrancheta()
   const { data: motor } = useMotor()
@@ -21,16 +32,21 @@ export function CentroDeConfiguracoes() {
           <label className="flex flex-wrap items-center gap-2 text-[13px] font-semibold">
             <span className="w-40">{t("settings.language")}</span>
             <select className="h-7 rounded border border-line bg-surface px-2 text-[12px] font-normal"
-              value={preferencia} onChange={(e) => {
+              disabled={alterarIdioma.isPending} value={preferencia} onChange={(e) => {
                 const selecionada = e.target.value as PreferenciaDeIdioma
-                definirPreferencia(selecionada)
-                escolherIdioma(selecionada)
+                if (local) {
+                  definirPreferenciaLocal(selecionada)
+                  escolherIdioma(selecionada)
+                } else {
+                  alterarIdioma.mutate(selecionada === "navegador" ? null : selecionada)
+                }
               }}>
               <option value="navegador">{t("settings.browser")}</option>
               <option value="pt-BR" lang="pt-BR">Português (Brasil)</option>
               <option value="en" lang="en">English</option>
             </select>
           </label>
+          {alterarIdioma.error && <p role="alert" className="mt-2 text-[12px] text-err">{mensagemDoErro(alterarIdioma.error)}</p>}
         </section>
         <section className="rounded-md border border-line bg-panel p-4">
           <h2 className="mb-3 text-[13px] font-semibold">{t("settings.appearance")}</h2>
