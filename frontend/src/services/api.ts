@@ -62,7 +62,7 @@ function detalhe(erro: unknown, padrao: string): string {
   return traduzir(`api.fallback.${padrao}`, { defaultValue: padrao })
 }
 
-async function dados<T>(
+export async function dados<T>(
   pedido: Promise<{ data?: T; error?: unknown; response: Response }>,
   padrao: string,
 ): Promise<T> {
@@ -149,7 +149,7 @@ export const registrarDocumento = (documentoId: string, versao: number) =>
     params: { path: { documento_id: documentoId } }, body: { versao_documento: versao },
   }), "Não foi possível registrar o cálculo.")
 
-async function baixarEmissao(caminho: string, opcoes?: RequestInit): Promise<Blob> {
+export async function baixarEmissao(caminho: string, opcoes?: RequestInit): Promise<Blob> {
   const resposta = await fetch(caminho, opcoes)
   if (!resposta.ok) {
     throw new ErroDaApi(await resposta.json(), resposta.status, "O memorial não pôde ser emitido.")

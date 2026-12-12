@@ -60,6 +60,13 @@ ENTRADAS: dict[str, list[str]] = {
         "core/montador_aceite.py",
         "core/casos_de_aceite.py",
     ],
+    "inicio": ["app_pages/inicio.py", "components/workspace_ui.py"],
+    "gestao_projetos": ["app_pages/gestao_projetos.py"],
+    "painel_industrial": ["app_pages/painel_industrial.py", "components/integridade_ui.py"],
+    "roteiro_projeto": ["app_pages/roteiro_projeto.py"],
+    "base_tecnica": ["app_pages/base_tecnica.py", "components/base_tecnica_ui.py"],
+    "central_validacao": ["app_pages/central_validacao.py"],
+    "calculos_manuais": ["app_pages/calculos_manuais.py", "components/calculo_externo_ui.py"],
     "memorial_do_projeto": ["core/memorial_do_projeto.py"],
 }
 

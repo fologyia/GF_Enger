@@ -8,6 +8,7 @@ import { BotaoIcone, cx, TituloDePainel } from "@/components/ui"
 import { useProjeto } from "@/services/consultas"
 import { useRenomearDocumento } from "@/services/renomear"
 import { useEstacao } from "@/stores/workspace"
+import { abrirDocumentoDoProjeto, vistasProjeto } from "@/modules/plataforma/projeto-consultas"
 
 export function Explorador({ aoNovaMontagem, motivoNovaMontagem, navegacao, children }: {
   aoNovaMontagem: () => void
@@ -16,7 +17,7 @@ export function Explorador({ aoNovaMontagem, motivoNovaMontagem, navegacao, chil
   children?: ReactNode
 }) {
   const { t } = useTranslation()
-  const { projetoId, abaAtiva, abrirAba, irPara } = useEstacao()
+  const { projetoId, abaAtiva, irPara } = useEstacao()
   const { data: projeto } = useProjeto(projetoId)
   const { abrir, menu } = useMenuDeContexto()
   const renomear = useRenomearDocumento()
@@ -43,7 +44,8 @@ export function Explorador({ aoNovaMontagem, motivoNovaMontagem, navegacao, chil
             </div>
             {projeto.documentos.length === 0 && <p className="px-3 text-[12px] text-muted">{t("shell.noDocs")}</p>}
             {projeto.documentos.map((d) => {
-              const abrirDoc = () => abrirAba({ documentoId: d.id, projetoId: projeto.id, tipo: d.tipo, nome: d.nome })
+              const abrirDoc = () => abrirDocumentoDoProjeto(d)
+              const gerenciado = !!vistasProjeto[d.tipo]
               if (editando === d.id) {
                 return (
                   <div key={d.id} className="flex w-full items-center gap-1.5 py-0.5 pr-2 pl-5">
@@ -59,10 +61,10 @@ export function Explorador({ aoNovaMontagem, motivoNovaMontagem, navegacao, chil
                   type="button"
                   data-testid={`documento-${d.id}`}
                   onClick={abrirDoc}
-                  onKeyDown={(e) => { if (e.key === "F2") { e.preventDefault(); definirEditando(d.id) } }}
+                  onKeyDown={(e) => { if (!gerenciado && e.key === "F2") { e.preventDefault(); definirEditando(d.id) } }}
                   onContextMenu={(e) => abrir(e, [
                     { rotulo: t("shell.open"), icone: <SquareArrowOutUpRight size={13} />, aoEscolher: abrirDoc },
-                    { rotulo: t("shell.rename"), icone: <Pencil size={13} />, atalho: "F2", aoEscolher: () => definirEditando(d.id) },
+                    ...(gerenciado ? [] : [{ rotulo: t("shell.rename"), icone: <Pencil size={13} />, atalho: "F2", aoEscolher: () => definirEditando(d.id) }]),
                   ])}
                   className={cx(
                     "flex w-full items-center gap-1.5 py-1 pr-2 pl-5 text-left text-[12px] hover:bg-surface",

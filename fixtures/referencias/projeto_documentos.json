@@ -1,0 +1,216 @@
+{
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+  "projeto": {
+    "nome": "Passarela G",
+    "responsavel": "Responsável",
+    "revisao": 0
+  },
+  "base": {
+    "cliente": "anglo",
+    "local": "Conceição do Mato Dentro-MG",
+    "vento": {
+      "v0_m_s": 35.0,
+      "s1": 1.0,
+      "categoria": "III",
+      "grupo_s3": "cliente",
+      "s3_cliente": 0.95
+    },
+    "tipo_de_estrutura": "Plataforma de equipamentos",
+    "sobrecarga_local": "Plataformas de operação em geral",
+    "sobrecarga_kN_m2": 5.0,
+    "classe_de_agressividade": "C3",
+    "vida_util_anos": 50.0,
+    "observacoes": "",
+    "atualizado_em": ""
+  },
+  "q_a_10_m": 0.5988243903249999,
+  "limite": {
+    "divisor": 400.0,
+    "maximo_mm": null,
+    "referencia": "Anglo 7.2, Tabela 4 — Colunas ao nível das plataformas de equipamentos",
+    "entre_pisos_divisor": null
+  },
+  "roteiro": [
+    {
+      "feito": true,
+      "texto": "Passarela G"
+    },
+    {
+      "feito": false,
+      "texto": "não preenchida"
+    },
+    {
+      "feito": null,
+      "texto": "no SolidWorks"
+    },
+    {
+      "feito": false,
+      "texto": "pendente"
+    },
+    {
+      "feito": false,
+      "texto": "sem vento no plano"
+    },
+    {
+      "feito": false,
+      "texto": "plano vazio"
+    },
+    {
+      "feito": null,
+      "texto": "no SolidWorks"
+    },
+    {
+      "feito": null,
+      "texto": "no SolidWorks"
+    },
+    {
+      "feito": false,
+      "texto": "nenhum caso"
+    },
+    {
+      "feito": false,
+      "texto": "pendente"
+    },
+    {
+      "feito": false,
+      "texto": "pendente"
+    },
+    {
+      "feito": null,
+      "texto": "conforme o projeto"
+    },
+    {
+      "feito": null,
+      "texto": "sem repetidos"
+    },
+    {
+      "feito": null,
+      "texto": "0 registro(s) para o memorial"
+    }
+  ],
+  "prontidao": "Não pronto para emissão",
+  "severidades": {
+    "Bloqueio": 5,
+    "Atenção": 2,
+    "Pendência": 9,
+    "Informação": 2
+  },
+  "integridade": {
+    "Erro de execução": 0,
+    "Não atendido": 0,
+    "Desatualizado": 0,
+    "Dados insuficientes": 0,
+    "Não verificado": 0,
+    "Atendido": 0,
+    "Não aplicável": 0
+  },
+  "transicoes": [
+    {
+      "origem": "Em elaboração",
+      "destino": "Em verificação",
+      "permitida": false,
+      "impedimentos": [
+        "Nenhum registro técnico vigente no projeto.",
+        "Verificador não definido em Identificação e responsáveis."
+      ],
+      "avisos": [
+        "5 bloqueio(s) abertos na validação: a verificação vai encontrá-los."
+      ],
+      "cria_revisao": false,
+      "motivo": "Enviado para verificação independente"
+    },
+    {
+      "origem": "Em elaboração",
+      "destino": "Suspenso",
+      "permitida": true,
+      "impedimentos": [],
+      "avisos": [
+        "Registre o motivo da suspensão para a linha do tempo."
+      ],
+      "cria_revisao": false,
+      "motivo": "Projeto suspenso"
+    },
+    {
+      "origem": "Em elaboração",
+      "destino": "Arquivado",
+      "permitida": true,
+      "impedimentos": [],
+      "avisos": [],
+      "cria_revisao": false,
+      "motivo": "Projeto arquivado"
+    }
+  ],
+  "carteira": {
+    "id": "",
+    "codigo": "",
+    "nome": "Passarela G",
+    "status": "Em elaboração",
+    "revisao": 0,
+    "cliente": "",
+    "unidade": "",
+    "area": "",
+    "tag": "",
+    "responsavel": "Responsável",
+    "prontidao": "Não pronto para emissão",
+    "indice_documental": 11,
+    "bloqueios": 5,
+    "pendencias": 9,
+    "atencoes": 2,
+    "componentes": 0,
+    "registros": 0,
+    "registros_superados": 0,
+    "registros_desatualizados": 0,
+    "registros_nao_atendem": 0,
+    "checklist_total": 0,
+    "checklist_abertos": 0,
+    "checklist_percentual": 0,
+    "checklist_vencidos": 0,
+    "checklist_proximos": 0,
+    "criticos_abertos": 0,
+    "vencidos": [],
+    "proximos": [],
+    "atualizado_em": "",
+    "dias_sem_atualizacao": null,
+    "criterios_definidos": false,
+    "registros_com_erro": 0,
+    "disciplina": "",
+    "prioridade": "Alta",
+    "inicio": "",
+    "prazo": "",
+    "prazo_data": null,
+    "inicio_data": null,
+    "prazo_situacao": "Sem prazo",
+    "prazo_dias": null,
+    "atrasado": false,
+    "projetistas": "",
+    "progresso": 25.0,
+    "progresso_metodo": "Percentual manual",
+    "horas_previstas": null,
+    "horas_realizadas": null,
+    "tarefas_total": 0,
+    "tarefas_abertas": 0,
+    "tarefas_atrasadas": 0,
+    "pendencias_criticas": 0,
+    "emissoes": 0
+  },
+  "diferencas": [
+    {
+      "secao": "Identificação",
+      "item": "",
+      "campo": "Código",
+      "tipo": "Alterado",
+      "antes": "G-001",
+      "depois": "G-002"
+    }
+  ],
+  "modelo_externo": {
+    "grandezas": [
+      {
+        "grandeza": "Deslocamento",
+        "valor": "8",
+        "unidade": "mm",
+        "fonte": "Fornecedor"
+      }
+    ]
+  }
+}

@@ -471,6 +471,1738 @@
         }
       }
     },
+    "/api/v1/projects/portfolio": {
+      "get": {
+        "tags": [
+          "gestão de projetos"
+        ],
+        "summary": "Carteira",
+        "operationId": "carteira_api_v1_projects_portfolio_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Carteira"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/project-calculation-acceptance": {
+      "get": {
+        "tags": [
+          "gestão de projetos"
+        ],
+        "summary": "Aceite",
+        "operationId": "aceite_api_v1_platform_project_calculation_acceptance_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Aceite Api V1 Platform Project Calculation Acceptance Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/projects/{projeto_id}/dashboard": {
+      "get": {
+        "tags": [
+          "gestão de projetos"
+        ],
+        "summary": "Painel",
+        "operationId": "painel_api_v1_projects__projeto_id__dashboard_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PainelDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/project-data": {
+      "put": {
+        "tags": [
+          "gestão de projetos"
+        ],
+        "summary": "Cadastro",
+        "operationId": "cadastro_api_v1_projects__projeto_id__project_data_put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EdicaoCadastro"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PainelDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/planning": {
+      "put": {
+        "tags": [
+          "gestão de projetos"
+        ],
+        "summary": "Planejamento",
+        "operationId": "planejamento_api_v1_projects__projeto_id__planning_put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EdicaoPlanejamento"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PainelDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/tasks": {
+      "post": {
+        "tags": [
+          "gestão de projetos"
+        ],
+        "summary": "Criar Tarefa",
+        "operationId": "criar_tarefa_api_v1_projects__projeto_id__tasks_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EdicaoTarefa"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PainelDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/tasks/{tarefa_id}": {
+      "put": {
+        "tags": [
+          "gestão de projetos"
+        ],
+        "summary": "Editar Tarefa",
+        "operationId": "editar_tarefa_api_v1_projects__projeto_id__tasks__tarefa_id__put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "tarefa_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tarefa Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EdicaoTarefa"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PainelDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "gestão de projetos"
+        ],
+        "summary": "Apagar Tarefa",
+        "operationId": "apagar_tarefa_api_v1_projects__projeto_id__tasks__tarefa_id__delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "tarefa_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tarefa Id"
+            }
+          },
+          {
+            "name": "versao",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Versao"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PainelDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/checklist": {
+      "post": {
+        "tags": [
+          "gestão de projetos"
+        ],
+        "summary": "Criar Item",
+        "operationId": "criar_item_api_v1_projects__projeto_id__checklist_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EdicaoChecklist"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PainelDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/checklist/{item_id}": {
+      "put": {
+        "tags": [
+          "gestão de projetos"
+        ],
+        "summary": "Editar Item",
+        "operationId": "editar_item_api_v1_projects__projeto_id__checklist__item_id__put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EdicaoChecklist"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PainelDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "gestão de projetos"
+        ],
+        "summary": "Apagar Item",
+        "operationId": "apagar_item_api_v1_projects__projeto_id__checklist__item_id__delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Item Id"
+            }
+          },
+          {
+            "name": "versao",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Versao"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PainelDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/checklist/templates": {
+      "post": {
+        "tags": [
+          "gestão de projetos"
+        ],
+        "summary": "Modelo Checklist",
+        "operationId": "modelo_checklist_api_v1_projects__projeto_id__checklist_templates_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModeloChecklist"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PainelDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/checklist/findings": {
+      "post": {
+        "tags": [
+          "gestão de projetos"
+        ],
+        "summary": "Achado Checklist",
+        "operationId": "achado_checklist_api_v1_projects__projeto_id__checklist_findings_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AchadoParaChecklist"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PainelDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/workflow": {
+      "put": {
+        "tags": [
+          "gestão de projetos"
+        ],
+        "summary": "Transicao",
+        "operationId": "transicao_api_v1_projects__projeto_id__workflow_put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MudancaDeSituacao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PainelDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/project-revisions": {
+      "post": {
+        "tags": [
+          "gestão de projetos"
+        ],
+        "summary": "Registrar Revisao",
+        "operationId": "registrar_revisao_api_v1_projects__projeto_id__project_revisions_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevisaoDoProjeto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PainelDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/project-revisions/{numero}/compare": {
+      "get": {
+        "tags": [
+          "gestão de projetos"
+        ],
+        "summary": "Comparar Revisao",
+        "operationId": "comparar_revisao_api_v1_projects__projeto_id__project_revisions__numero__compare_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "numero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Numero"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Comparar Revisao Api V1 Projects  Projeto Id  Project Revisions  Numero  Compare Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/project-revisions/restore": {
+      "post": {
+        "tags": [
+          "gestão de projetos"
+        ],
+        "summary": "Restaurar Revisao",
+        "operationId": "restaurar_revisao_api_v1_projects__projeto_id__project_revisions_restore_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestauracaoDoProjeto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PainelDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/design-basis": {
+      "get": {
+        "tags": [
+          "dados técnicos de projeto"
+        ],
+        "summary": "Ler Base",
+        "operationId": "ler_base_api_v1_projects__projeto_id__design_basis_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisaoDaBase"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "dados técnicos de projeto"
+        ],
+        "summary": "Gravar Base",
+        "operationId": "gravar_base_api_v1_projects__projeto_id__design_basis_put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EdicaoBase"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisaoDaBase"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/design-basis/report/docx": {
+      "get": {
+        "tags": [
+          "dados técnicos de projeto"
+        ],
+        "summary": "Memorial Base",
+        "operationId": "memorial_base_api_v1_projects__projeto_id__design_basis_report_docx_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/design-basis/vibration": {
+      "post": {
+        "tags": [
+          "dados técnicos de projeto"
+        ],
+        "summary": "Vibracao",
+        "operationId": "vibracao_api_v1_projects__projeto_id__design_basis_vibration_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VibracaoAnglo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Vibracao Api V1 Projects  Projeto Id  Design Basis Vibration Post"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/external-calculations": {
+      "get": {
+        "tags": [
+          "dados técnicos de projeto"
+        ],
+        "summary": "Externos",
+        "operationId": "externos_api_v1_projects__projeto_id__external_calculations_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisaoDosExternos"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "dados técnicos de projeto"
+        ],
+        "summary": "Criar Externo",
+        "operationId": "criar_externo_api_v1_projects__projeto_id__external_calculations_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EdicaoExterno"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisaoDosExternos"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/external-calculations/{documento_id}": {
+      "put": {
+        "tags": [
+          "dados técnicos de projeto"
+        ],
+        "summary": "Editar Externo",
+        "operationId": "editar_externo_api_v1_projects__projeto_id__external_calculations__documento_id__put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "documento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Documento Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EdicaoExterno"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisaoDosExternos"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "dados técnicos de projeto"
+        ],
+        "summary": "Apagar Externo",
+        "operationId": "apagar_externo_api_v1_projects__projeto_id__external_calculations__documento_id__delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "documento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Documento Id"
+            }
+          },
+          {
+            "name": "versao",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Versao"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisaoDosExternos"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/external-calculations/{documento_id}/duplicate": {
+      "post": {
+        "tags": [
+          "dados técnicos de projeto"
+        ],
+        "summary": "Duplicar Externo",
+        "operationId": "duplicar_externo_api_v1_projects__projeto_id__external_calculations__documento_id__duplicate_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "documento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Documento Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EdicaoExterno"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisaoDosExternos"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/document-links": {
+      "get": {
+        "tags": [
+          "dados técnicos de projeto"
+        ],
+        "summary": "Grafo",
+        "operationId": "grafo_api_v1_projects__projeto_id__document_links_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecucaoDeDocumentos"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "dados técnicos de projeto"
+        ],
+        "summary": "Novo Vinculo",
+        "operationId": "novo_vinculo_api_v1_projects__projeto_id__document_links_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeVinculo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecucaoDeDocumentos"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/linked-checks": {
+      "post": {
+        "tags": [
+          "dados técnicos de projeto"
+        ],
+        "summary": "Criar Verificacao",
+        "operationId": "criar_verificacao_api_v1_projects__projeto_id__linked_checks_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CriacaoDeVerificacao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecucaoDeDocumentos"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/document-links/{vinculo_id}": {
+      "delete": {
+        "tags": [
+          "dados técnicos de projeto"
+        ],
+        "summary": "Remover Vinculo",
+        "operationId": "remover_vinculo_api_v1_projects__projeto_id__document_links__vinculo_id__delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "vinculo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Vinculo Id"
+            }
+          },
+          {
+            "name": "versao",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Versao"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecucaoDeDocumentos"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/document-links/run": {
+      "post": {
+        "tags": [
+          "dados técnicos de projeto"
+        ],
+        "summary": "Executar",
+        "operationId": "executar_api_v1_projects__projeto_id__document_links_run_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExecucaoDeVerificacao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecucaoDeDocumentos"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects": {
       "get": {
         "tags": [
@@ -4962,6 +6694,26 @@
         "title": "Acao",
         "description": "Uma mudança aplicada antes da conta, como os callbacks da tela original.\n\n* ``modelo``: abre um modelo pronto (``nome``);\n* ``limpar``: prancheta vazia;\n* ``grafo``: o desenho mudou (``grafo``, ``so_posicao``, ``colados``);\n* ``valor``: número digitado num campo (``chave``, ``valor`` e ``unidade`` da tela);\n* ``alvo``: a letra pedida (``chave``);\n* ``adotado``: o valor adotado (``valor``, na unidade da tela);\n* ``unidades``: as unidades da tela (``escolhas``: dimensão → unidade);\n* ``opcao``: uma escolha de um bloco, como o material (``no``, ``chave``, ``texto``).\n* ``formula``: edita o bloco indicado por ``no`` (``texto``, ``dimensoes`` ou ``saida``).\n* ``eixo``: substitui as tabelas informadas para o bloco ``no``, na unidade da tela.\n* ``casos``: ajusta os casos de carga, com os valores da tabela na unidade da tela.\n* ``catalogo``: aplica a peça de catálogo ``nome`` ao bloco ``no``.\n* ``conjunto``: agrupa, desagrupa, renomeia ou define as portas públicas no nível indicado.\n* ``abrir_com_valores``: o modelo ``nome`` com ``valores`` (base do núcleo), a letra pedida\n  ``chave`` e o adotado ``valor``, como a Análise sobre desenho abre o Montador."
       },
+      "AchadoParaChecklist": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Versao"
+          },
+          "chave": {
+            "type": "string",
+            "title": "Chave"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "versao",
+          "chave"
+        ],
+        "title": "AchadoParaChecklist"
+      },
       "AlteracaoDeCasos": {
         "properties": {
           "ligado": {
@@ -5213,6 +6965,79 @@
         ],
         "title": "Avaliacao"
       },
+      "BaseDoProjeto": {
+        "properties": {
+          "cliente": {
+            "type": "string",
+            "enum": [
+              "nenhum",
+              "anglo"
+            ],
+            "title": "Cliente"
+          },
+          "local": {
+            "type": "string",
+            "title": "Local",
+            "default": ""
+          },
+          "vento": {
+            "$ref": "#/components/schemas/VentoDoProjeto"
+          },
+          "tipo_de_estrutura": {
+            "type": "string",
+            "title": "Tipo De Estrutura"
+          },
+          "sobrecarga_local": {
+            "type": "string",
+            "title": "Sobrecarga Local"
+          },
+          "sobrecarga_kN_m2": {
+            "type": "number",
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Sobrecarga Kn M2"
+          },
+          "classe_de_agressividade": {
+            "type": "string",
+            "title": "Classe De Agressividade"
+          },
+          "vida_util_anos": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 500.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vida Util Anos",
+            "default": 50
+          },
+          "observacoes": {
+            "type": "string",
+            "title": "Observacoes",
+            "default": ""
+          },
+          "atualizado_em": {
+            "type": "string",
+            "title": "Atualizado Em",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cliente",
+          "vento",
+          "tipo_de_estrutura",
+          "sobrecarga_local",
+          "sobrecarga_kN_m2",
+          "classe_de_agressividade"
+        ],
+        "title": "BaseDoProjeto"
+      },
       "Body_abrir_dxf_api_v1_sections_dxf_open_post": {
         "properties": {
           "arquivo": {
@@ -5361,6 +7186,112 @@
           "fase"
         ],
         "title": "BuscaEmAndamento"
+      },
+      "Cadastro": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo",
+            "default": ""
+          },
+          "processo": {
+            "type": "string",
+            "title": "Processo",
+            "default": ""
+          },
+          "regime_operacao": {
+            "type": "string",
+            "title": "Regime Operacao",
+            "default": ""
+          },
+          "cliente": {
+            "type": "string",
+            "title": "Cliente",
+            "default": ""
+          },
+          "unidade_industrial": {
+            "type": "string",
+            "title": "Unidade Industrial",
+            "default": ""
+          },
+          "area": {
+            "type": "string",
+            "title": "Area",
+            "default": ""
+          },
+          "tag_equipamento": {
+            "type": "string",
+            "title": "Tag Equipamento",
+            "default": ""
+          },
+          "tipo_projeto": {
+            "type": "string",
+            "title": "Tipo Projeto",
+            "default": ""
+          },
+          "objetivo": {
+            "type": "string",
+            "title": "Objetivo",
+            "default": ""
+          },
+          "verificador": {
+            "type": "string",
+            "title": "Verificador",
+            "default": ""
+          },
+          "aprovador": {
+            "type": "string",
+            "title": "Aprovador",
+            "default": ""
+          },
+          "base_projeto": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Base Projeto"
+          },
+          "criterios_projeto": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Criterios Projeto"
+          },
+          "componentes": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Componentes"
+          },
+          "normas": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Normas"
+          },
+          "documentos_entrada": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Documentos Entrada"
+          },
+          "configuracao_memorial": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Configuracao Memorial"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Cadastro"
       },
       "CamadasDoDxf": {
         "properties": {
@@ -5577,6 +7508,32 @@
         "title": "CampoDeTensoes",
         "description": "Os valores do mapa nos nós da malha, para a tela desenhar em alta resolução.\n\n``tau_x``, ``tau_y`` e ``mises`` são float32 em base64, na ordem ``i·len(ys) + j`` (NaN sem nó)."
       },
+      "CampoVinculavel": {
+        "properties": {
+          "origem": {
+            "$ref": "#/components/schemas/OrigemDoVinculo"
+          },
+          "revisao": {
+            "type": "integer",
+            "title": "Revisao"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "dado": {
+            "$ref": "#/components/schemas/GrandezaVinculada"
+          }
+        },
+        "type": "object",
+        "required": [
+          "origem",
+          "revisao",
+          "titulo",
+          "dado"
+        ],
+        "title": "CampoVinculavel"
+      },
       "CandidatoDaGrade": {
         "properties": {
           "valores": {
@@ -5728,6 +7685,114 @@
         "title": "Capacidade",
         "description": "Solução global ao longo da trajetória: o valor da incógnita e quem governa."
       },
+      "CapituloExterno": {
+        "properties": {
+          "modelo": {
+            "type": "string",
+            "title": "Modelo",
+            "default": "Personalizado"
+          },
+          "titulo": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Titulo"
+          },
+          "peca": {
+            "type": "string",
+            "title": "Peca",
+            "default": ""
+          },
+          "componente_id": {
+            "type": "string",
+            "title": "Componente Id",
+            "default": ""
+          },
+          "resumo": {
+            "type": "string",
+            "title": "Resumo",
+            "default": ""
+          },
+          "metodo": {
+            "type": "string",
+            "title": "Metodo",
+            "default": ""
+          },
+          "premissas": {
+            "type": "string",
+            "title": "Premissas",
+            "default": ""
+          },
+          "equacoes": {
+            "type": "string",
+            "title": "Equacoes",
+            "default": ""
+          },
+          "referencias": {
+            "type": "string",
+            "title": "Referencias",
+            "default": ""
+          },
+          "conclusao": {
+            "type": "string",
+            "title": "Conclusao",
+            "default": ""
+          },
+          "responsavel": {
+            "type": "string",
+            "title": "Responsavel",
+            "default": ""
+          },
+          "documento": {
+            "type": "string",
+            "title": "Documento",
+            "default": ""
+          },
+          "preenchimento": {
+            "type": "string",
+            "enum": [
+              "A preencher",
+              "Informado"
+            ],
+            "title": "Preenchimento",
+            "default": "A preencher"
+          },
+          "resultado_tecnico": {
+            "type": "string",
+            "enum": [
+              "Pendente",
+              "Atende",
+              "Não atende",
+              "Inconclusivo",
+              "Atenção"
+            ],
+            "title": "Resultado Tecnico",
+            "default": "Pendente"
+          },
+          "entradas": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__plataforma__projeto_schemas__Grandeza"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Entradas"
+          },
+          "resultados": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__plataforma__projeto_schemas__Grandeza"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Resultados"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "titulo"
+        ],
+        "title": "CapituloExterno"
+      },
       "CargaDaViga": {
         "properties": {
           "id": {
@@ -5838,6 +7903,66 @@
           "motor"
         ],
         "title": "Cartao"
+      },
+      "Carteira": {
+        "properties": {
+          "projetos": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Projetos"
+          },
+          "indicadores": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Indicadores"
+          },
+          "agenda": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Agenda"
+          },
+          "equipe": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Equipe"
+          },
+          "recentes": {
+            "items": {
+              "$ref": "#/components/schemas/ResumoDeDocumento"
+            },
+            "type": "array",
+            "title": "Recentes"
+          },
+          "notificacoes": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Notificacoes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "projetos",
+          "indicadores",
+          "agenda",
+          "equipe",
+          "recentes",
+          "notificacoes"
+        ],
+        "title": "Carteira"
       },
       "CasoDeCarga": {
         "properties": {
@@ -7329,6 +9454,42 @@
         ],
         "title": "Credenciais"
       },
+      "CriacaoDeVerificacao": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Versao"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "altura_m": {
+            "type": "number",
+            "maximum": 10000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Altura M"
+          },
+          "pisos": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Pisos"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "versao",
+          "nome",
+          "altura_m",
+          "pisos"
+        ],
+        "title": "CriacaoDeVerificacao"
+      },
       "Criterio": {
         "properties": {
           "id": {
@@ -7362,7 +9523,7 @@
           "limite": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Grandeza"
+                "$ref": "#/components/schemas/app__schemas__conjuntos__Grandeza"
               },
               {
                 "type": "null"
@@ -7426,6 +9587,28 @@
           "u"
         ],
         "title": "CurvaDeUtilizacao"
+      },
+      "CurvaDeVento": {
+        "properties": {
+          "classe": {
+            "type": "string",
+            "title": "Classe"
+          },
+          "valores_kN_m2": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Valores Kn M2"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "classe",
+          "valores_kN_m2"
+        ],
+        "title": "CurvaDeVento"
       },
       "DefinicaoVersionada": {
         "properties": {
@@ -7747,7 +9930,12 @@
               "section",
               "assembly",
               "beam",
-              "variables"
+              "variables",
+              "project_data",
+              "design_basis",
+              "external_calc",
+              "document_links",
+              "linked_check"
             ],
             "title": "Tipo"
           },
@@ -7846,7 +10034,12 @@
               "section",
               "assembly",
               "beam",
-              "variables"
+              "variables",
+              "project_data",
+              "design_basis",
+              "external_calc",
+              "document_links",
+              "linked_check"
             ],
             "title": "Tipo"
           },
@@ -7895,7 +10088,12 @@
               "section",
               "assembly",
               "beam",
-              "variables"
+              "variables",
+              "project_data",
+              "design_basis",
+              "external_calc",
+              "document_links",
+              "linked_check"
             ],
             "title": "Tipo"
           },
@@ -7934,6 +10132,162 @@
         ],
         "title": "DocumentoRenomeado",
         "description": "Só o nome: não é mudança técnica, então a versão do documento não muda."
+      },
+      "EdicaoBase": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Versao"
+          },
+          "base": {
+            "$ref": "#/components/schemas/BaseDoProjeto"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "versao",
+          "base"
+        ],
+        "title": "EdicaoBase"
+      },
+      "EdicaoCadastro": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Versao"
+          },
+          "cadastro": {
+            "$ref": "#/components/schemas/Cadastro"
+          },
+          "nome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome"
+          },
+          "descricao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descricao"
+          },
+          "responsavel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsavel"
+          },
+          "motivo": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Motivo",
+            "default": "Cadastro do projeto"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "versao",
+          "cadastro"
+        ],
+        "title": "EdicaoCadastro"
+      },
+      "EdicaoChecklist": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Versao"
+          },
+          "item": {
+            "$ref": "#/components/schemas/ItemChecklist"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "versao",
+          "item"
+        ],
+        "title": "EdicaoChecklist"
+      },
+      "EdicaoExterno": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Versao"
+          },
+          "capitulo": {
+            "$ref": "#/components/schemas/CapituloExterno"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "versao",
+          "capitulo"
+        ],
+        "title": "EdicaoExterno"
+      },
+      "EdicaoPlanejamento": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Versao"
+          },
+          "planejamento": {
+            "$ref": "#/components/schemas/Planejamento"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "versao",
+          "planejamento"
+        ],
+        "title": "EdicaoPlanejamento"
+      },
+      "EdicaoTarefa": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Versao"
+          },
+          "tarefa": {
+            "$ref": "#/components/schemas/Tarefa"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "versao",
+          "tarefa"
+        ],
+        "title": "EdicaoTarefa"
       },
       "ElementoDeEixo": {
         "properties": {
@@ -8401,6 +10755,146 @@
         ],
         "title": "EstadoDoResultado"
       },
+      "EstadoDoVinculo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "destino": {
+            "type": "string",
+            "title": "Destino"
+          },
+          "entrada": {
+            "type": "string",
+            "title": "Entrada"
+          },
+          "modo": {
+            "type": "string",
+            "enum": [
+              "dinamico",
+              "fixado",
+              "copia"
+            ],
+            "title": "Modo"
+          },
+          "origem": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrigemDoVinculo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revisao": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revisao"
+          },
+          "dado": {
+            "$ref": "#/components/schemas/GrandezaVinculada"
+          },
+          "situacao": {
+            "type": "string",
+            "enum": [
+              "em_dia",
+              "desatualizado",
+              "quebrado",
+              "ciclo",
+              "fixado",
+              "copia"
+            ],
+            "title": "Situacao"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "destino",
+          "entrada",
+          "modo",
+          "origem",
+          "revisao",
+          "dado",
+          "situacao"
+        ],
+        "title": "EstadoDoVinculo"
+      },
+      "ExecucaoDeDocumentos": {
+        "properties": {
+          "documento": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResumoDeDocumento"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vinculos": {
+            "items": {
+              "$ref": "#/components/schemas/EstadoDoVinculo"
+            },
+            "type": "array",
+            "title": "Vinculos"
+          },
+          "fontes": {
+            "items": {
+              "$ref": "#/components/schemas/CampoVinculavel"
+            },
+            "type": "array",
+            "title": "Fontes"
+          },
+          "resultados": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Resultados"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento",
+          "vinculos",
+          "fontes",
+          "resultados"
+        ],
+        "title": "ExecucaoDeDocumentos"
+      },
+      "ExecucaoDeVerificacao": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Versao"
+          },
+          "documento_id": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Documento Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "versao",
+          "documento_id"
+        ],
+        "title": "ExecucaoDeVerificacao"
+      },
       "Exploracao": {
         "properties": {
           "alvo": {
@@ -8457,6 +10951,34 @@
         },
         "type": "object",
         "title": "Exploracao"
+      },
+      "ExternoPublicado": {
+        "properties": {
+          "documento": {
+            "$ref": "#/components/schemas/ResumoDeDocumento"
+          },
+          "capitulo": {
+            "$ref": "#/components/schemas/CapituloExterno"
+          },
+          "registro_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registro Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento",
+          "capitulo",
+          "registro_id"
+        ],
+        "title": "ExternoPublicado"
       },
       "ExtremoDaViga": {
         "properties": {
@@ -9198,30 +11720,52 @@
         ],
         "title": "GraficoDeExploracao"
       },
-      "Grandeza": {
+      "GrandezaVinculada": {
         "properties": {
-          "valor": {
-            "type": "number",
-            "title": "Valor"
-          },
-          "unidade": {
+          "tipo": {
             "type": "string",
-            "title": "Unidade"
+            "enum": [
+              "numero",
+              "texto",
+              "booleano"
+            ],
+            "title": "Tipo"
           },
           "dimensao": {
             "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
             "title": "Dimensao"
+          },
+          "unidade": {
+            "type": "string",
+            "maxLength": 24,
+            "title": "Unidade"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Valor"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "valor",
+          "tipo",
+          "dimensao",
           "unidade",
-          "dimensao"
+          "valor"
         ],
-        "title": "Grandeza",
-        "description": "Um número com unidade e dimensão. A unidade é conferida contra a dimensão."
+        "title": "GrandezaVinculada"
       },
       "GrauDeLiberdade": {
         "type": "string",
@@ -9392,7 +11936,7 @@
           "rigidez": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Grandeza"
+                "$ref": "#/components/schemas/app__schemas__conjuntos__Grandeza"
               },
               {
                 "type": "null"
@@ -9409,6 +11953,47 @@
         ],
         "title": "Interface",
         "description": "Quais movimentos e esforços passam, em que ponto e referencial, segundo qual lei."
+      },
+      "ItemChecklist": {
+        "properties": {
+          "item": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Item"
+          },
+          "categoria": {
+            "type": "string",
+            "title": "Categoria",
+            "default": ""
+          },
+          "responsavel": {
+            "type": "string",
+            "title": "Responsavel",
+            "default": ""
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "Aberto"
+          },
+          "prazo": {
+            "type": "string",
+            "title": "Prazo",
+            "default": ""
+          },
+          "observacao": {
+            "type": "string",
+            "title": "Observacao",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "item"
+        ],
+        "title": "ItemChecklist"
       },
       "LadoDaInterface": {
         "properties": {
@@ -10123,6 +12708,26 @@
         ],
         "title": "MedidaDoModelo"
       },
+      "ModeloChecklist": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Versao"
+          },
+          "modelo": {
+            "type": "string",
+            "title": "Modelo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "versao",
+          "modelo"
+        ],
+        "title": "ModeloChecklist"
+      },
       "ModeloDaViga": {
         "properties": {
           "nome": {
@@ -10458,6 +13063,32 @@
         ],
         "title": "Motor"
       },
+      "MudancaDeSituacao": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Versao"
+          },
+          "destino": {
+            "type": "string",
+            "title": "Destino"
+          },
+          "motivo": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Motivo",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "versao",
+          "destino"
+        ],
+        "title": "MudancaDeSituacao"
+      },
       "No": {
         "properties": {
           "id": {
@@ -10584,6 +13215,38 @@
         ],
         "title": "OpcoesDeBusca"
       },
+      "OrigemDoVinculo": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "documento",
+              "registro"
+            ],
+            "title": "Tipo"
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Id"
+          },
+          "caminho": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Caminho"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tipo",
+          "id",
+          "caminho"
+        ],
+        "title": "OrigemDoVinculo"
+      },
       "PacoteDeProjeto": {
         "properties": {
           "formato": {
@@ -10650,6 +13313,123 @@
         "title": "PacoteDeProjeto",
         "description": "O projeto inteiro num arquivo: dados, documentos com versão e revisões, e as seções salvas que usam."
       },
+      "PainelDoProjeto": {
+        "properties": {
+          "documento": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResumoDeDocumento"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cadastro": {
+            "$ref": "#/components/schemas/Cadastro"
+          },
+          "planejamento": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Planejamento"
+          },
+          "tarefas": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Tarefas"
+          },
+          "checklist": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Checklist"
+          },
+          "resumo_checklist": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Resumo Checklist"
+          },
+          "modelos_checklist": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Modelos Checklist"
+          },
+          "papeis": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Papeis"
+          },
+          "situacao": {
+            "type": "string",
+            "title": "Situacao"
+          },
+          "transicoes": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Transicoes"
+          },
+          "carteira": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Carteira"
+          },
+          "validacao": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Validacao"
+          },
+          "integridade": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Integridade"
+          },
+          "roteiro": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Roteiro"
+          },
+          "proximos_passos": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Proximos Passos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento",
+          "cadastro",
+          "planejamento",
+          "tarefas",
+          "checklist",
+          "resumo_checklist",
+          "modelos_checklist",
+          "papeis",
+          "situacao",
+          "transicoes",
+          "carteira",
+          "validacao",
+          "integridade",
+          "roteiro",
+          "proximos_passos"
+        ],
+        "title": "PainelDoProjeto"
+      },
       "Papel": {
         "type": "string",
         "enum": [
@@ -10677,7 +13457,7 @@
           "valor": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Grandeza"
+                "$ref": "#/components/schemas/app__schemas__conjuntos__Grandeza"
               },
               {
                 "type": "null"
@@ -10692,7 +13472,7 @@
           "minimo": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Grandeza"
+                "$ref": "#/components/schemas/app__schemas__conjuntos__Grandeza"
               },
               {
                 "type": "null"
@@ -10702,7 +13482,7 @@
           "maximo": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Grandeza"
+                "$ref": "#/components/schemas/app__schemas__conjuntos__Grandeza"
               },
               {
                 "type": "null"
@@ -11732,6 +14512,55 @@
         ],
         "title": "PedidoDeVerificacao"
       },
+      "PedidoDeVinculo": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Versao"
+          },
+          "destino": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Destino"
+          },
+          "entrada": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Entrada"
+          },
+          "modo": {
+            "type": "string",
+            "enum": [
+              "dinamico",
+              "fixado",
+              "copia"
+            ],
+            "title": "Modo"
+          },
+          "origem": {
+            "$ref": "#/components/schemas/OrigemDoVinculo"
+          },
+          "revisao": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revisao"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "versao",
+          "destino",
+          "entrada",
+          "modo",
+          "origem",
+          "revisao"
+        ],
+        "title": "PedidoDeVinculo"
+      },
       "PedidoParaOMontador": {
         "properties": {
           "fundo": {
@@ -11862,6 +14691,60 @@
           "manda_depois"
         ],
         "title": "PesoNaResposta"
+      },
+      "Planejamento": {
+        "properties": {
+          "prioridade": {
+            "type": "string",
+            "title": "Prioridade",
+            "default": "Média"
+          },
+          "inicio": {
+            "type": "string",
+            "title": "Inicio",
+            "default": ""
+          },
+          "prazo": {
+            "type": "string",
+            "title": "Prazo",
+            "default": ""
+          },
+          "horas_previstas": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horas Previstas"
+          },
+          "progresso_manual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Progresso Manual"
+          },
+          "disciplina": {
+            "type": "string",
+            "title": "Disciplina",
+            "default": ""
+          },
+          "projetistas": {
+            "type": "string",
+            "title": "Projetistas",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Planejamento"
       },
       "PlanoDeSigma": {
         "properties": {
@@ -12885,6 +15768,34 @@
         ],
         "title": "RestauracaoDoHistorico"
       },
+      "RestauracaoDoProjeto": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Versao"
+          },
+          "motivo": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Motivo"
+          },
+          "numero": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Numero"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "versao",
+          "motivo",
+          "numero"
+        ],
+        "title": "RestauracaoDoProjeto"
+      },
       "ResultadoDaMarca": {
         "properties": {
           "situacao": {
@@ -13642,7 +16553,12 @@
               "section",
               "assembly",
               "beam",
-              "variables"
+              "variables",
+              "project_data",
+              "design_basis",
+              "external_calc",
+              "document_links",
+              "linked_check"
             ],
             "title": "Tipo"
           },
@@ -13809,6 +16725,28 @@
           "criado_em"
         ],
         "title": "Revisao"
+      },
+      "RevisaoDoProjeto": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Versao"
+          },
+          "motivo": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Motivo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "versao",
+          "motivo"
+        ],
+        "title": "RevisaoDoProjeto"
       },
       "RevisaoNoPacote": {
         "properties": {
@@ -14360,6 +17298,84 @@
         "title": "Solicitacao",
         "description": "O que o critério mede no conjunto (S em U = S/R)."
       },
+      "Tarefa": {
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Titulo"
+          },
+          "descricao": {
+            "type": "string",
+            "title": "Descricao",
+            "default": ""
+          },
+          "responsavel": {
+            "type": "string",
+            "title": "Responsavel",
+            "default": ""
+          },
+          "prioridade": {
+            "type": "string",
+            "title": "Prioridade",
+            "default": "Média"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "A fazer"
+          },
+          "inicio": {
+            "type": "string",
+            "title": "Inicio",
+            "default": ""
+          },
+          "prazo": {
+            "type": "string",
+            "title": "Prazo",
+            "default": ""
+          },
+          "horas_previstas": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horas Previstas"
+          },
+          "horas_realizadas": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horas Realizadas"
+          },
+          "peso": {
+            "type": "number",
+            "title": "Peso",
+            "default": 1
+          },
+          "entregavel_id": {
+            "type": "string",
+            "title": "Entregavel Id",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "titulo"
+        ],
+        "title": "Tarefa"
+      },
       "TensoesDaSecao": {
         "properties": {
           "esforcos": {
@@ -14713,7 +17729,12 @@
               "section",
               "assembly",
               "beam",
-              "variables"
+              "variables",
+              "project_data",
+              "design_basis",
+              "external_calc",
+              "document_links",
+              "linked_check"
             ],
             "title": "Tipo"
           },
@@ -14824,6 +17845,44 @@
           "alma"
         ],
         "title": "Varredura"
+      },
+      "VentoDoProjeto": {
+        "properties": {
+          "v0_m_s": {
+            "type": "number",
+            "title": "V0 M S",
+            "default": 35
+          },
+          "s1": {
+            "type": "number",
+            "title": "S1",
+            "default": 1
+          },
+          "categoria": {
+            "type": "string",
+            "title": "Categoria",
+            "default": "III"
+          },
+          "grupo_s3": {
+            "type": "string",
+            "title": "Grupo S3",
+            "default": "3"
+          },
+          "s3_cliente": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "S3 Cliente"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "VentoDoProjeto"
       },
       "VerificacaoDaFlecha": {
         "properties": {
@@ -14962,6 +18021,192 @@
         "title": "Vetor",
         "description": "Componentes num referencial, com unidade e dimensão (força, momento, deslocamento...)."
       },
+      "VibracaoAnglo": {
+        "properties": {
+          "ne_hz": {
+            "type": "number",
+            "maximum": 100000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Ne Hz"
+          },
+          "nm_hz": {
+            "type": "number",
+            "maximum": 100000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Nm Hz"
+          },
+          "rotacao_rpm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rotacao Rpm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ne_hz",
+          "nm_hz"
+        ],
+        "title": "VibracaoAnglo"
+      },
+      "VisaoDaBase": {
+        "properties": {
+          "documento": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResumoDeDocumento"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "base": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BaseDoProjeto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "padroes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/BaseDoProjeto"
+            },
+            "type": "object",
+            "title": "Padroes"
+          },
+          "opcoes": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Opcoes"
+          },
+          "anglo": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Anglo"
+          },
+          "resumo": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resumo"
+          },
+          "curvas": {
+            "items": {
+              "$ref": "#/components/schemas/CurvaDeVento"
+            },
+            "type": "array",
+            "title": "Curvas"
+          },
+          "cena": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CenaParaVisualizar"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento",
+          "base",
+          "padroes",
+          "opcoes",
+          "anglo"
+        ],
+        "title": "VisaoDaBase"
+      },
+      "VisaoDosExternos": {
+        "properties": {
+          "documentos": {
+            "items": {
+              "$ref": "#/components/schemas/ExternoPublicado"
+            },
+            "type": "array",
+            "title": "Documentos"
+          },
+          "modelos": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "items": {
+                  "$ref": "#/components/schemas/app__modules__plataforma__projeto_schemas__Grandeza"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Modelos"
+          },
+          "escopo": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Escopo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documentos",
+          "modelos",
+          "escopo"
+        ],
+        "title": "VisaoDosExternos"
+      },
+      "app__modules__plataforma__projeto_schemas__Grandeza": {
+        "properties": {
+          "grandeza": {
+            "type": "string",
+            "title": "Grandeza",
+            "default": ""
+          },
+          "valor": {
+            "type": "string",
+            "title": "Valor",
+            "default": ""
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade",
+            "default": ""
+          },
+          "fonte": {
+            "type": "string",
+            "title": "Fonte",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Grandeza"
+      },
       "app__schemas__analise_desenho__Ponto": {
         "items": {
           "type": "number"
@@ -14969,6 +18214,31 @@
         "type": "array",
         "maxItems": 2,
         "minItems": 2
+      },
+      "app__schemas__conjuntos__Grandeza": {
+        "properties": {
+          "valor": {
+            "type": "number",
+            "title": "Valor"
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade"
+          },
+          "dimensao": {
+            "type": "string",
+            "title": "Dimensao"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "valor",
+          "unidade",
+          "dimensao"
+        ],
+        "title": "Grandeza",
+        "description": "Um número com unidade e dimensão. A unidade é conferida contra a dimensão."
       },
       "app__schemas__conjuntos__Ponto": {
         "properties": {

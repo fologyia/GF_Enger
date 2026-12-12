@@ -16,6 +16,9 @@ import { useMotivoDoModulo } from "@/services/liberacao"
 import { useMensagens } from "@/stores/mensagens"
 import { useEstacao } from "@/stores/workspace"
 
+import { InicioDoProjeto } from "@/modules/plataforma/InicioDoProjeto"
+import { abrirDocumentoDoProjeto } from "@/modules/plataforma/projeto-consultas"
+
 type Estacao = ReturnType<typeof useEstacao.getState>
 
 /** Cria uma montagem no projeto aberto (ou num projeto novo, se não houver) e abre em aba. */
@@ -193,7 +196,7 @@ export function CentroDaVisaoGeral() {
                       <tr
                         key={d.id}
                         className="cursor-pointer border-t border-line hover:bg-surface"
-                        onClick={() => estacao.abrirAba({ documentoId: d.id, projetoId: projeto.id, tipo: d.tipo, nome: d.nome })}
+                        onClick={() => abrirDocumentoDoProjeto(d)}
                       >
                         <td className="px-3 py-1.5 font-medium">{d.nome}</td>
                         <td className="px-3 py-1.5 text-muted">{t(`type.${d.tipo}`)}</td>
@@ -208,6 +211,7 @@ export function CentroDaVisaoGeral() {
           )}
         </section>
       </div>
+      <InicioDoProjeto />
     </div>
   )
 }

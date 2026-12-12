@@ -10,6 +10,7 @@ from app.dependencias_de_conta import UsuarioAtual
 from app.erros import FalhaDaApi
 from app.models import tabelas as t
 from app.modules.liberacao import RESPOSTA_DE_BLOQUEIO, Acesso
+from app.modules.plataforma.documentos_projeto import GERENCIADOS
 from app.repositories.banco import Banco
 from app.schemas import projetos as s
 
@@ -34,6 +35,11 @@ def _documento(banco: Session, documento_id: str, conta: t.Usuario) -> t.Documen
     if documento is None:
         raise FalhaDaApi(404, "documento_nao_encontrado", "Documento não encontrado.")
     return documento
+
+
+def _exigir_editor_generico(tipo: str) -> None:
+    if tipo in GERENCIADOS:
+        raise FalhaDaApi(422, "editor_projeto", "Use a ferramenta de projeto para alterar este documento.")
 
 
 @router.get("/projects", response_model=list[s.Projeto])
@@ -100,6 +106,7 @@ def apagar_projeto(projeto_id: str, banco: Banco, conta: UsuarioAtual) -> Respon
 )
 def criar_documento(projeto_id: str, dados: s.DocumentoNovo, banco: Banco, conta: UsuarioAtual) -> t.Documento:
     projeto = _projeto(banco, projeto_id, conta)
+    _exigir_editor_generico(dados.tipo)
     if dados.tipo == "variables" and any(d.tipo == "variables" for d in projeto.documentos):
         # Uma tabela por projeto: o nome da variável vale para todos os documentos.
         raise FalhaDaApi(409, "variaveis_existentes", "O projeto já tem as variáveis: abra o documento que existe.")
@@ -118,6 +125,7 @@ def obter_documento(documento_id: str, banco: Banco, conta: UsuarioAtual) -> t.D
 @router.put("/documents/{documento_id}", response_model=s.Documento)
 def gravar_documento(documento_id: str, dados: s.DocumentoGravado, banco: Banco, conta: UsuarioAtual) -> t.Documento:
     documento = _documento(banco, documento_id, conta)
+    _exigir_editor_generico(documento.tipo)
     if dados.versao != documento.versao:
         raise FalhaDaApi(
             409, "versao_do_documento",
@@ -143,6 +151,7 @@ def gravar_documento(documento_id: str, dados: s.DocumentoGravado, banco: Banco,
 def renomear_documento(documento_id: str, dados: s.DocumentoRenomeado, banco: Banco, conta: UsuarioAtual) -> t.Documento:
     """Troca o nome sem mexer na versão: o editor aberto continua gravando sem conflito."""
     documento = _documento(banco, documento_id, conta)
+    _exigir_editor_generico(documento.tipo)
     nome = dados.nome.strip()
     if not nome:
         raise FalhaDaApi(422, "nome_vazio", "O nome não pode ficar vazio.")
@@ -154,7 +163,9 @@ def renomear_documento(documento_id: str, dados: s.DocumentoRenomeado, banco: Ba
 
 @router.delete("/documents/{documento_id}", status_code=status.HTTP_204_NO_CONTENT)
 def apagar_documento(documento_id: str, banco: Banco, conta: UsuarioAtual) -> Response:
-    banco.delete(_documento(banco, documento_id, conta))
+    documento = _documento(banco, documento_id, conta)
+    _exigir_editor_generico(documento.tipo)
+    banco.delete(documento)
     banco.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 

@@ -28,6 +28,7 @@ from app.calculo.vigas import ErroDoModelo
 from app.models import tabelas as t
 from app.modules import variaveis, vigas
 from app.modules.conjuntos import memorial as memorial_do_conjunto
+from app.modules.plataforma import vinculos
 from app.schemas import analise_desenho as sa
 
 FERRAMENTAS = {
@@ -60,6 +61,8 @@ def pendencias(documentos: Sequence[t.Documento], *, documento_id: str | None = 
     for doc in documentos:
         if documento_id is not None and doc.id != documento_id:
             continue
+        if vinculos.pendencia(doc, versoes):
+            saida.append(f"{doc.nome}: as fontes mudaram. Execute o documento antes de emitir.")
         for referencia in _referencias(doc):
             fonte = versoes.get(str(referencia.get("documento")))
             nome = referencia.get("nome")

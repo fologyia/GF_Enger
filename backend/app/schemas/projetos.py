@@ -9,7 +9,10 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.registros import RegistroNoPacote
 
-TipoDeDocumento = Literal["formula", "drawing", "section", "assembly", "beam", "variables"]
+TipoDeDocumento = Literal[
+    "formula", "drawing", "section", "assembly", "beam", "variables",
+    "project_data", "design_basis", "external_calc", "document_links", "linked_check",
+]
 
 
 class ProjetoNovo(BaseModel):

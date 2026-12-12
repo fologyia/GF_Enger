@@ -27,6 +27,31 @@
       "core/montador_aceite.py",
       "core/casos_de_aceite.py"
     ],
+    "inicio": [
+      "app_pages/inicio.py",
+      "components/workspace_ui.py"
+    ],
+    "gestao_projetos": [
+      "app_pages/gestao_projetos.py"
+    ],
+    "painel_industrial": [
+      "app_pages/painel_industrial.py",
+      "components/integridade_ui.py"
+    ],
+    "roteiro_projeto": [
+      "app_pages/roteiro_projeto.py"
+    ],
+    "base_tecnica": [
+      "app_pages/base_tecnica.py",
+      "components/base_tecnica_ui.py"
+    ],
+    "central_validacao": [
+      "app_pages/central_validacao.py"
+    ],
+    "calculos_manuais": [
+      "app_pages/calculos_manuais.py",
+      "components/calculo_externo_ui.py"
+    ],
     "memorial_do_projeto": [
       "core/memorial_do_projeto.py"
     ]
@@ -36,10 +61,17 @@
     "analise_sobre_desenho": 191,
     "desenhar_secao": 167,
     "casos_de_aceite": 176,
+    "inicio": 35,
+    "gestao_projetos": 169,
+    "painel_industrial": 168,
+    "roteiro_projeto": 158,
+    "base_tecnica": 162,
+    "central_validacao": 184,
+    "calculos_manuais": 23,
     "memorial_do_projeto": 154
   },
-  "total_modulos": 201,
-  "total_linhas_core": 146155,
+  "total_modulos": 222,
+  "total_linhas_core": 154515,
   "dependencias_externas": [
     "CoolProp",
     "PIL",
@@ -59,6 +91,11 @@
       "arquivo": "core/__init__.py",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "linhas": 0
+    },
+    {
+      "arquivo": "core/acesso.py",
+      "sha256": "a16e958f78e3576efef3622e360e7620b53189099743212fe33b29be2c3125af",
+      "linhas": 77
     },
     {
       "arquivo": "core/additional_load_models.py",
@@ -89,6 +126,11 @@
       "arquivo": "core/base_de_pilar_soldas.py",
       "sha256": "58ce5d07b8f6ef6793932bce7211d34248bc4b5cb0518267884595143100250b",
       "linhas": 626
+    },
+    {
+      "arquivo": "core/base_tecnica.py",
+      "sha256": "c57eb719351aad2859d5f3a0b0aca05abccb1e44ff483a26339ed3e97c082b86",
+      "linhas": 272
     },
     {
       "arquivo": "core/beam_analysis.py",
@@ -161,6 +203,11 @@
       "linhas": 354
     },
     {
+      "arquivo": "core/cargas_esqueleto.py",
+      "sha256": "e616c50dd6dd24e3535cadfe26b542dbdf1604767188bf5e9bb7c8cecddf95e7",
+      "linhas": 1237
+    },
+    {
       "arquivo": "core/cargas_pelo_modelo.py",
       "sha256": "3061a648d7e251814b6a84d4c582ab9ffffa6ef7353d7adcfee19fefdd158839",
       "linhas": 1010
@@ -196,6 +243,11 @@
       "linhas": 94
     },
     {
+      "arquivo": "core/checklist_templates.py",
+      "sha256": "c59c35c864afdb0603299c432e77f3a28d338453f427330091954785011035df",
+      "linhas": 284
+    },
+    {
       "arquivo": "core/column_buckling.py",
       "sha256": "6710e882d39506336280f7ef76c01c6a82055b77387f6d71b2d6c7124aedfb77",
       "linhas": 2144
@@ -209,6 +261,21 @@
       "arquivo": "core/contraventamento_barras.py",
       "sha256": "beaf1ee7f8eeabf3bf091ecab9a8a432d2f1eef124942c37a0285248f8ec5893",
       "linhas": 874
+    },
+    {
+      "arquivo": "core/contraventamento_chapa.py",
+      "sha256": "735d921d47ff731f6ded9b521c08a6883d4e0b408d347ddd0acdbbcd7948eea2",
+      "linhas": 452
+    },
+    {
+      "arquivo": "core/contraventamento_ligacao.py",
+      "sha256": "3e5e7ea5cd314bb8f786720186675c06d3ceee73643915ee13e771f4f6e02969",
+      "linhas": 816
+    },
+    {
+      "arquivo": "core/contraventamento_ufm.py",
+      "sha256": "a8eb0db5d434c49f02f879234d49d69fa20341f2b6b8b2dae96604d9d6a44a53",
+      "linhas": 448
     },
     {
       "arquivo": "core/cotas_dos_desenhos.py",
@@ -269,6 +336,11 @@
       "arquivo": "core/desenho_girado.py",
       "sha256": "f4784dcd0ac4cb3e2b64f7f56bcbb779c2bcec2fde422f39f0bfcb459c4a6d02",
       "linhas": 322
+    },
+    {
+      "arquivo": "core/desenho_ligacao_contraventamento.py",
+      "sha256": "911d6fad83d51b59dc563eb2c2fc472bcd07718763c3bc2f7a551e9bed2baef7",
+      "linhas": 308
     },
     {
       "arquivo": "core/desenho_parafusos.py",
@@ -526,6 +598,11 @@
       "linhas": 425
     },
     {
+      "arquivo": "core/integridade_tecnica.py",
+      "sha256": "8d7d945b99298e7ac5845783a72cddbf4b84fa8d568701abac5bb973dccb5e8d",
+      "linhas": 374
+    },
+    {
       "arquivo": "core/leitura_do_modelo.py",
       "sha256": "152db70ee2537308c52dad206bb22b2162a774816f4885b0cb47503eb9246a98",
       "linhas": 3015
@@ -559,6 +636,11 @@
       "arquivo": "core/lista_de_material.py",
       "sha256": "d743b781d5b2151a9c68c80f543ea912fd7f8a5cc2ca864649c96414dceb06d5",
       "linhas": 1308
+    },
+    {
+      "arquivo": "core/load_cases.py",
+      "sha256": "d92c7dc4f122fc379915e09746fa7b0785bde4b80dc9dbe1754f74d8e00dfb7d",
+      "linhas": 311
     },
     {
       "arquivo": "core/load_combinations.py",
@@ -791,6 +873,11 @@
       "linhas": 1034
     },
     {
+      "arquivo": "core/notificacoes.py",
+      "sha256": "84126cee86efaef70935d1a0b4546a720f3821d7a39e98a647ebfcec47a3306f",
+      "linhas": 128
+    },
+    {
       "arquivo": "core/paineis_do_piso.py",
       "sha256": "ece31f7e570717ddcf2990666ec012796590f64b1d6e0219855d5afb20d44c8b",
       "linhas": 332
@@ -821,6 +908,11 @@
       "linhas": 137
     },
     {
+      "arquivo": "core/planejamento.py",
+      "sha256": "3e70d2701e944a45b9a9d9aa880651ac00dc97111cb62199c2c066992e773113",
+      "linhas": 718
+    },
+    {
       "arquivo": "core/plano_de_cargas.py",
       "sha256": "62f71436e8a638d2ae8ffb621b6eddd9fda3ff944da4a87c9f3679fce9a40867",
       "linhas": 769
@@ -841,6 +933,11 @@
       "linhas": 776
     },
     {
+      "arquivo": "core/preferencias_menu.py",
+      "sha256": "f1614fe094d6ce116e503b48ba34947e6f1d7c92775b799eb0f45d36b78273d6",
+      "linhas": 82
+    },
+    {
       "arquivo": "core/project_backup.py",
       "sha256": "59e641127775eda1343e40e99d3b7a973e8b2949ee31c9198ee46c8d6859215a",
       "linhas": 82
@@ -849,6 +946,11 @@
       "arquivo": "core/project_carteira.py",
       "sha256": "492786358e20572234ff0174e3e79225b39156296a974faa169efb9d20d5e76d",
       "linhas": 248
+    },
+    {
+      "arquivo": "core/project_checklist.py",
+      "sha256": "75a5444a5b624c126833d559aa609de8560f1f49783a9eebe93b8a7b2c6b57b0",
+      "linhas": 188
     },
     {
       "arquivo": "core/project_criteria.py",
@@ -866,6 +968,11 @@
       "linhas": 491
     },
     {
+      "arquivo": "core/project_diff.py",
+      "sha256": "fa8b67484891f096530b1ae34bc9e5729b72a6e0e4d4b815f700d17606d60663",
+      "linhas": 295
+    },
+    {
       "arquivo": "core/project_espelho.py",
       "sha256": "26ae31bd1757643fafe9b263f3b0ebc390cf2a16a7f715e9fc26ee292beb0561",
       "linhas": 72
@@ -874,6 +981,11 @@
       "arquivo": "core/project_export.py",
       "sha256": "d703a7aaefef3be2d6a1587a2af2800c10fc2d74f77e8dc3a9d5e0a261fc58a0",
       "linhas": 124
+    },
+    {
+      "arquivo": "core/project_portfolio.py",
+      "sha256": "20bce7ee6130029760205af136ad0799d06d0a641fa571a665513dc368ed3564",
+      "linhas": 275
     },
     {
       "arquivo": "core/project_records.py",
@@ -899,6 +1011,16 @@
       "arquivo": "core/project_store.py",
       "sha256": "4c6d3f260ca7fc6c81536fc58b8eb65642bbad9ffcf50370790c8ab95831b03a",
       "linhas": 348
+    },
+    {
+      "arquivo": "core/project_validation.py",
+      "sha256": "4ea455cfb525212bfb80e1dbffa7a0b1bfa889b6c3efae7511cd6739fc317278",
+      "linhas": 666
+    },
+    {
+      "arquivo": "core/project_workflow.py",
+      "sha256": "7ed3eb63d8fac22a48ecbb4eb913cbde235a89d2e11b35a02e2bfdd99a38f262",
+      "linhas": 202
     },
     {
       "arquivo": "core/projeto_documento.py",
@@ -944,6 +1066,11 @@
       "arquivo": "core/robot_integracao.py",
       "sha256": "fa4e9ad3541cd91a8e66c6bae900ba531143c80b8a0b1f11787618bc877022ab",
       "linhas": 556
+    },
+    {
+      "arquivo": "core/roteiro.py",
+      "sha256": "2742a53e98e498d4993de76787844bdbec8e78d9c1efb5a1ffc66c6c1ccb1604",
+      "linhas": 368
     },
     {
       "arquivo": "core/secao_desenhada.py",
@@ -1021,6 +1148,11 @@
       "linhas": 437
     },
     {
+      "arquivo": "core/validation_plugins.py",
+      "sha256": "6e34450c90f3214bc16196e2f286c82d22c066d369098c72b754d677bb0d621d",
+      "linhas": 692
+    },
+    {
       "arquivo": "core/vento_aberto_desenho.py",
       "sha256": "a1fa36ff5092b6ec4bd4b33dd3fc288989fd45e20f6f31759e578780c541f83e",
       "linhas": 615
@@ -1061,6 +1193,11 @@
       "linhas": 224
     },
     {
+      "arquivo": "core/verificacoes_do_projeto.py",
+      "sha256": "348406e351d1ee6f7d3272dde750edef66e238beb26279ae4ab71ae9f782b89f",
+      "linhas": 167
+    },
+    {
       "arquivo": "core/word_documento.py",
       "sha256": "2377ad4ca5837719e5215874d874b18aa30f64a525379761d81cbfbd698bcd91",
       "linhas": 137
@@ -1079,6 +1216,11 @@
       "arquivo": "data/materials.csv",
       "sha256": "732003608a37dfd0760db5cef70a70a269dc658eec24678cd86c4131734a88e3",
       "linhas": 32
+    },
+    {
+      "arquivo": "data/modelos_checklist.json",
+      "sha256": "5fbc375b36bd7c1b62cc68081f4ad62293e41d157f8e8ac668221251e4551120",
+      "linhas": 126
     },
     {
       "arquivo": "data/normas_parafusos.json",

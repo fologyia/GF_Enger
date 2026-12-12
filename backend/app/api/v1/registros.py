@@ -11,6 +11,7 @@ from app.erros import FalhaDaApi
 from app.models import tabelas as t
 from app.modules import registros
 from app.modules.liberacao import RESPOSTA_DE_BLOQUEIO, Acesso
+from app.modules.plataforma import documentos_projeto as dp
 from app.repositories.banco import Banco
 from app.schemas.registros import PedidoDeRegistro, ResumoDeRegistro
 
@@ -32,7 +33,7 @@ def registrar(
 ) -> list[ResumoDeRegistro]:
     doc = _documento(banco, documento_id, conta)
     modulo = acesso.modulo_do_documento(doc.tipo)
-    if doc.tipo not in {"formula", "section", "assembly", "beam"} or modulo is None:
+    if doc.tipo not in {"formula", "section", "assembly", "beam", dp.EXTERNO, dp.VERIFICACAO} or modulo is None:
         raise FalhaDaApi(422, "tipo_sem_registro", "Este tipo de documento ainda não gera registro técnico.")
     acesso.exigir(modulo)
     try:

@@ -1250,6 +1250,44 @@ def _referencias_do_memorial_de_secao(commit: str) -> None:
     print(f"Referências do memorial da seção: {destino} ({len(casos)} casos)")
 
 
+def _referencias_de_projeto(commit: str) -> None:
+    from dataclasses import asdict
+
+    from core import base_tecnica, calculo_externo, integridade_tecnica, planejamento, roteiro
+    from core import vento_nbr6123
+    from core.project_diff import comparar_documentos
+    from core.project_portfolio import resumir_projeto
+    from core.project_validation import validar_projeto
+    from core.project_workflow import avaliar_todas_transicoes
+
+    projeto = {"nome": "Passarela G", "responsavel": "Responsável", "revisao": 0}
+    base = base_tecnica.base_do_cliente("anglo")
+    q = vento_nbr6123.calcular_vento_no_local(
+        base.vento.v0_m_s, s1=base.vento.s1, categoria=base.vento.categoria,
+        classe="A", altura_m=10, s3=base.vento.s3,
+    )
+    externo, _ = calculo_externo.salvar_capitulo({}, campos={
+        "titulo": "Cálculo de fornecedor", "preenchimento": "Informado", "resultado_tecnico": "Atende",
+        "resultados": [{"grandeza": "Deslocamento", "valor": "8", "unidade": "mm", "fonte": "Fornecedor"}],
+    })
+    planejado = planejamento.aplicar_planejamento(projeto, {"prioridade": "Alta", "progresso_manual": 25})
+    validacao = validar_projeto(projeto)
+    referencia = {
+        "commit": commit, "projeto": projeto, "base": asdict(base), "q_a_10_m": q.q_N_m2 / 1000,
+        "limite": asdict(base_tecnica.limite_do_topo(base, 1)),
+        "roteiro": [asdict(estado) for estado in roteiro.situacoes(projeto)],
+        "prontidao": validacao["prontidao"], "severidades": validacao["contagens"],
+        "integridade": integridade_tecnica.integridade_do_projeto(projeto)["contagem"],
+        "transicoes": avaliar_todas_transicoes(projeto, validacao=validacao),
+        "carteira": planejamento.linha_da_carteira(planejado, resumir_projeto(planejado)),
+        "diferencas": comparar_documentos({"codigo": "G-001"}, {"codigo": "G-002"}),
+        "modelo_externo": externo["registros_tecnicos"][0]["resultados"],
+    }
+    arquivo = DESTINO.parent / "projeto_documentos.json"
+    arquivo.write_text(json.dumps(referencia, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")
+    print(f"Referências de projeto e documentos: {arquivo}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -1270,6 +1308,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--secoes-teste", action="store_true", help="só o Testar o desenho da seção")
     parser.add_argument("--secoes-tensoes", action="store_true", help="só as tensões da seção")
     parser.add_argument("--secoes-entradas", action="store_true", help="só catálogo, DXF e salvar da seção")
+    parser.add_argument("--projeto-documentos", action="store_true", help="só os fluxos de projeto e documentos")
     args = parser.parse_args(argv)
     origem = args.origem.resolve()
 
@@ -1280,6 +1319,11 @@ def main(argv: list[str] | None = None) -> int:
             del os.environ[variavel]
     os.chdir(origem)
     sys.path.insert(0, str(origem))
+
+    if args.projeto_documentos:
+        commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+        _referencias_de_projeto(commit)
+        return 0
 
     from streamlit.testing.v1 import AppTest
 

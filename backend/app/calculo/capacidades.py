@@ -30,6 +30,17 @@ REGISTRO = MappingProxyType({
     capacidade.id: capacidade
     for capacidade in (
         Capacidade(
+            "plataforma.deslocamento_topo", "1.0", "Limite geométrico do deslocamento horizontal do topo",
+            ("ABNT NBR 8800", "Anglo American AA-BR-DPST-DR-0001, quando aplicável"),
+            (Campo("base", dict[str, Any], None), Campo("altura_m", float, "m"), Campo("pisos", int, "1")),
+            (Campo("deslocamento_mm", float, "mm"),), ("plataforma",),
+        ),
+        Capacidade(
+            "plataforma.calculo_externo", "1.0", "Registro dos dados informados pelo responsável",
+            (), (Campo("entradas", list[dict[str, str]], None),),
+            (Campo("resultados", list[dict[str, str]], None),), ("plataforma",),
+        ),
+        Capacidade(
             "montador.avaliar", "1.0", "Solução do grafo de equações e verificação por caso de carga",
             (),
             (Campo("pedido", montador.PedidoDeAvaliacao, "unidade de cada grandeza"),),

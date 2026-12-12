@@ -1,3 +1,4 @@
+import { abrirDocumentoDoProjeto, vistasProjeto } from "@/modules/plataforma/projeto-consultas"
 /**
  * Documentação do projeto: os documentos reunidos por ferramenta, com o que o memorial de cada um
  * entrega. "Abrir o memorial" leva ao modo Memorial do documento (Montador e Desenhar seção) ou
@@ -136,5 +137,13 @@ export function DocumentacaoDoProjeto() {
         </ul>
       </Secao>
     })}
+    {documentos.some((d) => vistasProjeto[d.tipo]) && <Secao titulo={t("project.documents")}>
+      <ul className="divide-y divide-line">
+        {documentos.filter((d) => vistasProjeto[d.tipo]).map((d) => <li key={d.id} className="flex justify-between gap-2 py-2">
+          <span>{d.nome} · {t("docs.version", { versao: d.versao })}</span>
+          <Botao onClick={() => abrirDocumentoDoProjeto(d)}>{t("docs.openDocument")}</Botao>
+        </li>)}
+      </ul>
+    </Secao>}
   </div>
 }

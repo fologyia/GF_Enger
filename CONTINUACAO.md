@@ -1189,3 +1189,37 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
   OpenAPI e tipos foram regerados para as rotas de conta, propriedade e mensagens.
 - O build foi servido localmente atrás de um proxy HTTPS de teste. O ensaio confirmou
   cookie, saída, troca de conta, idioma por conta e acesso à Administração.
+
+### 11.8. Frente B — Projeto e documentos
+
+- A Visão geral reúne prioridades, agenda, notificações, trabalho recente e favoritos por conta
+  neste navegador. A carteira guarda planejamento, tarefas, responsáveis, escopo, critérios
+  e checklist. As revisões controladas preservam o cadastro e a base técnica da data.
+- O painel usa as regras de integridade e validação do original. A validação mostra casos de
+  aceite, permite converter achados em checklist e usa o fluxo original de situações do projeto.
+  O roteiro indica o próximo passo e sugere verificações a partir dos dados gravados.
+- A base técnica é um documento único por projeto. Usa os padrões Anglo e o motor do original
+  para pressão do vento, deslocamento e vibração. A tela usa a cena da frente V. O Word da base
+  usa o PNG das mesmas primitivas. A emissão da verificação registra altura, pisos, critério e
+  fontes efetivamente utilizados.
+- Vínculos dinâmicos acompanham revisões. Vínculos fixados mantêm o valor da fonte na revisão
+  escolhida. Uma cópia guarda só a grandeza. Cada execução ordena as dependências, rejeita
+  ciclos e grava as revisões das fontes. Se uma delas muda, o painel marca o resultado e os
+  memoriais distinguem os registros atuais dos superados. A primeira capacidade desse fluxo
+  é o limite de deslocamento da base. As ferramentas das frentes seguintes passam a consumir
+  os dados conforme suas próprias entregas.
+- Capítulos externos usam os modelos do original, guardam grandezas e fonte e podem ser
+  duplicados como rascunho. Ao registrar um capítulo informado, ele fica disponível em
+  Documentação e entra no memorial geral do projeto.
+- Dados e vínculos usam documentos versionados e viajam com o pacote projeto/v1. O banco
+  mantém a estrutura anterior. PJ-001 a PJ-006 e PJ-008 têm evidências na matriz.
+- O oráculo vem de `migration/gerar_referencias.py --projeto-documentos`, no commit
+  original 7d2e5b2. Os motores e os modelos de checklist novos vieram pelo manifesto.
+- O backend aprovou 6.281 testes e pulou 4. Ruff e mypy passaram. A prova local adicional
+  confirmou 53 de 53 casos de aceite, os três modos de vínculo e o PNG no Word da base.
+  A matriz conferiu e o manifesto reconheceu 231 arquivos idênticos e 5 correções autorizadas.
+- O frontend passou no typecheck, no build de produção, em 247 unitários e em 54 E2E com
+  quatro workers. Os testes de navegador cobrem a atualização da base, a reexecução do
+  documento, o registro da revisão e o memorial do cálculo externo. O ajuste que retirou a
+  segunda ação de abertura dos projetos da Visão geral preservou os fluxos de liberação e backup.
+- OpenAPI e os tipos foram regerados para os contratos da frente.

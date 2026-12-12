@@ -10,10 +10,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.calculo import memoriais, nucleo, registros_estruturais, secoes
+from app.calculo import projeto as motor_projeto
 from app.calculo.formulas import montador
 from app.models import tabelas as t
 from app.modules import memorial, vigas
 from app.modules.conjuntos import memorial as conjuntos
+from app.modules.plataforma import documentos_projeto as dp
 from app.schemas.registros import ResumoDeRegistro
 
 
@@ -23,6 +25,12 @@ class RegistroInaplicavel(ValueError):
 
 def _avaliar(doc: t.Documento) -> list[tuple[str, dict[str, Any]]]:
     conteudo = doc.conteudo or {}
+    if doc.tipo == dp.EXTERNO and conteudo.get("capitulo", {}).get("preenchimento") == "Informado":
+        return [("externo", motor_projeto.registro_externo(conteudo["tecnico"]))]
+    if doc.tipo == dp.VERIFICACAO and (resultado := conteudo.get("resultado")):
+        return [("deslocamento", motor_projeto.registro_deslocamento(
+            nome=doc.nome, entradas=conteudo["entradas_executadas"], resultados=resultado,
+        ))]
     if doc.tipo == "formula" and (estado := conteudo.get("estado")):
         return [("montagem", montador.registrar(conteudo.get("parte") or "solidos", estado, doc.nome))]
     if doc.tipo == "section" and (esboco := conteudo.get("esboco")):
@@ -139,9 +147,8 @@ def compor(projeto: t.Projeto, registros: Sequence[t.Registro]) -> dict[str, Any
     if not vigentes:
         raise RegistroInaplicavel("Registre ao menos um cálculo atual para emitir o memorial geral.")
     return {
-        "nome": projeto.nome, "descricao": projeto.descricao,
-        "responsavel": projeto.responsavel, "revisao": projeto.revisao,
-        "componentes": [
+        **dp.mapa(projeto), "revisao": projeto.revisao,
+        "componentes": dp.mapa(projeto).get("componentes", []) + [
             {"id": item["componentes_ids"][0], "descricao": item["titulo"]} for item in vigentes
         ],
         "registros_tecnicos": vigentes,

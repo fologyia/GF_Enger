@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from app.calculo import memoriais, nucleo, secoes
 from app.models import tabelas as t
+from app.modules.plataforma import documentos_projeto as dp
 from app.schemas import projetos as s
 from app.schemas.registros import RegistroNoPacote
 
@@ -66,6 +67,10 @@ def _trocar_ids(valor: Any, novos: dict[str, str]) -> Any:
 
 def importar(banco: Session, pacote: s.PacoteDeProjeto, *, dono_id: str) -> tuple[t.Projeto, list[str]]:
     avisos: list[str] = []
+    ids_documentos = {d.id for d in pacote.documentos}
+    unicos = [d.tipo for d in pacote.documentos if d.tipo in dp.UNICOS]
+    if len(ids_documentos) != len(pacote.documentos) or len(unicos) != len(set(unicos)):
+        raise ValueError("O pacote contém documentos repetidos.")
     projeto = t.Projeto(**pacote.projeto.model_dump(), revisao=pacote.revisao, dono_id=dono_id)
     banco.add(projeto)
     banco.flush()
@@ -87,6 +92,7 @@ def importar(banco: Session, pacote: s.PacoteDeProjeto, *, dono_id: str) -> tupl
         for revisao in dados.revisoes:
             doc.revisoes.append(t.RevisaoDeDocumento(
                 numero=revisao.numero, motivo=revisao.motivo, conteudo=_trocar_ids(revisao.conteudo, referencias),
+                criado_em=revisao.criado_em,
             ))
     chaves: set[tuple[str, int, str, str]] = set()
     for r in pacote.registros:

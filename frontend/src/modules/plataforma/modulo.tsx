@@ -8,7 +8,18 @@ import { CentroDaSecao } from "@/modules/secao/CentroDaSecao"
 import { CentroDeConfiguracoes } from "@/modules/settings/Configuracoes"
 import { CentroDasVariaveis } from "@/modules/variaveis/CentroDasVariaveis"
 
+import { CentroDaBaseTecnica } from "./BaseTecnica"
+import { CentroDaCarteira } from "./Carteira"
+import { CentroDosCalculosExternos } from "./CalculosExternos"
+import { CentroDaValidacao, CentroDoPainel, CentroDoRoteiro } from "./PainelDoProjeto"
+
 export const telas = {
+  gestao_projetos: { centro: CentroDaCarteira },
+  painel_industrial: { centro: CentroDoPainel },
+  roteiro_projeto: { centro: CentroDoRoteiro },
+  base_tecnica: { centro: CentroDaBaseTecnica },
+  central_validacao: { centro: CentroDaValidacao },
+  calculos_manuais: { centro: CentroDosCalculosExternos },
   inicio: { vista: "overview", centro: CentroDaVisaoGeral },
   biblioteca_de_blocos: { vista: "library", centro: CentroDaBiblioteca },
   documentacao: { vista: "documentation", centro: DocumentacaoDoProjeto },

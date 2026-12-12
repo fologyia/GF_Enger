@@ -181,6 +181,437 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/portfolio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Carteira */
+        get: operations["carteira_api_v1_projects_portfolio_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/project-calculation-acceptance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Aceite */
+        get: operations["aceite_api_v1_platform_project_calculation_acceptance_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Painel */
+        get: operations["painel_api_v1_projects__projeto_id__dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/project-data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Cadastro */
+        put: operations["cadastro_api_v1_projects__projeto_id__project_data_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/planning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Planejamento */
+        put: operations["planejamento_api_v1_projects__projeto_id__planning_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Criar Tarefa */
+        post: operations["criar_tarefa_api_v1_projects__projeto_id__tasks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/tasks/{tarefa_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Editar Tarefa */
+        put: operations["editar_tarefa_api_v1_projects__projeto_id__tasks__tarefa_id__put"];
+        post?: never;
+        /** Apagar Tarefa */
+        delete: operations["apagar_tarefa_api_v1_projects__projeto_id__tasks__tarefa_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Criar Item */
+        post: operations["criar_item_api_v1_projects__projeto_id__checklist_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/checklist/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Editar Item */
+        put: operations["editar_item_api_v1_projects__projeto_id__checklist__item_id__put"];
+        post?: never;
+        /** Apagar Item */
+        delete: operations["apagar_item_api_v1_projects__projeto_id__checklist__item_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/checklist/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Modelo Checklist */
+        post: operations["modelo_checklist_api_v1_projects__projeto_id__checklist_templates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/checklist/findings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Achado Checklist */
+        post: operations["achado_checklist_api_v1_projects__projeto_id__checklist_findings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/workflow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Transicao */
+        put: operations["transicao_api_v1_projects__projeto_id__workflow_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/project-revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registrar Revisao */
+        post: operations["registrar_revisao_api_v1_projects__projeto_id__project_revisions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/project-revisions/{numero}/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Comparar Revisao */
+        get: operations["comparar_revisao_api_v1_projects__projeto_id__project_revisions__numero__compare_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/project-revisions/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restaurar Revisao */
+        post: operations["restaurar_revisao_api_v1_projects__projeto_id__project_revisions_restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/design-basis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ler Base */
+        get: operations["ler_base_api_v1_projects__projeto_id__design_basis_get"];
+        /** Gravar Base */
+        put: operations["gravar_base_api_v1_projects__projeto_id__design_basis_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/design-basis/report/docx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Memorial Base */
+        get: operations["memorial_base_api_v1_projects__projeto_id__design_basis_report_docx_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/design-basis/vibration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Vibracao */
+        post: operations["vibracao_api_v1_projects__projeto_id__design_basis_vibration_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/external-calculations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Externos */
+        get: operations["externos_api_v1_projects__projeto_id__external_calculations_get"];
+        put?: never;
+        /** Criar Externo */
+        post: operations["criar_externo_api_v1_projects__projeto_id__external_calculations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/external-calculations/{documento_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Editar Externo */
+        put: operations["editar_externo_api_v1_projects__projeto_id__external_calculations__documento_id__put"];
+        post?: never;
+        /** Apagar Externo */
+        delete: operations["apagar_externo_api_v1_projects__projeto_id__external_calculations__documento_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/external-calculations/{documento_id}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Duplicar Externo */
+        post: operations["duplicar_externo_api_v1_projects__projeto_id__external_calculations__documento_id__duplicate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/document-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Grafo */
+        get: operations["grafo_api_v1_projects__projeto_id__document_links_get"];
+        put?: never;
+        /** Novo Vinculo */
+        post: operations["novo_vinculo_api_v1_projects__projeto_id__document_links_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/linked-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Criar Verificacao */
+        post: operations["criar_verificacao_api_v1_projects__projeto_id__linked_checks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/document-links/{vinculo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remover Vinculo */
+        delete: operations["remover_vinculo_api_v1_projects__projeto_id__document_links__vinculo_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/document-links/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Executar */
+        post: operations["executar_api_v1_projects__projeto_id__document_links_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects": {
         parameters: {
             query?: never;
@@ -1645,6 +2076,13 @@ export interface components {
                 string
             ][] | null;
         };
+        /** AchadoParaChecklist */
+        AchadoParaChecklist: {
+            /** Versao */
+            versao: number;
+            /** Chave */
+            chave: string;
+        };
         /** AlteracaoDeCasos */
         AlteracaoDeCasos: {
             /** Ligado */
@@ -1736,6 +2174,43 @@ export interface components {
             /** Assinatura Salva */
             assinatura_salva?: string | null;
         };
+        /** BaseDoProjeto */
+        BaseDoProjeto: {
+            /**
+             * Cliente
+             * @enum {string}
+             */
+            cliente: "nenhum" | "anglo";
+            /**
+             * Local
+             * @default
+             */
+            local: string;
+            vento: components["schemas"]["VentoDoProjeto"];
+            /** Tipo De Estrutura */
+            tipo_de_estrutura: string;
+            /** Sobrecarga Local */
+            sobrecarga_local: string;
+            /** Sobrecarga Kn M2 */
+            sobrecarga_kN_m2: number;
+            /** Classe De Agressividade */
+            classe_de_agressividade: string;
+            /**
+             * Vida Util Anos
+             * @default 50
+             */
+            vida_util_anos: number | null;
+            /**
+             * Observacoes
+             * @default
+             */
+            observacoes: string;
+            /**
+             * Atualizado Em
+             * @default
+             */
+            atualizado_em: string;
+        };
         /** Body_abrir_dxf_api_v1_sections_dxf_open_post */
         Body_abrir_dxf_api_v1_sections_dxf_open_post: {
             /** Arquivo */
@@ -1783,6 +2258,88 @@ export interface components {
             resultado?: (components["schemas"]["ResultadoDeFaixas"] | components["schemas"]["ResultadoDeCatalogo"]) | null;
             /** Erro */
             erro?: string | null;
+        };
+        /** Cadastro */
+        Cadastro: {
+            /**
+             * Codigo
+             * @default
+             */
+            codigo: string;
+            /**
+             * Processo
+             * @default
+             */
+            processo: string;
+            /**
+             * Regime Operacao
+             * @default
+             */
+            regime_operacao: string;
+            /**
+             * Cliente
+             * @default
+             */
+            cliente: string;
+            /**
+             * Unidade Industrial
+             * @default
+             */
+            unidade_industrial: string;
+            /**
+             * Area
+             * @default
+             */
+            area: string;
+            /**
+             * Tag Equipamento
+             * @default
+             */
+            tag_equipamento: string;
+            /**
+             * Tipo Projeto
+             * @default
+             */
+            tipo_projeto: string;
+            /**
+             * Objetivo
+             * @default
+             */
+            objetivo: string;
+            /**
+             * Verificador
+             * @default
+             */
+            verificador: string;
+            /**
+             * Aprovador
+             * @default
+             */
+            aprovador: string;
+            /** Base Projeto */
+            base_projeto?: {
+                [key: string]: string;
+            };
+            /** Criterios Projeto */
+            criterios_projeto?: {
+                [key: string]: unknown;
+            };
+            /** Componentes */
+            componentes?: {
+                [key: string]: unknown;
+            }[];
+            /** Normas */
+            normas?: {
+                [key: string]: unknown;
+            }[];
+            /** Documentos Entrada */
+            documentos_entrada?: {
+                [key: string]: unknown;
+            }[];
+            /** Configuracao Memorial */
+            configuracao_memorial?: {
+                [key: string]: unknown;
+            };
         };
         /** CamadasDoDxf */
         CamadasDoDxf: {
@@ -1849,6 +2406,15 @@ export interface components {
             /** Partes */
             partes: components["schemas"]["ParteDoMapa"][];
         };
+        /** CampoVinculavel */
+        CampoVinculavel: {
+            origem: components["schemas"]["OrigemDoVinculo"];
+            /** Revisao */
+            revisao: number;
+            /** Titulo */
+            titulo: string;
+            dado: components["schemas"]["GrandezaVinculada"];
+        };
         /** CandidatoDaGrade */
         CandidatoDaGrade: {
             /** Valores */
@@ -1900,6 +2466,82 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** CapituloExterno */
+        CapituloExterno: {
+            /**
+             * Modelo
+             * @default Personalizado
+             */
+            modelo: string;
+            /** Titulo */
+            titulo: string;
+            /**
+             * Peca
+             * @default
+             */
+            peca: string;
+            /**
+             * Componente Id
+             * @default
+             */
+            componente_id: string;
+            /**
+             * Resumo
+             * @default
+             */
+            resumo: string;
+            /**
+             * Metodo
+             * @default
+             */
+            metodo: string;
+            /**
+             * Premissas
+             * @default
+             */
+            premissas: string;
+            /**
+             * Equacoes
+             * @default
+             */
+            equacoes: string;
+            /**
+             * Referencias
+             * @default
+             */
+            referencias: string;
+            /**
+             * Conclusao
+             * @default
+             */
+            conclusao: string;
+            /**
+             * Responsavel
+             * @default
+             */
+            responsavel: string;
+            /**
+             * Documento
+             * @default
+             */
+            documento: string;
+            /**
+             * Preenchimento
+             * @default A preencher
+             * @enum {string}
+             */
+            preenchimento: "A preencher" | "Informado";
+            /**
+             * Resultado Tecnico
+             * @default Pendente
+             * @enum {string}
+             */
+            resultado_tecnico: "Pendente" | "Atende" | "Não atende" | "Inconclusivo" | "Atenção";
+            /** Entradas */
+            entradas?: components["schemas"]["app__modules__plataforma__projeto_schemas__Grandeza"][];
+            /** Resultados */
+            resultados?: components["schemas"]["app__modules__plataforma__projeto_schemas__Grandeza"][];
+        };
         /** CargaDaViga */
         CargaDaViga: {
             /** Id */
@@ -1940,6 +2582,31 @@ export interface components {
              * @enum {string}
              */
             motor: "exato" | "malha";
+        };
+        /** Carteira */
+        Carteira: {
+            /** Projetos */
+            projetos: {
+                [key: string]: unknown;
+            }[];
+            /** Indicadores */
+            indicadores: {
+                [key: string]: number;
+            };
+            /** Agenda */
+            agenda: {
+                [key: string]: unknown;
+            }[];
+            /** Equipe */
+            equipe: {
+                [key: string]: unknown;
+            }[];
+            /** Recentes */
+            recentes: components["schemas"]["ResumoDeDocumento"][];
+            /** Notificacoes */
+            notificacoes: {
+                [key: string]: unknown;
+            }[];
         };
         /** CasoDeCarga */
         CasoDeCarga: {
@@ -2434,6 +3101,17 @@ export interface components {
              */
             senha: string;
         };
+        /** CriacaoDeVerificacao */
+        CriacaoDeVerificacao: {
+            /** Versao */
+            versao: number;
+            /** Nome */
+            nome: string;
+            /** Altura M */
+            altura_m: number;
+            /** Pisos */
+            pisos: number;
+        };
         /**
          * Criterio
          * @description Uma condição do subfluxo que entra na verificação do conjunto.
@@ -2447,7 +3125,7 @@ export interface components {
             modelo?: string | null;
             /** Condicao */
             condicao: string;
-            limite?: components["schemas"]["Grandeza"] | null;
+            limite?: components["schemas"]["app__schemas__conjuntos__Grandeza"] | null;
             solicitacao?: components["schemas"]["Solicitacao"] | null;
         };
         /** CurvaDeUtilizacao */
@@ -2460,6 +3138,13 @@ export interface components {
             x: number[];
             /** U */
             u: number[];
+        };
+        /** CurvaDeVento */
+        CurvaDeVento: {
+            /** Classe */
+            classe: string;
+            /** Valores Kn M2 */
+            valores_kN_m2: number[];
         };
         /**
          * DefinicaoVersionada
@@ -2600,7 +3285,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check";
             /** Nome */
             nome: string;
             /** Versao */
@@ -2644,7 +3329,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check";
             /** Nome */
             nome: string;
             /**
@@ -2671,7 +3356,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check";
             /** Nome */
             nome: string;
             /**
@@ -2689,6 +3374,53 @@ export interface components {
         DocumentoRenomeado: {
             /** Nome */
             nome: string;
+        };
+        /** EdicaoBase */
+        EdicaoBase: {
+            /** Versao */
+            versao: number;
+            base: components["schemas"]["BaseDoProjeto"];
+        };
+        /** EdicaoCadastro */
+        EdicaoCadastro: {
+            /** Versao */
+            versao: number;
+            cadastro: components["schemas"]["Cadastro"];
+            /** Nome */
+            nome?: string | null;
+            /** Descricao */
+            descricao?: string | null;
+            /** Responsavel */
+            responsavel?: string | null;
+            /**
+             * Motivo
+             * @default Cadastro do projeto
+             */
+            motivo: string;
+        };
+        /** EdicaoChecklist */
+        EdicaoChecklist: {
+            /** Versao */
+            versao: number;
+            item: components["schemas"]["ItemChecklist"];
+        };
+        /** EdicaoExterno */
+        EdicaoExterno: {
+            /** Versao */
+            versao: number;
+            capitulo: components["schemas"]["CapituloExterno"];
+        };
+        /** EdicaoPlanejamento */
+        EdicaoPlanejamento: {
+            /** Versao */
+            versao: number;
+            planejamento: components["schemas"]["Planejamento"];
+        };
+        /** EdicaoTarefa */
+        EdicaoTarefa: {
+            /** Versao */
+            versao: number;
+            tarefa: components["schemas"]["Tarefa"];
         };
         /** ElementoDeEixo */
         ElementoDeEixo: {
@@ -2885,6 +3617,50 @@ export interface components {
          * @enum {string}
          */
         EstadoDoResultado: "valido" | "desatualizado" | "indeterminado" | "incompativel" | "fora_do_dominio" | "sem_convergencia" | "sem_solucao_admissivel";
+        /** EstadoDoVinculo */
+        EstadoDoVinculo: {
+            /** Id */
+            id: string;
+            /** Destino */
+            destino: string;
+            /** Entrada */
+            entrada: string;
+            /**
+             * Modo
+             * @enum {string}
+             */
+            modo: "dinamico" | "fixado" | "copia";
+            origem: components["schemas"]["OrigemDoVinculo"] | null;
+            /** Revisao */
+            revisao: number | null;
+            dado: components["schemas"]["GrandezaVinculada"];
+            /**
+             * Situacao
+             * @enum {string}
+             */
+            situacao: "em_dia" | "desatualizado" | "quebrado" | "ciclo" | "fixado" | "copia";
+        };
+        /** ExecucaoDeDocumentos */
+        ExecucaoDeDocumentos: {
+            documento: components["schemas"]["ResumoDeDocumento"] | null;
+            /** Vinculos */
+            vinculos: components["schemas"]["EstadoDoVinculo"][];
+            /** Fontes */
+            fontes: components["schemas"]["CampoVinculavel"][];
+            /** Resultados */
+            resultados: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        /** ExecucaoDeVerificacao */
+        ExecucaoDeVerificacao: {
+            /** Versao */
+            versao: number;
+            /** Documento Id */
+            documento_id: string;
+        };
         /** Exploracao */
         Exploracao: {
             /**
@@ -2905,6 +3681,13 @@ export interface components {
             curvas_limitadas: boolean;
             uso?: components["schemas"]["GraficoDeExploracao"] | null;
             varredura?: components["schemas"]["GraficoDeExploracao"] | null;
+        };
+        /** ExternoPublicado */
+        ExternoPublicado: {
+            documento: components["schemas"]["ResumoDeDocumento"];
+            capitulo: components["schemas"]["CapituloExterno"];
+            /** Registro Id */
+            registro_id: string | null;
         };
         /** ExtremoDaViga */
         ExtremoDaViga: {
@@ -3205,17 +3988,19 @@ export interface components {
             /** Series */
             series: components["schemas"]["SerieDeExploracao"][];
         };
-        /**
-         * Grandeza
-         * @description Um número com unidade e dimensão. A unidade é conferida contra a dimensão.
-         */
-        Grandeza: {
-            /** Valor */
-            valor: number;
-            /** Unidade */
-            unidade: string;
+        /** GrandezaVinculada */
+        GrandezaVinculada: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "numero" | "texto" | "booleano";
             /** Dimensao */
             dimensao: string;
+            /** Unidade */
+            unidade: string;
+            /** Valor */
+            valor: boolean | number | string;
         };
         /**
          * GrauDeLiberdade
@@ -3281,7 +4066,37 @@ export interface components {
             referencial: string;
             /** Transferidos */
             transferidos?: components["schemas"]["GrauDeLiberdade"][] | null;
-            rigidez?: components["schemas"]["Grandeza"] | null;
+            rigidez?: components["schemas"]["app__schemas__conjuntos__Grandeza"] | null;
+        };
+        /** ItemChecklist */
+        ItemChecklist: {
+            /** Item */
+            item: string;
+            /**
+             * Categoria
+             * @default
+             */
+            categoria: string;
+            /**
+             * Responsavel
+             * @default
+             */
+            responsavel: string;
+            /**
+             * Status
+             * @default Aberto
+             */
+            status: string;
+            /**
+             * Prazo
+             * @default
+             */
+            prazo: string;
+            /**
+             * Observacao
+             * @default
+             */
+            observacao: string;
         };
         /** LadoDaInterface */
         LadoDaInterface: {
@@ -3558,6 +4373,13 @@ export interface components {
             /** Padrao */
             padrao: number;
         };
+        /** ModeloChecklist */
+        ModeloChecklist: {
+            /** Versao */
+            versao: number;
+            /** Modelo */
+            modelo: string;
+        };
         /** ModeloDaViga */
         ModeloDaViga: {
             /**
@@ -3703,6 +4525,18 @@ export interface components {
             /** Versao App */
             versao_app: string;
         };
+        /** MudancaDeSituacao */
+        MudancaDeSituacao: {
+            /** Versao */
+            versao: number;
+            /** Destino */
+            destino: string;
+            /**
+             * Motivo
+             * @default
+             */
+            motivo: string;
+        };
         /** No */
         No: {
             /** Id */
@@ -3749,6 +4583,18 @@ export interface components {
              */
             maximo_de_incognitas: number;
         };
+        /** OrigemDoVinculo */
+        OrigemDoVinculo: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "documento" | "registro";
+            /** Id */
+            id: string;
+            /** Caminho */
+            caminho: string;
+        };
         /**
          * PacoteDeProjeto
          * @description O projeto inteiro num arquivo: dados, documentos com versão e revisões, e as seções salvas que usam.
@@ -3791,6 +4637,61 @@ export interface components {
              */
             registros: components["schemas"]["RegistroNoPacote"][];
         };
+        /** PainelDoProjeto */
+        PainelDoProjeto: {
+            documento: components["schemas"]["ResumoDeDocumento"] | null;
+            cadastro: components["schemas"]["Cadastro"];
+            /** Planejamento */
+            planejamento: {
+                [key: string]: unknown;
+            };
+            /** Tarefas */
+            tarefas: {
+                [key: string]: unknown;
+            }[];
+            /** Checklist */
+            checklist: {
+                [key: string]: unknown;
+            }[];
+            /** Resumo Checklist */
+            resumo_checklist: {
+                [key: string]: unknown;
+            };
+            /** Modelos Checklist */
+            modelos_checklist: {
+                [key: string]: unknown;
+            }[];
+            /** Papeis */
+            papeis: {
+                [key: string]: string;
+            };
+            /** Situacao */
+            situacao: string;
+            /** Transicoes */
+            transicoes: {
+                [key: string]: unknown;
+            }[];
+            /** Carteira */
+            carteira: {
+                [key: string]: unknown;
+            };
+            /** Validacao */
+            validacao: {
+                [key: string]: unknown;
+            };
+            /** Integridade */
+            integridade: {
+                [key: string]: unknown;
+            };
+            /** Roteiro */
+            roteiro: {
+                [key: string]: unknown;
+            };
+            /** Proximos Passos */
+            proximos_passos: {
+                [key: string]: unknown;
+            }[];
+        };
         /** @enum {string} */
         Papel: "admin" | "usuario";
         /**
@@ -3807,14 +4708,14 @@ export interface components {
             escopo: string;
             /** Dimensao */
             dimensao: string;
-            valor?: components["schemas"]["Grandeza"] | null;
+            valor?: components["schemas"]["app__schemas__conjuntos__Grandeza"] | null;
             /**
              * Incognita
              * @default false
              */
             incognita: boolean;
-            minimo?: components["schemas"]["Grandeza"] | null;
-            maximo?: components["schemas"]["Grandeza"] | null;
+            minimo?: components["schemas"]["app__schemas__conjuntos__Grandeza"] | null;
+            maximo?: components["schemas"]["app__schemas__conjuntos__Grandeza"] | null;
             /**
              * Origem
              * @default
@@ -4270,6 +5171,23 @@ export interface components {
             /** No */
             no?: string | null;
         };
+        /** PedidoDeVinculo */
+        PedidoDeVinculo: {
+            /** Versao */
+            versao: number;
+            /** Destino */
+            destino: string;
+            /** Entrada */
+            entrada: string;
+            /**
+             * Modo
+             * @enum {string}
+             */
+            modo: "dinamico" | "fixado" | "copia";
+            origem: components["schemas"]["OrigemDoVinculo"];
+            /** Revisao */
+            revisao: number;
+        };
         /** PedidoParaOMontador */
         PedidoParaOMontador: {
             fundo?: components["schemas"]["Fundo"] | null;
@@ -4309,6 +5227,38 @@ export interface components {
             desce: number | null;
             /** Manda Depois */
             manda_depois: string | null;
+        };
+        /** Planejamento */
+        Planejamento: {
+            /**
+             * Prioridade
+             * @default Média
+             */
+            prioridade: string;
+            /**
+             * Inicio
+             * @default
+             */
+            inicio: string;
+            /**
+             * Prazo
+             * @default
+             */
+            prazo: string;
+            /** Horas Previstas */
+            horas_previstas?: number | null;
+            /** Progresso Manual */
+            progresso_manual?: number | null;
+            /**
+             * Disciplina
+             * @default
+             */
+            disciplina: string;
+            /**
+             * Projetistas
+             * @default
+             */
+            projetistas: string;
         };
         /**
          * PlanoDeSigma
@@ -4759,6 +5709,15 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** RestauracaoDoProjeto */
+        RestauracaoDoProjeto: {
+            /** Versao */
+            versao: number;
+            /** Motivo */
+            motivo: string;
+            /** Numero */
+            numero: number;
+        };
         /** ResultadoDaMarca */
         ResultadoDaMarca: {
             /** Situacao */
@@ -5070,7 +6029,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check";
             /** Nome */
             nome: string;
             /** Versao */
@@ -5134,6 +6093,13 @@ export interface components {
              * Format: date-time
              */
             criado_em: string;
+        };
+        /** RevisaoDoProjeto */
+        RevisaoDoProjeto: {
+            /** Versao */
+            versao: number;
+            /** Motivo */
+            motivo: string;
         };
         /** RevisaoNoPacote */
         RevisaoNoPacote: {
@@ -5347,6 +6313,55 @@ export interface components {
             /** Interface */
             interface?: string | null;
         };
+        /** Tarefa */
+        Tarefa: {
+            /** Titulo */
+            titulo: string;
+            /**
+             * Descricao
+             * @default
+             */
+            descricao: string;
+            /**
+             * Responsavel
+             * @default
+             */
+            responsavel: string;
+            /**
+             * Prioridade
+             * @default Média
+             */
+            prioridade: string;
+            /**
+             * Status
+             * @default A fazer
+             */
+            status: string;
+            /**
+             * Inicio
+             * @default
+             */
+            inicio: string;
+            /**
+             * Prazo
+             * @default
+             */
+            prazo: string;
+            /** Horas Previstas */
+            horas_previstas?: number | null;
+            /** Horas Realizadas */
+            horas_realizadas?: number | null;
+            /**
+             * Peso
+             * @default 1
+             */
+            peso: number;
+            /**
+             * Entregavel Id
+             * @default
+             */
+            entregavel_id: string;
+        };
         /** TensoesDaSecao */
         TensoesDaSecao: {
             /** Esforcos */
@@ -5511,7 +6526,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check";
             /** Chave */
             chave: string;
             /** Rotulo */
@@ -5549,6 +6564,31 @@ export interface components {
                 number,
                 number
             ];
+        };
+        /** VentoDoProjeto */
+        VentoDoProjeto: {
+            /**
+             * V0 M S
+             * @default 35
+             */
+            v0_m_s: number;
+            /**
+             * S1
+             * @default 1
+             */
+            s1: number;
+            /**
+             * Categoria
+             * @default III
+             */
+            categoria: string;
+            /**
+             * Grupo S3
+             * @default 3
+             */
+            grupo_s3: string;
+            /** S3 Cliente */
+            s3_cliente?: number | null;
         };
         /** VerificacaoDaFlecha */
         VerificacaoDaFlecha: {
@@ -5611,7 +6651,90 @@ export interface components {
              */
             referencial: string;
         };
+        /** VibracaoAnglo */
+        VibracaoAnglo: {
+            /** Ne Hz */
+            ne_hz: number;
+            /** Nm Hz */
+            nm_hz: number;
+            /** Rotacao Rpm */
+            rotacao_rpm?: number | null;
+        };
+        /** VisaoDaBase */
+        VisaoDaBase: {
+            documento: components["schemas"]["ResumoDeDocumento"] | null;
+            base: components["schemas"]["BaseDoProjeto"] | null;
+            /** Padroes */
+            padroes: {
+                [key: string]: components["schemas"]["BaseDoProjeto"];
+            };
+            /** Opcoes */
+            opcoes: {
+                [key: string]: string[];
+            };
+            /** Anglo */
+            anglo: {
+                [key: string]: unknown;
+            };
+            /** Resumo */
+            resumo?: {
+                [key: string]: unknown;
+            } | null;
+            /** Curvas */
+            curvas?: components["schemas"]["CurvaDeVento"][];
+            cena?: components["schemas"]["CenaParaVisualizar"] | null;
+        };
+        /** VisaoDosExternos */
+        VisaoDosExternos: {
+            /** Documentos */
+            documentos: components["schemas"]["ExternoPublicado"][];
+            /** Modelos */
+            modelos: {
+                [key: string]: {
+                    [key: string]: components["schemas"]["app__modules__plataforma__projeto_schemas__Grandeza"][];
+                };
+            };
+            /** Escopo */
+            escopo: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** Grandeza */
+        app__modules__plataforma__projeto_schemas__Grandeza: {
+            /**
+             * Grandeza
+             * @default
+             */
+            grandeza: string;
+            /**
+             * Valor
+             * @default
+             */
+            valor: string;
+            /**
+             * Unidade
+             * @default
+             */
+            unidade: string;
+            /**
+             * Fonte
+             * @default
+             */
+            fonte: string;
+        };
         app__schemas__analise_desenho__Ponto: number[];
+        /**
+         * Grandeza
+         * @description Um número com unidade e dimensão. A unidade é conferida contra a dimensão.
+         */
+        app__schemas__conjuntos__Grandeza: {
+            /** Valor */
+            valor: number;
+            /** Unidade */
+            unidade: string;
+            /** Dimensao */
+            dimensao: string;
+        };
         /**
          * Ponto
          * @description Uma posição em mm num referencial.
@@ -5972,6 +7095,1062 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    carteira_api_v1_projects_portfolio_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Carteira"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    aceite_api_v1_platform_project_calculation_acceptance_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    painel_api_v1_projects__projeto_id__dashboard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PainelDoProjeto"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    cadastro_api_v1_projects__projeto_id__project_data_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EdicaoCadastro"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PainelDoProjeto"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    planejamento_api_v1_projects__projeto_id__planning_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EdicaoPlanejamento"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PainelDoProjeto"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    criar_tarefa_api_v1_projects__projeto_id__tasks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EdicaoTarefa"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PainelDoProjeto"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    editar_tarefa_api_v1_projects__projeto_id__tasks__tarefa_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                tarefa_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EdicaoTarefa"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PainelDoProjeto"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    apagar_tarefa_api_v1_projects__projeto_id__tasks__tarefa_id__delete: {
+        parameters: {
+            query: {
+                versao: number;
+            };
+            header?: never;
+            path: {
+                projeto_id: string;
+                tarefa_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PainelDoProjeto"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    criar_item_api_v1_projects__projeto_id__checklist_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EdicaoChecklist"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PainelDoProjeto"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    editar_item_api_v1_projects__projeto_id__checklist__item_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EdicaoChecklist"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PainelDoProjeto"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    apagar_item_api_v1_projects__projeto_id__checklist__item_id__delete: {
+        parameters: {
+            query: {
+                versao: number;
+            };
+            header?: never;
+            path: {
+                projeto_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PainelDoProjeto"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    modelo_checklist_api_v1_projects__projeto_id__checklist_templates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModeloChecklist"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PainelDoProjeto"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    achado_checklist_api_v1_projects__projeto_id__checklist_findings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AchadoParaChecklist"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PainelDoProjeto"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    transicao_api_v1_projects__projeto_id__workflow_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MudancaDeSituacao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PainelDoProjeto"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    registrar_revisao_api_v1_projects__projeto_id__project_revisions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevisaoDoProjeto"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PainelDoProjeto"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    comparar_revisao_api_v1_projects__projeto_id__project_revisions__numero__compare_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                numero: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    restaurar_revisao_api_v1_projects__projeto_id__project_revisions_restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestauracaoDoProjeto"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PainelDoProjeto"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    ler_base_api_v1_projects__projeto_id__design_basis_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisaoDaBase"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    gravar_base_api_v1_projects__projeto_id__design_basis_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EdicaoBase"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisaoDaBase"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    memorial_base_api_v1_projects__projeto_id__design_basis_report_docx_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    vibracao_api_v1_projects__projeto_id__design_basis_vibration_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VibracaoAnglo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    externos_api_v1_projects__projeto_id__external_calculations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisaoDosExternos"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    criar_externo_api_v1_projects__projeto_id__external_calculations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EdicaoExterno"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisaoDosExternos"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    editar_externo_api_v1_projects__projeto_id__external_calculations__documento_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                documento_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EdicaoExterno"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisaoDosExternos"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    apagar_externo_api_v1_projects__projeto_id__external_calculations__documento_id__delete: {
+        parameters: {
+            query: {
+                versao: number;
+            };
+            header?: never;
+            path: {
+                projeto_id: string;
+                documento_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisaoDosExternos"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    duplicar_externo_api_v1_projects__projeto_id__external_calculations__documento_id__duplicate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                documento_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EdicaoExterno"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisaoDosExternos"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    grafo_api_v1_projects__projeto_id__document_links_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecucaoDeDocumentos"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    novo_vinculo_api_v1_projects__projeto_id__document_links_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeVinculo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecucaoDeDocumentos"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    criar_verificacao_api_v1_projects__projeto_id__linked_checks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CriacaoDeVerificacao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecucaoDeDocumentos"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    remover_vinculo_api_v1_projects__projeto_id__document_links__vinculo_id__delete: {
+        parameters: {
+            query: {
+                versao: number;
+            };
+            header?: never;
+            path: {
+                projeto_id: string;
+                vinculo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecucaoDeDocumentos"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    executar_api_v1_projects__projeto_id__document_links_run_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExecucaoDeVerificacao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecucaoDeDocumentos"];
                 };
             };
             /** @description Falha da API com código e mensagem em português. */

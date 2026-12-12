@@ -2,6 +2,7 @@ from fastapi import APIRouter, Response
 
 from app.api.v1 import contas, projetos, registros, secoes, sistema
 from app.modules.liberacao import Acesso
+from app.modules.plataforma import projeto_api, tecnico_api
 from app.schemas.modulos import ModuloDoCatalogo
 
 router_publico = APIRouter()
@@ -10,6 +11,8 @@ router_publico.include_router(contas.router_publico)
 router = APIRouter()
 router.include_router(contas.router)
 router.include_router(sistema.router)
+router.include_router(projeto_api.router)
+router.include_router(tecnico_api.router)
 router.include_router(projetos.router)
 router.include_router(secoes.router)
 router.include_router(registros.router)

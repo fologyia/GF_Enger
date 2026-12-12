@@ -68,14 +68,16 @@ def fechar_registro(conteudo: dict[str, Any], versao: int, titulo: str, componen
         **conteudo,
         "titulo_do_documento": titulo,
         "premissas": [*conteudo.get("premissas", ()), f"Documento {titulo}, versão gravada {versao}."],
-        "componentes_ids": [componente_id],
+        "componentes_ids": conteudo.get("componentes_ids")
+        if conteudo.get("origem_calculo") == "manual_externo" and conteudo.get("componentes_ids") else [componente_id],
         "motor": nucleo.procedencia(),
     }))
 
 
 def restaurar_registro(conteudo: dict[str, Any], id_: str, componente_id: str) -> dict[str, Any]:
     return cast(dict[str, Any], normalizar_registro_tecnico({
-        **conteudo, "id": id_, "componentes_ids": [componente_id],
+        **conteudo, "id": id_,
+        "componentes_ids": conteudo.get("componentes_ids") if conteudo.get("origem_calculo") == "manual_externo" else [componente_id],
     }))
 
 

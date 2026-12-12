@@ -1,0 +1,83 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+
+import { api, dados, type ResumoDeDocumento } from "@/services/api"
+import { useEstacao, type Modulo } from "@/stores/workspace"
+import type { components } from "@/types/api"
+
+export type Projetos = components["schemas"]
+export const parametros = (projetoId: string) => ({ path: { projeto_id: projetoId } })
+export const rota = (projetoId: string, caminho: string) => `/api/v1/projects/${projetoId}/${caminho}`
+
+export const vistasProjeto: Partial<Record<ResumoDeDocumento["tipo"], Modulo>> = {
+  project_data: "ferramenta:plataforma/gestao_projetos", design_basis: "ferramenta:plataforma/base_tecnica",
+  external_calc: "ferramenta:plataforma/calculos_manuais", document_links: "ferramenta:plataforma/painel_industrial",
+  linked_check: "ferramenta:plataforma/painel_industrial",
+}
+
+export function useCarteira() {
+  return useQuery({
+    queryKey: ["projetos", "carteira"],
+    queryFn: () => dados(api.GET("/api/v1/projects/portfolio"), "project.readError"),
+  })
+}
+
+export function usePainel(id: string | null) {
+  return useQuery({
+    queryKey: ["painel-projeto", id], enabled: !!id,
+    queryFn: () => dados(api.GET("/api/v1/projects/{projeto_id}/dashboard", { params: parametros(id!) }), "project.readError"),
+  })
+}
+
+export function useDadosTecnicos(id: string | null) {
+  const params = parametros(id!)
+  const base = useQuery({
+    queryKey: ["base-tecnica", id], enabled: !!id,
+    queryFn: () => dados(api.GET("/api/v1/projects/{projeto_id}/design-basis", { params }), "project.readError") as Promise<Projetos["VisaoDaBase"]>,
+  })
+  const grafo = useQuery({
+    queryKey: ["vinculos-tecnicos", id], enabled: !!id,
+    queryFn: () => dados(api.GET("/api/v1/projects/{projeto_id}/document-links", { params }), "project.readError"),
+  })
+  return { base, grafo }
+}
+
+/** Edições pequenas com o mesmo tratamento de erro e invalidação nas telas de projeto. */
+export async function pedido<T = unknown>(caminho: string, metodo: string, corpo?: unknown): Promise<T> {
+  const response = await fetch(caminho, {
+    method: metodo,
+    headers: corpo !== undefined ? { "Content-Type": "application/json" } : {},
+    body: corpo !== undefined ? JSON.stringify(corpo) : undefined,
+  })
+  const valor: unknown = await response.json()
+  return dados(Promise.resolve({
+    data: response.ok ? valor as T : undefined,
+    error: response.ok ? undefined : valor,
+    response,
+  }), "project.writeError")
+}
+
+export function useEdicaoProjeto(id: string, caminho: string) {
+  const cliente = useQueryClient()
+  return useMutation({
+    mutationFn: ({ subrota, metodo, corpo }: { subrota: string; metodo: string; corpo?: unknown }) =>
+      pedido(rota(id, subrota), metodo, corpo),
+    onSuccess: async () => {
+      await Promise.all([["projeto", id], ["projetos"], ["painel-projeto", id],
+        ["vinculos-tecnicos", id], ["base-tecnica", id], ["calculos-externos", id], ["registros", id]]
+        .map((queryKey) => cliente.invalidateQueries({ queryKey })))
+    },
+    mutationKey: [caminho, id],
+  })
+}
+
+export function abrirDocumentoDoProjeto(doc: ResumoDeDocumento) {
+  const estacao = useEstacao.getState()
+  const vista = vistasProjeto[doc.tipo]
+  if (vista) {
+    if (estacao.projetoId !== doc.projeto_id) estacao.abrirProjeto(doc.projeto_id)
+    estacao.irPara(vista)
+  } else if (doc.tipo === "formula" || doc.tipo === "drawing" || doc.tipo === "section"
+      || doc.tipo === "assembly" || doc.tipo === "beam" || doc.tipo === "variables") {
+    estacao.abrirAba({ documentoId: doc.id, projetoId: doc.projeto_id, tipo: doc.tipo, nome: doc.nome })
+  }
+}
