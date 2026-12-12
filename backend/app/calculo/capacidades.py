@@ -10,6 +10,7 @@ from app.schemas import (
     buscas,
     cargas,
     conjuntos,
+    metalica,
     montador,
     portico,
     secoes,
@@ -39,6 +40,13 @@ class Capacidade:
 REGISTRO = MappingProxyType({
     capacidade.id: capacidade
     for capacidade in (
+        Capacidade(
+            "metalica.viga_de_piso", "1.0",
+            "Viga biapoiada: combinações ELU, flexão com FLT, FLM e FLA, cortante, flechas, vibração "
+            "(Anexo L) e forças localizadas na alma",
+            ("ABNT NBR 8800",), (Campo("pedido", metalica.EntradaDaVigaDePiso, "m, kN/m², kN/m, kN, mm"),),
+            (Campo("resultado", metalica.ResultadoDaVigaDePiso, "kN·m, kN, mm, Hz"),), ("metalica",),
+        ),
         Capacidade(
             "cargas.esqueleto", "1.0", "Áreas e larguras de influência por grade ou chapas do modelo",
             ("ABNT NBR 8800",), (Campo("pedido", cargas.Entrada, "m, kN"),),

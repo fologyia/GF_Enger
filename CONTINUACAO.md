@@ -1305,3 +1305,44 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
   O ensaio de importação validou esses arquivos na versão integrada.
 - A integração passou em Ruff, mypy, 6.371 testes de backend (4 pulados), typecheck,
   build, 306 testes unitários do frontend e 72 E2E. A matriz e o manifesto conferiram.
+
+### 11.12. Frente F1 — Barras e vigas: Vigas de piso (12/12/2026)
+
+- **Vigas de piso (EM-001)** abre em Estrutura metálica › Barras e vigas. A conta refaz 250 ms
+  depois da última mudança, como na página original; cada conta leva de 17 a 49 ms. Os campos,
+  os campos escondidos e as mensagens de erro são os da página. Os limites de campo que o motor
+  não confere (cargas, comprimento de apoio e base do equipamento) estão em `_fora_dos_campos`.
+- Os resultados mostram as cinco métricas, o desenho da viga, as verificações com ajuda por
+  coluna, o perfil mais leve da família com o botão Adotar e o CSV. O desenho sai em SVG por
+  `components/Desenho2D.tsx`, que porta para React o `svg_da_cena` do original. A página não
+  tem 3D: ela só usa `svg_da_cena`, de `cena_3d_svg`, para o esquema 2D da viga, e o plano
+  marcava "sim". Vale conferir assim as outras páginas da F1 marcadas com 3D.
+- Com projeto aberto, cada viga é um documento `floor_beam` com versões. A tela grava, apaga e
+  troca de viga. O explorador abre uma viga específica pela `useDocumentoPedido`, em
+  `projeto-consultas.ts`, mesmo com a tela já aberta. O registro técnico v2
+  (`metalica.viga_de_piso` 1.0) entra no memorial geral e no Word separado e viaja no pacote
+  projeto/v1. A base técnica fornece a sobrecarga e o critério Anglo iniciais.
+- A API fica em `/api/v1/steel/floor-beams`. Os erros de entrada voltam como
+  `mensagem_da_operacao`, uma mensagem por linha, e aparecem iguais nas duas línguas da tela.
+- Para as próximas páginas da F1 ficam prontos `components/Desenho2D.tsx`,
+  `modules/metalica/comum.tsx` (campos com ajuda, métricas, situação colorida e a tabela de
+  verificações de oito colunas), `app/calculo/metalica/` e `app/schemas/metalica.py`.
+- O oráculo sai de `migration/gerar_referencias.py --viga-de-piso` no commit 7d2e5b2, com 10
+  casos e as entradas inválidas. Os testes comparam a entrada do motor, o resultado, as
+  verificações, o desenho, o perfil mais leve, o CSV e o registro.
+- Os motores já estavam no núcleo. O manifesto passou a mapear a página e guarda o sha com LF
+  de `backend/normas_pdf/LEIA-ME.md`. O `.gitattributes` marca `backend/normas_pdf/**` como
+  `-text`, para o arquivo não mudar de final de linha no checkout do Windows.
+- A cópia dos testes do original (`migration/manifesto_testes.json`) é de 02/12/2026, de antes
+  de `viga_de_piso` entrar no núcleo. Por isso `tests/test_viga_de_piso.py`,
+  `test_vibracao_piso.py`, `test_viga_de_piso_pagina.py` e 4 testes de
+  `test_figuras_no_memorial.py` ficaram de fora. Rodar o `copiar_testes.py` de novo traria os do
+  motor, mas ele reescreve a pasta `backend/tests` inteira; isso fica para uma frente própria.
+- No desenvolvimento, com a pasta no OneDrive, o Vite às vezes carrega duas cópias de um módulo
+  (com e sem `?t=` na URL) sem que o arquivo tenha mudado. Uma store do zustand, como a
+  `useDocumentoPedido`, se divide em duas, e o explorador deixa de falar com a tela. Reiniciar
+  o Vite resolve; o build de produção não tem o problema.
+- Ruff e mypy passaram. O backend aprovou 6.428 testes e pulou 4. O frontend passou no
+  typecheck, no build, em 306 testes unitários e em 74 E2E com quatro workers. OpenAPI e os
+  tipos foram regerados, só com acréscimos. A matriz conferiu e o manifesto reconheceu 266
+  arquivos idênticos ao original e 5 correções autorizadas.

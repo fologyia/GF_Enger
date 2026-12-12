@@ -1,9 +1,10 @@
 from app.modules.manifestos import ferramenta, manifesto
+from app.schemas.metalica import VIGA_DE_PISO
 
 MANIFESTO = manifesto(
     "metalica", "Estrutura metálica", "Steel structures", "building", 50,
     (
-        ferramenta("viga_de_piso", "Floor beams"),
+        ferramenta("viga_de_piso", "Floor beams", tipos_documento=(VIGA_DE_PISO,), situacao="disponivel"),
         ferramenta("flambagem_colunas", "Column buckling"),
         ferramenta("contraventamento_estrutura", "Bracing"),
         ferramenta("degrau_escada", "Grating stairs"),
@@ -25,5 +26,6 @@ MANIFESTO = manifesto(
         ferramenta("fadiga_estrutural", "Structural fatigue"),
         ferramenta("incendio", "Structural fire design"),
     ),
+    prefixo_api="/api/v1/steel",
     dados_do_projeto=("base_tecnica", "materiais_projeto", "esforcos_do_modelo", "combinacoes_carga"),
 )

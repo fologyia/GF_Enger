@@ -8454,6 +8454,431 @@
           }
         ]
       }
+    },
+    "/api/v1/steel/floor-beams/catalog": {
+      "get": {
+        "tags": [
+          "estrutura metálica"
+        ],
+        "summary": "Catalogo",
+        "operationId": "catalogo_api_v1_steel_floor_beams_catalog_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogoDaVigaDePiso"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/steel/floor-beams/calculate": {
+      "post": {
+        "tags": [
+          "estrutura metálica"
+        ],
+        "summary": "Calcular",
+        "operationId": "calcular_api_v1_steel_floor_beams_calculate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaDaVigaDePiso"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoDaVigaDePiso"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/steel/floor-beams/csv": {
+      "post": {
+        "tags": [
+          "estrutura metálica"
+        ],
+        "summary": "Verificacoes Em Csv",
+        "operationId": "verificacoes_em_csv_api_v1_steel_floor_beams_csv_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaDaVigaDePiso"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/csv": {}
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/steel/floor-beams/projects/{projeto_id}": {
+      "get": {
+        "tags": [
+          "estrutura metálica"
+        ],
+        "summary": "Vigas",
+        "operationId": "vigas_api_v1_steel_floor_beams_projects__projeto_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VigasDePisoDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "estrutura metálica"
+        ],
+        "summary": "Criar",
+        "operationId": "criar_api_v1_steel_floor_beams_projects__projeto_id__post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GravacaoDaVigaDePiso"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VigaDePisoGravada"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/steel/floor-beams/projects/{projeto_id}/{documento_id}": {
+      "put": {
+        "tags": [
+          "estrutura metálica"
+        ],
+        "summary": "Gravar",
+        "operationId": "gravar_api_v1_steel_floor_beams_projects__projeto_id___documento_id__put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "documento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Documento Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GravacaoDaVigaDePiso"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VigaDePisoGravada"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "estrutura metálica"
+        ],
+        "summary": "Apagar",
+        "operationId": "apagar_api_v1_steel_floor_beams_projects__projeto_id___documento_id__delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "documento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Documento Id"
+            }
+          },
+          {
+            "name": "versao",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Versao"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VigasDePisoDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -10506,6 +10931,58 @@
           "linhas"
         ],
         "title": "Catalogo"
+      },
+      "CatalogoDaVigaDePiso": {
+        "properties": {
+          "perfis": {
+            "items": {
+              "$ref": "#/components/schemas/PerfilDaLista"
+            },
+            "type": "array",
+            "title": "Perfis"
+          },
+          "acos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Acos"
+          },
+          "tipos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tipos"
+          },
+          "normas": {
+            "items": {
+              "$ref": "#/components/schemas/NormaDeCalculo"
+            },
+            "type": "array",
+            "title": "Normas"
+          },
+          "usos": {
+            "items": {
+              "$ref": "#/components/schemas/UsoDoPiso"
+            },
+            "type": "array",
+            "title": "Usos"
+          },
+          "padrao": {
+            "$ref": "#/components/schemas/EntradaDaVigaDePiso"
+          }
+        },
+        "type": "object",
+        "required": [
+          "perfis",
+          "acos",
+          "tipos",
+          "normas",
+          "usos",
+          "padrao"
+        ],
+        "title": "CatalogoDaVigaDePiso"
       },
       "CatalogoPublico": {
         "properties": {
@@ -12677,7 +13154,8 @@
               "open_wind",
               "building_wind",
               "load_plan",
-              "load_cases"
+              "load_cases",
+              "floor_beam"
             ],
             "title": "Tipo"
           },
@@ -12846,7 +13324,8 @@
               "open_wind",
               "building_wind",
               "load_plan",
-              "load_cases"
+              "load_cases",
+              "floor_beam"
             ],
             "title": "Tipo"
           },
@@ -12906,7 +13385,8 @@
               "open_wind",
               "building_wind",
               "load_plan",
-              "load_cases"
+              "load_cases",
+              "floor_beam"
             ],
             "title": "Tipo"
           },
@@ -13238,6 +13718,113 @@
           "dados"
         ],
         "title": "Entrada"
+      },
+      "EntradaDaVigaDePiso": {
+        "properties": {
+          "perfil": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Perfil",
+            "default": "W 200 x 15,0"
+          },
+          "aco": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Aco",
+            "default": "ASTM A572 Gr 50"
+          },
+          "tipo": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Tipo",
+            "default": "Viga de piso principal"
+          },
+          "vao_m": {
+            "type": "number",
+            "title": "Vao M",
+            "default": 4.0
+          },
+          "largura_influencia_m": {
+            "type": "number",
+            "title": "Largura Influencia M",
+            "default": 1.0
+          },
+          "travada": {
+            "type": "boolean",
+            "title": "Travada",
+            "default": false
+          },
+          "lb_m": {
+            "type": "number",
+            "title": "Lb M",
+            "default": 1.0
+          },
+          "pe_kN_m2": {
+            "type": "number",
+            "title": "Pe Kn M2",
+            "default": 0.45
+          },
+          "sc_kN_m2": {
+            "type": "number",
+            "title": "Sc Kn M2",
+            "default": 5.0
+          },
+          "linear_extra_kN_m": {
+            "type": "number",
+            "title": "Linear Extra Kn M",
+            "default": 0.0
+          },
+          "concentrada_kN": {
+            "type": "number",
+            "title": "Concentrada Kn",
+            "default": 0.0
+          },
+          "apoio_na_mesa": {
+            "type": "boolean",
+            "title": "Apoio Na Mesa",
+            "default": false
+          },
+          "comprimento_apoio_mm": {
+            "type": "number",
+            "title": "Comprimento Apoio Mm",
+            "default": 100.0
+          },
+          "base_equipamento_mm": {
+            "type": "number",
+            "title": "Base Equipamento Mm",
+            "default": 150.0
+          },
+          "mesa_travada_contra_giro": {
+            "type": "boolean",
+            "title": "Mesa Travada Contra Giro",
+            "default": false
+          },
+          "anglo": {
+            "type": "boolean",
+            "title": "Anglo",
+            "default": false
+          },
+          "norma": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Norma",
+            "default": "NBR8800_2024"
+          },
+          "uso_vibracao": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Uso Vibracao",
+            "default": "Pessoas caminham (plataforma, passarela, escritório)"
+          },
+          "flecha_apoio_mm": {
+            "type": "number",
+            "title": "Flecha Apoio Mm",
+            "default": 0.0
+          }
+        },
+        "type": "object",
+        "title": "EntradaDaVigaDePiso",
+        "description": "Os campos da página Vigas de piso, como a pessoa os deixou (inclusive os escondidos).\n\n``travada``, ``apoio_na_mesa`` e ``concentrada_kN`` decidem quais campos valem na conta, como\nos interruptores da página original."
       },
       "EntradaDeVarredura": {
         "properties": {
@@ -14836,6 +15423,31 @@
         ],
         "title": "Gravacao"
       },
+      "GravacaoDaVigaDePiso": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "entrada": {
+            "$ref": "#/components/schemas/EntradaDaVigaDePiso"
+          },
+          "versao": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Versao",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "entrada"
+        ],
+        "title": "GravacaoDaVigaDePiso"
+      },
       "Idioma": {
         "type": "string",
         "enum": [
@@ -15131,6 +15743,48 @@
         ],
         "title": "LadoDaInterface"
       },
+      "LegendaDaBase": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "title": "Versao"
+          },
+          "cliente": {
+            "type": "string",
+            "title": "Cliente"
+          },
+          "vento": {
+            "type": "string",
+            "title": "Vento"
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos"
+          },
+          "sobrecarga_kN_m2": {
+            "type": "number",
+            "title": "Sobrecarga Kn M2"
+          },
+          "anglo": {
+            "type": "boolean",
+            "title": "Anglo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "versao",
+          "cliente",
+          "vento",
+          "avisos",
+          "sobrecarga_kN_m2",
+          "anglo"
+        ],
+        "title": "LegendaDaBase",
+        "description": "A base técnica do projeto, de onde vêm os valores iniciais (``legenda_da_base`` do original)."
+      },
       "LetraDeBusca": {
         "properties": {
           "chave": {
@@ -15420,6 +16074,94 @@
           "b"
         ],
         "title": "LinhaDeFundo"
+      },
+      "LinhaDeVerificacao": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "solicitante": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solicitante"
+          },
+          "resistente": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resistente"
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade"
+          },
+          "referencia": {
+            "type": "string",
+            "title": "Referencia"
+          },
+          "formula": {
+            "type": "string",
+            "title": "Formula"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "aproveitamento": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aproveitamento"
+          },
+          "tipo": {
+            "type": "string",
+            "title": "Tipo"
+          },
+          "obrigatoria": {
+            "type": "boolean",
+            "title": "Obrigatoria"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "solicitante",
+          "resistente",
+          "unidade",
+          "referencia",
+          "formula",
+          "status",
+          "aproveitamento",
+          "tipo",
+          "obrigatoria"
+        ],
+        "title": "LinhaDeVerificacao"
       },
       "LinhaDoCatalogo": {
         "properties": {
@@ -16458,6 +17200,24 @@
           "y"
         ],
         "title": "No"
+      },
+      "NormaDeCalculo": {
+        "properties": {
+          "valor": {
+            "type": "string",
+            "title": "Valor"
+          },
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "valor",
+          "rotulo"
+        ],
+        "title": "NormaDeCalculo"
       },
       "NovoProjetoAssistido": {
         "properties": {
@@ -18245,6 +19005,57 @@
         "title": "Pendencia",
         "description": "Um item do guia 'o que falta', apontando para o objeto."
       },
+      "PerfilDaLista": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "familia": {
+            "type": "string",
+            "title": "Familia"
+          },
+          "massa_kg_m": {
+            "type": "number",
+            "title": "Massa Kg M"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "familia",
+          "massa_kg_m"
+        ],
+        "title": "PerfilDaLista"
+      },
+      "PerfilMaisLeve": {
+        "properties": {
+          "perfil": {
+            "type": "string",
+            "title": "Perfil"
+          },
+          "massa_kg_m": {
+            "type": "number",
+            "title": "Massa Kg M"
+          },
+          "aproveitamento_maximo": {
+            "type": "number",
+            "title": "Aproveitamento Maximo"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "perfil",
+          "massa_kg_m",
+          "aproveitamento_maximo",
+          "status"
+        ],
+        "title": "PerfilMaisLeve"
+      },
       "PesoNaResposta": {
         "properties": {
           "letra": {
@@ -20018,6 +20829,184 @@
         "title": "ResultadoDaViga",
         "description": "Sem ``erro``: tudo preenchido. Com ``erro``: só a mensagem, o item culpado e o texto."
       },
+      "ResultadoDaVigaDePiso": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "aproveitamento_maximo": {
+            "type": "number",
+            "title": "Aproveitamento Maximo"
+          },
+          "peso_proprio_kN_m": {
+            "type": "number",
+            "title": "Peso Proprio Kn M"
+          },
+          "cargas_kN_m": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Cargas Kn M"
+          },
+          "momento_sd_kNm": {
+            "type": "number",
+            "title": "Momento Sd Knm"
+          },
+          "momento_rd_kNm": {
+            "type": "number",
+            "title": "Momento Rd Knm"
+          },
+          "cortante_sd_kN": {
+            "type": "number",
+            "title": "Cortante Sd Kn"
+          },
+          "cortante_rd_kN": {
+            "type": "number",
+            "title": "Cortante Rd Kn"
+          },
+          "combinacao_momento": {
+            "type": "string",
+            "title": "Combinacao Momento"
+          },
+          "combinacao_cortante": {
+            "type": "string",
+            "title": "Combinacao Cortante"
+          },
+          "cb": {
+            "type": "number",
+            "title": "Cb"
+          },
+          "lb_m": {
+            "type": "number",
+            "title": "Lb M"
+          },
+          "flecha_mm": {
+            "type": "number",
+            "title": "Flecha Mm"
+          },
+          "vao_por_flecha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vao Por Flecha"
+          },
+          "flecha_sobrecarga_mm": {
+            "type": "number",
+            "title": "Flecha Sobrecarga Mm"
+          },
+          "reacao_caracteristica_kN": {
+            "type": "number",
+            "title": "Reacao Caracteristica Kn"
+          },
+          "reacao_calculo_kN": {
+            "type": "number",
+            "title": "Reacao Calculo Kn"
+          },
+          "reacao_minima_ligacao_kN": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reacao Minima Ligacao Kn"
+          },
+          "frequencia_Hz": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frequencia Hz"
+          },
+          "flecha_vibracao_mm": {
+            "type": "number",
+            "title": "Flecha Vibracao Mm"
+          },
+          "frequencia_piso_Hz": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frequencia Piso Hz"
+          },
+          "verificacoes": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaDeVerificacao"
+            },
+            "type": "array",
+            "title": "Verificacoes"
+          },
+          "desenho": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Desenho"
+          },
+          "mais_leve": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PerfilMaisLeve"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "aproveitamento_maximo",
+          "peso_proprio_kN_m",
+          "cargas_kN_m",
+          "momento_sd_kNm",
+          "momento_rd_kNm",
+          "cortante_sd_kN",
+          "cortante_rd_kN",
+          "combinacao_momento",
+          "combinacao_cortante",
+          "cb",
+          "lb_m",
+          "flecha_mm",
+          "vao_por_flecha",
+          "flecha_sobrecarga_mm",
+          "reacao_caracteristica_kN",
+          "reacao_calculo_kN",
+          "reacao_minima_ligacao_kN",
+          "frequencia_Hz",
+          "flecha_vibracao_mm",
+          "frequencia_piso_Hz",
+          "verificacoes",
+          "desenho",
+          "mais_leve"
+        ],
+        "title": "ResultadoDaVigaDePiso"
+      },
       "ResultadoDeBusca": {
         "properties": {
           "arquivo_id": {
@@ -20522,6 +21511,34 @@
         ],
         "title": "ResultadoRestauracao"
       },
+      "ResumoDaVigaDePiso": {
+        "properties": {
+          "perfil": {
+            "type": "string",
+            "title": "Perfil"
+          },
+          "vao_m": {
+            "type": "number",
+            "title": "Vao M"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "aproveitamento_maximo": {
+            "type": "number",
+            "title": "Aproveitamento Maximo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "perfil",
+          "vao_m",
+          "status",
+          "aproveitamento_maximo"
+        ],
+        "title": "ResumoDaVigaDePiso"
+      },
       "ResumoDeDocumento": {
         "properties": {
           "id": {
@@ -20551,7 +21568,8 @@
               "open_wind",
               "building_wind",
               "load_plan",
-              "load_cases"
+              "load_cases",
+              "floor_beam"
             ],
             "title": "Tipo"
           },
@@ -21854,7 +22872,8 @@
               "open_wind",
               "building_wind",
               "load_plan",
-              "load_cases"
+              "load_cases",
+              "floor_beam"
             ],
             "title": "Tipo"
           },
@@ -21916,6 +22935,41 @@
         ],
         "title": "UsoDeVariavel",
         "description": "Um campo de um documento que recebe o valor de variáveis do projeto (\"=F_pino\")."
+      },
+      "UsoDoPiso": {
+        "properties": {
+          "uso": {
+            "type": "string",
+            "title": "Uso"
+          },
+          "frequencia_minima_Hz": {
+            "type": "number",
+            "title": "Frequencia Minima Hz"
+          },
+          "flecha_maxima_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flecha Maxima Mm"
+          },
+          "item": {
+            "type": "string",
+            "title": "Item"
+          }
+        },
+        "type": "object",
+        "required": [
+          "uso",
+          "frequencia_minima_Hz",
+          "flecha_maxima_mm",
+          "item"
+        ],
+        "title": "UsoDoPiso"
       },
       "VarianteDaPeca": {
         "properties": {
@@ -22212,6 +23266,68 @@
           "nm_hz"
         ],
         "title": "VibracaoAnglo"
+      },
+      "VigaDePisoGravada": {
+        "properties": {
+          "documento": {
+            "$ref": "#/components/schemas/ResumoDeDocumento"
+          },
+          "entrada": {
+            "$ref": "#/components/schemas/EntradaDaVigaDePiso"
+          },
+          "resumo": {
+            "$ref": "#/components/schemas/ResumoDaVigaDePiso"
+          },
+          "registro_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registro Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento",
+          "entrada",
+          "resumo"
+        ],
+        "title": "VigaDePisoGravada"
+      },
+      "VigasDePisoDoProjeto": {
+        "properties": {
+          "vigas": {
+            "items": {
+              "$ref": "#/components/schemas/VigaDePisoGravada"
+            },
+            "type": "array",
+            "title": "Vigas"
+          },
+          "padrao": {
+            "$ref": "#/components/schemas/EntradaDaVigaDePiso"
+          },
+          "base": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LegendaDaBase"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "vigas",
+          "padrao",
+          "base"
+        ],
+        "title": "VigasDePisoDoProjeto"
       },
       "VinculoNormativo": {
         "properties": {

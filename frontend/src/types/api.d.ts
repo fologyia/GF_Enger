@@ -2532,6 +2532,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/steel/floor-beams/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Catalogo */
+        get: operations["catalogo_api_v1_steel_floor_beams_catalog_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steel/floor-beams/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calcular */
+        post: operations["calcular_api_v1_steel_floor_beams_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steel/floor-beams/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verificacoes Em Csv */
+        post: operations["verificacoes_em_csv_api_v1_steel_floor_beams_csv_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steel/floor-beams/projects/{projeto_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Vigas */
+        get: operations["vigas_api_v1_steel_floor_beams_projects__projeto_id__get"];
+        put?: never;
+        /** Criar */
+        post: operations["criar_api_v1_steel_floor_beams_projects__projeto_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steel/floor-beams/projects/{projeto_id}/{documento_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Gravar */
+        put: operations["gravar_api_v1_steel_floor_beams_projects__projeto_id___documento_id__put"];
+        post?: never;
+        /** Apagar */
+        delete: operations["apagar_api_v1_steel_floor_beams_projects__projeto_id___documento_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3362,6 +3449,20 @@ export interface components {
                 };
             };
         };
+        /** CatalogoDaVigaDePiso */
+        CatalogoDaVigaDePiso: {
+            /** Perfis */
+            perfis: components["schemas"]["PerfilDaLista"][];
+            /** Acos */
+            acos: string[];
+            /** Tipos */
+            tipos: string[];
+            /** Normas */
+            normas: components["schemas"]["NormaDeCalculo"][];
+            /** Usos */
+            usos: components["schemas"]["UsoDoPiso"][];
+            padrao: components["schemas"]["EntradaDaVigaDePiso"];
+        };
         /** CatalogoPublico */
         CatalogoPublico: {
             /** Itens */
@@ -4136,7 +4237,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam";
             /** Nome */
             nome: string;
             /** Versao */
@@ -4205,7 +4306,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam";
             /** Nome */
             nome: string;
             /**
@@ -4232,7 +4333,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam";
             /** Nome */
             nome: string;
             /**
@@ -4348,6 +4449,110 @@ export interface components {
              * @default
              */
             opcao: string;
+        };
+        /**
+         * EntradaDaVigaDePiso
+         * @description Os campos da página Vigas de piso, como a pessoa os deixou (inclusive os escondidos).
+         *
+         *     ``travada``, ``apoio_na_mesa`` e ``concentrada_kN`` decidem quais campos valem na conta, como
+         *     os interruptores da página original.
+         */
+        EntradaDaVigaDePiso: {
+            /**
+             * Perfil
+             * @default W 200 x 15,0
+             */
+            perfil: string;
+            /**
+             * Aco
+             * @default ASTM A572 Gr 50
+             */
+            aco: string;
+            /**
+             * Tipo
+             * @default Viga de piso principal
+             */
+            tipo: string;
+            /**
+             * Vao M
+             * @default 4
+             */
+            vao_m: number;
+            /**
+             * Largura Influencia M
+             * @default 1
+             */
+            largura_influencia_m: number;
+            /**
+             * Travada
+             * @default false
+             */
+            travada: boolean;
+            /**
+             * Lb M
+             * @default 1
+             */
+            lb_m: number;
+            /**
+             * Pe Kn M2
+             * @default 0.45
+             */
+            pe_kN_m2: number;
+            /**
+             * Sc Kn M2
+             * @default 5
+             */
+            sc_kN_m2: number;
+            /**
+             * Linear Extra Kn M
+             * @default 0
+             */
+            linear_extra_kN_m: number;
+            /**
+             * Concentrada Kn
+             * @default 0
+             */
+            concentrada_kN: number;
+            /**
+             * Apoio Na Mesa
+             * @default false
+             */
+            apoio_na_mesa: boolean;
+            /**
+             * Comprimento Apoio Mm
+             * @default 100
+             */
+            comprimento_apoio_mm: number;
+            /**
+             * Base Equipamento Mm
+             * @default 150
+             */
+            base_equipamento_mm: number;
+            /**
+             * Mesa Travada Contra Giro
+             * @default false
+             */
+            mesa_travada_contra_giro: boolean;
+            /**
+             * Anglo
+             * @default false
+             */
+            anglo: boolean;
+            /**
+             * Norma
+             * @default NBR8800_2024
+             */
+            norma: string;
+            /**
+             * Uso Vibracao
+             * @default Pessoas caminham (plataforma, passarela, escritório)
+             */
+            uso_vibracao: string;
+            /**
+             * Flecha Apoio Mm
+             * @default 0
+             */
+            flecha_apoio_mm: number;
         };
         /** EntradaDeVarredura */
         EntradaDeVarredura: {
@@ -4982,6 +5187,17 @@ export interface components {
              */
             usar_base: boolean;
         };
+        /** GravacaoDaVigaDePiso */
+        GravacaoDaVigaDePiso: {
+            /** Nome */
+            nome: string;
+            entrada: components["schemas"]["EntradaDaVigaDePiso"];
+            /**
+             * Versao
+             * @default 0
+             */
+            versao: number;
+        };
         /** @enum {string} */
         Idioma: "pt-BR" | "en";
         /** Instancia */
@@ -5106,6 +5322,24 @@ export interface components {
             /** Porta */
             porta: string;
         };
+        /**
+         * LegendaDaBase
+         * @description A base técnica do projeto, de onde vêm os valores iniciais (``legenda_da_base`` do original).
+         */
+        LegendaDaBase: {
+            /** Versao */
+            versao: number;
+            /** Cliente */
+            cliente: string;
+            /** Vento */
+            vento: string;
+            /** Avisos */
+            avisos: string[];
+            /** Sobrecarga Kn M2 */
+            sobrecarga_kN_m2: number;
+            /** Anglo */
+            anglo: boolean;
+        };
         /** LetraDeBusca */
         LetraDeBusca: {
             /** Chave */
@@ -5218,6 +5452,29 @@ export interface components {
             tipo: "linha";
             a: components["schemas"]["app__schemas__analise_desenho__Ponto"];
             b: components["schemas"]["app__schemas__analise_desenho__Ponto"];
+        };
+        /** LinhaDeVerificacao */
+        LinhaDeVerificacao: {
+            /** Nome */
+            nome: string;
+            /** Solicitante */
+            solicitante: number | string | null;
+            /** Resistente */
+            resistente: number | string | null;
+            /** Unidade */
+            unidade: string;
+            /** Referencia */
+            referencia: string;
+            /** Formula */
+            formula: string;
+            /** Status */
+            status: string;
+            /** Aproveitamento */
+            aproveitamento: number | string | null;
+            /** Tipo */
+            tipo: string;
+            /** Obrigatoria */
+            obrigatoria: boolean;
         };
         /** LinhaDoCatalogo */
         LinhaDoCatalogo: {
@@ -5669,6 +5926,13 @@ export interface components {
              */
             ligacao: "rigida" | "pino" | "parafuso" | "solda";
             capacidade?: components["schemas"]["Resistencia"] | null;
+        };
+        /** NormaDeCalculo */
+        NormaDeCalculo: {
+            /** Valor */
+            valor: string;
+            /** Rotulo */
+            rotulo: string;
         };
         /** NovoProjetoAssistido */
         NovoProjetoAssistido: {
@@ -6439,6 +6703,26 @@ export interface components {
              */
             grave: boolean;
         };
+        /** PerfilDaLista */
+        PerfilDaLista: {
+            /** Nome */
+            nome: string;
+            /** Familia */
+            familia: string;
+            /** Massa Kg M */
+            massa_kg_m: number;
+        };
+        /** PerfilMaisLeve */
+        PerfilMaisLeve: {
+            /** Perfil */
+            perfil: string;
+            /** Massa Kg M */
+            massa_kg_m: number;
+            /** Aproveitamento Maximo */
+            aproveitamento_maximo: number;
+            /** Status */
+            status: string;
+        };
         /** PesoNaResposta */
         PesoNaResposta: {
             /** Letra */
@@ -7139,6 +7423,60 @@ export interface components {
             };
             envoltoria?: components["schemas"]["EnvoltoriaDaViga"] | null;
         };
+        /** ResultadoDaVigaDePiso */
+        ResultadoDaVigaDePiso: {
+            /** Status */
+            status: string;
+            /** Aproveitamento Maximo */
+            aproveitamento_maximo: number;
+            /** Peso Proprio Kn M */
+            peso_proprio_kN_m: number;
+            /** Cargas Kn M */
+            cargas_kN_m: {
+                [key: string]: number;
+            };
+            /** Momento Sd Knm */
+            momento_sd_kNm: number;
+            /** Momento Rd Knm */
+            momento_rd_kNm: number;
+            /** Cortante Sd Kn */
+            cortante_sd_kN: number;
+            /** Cortante Rd Kn */
+            cortante_rd_kN: number;
+            /** Combinacao Momento */
+            combinacao_momento: string;
+            /** Combinacao Cortante */
+            combinacao_cortante: string;
+            /** Cb */
+            cb: number;
+            /** Lb M */
+            lb_m: number;
+            /** Flecha Mm */
+            flecha_mm: number;
+            /** Vao Por Flecha */
+            vao_por_flecha: number | string | null;
+            /** Flecha Sobrecarga Mm */
+            flecha_sobrecarga_mm: number;
+            /** Reacao Caracteristica Kn */
+            reacao_caracteristica_kN: number;
+            /** Reacao Calculo Kn */
+            reacao_calculo_kN: number;
+            /** Reacao Minima Ligacao Kn */
+            reacao_minima_ligacao_kN: number | null;
+            /** Frequencia Hz */
+            frequencia_Hz: number | string | null;
+            /** Flecha Vibracao Mm */
+            flecha_vibracao_mm: number;
+            /** Frequencia Piso Hz */
+            frequencia_piso_Hz: number | string | null;
+            /** Verificacoes */
+            verificacoes: components["schemas"]["LinhaDeVerificacao"][];
+            /** Desenho */
+            desenho: {
+                [key: string]: unknown;
+            };
+            mais_leve: components["schemas"]["PerfilMaisLeve"] | null;
+        };
         /** ResultadoDeBusca */
         ResultadoDeBusca: {
             /** Arquivo Id */
@@ -7358,6 +7696,17 @@ export interface components {
             /** Avisos */
             avisos: string[];
         };
+        /** ResumoDaVigaDePiso */
+        ResumoDaVigaDePiso: {
+            /** Perfil */
+            perfil: string;
+            /** Vao M */
+            vao_m: number;
+            /** Status */
+            status: string;
+            /** Aproveitamento Maximo */
+            aproveitamento_maximo: number;
+        };
         /** ResumoDeDocumento */
         ResumoDeDocumento: {
             /** Id */
@@ -7368,7 +7717,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam";
             /** Nome */
             nome: string;
             /** Versao */
@@ -7903,7 +8252,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam";
             /** Chave */
             chave: string;
             /** Rotulo */
@@ -7924,6 +8273,17 @@ export interface components {
              * @enum {string}
              */
             situacao: "em dia" | "desatualizado" | "quebrado";
+        };
+        /** UsoDoPiso */
+        UsoDoPiso: {
+            /** Uso */
+            uso: string;
+            /** Frequencia Minima Hz */
+            frequencia_minima_Hz: number;
+            /** Flecha Maxima Mm */
+            flecha_maxima_mm: number | null;
+            /** Item */
+            item: string;
         };
         /** VarianteDaPeca */
         VarianteDaPeca: {
@@ -8049,6 +8409,21 @@ export interface components {
             nm_hz: number;
             /** Rotacao Rpm */
             rotacao_rpm?: number | null;
+        };
+        /** VigaDePisoGravada */
+        VigaDePisoGravada: {
+            documento: components["schemas"]["ResumoDeDocumento"];
+            entrada: components["schemas"]["EntradaDaVigaDePiso"];
+            resumo: components["schemas"]["ResumoDaVigaDePiso"];
+            /** Registro Id */
+            registro_id?: string | null;
+        };
+        /** VigasDePisoDoProjeto */
+        VigasDePisoDoProjeto: {
+            /** Vigas */
+            vigas: components["schemas"]["VigaDePisoGravada"][];
+            padrao: components["schemas"]["EntradaDaVigaDePiso"];
+            base: components["schemas"]["LegendaDaBase"] | null;
         };
         /** VinculoNormativo */
         VinculoNormativo: {
@@ -13832,6 +14207,300 @@ export interface operations {
                 };
                 content: {
                     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    catalogo_api_v1_steel_floor_beams_catalog_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogoDaVigaDePiso"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    calcular_api_v1_steel_floor_beams_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntradaDaVigaDePiso"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoDaVigaDePiso"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    verificacoes_em_csv_api_v1_steel_floor_beams_csv_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntradaDaVigaDePiso"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    vigas_api_v1_steel_floor_beams_projects__projeto_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VigasDePisoDoProjeto"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    criar_api_v1_steel_floor_beams_projects__projeto_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GravacaoDaVigaDePiso"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VigaDePisoGravada"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    gravar_api_v1_steel_floor_beams_projects__projeto_id___documento_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                documento_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GravacaoDaVigaDePiso"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VigaDePisoGravada"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    apagar_api_v1_steel_floor_beams_projects__projeto_id___documento_id__delete: {
+        parameters: {
+            query: {
+                versao: number;
+            };
+            header?: never;
+            path: {
+                projeto_id: string;
+                documento_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VigasDePisoDoProjeto"];
                 };
             };
             /** @description Módulo não liberado para esta conta. */

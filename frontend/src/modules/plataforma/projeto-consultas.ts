@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { create } from "zustand"
 
 import { api, dados, type ResumoDeDocumento } from "@/services/api"
 import { useEstacao, type Modulo } from "@/stores/workspace"
@@ -17,6 +18,7 @@ export const vistasProjeto: Partial<Record<ResumoDeDocumento["tipo"], Modulo>> =
   building_wind: "ferramenta:cargas/vento_nbr6123",
   load_plan: "ferramenta:cargas/plano_cargas",
   load_cases: "ferramenta:cargas/casos_carga",
+  floor_beam: "ferramenta:metalica/viga_de_piso",
   project_materials: "ferramenta:plataforma/materiais_tecnicos",
 }
 
@@ -78,10 +80,16 @@ export function useEdicaoProjeto(id: string, caminho: string) {
   })
 }
 
+/** O documento que o explorador pediu numa tela com vários do mesmo tipo (as vigas de piso, por exemplo). */
+export const useDocumentoPedido = create<{ id: string | null; pedir: (id: string | null) => void }>()((set) => ({
+  id: null, pedir: (id) => set({ id }),
+}))
+
 export function abrirDocumentoDoProjeto(doc: ResumoDeDocumento) {
   const estacao = useEstacao.getState()
   const vista = vistasProjeto[doc.tipo]
   if (vista) {
+    useDocumentoPedido.getState().pedir(doc.id)
     if (estacao.projetoId !== doc.projeto_id) estacao.abrirProjeto(doc.projeto_id)
     estacao.irPara(vista)
   } else if (doc.tipo === "formula" || doc.tipo === "drawing" || doc.tipo === "section"

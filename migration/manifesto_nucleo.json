@@ -92,6 +92,9 @@
     "casos_carga": [
       "app_pages/casos_carga.py"
     ],
+    "viga_de_piso": [
+      "app_pages/viga_de_piso.py"
+    ],
     "memorial_do_projeto": [
       "core/memorial_do_projeto.py"
     ]
@@ -121,6 +124,7 @@
     "vento_nbr6123": 163,
     "plano_cargas": 163,
     "casos_carga": 23,
+    "viga_de_piso": 161,
     "memorial_do_projeto": 154
   },
   "total_modulos": 255,
@@ -1493,7 +1497,7 @@
     },
     {
       "arquivo": "normas_pdf/LEIA-ME.md",
-      "sha256": "ad479a2bc7e521997c6b436dfb64668fe71ac364ec1b34acc3fd02f6ec983568",
+      "sha256": "0be0495ff9c144d32125bc7de9569b7049abfb2d9dac1a915d7113d289c39521",
       "linhas": null
     }
   ]

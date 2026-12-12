@@ -1394,6 +1394,99 @@ def _referencias_de_acoes(commit: str) -> None:
     print(f"Referências de Cargas e vento: {alvo}")
 
 
+# Casos de Vigas de piso: cada um passa por um ramo da página original (critério Anglo, mesa
+# travada, equipamento na mesa, apoio pela mesa, vibração, famílias U e HP, outra norma e um caso
+# que nenhum perfil da família atende).
+CASOS_DE_VIGA_DE_PISO: dict[str, dict[str, Any]] = {
+    "padrao": {},
+    "anglo_secundaria": {
+        "anglo": True, "tipo": "Viga de piso secundária", "vao_m": 6.0, "largura_influencia_m": 1.5,
+        "linear_extra_kN_m": 0.5, "perfil": "W 310 x 32,7",
+    },
+    "mesa_travada": {"vao_m": 5.0, "lb_m": 1.0, "perfil": "W 250 x 17,9", "aco": "ASTM A36"},
+    "equipamento_na_mesa": {
+        "anglo": True, "perfil": "W 310 x 38,7", "vao_m": 5.5, "concentrada_kN": 20.0,
+        "base_equipamento_mm": 200.0, "mesa_travada_contra_giro": True, "apoio_na_mesa": True,
+        "comprimento_apoio_mm": 120.0,
+    },
+    "vibracao_pular": {
+        "perfil": "W 360 x 44,6", "vao_m": 7.0, "largura_influencia_m": 2.0,
+        "uso_vibracao": "Pessoas pulam ou dançam (academia, salão)", "flecha_apoio_mm": 3.0,
+    },
+    "manutencao": {"uso_vibracao": "Só acesso eventual de manutenção", "sc_kN_m2": 2.5, "pe_kN_m2": 0.3},
+    "canal_u": {"perfil": 'U 6" x 12,20', "vao_m": 2.5, "largura_influencia_m": 0.6, "sc_kN_m2": 3.0},
+    "estaca_hp_2008": {"perfil": "HP 250 x 62,0", "vao_m": 8.0, "norma": "NBR8800_2008", "anglo": True},
+    "aisc": {"perfil": "W 200 x 22,5", "norma": "AISC360_16_LRFD", "vao_m": 4.5, "sc_kN_m2": 7.5},
+    "nao_atende": {"perfil": 'U 3" x 6,10', "vao_m": 12.0, "largura_influencia_m": 3.0, "sc_kN_m2": 10.0},
+}
+
+ENTRADAS_INVALIDAS_DE_VIGA_DE_PISO: dict[str, dict[str, Any]] = {
+    "vao_curto": {"vao_m": 0.1},
+    "perfil_desconhecido": {"perfil": "W 999 x 1,0"},
+    "trecho_maior_que_o_vao": {"vao_m": 3.0, "lb_m": 4.0},
+    "carga_negativa": {"sc_kN_m2": -1.0, "concentrada_kN": -2.0},
+    "flecha_do_apoio": {"flecha_apoio_mm": 600.0},
+}
+
+
+def _referencias_de_viga_de_piso(commit: str) -> None:
+    """Vigas de piso (EM-001): o motor, a figura, o registro e as listas da página original."""
+    from dataclasses import asdict
+
+    from core import column_buckling as cbk
+    from core import section_catalog as sc
+    from core import viga_de_piso as vp
+    from core.contraventamento_barras import ACOS
+    from core.verificacao import csv_verificacoes
+
+    # As mesmas listas que app_pages/viga_de_piso.py oferece.
+    familias = ("W (mesa larga)", "U (canal laminado)", "I duplamente simétrico", "HP (perfil de estaca)")
+    perfis = [n for n, p in sc.listar_perfis().items() if p.familia in familias]
+    volateis = {"id", "criado_em", "atualizado_em"}
+    casos = {}
+    for nome, mudancas in CASOS_DE_VIGA_DE_PISO.items():
+        entrada = vp.EntradaVigaDePiso(**mudancas)
+        assert not vp.validar(entrada), (nome, vp.validar(entrada))
+        r = vp.calcular(entrada)
+        mais_leve = vp.perfil_mais_leve(entrada)
+        registro = vp.registro_viga(r)
+        casos[nome] = {
+            "entrada": asdict(entrada),
+            "status": r.status,
+            "aproveitamento_maximo": r.aproveitamento_maximo,
+            "resultado": {
+                chave: valor for chave, valor in asdict(r).items() if chave not in ("entrada", "verificacoes")
+            },
+            "verificacoes": [asdict(v) for v in r.verificacoes],
+            "csv": csv_verificacoes(list(r.verificacoes)).decode("utf-8-sig"),
+            "mais_leve": None if mais_leve is None else {
+                "perfil": mais_leve[0], "massa_kg_m": sc.obter_perfil(mais_leve[0]).massa_kg_m,
+                "aproveitamento_maximo": mais_leve[1].aproveitamento_maximo, "status": mais_leve[1].status,
+            },
+            # O desenho da página é o mesmo do registro (resultados.figuras_2d), com a legenda.
+            "registro": {chave: valor for chave, valor in registro.items() if chave not in volateis},
+        }
+    invalidas = {
+        nome: {"mudancas": mudancas, "erros": vp.validar(vp.EntradaVigaDePiso(**mudancas))}
+        for nome, mudancas in ENTRADAS_INVALIDAS_DE_VIGA_DE_PISO.items()
+    }
+    referencia = {
+        "commit": commit,
+        "pagina": {
+            "perfis": perfis, "acos": list(ACOS), "aco_padrao": "ASTM A572 Gr 50", "tipos": list(vp.TIPOS),
+            "normas": list(cbk.NORMAS), "rotulos_das_normas": dict(cbk.NORMAS_ROTULOS),
+            "norma_padrao": "NBR8800_2024", "usos_de_vibracao": list(vp.USOS_VIBRACAO),
+            "padrao": asdict(vp.EntradaVigaDePiso()),
+        },
+        "casos": _json(casos),
+        "invalidas": invalidas,
+    }
+    alvo = DESTINO.parent / "metalica" / "viga_de_piso.json"
+    alvo.parent.mkdir(parents=True, exist_ok=True)
+    alvo.write_text(json.dumps(referencia, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Referências de Vigas de piso: {alvo}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -1417,6 +1510,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--projeto-documentos", action="store_true", help="só os fluxos de projeto e documentos")
     parser.add_argument("--bibliotecas", action="store_true", help="só as ferramentas de bibliotecas")
     parser.add_argument("--cargas-e-vento", action="store_true", help="só o módulo Cargas e vento")
+    parser.add_argument("--viga-de-piso", action="store_true", help="só Vigas de piso (Estrutura metálica)")
     args = parser.parse_args(argv)
     origem = args.origem.resolve()
 
@@ -1431,6 +1525,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.cargas_e_vento:
         commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
         _referencias_de_acoes(commit)
+        return 0
+
+    if args.viga_de_piso:
+        commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+        _referencias_de_viga_de_piso(commit)
         return 0
 
     if args.bibliotecas:

@@ -80,6 +80,7 @@ ENTRADAS: dict[str, list[str]] = {
     "vento_nbr6123": ["app_pages/vento_nbr6123.py"],
     "plano_cargas": ["app_pages/plano_cargas.py"],
     "casos_carga": ["app_pages/casos_carga.py"],
+    "viga_de_piso": ["app_pages/viga_de_piso.py"],
     "memorial_do_projeto": ["core/memorial_do_projeto.py"],
 }
 
