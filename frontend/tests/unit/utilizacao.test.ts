@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
 
 import type { Portico, ResultadoDoCaso } from "@/modules/conjuntos/lib/portico"
-import { faixaDaUtilizacao, flechaVerificada, utilizacaoDasPecas, utilizacaoDosNos } from "@/modules/conjuntos/lib/utilizacao"
+import {
+  dicaDoUso, faixaDaUtilizacao, flechaVerificada, textoDaVerificacao, utilizacaoDasPecas, utilizacaoDosNos,
+} from "@/modules/conjuntos/lib/utilizacao"
 
 const secao = { nome: "R", area_mm2: 20000, inercia_mm4: 6.67e7 } as unknown as NonNullable<Portico["pecas"][number]["secao"]>
 
@@ -76,6 +78,33 @@ describe("utilização", () => {
     const u = utilizacaoDasPecas(viga(), [caso("C1", 200, (s) => -8 * Math.sin((Math.PI * s) / 4000))], []).P1!
     expect(u.tensao).toBeNull()
     expect(u.governa).toBe("flecha")
+  })
+
+  it("as verificações do servidor entram no U: flambagem e normal com momento podem governar", () => {
+    const c1 = caso("C1", 100, (s) => -4 * Math.sin((Math.PI * s) / 4000))  // tensão 0,4; flecha 0,25
+    c1.pecas[0]!.verificacoes = [
+      { tipo: "cisalhamento", u: 0.31, s: 0, solicitante: 44.7, resistente: 144.3 },
+      { tipo: "flambagem", u: 0.62, s: 2000, solicitante: 120_000, resistente: 193_548, plano: "no_plano", comprimento_efetivo_mm: 7904, fator_do_conjunto: 2.63 },
+      { tipo: "normal_e_momento", u: 1.12, s: 0, solicitante: 3.6e6, resistente: 2.1e7, parcela_normal: 0.62, parcela_momento: 0.5, amplificacao: 1.23 },
+    ]
+    const u = utilizacaoDasPecas(viga(), [c1], props).P1!
+    expect(u.governa).toBe("normal_e_momento")
+    expect(u.u).toBeCloseTo(1.12, 9)
+    expect(u.outras).toHaveLength(3)
+    expect(faixaDaUtilizacao(u.u)).toBe("falha")
+    const dica = dicaDoUso(u).split("\n")
+    expect(dica[0]).toBe("U = 1,12, governa normal com momento (caso C1)")
+    expect(dica).toContain("Cisalhamento: τ 44,7 / Sy/√3 144,3 MPa = 0,31")
+    expect(dica).toContain("Flambagem (no plano, KL = 7,90 m): N 120 / N_R 193,5 kN = 0,62; o conjunto flamba com 2,63 × as normais")
+    expect(dica).toContain("Normal com momento: N/N_R 0,62 + M/M_R 0,50 = 1,12 (M de 2ª ordem, ×1,23)")
+  })
+
+  it("a flambagem fora do plano diz que a peça vai travada nas pontas", () => {
+    expect(textoDaVerificacao({ tipo: "flambagem", u: 0.22, s: 0, solicitante: 50_000, resistente: 228_463, plano: "fora_do_plano", comprimento_efetivo_mm: 3000, fator_do_conjunto: 18.3 }))
+      .toBe("Flambagem (fora do plano, travada nas pontas, KL = 3,00 m): N 50 / N_R 228,5 kN = 0,22")
+    // sem amplificação que se veja, o "2ª ordem" não aparece
+    expect(textoDaVerificacao({ tipo: "normal_e_momento", u: 0.5, s: 0, parcela_normal: 0.1, parcela_momento: 0.4, amplificacao: 1.001 }))
+      .toBe("Normal com momento: N/N_R 0,10 + M/M_R 0,40 = 0,50")
   })
 
   it("nós: o maior uso de apoio ou ligação entre os casos", () => {

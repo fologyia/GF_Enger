@@ -2789,6 +2789,58 @@
         }
       }
     },
+    "/api/v1/assemblies/frame/suggest": {
+      "post": {
+        "tags": [
+          "conjuntos"
+        ],
+        "summary": "Sugerir Secao",
+        "description": "Que seção faz a peça passar (U ≤ 1): da mesma família da de hoje (perfis do catálogo ou a mesma forma\nmaior), da mais leve para a mais pesada, cada uma conferida com o pórtico resolvido de novo com ela.",
+        "operationId": "sugerir_secao_api_v1_assemblies_frame_suggest_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeSugestao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SugestaoDeSecao"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/assemblies/frame/detail": {
       "post": {
         "tags": [
@@ -8188,6 +8240,57 @@
         ],
         "title": "No"
       },
+      "OpcaoDeSecao": {
+        "properties": {
+          "forma": {
+            "$ref": "#/components/schemas/SecaoDaViga"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "u": {
+            "type": "number",
+            "title": "U"
+          },
+          "governa": {
+            "type": "string",
+            "enum": [
+              "tensao",
+              "flecha",
+              "cisalhamento",
+              "flambagem",
+              "normal_e_momento"
+            ],
+            "title": "Governa"
+          },
+          "massa_kg_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Massa Kg M"
+          },
+          "area_mm2": {
+            "type": "number",
+            "title": "Area Mm2"
+          }
+        },
+        "type": "object",
+        "required": [
+          "forma",
+          "nome",
+          "u",
+          "governa",
+          "area_mm2"
+        ],
+        "title": "OpcaoDeSecao",
+        "description": "Uma seção que passa, conferida com o pórtico resolvido de novo com ela."
+      },
       "OpcoesDaViga": {
         "properties": {
           "materiais_prontos": {
@@ -9333,6 +9436,24 @@
           "revisao_de_entrada"
         ],
         "title": "PedidoDeSolucao"
+      },
+      "PedidoDeSugestao": {
+        "properties": {
+          "portico": {
+            "$ref": "#/components/schemas/Portico"
+          },
+          "peca": {
+            "type": "string",
+            "title": "Peca"
+          }
+        },
+        "type": "object",
+        "required": [
+          "portico",
+          "peca"
+        ],
+        "title": "PedidoDeSugestao",
+        "description": "Que seção faz a peça passar: o pórtico como está e a peça."
       },
       "PedidoDeTensoes": {
         "properties": {
@@ -10613,6 +10734,14 @@
             "type": "boolean",
             "title": "Secao Padrao",
             "default": false
+          },
+          "verificacoes": {
+            "items": {
+              "$ref": "#/components/schemas/VerificacaoDaPeca"
+            },
+            "type": "array",
+            "title": "Verificacoes",
+            "default": []
           }
         },
         "type": "object",
@@ -11840,6 +11969,66 @@
         "title": "Solicitacao",
         "description": "O que o critério mede no conjunto (S em U = S/R)."
       },
+      "SugestaoDeSecao": {
+        "properties": {
+          "peca": {
+            "type": "string",
+            "title": "Peca"
+          },
+          "u": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "U"
+          },
+          "governa": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "tensao",
+                  "flecha",
+                  "cisalhamento",
+                  "flambagem",
+                  "normal_e_momento"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Governa"
+          },
+          "opcoes": {
+            "items": {
+              "$ref": "#/components/schemas/OpcaoDeSecao"
+            },
+            "type": "array",
+            "title": "Opcoes",
+            "default": []
+          },
+          "origem": {
+            "type": "string",
+            "title": "Origem",
+            "default": ""
+          },
+          "aviso": {
+            "type": "string",
+            "title": "Aviso",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "peca"
+        ],
+        "title": "SugestaoDeSecao"
+      },
       "TensoesDaSecao": {
         "properties": {
           "esforcos": {
@@ -12369,6 +12558,127 @@
           "atende"
         ],
         "title": "VerificacaoDaFlecha"
+      },
+      "VerificacaoDaPeca": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "cisalhamento",
+              "flambagem",
+              "normal_e_momento"
+            ],
+            "title": "Tipo"
+          },
+          "u": {
+            "type": "number",
+            "title": "U"
+          },
+          "s": {
+            "type": "number",
+            "title": "S"
+          },
+          "solicitante": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solicitante"
+          },
+          "resistente": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resistente"
+          },
+          "plano": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no_plano",
+                  "fora_do_plano"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plano"
+          },
+          "comprimento_efetivo_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comprimento Efetivo Mm"
+          },
+          "fator_do_conjunto": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fator Do Conjunto"
+          },
+          "parcela_normal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parcela Normal"
+          },
+          "parcela_momento": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parcela Momento"
+          },
+          "amplificacao": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amplificacao"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "u",
+          "s"
+        ],
+        "title": "VerificacaoDaPeca",
+        "description": "Uma verificação da peça além da tensão e da flecha: U = S/R, 1 é o limite.\n\ncisalhamento: τ e Sy/√3 (MPa). flambagem: a compressão e a carga crítica (N), com o plano que governa,\no comprimento efetivo e o fator de flambagem do conjunto. normal_e_momento: U = N/N_R + B·M/M_R, com as\nduas parcelas e B (a amplificação do momento pela compressão)."
       },
       "VerificacaoNoMontador": {
         "properties": {

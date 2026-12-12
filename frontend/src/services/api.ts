@@ -398,6 +398,10 @@ export const secaoDaPeca = (nome: string) =>
 export const verificacoesNoMontador = (pedido: components["schemas"]["PedidoDeVerificacao"]) =>
   dados(api.POST("/api/v1/assemblies/frame/verify", { body: pedido }), "Não foi possível montar a verificação.")
 
+/** Que seção faz a peça passar: da mesma família, conferida com a estrutura resolvida de novo. */
+export const sugerirSecao = (pedido: components["schemas"]["PedidoDeSugestao"], signal?: AbortSignal) =>
+  dados(api.POST("/api/v1/assemblies/frame/suggest", { body: pedido, signal }), "Não foi possível procurar uma seção.")
+
 // ---------------------------------------------------------------- barra reta (núcleo de vigas do original)
 
 /** Uma seção de qualquer peça da estrutura: esforços, tensões, fadiga e as contas do Montador. */

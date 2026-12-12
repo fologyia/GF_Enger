@@ -21,7 +21,7 @@ from core import montador_modelos as mm
 from core.montador_blocos import (
     CONDICAO,
     GRUPO_LIGACOES,
-    GRUPO_PECAS,
+    GRUPO_OUTROS,
     MATERIAL,
     VALOR,
     Bloco,
@@ -493,10 +493,12 @@ BLOCOS_DO_STUDIO: tuple[Bloco, ...] = (
         (_OPCAO_TOPO,),
         numerar=True,
     ),
+    # Não é peça do eixo: "Peças do eixo" é só do que se monta num eixo redondo (o núcleo esconde
+    # esse grupo quando a seção da montagem não é redonda), e a mola tem o arame dela.
     Bloco(
         "mola_helicoidal",
         "Mola helicoidal de compressão",
-        GRUPO_PECAS,
+        GRUPO_OUTROS,
         "Arame redondo enrolado: a torção no arame e a flecha, que precisa caber no curso.",
         "τ = K_s·8·F·D/(π·d³) · δ = 8·F·D³·N/(G·d⁴)",
         (Porta("F_m", "F", VALOR, FORCA), _MATERIAL),

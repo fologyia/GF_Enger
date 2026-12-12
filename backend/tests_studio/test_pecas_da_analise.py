@@ -187,6 +187,23 @@ def test_modelos_do_studio_entram_no_montador(cliente: TestClient) -> None:
     assert resposta.json()["modelo"] == "Solda de filete: força com braço"
 
 
+def test_blocos_do_studio_seguem_a_tabela_de_usos_do_nucleo() -> None:
+    """Peça do eixo e seção precisam de linha na tabela de usos do núcleo (é ela que esconde o que não
+    cabe na montagem): sem isso, os testes do núcleo falham quando rodam depois do registro."""
+    from app.calculo.formulas import pecas_do_studio as ps
+    from core import montador_blocos as mb
+    from core import montador_uso as mu
+
+    ps.registrar()
+    pecas = {b.chave for b in mb.POR_CHAVE.values() if b.grupo == mb.GRUPO_PECAS}
+    secoes = {b.chave for b in mb.POR_CHAVE.values() if b.grupo == mb.GRUPO_SECAO}
+    assert pecas <= {c for c, u in mu.USOS.items() if u.familia == mu.EIXO}
+    assert secoes <= {c for c, u in mu.USOS.items() if u.forma}
+    assert mb.POR_CHAVE["mola_helicoidal"].grupo == mb.GRUPO_OUTROS
+    # e o catálogo da tela continua em ordem (todo grupo do Studio é um dos do núcleo)
+    assert any(b["chave"] == "mola_helicoidal" for b in mb.catalogo_para_tela())
+
+
 def _png_de_teste(largura: int = 1320, altura: int = 780) -> str:
     import base64
     import io

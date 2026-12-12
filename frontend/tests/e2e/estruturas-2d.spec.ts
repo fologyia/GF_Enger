@@ -238,6 +238,48 @@ test("modo Forças: peças pintadas pela utilização U = S/R, com resumo e lege
   await page.getByTestId("mostrar-utilizacao").click()
 })
 
+test("peça que não passa: a lâmpada abre a sugestão de seção, e usar a sugestão faz a peça passar", async ({ page, request }) => {
+  const projeto = await novoProjeto(page, "Sugestão")
+  // 50 × 100 em aço com 10 kN/m em 6 m: a flecha (≈ 200 mm contra 24) e a tensão passam muito de 1.
+  const portico = {
+    formato: "gbenger-studio/conjunto/v2",
+    nos: [{ id: "N1", x: 0, y: 0 }, { id: "N2", x: 6000, y: 0 }],
+    pecas: [{ id: "P1", no_i: "N1", no_j: "N2", forma: { tipo: "retangular", medidas: [50, 100] }, material: { tipo: "pronto", nome: "aco", linha: "" } }],
+    apoios: [{ id: "A1", no: "N1", tipo: "pino" }, { id: "A2", no: "N2", tipo: "rolete" }],
+    cargas: [{ id: "q1", tipo: "distribuida", peca: "P1", a: 0, b: null, wi: -10, wf: null, caso: "C1" }],
+    casos: ["C1"], combinacoes: [],
+  }
+  const criado = await request.post(`/api/v1/projects/${projeto}/documents`, { data: { tipo: "assembly", nome: "Viga fraca", conteudo: { portico } } })
+  expect(criado.ok()).toBeTruthy()
+  await page.reload()
+  await page.locator('button[title^="Estrutura · versão"]').click()
+  await page.getByTestId("modo-Forças").click()
+
+  await expect(page.getByTestId("peca-P1")).toHaveAttribute("data-faixa", "falha")
+  // A dica do U traz cada verificação, inclusive o cisalhamento que vem do servidor.
+  await expect(page.getByTestId("uso-P1").locator("title")).toContainText("governa flecha")
+  await expect(page.getByTestId("uso-P1").locator("title")).toContainText("Cisalhamento: τ")
+
+  await page.getByTestId("sugerir-P1").click()
+  const sugestao = page.getByTestId("sugestao-de-secao")
+  await expect(sugestao).toContainText("não passa")
+  await expect(sugestao).toContainText("governa flecha")
+  const primeira = page.getByTestId("opcoes-de-secao").locator("li").first()
+  await expect(primeira).toContainText(/Retangular \d+ × \d+/)
+  await expect(sugestao).toContainText("A mesma forma, maior")
+
+  // Esc fecha; a lâmpada abre de novo (a busca já está guardada).
+  await page.keyboard.press("Escape")
+  await expect(sugestao).toHaveCount(0)
+  await page.getByTestId("sugerir-P1").click()
+  await expect(primeira).toBeVisible()
+
+  await page.getByTestId("usar-secao-0").click()
+  await expect(sugestao).toHaveCount(0)
+  await expect(page.getByTestId("peca-P1")).toHaveAttribute("data-faixa", /^(ok|atencao)$/)
+  await expect(page.getByTestId("sugerir-P1")).toHaveCount(0)
+})
+
 test("clicar no módulo aberto esconde o painel da esquerda; o painel de dados alarga arrastando", async ({ page }) => {
   await novoProjeto(page, "Espaço")
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()

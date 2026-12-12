@@ -169,7 +169,11 @@ def _comprimento(
     return math.hypot(x1 - x0, y1 - y0)
 
 
-def _montar(portico: p.Portico) -> tuple[_Modelo, dict[str, float], dict[str, bool]]:
+def _montar(
+    portico: p.Portico, divisoes: int = DIVISOES, pontos_de_carga: bool = True
+) -> tuple[_Modelo, dict[str, float], dict[str, bool]]:
+    """O modelo de cálculo. ``divisoes`` e ``pontos_de_carga=False`` dão o modelo enxuto da flambagem,
+    que só precisa dos nós e de poucos trechos por peça."""
     pos, eixo = _geometria(portico)
     nos_por_id = {n.id: n for n in portico.nos}
     m = _Modelo()
@@ -194,7 +198,7 @@ def _montar(portico: p.Portico) -> tuple[_Modelo, dict[str, float], dict[str, bo
             ao_longo, fora = dx * c + dy * s, -dx * s + dy * c
             if abs(fora) <= tol and tol < ao_longo < comp - tol:
                 marcas[ao_longo] = m.no_de_estrutura[n.id]
-        for carga in portico.cargas:
+        for carga in portico.cargas if pontos_de_carga else []:
             if getattr(carga, "peca", None) != pc.id:
                 continue
             if isinstance(carga, p.Distribuida):
@@ -202,8 +206,8 @@ def _montar(portico: p.Portico) -> tuple[_Modelo, dict[str, float], dict[str, bo
                     marcas.setdefault(min(max(v, 0.0), comp), None)
             else:
                 marcas.setdefault(min(max(carga.s, 0.0), comp), None)
-        for k in range(1, DIVISOES):
-            marcas.setdefault(comp * k / DIVISOES, None)
+        for k in range(1, divisoes):
+            marcas.setdefault(comp * k / divisoes, None)
         ordenadas: list[tuple[float, int]] = []
         for sv in sorted(marcas):
             if ordenadas and sv - ordenadas[-1][0] < tol:
@@ -458,6 +462,19 @@ def _fatorar(a: sparse.csc_matrix, tolerancia: float = 1e-10) -> tuple[Any, np.n
     return fator, None
 
 
+def _sistema(portico: p.Portico, m: _Modelo) -> tuple[sparse.lil_matrix, list[tuple[str, np.ndarray, str]]]:
+    """A rigidez (com as molas) e as restrições dos apoios. Nó solto (sem peça) não entra na conta."""
+    usados = {seg.a for seg in m.segmentos} | {seg.b for seg in m.segmentos}
+    soltos = [nid for nid, idx in m.no_de_estrutura.items() if idx not in usados]
+    k = _rigidez(m)
+    for nid in soltos:
+        idx = m.no_de_estrutura[nid]
+        k[2 * idx, 2 * idx] = k[2 * idx + 1, 2 * idx + 1] = 1.0
+    linhas = _restricoes(portico, m, k)
+    apoio_solto = {a.id for a in portico.apoios if a.no in soltos}
+    return k, [ln for ln in linhas if ln[0] not in apoio_solto]
+
+
 def resolver(portico: p.Portico) -> p.ResultadoDoPortico:
     pendencias = _pendencias(portico)
     if any(x.grave for x in pendencias):
@@ -468,16 +485,7 @@ def resolver(portico: p.Portico) -> p.ResultadoDoPortico:
         m, comprimentos, padrao = _montar(portico)
     except ValueError as erro:
         return p.ResultadoDoPortico(estado="invalido", pendencias=[p.Pendencia(mensagem=str(erro))])
-    # nós soltos (sem peça) não entram na conta
-    usados = {seg.a for seg in m.segmentos} | {seg.b for seg in m.segmentos}
-    soltos = [nid for nid, idx in m.no_de_estrutura.items() if idx not in usados]
-    k = _rigidez(m)
-    for nid in soltos:
-        idx = m.no_de_estrutura[nid]
-        k[2 * idx, 2 * idx] = k[2 * idx + 1, 2 * idx + 1] = 1.0
-    linhas = _restricoes(portico, m, k)
-    apoio_solto = {a.id for a in portico.apoios if a.no in soltos}
-    linhas = [ln for ln in linhas if ln[0] not in apoio_solto]
+    k, linhas = _sistema(portico, m)
     n = k.shape[0]
     c = sparse.csr_matrix(np.array([v for _, v, _ in linhas]).reshape(len(linhas), n))
     rigidez = k.tocsr()
