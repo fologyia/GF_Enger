@@ -12,6 +12,7 @@ from app.schemas.registros import RegistroNoPacote
 TipoDeDocumento = Literal[
     "formula", "drawing", "section", "assembly", "beam", "variables",
     "project_data", "design_basis", "external_calc", "document_links", "linked_check", "project_materials",
+    "frame_loads", "open_wind", "building_wind", "load_plan", "load_cases",
 ]
 
 

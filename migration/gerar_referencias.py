@@ -1325,6 +1325,75 @@ def _referencias_de_bibliotecas(commit: str) -> None:
     print(f"Referências de Bibliotecas: {alvo}")
 
 
+def _referencias_de_acoes(commit: str) -> None:
+    from dataclasses import asdict
+
+    from core import cargas_esqueleto as ce
+    from core import guarda_corpo_do_modelo as gm
+    from core import leitura_do_modelo as ld
+    from core import load_cases as lc
+    from core import piso_do_modelo as pm
+    from core import plano_de_cargas as pc
+    from core import vento_edificio as ve
+    from core import vento_estrutura_aberta as va
+    from core import vento_por_barras as vpb
+    from core import vento_portico as vp
+    from tests.test_cargas_pelo_modelo import piso_6x3
+
+    e = ce.EntradaEsqueleto()
+    r = ce.calcular(e)
+    modelo = piso_6x3()
+    leitura = pm.ler(modelo, "Y")
+    escolha = pm.escolha_inicial(leitura, None, sc_do_piso=5., sc_da_escada=5.)
+    distribuicao = pm.distribuir(modelo, leitura, escolha)
+    guarda_corpo = gm.EscolhaDoGuardaCorpo()
+    bordas = gm.bordas_do_projeto(modelo, "Y", guarda_corpo)
+    pesos = gm.pesos_nas_vigas(bordas.marcados(), guarda_corpo.peso_kN_m)
+    g, p = va.GeometriaAberta(), va.ParametrosVento()
+    aberto = va.calcular_vento_aberto(g, p)
+    barras = (vpb.BarraAoVento("B1", (0., 0., 0.), (0., 0., 4.), .25, .15),)
+    por_barras = vpb.calcular(vpb.EntradaPorBarras(barras, p))
+    edificio = ve.EntradaEdificio(40., 30., 15., 6., theta_graus=10.)
+    ed = ve.calcular_edificacao(edificio)
+    casos_portico = vp.casos_do_portico(ed)
+    plano = ce.aplicar_no_plano(r, pc.PlanoDeCargas())
+    casos = [
+        lc.criar_caso_carga(nome="Peso", codigo="G", caso_id="g", cargas={"Fz_kN": -10.}),
+        lc.criar_caso_carga(nome="Vento", codigo="W", caso_id="w", cargas={"Fx_kN": 8.}),
+    ]
+    combinacoes = [
+        lc.criar_combinacao_carga(
+            nome="ELU", combinacao_id="elu", fatores={"g": 1.25, "w": 1.4}, tipo="Resistência / ELU",
+        ),
+    ]
+    referencia = {
+        "commit": commit,
+        "esqueleto": {"entrada": asdict(e), "resumo": ce.resumo_numerico(r), "cargas": ce.linhas_por_barra(r)},
+        "piso": {
+            "modelo": ld.para_dicionario(modelo), "conferencia": pm.conferencia(leitura, escolha, distribuicao),
+            "peso_do_guarda_corpo_kN": sum(peso.total_kN for peso in pesos),
+        },
+        "aberto": {
+            "geometria": asdict(g), "vento": asdict(p),
+            "forcas": {d: aberto.direcao(d).total_kN for d in ("X", "Y")},
+        },
+        "por_barras": {"barras": [asdict(b) for b in barras], "total": por_barras.governante.total_kN},
+        "edificio": {
+            "entrada": asdict(edificio), "q": {str(a): v.q_kN_m2 for a, v in ed.vento_por_alpha.items()},
+            "pressoes": ve.tabela_de_pressoes(ed.casos[0]),
+            "reacoes": vp.tabela_compacta_do_portico(casos_portico),
+        },
+        "plano": {
+            "acoes": list(plano.codigos), "fator_peso_proprio": plano.fator_peso_proprio,
+            "combinacoes": [asdict(c) for c in pc.combinacoes(plano)],
+        },
+        "casos": {"casos_carga": casos, "combinacoes_carga": combinacoes, "envelope": lc.calcular_envelope(casos, combinacoes)},
+    }
+    alvo = DESTINO.parent / "cargas_e_vento.json"
+    alvo.write_text(json.dumps(referencia, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Referências de Cargas e vento: {alvo}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -1347,6 +1416,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--secoes-entradas", action="store_true", help="só catálogo, DXF e salvar da seção")
     parser.add_argument("--projeto-documentos", action="store_true", help="só os fluxos de projeto e documentos")
     parser.add_argument("--bibliotecas", action="store_true", help="só as ferramentas de bibliotecas")
+    parser.add_argument("--cargas-e-vento", action="store_true", help="só o módulo Cargas e vento")
     args = parser.parse_args(argv)
     origem = args.origem.resolve()
 
@@ -1357,6 +1427,11 @@ def main(argv: list[str] | None = None) -> int:
             del os.environ[variavel]
     os.chdir(origem)
     sys.path.insert(0, str(origem))
+
+    if args.cargas_e_vento:
+        commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+        _referencias_de_acoes(commit)
+        return 0
 
     if args.bibliotecas:
         commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()

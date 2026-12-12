@@ -12,6 +12,11 @@ export const vistasProjeto: Partial<Record<ResumoDeDocumento["tipo"], Modulo>> =
   project_data: "ferramenta:plataforma/gestao_projetos", design_basis: "ferramenta:plataforma/base_tecnica",
   external_calc: "ferramenta:plataforma/calculos_manuais", document_links: "ferramenta:plataforma/painel_industrial",
   linked_check: "ferramenta:plataforma/painel_industrial",
+  frame_loads: "ferramenta:cargas/cargas_esqueleto",
+  open_wind: "ferramenta:cargas/vento_estrutura_aberta",
+  building_wind: "ferramenta:cargas/vento_nbr6123",
+  load_plan: "ferramenta:cargas/plano_cargas",
+  load_cases: "ferramenta:cargas/casos_carga",
   project_materials: "ferramenta:plataforma/materiais_tecnicos",
 }
 
@@ -44,10 +49,11 @@ export function useDadosTecnicos(id: string | null) {
 
 /** Edições pequenas com o mesmo tratamento de erro e invalidação nas telas de projeto. */
 export async function pedido<T = unknown>(caminho: string, metodo: string, corpo?: unknown): Promise<T> {
+  const formulario = corpo instanceof FormData
   const response = await fetch(caminho, {
     method: metodo,
-    headers: corpo !== undefined ? { "Content-Type": "application/json" } : {},
-    body: corpo !== undefined ? JSON.stringify(corpo) : undefined,
+    headers: corpo !== undefined && !formulario ? { "Content-Type": "application/json" } : {},
+    body: formulario ? corpo : corpo !== undefined ? JSON.stringify(corpo) : undefined,
   })
   if (response.status === 204) return undefined as T
   const valor: unknown = await response.json()

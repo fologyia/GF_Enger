@@ -16,6 +16,7 @@ from app.models import tabelas as t
 from app.modules import memorial, vigas
 from app.modules.conjuntos import memorial as conjuntos
 from app.modules.plataforma import documentos_projeto as dp
+from app.schemas import cargas
 from app.schemas.registros import ResumoDeRegistro
 
 
@@ -25,6 +26,8 @@ class RegistroInaplicavel(ValueError):
 
 def _avaliar(doc: t.Documento) -> list[tuple[str, dict[str, Any]]]:
     conteudo = doc.conteudo or {}
+    if doc.tipo in cargas.NOMES and (registro := conteudo.get("registro")):
+        return [(doc.tipo, registro)]
     if doc.tipo == dp.EXTERNO and conteudo.get("capitulo", {}).get("preenchimento") == "Informado":
         return [("externo", motor_projeto.registro_externo(conteudo["tecnico"]))]
     if doc.tipo == dp.VERIFICACAO and (resultado := conteudo.get("resultado")):
@@ -60,6 +63,8 @@ def _da_versao(banco: Session, documento_id: str, versao: int) -> list[t.Registr
 def salvar(banco: Session, doc: t.Documento, versao: int, modulo: str) -> list[t.Registro]:
     if doc.versao != versao:
         raise RegistroInaplicavel("A versão do documento mudou. Reabra ou salve a versão atual para registrar.")
+    if doc.tipo in cargas.NOMES and dp.fonte_de_carga_desatualizada(doc):
+        raise RegistroInaplicavel("Atualize as fontes das cargas antes de registrar o cálculo.")
     if problemas := memorial.pendencias(doc.projeto.documentos, documento_id=doc.id):
         raise RegistroInaplicavel(" ".join(problemas))
     if existentes := _da_versao(banco, doc.id, versao):
@@ -121,6 +126,9 @@ def resumir(registros: Sequence[t.Registro], documentos: Sequence[t.Documento]) 
         elif fonte.versao != registro.versao_documento:
             motivo = f"O documento de origem está na versão {fonte.versao}."
             codigo = "versao_atual"
+        elif fonte.tipo in cargas.NOMES and dp.fonte_de_carga_desatualizada(fonte):
+            motivo = "A base técnica ou uma ação de origem mudou. Recalcule as cargas."
+            codigo = "vinculos_pendentes"
         else:
             if fonte.id not in pendencias:
                 pendencias[fonte.id] = " ".join(memorial.pendencias(documentos, documento_id=fonte.id)) or None

@@ -19,7 +19,7 @@ def test_catalogo_preserva_paginas_e_apelidos_do_original(cliente: TestClient) -
         "analises", "fluidos", "termica",
     ]
     assert {m.id: m.situacao for m in catalogo} == {
-        "plataforma": "disponivel", "calculo": "disponivel", "estruturas": "disponivel", "cargas": "planejado",
+        "plataforma": "disponivel", "calculo": "disponivel", "estruturas": "disponivel", "cargas": "disponivel",
         "modelo": "em_migracao", "metalica": "planejado", "maquinas": "planejado", "analises": "planejado",
         "fluidos": "planejado", "termica": "planejado",
     }

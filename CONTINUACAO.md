@@ -1258,3 +1258,34 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
   typecheck, no build e em 247 testes unitários e 57 E2E com quatro workers.
 - OpenAPI e os tipos foram regerados. A matriz conferiu e o manifesto reconheceu 261
   arquivos idênticos ao original e 5 correções autorizadas.
+
+### 11.10. Frente D — Cargas e vento
+
+- **Cargas do esqueleto** distribui peso de piso, sobrecarga, guarda-corpos, escadas, equipamentos
+  e cargas lineares pela grade de eixos. Também importa a geometria do SolidWorks e distribui
+  pelas chapas e suas vigas de apoio. Confere as resultantes, identifica guarda-corpos nas bordas,
+  permite corrigir os trechos, exporta CSV e envia as ações ao plano.
+- **Vento em estruturas abertas** calcula por grade regular ou barra a barra, com dados manuais ou
+  geometria importada. A grade mostra forças por nível, pórtico e nó, além de cargas distribuídas
+  e aplicação simplificada. O cálculo por barras registra as resultantes e os coeficientes por direção
+  e oferece a aplicação por nível quando a geometria permite.
+- **Vento em edificações** usa o motor NBR 6123:2023 do original para pressões por zona, vedações,
+  efeitos globais e pórtico transversal. A seleção de caso traz esforços, reações, deslocamentos
+  e diagramas N, V e M. As ferramentas com cena usam o visualizador WebGL. As plantas e os diagramas
+  de tela saem em SVG, com dados dos mesmos motores.
+- **Plano de cargas** é um documento único por projeto. Edita ações, peso próprio e cargas
+  características, gera combinações normativas, confere a cobertura Anglo e exporta CSV e XLSX.
+  A integração SolidWorks gera o CSV do gerenciador de casos e confere as correspondências
+  ao preencher um CSV salvo pelo programa. **Casos e combinações** guarda em outro documento único
+  os vetores, os fatores, os casos ativos e o envelope por componente.
+- Cada ferramenta mantém um documento de trabalho com versões quando há projeto aberto.
+  A base técnica pode fornecer vento e sobrecarga. O plano guarda a revisão da fonte de cada ação
+  recebida. Uma mudança na fonte sinaliza atualização pendente e impede registrar o plano até
+  recalcular ou reenviar a ação. Os vínculos viajam no pacote projeto/v1. O banco usa a mesma estrutura.
+- Os registros técnicos v2 entram no memorial geral e permitem emitir o Word separado.
+  O oráculo de CV-001 a CV-005 é gerado com `migration/gerar_referencias.py --cargas-e-vento`
+  no commit 7d2e5b2 do original.
+- Ruff e mypy passaram. O backend aprovou 6.293 testes e pulou 4. O frontend passou no
+  typecheck, no build, em 247 testes unitários e em 60 E2E com quatro workers.
+- OpenAPI e os tipos foram regerados. A matriz conferiu e o manifesto reconheceu 266
+  arquivos idênticos ao original e 5 correções autorizadas.

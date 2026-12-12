@@ -8,6 +8,7 @@ from app.schemas import (
     analise_desenho,
     bibliotecas,
     buscas,
+    cargas,
     conjuntos,
     montador,
     portico,
@@ -38,6 +39,31 @@ class Capacidade:
 REGISTRO = MappingProxyType({
     capacidade.id: capacidade
     for capacidade in (
+        Capacidade(
+            "cargas.esqueleto", "1.0", "Áreas e larguras de influência por grade ou chapas do modelo",
+            ("ABNT NBR 8800",), (Campo("pedido", cargas.Entrada, "m, kN"),),
+            (Campo("resultado", cargas.Resultado, "kN, kN/m"),), ("cargas",),
+        ),
+        Capacidade(
+            "cargas.vento_aberto", "1.0", "Reticulados planos e barras expostas ao vento",
+            ("ABNT NBR 6123:2023",), (Campo("pedido", cargas.Entrada, "m, m/s"),),
+            (Campo("resultado", cargas.Resultado, "kN, kN·m"),), ("cargas",),
+        ),
+        Capacidade(
+            "cargas.vento_edificio", "1.0", "Pressões nas zonas, arrasto, atrito, torção e pórtico plano",
+            ("ABNT NBR 6123:2023",), (Campo("pedido", cargas.Entrada, "m, m/s"),),
+            (Campo("resultado", cargas.Resultado, "kN/m², kN, mm"),), ("cargas",),
+        ),
+        Capacidade(
+            "cargas.plano", "1.0", "Catálogo de ações e combinações por estado limite",
+            ("ABNT NBR 8800", "ABNT NBR 8681"), (Campo("pedido", cargas.Entrada, "unidade da ação"),),
+            (Campo("resultado", cargas.Resultado, "fatores adimensionais"),), ("cargas",),
+        ),
+        Capacidade(
+            "cargas.casos", "1.0", "Superposição linear por cenário e envelope por componente",
+            (), (Campo("pedido", cargas.Entrada, "kN, kN·m, bar, °C"),),
+            (Campo("resultado", cargas.Resultado, "kN, kN·m, bar, °C"),), ("cargas",),
+        ),
         Capacidade(
             "plataforma.converter_unidades", "1.0", "Conversão dimensional, com termo afim em temperatura",
             (), (Campo("pedido", bibliotecas.PedidoDeConversao, "unidade de origem"),),

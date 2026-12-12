@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.erros import FalhaDaApi
 from app.models import tabelas as t
+from app.schemas import cargas
 
 CADASTRO = "project_data"
 BASE = "design_basis"
@@ -17,12 +18,13 @@ EXTERNO = "external_calc"
 GRAFO = "document_links"
 VERIFICACAO = "linked_check"
 MATERIAIS = "project_materials"
-UNICOS = {CADASTRO, BASE, GRAFO, MATERIAIS}
+UNICOS = {CADASTRO, BASE, GRAFO, MATERIAIS, *cargas.TIPOS.values()}
 GERENCIADOS = UNICOS | {EXTERNO, VERIFICACAO}
 
 NOMES = {
     CADASTRO: "Dados do projeto", BASE: "Base técnica", GRAFO: "Vínculos e execução",
     MATERIAIS: "Materiais do projeto", EXTERNO: "Cálculo externo", VERIFICACAO: "Limite de deslocamento",
+    **cargas.NOMES,
 }
 
 
@@ -40,6 +42,30 @@ def encontrar(projeto: t.Projeto, id_: str, tipo: str) -> t.Documento:
 def conferir_versao(doc: t.Documento | None, esperada: int) -> None:
     if esperada != (doc.versao if doc else 0):
         raise FalhaDaApi(409, "dados_projeto_alterados", "Os dados do projeto mudaram. Reabra a versão atual.")
+
+
+def mesma_acao(antes: dict[str, Any], depois: dict[str, Any]) -> bool:
+    return {k: v for k, v in antes.items() if k != "atualizado_em"} == {
+        k: v for k, v in depois.items() if k != "atualizado_em"
+    }
+
+
+def fonte_de_carga_desatualizada(doc: t.Documento) -> bool:
+    conteudo = doc.conteudo
+    base_versao = conteudo.get("base_versao")
+    if base_versao is not None:
+        base = do_tipo(doc.projeto, BASE)
+        if base is None or base.versao != base_versao:
+            return True
+    documentos = {item.id: item for item in doc.projeto.documentos}
+    if doc.tipo != "load_plan":
+        return False
+    for referencia in conteudo.get("fontes", {}).values():
+        fonte = documentos.get(referencia["documento"])
+        if (fonte is None or fonte.tipo not in {"frame_loads", "open_wind"}
+                or fonte.versao != referencia["versao"] or fonte_de_carga_desatualizada(fonte)):
+            return True
+    return False
 
 
 def salvar(
@@ -92,6 +118,11 @@ def mapa(projeto: t.Projeto) -> dict[str, Any]:
     materiais = do_tipo(projeto, MATERIAIS)
     if materiais:
         dados["materiais_projeto"] = materiais.conteudo.get("materiais", [])
+    if plano := do_tipo(projeto, "load_plan"):
+        dados["plano_de_cargas"] = plano.conteudo.get("entrada", {}).get("plano")
+    if casos := do_tipo(projeto, "load_cases"):
+        entrada = casos.conteudo.get("entrada", {})
+        dados.update({chave: entrada.get(chave, []) for chave in ("casos_carga", "combinacoes_carga")})
     return dados
 
 

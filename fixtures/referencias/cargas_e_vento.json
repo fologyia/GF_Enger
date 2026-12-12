@@ -1,0 +1,837 @@
+{
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+  "esqueleto": {
+    "entrada": {
+      "eixos_x_m": [
+        0.0,
+        6.0,
+        12.0
+      ],
+      "eixos_y_m": [
+        0.0,
+        3.0
+      ],
+      "niveis": [
+        {
+          "cota_m": 3.0,
+          "vigas_paralelas_a": "X",
+          "vao_maximo_piso_m": 1.2,
+          "piso_kN_m2": 0.3,
+          "sobrecarga_kN_m2": 5.0,
+          "bordas_com_guarda_corpo": [
+            "X−",
+            "X+",
+            "Y−",
+            "Y+"
+          ]
+        }
+      ],
+      "guarda_corpo_kN_m": 0.25,
+      "acrescimo_ligacoes_pct": 7.0,
+      "temperatura": false,
+      "escadas": [],
+      "equipamentos": [],
+      "cargas_lineares": []
+    },
+    "resumo": {
+      "barras": 17,
+      "secundarias": 4,
+      "PE": 18.299999999999997,
+      "SC": 180.0
+    },
+    "cargas": [
+      [
+        "PE",
+        "N1 · eixo A · 1–2",
+        0.4,
+        6.0,
+        2.4000000000000004,
+        "piso 0,30 kN/m² × 0,50 m (0,150) + guarda-corpo (0,250)"
+      ],
+      [
+        "SC",
+        "N1 · eixo A · 1–2",
+        2.5,
+        6.0,
+        15.0,
+        "sobrecarga 5,00 kN/m² × 0,50 m"
+      ],
+      [
+        "PE",
+        "N1 · eixo A · 2–3",
+        0.4,
+        6.0,
+        2.4000000000000004,
+        "piso 0,30 kN/m² × 0,50 m (0,150) + guarda-corpo (0,250)"
+      ],
+      [
+        "SC",
+        "N1 · eixo A · 2–3",
+        2.5,
+        6.0,
+        15.0,
+        "sobrecarga 5,00 kN/m² × 0,50 m"
+      ],
+      [
+        "PE",
+        "N1 · eixo B · 1–2",
+        0.4,
+        6.0,
+        2.4000000000000004,
+        "piso 0,30 kN/m² × 0,50 m (0,150) + guarda-corpo (0,250)"
+      ],
+      [
+        "SC",
+        "N1 · eixo B · 1–2",
+        2.5,
+        6.0,
+        15.0,
+        "sobrecarga 5,00 kN/m² × 0,50 m"
+      ],
+      [
+        "PE",
+        "N1 · eixo B · 2–3",
+        0.4,
+        6.0,
+        2.4000000000000004,
+        "piso 0,30 kN/m² × 0,50 m (0,150) + guarda-corpo (0,250)"
+      ],
+      [
+        "SC",
+        "N1 · eixo B · 2–3",
+        2.5,
+        6.0,
+        15.0,
+        "sobrecarga 5,00 kN/m² × 0,50 m"
+      ],
+      [
+        "PE",
+        "N1 · secundária A–B nº 1 · 1–2",
+        0.3,
+        6.0,
+        1.7999999999999998,
+        "piso 0,30 kN/m² × 1,00 m"
+      ],
+      [
+        "SC",
+        "N1 · secundária A–B nº 1 · 1–2",
+        5.0,
+        6.0,
+        30.0,
+        "sobrecarga 5,00 kN/m² × 1,00 m"
+      ],
+      [
+        "PE",
+        "N1 · secundária A–B nº 1 · 2–3",
+        0.3,
+        6.0,
+        1.7999999999999998,
+        "piso 0,30 kN/m² × 1,00 m"
+      ],
+      [
+        "SC",
+        "N1 · secundária A–B nº 1 · 2–3",
+        5.0,
+        6.0,
+        30.0,
+        "sobrecarga 5,00 kN/m² × 1,00 m"
+      ],
+      [
+        "PE",
+        "N1 · secundária A–B nº 2 · 1–2",
+        0.3,
+        6.0,
+        1.7999999999999998,
+        "piso 0,30 kN/m² × 1,00 m"
+      ],
+      [
+        "SC",
+        "N1 · secundária A–B nº 2 · 1–2",
+        5.0,
+        6.0,
+        30.0,
+        "sobrecarga 5,00 kN/m² × 1,00 m"
+      ],
+      [
+        "PE",
+        "N1 · secundária A–B nº 2 · 2–3",
+        0.3,
+        6.0,
+        1.7999999999999998,
+        "piso 0,30 kN/m² × 1,00 m"
+      ],
+      [
+        "SC",
+        "N1 · secundária A–B nº 2 · 2–3",
+        5.0,
+        6.0,
+        30.0,
+        "sobrecarga 5,00 kN/m² × 1,00 m"
+      ],
+      [
+        "PE",
+        "N1 · eixo 1 · A–B",
+        0.25,
+        3.0,
+        0.75,
+        "guarda-corpo"
+      ],
+      [
+        "PE",
+        "N1 · eixo 3 · A–B",
+        0.25,
+        3.0,
+        0.75,
+        "guarda-corpo"
+      ]
+    ]
+  },
+  "piso": {
+    "modelo": {
+      "arquivo": "",
+      "importado_em": "",
+      "peca": "",
+      "configuracao": "",
+      "gerado_em": "",
+      "versao_da_macro": "",
+      "avisos": [],
+      "eixo_vertical": "",
+      "corpos": [
+        [
+          "V0",
+          "",
+          "",
+          0.0,
+          -0.15,
+          0.0,
+          6.0,
+          -0.15,
+          0.0,
+          6.0,
+          null,
+          "BARRA",
+          300.0,
+          150.0,
+          null,
+          [],
+          [],
+          null,
+          null,
+          "",
+          null,
+          "",
+          null,
+          null
+        ],
+        [
+          "V1",
+          "",
+          "",
+          0.0,
+          -0.15,
+          1.5,
+          6.0,
+          -0.15,
+          1.5,
+          6.0,
+          null,
+          "BARRA",
+          300.0,
+          150.0,
+          null,
+          [],
+          [],
+          null,
+          null,
+          "",
+          null,
+          "",
+          null,
+          null
+        ],
+        [
+          "V2",
+          "",
+          "",
+          0.0,
+          -0.15,
+          3.0,
+          6.0,
+          -0.15,
+          3.0,
+          6.0,
+          null,
+          "BARRA",
+          300.0,
+          150.0,
+          null,
+          [],
+          [],
+          null,
+          null,
+          "",
+          null,
+          "",
+          null,
+          null
+        ],
+        [
+          "Piso",
+          "Item da lista de corte48",
+          "Item da lista de corte48",
+          0,
+          0,
+          0,
+          6,
+          0,
+          0,
+          6,
+          null,
+          "CHAPA",
+          1000.0,
+          6.35,
+          null,
+          [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              6.0,
+              0.0,
+              0.0
+            ],
+            [
+              6.0,
+              0.0,
+              3.0
+            ],
+            [
+              0.0,
+              0.0,
+              3.0
+            ]
+          ],
+          [],
+          null,
+          null,
+          "",
+          null,
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    "conferencia": [
+      {
+        "Caso": "SC",
+        "Das chapas (kN)": 90.0,
+        "Nas vigas (kN)": 90.0,
+        "Confere": "sim"
+      }
+    ],
+    "peso_do_guarda_corpo_kN": 4.800000000000001
+  },
+  "aberto": {
+    "geometria": {
+      "comprimento_x_m": 12.0,
+      "largura_y_m": 6.0,
+      "cotas_m": [
+        4.0
+      ],
+      "vaos_x": 2,
+      "vaos_y": 1,
+      "largura_pilar_m": 0.25,
+      "altura_viga_m": 0.3,
+      "largura_diagonal_x_m": 0.064,
+      "diagonais_por_painel_x": 2,
+      "meio_painel_x": false,
+      "paineis_contraventados_x": 1,
+      "linhas_contraventadas_x": 2,
+      "largura_diagonal_y_m": 0.064,
+      "diagonais_por_painel_y": 2,
+      "meio_painel_y": false,
+      "paineis_contraventados_y": 1,
+      "linhas_contraventadas_y": 2,
+      "guarda_corpo": true,
+      "altura_guarda_corpo_m": 1.1,
+      "indice_guarda_corpo": 0.3,
+      "equipamentos": []
+    },
+    "vento": {
+      "v0_m_s": 35.0,
+      "s1": 1.0,
+      "categoria": "III",
+      "grupo_s3": 3,
+      "s3": null
+    },
+    "forcas": {
+      "X": 16.74910486481144,
+      "Y": 22.802653205460096
+    }
+  },
+  "por_barras": {
+    "barras": [
+      {
+        "nome": "B1",
+        "inicio": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "fim": [
+          0.0,
+          0.0,
+          4.0
+        ],
+        "maior_m": 0.25,
+        "menor_m": 0.15,
+        "direcao_maior": null,
+        "perfil": "",
+        "nome_no_modelo": ""
+      }
+    ],
+    "total": 1.0872948430837461
+  },
+  "edificio": {
+    "entrada": {
+      "v0_m_s": 40.0,
+      "comprimento_a_m": 30.0,
+      "largura_b_m": 15.0,
+      "altura_h_m": 6.0,
+      "cobertura": "duas_aguas",
+      "theta_graus": 10.0,
+      "s1": 1.0,
+      "categoria": "II",
+      "grupo_s3": 3,
+      "s3": null,
+      "classe": null,
+      "referencia_altura": "topo",
+      "vedacoes_com_092": false,
+      "cenario_permeabilidade": "quatro_faces",
+      "cpis_informados": null,
+      "alta_turbulencia": false,
+      "altura_media_vizinhanca_m": 0.0,
+      "extensao_vizinhanca_m": 0.0,
+      "com_vizinhanca": false,
+      "afastamento_vizinha_m": null,
+      "ct_atrito": 0.01,
+      "espacamento_porticos_m": 6.0,
+      "beiral_m": 0.0,
+      "periodo_fundamental_s": null
+    },
+    "q": {
+      "0": 0.930190867720019,
+      "90": 0.8905755922618361
+    },
+    "pressoes": [
+      {
+        "Zona": "C (barlavento)",
+        "Onde": "Parede curta de barlavento (x = 0), com a empena",
+        "Superfície": "Parede",
+        "C_e": 0.7,
+        "Área (m²)": 99.91839266485115,
+        "q·C_e (kN/m²)": 0.6511336074040133,
+        "Δp = q·(C_e − c_pi) (kN/m²)": 0.930190867720019,
+        "Força (kN)": 92.94317637410748
+      },
+      {
+        "Zona": "D (sotavento)",
+        "Onde": "Parede curta de sotavento (x = a), com a empena",
+        "Superfície": "Parede",
+        "C_e": -0.3,
+        "Área (m²)": 99.91839266485115,
+        "q·C_e (kN/m²)": -0.2790572603160057,
+        "Δp = q·(C_e − c_pi) (kN/m²)": 0.0,
+        "Força (kN)": 0.0
+      },
+      {
+        "Zona": "A1 e B1",
+        "Onde": "Paredes longas, nos primeiros 7,50 m a partir da empena de barlavento",
+        "Superfície": "Parede",
+        "C_e": -0.8,
+        "Área (m²)": 90.0,
+        "q·C_e (kN/m²)": -0.7441526941760153,
+        "Δp = q·(C_e − c_pi) (kN/m²)": -0.4650954338600095,
+        "Força (kN)": -41.858589047400855
+      },
+      {
+        "Zona": "A2 e B2",
+        "Onde": "Paredes longas, de 7,50 m até a/2 = 15,00 m",
+        "Superfície": "Parede",
+        "C_e": -0.4,
+        "Área (m²)": 90.0,
+        "q·C_e (kN/m²)": -0.37207634708800763,
+        "Δp = q·(C_e − c_pi) (kN/m²)": -0.09301908677200194,
+        "Força (kN)": -8.371717809480174
+      },
+      {
+        "Zona": "A3 e B3",
+        "Onde": "Paredes longas, de a/2 = 15,00 m até a empena de sotavento",
+        "Superfície": "Parede",
+        "C_e": -0.2,
+        "Área (m²)": 180.0,
+        "q·C_e (kN/m²)": -0.18603817354400382,
+        "Δp = q·(C_e − c_pi) (kN/m²)": 0.09301908677200188,
+        "Força (kN)": 16.743435618960337
+      },
+      {
+        "Zona": "E e G",
+        "Onde": "Duas águas, primeiros 7,50 m a partir da empena de barlavento",
+        "Superfície": "Telhado",
+        "C_e": -0.8,
+        "Área (m²)": 114.23549383714632,
+        "q·C_e (kN/m²)": -0.7441526941760153,
+        "Δp = q·(C_e − c_pi) (kN/m²)": -0.4650954338600095,
+        "Força (kN)": -53.13040656840001
+      },
+      {
+        "Zona": "F e H",
+        "Onde": "Duas águas, de 7,50 m até a/2 = 15,00 m",
+        "Superfície": "Telhado",
+        "C_e": -0.6,
+        "Área (m²)": 114.23549383714632,
+        "q·C_e (kN/m²)": -0.5581145206320114,
+        "Δp = q·(C_e − c_pi) (kN/m²)": -0.2790572603160057,
+        "Força (kN)": -31.878243941040004
+      },
+      {
+        "Zona": "I e J",
+        "Onde": "Duas águas, de a/2 até a empena de sotavento (Nota 3)",
+        "Superfície": "Telhado",
+        "C_e": -0.2,
+        "Área (m²)": 228.47098767429264,
+        "q·C_e (kN/m²)": -0.18603817354400382,
+        "Δp = q·(C_e − c_pi) (kN/m²)": 0.09301908677200188,
+        "Força (kN)": 21.25216262736
+      }
+    ],
+    "reacoes": [
+      {
+        "Caso": "Vento a 0° · c_pi = −0,3 (considerar o mais nocivo)",
+        "Faixa (da empena de barlavento)": "0,0 a 7,5 m",
+        "Pilar esq. (kN/m)": -2.790572603160057,
+        "Água esq. (kN/m)": -2.790572603160057,
+        "Água dir. (kN/m)": -2.790572603160057,
+        "Pilar dir. (kN/m)": -2.790572603160057
+      },
+      {
+        "Caso": "Vento a 0° · c_pi = −0,3 (considerar o mais nocivo)",
+        "Faixa (da empena de barlavento)": "7,5 a 15,0 m",
+        "Pilar esq. (kN/m)": -0.5581145206320116,
+        "Água esq. (kN/m)": -1.674343561896034,
+        "Água dir. (kN/m)": -1.674343561896034,
+        "Pilar dir. (kN/m)": -0.5581145206320116
+      },
+      {
+        "Caso": "Vento a 0° · c_pi = −0,3 (considerar o mais nocivo)",
+        "Faixa (da empena de barlavento)": "15,0 a 30,0 m",
+        "Pilar esq. (kN/m)": 0.5581145206320113,
+        "Água esq. (kN/m)": 0.5581145206320113,
+        "Água dir. (kN/m)": 0.5581145206320113,
+        "Pilar dir. (kN/m)": 0.5581145206320113
+      },
+      {
+        "Caso": "Vento a 0° · c_pi = 0 (considerar o mais nocivo)",
+        "Faixa (da empena de barlavento)": "0,0 a 7,5 m",
+        "Pilar esq. (kN/m)": -4.464916165056092,
+        "Água esq. (kN/m)": -4.464916165056092,
+        "Água dir. (kN/m)": -4.464916165056092,
+        "Pilar dir. (kN/m)": -4.464916165056092
+      },
+      {
+        "Caso": "Vento a 0° · c_pi = 0 (considerar o mais nocivo)",
+        "Faixa (da empena de barlavento)": "7,5 a 15,0 m",
+        "Pilar esq. (kN/m)": -2.232458082528046,
+        "Água esq. (kN/m)": -3.348687123792068,
+        "Água dir. (kN/m)": -3.348687123792068,
+        "Pilar dir. (kN/m)": -2.232458082528046
+      },
+      {
+        "Caso": "Vento a 0° · c_pi = 0 (considerar o mais nocivo)",
+        "Faixa (da empena de barlavento)": "15,0 a 30,0 m",
+        "Pilar esq. (kN/m)": -1.116229041264023,
+        "Água esq. (kN/m)": -1.116229041264023,
+        "Água dir. (kN/m)": -1.116229041264023,
+        "Pilar dir. (kN/m)": -1.116229041264023
+      },
+      {
+        "Caso": "Vento a 90° · c_pi = −0,3 (considerar o mais nocivo)",
+        "Faixa (da empena de barlavento)": "toda a extensão",
+        "Pilar esq. (kN/m)": 5.343453553571017,
+        "Água esq. (kN/m)": -4.809108198213915,
+        "Água dir. (kN/m)": -0.5343453553571019,
+        "Pilar dir. (kN/m)": -1.0686907107142034
+      },
+      {
+        "Caso": "Vento a 90° · c_pi = 0 (considerar o mais nocivo)",
+        "Faixa (da empena de barlavento)": "toda a extensão",
+        "Pilar esq. (kN/m)": 3.7404174874997116,
+        "Água esq. (kN/m)": -6.412144264285221,
+        "Água dir. (kN/m)": -2.137381421428407,
+        "Pilar dir. (kN/m)": -2.6717267767855084
+      }
+    ]
+  },
+  "plano": {
+    "acoes": [
+      "PP",
+      "PE",
+      "SC"
+    ],
+    "fator_peso_proprio": 1.07,
+    "combinacoes": [
+      {
+        "numero": 1,
+        "nome": "ELU normal — SC principal",
+        "estado_limite": "ELU normal",
+        "expressao": "1.25·PP + 1.35·PE + 1.5·SC",
+        "fatores": {
+          "PP": 1.25,
+          "PE": 1.35,
+          "SC": 1.5
+        }
+      },
+      {
+        "numero": 2,
+        "nome": "ELU normal — SC principal (permanentes favoráveis)",
+        "estado_limite": "ELU normal",
+        "expressao": "1·PP + 1·PE + 1.5·SC",
+        "fatores": {
+          "PP": 1.0,
+          "PE": 1.0,
+          "SC": 1.5
+        }
+      },
+      {
+        "numero": 3,
+        "nome": "ELS rara — SC principal",
+        "estado_limite": "ELS rara",
+        "expressao": "1·PP + 1·PE + 1·SC",
+        "fatores": {
+          "PP": 1.0,
+          "PE": 1.0,
+          "SC": 1.0
+        }
+      },
+      {
+        "numero": 4,
+        "nome": "ELS frequente — SC principal",
+        "estado_limite": "ELS frequente",
+        "expressao": "1·PP + 1·PE + 0.6·SC",
+        "fatores": {
+          "PP": 1.0,
+          "PE": 1.0,
+          "SC": 0.6
+        }
+      },
+      {
+        "numero": 5,
+        "nome": "ELS quase permanente",
+        "estado_limite": "ELS quase permanente",
+        "expressao": "1·PP + 1·PE + 0.4·SC",
+        "fatores": {
+          "PP": 1.0,
+          "PE": 1.0,
+          "SC": 0.4
+        }
+      }
+    ]
+  },
+  "casos": {
+    "casos_carga": [
+      {
+        "id": "g",
+        "codigo": "G",
+        "nome": "Peso",
+        "condicao": "Operação normal",
+        "natureza": "Permanente",
+        "tag": "",
+        "origem": "",
+        "referencia": "",
+        "cargas": {
+          "Fx_kN": 0.0,
+          "Fy_kN": 0.0,
+          "Fz_kN": -10.0,
+          "Mx_kNm": 0.0,
+          "My_kNm": 0.0,
+          "Mz_kNm": 0.0,
+          "pressao_bar": 0.0,
+          "delta_temperatura_C": 0.0
+        },
+        "observacoes": "",
+        "ativo": true
+      },
+      {
+        "id": "w",
+        "codigo": "W",
+        "nome": "Vento",
+        "condicao": "Operação normal",
+        "natureza": "Permanente",
+        "tag": "",
+        "origem": "",
+        "referencia": "",
+        "cargas": {
+          "Fx_kN": 8.0,
+          "Fy_kN": 0.0,
+          "Fz_kN": 0.0,
+          "Mx_kNm": 0.0,
+          "My_kNm": 0.0,
+          "Mz_kNm": 0.0,
+          "pressao_bar": 0.0,
+          "delta_temperatura_C": 0.0
+        },
+        "observacoes": "",
+        "ativo": true
+      }
+    ],
+    "combinacoes_carga": [
+      {
+        "id": "elu",
+        "nome": "ELU",
+        "tipo": "Resistência / ELU",
+        "descricao": "",
+        "fatores": {
+          "g": 1.25,
+          "w": 1.4
+        },
+        "ativo": true
+      }
+    ],
+    "envelope": {
+      "resultados": [
+        {
+          "id": "elu",
+          "nome": "ELU",
+          "tipo": "Resistência / ELU",
+          "vetor": {
+            "Fx_kN": 11.2,
+            "Fy_kN": 0.0,
+            "Fz_kN": -12.5,
+            "Mx_kNm": 0.0,
+            "My_kNm": 0.0,
+            "Mz_kNm": 0.0,
+            "pressao_bar": 0.0,
+            "delta_temperatura_C": 0.0
+          },
+          "parcelas": [
+            {
+              "caso_id": "g",
+              "codigo": "G",
+              "nome": "Peso",
+              "fator": 1.25
+            },
+            {
+              "caso_id": "w",
+              "codigo": "W",
+              "nome": "Vento",
+              "fator": 1.4
+            }
+          ]
+        }
+      ],
+      "componentes": {
+        "Fx_kN": {
+          "rotulo": "Força X",
+          "unidade": "kN",
+          "minimo": 11.2,
+          "cenario_minimo": "ELU",
+          "maximo": 11.2,
+          "cenario_maximo": "ELU",
+          "maximo_absoluto": 11.2,
+          "valor_governante": 11.2,
+          "cenario_governante": "ELU",
+          "cenario_governante_id": "elu"
+        },
+        "Fy_kN": {
+          "rotulo": "Força Y",
+          "unidade": "kN",
+          "minimo": 0.0,
+          "cenario_minimo": "ELU",
+          "maximo": 0.0,
+          "cenario_maximo": "ELU",
+          "maximo_absoluto": 0.0,
+          "valor_governante": 0.0,
+          "cenario_governante": "ELU",
+          "cenario_governante_id": "elu"
+        },
+        "Fz_kN": {
+          "rotulo": "Força Z",
+          "unidade": "kN",
+          "minimo": -12.5,
+          "cenario_minimo": "ELU",
+          "maximo": -12.5,
+          "cenario_maximo": "ELU",
+          "maximo_absoluto": 12.5,
+          "valor_governante": -12.5,
+          "cenario_governante": "ELU",
+          "cenario_governante_id": "elu"
+        },
+        "Mx_kNm": {
+          "rotulo": "Momento X",
+          "unidade": "kN·m",
+          "minimo": 0.0,
+          "cenario_minimo": "ELU",
+          "maximo": 0.0,
+          "cenario_maximo": "ELU",
+          "maximo_absoluto": 0.0,
+          "valor_governante": 0.0,
+          "cenario_governante": "ELU",
+          "cenario_governante_id": "elu"
+        },
+        "My_kNm": {
+          "rotulo": "Momento Y",
+          "unidade": "kN·m",
+          "minimo": 0.0,
+          "cenario_minimo": "ELU",
+          "maximo": 0.0,
+          "cenario_maximo": "ELU",
+          "maximo_absoluto": 0.0,
+          "valor_governante": 0.0,
+          "cenario_governante": "ELU",
+          "cenario_governante_id": "elu"
+        },
+        "Mz_kNm": {
+          "rotulo": "Momento Z",
+          "unidade": "kN·m",
+          "minimo": 0.0,
+          "cenario_minimo": "ELU",
+          "maximo": 0.0,
+          "cenario_maximo": "ELU",
+          "maximo_absoluto": 0.0,
+          "valor_governante": 0.0,
+          "cenario_governante": "ELU",
+          "cenario_governante_id": "elu"
+        },
+        "pressao_bar": {
+          "rotulo": "Pressão relativa",
+          "unidade": "bar",
+          "minimo": 0.0,
+          "cenario_minimo": "ELU",
+          "maximo": 0.0,
+          "cenario_maximo": "ELU",
+          "maximo_absoluto": 0.0,
+          "valor_governante": 0.0,
+          "cenario_governante": "ELU",
+          "cenario_governante_id": "elu"
+        },
+        "delta_temperatura_C": {
+          "rotulo": "Variação de temperatura",
+          "unidade": "°C",
+          "minimo": 0.0,
+          "cenario_minimo": "ELU",
+          "maximo": 0.0,
+          "cenario_maximo": "ELU",
+          "maximo_absoluto": 0.0,
+          "valor_governante": 0.0,
+          "cenario_governante": "ELU",
+          "cenario_governante_id": "elu"
+        }
+      },
+      "total_cenarios": 1,
+      "aviso": "Cada linha do envelope pode ser governada por uma combinação diferente. Não use máximos independentes como um vetor simultâneo."
+    }
+  }
+}

@@ -75,6 +75,11 @@ ENTRADAS: dict[str, list[str]] = {
     "normas_tecnicas": ["app_pages/normas_tecnicas.py"],
     "conversor_unidades": ["app_pages/conversor_unidades.py"],
     "configuracoes": ["app_pages/configuracoes.py"],
+    "cargas_esqueleto": ["app_pages/cargas_esqueleto.py"],
+    "vento_estrutura_aberta": ["app_pages/vento_estrutura_aberta.py"],
+    "vento_nbr6123": ["app_pages/vento_nbr6123.py"],
+    "plano_cargas": ["app_pages/plano_cargas.py"],
+    "casos_carga": ["app_pages/casos_carga.py"],
     "memorial_do_projeto": ["core/memorial_do_projeto.py"],
 }
 

@@ -77,6 +77,21 @@
     "configuracoes": [
       "app_pages/configuracoes.py"
     ],
+    "cargas_esqueleto": [
+      "app_pages/cargas_esqueleto.py"
+    ],
+    "vento_estrutura_aberta": [
+      "app_pages/vento_estrutura_aberta.py"
+    ],
+    "vento_nbr6123": [
+      "app_pages/vento_nbr6123.py"
+    ],
+    "plano_cargas": [
+      "app_pages/plano_cargas.py"
+    ],
+    "casos_carga": [
+      "app_pages/casos_carga.py"
+    ],
     "memorial_do_projeto": [
       "core/memorial_do_projeto.py"
     ]
@@ -101,10 +116,15 @@
     "normas_tecnicas": 23,
     "conversor_unidades": 20,
     "configuracoes": 24,
+    "cargas_esqueleto": 164,
+    "vento_estrutura_aberta": 170,
+    "vento_nbr6123": 163,
+    "plano_cargas": 163,
+    "casos_carga": 23,
     "memorial_do_projeto": 154
   },
-  "total_modulos": 250,
-  "total_linhas_core": 168755,
+  "total_modulos": 255,
+  "total_linhas_core": 171114,
   "dependencias_externas": [
     "CoolProp",
     "PIL",
@@ -270,6 +290,11 @@
       "arquivo": "core/cena_do_modelo.py",
       "sha256": "2fa3217374132bc12f72b7917dd703cb4881f39386200cfec2c86be642e42d48",
       "linhas": 927
+    },
+    {
+      "arquivo": "core/cena_do_piso.py",
+      "sha256": "53c671da63019e8a5c7f711619ca889c30976ab6a6004d77429cdd5ea3848841",
+      "linhas": 226
     },
     {
       "arquivo": "core/cena_escada.py",
@@ -1027,6 +1052,11 @@
       "linhas": 137
     },
     {
+      "arquivo": "core/piso_do_modelo.py",
+      "sha256": "c7f65a9c796470235b18859e400e94fd46b56799a2d152d7aba8b55647d59c5a",
+      "linhas": 1014
+    },
+    {
       "arquivo": "core/planejamento.py",
       "sha256": "3e70d2701e944a45b9a9d9aa880651ac00dc97111cb62199c2c066992e773113",
       "linhas": 718
@@ -1317,6 +1347,11 @@
       "linhas": 1528
     },
     {
+      "arquivo": "core/vento_edificio_desenho.py",
+      "sha256": "e6d3b4773352cb019fa25df8714886aec71a9ce867c3c04023ceb6d43f98d68d",
+      "linhas": 460
+    },
+    {
       "arquivo": "core/vento_estrutura_aberta.py",
       "sha256": "7b42543977b9af6bb6783023383bee9631cdc5ac768d6f2a1bc38876298d6536",
       "linhas": 848
@@ -1332,6 +1367,11 @@
       "linhas": 1175
     },
     {
+      "arquivo": "core/vento_por_barras_registro.py",
+      "sha256": "29896b36887eca757e3c1820bbe155675aa4994c6d0183a3229c0b5cdeffb055",
+      "linhas": 329
+    },
+    {
       "arquivo": "core/vento_por_nivel.py",
       "sha256": "49bbaaaca8172072e2605197623f0c15a1ef1fd5ccbfbe654dd52b98fb613b66",
       "linhas": 700
@@ -1340,6 +1380,11 @@
       "arquivo": "core/vento_portico.py",
       "sha256": "4048350ce6d0b44d31e785453aa65c0395c3591f0331aefd76e2de567d72f3fb",
       "linhas": 346
+    },
+    {
+      "arquivo": "core/vento_registro.py",
+      "sha256": "b6e37d18ba2b28f9e2214effe9da8e6abb1a9ef7ff9abb80dd4663f7c6d83287",
+      "linhas": 330
     },
     {
       "arquivo": "core/verificacao.py",
