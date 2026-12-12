@@ -89,6 +89,27 @@ test("marcar um ponto pergunta o que é; o pino em corte simples abre com a figu
   await expect(ficha.getByTestId("cota-d")).toContainText("d ≥")
 })
 
+test("toda peça que o servidor oferece aparece com figura nos cartões", async ({ page, request }) => {
+  const resposta = await request.get("/api/v1/drawing-analysis/sources")
+  expect(resposta.ok()).toBeTruthy()
+  const { familias } = await resposta.json() as { familias: { id: string; variantes: { id: string }[] }[] }
+  expect(familias.length).toBeGreaterThan(0)
+  await novoProjeto(page, "Figuras das peças")
+  const svg = await abrirAnaliseComFundo(page)
+  await svg.click({ position: { x: 230, y: 230 } })
+  const pergunta = page.getByTestId("o-que-e-isto")
+  await expect(pergunta).toBeVisible()
+  for (const familia of familias) {
+    const cartao = pergunta.getByTestId(`familia-${familia.id}`)
+    await expect(cartao.locator("svg")).toHaveCount(1)
+    await cartao.click()
+    for (const variante of familia.variantes) {
+      await expect(pergunta.getByTestId(`variante-${variante.id}`).locator("svg"), variante.id).toHaveCount(1)
+    }
+    await pergunta.getByRole("button", { name: "Voltar às peças" }).click()
+  }
+})
+
 test("a força do pino vem da estrutura do projeto e atualiza com ela", async ({ page, request }) => {
   const projeto = await novoProjeto(page, "Pino da estrutura")
   const portico = {

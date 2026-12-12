@@ -85,6 +85,13 @@ FAMILIAS: tuple[Familia, ...] = (
                 "A força puxa o parafuso pelo eixo, como numa tampa ou num suporte pendurado.",
                 "Parafuso tracionado", _PARAFUSO,
             ),
+            Variante(
+                "parafuso-excentrico", "Grupo, força fora do centro",
+                "Parafusos numa linha com a força a um braço dela, como na chapa de uma mão "
+                "francesa: o da ponta soma a parte da força e a do giro.",
+                "Grupo de parafusos com força excêntrica",
+                (*_PARAFUSO, Alvo("e_b", "o braço máximo")),
+            ),
         ),
     ),
     Familia(
@@ -147,10 +154,39 @@ FAMILIAS: tuple[Familia, ...] = (
                 "Viga: resistência e flecha",
                 _a(("h", "a altura mínima"), ("F", "a força máxima"), ("L", "o vão máximo")),
             ),
+            Variante(
+                "barra-distribuida", "Biapoiada, carga distribuída",
+                "Dois apoios e a carga espalhada no vão todo, como um piso ou o peso próprio: "
+                "tensão e flecha.",
+                "Viga: distribuída, resistência e flecha",
+                _a(("h", "a altura mínima"), ("q", "a carga máxima"), ("L", "o vão máximo")),
+            ),
+            Variante(
+                "barra-balanco-distribuida", "Balanço, carga distribuída",
+                "Presa numa ponta, com a carga espalhada: o momento maior fica no engaste e a "
+                "flecha maior na ponta.",
+                "Viga em balanço: distribuída",
+                _a(("h", "a altura mínima"), ("q", "a carga máxima"), ("L", "o balanço máximo")),
+            ),
+            Variante(
+                "barra-dois-planos", "Flexão nos dois planos",
+                "Momento em XX e em YY ao mesmo tempo, como numa terça inclinada: o canto da "
+                "seção soma os dois.",
+                "Barra: flexão nos dois planos",
+                _a(("h", "a altura mínima"), ("M_x", "o momento máximo em XX"),
+                   ("M_y", "o momento máximo em YY")),
+            ),
+            Variante(
+                "barra-cortante-torcao", "Cortante com torção",
+                "A força passa fora do eixo da barra e torce a seção: cortante e torção somam na "
+                "linha neutra.",
+                "Cortante e torção",
+                _a(("h", "a altura mínima"), ("V_y", "a cortante máxima"), ("T", "o torque máximo")),
+            ),
         ),
     ),
     Familia(
-        "coluna", "Coluna", "Barra redonda comprimida, que pode flambar.",
+        "coluna", "Coluna", "Barra redonda ou tubo comprimido, que pode flambar.",
         (
             Variante(
                 "coluna-articulada", "Duas pontas articuladas",
@@ -169,6 +205,14 @@ FAMILIAS: tuple[Familia, ...] = (
             Variante(
                 "coluna-biengastada", "Duas pontas engastadas",
                 "Presa nas duas pontas: K = 0,5.", "Coluna em compressão", _COLUNA, {"K": 0.5},
+            ),
+            Variante(
+                "coluna-tubo", "Tubo comprimido",
+                "Coluna de tubo redondo: flambagem com o K das pontas (1 com pinos, 2 em balanço, "
+                "0,7 ou 0,5 engastada) e o escoamento da parede.",
+                "Coluna tubular em compressão",
+                _a(("d", "o diâmetro externo mínimo"), ("N", "a força máxima"),
+                   ("L", "o comprimento máximo")),
             ),
         ),
     ),
@@ -201,10 +245,31 @@ FAMILIAS: tuple[Familia, ...] = (
                 "A polia fora dos mancais: o momento maior fica no mancal.",
                 "Polia em balanço", _a(("d", "o diâmetro mínimo"),),
             ),
+            Variante(
+                "eixo-ressalto", "Girando, com ressalto",
+                "Fadiga no degrau do eixo: o raio de concordância e o diâmetro maior dão o K_f, e "
+                "o S_e sai dos fatores de Marin.",
+                "Eixo em fadiga, com Marin e entalhe",
+                _a(("d", "o diâmetro mínimo"), ("M_x", "o momento máximo"), ("T", "o torque máximo")),
+            ),
+            Variante(
+                "eixo-dois-planos", "Momentos nos dois planos",
+                "Cargas em planos diferentes, como engrenagem e polia no mesmo eixo: os momentos "
+                "se compõem, √(M_x² + M_y²), com o torque.",
+                "Eixo com momento em XX e YY",
+                _a(("d", "o diâmetro mínimo"), ("M_x", "o momento máximo em XX"),
+                   ("M_y", "o momento máximo em YY"), ("T", "o torque máximo")),
+            ),
+            Variante(
+                "eixo-rigidez", "Rigidez e rotação crítica",
+                "A inclinação no mancal com as forças da engrenagem e a rotação crítica com a "
+                "massa da peça: o eixo precisa ser firme, não só resistente.",
+                "Rigidez do eixo", _a(("d", "o diâmetro mínimo"),),
+            ),
         ),
     ),
     Familia(
-        "solda", "Solda", "Cordões de solda de filete.",
+        "solda", "Solda", "Cordões de filete e solda de topo.",
         (
             Variante(
                 "solda-direta", "Força direta",
@@ -215,6 +280,33 @@ FAMILIAS: tuple[Familia, ...] = (
                 "solda-braco", "Força com braço",
                 "Chapa em balanço soldada em cima e embaixo, com a força longe da solda.",
                 "Solda de filete: força com braço", _SOLDA,
+            ),
+            Variante(
+                "solda-circular", "Em volta de um tubo",
+                "Tubo ou eixo soldado em volta numa chapa, com torque, momento e cortante: os "
+                "esforços puxam de Estruturas.",
+                "Solda de filete em volta de um tubo",
+                _a(("h_s", "a perna mínima do filete"), ("T", "o torque máximo"),
+                   ("M_x", "o momento máximo")),
+            ),
+            Variante(
+                "solda-topo", "De topo",
+                "Penetração total, as chapas de ponta a ponta: o cordão resiste como a chapa.",
+                "Solda de topo",
+                _a(("F_lig", "a força máxima"), ("t_c", "a espessura mínima"),
+                   ("L_s", "o comprimento mínimo")),
+            ),
+        ),
+    ),
+    Familia(
+        "mola", "Mola", "Mola helicoidal de compressão, de arame redondo.",
+        (
+            Variante(
+                "mola-compressao", "Helicoidal de compressão",
+                "A torção no arame e a flecha, que precisa caber no curso disponível.",
+                "Mola helicoidal de compressão",
+                _a(("d_w", "o arame mínimo"), ("F_m", "a força máxima"),
+                   ("N_a", "as espiras máximas")),
             ),
         ),
     ),

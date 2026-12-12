@@ -6,7 +6,7 @@
  */
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { ArrowLeft, Download, ExternalLink, Network, RefreshCw, StickyNote, X } from "lucide-react"
-import { type ReactNode, useEffect, useState } from "react"
+import { type ReactNode, useEffect, useMemo, useState } from "react"
 import { createPortal } from "react-dom"
 
 import { Botao, cx, Secao } from "@/components/ui"
@@ -22,7 +22,7 @@ import { useMensagens } from "@/stores/mensagens"
 import { useEstacao } from "@/stores/workspace"
 import type { components } from "@/types/api"
 
-import { type Ancora, ALTURA, DesenhoDaPeca, FIGURAS, LARGURA } from "./figuras"
+import { type Ancora, ALTURA, DESENHO_DA_FAMILIA, DesenhoDaPeca, figuraDaPeca, LARGURA } from "./figuras"
 import { comValor, comValorDeEstruturas, comVinculo, type Marca, vinculosDaMarca } from "./lib/marca"
 
 type Analisada = components["schemas"]["MarcaAnalisada"]
@@ -96,7 +96,7 @@ export function OQueEIsto({ familias, inicial, aoEscolher, aoNota, aoFechar }: {
         subtitulo={familia ? familia.descricao : "Escolha a peça que está neste ponto do desenho. Depois vem o jeito como ela trabalha e a figura para pôr as cotas."} />
       <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2 overflow-y-auto p-3">
         {!familia && familias.map((f) => (
-          <Cartao key={f.id} testId={`familia-${f.id}`} desenho={f.variantes[0]!.id} titulo={f.nome} texto={f.descricao}
+          <Cartao key={f.id} testId={`familia-${f.id}`} desenho={DESENHO_DA_FAMILIA[f.id] ?? f.variantes[0]!.id} titulo={f.nome} texto={f.descricao}
             rodape={`${f.variantes.length} ${f.variantes.length === 1 ? "forma" : "formas"} de trabalhar`} aoClicar={() => abrir(f.id)} />
         ))}
         {!familia && <button type="button" onClick={aoNota} data-testid="so-nota"
@@ -197,7 +197,8 @@ export function FichaDaPeca({ analisada, familia, variante, alterar, levar, leva
   levar: () => void; levando: boolean; trocar: () => void; aoFechar: () => void
 }) {
   const { marca, resultado, campos } = analisada
-  const figura = FIGURAS[variante.id]
+  // A figura segue os valores da marca: a seção na proporção, os dentes, a carga no a_m/L.
+  const figura = useMemo(() => figuraDaPeca(variante.id, marca.valores), [variante.id, marca.valores])
   const cotas = figura?.cotas ?? {}
   const naFigura = new Set(Object.keys(cotas))
   const outros = campos.filter((c) => !naFigura.has(c.chave))
@@ -229,7 +230,7 @@ export function FichaDaPeca({ analisada, familia, variante, alterar, levar, leva
                 )
                 if (chave !== marca.alvo) return null
                 return (
-                  <div key={chave} className="absolute z-[1] rounded border border-accent bg-accent-soft px-1.5 py-0.5 font-mono text-[11.5px] font-semibold text-accent shadow-sm"
+                  <div key={chave} className="absolute z-[1] whitespace-nowrap rounded border border-accent bg-accent-soft px-1.5 py-0.5 font-mono text-[11.5px] font-semibold text-accent shadow-sm"
                     style={posicao(ancora)} data-testid={`cota-${chave}`} title="A letra que a conta acha">
                     {resultado.situacao === "limite" ? resultado.resumo : `${chave} = ?`}
                   </div>

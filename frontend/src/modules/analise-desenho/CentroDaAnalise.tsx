@@ -397,7 +397,7 @@ function InspetorDaMarca({ analisada, peca, abrirFicha, escolherPeca, analises, 
       <Secao titulo="Peça">
         {peca ? <div className="flex gap-2">
           <button type="button" onClick={abrirFicha} title="Ver a figura e as cotas" className="shrink-0 rounded border border-line bg-surface hover:border-accent">
-            <DesenhoDaPeca id={peca.variante.id} className="h-16 w-28" />
+            <DesenhoDaPeca id={peca.variante.id} valores={marca.valores} className="h-16 w-28" />
           </button>
           <div className="min-w-0">
             <p className="text-[12.5px] font-semibold" data-testid="peca-da-marca">{peca.familia.nome} · {peca.variante.nome}</p>

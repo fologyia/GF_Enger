@@ -1,4 +1,4 @@
-"""Blocos e modelos do Montador que nasceram no Studio: parafuso, solda de filete, barras e pinos.
+"""Blocos e modelos do Montador que nasceram no Studio: parafusos, soldas, mola, barras, colunas e pinos.
 
 O núcleo copiado (``backend/core``) não se edita. O que falta nele entra aqui, pelo mesmo caminho que
 as partes do Montador usam para acrescentar blocos (``montador_blocos.registrar``), e os modelos
@@ -21,6 +21,7 @@ from core import montador_modelos as mm
 from core.montador_blocos import (
     CONDICAO,
     GRUPO_LIGACOES,
+    GRUPO_PECAS,
     MATERIAL,
     VALOR,
     Bloco,
@@ -29,8 +30,8 @@ from core.montador_blocos import (
     Opcao,
     Porta,
 )
-from core.montador_grandezas import MEDIDA, PURO, TENSAO, Grandeza
-from core.montador_ligacoes import BORDA, F_LIGACAO, N_PINOS, SY_CHAPA
+from core.montador_grandezas import FORCA, MEDIDA, MOMENTO, PURO, TENSAO, Grandeza
+from core.montador_ligacoes import BORDA, F_LIGACAO, N_PINOS, SY_CHAPA, T_CHAPA
 from core.montador_secoes import Validade
 
 _FATOR_CORTE = sp.Rational(577, 1000)  # 1/√3, como no bloco de pino do núcleo
@@ -89,6 +90,43 @@ SY_SOLDA = Grandeza(
     "O menor entre o eletrodo e a peça. Eletrodo E60: 345 MPa · E70: 393 MPa · E80: 462 MPa.",
 )
 
+N_LINHA = Grandeza(
+    "n_b", "n_b", "Parafusos na linha", PURO,
+    "Quantos parafusos iguais, numa linha só, dividem a força e o giro dela.", 3.0, minimo=2.0,
+)
+PASSO_DA_LINHA = Grandeza(
+    "s_b", "s_b", "Distância entre parafusos", MEDIDA, "De um parafuso ao vizinho, ao longo da linha."
+)
+BRACO_DO_GRUPO = Grandeza(
+    "e_b", "e_b", "Braço da força", MEDIDA,
+    "Da linha dos parafusos até a linha da força, medido de través.",
+)
+D_CORDAO = Grandeza(
+    "D_s", "D_s", "Diâmetro do cordão", MEDIDA,
+    "O diâmetro do tubo ou do eixo em volta do qual o cordão dá a volta inteira.",
+)
+F_MOLA = Grandeza("F_m", "F_m", "Força na mola", FORCA, "A maior força que a mola recebe em uso.")
+D_MEDIO = Grandeza(
+    "D_m", "D_m", "Diâmetro médio da mola", MEDIDA,
+    "Do centro do arame de um lado ao centro do arame do outro: o externo menos um arame.",
+)
+D_ARAME = Grandeza("d_w", "d_w", "Diâmetro do arame", MEDIDA, "O arame redondo da mola.")
+ESPIRAS = Grandeza(
+    "N_a", "N_a", "Espiras ativas", PURO,
+    "As espiras que trabalham. Pontas assentadas e esmerilhadas não contam: ativas = total − 2.",
+    8.0, minimo=1.0,
+)
+CURSO = Grandeza(
+    "y_m", "y_m", "Curso disponível", MEDIDA,
+    "Quanto a mola pode encolher com a força máxima, até a folga que o projeto deixa.",
+)
+FRACAO_TORCAO = Grandeza(
+    "f_sy", "f_sy", "Fração de S_ut no cisalhamento", PURO,
+    "O cisalhamento que o arame aguenta, em fração de S_ut (Shigley, tab. 10-6, sem "
+    "pré-assentamento): corda de piano e trefilado 0,45 · temperado em óleo e liga 0,50 · inox 0,35.",
+    0.45, maximo=1.0,
+)
+
 _ENTRA_FORCA = Porta("F_lig", "F", VALOR, g.FORCA)
 _MATERIAL = Porta("material", "Material", MATERIAL)
 _SAI_CONDICAO = Porta("condicao", "Condição", CONDICAO)
@@ -137,11 +175,7 @@ def _parafuso_corte(c: Contexto) -> dict[str, Any]:
     sy = _escoamento(c, SY_PARAFUSO)
     sy_chapa = c.letra(SY_CHAPA, fixa=True)
     n = c.letra(g.FS, fixa=True)
-    if rosca:
-        passo = c.letra(PASSO)
-        area = sp.pi * (d - sp.Rational(122687, 100000) * passo) ** 2 / 4  # núcleo d₃, ISO 724
-    else:
-        area = sp.pi * d**2 / 4
+    area = _area_ao_corte(c, d, rosca)
     por_parafuso = forca / parafusos
     v = por_parafuso / planos
     feitas = (
@@ -236,6 +270,150 @@ def _solda_filete(c: Contexto) -> dict[str, Any]:
     }
 
 
+def _area_ao_corte(c: Contexto, d: sp.Expr, rosca: bool) -> sp.Expr:
+    if rosca:
+        passo = c.letra(PASSO)
+        return sp.pi * (d - sp.Rational(122687, 100000) * passo) ** 2 / 4  # núcleo d₃, ISO 724
+    return sp.pi * d**2 / 4
+
+
+def _parafuso_excentrico(c: Contexto) -> dict[str, Any]:
+    planos = int(c.opcoes.get("planos", "1"))
+    rosca = c.opcoes.get("rosca", ROSCA_DENTRO) == ROSCA_DENTRO
+    forca = c.letra(F_LIGACAO, "F_lig")
+    quantos = c.letra(N_LINHA, fixa=True)
+    passo = c.letra(PASSO_DA_LINHA)
+    braco = c.letra(BRACO_DO_GRUPO)
+    d = c.letra(D_PARAFUSO)
+    t = c.letra(T_MINIMA)
+    sy = _escoamento(c, SY_PARAFUSO)
+    sy_chapa = c.letra(SY_CHAPA, fixa=True)
+    n = c.letra(g.FS, fixa=True)
+    area = _area_ao_corte(c, d, rosca)
+    direta = forca / quantos
+    # Método elástico: F'' = M·r/Σr². Na linha de n parafusos a s: r_máx = s·(n − 1)/2 e
+    # Σr² = s²·n·(n² − 1)/12, então F'' = 6·F·e/(s·n·(n + 1)) no parafuso da ponta.
+    giro = 6 * forca * braco / (passo * quantos * (quantos + 1))
+    pior = sp.sqrt(direta**2 + giro**2)
+    c.hipoteses += [
+        "Método elástico: a chapa é rígida, a força se divide por igual (F/n) e o momento F·e "
+        "vai a cada parafuso na proporção da distância ao centro do grupo.",
+        "Os parafusos estão numa linha na direção da força: a parte do giro fica de través e as "
+        "duas somam em quadratura no parafuso da ponta, o mais carregado.",
+        "Ligação por contato, corte a 0,577·S_y, carga estática.",
+        "Na rosca vale a área do núcleo, d₃ = d − 1,2269·p (ISO 724)." if rosca else
+        "O corte passa no corpo liso do parafuso: área do diâmetro nominal.",
+    ]
+    return {
+        "condicao": [
+            Condicao(
+                "Cisalhamento no parafuso mais carregado", "Parafuso", pior / (planos * area),
+                _FATOR_CORTE * sy / n, "\\tau_{b}",
+            ),
+            Condicao(
+                "Esmagamento na chapa", "Chapa", pior / (d * t), sy_chapa / n, "p_{c}",
+            ),
+        ]
+    }
+
+
+def _solda_circular(c: Contexto) -> dict[str, Any]:
+    torque = c.letra(g.T, "T")
+    momento = c.letra(g.M, "M_x")
+    cortante = c.letra(g.V, "V_y")
+    diametro = c.letra(D_CORDAO)
+    h = c.letra(PERNA)
+    sy = _escoamento(c, SY_SOLDA)
+    n = c.letra(g.FS, fixa=True)
+    r = diametro / 2
+    garganta = _GARGANTA * h
+    # O cordão como linha: J_u = 2·π·r³ e I_u = π·r³, vezes a garganta.
+    torcao = torque / (garganta * 2 * sp.pi * r**2)
+    flexao = momento / (garganta * sp.pi * r**2)
+    direta = cortante / (garganta * 2 * sp.pi * r)
+    c.hipoteses += [
+        "Filete de pernas iguais a 45° em volta do tubo inteiro: a tensão vale na garganta, "
+        "0,707·h_s, e o cordão conta como uma linha de raio D_s/2 (J_u = 2πr³, I_u = πr³).",
+        "No ponto mais solicitado as três parcelas ficam em direções perpendiculares (torção na "
+        "tangente, flexão para fora da chapa, cortante no plano) e somam em quadratura.",
+        "Corte a 0,577·S_y, como na resistência dos materiais. Carga estática.",
+    ]
+    return {
+        "condicao": [
+            Condicao(
+                "Torque, momento e cortante na garganta", "Solda",
+                sp.sqrt(torcao**2 + flexao**2 + direta**2), _FATOR_CORTE * sy / n, "\\tau_{s}",
+            ),
+        ]
+    }
+
+
+TOPO_NORMAL = "Força normal, de través ao cordão"
+TOPO_CORTANTE = "Cortante, ao longo do cordão"
+_OPCAO_TOPO = Opcao(
+    "carga",
+    "Como a força chega",
+    "Normal: a força puxa ou empurra as chapas de ponta, de través ao cordão. Cortante: a força "
+    "corre ao longo do cordão, e o limite é o corte a 0,577·S_y.",
+    (TOPO_NORMAL, TOPO_CORTANTE),
+    TOPO_NORMAL,
+)
+
+
+def _solda_topo(c: Contexto) -> dict[str, Any]:
+    cortante = c.opcoes.get("carga", TOPO_NORMAL) == TOPO_CORTANTE
+    forca = c.letra(F_LIGACAO, "F_lig")
+    t = c.letra(T_CHAPA)
+    comprimento = c.letra(L_CORDAO)
+    sy = _escoamento(c, SY_CHAPA)
+    n = c.letra(g.FS, fixa=True)
+    c.hipoteses += [
+        "Solda de topo de penetração total, com eletrodo compatível: resiste como a chapa, e vale "
+        "o escoamento da chapa mais fraca.",
+        "A seção é a espessura da chapa mais fina vezes o comprimento do cordão, sem o reforço.",
+        "Carga estática; para fadiga, a categoria do detalhe manda e a conta é outra.",
+    ]
+    tensao = forca / (t * comprimento)
+    if cortante:
+        return {"condicao": [Condicao("Corte no cordão", "Solda", tensao, _FATOR_CORTE * sy / n, "\\tau_{s}")]}
+    return {"condicao": [Condicao("Tensão normal no cordão", "Solda", tensao, sy / n, "\\sigma_{s}")]}
+
+
+def _mola_helicoidal(c: Contexto) -> dict[str, Any]:
+    forca = c.letra(F_MOLA, "F_m")
+    diametro = c.letra(D_MEDIO)
+    arame = c.letra(D_ARAME)
+    espiras = c.letra(ESPIRAS, fixa=True)
+    curso = c.letra(CURSO)
+    material = c.material()
+    sut = material.sut if material else c.letra(g.SUT, fixa=True)
+    modulo_g = material.g if material else c.letra(g.G, fixa=True)
+    fracao = c.letra(FRACAO_TORCAO, fixa=True)
+    n = c.letra(g.FS, fixa=True)
+    indice = diametro / arame
+    ks = 1 + sp.Rational(1, 2) / indice  # cortante direta, a curvatura alivia no estático
+    tensao = ks * 8 * forca * diametro / (sp.pi * arame**3)
+    flecha = 8 * forca * diametro**3 * espiras / (modulo_g * arame**4)
+    faixa = (
+        Validade(indice - 4, "C = D_m/d_w abaixo de 4: a mola fica difícil de enrolar.", restringe=False),
+        Validade(12 - indice, "C = D_m/d_w acima de 12: a mola embaraça e flamba fácil.", restringe=False),
+    )
+    c.hipoteses += [
+        "Mola helicoidal de compressão de arame redondo, espiras de passo pequeno e força no eixo.",
+        "Carga estática: τ = K_s·8·F·D/(π·d³), com K_s = 1 + 0,5/C (Shigley 10-2). Para fadiga, "
+        "use a mola de Elementos de máquinas, com Goodman e Zimmerli.",
+        "A flecha é δ = 8·F·D³·N_a/(G·d⁴) e precisa caber no curso disponível.",
+    ]
+    return {
+        "condicao": [
+            Condicao(
+                "Torção no arame", "Mola", tensao, fracao * sut / n, "\\tau_{m}", validade=faixa,
+            ),
+            Condicao("Flecha cabe no curso", "Mola", flecha, curso, "\\delta_{m}", validade=faixa),
+        ]
+    }
+
+
 BLOCOS_DO_STUDIO: tuple[Bloco, ...] = (
     Bloco(
         "parafuso_corte",
@@ -271,6 +449,59 @@ BLOCOS_DO_STUDIO: tuple[Bloco, ...] = (
         (_SAI_CONDICAO,),
         _solda_filete,
         (_OPCAO_SOLDA,),
+        numerar=True,
+    ),
+    Bloco(
+        "parafuso_excentrico",
+        "Grupo de parafusos excêntrico",
+        GRUPO_LIGACOES,
+        "Parafusos numa linha com a força a um braço dela: o mais carregado soma a parte da força e "
+        "a do giro (método elástico).",
+        "F = √((F/n)² + (6·F·e/(s·n·(n+1)))²)",
+        (_ENTRA_FORCA, _MATERIAL),
+        (_SAI_CONDICAO,),
+        _parafuso_excentrico,
+        (_OPCAO_PLANOS, _OPCAO_ROSCA),
+        numerar=True,
+    ),
+    Bloco(
+        "solda_circular",
+        "Solda em volta de um tubo",
+        GRUPO_LIGACOES,
+        "Filete em volta de um tubo ou eixo soldado numa chapa: torque, momento e cortante na "
+        "garganta.",
+        "τ = √(τ_T² + τ_M² + τ_V²)",
+        (
+            Porta("T", "T", VALOR, MOMENTO),
+            Porta("M_x", "M", VALOR, MOMENTO),
+            Porta("V_y", "V", VALOR, FORCA),
+            _MATERIAL,
+        ),
+        (_SAI_CONDICAO,),
+        _solda_circular,
+        numerar=True,
+    ),
+    Bloco(
+        "solda_topo",
+        "Solda de topo",
+        GRUPO_LIGACOES,
+        "Penetração total, com eletrodo compatível: o cordão resiste como a chapa.",
+        "σ = F/(t·L)",
+        (_ENTRA_FORCA, _MATERIAL),
+        (_SAI_CONDICAO,),
+        _solda_topo,
+        (_OPCAO_TOPO,),
+        numerar=True,
+    ),
+    Bloco(
+        "mola_helicoidal",
+        "Mola helicoidal de compressão",
+        GRUPO_PECAS,
+        "Arame redondo enrolado: a torção no arame e a flecha, que precisa caber no curso.",
+        "τ = K_s·8·F·D/(π·d³) · δ = 8·F·D³·N/(G·d⁴)",
+        (Porta("F_m", "F", VALOR, FORCA), _MATERIAL),
+        (_SAI_CONDICAO,),
+        _mola_helicoidal,
         numerar=True,
     ),
 )
@@ -358,6 +589,88 @@ MODELOS_DO_STUDIO: tuple[mm.Modelo, ...] = (
         "h",
         {"b": 20.0, "V_y": 20e3, "S_y": 250.0, "n": 1.5},
         ("retangular", "cortante", "von_mises", _R),
+    ),
+    mm.Modelo(
+        "Barra: flexão nos dois planos",
+        "Momentos em XX e YY na seção retangular: o canto soma os dois. Isola a altura.",
+        "h",
+        {"b": 50.0, "M_x": 5e6, "M_y": 1e6, "S_y": 250.0, "n": 1.5},
+        ("retangular", "flexao", "flexao_y", "von_mises", _R),
+    ),
+    mm.Modelo(
+        "Viga: distribuída, resistência e flecha",
+        "Biapoiada com carga distribuída no vão todo. Mostra se manda a tensão ou a flecha.",
+        "h",
+        {"b": 50.0, "q": 5.0, "L": 3000.0, "S_y": 250.0, "n": 1.5, "r_delta": 300.0},
+        ("retangular", "flexao", "cortante", "von_mises", _R),
+        (("n6", "biapoiada_distribuida"), ("n7", "flecha")),
+        (
+            ("n6", "M", "n2", "valor"),
+            ("n6", "V", "n3", "valor"),
+            ("n1", "saida", "n7", "entrada"),
+            ("n6", "flecha", "n7", "flecha"),
+            ("n7", "condicao", "n5", "condicoes"),
+        ),
+    ),
+    mm.Modelo(
+        "Viga em balanço: distribuída",
+        "Engastada numa ponta com carga distribuída: o momento e a cortante maiores ficam no "
+        "engaste, e a flecha na ponta.",
+        "h",
+        {"b": 50.0, "q": 2.0, "L": 1500.0, "S_y": 250.0, "n": 1.5, "r_delta": 250.0},
+        ("retangular", "flexao", "cortante", "von_mises", _R),
+        (("n6", "balanco_distribuida"), ("n7", "flecha")),
+        (
+            ("n6", "M", "n2", "valor"),
+            ("n6", "V", "n3", "valor"),
+            ("n1", "saida", "n7", "entrada"),
+            ("n6", "flecha", "n7", "flecha"),
+            ("n7", "condicao", "n5", "condicoes"),
+        ),
+    ),
+    mm.Modelo(
+        "Coluna tubular em compressão",
+        "Tubo redondo comprimido: flambagem de Euler com o K das pontas e o escoamento da parede.",
+        "d",
+        {"t": 3.0, "N": 2e4, "L": 2000.0, "K": 1.0, "S_y": 250.0, "n": 2.0},
+        ("tubo_parede", "normal", "von_mises", _R),
+        (("f1", "flambagem"),),
+        (("n1", "saida", "f1", "entrada"), ("f1", "condicao", "n4", "condicoes")),
+    ),
+    mm.Modelo(
+        "Grupo de parafusos com força excêntrica",
+        "Três M12 classe 8.8 numa linha, a 60 mm um do outro, com a força a 150 mm da linha: a "
+        "força máxima pelo parafuso mais carregado.",
+        "F_lig",
+        {"n_b": 3.0, "s_b": 60.0, "e_b": 150.0, "d_b": 12.0, "p_r": 1.75, "t_m": 8.0,
+         "S_y_b": 640.0, "S_y_c": 250.0, "n": 2.0},
+        ("parafuso_excentrico", _R),
+        opcoes={"n1": {"planos": "1", "rosca": ROSCA_DENTRO}},
+    ),
+    mm.Modelo(
+        "Solda de filete em volta de um tubo",
+        "Tubo de 60 mm soldado em volta numa chapa, com torque, momento e cortante: a menor perna "
+        "do filete.",
+        "h_s",
+        {"D_s": 60.0, "T": 5e5, "M_x": 1e6, "V_y": 5e3, "S_y_s": 393.0, "n": 2.0},
+        ("solda_circular", _R),
+    ),
+    mm.Modelo(
+        "Solda de topo",
+        "Chapa de 10 mm com solda de penetração total de 100 mm, tracionada: a força máxima.",
+        "F_lig",
+        {"t_c": 10.0, "L_s": 100.0, "S_y_c": 250.0, "n": 2.0},
+        ("solda_topo", _R),
+        opcoes={"n1": {"carga": TOPO_NORMAL}},
+    ),
+    mm.Modelo(
+        "Mola helicoidal de compressão",
+        "500 N numa mola de 30 mm de diâmetro médio e 8 espiras ativas, com 20 mm de curso: o menor "
+        "arame.",
+        "d_w",
+        {"F_m": 500.0, "D_m": 30.0, "N_a": 8.0, "y_m": 20.0, "G": 79300.0, "S_ut": 1700.0,
+         "f_sy": 0.45, "n": 1.2},
+        ("mola_helicoidal", _R),
     ),
 )
 

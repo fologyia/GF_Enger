@@ -74,6 +74,60 @@ def test_contas_dos_modelos_novos_conferem_a_mao(cliente: TestClient) -> None:
     assert barra["marca"]["valores"]["h"] == pytest.approx(15.0, abs=0.01)
 
 
+def _passo_acima(conta: float) -> float:
+    """A marca guarda três algarismos para o lado seguro: o mínimo sobe até um passo."""
+    return conta + 10 ** (int(f"{conta:e}".split("e")[1]) - 2)
+
+
+@pytest.mark.parametrize(
+    ("variante", "letra", "conta", "manda"),
+    [
+        # Três M12 a 60 mm, força a 150 mm: F/3 e 6·F·150/(60·3·4) = 1,25·F de través, então
+        # R = 1,2937·F. A chapa de 8 mm a 125 MPa esmaga com R = 12·8·125 = 12 kN: F ≤ 9,276 kN.
+        ("parafuso-excentrico", "F_lig", 12e3 / (1 / 9 + 1.25**2) ** 0.5, "esmagamento"),
+        # Ø60 com T = 0,5, M = 1 kN·m e V = 5 kN, r = 30: √(88,4² + 353,7² + 26,5²)/a = 365,5/a
+        # ≤ 0,577·393/2 = 113,4, então a ≥ 3,224 e h ≥ 3,224/0,707 = 4,560 mm.
+        ("solda-circular", "h_s", 4.5600, "garganta"),
+        # Topo de 10 × 100 mm, σ ≤ 250/2: F ≤ 125 kN, sem arredondar.
+        ("solda-topo", "F_lig", 125e3, "normal"),
+        # 500 N, D = 30, 8 espiras, curso 20 mm: d⁴ ≥ 8·500·30³·8/(79300·20) = 544,8, d ≥ 4,831 mm.
+        # A torção fica em 366 MPa, longe de 0,45·1700/1,2 = 637,5: manda a flecha.
+        ("mola-compressao", "d_w", 544.77**0.25, "flecha"),
+        # q = 5 N/mm em 3 m, L/300: I ≥ 5·5·3000⁴·300/(384·200000·3000) = 2,637e6 mm⁴, e com
+        # b = 50, h³ ≥ 632.812 → h ≥ 85,85. A tensão pede só 63,6 mm.
+        ("barra-distribuida", "h", 632812.5 ** (1 / 3), "flecha"),
+        # Balanço de 1,5 m com 2 N/mm, L/250 = 6 mm: I ≥ 2·1500⁴/(8·200000·6) = 1,0547e6 mm⁴,
+        # h³ ≥ 253.125 → h ≥ 63,25.
+        ("barra-balanco-distribuida", "h", 253125 ** (1 / 3), "flecha"),
+        # 600000/h² + 2400/h ≤ 166,67 (b = 50, M_x = 5, M_y = 1 kN·m): h ≥ 67,63 mm.
+        ("barra-dois-planos", "h", (2400 + (2400**2 + 4 * (250 / 1.5) * 6e5) ** 0.5) / (2 * 250 / 1.5), "canto"),
+    ],
+)
+def test_contas_das_pecas_novas_conferem_a_mao(
+    cliente: TestClient, variante: str, letra: str, conta: float, manda: str
+) -> None:
+    nova = _avaliar(cliente, {"id": "m", "x": 0, "y": 0, "variante": variante})[0]
+    valor = nova["marca"]["valores"][letra]
+    if pa.POR_ID[variante].alvos[0].chave.startswith("F"):
+        assert conta * 0.99 <= valor <= conta  # o máximo arredonda para baixo
+    else:
+        assert conta <= valor <= _passo_acima(conta)
+    assert manda in nova["resultado"]["texto"].lower(), nova["resultado"]["texto"]
+
+
+def test_coluna_de_tubo_flamba_por_euler(cliente: TestClient) -> None:
+    nova = _avaliar(cliente, {"id": "m", "x": 0, "y": 0, "variante": "coluna-tubo"})[0]
+    d = nova["marca"]["valores"]["d"]
+    # n·N = 40 kN ≤ π²·E·I/L² com L = 2 m: I ≥ 81.057 mm⁴. O tubo de parede 3 mm com esse d chega
+    # lá, e um passo abaixo, não.
+    def inercia(externo: float) -> float:
+        return 3.141592653589793 * (externo**4 - (externo - 6) ** 4) / 64
+
+    exigida = 4e4 * 2000**2 / (3.141592653589793**2 * 200000)
+    assert inercia(d) >= exigida > inercia(d - 0.1)
+    assert "euler" in nova["resultado"]["texto"].lower()
+
+
 def test_marca_guarda_variaveis_e_origens_e_solta_a_variante_trocada(cliente: TestClient) -> None:
     nova = _avaliar(cliente, {"id": "m1", "x": 0, "y": 0, "variante": "pino-duplo"})[0]["marca"]
     vinculo = {"expressao": "F_pino", "valor_base": 30000.0, "usa": ["F_pino"], "unidade": "kN", "rotulo": "F"}
