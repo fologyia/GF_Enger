@@ -4,15 +4,26 @@
  */
 import type { components } from "@/types/api"
 
-export type Portico = components["schemas"]["Portico"]
-export type No = components["schemas"]["No"]
+/**
+ * De onde se mede uma posição na peça: do início (nó i), do fim (nó j), do meio (d com sinal, + para
+ * o fim) ou em porcentagem do comprimento. Com a âncora, a carga (ou o nó) fica "a tanta distância
+ * daquele lugar" quando a peça muda de tamanho. Só o desenho usa: a conta recebe o s já resolvido.
+ */
+export type DeOnde = "inicio" | "fim" | "meio" | "proporcao"
+export interface Ancora { de: DeOnde; d: number }
+/** Nó preso no meio de uma peça (ligação em T): acompanha a peça quando ela muda. */
+export interface AncoraNaPeca extends Ancora { peca: string }
+
+export type No = components["schemas"]["No"] & { sobre?: AncoraNaPeca | null }
 export type Peca = components["schemas"]["Peca"]
 export type Apoio = components["schemas"]["Apoio"]
-export type Forca = components["schemas"]["Forca"]
-export type Momento = components["schemas"]["Momento"]
-export type Distribuida = components["schemas"]["Distribuida"]
-export type Torque = components["schemas"]["Torque"]
+export type Forca = components["schemas"]["Forca"] & { ancora?: Ancora | null }
+export type Momento = components["schemas"]["Momento"] & { ancora?: Ancora | null }
+export type Distribuida = components["schemas"]["Distribuida"] & { ancora_a?: Ancora | null; ancora_b?: Ancora | null }
+export type Torque = components["schemas"]["Torque"] & { ancora?: Ancora | null }
 export type Carga = Forca | Momento | Distribuida | Torque
+/** O pórtico do desenho: o do servidor, com as âncoras (que o servidor ignora). */
+export type Portico = Omit<components["schemas"]["Portico"], "nos" | "cargas"> & { nos: No[]; cargas: Carga[] }
 export type SecaoDaPeca = components["schemas"]["SecaoDaPeca"]
 export type ResultadoDoPortico = components["schemas"]["ResultadoDoPortico"]
 export type ResultadoDaPeca = components["schemas"]["ResultadoDaPeca"]

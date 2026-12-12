@@ -9,6 +9,9 @@
  */
 import { useEffect, useMemo, useRef, useState, type PointerEvent as PE, type WheelEvent } from "react"
 
+import { lerValorDigitado } from "@/lib/numero"
+import { lerComVariaveis, lerDefinicao, textoDaGrandeza, vinculoDoCampo, type VinculoDeVariavel } from "@/lib/variaveis"
+import { useCriarVariavel, useLeitorComVariaveis } from "@/modules/variaveis/contexto"
 import type { components } from "@/types/api"
 
 import {
@@ -24,9 +27,11 @@ import {
   pecasComPontas, selecionarNaJanela, caixaDe, tudo,
 } from "./lib/edicao"
 import { encaixarPonto, type Encaixe } from "./lib/encaixe"
+import { campoDaChave } from "./lib/variaveis"
+import { contaComVariavel, passoNatural, repetirSelecao, soCargasNaPeca, vinculosDasCopias } from "./lib/parametrico"
 import {
-  BarraDaPrancheta, CartaoDeLeitura, EntradaNumerica, EXIBICAO_PADRAO, type AcoesDaSelecao, type DadosDaLeitura, type Exibicao, type PontoExtremo,
-  PainelDaSelecao, type ValoresDigitados,
+  BarraDaPrancheta, CartaoDeLeitura, EntradaNumerica, EXIBICAO_PADRAO, ListaDeVariaveis, PainelDeRepeticao, type AcoesDaSelecao, type DadosDaLeitura,
+  type Exibicao, type PontoExtremo, PainelDaSelecao, type PreviaDaRepeticao, type UsoDaVariavel, type ValoresDigitados,
 } from "./PranchetaPaineis"
 import { Cotas, EscalaDoTexto, JanelaDeSelecao, MarcaDoEncaixe, Medidas, useEscalaDoTexto, type AjusteDaCota, type EixosDaCota, type Medida } from "./PranchetaSvg"
 
@@ -59,7 +64,18 @@ interface Props {
   envoltoria?: Envoltoria[] | null
   /** O resultado inteiro: as propriedades (Sy) e as combinações, para a utilização no desenho. */
   resultado?: ResultadoDoPortico
+  /** Os campos ligados a variáveis do projeto ("<id>:<campo>"), para mostrar no desenho e levar nas cópias. */
+  vinculos?: Readonly<Record<string, VinculoDeVariavel>>
+  vincular?: (chave: string, vinculo: VinculoDeVariavel | null) => void
 }
+
+/** O nome curto de cada campo na etiqueta do desenho ("L = vao"). */
+const NOME_CURTO: Record<string, string> = {
+  x: "x", y: "y", comprimento: "L", inclinacao: "θ", distancia: "d", distancia_a: "a", distancia_b: "b", intensidade: "F", mz: "M",
+  wi: "w", wf: "w₂", fx: "F∥", fy: "F⊥", t: "T", resiste_forca: "R", resiste_momento: "Rm", angulo: "θ", kx: "kx", ky: "ky", kr: "kθ",
+  area: "A", inercia: "I", modulo_w: "W", modulo_e: "E", angulo_forca: "θ", excentricidade: "e", limite_flecha: "L/",
+}
+const lerMm = (texto: string) => lerValorDigitado(texto, 0, "mm")
 
 type Onde = { no: string | null; peca: string | null; s: number }
 /** Carga a meio caminho: o primeiro clique já foi. */
@@ -120,6 +136,13 @@ export function Prancheta(props: Props) {
   const [medindoDe, definirMedindoDe] = useState<{ x: number; y: number } | null>(null)
   const [entrada, definirEntrada] = useState<{ modo: "peca" | "ponto"; inicial: string } | null>(null)
   const [numerico, definirNumerico] = useState<ValoresDigitados | null>(null)
+  /** Repetir: o que se escolheu ao abrir e a prévia do padrão digitado (só vale ao confirmar). */
+  const [repeticao, definirRepeticao] = useState<{ ids: string[]; inicial: string } | null>(null)
+  const [previaRep, definirPreviaRep] = useState<PreviaDaRepeticao | null>(null)
+  /** A variável com o mouse em cima (lista ou etiqueta): o que ela move fica destacado. */
+  const [realce, definirRealce] = useState<string | null>(null)
+  const leitor = useLeitorComVariaveis()
+  const criarVariavel = useCriarVariavel()
   /** O pórtico durante um arraste: só vira alteração (e uma entrada no desfazer) quando se solta. */
   const [arrastando, definirArrastando] = useState<Portico | null>(null)
   const portico = arrastando ?? props.portico
@@ -135,7 +158,10 @@ export function Prancheta(props: Props) {
     window.clearTimeout(avisoDe.current)
     avisoDe.current = window.setTimeout(() => definirAviso(null), 3500)
   }
-  useEffect(() => { definirPendente(null); definirInicio(null); definirMedindoDe(null); definirEntrada(null); definirNumerico(null) }, [ferramenta])
+  useEffect(() => {
+    definirPendente(null); definirInicio(null); definirMedindoDe(null); definirEntrada(null); definirNumerico(null)
+    definirRepeticao(null); definirPreviaRep(null)
+  }, [ferramenta])
   const arraste = useRef<Arraste | null>(null)
   const [fase, definirFase] = useState(0)
   const porticoInicial = useRef(portico)
@@ -220,6 +246,7 @@ export function Prancheta(props: Props) {
       else aoMudar(moverSelecao(portico, escolhidos, dx, dy))
     },
     duplicar: () => duplicar(escolhidos, 1),
+    repetir: () => abrirRepeticao(""),
     espelhar: (eixo) => aoMudar(espelharSelecao(portico, escolhidos, eixo)),
     excluir: () => { aoMudar(escolhidos.reduce((p, id) => remover(p, id), portico)); definirSelecao([]) },
     limpar: () => definirSelecao([]),
@@ -230,13 +257,61 @@ export function Prancheta(props: Props) {
     modulo: (mpa) => aoMudar(pecasComModulo(portico, escolhidos, mpa)),
   }
 
+  function abrirRepeticao(inicial: string) {
+    if (!escolhidos.length || travado) return
+    definirRepeticao({ ids: escolhidos, inicial })
+    definirPreviaRep(null)
+  }
+  const idsDaRepeticao = repeticao ? repeticao.ids.filter((id) => tudo(portico).includes(id)) : []
+  const rep = useMemo(() => (repeticao && previaRep && idsDaRepeticao.length
+    ? repetirSelecao(portico, idsDaRepeticao, previaRep.vezes, previaRep.passo, previaRep.direcao) : null),
+  [repeticao, previaRep, portico])  // eslint-disable-line react-hooks/exhaustive-deps
+  // A prévia que sai da tela: a vista se ajusta para mostrar o resultado inteiro antes de confirmar.
+  useEffect(() => {
+    if (!rep || !vista) return
+    const fora = (rep.portico.nos ?? []).some((n) => {
+      const x = tam.w / 2 + (n.x - vista.cx) * vista.k, y = tam.h / 2 - (n.y - vista.cy) * vista.k
+      return x < 20 || y < 50 || x > tam.w - 20 || y > tam.h - 30
+    })
+    if (fora) definirVista(enquadrar(rep.portico, tam))
+  }, [rep])  // eslint-disable-line react-hooks/exhaustive-deps
+  async function confirmarRepeticao(previa: PreviaDaRepeticao) {
+    if (!repeticao || !idsDaRepeticao.length) return
+    let valores = leitor.valores
+    let conta: string | null = null
+    if (previa.passoTexto) {
+      // "vao = 2 m" no passo: cria a variável antes; "=vao" ou "vao/2": as cópias ficam ligadas a ela.
+      const def = lerDefinicao(previa.passoTexto)
+      if (def) {
+        const criada = await criarVariavel(def.nome, def.expressao, "mm")
+        if ("erro" in criada) { avisar(criada.erro); return }
+        valores = criada.valores
+        conta = def.nome
+      } else conta = contaComVariavel(previa.passoTexto)
+    }
+    const r = repetirSelecao(portico, idsDaRepeticao, previa.vezes, previa.passo, previa.direcao)
+    if (!r.novos.length) { avisar("Nada a repetir: as cópias cairiam sobre o que já existe ou fora da peça."); return }
+    aoMudar(r.portico)
+    if (props.vincular) {
+      const vinculos = vinculosDasCopias(portico, idsDaRepeticao, r, props.vinculos ?? {}, conta, previa.direcao, (expressao, unidade, rotulo) => {
+        const lido = lerComVariaveis(`=${expressao}`, valores, unidade, rotulo)
+        return lido.erro === undefined ? lido.vinculo : null
+      })
+      for (const [chave, v] of Object.entries(vinculos)) props.vincular(chave, v)
+    }
+    definirRepeticao(null)
+    definirPreviaRep(null)
+    definirSelecao(r.novos)
+  }
+
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.closest("input,select,textarea")) return
       const ctrl = e.ctrlKey || e.metaKey
       if (e.key === "Escape") {
         // Esc desfaz o passo do meio; depois limpa a seleção; um outro Esc volta para Selecionar.
-        if (medindoDe) definirMedindoDe(null)
+        if (repeticao) { definirRepeticao(null); definirPreviaRep(null) }
+        else if (medindoDe) definirMedindoDe(null)
         else if (pendente || inicio) { definirPendente(null); definirInicio(null) }
         else if (escolhidos.length && !travado) definirSelecao([])
         else props.definirFerramenta("selecionar")
@@ -259,6 +334,12 @@ export function Prancheta(props: Props) {
       }
       if (ctrl && e.key.toLowerCase() === "d" && escolhidos.length) { e.preventDefault(); duplicar(escolhidos, 1); return }
       if (ctrl || e.altKey) return
+      // Com algo escolhido, digitar um número abre a repetição ("3x a cada 2000 →").
+      if (ferramenta === "selecionar" && escolhidos.length && /^[0-9]$/.test(e.key) && !repeticao) {
+        e.preventDefault()
+        abrirRepeticao(e.key)
+        return
+      }
       if (e.key.toLowerCase() === "o") { mudarExibicao({ ortogonal: !exibicao.ortogonal }); return }
       if (e.key.toLowerCase() === "g") { mudarExibicao({ grade: !exibicao.grade }); return }
       if (e.key.toLowerCase() === "l") { mudarExibicao({ polar: !exibicao.polar }); return }
@@ -320,11 +401,15 @@ export function Prancheta(props: Props) {
     definirValor({ id, sx: t.x, sy: t.y, rotulo, unidade, inicial })
   }
 
-  function gravarValor(texto: string) {
+  async function gravarValor(texto: string) {
     if (!valor) return
-    const numero = Number(texto.replace(",", "."))
     definirValor(null)
-    if (!Number.isFinite(numero) || numero === valor.inicial) return
+    // "=P" ou "P = 10 kN": o valor vem da variável do projeto (criada na hora) e a carga fica ligada a ela.
+    const comVariavel = texto.trim().startsWith("=") || !!lerDefinicao(texto)
+    const lido = comVariavel ? await leitor.ler(texto, valor.unidade, `Carga ${valor.id}`, (x) => lerValorDigitado(x, valor.inicial, valor.unidade)) : null
+    if (lido?.erro !== undefined) { avisar(lido.erro); return }
+    const numero = lido ? lido.valor : Number(texto.replace(",", "."))
+    if (!Number.isFinite(numero) || (numero === valor.inicial && !lido?.vinculo)) return
     const c = (portico.cargas ?? []).find((x) => x.id === valor.id)
     if (!c) return
     const mod = Math.abs(numero)
@@ -341,7 +426,16 @@ export function Prancheta(props: Props) {
     } else {
       parcial = { t: Math.sign(c.t || 1) * Math.sign(numero || 1) * mod * 1e6 }
     }
-    aoMudar(trocar<Carga>(portico, "cargas", c.id, parcial))
+    const novo = trocar<Carga>(portico, "cargas", c.id, parcial)
+    aoMudar(novo)
+    if (lido?.vinculo && props.vincular) {
+      const campos = c.tipo === "forca" ? ["intensidade"] : c.tipo === "momento" ? ["mz"] : c.tipo === "torque" ? ["t"] : c.wf == null ? ["wi"] : ["wi", "wf"]
+      for (const campo of campos) {
+        const chave = `${c.id}:${campo}`, atual = campoDaChave(novo, chave)
+        // Só liga se o campo ficou com o número da variável (o sinal pode ter virado a direção).
+        if (atual && vinculoDoCampo(lido.vinculo, atual.valor, atual.unidade)) props.vincular(chave, { ...lido.vinculo, rotulo: `Carga ${c.id}: ${campo}` })
+      }
+    }
   }
 
   function local(e: PE | WheelEvent) {
@@ -562,15 +656,27 @@ export function Prancheta(props: Props) {
   function fimDigitado(vals: ValoresDigitados | null): { x: number; y: number } | null {
     if (!inicio || !vals || vals.comprimento == null || vals.comprimento <= 0) return null
     const rad = ((vals.angulo ?? anguloDoCursor) * Math.PI) / 180
-    const r = (n: number) => Math.round(n * 1000) / 1000
+    const r = (n: number) => Math.round(n * 1e6) / 1e6
     return { x: r(inicio.x + vals.comprimento * Math.cos(rad)), y: r(inicio.y + vals.comprimento * Math.sin(rad)) }
   }
-  function confirmarEntrada(vals: ValoresDigitados) {
+  async function confirmarEntrada(vals: ValoresDigitados, textos: { a: string; b: string }) {
     if (entrada?.modo === "peca") {
-      const fim = fimDigitado(vals)
+      // "=vao" ou "vao = 3 m" no comprimento (ou no ângulo): a peça nasce ligada à variável.
+      const comVariavel = (t: string) => t.trim().startsWith("=") || !!lerDefinicao(t)
+      const lerCampo = async (t: string, unidade: string, rotulo: string) =>
+        comVariavel(t) ? leitor.ler(t, unidade, rotulo, (x) => lerValorDigitado(x, 0, unidade)) : null
+      const [lidoL, lidoA] = [await lerCampo(textos.a, "mm", "Comprimento da peça"), textos.b.trim() ? await lerCampo(textos.b, "°", "Inclinação da peça") : null]
+      if (lidoL?.erro !== undefined || lidoA?.erro !== undefined) { avisar((lidoL?.erro ?? lidoA?.erro)!); return }
+      const valores = { ...vals, comprimento: lidoL ? lidoL.valor : vals.comprimento, angulo: lidoA ? lidoA.valor : vals.angulo }
+      const fim = fimDigitado(valores)
       if (!fim || !inicio) return
       const [novo, id] = adicionarPeca(portico, inicio, fim, 0.5)
-      if (id) { aoMudar(novo); definirSelecao([id]) }
+      if (id) {
+        aoMudar(novo)
+        definirSelecao([id])
+        if (lidoL?.vinculo) props.vincular?.(`${id}:comprimento`, { ...lidoL.vinculo, rotulo: `Peça ${id}: comprimento` })
+        if (lidoA?.vinculo) props.vincular?.(`${id}:inclinacao`, { ...lidoA.vinculo, rotulo: `Peça ${id}: inclinação` })
+      }
       definirInicio(fim)  // continua a partir da ponta, como no desenho com o mouse
     } else if (vals.x != null && vals.y != null) {
       definirInicio({ x: vals.x, y: vals.y })
@@ -685,6 +791,34 @@ export function Prancheta(props: Props) {
       utilizacao: resumoDoUso,
     }
   })() : null
+
+  // Variáveis no desenho: as etiquetas "L = vao" por item e, com o mouse numa variável, o que ela move.
+  const vinculosVistos = exibicao.variaveis ? Object.entries(props.vinculos ?? {}) : []
+  const usos: UsoDaVariavel[] = (() => {
+    const contagem = new Map<string, number>()
+    for (const [, vinc] of vinculosVistos) for (const nome of Object.keys(vinc.usa)) contagem.set(nome, (contagem.get(nome) ?? 0) + 1)
+    return [...contagem].sort(([a], [b]) => a.localeCompare(b)).map(([nome, itens]) => {
+      const g = leitor.valores.get(nome)
+      return { nome, itens, valor: g ? textoDaGrandeza(g) : "" }
+    })
+  })()
+  const etiquetas = (() => {
+    const porItem = new Map<string, { campo: string; v: VinculoDeVariavel }[]>()
+    for (const [chave, vinc] of vinculosVistos) {
+      const k = chave.lastIndexOf(":")
+      const id = chave.slice(0, k)
+      porItem.set(id, [...(porItem.get(id) ?? []), { campo: chave.slice(k + 1), v: vinc }])
+    }
+    return [...porItem].flatMap(([id, lista]) => {
+      const alvo = posicaoDoItem(portico, id)
+      if (!alvo) return []
+      const ponto = alvo.tipo === "peca" ? { x: (alvo.a.x + alvo.b.x) / 2, y: (alvo.a.y + alvo.b.y) / 2 } : alvo
+      const tipo = alvo.tipo === "peca" ? "peca" as const : (portico.cargas ?? []).some((c) => c.id === id) ? "carga" as const : "ponto" as const
+      return [{ id, lista, ponto, tipo, peca: alvo.tipo === "peca" ? alvo : null }]
+    })
+  })()
+  const realcados = realce ? etiquetas.filter((e) => e.lista.some((x) => realce in x.v.usa)) : []
+  const novosDaRepeticao = new Set(rep?.novos ?? [])
 
   // O que a entrada numérica está desenhando (comprimento e ângulo digitados).
   const fimDaEntrada = entrada?.modo === "peca" ? fimDigitado(numerico) : null
@@ -971,6 +1105,91 @@ export function Prancheta(props: Props) {
             </g>
           )
         })()}
+        {/* repetição: as cópias tracejadas, antes de confirmar */}
+        {rep && (
+          <g pointerEvents="none" data-testid="previa-da-repeticao" data-novos={rep.novos.length}>
+            {rep.portico.pecas.filter((pc) => novosDaRepeticao.has(pc.id)).map((pc) => {
+              const a = noPorId(rep.portico, pc.no_i), b = noPorId(rep.portico, pc.no_j)
+              if (!a || !b) return null
+              const ta = tela(a.x, a.y), tb = tela(b.x, b.y)
+              return <line key={pc.id} x1={ta.x} y1={ta.y} x2={tb.x} y2={tb.y} stroke={COR.sel} strokeWidth={3} strokeDasharray="7 5" strokeLinecap="round" opacity={0.85} />
+            })}
+            {rep.portico.nos.filter((n) => novosDaRepeticao.has(n.id)).map((n) => {
+              const t = tela(n.x, n.y)
+              return <rect key={n.id} x={t.x - 4} y={t.y - 4} width={8} height={8} fill="var(--color-bg)" stroke={COR.sel} strokeWidth={1.5} />
+            })}
+            {rep.portico.apoios.filter((a) => novosDaRepeticao.has(a.id)).map((ap) => {
+              const n = noPorId(rep.portico, ap.no)
+              if (!n) return null
+              const t = tela(n.x, n.y)
+              return <g key={ap.id} opacity={0.45}><SimboloDeApoio tipo={ap.tipo} x={t.x} y={t.y} angulo={ap.angulo_graus ?? 0} sel /></g>
+            })}
+            {rep.portico.cargas.filter((c) => novosDaRepeticao.has(c.id)).map((c) => {
+              const peca = rep.portico.pecas.find((x) => x.id === c.peca)
+              if (c.tipo === "distribuida") {
+                if (!peca) return null
+                const l = comprimento(rep.portico, peca)
+                const a = pontoNaPeca(rep.portico, peca, c.a ?? 0), b = pontoNaPeca(rep.portico, peca, c.b ?? l)
+                const ta = tela(a.x, a.y), tb = tela(b.x, b.y)
+                return <line key={c.id} x1={ta.x - a.sn * 16} y1={ta.y - a.c * 16} x2={tb.x - b.sn * 16} y2={tb.y - b.c * 16} stroke={COR.carga} strokeWidth={2} strokeDasharray="5 4" />
+              }
+              const pt = c.tipo === "torque" ? (peca ? pontoNaPeca(rep.portico, peca, c.s ?? 0) : null) : pontoDaCarga(rep.portico, c)
+              if (!pt) return null
+              const t = tela(pt.x, pt.y)
+              return <circle key={c.id} cx={t.x} cy={t.y} r={8} fill="none" stroke={COR.carga} strokeWidth={2} strokeDasharray="3 3" data-testid={`previa-carga-${c.id}`} />
+            })}
+          </g>
+        )}
+        {/* variáveis no desenho: com o mouse numa delas, o resto apaga e o que ela move fica em destaque */}
+        {exibicao.variaveis && realce && (
+          <g pointerEvents="none" data-testid="realce-da-variavel" data-itens={realcados.length}>
+            <rect x={0} y={0} width={tam.w} height={tam.h} fill="var(--color-bg)" opacity={0.6} />
+            {realcados.map((e) => {
+              if (e.peca) {
+                const a = tela(e.peca.a.x, e.peca.a.y), b = tela(e.peca.b.x, e.peca.b.y)
+                return <line key={e.id} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={COR.sel} strokeWidth={7} strokeLinecap="round" opacity={0.8} />
+              }
+              const q = tela(e.ponto.x, e.ponto.y)
+              return <circle key={e.id} cx={q.x} cy={q.y} r={13} fill={COR.sel} fillOpacity={0.2} stroke={COR.sel} strokeWidth={2.5} />
+            })}
+          </g>
+        )}
+        {etiquetas.map((e) => {
+          const q = tela(e.ponto.x, e.ponto.y)
+          const apagada = realce && !e.lista.some((x) => realce in x.v.usa)
+          // Peça: do lado oposto ao nome (que fica para dentro do desenho). Carga: ao lado da haste. Nó e apoio: em cima, à direita.
+          let dx = 10, dy = -14, ancora: "start" | "middle" | "end" = "start"
+          if (e.peca) {
+            const { a, b } = e.peca
+            const comp = Math.hypot(b.x - a.x, b.y - a.y) || 1
+            let ix = (b.y - a.y) / comp, iy = -(b.x - a.x) / comp
+            if (((a.x + b.x) / 2 - centro.x) * -ix + ((a.y + b.y) / 2 - centro.y) * -iy < 0) { ix = -ix; iy = -iy }
+            dx = -ix * 16; dy = iy * 16
+            ancora = Math.abs(ix) > 0.7 ? (ix < 0 ? "start" : "end") : "middle"
+          } else if (e.tipo === "carga") { dx = 8; dy = -20 }
+          const passo = 15 * tx
+          return (
+            <g key={`var-${e.id}`} data-testid={`etiqueta-variavel-${e.id}`} opacity={apagada ? 0.25 : 1}>
+              {e.lista.map((x, i) => {
+                const texto = `${NOME_CURTO[x.campo] ?? x.campo} = ${x.v.expressao}`
+                const largura = texto.length * 6.6 * tx + 8
+                // Empilha para longe do item: para cima quando a etiqueta fica acima dele.
+                const y = q.y + dy + (dy < 0 ? -(e.lista.length - 1 - i) * passo : i * passo + 8 * tx)
+                const x0 = ancora === "start" ? q.x + dx - 4 : ancora === "end" ? q.x + dx - largura + 4 : q.x + dx - largura / 2
+                return (
+                  <g key={x.campo} className="cursor-default" onPointerEnter={() => definirRealce(Object.keys(x.v.usa)[0] ?? null)}
+                    onPointerLeave={() => definirRealce(null)}>
+                    <rect x={x0} y={y - 11 * tx} width={largura} height={14 * tx} rx={3} fill="var(--color-panel)" stroke={COR.sel} strokeOpacity={0.5} strokeWidth={1} />
+                    <text x={x0 + largura / 2} y={y} fontSize={11.5 * tx} fontWeight={600} textAnchor="middle" fill={COR.sel}>
+                      {texto}
+                      <title>{`${x.v.rotulo}: ${x.v.expressao}`}</title>
+                    </text>
+                  </g>
+                )
+              })}
+            </g>
+          )
+        })}
         {pontoDaEntrada && (() => { const q = tela(pontoDaEntrada.x, pontoDaEntrada.y); return <circle cx={q.x} cy={q.y} r={6} fill="none" stroke={COR.sel} strokeWidth={2} pointerEvents="none" /> })()}
         {pendente && <Previa pendente={pendente} cursor={cursor} bruto={bruto} portico={portico} tela={tela}
           direcao={pendente.tipo === "forca" ? direcaoDaForca(pendente, bruto) : null}
@@ -987,7 +1206,18 @@ export function Prancheta(props: Props) {
       </svg>
       <div className="pointer-events-none absolute top-2 left-2 z-20 flex max-w-[calc(100%-1rem)] flex-col items-start gap-2">
         <BarraDaPrancheta exibicao={exibicao} mudar={mudarExibicao} travado={!!travado} medidas={medidas.length} limparMedidas={() => { definirMedidas([]); definirMedindoDe(null) }} />
+        {exibicao.variaveis && <ListaDeVariaveis usos={usos} realce={realce} realcar={definirRealce} />}
       </div>
+      {repeticao && !travado && (
+        <div className="pointer-events-none absolute top-12 right-2 z-30">
+          <PainelDeRepeticao key={repeticao.ids.join("|")} inicial={repeticao.inicial} soCargas={soCargasNaPeca(portico, idsDaRepeticao)}
+            contagem={(() => { const c = contar(portico, idsDaRepeticao); return [c.pecas && `${c.pecas} ${c.pecas === 1 ? "peça" : "peças"}`, c.cargas && `${c.cargas} ${c.cargas === 1 ? "carga" : "cargas"}`, c.apoios && !c.pecas && `${c.apoios} ${c.apoios === 1 ? "apoio" : "apoios"}`, !c.pecas && c.nos && `${c.nos} ${c.nos === 1 ? "nó" : "nós"}`].filter(Boolean).join(", ") })()}
+            passoNatural={(d) => passoNatural(portico, idsDaRepeticao, d)}
+            lerPasso={(t) => { const r = leitor.lerJa(t, "mm", "Passo da repetição", lerMm); return r && r.erro === undefined ? r.valor : null }}
+            aoMudar={definirPreviaRep} aoConfirmar={(p) => void confirmarRepeticao(p)}
+            aoDesistir={() => { definirRepeticao(null); definirPreviaRep(null) }} />
+        </div>
+      )}
       {dadosDaLeitura && (
         <div className="pointer-events-none absolute right-2 bottom-7 left-2 z-20">
           <CartaoDeLeitura dados={dadosDaLeitura} fmtS={(s) => fmt(s / 1000)} />
@@ -1000,7 +1230,8 @@ export function Prancheta(props: Props) {
       )}
       {entrada && (
         <EntradaNumerica key={entrada.modo} modo={entrada.modo} inicial={entrada.inicial} anguloDoCursor={anguloDoCursor}
-          esquerda={posicaoDaEntrada.esquerda} topo={posicaoDaEntrada.topo} aoMudar={definirNumerico} aoConfirmar={confirmarEntrada}
+          esquerda={posicaoDaEntrada.esquerda} topo={posicaoDaEntrada.topo} aoMudar={definirNumerico} aoConfirmar={(vals, textos) => void confirmarEntrada(vals, textos)}
+          lerTexto={(t, unidade) => { const r = leitor.lerJa(t, unidade, "Medida", (x) => lerValorDigitado(x, 0, unidade)); return r && r.erro === undefined ? r.valor : null }}
           aoDesistir={() => { definirEntrada(null); definirNumerico(null) }} />
       )}
       {aviso && (
@@ -1009,18 +1240,19 @@ export function Prancheta(props: Props) {
       {valor && (
         <form className="absolute z-20 flex items-center gap-1 rounded border border-line bg-panel px-1.5 py-1 text-[11.5px] shadow-lg"
           style={{ left: Math.min(Math.max(4, valor.sx + 14), tam.w - 220), top: Math.min(Math.max(4, valor.sy - 40), tam.h - 36) }}
-          onSubmit={(e) => { e.preventDefault(); gravarValor(new FormData(e.currentTarget).get("valor") as string) }}
+          onSubmit={(e) => { e.preventDefault(); void gravarValor(new FormData(e.currentTarget).get("valor") as string) }}
           data-testid="valor-da-carga">
           <span className="text-muted">{valor.rotulo}</span>
-          <CampoDoValor inicial={valor.inicial} aoGravar={gravarValor} aoDesistir={() => definirValor(null)} />
+          <CampoDoValor inicial={valor.inicial} aoGravar={(t) => void gravarValor(t)} aoDesistir={() => definirValor(null)} />
           <span className="text-muted">{valor.unidade}</span>
         </form>
       )}
       <button type="button" className="absolute right-2 bottom-1 rounded border border-line bg-panel px-2 text-[12px] hover:bg-surface"
-        onClick={() => definirVista(enquadrar(portico, tam, travado && (caso || envoltoria) ? FAIXA_DA_LEITURA : 0))} data-testid="enquadrar">Enquadrar</button>
+        onClick={() => definirVista(enquadrar(rep?.portico ?? portico, tam, travado && (caso || envoltoria) ? FAIXA_DA_LEITURA : 0))} data-testid="enquadrar">Enquadrar</button>
       <div className="pointer-events-none absolute bottom-1 left-2 text-[12px] text-muted">
         {cursor ? `x ${Math.round(cursor.x)} · y ${Math.round(cursor.y)} mm` : ""} · {rotuloDeFundo}{pendente || inicio || medindoDe ? " · Esc desiste" : ""}
         {ferramenta === "peca" && !entrada ? " · digite números para medir" : ""}
+        {ferramenta === "selecionar" && !travado && escolhidos.length > 0 && !repeticao ? " · digite 3x para repetir" : ""}
       </div>
     </div>
     </EscalaDoTexto.Provider>

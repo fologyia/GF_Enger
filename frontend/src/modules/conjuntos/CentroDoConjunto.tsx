@@ -33,6 +33,7 @@ import {
   type Peca, type Portico, type ResultadoDoPortico,
 } from "./lib/portico"
 import { chaveDoRascunho } from "./lib/volta"
+import { ajustarParametros } from "./lib/parametrico"
 import { campoDaChave, gravarNaChave, vinculosDaViga, vinculosQueValem } from "./lib/variaveis"
 import type { VinculoDeVariavel } from "@/lib/variaveis"
 import type { components } from "@/types/api"
@@ -144,7 +145,8 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
       return {
         versao: doc.versao,
         conjunto: salvo.formato === FORMATO && salvo.conjunto ? salvo.conjunto : conjuntoVazio(),
-        portico: salvo.portico?.formato === FORMATO_V2 ? salvo.portico : porticoVazio(),
+        // Os nós em T já gravados ficam presos à peça (a âncora só vive no desenho).
+        portico: salvo.portico?.formato === FORMATO_V2 ? ajustarParametros(null, salvo.portico) : porticoVazio(),
         alterado: false,
         variaveis: salvo.variaveis ?? {},
       }
@@ -159,10 +161,12 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
     enabled: !!portico, placeholderData: (a) => a,
   })
 
+  // Toda mudança passa pelo ajuste paramétrico: nós presos e cargas medidas "de tal lugar" acompanham a peça.
   function mudarPortico(novo: Portico) {
     const antes = consultas.getQueryData<Rascunho>(chave)?.portico
     if (antes) historico.current = [...historico.current.slice(-49), antes]
-    consultas.setQueryData<Rascunho>(chave, (atual) => atual && { ...atual, portico: novo, alterado: true })
+    const ajustado = ajustarParametros(antes, novo)
+    consultas.setQueryData<Rascunho>(chave, (atual) => atual && { ...atual, portico: ajustado, alterado: true })
   }
   function desfazer() {
     const antes = historico.current.pop()
@@ -358,7 +362,8 @@ function DocumentoDeConjunto({ documento }: { documento: string }) {
                 caso={res?.estado === "mecanismo" ? undefined : casoMostrado} travado={emForcas} diagrama={emForcas ? diagrama : null}
                 deformada={emForcas && deformada} destaque={destaque} escala={escala}
                 envoltoria={emForcas && naEnvoltoria ? res?.envoltoria : null} resultado={res}
-                modoLivre={res?.estado === "mecanismo" ? (res.modo_livre ?? null) : null} />
+                modoLivre={res?.estado === "mecanismo" ? (res.modo_livre ?? null) : null}
+                vinculos={Object.fromEntries(conferidos.map((c) => [c.chave, c.vinculo]))} vincular={vincular} />
             </div>
           </div>
           <aside aria-label="Detalhes" data-testid="painel-do-conjunto"

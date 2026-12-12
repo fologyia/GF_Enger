@@ -78,6 +78,39 @@ export function useCriarVariavel() {
   }
 }
 
+/**
+ * Para os campos soltos (a medida digitada ao desenhar, o valor da carga recém-posta, o passo da
+ * repetição): lê número com unidade, "=conta" com as variáveis ou "nome = valor", que cria a
+ * variável no projeto antes. Devolve o número na unidade do campo e o vínculo (null sem variável).
+ */
+export function useLeitorComVariaveis() {
+  const { valores } = useVariaveisDoProjeto()
+  const criar = useCriarVariavel()
+  const ler = async (texto: string, unidade: string, rotulo: string, lerNumero: LerNumero): Promise<Leitura> => {
+    const definicao = lerDefinicao(texto)
+    if (definicao) {
+      const r = await criar(definicao.nome, definicao.expressao, unidade)
+      if ("erro" in r) return { erro: r.erro }
+      return lerComVariaveis(`=${definicao.nome}`, r.valores, unidade, rotulo)
+    }
+    if (texto.trim().startsWith("=")) return lerComVariaveis(texto, valores, unidade, rotulo)
+    const n = lerNumero(texto)
+    return n.erro !== undefined ? { erro: n.erro } : n.valor === null ? { erro: "Digite um número." } : { valor: n.valor, vinculo: null }
+  }
+  /** A conta de agora, sem criar nada (para a prévia enquanto se digita). */
+  const lerJa = (texto: string, unidade: string, rotulo: string, lerNumero: LerNumero): Leitura | null => {
+    if (lerDefinicao(texto)) {
+      const conta = lerDefinicao(texto)!.expressao
+      const r = lerComVariaveis(`=${conta}`, valores, unidade, rotulo)
+      return r.erro !== undefined ? null : { valor: r.valor, vinculo: null }
+    }
+    if (texto.trim().startsWith("=")) { const r = lerComVariaveis(texto, valores, unidade, rotulo); return r.erro !== undefined ? null : r }
+    const n = lerNumero(texto)
+    return n.erro !== undefined || n.valor === null ? null : { valor: n.valor, vinculo: null }
+  }
+  return { ler, lerJa, valores }
+}
+
 /** Abre a tabela do projeto (ou o módulo, que oferece criar). */
 export function useAbrirVariaveis() {
   const { documento, projetoId } = useVariaveisDoProjeto()
@@ -132,7 +165,9 @@ export function useEntradaComVariavel({ chave, valor, unidade, rotulo, aoMudar, 
   }, [valor])
 
   const criarVariavel = useCriarVariavel()
-  const definicao = ativo ? lerDefinicao(texto) : null
+  // "nome = valor" e "=conta" valem em qualquer campo; sem vínculo (campo sem chave), o campo só
+  // recebe o número e a variável fica criada no projeto.
+  const definicao = lerDefinicao(texto)
   const confirmar = () => {
     const t = texto.trim()
     if (definicao) {
@@ -145,17 +180,17 @@ export function useEntradaComVariavel({ chave, valor, unidade, rotulo, aoMudar, 
           definirTexto(mostrar())
           return definirErro(`Variável criada, mas ${lido.erro.charAt(0).toLowerCase()}${lido.erro.slice(1)}`)
         }
-        ctx!.vincular(chave!, lido.vinculo)
+        if (ativo) ctx!.vincular(chave!, lido.vinculo)
         if (lido.valor !== valor) aoMudar(lido.valor)
         definirTexto(formatar(lido.valor))
       })
       return
     }
-    if (ativo && t.startsWith("=")) {
+    if (t.startsWith("=")) {
       const lido: Leitura = lerComVariaveis(t, variaveis.valores, unidade, rotulo)
       if (lido.erro !== undefined) return definirErro(lido.erro)
       definirErro(null)
-      if (!mesmoVinculo(ctx!.vinculos[chave!], lido.vinculo)) ctx!.vincular(chave!, lido.vinculo)
+      if (ativo && !mesmoVinculo(ctx!.vinculos[chave!], lido.vinculo)) ctx!.vincular(chave!, lido.vinculo)
       if (lido.valor !== valor) aoMudar(lido.valor)
       definirTexto(formatar(lido.valor))
       return
@@ -168,7 +203,7 @@ export function useEntradaComVariavel({ chave, valor, unidade, rotulo, aoMudar, 
     if (lido.valor !== valor) aoMudar(lido.valor)
   }
 
-  const fragmento = focado && ativo && !definicao && texto.trimStart().startsWith("=") ? (/([\p{L}_][\p{L}\p{Nd}_]*)$/u.exec(texto)?.[1] ?? "") : null
+  const fragmento = focado && !definicao && texto.trimStart().startsWith("=") ? (/([\p{L}_][\p{L}\p{Nd}_]*)$/u.exec(texto)?.[1] ?? "") : null
   const opcoes = fragmento === null ? [] : variaveis.linhas.filter((l) => l.valor && l.nome.toLowerCase().startsWith(fragmento.toLowerCase())).slice(0, 8)
   const inserir = (nome: string) => definirTexto((t) => t.slice(0, t.length - (fragmento?.length ?? 0)) + nome)
 
@@ -206,7 +241,7 @@ export function useEntradaComVariavel({ chave, valor, unidade, rotulo, aoMudar, 
     sugestoes: focado && definicao ? (
       <div role="status" data-testid="aviso-de-nova-variavel"
         className="absolute top-full right-0 z-50 mt-0.5 w-64 rounded border border-accent/50 bg-panel px-2 py-1 text-[11.5px] shadow-lg">
-        Enter cria a variável <b className="font-mono">{definicao.nome}</b> no projeto
+        Enter cria a variável <b className="font-mono">{definicao.nome}</b> no projeto{ativo ? "" : " (este campo fica só com o número)"}
         {variaveis.linhas.some((l) => l.nome.trim() === definicao.nome) ? " (já existe: troca a conta)" : ""}
         {unidade.trim() ? <>; número sem unidade fica em <b>{unidade}</b>.</> : "."}
       </div>

@@ -85,7 +85,8 @@ export function Paleta({ ferramenta, definir, children }: { ferramenta: Ferramen
               className={cx("relative grid h-8 w-8 place-items-center rounded",
                 ferramenta === i.f ? "bg-accent-soft text-accent ring-1 ring-accent/60" : "text-text hover:bg-surface")}>
               {ICONES[i.f]}
-              <kbd className="absolute right-0.5 bottom-0 font-mono text-[8.5px] leading-none text-muted">{i.tecla}</kbd>
+              {/* A letra do atalho no canto de cima, fora do chão dos apoios e da base das cargas. */}
+              <kbd className="absolute top-px right-px font-mono text-[8px] leading-none text-muted/80">{i.tecla}</kbd>
             </button>
           ))}
         </div>

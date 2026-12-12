@@ -3,13 +3,16 @@
  * texto), o painel da seleção (editar vários itens), a entrada numérica ao desenhar e o cartão de
  * leitura dos resultados no modo Forças.
  */
-import { ChevronDown, ChevronRight, FlipHorizontal2, FlipVertical2, Copy, Trash2, X } from "lucide-react"
+import { ChevronDown, ChevronRight, FlipHorizontal2, FlipVertical2, Copy, Repeat2, Trash2, X } from "lucide-react"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 
 import { cx } from "@/components/ui"
 
 import { NOME } from "./lib/diagramas"
 import type { Grandeza } from "./lib/diagramas"
+import { lerDefinicao } from "@/lib/variaveis"
+
+import { contaComVariavel, lerPadrao, NOME_DA_DIRECAO, SETA_DA_DIRECAO, type Direcao } from "./lib/parametrico"
 import { NOME_DO_APOIO, type Apoio } from "./lib/portico"
 import { COR_DA_FAIXA, NOME_DA_FAIXA, faixaDaUtilizacao, textoDoUso, type Faixa } from "./lib/utilizacao"
 
@@ -30,9 +33,11 @@ export interface Exibicao {
   polar: boolean
   /** Passo da grade de encaixe, mm. */
   passoDaGrade: number
+  /** Mostra no desenho onde as variáveis do projeto são usadas ("L = vao"). */
+  variaveis: boolean
 }
 export const EXIBICAO_PADRAO: Exibicao = {
-  cotasPecas: false, cotasEixos: false, ortogonal: false, grade: true, texto: 1, utilizacao: true, polar: false, passoDaGrade: 50,
+  cotasPecas: false, cotasEixos: false, ortogonal: false, grade: true, texto: 1, utilizacao: true, polar: false, passoDaGrade: 50, variaveis: false,
 }
 export const PASSOS_DA_GRADE = [10, 25, 50, 100, 250, 500, 1000] as const
 export const TAMANHOS_DO_TEXTO = [1, 1.25, 1.5, 1.75] as const
@@ -48,6 +53,8 @@ export function BarraDaPrancheta({ exibicao, mudar, travado, medidas, limparMedi
         titulo="Comprimento de cada peça (e o ângulo das inclinadas), partido onde há carga">Cotas das peças</Alternar>
       <Alternar ligado={exibicao.cotasEixos} aoAlternar={() => mudar({ cotasEixos: !exibicao.cotasEixos })} testId="cotas-dos-eixos"
         titulo="Distâncias entre os nós em x (embaixo) e em y (à esquerda), com o total">Cotas dos eixos</Alternar>
+      <Alternar ligado={exibicao.variaveis} aoAlternar={() => mudar({ variaveis: !exibicao.variaveis })} testId="ver-variaveis"
+        titulo="Mostra no desenho onde cada variável do projeto é usada; passe o mouse numa variável para destacar o que ela move">Variáveis</Alternar>
       {travado && (
         <>
           <span className="mx-0.5 h-4 w-px bg-line" />
@@ -93,6 +100,7 @@ export function BarraDaPrancheta({ exibicao, mudar, travado, medidas, limparMedi
 export interface AcoesDaSelecao {
   mover: (dx: number, dy: number) => void
   duplicar: () => void
+  repetir: () => void
   espelhar: (eixo: "vertical" | "horizontal") => void
   excluir: () => void
   limpar: () => void
@@ -141,6 +149,10 @@ export function PainelDaSelecao({ contagem, casos, acoes }: {
         <button type="button" className={cx(BOTAO, "flex items-center gap-1 border-line bg-surface hover:bg-surface-2")} onClick={acoes.duplicar} data-testid="duplicar-selecao"
           title="Copia com um deslocamento (Ctrl+D). Ctrl+C e Ctrl+V também copiam e colam.">
           <Copy size={13} /> Duplicar
+        </button>
+        <button type="button" className={cx(BOTAO, "flex items-center gap-1 border-line bg-surface hover:bg-surface-2")} onClick={acoes.repetir} data-testid="repetir-selecao"
+          title="Repete N vezes com um passo: digite 3x, 3 vezes a cada 2000 ou 4x =vao →. Mostra a prévia antes de confirmar. (Com a seleção, digite o número direto.)">
+          <Repeat2 size={13} /> Repetir…
         </button>
         <button type="button" className={cx(BOTAO, "flex items-center gap-1 border-line bg-surface hover:bg-surface-2")} onClick={() => acoes.espelhar("vertical")} data-testid="espelhar-vertical"
           title="Espelha em volta de uma linha vertical pelo centro da seleção (esquerda ↔ direita), com as cargas">
@@ -209,23 +221,30 @@ export interface ValoresDigitados { comprimento: number | null; angulo: number |
  * Digitar em vez de arrastar. Peça: comprimento (mm) e ângulo (° a partir do eixo x, anti-horário; vazio =
  * a direção do cursor). Ponto: x e y em mm. Tab troca de campo, Enter confirma, Esc desiste.
  */
-export function EntradaNumerica({ modo, inicial, anguloDoCursor, esquerda, topo, aoMudar, aoConfirmar, aoDesistir }: {
+export function EntradaNumerica({ modo, inicial, anguloDoCursor, esquerda, topo, aoMudar, aoConfirmar, aoDesistir, lerTexto }: {
   modo: "peca" | "ponto"; inicial: string; anguloDoCursor: number; esquerda: number; topo: number
-  aoMudar: (v: ValoresDigitados) => void; aoConfirmar: (v: ValoresDigitados) => void; aoDesistir: () => void
+  aoMudar: (v: ValoresDigitados) => void; aoConfirmar: (v: ValoresDigitados, textos: { a: string; b: string }) => void; aoDesistir: () => void
+  /** Número, conta com unidade, "=vao" ou "vao = 3 m" (a conta de agora; null = ainda não fecha). */
+  lerTexto?: (texto: string, unidade: string) => number | null
 }) {
   const [a, definirA] = useState(inicial), [b, definirB] = useState("")
   const primeiro = useRef<HTMLInputElement>(null)
   useEffect(() => { primeiro.current?.focus(); primeiro.current?.setSelectionRange(inicial.length, inicial.length) }, [inicial])
-  const ler = (t: string): number | null => { const v = Number(t.trim().replace(",", ".")); return t.trim() !== "" && Number.isFinite(v) ? v : null }
+  const ler = (t: string, unidade: string): number | null => {
+    if (t.trim() === "") return null
+    if (lerTexto) return lerTexto(t, unidade)
+    const v = Number(t.trim().replace(",", "."))
+    return Number.isFinite(v) ? v : null
+  }
   const valores = (ta: string, tb: string): ValoresDigitados => modo === "peca"
-    ? { comprimento: ler(ta), angulo: ler(tb), x: null, y: null } : { comprimento: null, angulo: null, x: ler(ta), y: ler(tb) }
+    ? { comprimento: ler(ta, "mm"), angulo: ler(tb, "°"), x: null, y: null } : { comprimento: null, angulo: null, x: ler(ta, "mm"), y: ler(tb, "mm") }
   const atual = valores(a, b)
   const pronto = modo === "peca" ? atual.comprimento !== null && atual.comprimento > 0 : atual.x !== null && atual.y !== null
   const campo = "h-7 w-24 rounded border border-line bg-surface px-1.5 text-right font-mono text-[13px] outline-none focus:border-accent"
   const tecla = (e: React.KeyboardEvent) => {
     e.stopPropagation()
     if (e.key === "Escape") { e.preventDefault(); aoDesistir() }
-    if (e.key === "Enter") { e.preventDefault(); if (pronto) aoConfirmar(atual) }
+    if (e.key === "Enter") { e.preventDefault(); if (pronto) aoConfirmar(atual, { a, b }) }
   }
   return (
     <form className="absolute z-30 w-[250px] rounded border border-accent bg-panel/97 px-2.5 py-2 text-[12.5px] shadow-xl" style={{ left: esquerda, top: topo }}
@@ -233,19 +252,121 @@ export function EntradaNumerica({ modo, inicial, anguloDoCursor, esquerda, topo,
       <div className="mb-1 font-semibold text-accent">{modo === "peca" ? "Medidas da peça" : "Ponto por coordenadas"}</div>
       <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-1.5 gap-y-1">
         <span className="text-muted">{modo === "peca" ? "Comprimento" : "x"}</span>
-        <input ref={primeiro} className={campo} value={a} inputMode="decimal" onKeyDown={tecla} data-testid="entrada-a"
+        <input ref={primeiro} className={campo} value={a} onKeyDown={tecla} data-testid="entrada-a"
           onChange={(e) => { definirA(e.target.value); aoMudar(valores(e.target.value, b)) }} aria-label={modo === "peca" ? "Comprimento, mm" : "x, mm"} />
         <span className="text-muted">mm</span>
         <span className="text-muted">{modo === "peca" ? "Ângulo" : "y"}</span>
-        <input className={campo} value={b} inputMode="decimal" onKeyDown={tecla} data-testid="entrada-b"
+        <input className={campo} value={b} onKeyDown={tecla} data-testid="entrada-b"
           placeholder={modo === "peca" ? String(Math.round(anguloDoCursor * 10) / 10).replace(".", ",") : ""}
           onChange={(e) => { definirB(e.target.value); aoMudar(valores(a, e.target.value)) }} aria-label={modo === "peca" ? "Ângulo, graus" : "y, mm"} />
         <span className="text-muted">{modo === "peca" ? "°" : "mm"}</span>
       </div>
       <div className="mt-1 text-[11.5px] text-muted">
-        {modo === "peca" ? "Ângulo vazio = direção do cursor. 0° → direita, 90° ↑. " : ""}Tab troca de campo · Enter {pronto ? "confirma" : "(falta um número)"} · Esc desiste
+        {modo === "peca" ? "Ângulo vazio = direção do cursor. 0° → direita, 90° ↑. =vao liga a peça à variável; vao = 3 m cria. " : ""}Tab troca de campo · Enter {pronto ? "confirma" : "(falta um número)"} · Esc desiste
       </div>
     </form>
+  )
+}
+
+// ------------------------------------------------------------------ repetir
+
+/** O que a repetição vai fazer, para a prévia: quantas vezes, o passo (mm), o texto do passo e a direção. */
+export interface PreviaDaRepeticao { vezes: number; passo: number; passoTexto: string | null; direcao: Direcao }
+
+/**
+ * Repetir a seleção: digita-se o padrão ("3x", "3 vezes a cada 2000", "4x =vao ↑"), a prévia aparece
+ * tracejada no desenho e só vale ao confirmar (Enter). Sem passo, as cópias ficam lado a lado (a
+ * largura da seleção). Só cargas sobre peças: a repetição anda ao longo da peça.
+ */
+export function PainelDeRepeticao({ inicial, contagem, soCargas, passoNatural, lerPasso, aoMudar, aoConfirmar, aoDesistir }: {
+  inicial: string; contagem: string; soCargas: boolean
+  passoNatural: (d: Direcao) => number | null
+  lerPasso: (texto: string) => number | null
+  aoMudar: (p: PreviaDaRepeticao | null) => void
+  aoConfirmar: (p: PreviaDaRepeticao) => void
+  aoDesistir: () => void
+}) {
+  const [texto, definirTexto] = useState(inicial)
+  const [direcaoEscolhida, definirDirecao] = useState<Direcao>(soCargas ? "fim" : "direita")
+  const campo = useRef<HTMLInputElement>(null)
+  useEffect(() => { campo.current?.focus(); campo.current?.setSelectionRange(inicial.length, inicial.length) }, [inicial])
+  const lido = lerPadrao(texto)
+  let previa: PreviaDaRepeticao | null = null
+  let problema: string | null = null
+  if ("erro" in lido) problema = lido.erro
+  else {
+    const direcao = lido.direcao && (soCargas ? lido.direcao === "fim" || lido.direcao === "inicio" || lido.direcao === "direita" || lido.direcao === "esquerda" : lido.direcao !== "fim" && lido.direcao !== "inicio")
+      ? lido.direcao : direcaoEscolhida
+    const passo = lido.passo ? lerPasso(lido.passo) : passoNatural(direcao)
+    if (passo === null) problema = lido.passo ? `Não entendi o passo "${lido.passo}".` : "Diga o passo: 3x a cada 2000."
+    else if (!(passo > 0)) problema = "O passo tem de ser maior que zero."
+    else previa = { vezes: lido.vezes, passo, passoTexto: lido.passo, direcao }
+  }
+  const chave = previa ? `${previa.vezes}|${previa.passo}|${previa.direcao}|${previa.passoTexto}` : ""
+  useEffect(() => { aoMudar(previa) }, [chave])  // eslint-disable-line react-hooks/exhaustive-deps
+  const direcoes: Direcao[] = soCargas ? ["fim", "inicio"] : ["direita", "esquerda", "cima", "baixo"]
+  const tecla = (e: React.KeyboardEvent) => {
+    e.stopPropagation()
+    if (e.key === "Escape") { e.preventDefault(); aoDesistir() }
+    if (e.key === "Enter") { e.preventDefault(); if (previa) aoConfirmar(previa) }
+  }
+  const variavel = !!previa?.passoTexto && (!!lerDefinicao(previa.passoTexto) || !!contaComVariavel(previa.passoTexto))
+  return (
+    <form className="pointer-events-auto w-[330px] rounded border border-accent bg-panel/97 px-2.5 py-2 text-[12.5px] shadow-xl"
+      onSubmit={(e) => e.preventDefault()} data-testid="painel-de-repeticao" aria-label="Repetir a seleção">
+      <div className="mb-1 flex items-center gap-1.5 font-semibold text-accent"><Repeat2 size={14} /> Repetir {contagem}</div>
+      <input ref={campo} value={texto} onChange={(e) => definirTexto(e.target.value)} onKeyDown={tecla} data-testid="padrao-de-repeticao"
+        placeholder={soCargas ? "3x a cada 500 → fim" : "3x a cada 2000 →"} aria-label="Padrão de repetição"
+        className={cx("h-7 w-full rounded border bg-surface px-1.5 font-mono text-[13px] outline-none focus:border-accent", problema ? "border-err" : "border-line")} />
+      <div className="mt-1 flex items-center gap-1">
+        {direcoes.map((d) => (
+          <button key={d} type="button" aria-pressed={previa?.direcao === d} title={NOME_DA_DIRECAO[d]} data-testid={`direcao-${d}`}
+            onClick={() => { definirDirecao(d); campo.current?.focus() }}
+            className={cx("h-6 rounded border px-1.5 text-[12px]", previa?.direcao === d ? "border-accent bg-accent-soft text-accent" : "border-line bg-surface hover:bg-surface-2")}>
+            {SETA_DA_DIRECAO[d]}
+          </button>
+        ))}
+      </div>
+      <p className={cx("mt-1 text-[12px]", problema ? "text-err" : "text-text")} data-testid="resumo-da-repeticao" role="status">
+        {problema ?? (previa && `${previa.vezes} ${previa.vezes === 1 ? "cópia" : "cópias"} a cada ${previa.passo.toLocaleString("pt-BR", { maximumFractionDigits: 3 })} mm ${NOME_DA_DIRECAO[previa.direcao]}`
+          + (lido && !("erro" in lido) && !lido.passo ? " (lado a lado)" : "") + (variavel ? " · ligadas à variável" : ""))}
+      </p>
+      <p className="mt-0.5 text-[11.5px] text-muted">
+        3x · 3 vezes a cada 2000 · 4x =vao ↑ · 2x 1,5 m ←. A prévia tracejada mostra o resultado; nada muda até confirmar.
+      </p>
+      <div className="mt-1.5 flex justify-end gap-1">
+        <button type="button" className={cx(BOTAO, "border-line bg-surface hover:bg-surface-2")} onClick={aoDesistir} data-testid="cancelar-repeticao">Cancelar (Esc)</button>
+        <button type="button" disabled={!previa} className={cx(BOTAO, "border-accent bg-accent text-white disabled:opacity-50")}
+          onClick={() => previa && aoConfirmar(previa)} data-testid="confirmar-repeticao">Confirmar (Enter)</button>
+      </div>
+    </form>
+  )
+}
+
+// ------------------------------------------------------------------ variáveis no desenho
+
+export interface UsoDaVariavel { nome: string; itens: number; valor: string }
+
+/** As variáveis usadas no desenho; passar o mouse destaca o que cada uma move. */
+export function ListaDeVariaveis({ usos, realce, realcar }: { usos: UsoDaVariavel[]; realce: string | null; realcar: (nome: string | null) => void }) {
+  return (
+    <div className="pointer-events-auto max-w-[260px] rounded border border-line bg-panel/95 px-2 py-1.5 text-[12px] shadow" data-testid="lista-de-variaveis"
+      onPointerLeave={() => realcar(null)}>
+      <div className="mb-0.5 font-semibold">Variáveis no desenho</div>
+      {usos.length === 0 && <p className="text-muted">Nenhum campo do desenho usa variável. Digite =nome ou nome = valor num campo.</p>}
+      <ul>
+        {usos.map((u) => (
+          <li key={u.nome}>
+            <button type="button" className={cx("flex w-full items-center gap-1.5 rounded px-1 py-0.5 text-left", realce === u.nome ? "bg-accent-soft text-accent" : "hover:bg-surface")}
+              onPointerEnter={() => realcar(u.nome)} onFocus={() => realcar(u.nome)} onBlur={() => realcar(null)} data-testid={`variavel-no-desenho-${u.nome}`}>
+              <b className="font-mono">{u.nome}</b>
+              <span className="text-muted">{u.valor}</span>
+              <span className="ml-auto text-[11px] text-muted">{u.itens} {u.itens === 1 ? "campo" : "campos"}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
