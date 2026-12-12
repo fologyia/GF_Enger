@@ -1,12 +1,14 @@
 """Ponte entre as marcas da prancheta e o motor copiado de Análise sobre desenho."""
 
+import base64
+import io
 import math
 from binascii import Error as ErroDeBase64
-from collections.abc import Iterator
-from dataclasses import asdict
+from collections.abc import Iterator, Mapping
+from dataclasses import asdict, replace
 from typing import Literal, cast
 
-from PIL import UnidentifiedImageError
+from PIL import Image, UnidentifiedImageError
 
 from app.calculo import nucleo
 from app.calculo import pecas_da_analise as pa
@@ -211,17 +213,94 @@ def limite(pedido: s.PedidoDeLimiteDoEsboco) -> s.LimiteDoEsboco:
         )
 
 
-def relatorio(pedido: s.PedidoDeAnalise) -> bytes:
+#: O PNG de uma figura de peça, no máximo (a tela manda ~100 kB).
+MAX_FIGURA = 4 * 1024 * 1024
+#: Largura e altura da figura, no máximo, em pixels.
+MAX_LADO_DA_FIGURA = 4000
+#: Largura da figura da peça no Word.
+LARGURA_DA_FIGURA_CM = 15.0
+
+
+def relatorio(pedido: s.PedidoDeAnalise, figuras: Mapping[str, str] | None = None) -> bytes:
+    """O Word da análise. Com ``figuras`` (id da marca → PNG em base64), cada peça ganha a figura com
+    as cotas logo depois do texto dela; a marca com peça sem nome leva o nome da peça no título."""
+    pngs = {marca_id: _png(marca_id, texto) for marca_id, texto in (figuras or {}).items()}
     with nucleo.TRAVA:
         nucleo.preparar()
-        calculos = list(_calcular(pedido))
+        calculos = list(_calcular_com_itens(pedido))
         fundo = pedido.fundo.model_dump() if pedido.fundo else None
+        marcas: list[ad.Marca] = []
+        pecas: list[tuple[int, str, bytes]] = []
+        for indice, (item, marca, efetiva, resultado) in enumerate(calculos):
+            peca = pa.POR_ID.get(item.variante)
+            variante = item.variante if peca is not None and peca.modelo == marca.analise else ""
+            nome = efetiva.nome or (_rotulo_da_marca(efetiva, variante) if variante else "")
+            marcas.append(replace(efetiva, nome=nome))
+            if efetiva.id in pngs and efetiva.analise != ad.NOTA:
+                legenda = f"Figura {len(pecas) + 1} — {nome or efetiva.analise}: as cotas usadas na conta. "
+                pecas.append((indice, legenda + f"Resultado: {resultado.resumo}.", pngs[efetiva.id]))
         try:
-            return cast(bytes, ad.word_da_analise(
-                fundo, [m for _, m, _ in calculos], [r for _, _, r in calculos], pedido.escala,
+            word = cast(bytes, ad.word_da_analise(
+                fundo, marcas, [r for *_, r in calculos], pedido.escala,
             ))
         except (ErroDeBase64, UnidentifiedImageError) as erro:
             raise ad.ErroDeDesenho("A imagem de fundo não é válida.") from erro
+    return _com_figuras(word, pecas) if pecas else word
+
+
+def _png(marca_id: str, texto: str) -> bytes:
+    """A figura que a tela mandou, conferida: PNG de verdade e de tamanho razoável."""
+    invalida = ad.ErroDeDesenho(f"A figura da marca {marca_id} não é uma imagem PNG válida.")
+    if len(texto) > 4 * (MAX_FIGURA // 3) + 8:
+        raise invalida
+    try:
+        png = base64.b64decode(texto, validate=True)
+    except (ErroDeBase64, ValueError) as erro:
+        raise invalida from erro
+    if not png.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise invalida
+    try:
+        with Image.open(io.BytesIO(png)) as imagem:
+            largura, altura = imagem.size
+            imagem.verify()
+    except (UnidentifiedImageError, Image.DecompressionBombError, OSError, SyntaxError, ValueError) as erro:
+        raise invalida from erro
+    if largura > MAX_LADO_DA_FIGURA or altura > MAX_LADO_DA_FIGURA:
+        raise invalida
+    return png
+
+
+def _com_figuras(word: bytes, pecas: list[tuple[int, str, bytes]]) -> bytes:
+    """Põe cada figura no Word do núcleo: depois do título da marca e dos parágrafos de texto dela
+    (a análise e a observação), antes da tabela de valores. ``pecas``: (índice da marca, legenda, PNG)."""
+    from docx import Document
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml.ns import qn
+    from docx.shared import Cm
+
+    documento = Document(io.BytesIO(word))
+    # Cada marca abre com um título de nível 2, na ordem das marcas.
+    titulos = [p._p for p in documento.paragraphs if p._p.xpath("string(w:pPr/w:pStyle/@w:val)") == "Heading2"]
+    for indice, legenda, png in pecas:
+        if indice >= len(titulos):
+            continue
+        ancora = titulos[indice]
+        seguinte = ancora.getnext()
+        while (
+            seguinte is not None and seguinte.tag == qn("w:p")
+            and not str(seguinte.xpath("string(w:pPr/w:pStyle/@w:val)")).startswith("Heading")
+        ):
+            ancora, seguinte = seguinte, seguinte.getnext()
+        figura = documento.add_paragraph()
+        figura.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        figura.paragraph_format.keep_with_next = True
+        figura.add_run().add_picture(io.BytesIO(png), width=Cm(LARGURA_DA_FIGURA_CM))
+        texto = documento.add_paragraph(legenda, style="Caption")
+        ancora.addnext(figura._p)
+        figura._p.addnext(texto._p)
+    saida = io.BytesIO()
+    documento.save(saida)
+    return saida.getvalue()
 
 
 def para_o_montador(pedido: s.PedidoDeAnalise, marca_id: str) -> s.MarcaNoMontador:

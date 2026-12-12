@@ -110,6 +110,27 @@ test("toda peça que o servidor oferece aparece com figura nos cartões", async 
   }
 })
 
+test("o Word leva a figura de cada peça, com as cotas", async ({ page }) => {
+  await novoProjeto(page, "Word com figuras")
+  const svg = await abrirAnaliseComFundo(page)
+  await svg.click({ position: { x: 230, y: 230 } })
+  await page.getByTestId("familia-pino").click()
+  await page.getByTestId("variante-pino-simples").click()
+  const ficha = page.getByTestId("ficha-da-peca")
+  await expect(ficha.getByTestId("resultado-da-ficha")).toHaveText("F_lig ≤ 19,6 kN")
+  await ficha.getByRole("button", { name: "Fechar" }).click()
+
+  const pedido = page.waitForRequest("**/api/v1/drawing-analysis/report")
+  const baixado = page.waitForEvent("download")
+  await page.getByRole("button", { name: "Word", exact: true }).click()
+  const corpo = (await pedido).postDataJSON() as { marcas: { id: string }[]; figuras: Record<string, string> }
+  expect(Object.keys(corpo.figuras)).toEqual([corpo.marcas[0]!.id])
+  // PNG em base64, de bom tamanho: a figura com as cotas, três vezes maior que na tela.
+  expect(corpo.figuras[corpo.marcas[0]!.id]).toMatch(/^iVBORw0KGgo/)
+  expect(corpo.figuras[corpo.marcas[0]!.id]!.length).toBeGreaterThan(10_000)
+  expect((await baixado).suggestedFilename()).toBe("analise-sobre-desenho.docx")
+})
+
 test("a força do pino vem da estrutura do projeto e atualiza com ela", async ({ page, request }) => {
   const projeto = await novoProjeto(page, "Pino da estrutura")
   const portico = {

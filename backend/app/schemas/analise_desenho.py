@@ -78,6 +78,13 @@ class PedidoDeAnalise(BaseModel):
     escala: Annotated[FiniteFloat, Field(gt=0)] | None = None
 
 
+class PedidoDeRelatorio(PedidoDeAnalise):
+    """O Word da análise. ``figuras``: id da marca → a figura da peça com as cotas, em PNG (base64).
+    A tela desenha as figuras e manda prontas; o servidor só as põe no relatório."""
+
+    figuras: dict[str, str] = Field(default_factory=dict)
+
+
 class CampoDaMarca(BaseModel):
     chave: str
     texto: str

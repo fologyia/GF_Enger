@@ -2496,7 +2496,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PedidoDeAnalise"
+                "$ref": "#/components/schemas/PedidoDeRelatorio"
               }
             }
           },
@@ -9139,6 +9139,49 @@
           "esboco"
         ],
         "title": "PedidoDeRegras"
+      },
+      "PedidoDeRelatorio": {
+        "properties": {
+          "fundo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fundo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "marcas": {
+            "items": {
+              "$ref": "#/components/schemas/Marca"
+            },
+            "type": "array",
+            "title": "Marcas"
+          },
+          "escala": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escala"
+          },
+          "figuras": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Figuras"
+          }
+        },
+        "type": "object",
+        "title": "PedidoDeRelatorio",
+        "description": "O Word da análise. ``figuras``: id da marca → a figura da peça com as cotas, em PNG (base64).\nA tela desenha as figuras e manda prontas; o servidor só as põe no relatório."
       },
       "PedidoDeSalvar": {
         "properties": {

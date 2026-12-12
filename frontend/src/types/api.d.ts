@@ -3596,6 +3596,22 @@ export interface components {
              */
             texto: string;
         };
+        /**
+         * PedidoDeRelatorio
+         * @description O Word da análise. ``figuras``: id da marca → a figura da peça com as cotas, em PNG (base64).
+         *     A tela desenha as figuras e manda prontas; o servidor só as põe no relatório.
+         */
+        PedidoDeRelatorio: {
+            fundo?: components["schemas"]["Fundo"] | null;
+            /** Marcas */
+            marcas?: components["schemas"]["Marca"][];
+            /** Escala */
+            escala?: number | null;
+            /** Figuras */
+            figuras?: {
+                [key: string]: string;
+            };
+        };
         /** PedidoDeSalvar */
         PedidoDeSalvar: {
             /** Nome */
@@ -6927,7 +6943,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PedidoDeAnalise"];
+                "application/json": components["schemas"]["PedidoDeRelatorio"];
             };
         };
         responses: {

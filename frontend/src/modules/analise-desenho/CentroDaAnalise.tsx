@@ -14,6 +14,7 @@ import { useMensagens } from "@/stores/mensagens"
 import { useEstacao } from "@/stores/workspace"
 import type { components } from "@/types/api"
 
+import { figurasDoWord } from "./figuraNoWord"
 import { DesenhoDaPeca } from "./figuras"
 import { marcasNoFundoNovo } from "./lib/fundo"
 import { comValor } from "./lib/marca"
@@ -195,7 +196,17 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
     onError: (erro) => avisar("erro", erro.message),
   })
   const word = useMutation({
-    mutationFn: () => baixarRelatorioDoDesenho(estado),
+    mutationFn: async () => {
+      // A figura de cada peça, com as cotas, sai daqui, das contas mais novas; se não sair, o
+      // Word vai sem ela.
+      let figuras: Record<string, string> = {}
+      try {
+        figuras = await figurasDoWord(await avaliarDesenho({ marcas, fundo: fundoDaConta }))
+      } catch {
+        avisar("alerta", "As figuras das peças não puderam ser desenhadas: o Word sai sem elas.")
+      }
+      return baixarRelatorioDoDesenho({ ...estado, figuras })
+    },
     onSuccess: (blob) => {
       const link = window.document.createElement("a")
       link.href = URL.createObjectURL(blob)

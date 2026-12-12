@@ -255,7 +255,8 @@ export const marcaNoMontador = (pedido: components["schemas"]["PedidoParaOMontad
 export const esforcosDaEstrutura = (pedido: components["schemas"]["PedidoDeEsforcos"]) =>
   dados(api.POST("/api/v1/drawing-analysis/frame-forces", { body: pedido }), "Não foi possível ler os esforços da estrutura.")
 
-export async function baixarRelatorioDoDesenho(estado: components["schemas"]["PedidoDeAnalise"]): Promise<Blob> {
+/** O Word da análise; `figuras` traz a figura de cada peça, com as cotas (PNG em base64). */
+export async function baixarRelatorioDoDesenho(estado: components["schemas"]["PedidoDeRelatorio"]): Promise<Blob> {
   const resposta = await fetch("/api/v1/drawing-analysis/report", {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(estado),
   })

@@ -185,3 +185,64 @@ def test_modelos_do_studio_entram_no_montador(cliente: TestClient) -> None:
     })
     assert resposta.status_code == 200, resposta.text
     assert resposta.json()["modelo"] == "Solda de filete: força com braço"
+
+
+def _png_de_teste(largura: int = 1320, altura: int = 780) -> str:
+    import base64
+    import io
+
+    from PIL import Image
+
+    saida = io.BytesIO()
+    Image.new("RGB", (largura, altura), "white").save(saida, format="PNG")
+    return base64.b64encode(saida.getvalue()).decode()
+
+
+def test_word_traz_a_figura_de_cada_peca_depois_do_texto_dela(cliente: TestClient) -> None:
+    import io
+
+    from docx import Document
+
+    pino = {"id": "m1", "x": 10, "y": 10, "variante": "pino-simples"}
+    nome_da_nota = cliente.get(f"{BASE}/sources").json()["nota"]
+    nota = {"id": "m2", "x": 20, "y": 20, "analise": nome_da_nota, "nota": "Conferir o furo.", "alvo": ""}
+    coluna = {"id": "m3", "x": 30, "y": 30, "variante": "coluna-balanco", "nome": "Pilar P1"}
+    figura = _png_de_teste()
+    resposta = cliente.post(f"{BASE}/report", json={
+        "marcas": [pino, nota, coluna], "figuras": {"m1": figura, "m2": figura, "m3": figura},
+    })
+    assert resposta.status_code == 200, resposta.text
+    documento = Document(io.BytesIO(resposta.content))
+    # O desenho com as marcas e as duas figuras de peça; a nota não ganha figura.
+    assert len(documento.inline_shapes) == 3
+    titulos = [p.text for p in documento.paragraphs if p.style.name == "Heading 2"]
+    # A marca sem nome leva o nome da peça no título; a com nome fica com o dela.
+    assert titulos[0] == "1 · Pino · corte simples"
+    assert titulos[2] == "3 · Pilar P1"
+    legendas = [p.text for p in documento.paragraphs if p.style.name == "Caption"]
+    assert legendas[0].startswith("Figura 1 — Pino · corte simples: as cotas usadas na conta. Resultado: F_lig ≤")
+    assert legendas[1].startswith("Figura 2 — Pilar P1:")
+    # A ordem no corpo: título, texto da análise, figura, legenda e só então a tabela de valores.
+    corpo = list(documento.element.body.iterchildren())
+    inicio = next(i for i, e in enumerate(corpo) if "1 · Pino · corte simples" in "".join(e.itertext()))
+    tags = [e.tag.rsplit("}", 1)[-1] for e in corpo[inicio:inicio + 5]]
+    assert tags == ["p", "p", "p", "p", "tbl"]
+    assert "".join(corpo[inicio + 1].itertext()).startswith("Análise: Pino em corte simples")
+    assert corpo[inicio + 2].xpath(".//pic:pic")
+    assert "".join(corpo[inicio + 3].itertext()).startswith("Figura 1")
+
+
+def test_word_sem_figuras_continua_igual_e_figura_invalida_e_recusada(cliente: TestClient) -> None:
+    import base64
+    import io
+
+    from docx import Document
+
+    pino = {"id": "m1", "x": 10, "y": 10, "variante": "pino-simples"}
+    sem = cliente.post(f"{BASE}/report", json={"marcas": [pino]})
+    assert sem.status_code == 200, sem.text
+    assert len(Document(io.BytesIO(sem.content)).inline_shapes) == 1
+    for ruim in ("isto não é base64!", base64.b64encode(b"GIF89a e mais nada").decode(), _png_de_teste(5000, 10)):
+        resposta = cliente.post(f"{BASE}/report", json={"marcas": [pino], "figuras": {"m1": ruim}})
+        assert resposta.status_code == 422, ruim[:20]
+        assert "não é uma imagem PNG válida" in resposta.json()["detail"]
