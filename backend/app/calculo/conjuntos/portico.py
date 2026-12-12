@@ -116,7 +116,7 @@ def _pendencias(portico: p.Portico) -> list[p.Pendencia]:
     if not portico.pecas:
         falta.append(
             p.Pendencia(
-                mensagem="Desenhe uma peça: escolha Peça na paleta e clique no início e no fim."
+                mensagem="Desenhe uma peça: escolha Peça (P) na barra de ferramentas e clique no início e no fim."
             )
         )
         return falta

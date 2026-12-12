@@ -9,7 +9,9 @@
    pausa de edição depois da última exportação para que a restauração corresponda a essa
    revisão dos projetos.
 3. A atualização da VPS depende do «sim» do usuário. O ativador copia os dados existentes
-   antes da troca. No SQLite da instalação, a regra 8 guarda o banco de estrutura antiga em
+   antes da troca. Em uma instalação SQLite anterior às contas, também exporta os projetos
+   de novo com o serviço parado, valida os pacotes na versão nova e guarda os arquivos em
+   `/var/backups/gbenger/<release>/projetos/`. A regra 8 guarda o banco de estrutura antiga em
    `descartados/` e abre um banco novo.
 
 ## Depois da atualização autorizada

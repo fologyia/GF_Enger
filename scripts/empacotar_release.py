@@ -15,12 +15,13 @@ from __future__ import annotations
 import subprocess
 import sys
 import tarfile
+from io import BytesIO
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 ENTRAM = (
     "backend/", "migration/manifesto_nucleo.json", "fixtures/exemplos/",
-    "scripts/servir_online.py", "scripts/criar_conta.py",
+    "scripts/servir_online.py", "scripts/criar_conta.py", "scripts/exportar_projetos_vps.py",
 )
 FICAM_FORA = ("backend/tests_studio/", "backend/tests/")
 
@@ -47,10 +48,10 @@ def main() -> None:
         for nome in arquivos:
             tar.add(RAIZ / nome, arcname=nome, recursive=False)
         tar.add(tela, arcname="frontend/dist")
-        versao = saida.with_name("VERSAO")
-        versao.write_text(f"{commit}\n", encoding="utf-8")
-        tar.add(versao, arcname="VERSAO")
-        versao.unlink()
+        conteudo = f"{commit}\n".encode()
+        versao = tarfile.TarInfo("VERSAO")
+        versao.size = len(conteudo)
+        tar.addfile(versao, BytesIO(conteudo))
     print(f"{saida} ({len(arquivos)} arquivos do git + tela compilada, commit {commit})")
 
 

@@ -53,7 +53,7 @@ test("mostra o bloqueio, preserva documentos e desativa o atalho de Estruturas p
   const trilho = page.getByRole("navigation", { name: "Módulos de engenharia" })
   await expect(trilho.getByTestId("cadeado-calculo")).toBeVisible()
   await expect(trilho.getByTestId("cadeado-estruturas")).toHaveCount(0)
-  await trilho.getByTestId("modulo-calculo").click()
+  // Engenharia já abre o Montador (o primeiro módulo); clicar de novo nele só esconderia o explorador.
   await expect(page.getByRole("main")).toContainText(motivo)
 
   await page.keyboard.press("Control+k")

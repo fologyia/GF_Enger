@@ -1,4 +1,5 @@
 {
+  "shell.toggleExplorerHint": "Click again to hide or show the panel",
   "loads.cargas_esqueleto": "Frame loads",
   "loads.vento_estrutura_aberta": "Wind on open structures",
   "loads.vento_nbr6123": "Wind on buildings",

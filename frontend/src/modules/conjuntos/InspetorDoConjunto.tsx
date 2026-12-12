@@ -23,7 +23,9 @@ import {
   type No, type Peca, type Portico, type ResultadoDoPortico, type SecaoDaPeca,
 } from "./lib/portico"
 import type { components } from "@/types/api"
-import { chaveDoCampo } from "./lib/variaveis"
+import { ancoraDoS, NOME_DE_ONDE, sDaAncora, unidadeDaAncora } from "./lib/parametrico"
+import type { Ancora, DeOnde } from "./lib/portico"
+import { chaveDoCampo, gravarNaChave } from "./lib/variaveis"
 import { ModelosDoOriginal, TextoDaEstrutura } from "./TextoDaEstrutura"
 
 type Resistencia = components["schemas"]["Resistencia"]
@@ -33,8 +35,9 @@ const CAMPO = "h-7 w-full min-w-0 rounded border border-line bg-surface px-1.5 t
 const formatar = (v: number) => String(Number(v.toPrecision(6))).replace(".", ",")
 
 /**
- * Número do inspetor: aceita conta e unidade (300/2, 1,5 m) e, com `chave`, "=F_pino" (as variáveis
- * do projeto). `vazio` deixa apagar o campo (o "resiste a" vazio não confere).
+ * Número do inspetor: aceita conta e unidade (300/2, 1,5 m), "=F_pino" (as variáveis do projeto) e
+ * "vao = 3 m", que cria a variável na hora. Com `chave` o campo fica ligado à variável (muda junto).
+ * `vazio` deixa apagar o campo (o "resiste a" vazio não confere).
  */
 function Numero({ rotulo, valor, unidade, aoMudar, testId, chave, vazio, placeholder, nomeNoVinculo }: {
   rotulo: string; valor: number | null; unidade: string; aoMudar: (v: number | null) => void; testId?: string
@@ -121,8 +124,20 @@ export function InspetorDoConjunto({ portico, selecao, aoMudar, selecionar, aoDe
   if (no) {
     return (
       <Secao titulo={`Nó ${no.id}`}>
-        <Numero rotulo="x" valor={no.x} unidade="mm" aoMudar={(x) => x !== null && aoMudar(trocar<No>(portico, "nos", no.id, { x }))} />
-        <Numero rotulo="y" valor={no.y} unidade="mm" aoMudar={(y) => y !== null && aoMudar(trocar<No>(portico, "nos", no.id, { y }))} />
+        <Numero rotulo="x" valor={no.x} unidade="mm" aoMudar={(x) => x !== null && aoMudar(trocar<No>(portico, "nos", no.id, { x }))}
+          chave={chaveDoCampo(no.id, "x")} nomeNoVinculo={`Nó ${no.id}: x`} testId="no-x" />
+        <Numero rotulo="y" valor={no.y} unidade="mm" aoMudar={(y) => y !== null && aoMudar(trocar<No>(portico, "nos", no.id, { y }))}
+          chave={chaveDoCampo(no.id, "y")} nomeNoVinculo={`Nó ${no.id}: y`} testId="no-y" />
+        {no.sobre && (() => {
+          const base = (portico.pecas ?? []).find((x) => x.id === no.sobre!.peca)
+          if (!base) return null
+          return (
+            <PosicaoNaPeca rotulo={`Sobre ${base.nome || base.id}`} ancora={no.sobre} l={comprimento(portico, base)} testId="no-distancia"
+              chave={chaveDoCampo(no.id, "distancia")} nomeNoVinculo={`Nó ${no.id}: distância na peça`}
+              aoMudar={(a) => aoMudar(trocar<No>(portico, "nos", no.id, { sobre: { ...no.sobre!, ...a } }))}
+              nota="O nó está ligado no meio da peça: fica a essa distância quando a peça muda." />
+          )
+        })()}
         <label className="grid grid-cols-[1fr_140px] items-center gap-1.5 text-[12px]">
           <span className="text-muted">Ligação</span>
           <select className={CAMPO} value={no.ligacao ?? "rigida"} data-testid="ligacao-do-no"
@@ -148,19 +163,24 @@ export function InspetorDoConjunto({ portico, selecao, aoMudar, selecionar, aoDe
             {Object.entries(NOME_DO_APOIO).map(([v, r]) => <option key={v} value={v}>{r}</option>)}
           </select>
         </label>
-        {apoio.tipo === "rolete" && <Numero rotulo="Inclinação do chão" valor={apoio.angulo_graus ?? 0} unidade="°" aoMudar={(v) => mudar({ angulo_graus: v ?? 0 })} />}
+        {apoio.tipo === "rolete" && <Numero rotulo="Inclinação do chão" valor={apoio.angulo_graus ?? 0} unidade="°" aoMudar={(v) => mudar({ angulo_graus: v ?? 0 })}
+          chave={chaveDoCampo(apoio.id, "angulo")} nomeNoVinculo={`Apoio ${apoio.id}: inclinação`} />}
         {apoio.tipo === "rolete" && <p className="mb-1.5 text-[11px] text-muted">90° = parede: trava só o horizontal (a trava axial de uma viga).</p>}
         {apoio.tipo === "deslizante" && (
           <>
-            <Numero rotulo="Direção do trilho" valor={apoio.angulo_graus ?? 0} unidade="°" testId="trilho-do-apoio" aoMudar={(v) => mudar({ angulo_graus: v ?? 0 })} />
+            <Numero rotulo="Direção do trilho" valor={apoio.angulo_graus ?? 0} unidade="°" testId="trilho-do-apoio" aoMudar={(v) => mudar({ angulo_graus: v ?? 0 })}
+              chave={chaveDoCampo(apoio.id, "angulo")} nomeNoVinculo={`Apoio ${apoio.id}: trilho`} />
             <p className="mb-1.5 text-[11px] text-muted">Trava o giro e a direção perpendicular ao trilho. 0° corre na horizontal; 90° desce livre (o engaste deslizante da viga).</p>
           </>
         )}
         {apoio.tipo === "mola" && (
           <>
-            <Numero rotulo="kx" valor={apoio.kx_N_mm ?? 0} unidade="N/mm" aoMudar={(v) => mudar({ kx_N_mm: Math.max(0, v ?? 0) })} />
-            <Numero rotulo="ky" valor={apoio.ky_N_mm ?? 0} unidade="N/mm" aoMudar={(v) => mudar({ ky_N_mm: Math.max(0, v ?? 0) })} />
-            <Numero rotulo="kθ" valor={(apoio.kr_Nmm_rad ?? 0) / 1e6} unidade="kN·m/rad" aoMudar={(v) => mudar({ kr_Nmm_rad: Math.max(0, (v ?? 0) * 1e6) })} />
+            <Numero rotulo="kx" valor={apoio.kx_N_mm ?? 0} unidade="N/mm" aoMudar={(v) => mudar({ kx_N_mm: Math.max(0, v ?? 0) })}
+              chave={chaveDoCampo(apoio.id, "kx")} nomeNoVinculo={`Mola ${apoio.id}: kx`} />
+            <Numero rotulo="ky" valor={apoio.ky_N_mm ?? 0} unidade="N/mm" aoMudar={(v) => mudar({ ky_N_mm: Math.max(0, v ?? 0) })}
+              chave={chaveDoCampo(apoio.id, "ky")} nomeNoVinculo={`Mola ${apoio.id}: ky`} />
+            <Numero rotulo="kθ" valor={(apoio.kr_Nmm_rad ?? 0) / 1e6} unidade="kN·m/rad" aoMudar={(v) => mudar({ kr_Nmm_rad: Math.max(0, (v ?? 0) * 1e6) })}
+              chave={chaveDoCampo(apoio.id, "kr")} nomeNoVinculo={`Mola ${apoio.id}: kθ`} />
           </>
         )}
         <LigaAs portico={portico} no={apoio.no} selecionar={selecionar} />
@@ -197,8 +217,18 @@ function InspetorDaCarga({ portico, carga, aoMudar, apagar }: { portico: Portico
           chave={chaveDoCampo(carga.id, "wi")} nomeNoVinculo={`Distribuída ${carga.id}: w no início`} />
         <Numero rotulo="w no fim" valor={carga.wf ?? carga.wi ?? 0} unidade="kN/m" aoMudar={(v) => mudar({ wf: v ?? 0 })}
           chave={chaveDoCampo(carga.id, "wf")} nomeNoVinculo={`Distribuída ${carga.id}: w no fim`} />
-        <Numero rotulo="de" valor={carga.a ?? 0} unidade="mm" aoMudar={(v) => mudar({ a: Math.min(Math.max(0, v ?? 0), l) })} />
-        <Numero rotulo="até" valor={carga.b ?? l} unidade="mm" aoMudar={(v) => mudar({ b: Math.min(Math.max(0, v ?? l), l) })} />
+        {peca && (
+          <>
+            <PosicaoNaPeca rotulo="Começa a" l={l} testId="distribuida-de" chave={chaveDoCampo(carga.id, "distancia_a")} nomeNoVinculo={`Distribuída ${carga.id}: começo`}
+              ancora={carga.ancora_a ?? ancoraDoS("inicio", carga.a ?? 0, l)}
+              aoMudar={(ancora_a) => mudar({ ancora_a })} />
+            <PosicaoNaPeca rotulo="Termina a" l={l} testId="distribuida-ate" chave={chaveDoCampo(carga.id, "distancia_b")} nomeNoVinculo={`Distribuída ${carga.id}: fim`}
+              ancora={carga.ancora_b ?? ancoraDoS("fim", carga.b ?? l, l)}
+              aoMudar={(ancora_b) => mudar(ancora_b.de === "fim" && Math.abs(ancora_b.d) < 1e-9
+                // Zero do fim = até o fim da peça (b vazio, acompanha a peça sem âncora).
+                ? { b: null, ancora_b: null } : { ancora_b, b: carga.b ?? l })} />
+          </>
+        )}
         <label className="grid grid-cols-[1fr_140px] items-center gap-1.5 text-[12px]">
           <span className="text-muted">Direção</span>
           <select className={CAMPO} value={carga.direcao ?? "global"} data-testid="direcao-da-distribuida"
@@ -216,7 +246,11 @@ function InspetorDaCarga({ portico, carga, aoMudar, apagar }: { portico: Portico
       </Secao>
     )
   }
-  const posicao = peca && <Numero rotulo="Posição na peça" valor={carga.s ?? 0} unidade="mm" aoMudar={(v) => mudar({ s: Math.min(Math.max(0, v ?? 0), l) })} />
+  const posicao = peca && (
+    <PosicaoNaPeca rotulo="Posição na peça" l={l} testId="posicao-da-carga" chave={chaveDoCampo(carga.id, "distancia")}
+      nomeNoVinculo={`Carga ${carga.id}: posição`} ancora={carga.ancora ?? ancoraDoS("inicio", carga.s ?? 0, l)}
+      aoMudar={(ancora) => mudar({ ancora })} />
+  )
   if (carga.tipo === "momento") {
     return (
       <Secao titulo={`Momento ${carga.id} — ${onde}`}>
@@ -264,7 +298,8 @@ function InspetorDaCarga({ portico, carga, aoMudar, apagar }: { portico: Portico
     <Secao titulo={`Força ${carga.id} — ${onde}`}>
       <Numero rotulo="Intensidade" valor={f / 1000} unidade="kN" aoMudar={(v) => polar((v ?? 0) * 1000, ang)} testId="forca-intensidade"
         chave={chaveDoCampo(carga.id, "intensidade")} nomeNoVinculo={`Força ${carga.id}: intensidade`} />
-      <Numero rotulo="Ângulo (−90 = para baixo)" valor={Math.round(ang * 100) / 100} unidade="°" aoMudar={(v) => polar(f, v ?? ang)} />
+      <Numero rotulo="Ângulo (−90 = para baixo)" valor={Math.round(ang * 100) / 100} unidade="°" aoMudar={(v) => polar(f, v ?? ang)}
+        chave={chaveDoCampo(carga.id, "angulo_forca")} nomeNoVinculo={`Força ${carga.id}: ângulo`} testId="forca-angulo" />
       <div className="mb-1.5 text-[11px] text-muted">Fx = {fmt((carga.fx ?? 0) / 1000)} kN · Fy = {fmt((carga.fy ?? 0) / 1000)} kN</div>
       {peca && <DirecaoDaForca carga={carga} mudar={mudar} />}
       {peca && <Excentricidade carga={carga} mudar={mudar} />}
@@ -306,7 +341,13 @@ function InspetorDaPeca({ portico, peca, aoMudar, apagar, aoDesenharSecao, usada
         <span className="text-muted">Nome</span>
         <input key={peca.nome} className={CAMPO} defaultValue={peca.nome ?? ""} onBlur={(e) => e.target.value !== peca.nome && mudar({ nome: e.target.value })} />
       </label>
-      <div className="mb-2 text-[11px] text-muted">Comprimento {fmt(comprimento(portico, peca))} mm · nós {peca.no_i} → {peca.no_j}</div>
+      <Numero rotulo="Comprimento" valor={Math.round(comprimento(portico, peca) * 1e3) / 1e3} unidade="mm" testId="comprimento-da-peca"
+        chave={chaveDoCampo(peca.id, "comprimento")} nomeNoVinculo={`Peça ${peca.nome || peca.id}: comprimento`}
+        aoMudar={(v) => v != null && v > 0 && aoMudar(gravarNaChave(portico, chaveDoCampo(peca.id, "comprimento"), v))} />
+      <Numero rotulo="Inclinação" valor={inclinacaoDa(portico, peca)} unidade="°" testId="inclinacao-da-peca"
+        chave={chaveDoCampo(peca.id, "inclinacao")} nomeNoVinculo={`Peça ${peca.nome || peca.id}: inclinação`}
+        aoMudar={(v) => v != null && aoMudar(gravarNaChave(portico, chaveDoCampo(peca.id, "inclinacao"), v))} />
+      <div className="mb-2 text-[11px] text-muted">Nós {peca.no_i} → {peca.no_j} · o início fica parado e o fim anda.</div>
       <div className="mb-2 rounded border border-line p-1.5 text-[12px]">
         <div className="mb-0.5 font-semibold">Pontas</div>
         {(["i", "j"] as const).map((ponta) => {
@@ -352,10 +393,14 @@ function InspetorDaPeca({ portico, peca, aoMudar, apagar, aoDesenharSecao, usada
         <PenTool size={13} /> Desenhar a seção (e voltar)
       </Botao>
       <div className="mt-2">
-        <Numero rotulo="Área A" valor={s?.area_mm2 ?? 0} unidade="mm²" aoMudar={(v) => v && v > 0 && manual({ area_mm2: v })} />
-        <Numero rotulo="Inércia I" valor={(s?.inercia_mm4 ?? 0) / 1e4} unidade="cm⁴" aoMudar={(v) => v && v > 0 && manual({ inercia_mm4: v * 1e4 })} />
-        <Numero rotulo="Módulo W" valor={(s?.modulo_resistente_mm3 ?? 0) / 1e3} unidade="cm³" aoMudar={(v) => v && v > 0 && manual({ modulo_resistente_mm3: v * 1e3 })} />
-        <Numero rotulo="E" valor={(peca.modulo_elasticidade_MPa ?? 200000) / 1000} unidade="GPa" aoMudar={(v) => v && v > 0 && mudar({ modulo_elasticidade_MPa: v * 1000 })} />
+        <Numero rotulo="Área A" valor={s?.area_mm2 ?? 0} unidade="mm²" aoMudar={(v) => v && v > 0 && manual({ area_mm2: v })}
+          chave={chaveDoCampo(peca.id, "area")} nomeNoVinculo={`Peça ${peca.nome || peca.id}: A`} />
+        <Numero rotulo="Inércia I" valor={(s?.inercia_mm4 ?? 0) / 1e4} unidade="cm⁴" aoMudar={(v) => v && v > 0 && manual({ inercia_mm4: v * 1e4 })}
+          chave={chaveDoCampo(peca.id, "inercia")} nomeNoVinculo={`Peça ${peca.nome || peca.id}: I`} />
+        <Numero rotulo="Módulo W" valor={(s?.modulo_resistente_mm3 ?? 0) / 1e3} unidade="cm³" aoMudar={(v) => v && v > 0 && manual({ modulo_resistente_mm3: v * 1e3 })}
+          chave={chaveDoCampo(peca.id, "modulo_w")} nomeNoVinculo={`Peça ${peca.nome || peca.id}: W`} />
+        <Numero rotulo="E" valor={(peca.modulo_elasticidade_MPa ?? 200000) / 1000} unidade="GPa" aoMudar={(v) => v && v > 0 && mudar({ modulo_elasticidade_MPa: v * 1000 })}
+          chave={chaveDoCampo(peca.id, "modulo_e")} nomeNoVinculo={`Peça ${peca.nome || peca.id}: E`} />
       </div>
       {!s && <p className="text-[11px] text-warn">Sem seção: as reações saem certas no isostático, mas flecha e tensão não.</p>}
       {apagar}
@@ -379,12 +424,47 @@ function OpcoesDaEstrutura({ portico, aoMudar }: { portico: Portico; aoMudar: (p
         Segunda ordem (P–Δ, barra reta)
       </label>
       <Numero rotulo="Flecha adm. L/" valor={portico.limite_flecha ?? 350} unidade="" testId="limite-da-flecha"
-        aoMudar={(v) => v != null && v > 0 && aoMudar({ ...portico, limite_flecha: v })} />
+        aoMudar={(v) => v != null && v > 0 && aoMudar({ ...portico, limite_flecha: v })}
+        chave={chaveDoCampo("estrutura", "limite_flecha")} nomeNoVinculo="Estrutura: flecha admissível L/" />
     </Secao>
   )
 }
 
 type Forca = Extract<Carga, { tipo: "forca" }>
+
+const inclinacaoDa = (p: Portico, pc: Peca) => {
+  const a = (p.nos ?? []).find((n) => n.id === pc.no_i), b = (p.nos ?? []).find((n) => n.id === pc.no_j)
+  return a && b ? Math.round((Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI * 1e4) / 1e4 : 0
+}
+
+/**
+ * A posição de uma carga (ou de um nó preso) na peça: a distância e de onde ela se mede. Trocar
+ * "de onde" mantém o lugar e refaz a distância; quando a peça muda de tamanho, quem fica parado é a
+ * distância a partir daquele lugar ("sempre a 500 mm do fim", "no meio", "a 25 %").
+ */
+function PosicaoNaPeca({ rotulo, ancora, l, aoMudar, chave, nomeNoVinculo, testId, nota }: {
+  rotulo: string; ancora: Ancora; l: number; aoMudar: (a: Ancora) => void; chave: string; nomeNoVinculo: string; testId: string; nota?: string
+}) {
+  const s = sDaAncora(ancora, l)
+  return (
+    <div className="mb-1.5 rounded border border-line/70 px-1.5 pt-1.5 pb-1" data-testid={testId}>
+      <Numero rotulo={rotulo} valor={Math.round(ancora.d * 1e4) / 1e4} unidade={unidadeDaAncora(ancora.de)} testId={`${testId}-valor`}
+        chave={chave} nomeNoVinculo={nomeNoVinculo} aoMudar={(v) => v != null && aoMudar({ ...ancora, d: v })} />
+      <label className="mb-0.5 grid grid-cols-[1fr_156px] items-center gap-1.5 text-[12px]">
+        <span className="text-muted">medida</span>
+        <select className={CAMPO} value={ancora.de} data-testid={`${testId}-de`} aria-label="De onde se mede a distância"
+          onChange={(e) => aoMudar(ancoraDoS(e.target.value as DeOnde, s, l))}>
+          {(Object.keys(NOME_DE_ONDE) as DeOnde[]).map((k) => <option key={k} value={k}>{NOME_DE_ONDE[k]}</option>)}
+        </select>
+      </label>
+      <p className="text-[11px] text-muted">
+        {ancora.de === "inicio" ? "" : `s = ${fmt(s)} mm do início · `}
+        {nota ?? (ancora.de === "inicio" ? "Fica a essa distância do início quando a peça muda." : ancora.de === "fim" ? "Fica a essa distância do fim quando a peça muda."
+          : ancora.de === "meio" ? "Fica a essa distância do meio (+ para o fim) quando a peça muda." : "Fica nessa fração do comprimento quando a peça muda.")}
+      </p>
+    </div>
+  )
+}
 
 /** Força em x e y (global) ou ao longo da peça e perpendicular a ela (local). */
 function DirecaoDaForca({ carga, mudar }: { carga: Forca; mudar: (p: Partial<Carga>) => void }) {
@@ -404,7 +484,7 @@ function DirecaoDaForca({ carga, mudar }: { carga: Forca; mudar: (p: Partial<Car
 function Excentricidade({ carga, mudar }: { carga: Forca; mudar: (p: Partial<Carga>) => void }) {
   return (
     <Numero rotulo="Excentricidade e" valor={carga.excentricidade_mm ?? null} unidade="mm" vazio placeholder="no eixo" testId="excentricidade"
-      aoMudar={(v) => mudar({ excentricidade_mm: v || null })} />
+      aoMudar={(v) => mudar({ excentricidade_mm: v || null })} chave={chaveDoCampo(carga.id, "excentricidade")} nomeNoVinculo={`Força ${carga.id}: excentricidade`} />
   )
 }
 

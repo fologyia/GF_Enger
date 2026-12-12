@@ -492,6 +492,43 @@ export function vinculoDoCampo(v: VinculoDeVariavel | undefined, atual: number |
   return Math.abs(atual * u.fator - v.valor_base) <= 1e-6 * Math.max(Math.abs(v.valor_base), 1e-9) ? v : null
 }
 
+// ---------------------------------------------------------------- criar na hora
+
+/** "aba_longa = 22 mm" (ou "=aba_longa = 22"): a definição de uma variável digitada num campo. */
+export function lerDefinicao(texto: string): { nome: string; expressao: string } | null {
+  const m = /^\s*=?\s*([\p{L}_][\p{L}\p{Nd}_]*)\s*=(?!=)\s*(.+?)\s*$/u.exec(texto)
+  if (!m || RESERVADOS.has(m[1]!)) return null
+  return { nome: m[1]!, expressao: m[2]! }
+}
+
+/**
+ * A tabela com a variável nova (ou trocada, se o nome já existe). Um número sem unidade fica na
+ * unidade de quem pediu ("22" num campo em mm vira 22 mm); com unidade, a conta decide, e a linha
+ * mostra na unidade do campo quando a grandeza é a mesma.
+ */
+export function definirVariavel(linhas: readonly LinhaDeVariavel[], nome: string, expressao: string, unidadeDoContexto: string):
+  { linhas: LinhaDeVariavel[]; trocada: boolean; valor: Grandeza; erro?: undefined } | { erro: string } {
+  if (!NOME_VALIDO.test(nome)) return { erro: `"${nome}" não serve de nome: comece com letra e use letras, números e _.` }
+  if (RESERVADOS.has(nome)) return { erro: `"${nome}" é nome de função ou constante.` }
+  let no: No
+  try { no = lerConta(expressao) } catch (e) { return { erro: (e as Error).message } }
+  const contexto = unidadeDoCampo(unidadeDoContexto)
+  let unidade = ""
+  if (contexto && unidadeDoContexto.trim()) {
+    try {
+      const g = calcularNo(no, avaliarTabela(linhas.filter((l) => l.nome.trim() !== nome)).valores)
+      const numeroSolto = igual(g.d, PURO) && !g.angulo && soNumeros(no)
+      if (numeroSolto || igual(g.d, contexto.d)) unidade = unidadeDoContexto.trim()
+    } catch { /* o erro aparece na avaliação da tabela */ }
+  }
+  const k = linhas.findIndex((l) => l.nome.trim() === nome)
+  const nova: LinhaDeVariavel = { nome, expressao, unidade, descricao: k >= 0 ? linhas[k]!.descricao ?? "" : "" }
+  const novas = k >= 0 ? linhas.map((l, j) => (j === k ? nova : l)) : [...linhas, nova]
+  const avaliada = avaliarTabela(novas).linhas.find((l) => l.nome.trim() === nome)!
+  if (avaliada.erro || !avaliada.valor) return { erro: avaliada.erro ?? "A conta não deu valor." }
+  return { linhas: novas, trocada: k >= 0, valor: avaliada.valor }
+}
+
 /** Unidades para a lista do editor. */
 export const UNIDADES_SUGERIDAS = ["kN", "N", "kN·m", "N·mm", "N·m", "mm", "m", "MPa", "kN/m", "N/mm", "mm²", "cm⁴", "°", "%", "rpm", "kW", "s"]
 

@@ -40,9 +40,10 @@ voltar() {
         if [ "$trocado" -eq 1 ]; then
             ln -sfn -- "$previous" "$next"
             mv -Tf -- "$next" "$current"
+            # A troca só ocorre após o arquivo de backup ter sido escrito e conferido.
+            rm -rf -- "$live"
+            tar -xzf "$backup/dados.tar.gz" -C /var/lib
         fi
-        rm -rf -- "$live"
-        tar -xzf "$backup/dados.tar.gz" -C /var/lib
         systemctl start gbenger
     fi
 }
@@ -51,6 +52,20 @@ systemctl stop gbenger
 parado=1
 tar -czf "$backup/dados.tar.gz" -C /var/lib gbenger
 tar -tzf "$backup/dados.tar.gz" >/dev/null
+"$previous/backend/.venv/bin/python" "$release/scripts/exportar_projetos_vps.py" \
+    --backend "$previous/backend" --dados "$live" --saida "$backup/projetos"
+if [ -d "$backup/projetos" ]; then
+    PYTHONPATH="$release/backend" "$release/backend/.venv/bin/python" - "$backup/projetos" <<'PY'
+import sys
+from pathlib import Path
+from app.schemas.projetos import PacoteDeProjeto
+
+arquivos = sorted(Path(sys.argv[1]).glob("*.gbenger.json"))
+for arquivo in arquivos:
+    PacoteDeProjeto.model_validate_json(arquivo.read_text(encoding="utf-8"))
+print(f"Projetos compatíveis com a nova versão: {len(arquivos)}")
+PY
+fi
 ln -sfn -- "$release" "$next"
 mv -Tf -- "$next" "$current"
 trocado=1

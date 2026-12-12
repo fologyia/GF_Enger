@@ -11,6 +11,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { FilePlus, FileText, PanelRightClose, PanelRightOpen, Plus, Save, Trash2, Undo2, Upload } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 
+import { useLarguraDoPainel } from "@/components/LarguraDoPainel"
 import { Botao, BotaoIcone, cx, Secao, Vazio } from "@/components/ui"
 import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
 import {
@@ -33,10 +34,11 @@ import {
   type Peca, type Portico, type ResultadoDoPortico,
 } from "./lib/portico"
 import { chaveDoRascunho } from "./lib/volta"
+import { ajustarParametros } from "./lib/parametrico"
 import { campoDaChave, gravarNaChave, vinculosDaViga, vinculosQueValem } from "./lib/variaveis"
 import type { VinculoDeVariavel } from "@/lib/variaveis"
 import type { components } from "@/types/api"
-import { AvisoDeVariaveis, ProvedorDeVinculos, useVinculosConferidos } from "@/modules/variaveis/contexto"
+import { AvisoDeVariaveis, NovaVariavelNaHora, ProvedorDeVinculos, useVinculosConferidos } from "@/modules/variaveis/contexto"
 import {
   aplicarCasos, aplicarComponentes, aplicarCriterios, aplicarFontes, aplicarInterfaces, aplicarParametros, assinatura,
   conjuntoVazio, ErroDaTabela, FORMATO, linhasDeCasos, linhasDeComponentes, linhasDeCriterios, linhasDeFontes,
@@ -44,6 +46,8 @@ import {
 } from "./lib/conjunto"
 
 const ENVOLTORIA = "__envoltoria"
+/** Um número sem unidade na variável criada na hora fica nesta: o desenho trabalha em mm. */
+const UNIDADES_DA_VARIAVEL = ["mm", "kN", "kN·m", "kN/m", "N/mm", "MPa", "°", ""] as const
 
 type Rascunho = { versao: number; conjunto: Conjunto; portico: Portico; alterado: boolean; variaveis: Record<string, VinculoDeVariavel> }
 const SEM_VINCULOS: Record<string, VinculoDeVariavel> = {}
@@ -111,6 +115,8 @@ function DocumentoDeConjunto({ documento, projetoId }: { documento: string; proj
   // Janela estreita: paleta só com as letras e o painel da direita por cima do desenho, recolhível.
   const [estreito, definirEstreito] = useState(false)
   const [painelAberto, definirPainelAberto] = useState(false)
+  const larguraDasForcas = useLarguraDoPainel("conjunto-forcas", 420)
+  const larguraDoMontar = useLarguraDoPainel("conjunto-montar", 320)
   // Ref de callback: a raiz só existe depois que o documento abre.
   const raiz = useCallback((el: HTMLDivElement | null) => {
     if (!el) return
@@ -140,7 +146,8 @@ function DocumentoDeConjunto({ documento, projetoId }: { documento: string; proj
       return {
         versao: doc.versao,
         conjunto: salvo.formato === FORMATO && salvo.conjunto ? salvo.conjunto : conjuntoVazio(),
-        portico: salvo.portico?.formato === FORMATO_V2 ? salvo.portico : porticoVazio(),
+        // Os nós em T já gravados ficam presos à peça (a âncora só vive no desenho).
+        portico: salvo.portico?.formato === FORMATO_V2 ? ajustarParametros(null, salvo.portico) : porticoVazio(),
         alterado: false,
         variaveis: salvo.variaveis ?? {},
       }
@@ -155,10 +162,12 @@ function DocumentoDeConjunto({ documento, projetoId }: { documento: string; proj
     enabled: !!portico, placeholderData: (a) => a,
   })
 
+  // Toda mudança passa pelo ajuste paramétrico: nós presos e cargas medidas "de tal lugar" acompanham a peça.
   function mudarPortico(novo: Portico) {
     const antes = consultas.getQueryData<Rascunho>(chave)?.portico
     if (antes) historico.current = [...historico.current.slice(-49), antes]
-    consultas.setQueryData<Rascunho>(chave, (atual) => atual && { ...atual, portico: novo, alterado: true })
+    const ajustado = ajustarParametros(antes, novo)
+    consultas.setQueryData<Rascunho>(chave, (atual) => atual && { ...atual, portico: ajustado, alterado: true })
   }
   function desfazer() {
     const antes = historico.current.pop()
@@ -313,6 +322,7 @@ function DocumentoDeConjunto({ documento, projetoId }: { documento: string; proj
           </div>
         )}
         <div className="ml-auto flex items-center gap-1">
+          <NovaVariavelNaHora unidades={UNIDADES_DA_VARIAVEL} />
           {modo !== "Avançado" && estreito && (
             <Botao onClick={() => definirPainelAberto((a) => !a)} aria-pressed={painelAberto} data-testid="alternar-painel"
               title="Mostrar ou esconder o painel de detalhes">
@@ -339,14 +349,14 @@ function DocumentoDeConjunto({ documento, projetoId }: { documento: string; proj
       {modo === "Avançado" ? (
         <ModoAvancado conjunto={rascunho.data.conjunto} aoMudar={mudarConjunto} />
       ) : (
-        <div className={cx("relative grid min-h-0 flex-1",
-          estreito ? (emForcas ? "grid-cols-[minmax(0,1fr)]" : "grid-cols-[44px_minmax(0,1fr)]")
-            : emForcas ? "grid-cols-[minmax(0,1fr)_340px]" : "grid-cols-[150px_minmax(0,1fr)_300px]")}>
-          {!emForcas && <Paleta ferramenta={ferramenta} definir={definirFerramenta} compacta={estreito} />}
+        <div className="relative grid min-h-0 flex-1" style={{ gridTemplateColumns:
+          estreito ? "minmax(0,1fr)"
+            : `minmax(0,1fr) ${(emForcas ? larguraDasForcas : larguraDoMontar).largura}px` }}>
           <div className="relative flex min-h-0 min-w-0 flex-col p-2">
+            {!emForcas && <Paleta ferramenta={ferramenta} definir={definirFerramenta} />}
             {/* Por cima do desenho: a faixa muda de altura e não pode mover a prancheta sob o cursor. */}
             {!emForcas && (
-              <div className="pointer-events-none absolute top-3 right-3 left-3 z-10 flex justify-center">
+              <div className="pointer-events-none absolute top-24 right-3 left-3 z-10 flex justify-center">
                 <GuiaDoQueFalta pendencias={res?.pendencias ?? []} avisos={res?.avisos ?? []} selecionar={selecionar} />
               </div>
             )}
@@ -356,8 +366,9 @@ function DocumentoDeConjunto({ documento, projetoId }: { documento: string; proj
                 casoAtivo={emForcas ? (casoMostrado?.caso ?? caso) : casoAtivo}
                 caso={res?.estado === "mecanismo" ? undefined : casoMostrado} travado={emForcas} diagrama={emForcas ? diagrama : null}
                 deformada={emForcas && deformada} destaque={destaque} escala={escala}
-                envoltoria={emForcas && naEnvoltoria ? res?.envoltoria : null}
-                modoLivre={res?.estado === "mecanismo" ? (res.modo_livre ?? null) : null} />
+                envoltoria={emForcas && naEnvoltoria ? res?.envoltoria : null} resultado={res}
+                modoLivre={res?.estado === "mecanismo" ? (res.modo_livre ?? null) : null}
+                vinculos={Object.fromEntries(conferidos.map((c) => [c.chave, c.vinculo]))} vincular={vincular} />
             </div>
           </div>
           <aside aria-label="Detalhes" data-testid="painel-do-conjunto"
@@ -425,6 +436,7 @@ function DocumentoDeConjunto({ documento, projetoId }: { documento: string; proj
               </ProvedorDeVinculos>
             )}
           </aside>
+          {!estreito && (emForcas ? larguraDasForcas : larguraDoMontar).puxador}
         </div>
       )}
     </div>

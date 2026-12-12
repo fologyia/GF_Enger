@@ -34,7 +34,8 @@ export function TrilhoDeModulos({ modulos, ativo, selecionar }: {
         const motivo = motivoDeBloqueio(modulo)
         return (
           <BotaoIcone key={modulo.id} rotulo={tituloNoIdioma(modulo.titulo)!} ativo={ativo === modulo.id}
-            dica={motivo ?? undefined} title={motivo ?? undefined}
+            dica={motivo ?? (ativo === modulo.id ? t("shell.toggleExplorerHint") : undefined)}
+            title={motivo ?? undefined}
             className="relative h-9 w-9 shrink-0" data-testid={`modulo-${modulo.id}`} onClick={() => selecionar(modulo)}>
             <Icone size={18} />
             {motivo && <LockKeyhole size={11} aria-hidden="true" className="absolute right-0.5 bottom-0.5 rounded bg-panel text-warn"

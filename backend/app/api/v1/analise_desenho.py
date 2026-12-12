@@ -90,14 +90,20 @@ def limite_do_esboco(pedido: s.PedidoDeLimiteDoEsboco) -> s.LimiteDoEsboco:
 
 
 @router.post("/report", response_class=Response)
-def relatorio(pedido: s.PedidoDeAnalise) -> Response:
+def relatorio(pedido: s.PedidoDeRelatorio) -> Response:
     if not pedido.marcas:
         raise HTTPException(422, "Acrescente uma marca antes de baixar o relatório.")
     return Response(
-        _executar(analise.relatorio, pedido),
+        _executar(analise.relatorio, pedido, pedido.figuras),
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         headers={"Content-Disposition": 'attachment; filename="analise-sobre-desenho.docx"'},
     )
+
+
+@router.post("/frame-forces", response_model=s.EsforcosDaEstrutura)
+def esforcos_da_estrutura(pedido: s.PedidoDeEsforcos) -> s.EsforcosDaEstrutura:
+    """Os esforços de uma estrutura de Estruturas, para puxar a força de um pino ou de uma peça."""
+    return _executar(analise.esforcos_da_estrutura, pedido)
 
 
 @router.post("/to-assembly", response_model=s.MarcaNoMontador)

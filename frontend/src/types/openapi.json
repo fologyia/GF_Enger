@@ -6501,7 +6501,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PedidoDeAnalise"
+                "$ref": "#/components/schemas/PedidoDeRelatorio"
               }
             }
           },
@@ -6510,6 +6510,63 @@
         "responses": {
           "200": {
             "description": "Successful Response"
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/drawing-analysis/frame-forces": {
+      "post": {
+        "tags": [
+          "análise sobre desenho"
+        ],
+        "summary": "Esforcos Da Estrutura",
+        "description": "Os esforços de uma estrutura de Estruturas, para puxar a força de um pino ou de uma peça.",
+        "operationId": "esforcos_da_estrutura_api_v1_drawing_analysis_frame_forces_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeEsforcos"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EsforcosDaEstrutura"
+                }
+              }
+            }
           },
           "4XX": {
             "description": "Falha da API com código e mensagem em português.",
@@ -8791,6 +8848,24 @@
         "type": "object",
         "title": "AlteracaoDeCasos"
       },
+      "AlvoDaVariante": {
+        "properties": {
+          "chave": {
+            "type": "string",
+            "title": "Chave"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chave",
+          "texto"
+        ],
+        "title": "AlvoDaVariante"
+      },
       "Apoio": {
         "properties": {
           "id": {
@@ -9691,6 +9766,17 @@
               }
             ],
             "title": "Ligada"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "forca",
+              "momento",
+              "comprimento",
+              "outro"
+            ],
+            "title": "Tipo",
+            "default": "outro"
           }
         },
         "type": "object",
@@ -13506,6 +13592,45 @@
         ],
         "title": "EsbocoDoModelo"
       },
+      "EsforcoDaEstrutura": {
+        "properties": {
+          "item": {
+            "type": "string",
+            "title": "Item"
+          },
+          "grupo": {
+            "type": "string",
+            "title": "Grupo"
+          },
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "forca",
+              "momento",
+              "comprimento"
+            ],
+            "title": "Tipo"
+          },
+          "valor": {
+            "type": "number",
+            "title": "Valor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item",
+          "grupo",
+          "rotulo",
+          "tipo",
+          "valor"
+        ],
+        "title": "EsforcoDaEstrutura",
+        "description": "Um número da estrutura resolvida que pode ir para um campo da marca (base: N, N·mm, mm)."
+      },
       "Esforcos": {
         "properties": {
           "n": {
@@ -13563,6 +13688,35 @@
         "type": "object",
         "title": "Esforcos",
         "description": "Os campos de ``_esforcos_da_secao``: kN, kN·m e MPa, tração positiva."
+      },
+      "EsforcosDaEstrutura": {
+        "properties": {
+          "casos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Casos"
+          },
+          "caso": {
+            "type": "string",
+            "title": "Caso"
+          },
+          "esforcos": {
+            "items": {
+              "$ref": "#/components/schemas/EsforcoDaEstrutura"
+            },
+            "type": "array",
+            "title": "Esforcos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "casos",
+          "caso",
+          "esforcos"
+        ],
+        "title": "EsforcosDaEstrutura"
       },
       "EstadoDoResultado": {
         "type": "string",
@@ -13863,6 +14017,37 @@
         ],
         "title": "FaixaNaTela"
       },
+      "FamiliaDePeca": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "descricao": {
+            "type": "string",
+            "title": "Descricao"
+          },
+          "variantes": {
+            "items": {
+              "$ref": "#/components/schemas/VarianteDaPeca"
+            },
+            "type": "array",
+            "title": "Variantes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nome",
+          "descricao",
+          "variantes"
+        ],
+        "title": "FamiliaDePeca"
+      },
       "FerramentaDoModulo": {
         "properties": {
           "id": {
@@ -14036,6 +14221,13 @@
           "nota": {
             "type": "string",
             "title": "Nota"
+          },
+          "familias": {
+            "items": {
+              "$ref": "#/components/schemas/FamiliaDePeca"
+            },
+            "type": "array",
+            "title": "Familias"
           }
         },
         "type": "object",
@@ -15406,6 +15598,26 @@
             },
             "type": "object",
             "title": "Ligacoes"
+          },
+          "variante": {
+            "type": "string",
+            "title": "Variante",
+            "default": ""
+          },
+          "vinculos": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Vinculos"
+          },
+          "origens": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/OrigemDoValor"
+            },
+            "type": "object",
+            "title": "Origens"
           }
         },
         "type": "object",
@@ -16449,6 +16661,35 @@
         ],
         "title": "OpcoesDoAssistente"
       },
+      "OrigemDoValor": {
+        "properties": {
+          "documento": {
+            "type": "string",
+            "title": "Documento"
+          },
+          "caso": {
+            "type": "string",
+            "title": "Caso"
+          },
+          "item": {
+            "type": "string",
+            "title": "Item"
+          },
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento",
+          "caso",
+          "item",
+          "rotulo"
+        ],
+        "title": "OrigemDoValor",
+        "description": "O valor do campo veio de uma estrutura do projeto (Estruturas): de onde, para atualizar."
+      },
       "OrigemDoVinculo": {
         "properties": {
           "tipo": {
@@ -17125,6 +17366,26 @@
         ],
         "title": "PedidoDeDetalhe"
       },
+      "PedidoDeEsforcos": {
+        "properties": {
+          "portico": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Portico"
+          },
+          "caso": {
+            "type": "string",
+            "title": "Caso",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "portico"
+        ],
+        "title": "PedidoDeEsforcos",
+        "description": "Uma estrutura de Estruturas (o pórtico salvo no documento) e o caso de carga."
+      },
       "PedidoDeExploracao": {
         "properties": {
           "parte": {
@@ -17512,6 +17773,49 @@
           "esboco"
         ],
         "title": "PedidoDeRegras"
+      },
+      "PedidoDeRelatorio": {
+        "properties": {
+          "fundo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fundo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "marcas": {
+            "items": {
+              "$ref": "#/components/schemas/Marca"
+            },
+            "type": "array",
+            "title": "Marcas"
+          },
+          "escala": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escala"
+          },
+          "figuras": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Figuras"
+          }
+        },
+        "type": "object",
+        "title": "PedidoDeRelatorio",
+        "description": "O Word da análise. ``figuras``: id da marca → a figura da peça com as cotas, em PNG (base64).\nA tela desenha as figuras e manda prontas; o servidor só as põe no relatório."
       },
       "PedidoDeRoteiro": {
         "properties": {
@@ -21612,6 +21916,42 @@
         ],
         "title": "UsoDeVariavel",
         "description": "Um campo de um documento que recebe o valor de variáveis do projeto (\"=F_pino\")."
+      },
+      "VarianteDaPeca": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "descricao": {
+            "type": "string",
+            "title": "Descricao"
+          },
+          "modelo": {
+            "type": "string",
+            "title": "Modelo"
+          },
+          "alvos": {
+            "items": {
+              "$ref": "#/components/schemas/AlvoDaVariante"
+            },
+            "type": "array",
+            "title": "Alvos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nome",
+          "descricao",
+          "modelo",
+          "alvos"
+        ],
+        "title": "VarianteDaPeca"
       },
       "Varredura": {
         "properties": {

@@ -5,18 +5,20 @@
  * Quem tem campos com variável (Montador, conjunto) põe `ProvedorDeVinculos` em volta deles com os
  * vínculos do documento; sem provedor, o campo funciona como antes, só com número.
  */
-import { useQuery } from "@tanstack/react-query"
-import { RefreshCw, Unlink } from "lucide-react"
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { RefreshCw, Unlink, Variable } from "lucide-react"
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
 
 import { Botao, cx } from "@/components/ui"
 import { textoDoNumero } from "@/lib/numero"
 import {
-  avaliarTabela, lerComVariaveis, situacaoDoVinculo, textoDaGrandeza, textoDoValor, vinculoDoCampo,
-  type Leitura, type LinhaDeVariavel, type SituacaoDoVinculo, type VinculoDeVariavel,
+  avaliarTabela, conteudoDasVariaveis, definirVariavel, lerComVariaveis, lerDefinicao, situacaoDoVinculo, textoDaGrandeza,
+  textoDoValor, vinculoDoCampo,
+  type Grandeza, type Leitura, type LinhaDeVariavel, type SituacaoDoVinculo, type VinculoDeVariavel,
 } from "@/lib/variaveis"
-import { obterDocumento } from "@/services/api"
+import { criarDocumento, ErroDaApi, gravarDocumento, obterDocumento } from "@/services/api"
 import { useProjeto } from "@/services/consultas"
+import { useMensagens } from "@/stores/mensagens"
 import { useEstacao } from "@/stores/workspace"
 
 export const NOME_DAS_VARIAVEIS = "Variáveis do projeto"
@@ -36,6 +38,77 @@ export function useVariaveisDoProjeto() {
     return avaliarTabela(linhas.map((l) => ({ nome: l.nome ?? "", expressao: l.expressao ?? "", unidade: l.unidade ?? "", descricao: l.descricao ?? "" })))
   }, [doc.data])
   return { projetoId, documento, ...tabela }
+}
+
+/**
+ * Cria (ou troca) uma variável do projeto sem sair do documento: lê a tabela gravada, põe a linha
+ * e grava. Sem tabela ainda, cria o documento de variáveis. Devolve os valores novos, para o campo
+ * que pediu já receber "=nome".
+ */
+export function useCriarVariavel() {
+  const projetoId = useEstacao((s) => s.projetoId)
+  const projeto = useProjeto(projetoId)
+  const consultas = useQueryClient()
+  const avisar = useMensagens((s) => s.avisar)
+  const fila = useRef<Promise<unknown>>(Promise.resolve())
+  return (nome: string, expressao: string, unidade: string): Promise<{ valores: Map<string, Grandeza> } | { erro: string }> => {
+    const vez = fila.current.catch(() => undefined).then(async () => {
+      if (!projetoId) return { erro: "Abra um projeto para criar variáveis." }
+      const resumo = projeto.data?.documentos.find((d) => d.tipo === "variables") ?? null
+      const doc = resumo ? await obterDocumento(resumo.id) : null
+      const lidas = ((doc?.conteudo as { variaveis?: LinhaDeVariavel[] } | undefined)?.variaveis ?? [])
+        .map((l) => ({ nome: l.nome ?? "", expressao: l.expressao ?? "", unidade: l.unidade ?? "", descricao: l.descricao ?? "" }))
+      const feita = definirVariavel(lidas, nome, expressao, unidade)
+      if (feita.erro !== undefined) return { erro: feita.erro }
+      const conteudo = conteudoDasVariaveis(feita.linhas) as unknown as Record<string, unknown>
+      try {
+        const gravado = doc
+          ? await gravarDocumento(doc.id, doc.versao, conteudo)
+          : await criarDocumento(projetoId, "variables", NOME_DAS_VARIAVEIS, conteudo)
+        consultas.setQueryData(["documento-das-variaveis", gravado.id, gravado.versao], gravado)
+        await consultas.invalidateQueries({ queryKey: ["projeto", projetoId] })
+      } catch (e) {
+        return { erro: e instanceof ErroDaApi && e.status === 409 ? "As variáveis mudaram em outra janela: tente de novo." : (e as Error).message }
+      }
+      avisar("ok", `${feita.trocada ? "Variável trocada" : "Variável criada"}: ${nome} = ${textoDaGrandeza(feita.valor, feita.linhas.find((l) => l.nome === nome)!.unidade)}`)
+      return { valores: avaliarTabela(feita.linhas).valores }
+    })
+    fila.current = vez
+    return vez
+  }
+}
+
+/**
+ * Para os campos soltos (a medida digitada ao desenhar, o valor da carga recém-posta, o passo da
+ * repetição): lê número com unidade, "=conta" com as variáveis ou "nome = valor", que cria a
+ * variável no projeto antes. Devolve o número na unidade do campo e o vínculo (null sem variável).
+ */
+export function useLeitorComVariaveis() {
+  const { valores } = useVariaveisDoProjeto()
+  const criar = useCriarVariavel()
+  const ler = async (texto: string, unidade: string, rotulo: string, lerNumero: LerNumero): Promise<Leitura> => {
+    const definicao = lerDefinicao(texto)
+    if (definicao) {
+      const r = await criar(definicao.nome, definicao.expressao, unidade)
+      if ("erro" in r) return { erro: r.erro }
+      return lerComVariaveis(`=${definicao.nome}`, r.valores, unidade, rotulo)
+    }
+    if (texto.trim().startsWith("=")) return lerComVariaveis(texto, valores, unidade, rotulo)
+    const n = lerNumero(texto)
+    return n.erro !== undefined ? { erro: n.erro } : n.valor === null ? { erro: "Digite um número." } : { valor: n.valor, vinculo: null }
+  }
+  /** A conta de agora, sem criar nada (para a prévia enquanto se digita). */
+  const lerJa = (texto: string, unidade: string, rotulo: string, lerNumero: LerNumero): Leitura | null => {
+    if (lerDefinicao(texto)) {
+      const conta = lerDefinicao(texto)!.expressao
+      const r = lerComVariaveis(`=${conta}`, valores, unidade, rotulo)
+      return r.erro !== undefined ? null : { valor: r.valor, vinculo: null }
+    }
+    if (texto.trim().startsWith("=")) { const r = lerComVariaveis(texto, valores, unidade, rotulo); return r.erro !== undefined ? null : r }
+    const n = lerNumero(texto)
+    return n.erro !== undefined || n.valor === null ? null : { valor: n.valor, vinculo: null }
+  }
+  return { ler, lerJa, valores }
 }
 
 /** Abre a tabela do projeto (ou o módulo, que oferece criar). */
@@ -91,13 +164,33 @@ export function useEntradaComVariavel({ chave, valor, unidade, rotulo, aoMudar, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [valor])
 
+  const criarVariavel = useCriarVariavel()
+  // "nome = valor" e "=conta" valem em qualquer campo; sem vínculo (campo sem chave), o campo só
+  // recebe o número e a variável fica criada no projeto.
+  const definicao = lerDefinicao(texto)
   const confirmar = () => {
     const t = texto.trim()
-    if (ativo && t.startsWith("=")) {
+    if (definicao) {
+      // "aba_longa = 22 mm": cria a variável no projeto e o campo já fica com "=aba_longa".
+      definirErro(null)
+      void criarVariavel(definicao.nome, definicao.expressao, unidade).then((r) => {
+        if ("erro" in r) return definirErro(r.erro)
+        const lido = lerComVariaveis(`=${definicao.nome}`, r.valores, unidade, rotulo)
+        if (lido.erro !== undefined) {
+          definirTexto(mostrar())
+          return definirErro(`Variável criada, mas ${lido.erro.charAt(0).toLowerCase()}${lido.erro.slice(1)}`)
+        }
+        if (ativo) ctx!.vincular(chave!, lido.vinculo)
+        if (lido.valor !== valor) aoMudar(lido.valor)
+        definirTexto(formatar(lido.valor))
+      })
+      return
+    }
+    if (t.startsWith("=")) {
       const lido: Leitura = lerComVariaveis(t, variaveis.valores, unidade, rotulo)
       if (lido.erro !== undefined) return definirErro(lido.erro)
       definirErro(null)
-      if (!mesmoVinculo(ctx!.vinculos[chave!], lido.vinculo)) ctx!.vincular(chave!, lido.vinculo)
+      if (ativo && !mesmoVinculo(ctx!.vinculos[chave!], lido.vinculo)) ctx!.vincular(chave!, lido.vinculo)
       if (lido.valor !== valor) aoMudar(lido.valor)
       definirTexto(formatar(lido.valor))
       return
@@ -110,7 +203,7 @@ export function useEntradaComVariavel({ chave, valor, unidade, rotulo, aoMudar, 
     if (lido.valor !== valor) aoMudar(lido.valor)
   }
 
-  const fragmento = focado && ativo && texto.trimStart().startsWith("=") ? (/([\p{L}_][\p{L}\p{Nd}_]*)$/u.exec(texto)?.[1] ?? "") : null
+  const fragmento = focado && !definicao && texto.trimStart().startsWith("=") ? (/([\p{L}_][\p{L}\p{Nd}_]*)$/u.exec(texto)?.[1] ?? "") : null
   const opcoes = fragmento === null ? [] : variaveis.linhas.filter((l) => l.valor && l.nome.toLowerCase().startsWith(fragmento.toLowerCase())).slice(0, 8)
   const inserir = (nome: string) => definirTexto((t) => t.slice(0, t.length - (fragmento?.length ?? 0)) + nome)
 
@@ -145,7 +238,14 @@ export function useEntradaComVariavel({ chave, valor, unidade, rotulo, aoMudar, 
       },
       "aria-invalid": !!erro,
     },
-    sugestoes: fragmento === null ? null : (
+    sugestoes: focado && definicao ? (
+      <div role="status" data-testid="aviso-de-nova-variavel"
+        className="absolute top-full right-0 z-50 mt-0.5 w-64 rounded border border-accent/50 bg-panel px-2 py-1 text-[11.5px] shadow-lg">
+        Enter cria a variável <b className="font-mono">{definicao.nome}</b> no projeto{ativo ? "" : " (este campo fica só com o número)"}
+        {variaveis.linhas.some((l) => l.nome.trim() === definicao.nome) ? " (já existe: troca a conta)" : ""}
+        {unidade.trim() ? <>; número sem unidade fica em <b>{unidade}</b>.</> : "."}
+      </div>
+    ) : fragmento === null ? null : (
       <Sugestoes opcoes={opcoes} vazia={!variaveis.linhas.some((l) => l.valor)} inserir={inserir} />
     ),
   }
@@ -171,9 +271,90 @@ function Sugestoes({ opcoes, vazia, inserir }: {
       {!opcoes.length && (
         <p className="px-2 py-0.5 text-muted">{vazia ? "O projeto ainda não tem variáveis." : "Nenhuma variável começa assim."}</p>
       )}
+      <p className="px-2 py-0.5 text-muted">Para criar uma aqui: <code className="text-text">nome = 22</code></p>
       <button type="button" className="mt-0.5 w-full border-t border-line px-2 pt-1 text-left text-accent hover:underline" onClick={abrir}>
         {vazia ? "Criar as variáveis do projeto" : "Abrir as variáveis do projeto"}
       </button>
+    </div>
+  )
+}
+
+/**
+ * Botão "Variável" das barras do Montador e de Estruturas: abre uma linha onde se digita
+ * "aba_longa = 22 mm" e Enter grava no projeto. Número sem unidade fica na unidade de trabalho.
+ */
+export function NovaVariavelNaHora({ unidades, className }: { unidades: readonly string[]; className?: string }) {
+  const [aberta, definirAberta] = useState(false)
+  const [texto, definirTexto] = useState("")
+  const [unidade, definirUnidade] = useState(unidades[0] ?? "")
+  const [erro, definirErro] = useState<string | null>(null)
+  const [gravando, definirGravando] = useState(false)
+  const criar = useCriarVariavel()
+  const abrir = useAbrirVariaveis()
+  const variaveis = useVariaveisDoProjeto()
+  const caixa = useRef<HTMLDivElement>(null)
+  // Fixa na tela: as barras que têm o botão rolam na horizontal e cortariam a caixa.
+  const [lugar, definirLugar] = useState({ top: 0, right: 0 })
+  useLayoutEffect(() => {
+    if (!aberta || !caixa.current) return
+    const r = caixa.current.getBoundingClientRect()
+    definirLugar({ top: r.bottom + 4, right: Math.max(8, window.innerWidth - r.right) })
+  }, [aberta])
+  useEffect(() => {
+    if (!aberta) return
+    const fora = (e: PointerEvent) => { if (!caixa.current?.contains(e.target as Node)) definirAberta(false) }
+    window.addEventListener("pointerdown", fora)
+    return () => window.removeEventListener("pointerdown", fora)
+  }, [aberta])
+  const definicao = lerDefinicao(texto)
+  const enviar = async () => {
+    if (!definicao) return definirErro("Escreva nome = valor, por exemplo aba_longa = 22.")
+    definirGravando(true)
+    const r = await criar(definicao.nome, definicao.expressao, unidade)
+    definirGravando(false)
+    if ("erro" in r) return definirErro(r.erro)
+    definirErro(null)
+    definirTexto("")
+  }
+  return (
+    <div ref={caixa} className={cx("relative", className)}>
+      <Botao onClick={() => definirAberta((a) => !a)} aria-pressed={aberta} data-testid="nova-variavel-na-hora"
+        title="Criar uma variável do projeto agora: nome = valor (Enter grava). Use nos campos com =nome.">
+        <Variable size={14} /> Variável
+      </Botao>
+      {aberta && (
+        <form className="fixed z-50 w-80 rounded border border-line bg-panel p-2 text-[12px] shadow-xl" style={lugar}
+          onSubmit={(e) => { e.preventDefault(); void enviar() }} data-testid="caixa-de-nova-variavel">
+          <p className="mb-1 text-muted">Nova variável do projeto</p>
+          <div className="flex gap-1">
+            <input autoFocus value={texto} onChange={(e) => { definirTexto(e.target.value); definirErro(null) }}
+              onKeyDown={(e) => { if (e.key === "Escape") definirAberta(false) }}
+              placeholder="aba_longa = 22" aria-label="Nome = valor" data-testid="texto-da-nova-variavel"
+              className="h-7 min-w-0 flex-1 rounded border border-line bg-surface px-1.5 font-mono" />
+            <select value={unidade} onChange={(e) => definirUnidade(e.target.value)} aria-label="Unidade do número sem unidade"
+              title="Unidade de um número digitado sem unidade" className="h-7 rounded border border-line bg-surface px-1"
+              data-testid="unidade-da-nova-variavel">
+              {unidades.map((u) => <option key={u} value={u}>{u || "sem unidade"}</option>)}
+            </select>
+            <Botao variante="primario" type="submit" disabled={gravando || !texto.trim()}>{gravando ? "…" : "Criar"}</Botao>
+          </div>
+          {erro ? <p role="alert" className="mt-1 text-err">{erro}</p>
+            : definicao && variaveis.linhas.some((l) => l.nome.trim() === definicao.nome)
+              ? <p className="mt-1 text-warn">{definicao.nome} já existe: Criar troca a conta dela.</p>
+              : <p className="mt-1 text-muted">Ex.: <code>aba_longa = 22</code> · <code>F = 10 kN</code> · <code>F_pino = 25% * F</code>. Depois, num campo: <code>=aba_longa</code>.</p>}
+          {variaveis.linhas.length > 0 && (
+            <ul className="mt-1.5 max-h-32 overflow-y-auto border-t border-line pt-1" data-testid="lista-das-variaveis-na-hora">
+              {variaveis.linhas.filter((l) => l.valor).map((l) => (
+                <li key={l.nome} className="flex items-baseline gap-2">
+                  <span className="font-mono">{l.nome}</span>
+                  <span className="font-mono text-muted">{textoDaGrandeza(l.valor!, l.unidade)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <button type="button" className="mt-1 text-accent hover:underline" onClick={abrir}>Abrir a tabela de variáveis</button>
+        </form>
+      )}
     </div>
   )
 }

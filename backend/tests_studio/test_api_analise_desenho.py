@@ -20,7 +20,12 @@ def test_criacao_e_avaliacao_das_marcas_reproduzem_a_tela_original(cliente: Test
     ref = json.loads(REFERENCIA.read_text(encoding="utf-8"))
     resposta = cliente.post(f"{BASE}/evaluate", json={"marcas": ref["edicao"]["marcas"]})
     assert resposta.status_code == 200, resposta.text
-    assert resposta.json()[0]["marca"] == ref["marca_nova"]
+    # O Studio acrescenta à marca a peça de "O que é isto?", as variáveis e as origens (vazias aqui).
+    marca = resposta.json()[0]["marca"]
+    assert {k: marca.pop(k) for k in ("variante", "vinculos", "origens")} == {
+        "variante": "", "vinculos": {}, "origens": {},
+    }
+    assert marca == ref["marca_nova"]
     for cenario in ref["cenarios"]:
         resposta = cliente.post(f"{BASE}/evaluate", json={"marcas": [cenario["marca"]]})
         assert resposta.status_code == 200, resposta.text

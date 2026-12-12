@@ -9,18 +9,35 @@
  */
 import { useEffect, useMemo, useRef, useState, type PointerEvent as PE, type WheelEvent } from "react"
 
+import { lerValorDigitado } from "@/lib/numero"
+import { lerComVariaveis, lerDefinicao, textoDaGrandeza, vinculoDoCampo, type VinculoDeVariavel } from "@/lib/variaveis"
+import { useCriarVariavel, useLeitorComVariaveis } from "@/modules/variaveis/contexto"
 import type { components } from "@/types/api"
 
 import {
-  adicionarApoio, adicionarCarga, adicionarPeca, comprimento, garantirNo, kN, kNm, moverNo, naGrade, noPerto, noPorId, nosEmT,
+  adicionarApoio, adicionarCarga, adicionarPeca, comprimento, garantirNo, kN, kNm, moverNo, naGrade, GRADE_MM, noPerto, noPorId, nosEmT,
   fmt, pecaPerto, pontoDaCarga, pontoNaPeca, projetar, remover, trocar, type Apoio, type Carga, type No, type Distribuida, type Peca,
-  type Portico, type ResultadoDoCaso,
+  type Portico, type ResultadoDoCaso, type ResultadoDoPortico,
 } from "./lib/portico"
+import { COR_DA_FAIXA, NOME_DO_GOVERNANTE, faixaDaUtilizacao, textoDoUso, utilizacaoDasPecas, utilizacaoDosNos } from "./lib/utilizacao"
 import { NOME, extremos, leitura as lerNaPeca, texto, valorEm as interpola, type Grandeza } from "./lib/diagramas"
+import { cotasDasPecas, cotasDosEixos } from "./lib/cotas"
+import {
+  apoiosComTipo, cargasNoCaso, colidiria, contar, duplicarSelecao, espelharSelecao, moverSelecao, nosComLigacao, nosDaSelecao, pecasComModulo,
+  pecasComPontas, selecionarNaJanela, caixaDe, tudo,
+} from "./lib/edicao"
+import { encaixarPonto, type Encaixe } from "./lib/encaixe"
+import { campoDaChave } from "./lib/variaveis"
+import { contaComVariavel, passoNatural, repetirSelecao, soCargasNaPeca, vinculosDasCopias } from "./lib/parametrico"
+import {
+  BarraDaPrancheta, CartaoDeLeitura, EntradaNumerica, EXIBICAO_PADRAO, ListaDeVariaveis, PainelDeRepeticao, type AcoesDaSelecao, type DadosDaLeitura,
+  type Exibicao, type PontoExtremo, PainelDaSelecao, type PreviaDaRepeticao, type UsoDaVariavel, type ValoresDigitados,
+} from "./PranchetaPaineis"
+import { Cotas, EscalaDoTexto, JanelaDeSelecao, MarcaDoEncaixe, Medidas, useEscalaDoTexto, type AjusteDaCota, type EixosDaCota, type Medida } from "./PranchetaSvg"
 
 export type Ferramenta =
   | "selecionar" | "peca" | "apoio:engaste" | "apoio:pino" | "apoio:rolete" | "apoio:mola" | "apoio:deslizante"
-  | "ligacao:pino" | "forca" | "momento" | "distribuida" | "torque"
+  | "ligacao:pino" | "forca" | "momento" | "distribuida" | "torque" | "medir"
 export type Diagrama = Grandeza
 type Envoltoria = components["schemas"]["EnvoltoriaDaPeca"]
 
@@ -45,10 +62,22 @@ interface Props {
   escala?: number
   /** Envoltória das combinações: o diagrama sai com a curva do maior e a do menor. */
   envoltoria?: Envoltoria[] | null
+  /** O resultado inteiro: as propriedades (Sy) e as combinações, para a utilização no desenho. */
+  resultado?: ResultadoDoPortico
+  /** Os campos ligados a variáveis do projeto ("<id>:<campo>"), para mostrar no desenho e levar nas cópias. */
+  vinculos?: Readonly<Record<string, VinculoDeVariavel>>
+  vincular?: (chave: string, vinculo: VinculoDeVariavel | null) => void
 }
 
+/** O nome curto de cada campo na etiqueta do desenho ("L = vao"). */
+const NOME_CURTO: Record<string, string> = {
+  x: "x", y: "y", comprimento: "L", inclinacao: "θ", distancia: "d", distancia_a: "a", distancia_b: "b", intensidade: "F", mz: "M",
+  wi: "w", wf: "w₂", fx: "F∥", fy: "F⊥", t: "T", resiste_forca: "R", resiste_momento: "Rm", angulo: "θ", kx: "kx", ky: "ky", kr: "kθ",
+  area: "A", inercia: "I", modulo_w: "W", modulo_e: "E", angulo_forca: "θ", excentricidade: "e", limite_flecha: "L/",
+}
+const lerMm = (texto: string) => lerValorDigitado(texto, 0, "mm")
+
 type Onde = { no: string | null; peca: string | null; s: number }
-type Encaixe = { x: number; y: number; no?: string; peca?: Peca; s?: number }
 /** Carga a meio caminho: o primeiro clique já foi. */
 type Pendente =
   | { tipo: "forca"; x: number; y: number; onde: Onde }
@@ -61,10 +90,28 @@ const PASSO_NA_PECA = 10 // mm
 const GRAUS_DE_ENCAIXE = 15
 
 const PX_DE_ENCAIXE = 12
+const HALO = { stroke: "var(--color-bg)", strokeWidth: 3, paintOrder: "stroke" } as const
 const COR = { peca: "var(--color-text)", sel: "var(--color-accent)", carga: "#e5484d", reacao: "#30a46c", diag: "#3e63dd", erro: "#f5a524" }
 
+const CHAVE_DA_EXIBICAO = "gbenger.estruturas.exibicao"
+
+function exibicaoGuardada(): Exibicao {
+  try {
+    const cru = JSON.parse(localStorage.getItem(CHAVE_DA_EXIBICAO) ?? "null") as Partial<Exibicao> | null
+    return { ...EXIBICAO_PADRAO, ...(cru ?? {}) }
+  } catch { return EXIBICAO_PADRAO }
+}
+
+/** O arraste em curso: mover um nó, mover a seleção, a janela de seleção ou deslizar a vista. */
+type Arraste =
+  | { tipo: "no"; id: string }
+  | { tipo: "pan"; x: number; y: number; cx: number; cy: number }
+  | { tipo: "grupo"; ids: string[]; ref: { x: number; y: number }; m0: { x: number; y: number }; base: Portico; moveu: boolean; id: string }
+  | { tipo: "cota"; id: string; x0: number; y0: number; base: AjusteDaCota; eixos: EixosDaCota }
+  | { tipo: "janela"; a: { x: number; y: number }; b: { x: number; y: number }; soma: boolean }
+
 export function Prancheta(props: Props) {
-  const { portico, aoMudar, ferramenta, selecao, selecionar, caso, diagrama, deformada, modoLivre, travado, destaque, envoltoria } = props
+  const { ferramenta, selecao, caso, diagrama, deformada, modoLivre, travado, destaque, envoltoria } = props
   const escala = props.escala ?? 1
   const [lendo, definirLendo] = useState<{ peca: string; s: number; sx: number; sy: number } | null>(null)
   const casoAtivo = props.casoAtivo ?? "C1"
@@ -76,8 +123,46 @@ export function Prancheta(props: Props) {
   const [bruto, definirBruto] = useState<{ x: number; y: number; shift: boolean } | null>(null)
   const [pendente, definirPendente] = useState<Pendente | null>(null)
   const [valor, definirValor] = useState<Valor | null>(null)
-  useEffect(() => { definirPendente(null); definirInicio(null) }, [ferramenta])
-  const arraste = useRef<{ tipo: "no"; id: string } | { tipo: "pan"; x: number; y: number; cx: number; cy: number } | null>(null)
+  const [exibicao, definirExibicao] = useState<Exibicao>(exibicaoGuardada)
+  const mudarExibicao = (parcial: Partial<Exibicao>) => definirExibicao((e) => {
+    const novo = { ...e, ...parcial }
+    try { localStorage.setItem(CHAVE_DA_EXIBICAO, JSON.stringify(novo)) } catch { /* sem armazenamento: vale só nesta sessão */ }
+    return novo
+  })
+  const [multi, definirMulti] = useState<string[]>(() => (props.selecao ? [props.selecao] : []))
+  const [janela, definirJanela] = useState<{ a: { x: number; y: number }; b: { x: number; y: number } } | null>(null)
+  const [ajustesDasCotas, definirAjustesDasCotas] = useState<Record<string, AjusteDaCota>>({})
+  const [medidas, definirMedidas] = useState<Medida[]>([])
+  const [medindoDe, definirMedindoDe] = useState<{ x: number; y: number } | null>(null)
+  const [entrada, definirEntrada] = useState<{ modo: "peca" | "ponto"; inicial: string } | null>(null)
+  const [numerico, definirNumerico] = useState<ValoresDigitados | null>(null)
+  /** Repetir: o que se escolheu ao abrir e a prévia do padrão digitado (só vale ao confirmar). */
+  const [repeticao, definirRepeticao] = useState<{ ids: string[]; inicial: string } | null>(null)
+  const [previaRep, definirPreviaRep] = useState<PreviaDaRepeticao | null>(null)
+  /** A variável com o mouse em cima (lista ou etiqueta): o que ela move fica destacado. */
+  const [realce, definirRealce] = useState<string | null>(null)
+  const leitor = useLeitorComVariaveis()
+  const criarVariavel = useCriarVariavel()
+  /** O pórtico durante um arraste: só vira alteração (e uma entrada no desfazer) quando se solta. */
+  const [arrastando, definirArrastando] = useState<Portico | null>(null)
+  const portico = arrastando ?? props.portico
+  // O que a própria prancheta mandou: o resto (modelo pronto, texto, desfazer) vem de fora.
+  // Pelo conteúdo: o cache do pai reaproveita os pedaços iguais e devolve outro objeto.
+  const proprio = useRef<string | null>(null)
+  const aoMudar = (p: Portico) => { proprio.current = JSON.stringify(p); props.aoMudar(p) }
+  const copiado = useRef<{ ids: string[]; vezes: number } | null>(null)
+  const [aviso, definirAviso] = useState<string | null>(null)
+  const avisoDe = useRef(0)
+  function avisar(texto: string) {
+    definirAviso(texto)
+    window.clearTimeout(avisoDe.current)
+    avisoDe.current = window.setTimeout(() => definirAviso(null), 3500)
+  }
+  useEffect(() => {
+    definirPendente(null); definirInicio(null); definirMedindoDe(null); definirEntrada(null); definirNumerico(null)
+    definirRepeticao(null); definirPreviaRep(null)
+  }, [ferramenta])
+  const arraste = useRef<Arraste | null>(null)
   const [fase, definirFase] = useState(0)
   const porticoInicial = useRef(portico)
 
@@ -95,6 +180,23 @@ export function Prancheta(props: Props) {
     return () => ro.disconnect()
   }, [])
 
+  // Ao entrar ou sair do modo Forças a faixa de leitura aparece ou some: confere de novo.
+  const mudouTravado = useRef(false)
+  const travadoAntes = useRef(travado)
+  if (travadoAntes.current !== travado) { travadoAntes.current = travado; mudouTravado.current = true }
+  // Trocado de fora e com nó fora da tela (um modelo pronto, o texto desenhado): enquadra de novo.
+  useEffect(() => {
+    const p = props.portico
+    if ((JSON.stringify(p) === proprio.current && !mudouTravado.current) || !vista || !(p.nos ?? []).length) return
+    mudouTravado.current = false
+    const baixo = travado ? FAIXA_DA_LEITURA + 70 : 20  // + as setas das reações, logo abaixo dos apoios
+    const fora = (p.nos ?? []).some((n) => {
+      const x = tam.w / 2 + (n.x - vista.cx) * vista.k, y = tam.h / 2 - (n.y - vista.cy) * vista.k
+      return x < 20 || y < 50 || x > tam.w - 20 || y > tam.h - baixo
+    })
+    if (fora) definirVista(enquadrar(p, tam, travado ? FAIXA_DA_LEITURA : 0))
+  }, [props.portico, travado])  // eslint-disable-line react-hooks/exhaustive-deps
+
   // Enquadra o desenho na primeira vez (ou centraliza a origem num conjunto vazio).
   const v = useMemo(() => vista ?? enquadrar(portico, tam), [vista, portico, tam])
   const tela = (x: number, y: number) => ({ x: tam.w / 2 + (x - v.cx) * v.k, y: tam.h / 2 - (y - v.cy) * v.k })
@@ -110,31 +212,157 @@ export function Prancheta(props: Props) {
     return () => cancelAnimationFrame(id)
   }, [modoLivre])
 
+  // ---- seleção: um item (o inspetor mostra) ou vários (o painel da seleção aparece)
+  // O que o pai escolheu por fora (a lista de resultados, o aviso "o que falta") vira a seleção daqui.
+  useEffect(() => {
+    if (selecao == null) definirMulti((m) => (m.length <= 1 ? [] : m))
+    else definirMulti((m) => (m.length === 1 && m[0] === selecao ? m : [selecao]))
+  }, [selecao])
+  const escolhidos = travado ? (selecao ? [selecao] : []) : multi.length ? multi : selecao ? [selecao] : []
+  const marcado = useMemo(() => new Set(escolhidos), [escolhidos.join("|")])  // eslint-disable-line react-hooks/exhaustive-deps
+  const sel = (id: string) => marcado.has(id)
+  function definirSelecao(ids: string[]) {
+    definirMulti(ids)
+    props.selecionar(ids.length === 1 ? ids[0]! : null)
+  }
+  function escolherItem(id: string, somar: boolean) {
+    if (somar && !travado) definirSelecao(multi.includes(id) ? multi.filter((x) => x !== id) : [...(multi.length ? multi : selecao ? [selecao] : []), id])
+    else definirSelecao([id])
+  }
+  const emGrupo = escolhidos.length > 1
+
+  function mudarSelecao(novo: Portico, ids?: string[]) {
+    aoMudar(novo)
+    if (ids) definirSelecao(ids)
+  }
+  function duplicar(ids: string[], vezes: number) {
+    const passo = 2 * GRADE_MM * vezes
+    const [novo, novos] = duplicarSelecao(portico, ids, passo, -passo)
+    if (novos.length) mudarSelecao(novo, novos)
+  }
+  const acoes: AcoesDaSelecao = {
+    mover: (dx, dy) => {
+      if (colidiria(portico, escolhidos, dx, dy)) avisar("Não moveu: um nó pararia em cima de outro.")
+      else aoMudar(moverSelecao(portico, escolhidos, dx, dy))
+    },
+    duplicar: () => duplicar(escolhidos, 1),
+    repetir: () => abrirRepeticao(""),
+    espelhar: (eixo) => aoMudar(espelharSelecao(portico, escolhidos, eixo)),
+    excluir: () => { aoMudar(escolhidos.reduce((p, id) => remover(p, id), portico)); definirSelecao([]) },
+    limpar: () => definirSelecao([]),
+    apoio: (tipo) => aoMudar(apoiosComTipo(portico, escolhidos, tipo)),
+    caso: (c) => aoMudar(cargasNoCaso(portico, escolhidos, c)),
+    ligacao: (l) => aoMudar(nosComLigacao(portico, escolhidos, l)),
+    pontas: (articulada) => aoMudar(pecasComPontas(portico, escolhidos, articulada)),
+    modulo: (mpa) => aoMudar(pecasComModulo(portico, escolhidos, mpa)),
+  }
+
+  function abrirRepeticao(inicial: string) {
+    if (!escolhidos.length || travado) return
+    definirRepeticao({ ids: escolhidos, inicial })
+    definirPreviaRep(null)
+  }
+  const idsDaRepeticao = repeticao ? repeticao.ids.filter((id) => tudo(portico).includes(id)) : []
+  const rep = useMemo(() => (repeticao && previaRep && idsDaRepeticao.length
+    ? repetirSelecao(portico, idsDaRepeticao, previaRep.vezes, previaRep.passo, previaRep.direcao) : null),
+  [repeticao, previaRep, portico])  // eslint-disable-line react-hooks/exhaustive-deps
+  // A prévia que sai da tela: a vista se ajusta para mostrar o resultado inteiro antes de confirmar.
+  useEffect(() => {
+    if (!rep || !vista) return
+    const fora = (rep.portico.nos ?? []).some((n) => {
+      const x = tam.w / 2 + (n.x - vista.cx) * vista.k, y = tam.h / 2 - (n.y - vista.cy) * vista.k
+      return x < 20 || y < 50 || x > tam.w - 20 || y > tam.h - 30
+    })
+    if (fora) definirVista(enquadrar(rep.portico, tam))
+  }, [rep])  // eslint-disable-line react-hooks/exhaustive-deps
+  async function confirmarRepeticao(previa: PreviaDaRepeticao) {
+    if (!repeticao || !idsDaRepeticao.length) return
+    let valores = leitor.valores
+    let conta: string | null = null
+    if (previa.passoTexto) {
+      // "vao = 2 m" no passo: cria a variável antes; "=vao" ou "vao/2": as cópias ficam ligadas a ela.
+      const def = lerDefinicao(previa.passoTexto)
+      if (def) {
+        const criada = await criarVariavel(def.nome, def.expressao, "mm")
+        if ("erro" in criada) { avisar(criada.erro); return }
+        valores = criada.valores
+        conta = def.nome
+      } else conta = contaComVariavel(previa.passoTexto)
+    }
+    const r = repetirSelecao(portico, idsDaRepeticao, previa.vezes, previa.passo, previa.direcao)
+    if (!r.novos.length) { avisar("Nada a repetir: as cópias cairiam sobre o que já existe ou fora da peça."); return }
+    aoMudar(r.portico)
+    if (props.vincular) {
+      const vinculos = vinculosDasCopias(portico, idsDaRepeticao, r, props.vinculos ?? {}, conta, previa.direcao, (expressao, unidade, rotulo) => {
+        const lido = lerComVariaveis(`=${expressao}`, valores, unidade, rotulo)
+        return lido.erro === undefined ? lido.vinculo : null
+      })
+      for (const [chave, v] of Object.entries(vinculos)) props.vincular(chave, v)
+    }
+    definirRepeticao(null)
+    definirPreviaRep(null)
+    definirSelecao(r.novos)
+  }
+
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.closest("input,select,textarea")) return
+      const ctrl = e.ctrlKey || e.metaKey
       if (e.key === "Escape") {
-        // Esc desfaz o passo do meio; um segundo Esc volta para Selecionar.
-        if (pendente || inicio) { definirPendente(null); definirInicio(null) } else props.definirFerramenta("selecionar")
+        // Esc desfaz o passo do meio; depois limpa a seleção; um outro Esc volta para Selecionar.
+        if (repeticao) { definirRepeticao(null); definirPreviaRep(null) }
+        else if (medindoDe) definirMedindoDe(null)
+        else if (pendente || inicio) { definirPendente(null); definirInicio(null) }
+        else if (escolhidos.length && !travado) definirSelecao([])
+        else props.definirFerramenta("selecionar")
+        return
       }
-      if ((e.key === "Delete" || e.key === "Backspace") && selecao && !travado) { aoMudar(remover(portico, selecao)); selecionar(null) }
+      if (travado) return  // olhando os resultados: nada de editar
+      if ((e.key === "Delete" || e.key === "Backspace") && escolhidos.length) {
+        e.preventDefault()
+        aoMudar(escolhidos.reduce((p, id) => remover(p, id), portico))
+        definirSelecao([])
+        return
+      }
+      if (ctrl && e.key.toLowerCase() === "a") { e.preventDefault(); definirSelecao(tudo(portico)); return }
+      if (ctrl && e.key.toLowerCase() === "c" && escolhidos.length) { copiado.current = { ids: escolhidos, vezes: 0 }; return }
+      if (ctrl && e.key.toLowerCase() === "v" && copiado.current) {
+        e.preventDefault()
+        copiado.current.vezes += 1
+        duplicar(copiado.current.ids.filter((id) => tudo(portico).includes(id)), copiado.current.vezes)
+        return
+      }
+      if (ctrl && e.key.toLowerCase() === "d" && escolhidos.length) { e.preventDefault(); duplicar(escolhidos, 1); return }
+      if (ctrl || e.altKey) return
+      // Com algo escolhido, digitar um número abre a repetição ("3x a cada 2000 →").
+      if (ferramenta === "selecionar" && escolhidos.length && /^[0-9]$/.test(e.key) && !repeticao) {
+        e.preventDefault()
+        abrirRepeticao(e.key)
+        return
+      }
+      if (e.key.toLowerCase() === "o") { mudarExibicao({ ortogonal: !exibicao.ortogonal }); return }
+      if (e.key.toLowerCase() === "g") { mudarExibicao({ grade: !exibicao.grade }); return }
+      if (e.key.toLowerCase() === "l") { mudarExibicao({ polar: !exibicao.polar }); return }
+      // Digitar números enquanto desenha a peça: comprimento e ângulo (ou, sem ponto inicial, as coordenadas).
+      if (ferramenta === "peca" && /^[0-9]$/.test(e.key) && !entrada && (inicio || cursor)) {
+        e.preventDefault()
+        definirEntrada({ modo: inicio ? "peca" : "ponto", inicial: e.key })
+        definirNumerico(null)
+      }
     }
     window.addEventListener("keydown", tecla)
     return () => window.removeEventListener("keydown", tecla)
   })
 
-  /** Encaixe: nó perto > ponto sobre peça (de 10 em 10 mm ao longo dela, na linha exata) > grade. */
+  /** Encaixe: nó > ponto médio > ponto da peça (de 10 em 10 mm) > alinhamento com outro ponto > grade. */
   function encaixar(x: number, y: number): Encaixe {
-    const n = noPerto(portico, x, y, tol)
-    if (n) return { x: n.x, y: n.y, no: n.id }
-    const sobre = pecaPerto(portico, x, y, tol)
-    if (sobre) {
-      const l = comprimento(portico, sobre.peca)
-      const s = Math.min(l, Math.max(0, naGrade(sobre.s, PASSO_NA_PECA)))
-      const pt = pontoNaPeca(portico, sobre.peca, s)
-      return { x: pt.x, y: pt.y, peca: sobre.peca, s }
-    }
-    return { x: naGrade(x), y: naGrade(y) }
+    const partida = ferramenta === "peca" ? inicio : ferramenta === "medir" ? medindoDe : null
+    return encaixarPonto(portico, x, y, {
+      tol, grade: exibicao.grade, passoNaPeca: PASSO_NA_PECA, passoDaGrade: exibicao.passoDaGrade,
+      referencias: partida ? [{ x: partida.x, y: partida.y, nome: "o início" }] : [],
+      ortogonalDe: exibicao.ortogonal && partida ? partida : null,
+      polarDe: exibicao.polar && partida ? partida : null,
+    })
   }
 
   /** Onde uma carga concentrada fica: no nó, ou na peça a s do início. */
@@ -173,11 +401,15 @@ export function Prancheta(props: Props) {
     definirValor({ id, sx: t.x, sy: t.y, rotulo, unidade, inicial })
   }
 
-  function gravarValor(texto: string) {
+  async function gravarValor(texto: string) {
     if (!valor) return
-    const numero = Number(texto.replace(",", "."))
     definirValor(null)
-    if (!Number.isFinite(numero) || numero === valor.inicial) return
+    // "=P" ou "P = 10 kN": o valor vem da variável do projeto (criada na hora) e a carga fica ligada a ela.
+    const comVariavel = texto.trim().startsWith("=") || !!lerDefinicao(texto)
+    const lido = comVariavel ? await leitor.ler(texto, valor.unidade, `Carga ${valor.id}`, (x) => lerValorDigitado(x, valor.inicial, valor.unidade)) : null
+    if (lido?.erro !== undefined) { avisar(lido.erro); return }
+    const numero = lido ? lido.valor : Number(texto.replace(",", "."))
+    if (!Number.isFinite(numero) || (numero === valor.inicial && !lido?.vinculo)) return
     const c = (portico.cargas ?? []).find((x) => x.id === valor.id)
     if (!c) return
     const mod = Math.abs(numero)
@@ -194,7 +426,16 @@ export function Prancheta(props: Props) {
     } else {
       parcial = { t: Math.sign(c.t || 1) * Math.sign(numero || 1) * mod * 1e6 }
     }
-    aoMudar(trocar<Carga>(portico, "cargas", c.id, parcial))
+    const novo = trocar<Carga>(portico, "cargas", c.id, parcial)
+    aoMudar(novo)
+    if (lido?.vinculo && props.vincular) {
+      const campos = c.tipo === "forca" ? ["intensidade"] : c.tipo === "momento" ? ["mz"] : c.tipo === "torque" ? ["t"] : c.wf == null ? ["wi"] : ["wi", "wf"]
+      for (const campo of campos) {
+        const chave = `${c.id}:${campo}`, atual = campoDaChave(novo, chave)
+        // Só liga se o campo ficou com o número da variável (o sinal pode ter virado a direção).
+        if (atual && vinculoDoCampo(lido.vinculo, atual.valor, atual.unidade)) props.vincular(chave, { ...lido.vinculo, rotulo: `Carga ${c.id}: ${campo}` })
+      }
+    }
   }
 
   function local(e: PE | WheelEvent) {
@@ -205,17 +446,32 @@ export function Prancheta(props: Props) {
   function clicar(e: PE<SVGSVGElement>) {
     const { sx, sy } = local(e)
     const m = mundo(sx, sy)
-    if (e.button === 1 || e.button === 2 || (ferramenta === "selecionar" && e.target === e.currentTarget)) {
-      if (e.target === e.currentTarget && e.button === 0) selecionar(null)
+    const noFundo = ferramenta === "selecionar" && e.target === e.currentTarget && e.button === 0
+    if (e.button === 1 || e.button === 2 || (noFundo && travado)) {
+      if (noFundo) definirSelecao([])
       arraste.current = { tipo: "pan", x: sx, y: sy, cx: v.cx, cy: v.cy }
+      e.currentTarget.setPointerCapture(e.pointerId)
+      return
+    }
+    if (noFundo) {
+      // Arrastar o fundo desenha a janela de seleção; o botão do meio ou o direito desliza a vista.
+      arraste.current = { tipo: "janela", a: { x: sx, y: sy }, b: { x: sx, y: sy }, soma: e.shiftKey }
+      e.currentTarget.setPointerCapture(e.pointerId)
+      return
+    }
+    if (ferramenta === "medir") {
+      const p = encaixar(m.x, m.y)
+      if (!medindoDe) { definirMedindoDe({ x: p.x, y: p.y }); return }
+      definirMedidas((ms) => [...ms.slice(-11), { a: medindoDe, b: { x: p.x, y: p.y } }])
+      definirMedindoDe(null)
       return
     }
     if (ferramenta === "peca") {
       const p = encaixar(m.x, m.y)
-      if (!inicio) { definirInicio(p); return }
+      if (!inicio) { definirInicio({ x: p.x, y: p.y }); return }
       const [novo, id] = adicionarPeca(portico, inicio, p, tol)
-      if (id) { aoMudar(novo); selecionar(id) }
-      definirInicio(e.shiftKey ? null : p)  // continua desenhando a partir da ponta (Esc para)
+      if (id) { aoMudar(novo); definirSelecao([id]) }
+      definirInicio(e.shiftKey ? null : { x: p.x, y: p.y })  // continua desenhando a partir da ponta (Esc para)
       return
     }
     if (ferramenta.startsWith("apoio:") || ferramenta === "ligacao:pino") {
@@ -225,12 +481,12 @@ export function Prancheta(props: Props) {
       if (ferramenta === "ligacao:pino") {
         const atual = noPorId(q, no)!
         aoMudar(trocar<No>(q, "nos", no, { ligacao: atual.ligacao === "pino" ? "rigida" : "pino" }))
-        selecionar(no)
+        definirSelecao([no])
         return
       }
       const [r, id] = adicionarApoio(q, no, ferramenta.slice(6) as Apoio["tipo"])
       aoMudar(r)
-      selecionar(id)
+      definirSelecao([id])
       return
     }
     if (ferramenta === "forca" || ferramenta === "momento") {
@@ -247,12 +503,12 @@ export function Prancheta(props: Props) {
         const [ux, uy] = direcaoDaForca(pendente, { x: m.x, y: m.y, shift: e.shiftKey })
         const limpo = (n: number) => (Math.abs(n) < 1e-9 ? 0 : n)
         const [q, id] = adicionarCarga(portico, { tipo: "forca", ...pendente.onde, fx: limpo(ux * 10000), fy: limpo(uy * 10000), direcao: "global", caso: casoAtivo })
-        aoMudar(q); selecionar(id)
+        aoMudar(q); definirSelecao([id])
         abrirValor(id, pendente.x, pendente.y, "Força", "kN", 10)
       } else if (pendente.tipo === "momento") {
         const sinal = pendente.giro < 0 ? -1 : 1
         const [q, id] = adicionarCarga(portico, { tipo: "momento", ...pendente.onde, mz: sinal * 1e6, caso: casoAtivo })
-        aoMudar(q); selecionar(id)
+        aoMudar(q); definirSelecao([id])
         abrirValor(id, pendente.x, pendente.y, sinal > 0 ? "Momento (anti-horário)" : "Momento (horário)", "kN·m", 1)
       }
       definirPendente(null)
@@ -267,7 +523,7 @@ export function Prancheta(props: Props) {
       const pc = (portico.pecas ?? []).find((x) => x.id === peca)!
       const s = onde?.peca ? onde.s : pc.no_i === onde?.no ? 0 : comprimento(portico, pc)
       const [q, id] = adicionarCarga(portico, { tipo: "torque", peca, s, t: 1e6, caso: casoAtivo })
-      aoMudar(q); selecionar(id)
+      aoMudar(q); definirSelecao([id])
       abrirValor(id, p.x, p.y, "Torque (no eixo)", "kN·m", 1)
       return
     }
@@ -282,7 +538,7 @@ export function Prancheta(props: Props) {
       const peca = trechoDaDistribuida(pendente, fim)
       if (!peca) return  // o fim precisa estar na mesma peça
       const [q, id] = adicionarCarga(portico, { tipo: "distribuida", peca: peca.peca.id, a: peca.a, b: peca.b, wi: -5, wf: null, direcao: "global", caso: casoAtivo } as Omit<Distribuida, "id">)
-      aoMudar(q); selecionar(id)
+      aoMudar(q); definirSelecao([id])
       const meio = pontoNaPeca(portico, peca.peca, (peca.a + (peca.b ?? comprimento(portico, peca.peca))) / 2)
       abrirValor(id, meio.x, meio.y, "Distribuída (para baixo)", "kN/m", 5)
       definirPendente(null)
@@ -330,11 +586,103 @@ export function Prancheta(props: Props) {
     if (!a) return
     if (a.tipo === "pan") {
       definirVista({ k: v.k, cx: a.cx - (sx - a.x) / v.k, cy: a.cy + (sy - a.y) / v.k })
+    } else if (a.tipo === "cota") {
+      const dx = sx - a.x0, dy = sy - a.y0, e = a.eixos
+      definirAjustesDasCotas((m) => ({ ...m, [a.id]: { n: a.base.n + dx * e.nx + dy * e.ny, t: a.base.t + dx * e.ux + dy * e.uy } }))
+    } else if (a.tipo === "janela") {
+      a.b = { x: sx, y: sy }
+      definirJanela({ a: a.a, b: a.b })
+    } else if (a.tipo === "grupo") {
+      // O nó (ou a peça) que se segura anda na grade; o resto da seleção anda junto, na mesma distância.
+      const arredonda = (n: number) => (exibicao.grade ? naGrade(n, exibicao.passoDaGrade) : Math.round(n))
+      const dx = arredonda(a.ref.x + (m.x - a.m0.x)) - a.ref.x, dy = arredonda(a.ref.y + (m.y - a.m0.y)) - a.ref.y
+      if (dx === 0 && dy === 0) { definirArrastando(null); return }
+      if (colidiria(a.base, a.ids, dx, dy)) return
+      a.moveu = true
+      definirArrastando(moverSelecao(a.base, a.ids, dx, dy))
     } else {
       const p = encaixar(m.x, m.y)
       const outro = noPerto(portico, p.x, p.y, tol)
-      if (!outro || outro.id === a.id) aoMudar(moverNo(portico, a.id, p.x, p.y))
+      if (!outro || outro.id === a.id) definirArrastando(moverNo(props.portico, a.id, p.x, p.y))
     }
+  }
+
+  /** Soltar o mouse: fecha o arraste (uma só alteração no desfazer) ou a janela de seleção. */
+  function soltar() {
+    const a = arraste.current
+    arraste.current = null
+    if (!a) return
+    if (a.tipo === "cota") return
+    if (a.tipo === "janela") {
+      definirJanela(null)
+      const largo = Math.abs(a.b.x - a.a.x) > 4 || Math.abs(a.b.y - a.a.y) > 4
+      if (!largo) { if (!a.soma) definirSelecao([]); return }
+      const p0 = mundo(a.a.x, a.a.y), p1 = mundo(a.b.x, a.b.y)
+      const dentro = selecionarNaJanela(portico, caixaDe(p0, p1), a.b.x < a.a.x)
+      definirSelecao(a.soma ? [...new Set([...escolhidos, ...dentro])] : dentro)
+      return
+    }
+    if (a.tipo === "grupo" && !a.moveu) definirSelecao([a.id])  // clicou num item da seleção: fica só ele
+    if (arrastando) aoMudar(arrastando)
+    definirArrastando(null)
+  }
+
+  const ultimoCliqueNaCota = useRef<{ id: string; t: number } | null>(null)
+  function pegarCota(id: string, eixos: EixosDaCota, e: PE) {
+    // Duplo clique (o ponteiro capturado não deixa o dblclick chegar à linha): a cota volta ao lugar.
+    const agora = Date.now(), ult = ultimoCliqueNaCota.current
+    ultimoCliqueNaCota.current = { id, t: agora }
+    if (ult && ult.id === id && agora - ult.t < 400) {
+      definirAjustesDasCotas((m) => { const { [id]: _, ...resto } = m; return resto })
+      return
+    }
+    const { sx, sy } = local(e)
+    arraste.current = { tipo: "cota", id, x0: sx, y0: sy, base: ajustesDasCotas[id] ?? { n: 0, t: 0 }, eixos }
+    ;(e.currentTarget as SVGElement).ownerSVGElement!.setPointerCapture(e.pointerId)
+  }
+
+  /** Segura um item da seleção (nó ou peça) para mover todos de uma vez. */
+  function iniciarGrupo(e: PE, id: string, ref: { x: number; y: number }) {
+    const { sx, sy } = local(e)
+    arraste.current = { tipo: "grupo", ids: escolhidos, ref, m0: mundo(sx, sy), base: portico, moveu: false, id }
+    ;(e.currentTarget as SVGElement).ownerSVGElement!.setPointerCapture(e.pointerId)
+  }
+
+  // ---- entrada numérica: o ângulo do cursor e o fim da peça digitada
+  const anguloDoCursor = useMemo(() => {
+    if (!inicio || !cursor) return 0
+    return Math.round((Math.atan2(cursor.y - inicio.y, cursor.x - inicio.x) * 1800) / Math.PI) / 10
+  }, [inicio, cursor])
+  function fimDigitado(vals: ValoresDigitados | null): { x: number; y: number } | null {
+    if (!inicio || !vals || vals.comprimento == null || vals.comprimento <= 0) return null
+    const rad = ((vals.angulo ?? anguloDoCursor) * Math.PI) / 180
+    const r = (n: number) => Math.round(n * 1e6) / 1e6
+    return { x: r(inicio.x + vals.comprimento * Math.cos(rad)), y: r(inicio.y + vals.comprimento * Math.sin(rad)) }
+  }
+  async function confirmarEntrada(vals: ValoresDigitados, textos: { a: string; b: string }) {
+    if (entrada?.modo === "peca") {
+      // "=vao" ou "vao = 3 m" no comprimento (ou no ângulo): a peça nasce ligada à variável.
+      const comVariavel = (t: string) => t.trim().startsWith("=") || !!lerDefinicao(t)
+      const lerCampo = async (t: string, unidade: string, rotulo: string) =>
+        comVariavel(t) ? leitor.ler(t, unidade, rotulo, (x) => lerValorDigitado(x, 0, unidade)) : null
+      const [lidoL, lidoA] = [await lerCampo(textos.a, "mm", "Comprimento da peça"), textos.b.trim() ? await lerCampo(textos.b, "°", "Inclinação da peça") : null]
+      if (lidoL?.erro !== undefined || lidoA?.erro !== undefined) { avisar((lidoL?.erro ?? lidoA?.erro)!); return }
+      const valores = { ...vals, comprimento: lidoL ? lidoL.valor : vals.comprimento, angulo: lidoA ? lidoA.valor : vals.angulo }
+      const fim = fimDigitado(valores)
+      if (!fim || !inicio) return
+      const [novo, id] = adicionarPeca(portico, inicio, fim, 0.5)
+      if (id) {
+        aoMudar(novo)
+        definirSelecao([id])
+        if (lidoL?.vinculo) props.vincular?.(`${id}:comprimento`, { ...lidoL.vinculo, rotulo: `Peça ${id}: comprimento` })
+        if (lidoA?.vinculo) props.vincular?.(`${id}:inclinacao`, { ...lidoA.vinculo, rotulo: `Peça ${id}: inclinação` })
+      }
+      definirInicio(fim)  // continua a partir da ponta, como no desenho com o mouse
+    } else if (vals.x != null && vals.y != null) {
+      definirInicio({ x: vals.x, y: vals.y })
+    }
+    definirEntrada(null)
+    definirNumerico(null)
   }
 
   function zoom(e: WheelEvent<SVGSVGElement>) {
@@ -368,12 +716,128 @@ export function Prancheta(props: Props) {
   const maiorDiag = Math.max(1e-12, ...curvas.flatMap((c) => c.v.map(Math.abs)))
   const maiorReacao = caso ? Math.max(1e-9, ...caso.reacoes.map((r) => Math.hypot(r.rx, r.ry))) : 1
 
+  const tx = exibicao.texto
+  const cotas = useMemo(() => [
+    ...(exibicao.cotasPecas ? cotasDasPecas(portico) : []),
+    ...(exibicao.cotasEixos ? cotasDosEixos(portico) : []),
+  ], [portico, exibicao.cotasPecas, exibicao.cotasEixos])
+  const nomeDaPeca = (id: string) => pecas.find((x) => x.id === id)?.nome || id
+
+  // O cartão de leitura (modo Forças): o que o diagrama mostra, os extremos e o valor sob o cursor.
+  const extremosGlobais = useMemo(() => {
+    let maior: PontoExtremo | null = null, menor: PontoExtremo | null = null
+    const piso = Math.max(1e-9, 0.02 * maiorDiag)
+    for (const c of curvas) {
+      if (envoltoria && c.tipo === "min") continue
+      for (let i = 0; i < c.v.length; i++) {
+        const x = c.v[i]!
+        if (x > piso && (!maior || x > maior.valor)) maior = { valor: x, peca: c.peca, s: c.s[i]! }
+      }
+    }
+    for (const c of curvas) {
+      if (envoltoria && c.tipo === "max") continue
+      for (let i = 0; i < c.v.length; i++) {
+        const x = c.v[i]!
+        if (x < -piso && (!menor || x < menor.valor)) menor = { valor: x, peca: c.peca, s: c.s[i]! }
+      }
+    }
+    return { maior, menor }
+  }, [curvas, envoltoria, maiorDiag])
+  const centro = useMemo(() => {
+    const ns = portico.nos ?? []
+    return ns.length ? { x: ns.reduce((s, n) => s + n.x, 0) / ns.length, y: ns.reduce((s, n) => s + n.y, 0) / ns.length } : { x: 0, y: 0 }
+  }, [portico.nos])
+  // Utilização no desenho (modo Forças): do caso mostrado ou, na envoltória, o pior das combinações.
+  const verUso = !!travado && exibicao.utilizacao && !modoLivre
+  const { usoDasPecas, usoDosNos } = useMemo(() => {
+    const lista = !verUso ? [] : envoltoria ? (props.resultado?.combinacoes ?? []) : caso ? [caso] : []
+    return { usoDasPecas: utilizacaoDasPecas(portico, lista, props.resultado?.propriedades ?? []), usoDosNos: utilizacaoDosNos(lista) }
+  }, [verUso, envoltoria, caso, portico, props.resultado])
+  const resumoDoUso: DadosDaLeitura["utilizacao"] = verUso ? (() => {
+    const itens = Object.entries(usoDasPecas)
+    const pior = itens.reduce<(typeof itens)[number] | null>((a, b) => (!a || b[1].u > a[1].u ? b : a), null)
+    const piorNo = Object.values(usoDosNos).reduce<(typeof usoDosNos)[string] | null>((a, b) => (!a || b.u > a.u ? b : a), null)
+    return {
+      pior: pior && { nome: nomeDaPeca(pior[0]), u: pior[1].u, governa: NOME_DO_GOVERNANTE[pior[1].governa], caso: pior[1].caso },
+      piorLigacao: piorNo && { nome: piorNo.alvo, u: piorNo.u, tipo: piorNo.tipo === "apoio" ? "apoio" : "ligação", caso: piorNo.caso },
+      semVerificacao: pecas.filter((p) => !usoDasPecas[p.id]).length,
+      falham: itens.filter(([, x]) => x.u > 1 + 1e-9).length,
+    }
+  })() : null
+  const dadosDaLeitura: DadosDaLeitura | null = travado && (caso || envoltoria) ? (() => {
+    let cursorLido: DadosDaLeitura["cursor"] = null
+    if (lendo) {
+      const peca = pecas.find((x) => x.id === lendo.peca)
+      const env = envoltoria?.find((e) => e.peca === lendo.peca)
+      const pontos = caso?.pecas.find((r) => r.peca === lendo.peca)?.pontos
+      const linhas: [string, string][] = []
+      if (env && diagrama) {
+        const ler = (k: "max" | "min") => texto(diagrama, interpola(env.s.map((s) => ({ s })), env[`${diagrama}_${k}`], lendo.s))
+        linhas.push([`${NOME[diagrama]} maior`, ler("max")], [`${NOME[diagrama]} menor`, ler("min")])
+      } else if (pontos) {
+        const lido = lerNaPeca(pontos, lendo.s)
+        for (const g of ["N", "V", "M", "flecha"] as const) linhas.push([NOME[g], texto(g, lido[g])])
+      }
+      const uso = verUso ? usoDasPecas[lendo.peca] : undefined
+      if (uso) linhas.push(["U", `${textoDoUso(uso.u)} (${NOME_DO_GOVERNANTE[uso.governa]})`])
+      if (peca && linhas.length) cursorLido = { peca: peca.nome || peca.id, s: lendo.s, linhas }
+    }
+    return {
+      diagrama: diagrama ?? null, origem: envoltoria ? "Envoltória" : caso ? `Caso ${caso.caso}` : "", envoltoria: !!envoltoria,
+      maior: extremosGlobais.maior && { ...extremosGlobais.maior, peca: nomeDaPeca(extremosGlobais.maior.peca) },
+      menor: extremosGlobais.menor && { ...extremosGlobais.menor, peca: nomeDaPeca(extremosGlobais.menor.peca) },
+      textoDoValor: (x: number) => (diagrama ? texto(diagrama, x) : fmt(x)),
+      fatorDaDeformada: deformada && desl && !modoLivre ? escalaDesl : null, escalaDoDesenho: escala, cursor: cursorLido,
+      utilizacao: resumoDoUso,
+    }
+  })() : null
+
+  // Variáveis no desenho: as etiquetas "L = vao" por item e, com o mouse numa variável, o que ela move.
+  const vinculosVistos = exibicao.variaveis ? Object.entries(props.vinculos ?? {}) : []
+  const usos: UsoDaVariavel[] = (() => {
+    const contagem = new Map<string, number>()
+    for (const [, vinc] of vinculosVistos) for (const nome of Object.keys(vinc.usa)) contagem.set(nome, (contagem.get(nome) ?? 0) + 1)
+    return [...contagem].sort(([a], [b]) => a.localeCompare(b)).map(([nome, itens]) => {
+      const g = leitor.valores.get(nome)
+      return { nome, itens, valor: g ? textoDaGrandeza(g) : "" }
+    })
+  })()
+  const etiquetas = (() => {
+    const porItem = new Map<string, { campo: string; v: VinculoDeVariavel }[]>()
+    for (const [chave, vinc] of vinculosVistos) {
+      const k = chave.lastIndexOf(":")
+      const id = chave.slice(0, k)
+      porItem.set(id, [...(porItem.get(id) ?? []), { campo: chave.slice(k + 1), v: vinc }])
+    }
+    return [...porItem].flatMap(([id, lista]) => {
+      const alvo = posicaoDoItem(portico, id)
+      if (!alvo) return []
+      const ponto = alvo.tipo === "peca" ? { x: (alvo.a.x + alvo.b.x) / 2, y: (alvo.a.y + alvo.b.y) / 2 } : alvo
+      const tipo = alvo.tipo === "peca" ? "peca" as const : (portico.cargas ?? []).some((c) => c.id === id) ? "carga" as const : "ponto" as const
+      return [{ id, lista, ponto, tipo, peca: alvo.tipo === "peca" ? alvo : null }]
+    })
+  })()
+  const realcados = realce ? etiquetas.filter((e) => e.lista.some((x) => realce in x.v.usa)) : []
+  const novosDaRepeticao = new Set(rep?.novos ?? [])
+
+  // O que a entrada numérica está desenhando (comprimento e ângulo digitados).
+  const fimDaEntrada = entrada?.modo === "peca" ? fimDigitado(numerico) : null
+  const pontoDaEntrada = entrada?.modo === "ponto" && numerico?.x != null && numerico.y != null ? { x: numerico.x, y: numerico.y } : null
+  const dicaDoEncaixe = cursor && ferramenta !== "selecionar" ? dicaDoCursor(ferramenta, pendente, cursor, !!inicio, !!medindoDe) : null
+  const rotuloDeFundo = ferramenta === "selecionar" && !travado ? "arrastar o fundo = janela de seleção (Shift soma) · botão do meio ou direito = mover" : "roda = zoom · botão do meio ou direito = mover"
+  const posicaoDaEntrada = (() => {
+    const ref = inicio ?? cursor ?? { x: v.cx, y: v.cy }
+    const t = tela(ref.x, ref.y)
+    return { esquerda: Math.min(Math.max(8, t.x + 18), Math.max(8, tam.w - 290)), topo: Math.min(Math.max(8, t.y + 18), Math.max(8, tam.h - 150)) }
+  })()
+
   return (
+    <EscalaDoTexto.Provider value={tx}>
     <div ref={caixa} className="relative h-full min-h-0 w-full overflow-hidden rounded border border-line bg-bg" data-testid="prancheta-do-conjunto">
       <svg width={tam.w} height={tam.h} className={ferramenta === "selecionar" ? "cursor-default" : "cursor-crosshair"}
-        onPointerDown={clicar} onPointerMove={mover} onPointerUp={() => { arraste.current = null }} onPointerLeave={() => definirLendo(null)}
+        onPointerDown={clicar} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar} onPointerLeave={() => definirLendo(null)}
         onWheel={zoom} onContextMenu={(e) => e.preventDefault()} role="application" aria-label="Prancheta do conjunto">
-        <Grade v={v} tam={tam} tela={tela} />
+        <Grade v={v} tam={tam} tela={tela} passoDeEncaixe={exibicao.grade ? exibicao.passoDaGrade : null} />
         {/* diagrama sobre as peças, com o valor nos extremos (M do lado tracionado) */}
         {curvas.map((curva) => {
           const peca = pecas.find((x) => x.id === curva.peca)
@@ -398,7 +862,7 @@ export function Prancheta(props: Props) {
               {rotulos.map((e) => {
                 const q = fora(e.s, e.v, 12)
                 return (
-                  <text key={e.v > 0 ? "mais" : "menos"} x={q.x} y={q.y + 4} fontSize={11} textAnchor="middle" fill={cor}
+                  <text key={e.v > 0 ? "mais" : "menos"} x={q.x} y={q.y + 4} fontSize={13 * tx} fontWeight={600} textAnchor="middle" fill={cor}
                     stroke="var(--color-bg)" strokeWidth={3} paintOrder="stroke" data-testid={`rotulo-${curva.peca}-${e.v > 0 ? "mais" : "menos"}${curva.tipo === "min" ? "-env" : ""}`}>
                     {texto(diagrama!, e.v)}
                   </text>
@@ -412,15 +876,48 @@ export function Prancheta(props: Props) {
           const a = noPorId(portico, peca.no_i), b = noPorId(portico, peca.no_j)
           if (!a || !b) return null
           const ta = tela(a.x, a.y), tb = tela(b.x, b.y)
-          const sel = selecao === peca.id
+          const marcada = sel(peca.id)
           const meio = { x: (ta.x + tb.x) / 2, y: (ta.y + tb.y) / 2 }
+          const uso = verUso ? usoDasPecas[peca.id] : undefined
+          const faixa = verUso ? faixaDaUtilizacao(uso?.u) : null
+          const corDaPeca = marcada ? COR.sel : faixa && faixa !== "sem" ? COR_DA_FAIXA[faixa] : COR.peca
+          // Nome e U do lado de dentro do desenho; a cota da peça vai para fora (ver lib/cotas).
+          const comp = Math.hypot(b.x - a.x, b.y - a.y) || 1
+          let ix = (b.y - a.y) / comp, iy = -(b.x - a.x) / comp  // normal no mundo
+          if (((a.x + b.x) / 2 - centro.x) * -ix + ((a.y + b.y) / 2 - centro.y) * -iy < 0) { ix = -ix; iy = -iy }
+          iy = -iy  // para a tela (y para baixo)
+          const deLado = Math.abs(ix) > 0.7
+          const rotulo = (k: number) => deLado
+            ? { x: meio.x + ix * 10, y: meio.y + 4 + (k ? 15 : 0) - 6, anchor: (ix > 0 ? "start" : "end") as "start" | "end" }
+            : { x: meio.x + ix * (10 + 15 * k), y: meio.y + iy * (10 + 15 * k) + (iy > 0 ? 9 : 0), anchor: "middle" as const }
+          const rNome = rotulo(0), rUso = rotulo(1)
           return (
-            <g key={peca.id} data-testid={`peca-${peca.id}`}>
+            <g key={peca.id} data-testid={`peca-${peca.id}`} data-faixa={faixa ?? undefined}>
               <line x1={ta.x} y1={ta.y} x2={tb.x} y2={tb.y} stroke="transparent" strokeWidth={14}
-                onPointerDown={(e) => { if (ferramenta === "selecionar") { e.stopPropagation(); selecionar(peca.id) } }} />
-              <line x1={ta.x} y1={ta.y} x2={tb.x} y2={tb.y} stroke={sel ? COR.sel : COR.peca} strokeWidth={peca.secao ? 5 : 3}
+                onPointerDown={(e) => {
+                  if (ferramenta !== "selecionar") return
+                  e.stopPropagation()
+                  if (e.shiftKey && !travado) { escolherItem(peca.id, true); return }
+                  if (emGrupo && marcado.has(peca.id)) { iniciarGrupo(e, peca.id, { x: a.x, y: a.y }); return }
+                  escolherItem(peca.id, false)
+                }} />
+              {faixa && faixa !== "sem" && !marcada && (
+                <line x1={ta.x} y1={ta.y} x2={tb.x} y2={tb.y} stroke={corDaPeca} strokeWidth={11} strokeLinecap="round" opacity={0.22} pointerEvents="none" />
+              )}
+              <line x1={ta.x} y1={ta.y} x2={tb.x} y2={tb.y} stroke={corDaPeca} strokeWidth={peca.secao ? 5 : 3}
                 strokeLinecap="round" opacity={desl ? 0.35 : 1} pointerEvents="none" />
-              <text x={meio.x} y={meio.y - 8} fontSize={11} textAnchor="middle" fill="var(--color-muted)" pointerEvents="none">
+              {uso && (
+                <text x={rUso.x} y={rUso.y} fontSize={12 * tx} fontWeight={700} textAnchor={rUso.anchor}
+                  fill={COR_DA_FAIXA[faixa!]} stroke="var(--color-bg)" strokeWidth={3} paintOrder="stroke" pointerEvents="none"
+                  data-testid={`uso-${peca.id}`}>
+                  U {textoDoUso(uso.u)}
+                  <title>{`U = ${textoDoUso(uso.u)}, governa a ${NOME_DO_GOVERNANTE[uso.governa]} (caso ${uso.caso})`
+                    + (uso.tensao ? `\nTensão: σ ${fmt(uso.tensao.s)} / Sy ${fmt(uso.tensao.r)} MPa = ${textoDoUso(uso.tensao.u)}` : "\nTensão: sem Sy do material")
+                    + (uso.flecha ? `\nFlecha: δ ${fmt(uso.flecha.s)} / adm. ${fmt(uso.flecha.r)} mm = ${textoDoUso(uso.flecha.u)}` : "")}</title>
+                </text>
+              )}
+              <text x={rNome.x} y={rNome.y} fontSize={12 * tx} textAnchor={rNome.anchor} fill="var(--color-muted)" pointerEvents="none"
+                stroke="var(--color-bg)" strokeWidth={3} paintOrder="stroke">
                 {peca.nome}{peca.secao ? ` · ${peca.secao.nome}` : ""}
               </text>
               {/* ponta articulada: um anel na própria peça, logo antes do nó */}
@@ -428,7 +925,7 @@ export function Prancheta(props: Props) {
                 if (!solta) return null
                 const d = Math.hypot(para.x - de.x, para.y - de.y) || 1
                 const cx = de.x + ((para.x - de.x) / d) * 11, cy = de.y + ((para.y - de.y) / d) * 11
-                return <circle key={k} cx={cx} cy={cy} r={4} fill="var(--color-bg)" stroke={sel ? COR.sel : COR.peca} strokeWidth={1.6}
+                return <circle key={k} cx={cx} cy={cy} r={4} fill="var(--color-bg)" stroke={marcada ? COR.sel : COR.peca} strokeWidth={1.6}
                   pointerEvents="none" data-testid={`ponta-articulada-${peca.id}-${k ? "j" : "i"}`} />
               })}
             </g>
@@ -456,34 +953,47 @@ export function Prancheta(props: Props) {
           if (!n) return null
           const t = tela(n.x, n.y)
           return (
-            <g key={ap.id} data-testid={`apoio-${ap.id}`} onPointerDown={(e) => { if (ferramenta === "selecionar") { e.stopPropagation(); selecionar(ap.id) } }}
+            <g key={ap.id} data-testid={`apoio-${ap.id}`} onPointerDown={(e) => { if (ferramenta === "selecionar") { e.stopPropagation(); escolherItem(ap.id, e.shiftKey) } }}
               className="cursor-pointer">
-              <SimboloDeApoio tipo={ap.tipo} x={t.x} y={t.y} angulo={ap.angulo_graus ?? 0} sel={selecao === ap.id} />
+              <SimboloDeApoio tipo={ap.tipo} x={t.x} y={t.y} angulo={ap.angulo_graus ?? 0} sel={sel(ap.id)} />
             </g>
           )
         })}
         {/* nós */}
         {nos.map((n) => {
           const t = tela(n.x, n.y)
-          const sel = selecao === n.id
+          const marcado = sel(n.id)
           return (
             <g key={n.id} data-testid={`no-${n.id}`}>
+              {verUso && usoDosNos[n.id] && (() => {
+                const x = usoDosNos[n.id]!, cor = COR_DA_FAIXA[faixaDaUtilizacao(x.u)]
+                return (
+                  <g pointerEvents="none" data-testid={`uso-no-${n.id}`}>
+                    <circle cx={t.x} cy={t.y} r={13} fill="none" stroke={cor} strokeWidth={2.5} />
+                    <text x={t.x + 15} y={t.y - 10} fontSize={11 * tx} fontWeight={700} fill={cor} stroke="var(--color-bg)" strokeWidth={3} paintOrder="stroke">
+                      U {textoDoUso(x.u)}
+                    </text>
+                  </g>
+                )
+              })()}
               {emT.has(n.id) && (
                 <circle cx={t.x} cy={t.y} r={9} fill="none" stroke={COR.sel} strokeWidth={1.5} strokeDasharray="3 2" pointerEvents="none"
                   data-testid={`ligacao-em-t-${n.id}`}><title>Ligada no meio de outra peça</title></circle>
               )}
               {n.capacidade && (
-                <text x={t.x + 9} y={t.y + 15} fontSize={10} fill="var(--color-muted)" pointerEvents="none">⛨</text>
+                <text x={t.x + 9} y={t.y + 15} fontSize={10 * tx} fill="var(--color-muted)" pointerEvents="none">⛨</text>
               )}
               {n.ligacao === "pino"
-                ? <circle cx={t.x} cy={t.y} r={6} fill="var(--color-bg)" stroke={sel ? COR.sel : COR.peca} strokeWidth={2} />
-                : <rect x={t.x - 3.5} y={t.y - 3.5} width={7} height={7} fill={sel ? COR.sel : COR.peca} />}
+                ? <circle cx={t.x} cy={t.y} r={6} fill="var(--color-bg)" stroke={marcado ? COR.sel : COR.peca} strokeWidth={2} />
+                : <rect x={t.x - 3.5} y={t.y - 3.5} width={7} height={7} fill={marcado ? COR.sel : COR.peca} />}
               <circle cx={t.x} cy={t.y} r={10} fill="transparent" className={ferramenta === "selecionar" ? "cursor-move" : ""}
                 onPointerDown={(e) => {
                   if (ferramenta !== "selecionar") return
                   e.stopPropagation()
-                  selecionar(n.id)
-                  if (travado) return
+                  if (e.shiftKey && !travado) { escolherItem(n.id, true); return }
+                  if (travado) { escolherItem(n.id, false); return }
+                  if (emGrupo && nosDaSelecao(portico, escolhidos).has(n.id)) { iniciarGrupo(e, n.id, { x: n.x, y: n.y }); return }
+                  escolherItem(n.id, false)
                   arraste.current = { tipo: "no", id: n.id }
                   ;(e.currentTarget.ownerSVGElement as SVGSVGElement).setPointerCapture(e.pointerId)
                 }} />
@@ -494,12 +1004,12 @@ export function Prancheta(props: Props) {
         {(portico.cargas ?? []).map((c) => {
           const outroCaso = (c.caso ?? "C1") !== casoAtivo
           if (outroCaso && caso) return null  // no modo Forças, só as cargas do caso mostrado
-          const sel = selecao === c.id
-          const pegar = (e: PE) => { if (ferramenta === "selecionar") { e.stopPropagation(); selecionar(c.id) } }
+          const marcada = sel(c.id)
+          const pegar = (e: PE) => { if (ferramenta === "selecionar") { e.stopPropagation(); escolherItem(c.id, e.shiftKey) } }
           if (c.tipo === "distribuida") {
             const peca = pecas.find((x) => x.id === c.peca)
             if (!peca) return null
-            return <g key={c.id} opacity={outroCaso ? 0.25 : 1}><Distribuida carga={c} portico={portico} peca={peca} tela={tela} sel={sel} aoPegar={pegar} /></g>
+            return <g key={c.id} opacity={outroCaso ? 0.25 : 1}><Distribuida carga={c} portico={portico} peca={peca} tela={tela} sel={marcada} aoPegar={pegar} /></g>
           }
           if (c.tipo === "torque") {
             const peca = pecas.find((x) => x.id === c.peca)
@@ -511,9 +1021,9 @@ export function Prancheta(props: Props) {
             const ox = t.x - base.sn * 16, oy = t.y - base.c * 16
             return (
               <g key={c.id} onPointerDown={pegar} className="cursor-pointer" data-testid={`carga-${c.id}`} opacity={outroCaso ? 0.25 : 1}>
-                <Seta x={ox + dx * 18} y={oy + dy * 18} dx={dx} dy={dy} comp={36} cor={sel ? COR.sel : COR.carga} chegando />
-                <Seta x={ox + dx * 26} y={oy + dy * 26} dx={dx} dy={dy} comp={10} cor={sel ? COR.sel : COR.carga} chegando />
-                <text x={ox + 22} y={oy - 8} fontSize={11} fill={COR.carga}>T {kNm(Math.abs(c.t ?? 0))} kN·m</text>
+                <Seta x={ox + dx * 18} y={oy + dy * 18} dx={dx} dy={dy} comp={36} cor={marcada ? COR.sel : COR.carga} chegando />
+                <Seta x={ox + dx * 26} y={oy + dy * 26} dx={dx} dy={dy} comp={10} cor={marcada ? COR.sel : COR.carga} chegando />
+                <text x={ox + 22} y={oy - 8} fontSize={12 * tx} fill={COR.carga} {...HALO}>T {kNm(Math.abs(c.t ?? 0))} kN·m</text>
               </g>
             )
           }
@@ -524,9 +1034,9 @@ export function Prancheta(props: Props) {
             const anti = (c.mz ?? 0) >= 0
             return (
               <g key={c.id} onPointerDown={pegar} className="cursor-pointer" data-testid={`carga-${c.id}`} opacity={outroCaso ? 0.25 : 1}>
-                <path d={`M ${t.x + 16} ${t.y} A 16 16 0 1 ${anti ? 0 : 1} ${t.x} ${t.y - 16}`} fill="none" stroke={sel ? COR.sel : COR.carga} strokeWidth={2} />
-                <polygon points={anti ? `${t.x},${t.y - 16} ${t.x + 7},${t.y - 21} ${t.x + 7},${t.y - 11}` : `${t.x},${t.y - 16} ${t.x - 7},${t.y - 21} ${t.x - 7},${t.y - 11}`} fill={sel ? COR.sel : COR.carga} />
-                <text x={t.x + 20} y={t.y - 14} fontSize={11} fill={COR.carga}>{kNm(c.mz ?? 0)} kN·m</text>
+                <path d={`M ${t.x + 16} ${t.y} A 16 16 0 1 ${anti ? 0 : 1} ${t.x} ${t.y - 16}`} fill="none" stroke={marcada ? COR.sel : COR.carga} strokeWidth={2} />
+                <polygon points={anti ? `${t.x},${t.y - 16} ${t.x + 7},${t.y - 21} ${t.x + 7},${t.y - 11}` : `${t.x},${t.y - 16} ${t.x - 7},${t.y - 21} ${t.x - 7},${t.y - 11}`} fill={marcada ? COR.sel : COR.carga} />
+                <text x={t.x + 20} y={t.y - 14} fontSize={12 * tx} fill={COR.carga} {...HALO}>{kNm(c.mz ?? 0)} kN·m</text>
               </g>
             )
           }
@@ -535,7 +1045,7 @@ export function Prancheta(props: Props) {
           const f = Math.hypot(gx, gy) || 1
           return (
             <g key={c.id} onPointerDown={pegar} className="cursor-pointer" data-testid={`carga-${c.id}`} opacity={outroCaso ? 0.25 : 1}>
-              <Seta x={t.x} y={t.y} dx={gx / f} dy={-gy / f} comp={48} cor={sel ? COR.sel : COR.carga} chegando
+              <Seta x={t.x} y={t.y} dx={gx / f} dy={-gy / f} comp={48} cor={marcada ? COR.sel : COR.carga} chegando
                 texto={`${kN(f)} kN${c.excentricidade_mm ? ` · e ${Math.round(c.excentricidade_mm)} mm` : ""}`} />
             </g>
           )
@@ -550,7 +1060,7 @@ export function Prancheta(props: Props) {
           return (
             <g key={`r-${r.apoio}`} pointerEvents="none" data-testid={`reacao-${r.apoio}`}>
               {f > 1e-6 && <Seta x={t.x} y={t.y + 22} dx={r.rx / f} dy={-r.ry / f} comp={comp} cor={COR.reacao} chegando texto={`${kN(f)} kN`} />}
-              {Math.abs(r.mz) > 1 && <text x={t.x + 12} y={t.y + 36} fontSize={11} fill={COR.reacao}>M {kNm(r.mz)} kN·m</text>}
+              {Math.abs(r.mz) > 1 && <text x={t.x + 12} y={t.y + 36} fontSize={12.5 * tx} fontWeight={600} fill={COR.reacao} {...HALO}>M {kNm(r.mz)} kN·m</text>}
             </g>
           )
         })}
@@ -567,89 +1077,185 @@ export function Prancheta(props: Props) {
           return <circle cx={q.x} cy={q.y} r={22} fill={COR.erro} fillOpacity={0.15} stroke={COR.erro} strokeWidth={2} strokeDasharray="4 3"
             pointerEvents="none" data-testid={`destaque-${destaque}`} />
         })()}
+        {/* cotas e medidas */}
+        {cotas.length > 0 && (
+          <Cotas cotas={cotas} tela={tela} ajustes={ajustesDasCotas} aoPegar={ferramenta === "selecionar" ? pegarCota : undefined}
+            aoRestaurar={(id) => definirAjustesDasCotas((m) => { const { [id]: _, ...resto } = m; return resto })} />
+        )}
+        {(medidas.length > 0 || medindoDe) && (
+          <Medidas medidas={medidas} tela={tela}
+            curso={medindoDe && cursor && ferramenta === "medir" ? { a: medindoDe, b: { x: cursor.x, y: cursor.y } } : null} />
+        )}
         {/* peça sendo desenhada */}
-        {ferramenta === "peca" && inicio && cursor && (() => {
-          const a = tela(inicio.x, inicio.y), b = tela(cursor.x, cursor.y)
-          const l = Math.hypot(cursor.x - inicio.x, cursor.y - inicio.y)
+        {ferramenta === "peca" && inicio && (() => {
+          const fim = fimDaEntrada ?? (cursor && !entrada ? { x: cursor.x, y: cursor.y } : null)
+          if (!fim) return null
+          const a = tela(inicio.x, inicio.y), b = tela(fim.x, fim.y)
+          const dx = fim.x - inicio.x, dy = fim.y - inicio.y
+          const l = Math.hypot(dx, dy)
+          const ang = Math.round((Math.atan2(dy, dx) * 1800) / Math.PI) / 10
           return (
-            <g pointerEvents="none">
+            <g pointerEvents="none" data-testid="previa-da-peca">
               <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={COR.sel} strokeWidth={3} strokeDasharray="6 4" />
-              <text x={b.x + 10} y={b.y - 10} fontSize={11} fill={COR.sel}>{Math.round(l)} mm</text>
+              <circle cx={a.x} cy={a.y} r={4} fill={COR.sel} />
+              {/* Acima da etiqueta do encaixe (que fica logo à direita do cursor). */}
+              <text x={b.x + 12} y={b.y - 30 * tx} fontSize={13 * tx} fontWeight={600} fill={COR.sel} {...HALO}>
+                {Math.round(l).toLocaleString("pt-BR")} mm · {ang.toLocaleString("pt-BR")}°
+              </text>
             </g>
           )
         })()}
+        {/* repetição: as cópias tracejadas, antes de confirmar */}
+        {rep && (
+          <g pointerEvents="none" data-testid="previa-da-repeticao" data-novos={rep.novos.length}>
+            {rep.portico.pecas.filter((pc) => novosDaRepeticao.has(pc.id)).map((pc) => {
+              const a = noPorId(rep.portico, pc.no_i), b = noPorId(rep.portico, pc.no_j)
+              if (!a || !b) return null
+              const ta = tela(a.x, a.y), tb = tela(b.x, b.y)
+              return <line key={pc.id} x1={ta.x} y1={ta.y} x2={tb.x} y2={tb.y} stroke={COR.sel} strokeWidth={3} strokeDasharray="7 5" strokeLinecap="round" opacity={0.85} />
+            })}
+            {rep.portico.nos.filter((n) => novosDaRepeticao.has(n.id)).map((n) => {
+              const t = tela(n.x, n.y)
+              return <rect key={n.id} x={t.x - 4} y={t.y - 4} width={8} height={8} fill="var(--color-bg)" stroke={COR.sel} strokeWidth={1.5} />
+            })}
+            {rep.portico.apoios.filter((a) => novosDaRepeticao.has(a.id)).map((ap) => {
+              const n = noPorId(rep.portico, ap.no)
+              if (!n) return null
+              const t = tela(n.x, n.y)
+              return <g key={ap.id} opacity={0.45}><SimboloDeApoio tipo={ap.tipo} x={t.x} y={t.y} angulo={ap.angulo_graus ?? 0} sel /></g>
+            })}
+            {rep.portico.cargas.filter((c) => novosDaRepeticao.has(c.id)).map((c) => {
+              const peca = rep.portico.pecas.find((x) => x.id === c.peca)
+              if (c.tipo === "distribuida") {
+                if (!peca) return null
+                const l = comprimento(rep.portico, peca)
+                const a = pontoNaPeca(rep.portico, peca, c.a ?? 0), b = pontoNaPeca(rep.portico, peca, c.b ?? l)
+                const ta = tela(a.x, a.y), tb = tela(b.x, b.y)
+                return <line key={c.id} x1={ta.x - a.sn * 16} y1={ta.y - a.c * 16} x2={tb.x - b.sn * 16} y2={tb.y - b.c * 16} stroke={COR.carga} strokeWidth={2} strokeDasharray="5 4" />
+              }
+              const pt = c.tipo === "torque" ? (peca ? pontoNaPeca(rep.portico, peca, c.s ?? 0) : null) : pontoDaCarga(rep.portico, c)
+              if (!pt) return null
+              const t = tela(pt.x, pt.y)
+              return <circle key={c.id} cx={t.x} cy={t.y} r={8} fill="none" stroke={COR.carga} strokeWidth={2} strokeDasharray="3 3" data-testid={`previa-carga-${c.id}`} />
+            })}
+          </g>
+        )}
+        {/* variáveis no desenho: com o mouse numa delas, o resto apaga e o que ela move fica em destaque */}
+        {exibicao.variaveis && realce && (
+          <g pointerEvents="none" data-testid="realce-da-variavel" data-itens={realcados.length}>
+            <rect x={0} y={0} width={tam.w} height={tam.h} fill="var(--color-bg)" opacity={0.6} />
+            {realcados.map((e) => {
+              if (e.peca) {
+                const a = tela(e.peca.a.x, e.peca.a.y), b = tela(e.peca.b.x, e.peca.b.y)
+                return <line key={e.id} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={COR.sel} strokeWidth={7} strokeLinecap="round" opacity={0.8} />
+              }
+              const q = tela(e.ponto.x, e.ponto.y)
+              return <circle key={e.id} cx={q.x} cy={q.y} r={13} fill={COR.sel} fillOpacity={0.2} stroke={COR.sel} strokeWidth={2.5} />
+            })}
+          </g>
+        )}
+        {etiquetas.map((e) => {
+          const q = tela(e.ponto.x, e.ponto.y)
+          const apagada = realce && !e.lista.some((x) => realce in x.v.usa)
+          // Peça: do lado oposto ao nome (que fica para dentro do desenho). Carga: ao lado da haste. Nó e apoio: em cima, à direita.
+          let dx = 10, dy = -14, ancora: "start" | "middle" | "end" = "start"
+          if (e.peca) {
+            const { a, b } = e.peca
+            const comp = Math.hypot(b.x - a.x, b.y - a.y) || 1
+            let ix = (b.y - a.y) / comp, iy = -(b.x - a.x) / comp
+            if (((a.x + b.x) / 2 - centro.x) * -ix + ((a.y + b.y) / 2 - centro.y) * -iy < 0) { ix = -ix; iy = -iy }
+            dx = -ix * 16; dy = iy * 16
+            ancora = Math.abs(ix) > 0.7 ? (ix < 0 ? "start" : "end") : "middle"
+          } else if (e.tipo === "carga") { dx = 8; dy = -20 }
+          const passo = 15 * tx
+          return (
+            <g key={`var-${e.id}`} data-testid={`etiqueta-variavel-${e.id}`} opacity={apagada ? 0.25 : 1}>
+              {e.lista.map((x, i) => {
+                const texto = `${NOME_CURTO[x.campo] ?? x.campo} = ${x.v.expressao}`
+                const largura = texto.length * 6.6 * tx + 8
+                // Empilha para longe do item: para cima quando a etiqueta fica acima dele.
+                const y = q.y + dy + (dy < 0 ? -(e.lista.length - 1 - i) * passo : i * passo + 8 * tx)
+                const x0 = ancora === "start" ? q.x + dx - 4 : ancora === "end" ? q.x + dx - largura + 4 : q.x + dx - largura / 2
+                return (
+                  <g key={x.campo} className="cursor-default" onPointerEnter={() => definirRealce(Object.keys(x.v.usa)[0] ?? null)}
+                    onPointerLeave={() => definirRealce(null)}>
+                    <rect x={x0} y={y - 11 * tx} width={largura} height={14 * tx} rx={3} fill="var(--color-panel)" stroke={COR.sel} strokeOpacity={0.5} strokeWidth={1} />
+                    <text x={x0 + largura / 2} y={y} fontSize={11.5 * tx} fontWeight={600} textAnchor="middle" fill={COR.sel}>
+                      {texto}
+                      <title>{`${x.v.rotulo}: ${x.v.expressao}`}</title>
+                    </text>
+                  </g>
+                )
+              })}
+            </g>
+          )
+        })}
+        {pontoDaEntrada && (() => { const q = tela(pontoDaEntrada.x, pontoDaEntrada.y); return <circle cx={q.x} cy={q.y} r={6} fill="none" stroke={COR.sel} strokeWidth={2} pointerEvents="none" /> })()}
         {pendente && <Previa pendente={pendente} cursor={cursor} bruto={bruto} portico={portico} tela={tela}
           direcao={pendente.tipo === "forca" ? direcaoDaForca(pendente, bruto) : null}
           trecho={pendente.tipo === "distribuida" && cursor ? trechoDaDistribuida(pendente, cursor) : null} />}
-        {ferramenta !== "selecionar" && cursor && (() => {
-          const t = tela(cursor.x, cursor.y)
-          const dica = dicaDoCursor(ferramenta, pendente, cursor, !!inicio)
-          return (
-            <g pointerEvents="none">
-              <circle cx={t.x} cy={t.y} r={cursor.peca && !cursor.no ? 5 : 4} fill={cursor.peca && !cursor.no ? COR.sel : "none"} fillOpacity={0.25} stroke={COR.sel} />
-              {dica && (
-                <g data-testid="dica-do-cursor">
-                  <rect x={t.x + 10} y={t.y + 8} width={dica.length * 6.2 + 10} height={17} rx={3} fill="var(--color-panel)" stroke="var(--color-line)" opacity={0.95} />
-                  <text x={t.x + 15} y={t.y + 20} fontSize={11} fill="var(--color-text)">{dica}</text>
-                </g>
-              )}
-            </g>
-          )
-        })()}
+        {ferramenta !== "selecionar" && cursor && !entrada && <MarcaDoEncaixe encaixe={cursor} tela={tela} dica={dicaDoEncaixe} />}
+        {janela && <JanelaDeSelecao a={janela.a} b={janela.b} />}
         {lendo && (() => {
           const peca = pecas.find((x) => x.id === lendo.peca)
           if (!peca) return null
           const base = pontoNaPeca(portico, peca, lendo.s), q = tela(base.x, base.y)
           const nx = base.sn, ny = base.c  // perpendicular à peça, na tela
-          return <line x1={q.x - nx * 40} y1={q.y - ny * 40} x2={q.x + nx * 40} y2={q.y + ny * 40} stroke={COR.sel} strokeWidth={1} strokeDasharray="3 2" pointerEvents="none" />
+          return <line x1={q.x - nx * 40} y1={q.y - ny * 40} x2={q.x + nx * 40} y2={q.y + ny * 40} stroke={COR.sel} strokeWidth={1.5} strokeDasharray="3 2" pointerEvents="none" />
         })()}
       </svg>
-      {lendo && (() => {
-        const peca = pecas.find((x) => x.id === lendo.peca)
-        if (!peca) return null
-        const env = envoltoria?.find((e) => e.peca === peca.id)
-        const pontos = caso?.pecas.find((r) => r.peca === peca.id)?.pontos
-        const linhas: [string, string][] = []
-        if (env && diagrama) {
-          const ler = (k: "max" | "min") => {
-            const vs = env[`${diagrama}_${k}`], pts = env.s.map((s) => ({ s }))
-            return texto(diagrama, interpola(pts, vs, lendo.s))
-          }
-          linhas.push([`${NOME[diagrama]} maior`, ler("max")], [`${NOME[diagrama]} menor`, ler("min")])
-        } else if (pontos) {
-          const v = lerNaPeca(pontos, lendo.s)
-          for (const g of ["N", "V", "M", "flecha"] as const) linhas.push([NOME[g], texto(g, v[g])])
-        }
-        if (!linhas.length) return null
-        return (
-          <div className="pointer-events-none absolute z-20 rounded border border-line bg-panel px-2 py-1 font-mono text-[11px] shadow-lg"
-            style={{ left: Math.min(lendo.sx + 14, tam.w - 170), top: Math.min(lendo.sy + 14, tam.h - 110) }} data-testid="leitura-da-peca">
-            <div className="font-sans text-muted">{peca.nome || peca.id} · s = {fmt(lendo.s / 1000)} m</div>
-            {linhas.map(([r, v]) => <div key={r}>{r} = {v}</div>)}
-          </div>
-        )
-      })()}
-      {deformada && desl && !modoLivre && (
-        <div className="pointer-events-none absolute top-1 left-2 text-[11px] text-muted" data-testid="fator-da-deformada">
-          deformada ampliada {fmt(escalaDesl, 2)}×
+      <div className="pointer-events-none absolute top-2 left-2 z-20 flex max-w-[calc(100%-1rem)] flex-col items-start gap-2">
+        <BarraDaPrancheta exibicao={exibicao} mudar={mudarExibicao} travado={!!travado} medidas={medidas.length} limparMedidas={() => { definirMedidas([]); definirMedindoDe(null) }} />
+        {exibicao.variaveis && <ListaDeVariaveis usos={usos} realce={realce} realcar={definirRealce} />}
+      </div>
+      {repeticao && !travado && (
+        <div className="pointer-events-none absolute top-12 right-2 z-30">
+          <PainelDeRepeticao key={repeticao.ids.join("|")} inicial={repeticao.inicial} soCargas={soCargasNaPeca(portico, idsDaRepeticao)}
+            contagem={(() => { const c = contar(portico, idsDaRepeticao); return [c.pecas && `${c.pecas} ${c.pecas === 1 ? "peça" : "peças"}`, c.cargas && `${c.cargas} ${c.cargas === 1 ? "carga" : "cargas"}`, c.apoios && !c.pecas && `${c.apoios} ${c.apoios === 1 ? "apoio" : "apoios"}`, !c.pecas && c.nos && `${c.nos} ${c.nos === 1 ? "nó" : "nós"}`].filter(Boolean).join(", ") })()}
+            passoNatural={(d) => passoNatural(portico, idsDaRepeticao, d)}
+            lerPasso={(t) => { const r = leitor.lerJa(t, "mm", "Passo da repetição", lerMm); return r && r.erro === undefined ? r.valor : null }}
+            aoMudar={definirPreviaRep} aoConfirmar={(p) => void confirmarRepeticao(p)}
+            aoDesistir={() => { definirRepeticao(null); definirPreviaRep(null) }} />
         </div>
+      )}
+      {dadosDaLeitura && (
+        <div className="pointer-events-none absolute right-2 bottom-7 left-2 z-20">
+          <CartaoDeLeitura dados={dadosDaLeitura} fmtS={(s) => fmt(s / 1000)} />
+        </div>
+      )}
+      {emGrupo && !travado && (
+        <div className="pointer-events-none absolute bottom-9 left-1/2 z-20 flex w-full -translate-x-1/2 justify-center px-2">
+          <PainelDaSelecao contagem={contar(portico, escolhidos)} casos={portico.casos ?? ["C1"]} acoes={acoes} />
+        </div>
+      )}
+      {entrada && (
+        <EntradaNumerica key={entrada.modo} modo={entrada.modo} inicial={entrada.inicial} anguloDoCursor={anguloDoCursor}
+          esquerda={posicaoDaEntrada.esquerda} topo={posicaoDaEntrada.topo} aoMudar={definirNumerico} aoConfirmar={(vals, textos) => void confirmarEntrada(vals, textos)}
+          lerTexto={(t, unidade) => { const r = leitor.lerJa(t, unidade, "Medida", (x) => lerValorDigitado(x, 0, unidade)); return r && r.erro === undefined ? r.valor : null }}
+          aoDesistir={() => { definirEntrada(null); definirNumerico(null) }} />
+      )}
+      {aviso && (
+        <div className="pointer-events-none absolute top-2 left-1/2 z-30 -translate-x-1/2 rounded border border-warn/60 bg-panel px-3 py-1.5 text-[13px] text-warn shadow-lg" role="status" data-testid="aviso-da-prancheta">{aviso}</div>
       )}
       {valor && (
         <form className="absolute z-20 flex items-center gap-1 rounded border border-line bg-panel px-1.5 py-1 text-[11.5px] shadow-lg"
           style={{ left: Math.min(Math.max(4, valor.sx + 14), tam.w - 220), top: Math.min(Math.max(4, valor.sy - 40), tam.h - 36) }}
-          onSubmit={(e) => { e.preventDefault(); gravarValor(new FormData(e.currentTarget).get("valor") as string) }}
+          onSubmit={(e) => { e.preventDefault(); void gravarValor(new FormData(e.currentTarget).get("valor") as string) }}
           data-testid="valor-da-carga">
           <span className="text-muted">{valor.rotulo}</span>
-          <CampoDoValor inicial={valor.inicial} aoGravar={gravarValor} aoDesistir={() => definirValor(null)} />
+          <CampoDoValor inicial={valor.inicial} aoGravar={(t) => void gravarValor(t)} aoDesistir={() => definirValor(null)} />
           <span className="text-muted">{valor.unidade}</span>
         </form>
       )}
-      <button type="button" className="absolute right-2 bottom-1 rounded border border-line bg-panel px-2 text-[11px] hover:bg-surface"
-        onClick={() => definirVista(enquadrar(portico, tam))} data-testid="enquadrar">Enquadrar</button>
-      <div className="pointer-events-none absolute bottom-1 left-2 text-[11px] text-muted">
-        {cursor ? `x ${Math.round(cursor.x)} · y ${Math.round(cursor.y)} mm` : ""} · roda = zoom, arrastar o fundo = mover{pendente ? " · Esc desiste" : ""}
+      <button type="button" className="absolute right-2 bottom-1 rounded border border-line bg-panel px-2 text-[12px] hover:bg-surface"
+        onClick={() => definirVista(enquadrar(rep?.portico ?? portico, tam, travado && (caso || envoltoria) ? FAIXA_DA_LEITURA : 0))} data-testid="enquadrar">Enquadrar</button>
+      <div className="pointer-events-none absolute bottom-1 left-2 text-[12px] text-muted">
+        {cursor ? `x ${Math.round(cursor.x)} · y ${Math.round(cursor.y)} mm` : ""} · {rotuloDeFundo}{pendente || inicio || medindoDe ? " · Esc desiste" : ""}
+        {ferramenta === "peca" && !entrada ? " · digite números para medir" : ""}
+        {ferramenta === "selecionar" && !travado && escolhidos.length > 0 && !repeticao ? " · digite 3x para repetir" : ""}
       </div>
     </div>
+    </EscalaDoTexto.Provider>
   )
 }
 
@@ -686,19 +1292,31 @@ function posicaoDoItem(p: Portico, id: string): { tipo: "peca"; a: { x: number; 
   return pt ? { tipo: "ponto", ...pt } : null
 }
 
-function enquadrar(p: Portico, tam: { w: number; h: number }) {
+/** Faixa de baixo ocupada pela leitura dos resultados no modo Forças (px). */
+const FAIXA_DA_LEITURA = 120
+
+function enquadrar(p: Portico, tam: { w: number; h: number }, baixo = 0) {
   const nos = p.nos ?? []
   if (!nos.length) return { cx: 1000, cy: 400, k: Math.min(tam.w / 3000, tam.h / 1500) }
   const xs = nos.map((n) => n.x), ys = nos.map((n) => n.y)
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
   const w = Math.max(x1 - x0, 500), h = Math.max(y1 - y0, 500)
-  return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, k: Math.min((tam.w * 0.7) / w, (tam.h * 0.6) / h) }
+  if (!baixo) return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, k: Math.min((tam.w * 0.7) / w, (tam.h * 0.6) / h) }
+  // Centrado no que sobra entre a barra de cima (~50 px) e a faixa de baixo, com folga para as setas das reações.
+  const topo = 50, util = Math.max(tam.h - baixo - topo, tam.h * 0.4)
+  const k = Math.min((tam.w * 0.7) / w, (util * 0.62) / h)
+  return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 + (topo - baixo) / 2 / k - 25 / k, k }
 }
 
-function Grade({ v, tam, tela }: { v: { cx: number; cy: number; k: number }; tam: { w: number; h: number }; tela: (x: number, y: number) => { x: number; y: number } }) {
-  // passo da grade em mm que dá ~40 px
-  const bruto = 40 / v.k
-  const passo = [10, 50, 100, 250, 500, 1000, 2500, 5000].find((s) => s >= bruto) ?? 10000
+function Grade({ v, tam, tela, passoDeEncaixe }: {
+  v: { cx: number; cy: number; k: number }; tam: { w: number; h: number }; tela: (x: number, y: number) => { x: number; y: number }
+  passoDeEncaixe: number | null
+}) {
+  // Com encaixe: as linhas caem nos pontos de encaixe (o passo, ou um múltiplo dele com ao menos 14 px).
+  // Sem encaixe: o passo em mm que dá ~40 px.
+  const passo = passoDeEncaixe
+    ? passoDeEncaixe * ([1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find((m) => passoDeEncaixe * m * v.k >= 14) ?? 1000)
+    : [10, 50, 100, 250, 500, 1000, 2500, 5000].find((s) => s >= 40 / v.k) ?? 10000
   const x0 = Math.floor((v.cx - tam.w / 2 / v.k) / passo) * passo, x1 = v.cx + tam.w / 2 / v.k
   const y0 = Math.floor((v.cy - tam.h / 2 / v.k) / passo) * passo, y1 = v.cy + tam.h / 2 / v.k
   const linhas = []
@@ -709,6 +1327,7 @@ function Grade({ v, tam, tela }: { v: { cx: number; cy: number; k: number }; tam
 
 function Seta({ x, y, dx, dy, comp, cor, chegando, texto }: { x: number; y: number; dx: number; dy: number; comp: number; cor: string; chegando?: boolean; texto?: string }) {
   // dx, dy em tela (y para baixo), unitários. "chegando": a ponta encosta em (x, y).
+  const tx = useEscalaDoTexto()
   const px = chegando ? x : x + dx * comp, py = chegando ? y : y + dy * comp
   const qx = px - dx * comp, qy = py - dy * comp
   const ox = -dy * 5, oy = dx * 5
@@ -716,7 +1335,7 @@ function Seta({ x, y, dx, dy, comp, cor, chegando, texto }: { x: number; y: numb
     <g>
       <line x1={qx} y1={qy} x2={px - dx * 6} y2={py - dy * 6} stroke={cor} strokeWidth={2.2} />
       <polygon points={`${px},${py} ${px - dx * 10 + ox},${py - dy * 10 + oy} ${px - dx * 10 - ox},${py - dy * 10 - oy}`} fill={cor} />
-      {texto && <text x={qx + 4} y={qy - 4} fontSize={11} fill={cor}>{texto}</text>}
+      {texto && <text x={qx + 4} y={qy - 4} fontSize={12 * tx} fontWeight={600} fill={cor} {...HALO}>{texto}</text>}
     </g>
   )
 }
@@ -768,6 +1387,7 @@ function Distribuida({ carga, portico, peca, tela, sel, aoPegar }: {
   carga: Distribuida; portico: Portico; peca: NonNullable<Portico["pecas"]>[number]
   tela: (x: number, y: number) => { x: number; y: number }; sel: boolean; aoPegar: (e: PE) => void
 }) {
+  const tx = useEscalaDoTexto()
   const a = noPorId(portico, peca.no_i)!, b = noPorId(portico, peca.no_j)!
   const l = Math.hypot(b.x - a.x, b.y - a.y)
   const s0 = carga.a ?? 0, s1 = carga.b ?? l
@@ -794,7 +1414,7 @@ function Distribuida({ carga, portico, peca, tela, sel, aoPegar }: {
     <g onPointerDown={aoPegar} className="cursor-pointer" data-testid={`carga-${carga.id}`}>
       <polyline points={topo.join(" ")} fill="none" stroke={cor} strokeWidth={1.5} />
       {setas}
-      <text x={(meio[0] ?? 0) + 4} y={(meio[1] ?? 0) - 4} fontSize={11} fill={cor}>{fmtW(wi)}{wf !== wi ? `→${fmtW(wf)}` : ""} kN/m</text>
+      <text x={(meio[0] ?? 0) + 4} y={(meio[1] ?? 0) - 4} fontSize={12 * tx} fontWeight={600} fill={cor} {...HALO}>{fmtW(wi)}{wf !== wi ? `→${fmtW(wf)}` : ""} kN/m</text>
     </g>
   )
 }
@@ -821,12 +1441,14 @@ function CampoDoValor({ inicial, aoGravar, aoDesistir }: { inicial: number; aoGr
 }
 
 /** O texto ao lado do cursor: em que ele vai encaixar e qual é o próximo clique. */
-function dicaDoCursor(ferramenta: Ferramenta, pendente: Pendente | null, c: Encaixe, desenhando: boolean): string | null {
+function dicaDoCursor(ferramenta: Ferramenta, pendente: Pendente | null, c: Encaixe, desenhando: boolean, medindo = false): string | null {
   const alvo = c.no ? `nó ${c.no}` : c.peca ? `${c.peca.nome || c.peca.id} · ${Math.round(c.s ?? 0)} mm` : null
   if (pendente?.tipo === "forca") return "2º clique: para onde a força aponta (Shift: ângulo livre)"
   if (pendente?.tipo === "momento") return `2º clique: gire o mouse em volta para o sentido (${pendente.giro < 0 ? "horário" : "anti-horário"})`
   if (pendente?.tipo === "distribuida") return c.peca || c.no ? `fim da distribuída: ${alvo ?? ""}` : "fim da distribuída: na mesma peça"
   if (ferramenta === "peca") {
+    if (c.guias.length) return `${desenhando ? "termina" : "começa"} ${c.rotulo.charAt(0).toLowerCase()}${c.rotulo.slice(1)}`
+    if (c.tipo === "meio" && c.peca) return `${desenhando ? "termina" : "começa"} no ponto médio de ${c.peca.nome || c.peca.id}: liga a ela`
     if (c.peca && !c.no) return `${desenhando ? "termina" : "começa"} no meio de ${c.peca.nome || c.peca.id}: liga a ela`
     if (c.no) return `${desenhando ? "termina" : "começa"} no nó ${c.no}: liga às peças dele`
     return null
@@ -835,6 +1457,7 @@ function dicaDoCursor(ferramenta: Ferramenta, pendente: Pendente | null, c: Enca
   if (ferramenta === "forca" || ferramenta === "momento") return alvo ? `1º clique: ${alvo}` : "clique num nó ou sobre uma peça"
   if (ferramenta === "distribuida") return alvo ? `início da distribuída: ${alvo}` : "clique no início, sobre uma peça"
   if (ferramenta === "torque") return alvo ? `torque em ${alvo}` : "clique sobre a peça (eixo)"
+  if (ferramenta === "medir") return c.guias.length ? c.rotulo : alvo ? `${medindo ? "até" : "de"} ${alvo}` : medindo ? "segundo ponto da medida" : "primeiro ponto da medida"
   return null
 }
 

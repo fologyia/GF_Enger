@@ -80,7 +80,8 @@ function EditorDasVariaveis({ documento, documentos }: { documento: ResumoDeDocu
   const [aberta, definirAberta] = useState<string | null>(null)
   const [geracao, definirGeracao] = useState(0)
   useEffect(() => {
-    if (linhas === null && doc.data) {
+    // Também quando a tabela foi gravada por fora (uma variável criada na hora num campo).
+    if (doc.data && (linhas === null || doc.data.versao > versao.current)) {
       versao.current = doc.data.versao
       const lidas = ((doc.data.conteudo as { variaveis?: LinhaDeVariavel[] }).variaveis ?? [])
       definirLinhas(lidas.map((l) => ({ nome: l.nome ?? "", expressao: l.expressao ?? "", unidade: l.unidade ?? "", descricao: l.descricao ?? "" })))

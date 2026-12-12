@@ -10,6 +10,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { FilePlus, Save, Shapes } from "lucide-react"
 import { useMemo, useState } from "react"
 
+import { useLarguraDoPainel } from "@/components/LarguraDoPainel"
 import { Botao, cx, Linha, Secao, Vazio } from "@/components/ui"
 import { CampoDeValor } from "@/modules/formula-studio/CampoDeValor"
 import {
@@ -102,6 +103,7 @@ function DocumentoDeSecao({ documento, projetoId }: { documento: string; projeto
   const definirModo = (m: (typeof MODOS)[number]) => trocarModo(documento, m)
   const [versao, definirVersao] = useState(POR_FORA)
   const [ajuste, definirAjuste] = useState(1)
+  const largura = useLarguraDoPainel("secao", 320)
   const rascunho = useQuery({
     queryKey: chave,
     staleTime: Infinity,
@@ -305,7 +307,7 @@ function DocumentoDeSecao({ documento, projetoId }: { documento: string; projeto
         </Botao>
       </div>
       {modo === "Geometria" ? (
-        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(240px,320px)]">
+        <div className="relative grid min-h-0 flex-1" style={{ gridTemplateColumns: `minmax(0,1fr) ${largura.largura}px` }}>
           <div className="flex min-h-0 min-w-0 flex-col p-2">
             {esboco ? (
               <PranchetaDaSecao
@@ -458,6 +460,7 @@ function DocumentoDeSecao({ documento, projetoId }: { documento: string; projeto
               </Secao>
             )}
           </aside>
+          {largura.puxador}
         </div>
       ) : modo === "Propriedades" ? (
         <Propriedades resultado={resultado}>

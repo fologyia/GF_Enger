@@ -1289,3 +1289,19 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
   typecheck, no build, em 247 testes unitários e em 60 E2E com quatro workers.
 - OpenAPI e os tipos foram regerados. A matriz conferiu e o manifesto reconheceu 266
   arquivos idênticos ao original e 5 correções autorizadas.
+
+### 11.11. Integração para publicação na VPS
+
+- A base das frentes até D (68fee27) recebeu os nove commits publicados em
+  `codex/frente-m` até 9eec763. A combinação mantém a navegação traduzida, os atalhos
+  de painel, o desenho paramétrico e as novas peças da Análise sobre desenho.
+- A mola helicoidal de compressão aparece em Verificações. As regras redondas das
+  peças de eixo continuam nos blocos a que se aplicam. O servidor de desenvolvimento
+  prepara a dependência do Word na partida para preservar as telas abertas.
+- O ativador protege os dados e, em um SQLite anterior às contas, exporta e valida os
+  projetos enquanto o serviço está parado. A volta à versão anterior só substitui os
+  dados se a troca da aplicação já tiver ocorrido, depois de validar o backup.
+- A VPS tinha dois projetos e 12 documentos antes da troca para contas individuais.
+  O ensaio de importação validou esses arquivos na versão integrada.
+- A integração passou em Ruff, mypy, 6.371 testes de backend (4 pulados), typecheck,
+  build, 306 testes unitários do frontend e 72 E2E. A matriz e o manifesto conferiram.
