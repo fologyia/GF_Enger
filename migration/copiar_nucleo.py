@@ -80,6 +80,15 @@ ENTRADAS: dict[str, list[str]] = {
     "vento_nbr6123": ["app_pages/vento_nbr6123.py"],
     "plano_cargas": ["app_pages/plano_cargas.py"],
     "casos_carga": ["app_pages/casos_carga.py"],
+    "origem_do_modelo": ["app_pages/origem_do_modelo.py"],
+    "enviar_do_robot": ["app_pages/enviar_do_robot.py", "components/robot_ui.py"],
+    "esforcos_modelo": ["app_pages/esforcos_modelo.py"],
+    "reacoes_nas_bases": ["app_pages/reacoes_nas_bases.py"],
+    "nomes_das_barras": ["app_pages/nomes_das_barras.py"],
+    "colunas_do_modelo": ["app_pages/colunas_do_modelo.py"],
+    "sensores_do_modelo": ["app_pages/sensores_do_modelo.py"],
+    "modelo_3d": ["app_pages/modelo_3d.py"],
+    "lista_de_material": ["app_pages/lista_de_material.py"],
     "memorial_do_projeto": ["core/memorial_do_projeto.py"],
 }
 

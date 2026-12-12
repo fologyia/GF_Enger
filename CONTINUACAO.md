@@ -1316,3 +1316,42 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
   senha atual, mantém a conta e encerra as sessões anteriores no mesmo commit.
 - Ruff, mypy, 6.373 testes de backend (4 pulados), typecheck, 306 testes unitários e
   72 E2E passaram. A matriz e a integridade do Núcleo conferiram.
+
+### 11.13. Frente E — Modelo estrutural
+
+- As nove páginas ME-001 a ME-009 estão disponíveis. O documento único Modelo estrutural
+  guarda as importações, a origem ativa e os ajustes do projeto. A troca de origem conserva as
+  remessas do SolidWorks e do Robot. As rotas aplicam a liberação do módulo e o acesso ao projeto.
+- **Enviar do Robot** reconhece as tabelas enviadas em arquivos, mostra a conferência e permite
+  escolher fontes alternativas e unidades. A revisão e as configurações das barras acompanham a
+  remessa. **Esforços do modelo** lê também os CSV de forças, reações, fixações, apoios,
+  esqueleto, malha e gerenciador do SolidWorks. A página consulta casos, diagnóstico, envoltória,
+  verificações, deslocamentos de serviço do Robot e o quadro de fundações e emendas do SolidWorks.
+- **Reações nas bases** mostra locação, ação e reação por caso, eixos da fundação ou do modelo
+  e a planilha para o engenheiro civil. **Pilares do modelo** verifica as barras do SolidWorks,
+  com hipótese de base e travamentos, desenho e CSV.
+- **Nomes das barras** usa a classificação e o gerador do original, com ajustes de papel, nome
+  e perfil, planta por nível, macro e relatório de renomeação. **Sensores do modelo** importa e
+  ajusta o quadro, apresenta a conferência e os extremos por caso e combinação. **Lista de
+  material** lê e edita os itens da lista de corte, agrupa massas por perfil e espessura, compara
+  com o peso do modelo e exporta CSV e XLSX.
+- **Modelo em 3D** usa a geometria da origem ativa com o visualizador WebGL da frente V. A vista
+  inclui perfis, apoio, cargas e reações conforme os dados importados. No SolidWorks, as cores
+  podem representar tipo, perfil, vento, força normal ou aproveitamento. O exemplo e a abertura
+  de uma cena JSON continuam disponíveis.
+- O modelo lê o plano de cargas da frente D e os critérios de vento da base técnica. A origem
+  pode copiar a geometria de um documento de cargas. A passagem aos próximos módulos está em
+  documentos_projeto.mapa(projeto, incluir_modelo=True), com as chaves esperadas pelos motores
+  originais. As consultas salvas guardam os ids e as versões das fontes e ficam superadas
+  quando o modelo, a base ou as cargas mudam. Podem emitir Word separado e participar do
+  memorial geral. O pacote projeto/v1 restaura tanto o modelo quanto os vínculos.
+- Gere as referências com migration/gerar_referencias.py --modelo-estrutural no original
+  fixado. O pórtico analítico do teste01 cobre esforços, apoios, pilares e nomes. As tabelas
+  do Robot, os sensores e a lista de corte cobrem as demais importações. A comparação de
+  grandezas usa tolerância absoluta de 10⁻⁵ na unidade da coluna para absorver o arredondamento
+  do JSON do original. O E2E importa um esqueleto, confere a planta, abre a cena do projeto e
+  baixa o Word registrado.
+- Passaram Ruff, mypy, typecheck, build, matriz e manifesto. O backend aprovou 6.376 testes
+  e pulou 4. O frontend aprovou 306 testes unitários e 73 E2E com quatro workers. OpenAPI e
+  tipos foram regerados. O manifesto reconheceu 277 arquivos idênticos e 5 correções
+  autorizadas.

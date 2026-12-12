@@ -1394,6 +1394,75 @@ def _referencias_de_acoes(commit: str) -> None:
     print(f"Referências de Cargas e vento: {alvo}")
 
 
+def _referencias_de_modelo(commit: str) -> None:
+    from core import apoios_do_modelo as am
+    from core import colunas_do_modelo as cdm
+    from core import esforcos_modelo as em
+    from core import leitura_do_modelo as ld
+    from core import lista_de_material as lm
+    from core import load_combinations as comb
+    from core import nomes_das_barras as nb
+    from core import plano_de_cargas as pc
+    from core import reacoes_nas_bases as rb
+    from core import robot, robot_entrada
+    from core import sensores_do_modelo as sm
+    from tests import portico_3d_teste01 as portico
+    from tests.test_lista_de_material import CSV_DA_MACRO
+    from tests.test_nucleo_esforcos_ponta_a_ponta import montar
+    from tests.test_sensores_do_modelo import plano_com, quadro_sintetico
+
+    dados, apoios, geometria = montar(casos=("PP", "SC"), b2=1.0)
+    plano = portico.plano()
+    plano_gravado = pc.para_dicionario(plano)
+    plano_gravado.pop("atualizado_em", None)
+    for acao in plano_gravado["acoes"]:
+        acao.pop("atualizado_em", None)
+    g = ld.para_dicionario(geometria)
+    fontes = {
+        "esforcos_do_modelo": em.para_dicionario(dados),
+        "apoios_do_modelo": am.para_dicionario(apoios),
+        "geometria_do_modelo": g, "plano_de_cargas": plano_gravado,
+    }
+    reacoes = rb.do_projeto(fontes)
+    nomes = nb.sugerir(geometria, "Y")
+    colunas, _ = cdm.verificar_colunas(dados, geometria, plano, [comb.ELU_NORMAL])
+    arquivos_robot = ("nos", "barras", "casos", "combinacoes", "esforcos_5p", "reacoes")
+    pasta_robot = Path("tests/fixtures/robot_2027")
+    tabelas = {n + ".txt": (pasta_robot / (n + ".txt")).read_text(encoding="utf-8") for n in arquivos_robot}
+    remessa = robot_entrada.analisar([t for n, txt in tabelas.items() for t in robot.ler_tabelas(n, txt.encode())])
+    robot_orig = robot.importar(remessa.selecoes(), robot.Unidades(), "Pórtico Robot", "A")
+    quadro_csv = quadro_sintetico(plano_com("PP", "SC"))
+    quadro = sm.ler_quadro(quadro_csv)
+    sensores = sm.analisar(quadro)
+    itens, _ = lm.ler_lista_de_corte(CSV_DA_MACRO, "corte.csv")
+    resumo = lm.resumir(lm.ListaDeMaterial(itens=tuple(itens)))
+    referencia = {
+        "commit_original": commit,
+        "solidworks": {
+            "arquivos": {
+                "portico_esqueleto.csv": portico.csv_esqueleto().decode("cp1252"),
+                "fixacoes.csv": portico.csv_fixacoes().decode("cp1252"),
+                **{f"{caso}-{tipo}.csv": gerar(caso).decode("cp1252")
+                   for caso in ("PP", "SC")
+                   for tipo, gerar in (("forcas", portico.csv_forcas), ("apoios", portico.csv_apoios),
+                                       ("reacoes", portico.csv_reacoes))},
+            },
+            "plano": fontes["plano_de_cargas"],
+            "envoltoria": em.linhas_da_envoltoria(dados, em.envoltoria(dados, plano, [comb.ELU_NORMAL])),
+            "reacoes": rb.linhas(reacoes, plano),
+            "nomes": nomes.trocas, "barras": len(dados.membros),
+            "colunas": cdm.linhas_da_tabela(colunas),
+        },
+        "robot": {"arquivos": tabelas, "barras": len(robot_orig["barras"]),
+                  "reacoes": rb.linhas(rb.montar_do_robot(robot_orig))},
+        "sensores": {"csv": quadro_csv.decode("cp1252"), "linhas": sm.linhas_do_resumo(sensores)},
+        "materiais": {"csv": CSV_DA_MACRO.decode("cp1252"), "linhas": lm.linhas_da_tabela(resumo)},
+    }
+    alvo = DESTINO.parent / "modelo_estrutural.json"
+    alvo.write_text(json.dumps(referencia, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Referências de Modelo estrutural: {alvo}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -1417,6 +1486,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--projeto-documentos", action="store_true", help="só os fluxos de projeto e documentos")
     parser.add_argument("--bibliotecas", action="store_true", help="só as ferramentas de bibliotecas")
     parser.add_argument("--cargas-e-vento", action="store_true", help="só o módulo Cargas e vento")
+    parser.add_argument("--modelo-estrutural", action="store_true", help="só o módulo Modelo estrutural")
     args = parser.parse_args(argv)
     origem = args.origem.resolve()
 
@@ -1427,6 +1497,11 @@ def main(argv: list[str] | None = None) -> int:
             del os.environ[variavel]
     os.chdir(origem)
     sys.path.insert(0, str(origem))
+
+    if args.modelo_estrutural:
+        commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+        _referencias_de_modelo(commit)
+        return 0
 
     if args.cargas_e_vento:
         commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()

@@ -18,6 +18,13 @@ export const vistasProjeto: Partial<Record<ResumoDeDocumento["tipo"], Modulo>> =
   load_plan: "ferramenta:cargas/plano_cargas",
   load_cases: "ferramenta:cargas/casos_carga",
   project_materials: "ferramenta:plataforma/materiais_tecnicos",
+  structural_model: "ferramenta:modelo/origem_do_modelo",
+  model_forces: "ferramenta:modelo/esforcos_modelo",
+  model_reactions: "ferramenta:modelo/reacoes_nas_bases",
+  model_columns: "ferramenta:modelo/colunas_do_modelo",
+  model_sensors: "ferramenta:modelo/sensores_do_modelo",
+  model_view: "ferramenta:modelo/modelo_3d",
+  model_bom: "ferramenta:modelo/lista_de_material",
 }
 
 export function useCarteira(responsavel = "") {

@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.erros import FalhaDaApi
 from app.models import tabelas as t
-from app.schemas import cargas
+from app.schemas import cargas, modelo
 
 CADASTRO = "project_data"
 BASE = "design_basis"
@@ -18,13 +18,14 @@ EXTERNO = "external_calc"
 GRAFO = "document_links"
 VERIFICACAO = "linked_check"
 MATERIAIS = "project_materials"
-UNICOS = {CADASTRO, BASE, GRAFO, MATERIAIS, *cargas.TIPOS.values()}
+UNICOS = {CADASTRO, BASE, GRAFO, MATERIAIS, *cargas.TIPOS.values(), *modelo.NOMES}
 GERENCIADOS = UNICOS | {EXTERNO, VERIFICACAO}
+FONTES_DO_MODELO = {modelo.TIPO_MODELO, BASE, "load_plan", "load_cases"}
 
 NOMES = {
     CADASTRO: "Dados do projeto", BASE: "Base técnica", GRAFO: "Vínculos e execução",
     MATERIAIS: "Materiais do projeto", EXTERNO: "Cálculo externo", VERIFICACAO: "Limite de deslocamento",
-    **cargas.NOMES,
+    **cargas.NOMES, **modelo.NOMES,
 }
 
 
@@ -68,6 +69,18 @@ def fonte_de_carga_desatualizada(doc: t.Documento) -> bool:
     return False
 
 
+def fontes_do_modelo(projeto: t.Projeto) -> list[t.Documento]:
+    return [doc for doc in projeto.documentos if doc.tipo in FONTES_DO_MODELO]
+
+
+def fonte_de_modelo_desatualizada(doc: t.Documento) -> bool:
+    salvas = {r["documento"]: r["versao"] for r in doc.conteudo.get("fontes_modelo", [])}
+    atuais = {d.id: d.versao for d in fontes_do_modelo(doc.projeto)}
+    return salvas != atuais or any(
+        fonte_de_carga_desatualizada(d) for d in fontes_do_modelo(doc.projeto) if d.tipo == "load_plan"
+    )
+
+
 def salvar(
     banco: Session, projeto: t.Projeto, tipo: str, doc: t.Documento | None,
     versao: int, conteudo: dict[str, Any], *, motivo: str = "", nome: str | None = None,
@@ -99,7 +112,7 @@ def salvar(
     return doc
 
 
-def mapa(projeto: t.Projeto) -> dict[str, Any]:
+def mapa(projeto: t.Projeto, *, incluir_modelo: bool = False) -> dict[str, Any]:
     cadastro = do_tipo(projeto, CADASTRO)
     base = do_tipo(projeto, BASE)
     dados = {
@@ -123,6 +136,9 @@ def mapa(projeto: t.Projeto) -> dict[str, Any]:
     if casos := do_tipo(projeto, "load_cases"):
         entrada = casos.conteudo.get("entrada", {})
         dados.update({chave: entrada.get(chave, []) for chave in ("casos_carga", "combinacoes_carga")})
+    if incluir_modelo and (modelo_gravado := do_tipo(projeto, modelo.TIPO_MODELO)):
+        for chave, valor in modelo_gravado.conteudo.get("modelo", {}).items():
+            dados.setdefault(chave, valor)
     return dados
 
 

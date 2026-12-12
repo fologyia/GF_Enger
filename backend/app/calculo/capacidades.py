@@ -10,6 +10,7 @@ from app.schemas import (
     buscas,
     cargas,
     conjuntos,
+    modelo,
     montador,
     portico,
     secoes,
@@ -39,6 +40,17 @@ class Capacidade:
 REGISTRO = MappingProxyType({
     capacidade.id: capacidade
     for capacidade in (
+        *(Capacidade(
+            f"modelo.{chave}", "1.0", metodo, (),
+            (Campo("opcoes", modelo.Opcoes, None),), (Campo("consulta", modelo.ConsultaModelo, unidades),), ("modelo",),
+        ) for chave, metodo, unidades in (
+            ("esforcos", "Envoltória e verificações de barras com os casos importados", "kN, kN·m"),
+            ("reacoes", "Ações nas bases com a convenção de sinal e os eixos selecionados", "kN, kN·m"),
+            ("pilares", "Verificação de pilares e comprimentos de flambagem", "m, kN, kN·m"),
+            ("sensores", "Extremos dos sensores por estado-limite e caso", "unidades dos sensores"),
+            ("vista", "Varredura dos perfis ao longo dos eixos das barras", "m"),
+            ("materiais", "Quantidade, massa e área da lista de corte", "kg, m, m²"),
+        )),
         Capacidade(
             "cargas.esqueleto", "1.0", "Áreas e larguras de influência por grade ou chapas do modelo",
             ("ABNT NBR 8800",), (Campo("pedido", cargas.Entrada, "m, kN"),),

@@ -8454,6 +8454,530 @@
           }
         ]
       }
+    },
+    "/api/v1/modelo/projects/{projeto_id}": {
+      "get": {
+        "tags": [
+          "modelo estrutural"
+        ],
+        "summary": "Ler",
+        "operationId": "ler_api_v1_modelo_projects__projeto_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VistaModelo"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "modelo estrutural"
+        ],
+        "summary": "Alterar",
+        "operationId": "alterar_api_v1_modelo_projects__projeto_id__put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Alteracao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VistaModelo"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/modelo/projects/{projeto_id}/import/{tipo}": {
+      "post": {
+        "tags": [
+          "modelo estrutural"
+        ],
+        "summary": "Importar",
+        "operationId": "importar_api_v1_modelo_projects__projeto_id__import__tipo__post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "tipo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "solidworks",
+                "robot",
+                "sensores",
+                "lista",
+                "renomeacao"
+              ],
+              "type": "string",
+              "title": "Tipo"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_importar_api_v1_modelo_projects__projeto_id__import__tipo__post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/VistaModelo"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ConferenciaRobot"
+                    }
+                  ],
+                  "title": "Response Importar Api V1 Modelo Projects  Projeto Id  Import  Tipo  Post"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/modelo/projects/{projeto_id}/consult/{consulta}": {
+      "post": {
+        "tags": [
+          "modelo estrutural"
+        ],
+        "summary": "Consultar",
+        "operationId": "consultar_api_v1_modelo_projects__projeto_id__consult__consulta__post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "consulta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "esforcos_modelo",
+                "reacoes_nas_bases",
+                "nomes_das_barras",
+                "colunas_do_modelo",
+                "sensores_do_modelo",
+                "modelo_3d",
+                "lista_de_material"
+              ],
+              "type": "string",
+              "title": "Consulta"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Opcoes"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultaModelo"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "modelo estrutural"
+        ],
+        "summary": "Salvar Consulta",
+        "operationId": "salvar_consulta_api_v1_modelo_projects__projeto_id__consult__consulta__put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "consulta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "esforcos_modelo",
+                "reacoes_nas_bases",
+                "nomes_das_barras",
+                "colunas_do_modelo",
+                "sensores_do_modelo",
+                "modelo_3d",
+                "lista_de_material"
+              ],
+              "type": "string",
+              "title": "Consulta"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalvarConsulta"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VistaModelo"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/modelo/projects/{projeto_id}/files/{consulta}/{nome}": {
+      "post": {
+        "tags": [
+          "modelo estrutural"
+        ],
+        "summary": "Arquivo",
+        "operationId": "arquivo_api_v1_modelo_projects__projeto_id__files__consulta___nome__post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "consulta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "esforcos_modelo",
+                "reacoes_nas_bases",
+                "nomes_das_barras",
+                "colunas_do_modelo",
+                "sensores_do_modelo",
+                "modelo_3d",
+                "lista_de_material"
+              ],
+              "type": "string",
+              "title": "Consulta"
+            }
+          },
+          {
+            "name": "nome",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Nome"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Opcoes"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/csv": {},
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {},
+              "application/octet-stream": {}
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/modelo/macros/{tipo}": {
+      "get": {
+        "summary": "Macro",
+        "operationId": "macro_api_v1_modelo_macros__tipo__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tipo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "casos",
+                "lista"
+              ],
+              "type": "string",
+              "title": "Tipo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -8789,6 +9313,144 @@
           "chave"
         ],
         "title": "AchadoParaChecklist"
+      },
+      "Alteracao": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Versao"
+          },
+          "origem": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "SolidWorks",
+                  "Robot"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origem"
+          },
+          "eixo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "Y",
+                  "Z"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eixo"
+          },
+          "remover_caso": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 160
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remover Caso"
+          },
+          "nomes": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nomes"
+          },
+          "itens": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Itens"
+          },
+          "membros": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Membros"
+          },
+          "ajustes_sensores": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ajustes Sensores"
+          },
+          "dados_robot": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dados Robot"
+          },
+          "geometria_de": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "frame_loads",
+                  "open_wind",
+                  "load_plan"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geometria De"
+          }
+        },
+        "type": "object",
+        "required": [
+          "versao"
+        ],
+        "title": "Alteracao"
       },
       "AlteracaoDeCasos": {
         "properties": {
@@ -9411,6 +10073,64 @@
           "arquivo"
         ],
         "title": "Body_importar_api_v1_formulas_import_post"
+      },
+      "Body_importar_api_v1_modelo_projects__projeto_id__import__tipo__post": {
+        "properties": {
+          "arquivos": {
+            "items": {
+              "type": "string",
+              "contentMediaType": "application/octet-stream"
+            },
+            "type": "array",
+            "title": "Arquivos"
+          },
+          "versao": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Versao"
+          },
+          "caso": {
+            "type": "string",
+            "maxLength": 160,
+            "title": "Caso",
+            "default": ""
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 160,
+            "title": "Nome",
+            "default": ""
+          },
+          "revisao": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Revisao",
+            "default": ""
+          },
+          "unidade": {
+            "type": "string",
+            "maxLength": 10,
+            "title": "Unidade",
+            "default": "mm"
+          },
+          "prever": {
+            "type": "boolean",
+            "title": "Prever",
+            "default": false
+          },
+          "opcoes_robot": {
+            "type": "string",
+            "maxLength": 10000,
+            "title": "Opcoes Robot",
+            "default": "{}"
+          }
+        },
+        "type": "object",
+        "required": [
+          "arquivos",
+          "versao"
+        ],
+        "title": "Body_importar_api_v1_modelo_projects__projeto_id__import__tipo__post"
       },
       "Body_importar_modelo_api_v1_loads_model_post": {
         "properties": {
@@ -11848,6 +12568,63 @@
         ],
         "title": "ConferenciaDoConjunto"
       },
+      "ConferenciaRobot": {
+        "properties": {
+          "completa": {
+            "type": "boolean",
+            "title": "Completa"
+          },
+          "decimal_virgula": {
+            "type": "boolean",
+            "title": "Decimal Virgula"
+          },
+          "tabelas": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Tabelas"
+          },
+          "alternativas": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Alternativas"
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos"
+          },
+          "unidades": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Unidades"
+          }
+        },
+        "type": "object",
+        "required": [
+          "completa",
+          "decimal_virgula",
+          "tabelas",
+          "alternativas",
+          "avisos",
+          "unidades"
+        ],
+        "title": "ConferenciaRobot"
+      },
       "ConfiguracaoDeLiberacao": {
         "properties": {
           "politica": {
@@ -11950,6 +12727,88 @@
         ],
         "title": "Conjunto",
         "description": "``Assembly``: tudo o que define o conjunto numa revisão."
+      },
+      "ConsultaModelo": {
+        "properties": {
+          "valores": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Valores"
+          },
+          "tabelas": {
+            "items": {
+              "$ref": "#/components/schemas/Tabela"
+            },
+            "type": "array",
+            "title": "Tabelas"
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos"
+          },
+          "vistas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Vistas"
+          },
+          "cena": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CenaParaVisualizar"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "imagens_2d": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Imagens 2D"
+          },
+          "acoes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Acoes"
+          },
+          "exportacoes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Exportacoes"
+          },
+          "edicao": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Edicao"
+          },
+          "tem_registro": {
+            "type": "boolean",
+            "title": "Tem Registro",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "ConsultaModelo"
       },
       "ContaAdministrada": {
         "properties": {
@@ -12677,7 +13536,14 @@
               "open_wind",
               "building_wind",
               "load_plan",
-              "load_cases"
+              "load_cases",
+              "structural_model",
+              "model_forces",
+              "model_reactions",
+              "model_columns",
+              "model_sensors",
+              "model_view",
+              "model_bom"
             ],
             "title": "Tipo"
           },
@@ -12846,7 +13712,14 @@
               "open_wind",
               "building_wind",
               "load_plan",
-              "load_cases"
+              "load_cases",
+              "structural_model",
+              "model_forces",
+              "model_reactions",
+              "model_columns",
+              "model_sensors",
+              "model_view",
+              "model_bom"
             ],
             "title": "Tipo"
           },
@@ -12906,7 +13779,14 @@
               "open_wind",
               "building_wind",
               "load_plan",
-              "load_cases"
+              "load_cases",
+              "structural_model",
+              "model_forces",
+              "model_reactions",
+              "model_columns",
+              "model_sensors",
+              "model_view",
+              "model_bom"
             ],
             "title": "Tipo"
           },
@@ -16530,6 +17410,183 @@
           "nome"
         ],
         "title": "NovoProjetoAssistido"
+      },
+      "Opcoes": {
+        "properties": {
+          "estados": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Estados"
+          },
+          "caso": {
+            "type": "string",
+            "maxLength": 160,
+            "title": "Caso",
+            "default": ""
+          },
+          "base_pilares": {
+            "type": "string",
+            "enum": [
+              "Rotulada (pino)",
+              "Engastada"
+            ],
+            "title": "Base Pilares",
+            "default": "Rotulada (pino)"
+          },
+          "recomendar": {
+            "type": "boolean",
+            "title": "Recomendar",
+            "default": true
+          },
+          "eixos": {
+            "type": "string",
+            "enum": [
+              "fundação",
+              "modelo"
+            ],
+            "title": "Eixos",
+            "default": "fundação"
+          },
+          "nivel": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nivel"
+          },
+          "cor": {
+            "type": "string",
+            "enum": [
+              "tipo",
+              "perfil",
+              "normal",
+              "utilizacao",
+              "vento",
+              "unica"
+            ],
+            "title": "Cor",
+            "default": "tipo"
+          },
+          "rotulos": {
+            "type": "boolean",
+            "title": "Rotulos",
+            "default": false
+          },
+          "cargas": {
+            "type": "boolean",
+            "title": "Cargas",
+            "default": false
+          },
+          "reacoes": {
+            "type": "boolean",
+            "title": "Reacoes",
+            "default": true
+          },
+          "perfis": {
+            "type": "boolean",
+            "title": "Perfis",
+            "default": true
+          },
+          "guardas": {
+            "type": "boolean",
+            "title": "Guardas",
+            "default": true
+          },
+          "chapas": {
+            "type": "boolean",
+            "title": "Chapas",
+            "default": true
+          },
+          "simplificar_escadas": {
+            "type": "boolean",
+            "title": "Simplificar Escadas",
+            "default": false
+          },
+          "grupos_ocultos": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "Pilar",
+                "Viga",
+                "Contraventamento"
+              ]
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Grupos Ocultos"
+          },
+          "barra": {
+            "type": "string",
+            "maxLength": 250,
+            "title": "Barra",
+            "default": ""
+          },
+          "direcao_vento": {
+            "type": "integer",
+            "enum": [
+              0,
+              45,
+              90,
+              135,
+              180,
+              225,
+              270,
+              315
+            ],
+            "title": "Direcao Vento",
+            "default": 0
+          },
+          "azimute": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Azimute"
+          },
+          "elevacao": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevacao"
+          },
+          "familia_servico": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Familia Servico",
+            "default": ""
+          },
+          "limite_horizontal": {
+            "type": "string",
+            "maxLength": 160,
+            "title": "Limite Horizontal",
+            "default": ""
+          },
+          "limite_vertical": {
+            "type": "string",
+            "maxLength": 160,
+            "title": "Limite Vertical",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "Opcoes"
       },
       "OpcoesDaViga": {
         "properties": {
@@ -20551,7 +21608,14 @@
               "open_wind",
               "building_wind",
               "load_plan",
-              "load_cases"
+              "load_cases",
+              "structural_model",
+              "model_forces",
+              "model_reactions",
+              "model_columns",
+              "model_sensors",
+              "model_view",
+              "model_bom"
             ],
             "title": "Tipo"
           },
@@ -20927,6 +21991,32 @@
           "x_m"
         ],
         "title": "RotulaDaViga"
+      },
+      "SalvarConsulta": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Versao"
+          },
+          "fontes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Fontes"
+          },
+          "opcoes": {
+            "$ref": "#/components/schemas/Opcoes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "versao",
+          "fontes",
+          "opcoes"
+        ],
+        "title": "SalvarConsulta"
       },
       "SecaoAvaliada": {
         "properties": {
@@ -21854,7 +22944,14 @@
               "open_wind",
               "building_wind",
               "load_plan",
-              "load_cases"
+              "load_cases",
+              "structural_model",
+              "model_forces",
+              "model_reactions",
+              "model_columns",
+              "model_sensors",
+              "model_view",
+              "model_bom"
             ],
             "title": "Tipo"
           },
@@ -22355,6 +23452,148 @@
           "escopo"
         ],
         "title": "VisaoDosExternos"
+      },
+      "VistaModelo": {
+        "properties": {
+          "documento": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResumoDeDocumento"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "origem": {
+            "type": "string",
+            "enum": [
+              "SolidWorks",
+              "Robot"
+            ],
+            "title": "Origem",
+            "default": "SolidWorks"
+          },
+          "eixo": {
+            "type": "string",
+            "enum": [
+              "Y",
+              "Z"
+            ],
+            "title": "Eixo",
+            "default": "Y"
+          },
+          "geometria": {
+            "type": "string",
+            "title": "Geometria",
+            "default": ""
+          },
+          "casos_solidworks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Casos Solidworks"
+          },
+          "barras_solidworks": {
+            "type": "integer",
+            "title": "Barras Solidworks",
+            "default": 0
+          },
+          "robot": {
+            "type": "string",
+            "title": "Robot",
+            "default": ""
+          },
+          "revisao_robot": {
+            "type": "string",
+            "title": "Revisao Robot",
+            "default": ""
+          },
+          "barras_robot": {
+            "type": "integer",
+            "title": "Barras Robot",
+            "default": 0
+          },
+          "casos_robot": {
+            "type": "integer",
+            "title": "Casos Robot",
+            "default": 0
+          },
+          "codigos_robot": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Codigos Robot"
+          },
+          "casos_plano": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Casos Plano"
+          },
+          "sensores": {
+            "type": "boolean",
+            "title": "Sensores",
+            "default": false
+          },
+          "materiais": {
+            "type": "boolean",
+            "title": "Materiais",
+            "default": false
+          },
+          "plano": {
+            "type": "boolean",
+            "title": "Plano",
+            "default": false
+          },
+          "arquivos": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Arquivos"
+          },
+          "estados": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Estados"
+          },
+          "fontes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Fontes"
+          },
+          "resultados": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ResumoDeDocumento"
+            },
+            "type": "object",
+            "title": "Resultados"
+          },
+          "desatualizados": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Desatualizados"
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos"
+          }
+        },
+        "type": "object",
+        "title": "VistaModelo"
       },
       "app__modules__plataforma__projeto_schemas__Grandeza": {
         "properties": {

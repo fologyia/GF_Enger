@@ -92,6 +92,34 @@
     "casos_carga": [
       "app_pages/casos_carga.py"
     ],
+    "origem_do_modelo": [
+      "app_pages/origem_do_modelo.py"
+    ],
+    "enviar_do_robot": [
+      "app_pages/enviar_do_robot.py",
+      "components/robot_ui.py"
+    ],
+    "esforcos_modelo": [
+      "app_pages/esforcos_modelo.py"
+    ],
+    "reacoes_nas_bases": [
+      "app_pages/reacoes_nas_bases.py"
+    ],
+    "nomes_das_barras": [
+      "app_pages/nomes_das_barras.py"
+    ],
+    "colunas_do_modelo": [
+      "app_pages/colunas_do_modelo.py"
+    ],
+    "sensores_do_modelo": [
+      "app_pages/sensores_do_modelo.py"
+    ],
+    "modelo_3d": [
+      "app_pages/modelo_3d.py"
+    ],
+    "lista_de_material": [
+      "app_pages/lista_de_material.py"
+    ],
     "memorial_do_projeto": [
       "core/memorial_do_projeto.py"
     ]
@@ -121,10 +149,19 @@
     "vento_nbr6123": 163,
     "plano_cargas": 163,
     "casos_carga": 23,
+    "origem_do_modelo": 157,
+    "enviar_do_robot": 165,
+    "esforcos_modelo": 168,
+    "reacoes_nas_bases": 165,
+    "nomes_das_barras": 159,
+    "colunas_do_modelo": 157,
+    "sensores_do_modelo": 157,
+    "modelo_3d": 157,
+    "lista_de_material": 158,
     "memorial_do_projeto": 154
   },
-  "total_modulos": 255,
-  "total_linhas_core": 171114,
+  "total_modulos": 266,
+  "total_linhas_core": 176688,
   "dependencias_externas": [
     "CoolProp",
     "PIL",
@@ -262,6 +299,11 @@
       "linhas": 354
     },
     {
+      "arquivo": "core/cargas_aplicadas.py",
+      "sha256": "70d641421bd61cda97ed5e4971fc0de13ac02d5d6570f3d370c8a571c2418ee0",
+      "linhas": 297
+    },
+    {
       "arquivo": "core/cargas_esqueleto.py",
       "sha256": "e616c50dd6dd24e3535cadfe26b542dbdf1604767188bf5e9bb7c8cecddf95e7",
       "linhas": 1237
@@ -302,6 +344,11 @@
       "linhas": 283
     },
     {
+      "arquivo": "core/centro_das_cargas.py",
+      "sha256": "e5657531647ccf058aed1922e99af1c7f1394fc38c5ec04ca86d1f0c53e900f3",
+      "linhas": 318
+    },
+    {
       "arquivo": "core/centro_instantaneo.py",
       "sha256": "37c4e55ca24ec2b9774e87f7fd5df9d4b8636a83e6823eccd110cb67441159b5",
       "linhas": 94
@@ -320,6 +367,11 @@
       "arquivo": "core/column_design.py",
       "sha256": "f60db9ba3c0779b29d542489c7bb4c448f6db7c59287818df03b5d8a7e6786af",
       "linhas": 928
+    },
+    {
+      "arquivo": "core/colunas_do_modelo.py",
+      "sha256": "304f319f5803624436a8d9b2d5e988a8baf31778adc3976d8dcf8690e649b70d",
+      "linhas": 627
     },
     {
       "arquivo": "core/contencao_lateral.py",
@@ -452,6 +504,11 @@
       "linhas": 308
     },
     {
+      "arquivo": "core/desenho_lista_material.py",
+      "sha256": "9eb4a052a3b16633ceb5e894ef32b469492570867403622e0e29a5fc1f16af9f",
+      "linhas": 153
+    },
+    {
       "arquivo": "core/desenho_parafusos.py",
       "sha256": "d2ef85f59141bd0332f802105dd74d551470e662194628d280c500800f1d8df6",
       "linhas": 337
@@ -470,6 +527,11 @@
       "arquivo": "core/desenho_placa_base_contas.py",
       "sha256": "02f750665f42b34ed81cfcb51abc3af4d607e157af31b7a0282c0f45d539c35f",
       "linhas": 706
+    },
+    {
+      "arquivo": "core/desenho_reacoes.py",
+      "sha256": "ebb15fc93a8779a064fec921a1dca8ef16c3746548b83a6377b966c094bb0280",
+      "linhas": 177
     },
     {
       "arquivo": "core/desenho_tensoes.py",
@@ -600,6 +662,11 @@
       "arquivo": "core/emenda_pilar.py",
       "sha256": "cb557d163d7f0e4b105deffa790c556a6f17b58c4525e78c2a69cf041d075230",
       "linhas": 1492
+    },
+    {
+      "arquivo": "core/emendas_do_modelo.py",
+      "sha256": "b05cf2e4a90140e14c4796a3fbbc2991b0bbe4c9dde19203aa9497ba4688085a",
+      "linhas": 698
     },
     {
       "arquivo": "core/equacao_word.py",
@@ -822,6 +889,11 @@
       "linhas": 326
     },
     {
+      "arquivo": "core/memorial_estrutura.py",
+      "sha256": "365fd9d64628b0f615a59b15485655c7385832b6678797a6006425d4e9060043",
+      "linhas": 1338
+    },
+    {
       "arquivo": "core/memorial_modelo.py",
       "sha256": "65819e03fbe145d53c0ffee00b625df89bf4c3cdc138a791e6e938218a7283ab",
       "linhas": 546
@@ -1010,6 +1082,11 @@
       "arquivo": "core/nbr8800.py",
       "sha256": "3d99daf52a789dc133a8718e14d6006402efc995d107fc2d9fe2d7efe23eec5d",
       "linhas": 1034
+    },
+    {
+      "arquivo": "core/nomes_das_barras.py",
+      "sha256": "797507ef10ee347256c3018e5cfbbeca21af84df81232b445557caa4b8b59adf",
+      "linhas": 1280
     },
     {
       "arquivo": "core/nos_tubulares.py",
@@ -1212,9 +1289,19 @@
       "linhas": 247
     },
     {
+      "arquivo": "core/robot_deslocamentos.py",
+      "sha256": "a27acd4f7e5b91f9b29326d972a1390bf3a561944783a34d53b49ce192a5c8e7",
+      "linhas": 156
+    },
+    {
       "arquivo": "core/robot_documentos.py",
       "sha256": "d970a458909c6ec7ffd9a40d458e676f6b396205405e24306798c753d1000ebc",
       "linhas": 249
+    },
+    {
+      "arquivo": "core/robot_entrada.py",
+      "sha256": "98af306ac2e763511e2f15f0a15e7464387bd7161546802316bcff8b0cde16af",
+      "linhas": 385
     },
     {
       "arquivo": "core/robot_integracao.py",
@@ -1255,6 +1342,11 @@
       "arquivo": "core/sensores_recomendados.py",
       "sha256": "46c9f45f5d20d6777c6f52d988ebb9dd8deeefa1c83a3e5ef3a85a009462242f",
       "linhas": 480
+    },
+    {
+      "arquivo": "core/setas_do_vento.py",
+      "sha256": "e1d24916a4301a8551f16c2a6ef016ac74689576a3fe765dd673ff32df43697d",
+      "linhas": 145
     },
     {
       "arquivo": "core/soldas.py",

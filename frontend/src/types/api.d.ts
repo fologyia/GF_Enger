@@ -2532,6 +2532,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/modelo/projects/{projeto_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ler */
+        get: operations["ler_api_v1_modelo_projects__projeto_id__get"];
+        /** Alterar */
+        put: operations["alterar_api_v1_modelo_projects__projeto_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/modelo/projects/{projeto_id}/import/{tipo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Importar */
+        post: operations["importar_api_v1_modelo_projects__projeto_id__import__tipo__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/modelo/projects/{projeto_id}/consult/{consulta}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Salvar Consulta */
+        put: operations["salvar_consulta_api_v1_modelo_projects__projeto_id__consult__consulta__put"];
+        /** Consultar */
+        post: operations["consultar_api_v1_modelo_projects__projeto_id__consult__consulta__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/modelo/projects/{projeto_id}/files/{consulta}/{nome}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Arquivo */
+        post: operations["arquivo_api_v1_modelo_projects__projeto_id__files__consulta___nome__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/modelo/macros/{tipo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Macro */
+        get: operations["macro_api_v1_modelo_macros__tipo__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2636,6 +2723,39 @@ export interface components {
             versao: number;
             /** Chave */
             chave: string;
+        };
+        /** Alteracao */
+        Alteracao: {
+            /** Versao */
+            versao: number;
+            /** Origem */
+            origem?: ("SolidWorks" | "Robot") | null;
+            /** Eixo */
+            eixo?: ("Y" | "Z") | null;
+            /** Remover Caso */
+            remover_caso?: string | null;
+            /** Nomes */
+            nomes?: {
+                [key: string]: unknown;
+            } | null;
+            /** Itens */
+            itens?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Membros */
+            membros?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Ajustes Sensores */
+            ajustes_sensores?: {
+                [key: string]: unknown;
+            } | null;
+            /** Dados Robot */
+            dados_robot?: {
+                [key: string]: unknown;
+            } | null;
+            /** Geometria De */
+            geometria_de?: ("frame_loads" | "open_wind" | "load_plan") | null;
         };
         /** AlteracaoDeCasos */
         AlteracaoDeCasos: {
@@ -2880,6 +3000,43 @@ export interface components {
         Body_importar_api_v1_formulas_import_post: {
             /** Arquivo */
             arquivo: string;
+        };
+        /** Body_importar_api_v1_modelo_projects__projeto_id__import__tipo__post */
+        Body_importar_api_v1_modelo_projects__projeto_id__import__tipo__post: {
+            /** Arquivos */
+            arquivos: string[];
+            /** Versao */
+            versao: number;
+            /**
+             * Caso
+             * @default
+             */
+            caso: string;
+            /**
+             * Nome
+             * @default
+             */
+            nome: string;
+            /**
+             * Revisao
+             * @default
+             */
+            revisao: string;
+            /**
+             * Unidade
+             * @default mm
+             */
+            unidade: string;
+            /**
+             * Prever
+             * @default false
+             */
+            prever: boolean;
+            /**
+             * Opcoes Robot
+             * @default {}
+             */
+            opcoes_robot: string;
         };
         /** Body_importar_modelo_api_v1_loads_model_post */
         Body_importar_modelo_api_v1_loads_model_post: {
@@ -3772,6 +3929,27 @@ export interface components {
             /** Diagnosticos */
             diagnosticos: components["schemas"]["Diagnostico"][];
         };
+        /** ConferenciaRobot */
+        ConferenciaRobot: {
+            /** Completa */
+            completa: boolean;
+            /** Decimal Virgula */
+            decimal_virgula: boolean;
+            /** Tabelas */
+            tabelas: {
+                [key: string]: unknown;
+            }[];
+            /** Alternativas */
+            alternativas: {
+                [key: string]: string[];
+            };
+            /** Avisos */
+            avisos: string[];
+            /** Unidades */
+            unidades: {
+                [key: string]: string[];
+            };
+        };
         /** ConfiguracaoDeLiberacao */
         ConfiguracaoDeLiberacao: {
             politica: components["schemas"]["Politica"];
@@ -3831,6 +4009,37 @@ export interface components {
              * @default []
              */
             criterios: components["schemas"]["Criterio"][];
+        };
+        /** ConsultaModelo */
+        ConsultaModelo: {
+            /** Valores */
+            valores?: {
+                [key: string]: number | string;
+            };
+            /** Tabelas */
+            tabelas?: components["schemas"]["Tabela"][];
+            /** Avisos */
+            avisos?: string[];
+            /** Vistas */
+            vistas?: string[];
+            cena?: components["schemas"]["CenaParaVisualizar"] | null;
+            /** Imagens 2D */
+            imagens_2d?: {
+                [key: string]: string;
+            };
+            /** Acoes */
+            acoes?: string[];
+            /** Exportacoes */
+            exportacoes?: string[];
+            /** Edicao */
+            edicao?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Tem Registro
+             * @default false
+             */
+            tem_registro: boolean;
         };
         /** ContaAdministrada */
         ContaAdministrada: {
@@ -4136,7 +4345,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom";
             /** Nome */
             nome: string;
             /** Versao */
@@ -4205,7 +4414,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom";
             /** Nome */
             nome: string;
             /**
@@ -4232,7 +4441,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom";
             /** Nome */
             nome: string;
             /**
@@ -5696,6 +5905,108 @@ export interface components {
             regime: string;
             /** Conferidos */
             conferidos?: string[];
+        };
+        /** Opcoes */
+        Opcoes: {
+            /** Estados */
+            estados?: string[];
+            /**
+             * Caso
+             * @default
+             */
+            caso: string;
+            /**
+             * Base Pilares
+             * @default Rotulada (pino)
+             * @enum {string}
+             */
+            base_pilares: "Rotulada (pino)" | "Engastada";
+            /**
+             * Recomendar
+             * @default true
+             */
+            recomendar: boolean;
+            /**
+             * Eixos
+             * @default fundação
+             * @enum {string}
+             */
+            eixos: "fundação" | "modelo";
+            /** Nivel */
+            nivel?: number | null;
+            /**
+             * Cor
+             * @default tipo
+             * @enum {string}
+             */
+            cor: "tipo" | "perfil" | "normal" | "utilizacao" | "vento" | "unica";
+            /**
+             * Rotulos
+             * @default false
+             */
+            rotulos: boolean;
+            /**
+             * Cargas
+             * @default false
+             */
+            cargas: boolean;
+            /**
+             * Reacoes
+             * @default true
+             */
+            reacoes: boolean;
+            /**
+             * Perfis
+             * @default true
+             */
+            perfis: boolean;
+            /**
+             * Guardas
+             * @default true
+             */
+            guardas: boolean;
+            /**
+             * Chapas
+             * @default true
+             */
+            chapas: boolean;
+            /**
+             * Simplificar Escadas
+             * @default false
+             */
+            simplificar_escadas: boolean;
+            /** Grupos Ocultos */
+            grupos_ocultos?: ("Pilar" | "Viga" | "Contraventamento")[];
+            /**
+             * Barra
+             * @default
+             */
+            barra: string;
+            /**
+             * Direcao Vento
+             * @default 0
+             * @enum {integer}
+             */
+            direcao_vento: 0 | 45 | 90 | 135 | 180 | 225 | 270 | 315;
+            /** Azimute */
+            azimute?: number | null;
+            /** Elevacao */
+            elevacao?: number | null;
+            /**
+             * Familia Servico
+             * @default
+             */
+            familia_servico: string;
+            /**
+             * Limite Horizontal
+             * @default
+             */
+            limite_horizontal: string;
+            /**
+             * Limite Vertical
+             * @default
+             */
+            limite_vertical: string;
         };
         /**
          * OpcoesDaViga
@@ -7368,7 +7679,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom";
             /** Nome */
             nome: string;
             /** Versao */
@@ -7505,6 +7816,16 @@ export interface components {
             id: string;
             /** X M */
             x_m: number;
+        };
+        /** SalvarConsulta */
+        SalvarConsulta: {
+            /** Versao */
+            versao: number;
+            /** Fontes */
+            fontes: {
+                [key: string]: number;
+            };
+            opcoes: components["schemas"]["Opcoes"];
         };
         /** SecaoAvaliada */
         SecaoAvaliada: {
@@ -7903,7 +8224,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom";
             /** Chave */
             chave: string;
             /** Rotulo */
@@ -8095,6 +8416,91 @@ export interface components {
             escopo: {
                 [key: string]: unknown;
             }[];
+        };
+        /** VistaModelo */
+        VistaModelo: {
+            documento?: components["schemas"]["ResumoDeDocumento"] | null;
+            /**
+             * Origem
+             * @default SolidWorks
+             * @enum {string}
+             */
+            origem: "SolidWorks" | "Robot";
+            /**
+             * Eixo
+             * @default Y
+             * @enum {string}
+             */
+            eixo: "Y" | "Z";
+            /**
+             * Geometria
+             * @default
+             */
+            geometria: string;
+            /** Casos Solidworks */
+            casos_solidworks?: string[];
+            /**
+             * Barras Solidworks
+             * @default 0
+             */
+            barras_solidworks: number;
+            /**
+             * Robot
+             * @default
+             */
+            robot: string;
+            /**
+             * Revisao Robot
+             * @default
+             */
+            revisao_robot: string;
+            /**
+             * Barras Robot
+             * @default 0
+             */
+            barras_robot: number;
+            /**
+             * Casos Robot
+             * @default 0
+             */
+            casos_robot: number;
+            /** Codigos Robot */
+            codigos_robot?: string[];
+            /** Casos Plano */
+            casos_plano?: string[];
+            /**
+             * Sensores
+             * @default false
+             */
+            sensores: boolean;
+            /**
+             * Materiais
+             * @default false
+             */
+            materiais: boolean;
+            /**
+             * Plano
+             * @default false
+             */
+            plano: boolean;
+            /** Arquivos */
+            arquivos?: {
+                [key: string]: string;
+            };
+            /** Estados */
+            estados?: string[];
+            /** Fontes */
+            fontes?: {
+                [key: string]: number;
+            };
+            /** Resultados */
+            resultados?: {
+                [key: string]: components["schemas"]["ResumoDeDocumento"];
+            };
+            /** Desatualizados */
+            desatualizados?: string[];
+            /** Avisos */
+            avisos?: string[];
         };
         /** Grandeza */
         app__modules__plataforma__projeto_schemas__Grandeza: {
@@ -13833,6 +14239,311 @@ export interface operations {
                 content: {
                     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
                 };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    ler_api_v1_modelo_projects__projeto_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VistaModelo"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    alterar_api_v1_modelo_projects__projeto_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Alteracao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VistaModelo"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    importar_api_v1_modelo_projects__projeto_id__import__tipo__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                tipo: "solidworks" | "robot" | "sensores" | "lista" | "renomeacao";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_importar_api_v1_modelo_projects__projeto_id__import__tipo__post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VistaModelo"] | components["schemas"]["ConferenciaRobot"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    salvar_consulta_api_v1_modelo_projects__projeto_id__consult__consulta__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                consulta: "esforcos_modelo" | "reacoes_nas_bases" | "nomes_das_barras" | "colunas_do_modelo" | "sensores_do_modelo" | "modelo_3d" | "lista_de_material";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalvarConsulta"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VistaModelo"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    consultar_api_v1_modelo_projects__projeto_id__consult__consulta__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                consulta: "esforcos_modelo" | "reacoes_nas_bases" | "nomes_das_barras" | "colunas_do_modelo" | "sensores_do_modelo" | "modelo_3d" | "lista_de_material";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Opcoes"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsultaModelo"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    arquivo_api_v1_modelo_projects__projeto_id__files__consulta___nome__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                consulta: "esforcos_modelo" | "reacoes_nas_bases" | "nomes_das_barras" | "colunas_do_modelo" | "sensores_do_modelo" | "modelo_3d" | "lista_de_material";
+                nome: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Opcoes"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                    "application/octet-stream": unknown;
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    macro_api_v1_modelo_macros__tipo__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tipo: "casos" | "lista";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Módulo não liberado para esta conta. */
             403: {

@@ -13,6 +13,8 @@ TipoDeDocumento = Literal[
     "formula", "drawing", "section", "assembly", "beam", "variables",
     "project_data", "design_basis", "external_calc", "document_links", "linked_check", "project_materials",
     "frame_loads", "open_wind", "building_wind", "load_plan", "load_cases",
+    "structural_model", "model_forces", "model_reactions", "model_columns", "model_sensors",
+    "model_view", "model_bom",
 ]
 
 
