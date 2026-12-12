@@ -1,4 +1,4 @@
-"""Cria uma conta por terminal usando a configuração de dados do Studio."""
+"""Cria uma conta ou troca sua senha por terminal usando os dados do Studio."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ def main() -> None:
     parser.add_argument("--dados", type=Path, required=True)
     parser.add_argument("--email", required=True)
     parser.add_argument("--papel", choices=("admin", "usuario"), default="admin")
+    parser.add_argument("--trocar-senha", action="store_true", help="Trocar a senha de uma conta existente.")
     parser.add_argument("--postgresql", action="store_true", help="Usar GBENGER_DATABASE_URL como no serviço.")
     args = parser.parse_args()
     if args.postgresql:
@@ -26,12 +27,10 @@ def main() -> None:
         os.environ["GBENGER_DATABASE_URL"] = ""
     if not sys.stdin.isatty():
         parser.error("Execute em um terminal interativo para informar a senha sem eco.")
-    senha = getpass.getpass("Senha da nova conta: ")
+    atual = getpass.getpass("Senha atual: ") if args.trocar_senha else None
+    senha = getpass.getpass("Nova senha: " if args.trocar_senha else "Senha da nova conta: ")
     if senha != getpass.getpass("Repita a senha: "):
         parser.error("As senhas não coincidem.")
-    if not 12 <= len(senha) <= 256:
-        parser.error("A senha precisa ter de 12 a 256 caracteres.")
-
     os.environ["GBENGER_DATA_DIR"] = str(args.dados.resolve())
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
     from app.erros import FalhaDaApi
@@ -40,19 +39,26 @@ def main() -> None:
     from app.schemas.contas import ContaNova
 
     try:
+        contas.validar_tamanho_da_senha(senha)
         dados = ContaNova.model_validate({"email": args.email, "senha": senha, "papel": args.papel})
         engine = banco.motor()
         banco.exigir_esquema_atual(engine)
         banco.criar_tabelas()
         with Session(banco.motor(), expire_on_commit=False) as sessao:
-            conta = contas.criar_conta(sessao, dados.email, dados.senha.get_secret_value(), dados.papel)
+            if atual is None:
+                conta = contas.criar_conta(sessao, dados.email, dados.senha.get_secret_value(), dados.papel)
+            else:
+                conta = contas.trocar_senha(sessao, dados.email, atual, dados.senha.get_secret_value())
     except ValidationError:
         parser.error("Informe um e-mail válido.")
     except FalhaDaApi as erro:
         parser.error(str(erro.detail))
     except RuntimeError as erro:
         parser.error(str(erro))
-    print(f"Conta criada: {conta.email} ({conta.papel}).")
+    if args.trocar_senha:
+        print("Senha alterada. Entre novamente com a nova senha.")
+    else:
+        print(f"Conta criada: {conta.email} ({conta.papel}).")
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ test("abre como administrador local e grava as liberações de uma nova conta", 
   const email = `conta-${Date.now()}@example.invalid`
   const cadastro = page.locator("form")
   await cadastro.getByLabel("E-mail", { exact: true }).fill(email)
-  await cadastro.getByLabel("Senha", { exact: true }).fill("Credencial sintética de teste")
+  await cadastro.getByLabel("Senha", { exact: true }).fill("T3ste#ABc!")
   await cadastro.getByRole("button", { name: "Criar conta", exact: true }).click()
   const quadro = page.getByRole("table", { name: "Liberação de módulos por conta" })
   const marcar = quadro.getByRole("checkbox", { name: `${email} · Estruturas`, exact: true })

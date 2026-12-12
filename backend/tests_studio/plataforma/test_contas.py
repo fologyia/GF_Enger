@@ -10,6 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.erros import FalhaDaApi
 from app.main import criar_app
 from app.models import tabelas as t
 from app.modules import contas
@@ -93,6 +94,34 @@ def test_online_autentica_com_cookie_seguro_rejeita_origem_e_encerra_sessao(onli
         sessao.expira_em = datetime.now(UTC) - timedelta(seconds=1)
         db.commit()
     assert online.get("/api/v1/auth/session").status_code == 401
+
+
+def test_conta_nova_aceita_senha_de_dez_caracteres(online: TestClient) -> None:
+    _entrar(online)
+    credenciais = {"email": "limite@example.invalid", "senha": "T3ste#ABc!"}
+    curta = online.post("/api/v1/admin/accounts", json={**credenciais, "senha": credenciais["senha"][:-1]})
+    assert curta.status_code == 422 and curta.json()["codigo"] == "tamanho_da_senha"
+    criada = online.post("/api/v1/admin/accounts", json=credenciais)
+    assert criada.status_code == 201, criada.text
+    with TestClient(online.app, base_url=_BASE) as usuario:
+        resposta = usuario.post("/api/v1/auth/login", json=credenciais)
+        assert resposta.status_code == 200 and resposta.json()["conta"]["email"] == credenciais["email"]
+
+
+def test_troca_senha_preserva_conta_e_encerra_sessoes(online: TestClient) -> None:
+    antes = _entrar(online).json()["conta"]
+    nova = "T3ste#ABc!"
+    with Session(banco.motor()) as db:
+        with pytest.raises(FalhaDaApi) as recusada:
+            contas.trocar_senha(db, _ADMIN, "credencial incorreta", nova)
+        assert recusada.value.status_code == 401
+    assert online.get("/api/v1/auth/session").status_code == 200
+    with Session(banco.motor()) as db:
+        assert contas.trocar_senha(db, _ADMIN, _SENHA_DE_TESTE, nova).id == antes["id"]
+    assert online.get("/api/v1/auth/session").status_code == 401
+    assert online.post("/api/v1/auth/login", json={"email": _ADMIN, "senha": _SENHA_DE_TESTE}).status_code == 401
+    resposta = online.post("/api/v1/auth/login", json={"email": _ADMIN, "senha": nova})
+    assert resposta.status_code == 200 and resposta.json()["conta"] == antes
 
 
 def test_contas_enxergam_seus_projetos_e_liberacoes_persistem(online: TestClient) -> None:
