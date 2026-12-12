@@ -53,7 +53,7 @@ function CadastroDeConta() {
         </label>
         <label className="flex flex-col gap-1 text-[12px]">
           {t("accounts.password")}
-          <input name="senha" type="password" autoComplete="new-password" minLength={12} maxLength={256}
+          <input name="senha" type="password" autoComplete="new-password" minLength={10} maxLength={256}
             required title={t("accounts.passwordLength")} className={CAMPO} />
         </label>
         <label className="flex flex-col gap-1 text-[12px]">

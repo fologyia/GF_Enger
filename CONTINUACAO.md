@@ -1305,3 +1305,14 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
   O ensaio de importação validou esses arquivos na versão integrada.
 - A integração passou em Ruff, mypy, 6.371 testes de backend (4 pulados), typecheck,
   build, 306 testes unitários do frontend e 72 E2E. A matriz e o manifesto conferiram.
+
+### 11.12. Comprimento da senha na criação de contas
+
+- O mínimo autorizado para novas contas é de 10 caracteres e o máximo é de 256.
+  A API e o script de criação compartilham a validação. O formulário usa o mesmo
+  intervalo nos dois idiomas. O teste verifica a recusa com 9 caracteres e o login
+  com uma conta criada com 10.
+- O script de contas oferece `--trocar-senha` para uma conta existente. A troca verifica a
+  senha atual, mantém a conta e encerra as sessões anteriores no mesmo commit.
+- Ruff, mypy, 6.373 testes de backend (4 pulados), typecheck, 306 testes unitários e
+  72 E2E passaram. A matriz e a integridade do Núcleo conferiram.
