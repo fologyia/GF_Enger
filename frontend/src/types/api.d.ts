@@ -1156,6 +1156,403 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/library/catalogs/{tipo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Catalogo */
+        get: operations["catalogo_api_v1_platform_library_catalogs__tipo__get"];
+        /** Gravar Item */
+        put: operations["gravar_item_api_v1_platform_library_catalogs__tipo__put"];
+        post?: never;
+        /** Remover Item */
+        delete: operations["remover_item_api_v1_platform_library_catalogs__tipo__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/library/catalogs/{tipo}/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Baixar Catalogo */
+        get: operations["baixar_catalogo_api_v1_platform_library_catalogs__tipo__csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/library/profile-drawing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Desenho Do Perfil */
+        get: operations["desenho_do_perfil_api_v1_platform_library_profile_drawing_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/library/catalogs/{tipo}/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Importar Lote */
+        post: operations["importar_lote_api_v1_platform_library_catalogs__tipo__batch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/library/units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Unidades */
+        get: operations["unidades_api_v1_platform_library_units_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/library/units/convert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Converter */
+        post: operations["converter_api_v1_platform_library_units_convert_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/project-materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Materiais Do Projeto */
+        get: operations["materiais_do_projeto_api_v1_projects__projeto_id__project_materials_get"];
+        put?: never;
+        /** Cadastrar Material */
+        post: operations["cadastrar_material_api_v1_projects__projeto_id__project_materials_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/project-materials/{material_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Alterar Material */
+        put: operations["alterar_material_api_v1_projects__projeto_id__project_materials__material_id__put"];
+        post?: never;
+        /** Apagar Material */
+        delete: operations["apagar_material_api_v1_projects__projeto_id__project_materials__material_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/library/assistant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Opcoes Do Assistente */
+        get: operations["opcoes_do_assistente_api_v1_platform_library_assistant_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/library/assistant/evaluate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Avaliar Roteiro */
+        post: operations["avaliar_roteiro_api_v1_platform_library_assistant_evaluate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/library/assistant/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Criar Projeto Assistido */
+        post: operations["criar_projeto_assistido_api_v1_platform_library_assistant_projects_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/assistant-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plano Assistido */
+        get: operations["plano_assistido_api_v1_projects__projeto_id__assistant_plan_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/library/guide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Guia */
+        get: operations["guia_api_v1_platform_library_guide_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/library/guide/scene": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cena Do Guia */
+        get: operations["cena_do_guia_api_v1_platform_library_guide_scene_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/library/standards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Biblioteca Normativa */
+        get: operations["biblioteca_normativa_api_v1_platform_library_standards_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/library/standards/pdfs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Incluir Pdf */
+        post: operations["incluir_pdf_api_v1_platform_library_standards_pdfs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/library/standards/pdfs/{arquivo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Abrir Pdf */
+        get: operations["abrir_pdf_api_v1_platform_library_standards_pdfs__arquivo_id__get"];
+        put?: never;
+        post?: never;
+        /** Excluir Pdf */
+        delete: operations["excluir_pdf_api_v1_platform_library_standards_pdfs__arquivo_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/library/standards/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Buscar Normas */
+        post: operations["buscar_normas_api_v1_platform_library_standards_search_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/normative-references": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Vincular Norma */
+        post: operations["vincular_norma_api_v1_projects__projeto_id__normative_references_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/backup/portfolio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exportar Carteira */
+        get: operations["exportar_carteira_api_v1_platform_backup_portfolio_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/backup/portfolio/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restaurar */
+        post: operations["restaurar_api_v1_platform_backup_portfolio_restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/backup/database": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar Backups */
+        get: operations["listar_backups_api_v1_platform_backup_database_get"];
+        put?: never;
+        /** Criar Backup */
+        post: operations["criar_backup_api_v1_platform_backup_database_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/backup/database/{backup_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Baixar Backup */
+        get: operations["baixar_backup_api_v1_platform_backup_database__backup_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/modules": {
         parameters: {
             query?: never;
@@ -2158,6 +2555,29 @@ export interface components {
         };
         /** @enum {string} */
         AreaDaPlataforma: "projetos" | "bibliotecas" | "documentacao" | "configuracoes";
+        /** ArquivoDeNorma */
+        ArquivoDeNorma: {
+            /** Id */
+            id: string;
+            /** Nome */
+            nome: string;
+            /** Tamanho Bytes */
+            tamanho_bytes: number;
+            /** Norma Id */
+            norma_id: string | null;
+            /** Codigo */
+            codigo: string;
+            /** Segmento */
+            segmento: string;
+            /** Paginas */
+            paginas: number;
+            /** Cobertura */
+            cobertura: number;
+            /** Necessita Ocr */
+            necessita_ocr: boolean;
+            /** Sha256 */
+            sha256: string;
+        };
         /** Avaliacao */
         Avaliacao: {
             /** Estado */
@@ -2173,6 +2593,36 @@ export interface components {
             milissegundos: number;
             /** Assinatura Salva */
             assinatura_salva?: string | null;
+        };
+        /** BackupDeCarteira */
+        BackupDeCarteira: {
+            /**
+             * Formato
+             * @default gbenger-studio/carteira/v1
+             * @constant
+             */
+            formato: "gbenger-studio/carteira/v1";
+            /**
+             * Criado Em
+             * Format: date-time
+             */
+            criado_em: string;
+            /** Projetos */
+            projetos: components["schemas"]["ItemDeCarteira"][];
+        };
+        /** BackupLocal */
+        BackupLocal: {
+            /** Id */
+            id: string;
+            /** Nome */
+            nome: string;
+            /**
+             * Criado Em
+             * Format: date-time
+             */
+            criado_em: string;
+            /** Tamanho Bytes */
+            tamanho_bytes: number;
         };
         /** BaseDoProjeto */
         BaseDoProjeto: {
@@ -2211,6 +2661,19 @@ export interface components {
              */
             atualizado_em: string;
         };
+        /** BibliotecaNormativa */
+        BibliotecaNormativa: {
+            /** Catalogo */
+            catalogo: components["schemas"]["ReferenciaNormativa"][];
+            /** Segmentos */
+            segmentos: string[];
+            /** Arquivos */
+            arquivos: components["schemas"]["ArquivoDeNorma"][];
+            /** Duplicados */
+            duplicados: {
+                [key: string]: string[];
+            };
+        };
         /** Body_abrir_dxf_api_v1_sections_dxf_open_post */
         Body_abrir_dxf_api_v1_sections_dxf_open_post: {
             /** Arquivo */
@@ -2243,6 +2706,11 @@ export interface components {
             /** Arquivo */
             arquivo: string;
         };
+        /** Body_incluir_pdf_api_v1_platform_library_standards_pdfs_post */
+        Body_incluir_pdf_api_v1_platform_library_standards_pdfs_post: {
+            /** Arquivo */
+            arquivo: string;
+        };
         /** BuscaEmAndamento */
         BuscaEmAndamento: {
             /** Id */
@@ -2258,6 +2726,13 @@ export interface components {
             resultado?: (components["schemas"]["ResultadoDeFaixas"] | components["schemas"]["ResultadoDeCatalogo"]) | null;
             /** Erro */
             erro?: string | null;
+        };
+        /** BuscaEmNormas */
+        BuscaEmNormas: {
+            /** Consulta */
+            consulta: string;
+            /** Segmentos */
+            segmentos?: string[];
         };
         /** Cadastro */
         Cadastro: {
@@ -2348,6 +2823,29 @@ export interface components {
             /** Maximo De Curvas */
             maximo_de_curvas: number;
         };
+        /** CampoCatalogo */
+        CampoCatalogo: {
+            /** Id */
+            id: string;
+            /** Rotulo */
+            rotulo: string;
+            /**
+             * Unidade
+             * @default
+             */
+            unidade: string;
+            /**
+             * Tipo
+             * @default texto
+             * @enum {string}
+             */
+            tipo: "numero" | "texto" | "longo" | "lista";
+            /**
+             * Obrigatorio
+             * @default false
+             */
+            obrigatorio: boolean;
+        };
         /** CampoDaMarca */
         CampoDaMarca: {
             /** Chave */
@@ -2405,6 +2903,33 @@ export interface components {
             linha_neutra: number[][] | null;
             /** Partes */
             partes: components["schemas"]["ParteDoMapa"][];
+        };
+        /** CampoDoAssistente */
+        CampoDoAssistente: {
+            /** Id */
+            id: string;
+            /** Rotulo */
+            rotulo: string;
+            /**
+             * Categoria
+             * @default
+             */
+            categoria: string;
+            /**
+             * Unidade
+             * @default
+             */
+            unidade: string;
+            /**
+             * Padrao
+             * @default 0
+             */
+            padrao: string | number;
+            /** Opcoes */
+            opcoes?: [
+                string,
+                string
+            ][];
         };
         /** CampoVinculavel */
         CampoVinculavel: {
@@ -2626,6 +3151,35 @@ export interface components {
              * @default
              */
             fase: string;
+        };
+        /** CatalogoPublico */
+        CatalogoPublico: {
+            /** Itens */
+            itens: components["schemas"]["ItemCatalogo"][];
+            /** Campos */
+            campos: components["schemas"]["CampoCatalogo"][];
+            /** Colisoes */
+            colisoes?: {
+                [key: string]: string[];
+            };
+            /** Criterios */
+            criterios?: string[];
+            /** Grupos */
+            grupos: string[];
+            /** Aplicacoes */
+            aplicacoes?: string[];
+        };
+        /** CategoriaDeUnidade */
+        CategoriaDeUnidade: {
+            /** Id */
+            id: string;
+            /** Unidades */
+            unidades: string[];
+            /** Padrao */
+            padrao: [
+                string,
+                string
+            ];
         };
         /**
          * CenaEmJson
@@ -2982,6 +3536,13 @@ export interface components {
             /** Linhas */
             linhas: components["schemas"]["LinhaDaComparacao"][];
         };
+        /** ComponenteDeMaterial */
+        ComponenteDeMaterial: {
+            /** Id */
+            id: string;
+            /** Nome */
+            nome: string;
+        };
         /** CondicaoAtiva */
         CondicaoAtiva: {
             /** Instancia */
@@ -3092,6 +3653,16 @@ export interface components {
             papel: components["schemas"]["Papel"];
             idioma: components["schemas"]["Idioma"] | null;
         };
+        /** ConversaoDeUnidade */
+        ConversaoDeUnidade: {
+            /** Resultado */
+            resultado: number;
+            /** Equivalencias */
+            equivalencias: [
+                string,
+                number
+            ][];
+        };
         /** Credenciais */
         Credenciais: {
             email: components["schemas"]["Email"];
@@ -3145,6 +3716,76 @@ export interface components {
             classe: string;
             /** Valores Kn M2 */
             valores_kN_m2: number[];
+        };
+        /** DadosDeMaterial */
+        DadosDeMaterial: {
+            /** Nome */
+            nome: string;
+            /**
+             * Familia
+             * @default
+             */
+            familia: string;
+            /**
+             * Condicao
+             * @default
+             */
+            condicao: string;
+            /**
+             * Forma Produto
+             * @default
+             */
+            forma_produto: string;
+            propriedades?: components["schemas"]["PropriedadesDeMaterial"];
+            /** Origem Tipo */
+            origem_tipo: string;
+            /**
+             * Fonte
+             * @default
+             */
+            fonte: string;
+            /**
+             * Documento
+             * @default
+             */
+            documento: string;
+            /**
+             * Edicao
+             * @default
+             */
+            edicao: string;
+            /**
+             * Pagina Clausula
+             * @default
+             */
+            pagina_clausula: string;
+            /**
+             * Lote
+             * @default
+             */
+            lote: string;
+            /**
+             * Data Verificacao
+             * @default
+             */
+            data_verificacao: string;
+            /**
+             * Responsavel Verificacao
+             * @default
+             */
+            responsavel_verificacao: string;
+            /**
+             * Aplicabilidade
+             * @default
+             */
+            aplicabilidade: string;
+            /**
+             * Observacoes
+             * @default
+             */
+            observacoes: string;
+            /** Vinculacoes */
+            vinculacoes?: string[];
         };
         /**
          * DefinicaoVersionada
@@ -3285,7 +3926,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials";
             /** Nome */
             nome: string;
             /** Versao */
@@ -3329,7 +3970,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials";
             /** Nome */
             nome: string;
             /**
@@ -3356,7 +3997,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials";
             /** Nome */
             nome: string;
             /**
@@ -3398,6 +4039,13 @@ export interface components {
              */
             motivo: string;
         };
+        /** EdicaoCatalogo */
+        EdicaoCatalogo: {
+            /** Dados */
+            dados: {
+                [key: string]: string | number | string[];
+            };
+        };
         /** EdicaoChecklist */
         EdicaoChecklist: {
             /** Versao */
@@ -3409,6 +4057,12 @@ export interface components {
             /** Versao */
             versao: number;
             capitulo: components["schemas"]["CapituloExterno"];
+        };
+        /** EdicaoMaterial */
+        EdicaoMaterial: {
+            /** Versao */
+            versao: number;
+            material: components["schemas"]["DadosDeMaterial"];
         };
         /** EdicaoPlanejamento */
         EdicaoPlanejamento: {
@@ -4068,6 +4722,26 @@ export interface components {
             transferidos?: components["schemas"]["GrauDeLiberdade"][] | null;
             rigidez?: components["schemas"]["app__schemas__conjuntos__Grandeza"] | null;
         };
+        /** ItemCatalogo */
+        ItemCatalogo: {
+            /** Nome */
+            nome: string;
+            /** Grupo */
+            grupo: string;
+            /** Origem */
+            origem: string;
+            /** Editavel */
+            editavel: boolean;
+            /**
+             * Desenho
+             * @default false
+             */
+            desenho: boolean;
+            /** Dados */
+            dados: {
+                [key: string]: unknown;
+            };
+        };
         /** ItemChecklist */
         ItemChecklist: {
             /** Item */
@@ -4097,6 +4771,12 @@ export interface components {
              * @default
              */
             observacao: string;
+        };
+        /** ItemDeCarteira */
+        ItemDeCarteira: {
+            /** Id Original */
+            id_original: string;
+            pacote: components["schemas"]["PacoteDeProjeto"];
         };
         /** LadoDaInterface */
         LadoDaInterface: {
@@ -4231,6 +4911,13 @@ export interface components {
             /** Passa */
             passa: boolean;
         };
+        /** LoteCatalogo */
+        LoteCatalogo: {
+            /** Origem */
+            origem: string;
+            /** Tabela */
+            tabela: string;
+        };
         /** MapaDaBusca */
         MapaDaBusca: {
             /** X */
@@ -4308,6 +4995,22 @@ export interface components {
             /** Adotado */
             adotado?: number | null;
         };
+        /** MateriaisDoProjeto */
+        MateriaisDoProjeto: {
+            documento: components["schemas"]["ResumoDeDocumento"] | null;
+            /** Materiais */
+            materiais: components["schemas"]["MaterialDoProjeto"][];
+            /** Referencia */
+            referencia: {
+                [key: string]: unknown;
+            }[];
+            /** Campos */
+            campos: components["schemas"]["CampoCatalogo"][];
+            /** Tipos Origem */
+            tipos_origem: string[];
+            /** Componentes */
+            componentes: components["schemas"]["ComponenteDeMaterial"][];
+        };
         /** MaterialDaViga */
         MaterialDaViga: {
             /**
@@ -4334,6 +5037,84 @@ export interface components {
              * @default
              */
             linha: string;
+        };
+        /** MaterialDoProjeto */
+        MaterialDoProjeto: {
+            /** Nome */
+            nome: string;
+            /**
+             * Familia
+             * @default
+             */
+            familia: string;
+            /**
+             * Condicao
+             * @default
+             */
+            condicao: string;
+            /**
+             * Forma Produto
+             * @default
+             */
+            forma_produto: string;
+            propriedades?: components["schemas"]["PropriedadesDeMaterial"];
+            /** Origem Tipo */
+            origem_tipo: string;
+            /**
+             * Fonte
+             * @default
+             */
+            fonte: string;
+            /**
+             * Documento
+             * @default
+             */
+            documento: string;
+            /**
+             * Edicao
+             * @default
+             */
+            edicao: string;
+            /**
+             * Pagina Clausula
+             * @default
+             */
+            pagina_clausula: string;
+            /**
+             * Lote
+             * @default
+             */
+            lote: string;
+            /**
+             * Data Verificacao
+             * @default
+             */
+            data_verificacao: string;
+            /**
+             * Responsavel Verificacao
+             * @default
+             */
+            responsavel_verificacao: string;
+            /**
+             * Aplicabilidade
+             * @default
+             */
+            aplicabilidade: string;
+            /**
+             * Observacoes
+             * @default
+             */
+            observacoes: string;
+            /** Vinculacoes */
+            vinculacoes?: string[];
+            /** Id */
+            id: string;
+            /** Origem Registro */
+            origem_registro: string;
+            /** Avaliacao */
+            avaliacao: {
+                [key: string]: unknown;
+            };
         };
         /** MaterialUsado */
         MaterialUsado: {
@@ -4553,6 +5334,33 @@ export interface components {
             ligacao: "rigida" | "pino" | "parafuso" | "solda";
             capacidade?: components["schemas"]["Resistencia"] | null;
         };
+        /** NovoProjetoAssistido */
+        NovoProjetoAssistido: {
+            /** Objetivo */
+            objetivo: string;
+            /** Dados Disponiveis */
+            dados_disponiveis: string;
+            /** Componente */
+            componente?: string | null;
+            /** Valores */
+            valores?: {
+                [key: string]: number | string;
+            };
+            /** Nome */
+            nome: string;
+            /**
+             * Descricao
+             * @default
+             */
+            descricao: string;
+            /**
+             * Regime
+             * @default
+             */
+            regime: string;
+            /** Conferidos */
+            conferidos?: string[];
+        };
         /**
          * OpcoesDaViga
          * @description O que os seletores da barra oferecem.
@@ -4582,6 +5390,19 @@ export interface components {
              * @default 3
              */
             maximo_de_incognitas: number;
+        };
+        /** OpcoesDoAssistente */
+        OpcoesDoAssistente: {
+            /** Objetivos */
+            objetivos: string[];
+            /** Dados Disponiveis */
+            dados_disponiveis: string[];
+            /** Componentes */
+            componentes: string[];
+            /** Regimes */
+            regimes: string[];
+            /** Checklist */
+            checklist: string[];
         };
         /** OrigemDoVinculo */
         OrigemDoVinculo: {
@@ -4860,6 +5681,17 @@ export interface components {
             /** No */
             no: string;
         };
+        /** PedidoDeConversao */
+        PedidoDeConversao: {
+            /** Categoria */
+            categoria: string;
+            /** Origem */
+            origem: string;
+            /** Destino */
+            destino: string;
+            /** Valor */
+            valor: number;
+        };
         /** PedidoDeDetalhe */
         PedidoDeDetalhe: {
             portico: components["schemas"]["Portico"];
@@ -5039,6 +5871,19 @@ export interface components {
              * @default
              */
             texto: string;
+        };
+        /** PedidoDeRoteiro */
+        PedidoDeRoteiro: {
+            /** Objetivo */
+            objetivo: string;
+            /** Dados Disponiveis */
+            dados_disponiveis: string;
+            /** Componente */
+            componente?: string | null;
+            /** Valores */
+            valores?: {
+                [key: string]: number | string;
+            };
         };
         /** PedidoDeSalvar */
         PedidoDeSalvar: {
@@ -5436,6 +6281,11 @@ export interface components {
             /** Revisao */
             revisao?: string | null;
         };
+        /** ProjetoAssistido */
+        ProjetoAssistido: {
+            projeto: components["schemas"]["Projeto"];
+            roteiro: components["schemas"]["RoteiroDoAssistente"];
+        };
         /** ProjetoImportado */
         ProjetoImportado: {
             projeto: components["schemas"]["Projeto"];
@@ -5491,6 +6341,23 @@ export interface components {
             W_mm3: number;
             /** Modulo Torcao Mm3 */
             modulo_torcao_mm3: number;
+        };
+        /** PropriedadesDeMaterial */
+        PropriedadesDeMaterial: {
+            /** Sut Mpa */
+            Sut_MPa?: number | null;
+            /** Sy Mpa */
+            Sy_MPa?: number | null;
+            /** E Gpa */
+            E_GPa?: number | null;
+            /** Nu */
+            nu?: number | null;
+            /** Densidade Kg M3 */
+            densidade_kg_m3?: number | null;
+            /** Temperatura Min C */
+            temperatura_min_C?: number | null;
+            /** Temperatura Max C */
+            temperatura_max_C?: number | null;
         };
         /** Quadro */
         Quadro: {
@@ -5577,6 +6444,31 @@ export interface components {
             versao?: number | null;
             /** @default vinculo */
             politica: components["schemas"]["PoliticaDeReferencia"];
+        };
+        /** ReferenciaNormativa */
+        ReferenciaNormativa: {
+            /** Id */
+            id: string;
+            /** Codigo */
+            codigo: string;
+            /** Titulo */
+            titulo: string;
+            /** Segmento */
+            segmento: string;
+            /** Aplicacao */
+            aplicacao: string;
+            /** Quando Consultar */
+            quando_consultar: string;
+            /** Pontos Chave */
+            pontos_chave: string[];
+            /** Palavras Chave */
+            palavras_chave?: string[];
+            /** Nota Edicao */
+            nota_edicao: string;
+            /** Fonte Url */
+            fonte_url: string;
+            /** Modulos */
+            modulos: string[];
         };
         /**
          * Referencial
@@ -5718,6 +6610,18 @@ export interface components {
             /** Numero */
             numero: number;
         };
+        /** ResultadoCatalogo */
+        ResultadoCatalogo: {
+            /** Cadastrados */
+            cadastrados: string[];
+            /** Rejeitados */
+            rejeitados?: [
+                string,
+                string
+            ][];
+            /** Avisos */
+            avisos?: string[];
+        };
         /** ResultadoDaMarca */
         ResultadoDaMarca: {
             /** Situacao */
@@ -5827,6 +6731,25 @@ export interface components {
                 [key: string]: number;
             };
             envoltoria?: components["schemas"]["EnvoltoriaDaViga"] | null;
+        };
+        /** ResultadoDeBusca */
+        ResultadoDeBusca: {
+            /** Arquivo Id */
+            arquivo_id: string;
+            /** Nome */
+            nome: string;
+            /** Norma Id */
+            norma_id: string | null;
+            /** Codigo */
+            codigo: string;
+            /** Segmento */
+            segmento: string;
+            /** Pagina */
+            pagina: number;
+            /** Ocorrencias */
+            ocorrencias: number;
+            /** Trecho */
+            trecho: string;
         };
         /** ResultadoDeCatalogo */
         ResultadoDeCatalogo: {
@@ -6019,6 +6942,15 @@ export interface components {
              */
             propriedades: components["schemas"]["PropriedadesDaPeca"][];
         };
+        /** ResultadoRestauracao */
+        ResultadoRestauracao: {
+            /** Importados */
+            importados: string[];
+            /** Ignorados */
+            ignorados: string[];
+            /** Avisos */
+            avisos: string[];
+        };
         /** ResumoDeDocumento */
         ResumoDeDocumento: {
             /** Id */
@@ -6029,7 +6961,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials";
             /** Nome */
             nome: string;
             /** Versao */
@@ -6130,6 +7062,35 @@ export interface components {
             uso: number | null;
             /** Area */
             area: number | null;
+        };
+        /** RotaDoAssistente */
+        RotaDoAssistente: {
+            /** Chave */
+            chave: string;
+            /** Titulo */
+            titulo: string;
+            /** Pagina */
+            pagina: string;
+            /** Entrada */
+            entrada: string;
+            /** Saida */
+            saida: string;
+        };
+        /** RoteiroDoAssistente */
+        RoteiroDoAssistente: {
+            rota: components["schemas"]["RotaDoAssistente"];
+            /** Sequencia */
+            sequencia: components["schemas"]["RotaDoAssistente"][];
+            /** Campos */
+            campos: components["schemas"]["CampoDoAssistente"][];
+            /** Normalizados */
+            normalizados: {
+                [key: string]: string | number;
+            };
+            /** Resumo */
+            resumo: {
+                [key: string]: string | number;
+            };
         };
         /** RotulaDaViga */
         RotulaDaViga: {
@@ -6526,7 +7487,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials";
             /** Chave */
             chave: string;
             /** Rotulo */
@@ -6659,6 +7620,13 @@ export interface components {
             nm_hz: number;
             /** Rotacao Rpm */
             rotacao_rpm?: number | null;
+        };
+        /** VinculoNormativo */
+        VinculoNormativo: {
+            /** Versao */
+            versao: number;
+            /** Norma Id */
+            norma_id: string;
         };
         /** VisaoDaBase */
         VisaoDaBase: {
@@ -7110,7 +8078,9 @@ export interface operations {
     };
     carteira_api_v1_projects_portfolio_get: {
         parameters: {
-            query?: never;
+            query?: {
+                responsavel?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -9274,6 +10244,925 @@ export interface operations {
                 content: {
                     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
                     "application/pdf": unknown;
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    catalogo_api_v1_platform_library_catalogs__tipo__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tipo: "profiles" | "materials";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogoPublico"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    gravar_item_api_v1_platform_library_catalogs__tipo__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tipo: "profiles" | "materials";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EdicaoCatalogo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoCatalogo"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    remover_item_api_v1_platform_library_catalogs__tipo__delete: {
+        parameters: {
+            query: {
+                nome: string;
+            };
+            header?: never;
+            path: {
+                tipo: "profiles" | "materials";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    baixar_catalogo_api_v1_platform_library_catalogs__tipo__csv_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tipo: "profiles" | "materials";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    desenho_do_perfil_api_v1_platform_library_profile_drawing_get: {
+        parameters: {
+            query: {
+                nome: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    importar_lote_api_v1_platform_library_catalogs__tipo__batch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tipo: "profiles" | "materials";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoteCatalogo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoCatalogo"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    unidades_api_v1_platform_library_units_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoriaDeUnidade"][];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    converter_api_v1_platform_library_units_convert_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeConversao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversaoDeUnidade"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    materiais_do_projeto_api_v1_projects__projeto_id__project_materials_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MateriaisDoProjeto"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    cadastrar_material_api_v1_projects__projeto_id__project_materials_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EdicaoMaterial"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MateriaisDoProjeto"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    alterar_material_api_v1_projects__projeto_id__project_materials__material_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                material_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EdicaoMaterial"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MateriaisDoProjeto"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    apagar_material_api_v1_projects__projeto_id__project_materials__material_id__delete: {
+        parameters: {
+            query: {
+                versao: number;
+            };
+            header?: never;
+            path: {
+                projeto_id: string;
+                material_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MateriaisDoProjeto"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    opcoes_do_assistente_api_v1_platform_library_assistant_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpcoesDoAssistente"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    avaliar_roteiro_api_v1_platform_library_assistant_evaluate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeRoteiro"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoteiroDoAssistente"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    criar_projeto_assistido_api_v1_platform_library_assistant_projects_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NovoProjetoAssistido"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjetoAssistido"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    plano_assistido_api_v1_projects__projeto_id__assistant_plan_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoteiroDoAssistente"] | null;
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    guia_api_v1_platform_library_guide_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    cena_do_guia_api_v1_platform_library_guide_scene_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CenaParaVisualizar"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    biblioteca_normativa_api_v1_platform_library_standards_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BibliotecaNormativa"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    incluir_pdf_api_v1_platform_library_standards_pdfs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_incluir_pdf_api_v1_platform_library_standards_pdfs_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArquivoDeNorma"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    abrir_pdf_api_v1_platform_library_standards_pdfs__arquivo_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                arquivo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    excluir_pdf_api_v1_platform_library_standards_pdfs__arquivo_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                arquivo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    buscar_normas_api_v1_platform_library_standards_search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuscaEmNormas"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoDeBusca"][];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    vincular_norma_api_v1_projects__projeto_id__normative_references_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VinculoNormativo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumoDeDocumento"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    exportar_carteira_api_v1_platform_backup_portfolio_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupDeCarteira"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    restaurar_api_v1_platform_backup_portfolio_restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BackupDeCarteira"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoRestauracao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    listar_backups_api_v1_platform_backup_database_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupLocal"][];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    criar_backup_api_v1_platform_backup_database_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupLocal"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    baixar_backup_api_v1_platform_backup_database__backup_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                backup_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.sqlite3": unknown;
                 };
             };
             /** @description Falha da API com código e mensagem em português. */

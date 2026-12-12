@@ -12,12 +12,13 @@ export const vistasProjeto: Partial<Record<ResumoDeDocumento["tipo"], Modulo>> =
   project_data: "ferramenta:plataforma/gestao_projetos", design_basis: "ferramenta:plataforma/base_tecnica",
   external_calc: "ferramenta:plataforma/calculos_manuais", document_links: "ferramenta:plataforma/painel_industrial",
   linked_check: "ferramenta:plataforma/painel_industrial",
+  project_materials: "ferramenta:plataforma/materiais_tecnicos",
 }
 
-export function useCarteira() {
+export function useCarteira(responsavel = "") {
   return useQuery({
-    queryKey: ["projetos", "carteira"],
-    queryFn: () => dados(api.GET("/api/v1/projects/portfolio"), "project.readError"),
+    queryKey: ["projetos", "carteira", responsavel],
+    queryFn: () => dados(api.GET("/api/v1/projects/portfolio", { params: { query: { responsavel } } }), "project.readError"),
   })
 }
 
@@ -48,6 +49,7 @@ export async function pedido<T = unknown>(caminho: string, metodo: string, corpo
     headers: corpo !== undefined ? { "Content-Type": "application/json" } : {},
     body: corpo !== undefined ? JSON.stringify(corpo) : undefined,
   })
+  if (response.status === 204) return undefined as T
   const valor: unknown = await response.json()
   return dados(Promise.resolve({
     data: response.ok ? valor as T : undefined,
@@ -63,7 +65,7 @@ export function useEdicaoProjeto(id: string, caminho: string) {
       pedido(rota(id, subrota), metodo, corpo),
     onSuccess: async () => {
       await Promise.all([["projeto", id], ["projetos"], ["painel-projeto", id],
-        ["vinculos-tecnicos", id], ["base-tecnica", id], ["calculos-externos", id], ["registros", id]]
+        ["vinculos-tecnicos", id], ["base-tecnica", id], ["calculos-externos", id], ["registros", id], ["materiais-do-projeto", id]]
         .map((queryKey) => cliente.invalidateQueries({ queryKey })))
     },
     mutationKey: [caminho, id],

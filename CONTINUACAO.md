@@ -1223,3 +1223,38 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
   documento, o registro da revisão e o memorial do cálculo externo. O ajuste que retirou a
   segunda ação de abertura dos projetos da Visão geral preservou os fluxos de liberação e backup.
 - OpenAPI e os tipos foram regerados para os contratos da frente.
+
+### 11.9. Frente C — Bibliotecas
+
+- Perfis e materiais consultam o catálogo do Núcleo, inclusive as tabelas Gerdau, com
+  filtros, procedência, CSV, desenho do perfil e manutenção por administradores.
+  Perfis cadastrados a partir de um esboço continuam editáveis em Desenhar seção.
+- O projeto tem um documento único de materiais com propriedades, condição de fornecimento,
+  fonte, evidência, lote e vínculos com componentes. A avaliação de rastreabilidade usa
+  `materials_registry`. A comparação reúne referências do catálogo e materiais gravados.
+- Normas técnicas oferece fichas de referência e inclusão na matriz do projeto. A biblioteca
+  recebe PDFs da conta pelo limite de envio da estação. A extração e busca usam
+  `standards_library` e levam ao número da página. PDFs com pouca cobertura indicam a
+  necessidade de OCR. Arquivos e índice ficam na pasta de dados da conta.
+- O guia traz 48 capítulos do original, com tabelas e resultados gerados dos motores de
+  origem por `migration/gerar_guia_original.py`. A imagem 2D vem do original e o exemplo
+  de deslocamento usa a cena WebGL da plataforma.
+- O assistente recomenda a sequência pelo núcleo, converte dados de entrada e grava a
+  identificação, o roteiro e o checklist. Quando o módulo recomendado está planejado,
+  abre o painel do novo projeto com o roteiro gravado para uso posterior. O conversor
+  usa o mesmo motor e mostra as equivalências na grandeza selecionada.
+- Configurações edita as preferências por conta neste navegador. O nome filtra a agenda.
+  O backup portátil agrega os pacotes projeto/v1 visíveis à conta e a restauração preserva
+  projetos existentes. A cópia física do SQLite fica disponível no modo local.
+- BI-001 a BI-007 e PJ-009 têm evidências na matriz. As referências de cálculo e consulta
+  são gravadas com `migration/gerar_referencias.py --bibliotecas` a partir do commit
+  original 7d2e5b2. A estrutura de banco permanece a mesma.
+- Os PDFs importados pertencem à biblioteca pessoal da conta. Os pacotes de projeto
+  incluem a referência normativa vinculada e os dados do projeto.
+- A referência de rastreabilidade exclui a data de execução do oráculo. O teste verifica
+  a data da resposta em separado. No Montador, o E2E aguarda as posições do layout e o
+  ajuste da câmera antes de selecionar os blocos com Ctrl.
+- Ruff e mypy passaram. O backend aprovou 6.287 testes e pulou 4. O frontend passou no
+  typecheck, no build e em 247 testes unitários e 57 E2E com quatro workers.
+- OpenAPI e os tipos foram regerados. A matriz conferiu e o manifesto reconheceu 261
+  arquivos idênticos ao original e 5 correções autorizadas.

@@ -67,6 +67,14 @@ ENTRADAS: dict[str, list[str]] = {
     "base_tecnica": ["app_pages/base_tecnica.py", "components/base_tecnica_ui.py"],
     "central_validacao": ["app_pages/central_validacao.py"],
     "calculos_manuais": ["app_pages/calculos_manuais.py", "components/calculo_externo_ui.py"],
+    "catalogo_perfis": ["app_pages/catalogo_perfis.py"],
+    "catalogo_materiais": ["app_pages/catalogo_materiais.py"],
+    "materiais_tecnicos": ["app_pages/materiais_tecnicos.py"],
+    "guia_geral": ["app_pages/guia_geral.py", "components/guia_verificacoes.py"],
+    "assistente_projeto": ["app_pages/assistente_projeto.py"],
+    "normas_tecnicas": ["app_pages/normas_tecnicas.py"],
+    "conversor_unidades": ["app_pages/conversor_unidades.py"],
+    "configuracoes": ["app_pages/configuracoes.py"],
     "memorial_do_projeto": ["core/memorial_do_projeto.py"],
 }
 

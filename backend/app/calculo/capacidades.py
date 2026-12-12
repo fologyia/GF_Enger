@@ -4,7 +4,16 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any
 
-from app.schemas import analise_desenho, buscas, conjuntos, montador, portico, secoes, vigas
+from app.schemas import (
+    analise_desenho,
+    bibliotecas,
+    buscas,
+    conjuntos,
+    montador,
+    portico,
+    secoes,
+    vigas,
+)
 
 
 @dataclass(frozen=True)
@@ -29,6 +38,11 @@ class Capacidade:
 REGISTRO = MappingProxyType({
     capacidade.id: capacidade
     for capacidade in (
+        Capacidade(
+            "plataforma.converter_unidades", "1.0", "Conversão dimensional, com termo afim em temperatura",
+            (), (Campo("pedido", bibliotecas.PedidoDeConversao, "unidade de origem"),),
+            (Campo("conversao", bibliotecas.ConversaoDeUnidade, "unidade de destino"),), ("plataforma",),
+        ),
         Capacidade(
             "plataforma.deslocamento_topo", "1.0", "Limite geométrico do deslocamento horizontal do topo",
             ("ABNT NBR 8800", "Anglo American AA-BR-DPST-DR-0001, quando aplicável"),

@@ -82,12 +82,12 @@ def _conteudo(projeto: t.Projeto) -> dict[str, Any]:
 
 
 @router.get("/projects/portfolio", response_model=s.Carteira)
-def carteira(banco: Banco, conta: UsuarioAtual) -> s.Carteira:
+def carteira(banco: Banco, conta: UsuarioAtual, responsavel: str = "") -> s.Carteira:
     projetos = listar_projetos(banco, conta)
     docs = sorted((d for p in projetos for d in p.documentos), key=lambda d: d.atualizado_em, reverse=True)
     return s.Carteira(
         recentes=[ResumoDeDocumento.model_validate(d) for d in docs[:10]],
-        **_executar(motor.visao_carteira, [_original(banco, p) for p in projetos]),
+        **_executar(motor.visao_carteira, [_original(banco, p) for p in projetos], responsavel),
     )
 
 

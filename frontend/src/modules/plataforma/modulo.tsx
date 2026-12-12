@@ -13,7 +13,21 @@ import { CentroDaCarteira } from "./Carteira"
 import { CentroDosCalculosExternos } from "./CalculosExternos"
 import { CentroDaValidacao, CentroDoPainel, CentroDoRoteiro } from "./PainelDoProjeto"
 
+import { CentroDoAssistente } from "./bibliotecas/Assistente"
+import { CentroDosMateriais, CentroDosPerfis } from "./bibliotecas/Catalogos"
+import { CentroDoConversor } from "./bibliotecas/Conversor"
+import { CentroDoGuia } from "./bibliotecas/Guia"
+import { CentroDosMateriaisDoProjeto } from "./bibliotecas/MateriaisDoProjeto"
+import { CentroDasNormas } from "./bibliotecas/Normas"
+
 export const telas = {
+  catalogo_perfis: { centro: CentroDosPerfis },
+  catalogo_materiais: { centro: CentroDosMateriais },
+  materiais_tecnicos: { centro: CentroDosMateriaisDoProjeto },
+  guia_geral: { centro: CentroDoGuia },
+  assistente_projeto: { centro: CentroDoAssistente },
+  normas_tecnicas: { centro: CentroDasNormas },
+  conversor_unidades: { centro: CentroDoConversor },
   gestao_projetos: { centro: CentroDaCarteira },
   painel_industrial: { centro: CentroDoPainel },
   roteiro_projeto: { centro: CentroDoRoteiro },

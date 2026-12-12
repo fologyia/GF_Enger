@@ -1288,6 +1288,43 @@ def _referencias_de_projeto(commit: str) -> None:
     print(f"Referências de projeto e documentos: {arquivo}")
 
 
+def _referencias_de_bibliotecas(commit: str) -> None:
+    from dataclasses import asdict
+
+    from core import material_catalog, materials_registry, project_assistant, section_catalog, standards_library
+    from core import unit_converter
+
+    nome_perfil = "W 310 x 32,7"
+    perfil = section_catalog.obter(nome_perfil)
+    material = next(m for m in material_catalog.listar_cadastrados().values() if m.criterio)
+    temperatura = {"categoria": "Temperatura", "origem": "°F", "destino": "°C", "valor": 212}
+    converter = (temperatura["valor"], temperatura["categoria"], temperatura["origem"], temperatura["destino"])
+    argumentos = (project_assistant.OBJETIVOS[3], project_assistant.DADOS_DISPONIVEIS[0], project_assistant.COMPONENTES[0])
+    rastreabilidade = {
+        "nome": "A36 do lote 18", "familia": "Aço carbono", "condicao": "Laminado",
+        "forma_produto": "Chapa", "propriedades": {"Sy_MPa": 250.0, "Sut_MPa": 400.0},
+        "origem_tipo": "Certificado do lote / MTR", "fonte": "Fornecedor",
+        "documento": "MTR-18", "lote": "18", "data_verificacao": "2025-02-10",
+        "responsavel_verificacao": "Controle de materiais",
+    }
+    rastreado = materials_registry.criar_material_projeto(**rastreabilidade)
+    avaliacao = {chave: valor for chave, valor in rastreado["avaliacao"].items() if chave != "avaliado_em"}
+    catalogo = standards_library.carregar_catalogo()
+    referencia = {
+        "commit": commit, "perfil": asdict(perfil.perfil), "origem_perfil": perfil.origem,
+        "material": material.como_dicionario(), "total_normas": len(catalogo), "norma": catalogo[0],
+        "temperatura": temperatura, "temperatura_convertida": unit_converter.converter(*converter),
+        "equivalencias": unit_converter.conversoes_da_categoria(*converter[:3]),
+        "assistente": {"objetivo": argumentos[0], "dados_disponiveis": argumentos[1], "componente": argumentos[2]},
+        "rota": asdict(project_assistant.recomendar_rota(*argumentos)),
+        "sequencia": project_assistant.sequencia_recomendada(*argumentos),
+        "material_de_projeto": rastreabilidade, "avaliacao_do_material": avaliacao,
+    }
+    alvo = DESTINO.parent / "bibliotecas.json"
+    alvo.write_text(json.dumps(referencia, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Referências de Bibliotecas: {alvo}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -1309,6 +1346,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--secoes-tensoes", action="store_true", help="só as tensões da seção")
     parser.add_argument("--secoes-entradas", action="store_true", help="só catálogo, DXF e salvar da seção")
     parser.add_argument("--projeto-documentos", action="store_true", help="só os fluxos de projeto e documentos")
+    parser.add_argument("--bibliotecas", action="store_true", help="só as ferramentas de bibliotecas")
     args = parser.parse_args(argv)
     origem = args.origem.resolve()
 
@@ -1319,6 +1357,11 @@ def main(argv: list[str] | None = None) -> int:
             del os.environ[variavel]
     os.chdir(origem)
     sys.path.insert(0, str(origem))
+
+    if args.bibliotecas:
+        commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+        _referencias_de_bibliotecas(commit)
+        return 0
 
     if args.projeto_documentos:
         commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()

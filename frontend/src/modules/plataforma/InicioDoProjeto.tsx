@@ -4,37 +4,25 @@ import { useTranslation } from "react-i18next"
 import { Botao } from "@/components/ui"
 import { tituloNoIdioma } from "@/idioma"
 import { vistaDaFerramenta } from "@/layouts/NavegacaoDeModulos"
-import { useContaAtual } from "@/modules/contas/contexto"
 import { useModulos } from "@/services/consultas"
 import { useEstacao } from "@/stores/workspace"
 
+import { usePreferenciasDaBiblioteca } from "./bibliotecas/preferencias"
 import { ListaDaCarteira } from "./Carteira"
 import { Caixa, Escolha, TabelaProjeto, texto } from "./ProjetoUI"
 import { abrirDocumentoDoProjeto, useCarteira } from "./projeto-consultas"
 
 export function InicioDoProjeto() {
   const { t } = useTranslation()
-  const { conta } = useContaAtual()
-  const chave = `gbenger/favoritos/${conta.id}`
-  const [favoritos, setFavoritos] = useState<string[]>(() => {
-    try {
-      const dados: unknown = JSON.parse(localStorage.getItem(chave) ?? "[]")
-      if (Array.isArray(dados)) return dados.filter((x): x is string => typeof x === "string")
-    } catch { /* o armazenamento do navegador pode estar indisponível */ }
-    return []
-  })
+  const { favoritos, atualizarFavoritos, nome } = usePreferenciasDaBiblioteca()
   const [ferramenta, setFerramenta] = useState("")
-  const carteira = useCarteira()
+  const carteira = useCarteira(nome)
   const { data: modulos } = useModulos()
   const estacao = useEstacao()
   const ferramentas = modulos?.filter((m) => m.liberado).flatMap((m) =>
     m.ferramentas.filter((f) => f.situacao === "disponivel" && f.id !== "inicio").map((f) => ({
       id: `${m.id}/${f.id}`, nome: tituloNoIdioma(f.titulo), vista: vistaDaFerramenta(m, f),
     }))) ?? []
-  const atualizar = (dados: string[]) => {
-    setFavoritos(dados)
-    try { localStorage.setItem(chave, JSON.stringify(dados)) } catch { /* mantém a seleção na sessão */ }
-  }
   return <div className="mt-4 grid gap-4 lg:grid-cols-2">
     <ListaDaCarteira resumida />
     <Caixa nome="project.agenda">
@@ -68,12 +56,12 @@ export function InicioDoProjeto() {
           <span key={f.id} className="flex gap-1">
             <Botao onClick={() => { if (f.vista) estacao.irPara(f.vista) }}>{f.nome}</Botao>
             <Botao aria-label={t("project.removeFavorite", { nome: f.nome })}
-              onClick={() => atualizar(favoritos.filter((i) => i !== f.id))}>×</Botao>
+              onClick={() => atualizarFavoritos(favoritos.filter((i) => i !== f.id))}>×</Botao>
           </span>)}
       </div>
       <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => {
         e.preventDefault()
-        if (ferramenta && !favoritos.includes(ferramenta)) atualizar([...favoritos, ferramenta])
+        if (ferramenta && !favoritos.includes(ferramenta)) atualizarFavoritos([...favoritos, ferramenta])
         setFerramenta("")
       }}>
         <Escolha nome="project.favoriteTool" valor={ferramenta} mudar={setFerramenta}

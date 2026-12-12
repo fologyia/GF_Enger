@@ -16,12 +16,13 @@ BASE = "design_basis"
 EXTERNO = "external_calc"
 GRAFO = "document_links"
 VERIFICACAO = "linked_check"
-UNICOS = {CADASTRO, BASE, GRAFO}
+MATERIAIS = "project_materials"
+UNICOS = {CADASTRO, BASE, GRAFO, MATERIAIS}
 GERENCIADOS = UNICOS | {EXTERNO, VERIFICACAO}
 
 NOMES = {
     CADASTRO: "Dados do projeto", BASE: "Base técnica", GRAFO: "Vínculos e execução",
-    EXTERNO: "Cálculo externo", VERIFICACAO: "Limite de deslocamento",
+    MATERIAIS: "Materiais do projeto", EXTERNO: "Cálculo externo", VERIFICACAO: "Limite de deslocamento",
 }
 
 
@@ -88,6 +89,9 @@ def mapa(projeto: t.Projeto) -> dict[str, Any]:
         dados["anexos"] = dados["documentos_entrada"]
     if base:
         dados["base_tecnica"] = base.conteudo["base"]
+    materiais = do_tipo(projeto, MATERIAIS)
+    if materiais:
+        dados["materiais_projeto"] = materiais.conteudo.get("materiais", [])
     return dados
 
 

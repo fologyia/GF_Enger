@@ -65,13 +65,16 @@ def _trocar_ids(valor: Any, novos: dict[str, str]) -> Any:
     return valor
 
 
-def importar(banco: Session, pacote: s.PacoteDeProjeto, *, dono_id: str) -> tuple[t.Projeto, list[str]]:
-    avisos: list[str] = []
+def preparar_importacao(
+    banco: Session, pacote: s.PacoteDeProjeto, *, dono_id: str, projeto_id: str | None = None,
+) -> t.Projeto:
     ids_documentos = {d.id for d in pacote.documentos}
     unicos = [d.tipo for d in pacote.documentos if d.tipo in dp.UNICOS]
     if len(ids_documentos) != len(pacote.documentos) or len(unicos) != len(set(unicos)):
         raise ValueError("O pacote contém documentos repetidos.")
     projeto = t.Projeto(**pacote.projeto.model_dump(), revisao=pacote.revisao, dono_id=dono_id)
+    if projeto_id is not None:
+        projeto.id = projeto_id
     banco.add(projeto)
     banco.flush()
     novos = {d.id: t.Documento(projeto_id=projeto.id, tipo=d.tipo, nome=d.nome, versao=d.versao) for d in pacote.documentos}
@@ -110,13 +113,19 @@ def importar(banco: Session, pacote: s.PacoteDeProjeto, *, dono_id: str) -> tupl
             modulo=r.modulo, capacidade=r.capacidade, componente=r.componente, conteudo=conteudo,
             criado_em=r.criado_em,
         ))
-    avisos += _devolver_secoes(pacote.secoes)
+    return projeto
+
+
+def importar(banco: Session, pacote: s.PacoteDeProjeto, *, dono_id: str) -> tuple[t.Projeto, list[str]]:
+    projeto = preparar_importacao(banco, pacote, dono_id=dono_id)
+    banco.flush()
+    avisos = devolver_secoes(pacote.secoes)
     banco.commit()
     banco.refresh(projeto)
     return projeto, avisos
 
 
-def _devolver_secoes(lista: Sequence[s.SecaoNoPacote]) -> list[str]:
+def devolver_secoes(lista: Sequence[s.SecaoNoPacote]) -> list[str]:
     avisos = []
     with nucleo.TRAVA:
         nucleo.preparar()

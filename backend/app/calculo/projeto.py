@@ -141,7 +141,7 @@ def word_da_base(dados: dict[str, Any] | None) -> bytes:
     return cenas.word(PedidoDeFigura3D(cena=cenas.preparar(cena).cena))
 
 
-def visao_carteira(projetos: list[dict[str, Any]]) -> dict[str, Any]:
+def visao_carteira(projetos: list[dict[str, Any]], responsavel: str = "") -> dict[str, Any]:
     linhas = planejamento.ordenar_por_prioridade_e_prazo(
         planejamento.linha_da_carteira(p, resumir_projeto(p), integridade={
             **integridade_tecnica.integridade_do_projeto(p)["contagem"],
@@ -151,7 +151,7 @@ def visao_carteira(projetos: list[dict[str, Any]]) -> dict[str, Any]:
     tarefas = planejamento.tarefas_da_carteira(projetos)
     return {
         "projetos": linhas, "indicadores": planejamento.indicadores_da_carteira(linhas),
-        "agenda": planejamento.agenda(tarefas), "equipe": planejamento.distribuicao_da_equipe(tarefas),
+        "agenda": planejamento.agenda(tarefas, responsavel=responsavel), "equipe": planejamento.distribuicao_da_equipe(tarefas),
         "notificacoes": notificacoes.notificacoes_da_carteira(linhas),
     }
 

@@ -5,6 +5,7 @@ import { useState } from "react"
 
 import { escolherIdioma, preferenciaDeIdioma, type PreferenciaDeIdioma } from "@/idioma"
 import { Botao, Linha } from "@/components/ui"
+import { ConfiguracaoDaBiblioteca } from "@/modules/plataforma/bibliotecas/ConfiguracaoDaBiblioteca"
 import { usePrancheta } from "@/modules/formula-studio/contexto"
 import { CHAVE_DA_SESSAO, useContaAtual } from "@/modules/contas/contexto"
 import { definirIdiomaDaConta, mensagemDoErro, type SessaoPublica } from "@/services/api"
@@ -96,6 +97,7 @@ export function CentroDeConfiguracoes() {
             <p className="text-[12px] text-muted">{t("settings.apiUnavailable")}</p>
           )}
         </section>
+        <ConfiguracaoDaBiblioteca />
       </div>
     </div>
   )

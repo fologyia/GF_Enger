@@ -478,6 +478,23 @@
         ],
         "summary": "Carteira",
         "operationId": "carteira_api_v1_projects_portfolio_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "responsavel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Responsavel"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -499,12 +516,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "APIKeyCookie": []
-          }
-        ]
+        }
       }
     },
     "/api/v1/platform/project-calculation-acceptance": {
@@ -3871,6 +3883,1361 @@
         }
       }
     },
+    "/api/v1/platform/library/catalogs/{tipo}": {
+      "get": {
+        "tags": [
+          "bibliotecas"
+        ],
+        "summary": "Catalogo",
+        "operationId": "catalogo_api_v1_platform_library_catalogs__tipo__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tipo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "profiles",
+                "materials"
+              ],
+              "type": "string",
+              "title": "Tipo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogoPublico"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "bibliotecas"
+        ],
+        "summary": "Gravar Item",
+        "operationId": "gravar_item_api_v1_platform_library_catalogs__tipo__put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tipo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "profiles",
+                "materials"
+              ],
+              "type": "string",
+              "title": "Tipo"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EdicaoCatalogo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoCatalogo"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "bibliotecas"
+        ],
+        "summary": "Remover Item",
+        "operationId": "remover_item_api_v1_platform_library_catalogs__tipo__delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tipo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "profiles",
+                "materials"
+              ],
+              "type": "string",
+              "title": "Tipo"
+            }
+          },
+          {
+            "name": "nome",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Nome"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/library/catalogs/{tipo}/csv": {
+      "get": {
+        "tags": [
+          "bibliotecas"
+        ],
+        "summary": "Baixar Catalogo",
+        "operationId": "baixar_catalogo_api_v1_platform_library_catalogs__tipo__csv_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tipo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "profiles",
+                "materials"
+              ],
+              "type": "string",
+              "title": "Tipo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/csv": {}
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/library/profile-drawing": {
+      "get": {
+        "tags": [
+          "bibliotecas"
+        ],
+        "summary": "Desenho Do Perfil",
+        "operationId": "desenho_do_perfil_api_v1_platform_library_profile_drawing_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "nome",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Nome"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/png": {}
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/library/catalogs/{tipo}/batch": {
+      "post": {
+        "tags": [
+          "bibliotecas"
+        ],
+        "summary": "Importar Lote",
+        "operationId": "importar_lote_api_v1_platform_library_catalogs__tipo__batch_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tipo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "profiles",
+                "materials"
+              ],
+              "type": "string",
+              "title": "Tipo"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoteCatalogo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoCatalogo"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/library/units": {
+      "get": {
+        "tags": [
+          "bibliotecas"
+        ],
+        "summary": "Unidades",
+        "operationId": "unidades_api_v1_platform_library_units_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CategoriaDeUnidade"
+                  },
+                  "type": "array",
+                  "title": "Response Unidades Api V1 Platform Library Units Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/library/units/convert": {
+      "post": {
+        "tags": [
+          "bibliotecas"
+        ],
+        "summary": "Converter",
+        "operationId": "converter_api_v1_platform_library_units_convert_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeConversao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversaoDeUnidade"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/projects/{projeto_id}/project-materials": {
+      "get": {
+        "tags": [
+          "bibliotecas"
+        ],
+        "summary": "Materiais Do Projeto",
+        "operationId": "materiais_do_projeto_api_v1_projects__projeto_id__project_materials_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MateriaisDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "bibliotecas"
+        ],
+        "summary": "Cadastrar Material",
+        "operationId": "cadastrar_material_api_v1_projects__projeto_id__project_materials_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EdicaoMaterial"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MateriaisDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/project-materials/{material_id}": {
+      "put": {
+        "tags": [
+          "bibliotecas"
+        ],
+        "summary": "Alterar Material",
+        "operationId": "alterar_material_api_v1_projects__projeto_id__project_materials__material_id__put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "material_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Material Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EdicaoMaterial"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MateriaisDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "bibliotecas"
+        ],
+        "summary": "Apagar Material",
+        "operationId": "apagar_material_api_v1_projects__projeto_id__project_materials__material_id__delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "material_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Material Id"
+            }
+          },
+          {
+            "name": "versao",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Versao"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MateriaisDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/library/assistant": {
+      "get": {
+        "tags": [
+          "bibliotecas"
+        ],
+        "summary": "Opcoes Do Assistente",
+        "operationId": "opcoes_do_assistente_api_v1_platform_library_assistant_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpcoesDoAssistente"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/library/assistant/evaluate": {
+      "post": {
+        "tags": [
+          "bibliotecas"
+        ],
+        "summary": "Avaliar Roteiro",
+        "operationId": "avaliar_roteiro_api_v1_platform_library_assistant_evaluate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeRoteiro"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoteiroDoAssistente"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/library/assistant/projects": {
+      "post": {
+        "tags": [
+          "bibliotecas"
+        ],
+        "summary": "Criar Projeto Assistido",
+        "operationId": "criar_projeto_assistido_api_v1_platform_library_assistant_projects_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoProjetoAssistido"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjetoAssistido"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/projects/{projeto_id}/assistant-plan": {
+      "get": {
+        "tags": [
+          "bibliotecas"
+        ],
+        "summary": "Plano Assistido",
+        "operationId": "plano_assistido_api_v1_projects__projeto_id__assistant_plan_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RoteiroDoAssistente"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Plano Assistido Api V1 Projects  Projeto Id  Assistant Plan Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/library/guide": {
+      "get": {
+        "tags": [
+          "bibliotecas"
+        ],
+        "summary": "Guia",
+        "operationId": "guia_api_v1_platform_library_guide_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Guia Api V1 Platform Library Guide Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/library/guide/scene": {
+      "get": {
+        "tags": [
+          "bibliotecas"
+        ],
+        "summary": "Cena Do Guia",
+        "operationId": "cena_do_guia_api_v1_platform_library_guide_scene_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CenaParaVisualizar"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/library/standards": {
+      "get": {
+        "tags": [
+          "bibliotecas"
+        ],
+        "summary": "Biblioteca Normativa",
+        "operationId": "biblioteca_normativa_api_v1_platform_library_standards_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BibliotecaNormativa"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/library/standards/pdfs": {
+      "post": {
+        "tags": [
+          "bibliotecas"
+        ],
+        "summary": "Incluir Pdf",
+        "operationId": "incluir_pdf_api_v1_platform_library_standards_pdfs_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_incluir_pdf_api_v1_platform_library_standards_pdfs_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArquivoDeNorma"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/library/standards/pdfs/{arquivo_id}": {
+      "get": {
+        "tags": [
+          "bibliotecas"
+        ],
+        "summary": "Abrir Pdf",
+        "operationId": "abrir_pdf_api_v1_platform_library_standards_pdfs__arquivo_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "arquivo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Arquivo Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/pdf": {}
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "bibliotecas"
+        ],
+        "summary": "Excluir Pdf",
+        "operationId": "excluir_pdf_api_v1_platform_library_standards_pdfs__arquivo_id__delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "arquivo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Arquivo Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/library/standards/search": {
+      "post": {
+        "tags": [
+          "bibliotecas"
+        ],
+        "summary": "Buscar Normas",
+        "operationId": "buscar_normas_api_v1_platform_library_standards_search_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuscaEmNormas"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ResultadoDeBusca"
+                  },
+                  "type": "array",
+                  "title": "Response Buscar Normas Api V1 Platform Library Standards Search Post"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/projects/{projeto_id}/normative-references": {
+      "post": {
+        "tags": [
+          "bibliotecas"
+        ],
+        "summary": "Vincular Norma",
+        "operationId": "vincular_norma_api_v1_projects__projeto_id__normative_references_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VinculoNormativo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumoDeDocumento"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/backup/portfolio": {
+      "get": {
+        "tags": [
+          "backup da estação"
+        ],
+        "summary": "Exportar Carteira",
+        "operationId": "exportar_carteira_api_v1_platform_backup_portfolio_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupDeCarteira"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/backup/portfolio/restore": {
+      "post": {
+        "tags": [
+          "backup da estação"
+        ],
+        "summary": "Restaurar",
+        "operationId": "restaurar_api_v1_platform_backup_portfolio_restore_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BackupDeCarteira"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoRestauracao"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/backup/database": {
+      "get": {
+        "tags": [
+          "backup da estação"
+        ],
+        "summary": "Listar Backups",
+        "operationId": "listar_backups_api_v1_platform_backup_database_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BackupLocal"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Backups Api V1 Platform Backup Database Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "backup da estação"
+        ],
+        "summary": "Criar Backup",
+        "operationId": "criar_backup_api_v1_platform_backup_database_post",
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupLocal"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/backup/database/{backup_id}": {
+      "get": {
+        "tags": [
+          "backup da estação"
+        ],
+        "summary": "Baixar Backup",
+        "operationId": "baixar_backup_api_v1_platform_backup_database__backup_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "backup_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Backup Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/vnd.sqlite3": {}
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/platform/modules": {
       "get": {
         "tags": [
@@ -6925,6 +8292,71 @@
           "configuracoes"
         ]
       },
+      "ArquivoDeNorma": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "tamanho_bytes": {
+            "type": "integer",
+            "title": "Tamanho Bytes"
+          },
+          "norma_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Norma Id"
+          },
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "segmento": {
+            "type": "string",
+            "title": "Segmento"
+          },
+          "paginas": {
+            "type": "integer",
+            "title": "Paginas"
+          },
+          "cobertura": {
+            "type": "number",
+            "title": "Cobertura"
+          },
+          "necessita_ocr": {
+            "type": "boolean",
+            "title": "Necessita Ocr"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nome",
+          "tamanho_bytes",
+          "norma_id",
+          "codigo",
+          "segmento",
+          "paginas",
+          "cobertura",
+          "necessita_ocr",
+          "sha256"
+        ],
+        "title": "ArquivoDeNorma"
+      },
       "Avaliacao": {
         "properties": {
           "estado": {
@@ -6964,6 +8396,65 @@
           "milissegundos"
         ],
         "title": "Avaliacao"
+      },
+      "BackupDeCarteira": {
+        "properties": {
+          "formato": {
+            "type": "string",
+            "const": "gbenger-studio/carteira/v1",
+            "title": "Formato",
+            "default": "gbenger-studio/carteira/v1"
+          },
+          "criado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criado Em"
+          },
+          "projetos": {
+            "items": {
+              "$ref": "#/components/schemas/ItemDeCarteira"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Projetos"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "criado_em",
+          "projetos"
+        ],
+        "title": "BackupDeCarteira"
+      },
+      "BackupLocal": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "criado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criado Em"
+          },
+          "tamanho_bytes": {
+            "type": "integer",
+            "title": "Tamanho Bytes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nome",
+          "criado_em",
+          "tamanho_bytes"
+        ],
+        "title": "BackupLocal"
       },
       "BaseDoProjeto": {
         "properties": {
@@ -7037,6 +8528,49 @@
           "classe_de_agressividade"
         ],
         "title": "BaseDoProjeto"
+      },
+      "BibliotecaNormativa": {
+        "properties": {
+          "catalogo": {
+            "items": {
+              "$ref": "#/components/schemas/ReferenciaNormativa"
+            },
+            "type": "array",
+            "title": "Catalogo"
+          },
+          "segmentos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Segmentos"
+          },
+          "arquivos": {
+            "items": {
+              "$ref": "#/components/schemas/ArquivoDeNorma"
+            },
+            "type": "array",
+            "title": "Arquivos"
+          },
+          "duplicados": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Duplicados"
+          }
+        },
+        "type": "object",
+        "required": [
+          "catalogo",
+          "segmentos",
+          "arquivos",
+          "duplicados"
+        ],
+        "title": "BibliotecaNormativa"
       },
       "Body_abrir_dxf_api_v1_sections_dxf_open_post": {
         "properties": {
@@ -7121,6 +8655,20 @@
         ],
         "title": "Body_importar_api_v1_formulas_import_post"
       },
+      "Body_incluir_pdf_api_v1_platform_library_standards_pdfs_post": {
+        "properties": {
+          "arquivo": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Arquivo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "arquivo"
+        ],
+        "title": "Body_incluir_pdf_api_v1_platform_library_standards_pdfs_post"
+      },
       "BuscaEmAndamento": {
         "properties": {
           "id": {
@@ -7186,6 +8734,30 @@
           "fase"
         ],
         "title": "BuscaEmAndamento"
+      },
+      "BuscaEmNormas": {
+        "properties": {
+          "consulta": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 2,
+            "title": "Consulta"
+          },
+          "segmentos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Segmentos"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "consulta"
+        ],
+        "title": "BuscaEmNormas"
       },
       "Cadastro": {
         "properties": {
@@ -7313,6 +8885,45 @@
           "maximo_de_curvas"
         ],
         "title": "CamadasDoDxf"
+      },
+      "CampoCatalogo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade",
+            "default": ""
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "numero",
+              "texto",
+              "longo",
+              "lista"
+            ],
+            "title": "Tipo",
+            "default": "texto"
+          },
+          "obrigatorio": {
+            "type": "boolean",
+            "title": "Obrigatorio",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "rotulo"
+        ],
+        "title": "CampoCatalogo"
       },
       "CampoDaMarca": {
         "properties": {
@@ -7507,6 +9118,63 @@
         ],
         "title": "CampoDeTensoes",
         "description": "Os valores do mapa nos nós da malha, para a tela desenhar em alta resolução.\n\n``tau_x``, ``tau_y`` e ``mises`` são float32 em base64, na ordem ``i·len(ys) + j`` (NaN sem nó)."
+      },
+      "CampoDoAssistente": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          },
+          "categoria": {
+            "type": "string",
+            "title": "Categoria",
+            "default": ""
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade",
+            "default": ""
+          },
+          "padrao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Padrao",
+            "default": 0
+          },
+          "opcoes": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Opcoes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "rotulo"
+        ],
+        "title": "CampoDoAssistente"
       },
       "CampoVinculavel": {
         "properties": {
@@ -8003,6 +9671,98 @@
           "parcelas"
         ],
         "title": "CasoDeCarga"
+      },
+      "CatalogoPublico": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemCatalogo"
+            },
+            "type": "array",
+            "title": "Itens"
+          },
+          "campos": {
+            "items": {
+              "$ref": "#/components/schemas/CampoCatalogo"
+            },
+            "type": "array",
+            "title": "Campos"
+          },
+          "colisoes": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Colisoes"
+          },
+          "criterios": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Criterios"
+          },
+          "grupos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Grupos"
+          },
+          "aplicacoes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Aplicacoes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "itens",
+          "campos",
+          "grupos"
+        ],
+        "title": "CatalogoPublico"
+      },
+      "CategoriaDeUnidade": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "unidades": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unidades"
+          },
+          "padrao": {
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Padrao"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "unidades",
+          "padrao"
+        ],
+        "title": "CategoriaDeUnidade"
       },
       "CenaEmJson-Input": {
         "properties": {
@@ -9162,6 +10922,24 @@
         ],
         "title": "Comparacao"
       },
+      "ComponenteDeMaterial": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nome"
+        ],
+        "title": "ComponenteDeMaterial"
+      },
       "CondicaoAtiva": {
         "properties": {
           "instancia": {
@@ -9435,6 +11213,37 @@
         ],
         "title": "ContaPublica"
       },
+      "ConversaoDeUnidade": {
+        "properties": {
+          "resultado": {
+            "type": "number",
+            "title": "Resultado"
+          },
+          "equivalencias": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Equivalencias"
+          }
+        },
+        "type": "object",
+        "required": [
+          "resultado",
+          "equivalencias"
+        ],
+        "title": "ConversaoDeUnidade"
+      },
       "Credenciais": {
         "properties": {
           "email": {
@@ -9609,6 +11418,98 @@
           "valores_kN_m2"
         ],
         "title": "CurvaDeVento"
+      },
+      "DadosDeMaterial": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 250,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "familia": {
+            "type": "string",
+            "title": "Familia",
+            "default": ""
+          },
+          "condicao": {
+            "type": "string",
+            "title": "Condicao",
+            "default": ""
+          },
+          "forma_produto": {
+            "type": "string",
+            "title": "Forma Produto",
+            "default": ""
+          },
+          "propriedades": {
+            "$ref": "#/components/schemas/PropriedadesDeMaterial"
+          },
+          "origem_tipo": {
+            "type": "string",
+            "title": "Origem Tipo"
+          },
+          "fonte": {
+            "type": "string",
+            "title": "Fonte",
+            "default": ""
+          },
+          "documento": {
+            "type": "string",
+            "title": "Documento",
+            "default": ""
+          },
+          "edicao": {
+            "type": "string",
+            "title": "Edicao",
+            "default": ""
+          },
+          "pagina_clausula": {
+            "type": "string",
+            "title": "Pagina Clausula",
+            "default": ""
+          },
+          "lote": {
+            "type": "string",
+            "title": "Lote",
+            "default": ""
+          },
+          "data_verificacao": {
+            "type": "string",
+            "title": "Data Verificacao",
+            "default": ""
+          },
+          "responsavel_verificacao": {
+            "type": "string",
+            "title": "Responsavel Verificacao",
+            "default": ""
+          },
+          "aplicabilidade": {
+            "type": "string",
+            "title": "Aplicabilidade",
+            "default": ""
+          },
+          "observacoes": {
+            "type": "string",
+            "title": "Observacoes",
+            "default": ""
+          },
+          "vinculacoes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Vinculacoes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nome",
+          "origem_tipo"
+        ],
+        "title": "DadosDeMaterial"
       },
       "DefinicaoVersionada": {
         "properties": {
@@ -9935,7 +11836,8 @@
               "design_basis",
               "external_calc",
               "document_links",
-              "linked_check"
+              "linked_check",
+              "project_materials"
             ],
             "title": "Tipo"
           },
@@ -10039,7 +11941,8 @@
               "design_basis",
               "external_calc",
               "document_links",
-              "linked_check"
+              "linked_check",
+              "project_materials"
             ],
             "title": "Tipo"
           },
@@ -10093,7 +11996,8 @@
               "design_basis",
               "external_calc",
               "document_links",
-              "linked_check"
+              "linked_check",
+              "project_materials"
             ],
             "title": "Tipo"
           },
@@ -10213,6 +12117,36 @@
         ],
         "title": "EdicaoCadastro"
       },
+      "EdicaoCatalogo": {
+        "properties": {
+          "dados": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Dados"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dados"
+        ],
+        "title": "EdicaoCatalogo"
+      },
       "EdicaoChecklist": {
         "properties": {
           "versao": {
@@ -10250,6 +12184,25 @@
           "capitulo"
         ],
         "title": "EdicaoExterno"
+      },
+      "EdicaoMaterial": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Versao"
+          },
+          "material": {
+            "$ref": "#/components/schemas/DadosDeMaterial"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "versao",
+          "material"
+        ],
+        "title": "EdicaoMaterial"
       },
       "EdicaoPlanejamento": {
         "properties": {
@@ -11954,6 +13907,45 @@
         "title": "Interface",
         "description": "Quais movimentos e esforços passam, em que ponto e referencial, segundo qual lei."
       },
+      "ItemCatalogo": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "grupo": {
+            "type": "string",
+            "title": "Grupo"
+          },
+          "origem": {
+            "type": "string",
+            "title": "Origem"
+          },
+          "editavel": {
+            "type": "boolean",
+            "title": "Editavel"
+          },
+          "desenho": {
+            "type": "boolean",
+            "title": "Desenho",
+            "default": false
+          },
+          "dados": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Dados"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "grupo",
+          "origem",
+          "editavel",
+          "dados"
+        ],
+        "title": "ItemCatalogo"
+      },
       "ItemChecklist": {
         "properties": {
           "item": {
@@ -11994,6 +13986,25 @@
           "item"
         ],
         "title": "ItemChecklist"
+      },
+      "ItemDeCarteira": {
+        "properties": {
+          "id_original": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id Original"
+          },
+          "pacote": {
+            "$ref": "#/components/schemas/PacoteDeProjeto"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id_original",
+          "pacote"
+        ],
+        "title": "ItemDeCarteira"
       },
       "LadoDaInterface": {
         "properties": {
@@ -12353,6 +14364,29 @@
         ],
         "title": "LinhaDoCatalogo"
       },
+      "LoteCatalogo": {
+        "properties": {
+          "origem": {
+            "type": "string",
+            "maxLength": 250,
+            "minLength": 1,
+            "title": "Origem"
+          },
+          "tabela": {
+            "type": "string",
+            "maxLength": 400000,
+            "minLength": 1,
+            "title": "Tabela"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "origem",
+          "tabela"
+        ],
+        "title": "LoteCatalogo"
+      },
       "MapaDaBusca": {
         "properties": {
           "x": {
@@ -12537,6 +14571,66 @@
         "title": "MarcaNoMontador",
         "description": "O que ``abrir_com_valores`` recebe: valores na base do núcleo (N, mm, MPa)."
       },
+      "MateriaisDoProjeto": {
+        "properties": {
+          "documento": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResumoDeDocumento"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "materiais": {
+            "items": {
+              "$ref": "#/components/schemas/MaterialDoProjeto"
+            },
+            "type": "array",
+            "title": "Materiais"
+          },
+          "referencia": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Referencia"
+          },
+          "campos": {
+            "items": {
+              "$ref": "#/components/schemas/CampoCatalogo"
+            },
+            "type": "array",
+            "title": "Campos"
+          },
+          "tipos_origem": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tipos Origem"
+          },
+          "componentes": {
+            "items": {
+              "$ref": "#/components/schemas/ComponenteDeMaterial"
+            },
+            "type": "array",
+            "title": "Componentes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento",
+          "materiais",
+          "referencia",
+          "campos",
+          "tipos_origem",
+          "componentes"
+        ],
+        "title": "MateriaisDoProjeto"
+      },
       "MaterialDaViga": {
         "properties": {
           "tipo": {
@@ -12611,6 +14705,114 @@
         },
         "type": "object",
         "title": "MaterialDaViga"
+      },
+      "MaterialDoProjeto": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 250,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "familia": {
+            "type": "string",
+            "title": "Familia",
+            "default": ""
+          },
+          "condicao": {
+            "type": "string",
+            "title": "Condicao",
+            "default": ""
+          },
+          "forma_produto": {
+            "type": "string",
+            "title": "Forma Produto",
+            "default": ""
+          },
+          "propriedades": {
+            "$ref": "#/components/schemas/PropriedadesDeMaterial"
+          },
+          "origem_tipo": {
+            "type": "string",
+            "title": "Origem Tipo"
+          },
+          "fonte": {
+            "type": "string",
+            "title": "Fonte",
+            "default": ""
+          },
+          "documento": {
+            "type": "string",
+            "title": "Documento",
+            "default": ""
+          },
+          "edicao": {
+            "type": "string",
+            "title": "Edicao",
+            "default": ""
+          },
+          "pagina_clausula": {
+            "type": "string",
+            "title": "Pagina Clausula",
+            "default": ""
+          },
+          "lote": {
+            "type": "string",
+            "title": "Lote",
+            "default": ""
+          },
+          "data_verificacao": {
+            "type": "string",
+            "title": "Data Verificacao",
+            "default": ""
+          },
+          "responsavel_verificacao": {
+            "type": "string",
+            "title": "Responsavel Verificacao",
+            "default": ""
+          },
+          "aplicabilidade": {
+            "type": "string",
+            "title": "Aplicabilidade",
+            "default": ""
+          },
+          "observacoes": {
+            "type": "string",
+            "title": "Observacoes",
+            "default": ""
+          },
+          "vinculacoes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Vinculacoes"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "origem_registro": {
+            "type": "string",
+            "title": "Origem Registro"
+          },
+          "avaliacao": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Avaliacao"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nome",
+          "origem_tipo",
+          "id",
+          "origem_registro",
+          "avaliacao"
+        ],
+        "title": "MaterialDoProjeto"
       },
       "MaterialUsado": {
         "properties": {
@@ -13133,6 +15335,78 @@
         ],
         "title": "No"
       },
+      "NovoProjetoAssistido": {
+        "properties": {
+          "objetivo": {
+            "type": "string",
+            "title": "Objetivo"
+          },
+          "dados_disponiveis": {
+            "type": "string",
+            "title": "Dados Disponiveis"
+          },
+          "componente": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Componente"
+          },
+          "valores": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "type": "object",
+            "maxProperties": 24,
+            "title": "Valores"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "descricao": {
+            "type": "string",
+            "maxLength": 6000,
+            "title": "Descricao",
+            "default": ""
+          },
+          "regime": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Regime",
+            "default": ""
+          },
+          "conferidos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Conferidos"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "objetivo",
+          "dados_disponiveis",
+          "nome"
+        ],
+        "title": "NovoProjetoAssistido"
+      },
       "OpcoesDaViga": {
         "properties": {
           "materiais_prontos": {
@@ -13214,6 +15488,54 @@
           "fontes"
         ],
         "title": "OpcoesDeBusca"
+      },
+      "OpcoesDoAssistente": {
+        "properties": {
+          "objetivos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Objetivos"
+          },
+          "dados_disponiveis": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Dados Disponiveis"
+          },
+          "componentes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Componentes"
+          },
+          "regimes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Regimes"
+          },
+          "checklist": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Checklist"
+          }
+        },
+        "type": "object",
+        "required": [
+          "objetivos",
+          "dados_disponiveis",
+          "componentes",
+          "regimes",
+          "checklist"
+        ],
+        "title": "OpcoesDoAssistente"
       },
       "OrigemDoVinculo": {
         "properties": {
@@ -13839,6 +16161,35 @@
         ],
         "title": "PedidoDeConjunto"
       },
+      "PedidoDeConversao": {
+        "properties": {
+          "categoria": {
+            "type": "string",
+            "title": "Categoria"
+          },
+          "origem": {
+            "type": "string",
+            "title": "Origem"
+          },
+          "destino": {
+            "type": "string",
+            "title": "Destino"
+          },
+          "valor": {
+            "type": "number",
+            "title": "Valor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "categoria",
+          "origem",
+          "destino",
+          "valor"
+        ],
+        "title": "PedidoDeConversao"
+      },
       "PedidoDeDetalhe": {
         "properties": {
           "portico": {
@@ -14249,6 +16600,51 @@
           "esboco"
         ],
         "title": "PedidoDeRegras"
+      },
+      "PedidoDeRoteiro": {
+        "properties": {
+          "objetivo": {
+            "type": "string",
+            "title": "Objetivo"
+          },
+          "dados_disponiveis": {
+            "type": "string",
+            "title": "Dados Disponiveis"
+          },
+          "componente": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Componente"
+          },
+          "valores": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "type": "object",
+            "maxProperties": 24,
+            "title": "Valores"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "objetivo",
+          "dados_disponiveis"
+        ],
+        "title": "PedidoDeRoteiro"
       },
       "PedidoDeSalvar": {
         "properties": {
@@ -15135,6 +17531,22 @@
         "type": "object",
         "title": "ProjetoAlterado"
       },
+      "ProjetoAssistido": {
+        "properties": {
+          "projeto": {
+            "$ref": "#/components/schemas/Projeto"
+          },
+          "roteiro": {
+            "$ref": "#/components/schemas/RoteiroDoAssistente"
+          }
+        },
+        "type": "object",
+        "required": [
+          "projeto",
+          "roteiro"
+        ],
+        "title": "ProjetoAssistido"
+      },
       "ProjetoImportado": {
         "properties": {
           "projeto": {
@@ -15261,6 +17673,90 @@
           "modulo_torcao_mm3"
         ],
         "title": "PropriedadesDaSecaoDaViga"
+      },
+      "PropriedadesDeMaterial": {
+        "properties": {
+          "Sut_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sut Mpa"
+          },
+          "Sy_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sy Mpa"
+          },
+          "E_GPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "E Gpa"
+          },
+          "nu": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nu"
+          },
+          "densidade_kg_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Densidade Kg M3"
+          },
+          "temperatura_min_C": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperatura Min C"
+          },
+          "temperatura_max_C": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperatura Max C"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PropriedadesDeMaterial"
       },
       "Quadro": {
         "properties": {
@@ -15483,6 +17979,77 @@
         ],
         "title": "Referencia",
         "description": "De onde vem um dado: documento do projeto, item de catálogo ou conjunto da biblioteca."
+      },
+      "ReferenciaNormativa": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "segmento": {
+            "type": "string",
+            "title": "Segmento"
+          },
+          "aplicacao": {
+            "type": "string",
+            "title": "Aplicacao"
+          },
+          "quando_consultar": {
+            "type": "string",
+            "title": "Quando Consultar"
+          },
+          "pontos_chave": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pontos Chave"
+          },
+          "palavras_chave": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Palavras Chave"
+          },
+          "nota_edicao": {
+            "type": "string",
+            "title": "Nota Edicao"
+          },
+          "fonte_url": {
+            "type": "string",
+            "title": "Fonte Url"
+          },
+          "modulos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Modulos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "codigo",
+          "titulo",
+          "segmento",
+          "aplicacao",
+          "quando_consultar",
+          "pontos_chave",
+          "nota_edicao",
+          "fonte_url",
+          "modulos"
+        ],
+        "title": "ReferenciaNormativa"
       },
       "Referencial": {
         "properties": {
@@ -15795,6 +18362,46 @@
           "numero"
         ],
         "title": "RestauracaoDoProjeto"
+      },
+      "ResultadoCatalogo": {
+        "properties": {
+          "cadastrados": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cadastrados"
+          },
+          "rejeitados": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Rejeitados"
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cadastrados"
+        ],
+        "title": "ResultadoCatalogo"
       },
       "ResultadoDaMarca": {
         "properties": {
@@ -16117,6 +18724,61 @@
         "type": "object",
         "title": "ResultadoDaViga",
         "description": "Sem ``erro``: tudo preenchido. Com ``erro``: só a mensagem, o item culpado e o texto."
+      },
+      "ResultadoDeBusca": {
+        "properties": {
+          "arquivo_id": {
+            "type": "string",
+            "title": "Arquivo Id"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "norma_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Norma Id"
+          },
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "segmento": {
+            "type": "string",
+            "title": "Segmento"
+          },
+          "pagina": {
+            "type": "integer",
+            "title": "Pagina"
+          },
+          "ocorrencias": {
+            "type": "integer",
+            "title": "Ocorrencias"
+          },
+          "trecho": {
+            "type": "string",
+            "title": "Trecho"
+          }
+        },
+        "type": "object",
+        "required": [
+          "arquivo_id",
+          "nome",
+          "norma_id",
+          "codigo",
+          "segmento",
+          "pagina",
+          "ocorrencias",
+          "trecho"
+        ],
+        "title": "ResultadoDeBusca"
       },
       "ResultadoDeCatalogo": {
         "properties": {
@@ -16535,6 +19197,38 @@
         ],
         "title": "ResultadoDoPortico"
       },
+      "ResultadoRestauracao": {
+        "properties": {
+          "importados": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Importados"
+          },
+          "ignorados": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Ignorados"
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "importados",
+          "ignorados",
+          "avisos"
+        ],
+        "title": "ResultadoRestauracao"
+      },
       "ResumoDeDocumento": {
         "properties": {
           "id": {
@@ -16558,7 +19252,8 @@
               "design_basis",
               "external_calc",
               "document_links",
-              "linked_check"
+              "linked_check",
+              "project_materials"
             ],
             "title": "Tipo"
           },
@@ -16825,6 +19520,97 @@
           "area"
         ],
         "title": "RodadaDaBusca"
+      },
+      "RotaDoAssistente": {
+        "properties": {
+          "chave": {
+            "type": "string",
+            "title": "Chave"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "pagina": {
+            "type": "string",
+            "title": "Pagina"
+          },
+          "entrada": {
+            "type": "string",
+            "title": "Entrada"
+          },
+          "saida": {
+            "type": "string",
+            "title": "Saida"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chave",
+          "titulo",
+          "pagina",
+          "entrada",
+          "saida"
+        ],
+        "title": "RotaDoAssistente"
+      },
+      "RoteiroDoAssistente": {
+        "properties": {
+          "rota": {
+            "$ref": "#/components/schemas/RotaDoAssistente"
+          },
+          "sequencia": {
+            "items": {
+              "$ref": "#/components/schemas/RotaDoAssistente"
+            },
+            "type": "array",
+            "title": "Sequencia"
+          },
+          "campos": {
+            "items": {
+              "$ref": "#/components/schemas/CampoDoAssistente"
+            },
+            "type": "array",
+            "title": "Campos"
+          },
+          "normalizados": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Normalizados"
+          },
+          "resumo": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Resumo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rota",
+          "sequencia",
+          "campos",
+          "normalizados",
+          "resumo"
+        ],
+        "title": "RoteiroDoAssistente"
       },
       "RotulaDaViga": {
         "properties": {
@@ -17734,7 +20520,8 @@
               "design_basis",
               "external_calc",
               "document_links",
-              "linked_check"
+              "linked_check",
+              "project_materials"
             ],
             "title": "Tipo"
           },
@@ -18056,6 +20843,26 @@
           "nm_hz"
         ],
         "title": "VibracaoAnglo"
+      },
+      "VinculoNormativo": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Versao"
+          },
+          "norma_id": {
+            "type": "string",
+            "title": "Norma Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "versao",
+          "norma_id"
+        ],
+        "title": "VinculoNormativo"
       },
       "VisaoDaBase": {
         "properties": {
