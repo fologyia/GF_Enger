@@ -1,0 +1,365 @@
+{
+  "commit_original": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+  "casos": {
+    "fadiga_padrao": {
+      "ferramenta": "fadiga_estrutural",
+      "entrada": {},
+      "linhas": [
+        {
+          "verificação": "Tensão máxima no regime de aplicação",
+          "solicitante": 120.0,
+          "resistente": 227.7,
+          "unidade": "MPa",
+          "aproveitamento_pct": 52.7,
+          "status": "OK",
+          "fórmula": "|σ| ≤ 0,66·f_y na combinação frequente",
+          "referência": "ABNT NBR 8800:2025, H.2.2"
+        },
+        {
+          "verificação": "Faixa de variação de tensões",
+          "solicitante": 90.0,
+          "resistente": 98.369,
+          "unidade": "MPa",
+          "aproveitamento_pct": 91.5,
+          "status": "OK",
+          "fórmula": "Δσ = σ_máx − σ_mín = 120 − (30); σ_SR = (329·C_f/N)^0,333 ≥ σ_TH",
+          "referência": "ABNT NBR 8800:2025, Anexo H, Tabela H.1 caso 5.8 (categoria C), H.4 a)",
+          "equações": [
+            "σ_SR = (329 C_f / N)^0,333",
+            "σ_SR = (329 · 4.4e+09 / 1.5e+06)^0,333 = 98,4 MPa"
+          ]
+        },
+        {
+          "verificação": "Tensão máxima no regime de aplicação",
+          "solicitante": 150.0,
+          "resistente": 227.7,
+          "unidade": "MPa",
+          "aproveitamento_pct": 65.9,
+          "status": "OK",
+          "fórmula": "|σ| ≤ 0,66·f_y na combinação frequente",
+          "referência": "ABNT NBR 8800:2025, H.2.2"
+        },
+        {
+          "verificação": "Faixa de variação de tensões",
+          "solicitante": 120.0,
+          "resistente": 175.429,
+          "unidade": "MPa",
+          "aproveitamento_pct": 68.4,
+          "status": "OK",
+          "fórmula": "Δσ = σ_máx − σ_mín = 150 − (30); σ_SR = (329·C_f/N)^0,333 ≥ σ_TH; Δσ ≤ σ_TH = 165 MPa (vida infinita, H.2.5)",
+          "referência": "ABNT NBR 8800:2025, Anexo H, Tabela H.1 caso 1.1 (categoria A), H.4 a)",
+          "equações": [
+            "σ_SR = (329 C_f / N)^0,333",
+            "σ_SR = (329 · 2.5e+10 / 1.5e+06)^0,333 = 175,4 MPa"
+          ]
+        },
+        {
+          "verificação": "Tensão máxima no regime de aplicação",
+          "solicitante": 45.0,
+          "resistente": 138.0,
+          "unidade": "MPa",
+          "aproveitamento_pct": 32.6,
+          "status": "OK",
+          "fórmula": "|σ| ≤ 0,40·f_y na combinação frequente",
+          "referência": "ABNT NBR 8800:2025, H.2.2"
+        },
+        {
+          "verificação": "Faixa de variação de tensões",
+          "solicitante": 40.0,
+          "resistente": 70.566,
+          "unidade": "MPa",
+          "aproveitamento_pct": 56.7,
+          "status": "OK",
+          "fórmula": "Δσ = σ_máx − σ_mín = 45 − (5); σ_SR = (11×10⁴·C_f/N)^0,167 ≥ σ_TH; Δσ ≤ σ_TH = 55 MPa (vida infinita, H.2.5)",
+          "referência": "ABNT NBR 8800:2025, Anexo H, Tabela H.1 caso 8.2 (categoria F), H.4 b)"
+        }
+      ],
+      "tabela": "steel.ciclos",
+      "grandezas": {
+        "steel.vidaUtil": 1500000.0,
+        "f_y (MPa)": 345.0
+      },
+      "graficos": 1
+    },
+    "fadiga_n_total": {
+      "ferramenta": "fadiga_estrutural",
+      "entrada": {
+        "ciclos_informados": 100000.0
+      },
+      "linhas": [
+        {
+          "verificação": "Tensão máxima no regime de aplicação",
+          "solicitante": 120.0,
+          "resistente": 227.7,
+          "unidade": "MPa",
+          "aproveitamento_pct": 52.7,
+          "status": "OK",
+          "fórmula": "|σ| ≤ 0,66·f_y na combinação frequente",
+          "referência": "ABNT NBR 8800:2025, H.2.2"
+        },
+        {
+          "verificação": "Faixa de variação de tensões",
+          "solicitante": 90.0,
+          "resistente": 242.38,
+          "unidade": "MPa",
+          "aproveitamento_pct": 37.1,
+          "status": "OK",
+          "fórmula": "Δσ = σ_máx − σ_mín = 120 − (30); σ_SR = (329·C_f/N)^0,333 ≥ σ_TH",
+          "referência": "ABNT NBR 8800:2025, Anexo H, Tabela H.1 caso 5.8 (categoria C), H.4 a)",
+          "equações": [
+            "σ_SR = (329 C_f / N)^0,333",
+            "σ_SR = (329 · 4.4e+09 / 1e+05)^0,333 = 242,4 MPa"
+          ]
+        },
+        {
+          "verificação": "Tensão máxima no regime de aplicação",
+          "solicitante": 150.0,
+          "resistente": 227.7,
+          "unidade": "MPa",
+          "aproveitamento_pct": 65.9,
+          "status": "OK",
+          "fórmula": "|σ| ≤ 0,66·f_y na combinação frequente",
+          "referência": "ABNT NBR 8800:2025, H.2.2"
+        },
+        {
+          "verificação": "Faixa de variação de tensões",
+          "solicitante": 120.0,
+          "resistente": 432.255,
+          "unidade": "MPa",
+          "aproveitamento_pct": 27.8,
+          "status": "OK",
+          "fórmula": "Δσ = σ_máx − σ_mín = 150 − (30); σ_SR = (329·C_f/N)^0,333 ≥ σ_TH; Δσ ≤ σ_TH = 165 MPa (vida infinita, H.2.5)",
+          "referência": "ABNT NBR 8800:2025, Anexo H, Tabela H.1 caso 1.1 (categoria A), H.4 a)",
+          "equações": [
+            "σ_SR = (329 C_f / N)^0,333",
+            "σ_SR = (329 · 2.5e+10 / 1e+05)^0,333 = 432,3 MPa"
+          ]
+        },
+        {
+          "verificação": "Tensão máxima no regime de aplicação",
+          "solicitante": 45.0,
+          "resistente": 138.0,
+          "unidade": "MPa",
+          "aproveitamento_pct": 32.6,
+          "status": "OK",
+          "fórmula": "|σ| ≤ 0,40·f_y na combinação frequente",
+          "referência": "ABNT NBR 8800:2025, H.2.2"
+        },
+        {
+          "verificação": "Faixa de variação de tensões",
+          "solicitante": 40.0,
+          "resistente": 110.918,
+          "unidade": "MPa",
+          "aproveitamento_pct": 36.1,
+          "status": "OK",
+          "fórmula": "Δσ = σ_máx − σ_mín = 45 − (5); σ_SR = (11×10⁴·C_f/N)^0,167 ≥ σ_TH; Δσ ≤ σ_TH = 55 MPa (vida infinita, H.2.5)",
+          "referência": "ABNT NBR 8800:2025, Anexo H, Tabela H.1 caso 8.2 (categoria F), H.4 b)"
+        }
+      ],
+      "tabela": "steel.ciclos",
+      "grandezas": {
+        "steel.vidaUtil": 100000.0,
+        "f_y (MPa)": 345.0
+      },
+      "graficos": 1
+    },
+    "pilar_protegido": {
+      "ferramenta": "incendio",
+      "entrada": {},
+      "linhas": [
+        {
+          "verificação": "Fator de massividade",
+          "solicitante": 187.814,
+          "resistente": "—",
+          "unidade": "m⁻¹",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "u/A = 1495 mm / 7960 mm² (contorno, 4 lados expostos)",
+          "referência": "ABNT NBR 14323, 6.4 e 8.5.1.1.4"
+        },
+        {
+          "verificação": "Temperatura do aço",
+          "solicitante": 457.603,
+          "resistente": "—",
+          "unidade": "°C",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "curva-padrão até 60 min, protegido com argamassa projetada (vermiculita/cimento) de 20 mm",
+          "referência": "ABNT NBR 14323, 8.5.1"
+        },
+        {
+          "verificação": "Fatores de redução",
+          "solicitante": 0.873,
+          "resistente": "—",
+          "unidade": "",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "k_y,θ = 0,873, k_E,θ = 0,6424",
+          "referência": "ABNT NBR 14323, 5.1.1.1 (Tabela 1)"
+        },
+        {
+          "verificação": "Esforço de cálculo em incêndio",
+          "solicitante": 606.0,
+          "resistente": "—",
+          "unidade": "kN",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "γ_g·G + ψ·Q = 1,2·400 + 0,42·300",
+          "referência": "ABNT NBR 14323, 6.2.1"
+        },
+        {
+          "verificação": "Compressão em incêndio",
+          "solicitante": 606.0,
+          "resistente": 1169.899,
+          "unidade": "kN",
+          "aproveitamento_pct": 51.8,
+          "status": "OK",
+          "fórmula": "χ_fi·k_y,θ·A_g·f_y, λ₀ = 0,862 (menor inércia, K·L = 4000 mm), λ₀,θ = 1,005, χ_fi = 0,488",
+          "referência": "ABNT NBR 14323, 8.4.2.2"
+        }
+      ],
+      "tabela": "steel.resistenciaFogo",
+      "grandezas": {
+        "steel.temperaturaAco": 457.6030732816112,
+        "k_y,θ": 0.8732732387804554,
+        "k_E,θ": 0.6423969267183888,
+        "u/A (m⁻¹)": 187.8140703517588
+      },
+      "graficos": 2
+    },
+    "viga_sem_protecao": {
+      "ferramenta": "incendio",
+      "entrada": {
+        "elemento": "Viga (flexão)",
+        "protecao": "Sem proteção"
+      },
+      "linhas": [
+        {
+          "verificação": "Fator de massividade",
+          "solicitante": 187.814,
+          "resistente": "—",
+          "unidade": "m⁻¹",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "u/A = 1495 mm / 7960 mm² (contorno, 4 lados expostos)",
+          "referência": "ABNT NBR 14323, 6.4 e 8.5.1.1.4"
+        },
+        {
+          "verificação": "Temperatura do aço",
+          "solicitante": 940.39,
+          "resistente": "—",
+          "unidade": "°C",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "curva-padrão até 60 min, sem proteção",
+          "referência": "ABNT NBR 14323, 8.5.1"
+        },
+        {
+          "verificação": "Fatores de redução",
+          "solicitante": 0.052,
+          "resistente": "—",
+          "unidade": "",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "k_y,θ = 0,052, k_E,θ = 0,0584",
+          "referência": "ABNT NBR 14323, 5.1.1.1 (Tabela 1)"
+        },
+        {
+          "verificação": "Esforço de cálculo em incêndio",
+          "solicitante": 606.0,
+          "resistente": "—",
+          "unidade": "kN·m",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "γ_g·G + ψ·Q = 1,2·400 + 0,42·300",
+          "referência": "ABNT NBR 14323, 6.2.1"
+        },
+        {
+          "verificação": "Flexão em incêndio",
+          "solicitante": 606.0,
+          "resistente": 12.936,
+          "unidade": "kN·m",
+          "aproveitamento_pct": 4684.8,
+          "status": "NÃO OK",
+          "fórmula": "FLT: λ_p < λ ≤ λ_r, λ = L_b/r_y = 65,2, λ_p = 42,4, λ_r = 140,5; κ₁ = 1, κ₂ = 1",
+          "referência": "ABNT NBR 14323, 8.4.3.2.3"
+        }
+      ],
+      "tabela": "steel.resistenciaFogo",
+      "grandezas": {
+        "steel.temperaturaAco": 940.3898322247288,
+        "k_y,θ": 0.05192203355505423,
+        "k_E,θ": 0.05841228774943602,
+        "u/A (m⁻¹)": 187.8140703517588
+      },
+      "graficos": 2
+    },
+    "temperatura_informada": {
+      "ferramenta": "incendio",
+      "entrada": {
+        "elemento": "Tirante (tração)",
+        "temperatura_informada": 600.0
+      },
+      "linhas": [
+        {
+          "verificação": "Fator de massividade",
+          "solicitante": 187.814,
+          "resistente": "—",
+          "unidade": "m⁻¹",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "u/A = 1495 mm / 7960 mm² (contorno, 4 lados expostos)",
+          "referência": "ABNT NBR 14323, 6.4 e 8.5.1.1.4"
+        },
+        {
+          "verificação": "Temperatura do aço",
+          "solicitante": 600.0,
+          "resistente": "—",
+          "unidade": "°C",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "informada",
+          "referência": "ABNT NBR 14323, 8.5.1"
+        },
+        {
+          "verificação": "Fatores de redução",
+          "solicitante": 0.47,
+          "resistente": "—",
+          "unidade": "",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "k_y,θ = 0,47, k_E,θ = 0,31",
+          "referência": "ABNT NBR 14323, 5.1.1.1 (Tabela 1)"
+        },
+        {
+          "verificação": "Esforço de cálculo em incêndio",
+          "solicitante": 606.0,
+          "resistente": "—",
+          "unidade": "kN",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "γ_g·G + ψ·Q = 1,2·400 + 0,42·300",
+          "referência": "ABNT NBR 14323, 6.2.1"
+        },
+        {
+          "verificação": "Tração em incêndio",
+          "solicitante": 606.0,
+          "resistente": 1290.714,
+          "unidade": "kN",
+          "aproveitamento_pct": 47.0,
+          "status": "OK",
+          "fórmula": "N_fi,Rd = k_y,θ·A_g·f_y",
+          "referência": "ABNT NBR 14323, 8.4.1.1"
+        }
+      ],
+      "tabela": "steel.resistenciaFogo",
+      "grandezas": {
+        "steel.temperaturaAco": 600.0,
+        "k_y,θ": 0.47,
+        "k_E,θ": 0.31,
+        "u/A (m⁻¹)": 187.8140703517588
+      },
+      "graficos": 1
+    }
+  }
+}

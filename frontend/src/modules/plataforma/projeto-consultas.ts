@@ -32,6 +32,8 @@ export const vistasProjeto: Partial<Record<ResumoDeDocumento["tipo"], Modulo>> =
   steel_tubular_joint: "ferramenta:metalica/nos_tubulares",
   steel_brace_joint: "ferramenta:metalica/ligacao_contraventamento",
   steel_base_plate: "ferramenta:metalica/placa_de_base",
+  steel_fatigue: "ferramenta:metalica/fadiga_estrutural",
+  steel_fire: "ferramenta:metalica/incendio",
 }
 
 export function useCarteira(responsavel = "") {

@@ -141,6 +141,12 @@
     "placa_de_base": [
       "app_pages/placa_de_base.py"
     ],
+    "fadiga_estrutural": [
+      "app_pages/fadiga_estrutural.py"
+    ],
+    "incendio": [
+      "app_pages/incendio.py"
+    ],
     "memorial_do_projeto": [
       "core/memorial_do_projeto.py"
     ]
@@ -186,6 +192,8 @@
     "nos_tubulares": 159,
     "ligacao_contraventamento": 164,
     "placa_de_base": 160,
+    "fadiga_estrutural": 156,
+    "incendio": 156,
     "memorial_do_projeto": 154
   },
   "total_modulos": 275,

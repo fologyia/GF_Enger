@@ -14,4 +14,6 @@ export const telas = {
   nos_tubulares: tela("nos_tubulares"),
   ligacao_contraventamento: tela("ligacao_contraventamento"),
   placa_de_base: tela("placa_de_base"),
+  fadiga_estrutural: tela("fadiga_estrutural"),
+  incendio: tela("incendio"),
 } satisfies Record<string, TelaDaFerramenta>

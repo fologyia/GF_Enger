@@ -27,6 +27,8 @@ from core import (
     emendas_do_modelo,
     enrijecedor_4es,
     esforcos_modelo,
+    fadiga_estrutural,
+    incendio,
     leitura_do_modelo,
     ligacao_barra_parafusada,
     ligacao_chapa_de_cabeca,
@@ -39,6 +41,7 @@ from core import (
     placa_base_pilares,
     placa_flexivel,
     plano_de_cargas,
+    record_charts,
     robot,
     section_catalog,
     verificacao,
@@ -109,6 +112,7 @@ class Modo:
     padrao: Any
     calcular: Callable[[Any], Calculo]
     opcoes: dict[str, list[str]] = field(default_factory=dict)
+    predefinicoes: dict[str, dict[str, dict[str, Any]]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -382,6 +386,33 @@ def _quadro(titulo: str, linhas: Sequence[Mapping[str, Any]]) -> Tabela:
     return Tabela(titulo=titulo, colunas=chaves, linhas=[[serializar(linha.get(k)) for k in chaves] for linha in linhas])
 
 
+def _fadiga(entrada: Any) -> Calculo:
+    erros = fadiga_estrutural.validar(entrada)
+    if erros:
+        raise ValueError(" ".join(erros))
+    r = fadiga_estrutural.calcular(entrada)
+    registro = fadiga_estrutural.registro(r)
+    graficos = record_charts.grafico_da_fadiga(registro["resultados"].get("grafico_fadiga"))
+    tabela = Tabela(titulo="steel.ciclos", colunas=["steel.item", "steel.valor"],
+                    linhas=[["steel.vidaUtil", entrada.N], ["f_y (MPa)", r.fy]])
+    return Calculo(registro, verificacao_modulo.decisivas(r.grupos),
+                   tabelas=[tabela], imagens=[imagem(figura) for figura, _ in graficos])
+
+
+def _incendio(entrada: Any) -> Calculo:
+    erros = incendio.validar(entrada)
+    if erros:
+        raise ValueError(" ".join(erros))
+    r = incendio.calcular(entrada)
+    registro = incendio.registro(r)
+    graficos = record_charts.graficos_do_incendio(registro["resultados"].get("grafico_incendio"))
+    tabela = Tabela(titulo="steel.resistenciaFogo", colunas=["steel.item", "steel.valor"], linhas=[
+        ["steel.temperaturaAco", r.theta], ["k_y,θ", r.ky], ["k_E,θ", r.kE], ["u/A (m⁻¹)", r.u_A],
+    ])
+    return Calculo(registro, verificacao_modulo.decisivas(r.grupos),
+                   tabelas=[tabela], imagens=[imagem(figura) for figura, _ in graficos])
+
+
 def _perfil_no() -> Any:
     return cc.PerfilDoNo("Perfil I", 400., 8., 13., 180., 24., 345., 1_070_000., 189_000_000.)
 
@@ -425,6 +456,18 @@ MODOS: dict[str, dict[str, Modo]] = {
             "tipo": list(bp.TIPOS), "cortante": list(bp.CORTANTES), "ancoragem": list(bp.ANCORAGENS),
         }),
     },
+    "fadiga_estrutural": {"verificar": Modo(
+        "steel.verificar", fadiga_estrutural.EntradaFadiga(), _fadiga,
+        {"caso": list(fadiga_estrutural.ROTULOS)},
+    )},
+    "incendio": {"verificar": Modo(
+        "steel.verificar", incendio.EntradaIncendio(), _incendio,
+        {"elemento": list(incendio.ELEMENTOS), "familia": list(perfil_i.FAMILIAS),
+         "exposicao": list(incendio.EXPOSICOES), "protecao": list(incendio.PROTECOES),
+         "ocupacao": list(incendio.OCUPACOES)},
+        {"protecao": {nome: {"lambda_m": lam, "rho_m": rho, "c_m": calor}
+                      for nome, (lam, rho, calor) in incendio.PROTECOES.items()}},
+    )},
 }
 
 
@@ -448,6 +491,7 @@ def catalogo(ferramenta: str) -> list[s.ModoDaVerificacao]:
     return [s.ModoDaVerificacao(
         modo=chave, titulo=modo.titulo, entrada=serializar(modo.padrao),
         esquema=TypeAdapter(type(modo.padrao)).json_schema(), opcoes={**padrao, **modo.opcoes},
+        predefinicoes=modo.predefinicoes,
     ) for chave, modo in MODOS[ferramenta].items()]
 
 

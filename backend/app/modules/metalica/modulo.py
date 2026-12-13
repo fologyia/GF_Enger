@@ -28,8 +28,10 @@ MANIFESTO = manifesto(
         ferramenta("ligacao_contraventamento", "Bracing connections", situacao="disponivel",
                    tipos_documento=(TIPOS["ligacao_contraventamento"],)),
         ferramenta("placa_de_base", "Base plates", situacao="disponivel", tipos_documento=(TIPOS["placa_de_base"],)),
-        ferramenta("fadiga_estrutural", "Structural fatigue"),
-        ferramenta("incendio", "Structural fire design"),
+        ferramenta("fadiga_estrutural", "Structural fatigue", situacao="disponivel",
+                   tipos_documento=(TIPOS["fadiga_estrutural"],)),
+        ferramenta("incendio", "Structural fire design", situacao="disponivel",
+                   tipos_documento=(TIPOS["incendio"],)),
     ),
     dados_do_projeto=("base_tecnica", "materiais_projeto", "esforcos_do_modelo", "combinacoes_carga"),
 )

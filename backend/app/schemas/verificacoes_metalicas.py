@@ -10,7 +10,7 @@ from app.schemas.projetos import ResumoDeDocumento
 
 Ferramenta = Literal[
     "ligacoes_estruturais", "projeto_parafusos", "emenda_pilar", "ligacao_rigida", "nos_tubulares",
-    "ligacao_contraventamento", "placa_de_base",
+    "ligacao_contraventamento", "placa_de_base", "fadiga_estrutural", "incendio",
 ]
 TIPOS = {
     "ligacoes_estruturais": "steel_connection",
@@ -20,6 +20,8 @@ TIPOS = {
     "nos_tubulares": "steel_tubular_joint",
     "ligacao_contraventamento": "steel_brace_joint",
     "placa_de_base": "steel_base_plate",
+    "fadiga_estrutural": "steel_fatigue",
+    "incendio": "steel_fire",
 }
 NOMES = {
     "steel_connection": "Ligações estruturais",
@@ -29,6 +31,8 @@ NOMES = {
     "steel_tubular_joint": "Nós de treliça tubular",
     "steel_brace_joint": "Ligação de contraventamento",
     "steel_base_plate": "Placas de base",
+    "steel_fatigue": "Fadiga da estrutura",
+    "steel_fire": "Estrutura em incêndio",
 }
 
 
@@ -38,6 +42,7 @@ class ModoDaVerificacao(BaseModel):
     entrada: dict[str, Any]
     esquema: dict[str, Any]
     opcoes: dict[str, list[str]]
+    predefinicoes: dict[str, dict[str, dict[str, Any]]] = Field(default_factory=dict)
 
 
 class PedidoDaVerificacaoMetalica(BaseModel):

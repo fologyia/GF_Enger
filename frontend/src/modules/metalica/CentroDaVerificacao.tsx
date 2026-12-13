@@ -14,7 +14,7 @@ import { useEstacao } from "@/stores/workspace"
 const Cena3D = lazy(() => import("@/components/cena-3d/Cena3D").then(({ Cena3D }) => ({ default: Cena3D })))
 
 export type FerramentaAco = "ligacoes_estruturais" | "projeto_parafusos" | "emenda_pilar" | "ligacao_rigida"
-  | "nos_tubulares" | "ligacao_contraventamento" | "placa_de_base"
+  | "nos_tubulares" | "ligacao_contraventamento" | "placa_de_base" | "fadiga_estrutural" | "incendio"
 type Configuracao = Projetos["ModoDaVerificacao"]
 type Resultado = Projetos["ResultadoDaVerificacaoMetalica"]
 type Pedido = Projetos["PedidoDaVerificacaoMetalica"]
@@ -57,14 +57,14 @@ function rotulo(campo: string) {
     .replaceAll("_", " ").replace(/^\p{L}/u, (letra) => letra.toLocaleUpperCase(idiomaAtual()))
 }
 
-function CampoDaEntrada({ nome, esquema, raiz, valor, escolha, mudar, bloqueado }: {
+function CampoDaEntrada({ nome, esquema, raiz, valor, escolha, mudar, bloqueado, unidade }: {
   nome: string; esquema: Esquema; raiz: Esquema; valor: unknown
-  escolha: Record<string, string[]>; mudar: (v: unknown) => void; bloqueado?: boolean
+  escolha: Record<string, string[]>; mudar: (v: unknown) => void; bloqueado?: boolean; unidade?: string
 }) {
   const { t } = useTranslation()
   const listId = useId()
   const e = objetoEsquema(esquema, raiz)
-  const titulo = t("steel.field." + nome, { defaultValue: rotulo(nome) })
+  const titulo = t("steel.field." + nome, { defaultValue: rotulo(nome) }) + (unidade ? " (" + unidade + ")" : "")
   if (e.type === "object") {
     return <details className="rounded border border-line p-2">
       <summary className="cursor-pointer font-medium">{titulo}</summary>
@@ -138,12 +138,13 @@ export function CentroDaVerificacao({ ferramenta }: { ferramenta: FerramentaAco 
   return <PaginaProjeto titulo={"steel." + ferramenta}>
     <ErroProjeto erro={opcoes.error} />
     {opcoes.isPending && <p role="status" className="text-muted">{t("projects.loading")}</p>}
-    {primeiro && <Bancada key={ferramenta + "/" + id} modos={opcoes.data ?? []} primeiro={primeiro} rota={rota} id={id} />}
+    {primeiro && <Bancada key={ferramenta + "/" + id} ferramenta={ferramenta} modos={opcoes.data ?? []}
+      primeiro={primeiro} rota={rota} id={id} />}
   </PaginaProjeto>
 }
 
-function Bancada({ rota, id, modos, primeiro }: {
-  rota: string; id: string | null; modos: Configuracao[]; primeiro: Configuracao
+function Bancada({ rota, id, modos, primeiro, ferramenta }: {
+  rota: string; id: string | null; modos: Configuracao[]; primeiro: Configuracao; ferramenta: FerramentaAco
 }) {
   const { t } = useTranslation()
   const cliente = useQueryClient()
@@ -206,6 +207,8 @@ function Bancada({ rota, id, modos, primeiro }: {
     calcular.reset()
   }
   const resultado = calcular.data
+  const campos = raiz.properties ?? {}
+  const grupos = gruposDaEntrada(ferramenta, parametros.entrada, campos)
   return <>
     <ErroProjeto erro={calcular.error || salvar.error || baixar.error || documentos.error || fontes.error} />
     {id && <Caixa nome="steel.projectChecks">
@@ -232,14 +235,23 @@ function Bancada({ rota, id, modos, primeiro }: {
           {r.titulo} · {r.motivo}
         </p>)}
         {repasse && !componente && <p className="text-warn">{t("steel.sourceUnavailable")}</p>}
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {Object.entries(raiz.properties ?? {}).map(([chave, esquema]) => (
-            <CampoDaEntrada key={modo + "/" + chave} nome={chave} esquema={esquema} raiz={raiz}
-              valor={parametros.entrada[chave]} escolha={config.opcoes}
+        {grupos.map(([grupo, chaves]) => <fieldset key={grupo} className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {grupo && <legend className="mb-2 font-medium">{t(grupo)}</legend>}
+          {chaves.map((chave) => {
+            const esquema = campos[chave]
+            if (!esquema) return null
+            const unidade = ferramenta === "incendio" && (chave === "G_k" || chave === "Q_k")
+              ? parametros.entrada.elemento === "Viga (flexão)" ? "kN·m" : "kN" : undefined
+            return <CampoDaEntrada key={modo + "/" + chave} nome={chave} esquema={esquema} raiz={raiz}
+              valor={parametros.entrada[chave]} escolha={config.opcoes} unidade={unidade}
               bloqueado={componente && chave in componente.campos}
-              mudar={(v) => { editar((anterior) => ({ ...anterior, [chave]: v })); alterar() }} />
-          ))}
-        </div>
+              mudar={(v) => {
+                const extras = typeof v === "string" ? config.predefinicoes?.[chave]?.[v] : undefined
+                editar((anterior) => ({ ...anterior, [chave]: v, ...extras }))
+                alterar()
+              }} />
+          })}
+        </fieldset>)}
         <div className="flex flex-wrap gap-2">
           <Botao variante="primario" type="submit" disabled={calcular.isPending || (!!repasse && !componente)}>
             {t(calcular.isPending ? "steel.calculating" : "steel.calculate")}
@@ -254,6 +266,24 @@ function Bancada({ rota, id, modos, primeiro }: {
     </Caixa>
     {resultado && <Resultados resultado={resultado} baixar={baixar.mutate} ocupado={baixar.isPending} />}
   </>
+}
+
+function gruposDaEntrada(ferramenta: FerramentaAco, entrada: Record<string, unknown>, campos: Record<string, Esquema>):
+  [string, string[]][] {
+  if (ferramenta === "fadiga_estrutural") return [
+    ["steel.ciclos", Object.keys(campos).filter((chave) => chave !== "detalhes")], ["", ["detalhes"]],
+  ]
+  if (ferramenta !== "incendio") return [["", Object.keys(campos)]]
+  const geometria = entrada.familia === "Soldado (informar)" ? ["d", "bf", "tf", "tw"] : ["perfil"]
+  const elemento = entrada.elemento === "Pilar (compressão)" ? ["K"]
+    : entrada.elemento === "Viga (flexão)" ? ["Cb", "viga_hiperestatica"] : []
+  const protecao = entrada.protecao === "Sem proteção" ? [] : ["tm", "lambda_m", "rho_m", "c_m"]
+  return [
+    ["steel.elemento", ["elemento", "aco", "familia", ...geometria, "L", ...elemento]],
+    ["steel.exposicao", ["trrf", "exposicao", "temperatura_informada"]],
+    ["steel.protecao", ["protecao", ...protecao]],
+    ["steel.esforcos", ["G_k", "Q_k", "gama_g", "ocupacao"]],
+  ]
 }
 
 function celula(valor: unknown): ReactNode {
@@ -279,6 +309,12 @@ function Resultados({ resultado, baixar, ocupado }: {
         </div>
       </div>
     </Caixa>
+    {(resultado.avisos?.length ?? 0) > 0 && <details className="rounded border border-line p-2">
+      <summary className="cursor-pointer font-medium">{t("steel.alertas")}</summary>
+      <ul className="mt-2 list-disc space-y-1 pl-5 text-muted">
+        {resultado.avisos?.map((aviso, i) => <li key={i}>{aviso}</li>)}
+      </ul>
+    </details>}
     {resultado.cena && <div className="h-[28rem]">
       <Suspense fallback={<p role="status">{t("scene.widgetLoading")}</p>}>
         <Cena3D dados={resultado.cena} />
@@ -289,7 +325,8 @@ function Resultados({ resultado, baixar, ocupado }: {
     ))}
     {resultado.tabelas?.filter((tb) => tb.linhas.length).map((tb, i) => (
       <Caixa key={tb.titulo + i} nome={tb.titulo}>
-        <TabelaProjeto colunas={tb.colunas} linhas={tb.linhas.map((linha) => linha.map(celula))} />
+        <TabelaProjeto colunas={tb.colunas} linhas={tb.linhas.map((linha) => linha.map((v) =>
+          typeof v === "string" && v.startsWith("steel.") ? t(v) : celula(v)))} />
       </Caixa>
     ))}
   </>

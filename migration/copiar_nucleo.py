@@ -96,6 +96,8 @@ ENTRADAS: dict[str, list[str]] = {
     "nos_tubulares": ["app_pages/nos_tubulares.py"],
     "ligacao_contraventamento": ["app_pages/ligacao_contraventamento.py"],
     "placa_de_base": ["app_pages/placa_de_base.py"],
+    "fadiga_estrutural": ["app_pages/fadiga_estrutural.py"],
+    "incendio": ["app_pages/incendio.py"],
     "memorial_do_projeto": ["core/memorial_do_projeto.py"],
 }
 

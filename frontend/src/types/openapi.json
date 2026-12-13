@@ -9004,7 +9004,9 @@
                 "ligacao_rigida",
                 "nos_tubulares",
                 "ligacao_contraventamento",
-                "placa_de_base"
+                "placa_de_base",
+                "fadiga_estrutural",
+                "incendio"
               ],
               "type": "string",
               "title": "Ferramenta"
@@ -9074,7 +9076,9 @@
                 "ligacao_rigida",
                 "nos_tubulares",
                 "ligacao_contraventamento",
-                "placa_de_base"
+                "placa_de_base",
+                "fadiga_estrutural",
+                "incendio"
               ],
               "type": "string",
               "title": "Ferramenta"
@@ -9150,7 +9154,9 @@
                 "ligacao_rigida",
                 "nos_tubulares",
                 "ligacao_contraventamento",
-                "placa_de_base"
+                "placa_de_base",
+                "fadiga_estrutural",
+                "incendio"
               ],
               "type": "string",
               "title": "Ferramenta"
@@ -9222,7 +9228,9 @@
                 "ligacao_rigida",
                 "nos_tubulares",
                 "ligacao_contraventamento",
-                "placa_de_base"
+                "placa_de_base",
+                "fadiga_estrutural",
+                "incendio"
               ],
               "type": "string",
               "title": "Ferramenta"
@@ -9294,7 +9302,9 @@
                 "ligacao_rigida",
                 "nos_tubulares",
                 "ligacao_contraventamento",
-                "placa_de_base"
+                "placa_de_base",
+                "fadiga_estrutural",
+                "incendio"
               ],
               "type": "string",
               "title": "Ferramenta"
@@ -9369,7 +9379,9 @@
                 "ligacao_rigida",
                 "nos_tubulares",
                 "ligacao_contraventamento",
-                "placa_de_base"
+                "placa_de_base",
+                "fadiga_estrutural",
+                "incendio"
               ],
               "type": "string",
               "title": "Ferramenta"
@@ -9446,7 +9458,9 @@
                 "ligacao_rigida",
                 "nos_tubulares",
                 "ligacao_contraventamento",
-                "placa_de_base"
+                "placa_de_base",
+                "fadiga_estrutural",
+                "incendio"
               ],
               "type": "string",
               "title": "Ferramenta"
@@ -9531,7 +9545,9 @@
                 "ligacao_rigida",
                 "nos_tubulares",
                 "ligacao_contraventamento",
-                "placa_de_base"
+                "placa_de_base",
+                "fadiga_estrutural",
+                "incendio"
               ],
               "type": "string",
               "title": "Ferramenta"
@@ -14171,7 +14187,9 @@
               "steel_moment_joint",
               "steel_tubular_joint",
               "steel_brace_joint",
-              "steel_base_plate"
+              "steel_base_plate",
+              "steel_fatigue",
+              "steel_fire"
             ],
             "title": "Tipo"
           },
@@ -14354,7 +14372,9 @@
               "steel_moment_joint",
               "steel_tubular_joint",
               "steel_brace_joint",
-              "steel_base_plate"
+              "steel_base_plate",
+              "steel_fatigue",
+              "steel_fire"
             ],
             "title": "Tipo"
           },
@@ -14428,7 +14448,9 @@
               "steel_moment_joint",
               "steel_tubular_joint",
               "steel_brace_joint",
-              "steel_base_plate"
+              "steel_base_plate",
+              "steel_fatigue",
+              "steel_fire"
             ],
             "title": "Tipo"
           },
@@ -17841,6 +17863,17 @@
             },
             "type": "object",
             "title": "Opcoes"
+          },
+          "predefinicoes": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Predefinicoes"
           }
         },
         "type": "object",
@@ -22500,7 +22533,9 @@
               "steel_moment_joint",
               "steel_tubular_joint",
               "steel_brace_joint",
-              "steel_base_plate"
+              "steel_base_plate",
+              "steel_fatigue",
+              "steel_fire"
             ],
             "title": "Tipo"
           },
@@ -23843,7 +23878,9 @@
               "steel_moment_joint",
               "steel_tubular_joint",
               "steel_brace_joint",
-              "steel_base_plate"
+              "steel_base_plate",
+              "steel_fatigue",
+              "steel_fire"
             ],
             "title": "Tipo"
           },

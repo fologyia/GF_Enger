@@ -1382,3 +1382,24 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
   rodada geral de backend aprovou 6.395 testes, pulou 4 e apontou um erro na preparação
   do teste de repasse do Robot. O teste passou a informar o perfil e o eixo forte no
   modelo antes do repasse. A rodada específica da F2 passou com 20 testes.
+
+### 11.15. Frente F3 — Fadiga e incêndio
+
+- **Fadiga da estrutura** aceita ciclos da vida útil calculados pela frequência ou
+  informados diretamente. A lista editável verifica os detalhes da Tabela H.1 com suas
+  dimensões e tensões. A tela mostra as verificações e as curvas S–N do original.
+- **Estrutura em incêndio** calcula pilares, tirantes e vigas com o perfil de catálogo
+  ou soldado. Aceita TRRF, exposição, propriedades da proteção, temperatura informada
+  ou calculada e esforços característicos nas unidades do elemento. A seleção da
+  proteção carrega as propriedades iniciais do catálogo. A tela apresenta as curvas
+  e os fatores de redução do original.
+- As duas ferramentas reutilizam os documentos e registros da F2, com CSV,
+  Word separado e participação no memorial geral. Os gráficos da tela e do Word
+  usam as mesmas imagens do Núcleo. As tensões de fadiga e os esforços característicos
+  de incêndio são informados na tela.
+- O oráculo gerado com migration/gerar_referencias.py --fadiga-incendio cobre contagem
+  de ciclos, pilar protegido, viga sem proteção e tirante com temperatura informada.
+  O teste compara as grandezas e verifica a presença dos PNGs exibidos no Word.
+- A validação conjunta de F2 e F3 aprovou 6.402 testes no backend, com 4 pulados.
+  O frontend aprovou 306 unitários, 75 E2E e o build. Ruff, mypy, typecheck, matriz
+  e manifesto passaram. Os contratos OpenAPI e os tipos gerados estão atualizados.

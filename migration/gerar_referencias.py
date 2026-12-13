@@ -1516,6 +1516,45 @@ def _referencias_de_ligacoes_metalicas(commit: str) -> None:
     print(f"Referências de Ligações e bases: {alvo}")
 
 
+def _referencias_de_fadiga_incendio(commit: str) -> None:
+    from dataclasses import replace
+
+    from core import fadiga_estrutural as fe
+    from core import incendio as inc
+    from core import record_charts as graficos
+    from core import verificacao, verificacao_modulo as vm
+
+    casos = {}
+    for nome, entrada in (("fadiga_padrao", {}), ("fadiga_n_total", {"ciclos_informados": 100_000.})):
+        e = replace(fe.EntradaFadiga(), **entrada)
+        r = fe.calcular(e)
+        grafico = fe.registro(r)["resultados"]["grafico_fadiga"]
+        casos[nome] = {
+            "ferramenta": "fadiga_estrutural", "entrada": entrada,
+            "linhas": verificacao.linhas_para_registro(vm.decisivas(r.grupos)),
+            "tabela": "steel.ciclos", "grandezas": {"steel.vidaUtil": e.N, "f_y (MPa)": r.fy},
+            "graficos": len(graficos.grafico_da_fadiga(grafico)),
+        }
+    for nome, entrada in (
+        ("pilar_protegido", {}),
+        ("viga_sem_protecao", {"elemento": inc.VIGA, "protecao": "Sem proteção"}),
+        ("temperatura_informada", {"elemento": inc.TIRANTE, "temperatura_informada": 600.}),
+    ):
+        r = inc.calcular(replace(inc.EntradaIncendio(), **entrada))
+        grafico = inc.registro(r)["resultados"]["grafico_incendio"]
+        casos[nome] = {
+            "ferramenta": "incendio", "entrada": entrada,
+            "linhas": verificacao.linhas_para_registro(vm.decisivas(r.grupos)),
+            "tabela": "steel.resistenciaFogo",
+            "grandezas": {"steel.temperaturaAco": r.theta, "k_y,θ": r.ky, "k_E,θ": r.kE, "u/A (m⁻¹)": r.u_A},
+            "graficos": len(graficos.graficos_do_incendio(grafico)),
+        }
+    alvo = DESTINO.parent / "fadiga_incendio.json"
+    alvo.write_text(json.dumps({"commit_original": commit, "casos": casos}, ensure_ascii=False, indent=2)
+                    + "\n", encoding="utf-8")
+    print(f"Referências de Fadiga e incêndio: {alvo}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -1541,6 +1580,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cargas-e-vento", action="store_true", help="só o módulo Cargas e vento")
     parser.add_argument("--modelo-estrutural", action="store_true", help="só o módulo Modelo estrutural")
     parser.add_argument("--ligacoes-metalicas", action="store_true", help="só Ligações e bases")
+    parser.add_argument("--fadiga-incendio", action="store_true", help="só Fadiga e incêndio")
     args = parser.parse_args(argv)
     origem = args.origem.resolve()
 
@@ -1551,6 +1591,11 @@ def main(argv: list[str] | None = None) -> int:
             del os.environ[variavel]
     os.chdir(origem)
     sys.path.insert(0, str(origem))
+
+    if args.fadiga_incendio:
+        commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+        _referencias_de_fadiga_incendio(commit)
+        return 0
 
     if args.ligacoes_metalicas:
         commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
