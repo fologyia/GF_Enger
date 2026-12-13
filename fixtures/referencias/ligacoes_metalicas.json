@@ -1,0 +1,3142 @@
+{
+  "commit_original": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+  "verificacoes": {
+    "ligacoes_estruturais": {
+      "chapa_simples": [
+        {
+          "verificação": "Parafuso mais solicitado (V, N e M = V·a)",
+          "solicitante": 21.718,
+          "resistente": 47.424,
+          "unidade": "kN",
+          "aproveitamento_pct": 45.8,
+          "status": "OK",
+          "fórmula": "3 parafusos 3/4\" A325; M = V·a = 40,00·0,060 = 2,400 kN·m; F_v,Rd = 79,27 kN, F_c,Rd chapa = 70,26 kN, alma = 47,42 kN (governa contato na alma; ℓ_f mínimo de cada parte)",
+          "referência": "NBR 8800 6.3.3.2 e 6.3.3.3"
+        },
+        {
+          "verificação": "Chapa: escoamento por cisalhamento",
+          "solicitante": 40.0,
+          "resistente": 229.091,
+          "unidade": "kN",
+          "aproveitamento_pct": 17.5,
+          "status": "OK",
+          "fórmula": "0,60·f_y·A_g/γ_a1, A_g = 210·8,0 mm",
+          "referência": "NBR 8800 6.5.5 a)"
+        },
+        {
+          "verificação": "Chapa: ruptura por cisalhamento",
+          "solicitante": 40.0,
+          "resistente": 202.24,
+          "unidade": "kN",
+          "aproveitamento_pct": 19.8,
+          "status": "OK",
+          "fórmula": "0,60·f_u·A_nv/γ_a2, A_nv = (210 − 3·22,6)·8,0 mm",
+          "referência": "NBR 8800 6.5.5 b)"
+        },
+        {
+          "verificação": "Chapa: colapso por rasgamento",
+          "solicitante": 40.0,
+          "resistente": 211.733,
+          "unidade": "kN",
+          "aproveitamento_pct": 18.9,
+          "status": "OK",
+          "fórmula": "A_gv = 1400, A_nv = 948, A_nt = 190 mm²; C_ts = 1,0",
+          "referência": "NBR 8800 6.5.6"
+        },
+        {
+          "verificação": "Chapa: flexão na face do apoio (M = V·a)",
+          "solicitante": 2.4,
+          "resistente": 20.045,
+          "unidade": "kN·m",
+          "aproveitamento_pct": 12.0,
+          "status": "OK",
+          "fórmula": "excentricidade a da linha de solda aos parafusos, a favor da segurança",
+          "referência": "NBR 8800 5.4.2 (seção retangular, Z = t·h²/4)"
+        },
+        {
+          "verificação": "Alma da viga: escoamento por cisalhamento",
+          "solicitante": 40.0,
+          "resistente": 199.623,
+          "unidade": "kN",
+          "aproveitamento_pct": 20.0,
+          "status": "OK",
+          "fórmula": "altura recortada 221 mm × t_w = 4,8 mm",
+          "referência": "NBR 8800 6.5.5 a)"
+        },
+        {
+          "verificação": "Alma da viga: ruptura por cisalhamento na linha dos furos",
+          "solicitante": 40.0,
+          "resistente": 147.072,
+          "unidade": "kN",
+          "aproveitamento_pct": 27.2,
+          "status": "OK",
+          "fórmula": "A_nv = (221 − 3·22,6)·4,8 mm",
+          "referência": "NBR 8800 6.5.5 b)"
+        },
+        {
+          "verificação": "Alma recortada: colapso por rasgamento",
+          "solicitante": 40.0,
+          "resistente": 156.48,
+          "unidade": "kN",
+          "aproveitamento_pct": 25.6,
+          "status": "OK",
+          "fórmula": "A_gv = 864, A_nv = 593, A_nt = 114 mm²; C_ts = 1,0",
+          "referência": "NBR 8800 6.5.6 (Figura 18)"
+        },
+        {
+          "verificação": "Alma recortada: flexão na seção do recorte (M = V·c)",
+          "solicitante": 4.0,
+          "resistente": 12.255,
+          "unidade": "kN·m",
+          "aproveitamento_pct": 32.6,
+          "status": "OK",
+          "fórmula": "c = 100 mm; W = t_w·h²/6 = 39,1 cm³",
+          "referência": "NBR 8800 6.5 (seção da alma, sem a mesa inferior: a favor da segurança)"
+        },
+        {
+          "verificação": "Recorte na faixa usual (c ≤ d e d_c ≤ 0,2·d)",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "—",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "dentro da faixa usual",
+          "referência": "AISC Manual, Parte 9 (vigas recortadas)"
+        },
+        {
+          "verificação": "Solda da chapa no apoio (dois filetes)",
+          "solicitante": 1.89,
+          "resistente": 9.144,
+          "unidade": "kN/cm",
+          "aproveitamento_pct": 20.7,
+          "status": "OK",
+          "fórmula": "filetes de 6 mm × 210 mm, E70; método elástico com V, N e M = V·a; 0,60·f_w·(0,707·perna)/γ_w2 por cm",
+          "referência": "NBR 8800:2025 6.2.5.1, Tabela 9"
+        },
+        {
+          "verificação": "Metal-base do apoio junto à solda (cisalhamento)",
+          "solicitante": 3.78,
+          "resistente": 7.909,
+          "unidade": "kN/cm",
+          "aproveitamento_pct": 47.8,
+          "status": "OK",
+          "fórmula": "os dois filetes descarregam na espessura do apoio t = 5,8 mm (aço do apoio tomado igual ao da viga)",
+          "referência": "NBR 8800 6.5.5 a)"
+        },
+        {
+          "verificação": "Solda: perna mínima",
+          "solicitante": 3.0,
+          "resistente": 6.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "parte menos espessa t = 5,80 mm; filete de um passe",
+          "referência": "NBR 8800:2025 6.2.6.2.1, Tabela 11"
+        },
+        {
+          "verificação": "Solda: perna máxima na borda da chapa",
+          "solicitante": 6.0,
+          "resistente": 6.5,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "t = 8,00 mm: t < 6,30 mm → perna ≤ t; senão perna ≤ t − 1,5 mm",
+          "referência": "NBR 8800:2025 6.2.6.2.2"
+        },
+        {
+          "verificação": "Solda: comprimento mínimo",
+          "solicitante": 40.0,
+          "resistente": 210.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "L ≥ 4·perna e ≥ 40 mm",
+          "referência": "NBR 8800:2025 6.2.6.2.3"
+        },
+        {
+          "verificação": "Chapa cabe na alma livre da viga",
+          "solicitante": 215.0,
+          "resistente": 215.7,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "altura da chapa 210 mm a partir de 5 mm do topo da alma recortada",
+          "referência": "geometria"
+        },
+        {
+          "verificação": "Distância do furo à ponta da viga",
+          "solicitante": 25.0,
+          "resistente": 35.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "e ≥ e_mín da tabela de distâncias à borda",
+          "referência": "NBR 8800 6.3.11"
+        },
+        {
+          "verificação": "Espaçamento mínimo (≥ 2,7 d_b, pref. 3 d_b; livre ≥ d_b)",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "min(s,g) = 70.0; 3 d_b = 57.3",
+          "referência": "NBR 6.3.9 / AISC J3.3"
+        },
+        {
+          "verificação": "Espaçamento máximo",
+          "solicitante": 70.0,
+          "resistente": 192.0,
+          "unidade": "mm",
+          "aproveitamento_pct": 36.5,
+          "status": "OK",
+          "fórmula": "14t ≤ 180 (patinável) ou 24t ≤ 300",
+          "referência": "NBR 6.3.10 / AISC J3.5"
+        },
+        {
+          "verificação": "Distância mínima à borda (na direção da força)",
+          "solicitante": 25.0,
+          "resistente": 35.0,
+          "unidade": "mm",
+          "aproveitamento_pct": 71.4,
+          "status": "OK",
+          "fórmula": "e ≥ e_mín",
+          "referência": "NBR 6.3.11 Tab. 16 / AISC J3.4"
+        },
+        {
+          "verificação": "Distância máxima à borda (na direção da força)",
+          "solicitante": 35.0,
+          "resistente": 96.0,
+          "unidade": "mm",
+          "aproveitamento_pct": 36.5,
+          "status": "OK",
+          "fórmula": "e ≤ 12t ≤ 150 mm",
+          "referência": "NBR 6.3.12 / AISC J3.5"
+        },
+        {
+          "verificação": "Distância mínima à borda (vertical)",
+          "solicitante": 25.0,
+          "resistente": 35.0,
+          "unidade": "mm",
+          "aproveitamento_pct": 71.4,
+          "status": "OK",
+          "fórmula": "e ≥ e_mín",
+          "referência": "NBR 6.3.11 Tab. 16 / AISC J3.4"
+        },
+        {
+          "verificação": "Distância máxima à borda (vertical)",
+          "solicitante": 35.0,
+          "resistente": 96.0,
+          "unidade": "mm",
+          "aproveitamento_pct": 36.5,
+          "status": "OK",
+          "fórmula": "e ≤ 12t ≤ 150 mm",
+          "referência": "NBR 6.3.12 / AISC J3.5"
+        },
+        {
+          "verificação": "Ductilidade: chapa ou alma ≤ d_b/2 + 1,6 mm",
+          "solicitante": 4.8,
+          "resistente": 11.15,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "a peça mais fina deve deformar para a ligação girar como flexível",
+          "referência": "AISC Manual, Parte 10 (chapa simples convencional)"
+        }
+      ],
+      "cantoneira_dupla": [
+        {
+          "verificação": "Parafusos na alma (corte duplo, M = V·g)",
+          "solicitante": 18.523,
+          "resistente": 47.424,
+          "unidade": "kN",
+          "aproveitamento_pct": 39.1,
+          "status": "OK",
+          "fórmula": "3 × 3/4\" A325; M = V·g = 1,800 kN·m; F_v,Rd (2 planos) = 158,54 kN; contato nas 2 cantoneiras 117,97 kN, na alma 47,42 kN",
+          "referência": "NBR 8800 6.3.3.2 e 6.3.3.3"
+        },
+        {
+          "verificação": "Parafusos no apoio (corte simples)",
+          "solicitante": 6.667,
+          "resistente": 69.709,
+          "unidade": "kN",
+          "aproveitamento_pct": 9.6,
+          "status": "OK",
+          "fórmula": "2 × 3 parafusos com V/(2n); F_v,Rd = 79,27 kN; contato na cantoneira 69,71 kN, no apoio 88,62 kN (t = 5,8 mm); a excentricidade da aba no apoio é desprezada (gabarito curto)",
+          "referência": "NBR 8800 6.3.3.2 e 6.3.3.3"
+        },
+        {
+          "verificação": "Cantoneiras: escoamento por cisalhamento",
+          "solicitante": 40.0,
+          "resistente": 454.602,
+          "unidade": "kN",
+          "aproveitamento_pct": 8.8,
+          "status": "OK",
+          "fórmula": "duas abas de 210 × 7,94 mm",
+          "referência": "NBR 8800 6.5.5 a)"
+        },
+        {
+          "verificação": "Cantoneiras: ruptura por cisalhamento",
+          "solicitante": 40.0,
+          "resistente": 401.32,
+          "unidade": "kN",
+          "aproveitamento_pct": 10.0,
+          "status": "OK",
+          "fórmula": "A_nv = 2·(210 − 3·22,6)·7,94 mm",
+          "referência": "NBR 8800 6.5.5 b)"
+        },
+        {
+          "verificação": "Cantoneiras: colapso por rasgamento (aba na alma)",
+          "solicitante": 40.0,
+          "resistente": 402.284,
+          "unidade": "kN",
+          "aproveitamento_pct": 9.9,
+          "status": "OK",
+          "fórmula": "cada cantoneira: A_gv = 1389, A_nv = 941, A_nt = 158 mm²",
+          "referência": "NBR 8800 6.5.6"
+        },
+        {
+          "verificação": "Alma da viga: escoamento por cisalhamento",
+          "solicitante": 40.0,
+          "resistente": 199.623,
+          "unidade": "kN",
+          "aproveitamento_pct": 20.0,
+          "status": "OK",
+          "fórmula": "altura recortada 221 mm × t_w = 4,8 mm",
+          "referência": "NBR 8800 6.5.5 a)"
+        },
+        {
+          "verificação": "Alma da viga: ruptura por cisalhamento na linha dos furos",
+          "solicitante": 40.0,
+          "resistente": 147.072,
+          "unidade": "kN",
+          "aproveitamento_pct": 27.2,
+          "status": "OK",
+          "fórmula": "A_nv = (221 − 3·22,6)·4,8 mm",
+          "referência": "NBR 8800 6.5.5 b)"
+        },
+        {
+          "verificação": "Alma recortada: colapso por rasgamento",
+          "solicitante": 40.0,
+          "resistente": 156.48,
+          "unidade": "kN",
+          "aproveitamento_pct": 25.6,
+          "status": "OK",
+          "fórmula": "A_gv = 864, A_nv = 593, A_nt = 114 mm²; C_ts = 1,0",
+          "referência": "NBR 8800 6.5.6 (Figura 18)"
+        },
+        {
+          "verificação": "Alma recortada: flexão na seção do recorte (M = V·c)",
+          "solicitante": 4.0,
+          "resistente": 12.255,
+          "unidade": "kN·m",
+          "aproveitamento_pct": 32.6,
+          "status": "OK",
+          "fórmula": "c = 100 mm; W = t_w·h²/6 = 39,1 cm³",
+          "referência": "NBR 8800 6.5 (seção da alma, sem a mesa inferior: a favor da segurança)"
+        },
+        {
+          "verificação": "Recorte na faixa usual (c ≤ d e d_c ≤ 0,2·d)",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "—",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "dentro da faixa usual",
+          "referência": "AISC Manual, Parte 9 (vigas recortadas)"
+        },
+        {
+          "verificação": "Cantoneiras cabem na alma livre da viga",
+          "solicitante": 215.0,
+          "resistente": 215.7,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "cantoneiras de 210 mm",
+          "referência": "geometria"
+        },
+        {
+          "verificação": "Furo à borda da aba (na alma)",
+          "solicitante": 25.0,
+          "resistente": 31.2,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "aba 76,2 mm − gabarito 45 mm",
+          "referência": "NBR 8800 6.3.11"
+        },
+        {
+          "verificação": "Folga para apertar o parafuso (na alma)",
+          "solicitante": 27.038,
+          "resistente": 45.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "gabarito ≥ t + d_b, para a porca não encostar na outra aba",
+          "referência": "detalhe construtivo"
+        },
+        {
+          "verificação": "Furo à borda da aba (no apoio)",
+          "solicitante": 25.0,
+          "resistente": 31.2,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "aba 76,2 mm − gabarito 45 mm",
+          "referência": "NBR 8800 6.3.11"
+        },
+        {
+          "verificação": "Folga para apertar o parafuso (no apoio)",
+          "solicitante": 27.038,
+          "resistente": 45.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "gabarito ≥ t + d_b, para a porca não encostar na outra aba",
+          "referência": "detalhe construtivo"
+        },
+        {
+          "verificação": "Distância do furo à ponta da viga",
+          "solicitante": 25.0,
+          "resistente": 35.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "e ≥ e_mín",
+          "referência": "NBR 8800 6.3.11"
+        },
+        {
+          "verificação": "Espaçamento mínimo (≥ 2,7 d_b, pref. 3 d_b; livre ≥ d_b)",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "min(s,g) = 70.0; 3 d_b = 57.3",
+          "referência": "NBR 6.3.9 / AISC J3.3"
+        },
+        {
+          "verificação": "Espaçamento máximo",
+          "solicitante": 70.0,
+          "resistente": 190.5,
+          "unidade": "mm",
+          "aproveitamento_pct": 36.7,
+          "status": "OK",
+          "fórmula": "14t ≤ 180 (patinável) ou 24t ≤ 300",
+          "referência": "NBR 6.3.10 / AISC J3.5"
+        },
+        {
+          "verificação": "Distância mínima à borda (na direção da força)",
+          "solicitante": 25.0,
+          "resistente": 35.0,
+          "unidade": "mm",
+          "aproveitamento_pct": 71.4,
+          "status": "OK",
+          "fórmula": "e ≥ e_mín",
+          "referência": "NBR 6.3.11 Tab. 16 / AISC J3.4"
+        },
+        {
+          "verificação": "Distância máxima à borda (na direção da força)",
+          "solicitante": 35.0,
+          "resistente": 95.25,
+          "unidade": "mm",
+          "aproveitamento_pct": 36.7,
+          "status": "OK",
+          "fórmula": "e ≤ 12t ≤ 150 mm",
+          "referência": "NBR 6.3.12 / AISC J3.5"
+        }
+      ],
+      "barra_parafusada": [
+        {
+          "verificação": "Força mínima da ligação",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "kN",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "N_Sd = 30,0 kN < 45 kN: a ligação é verificada para 45 kN",
+          "referência": "NBR 8800:2025 6.1.5.2"
+        },
+        {
+          "verificação": "Parafusos: corte",
+          "solicitante": 22.5,
+          "resistente": 54.934,
+          "unidade": "kN",
+          "aproveitamento_pct": 41.0,
+          "status": "OK",
+          "fórmula": "2 parafuso(s) 5/8\" A325, 1 plano(s) de corte, rosca no plano; F_v,Rd por parafuso = 54,93 kN",
+          "referência": "NBR 8800:2025 6.3.3.2 (a confirmar)"
+        },
+        {
+          "verificação": "Contato e rasgamento na barra",
+          "solicitante": 45.0,
+          "resistente": 119.817,
+          "unidade": "kN",
+          "aproveitamento_pct": 37.6,
+          "status": "OK",
+          "fórmula": "t = 6,35 mm; furo d_h = 17,5 mm; borda 30 mm (ℓ_f = 21,3 mm) e passo 60 mm; min(1,2·ℓ_f·t·f_u; 2,4·d_b·t·f_u)/γ_a2 por furo, somados",
+          "referência": "NBR 8800:2025 6.3.3.3 (a confirmar)"
+        },
+        {
+          "verificação": "Contato e rasgamento na chapa de nó",
+          "solicitante": 45.0,
+          "resistente": 165.173,
+          "unidade": "kN",
+          "aproveitamento_pct": 27.2,
+          "status": "OK",
+          "fórmula": "t = 8,00 mm; furo d_h = 17,5 mm; borda 35 mm (ℓ_f = 26,3 mm) e passo 60 mm; min(1,2·ℓ_f·t·f_u; 2,4·d_b·t·f_u)/γ_a2 por furo, somados",
+          "referência": "NBR 8800:2025 6.3.3.3 (a confirmar)"
+        },
+        {
+          "verificação": "Barra: escoamento da seção bruta",
+          "solicitante": 45.0,
+          "resistente": 174.318,
+          "unidade": "kN",
+          "aproveitamento_pct": 25.8,
+          "status": "OK",
+          "fórmula": "A_g·f_y/γ_a1, A_g = 767 mm² por peça (L 2 1/2\" × 1/4\")",
+          "referência": "NBR 8800:2025 5.2.2 a)"
+        },
+        {
+          "verificação": "Barra: ruptura da seção líquida efetiva",
+          "solicitante": 45.0,
+          "resistente": 132.495,
+          "unidade": "kN",
+          "aproveitamento_pct": 34.0,
+          "status": "OK",
+          "fórmula": "A_e·f_u/γ_a2, A_n = A_g − (d_h + folga)·t = 643 mm², C_t = 1 − e_c/ℓ_c = 1 − 18,3/60 = 0,695, A_e = 447 mm² por peça",
+          "referência": "NBR 8800:2025 5.2.3 e 5.2.5 c)"
+        },
+        {
+          "verificação": "Barra: colapso por rasgamento",
+          "solicitante": 45.0,
+          "resistente": 98.813,
+          "unidade": "kN",
+          "aproveitamento_pct": 45.5,
+          "status": "OK",
+          "fórmula": "um plano de cisalhamento ao longo da linha (A_gv = 572 mm², A_nv = 386 mm²) e a tração até a borda livre (A_nt = 119 mm²), C_ts = 1,0",
+          "referência": "NBR 8800:2025 6.5.6"
+        },
+        {
+          "verificação": "Chapa de nó: tração na seção de Whitmore (escoamento)",
+          "solicitante": 45.0,
+          "resistente": 125.967,
+          "unidade": "kN",
+          "aproveitamento_pct": 35.7,
+          "status": "OK",
+          "fórmula": "A_g·f_y/γ_a1; seção de Whitmore b_W = 2·(n − 1)·s·tg 30° = 69,3 mm, t = 8,00 mm",
+          "referência": "NBR 8800:2025 6.5.3 a)"
+        },
+        {
+          "verificação": "Chapa de nó: tração na seção de Whitmore (ruptura)",
+          "solicitante": 45.0,
+          "resistente": 118.091,
+          "unidade": "kN",
+          "aproveitamento_pct": 38.1,
+          "status": "OK",
+          "fórmula": "A_n·f_u/γ_a2 com o furo do último parafuso na seção, A_n = (b_W − d_h − folga)·t = 399 mm²; seção de Whitmore b_W = 2·(n − 1)·s·tg 30° = 69,3 mm, t = 8,00 mm",
+          "referência": "NBR 8800:2025 6.5.3 b)"
+        },
+        {
+          "verificação": "Chapa de nó: compressão na seção de Whitmore",
+          "solicitante": 45.0,
+          "resistente": 109.169,
+          "unidade": "kN",
+          "aproveitamento_pct": 41.2,
+          "status": "OK",
+          "fórmula": "K·L/r = 52,0 > 25: χ·A_g·f_y/γ_a1 pelo item 5.3, λ₀ = 0,585, χ = 0,867; K = 1,20, L = 100 mm, r = t/√12; seção de Whitmore b_W = 2·(n − 1)·s·tg 30° = 69,3 mm, t = 8,00 mm",
+          "referência": "NBR 8800:2025 6.5.4 b) e item 5.3"
+        },
+        {
+          "verificação": "Espaçamento mínimo (≥ 2,7 d_b, pref. 3 d_b; livre ≥ d_b)",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "min(s,g) = 60.0; 3 d_b = 47.7",
+          "referência": "NBR 6.3.9 / AISC J3.3"
+        },
+        {
+          "verificação": "Espaçamento máximo",
+          "solicitante": 60.0,
+          "resistente": 152.4,
+          "unidade": "mm",
+          "aproveitamento_pct": 39.4,
+          "status": "OK",
+          "fórmula": "14t ≤ 180 (patinável) ou 24t ≤ 300",
+          "referência": "NBR 6.3.10 / AISC J3.5"
+        },
+        {
+          "verificação": "Distância mínima à borda (na direção da força)",
+          "solicitante": 22,
+          "resistente": 30.0,
+          "unidade": "mm",
+          "aproveitamento_pct": 73.3,
+          "status": "OK",
+          "fórmula": "e ≥ e_mín",
+          "referência": "NBR 6.3.11 Tab. 16 / AISC J3.4"
+        },
+        {
+          "verificação": "Distância máxima à borda (na direção da força)",
+          "solicitante": 30.0,
+          "resistente": 76.2,
+          "unidade": "mm",
+          "aproveitamento_pct": 39.4,
+          "status": "OK",
+          "fórmula": "e ≤ 12t ≤ 150 mm",
+          "referência": "NBR 6.3.12 / AISC J3.5"
+        }
+      ],
+      "chapa_cabeca": [
+        {
+          "verificação": "Parafusos: corte",
+          "solicitante": 10.0,
+          "resistente": 79.271,
+          "unidade": "kN",
+          "aproveitamento_pct": 12.6,
+          "status": "OK",
+          "fórmula": "6 parafusos 3/4\" A325 (2 linhas × 3), V/n = 60,00/6; um plano de corte, rosca no plano",
+          "referência": "NBR 8800 6.3.3.2"
+        },
+        {
+          "verificação": "Contato e rasgamento na chapa",
+          "solicitante": 60.0,
+          "resistente": 575.147,
+          "unidade": "kN",
+          "aproveitamento_pct": 10.4,
+          "status": "OK",
+          "fórmula": "força para baixo: o furo de cima rasga até o topo da chapa (ℓ_f = 24,7 mm), os outros até o furo de cima (ℓ_f = 49,4 mm); t = 8,00 mm; somados nas 2 linhas",
+          "referência": "NBR 8800 6.3.3.3"
+        },
+        {
+          "verificação": "Contato no apoio",
+          "solicitante": 60.0,
+          "resistente": 898.464,
+          "unidade": "kN",
+          "aproveitamento_pct": 6.7,
+          "status": "OK",
+          "fórmula": "t = 9,80 mm (mesa do pilar), sem borda na direção da força: 2,4·d_b·t·f_u/γ_a2 por furo",
+          "referência": "NBR 8800 6.3.3.3"
+        },
+        {
+          "verificação": "Chapa: escoamento por cisalhamento",
+          "solicitante": 60.0,
+          "resistente": 458.182,
+          "unidade": "kN",
+          "aproveitamento_pct": 13.1,
+          "status": "OK",
+          "fórmula": "as duas seções verticais de furos, A_g = 2·210·8,00 mm²",
+          "referência": "NBR 8800 6.5.5 a)"
+        },
+        {
+          "verificação": "Chapa: ruptura por cisalhamento",
+          "solicitante": 60.0,
+          "resistente": 404.48,
+          "unidade": "kN",
+          "aproveitamento_pct": 14.8,
+          "status": "OK",
+          "fórmula": "A_nv = 2·(210 − 3·22,6)·8,00 = 2275 mm²",
+          "referência": "NBR 8800 6.5.5 b)"
+        },
+        {
+          "verificação": "Chapa: colapso por rasgamento",
+          "solicitante": 60.0,
+          "resistente": 423.467,
+          "unidade": "kN",
+          "aproveitamento_pct": 14.2,
+          "status": "OK",
+          "fórmula": "2 bloco(s), um por linha, até a borda lateral mais próxima (35,0 mm; 35,0 mm): A_gv = 1400, A_nv = 948 mm² cada; C_ts = 1,0",
+          "referência": "NBR 8800 6.5.6"
+        },
+        {
+          "verificação": "Solda da alma na chapa (dois filetes)",
+          "solicitante": 1.5,
+          "resistente": 7.62,
+          "unidade": "kN/cm",
+          "aproveitamento_pct": 19.7,
+          "status": "OK",
+          "fórmula": "filete de 5 mm dos dois lados da alma, comprimento efetivo ℓ_w = 200 mm (a altura soldada menos 2 pernas), E70; V/(2·ℓ_w)",
+          "referência": "NBR 8800:2025 6.2.5.1, Tabela 9"
+        },
+        {
+          "verificação": "Alma da viga junto à solda: escoamento por cisalhamento",
+          "solicitante": 60.0,
+          "resistente": 180.655,
+          "unidade": "kN",
+          "aproveitamento_pct": 33.2,
+          "status": "OK",
+          "fórmula": "0,60·f_y·t_w·ℓ_w/γ_a1, t_w = 4,80 mm, ℓ_w = 200 mm",
+          "referência": "NBR 8800 6.5.5 a)"
+        },
+        {
+          "verificação": "Alma da viga junto à solda: ruptura por cisalhamento",
+          "solicitante": 60.0,
+          "resistente": 192.0,
+          "unidade": "kN",
+          "aproveitamento_pct": 31.2,
+          "status": "OK",
+          "fórmula": "0,60·f_u·t_w·ℓ_w/γ_a2",
+          "referência": "NBR 8800 6.5.5 b)"
+        },
+        {
+          "verificação": "Metal-base da chapa junto à solda",
+          "solicitante": 3.0,
+          "resistente": 10.909,
+          "unidade": "kN/cm",
+          "aproveitamento_pct": 27.5,
+          "status": "OK",
+          "fórmula": "os 2 filetes descarregam na chapa: 2·f ≤ 0,60·f_y·t_p/γ_a1, t_p = 8,00 mm",
+          "referência": "NBR 8800 6.5.5 a)"
+        },
+        {
+          "verificação": "Solda: perna mínima",
+          "solicitante": 3.0,
+          "resistente": 5.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "parte menos espessa t = 4,80 mm; filete de um passe",
+          "referência": "NBR 8800:2025 6.2.6.2.1, Tabela 11"
+        },
+        {
+          "verificação": "Solda: comprimento mínimo",
+          "solicitante": 40.0,
+          "resistente": 200.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "L ≥ 4·perna e ≥ 40 mm",
+          "referência": "NBR 8800:2025 6.2.6.2.3"
+        },
+        {
+          "verificação": "Altura da chapa ≥ metade da alma",
+          "solicitante": 120.2,
+          "resistente": 210.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "a chapa pega pelo menos metade da altura livre da alma (estabilidade da ponta da viga)",
+          "referência": "AISC Manual, Parte 10 (ligação flexível por chapa de cabeça)"
+        },
+        {
+          "verificação": "Parafusos entre as mesas: a porca cabe",
+          "solicitante": 18.374,
+          "resistente": 42.6,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "porca/cabeça sextavada pesada de 31,8 mm entre faces: ao girar, varre um círculo de raio 18,4 mm (metade da medida entre cantos, sem folga para a chave); do centro do furo mais apertado até a alma e o filete da alma: 42,6 mm",
+          "referência": "detalhamento"
+        },
+        {
+          "verificação": "Espaçamento mínimo (≥ 2,7 d_b, pref. 3 d_b; livre ≥ d_b)",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "min(s,g) = 70.0; 3 d_b = 57.3",
+          "referência": "NBR 6.3.9 / AISC J3.3"
+        },
+        {
+          "verificação": "Espaçamento máximo",
+          "solicitante": 100.0,
+          "resistente": 192.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "14t ≤ 180 (patinável) ou 24t ≤ 300",
+          "referência": "NBR 6.3.10 / AISC J3.5"
+        },
+        {
+          "verificação": "Distância mínima à borda (na direção da força)",
+          "solicitante": 25.0,
+          "resistente": 35.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "e ≥ e_mín",
+          "referência": "NBR 6.3.11 Tab. 16 / AISC J3.4"
+        },
+        {
+          "verificação": "Distância máxima à borda (na direção da força)",
+          "solicitante": 35.0,
+          "resistente": 96.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "e ≤ 12t ≤ 150 mm",
+          "referência": "NBR 6.3.12 / AISC J3.5"
+        },
+        {
+          "verificação": "Distância mínima à borda (vertical)",
+          "solicitante": 25.0,
+          "resistente": 35.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "e ≥ e_mín",
+          "referência": "NBR 6.3.11 Tab. 16 / AISC J3.4"
+        },
+        {
+          "verificação": "Distância máxima à borda (vertical)",
+          "solicitante": 35.0,
+          "resistente": 96.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "e ≤ 12t ≤ 150 mm",
+          "referência": "NBR 6.3.12 / AISC J3.5"
+        },
+        {
+          "verificação": "Flexibilidade: chapa fina e gabarito largo",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "-",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "t_p = 8,0 mm e g = 100 mm dentro da faixa usual (t_p até 10 mm, g a partir de 90 mm): a chapa deforma e a ligação gira como rotulada",
+          "referência": "AISC Manual, Parte 10 (ligação flexível por chapa de cabeça)"
+        }
+      ],
+      "perfil_frio": [
+        {
+          "verificação": "Parafuso: cisalhamento",
+          "solicitante": 7.5,
+          "resistente": 15.577,
+          "unidade": "kN",
+          "aproveitamento_pct": 48.1,
+          "status": "OK",
+          "fórmula": "2 parafusos 1/2\" (ASTM A307, f_ub = 415 MPa); F_v,Rd = 0,4·A_b·f_ub/1,35 × 1 plano(s)",
+          "referência": "NBR 14762 10.3.7"
+        },
+        {
+          "verificação": "Rasgamento no perfil (direção da força axial)",
+          "solicitante": 7.5,
+          "resistente": 22.345,
+          "unidade": "kN",
+          "aproveitamento_pct": 33.6,
+          "status": "OK",
+          "fórmula": "F_Rd = t·e·f_u/1,45, e = 30 mm (borda ou passo, o menor)",
+          "referência": "NBR 14762 10.3.4"
+        },
+        {
+          "verificação": "Esmagamento no perfil",
+          "solicitante": 7.5,
+          "resistente": 18.397,
+          "unidade": "kN",
+          "aproveitamento_pct": 40.8,
+          "status": "OK",
+          "fórmula": "F_Rd = α_e·d·t·f_u/1,55, α_e = 0,183·t + 1,53 = 2,079 (t = 3,00 mm)",
+          "referência": "NBR 14762 10.3.5"
+        },
+        {
+          "verificação": "Pressão de contato e rasgamento na chapa (t > 4,75 mm)",
+          "solicitante": 7.5,
+          "resistente": 51.703,
+          "unidade": "kN",
+          "aproveitamento_pct": 14.5,
+          "status": "OK",
+          "fórmula": "t = 6,35 mm > 4,75 mm: vale a NBR 8800 (ℓ_f = 22,9 mm)",
+          "referência": "NBR 14762 10.3.1 → NBR 8800 6.3.3.3"
+        },
+        {
+          "verificação": "Perfil: tração (escoamento da seção bruta e ruptura da seção líquida)",
+          "solicitante": 15.0,
+          "resistente": 107.601,
+          "unidade": "kN",
+          "aproveitamento_pct": 13.9,
+          "status": "OK",
+          "fórmula": "mín(A·f_y/1,10; C_t·A_n·f_u/1,65), A = 834 mm², A_n = 791 mm²; C_t = 1 − 1,2·x̄/L = 1 − 1,2·15,7/50 (≤ 0,9; ≥ 0,4)",
+          "referência": "NBR 14762 9.6.2"
+        },
+        {
+          "verificação": "Perfil: C_t ≥ 0,4 (ligação permitida)",
+          "solicitante": 0.4,
+          "resistente": 0.623,
+          "unidade": "—",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "aumente o comprimento da ligação (mais parafusos ou passo maior)",
+          "referência": "NBR 14762 9.6.2 c) 3)"
+        },
+        {
+          "verificação": "Perfil: colapso por rasgamento",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "—",
+          "aproveitamento_pct": "—",
+          "status": "N/A",
+          "fórmula": "uma linha de parafusos: o bloco não se forma entre linhas (vale a seção líquida)",
+          "referência": "NBR 14762 10.4"
+        },
+        {
+          "verificação": "Ligação ≥ 50 % da força axial resistente da barra",
+          "solicitante": 53.801,
+          "resistente": 31.153,
+          "unidade": "kN",
+          "aproveitamento_pct": "—",
+          "status": "NÃO OK",
+          "fórmula": "resistência do grupo n·F_Rd = 31,15 kN; barra 107,60 kN (tração calculada aqui)",
+          "referência": "NBR 14762 10.1 a)"
+        },
+        {
+          "verificação": "Distância livre entre furos (passo)",
+          "solicitante": 25.4,
+          "resistente": 35.8,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "livre entre bordas de furos ≥ 2·d",
+          "referência": "NBR 14762 10.3.3.1"
+        },
+        {
+          "verificação": "Distância livre do furo à borda (na direção da força)",
+          "solicitante": 12.7,
+          "resistente": 22.9,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "livre da borda do furo à extremidade ≥ d",
+          "referência": "NBR 14762 10.3.3.1"
+        },
+        {
+          "verificação": "Distância livre do furo à borda (lateral)",
+          "solicitante": 12.7,
+          "resistente": 22.9,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "livre da borda do furo à extremidade ≥ d",
+          "referência": "NBR 14762 10.3.3.1"
+        }
+      ],
+      "solda": [
+        {
+          "verificação": "Solda: metal da solda",
+          "solicitante": 1.333,
+          "resistente": 9.144,
+          "unidade": "kN/cm",
+          "aproveitamento_pct": 14.6,
+          "status": "OK",
+          "fórmula": "0,60·f_w·(0,707·perna)/γ_w2 = 9,14 kN/cm, E70 (f_w = 485 MPa) × (1 + 0,5·sen^1,5 θ) = × 1,000; θ = 0,0° entre a resultante e o eixo dos filetes (carga pelo centro do grupo)",
+          "referência": "NBR 8800:2025 6.2.5.2 a)"
+        },
+        {
+          "verificação": "Metal-base junto à solda (cisalhamento)",
+          "solicitante": 1.333,
+          "resistente": 10.909,
+          "unidade": "kN/cm",
+          "aproveitamento_pct": 12.2,
+          "status": "OK",
+          "fórmula": "escoamento 0,60·f_y·t/γ_a1 por cm, t = 8,00 mm (parte menos espessa); força por cm pelo método elástico",
+          "referência": "NBR 8800:2025 6.5.5"
+        },
+        {
+          "verificação": "Solda: perna mínima",
+          "solicitante": 5.0,
+          "resistente": 6.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "parte menos espessa t = 8,00 mm; filete de um passe",
+          "referência": "NBR 8800:2025 6.2.6.2.1, Tabela 11"
+        },
+        {
+          "verificação": "Solda: perna máxima na borda da chapa",
+          "solicitante": 6.0,
+          "resistente": 6.5,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "t = 8,00 mm: t < 6,30 mm → perna ≤ t; senão perna ≤ t − 1,5 mm",
+          "referência": "NBR 8800:2025 6.2.6.2.2"
+        },
+        {
+          "verificação": "Solda: comprimento mínimo",
+          "solicitante": 40.0,
+          "resistente": 150.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "L ≥ 4·perna e ≥ 40 mm",
+          "referência": "NBR 8800:2025 6.2.6.2.3"
+        }
+      ],
+      "barra_soldada": [
+        {
+          "verificação": "Filetes adotados",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "—",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "dorso 120 mm e borda 50 mm, perna 4,0 mm, para 100,0 kN (a força de cálculo da barra)",
+          "referência": ""
+        },
+        {
+          "verificação": "Filete do dorso (longitudinal)",
+          "solicitante": 70.472,
+          "resistente": 73.151,
+          "unidade": "kN",
+          "aproveitamento_pct": 96.3,
+          "status": "OK",
+          "fórmula": "F₁ = N·(C − x̄)/C, x̄ = 15,00 mm; L = 120 mm × 6,10 kN/cm por filete (governa o metal da solda; metal da solda 0,60·f_w·(0,707·perna)/γ_w2 = 6,10 kN/cm, sem o aumento: filete longitudinal)",
+          "referência": "NBR 8800:2025 6.2.5.1, Tabela 9"
+        },
+        {
+          "verificação": "Filete da borda (longitudinal)",
+          "solicitante": 29.528,
+          "resistente": 30.48,
+          "unidade": "kN",
+          "aproveitamento_pct": 96.9,
+          "status": "OK",
+          "fórmula": "F₂ = N·x̄/C; L = 50 mm × 6,10 kN/cm por filete (governa o metal da solda; metal da solda 0,60·f_w·(0,707·perna)/γ_w2 = 6,10 kN/cm, sem o aumento: filete longitudinal)",
+          "referência": "NBR 8800:2025 6.2.5.1, Tabela 9"
+        },
+        {
+          "verificação": "Solda: perna mínima",
+          "solicitante": 3.0,
+          "resistente": 4.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "parte menos espessa t = 6,35 mm; filete de um passe",
+          "referência": "NBR 8800:2025 6.2.6.2.1, Tabela 11"
+        },
+        {
+          "verificação": "Solda: perna máxima na borda da chapa",
+          "solicitante": 4.0,
+          "resistente": 4.85,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "t = 6,35 mm: t < 6,30 mm → perna ≤ t; senão perna ≤ t − 1,5 mm",
+          "referência": "NBR 8800:2025 6.2.6.2.2"
+        },
+        {
+          "verificação": "Solda: comprimento mínimo",
+          "solicitante": 40.0,
+          "resistente": 50.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "L ≥ 4·perna e ≥ 40 mm",
+          "referência": "NBR 8800:2025 6.2.6.2.3"
+        },
+        {
+          "verificação": "Solda: cobrimento da superposição",
+          "solicitante": 31.75,
+          "resistente": 120.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "≥ 5·t da parte menos espessa (t = 6,35 mm) e ≥ 25 mm; cobrimento tomado igual ao maior filete",
+          "referência": "NBR 8800:2025 6.2.6.2.5"
+        },
+        {
+          "verificação": "Barra: tração (escoamento da seção bruta)",
+          "solicitante": 100.0,
+          "resistente": 137.727,
+          "unidade": "kN",
+          "aproveitamento_pct": 72.6,
+          "status": "OK",
+          "fórmula": "A_g·f_y/γ_a1, L 2\" × 1/4\", A_g = 606 mm²",
+          "referência": "NBR 8800:2025 5.2.2 a)"
+        },
+        {
+          "verificação": "Barra: tração (ruptura da seção líquida)",
+          "solicitante": 100.0,
+          "resistente": 147.869,
+          "unidade": "kN",
+          "aproveitamento_pct": 67.6,
+          "status": "OK",
+          "fórmula": "A_e·f_u/γ_a2, A_e = C_t·A_n, A_n = A_g (sem furos, 5.2.4.2), C_t = 0,824 — 5.2.5 c): 1 − e_c/ℓ_c, e_c = x̄ = 15,00 mm, ℓ_c = média dos filetes longitudinais = 85,0 mm (a favor da segurança); não menor que A_c/A_g = 0,532 (A_c: a aba ligada)",
+          "referência": "NBR 8800:2025 5.2.2 b), 5.2.4.2 e 5.2.5"
+        },
+        {
+          "verificação": "Chapa de nó: tração na seção de Whitmore (escoamento)",
+          "solicitante": 100.0,
+          "resistente": 270.817,
+          "unidade": "kN",
+          "aproveitamento_pct": 36.9,
+          "status": "OK",
+          "fórmula": "A_g·f_y/γ_a1; seção de Whitmore b_W = C + (L_dorso + L_borda)·tg 30° = 148,9 mm, t = 8,00 mm; largura mínima pelo escoamento N·γ_a1/(t·f_y) = 55,0 mm",
+          "referência": "NBR 8800:2025 6.5.3 a)"
+        },
+        {
+          "verificação": "Chapa de nó: tração na seção de Whitmore (ruptura)",
+          "solicitante": 100.0,
+          "resistente": 353.066,
+          "unidade": "kN",
+          "aproveitamento_pct": 28.3,
+          "status": "OK",
+          "fórmula": "A_e·f_u/γ_a2, A_e = A_g (sem furos); seção de Whitmore b_W = C + (L_dorso + L_borda)·tg 30° = 148,9 mm, t = 8,00 mm",
+          "referência": "NBR 8800:2025 6.5.3 b)"
+        },
+        {
+          "verificação": "Chapa de nó: colapso por rasgamento",
+          "solicitante": 100.0,
+          "resistente": 271.526,
+          "unidade": "kN",
+          "aproveitamento_pct": 36.8,
+          "status": "OK",
+          "fórmula": "(0,60·f_u·A_nv + C_ts·f_u·A_nt)/γ_a2 ≤ (0,60·f_y·A_gv + C_ts·f_u·A_nt)/γ_a2, A_gv = A_nv = t·(L_dorso + L_borda) = 1360 mm², A_nt = t·C = 406 mm², C_ts = 1,0",
+          "referência": "NBR 8800:2025 6.5.6"
+        },
+        {
+          "verificação": "Chapa de nó no apoio — solda adotada",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "—",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "dois filetes de 6,0 mm × 50 mm (disponível 115 mm)",
+          "referência": ""
+        },
+        {
+          "verificação": "Chapa de nó no apoio — solda: metal da solda",
+          "solicitante": 10.0,
+          "resistente": 12.829,
+          "unidade": "kN/cm",
+          "aproveitamento_pct": 78.0,
+          "status": "OK",
+          "fórmula": "2 filete(s) de 6,0 mm × 50 mm, E70; 0,60·f_w·(0,707·perna)/γ_w2 = 9,14 kN/cm × (1 + 0,5·sen^1,5 θ) = × 1,403; θ = 60,0° entre a resultante e o eixo da solda",
+          "referência": "NBR 8800:2025 6.2.5.2 a)"
+        },
+        {
+          "verificação": "Chapa de nó no apoio — chapa junto à solda: tração (escoamento)",
+          "solicitante": 86.603,
+          "resistente": 90.909,
+          "unidade": "kN",
+          "aproveitamento_pct": 95.3,
+          "status": "OK",
+          "fórmula": "A·f_y/γ_a1; chapa t = 8,00 mm no comprimento soldado 50 mm (A = 400 mm²)",
+          "referência": "NBR 8800:2025 6.5.3 a)"
+        },
+        {
+          "verificação": "Chapa de nó no apoio — chapa junto à solda: tração (ruptura)",
+          "solicitante": 86.603,
+          "resistente": 118.519,
+          "unidade": "kN",
+          "aproveitamento_pct": 73.1,
+          "status": "OK",
+          "fórmula": "A_e·f_u/γ_a2, A_e = A (sem furos); chapa t = 8,00 mm no comprimento soldado 50 mm (A = 400 mm²)",
+          "referência": "NBR 8800:2025 6.5.3 b)"
+        },
+        {
+          "verificação": "Chapa de nó no apoio — chapa junto à solda: cisalhamento (escoamento)",
+          "solicitante": 50.0,
+          "resistente": 54.545,
+          "unidade": "kN",
+          "aproveitamento_pct": 91.7,
+          "status": "OK",
+          "fórmula": "0,60·A_g·f_y/γ_a1; chapa t = 8,00 mm no comprimento soldado 50 mm (A = 400 mm²)",
+          "referência": "NBR 8800:2025 6.5.5 a)"
+        },
+        {
+          "verificação": "Chapa de nó no apoio — chapa junto à solda: cisalhamento (ruptura)",
+          "solicitante": 50.0,
+          "resistente": 71.111,
+          "unidade": "kN",
+          "aproveitamento_pct": 70.3,
+          "status": "OK",
+          "fórmula": "0,60·A_nv·f_u/γ_a2, A_nv = A (sem furos); chapa t = 8,00 mm no comprimento soldado 50 mm (A = 400 mm²)",
+          "referência": "NBR 8800:2025 6.5.5 b)"
+        },
+        {
+          "verificação": "Chapa de nó no apoio — apoio: metal-base junto à solda (cisalhamento)",
+          "solicitante": 10.0,
+          "resistente": 35.755,
+          "unidade": "kN/cm",
+          "aproveitamento_pct": 28.0,
+          "status": "OK",
+          "fórmula": "a parcela ao longo da solda das 2 linha(s) descarrega na espessura do apoio t = 19,00 mm; escoamento 0,60·f_y·t/γ_a1 por cm",
+          "referência": "NBR 8800:2025 6.5.5"
+        },
+        {
+          "verificação": "Chapa de nó no apoio — solda: perna mínima",
+          "solicitante": 5.0,
+          "resistente": 6.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "parte menos espessa t = 8,00 mm; filete de um passe",
+          "referência": "NBR 8800:2025 6.2.6.2.1, Tabela 11"
+        },
+        {
+          "verificação": "Chapa de nó no apoio — solda: comprimento mínimo",
+          "solicitante": 40.0,
+          "resistente": 50.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "L ≥ 4·perna e ≥ 40 mm",
+          "referência": "NBR 8800:2025 6.2.6.2.3"
+        }
+      ],
+      "chapa_apoio": [
+        {
+          "verificação": "Solda adotada",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "—",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "1 segmento(s) de 40 mm por linha, em 100 mm de junta",
+          "referência": ""
+        },
+        {
+          "verificação": "Força mínima da ligação",
+          "solicitante": 45.0,
+          "resistente": "—",
+          "unidade": "kN",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "força de cálculo 40,00 kN < 45 kN: a ligação é dimensionada para 45 kN, na direção e no sentido da força (exceto travejamento de barras compostas, tirantes de barra redonda, travessas de fechamento e terças)",
+          "referência": "NBR 8800:2025 6.1.5.2"
+        },
+        {
+          "verificação": "Solda: metal da solda",
+          "solicitante": 5.625,
+          "resistente": 11.43,
+          "unidade": "kN/cm",
+          "aproveitamento_pct": 49.2,
+          "status": "OK",
+          "fórmula": "2 filete(s) de 5,0 mm × 40 mm, E70; 0,60·f_w·(0,707·perna)/γ_w2 = 7,62 kN/cm × (1 + 0,5·sen^1,5 θ) = × 1,500; θ = 90,0° entre a resultante e o eixo da solda",
+          "referência": "NBR 8800:2025 6.2.5.2 a)"
+        },
+        {
+          "verificação": "Chapa junto à solda: tração (escoamento)",
+          "solicitante": 45.0,
+          "resistente": 115.455,
+          "unidade": "kN",
+          "aproveitamento_pct": 39.0,
+          "status": "OK",
+          "fórmula": "A·f_y/γ_a1; chapa t = 12,70 mm no comprimento soldado 40 mm (A = 508 mm²)",
+          "referência": "NBR 8800:2025 6.5.3 a)"
+        },
+        {
+          "verificação": "Chapa junto à solda: tração (ruptura)",
+          "solicitante": 45.0,
+          "resistente": 150.519,
+          "unidade": "kN",
+          "aproveitamento_pct": 29.9,
+          "status": "OK",
+          "fórmula": "A_e·f_u/γ_a2, A_e = A (sem furos); chapa t = 12,70 mm no comprimento soldado 40 mm (A = 508 mm²)",
+          "referência": "NBR 8800:2025 6.5.3 b)"
+        },
+        {
+          "verificação": "Solda: perna mínima",
+          "solicitante": 5.0,
+          "resistente": 5.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "parte menos espessa t = 12,70 mm; filete de um passe",
+          "referência": "NBR 8800:2025 6.2.6.2.1, Tabela 11"
+        },
+        {
+          "verificação": "Solda: comprimento mínimo do segmento",
+          "solicitante": 40.0,
+          "resistente": 40.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "L ≥ 4·perna e ≥ 40 mm",
+          "referência": "NBR 8800:2025 6.2.6.2.4"
+        },
+        {
+          "verificação": "Solda intermitente: permitida",
+          "solicitante": 2.25,
+          "resistente": 7.62,
+          "unidade": "kN/cm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "a solda contínua de perna mínima (5 mm) em 100 mm precisa resistir mais que o exigido (método elástico, sem o aumento); senão use contínua",
+          "referência": "NBR 8800:2025 6.2.6.2.4"
+        },
+        {
+          "verificação": "Solda intermitente: segmentos cabem na junta",
+          "solicitante": 40.0,
+          "resistente": 100.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "1 segmento(s) de 40 mm por linha num comprimento de 100 mm",
+          "referência": "NBR 8800:2025 6.2.6.2.4"
+        }
+      ],
+      "contorno": [
+        {
+          "verificação": "Solda: filete no ponto mais solicitado do contorno",
+          "solicitante": 0.266,
+          "resistente": 0.457,
+          "unidade": "kN/mm",
+          "aproveitamento_pct": 58.1,
+          "status": "OK",
+          "fórmula": "f_r = √(f_n² + f_vx² + f_vy²) em (x; y) = (-73,0; 129,0) mm (mesa, face externa): f_n = 0,259, f_vx = 0,000, f_vy = 0,059 kN/mm; L = 1015 mm de filete em 12 trechos; F_w,Rd = 0,60·f_w·0,707·d_w/γ_w2 = 0,60 × 485 × 0,707 × 3/1,35; d_w = 3 mm (automática: a menor perna comercial que passa); sem contato garantido, a solda leva também a compressão",
+          "referência": "NBR 8800:2025 6.2.5.1, Tabela 9; método elástico"
+        },
+        {
+          "verificação": "Perfil: metal-base junto à solda",
+          "solicitante": 0.265,
+          "resistente": 1.0,
+          "unidade": "—",
+          "aproveitamento_pct": 26.5,
+          "status": "OK",
+          "fórmula": "na alma (t = 6,10 mm), em (3,0; 110,8) mm, filetes nas duas faces: normal 2·f_n = 0,467 kN/mm frente a f_y·t/γ_a1 = 1,913 kN/mm e cortante 2·f_v = 0,118 kN/mm frente a escoamento 0,60·f_y·t/γ_a1 = 1,148 kN/mm; √((n/R_n)² + (v/R_v)²) ≤ 1 (f_y = 345 MPa, f_u = 450 MPa)",
+          "referência": "NBR 8800:2025 6.5.5"
+        },
+        {
+          "verificação": "Chapa: metal-base junto à solda (cisalhamento)",
+          "solicitante": 0.059,
+          "resistente": 2.182,
+          "unidade": "kN/mm",
+          "aproveitamento_pct": 2.7,
+          "status": "OK",
+          "fórmula": "a maior força no plano da chapa, f_v = √(f_vx² + f_vy²), descarrega na espessura t = 16,00 mm; escoamento 0,60·f_y·t/γ_a1",
+          "referência": "NBR 8800:2025 6.5.5"
+        },
+        {
+          "verificação": "Solda: perna mínima",
+          "solicitante": 3.0,
+          "resistente": 3.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "pela parte menos espessa (mesas t_f = 9,10, alma t_w = 6,10 e chapa 16,00 mm); filete de um passe",
+          "referência": "NBR 8800:2025 6.2.6.2.1, Tabela 11"
+        },
+        {
+          "verificação": "Solda: perna máxima na ponta da mesa",
+          "solicitante": 3.0,
+          "resistente": 7.6,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "o filete contorna a ponta, uma borda de 9,10 mm: t < 6,30 mm → perna ≤ t; senão perna ≤ t − 1,5 mm",
+          "referência": "NBR 8800:2025 6.2.6.2.2"
+        },
+        {
+          "verificação": "Solda: comprimento mínimo",
+          "solicitante": 40.0,
+          "resistente": 1015.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "o filete é contínuo em volta da seção (contorna as pontas e os cantos): L ≥ máx(4·d_w; 40 mm) vale para o contorno inteiro",
+          "referência": "NBR 8800:2025 6.2.6.2.3"
+        },
+        {
+          "verificação": "Contorno de solda adotado",
+          "solicitante": 1015.0,
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "12 trechos (alma, mesa, face externa, mesa, face interna, ponta da mesa); centro do grupo em (x; y) = (0,0; 0,0) mm do centro da seção; I_x = 10736,0·10³ mm³, I_y = 1233,1·10³ mm³, I_xy = 0,0·10³ mm³ (linhas)",
+          "referência": "geometria do perfil"
+        }
+      ]
+    },
+    "projeto_parafusos": {
+      "mecanico": [
+        {
+          "verificação": "Carga de prova do parafuso",
+          "solicitante": 83.829,
+          "resistente": 91.06,
+          "unidade": "kN",
+          "aproveitamento_pct": 92.1,
+          "status": "ALERTA",
+          "fórmula": "F_máx = F_i,máx + C·P_b ≤ S_p·A_t; n = 1.09 (abaixo da meta n = 1.50)",
+          "referência": "ISO 898-1 (carga de prova S_p·A_t)"
+        },
+        {
+          "verificação": "Escoamento combinado (von Mises)",
+          "solicitante": 534.655,
+          "resistente": 640.0,
+          "unidade": "MPa",
+          "aproveitamento_pct": 83.5,
+          "status": "ALERTA",
+          "fórmula": "σ_vm = √(σ² + 3τ²) ≤ S_y; n = 1.20 (abaixo da meta n = 1.50)",
+          "referência": "NASA-STD-5020 / ISO 898-1"
+        },
+        {
+          "verificação": "Ruptura em tração",
+          "solicitante": 83.829,
+          "resistente": 125.6,
+          "unidade": "kN",
+          "aproveitamento_pct": 66.7,
+          "status": "ALERTA",
+          "fórmula": "F_máx ≤ S_ut·A_t; n = 1.50 (abaixo da meta n = 1.50)",
+          "referência": "ISO 898-1 (R_m·A_t)"
+        },
+        {
+          "verificação": "Separação da junta",
+          "solicitante": 5.625,
+          "resistente": 51.904,
+          "unidade": "kN",
+          "aproveitamento_pct": 10.8,
+          "status": "OK",
+          "fórmula": "(1 − C)·P_b ≤ F_i,mín; n = 9.23",
+          "referência": "NASA Fastener Design Manual / NASA-STD-5020"
+        },
+        {
+          "verificação": "Deslizamento por atrito",
+          "solicitante": 0.27,
+          "resistente": 1.0,
+          "unidade": "adim.",
+          "aproveitamento_pct": 27.0,
+          "status": "OK",
+          "fórmula": "V/(μ·n·ΣF_res) + T/(μ·n·ΣF_res·r) ≤ 1 (aperto residual após a carga externa); n = 3.70",
+          "referência": "NASA Fastener Design Manual"
+        },
+        {
+          "verificação": "Esmagamento da chapa",
+          "solicitante": 15.625,
+          "resistente": 370.0,
+          "unidade": "MPa",
+          "aproveitamento_pct": 4.2,
+          "status": "OK",
+          "fórmula": "σ_b = F_cis/(d·t) ≤ limite adotado (parte mecânica; a norma estrutural usa f_u); n = 23.68",
+          "referência": "NASA Fastener Design Manual"
+        },
+        {
+          "verificação": "Rasgamento até a borda",
+          "solicitante": 2.5,
+          "resistente": 60.622,
+          "unidade": "kN",
+          "aproveitamento_pct": 4.1,
+          "status": "OK",
+          "fórmula": "F_cis ≤ 2·ℓ·t·S_y/√3 (ℓ = e − d_h/2); n = 24.25",
+          "referência": "NASA Fastener Design Manual"
+        }
+      ],
+      "estrutural": [
+        {
+          "verificação": "Distância livre do furo ℓ_f > 0",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "ℓ_f mínimo = 46.5 mm (borda e: 58.2, entre furos s: 46.5, entre furos g: 46.5)",
+          "referência": "NBR 6.3.3.3 / AISC J3.10"
+        },
+        {
+          "verificação": "Esforços da ligação",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "kN",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "Nenhum esforço informado: só disposições construtivas e critérios foram verificados.",
+          "referência": "—"
+        },
+        {
+          "verificação": "Deslizamento (ELS, força de serviço)",
+          "solicitante": 0.0,
+          "resistente": 28.16,
+          "unidade": "kN",
+          "aproveitamento_pct": 0.0,
+          "status": "OK",
+          "fórmula": "F_f,Rk = 0,80·μ·C_h·F_Tb·n_s·(1 − F_t,Sk/(0,80·F_Tb)) = 0,80·0.2·1·176·1·(1 − 0.00/140.8); R_max (ELS) = 0.00 kN",
+          "referência": "NBR 8800:2008, 6.3.4.4"
+        },
+        {
+          "verificação": "Espaçamento mínimo (≥ 2,7 d_b, pref. 3 d_b; livre ≥ d_b)",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "min(s,g) = 70.0; 3 d_b = 66.0",
+          "referência": "NBR 6.3.9 / AISC J3.3"
+        },
+        {
+          "verificação": "Espaçamento máximo",
+          "solicitante": 70.0,
+          "resistente": 121.92,
+          "unidade": "mm",
+          "aproveitamento_pct": 57.4,
+          "status": "OK",
+          "fórmula": "14t ≤ 180 (patinável) ou 24t ≤ 300",
+          "referência": "NBR 6.3.10 / AISC J3.5"
+        },
+        {
+          "verificação": "Distância mínima à borda (na direção da força)",
+          "solicitante": 28,
+          "resistente": 70.0,
+          "unidade": "mm",
+          "aproveitamento_pct": 40.0,
+          "status": "OK",
+          "fórmula": "e ≥ e_mín",
+          "referência": "NBR 6.3.11 Tab. 16 / AISC J3.4"
+        },
+        {
+          "verificação": "Distância máxima à borda (na direção da força)",
+          "solicitante": 70.0,
+          "resistente": 60.96,
+          "unidade": "mm",
+          "aproveitamento_pct": 114.8,
+          "status": "NÃO OK",
+          "fórmula": "e ≤ 12t ≤ 150 mm",
+          "referência": "NBR 6.3.12 / AISC J3.5"
+        },
+        {
+          "verificação": "Mínimo de 2 parafusos",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "—",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "n = 4",
+          "referência": "Anglo 9.1"
+        },
+        {
+          "verificação": "Grau e revestimento do parafuso",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "—",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "A325 (F3125), galvanizado a fogo nas ligações principais",
+          "referência": "Anglo 9.1 e Tab. 1"
+        },
+        {
+          "verificação": "Diâmetro ≤ 1\" (preferência)",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "d_b = 22.0",
+          "referência": "Anglo 9.1"
+        },
+        {
+          "verificação": "Referência de instalação — torque estimado",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "N·m",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "T ≈ K·F_Tb·d = 0.2·176 kN·22 mm = 774 N·m. Estimativa: aperte por rotação da porca, chave calibrada ou indicador de tração.",
+          "referência": "NBR 6.8.4 / RCSC §8"
+        }
+      ]
+    },
+    "emenda_pilar": {
+      "verificar": [
+        {
+          "verificação": "1. Corte do parafuso mais solicitado da mesa (corte simples)",
+          "solicitante": 160.693,
+          "resistente": 315.425,
+          "unidade": "kN",
+          "aproveitamento_pct": 50.9,
+          "status": "OK",
+          "fórmula": "n_b·F_f,r,máx ≤ n_b·1·F_v,Rd·β_f",
+          "referência": "NBR 6.3.3.2; 6.5.7.2; SCI P207 passo 5"
+        },
+        {
+          "verificação": "1b. Tala da mesa: força axial + flexão em y",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "–",
+          "aproveitamento_pct": "—",
+          "status": "N/A",
+          "fórmula": "F_f/R_d + M_f/(W_net,p·f_y,p/γ_a1) ≤ 1",
+          "referência": "SCI P207 5.3 passo 5; NBR 6.5.3"
+        },
+        {
+          "verificação": "2. Pressão de contato na tala externa, tração",
+          "solicitante": 160.693,
+          "resistente": 602.5,
+          "unidade": "kN",
+          "aproveitamento_pct": 26.7,
+          "status": "OK",
+          "fórmula": "n_l·[F_c(e_p − d_h/2) + (n_r − 1)·F_c(s − d_h)]",
+          "referência": "NBR 6.3.3.3 a"
+        },
+        {
+          "verificação": "3. Pressão de contato na mesa do pilar, tração",
+          "solicitante": 160.693,
+          "resistente": 596.475,
+          "unidade": "kN",
+          "aproveitamento_pct": 26.9,
+          "status": "OK",
+          "fórmula": "n_l·[F_c(e_c − d_h/2) + (n_r − 1)·F_c(s − d_h)]",
+          "referência": "NBR 6.3.3.3 a"
+        },
+        {
+          "verificação": "4. Pressão de contato, compressão",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "kN",
+          "aproveitamento_pct": "—",
+          "status": "N/A",
+          "fórmula": "n_b·mín[F_c(s − d_h, t_p), F_c(s − d_h, t_f)]",
+          "referência": "NBR 6.3.3.3 a"
+        },
+        {
+          "verificação": "5. Tala externa da mesa, escoamento da seção bruta",
+          "solicitante": 160.693,
+          "resistente": 568.182,
+          "unidade": "kN",
+          "aproveitamento_pct": 28.3,
+          "status": "OK",
+          "fórmula": "b_p·t_p·f_y,p/γ_a1",
+          "referência": "NBR 6.5.3 a"
+        },
+        {
+          "verificação": "6. Tala externa da mesa, ruptura da seção líquida",
+          "solicitante": 160.693,
+          "resistente": 573.056,
+          "unidade": "kN",
+          "aproveitamento_pct": 28.0,
+          "status": "OK",
+          "fórmula": "mín[(b_p − n_l·d_h,n)·t_p ; 0,85·b_p·t_p]·f_u,p/γ_a2",
+          "referência": "NBR 6.5.3 b"
+        },
+        {
+          "verificação": "7. Tala externa da mesa, colapso por rasgamento até as bordas",
+          "solicitante": 160.693,
+          "resistente": 568.935,
+          "unidade": "kN",
+          "aproveitamento_pct": 28.2,
+          "status": "OK",
+          "fórmula": "mín(0,6·f_u·A_nv + f_u·A_nt ; 0,6·f_y·A_gv + f_u·A_nt)/γ_a2",
+          "referência": "NBR 6.5.6 (C_ts = 1)"
+        },
+        {
+          "verificação": "8. Tala externa da mesa, colapso por rasgamento do bloco central",
+          "solicitante": 160.693,
+          "resistente": 643.009,
+          "unidade": "kN",
+          "aproveitamento_pct": 25.0,
+          "status": "OK",
+          "fórmula": "A_nt = (n_l − 1)·(g − d_h,n)·t_p",
+          "referência": "NBR 6.5.6 (C_ts = 1)"
+        },
+        {
+          "verificação": "9. Tala externa da mesa comprimida",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "kN",
+          "aproveitamento_pct": "—",
+          "status": "N/A",
+          "fórmula": "K·L/r ≤ 25: b_p·t_p·f_y,p/γ_a1; senão χ·b_p·t_p·f_y,p/γ_a1",
+          "referência": "NBR 6.5.4"
+        },
+        {
+          "verificação": "2i. Pressão de contato nas talas internas, tração",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "kN",
+          "aproveitamento_pct": "—",
+          "status": "N/A",
+          "fórmula": "n_l·[F_c(e_p − d_h/2, t_i) + (n_r − 1)·F_c(s − d_h, t_i)]",
+          "referência": "NBR 6.3.3.3 a"
+        },
+        {
+          "verificação": "4i. Pressão de contato nas talas internas, compressão",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "kN",
+          "aproveitamento_pct": "—",
+          "status": "N/A",
+          "fórmula": "n_b·F_c(s − d_h, t_i)",
+          "referência": "NBR 6.3.3.3 a"
+        },
+        {
+          "verificação": "5i. Talas internas, escoamento da seção bruta",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "kN",
+          "aproveitamento_pct": "—",
+          "status": "N/A",
+          "fórmula": "n_int·b_i·t_i·f_y,p/γ_a1",
+          "referência": "NBR 6.5.3 a"
+        },
+        {
+          "verificação": "6i. Talas internas, ruptura da seção líquida",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "kN",
+          "aproveitamento_pct": "—",
+          "status": "N/A",
+          "fórmula": "mín[n_int·(b_i − n_li·d_h,n)·t_i ; 0,85·n_int·b_i·t_i]·f_u,p/γ_a2",
+          "referência": "NBR 6.5.3 b"
+        },
+        {
+          "verificação": "7i. Talas internas, colapso por rasgamento até as bordas",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "kN",
+          "aproveitamento_pct": "—",
+          "status": "N/A",
+          "fórmula": "n_int·mín(nota A com e_2c e e_2i ; bloco em L até e_2c ; em L até e_2i)",
+          "referência": "NBR 6.5.6 (C_ts = 1)"
+        },
+        {
+          "verificação": "8i. Talas internas, colapso por rasgamento do bloco central",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "kN",
+          "aproveitamento_pct": "—",
+          "status": "N/A",
+          "fórmula": "A_nt = n_int·(n_li − 1)·(g − d_h,n)·t_i",
+          "referência": "NBR 6.5.6 (C_ts = 1)"
+        },
+        {
+          "verificação": "9i. Talas internas comprimidas",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "kN",
+          "aproveitamento_pct": "—",
+          "status": "N/A",
+          "fórmula": "K·L/r ≤ 25: n_int·b_i·t_i·f_y,p/γ_a1; senão com χ",
+          "referência": "NBR 6.5.4"
+        },
+        {
+          "verificação": "10. Mesa do pilar, colapso por rasgamento até as bordas",
+          "solicitante": 160.693,
+          "resistente": 614.588,
+          "unidade": "kN",
+          "aproveitamento_pct": 26.1,
+          "status": "OK",
+          "fórmula": "nota A com e_c, t_f,mín, e_2c",
+          "referência": "NBR 6.5.6 (C_ts = 1)"
+        },
+        {
+          "verificação": "11. Mesa do pilar, ruptura da seção líquida",
+          "solicitante": 160.693,
+          "resistente": 578.325,
+          "unidade": "kN",
+          "aproveitamento_pct": 27.8,
+          "status": "OK",
+          "fórmula": "(b_f,mín − n_l·d_h,n)·t_f,mín·f_u/γ_a2",
+          "referência": "NBR 6.5.3 b"
+        },
+        {
+          "verificação": "12. Compressão por contato das extremidades usinadas",
+          "solicitante": 358.843,
+          "resistente": 1027.18,
+          "unidade": "kN",
+          "aproveitamento_pct": 34.9,
+          "status": "OK",
+          "fórmula": "1,8·b_f,mín·t_f,mín·f_y/γ_a2",
+          "referência": "NBR 6.6.2"
+        },
+        {
+          "verificação": "13. Deslizamento dos parafusos da mesa (ELS)",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "kN",
+          "aproveitamento_pct": "—",
+          "status": "N/A",
+          "fórmula": "n_b·0,80·μ·C_e·F_Tb·1 (C_e = 1)",
+          "referência": "NBR 6.3.4.4"
+        },
+        {
+          "verificação": "14. Corte do parafuso mais solicitado da alma (corte duplo)",
+          "solicitante": 14.208,
+          "resistente": 157.713,
+          "unidade": "kN",
+          "aproveitamento_pct": 9.0,
+          "status": "OK",
+          "fórmula": "R_w,máx ≤ 2·F_v,Rd·β_w",
+          "referência": "NBR 6.3.3.2; 6.5.7.2"
+        },
+        {
+          "verificação": "15. Pressão de contato na alma do pilar",
+          "solicitante": 14.208,
+          "resistente": 85.482,
+          "unidade": "kN",
+          "aproveitamento_pct": 16.6,
+          "status": "OK",
+          "fórmula": "F_c(mín(e_wc − d_h/2, s_v − d_h, s_h − d_h), t_w,mín)",
+          "referência": "NBR 6.3.3.3 a"
+        },
+        {
+          "verificação": "16. Pressão de contato nas 2 talas da alma",
+          "solicitante": 14.208,
+          "resistente": 154.631,
+          "unidade": "kN",
+          "aproveitamento_pct": 9.2,
+          "status": "OK",
+          "fórmula": "F_c(mín(e_wv − d_h/2, e_wh − d_h/2, s_v − d_h, s_h − d_h), 2·t_w,p)",
+          "referência": "NBR 6.3.3.3 a"
+        },
+        {
+          "verificação": "17. Talas da alma, cortante, escoamento",
+          "solicitante": 20.0,
+          "resistente": 327.273,
+          "unidade": "kN",
+          "aproveitamento_pct": 6.1,
+          "status": "OK",
+          "fórmula": "0,6·f_y,p·2·b_w·t_w,p/γ_a1",
+          "referência": "NBR 6.5.5 a"
+        },
+        {
+          "verificação": "18. Talas da alma, cortante, ruptura",
+          "solicitante": 20.0,
+          "resistente": 297.884,
+          "unidade": "kN",
+          "aproveitamento_pct": 6.7,
+          "status": "OK",
+          "fórmula": "0,6·f_u,p·2·(b_w − n_c·d_h,n)·t_w,p/γ_a2",
+          "referência": "NBR 6.5.5 b"
+        },
+        {
+          "verificação": "19. Talas da alma, flexão no plano (M = V·e)",
+          "solicitante": 1.55,
+          "resistente": 10.456,
+          "unidade": "kN·m",
+          "aproveitamento_pct": 14.8,
+          "status": "OK",
+          "fórmula": "W_net·f_y,p/γ_a1 (2 talas, seção líquida elástica)",
+          "referência": "NBR 6.5; SCI P207 5.4"
+        },
+        {
+          "verificação": "20. Talas da alma, força axial, escoamento",
+          "solicitante": 19.031,
+          "resistente": 545.455,
+          "unidade": "kN",
+          "aproveitamento_pct": 3.5,
+          "status": "OK",
+          "fórmula": "2·b_w·t_w,p·f_y,p/γ_a1",
+          "referência": "NBR 6.5.3 a"
+        },
+        {
+          "verificação": "21. Talas da alma, força axial, ruptura",
+          "solicitante": 19.031,
+          "resistente": 496.474,
+          "unidade": "kN",
+          "aproveitamento_pct": 3.8,
+          "status": "OK",
+          "fórmula": "mín[2·(b_w − n_c·d_h,n)·t_w,p ; 0,85·2·b_w·t_w,p]·f_u,p/γ_a2",
+          "referência": "NBR 6.5.3 b"
+        },
+        {
+          "verificação": "22. Deslizamento do parafuso mais solicitado da alma (ELS, 2 planos)",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "kN",
+          "aproveitamento_pct": "—",
+          "status": "N/A",
+          "fórmula": "0,80·μ·F_Tb·2",
+          "referência": "NBR 6.3.4.4"
+        },
+        {
+          "verificação": "Diâmetro mínimo do parafuso",
+          "solicitante": 19.05,
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "d_b ≥ 15,875 mm (5/8\")",
+          "referência": "Anglo 8.8"
+        },
+        {
+          "verificação": "Diâmetro máximo preferido",
+          "solicitante": 19.05,
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "d_b ≤ 25,4 mm (1\")",
+          "referência": "Anglo 9.1"
+        },
+        {
+          "verificação": "Espessura da tala da mesa",
+          "solicitante": 12.5,
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "t_p ≥ 8 mm",
+          "referência": "Anglo 8.8"
+        },
+        {
+          "verificação": "Espessura das talas da alma",
+          "solicitante": 8.0,
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "t_w,p ≥ 8 mm",
+          "referência": "Anglo 8.8"
+        },
+        {
+          "verificação": "Largura da tala da mesa",
+          "solicitante": 200.0,
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "b_p ≤ b_f,mín = 203 mm",
+          "referência": "geometria"
+        },
+        {
+          "verificação": "Largura das talas da alma",
+          "solicitante": 150.0,
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "b_w ≤ d'_mín = 161 mm",
+          "referência": "geometria"
+        },
+        {
+          "verificação": "Espaçamento mínimo na mesa (s, g)",
+          "solicitante": 75.0,
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "≥ 3·d_b = 57,1 mm (mínimo absoluto 2,7·d_b)",
+          "referência": "NBR 6.3.9"
+        },
+        {
+          "verificação": "Espaçamento mínimo na alma (s_h, s_v)",
+          "solicitante": 75.0,
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "≥ 3·d_b = 57,1 mm",
+          "referência": "NBR 6.3.9"
+        },
+        {
+          "verificação": "Distância mínima às bordas",
+          "solicitante": 37.5,
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "e_p, e_c, e_2, e_2c, e_wv, e_wc, e_wh ≥ 25 mm",
+          "referência": "NBR 6.3.11, Tab. 16"
+        },
+        {
+          "verificação": "Distância máxima às bordas, tala da mesa",
+          "solicitante": 45.0,
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "máx(e_p, e_2) ≤ mín(12·t_p ; 150) = 150 mm",
+          "referência": "NBR 6.3.12"
+        },
+        {
+          "verificação": "Distância máxima às bordas, talas internas",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "N/A",
+          "fórmula": "máx(e_p, e_2c, e_2i) ≤ mín(12·t_i ; 150) = 150 mm",
+          "referência": "NBR 6.3.12"
+        },
+        {
+          "verificação": "Espessura das talas internas",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "N/A",
+          "fórmula": "t_i ≥ 8 mm",
+          "referência": "Anglo 8.8"
+        },
+        {
+          "verificação": "Largura das talas internas",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "N/A",
+          "fórmula": "b_i ≤ (b_f − t_w)/2 − R = 87,9 mm",
+          "referência": "geometria (cabe ao lado da alma e do raio)"
+        },
+        {
+          "verificação": "Raio de concordância do U informado",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "N/A",
+          "fórmula": "R > 0 (o catálogo não traz o raio)",
+          "referência": "conferir no catálogo do fabricante"
+        },
+        {
+          "verificação": "Distância máxima às bordas, talas da alma",
+          "solicitante": 40.0,
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "máx(e_wv, e_wh) ≤ mín(12·t_w,p ; 150) = 96 mm",
+          "referência": "NBR 6.3.12"
+        },
+        {
+          "verificação": "Espaçamento máximo na mesa",
+          "solicitante": 110.0,
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "máx(s, g) ≤ mín(24·t ; 300) = 264 mm",
+          "referência": "NBR 6.3.10 a"
+        },
+        {
+          "verificação": "Espaçamento máximo na alma",
+          "solicitante": 75.0,
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "máx(s_h, s_v) ≤ mín(24·t ; 300) = 172,8 mm",
+          "referência": "NBR 6.3.10 a"
+        },
+        {
+          "verificação": "Folga para porca e arruela junto ao raio",
+          "solicitante": 41.4,
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "g/2 − t_w,máx/2 − R ≥ d_b = 19,05 mm",
+          "referência": "aproximação do raio da arruela F436"
+        },
+        {
+          "verificação": "Parafusos por lado da emenda (mesa e alma)",
+          "solicitante": 4.0,
+          "resistente": "—",
+          "unidade": "–",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "n ≥ 2",
+          "referência": "Anglo 9.1"
+        },
+        {
+          "verificação": "Enchimento na mesa",
+          "solicitante": 0.0,
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "t_s,f ≤ 19 mm",
+          "referência": "NBR 6.5.7.2"
+        },
+        {
+          "verificação": "Fresta com contato",
+          "solicitante": 0.0,
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "gap ≤ 2 mm (entre 2 e 6,3 mm, preencher com calços de aço)",
+          "referência": "NBR 12.3.5"
+        },
+        {
+          "verificação": "Continuidade: área da tala da mesa",
+          "solicitante": 2500.0,
+          "resistente": "—",
+          "unidade": "mm²",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "b_p·t_p ≥ b_f·t_f = 2233 mm²",
+          "referência": "SCI P207 5.2.4"
+        },
+        {
+          "verificação": "Continuidade: extensão de cada lado",
+          "solicitante": 155.0,
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "ALERTA",
+          "fórmula": "e_c + (n_r − 1)·s + e_p ≥ máx(b_f,mín ; 225) = 225 mm",
+          "referência": "SCI P207 5.2.4"
+        },
+        {
+          "verificação": "Espessura mínima das talas em ligação por atrito",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "N/A",
+          "fórmula": "t_p, t_w,p ≥ mín(d_b/2 ; 10) = 9,5 mm",
+          "referência": "SCI P207 passos 3 e 4 (BS 4604)"
+        },
+        {
+          "verificação": "Ligação longa",
+          "solicitante": 75.0,
+          "resistente": "—",
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "(n_r − 1)·s ≤ 950 mm (senão forças ×1,20)",
+          "referência": "NBR 6.3.8"
+        }
+      ]
+    },
+    "ligacao_rigida": {
+      "verificar": [
+        {
+          "verificação": "Parafusos tracionados",
+          "solicitante": 120.0,
+          "resistente": 207.055,
+          "unidade": "kN·m",
+          "aproveitamento_pct": 58.0,
+          "status": "OK",
+          "fórmula": "2·F_t,Rd·(h₀ + h₁), F_t,Rd = 0,75·A_b·f_ub/γ_a2 = 132,1 kN, h₀ = 442,4 mm, h₁ = 341,2 mm",
+          "referência": "ABNT NBR 8800:2025, 6.3.3.1; AISC 358-16, 6.10 (chapa grossa)",
+          "equações": [
+            "M_Rd = 2 F_t,Rd (h_0 + h_1)",
+            "M_Rd = 2 · 132,12 · (442,4 + 341,2) / 1000 = 207,06 kN·m"
+          ]
+        },
+        {
+          "verificação": "Escoamento da chapa (linhas de plastificação)",
+          "solicitante": 120.0,
+          "resistente": 287.75,
+          "unidade": "kN·m",
+          "aproveitamento_pct": 41.7,
+          "status": "OK",
+          "fórmula": "f_y·t_p²·Y_p/γ_a1, Y_p = 2523 mm, s = ½·√(b_p·g) = 63,2 mm",
+          "referência": "AISC 358-16, Tabela 6.2 (4E); ABNT NBR 8800:2025, 4.9 (γ_a1)",
+          "equações": [
+            "M_Rd = f_y t_p^2 Y_p / γ_a1",
+            "M_Rd = 250 · 22,4^2 · 2523 / 1,1 = 287,75 kN·m"
+          ]
+        },
+        {
+          "verificação": "Chapa grossa (sem efeito de alavanca)",
+          "solicitante": 229.832,
+          "resistente": 287.75,
+          "unidade": "kN·m",
+          "aproveitamento_pct": 79.9,
+          "status": "OK",
+          "fórmula": "M_Rd,chapa ≥ 1,11·M_Rd,parafusos: a chapa não dobra antes de os parafusos romperem; se não passar, há efeito de alavanca, que este cálculo não inclui — aumente t_p",
+          "referência": "AISC Design Guide 16, 3.1; AISC 358-16, 6.10"
+        },
+        {
+          "verificação": "Extensão da chapa: escoamento por cisalhamento",
+          "solicitante": 153.139,
+          "resistente": 488.727,
+          "unidade": "kN",
+          "aproveitamento_pct": 31.3,
+          "status": "OK",
+          "fórmula": "F_f/2 ≤ 0,60·f_y·b_p·t_p/γ_a1, F_f = M/(d − t_f)",
+          "referência": "ABNT NBR 8800:2025, 6.5.5 a); AISC 358-16, 6.10 passo 8"
+        },
+        {
+          "verificação": "Extensão da chapa: ruptura por cisalhamento",
+          "solicitante": 153.139,
+          "resistente": 457.159,
+          "unidade": "kN",
+          "aproveitamento_pct": 33.5,
+          "status": "OK",
+          "fórmula": "F_f/2 ≤ 0,60·f_u·A_n/γ_a2, A_n = (b_p − 2·(d_h + 2))·t_p = 2572 mm²",
+          "referência": "ABNT NBR 8800:2025, 6.5.5 b); AISC 358-16, 6.10 passo 9"
+        },
+        {
+          "verificação": "Corte nos parafusos do lado comprimido",
+          "solicitante": 80.0,
+          "resistente": 317.083,
+          "unidade": "kN",
+          "aproveitamento_pct": 25.2,
+          "status": "OK",
+          "fórmula": "4 parafusos × F_v,Rd = 79,3 kN (os tracionados não contam)",
+          "referência": "ABNT NBR 8800:2025, 6.3.3.2; AISC 358-16, 6.10 passo 10"
+        },
+        {
+          "verificação": "Pressão de contato (chapa e mesa do pilar)",
+          "solicitante": 80.0,
+          "resistente": 672.32,
+          "unidade": "kN",
+          "aproveitamento_pct": 11.9,
+          "status": "OK",
+          "fórmula": "4 × mín(chapa 236,5; mesa do pilar 168,1) kN",
+          "referência": "ABNT NBR 8800:2025, 6.3.3.3"
+        },
+        {
+          "verificação": "Solda da mesa tracionada",
+          "solicitante": 306.279,
+          "resistente": "—",
+          "unidade": "kN",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "penetração total com metal de solda compatível: vale a resistência do metal-base da mesa",
+          "referência": "ABNT NBR 8800:2025, 6.2.5 (Tabela 9)"
+        },
+        {
+          "verificação": "Solda da alma: cortante",
+          "solicitante": 80.0,
+          "resistente": 464.021,
+          "unidade": "kN",
+          "aproveitamento_pct": 17.2,
+          "status": "OK",
+          "fórmula": "2 filetes de 8 mm entre a meia altura e a mesa comprimida (L = 381 mm)",
+          "referência": "ABNT NBR 8800:2025, 6.2.5; AISC Design Guide 4, 3.1"
+        },
+        {
+          "verificação": "Solda da alma junto aos parafusos tracionados",
+          "solicitante": 2.195,
+          "resistente": 2.438,
+          "unidade": "kN/mm",
+          "aproveitamento_pct": 90.0,
+          "status": "OK",
+          "fórmula": "os dois filetes desenvolvem o escoamento da alma, f_y·t_w/γ_a1, por mm",
+          "referência": "AISC 358-16, 6.10 passo 11 (AISC Design Guide 4, 3.1)"
+        },
+        {
+          "verificação": "Solda: perna mínima (Filete da alma)",
+          "solicitante": 5.0,
+          "resistente": 8.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "parte menos espessa t = 7,00 mm; filete de um passe",
+          "referência": "NBR 8800:2025 6.2.6.2.1, Tabela 11"
+        },
+        {
+          "verificação": "Solda: comprimento mínimo (Filete da alma)",
+          "solicitante": 40.0,
+          "resistente": 380.6,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "L ≥ 4·perna e ≥ 40 mm",
+          "referência": "NBR 8800:2025 6.2.6.2.3"
+        },
+        {
+          "verificação": "Flexão da mesa do pilar",
+          "solicitante": 120.0,
+          "resistente": 137.974,
+          "unidade": "kN·m",
+          "aproveitamento_pct": 87.0,
+          "status": "OK",
+          "fórmula": "f_y·t_fc²·Y_c/γ_a1, Y_c = 3636 mm, s = 87,5 mm, c = 101,2 mm",
+          "referência": "AISC 358-16, Tabela 6.5 (4E)"
+        },
+        {
+          "verificação": "Alma do pilar: escoamento local",
+          "solicitante": 306.279,
+          "resistente": 724.845,
+          "unidade": "kN",
+          "aproveitamento_pct": 42.3,
+          "status": "OK",
+          "fórmula": "ℓ_n = t_fb + 2·w + 2·t_p = 56 mm, k = 27 mm",
+          "referência": "ABNT NBR 8800:2025, 5.7.3.2 a)"
+        },
+        {
+          "verificação": "Alma do pilar: enrugamento",
+          "solicitante": 306.279,
+          "resistente": 941.904,
+          "unidade": "kN",
+          "aproveitamento_pct": 32.5,
+          "status": "OK",
+          "fórmula": "força da mesa comprimida da viga, ℓ_n = 56 mm",
+          "referência": "ABNT NBR 8800:2025, 5.7.4.2 a)"
+        },
+        {
+          "verificação": "Painel de alma do pilar: cisalhamento",
+          "solicitante": 306.279,
+          "resistente": 618.93,
+          "unidade": "kN",
+          "aproveitamento_pct": 49.5,
+          "status": "OK",
+          "fórmula": "F_Sd = |M₁ − M₂|/(d − t_f) − V_pilar; F_Rd = V_Rd (5.4.3, k_v = 5, λ ≤ λ_p) × 1",
+          "referência": "ABNT NBR 8800:2025, 5.7.7.1"
+        },
+        {
+          "verificação": "Gabarito entre parafusos",
+          "solicitante": 100.0,
+          "resistente": 57.3,
+          "unidade": "mm",
+          "aproveitamento_pct": 57.3,
+          "status": "OK",
+          "fórmula": "g ≥ 3·d_b = 57,3 mm",
+          "referência": "ABNT NBR 8800:2025, 6.3.9"
+        },
+        {
+          "verificação": "Distância à borda da chapa (fora)",
+          "solicitante": 40.0,
+          "resistente": 25,
+          "unidade": "mm",
+          "aproveitamento_pct": 62.5,
+          "status": "OK",
+          "fórmula": "≥ 25 mm (borda cortada)",
+          "referência": "ABNT NBR 8800:2025, 6.3.11 (Tabela 14)"
+        },
+        {
+          "verificação": "Distância à borda lateral da chapa",
+          "solicitante": 30.0,
+          "resistente": 25,
+          "unidade": "mm",
+          "aproveitamento_pct": 83.3,
+          "status": "OK",
+          "fórmula": "(b_p − g)/2 ≥ 25 mm",
+          "referência": "ABNT NBR 8800:2025, 6.3.11 (Tabela 14)"
+        },
+        {
+          "verificação": "Distância à borda da mesa do pilar",
+          "solicitante": 103.0,
+          "resistente": 25,
+          "unidade": "mm",
+          "aproveitamento_pct": 24.3,
+          "status": "OK",
+          "fórmula": "(b_fc − g)/2 ≥ 25 mm",
+          "referência": "ABNT NBR 8800:2025, 6.3.11 (Tabela 14)"
+        },
+        {
+          "verificação": "Folga para aperto (p_fo)",
+          "solicitante": 45.0,
+          "resistente": 31.8,
+          "unidade": "mm",
+          "aproveitamento_pct": 70.7,
+          "status": "OK",
+          "fórmula": "p_fo ≥ 31,8 mm",
+          "referência": "AISC Design Guide 4, 2.1 (p_f ≥ d_b + 1/2\")"
+        },
+        {
+          "verificação": "Folga para aperto (p_fi)",
+          "solicitante": 45.0,
+          "resistente": 31.8,
+          "unidade": "mm",
+          "aproveitamento_pct": 70.7,
+          "status": "OK",
+          "fórmula": "p_fi ≥ 31,8 mm",
+          "referência": "AISC Design Guide 4, 2.1 (p_f ≥ d_b + 1/2\")"
+        },
+        {
+          "verificação": "Largura da chapa",
+          "solicitante": 160.0,
+          "resistente": 165.4,
+          "unidade": "mm",
+          "aproveitamento_pct": 96.7,
+          "status": "OK",
+          "fórmula": "b_bf ≤ b_p ≤ 165,4 mm",
+          "referência": "AISC 358-16, 6.8 (b_p ≤ b_bf + 1\")"
+        },
+        {
+          "verificação": "Largura útil da chapa",
+          "solicitante": 160.0,
+          "resistente": 140.0,
+          "unidade": "mm",
+          "aproveitamento_pct": 87.5,
+          "status": "OK",
+          "fórmula": "b_p ≥ b_bf = 140 mm",
+          "referência": "AISC 358-16, 6.8"
+        }
+      ]
+    },
+    "nos_tubulares": {
+      "verificar": [
+        {
+          "verificação": "Validade: d₀/t₀",
+          "solicitante": 26.297,
+          "resistente": 50.0,
+          "unidade": "",
+          "aproveitamento_pct": 52.6,
+          "status": "OK",
+          "fórmula": "10 ≤ d₀/t₀ ≤ 50",
+          "referência": "EN 1993-1-8:2005, Tabela 7.1"
+        },
+        {
+          "verificação": "Validade: d₀/t₀ mínimo",
+          "solicitante": 26.296875,
+          "resistente": 10.0,
+          "unidade": "",
+          "aproveitamento_pct": 38.0,
+          "status": "OK",
+          "fórmula": "d₀/t₀ ≥ 10",
+          "referência": "EN 1993-1-8:2005, Tabela 7.1"
+        },
+        {
+          "verificação": "Validade: d1/d₀",
+          "solicitante": 0.528223,
+          "resistente": 0.2,
+          "unidade": "",
+          "aproveitamento_pct": 37.9,
+          "status": "OK",
+          "fórmula": "0,2 ≤ d_i/d₀ ≤ 1,0",
+          "referência": "EN 1993-1-8:2005, Tabela 7.1"
+        },
+        {
+          "verificação": "Validade: d1/t1",
+          "solicitante": 22.225,
+          "resistente": 50.0,
+          "unidade": "",
+          "aproveitamento_pct": 44.5,
+          "status": "OK",
+          "fórmula": "d_i/t_i ≤ 50",
+          "referência": "EN 1993-1-8:2005, Tabela 7.1"
+        },
+        {
+          "verificação": "Validade: ângulo θ1",
+          "solicitante": 45.0,
+          "resistente": 30.0,
+          "unidade": "°",
+          "aproveitamento_pct": 66.7,
+          "status": "OK",
+          "fórmula": "θ_i ≥ 30°",
+          "referência": "EN 1993-1-8:2005, 7.1.2(5)"
+        },
+        {
+          "verificação": "Validade: d2/d₀",
+          "solicitante": 0.528223,
+          "resistente": 0.2,
+          "unidade": "",
+          "aproveitamento_pct": 37.9,
+          "status": "OK",
+          "fórmula": "0,2 ≤ d_i/d₀ ≤ 1,0",
+          "referência": "EN 1993-1-8:2005, Tabela 7.1"
+        },
+        {
+          "verificação": "Validade: d2/t2",
+          "solicitante": 22.225,
+          "resistente": 50.0,
+          "unidade": "",
+          "aproveitamento_pct": 44.5,
+          "status": "OK",
+          "fórmula": "d_i/t_i ≤ 50",
+          "referência": "EN 1993-1-8:2005, Tabela 7.1"
+        },
+        {
+          "verificação": "Validade: ângulo θ2",
+          "solicitante": 45.0,
+          "resistente": 30.0,
+          "unidade": "°",
+          "aproveitamento_pct": 66.7,
+          "status": "OK",
+          "fórmula": "θ_i ≥ 30°",
+          "referência": "EN 1993-1-8:2005, 7.1.2(5)"
+        },
+        {
+          "verificação": "Validade: afastamento",
+          "solicitante": 30.0,
+          "resistente": 8.0,
+          "unidade": "mm",
+          "aproveitamento_pct": 26.7,
+          "status": "OK",
+          "fórmula": "g ≥ t₁ + t₂",
+          "referência": "EN 1993-1-8:2005, Tabela 7.1"
+        },
+        {
+          "verificação": "Diagonal 1: plastificação da face do banzo",
+          "solicitante": 150.0,
+          "resistente": 216.976,
+          "unidade": "kN",
+          "aproveitamento_pct": 69.1,
+          "status": "OK",
+          "fórmula": "k_g·k_p·f_y0·t₀²/sen θ₁·(1,8 + 10,2·d₁/d₀)/γ_a1, k_g = 1,91, k_p = 0,858; N₂,Rd = (sen θ₁/sen θ₂)·N₁,Rd",
+          "referência": "EN 1993-1-8:2005, Tabela 7.2"
+        },
+        {
+          "verificação": "Diagonal 1: punção do banzo",
+          "solicitante": 150.0,
+          "resistente": 560.541,
+          "unidade": "kN",
+          "aproveitamento_pct": 26.8,
+          "status": "OK",
+          "fórmula": "f_y0/√3·t₀·π·d_i·(1 + sen θ_i)/(2·sen²θ_i)/γ_a1",
+          "referência": "EN 1993-1-8:2005, Tabela 7.2"
+        },
+        {
+          "verificação": "Diagonal 1: escoamento da seção",
+          "solicitante": 150.0,
+          "resistente": 339.463,
+          "unidade": "kN",
+          "aproveitamento_pct": 44.2,
+          "status": "OK",
+          "fórmula": "A·f_y/γ_a1 (a flambagem da diagonal é verificada à parte)",
+          "referência": "ABNT NBR 8800:2025, 5.2.2 a)"
+        },
+        {
+          "verificação": "Diagonal 2: plastificação da face do banzo",
+          "solicitante": 150.0,
+          "resistente": 216.976,
+          "unidade": "kN",
+          "aproveitamento_pct": 69.1,
+          "status": "OK",
+          "fórmula": "k_g·k_p·f_y0·t₀²/sen θ₁·(1,8 + 10,2·d₁/d₀)/γ_a1, k_g = 1,91, k_p = 0,858; N₂,Rd = (sen θ₁/sen θ₂)·N₁,Rd",
+          "referência": "EN 1993-1-8:2005, Tabela 7.2"
+        },
+        {
+          "verificação": "Diagonal 2: punção do banzo",
+          "solicitante": 150.0,
+          "resistente": 560.541,
+          "unidade": "kN",
+          "aproveitamento_pct": 26.8,
+          "status": "OK",
+          "fórmula": "f_y0/√3·t₀·π·d_i·(1 + sen θ_i)/(2·sen²θ_i)/γ_a1",
+          "referência": "EN 1993-1-8:2005, Tabela 7.2"
+        },
+        {
+          "verificação": "Diagonal 2: escoamento da seção",
+          "solicitante": 150.0,
+          "resistente": 339.463,
+          "unidade": "kN",
+          "aproveitamento_pct": 44.2,
+          "status": "OK",
+          "fórmula": "A·f_y/γ_a1 (a flambagem da diagonal é verificada à parte)",
+          "referência": "ABNT NBR 8800:2025, 5.2.2 a)"
+        }
+      ]
+    },
+    "ligacao_contraventamento": {
+      "verificar": [
+        {
+          "verificação": "Parafusos do contraventamento (cisalhamento × contato)",
+          "solicitante": 800.0,
+          "resistente": 2601.282,
+          "unidade": "kN",
+          "aproveitamento_pct": 30.8,
+          "status": "OK",
+          "fórmula": "10 parafusos 7/8\" A325: interno 272,3 kN (cisalhamento), extremo 211,4 kN (contato); N mín = 2,9",
+          "referência": "AISC 360-16 J3.6 e J3.10; AISC DG29 p. 50"
+        },
+        {
+          "verificação": "Chapa de nó: escoamento da seção de Whitmore (tração)",
+          "solicitante": 800.0,
+          "resistente": 2616.957,
+          "unidade": "kN",
+          "aproveitamento_pct": 30.6,
+          "status": "OK",
+          "fórmula": "l_w = 421,4 mm; A_w = 8428,2 mm²; φ·F_y·A_w",
+          "referência": "AISC 360-16 J4.1(a); AISC DG29 p. 51"
+        },
+        {
+          "verificação": "Chapa de nó: cisalhamento de bloco (tração)",
+          "solicitante": 800.0,
+          "resistente": 2147.31,
+          "unidade": "kN",
+          "aproveitamento_pct": 37.3,
+          "status": "OK",
+          "fórmula": "A_gv = 13520; A_nv = 8950,2; A_nt = 992,2 mm²; R_n = 2863,1 kN",
+          "referência": "AISC 360-16 J4.3 (J4-5); AISC DG29 p. 48"
+        },
+        {
+          "verificação": "Chapa de nó: flambagem da seção de Whitmore (compressão)",
+          "solicitante": 800.0,
+          "resistente": 2616.957,
+          "unidade": "kN",
+          "aproveitamento_pct": 30.6,
+          "status": "OK",
+          "fórmula": "K·L/r = 0,5·150/5,77 = 13; F_cr = 345 MPa; A_g = 8428,2 mm²",
+          "referência": "AISC 360-16 J4.4 e E3; AISC DG29 p. 51"
+        },
+        {
+          "verificação": "Forças pelo UFM: chapa–viga (cisalhante H_b; normal V_b)",
+          "solicitante": "—",
+          "resistente": 343.848,
+          "unidade": "kN",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "H_b = 343,8 kN; V_b = 221,8 kN; M = 11,09 kN·m; α̅ = 310 mm; r = 721,2 mm",
+          "referência": "AISC DG29 4.2 (Eqs. 13-4 e 13-5 do Manual)"
+        },
+        {
+          "verificação": "Forças pelo UFM: chapa–coluna (cisalhante V_c; normal H_c)",
+          "solicitante": "—",
+          "resistente": 221.837,
+          "unidade": "kN",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "V_c = 343,8 kN; H_c = 221,8 kN; M = 0 kN·m; β̅ = 310 mm",
+          "referência": "AISC DG29 4.2 (Eqs. 13-2 e 13-3 do Manual)"
+        },
+        {
+          "verificação": "Ligação viga–coluna: esforços de cálculo",
+          "solicitante": "—",
+          "resistente": 221.837,
+          "unidade": "kN",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "V = 221,8 kN (V_b + reação da viga); T = 221,8 kN (H_c + transferência)",
+          "referência": "AISC DG29 p. 69 e 70"
+        },
+        {
+          "verificação": "Chapa–viga: escoamento por cisalhamento",
+          "solicitante": 343.848,
+          "resistente": 2815.2,
+          "unidade": "kN",
+          "aproveitamento_pct": 12.2,
+          "status": "OK",
+          "fórmula": "φ·0,60·F_y·t·l, l = 680 mm",
+          "referência": "AISC 360-16 J4.2(a); AISC DG29 p. 56"
+        },
+        {
+          "verificação": "Chapa–viga: escoamento por tração/normal (N + 2M/l)",
+          "solicitante": 254.461,
+          "resistente": 4222.8,
+          "unidade": "kN",
+          "aproveitamento_pct": 6.0,
+          "status": "OK",
+          "fórmula": "N_e = V_b + 2·M/l = 254,5 kN",
+          "referência": "AISC 360-16 J4.1(a); AISC DG29 p. 56 e 59"
+        },
+        {
+          "verificação": "Chapa–viga: interação (M/M_n)² + (N/N_n)² + (V/V_n)⁴",
+          "solicitante": 0.003,
+          "resistente": 1.0,
+          "unidade": "—",
+          "aproveitamento_pct": 0.3,
+          "status": "OK",
+          "fórmula": "M_n = 717,88 kN·m",
+          "referência": "Neal (1977); AISC DG29 p. 56"
+        },
+        {
+          "verificação": "Solda chapa–viga: perna necessária × adotada",
+          "solicitante": 2.083,
+          "resistente": 8.0,
+          "unidade": "mm",
+          "aproveitamento_pct": 26.0,
+          "status": "OK",
+          "fórmula": "f_pico = 690,5 N/mm; f_méd = 614 N/mm; projeto = máx(f_pico; 1,25·f_méd) = 767,5 N/mm; θ = 32,8°; filete duplo",
+          "referência": "AISC 360-16 J2.4; AISC DG29 p. 57 e 58"
+        },
+        {
+          "verificação": "Solda chapa–viga: perna mínima",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "—",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "perna adotada 8 mm ≥ mínima 6 mm (parte mais fina: 13 mm)",
+          "referência": "AISC 360-16 Tabela J2.4"
+        },
+        {
+          "verificação": "Alma da viga: escoamento local sob a normal V_b",
+          "solicitante": 221.837,
+          "resistente": 2042.4,
+          "unidade": "kN",
+          "aproveitamento_pct": 10.9,
+          "status": "OK",
+          "fórmula": "força a 360 mm da ponta da viga (≤ d = 400 mm); l_b = 680 mm",
+          "referência": "AISC 360-16 J10.2; AISC DG29 p. 58"
+        },
+        {
+          "verificação": "Alma da viga: enrugamento sob a normal V_b",
+          "solicitante": 221.837,
+          "resistente": 1407.703,
+          "unidade": "kN",
+          "aproveitamento_pct": 15.8,
+          "status": "OK",
+          "fórmula": "l_b/d = 1,7; força ≥ d/2 da ponta",
+          "referência": "AISC 360-16 J10.3; AISC DG29 p. 59"
+        },
+        {
+          "verificação": "Chapa–coluna: escoamento por cisalhamento",
+          "solicitante": 343.848,
+          "resistente": 2401.2,
+          "unidade": "kN",
+          "aproveitamento_pct": 14.3,
+          "status": "OK",
+          "fórmula": "φ·0,60·F_y·t·l, l = 580 mm",
+          "referência": "AISC 360-16 J4.2(a); AISC DG29 p. 70"
+        },
+        {
+          "verificação": "Chapa–coluna: escoamento por tração/normal (H_c)",
+          "solicitante": 221.837,
+          "resistente": 3601.8,
+          "unidade": "kN",
+          "aproveitamento_pct": 6.2,
+          "status": "OK",
+          "fórmula": "N_e = H_c + 2·M/l = 221,8 kN",
+          "referência": "AISC 360-16 J4.1(a); AISC DG29 p. 70"
+        },
+        {
+          "verificação": "Chapa–coluna: interação (M/M_n)² + (N/N_n)² + (V/V_n)⁴",
+          "solicitante": 0.004,
+          "resistente": 1.0,
+          "unidade": "—",
+          "aproveitamento_pct": 0.4,
+          "status": "OK",
+          "fórmula": "mesma expressão da interface com a viga",
+          "referência": "Neal (1977); AISC DG29 p. 56"
+        },
+        {
+          "verificação": "Solda chapa–coluna: perna necessária × adotada",
+          "solicitante": 2.394,
+          "resistente": 8.0,
+          "unidade": "mm",
+          "aproveitamento_pct": 29.9,
+          "status": "OK",
+          "fórmula": "projeto = 881,9 N/mm; θ = 32,8°; filete duplo",
+          "referência": "AISC 360-16 J2.4; AISC DG29 p. 57 e 58"
+        },
+        {
+          "verificação": "Solda chapa–coluna: perna mínima",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "—",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "perna adotada 8 mm ≥ mínima 6 mm",
+          "referência": "AISC 360-16 Tabela J2.4"
+        },
+        {
+          "verificação": "Alma da coluna: escoamento local sob a normal H_c",
+          "solicitante": 221.837,
+          "resistente": 1932.0,
+          "unidade": "kN",
+          "aproveitamento_pct": 11.5,
+          "status": "OK",
+          "fórmula": "l_b = 580 mm; força longe da ponta da coluna",
+          "referência": "AISC 360-16 J10.2"
+        },
+        {
+          "verificação": "Alma da coluna: enrugamento sob a normal H_c",
+          "solicitante": 221.837,
+          "resistente": 1260.484,
+          "unidade": "kN",
+          "aproveitamento_pct": 17.6,
+          "status": "OK",
+          "fórmula": "l_b/d = 1,45",
+          "referência": "AISC 360-16 J10.3"
+        },
+        {
+          "verificação": "Mesa da coluna: flexão local sob a normal H_c (tração)",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "—",
+          "aproveitamento_pct": "—",
+          "status": "ALERTA",
+          "fórmula": "não verificada: H_c = 221,8 kN atua como carga linear ao longo da mesa. A J10.1 (328 kN) vale para carga concentrada; confira por linhas de escoamento (Manual Parte 9) ou use enrijecedores",
+          "referência": "AISC 360-16 J10.1; AISC DG29 p. 66 a 69"
+        },
+        {
+          "verificação": "Alma da coluna: cisalhamento sob H_c",
+          "solicitante": 221.837,
+          "resistente": 662.4,
+          "unidade": "kN",
+          "aproveitamento_pct": 33.5,
+          "status": "OK",
+          "fórmula": "φ·0,60·F_y·d·t_w",
+          "referência": "AISC 360-16 J4.2(a); AISC DG29 p. 78"
+        },
+        {
+          "verificação": "Viga: cisalhamento da alma sob V_b + reação",
+          "solicitante": 221.837,
+          "resistente": 662.4,
+          "unidade": "kN",
+          "aproveitamento_pct": 33.5,
+          "status": "OK",
+          "fórmula": "φ·0,60·F_y·d·t_w; V = 221,8 kN",
+          "referência": "AISC 360-16 J4.2(a); AISC DG29 p. 78"
+        }
+      ],
+      "dimensionar": [
+        {
+          "verificação": "Parafusos do contraventamento (cisalhamento × contato)",
+          "solicitante": 800.0,
+          "resistente": 900.124,
+          "unidade": "kN",
+          "aproveitamento_pct": 88.9,
+          "status": "OK",
+          "fórmula": "4 parafusos 7/8\" A325: interno 272,3 kN (cisalhamento), extremo 177,8 kN (contato); N mín = 2,9",
+          "referência": "AISC 360-16 J3.6 e J3.10; AISC DG29 p. 50"
+        },
+        {
+          "verificação": "Chapa de nó: escoamento da seção de Whitmore (tração)",
+          "solicitante": 800.0,
+          "resistente": 889.816,
+          "unidade": "kN",
+          "aproveitamento_pct": 89.9,
+          "status": "OK",
+          "fórmula": "l_w = 150,8 mm; A_w = 2865,8 mm²; φ·F_y·A_w",
+          "referência": "AISC 360-16 J4.1(a); AISC DG29 p. 51"
+        },
+        {
+          "verificação": "Chapa de nó: cisalhamento de bloco (tração)",
+          "solicitante": 800.0,
+          "resistente": 801.017,
+          "unidade": "kN",
+          "aproveitamento_pct": 99.9,
+          "status": "OK",
+          "fórmula": "A_gv = 3990; A_nv = 2542,9; A_nt = 847,6 mm²; R_n = 1068 kN",
+          "referência": "AISC 360-16 J4.3 (J4-5); AISC DG29 p. 48"
+        },
+        {
+          "verificação": "Chapa de nó: flambagem da seção de Whitmore (compressão)",
+          "solicitante": 800.0,
+          "resistente": 889.816,
+          "unidade": "kN",
+          "aproveitamento_pct": 89.9,
+          "status": "OK",
+          "fórmula": "K·L/r = 0,5·35/5,48 = 3,2; F_cr = 345 MPa; A_g = 2865,8 mm²",
+          "referência": "AISC 360-16 J4.4 e E3; AISC DG29 p. 51"
+        },
+        {
+          "verificação": "Forças pelo UFM: chapa–viga (cisalhante H_b; normal V_b)",
+          "solicitante": "—",
+          "resistente": 168.713,
+          "unidade": "kN",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "H_b = 168,7 kN; V_b = 397 kN; M = 0 kN·m; α̅ = 85 mm; r = 403,1 mm",
+          "referência": "AISC DG29 4.2 (Eqs. 13-4 e 13-5 do Manual)"
+        },
+        {
+          "verificação": "Forças pelo UFM: chapa–coluna (cisalhante V_c; normal H_c)",
+          "solicitante": "—",
+          "resistente": 396.972,
+          "unidade": "kN",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "V_c = 168,7 kN; H_c = 397 kN; M = -0 kN·m; β̅ = 85 mm",
+          "referência": "AISC DG29 4.2 (Eqs. 13-2 e 13-3 do Manual)"
+        },
+        {
+          "verificação": "Ligação viga–coluna: esforços de cálculo",
+          "solicitante": "—",
+          "resistente": 396.972,
+          "unidade": "kN",
+          "aproveitamento_pct": "—",
+          "status": "INFO",
+          "fórmula": "V = 397 kN (V_b + reação da viga); T = 397 kN (H_c + transferência)",
+          "referência": "AISC DG29 p. 69 e 70"
+        },
+        {
+          "verificação": "Chapa–viga: escoamento por cisalhamento",
+          "solicitante": 168.713,
+          "resistente": 511.29,
+          "unidade": "kN",
+          "aproveitamento_pct": 33.0,
+          "status": "OK",
+          "fórmula": "φ·0,60·F_y·t·l, l = 130 mm",
+          "referência": "AISC 360-16 J4.2(a); AISC DG29 p. 56"
+        },
+        {
+          "verificação": "Chapa–viga: escoamento por tração/normal (N + 2M/l)",
+          "solicitante": 396.972,
+          "resistente": 766.935,
+          "unidade": "kN",
+          "aproveitamento_pct": 51.8,
+          "status": "OK",
+          "fórmula": "N_e = V_b + 2·M/l = 397 kN",
+          "referência": "AISC 360-16 J4.1(a); AISC DG29 p. 56 e 59"
+        },
+        {
+          "verificação": "Chapa–viga: interação (M/M_n)² + (N/N_n)² + (V/V_n)⁴",
+          "solicitante": 0.28,
+          "resistente": 1.0,
+          "unidade": "—",
+          "aproveitamento_pct": 28.0,
+          "status": "OK",
+          "fórmula": "M_n = 24,93 kN·m",
+          "referência": "Neal (1977); AISC DG29 p. 56"
+        },
+        {
+          "verificação": "Solda chapa–viga: perna necessária × adotada",
+          "solicitante": 9.368,
+          "resistente": 10.0,
+          "unidade": "mm",
+          "aproveitamento_pct": 93.7,
+          "status": "OK",
+          "fórmula": "f_pico = 3318 N/mm; f_méd = 3318 N/mm; projeto = máx(f_pico; 1,25·f_méd) = 4147,5 N/mm; θ = 67°; filete duplo",
+          "referência": "AISC 360-16 J2.4; AISC DG29 p. 57 e 58"
+        },
+        {
+          "verificação": "Solda chapa–viga: perna mínima",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "—",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "perna adotada 10 mm ≥ mínima 6 mm (parte mais fina: 13 mm)",
+          "referência": "AISC 360-16 Tabela J2.4"
+        },
+        {
+          "verificação": "Alma da viga: escoamento local sob a normal V_b",
+          "solicitante": 396.972,
+          "resistente": 524.4,
+          "unidade": "kN",
+          "aproveitamento_pct": 75.7,
+          "status": "OK",
+          "fórmula": "força a 85 mm da ponta da viga (≤ d = 400 mm); l_b = 130 mm",
+          "referência": "AISC 360-16 J10.2; AISC DG29 p. 58"
+        },
+        {
+          "verificação": "Alma da viga: enrugamento sob a normal V_b",
+          "solicitante": 396.972,
+          "resistente": 311.268,
+          "unidade": "kN",
+          "aproveitamento_pct": 127.5,
+          "status": "NÃO OK",
+          "fórmula": "l_b/d = 0,33; força < d/2 da ponta",
+          "referência": "AISC 360-16 J10.3; AISC DG29 p. 59"
+        },
+        {
+          "verificação": "Chapa–coluna: escoamento por cisalhamento",
+          "solicitante": 168.713,
+          "resistente": 511.29,
+          "unidade": "kN",
+          "aproveitamento_pct": 33.0,
+          "status": "OK",
+          "fórmula": "φ·0,60·F_y·t·l, l = 130 mm",
+          "referência": "AISC 360-16 J4.2(a); AISC DG29 p. 70"
+        },
+        {
+          "verificação": "Chapa–coluna: escoamento por tração/normal (H_c)",
+          "solicitante": 396.972,
+          "resistente": 766.935,
+          "unidade": "kN",
+          "aproveitamento_pct": 51.8,
+          "status": "OK",
+          "fórmula": "N_e = H_c + 2·M/l = 397 kN",
+          "referência": "AISC 360-16 J4.1(a); AISC DG29 p. 70"
+        },
+        {
+          "verificação": "Chapa–coluna: interação (M/M_n)² + (N/N_n)² + (V/V_n)⁴",
+          "solicitante": 0.28,
+          "resistente": 1.0,
+          "unidade": "—",
+          "aproveitamento_pct": 28.0,
+          "status": "OK",
+          "fórmula": "mesma expressão da interface com a viga",
+          "referência": "Neal (1977); AISC DG29 p. 56"
+        },
+        {
+          "verificação": "Solda chapa–coluna: perna necessária × adotada",
+          "solicitante": 9.368,
+          "resistente": 10.0,
+          "unidade": "mm",
+          "aproveitamento_pct": 93.7,
+          "status": "OK",
+          "fórmula": "projeto = 4147,5 N/mm; θ = 67°; filete duplo",
+          "referência": "AISC 360-16 J2.4; AISC DG29 p. 57 e 58"
+        },
+        {
+          "verificação": "Solda chapa–coluna: perna mínima",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "—",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "perna adotada 10 mm ≥ mínima 6 mm",
+          "referência": "AISC 360-16 Tabela J2.4"
+        },
+        {
+          "verificação": "Alma da coluna: escoamento local sob a normal H_c",
+          "solicitante": 396.972,
+          "resistente": 690.0,
+          "unidade": "kN",
+          "aproveitamento_pct": 57.5,
+          "status": "OK",
+          "fórmula": "l_b = 130 mm; força longe da ponta da coluna",
+          "referência": "AISC 360-16 J10.2"
+        },
+        {
+          "verificação": "Alma da coluna: enrugamento sob a normal H_c",
+          "solicitante": 396.972,
+          "resistente": 597.999,
+          "unidade": "kN",
+          "aproveitamento_pct": 66.4,
+          "status": "OK",
+          "fórmula": "l_b/d = 0,33",
+          "referência": "AISC 360-16 J10.3"
+        },
+        {
+          "verificação": "Mesa da coluna: flexão local sob a normal H_c (tração)",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "—",
+          "aproveitamento_pct": "—",
+          "status": "ALERTA",
+          "fórmula": "não verificada: H_c = 397 kN atua como carga linear ao longo da mesa. A J10.1 (328 kN) vale para carga concentrada; confira por linhas de escoamento (Manual Parte 9) ou use enrijecedores",
+          "referência": "AISC 360-16 J10.1; AISC DG29 p. 66 a 69"
+        },
+        {
+          "verificação": "Alma da coluna: cisalhamento sob H_c",
+          "solicitante": 396.972,
+          "resistente": 662.4,
+          "unidade": "kN",
+          "aproveitamento_pct": 59.9,
+          "status": "OK",
+          "fórmula": "φ·0,60·F_y·d·t_w",
+          "referência": "AISC 360-16 J4.2(a); AISC DG29 p. 78"
+        },
+        {
+          "verificação": "Viga: cisalhamento da alma sob V_b + reação",
+          "solicitante": 396.972,
+          "resistente": 662.4,
+          "unidade": "kN",
+          "aproveitamento_pct": 59.9,
+          "status": "OK",
+          "fórmula": "φ·0,60·F_y·d·t_w; V = 397 kN",
+          "referência": "AISC 360-16 J4.2(a); AISC DG29 p. 78"
+        }
+      ]
+    },
+    "placa_de_base": {
+      "verificar": [
+        {
+          "verificação": "Número de chumbadores",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "—",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "base tipo 1: 4 ≤ n_b ≤ 8, em duas linhas iguais (n_b = 4)",
+          "referência": "NBR 8800:2025 6.7.2.1"
+        },
+        {
+          "verificação": "Largura da placa ℓy ≥ b_f + 25 mm",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "—",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "ℓy = (0,5·n_b − 1)·a₂ + 2·a₁ = (0,5·4 − 1)·100 + 2·50 = 200 mm; b_f + 25 = 171 mm (senão, aumente a₂ ou a₁)",
+          "referência": "NBR 8800:2025 6.7.2.1"
+        },
+        {
+          "verificação": "Fator X da pressão sob a placa",
+          "solicitante": 0.199,
+          "resistente": 1.0,
+          "unidade": "—",
+          "aproveitamento_pct": 19.9,
+          "status": "OK",
+          "fórmula": "X = [4·d·b_f/(d + b_f)²]·N_Sd/(ℓx·ℓy·σ_c,Rd) = 0,923 × 300,0 kN/(458 × 200 × 15,18) ≤ 1 (caso contrário, refazer a ligação)",
+          "referência": "NBR 8800:2025 6.7.2.1"
+        },
+        {
+          "verificação": "Concreto: pressão de contato σ_c,Sd ≤ σ_c,Rd",
+          "solicitante": 3.275,
+          "resistente": 15.179,
+          "unidade": "MPa",
+          "aproveitamento_pct": 21.6,
+          "status": "OK",
+          "fórmula": "σ_c,Sd = N_Sd/(ℓ_c·ℓy) = 300,0 kN/(458 × 200) = 3,28 MPa; σ_c,Rd = 0,85·f_ck/γ_c·√(A₂/A₁) ≤ 1,7·f_ck/γ_c = mín(0,85 × 25,0/1,4 × √1,00; 1,7 × 25,0/1,4) = 15,18 MPa",
+          "referência": "NBR 8800:2025 6.6.5",
+          "equações": [
+            "σ_c,Rd = 0,85·f_ck/γ_c·√(A_2/A_1) ≤ 1,7·f_ck/γ_c",
+            "σ_c,Rd = mín(0,85 × 25,0/1,4 × √(1,00); 1,7 × 25,0/1,4) = 15,18 MPa",
+            "σ_c,Sd = N_Sd/(ℓ_c·ℓ_y)",
+            "σ_c,Sd = 300000/(458,0 × 200) = 3,28 MPa ≤ σ_c,Rd = 15,18 MPa"
+          ]
+        },
+        {
+          "verificação": "Placa de base: espessura t_p ≥ t_p,min",
+          "solicitante": 18.072,
+          "resistente": 25.0,
+          "unidade": "mm",
+          "aproveitamento_pct": 72.3,
+          "status": "OK",
+          "fórmula": "t_p,min = ℓ_max·√(2·σ_c,Sd/(f_y/γ_a1)), ℓ_max = máx(m; n; λ·n₀) = 106,5 mm; f_y = 250 MPa (ASTM A36), γ_a1 = 1,10. Aproveitamento em espessura t_p,min/t_p = 72 %; em momento resistente (∝ t²), (t_p,min/t_p)² = 52 % (o indicador da tabela é o de espessura)",
+          "referência": "NBR 8800:2025 6.7.2.2 a)",
+          "equações": [
+            "t_p,min = ℓ_máx·√(2·σ_c,Sd/(f_y/γ_a1))",
+            "t_p,min = 106,5 × √(2 × 3,275/(250/1,10)) = 18,07 mm",
+            "t_p,min = 18,07 mm. Chapa adotada t_p = 25,00 mm"
+          ]
+        },
+        {
+          "verificação": "Cortante: atrito na argamassa",
+          "solicitante": 20.0,
+          "resistente": 100.0,
+          "unidade": "kN",
+          "aproveitamento_pct": 20.0,
+          "status": "OK",
+          "fórmula": "V_Rd = μ·σ_c·ℓx·ℓy/γ_a2 ≤ τ_c,Rd·ℓx·ℓy, μ = 0,45, τ_c,Rd = 0,2·f_ck/γ_c ≤ 4 MPa = 3,57 MPa",
+          "referência": "NBR 8800:2025 6.7.2.2 a)"
+        },
+        {
+          "verificação": "Solda do pilar na placa: filete no ponto mais solicitado",
+          "solicitante": 0.307,
+          "resistente": 0.762,
+          "unidade": "kN/mm",
+          "aproveitamento_pct": 40.3,
+          "status": "OK",
+          "fórmula": "f_r = √(f_n² + f_v²), f_n = −N/L − M·x/I_x − M_y·y/I_y = 0,307 kN/mm em (x; y) = (129; -73) mm. J_w = 11211071,83 mm³, y_c = 0,00 mm, M_z = 0,00 kN·m. Cortante direto e torção em relação ao centro do grupo, f_v = 0,020 kN/mm; L = 979 mm de filete (8 trechos efetivos: mesa, face externa, mesa, face interna, alma. 0 excluídos por comprimento). A_w = 3459,4 mm², I_x = 10171961,8, I_y = 1039110,1 mm³. F_w,Rd = 0,60·f_w·0,707·d_w/γ_w2 = 0,60 × 485 × 0,707 × 5/1,35; d_w = 5 mm (automática: a menor perna comercial que passa); sem contato garantido, a solda leva também a compressão",
+          "referência": "NBR 8800:2025 6.2.5 (Tabela 9); método elástico"
+        },
+        {
+          "verificação": "Solda do pilar na placa: metal-base do pilar",
+          "solicitante": 0.322,
+          "resistente": 1.0,
+          "unidade": "—",
+          "aproveitamento_pct": 32.2,
+          "status": "OK",
+          "fórmula": "na alma (t = 6,1 mm), dois filetes, um de cada face: normal 2·f_n = 0,613 kN/mm frente a f_y·t/γ_a1 = 1,913 kN/mm (escoamento à tração) e cortante 2·f_v = 0,041 kN/mm frente a escoamento 0,60·f_y·t/γ_a1 = 1,148 kN/mm (6.5.5); √((n/R_n)² + (v/R_v)²) ≤ 1 (f_y = 345 MPa, f_u = 450 MPa)",
+          "referência": "NBR 8800:2025 6.5.5"
+        },
+        {
+          "verificação": "Solda do pilar na placa: metal-base da placa",
+          "solicitante": 0.054,
+          "resistente": 1.0,
+          "unidade": "—",
+          "aproveitamento_pct": 5.4,
+          "status": "OK",
+          "fórmula": "Maior interação normal/cisalhamento nos extremos dos filetes, placa de 25,00 mm.",
+          "referência": "NBR 8800:2025 6.5.5"
+        },
+        {
+          "verificação": "Solda do pilar na placa: perna mínima",
+          "solicitante": 5.0,
+          "resistente": 5.0,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "d_w ≥ 5 mm pela parte menos espessa (mesa 9,1, alma 6,1 e placa 25,0 mm). Mesa/placa: 5 mm, alma/placa: 3 mm",
+          "referência": "NBR 8800:2025 6.2.6.2.1 (Tabela 11)"
+        },
+        {
+          "verificação": "Solda do pilar na placa: perna máxima na ponta da mesa",
+          "solicitante": 5.0,
+          "resistente": 7.6,
+          "unidade": "mm",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "o filete que contorna a ponta da mesa corre ao longo de uma borda de t_f = 9,1 mm: d_w ≤ t_f − 1,5 mm = 7,6 mm",
+          "referência": "NBR 8800:2025 6.2.6.2.2"
+        },
+        {
+          "verificação": "Distância a₁ (furo à borda da placa)",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "—",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "borda efetiva = 50,0 mm ≥ 50 mm para Ø 1\"",
+          "referência": "NBR 8800:2025 Tabela 18"
+        },
+        {
+          "verificação": "Espaçamento a₂ entre chumbadores",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "—",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "s_real = 100,0 mm ≥ 100 mm para Ø 1\"",
+          "referência": "NBR 8800:2025 Tabela 18"
+        },
+        {
+          "verificação": "Rosca acima do concreto: cabem argamassa, placa, arruela e porca",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "—",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "h₂ = 200 mm ≥ e_n + t_p + t_arruela + porca + 3 fios = 60 + 25,0 + 8,0 + 25 + 3 × 3,17 = 127,5 mm (senão, encomende o chumbador com h₂ maior)",
+          "referência": "montagem (NBR 8800:2025 Tabela 18, h₂)"
+        },
+        {
+          "verificação": "Concreto: f_ck ≥ f_ck,mín",
+          "solicitante": "—",
+          "resistente": "—",
+          "unidade": "—",
+          "aproveitamento_pct": "—",
+          "status": "OK",
+          "fórmula": "f_ck = 25 MPa ≥ 25 MPa para Ø 1\", para não esmagar o concreto junto à porca da ponta",
+          "referência": "NBR 8800:2025 Tabela 18, nota b"
+        }
+      ]
+    }
+  }
+}

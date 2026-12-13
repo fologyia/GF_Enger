@@ -1355,3 +1355,30 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
   e pulou 4. O frontend aprovou 306 testes unitários e 73 E2E com quatro workers. OpenAPI e
   tipos foram regerados. O manifesto reconheceu 277 arquivos idênticos e 5 correções
   autorizadas.
+
+### 11.14. Frente F2 — Ligações e bases
+
+- Disponibilizei EM-013 a EM-019 em Estrutura metálica. Ligações estruturais reúne nove
+  arranjos do original. Projeto de parafusos oferece a junta mecânica e a ligação
+  estrutural, incluindo fadiga axial opcional, forças por parafuso e escolha da menor bitola
+  que atende ao caso estrutural.
+- Emenda de pilar verifica mesas, alma e disposições construtivas. Ligação rígida oferece
+  as chapas 4E e 4ES. Nós de treliça tubular verifica nós T/Y, X e K/N de seções circulares
+  ou retangulares. As três páginas apresentam os desenhos 2D do Núcleo e uma cena WebGL
+  esquemática dos perfis da conexão.
+- Ligação de contraventamento tem verificação e dimensionamento da chapa de nó com forças
+  de interface, parafusos, soldas e desenho em escala. Placas de base inclui as combinações
+  de cálculo, verificações de ancoragem, figuras e a comparação com placa deformável.
+- Placas de base pode trazer cada pé e seus esforços da frente E, inclusive os do Robot
+  com eixo forte confirmado. Emenda de pilar traz os perfis e esforços das emendas
+  reconhecidas no SolidWorks. Um documento vinculado guarda os ids e as versões das fontes.
+  A troca de uma fonte marca os registros como superados.
+- Cada ferramenta aceita mais de um documento por projeto. A revisão gravada emite Word
+  separado, entra no memorial geral e viaja no pacote projeto/v1. A prévia emite Word e CSV.
+- O oráculo é gerado com migration/gerar_referencias.py --ligacoes-metalicas a partir de
+  7d2e5b2. A suíte compara as verificações e o teste de navegador calcula chapa de cabeça,
+  grava a verificação e baixa o Word registrado.
+- Passaram Ruff, mypy, typecheck, build, 306 unitários, 74 E2E, matriz e manifesto. A
+  rodada geral de backend aprovou 6.395 testes, pulou 4 e apontou um erro na preparação
+  do teste de repasse do Robot. O teste passou a informar o perfil e o eixo forte no
+  modelo antes do repasse. A rodada específica da F2 passou com 20 testes.

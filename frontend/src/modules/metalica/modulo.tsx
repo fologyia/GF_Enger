@@ -1,0 +1,17 @@
+import type { TelaDaFerramenta } from "@/modules/registro"
+
+import { CentroDaVerificacao, type FerramentaAco } from "./CentroDaVerificacao"
+
+function tela(ferramenta: FerramentaAco): TelaDaFerramenta {
+  return { centro: () => <CentroDaVerificacao ferramenta={ferramenta} /> }
+}
+
+export const telas = {
+  ligacoes_estruturais: tela("ligacoes_estruturais"),
+  projeto_parafusos: tela("projeto_parafusos"),
+  emenda_pilar: tela("emenda_pilar"),
+  ligacao_rigida: tela("ligacao_rigida"),
+  nos_tubulares: tela("nos_tubulares"),
+  ligacao_contraventamento: tela("ligacao_contraventamento"),
+  placa_de_base: tela("placa_de_base"),
+} satisfies Record<string, TelaDaFerramenta>

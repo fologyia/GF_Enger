@@ -2619,6 +2619,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/steel/checks/{ferramenta}/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Catalogo */
+        get: operations["catalogo_api_v1_steel_checks__ferramenta__catalog_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steel/checks/{ferramenta}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calcular */
+        post: operations["calcular_api_v1_steel_checks__ferramenta__preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steel/checks/{ferramenta}/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Csv */
+        post: operations["csv_api_v1_steel_checks__ferramenta__csv_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steel/checks/{ferramenta}/word": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Word */
+        post: operations["word_api_v1_steel_checks__ferramenta__word_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steel/checks/{ferramenta}/projects/{projeto_id}/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fontes */
+        get: operations["fontes_api_v1_steel_checks__ferramenta__projects__projeto_id__sources_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steel/checks/{ferramenta}/projects/{projeto_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Documentos */
+        get: operations["documentos_api_v1_steel_checks__ferramenta__projects__projeto_id__get"];
+        put?: never;
+        /** Criar */
+        post: operations["criar_api_v1_steel_checks__ferramenta__projects__projeto_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steel/checks/{ferramenta}/projects/{projeto_id}/{documento_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Atualizar */
+        put: operations["atualizar_api_v1_steel_checks__ferramenta__projects__projeto_id___documento_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4345,7 +4465,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate";
             /** Nome */
             nome: string;
             /** Versao */
@@ -4414,7 +4534,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate";
             /** Nome */
             nome: string;
             /**
@@ -4441,7 +4561,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate";
             /** Nome */
             nome: string;
             /**
@@ -4929,6 +5049,15 @@ export interface components {
             /** Familias */
             familias: string[];
         };
+        /** FontesDaVerificacaoMetalica */
+        FontesDaVerificacaoMetalica: {
+            /** Fontes */
+            fontes: {
+                [key: string]: number;
+            };
+            /** Repasses */
+            repasses: components["schemas"]["Repasse"][];
+        };
         /** FontesDeAnalise */
         FontesDeAnalise: {
             /** Analises */
@@ -5190,6 +5319,31 @@ export interface components {
              * @default false
              */
             usar_base: boolean;
+        };
+        /** GravacaoDaVerificacaoMetalica */
+        GravacaoDaVerificacaoMetalica: {
+            /** Modo */
+            modo: string;
+            /** Entrada */
+            entrada: {
+                [key: string]: unknown;
+            };
+            /** Nome */
+            nome: string;
+            /**
+             * Versao
+             * @default 0
+             */
+            versao: number;
+            /**
+             * Repasse
+             * @default
+             */
+            repasse: string;
+            /** Fontes */
+            fontes?: {
+                [key: string]: number;
+            };
         };
         /** @enum {string} */
         Idioma: "pt-BR" | "en";
@@ -5784,6 +5938,25 @@ export interface components {
             descricao: string;
             modelo: components["schemas"]["ModeloDaViga"];
         };
+        /** ModoDaVerificacao */
+        ModoDaVerificacao: {
+            /** Modo */
+            modo: string;
+            /** Titulo */
+            titulo: string;
+            /** Entrada */
+            entrada: {
+                [key: string]: unknown;
+            };
+            /** Esquema */
+            esquema: {
+                [key: string]: unknown;
+            };
+            /** Opcoes */
+            opcoes: {
+                [key: string]: string[];
+            };
+        };
         /** ModuloDoCatalogo */
         ModuloDoCatalogo: {
             /** Id */
@@ -6266,6 +6439,15 @@ export interface components {
             articulada_j: boolean;
             forma?: components["schemas"]["SecaoDaViga"] | null;
             material?: components["schemas"]["MaterialDaViga"] | null;
+        };
+        /** PedidoDaVerificacaoMetalica */
+        PedidoDaVerificacaoMetalica: {
+            /** Modo */
+            modo: string;
+            /** Entrada */
+            entrada: {
+                [key: string]: unknown;
+            };
         };
         /** PedidoDeAnalise */
         PedidoDeAnalise: {
@@ -7271,6 +7453,22 @@ export interface components {
              */
             criado_em: string;
         };
+        /** Repasse */
+        Repasse: {
+            /** Chave */
+            chave: string;
+            /** Titulo */
+            titulo: string;
+            /** Campos */
+            campos: {
+                [key: string]: unknown;
+            };
+            /**
+             * Motivo
+             * @default
+             */
+            motivo: string;
+        };
         /**
          * Resistencia
          * @description O que o apoio ou a ligação aguenta ("resiste a"): força resultante e momento. Vazio = não confere.
@@ -7388,6 +7586,25 @@ export interface components {
              * @default false
              */
             secao_padrao: boolean;
+        };
+        /** ResultadoDaVerificacaoMetalica */
+        ResultadoDaVerificacaoMetalica: {
+            /** Status */
+            status: string;
+            /** Resumo */
+            resumo: string;
+            /** Aproveitamento */
+            aproveitamento?: number | string | null;
+            /** Tabelas */
+            tabelas?: components["schemas"]["Tabela"][];
+            /** Avisos */
+            avisos?: string[];
+            /** Imagens */
+            imagens?: [
+                string,
+                string
+            ][];
+            cena?: components["schemas"]["CenaParaVisualizar"] | null;
         };
         /**
          * ResultadoDaViga
@@ -7679,7 +7896,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate";
             /** Nome */
             nome: string;
             /** Versao */
@@ -8224,7 +8441,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate";
             /** Chave */
             chave: string;
             /** Rotulo */
@@ -8315,6 +8532,18 @@ export interface components {
             utilizacao: number;
             /** Atende */
             atende: boolean;
+        };
+        /** VerificacaoMetalicaGravada */
+        VerificacaoMetalicaGravada: {
+            documento: components["schemas"]["ResumoDeDocumento"];
+            pedido: components["schemas"]["PedidoDaVerificacaoMetalica"];
+            /** Atual */
+            atual: boolean;
+            /**
+             * Repasse
+             * @default
+             */
+            repasse: string;
         };
         /**
          * VerificacaoNoMontador
@@ -14544,6 +14773,351 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    catalogo_api_v1_steel_checks__ferramenta__catalog_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ferramenta: "ligacoes_estruturais" | "projeto_parafusos" | "emenda_pilar" | "ligacao_rigida" | "nos_tubulares" | "ligacao_contraventamento" | "placa_de_base";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModoDaVerificacao"][];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    calcular_api_v1_steel_checks__ferramenta__preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ferramenta: "ligacoes_estruturais" | "projeto_parafusos" | "emenda_pilar" | "ligacao_rigida" | "nos_tubulares" | "ligacao_contraventamento" | "placa_de_base";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDaVerificacaoMetalica"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoDaVerificacaoMetalica"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    csv_api_v1_steel_checks__ferramenta__csv_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ferramenta: "ligacoes_estruturais" | "projeto_parafusos" | "emenda_pilar" | "ligacao_rigida" | "nos_tubulares" | "ligacao_contraventamento" | "placa_de_base";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDaVerificacaoMetalica"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    word_api_v1_steel_checks__ferramenta__word_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ferramenta: "ligacoes_estruturais" | "projeto_parafusos" | "emenda_pilar" | "ligacao_rigida" | "nos_tubulares" | "ligacao_contraventamento" | "placa_de_base";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDaVerificacaoMetalica"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    fontes_api_v1_steel_checks__ferramenta__projects__projeto_id__sources_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ferramenta: "ligacoes_estruturais" | "projeto_parafusos" | "emenda_pilar" | "ligacao_rigida" | "nos_tubulares" | "ligacao_contraventamento" | "placa_de_base";
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FontesDaVerificacaoMetalica"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    documentos_api_v1_steel_checks__ferramenta__projects__projeto_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ferramenta: "ligacoes_estruturais" | "projeto_parafusos" | "emenda_pilar" | "ligacao_rigida" | "nos_tubulares" | "ligacao_contraventamento" | "placa_de_base";
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerificacaoMetalicaGravada"][];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    criar_api_v1_steel_checks__ferramenta__projects__projeto_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ferramenta: "ligacoes_estruturais" | "projeto_parafusos" | "emenda_pilar" | "ligacao_rigida" | "nos_tubulares" | "ligacao_contraventamento" | "placa_de_base";
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GravacaoDaVerificacaoMetalica"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerificacaoMetalicaGravada"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    atualizar_api_v1_steel_checks__ferramenta__projects__projeto_id___documento_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ferramenta: "ligacoes_estruturais" | "projeto_parafusos" | "emenda_pilar" | "ligacao_rigida" | "nos_tubulares" | "ligacao_contraventamento" | "placa_de_base";
+                projeto_id: string;
+                documento_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GravacaoDaVerificacaoMetalica"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerificacaoMetalicaGravada"];
+                };
             };
             /** @description Módulo não liberado para esta conta. */
             403: {

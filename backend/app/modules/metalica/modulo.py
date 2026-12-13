@@ -1,4 +1,5 @@
 from app.modules.manifestos import ferramenta, manifesto
+from app.schemas.verificacoes_metalicas import TIPOS
 
 MANIFESTO = manifesto(
     "metalica", "Estrutura metálica", "Steel structures", "building", 50,
@@ -15,13 +16,18 @@ MANIFESTO = manifesto(
         ferramenta("contencao_lateral", "Lateral restraints"),
         ferramenta("aberturas_alma", "Web openings"),
         ferramenta("tercas", "Purlins and girts"),
-        ferramenta("ligacoes_estruturais", "Structural connections"),
-        ferramenta("projeto_parafusos", "Bolt design"),
-        ferramenta("emenda_pilar", "Column splices"),
-        ferramenta("ligacao_rigida", "Beam-to-column moment connections"),
-        ferramenta("nos_tubulares", "Tubular truss joints"),
-        ferramenta("ligacao_contraventamento", "Bracing connections"),
-        ferramenta("placa_de_base", "Base plates"),
+        ferramenta("ligacoes_estruturais", "Structural connections", situacao="disponivel",
+                   tipos_documento=(TIPOS["ligacoes_estruturais"],)),
+        ferramenta("projeto_parafusos", "Bolt design", situacao="disponivel",
+                   tipos_documento=(TIPOS["projeto_parafusos"],)),
+        ferramenta("emenda_pilar", "Column splices", situacao="disponivel", tipos_documento=(TIPOS["emenda_pilar"],)),
+        ferramenta("ligacao_rigida", "Beam-to-column moment connections", situacao="disponivel",
+                   tipos_documento=(TIPOS["ligacao_rigida"],)),
+        ferramenta("nos_tubulares", "Tubular truss joints", situacao="disponivel",
+                   tipos_documento=(TIPOS["nos_tubulares"],)),
+        ferramenta("ligacao_contraventamento", "Bracing connections", situacao="disponivel",
+                   tipos_documento=(TIPOS["ligacao_contraventamento"],)),
+        ferramenta("placa_de_base", "Base plates", situacao="disponivel", tipos_documento=(TIPOS["placa_de_base"],)),
         ferramenta("fadiga_estrutural", "Structural fatigue"),
         ferramenta("incendio", "Structural fire design"),
     ),

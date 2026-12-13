@@ -120,6 +120,27 @@
     "lista_de_material": [
       "app_pages/lista_de_material.py"
     ],
+    "ligacoes_estruturais": [
+      "app_pages/ligacoes_estruturais.py"
+    ],
+    "projeto_parafusos": [
+      "app_pages/projeto_parafusos.py"
+    ],
+    "emenda_pilar": [
+      "app_pages/emenda_pilar.py"
+    ],
+    "ligacao_rigida": [
+      "app_pages/ligacao_rigida.py"
+    ],
+    "nos_tubulares": [
+      "app_pages/nos_tubulares.py"
+    ],
+    "ligacao_contraventamento": [
+      "app_pages/ligacao_contraventamento.py"
+    ],
+    "placa_de_base": [
+      "app_pages/placa_de_base.py"
+    ],
     "memorial_do_projeto": [
       "core/memorial_do_projeto.py"
     ]
@@ -158,10 +179,17 @@
     "sensores_do_modelo": 157,
     "modelo_3d": 157,
     "lista_de_material": 158,
+    "ligacoes_estruturais": 157,
+    "projeto_parafusos": 156,
+    "emenda_pilar": 164,
+    "ligacao_rigida": 163,
+    "nos_tubulares": 159,
+    "ligacao_contraventamento": 164,
+    "placa_de_base": 160,
     "memorial_do_projeto": 154
   },
-  "total_modulos": 266,
-  "total_linhas_core": 176688,
+  "total_modulos": 275,
+  "total_linhas_core": 179624,
   "dependencias_externas": [
     "CoolProp",
     "PIL",
@@ -222,6 +250,11 @@
       "arquivo": "core/base_de_pilar_soldas.py",
       "sha256": "58ce5d07b8f6ef6793932bce7211d34248bc4b5cb0518267884595143100250b",
       "linhas": 626
+    },
+    {
+      "arquivo": "core/base_plate.py",
+      "sha256": "14c587cefbc5679a0ae8cb05191dc0ac001700ee314bb36b5d0bcfbb51c49fce",
+      "linhas": 421
     },
     {
       "arquivo": "core/base_tecnica.py",
@@ -449,6 +482,11 @@
       "linhas": 104
     },
     {
+      "arquivo": "core/desenho_4es.py",
+      "sha256": "1f2965acf0b5f866d90af66382ca7a8493620308b4478cf9a902f991d57809d3",
+      "linhas": 56
+    },
+    {
       "arquivo": "core/desenho_contraventamento.py",
       "sha256": "a34a19156618e8b7f702dc3be609d63e96f060a02cb0b046781d197a3784f640",
       "linhas": 315
@@ -484,6 +522,11 @@
       "linhas": 425
     },
     {
+      "arquivo": "core/desenho_emenda_pilar.py",
+      "sha256": "7a0b4c23ade8f2058acf193dd7ac8e3c295cf35418011ad92e56f950541a579c",
+      "linhas": 260
+    },
+    {
       "arquivo": "core/desenho_estatica.py",
       "sha256": "bb979d6ab0bd6ac0d372d954cdfe548b8be5ae74ed78803a2e784f3d85f8c929",
       "linhas": 1210
@@ -504,9 +547,19 @@
       "linhas": 308
     },
     {
+      "arquivo": "core/desenho_ligacao_rigida.py",
+      "sha256": "bb872bf65a6ec3903be1b83ca43a0c05ef9f9fc4916375292f24c2c35258cbd8",
+      "linhas": 71
+    },
+    {
       "arquivo": "core/desenho_lista_material.py",
       "sha256": "9eb4a052a3b16633ceb5e894ef32b469492570867403622e0e29a5fc1f16af9f",
       "linhas": 153
+    },
+    {
+      "arquivo": "core/desenho_nos_tubulares.py",
+      "sha256": "15426336d572ff5c2f5877274b4e901a82e53c5396874e0da8013e3fcded2b33",
+      "linhas": 88
     },
     {
       "arquivo": "core/desenho_parafusos.py",
@@ -667,6 +720,16 @@
       "arquivo": "core/emendas_do_modelo.py",
       "sha256": "b05cf2e4a90140e14c4796a3fbbc2991b0bbe4c9dde19203aa9497ba4688085a",
       "linhas": 698
+    },
+    {
+      "arquivo": "core/emendas_padronizadas.py",
+      "sha256": "0171f0407ba55c99d4fdfea7250829563dd09e5fb4569df236cf98f75d3f10a8",
+      "linhas": 501
+    },
+    {
+      "arquivo": "core/enrijecedor_4es.py",
+      "sha256": "8e65a3e8319b0c3a0f8e7bb128c143badfca00d52c3fc5220f2d273230dbe4ee",
+      "linhas": 334
     },
     {
       "arquivo": "core/equacao_word.py",
@@ -1132,6 +1195,16 @@
       "arquivo": "core/piso_do_modelo.py",
       "sha256": "c7f65a9c796470235b18859e400e94fd46b56799a2d152d7aba8b55647d59c5a",
       "linhas": 1014
+    },
+    {
+      "arquivo": "core/placa_base_pilares.py",
+      "sha256": "cadb093313f81be0628d7b05068335a253d2c8b8181819e238521f2758eeac90",
+      "linhas": 866
+    },
+    {
+      "arquivo": "core/placa_flexivel.py",
+      "sha256": "cd7137e334165d58643565ca97027608e824b7a338ae81722a45630bd1fe0792",
+      "linhas": 339
     },
     {
       "arquivo": "core/planejamento.py",

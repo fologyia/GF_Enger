@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.erros import FalhaDaApi
 from app.models import tabelas as t
-from app.schemas import cargas, modelo
+from app.schemas import cargas, modelo, verificacoes_metalicas
 
 CADASTRO = "project_data"
 BASE = "design_basis"
@@ -19,13 +19,13 @@ GRAFO = "document_links"
 VERIFICACAO = "linked_check"
 MATERIAIS = "project_materials"
 UNICOS = {CADASTRO, BASE, GRAFO, MATERIAIS, *cargas.TIPOS.values(), *modelo.NOMES}
-GERENCIADOS = UNICOS | {EXTERNO, VERIFICACAO}
+GERENCIADOS = UNICOS | {EXTERNO, VERIFICACAO, *verificacoes_metalicas.NOMES}
 FONTES_DO_MODELO = {modelo.TIPO_MODELO, BASE, "load_plan", "load_cases"}
 
 NOMES = {
     CADASTRO: "Dados do projeto", BASE: "Base técnica", GRAFO: "Vínculos e execução",
     MATERIAIS: "Materiais do projeto", EXTERNO: "Cálculo externo", VERIFICACAO: "Limite de deslocamento",
-    **cargas.NOMES, **modelo.NOMES,
+    **cargas.NOMES, **modelo.NOMES, **verificacoes_metalicas.NOMES,
 }
 
 
@@ -79,6 +79,10 @@ def fonte_de_modelo_desatualizada(doc: t.Documento) -> bool:
     return salvas != atuais or any(
         fonte_de_carga_desatualizada(d) for d in fontes_do_modelo(doc.projeto) if d.tipo == "load_plan"
     )
+
+
+def fonte_de_verificacao_metalica_desatualizada(doc: t.Documento) -> bool:
+    return bool(doc.conteudo.get("repasse")) and fonte_de_modelo_desatualizada(doc)
 
 
 def salvar(

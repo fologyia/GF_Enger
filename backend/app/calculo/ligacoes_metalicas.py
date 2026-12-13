@@ -1,0 +1,516 @@
+"""Adaptadores dos motores originais de ligações e bases."""
+
+from base64 import b64encode
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import asdict, dataclass, field, is_dataclass
+from math import cos, isfinite, radians, sin
+from typing import Any, cast
+
+from pydantic import TypeAdapter
+
+from app.calculo import cargas, cenas
+from app.schemas import verificacoes_metalicas as s
+from app.schemas.cargas import Tabela
+from core import (
+    base_de_pilar as bp,
+)
+from core import (
+    bolt_design as bd,
+)
+from core import (
+    bolted_connection,
+    cena_3d,
+    desenho_4es,
+    desenho_ligacao_contraventamento,
+    desenho_placa_base,
+    desenho_placa_base_contas,
+    emendas_do_modelo,
+    enrijecedor_4es,
+    esforcos_modelo,
+    leitura_do_modelo,
+    ligacao_barra_parafusada,
+    ligacao_chapa_de_cabeca,
+    ligacao_contorno,
+    ligacao_rigida,
+    ligacoes,
+    ligacoes_soldadas,
+    nos_tubulares,
+    perfil_i,
+    placa_base_pilares,
+    placa_flexivel,
+    plano_de_cargas,
+    robot,
+    section_catalog,
+    verificacao,
+    verificacao_modulo,
+)
+from core import (
+    bolted_joint_check as bj,
+)
+from core import (
+    contraventamento_chapa as cc,
+)
+from core import (
+    contraventamento_dimensionamento as cd,
+)
+from core import (
+    contraventamento_ligacao as cl,
+)
+from core import (
+    contraventamento_registro as cr,
+)
+from core import (
+    desenho_emenda_pilar as de,
+)
+from core import (
+    desenho_ligacao_rigida as dr,
+)
+from core import (
+    desenho_nos_tubulares as dn,
+)
+from core import (
+    emenda_pilar as ep,
+)
+
+
+def serializar(valor: Any) -> Any:
+    """Conserva as grandezas não finitas como os símbolos que o original mostra."""
+    if is_dataclass(valor) and not isinstance(valor, type):
+        return serializar(asdict(valor))
+    if isinstance(valor, Mapping):
+        return {str(k): serializar(v) for k, v in valor.items()}
+    if isinstance(valor, (tuple, list)):
+        return [serializar(v) for v in valor]
+    if isinstance(valor, float) and not isfinite(valor):
+        return "∞" if valor > 0 else "−∞" if valor < 0 else None
+    return valor
+
+
+def imagem(imagem: Any) -> tuple[str, str]:
+    return imagem.titulo, "data:image/png;base64," + b64encode(imagem.png).decode("ascii")
+
+
+def desenho(titulo: str, objeto: Any) -> tuple[str, str]:
+    return titulo, "data:image/svg+xml;base64," + b64encode(cargas._svg_desenho(objeto).encode()).decode("ascii")
+
+
+@dataclass
+class Calculo:
+    registro: dict[str, Any]
+    linhas: Sequence[Any]
+    tabelas: list[Tabela] = field(default_factory=list)
+    imagens: list[tuple[str, str]] = field(default_factory=list)
+    cena: Any = None
+
+
+@dataclass(frozen=True)
+class Modo:
+    titulo: str
+    padrao: Any
+    calcular: Callable[[Any], Calculo]
+    opcoes: dict[str, list[str]] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class JuntaMecanica:
+    rosca: str = "M16"
+    classe: str = "8.8"
+    numero_parafusos: int = 4
+    diametro_circulo_mm: float = 100.
+    coordenadas_mm: tuple[tuple[float, float], ...] = ()
+    carga_axial_kN: float = 30.
+    carga_cortante_kN: float = 10.
+    momento_tombamento_Nm: float = 0.
+    torque_grupo_Nm: float = 0.
+    fracao_pre_carga_prova: float = .75
+    fator_porcar_K: float = .2
+    incerteza_pre_carga: float = .2
+    perda_pre_carga: float = .05
+    constante_rigidez_C: float = .25
+    rosca_no_plano_corte: bool = True
+    coeficiente_atrito_junta: float = .2
+    numero_interfaces_atrito: int = 1
+    espessura_chapa_mm: float = 10.
+    diametro_furo_mm: float = 18.
+    distancia_centro_borda_mm: float = 30.
+    limite_esmagamento_MPa: float = 370.
+    escoamento_chapa_MPa: float = 250.
+    fator_minimo: float = 1.5
+    fadiga_axial: bool = False
+    carga_axial_min_kN: float = 5.
+    carga_axial_max_kN: float = 20.
+    momento_min_Nm: float = 0.
+    momento_max_Nm: float = 0.
+    fator_concentracao_fadiga_Kf: float = 2.
+    limite_fadiga_parafuso_MPa: float = 120.
+
+
+@dataclass(frozen=True)
+class Ligacao4ES:
+    ligacao: ligacao_rigida.EntradaRigida = field(default_factory=ligacao_rigida.EntradaRigida)
+    aco_enrijecedor: str = "ASTM A36"
+    espessura_enrijecedor_mm: float = 12.5
+    comprimento_enrijecedor_mm: float = 160.
+    borda_mesa_pilar_mm: float = 40.
+
+
+def _secao_i(p: Any) -> Any:
+    return cena_3d.Secao(cena_3d.FORMA_I, p.d / 1000, p.bf / 1000, p.tw / 1000, p.tf / 1000)
+
+
+def _cena_complementar(titulo: str, barras: Sequence[Any], paineis: Sequence[Any] = ()) -> Any:
+    return cena_3d.Cena(barras=tuple(barras), paineis=tuple(paineis), titulo=titulo, eixo_vertical_do_modelo="Z")
+
+
+def _com_cena(registro: dict[str, Any], cena: Any) -> dict[str, Any]:
+    azimute, elevacao = cena_3d.VISTAS[cena_3d.VISTA_ISOMETRICA]
+    return {**registro, "resultados": {**registro["resultados"], "figura_3d": {
+        "cena": cena_3d.cena_para_dicionario(cena), "azimute": azimute, "elevacao": elevacao,
+        "perfil_real": True, "legenda": cena.titulo,
+    }}}
+
+
+def _ligacao(entrada: Any) -> Calculo:
+    r = ligacoes.calcular(entrada)
+    png = ligacoes.figura(r)
+    return Calculo(ligacoes.registro_ligacao(r), r.verificacoes,
+                   imagens=[imagem(png)] if png else [])
+
+
+def _parafusos(entrada: JuntaMecanica) -> Calculo:
+    rosca = bd.obter_rosca(entrada.rosca)
+    classe = bd.obter_classe(entrada.classe, rosca.diametro_mm)
+    coord = entrada.coordenadas_mm or None
+    if entrada.numero_parafusos > 200 or coord and len(coord) > 200:
+        raise ValueError("Informe até 200 parafusos por junta.")
+    r = bd.avaliar_junta(
+        rosca, classe, len(coord) if coord else entrada.numero_parafusos, entrada.diametro_circulo_mm / 2,
+        entrada.carga_axial_kN * 1000, entrada.carga_cortante_kN * 1000,
+        entrada.momento_tombamento_Nm * 1000, entrada.torque_grupo_Nm * 1000,
+        entrada.fracao_pre_carga_prova, entrada.fator_porcar_K, entrada.incerteza_pre_carga,
+        entrada.perda_pre_carga, entrada.constante_rigidez_C, entrada.rosca_no_plano_corte,
+        entrada.coeficiente_atrito_junta, entrada.numero_interfaces_atrito, entrada.espessura_chapa_mm,
+        entrada.diametro_furo_mm, entrada.distancia_centro_borda_mm, entrada.limite_esmagamento_MPa,
+        entrada.escoamento_chapa_MPa, coordenadas_mm=coord,
+    )
+    fadiga = None
+    if entrada.fadiga_axial:
+        pontos = coord or bd.coordenadas_circulares(entrada.numero_parafusos, entrada.diametro_circulo_mm / 2)
+        minimo = bd.distribuir_cargas_grupo(pontos, entrada.carga_axial_min_kN * 1000,
+                                          momento_tombamento_Nmm=entrada.momento_min_Nm * 1000)
+        maximo = bd.distribuir_cargas_grupo(pontos, entrada.carga_axial_max_kN * 1000,
+                                          momento_tombamento_Nmm=entrada.momento_max_Nm * 1000)
+        fadigas = [
+            bd.avaliar_fadiga_axial(
+                rosca, classe, r.pre_carga_nominal_N, entrada.constante_rigidez_C, min(a, b), max(a, b),
+                entrada.fator_concentracao_fadiga_Kf, entrada.limite_fadiga_parafuso_MPa,
+            )
+            for a, b in zip(minimo.forcas_axiais_N, maximo.forcas_axiais_N, strict=True)
+        ]
+        fadiga = min(fadigas, key=lambda f: f.fator_goodman)
+    linhas = bd.diagnostico_junta(r, rosca, classe, entrada.constante_rigidez_C, entrada.fator_minimo, fadiga)
+    saida = serializar(r)
+    registro = verificacao_modulo.registro_padrao(
+        modulo_id="parafusos_mecanicos", modulo_titulo="Projeto de parafusos", titulo="Junta mecânica",
+        grupos=[verificacao_modulo.Grupo("Parafusos", linhas)], entradas=serializar(entrada),
+        metodo="Pré-carga, distribuição elástica no grupo e critérios de falha", premissas=(),
+        referencias=(), objeto="A junta",
+        resultados_extras={"Torque (N·m)": saida["torque_nominal_Nm"], "Pre-carga (N)": saida["pre_carga_nominal_N"]},
+    )
+    return Calculo(registro, linhas, tabelas=[
+        Tabela(titulo="steel.aperto", colunas=["steel.item", "steel.valor"],
+               linhas=[[k, v] for k, v in saida.items() if not isinstance(v, dict)]),
+        Tabela(titulo="steel.distribuicao", colunas=["steel.parafuso", "N (N)", "V (N)"],
+               linhas=[[i, n, v] for i, (n, v) in enumerate(zip(
+                   r.distribuicao.forcas_axiais_N, r.distribuicao.forcas_cisalhantes_N, strict=True,
+               ), 1)]),
+    ])
+
+
+def _parafusos_estruturais(entrada: Any) -> Calculo:
+    r = bj.verificar_ligacao(entrada)
+    return Calculo(bj.registro_ligacao(entrada, r, bj.menor_parafuso_que_atende(entrada)), r.verificacoes)
+
+
+def _emenda(entrada: Any) -> Calculo:
+    r = ep.calcular(entrada)
+    vistas = [("steel.secao", de.secao_da_emenda(r)), ("steel.mesas", de.vista_da_mesa(r)),
+              ("steel.alma", de.vista_da_alma(r))]
+    meia_altura = max(entrada.a, entrada.bp, entrada.bw) / 1000.
+    gap = entrada.gap / 2000.
+    cena = _cena_complementar("Perfis da emenda de pilar", [
+        cena_3d.BarraCena(entrada.perfil_superior, (0., 0., gap), (0., 0., meia_altura + gap), _secao_i(r.superior)),
+        cena_3d.BarraCena(entrada.perfil_inferior, (0., 0., -meia_altura - gap), (0., 0., -gap), _secao_i(r.inferior)),
+    ])
+    registro = _com_cena(ep.registro(r, figuras=de.figuras_para_o_registro(r)), cena)
+    return Calculo(registro, [*r.mesa, *r.alma, *r.disposicoes],
+                   imagens=[desenho(nome, vista) for nome, vista in vistas], cena=cena)
+
+
+def _rigida(entrada: Any) -> Calculo:
+    r = ligacao_rigida.calcular(entrada)
+    vista = dr.vista_chapa(entrada)
+    registro = verificacao_modulo.com_desenhos(ligacao_rigida.registro(r), [vista])
+    cena = _cena_rigida(entrada)
+    return Calculo(_com_cena(registro, cena), verificacao_modulo.decisivas(r.grupos),
+                   imagens=[desenho("steel.chapa", vista)], cena=cena)
+
+
+def _cena_rigida(entrada: Any) -> Any:
+    v, p = entrada.viga.perfil(), entrada.pilar.perfil()
+    x = p.d / 2000.
+    altura = (v.d / 2 + entrada.pfo + entrada.de) / 1000.
+    inf = -altura if entrada.simetrica else -v.d / 2000.
+    largura = entrada.bp / 2000.
+    face = x + entrada.tp / 1000.
+    return _cena_complementar("Perfis e chapa da ligação", [
+        cena_3d.BarraCena("Pilar", (0., 0., -2 * altura), (0., 0., 2 * altura), _secao_i(p), alma=(1., 0., 0.)),
+        cena_3d.BarraCena("Viga", (face, 0., 0.), (face + 4 * altura, 0., 0.), _secao_i(v), alma=(0., 0., 1.)),
+    ], [cena_3d.PainelCena("Chapa", ((x, -largura, inf), (x, largura, inf),
+                                    (x, largura, altura), (x, -largura, altura)))])
+
+
+def _rigida_4es(pedido: Ligacao4ES) -> Calculo:
+    from dataclasses import replace
+
+    e = replace(pedido.ligacao, simetrica=True, solda_mesa=ligacao_rigida.PENETRACAO)
+    v, p = e.viga.perfil(), e.pilar.perfil()
+    aco = perfil_i.ACOS
+    nomes = (e.aco_viga, e.aco_pilar, e.aco_chapa, pedido.aco_enrijecedor)
+    if any(nome not in aco for nome in nomes):
+        raise ValueError("Selecione os aços da ligação no catálogo.")
+    esp = pedido.espessura_enrijecedor_mm
+    comprimento = pedido.comprimento_enrijecedor_mm
+    altura = e.pfo + e.de
+    en = enrijecedor_4es
+    furo = bolted_connection.dados_parafuso(e.diametro)["d_h"]
+    if e.g <= max(v.tw, esp) + furo:
+        raise ValueError("O gabarito deve deixar os furos fora da alma e do enrijecedor.")
+    if min(e.bp - e.g, p.bf - e.g) <= furo or min(e.pfo, e.pfi, e.de) <= furo / 2:
+        raise ValueError("Confira a folga dos furos na chapa e na mesa do pilar.")
+    entrada = en.EntradaEnrijecedor(v.tw, aco[e.aco_viga][0], aco[pedido.aco_enrijecedor][0], esp, altura)
+    chapa = en.Chapa4ES(e.bp, e.g, e.pfo, e.pfi, e.de, v.d, v.tf, e.tp, aco[e.aco_chapa][0], e.M)
+    linhas = [
+        en.verificar_comprimento(altura, comprimento), *en.verificar(entrada), en.verificar_chapa(chapa),
+        *en.verificar_parafusos(chapa, e.diametro, e.grau, e.V, e.rosca_no_plano),
+        en.verificar_contato_chapa_simetrica(chapa, e.diametro, aco[e.aco_chapa][1], e.V),
+        *en.verificar_pilar_sem_continuidade(e), *en.verificar_soldas_viga(e),
+        en.verificar_contato_pilar(chapa, e.diametro, p.tf, aco[e.aco_pilar][1], pedido.borda_mesa_pilar_mm, e.V),
+    ]
+    vistas = [dr.vista_chapa(e, esp_enrijecedor=esp), desenho_4es.vista_lateral(altura, comprimento, e.tp, v.tf)]
+    registro = verificacao_modulo.registro_padrao(
+        modulo_id="ligacao_rigida", modulo_titulo="Ligação rígida viga–pilar", titulo="Chapa de extremidade 4ES",
+        grupos=[verificacao_modulo.Grupo("Verificações 4ES", linhas)], entradas=serializar(pedido),
+        metodo="Verificações da chapa estendida com enrijecedor", premissas=(),
+        referencias=ligacao_rigida.REFERENCIAS, objeto="A ligação 4ES",
+    )
+    cena = _cena_rigida(e)
+    return Calculo(_com_cena(verificacao_modulo.com_desenhos(registro, vistas), cena), linhas,
+                   imagens=[desenho(nome, vista) for nome, vista in zip(("steel.chapa", "steel.enrijecedor"), vistas,
+                                                                       strict=True)], cena=cena)
+
+
+def _tubular(entrada: Any) -> Calculo:
+    r = nos_tubulares.calcular(entrada)
+    vista = dn.elevacao(entrada)
+    registro = verificacao_modulo.com_desenhos(nos_tubulares.registro(r), [vista])
+    cena = _cena_tubular(entrada)
+    return Calculo(_com_cena(registro, cena), verificacao_modulo.decisivas(r.grupos),
+                   imagens=[desenho("steel.elevacao", vista)], cena=cena)
+
+
+def _cena_tubular(e: Any) -> Any:
+    nt = nos_tubulares
+    circular = e.forma == nt.CIRCULAR
+    forma = cena_3d.FORMA_TUBO_CIRCULAR if circular else cena_3d.FORMA_TUBO_RETANGULAR
+
+    def secao(t: Any) -> Any:
+        altura = t.b if circular else t.h
+        return cena_3d.Secao(forma, altura / 1000., t.b / 1000., t.t / 1000., t.t / 1000.)
+
+    banzo = secao(e.banzo)
+    comprimento = 2.3 * banzo.d
+    dist = e.g / 2000.
+    ramos = [(e.diagonal1, e.theta1, 0., 1., 1.)]
+    if e.tipo == nt.NO_K:
+        ramos = [(e.diagonal1, e.theta1, -dist, -1., 1.), (e.diagonal2, e.theta2, dist, 1., 1.)]
+    elif e.tipo == nt.NO_X:
+        ramos.append((e.diagonal1, e.theta1, 0., -1., -1.))
+    barras = [cena_3d.BarraCena("Banzo", (-2 * comprimento - dist, 0., 0.),
+                               (2 * comprimento + dist, 0., 0.), banzo)]
+    for i, (tubo, angulo, x, dx, dz) in enumerate(ramos, 1):
+        angulo = radians(angulo)
+        z = dz * banzo.d / 2.
+        fim = (x + dx * comprimento * cos(angulo), 0., z + dz * comprimento * sin(angulo))
+        barras.append(cena_3d.BarraCena(f"Diagonal {i}", (x, 0., z), fim, secao(tubo), cor="#287969"))
+    return _cena_complementar("Eixos e perfis do nó tubular", barras)
+
+
+def _contraventamento(entrada: Any, dimensionar: bool = False) -> Calculo:
+    adotado = cd.dimensionar_ligacao(entrada) if dimensionar else None
+    r = adotado.resultado if adotado else cl.calcular_ligacao(entrada)
+    extras = [Tabela(titulo="steel.dimensoes", colunas=["steel.item"],
+                    linhas=[[linha] for linha in adotado.passos])] if adotado else []
+    vista = desenho_ligacao_contraventamento.desenho(r)
+    return Calculo(cr.registro_ligacao(r), r.verificacoes, tabelas=extras,
+                   imagens=[desenho("steel.chapa", vista)])
+
+
+def _base(entrada: Any) -> Calculo:
+    r = bp.calcular(entrada)
+    contas = desenho_placa_base_contas.figuras_das_contas(r)
+    visuais = [desenho_placa_base.figura_da_base(r), *(i for grupo in contas.values() for i in grupo)]
+    return Calculo(bp.registro_base(r), r.verificacoes, imagens=[imagem(i) for i in visuais])
+
+
+def _base_flexivel(entrada: Any) -> Calculo:
+    r = bp.calcular(entrada)
+    if not r.equilibrio_valido:
+        raise ValueError("A combinação precisa ter equilíbrio para comparar as placas.")
+    flexivel = placa_flexivel.placa_flexivel(r)
+    r0 = bp.registro_base(r)
+    tabela = _quadro("steel.flexCompare", placa_flexivel.comparacao_com_a_rigida(r, flexivel))
+    r0["resultados"].setdefault("tabelas_memorial", []).append({
+        "legenda": "Comparação com a placa deformável", "cabecalhos": tabela.colunas, "linhas": tabela.linhas,
+    })
+    figura = desenho_placa_base_contas.figura_da_placa_flexivel(r, flexivel)
+    return Calculo(r0, r.verificacoes, imagens=[imagem(desenho_placa_base.figura_da_base(r)), imagem(figura)])
+
+
+def _quadro(titulo: str, linhas: Sequence[Mapping[str, Any]]) -> Tabela:
+    chaves = list(dict.fromkeys(chave for linha in linhas for chave in linha))
+    return Tabela(titulo=titulo, colunas=chaves, linhas=[[serializar(linha.get(k)) for k in chaves] for linha in linhas])
+
+
+def _perfil_no() -> Any:
+    return cc.PerfilDoNo("Perfil I", 400., 8., 13., 180., 24., 345., 1_070_000., 189_000_000.)
+
+
+MODOS: dict[str, dict[str, Modo]] = {
+    "ligacoes_estruturais": {
+        "chapa_simples": Modo("steel.chapa_simples", ligacoes.EntradaChapaSimples(), _ligacao),
+        "cantoneira_dupla": Modo("steel.cantoneira_dupla", ligacoes.EntradaCantoneiraDupla(), _ligacao),
+        "barra_parafusada": Modo("steel.barra_parafusada", ligacao_barra_parafusada.EntradaBarraParafusada(), _ligacao),
+        "chapa_cabeca": Modo("steel.chapa_cabeca", ligacao_chapa_de_cabeca.EntradaChapaDeCabeca(), _ligacao),
+        "perfil_frio": Modo("steel.perfil_frio", ligacoes.EntradaPerfilFrio(), _ligacao),
+        "solda": Modo("steel.solda", ligacoes.EntradaSolda(), _ligacao),
+        "barra_soldada": Modo("steel.barra_soldada", ligacoes_soldadas.EntradaBarraSoldada(), _ligacao),
+        "chapa_apoio": Modo("steel.chapa_apoio", ligacoes_soldadas.EntradaChapaNoApoio(), _ligacao),
+        "contorno": Modo("steel.contorno", ligacao_contorno.EntradaPerfilNoContorno(), _ligacao),
+    },
+    "projeto_parafusos": {
+        "mecanico": Modo("steel.mecanico", JuntaMecanica(), _parafusos,
+                         {"rosca": list(bd.ROSCAS_METRICAS), "classe": list(bd.CLASSES_PARAFUSO)}),
+        "estrutural": Modo("steel.estrutural", bj.EntradaLigacao(), _parafusos_estruturais),
+    },
+    "emenda_pilar": {"verificar": Modo("steel.verificar", ep.EntradaEmenda(), _emenda)},
+    "ligacao_rigida": {
+        "verificar": Modo("4E", ligacao_rigida.EntradaRigida(), _rigida),
+        "enrijecida": Modo("4ES", Ligacao4ES(), _rigida_4es),
+    },
+    "nos_tubulares": {"verificar": Modo("steel.verificar", nos_tubulares.EntradaNo(), _tubular, {
+        "forma": list(nos_tubulares.FORMAS), "tipo": list(nos_tubulares.TIPOS),
+        "aco_banzo": list(nos_tubulares.ACOS_TUBOS), "aco_diagonais": list(nos_tubulares.ACOS_TUBOS),
+    })},
+    "ligacao_contraventamento": {
+        "verificar": Modo("steel.verificar", cl.EntradaLigacao(_perfil_no(), _perfil_no()), _contraventamento),
+        "dimensionar": Modo("steel.dimensionar", cl.EntradaLigacao(_perfil_no(), _perfil_no()),
+                             lambda entrada: _contraventamento(entrada, dimensionar=True)),
+    },
+    "placa_de_base": {
+        "verificar": Modo("steel.verificar", bp.EntradaBase(), _base, {
+            "tipo": list(bp.TIPOS), "cortante": list(bp.CORTANTES), "ancoragem": list(bp.ANCORAGENS),
+        }),
+        "flexivel": Modo("steel.flexCompare", bp.EntradaBase(), _base_flexivel, {
+            "tipo": list(bp.TIPOS), "cortante": list(bp.CORTANTES), "ancoragem": list(bp.ANCORAGENS),
+        }),
+    },
+}
+
+
+def _modo(ferramenta: str, modo: str) -> Modo:
+    configuracao = MODOS.get(ferramenta, {}).get(modo)
+    if configuracao is None:
+        raise ValueError("Selecione um modo disponível para esta ferramenta.")
+    return configuracao
+
+
+def catalogo(ferramenta: str) -> list[s.ModoDaVerificacao]:
+    perfis = list(section_catalog.listar_perfis())
+    acos = list(perfil_i.ACOS)
+    padrao = {
+        "perfil": perfis, "perfil_superior": perfis, "perfil_inferior": perfis, "viga": perfis, "pilar": perfis,
+        "aco": acos, "aco_viga": acos, "aco_pilar": acos, "aco_chapa": acos, "aco_perfis": acos,
+        "aco_talas": acos, "aco_enrijecedor": acos,
+        "apoio": list(ligacoes.APOIOS), "arranjo": list(ligacoes.ARRANJOS),
+        "norma": list(ligacoes.NORMAS_ROTULOS),
+    }
+    return [s.ModoDaVerificacao(
+        modo=chave, titulo=modo.titulo, entrada=serializar(modo.padrao),
+        esquema=TypeAdapter(type(modo.padrao)).json_schema(), opcoes={**padrao, **modo.opcoes},
+    ) for chave, modo in MODOS[ferramenta].items()]
+
+
+def executar(ferramenta: str, pedido: s.PedidoDaVerificacaoMetalica) -> Calculo:
+    modo = _modo(ferramenta, pedido.modo)
+    entrada = TypeAdapter(type(modo.padrao)).validate_python({**serializar(modo.padrao), **pedido.entrada})
+    calculo = modo.calcular(entrada)
+    calculo.registro["capacidade_id"] = f"metalica.{ferramenta}"
+    return calculo
+
+
+def apresentar(calculo: Calculo) -> s.ResultadoDaVerificacaoMetalica:
+    r = calculo.registro
+    dados = r.get("resultados", {})
+    tabelas = list(calculo.tabelas)
+    linhas = serializar(verificacao.linhas_para_registro(calculo.linhas))
+    if linhas:
+        colunas = list(dict.fromkeys(k for linha in linhas for k in linha))
+        tabelas.append(Tabela(titulo="steel.verificacoes", colunas=colunas,
+                              linhas=[[linha.get(c) for c in colunas] for linha in linhas]))
+    tabelas += [
+        Tabela(titulo=tabela["legenda"], colunas=tabela["cabecalhos"], linhas=serializar(tabela["linhas"]))
+        for tabela in dados.get("tabelas_memorial", []) if {"legenda", "cabecalhos", "linhas"} <= tabela.keys()
+    ]
+    valores = [[chave, serializar(v)] for chave, v in dados.items() if isinstance(v, (int, float, str))]
+    if valores:
+        tabelas.insert(0, Tabela(titulo="steel.resumo", colunas=["steel.item", "steel.valor"], linhas=valores))
+    return s.ResultadoDaVerificacaoMetalica(
+        status=str(r.get("status", "")), resumo=str(r.get("resumo", "")),
+        aproveitamento=serializar(verificacao_modulo.utilizacao_maxima(calculo.linhas)),
+        tabelas=tabelas, avisos=[str(a) for a in r.get("alertas", [])],
+        imagens=calculo.imagens, cena=cenas.preparar(calculo.cena) if calculo.cena else None,
+    )
+
+
+def csv(calculo: Calculo) -> bytes:
+    return cast(bytes, verificacao.csv_verificacoes(calculo.linhas))
+
+
+def repasses(ferramenta: str, projeto: Mapping[str, Any]) -> list[s.Repasse]:
+    if ferramenta == "placa_de_base":
+        return [
+            s.Repasse(chave=b.pe, titulo=b.nome, campos={"perfil": b.perfil,
+                      "casos": [serializar(bp.caso_de_dicionario(c)) for c in b.casos]}, motivo=b.motivo or (
+                          "" if b.perfil and b.casos else "O pé precisa de perfil e combinações de cálculo."
+                      ))
+            for b in placa_base_pilares.bases_do_projeto(projeto)
+        ]
+    if ferramenta != "emenda_pilar" or robot.ativo(projeto):
+        return []
+    dados = esforcos_modelo.esforcos_do_projeto(projeto)
+    plano = plano_de_cargas.plano_do_projeto(projeto)
+    g = leitura_do_modelo.geometria_do_projeto(projeto)
+    leituras = leitura_do_modelo.ler_barras(dados, g, plano)
+    emendas = emendas_do_modelo.achar_emendas(dados, leituras)
+    preparo = emendas_do_modelo.preparar(dados, plano, ["ELU normal"]) if emendas else None
+    if preparo is None:
+        return []
+    resultado = []
+    for e in emendas_do_modelo.ler_esforcos(dados, leituras, preparo, emendas):
+        montada = emendas_do_modelo.montar_entrada(e, dados, g, leituras, ep.EntradaEmenda())
+        if montada.entrada:
+            campos = {k: v for k, v in serializar(montada.entrada).items()
+                      if k in {"perfil_superior", "perfil_inferior", "casos", "Lx", "Ly", "Kx", "Ky", "Nc_Rd_informado"}}
+            resultado.append(s.Repasse(chave=e.emenda.chave, titulo=e.emenda.nome, campos=campos))
+    return resultado

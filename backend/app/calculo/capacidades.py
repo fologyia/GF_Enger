@@ -14,6 +14,7 @@ from app.schemas import (
     montador,
     portico,
     secoes,
+    verificacoes_metalicas,
     vigas,
 )
 
@@ -40,6 +41,11 @@ class Capacidade:
 REGISTRO = MappingProxyType({
     capacidade.id: capacidade
     for capacidade in (
+        *(Capacidade(
+            f"metalica.{ferramenta}", "1.0", verificacoes_metalicas.NOMES[tipo], (),
+            (Campo("entrada", verificacoes_metalicas.PedidoDaVerificacaoMetalica, "mm, kN, kN·m"),),
+            (Campo("resultado", verificacoes_metalicas.ResultadoDaVerificacaoMetalica, None),), ("metalica",),
+        ) for ferramenta, tipo in verificacoes_metalicas.TIPOS.items()),
         *(Capacidade(
             f"modelo.{chave}", "1.0", metodo, (),
             (Campo("opcoes", modelo.Opcoes, None),), (Campo("consulta", modelo.ConsultaModelo, unidades),), ("modelo",),

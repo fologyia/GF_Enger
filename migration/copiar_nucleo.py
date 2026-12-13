@@ -89,6 +89,13 @@ ENTRADAS: dict[str, list[str]] = {
     "sensores_do_modelo": ["app_pages/sensores_do_modelo.py"],
     "modelo_3d": ["app_pages/modelo_3d.py"],
     "lista_de_material": ["app_pages/lista_de_material.py"],
+    "ligacoes_estruturais": ["app_pages/ligacoes_estruturais.py"],
+    "projeto_parafusos": ["app_pages/projeto_parafusos.py"],
+    "emenda_pilar": ["app_pages/emenda_pilar.py"],
+    "ligacao_rigida": ["app_pages/ligacao_rigida.py"],
+    "nos_tubulares": ["app_pages/nos_tubulares.py"],
+    "ligacao_contraventamento": ["app_pages/ligacao_contraventamento.py"],
+    "placa_de_base": ["app_pages/placa_de_base.py"],
     "memorial_do_projeto": ["core/memorial_do_projeto.py"],
 }
 

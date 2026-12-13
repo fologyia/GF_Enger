@@ -1463,6 +1463,59 @@ def _referencias_de_modelo(commit: str) -> None:
     print(f"Referências de Modelo estrutural: {alvo}")
 
 
+def _referencias_de_ligacoes_metalicas(commit: str) -> None:
+    from core import (
+        base_de_pilar, bolt_design, bolted_joint_check, contraventamento_chapa,
+        contraventamento_dimensionamento, contraventamento_ligacao, emenda_pilar,
+        ligacao_barra_parafusada, ligacao_chapa_de_cabeca, ligacao_contorno,
+        ligacao_rigida, ligacoes, ligacoes_soldadas, nos_tubulares, verificacao,
+        verificacao_modulo,
+    )
+
+    def guardar(linhas):
+        return verificacao.linhas_para_registro(linhas)
+
+    ligacoes_solicitadas = {
+        "chapa_simples": ligacoes.EntradaChapaSimples(), "cantoneira_dupla": ligacoes.EntradaCantoneiraDupla(),
+        "barra_parafusada": ligacao_barra_parafusada.EntradaBarraParafusada(),
+        "chapa_cabeca": ligacao_chapa_de_cabeca.EntradaChapaDeCabeca(),
+        "perfil_frio": ligacoes.EntradaPerfilFrio(), "solda": ligacoes.EntradaSolda(),
+        "barra_soldada": ligacoes_soldadas.EntradaBarraSoldada(),
+        "chapa_apoio": ligacoes_soldadas.EntradaChapaNoApoio(), "contorno": ligacao_contorno.EntradaPerfilNoContorno(),
+    }
+    emenda = emenda_pilar.calcular(emenda_pilar.EntradaEmenda())
+    rigida = ligacao_rigida.calcular(ligacao_rigida.EntradaRigida())
+    no = nos_tubulares.calcular(nos_tubulares.EntradaNo())
+    perfil = contraventamento_chapa.PerfilDoNo("Perfil I", 400., 8., 13., 180., 24., 345., 1_070_000., 189_000_000.)
+    contraventamento = contraventamento_ligacao.EntradaLigacao(perfil, perfil)
+    rosca = bolt_design.obter_rosca("M16")
+    classe = bolt_design.obter_classe("8.8", rosca.diametro_mm)
+    junta = bolt_design.avaliar_junta(
+        rosca, classe, 4, 50., 30_000., 10_000., 0., 0., .75, .2, .2, .05, .25, True, .2, 1,
+        10., 18., 30., 370., 250.,
+    )
+    verificacoes = {
+        "ligacoes_estruturais": {modo: guardar(ligacoes.calcular(e).verificacoes)
+                                 for modo, e in ligacoes_solicitadas.items()},
+        "projeto_parafusos": {
+            "mecanico": guardar(bolt_design.diagnostico_junta(junta, rosca, classe, .25, 1.5)),
+            "estrutural": guardar(bolted_joint_check.verificar_ligacao(bolted_joint_check.EntradaLigacao()).verificacoes),
+        },
+        "emenda_pilar": {"verificar": guardar([*emenda.mesa, *emenda.alma, *emenda.disposicoes])},
+        "ligacao_rigida": {"verificar": guardar(verificacao_modulo.decisivas(rigida.grupos))},
+        "nos_tubulares": {"verificar": guardar(verificacao_modulo.decisivas(no.grupos))},
+        "ligacao_contraventamento": {
+            "verificar": guardar(contraventamento_ligacao.calcular_ligacao(contraventamento).verificacoes),
+            "dimensionar": guardar(contraventamento_dimensionamento.dimensionar_ligacao(contraventamento).resultado.verificacoes),
+        },
+        "placa_de_base": {"verificar": guardar(base_de_pilar.calcular(base_de_pilar.EntradaBase()).verificacoes)},
+    }
+    alvo = DESTINO.parent / "ligacoes_metalicas.json"
+    alvo.write_text(json.dumps({"commit_original": commit, "verificacoes": verificacoes},
+                               ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Referências de Ligações e bases: {alvo}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -1487,6 +1540,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--bibliotecas", action="store_true", help="só as ferramentas de bibliotecas")
     parser.add_argument("--cargas-e-vento", action="store_true", help="só o módulo Cargas e vento")
     parser.add_argument("--modelo-estrutural", action="store_true", help="só o módulo Modelo estrutural")
+    parser.add_argument("--ligacoes-metalicas", action="store_true", help="só Ligações e bases")
     args = parser.parse_args(argv)
     origem = args.origem.resolve()
 
@@ -1497,6 +1551,11 @@ def main(argv: list[str] | None = None) -> int:
             del os.environ[variavel]
     os.chdir(origem)
     sys.path.insert(0, str(origem))
+
+    if args.ligacoes_metalicas:
+        commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+        _referencias_de_ligacoes_metalicas(commit)
+        return 0
 
     if args.modelo_estrutural:
         commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()

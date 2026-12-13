@@ -1,0 +1,81 @@
+"""Contratos da bancada de ligações, bases e verificações da estrutura metálica."""
+
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
+
+from app.schemas.cargas import Tabela
+from app.schemas.cenas import CenaParaVisualizar
+from app.schemas.projetos import ResumoDeDocumento
+
+Ferramenta = Literal[
+    "ligacoes_estruturais", "projeto_parafusos", "emenda_pilar", "ligacao_rigida", "nos_tubulares",
+    "ligacao_contraventamento", "placa_de_base",
+]
+TIPOS = {
+    "ligacoes_estruturais": "steel_connection",
+    "projeto_parafusos": "steel_bolts",
+    "emenda_pilar": "steel_splice",
+    "ligacao_rigida": "steel_moment_joint",
+    "nos_tubulares": "steel_tubular_joint",
+    "ligacao_contraventamento": "steel_brace_joint",
+    "placa_de_base": "steel_base_plate",
+}
+NOMES = {
+    "steel_connection": "Ligações estruturais",
+    "steel_bolts": "Projeto de parafusos",
+    "steel_splice": "Emenda de pilar",
+    "steel_moment_joint": "Ligação rígida viga–pilar",
+    "steel_tubular_joint": "Nós de treliça tubular",
+    "steel_brace_joint": "Ligação de contraventamento",
+    "steel_base_plate": "Placas de base",
+}
+
+
+class ModoDaVerificacao(BaseModel):
+    modo: str
+    titulo: str
+    entrada: dict[str, Any]
+    esquema: dict[str, Any]
+    opcoes: dict[str, list[str]]
+
+
+class PedidoDaVerificacaoMetalica(BaseModel):
+    modo: str = Field(min_length=1, max_length=80)
+    entrada: dict[str, Any]
+
+
+class ResultadoDaVerificacaoMetalica(BaseModel):
+    status: str
+    resumo: str
+    aproveitamento: float | str | None = None
+    tabelas: list[Tabela] = Field(default_factory=list)
+    avisos: list[str] = Field(default_factory=list)
+    imagens: list[tuple[str, str]] = Field(default_factory=list)
+    cena: CenaParaVisualizar | None = None
+
+
+class Repasse(BaseModel):
+    chave: str
+    titulo: str
+    campos: dict[str, Any]
+    motivo: str = ""
+
+
+class FontesDaVerificacaoMetalica(BaseModel):
+    fontes: dict[str, int]
+    repasses: list[Repasse]
+
+
+class GravacaoDaVerificacaoMetalica(PedidoDaVerificacaoMetalica):
+    nome: str = Field(min_length=1, max_length=120, pattern=r"\S")
+    versao: int = Field(default=0, ge=0)
+    repasse: str = Field(default="", max_length=300)
+    fontes: dict[str, int] = Field(default_factory=dict)
+
+
+class VerificacaoMetalicaGravada(BaseModel):
+    documento: ResumoDeDocumento
+    pedido: PedidoDaVerificacaoMetalica
+    atual: bool
+    repasse: str = ""

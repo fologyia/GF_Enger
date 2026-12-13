@@ -19,6 +19,7 @@ from app.modules.plataforma import documentos_projeto as dp
 from app.schemas import cargas
 from app.schemas.modelo import TIPOS_RESULTADO
 from app.schemas.registros import ResumoDeRegistro
+from app.schemas.verificacoes_metalicas import NOMES as TIPOS_VERIFICACAO_METALICA
 
 
 class RegistroInaplicavel(ValueError):
@@ -27,7 +28,8 @@ class RegistroInaplicavel(ValueError):
 
 def _avaliar(doc: t.Documento) -> list[tuple[str, dict[str, Any]]]:
     conteudo = doc.conteudo or {}
-    if doc.tipo in (cargas.NOMES.keys() | set(TIPOS_RESULTADO.values())) and (registro := conteudo.get("registro")):
+    if doc.tipo in (cargas.NOMES.keys() | set(TIPOS_RESULTADO.values()) | TIPOS_VERIFICACAO_METALICA.keys()) \
+            and (registro := conteudo.get("registro")):
         return [(doc.tipo, registro)]
     if doc.tipo == dp.EXTERNO and conteudo.get("capitulo", {}).get("preenchimento") == "Informado":
         return [("externo", motor_projeto.registro_externo(conteudo["tecnico"]))]
@@ -68,6 +70,8 @@ def salvar(banco: Session, doc: t.Documento, versao: int, modulo: str) -> list[t
         raise RegistroInaplicavel("Atualize as fontes das cargas antes de registrar o cálculo.")
     if doc.tipo in TIPOS_RESULTADO.values() and dp.fonte_de_modelo_desatualizada(doc):
         raise RegistroInaplicavel("As fontes do modelo mudaram. Salve novamente a consulta para registrar.")
+    if doc.tipo in TIPOS_VERIFICACAO_METALICA and dp.fonte_de_verificacao_metalica_desatualizada(doc):
+        raise RegistroInaplicavel("As fontes do modelo mudaram. Atualize a verificação para registrar.")
     if problemas := memorial.pendencias(doc.projeto.documentos, documento_id=doc.id):
         raise RegistroInaplicavel(" ".join(problemas))
     if existentes := _da_versao(banco, doc.id, versao):
@@ -132,7 +136,8 @@ def resumir(registros: Sequence[t.Registro], documentos: Sequence[t.Documento]) 
         elif fonte.tipo in cargas.NOMES and dp.fonte_de_carga_desatualizada(fonte):
             motivo = "A base técnica ou uma ação de origem mudou. Recalcule as cargas."
             codigo = "vinculos_pendentes"
-        elif fonte.tipo in TIPOS_RESULTADO.values() and dp.fonte_de_modelo_desatualizada(fonte):
+        elif ((fonte.tipo in TIPOS_RESULTADO.values() and dp.fonte_de_modelo_desatualizada(fonte))
+              or (fonte.tipo in TIPOS_VERIFICACAO_METALICA and dp.fonte_de_verificacao_metalica_desatualizada(fonte))):
             motivo = "A revisão do modelo ou de uma fonte de cargas mudou."
             codigo = "vinculos_pendentes"
         else:

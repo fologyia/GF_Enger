@@ -25,6 +25,13 @@ export const vistasProjeto: Partial<Record<ResumoDeDocumento["tipo"], Modulo>> =
   model_sensors: "ferramenta:modelo/sensores_do_modelo",
   model_view: "ferramenta:modelo/modelo_3d",
   model_bom: "ferramenta:modelo/lista_de_material",
+  steel_connection: "ferramenta:metalica/ligacoes_estruturais",
+  steel_bolts: "ferramenta:metalica/projeto_parafusos",
+  steel_splice: "ferramenta:metalica/emenda_pilar",
+  steel_moment_joint: "ferramenta:metalica/ligacao_rigida",
+  steel_tubular_joint: "ferramenta:metalica/nos_tubulares",
+  steel_brace_joint: "ferramenta:metalica/ligacao_contraventamento",
+  steel_base_plate: "ferramenta:metalica/placa_de_base",
 }
 
 export function useCarteira(responsavel = "") {
