@@ -2619,6 +2619,144 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/steel/column-buckling/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Catalogo */
+        get: operations["catalogo_api_v1_steel_column_buckling_catalog_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steel/column-buckling/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calcular */
+        post: operations["calcular_api_v1_steel_column_buckling_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steel/column-buckling/drawings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Desenhos */
+        post: operations["desenhos_api_v1_steel_column_buckling_drawings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steel/column-buckling/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Comparar */
+        post: operations["comparar_api_v1_steel_column_buckling_compare_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steel/column-buckling/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verificacoes Em Csv */
+        post: operations["verificacoes_em_csv_api_v1_steel_column_buckling_csv_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steel/column-buckling/report/docx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Word */
+        post: operations["word_api_v1_steel_column_buckling_report_docx_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steel/column-buckling/projects/{projeto_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Colunas */
+        get: operations["colunas_api_v1_steel_column_buckling_projects__projeto_id__get"];
+        put?: never;
+        /** Criar */
+        post: operations["criar_api_v1_steel_column_buckling_projects__projeto_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steel/column-buckling/projects/{projeto_id}/{documento_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Gravar */
+        put: operations["gravar_api_v1_steel_column_buckling_projects__projeto_id___documento_id__put"];
+        post?: never;
+        /** Apagar */
+        delete: operations["apagar_api_v1_steel_column_buckling_projects__projeto_id___documento_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2742,6 +2880,17 @@ export interface components {
             /** Texto */
             texto: string;
         };
+        /** AngloDaColuna */
+        AngloDaColuna: {
+            /** Categoria */
+            categoria: string;
+            /** Rotulo */
+            rotulo: string;
+            /** Espessura Mm */
+            espessura_mm: number;
+            /** Minimo Mm */
+            minimo_mm: number;
+        };
         /** Apoio */
         Apoio: {
             /** Id */
@@ -2775,6 +2924,19 @@ export interface components {
              */
             kr_Nmm_rad: number;
             capacidade?: components["schemas"]["Resistencia"] | null;
+        };
+        /** ApoioDaColuna */
+        ApoioDaColuna: {
+            /** Rotulo */
+            rotulo: string;
+            /** K Teorico */
+            k_teorico: number;
+            /** K Recomendado */
+            k_recomendado: number;
+            /** Deslocavel */
+            deslocavel: boolean;
+            /** Vinculo Da Mao Francesa */
+            vinculo_da_mao_francesa: string | null;
         };
         /** ApoioDaViga */
         ApoioDaViga: {
@@ -3347,6 +3509,21 @@ export interface components {
             /** Resultados */
             resultados?: components["schemas"]["app__modules__plataforma__projeto_schemas__Grandeza"][];
         };
+        /** CargaDaColuna */
+        CargaDaColuna: {
+            /** N Sd Kn */
+            N_Sd_kN: number;
+            /** Permanente Kn */
+            permanente_kN: number | null;
+            /** Variavel Kn */
+            variavel_kN: number | null;
+            /** Gamma G */
+            gamma_g: number | null;
+            /** Gamma Q */
+            gamma_q: number | null;
+            /** Equacao */
+            equacao: string;
+        };
         /** CargaDaViga */
         CargaDaViga: {
             /** Id */
@@ -3448,6 +3625,57 @@ export interface components {
                     [key: string]: unknown;
                 };
             };
+        };
+        /** CatalogoDaColuna */
+        CatalogoDaColuna: {
+            /** Normas */
+            normas: components["schemas"]["NormaDeCalculo"][];
+            /** Gamma A1 */
+            gamma_a1: number;
+            /** Materiais */
+            materiais: components["schemas"]["MaterialDaColuna"][];
+            /** Tipos De Secao */
+            tipos_de_secao: string[];
+            /** Perfis */
+            perfis: string[];
+            /** Perfis U */
+            perfis_u: string[];
+            /** Cantoneiras */
+            cantoneiras: string[];
+            /** Cantoneira Informada */
+            cantoneira_informada: string;
+            /** Arranjos */
+            arranjos: string[];
+            /** Arranjos De Cantoneira */
+            arranjos_de_cantoneira: string[];
+            /** Ligacoes */
+            ligacoes: string[];
+            /** Pontas */
+            pontas: string[];
+            /** Espacadores Minimos */
+            espacadores_minimos: number;
+            /** Paredes */
+            paredes: components["schemas"]["ParedeDaLista"][];
+            /** Apoios */
+            apoios: components["schemas"]["ApoioDaColuna"][];
+            /** Apoio Manual */
+            apoio_manual: string;
+            /** Vinculos Da Mao Francesa */
+            vinculos_da_mao_francesa: string[];
+            /** Majoracoes Da Mao Francesa */
+            majoracoes_da_mao_francesa: components["schemas"]["OpcaoComFator"][];
+            /** Categorias Permanente */
+            categorias_permanente: components["schemas"]["OpcaoComFator"][];
+            /** Categorias Variavel */
+            categorias_variavel: components["schemas"]["OpcaoComFator"][];
+            /** Modos De Carga */
+            modos_de_carga: string[];
+            /** Diagramas */
+            diagramas: string[];
+            /** Modos De Cb */
+            modos_de_cb: string[];
+            textos: components["schemas"]["TextosDaColuna"];
+            padrao: components["schemas"]["EntradaDaColuna"];
         };
         /** CatalogoDaVigaDePiso */
         CatalogoDaVigaDePiso: {
@@ -3833,6 +4061,21 @@ export interface components {
             /** R */
             r: number;
         };
+        /** ColunaGravada */
+        ColunaGravada: {
+            documento: components["schemas"]["ResumoDeDocumento"];
+            entrada: components["schemas"]["EntradaDaColuna"];
+            resumo: components["schemas"]["ResumoDaColuna"];
+            /** Registro Id */
+            registro_id?: string | null;
+        };
+        /** ColunasDoProjeto */
+        ColunasDoProjeto: {
+            /** Colunas */
+            colunas: components["schemas"]["ColunaGravada"][];
+            /** Materiais */
+            materiais: components["schemas"]["MaterialDaColuna"][];
+        };
         /** CombinacaoDaViga */
         CombinacaoDaViga: {
             /** Nome */
@@ -3853,6 +4096,48 @@ export interface components {
             id: string;
             /** Nome */
             nome: string;
+        };
+        /** CompressaoDaColuna */
+        CompressaoDaColuna: {
+            /** Nc Rd */
+            Nc_Rd: number;
+            /** Ne */
+            Ne: number;
+            /** Chi */
+            chi: number;
+            /** Q */
+            Q: number;
+            /** Modo */
+            modo: string;
+        };
+        /** ComprimentosDaColuna */
+        ComprimentosDaColuna: {
+            /** L Mm */
+            L_mm: number;
+            /** Lx Mm */
+            Lx_mm: number;
+            /** Ly Mm */
+            Ly_mm: number;
+            /** Kx */
+            kx: number;
+            /** Ky */
+            ky: number;
+            /** Deslocavel X */
+            deslocavel_x: boolean;
+            /** Deslocavel Y */
+            deslocavel_y: boolean;
+            /** Segunda Ordem */
+            segunda_ordem: boolean;
+            /** Trechos */
+            trechos: components["schemas"]["TrechoDaColuna"][] | null;
+            /** Fora */
+            fora: string[];
+            /** Travamentos Aceitos */
+            travamentos_aceitos: components["schemas"]["TravamentoDaColuna"][];
+            /** Lz Mm */
+            Lz_mm: number | null;
+            /** Kz */
+            kz: number | null;
         };
         /** CondicaoAtiva */
         CondicaoAtiva: {
@@ -4114,6 +4399,14 @@ export interface components {
             dominio: string;
         };
         /**
+         * DesenhosDaColuna
+         * @description A seção (girada) e a coluna em pé, que a página só desenha quando pedidos.
+         */
+        DesenhosDaColuna: {
+            secao: components["schemas"]["FiguraDaColuna"];
+            coluna: components["schemas"]["FiguraDaColuna"];
+        };
+        /**
          * Deslocamento
          * @description Movimento de um corpo (na origem global) num caso, pela rigidez linear (P4).
          *
@@ -4237,7 +4530,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check";
             /** Nome */
             nome: string;
             /** Versao */
@@ -4306,7 +4599,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check";
             /** Nome */
             nome: string;
             /**
@@ -4333,7 +4626,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check";
             /** Nome */
             nome: string;
             /**
@@ -4449,6 +4742,541 @@ export interface components {
              * @default
              */
             opcao: string;
+        };
+        /**
+         * EntradaDaColuna
+         * @description Os campos da página Flambagem de colunas, com os nomes das chaves dela (sem o ``col_``).
+         *
+         *     Os interruptores (tipo de seção, travamentos, modo da carga, mão-francesa…) decidem quais campos
+         *     valem, como na página. ``None`` é o valor que a página põe sozinha: o ``f_y`` do material, os
+         *     comprimentos destravados iguais a ``L``, o ``r_y`` igual ao ``r_x``, ``L_z`` = maior K·L, a altura
+         *     da mão-francesa (até 800 mm), a excentricidade dela (I/W) e os perfis do topo das listas.
+         */
+        EntradaDaColuna: {
+            /**
+             * Norma
+             * @default NBR8800_2008
+             */
+            norma: string;
+            /**
+             * Material Escolha
+             * @default manual
+             */
+            material_escolha: string;
+            /** Fy */
+            fy?: number | null;
+            /**
+             * E
+             * @default 200000
+             */
+            E: number;
+            /**
+             * G
+             * @default 77000
+             */
+            G: number;
+            /**
+             * Tipo Secao
+             * @default Barra circular maciça
+             */
+            tipo_secao: string;
+            /** Perfil */
+            perfil?: string | null;
+            /**
+             * Soldado
+             * @default false
+             */
+            soldado: boolean;
+            /**
+             * Circ D
+             * @default 50
+             */
+            circ_d: number;
+            /**
+             * Ret B
+             * @default 50
+             */
+            ret_b: number;
+            /**
+             * Ret H
+             * @default 100
+             */
+            ret_h: number;
+            /**
+             * Tc D
+             * @default 60
+             */
+            tc_D: number;
+            /**
+             * Tc T
+             * @default 4
+             */
+            tc_t: number;
+            /**
+             * Tr B
+             * @default 100
+             */
+            tr_B: number;
+            /**
+             * Tr H
+             * @default 150
+             */
+            tr_H: number;
+            /**
+             * Tr T
+             * @default 5
+             */
+            tr_t: number;
+            /**
+             * I D
+             * @default 300
+             */
+            I_d: number;
+            /**
+             * I Bf
+             * @default 150
+             */
+            I_bf: number;
+            /**
+             * I Tf
+             * @default 12.5
+             */
+            I_tf: number;
+            /**
+             * I Tw
+             * @default 8
+             */
+            I_tw: number;
+            /**
+             * Soldado I
+             * @default false
+             */
+            soldado_I: boolean;
+            /**
+             * U D
+             * @default 152.4
+             */
+            U_d: number;
+            /**
+             * U Bf
+             * @default 48.8
+             */
+            U_bf: number;
+            /**
+             * U Tf
+             * @default 8.71
+             */
+            U_tf: number;
+            /**
+             * U Tw
+             * @default 5.08
+             */
+            U_tw: number;
+            /**
+             * Soldado U
+             * @default false
+             */
+            soldado_U: boolean;
+            /**
+             * Direta A
+             * @default 1000
+             */
+            direta_A: number;
+            /**
+             * Direta Rx
+             * @default 15
+             */
+            direta_rx: number;
+            /**
+             * Direta Mesmo Raio
+             * @default true
+             */
+            direta_mesmo_raio: boolean;
+            /** Direta Ry */
+            direta_ry?: number | null;
+            /**
+             * Direta Cx
+             * @default 0
+             */
+            direta_cx: number;
+            /**
+             * Direta Cy
+             * @default 0
+             */
+            direta_cy: number;
+            /**
+             * Gen Nome
+             * @default Seção genérica
+             */
+            gen_nome: string;
+            /**
+             * Gen A
+             * @default 5000
+             */
+            gen_A: number;
+            /**
+             * Gen Ix
+             * @default 100000000
+             */
+            gen_Ix: number;
+            /**
+             * Gen Iy
+             * @default 10000000
+             */
+            gen_Iy: number;
+            /**
+             * Gen J
+             * @default 0
+             */
+            gen_J: number;
+            /**
+             * Gen Cw
+             * @default 0
+             */
+            gen_Cw: number;
+            /**
+             * Gen X0
+             * @default 0
+             */
+            gen_x0: number;
+            /**
+             * Gen Y0
+             * @default 0
+             */
+            gen_y0: number;
+            /**
+             * Gen Wx
+             * @default 0
+             */
+            gen_Wx: number;
+            /**
+             * Gen Wy
+             * @default 0
+             */
+            gen_Wy: number;
+            /**
+             * Gen Zx
+             * @default 0
+             */
+            gen_Zx: number;
+            /**
+             * Gen Zy
+             * @default 0
+             */
+            gen_Zy: number;
+            /**
+             * Gen Torcao
+             * @default true
+             */
+            gen_torcao: boolean;
+            /** Paredes */
+            paredes?: components["schemas"]["ParedeDaColuna"][];
+            /**
+             * Cmp Arranjo
+             * @default 2 cantoneiras em T (costas com costas)
+             */
+            cmp_arranjo: string;
+            /**
+             * Cmp S
+             * @default 8
+             */
+            cmp_s: number;
+            /**
+             * Cmp Cantoneira
+             * @default L 3" × 1/4"
+             */
+            cmp_cantoneira: string;
+            /**
+             * Cmp A
+             * @default 76.2
+             */
+            cmp_a: number;
+            /**
+             * Cmp B
+             * @default 50.8
+             */
+            cmp_b: number;
+            /**
+             * Cmp T
+             * @default 6.35
+             */
+            cmp_t: number;
+            /** Cmp U */
+            cmp_u?: string | null;
+            /**
+             * Confirma
+             * @default false
+             */
+            confirma: boolean;
+            /**
+             * L
+             * @default 2000
+             */
+            L: number;
+            /**
+             * Trav Ativar
+             * @default false
+             */
+            trav_ativar: boolean;
+            /** Travamentos */
+            travamentos?: components["schemas"]["TravamentoDaColuna"][] | null;
+            /**
+             * Mesmo L
+             * @default true
+             */
+            mesmo_L: boolean;
+            /** Lx */
+            Lx?: number | null;
+            /** Ly */
+            Ly?: number | null;
+            /**
+             * K Recomendado
+             * @default true
+             */
+            k_recomendado: boolean;
+            /**
+             * Apoio X
+             * @default Biapoiada (pino-pino)
+             */
+            apoio_x: string;
+            /**
+             * Apoio Y
+             * @default Biapoiada (pino-pino)
+             */
+            apoio_y: string;
+            /**
+             * Kx Manual
+             * @default 1
+             */
+            kx_manual: number;
+            /**
+             * Ky Manual
+             * @default 1
+             */
+            ky_manual: number;
+            /**
+             * Segunda Ordem
+             * @default false
+             */
+            segunda_ordem: boolean;
+            /**
+             * Kz Ativar
+             * @default false
+             */
+            kz_ativar: boolean;
+            /**
+             * Kz
+             * @default 1
+             */
+            Kz: number;
+            /** Lz */
+            Lz?: number | null;
+            /**
+             * Cmp Ligacao
+             * @default Parafusos com aperto normal
+             */
+            cmp_ligacao: string;
+            /**
+             * Cmp Pontas
+             * @default Solda ou parafusos protendidos (Classe A ou B)
+             */
+            cmp_pontas: string;
+            /**
+             * Cmp Auto
+             * @default true
+             */
+            cmp_auto: boolean;
+            /**
+             * Cmp N
+             * @default 3
+             */
+            cmp_n: number;
+            /**
+             * Modo Carga
+             * @default Cargas características majoradas aqui (γ_g·N_g + γ_q·N_q)
+             */
+            modo_carga: string;
+            /**
+             * Ng
+             * @default 30
+             */
+            ng: number;
+            /**
+             * Cat G
+             * @default Elementos industrializados com adições in loco (γ_g = 1,40)
+             */
+            cat_g: string;
+            /**
+             * Nq
+             * @default 20
+             */
+            nq: number;
+            /**
+             * Cat Q
+             * @default Ações variáveis em geral / sobrecarga (γ_q = 1,50)
+             */
+            cat_q: string;
+            /**
+             * Nsd
+             * @default 70
+             */
+            nsd: number;
+            /**
+             * Mx
+             * @default 0
+             */
+            Mx: number;
+            /**
+             * Ex
+             * @default 0
+             */
+            ex: number;
+            /**
+             * Diag X
+             * @default Não informado (C_m = 1,0)
+             */
+            diag_x: string;
+            /**
+             * Razao X
+             * @default 0
+             */
+            razao_x: number;
+            /**
+             * My
+             * @default 0
+             */
+            My: number;
+            /**
+             * Ey
+             * @default 0
+             */
+            ey: number;
+            /**
+             * Diag Y
+             * @default Não informado (C_m = 1,0)
+             */
+            diag_y: string;
+            /**
+             * Razao Y
+             * @default 0
+             */
+            razao_y: number;
+            /**
+             * Lb
+             * @default 0
+             */
+            Lb: number;
+            /**
+             * Cb Modo
+             * @default Informar C_b
+             */
+            cb_modo: string;
+            /**
+             * Cb
+             * @default 1
+             */
+            cb: number;
+            /**
+             * Cb Mmax
+             * @default 10
+             */
+            cb_Mmax: number;
+            /**
+             * Cb Ma
+             * @default 10
+             */
+            cb_MA: number;
+            /**
+             * Cb Mb
+             * @default 10
+             */
+            cb_MB: number;
+            /**
+             * Cb Mc
+             * @default 10
+             */
+            cb_MC: number;
+            /**
+             * Mrd X Ativar
+             * @default false
+             */
+            mrd_x_ativar: boolean;
+            /**
+             * Mrd X
+             * @default 100
+             */
+            mrd_x: number;
+            /**
+             * Mrd Y Ativar
+             * @default false
+             */
+            mrd_y_ativar: boolean;
+            /**
+             * Mrd Y
+             * @default 100
+             */
+            mrd_y: number;
+            /**
+             * Mf Incluir
+             * @default false
+             */
+            mf_incluir: boolean;
+            /**
+             * Mf Forca
+             * @default 20
+             */
+            mf_forca: number;
+            /**
+             * Mf Gamma
+             * @default Ações variáveis em geral / sobrecarga (γ_q = 1,50)
+             */
+            mf_gamma: string;
+            /**
+             * Mf Angulo
+             * @default 45
+             */
+            mf_angulo: number;
+            /** Mf Altura */
+            mf_altura?: number | null;
+            /**
+             * Mf Eixo
+             * @default x
+             */
+            mf_eixo: string;
+            /**
+             * Mf Vinculo
+             * @default Engastada na base, topo livre (balanço)
+             */
+            mf_vinculo: string;
+            /** Mf E X */
+            mf_e_x?: number | null;
+            /** Mf E Y */
+            mf_e_y?: number | null;
+            /**
+             * Mf Somar V
+             * @default false
+             */
+            mf_somar_v: boolean;
+            /**
+             * Giro
+             * @default 0
+             */
+            giro: number;
+            /**
+             * Esp Chapa
+             * @default 0
+             */
+            esp_chapa: number;
+            /**
+             * Esp Cantoneira
+             * @default 0
+             */
+            esp_cantoneira: number;
+            /**
+             * Esp Placa
+             * @default 0
+             */
+            esp_placa: number;
         };
         /**
          * EntradaDaVigaDePiso
@@ -4759,6 +5587,45 @@ export interface components {
             esforcos: components["schemas"]["EsforcoDaEstrutura"][];
         };
         /**
+         * EspacadoresDaColuna
+         * @description A distância entre os espaçadores que a norma aceita (``perfis_compostos.avaliar``).
+         */
+        EspacadoresDaColuna: {
+            /** Quantidade */
+            quantidade: number;
+            /** Quantidade Minima */
+            quantidade_minima: number;
+            /** Espacamento Mm */
+            espacamento_mm: number;
+            /** Espacamento Maximo Mm */
+            espacamento_maximo_mm: number;
+            /** Espacamento Sem Reducao Mm */
+            espacamento_sem_reducao_mm: number | null;
+            /** Esbeltez Da Peca */
+            esbeltez_da_peca: number;
+            /** Limite Da Peca */
+            limite_da_peca: number;
+            /** Fator De Reducao */
+            fator_de_reducao: number;
+            /** Formula Da Reducao */
+            formula_da_reducao: string;
+            /** Atende O Limite */
+            atende_o_limite: boolean;
+            /** Pede Pontas Rigidas */
+            pede_pontas_rigidas: boolean;
+            /** Pontas Rigidas */
+            pontas_rigidas: boolean;
+        };
+        /** EspessuraDaAnglo */
+        EspessuraDaAnglo: {
+            /** Categoria */
+            categoria: string;
+            /** Rotulo */
+            rotulo: string;
+            /** Minimo Mm */
+            minimo_mm: number;
+        };
+        /**
          * EstadoDoResultado
          * @enum {string}
          */
@@ -4890,6 +5757,40 @@ export interface components {
             png: string;
             /** Legenda */
             legenda: string;
+        };
+        /**
+         * FiguraDaColuna
+         * @description Um PNG do núcleo (``ImagemDiagrama``), como a página o mostra: título, legenda e a imagem.
+         */
+        FiguraDaColuna: {
+            /** Titulo */
+            titulo: string;
+            /** Legenda */
+            legenda: string;
+            /** Png */
+            png: string;
+            /** Largura Px */
+            largura_px: number;
+            /** Altura Px */
+            altura_px: number;
+        };
+        /**
+         * FlexaoDaColuna
+         * @description Um eixo com momento: B₁, B₂, o momento amplificado e o M_Rd (da norma ou informado).
+         */
+        FlexaoDaColuna: {
+            /** Eixo */
+            eixo: string;
+            /** B1 */
+            b1: number | string | null;
+            /** B2 */
+            b2: number | string | null;
+            /** Amplificado Knm */
+            amplificado_kNm: number | string | null;
+            /** Mrd Knm */
+            mrd_kNm: number | string | null;
+            /** Da Norma */
+            da_norma: boolean;
         };
         /**
          * Fonte
@@ -5186,6 +6087,17 @@ export interface components {
              * @default false
              */
             usar_base: boolean;
+        };
+        /** GravacaoDaColuna */
+        GravacaoDaColuna: {
+            /** Nome */
+            nome: string;
+            entrada: components["schemas"]["EntradaDaColuna"];
+            /**
+             * Versao
+             * @default 0
+             */
+            versao: number;
         };
         /** GravacaoDaVigaDePiso */
         GravacaoDaVigaDePiso: {
@@ -5496,6 +6408,41 @@ export interface components {
             /** Tabela */
             tabela: string;
         };
+        /** MaoFrancesaDaColuna */
+        MaoFrancesaDaColuna: {
+            /** Forca Kn */
+            forca_kN: number;
+            /** Gamma */
+            gamma: number;
+            /** Forca Calculo Kn */
+            forca_calculo_kN: number;
+            /** Angulo Graus */
+            angulo_graus: number;
+            /** H Kn */
+            H_kN: number;
+            /** V Kn */
+            V_kN: number;
+            /** Momento Knm */
+            momento_kNm: number;
+            /** Momento H Knm */
+            momento_H_kNm: number;
+            /** Momento Excentricidade Knm */
+            momento_excentricidade_kNm: number;
+            /** Altura No Mm */
+            altura_no_mm: number;
+            /** Comprimento Mm */
+            comprimento_mm: number;
+            /** Excentricidade Mm */
+            excentricidade_mm: number;
+            /** Eixo */
+            eixo: string;
+            /** Vinculo */
+            vinculo: string;
+            /** Vinculo Pelo Apoio */
+            vinculo_pelo_apoio: boolean;
+            /** Expressao */
+            expressao: string;
+        };
         /** MapaDaBusca */
         MapaDaBusca: {
             /** X */
@@ -5603,6 +6550,22 @@ export interface components {
             tipos_origem: string[];
             /** Componentes */
             componentes: components["schemas"]["ComponenteDeMaterial"][];
+        };
+        /**
+         * MaterialDaColuna
+         * @description Uma opção de “Material de referência”: o valor que a página guarda e o f_y de referência.
+         */
+        MaterialDaColuna: {
+            /** Valor */
+            valor: string;
+            /** Rotulo */
+            rotulo: string;
+            /** Fy Mpa */
+            fy_MPa: number | null;
+            /** Observacao */
+            observacao: string | null;
+            /** Nivel */
+            nivel?: string | null;
         };
         /** MaterialDaViga */
         MaterialDaViga: {
@@ -5927,6 +6890,36 @@ export interface components {
             ligacao: "rigida" | "pino" | "parafuso" | "solda";
             capacidade?: components["schemas"]["Resistencia"] | null;
         };
+        /**
+         * NormaComparada
+         * @description Uma linha de “Comparar normas” (``column_buckling.comparar_normas``).
+         */
+        NormaComparada: {
+            /** Norma */
+            norma: string;
+            /** Rotulo */
+            rotulo: string;
+            /** Status */
+            status: string;
+            /** Aproveitamento Max */
+            aproveitamento_max: number | null;
+            /** Governante */
+            governante: string;
+            /** Nc Rd Kn */
+            Nc_Rd_kN: number | null;
+            /** Fator Q */
+            fator_Q: number | null;
+            /** Chi */
+            chi: number | null;
+            /** Mrd X Knm */
+            MRd_x_kNm: number | null;
+            /** Mrd Y Knm */
+            MRd_y_kNm: number | null;
+            /** Indice Interacao */
+            indice_interacao: number | null;
+            /** Erro */
+            erro: string;
+        };
         /** NormaDeCalculo */
         NormaDeCalculo: {
             /** Valor */
@@ -5960,6 +6953,16 @@ export interface components {
             regime: string;
             /** Conferidos */
             conferidos?: string[];
+        };
+        /**
+         * OpcaoComFator
+         * @description Uma opção de lista que carrega um número (o γ da categoria, o K do apoio).
+         */
+        OpcaoComFator: {
+            /** Rotulo */
+            rotulo: string;
+            /** Valor */
+            valor: number;
         };
         /**
          * OpcoesDaViga
@@ -6072,6 +7075,34 @@ export interface components {
              */
             registros: components["schemas"]["RegistroNoPacote"][];
         };
+        /**
+         * PadroesDaColuna
+         * @description Os valores que a página põe sozinha nos campos deixados em ``None``.
+         */
+        PadroesDaColuna: {
+            /** Fy */
+            fy: number;
+            /** Perfil */
+            perfil: string;
+            /** Cmp U */
+            cmp_u: string;
+            /** Lx */
+            Lx: number;
+            /** Ly */
+            Ly: number;
+            /** Direta Ry */
+            direta_ry: number;
+            /** Lz */
+            Lz: number;
+            /** Mf Altura */
+            mf_altura: number;
+            /** Mf E X */
+            mf_e_x: number;
+            /** Mf E Y */
+            mf_e_y: number;
+            /** Travamentos */
+            travamentos: components["schemas"]["TravamentoDaColuna"][];
+        };
         /** PainelDoProjeto */
         PainelDoProjeto: {
             documento: components["schemas"]["ResumoDeDocumento"] | null;
@@ -6169,6 +7200,46 @@ export interface components {
              * @default 1
              */
             fator: number;
+        };
+        /**
+         * ParedeDaColuna
+         * @description Uma linha das paredes da seção genérica (tipo e grupo da Tabela 4, b, t, quantidade, k_c).
+         */
+        ParedeDaColuna: {
+            /**
+             * Tipo
+             * @default AL · grupo 4 — mesa de perfil laminado
+             */
+            tipo: string;
+            /**
+             * B
+             * @default 50
+             */
+            b: number;
+            /**
+             * T
+             * @default 8
+             */
+            t: number;
+            /**
+             * N
+             * @default 1
+             */
+            n: number;
+            /**
+             * Kc
+             * @default 0.5
+             */
+            kc: number;
+        };
+        /** ParedeDaLista */
+        ParedeDaLista: {
+            /** Rotulo */
+            rotulo: string;
+            /** Tipo */
+            tipo: string;
+            /** Grupo */
+            grupo: number;
         };
         /** ParteDoMapa */
         ParteDoMapa: {
@@ -7110,6 +8181,13 @@ export interface components {
             /** @default vinculo */
             politica: components["schemas"]["PoliticaDeReferencia"];
         };
+        /** ReferenciaDoMaterial */
+        ReferenciaDoMaterial: {
+            /** Fy Mpa */
+            fy_MPa: number;
+            /** Observacao */
+            observacao: string;
+        };
         /** ReferenciaNormativa */
         ReferenciaNormativa: {
             /** Id */
@@ -7312,6 +8390,48 @@ export interface components {
             ][];
             /** Avisos */
             avisos?: string[];
+        };
+        /** ResultadoDaColuna */
+        ResultadoDaColuna: {
+            secao: components["schemas"]["SecaoDaColuna"];
+            referencia_do_material: components["schemas"]["ReferenciaDoMaterial"] | null;
+            comprimentos: components["schemas"]["ComprimentosDaColuna"];
+            espacadores: components["schemas"]["EspacadoresDaColuna"] | null;
+            carga: components["schemas"]["CargaDaColuna"];
+            mao_francesa: components["schemas"]["MaoFrancesaDaColuna"] | null;
+            anglo: components["schemas"]["AngloDaColuna"] | null;
+            padroes: components["schemas"]["PadroesDaColuna"];
+            /** Status */
+            status: string;
+            /** Aproveitamento Maximo */
+            aproveitamento_maximo: number | null;
+            /** Governante */
+            governante: string;
+            /** N Sd Kn */
+            N_Sd_kN: number;
+            /** Lambda X */
+            lambda_x: number;
+            /** Lambda Y */
+            lambda_y: number;
+            compressao: components["schemas"]["CompressaoDaColuna"] | null;
+            /** Espacadores Adotados */
+            espacadores_adotados: string | null;
+            /** Flexao */
+            flexao: components["schemas"]["FlexaoDaColuna"][];
+            /** Indice Interacao */
+            indice_interacao: number | string | null;
+            /** Bloqueios */
+            bloqueios: string[];
+            /** Avisos */
+            avisos: string[];
+            /** Verificacoes */
+            verificacoes: components["schemas"]["LinhaDeVerificacao"][];
+            /** Curvas */
+            curvas: components["schemas"]["FiguraDaColuna"][];
+            paredes: components["schemas"]["TabelaDaColuna"] | null;
+            opcoes_de_espacadores: components["schemas"]["TabelaDaColuna"] | null;
+            /** Travamentos Exigidos */
+            travamentos_exigidos: components["schemas"]["TravamentoExigido"][];
         };
         /** ResultadoDaMarca */
         ResultadoDaMarca: {
@@ -7696,6 +8816,17 @@ export interface components {
             /** Avisos */
             avisos: string[];
         };
+        /** ResumoDaColuna */
+        ResumoDaColuna: {
+            /** Secao */
+            secao: string;
+            /** Norma */
+            norma: string;
+            /** Status */
+            status: string;
+            /** Aproveitamento Maximo */
+            aproveitamento_maximo: number | null;
+        };
         /** ResumoDaVigaDePiso */
         ResumoDaVigaDePiso: {
             /** Perfil */
@@ -7717,7 +8848,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check";
             /** Nome */
             nome: string;
             /** Versao */
@@ -7906,6 +9037,41 @@ export interface components {
             /** Von Mises Mpa */
             von_mises_MPa: number;
         };
+        /** SecaoDaColuna */
+        SecaoDaColuna: {
+            /** Nome */
+            nome: string;
+            /** Tipo */
+            tipo: string;
+            /** A */
+            A: number;
+            /** Rx */
+            rx: number;
+            /** Ry */
+            ry: number;
+            /** J */
+            J: number;
+            /** I X */
+            I_x: number;
+            /** I Y */
+            I_y: number;
+            /** W X */
+            W_x: number | null;
+            /** W Y */
+            W_y: number | null;
+            /** Composta */
+            composta: boolean;
+            /** R Min */
+            r_min?: number | null;
+            /** K I */
+            k_i?: number | null;
+            /** Y0 */
+            y0?: number | null;
+            /** Generica */
+            generica: boolean;
+            /** Aviso */
+            aviso?: string | null;
+        };
         /** SecaoDaPeca */
         SecaoDaPeca: {
             /**
@@ -8039,6 +9205,16 @@ export interface components {
             /** Linhas */
             linhas: unknown[][];
         };
+        /**
+         * TabelaDaColuna
+         * @description Uma tabela do núcleo, com as colunas que a página mostra (os nomes do original).
+         */
+        TabelaDaColuna: {
+            /** Colunas */
+            colunas: string[];
+            /** Linhas */
+            linhas: (number | string | boolean | null)[][];
+        };
         /** Tarefa */
         Tarefa: {
             /** Titulo */
@@ -8134,6 +9310,26 @@ export interface components {
             motivo: string;
         };
         /**
+         * TextosDaColuna
+         * @description Os textos fixos do núcleo que a página mostra (regras, escopo e valores conferidos).
+         */
+        TextosDaColuna: {
+            /** Fora Do Escopo */
+            fora_do_escopo: string[];
+            /** Regras B1 */
+            regras_b1: string[];
+            /** Explicacao Flt */
+            explicacao_flt: {
+                [key: string]: string;
+            };
+            /** Regras Composta */
+            regras_composta: string[];
+            /** Espessuras Anglo */
+            espessuras_anglo: components["schemas"]["EspessuraDaAnglo"][];
+            /** Conferidos Nbr8800 2008 */
+            conferidos_nbr8800_2008: string[];
+        };
+        /**
          * TipoDeFonte
          * @enum {string}
          */
@@ -8201,6 +9397,63 @@ export interface components {
              */
             objetivo: "maximo" | "minimo";
         };
+        /**
+         * TravamentoDaColuna
+         * @description Uma linha da tabela de travamentos; sem altura, a linha fica de fora (como na página).
+         */
+        TravamentoDaColuna: {
+            /** Altura Mm */
+            altura_mm?: number | null;
+            /**
+             * Trava X
+             * @default true
+             */
+            trava_x: boolean;
+            /**
+             * Trava Y
+             * @default true
+             */
+            trava_y: boolean;
+            /**
+             * Descricao
+             * @default
+             */
+            descricao: string;
+        };
+        /** TravamentoExigido */
+        TravamentoExigido: {
+            /** Eixo */
+            eixo: string;
+            /** Travamentos */
+            travamentos: number;
+            /** Maior Trecho Mm */
+            maior_trecho_mm: number;
+            /** Forca Kn */
+            forca_kN: number;
+            /** Rigidez Kn Mm */
+            rigidez_kN_mm: number;
+        };
+        /** TrechoDaColuna */
+        TrechoDaColuna: {
+            /** Eixo */
+            eixo: string;
+            /** De Mm */
+            de_mm: number;
+            /** Ate Mm */
+            ate_mm: number;
+            /** Comprimento Mm */
+            comprimento_mm: number;
+            /** K */
+            k: number;
+            /** Kl Mm */
+            kl_mm: number;
+            /** Como */
+            como: string;
+            /** Governa */
+            governa: boolean;
+            /** Pela Coluna Inteira */
+            pela_coluna_inteira: boolean;
+        };
         /** TrechoDeEixo */
         TrechoDeEixo: {
             /** Nome */
@@ -8252,7 +9505,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check";
             /** Chave */
             chave: string;
             /** Rotulo */
@@ -14501,6 +15754,436 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VigasDePisoDoProjeto"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    catalogo_api_v1_steel_column_buckling_catalog_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogoDaColuna"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    calcular_api_v1_steel_column_buckling_calculate_post: {
+        parameters: {
+            query?: {
+                projeto?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntradaDaColuna"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoDaColuna"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    desenhos_api_v1_steel_column_buckling_drawings_post: {
+        parameters: {
+            query?: {
+                projeto?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntradaDaColuna"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DesenhosDaColuna"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    comparar_api_v1_steel_column_buckling_compare_post: {
+        parameters: {
+            query?: {
+                projeto?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntradaDaColuna"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NormaComparada"][];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    verificacoes_em_csv_api_v1_steel_column_buckling_csv_post: {
+        parameters: {
+            query?: {
+                projeto?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntradaDaColuna"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    word_api_v1_steel_column_buckling_report_docx_post: {
+        parameters: {
+            query?: {
+                projeto?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntradaDaColuna"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    colunas_api_v1_steel_column_buckling_projects__projeto_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ColunasDoProjeto"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    criar_api_v1_steel_column_buckling_projects__projeto_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GravacaoDaColuna"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ColunaGravada"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    gravar_api_v1_steel_column_buckling_projects__projeto_id___documento_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                documento_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GravacaoDaColuna"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ColunaGravada"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    apagar_api_v1_steel_column_buckling_projects__projeto_id___documento_id__delete: {
+        parameters: {
+            query: {
+                versao: number;
+            };
+            header?: never;
+            path: {
+                projeto_id: string;
+                documento_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ColunasDoProjeto"];
                 };
             };
             /** @description Módulo não liberado para esta conta. */
