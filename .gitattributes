@@ -3,4 +3,5 @@
 backend/core/** -text
 backend/data/** -text
 backend/macros_solidworks/** -text
+backend/normas_pdf/** -text
 *.sh text eol=lf

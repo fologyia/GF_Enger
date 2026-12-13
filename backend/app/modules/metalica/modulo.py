@@ -1,11 +1,12 @@
 from app.modules.manifestos import ferramenta, manifesto
+from app.schemas.metalica import COLUNA, VIGA_DE_PISO
 from app.schemas.verificacoes_metalicas import TIPOS
 
 MANIFESTO = manifesto(
     "metalica", "Estrutura metálica", "Steel structures", "building", 50,
     (
-        ferramenta("viga_de_piso", "Floor beams"),
-        ferramenta("flambagem_colunas", "Column buckling"),
+        ferramenta("viga_de_piso", "Floor beams", tipos_documento=(VIGA_DE_PISO,), situacao="disponivel"),
+        ferramenta("flambagem_colunas", "Column buckling", tipos_documento=(COLUNA,), situacao="disponivel"),
         ferramenta("contraventamento_estrutura", "Bracing"),
         ferramenta("degrau_escada", "Grating stairs"),
         ferramenta("escada_marinheiro", "Fixed ladders"),
@@ -33,5 +34,6 @@ MANIFESTO = manifesto(
         ferramenta("incendio", "Structural fire design", situacao="disponivel",
                    tipos_documento=(TIPOS["incendio"],)),
     ),
+    prefixo_api="/api/v1/steel",
     dados_do_projeto=("base_tecnica", "materiais_projeto", "esforcos_do_modelo", "combinacoes_carga"),
 )

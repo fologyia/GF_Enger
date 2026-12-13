@@ -112,7 +112,7 @@ Navegação:
 | `estruturas`: Estruturas | vigas, eixos, barras inclinadas e pórticos (inclui o antigo Vigas e eixos) | não (fica 2D) | migrado |
 | `cargas`: Cargas e vento | Cargas do esqueleto, Vento em estruturas abertas, Vento em edificações, Plano de cargas, Casos e combinações | 4 de 5 | pendente |
 | `modelo`: Modelo estrutural | Origem do modelo, Enviar do Robot, Esforços do modelo, Reações nas bases, Nomes das barras, Pilares, Sensores, Modelo em 3D, Lista de material | 5 de 9 | pendente |
-| `metalica`: Estrutura metálica | Barras e vigas (12), Ligações e bases (7), Fadiga e incêndio (2) | 13 de 21 | pendente |
+| `metalica`: Estrutura metálica | Barras e vigas (12), Ligações e bases (7), Fadiga e incêndio (2) | 12 de 21 | em migração |
 | `maquinas`: Elementos de máquinas | Cálculo de peças (69 casos), Ajustes e tolerâncias | não | pendente |
 | `analises`: Análises avançadas | Análise estática, Círculo de Mohr, Análise de fadiga, Análise de sensibilidade | não | pendente |
 | `fluidos`: Fluidos | Montador de fluidos, Rede de tubos, Tanques e linhas no tempo | Tanques | pendente |
@@ -371,7 +371,7 @@ Totais: 68 páginas. 4 estão migradas, 3 parciais e 61 pendentes.
 
 | Id | Página do original | No Studio | Frente | 3D | Motores do núcleo que faltam | Editor JS | Situação |
 |---|---|---|---|---|---|---|---|
-| EM-001 | Vigas de piso (`app_pages/viga_de_piso.py`) | Estrutura metálica › Vigas de piso | F1 | sim | 5: `base_tecnica`, `desenho_2d`, `desenho_viga_de_piso`, `forcas_localizadas`, `viga_de_piso` | — | pendente |
+| EM-001 | Vigas de piso (`app_pages/viga_de_piso.py`) | Estrutura metálica › Vigas de piso | F1 | não (o esquema da viga é 2D) | 0 | — | migrado |
 | EM-002 | Flambagem de colunas (`app_pages/flambagem_colunas.py`) | Estrutura metálica › Flambagem de colunas | F1 | não | 2: `coluna_word`, `contencao_lateral` | — | pendente |
 | EM-003 | Contraventamento (`app_pages/contraventamento_estrutura.py`) | Estrutura metálica › Contraventamento | F1 | sim | 8: `base_tecnica`, `contraventamento_do_esqueleto`, `contraventamento_estrutura_registro`, `contraventamento_plataforma`, `contraventamento_vento_barras`, `desenho_2d` … | — | pendente |
 | EM-004 | Escada em grade (`app_pages/degrau_escada.py`) | Estrutura metálica › Escada em grade | F1 | sim | 4: `degrau_registro`, `degrau_relatorio`, `degrau_word`, `longarina_escada` | — | pendente |

@@ -10,6 +10,7 @@ from app.schemas import (
     buscas,
     cargas,
     conjuntos,
+    metalica,
     modelo,
     montador,
     portico,
@@ -57,6 +58,21 @@ REGISTRO = MappingProxyType({
             ("vista", "Varredura dos perfis ao longo dos eixos das barras", "m"),
             ("materiais", "Quantidade, massa e área da lista de corte", "kg, m, m²"),
         )),
+        Capacidade(
+            "metalica.viga_de_piso", "1.0",
+            "Viga biapoiada: combinações ELU, flexão com FLT, FLM e FLA, cortante, flechas, vibração "
+            "(Anexo L) e forças localizadas na alma",
+            ("ABNT NBR 8800",), (Campo("pedido", metalica.EntradaDaVigaDePiso, "m, kN/m², kN/m, kN, mm"),),
+            (Campo("resultado", metalica.ResultadoDaVigaDePiso, "kN·m, kN, mm, Hz"),), ("metalica",),
+        ),
+        Capacidade(
+            "metalica.flambagem_colunas", "1.0",
+            "Barra inteira comprimida e fletida: todos os modos de flambagem, flambagem local, flexão em "
+            "x e y, interação N + Mx + My, travamentos, barra composta, mão-francesa e critério Anglo",
+            ("ABNT NBR 8800:2008", "ABNT NBR 8800:2025", "AISC 360-16"),
+            (Campo("pedido", metalica.EntradaDaColuna, "mm, MPa, kN, kN·m"),),
+            (Campo("resultado", metalica.ResultadoDaColuna, "kN, kN·m, mm"),), ("metalica",),
+        ),
         Capacidade(
             "cargas.esqueleto", "1.0", "Áreas e larguras de influência por grade ou chapas do modelo",
             ("ABNT NBR 8800",), (Campo("pedido", cargas.Entrada, "m, kN"),),

@@ -18,6 +18,7 @@ TipoDeDocumento = Literal[
     "steel_connection", "steel_bolts", "steel_splice", "steel_moment_joint", "steel_tubular_joint",
     "steel_brace_joint", "steel_base_plate",
     "steel_fatigue", "steel_fire",
+    "floor_beam", "column_check",
 ]
 
 
