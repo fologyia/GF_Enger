@@ -214,7 +214,8 @@ function Tela({ projetoId, catalogo, calculos }: { projetoId: string | null; cat
   const uso = pior ? usoDaLinha(pior) : -1
   const resposta = r?.calculado && <Resposta rotulo={t("screen.results")} desatualizada={conta.isPlaceholderData}
     {...(linhas.length ? veredito(String(situacao)) : { tom: "neutro" as const, veredito: t(`${K}.tab.${aba}`) })}
-    aproveitamento={uso >= 0 ? uso : undefined} governa={pior ? String(pior.nome) : undefined}
+    aproveitamento={uso >= 0 ? uso : undefined} percentual={uso >= 0 ? `${Math.round(uso * 100)}%` : undefined}
+    governa={pior && uso >= 0 ? t("screen.governsText", { nome: String(pior.nome) }) : undefined}
     metricas={metricas.slice(0, 4)} />
 
   const dadosDaTela = <>

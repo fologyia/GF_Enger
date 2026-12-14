@@ -3072,5 +3072,6 @@
   "screen.drawing": "Drawing",
   "steel.column.field.dadosUsados": "Inputs used",
   "screen.selectedItem": "Selected item",
-  "fluids.network.builderShort": "Fluids builder"
+  "fluids.network.builderShort": "Fluids builder",
+  "screen.overTime": "Over time"
 }

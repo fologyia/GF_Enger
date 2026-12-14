@@ -16,10 +16,11 @@ import { Botao, cx } from "@/components/ui"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
 import { Cabecalho, Celula, TabelaDoMotor } from "@/modules/fluidos/pecas"
 import {
-  Ajuda, Bloco, CampoEscolha, CampoNumero, CampoTexto, Interruptor, Metrica, Opcoes, TabelaDeVerificacoes, useFormato,
+  Ajuda, CampoEscolha, CampoNumero, CampoTexto, GrupoComAjuda, Interruptor, Metrica, Opcoes, TabelaDeVerificacoes, linhaQueGoverna, useFormato, useVeredito, usoDaLinha,
 } from "@/modules/metalica/comum"
 import { campo, ErroProjeto, EsperaProjeto, PaginaProjeto } from "@/modules/plataforma/ProjetoUI"
 import { useDocumentoPedido } from "@/modules/plataforma/projeto-consultas"
+import { Grupo, Resposta, TelaDeCalculo, type AbaDaTela } from "@/modules/plataforma/TelaDeCalculo"
 import { api, baixarTrecho, dados, mensagemDoErro, registrarDocumento } from "@/services/api"
 import { useEstacao } from "@/stores/workspace"
 import type { components } from "@/types/api"
@@ -38,6 +39,8 @@ type Atual = { id: string | null; nome: string; versao: number; registroIds: str
 type Mudar = (parte: Partial<Entrada>) => void
 
 const K = "thermal.circuit"
+/** A prancheta do original tem 470 px fixos; aqui ela ocupa o que sobra da tela, em FHD ou QHD. */
+const PRANCHETA = { ...PRANCHETA_DO_CIRCUITO, css: `${PRANCHETA_DO_CIRCUITO.css}\n.area { height: max(330px, calc(100vh - 34vh - 290px)); }` }
 const daGravado = (r: Gravado): Atual => ({
   id: r.documento.id, nome: r.documento.nome, versao: r.documento.versao, registroIds: r.registro_ids ?? [], entrada: r.entrada,
 })
@@ -61,11 +64,10 @@ export function CentroDoCircuitoFechado() {
     }), "project.readError"),
   })
   const pronto = catalogo.data && (!projetoId || circuitos.data)
+  if (pronto) return <Tela key={projetoId ?? "sem-projeto"} projetoId={projetoId} catalogo={catalogo.data!} circuitos={circuitos.data} />
   return <PaginaProjeto titulo={`${K}.title`}>
     <p className="max-w-4xl text-muted">{t(`${K}.subtitle`)}</p>
-    {pronto
-      ? <Tela key={projetoId ?? "sem-projeto"} projetoId={projetoId} catalogo={catalogo.data!} circuitos={circuitos.data} />
-      : <EsperaProjeto erro={catalogo.error ?? circuitos.error} />}
+    <EsperaProjeto erro={catalogo.error ?? circuitos.error} />
   </PaginaProjeto>
 }
 
@@ -170,56 +172,119 @@ function Tela({ projetoId, catalogo, circuitos }: { projetoId: string | null; ca
   const desenho = desenhoDe(atual.entrada)
   const naPrancheta = useMemo(() => ({ dados: desenho, versao, ajustar: ajuste, marcas: r?.marcas ?? null }),
     [atual.entrada.desenho, versao, ajuste, r?.marcas])
+  const f = useFormato()
+  const veredito = useVeredito()
+  const [vista, setVista] = useState<"prancheta" | "tempo">("prancheta")
 
-  return <>
-    {projetoId
-      ? <section aria-label={t(`${K}.circuits`)} className="flex flex-wrap items-end gap-2 rounded border border-line p-3">
-        <div className="grid gap-1">
-          <label htmlFor="circuito-escolhido" className="text-muted">{t(`${K}.circuit`)}</label>
-          <select id="circuito-escolhido" className={cx(campo, "min-w-48")} value={atual.id ?? ""} disabled={ocupado}
-            onChange={(e) => {
-              const c = lista.find((x) => x.documento.id === e.currentTarget.value)
-              if (c && podeSair()) trocar(daGravado(c))
-            }}>
-            {!atual.id && <option value="">{t(`${K}.unsavedOption`, { nome: atual.nome })}</option>}
-            {lista.map((x) => <option key={x.documento.id} value={x.documento.id}>
-              {x.documento.nome} — {t(`${K}.summary`, { pontos: x.resumo.pontos, trechos: x.resumo.trechos })}
-              {x.resumo.status ? ` · ${x.resumo.status}` : ""}
-            </option>)}
-          </select>
-        </div>
-        <div className="grid gap-1">
-          <label htmlFor="circuito-nome" className="text-muted">{t(`${K}.name`)}</label>
-          <input id="circuito-nome" className={cx(campo, "min-w-48")} value={atual.nome} maxLength={120} onChange={(e) => {
-            const nome = e.currentTarget.value
-            setAtual((a) => ({ ...a, nome }))
-            setSujo(true)
-          }} />
-        </div>
-        <Botao disabled={ocupado} onClick={() => { if (podeSair()) trocar(novo(lista.length)) }}>
-          <Plus size={13} />{t(`${K}.newCircuit`)}
-        </Botao>
-        <Botao variante="primario" disabled={ocupado || !atual.nome.trim() || (!sujo && !!atual.id)} onClick={() => gravar.mutate()}>
-          <Save size={13} />{t(`${K}.save`)}
-        </Botao>
-        {atual.id && <Botao disabled={ocupado} onClick={() => {
-          if (window.confirm(t(`${K}.deleteConfirm`, { nome: atual.nome }))) apagar.mutate()
-        }}><Trash2 size={13} />{t(`${K}.delete`)}</Botao>}
-        <p role="status" className="basis-full text-muted">
-          {mensagem || (atual.id
-            ? t(sujo ? `${K}.versionDirty` : `${K}.version`, { versao: atual.versao })
-            : t(`${K}.notSaved`))}
-        </p>
-        <ErroProjeto erro={gravar.error ?? apagar.error} />
-      </section>
-      : <p className="text-muted">{t(`${K}.noProject`)}</p>}
+  const barra = projetoId ? <section aria-label={t(`${K}.circuits`)} className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+    <label htmlFor="circuito-escolhido" className="sr-only">{t(`${K}.circuit`)}</label>
+    <select id="circuito-escolhido" className={cx(campo, "!w-56")} value={atual.id ?? ""} disabled={ocupado}
+      onChange={(e) => {
+        const c = lista.find((x) => x.documento.id === e.currentTarget.value)
+        if (c && podeSair()) trocar(daGravado(c))
+      }}>
+      {!atual.id && <option value="">{t(`${K}.unsavedOption`, { nome: atual.nome })}</option>}
+      {lista.map((x) => <option key={x.documento.id} value={x.documento.id}>
+        {x.documento.nome} — {t(`${K}.summary`, { pontos: x.resumo.pontos, trechos: x.resumo.trechos })}
+        {x.resumo.status ? ` · ${x.resumo.status}` : ""}
+      </option>)}
+    </select>
+    <label htmlFor="circuito-nome" className="sr-only">{t(`${K}.name`)}</label>
+    <input id="circuito-nome" className={cx(campo, "!w-44")} value={atual.nome} maxLength={120} onChange={(e) => {
+      const nome = e.currentTarget.value
+      setAtual((a) => ({ ...a, nome }))
+      setSujo(true)
+    }} />
+    <Botao disabled={ocupado} onClick={() => { if (podeSair()) trocar(novo(lista.length)) }}>
+      <Plus size={13} />{t(`${K}.newCircuit`)}
+    </Botao>
+    {atual.id && <Botao disabled={ocupado} onClick={() => {
+      if (window.confirm(t(`${K}.deleteConfirm`, { nome: atual.nome }))) apagar.mutate()
+    }}><Trash2 size={13} />{t(`${K}.delete`)}</Botao>}
+    <p role="status" className="text-muted">
+      {mensagem || (atual.id
+        ? t(sujo ? `${K}.versionDirty` : `${K}.version`, { versao: atual.versao })
+        : t(`${K}.notSaved`))}
+    </p>
+    <div className="ml-auto flex flex-wrap items-center gap-2">
+      {r?.status != null && <Botao disabled={!atual.id || sujo || ocupado} onClick={() => registrar.mutate()}
+        title={t(`${K}.help.registrar`)}>
+        <FileText size={13} />{t(`${K}.registerCircuit`)}
+      </Botao>}
+      {atual.registroIds.length > 0 && <Botao disabled={memorial.isPending} onClick={() => memorial.mutate(atual.registroIds[0]!)}>
+        <Download size={13} />{t(`${K}.word`)}
+      </Botao>}
+      <Botao variante="primario" disabled={ocupado || !atual.nome.trim() || (!sujo && !!atual.id)} onClick={() => gravar.mutate()}>
+        <Save size={13} />{t(`${K}.save`)}
+      </Botao>
+    </div>
+    {atual.registroIds.length > 0 && <p className="w-full text-ok">{t(`${K}.registered`, { versao: atual.versao })}</p>}
+    <ErroProjeto erro={gravar.error ?? apagar.error ?? registrar.error ?? memorial.error} />
+  </section> : <p className="min-w-0 flex-1 text-muted">{t(`${K}.noProject`)}</p>
 
+  const linhas = r?.verificacoes ?? []
+  const pior = linhas.length ? linhaQueGoverna(linhas) : undefined
+  const uso = pior ? usoDaLinha(pior) : -1
+  const resposta = r?.status != null && <Resposta rotulo={t("screen.results")} desatualizada={conta.isPlaceholderData}
+    {...veredito(String(r.status))}
+    aproveitamento={uso >= 0 ? uso : undefined} percentual={uso >= 0 ? `${Math.round(uso * 100)}%` : undefined}
+    governa={pior && uso >= 0 ? t("screen.governsText", { nome: String(pior.nome) }) : undefined}
+    metricas={[
+      { rotulo: t(`${K}.pumpFlow`), valor: `${f(r.vazao_bomba_m3h ?? 0, 2)} m³/h` },
+      ...(r.saida_mais_quente ? [{ rotulo: t(`${K}.hottest`),
+        valor: `${f(Number(r.saida_mais_quente.valor), 1)} °C (${String(r.saida_mais_quente.nome)})` }] : []),
+      ...(r.tem_vaso ? [
+        { rotulo: t(`${K}.vesselMetric`), valor: t(`${K}.upTo`, { valor: f(r.vaso_bar ?? 0, 2) }) },
+        { rotulo: t(`${K}.stabilises`), valor: r.estabiliza ?? "—" },
+      ] : []),
+    ]} />
+
+  const dadosDaTela = <>
+    <Grupo titulo={t("screen.selectedItem")}>
+      <Selecionado desenho={desenho} selecao={selecao} catalogo={catalogo} r={r} mudar={mudarDesenho} />
+    </Grupo>
     <Condicoes e={atual.entrada} mudar={mudar} catalogo={catalogo} />
     <Tempo e={atual.entrada} mudar={mudar} />
+  </>
 
-    <Bloco titulo={t(`${K}.secDrawing`)} ajuda={t(`${K}.help.sec_desenho`)}>
-      <div className="grid gap-3 lg:grid-cols-[2.7fr_1fr]">
-        <ComponenteOriginal {...PRANCHETA_DO_CIRCUITO} rotulo="prancheta-do-circuito" dados={naPrancheta}
+  const abas: AbaDaTela[] = [
+    { id: "resultados", titulo: t("screen.results"), conteudo:
+      <ResultadoDoCircuito r={r} erro={conta.isError ? conta.error : null} carregando={conta.isFetching} /> },
+    { id: "tabelas", titulo: t(`${K}.secTables`), contagem: desenho.nos.length + desenho.trechos.length,
+      conteudo: <Tabelas desenho={desenho} catalogo={catalogo} r={r} mudar={mudarDesenho} /> },
+    ...(r?.status != null ? [{ id: "premissas", titulo: t(`${K}.assumptions`), conteudo:
+      <ul className="max-w-4xl list-disc space-y-1 pl-5">{r.premissas?.map((p) => <li key={p}>{p}</li>)}</ul> }] : []),
+  ]
+  const mostrar = r?.cena ? vista : "prancheta"
+
+  return <TelaDeCalculo
+    titulo={<><h1>{t(`${K}.title`)}</h1><Ajuda texto={t(`${K}.subtitle`)} rotulo={t(`${K}.title`)} /></>}
+    barra={barra} resposta={resposta} dados={dadosDaTela} abas={abas}>
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {r?.cena && <>
+          <Botao aria-pressed={mostrar === "prancheta"} variante={mostrar === "prancheta" ? "primario" : "normal"}
+            onClick={() => setVista("prancheta")}>{t("screen.drawing")}</Botao>
+          <Botao aria-pressed={mostrar === "tempo"} variante={mostrar === "tempo" ? "primario" : "normal"}
+            onClick={() => setVista("tempo")}>{t("screen.overTime")}</Botao>
+        </>}
+        {mostrar === "prancheta" && <div className="ml-auto flex flex-wrap items-center gap-2">
+          <span className="flex items-center gap-1">
+            <Botao onClick={() => { setSelecao(null); mudarDesenho(catalogo.exemplo as Desenho, { ajustar: true }) }}>
+              <RotateCcw size={13} />{t(`${K}.example`)}
+            </Botao>
+            <Ajuda texto={t(`${K}.help.exemplo`)} rotulo={t(`${K}.example`)} />
+          </span>
+          <span className="flex items-center gap-1">
+            <Botao onClick={() => { setSelecao(null); mudarDesenho({ nos: [], trechos: [] }, { ajustar: true }) }}>
+              <Eraser size={13} />{t(`${K}.clear`)}
+            </Botao>
+            <Ajuda texto={t(`${K}.help.limpar`)} rotulo={t(`${K}.clear`)} />
+          </span>
+        </div>}
+      </div>
+      <div hidden={mostrar !== "prancheta"} className="space-y-1">
+        <ComponenteOriginal {...PRANCHETA} rotulo="prancheta-do-circuito" dados={naPrancheta}
           aoEvento={(evento, valor) => {
             const v = valor as { dados?: Desenho; versao?: number; tipo?: string; id?: string } | null
             if (evento === "edicao" && v?.dados && Array.isArray(v.dados.nos) && Array.isArray(v.dados.trechos)) {
@@ -229,51 +294,17 @@ function Tela({ projetoId, catalogo, circuitos }: { projetoId: string | null; ca
               setSelecao(v && (v.tipo === "no" || v.tipo === "trecho") && v.id ? { tipo: v.tipo, id: v.id } : null)
             }
           }} />
-        <Selecionado desenho={desenho} selecao={selecao} catalogo={catalogo} r={r} mudar={mudarDesenho} />
+        <p className="text-[11px] text-muted">{t(`${K}.drawingNote`)}</p>
       </div>
-      <p className="text-[11px] text-muted">{t(`${K}.drawingNote`)}</p>
-      <div className="flex flex-wrap gap-2">
-        <span className="flex items-center gap-1">
-          <Botao onClick={() => { setSelecao(null); mudarDesenho(catalogo.exemplo as Desenho, { ajustar: true }) }}>
-            <RotateCcw size={13} />{t(`${K}.example`)}
-          </Botao>
-          <Ajuda texto={t(`${K}.help.exemplo`)} rotulo={t(`${K}.example`)} />
-        </span>
-        <span className="flex items-center gap-1">
-          <Botao onClick={() => { setSelecao(null); mudarDesenho({ nos: [], trechos: [] }, { ajustar: true }) }}>
-            <Eraser size={13} />{t(`${K}.clear`)}
-          </Botao>
-          <Ajuda texto={t(`${K}.help.limpar`)} rotulo={t(`${K}.clear`)} />
-        </span>
-      </div>
-    </Bloco>
-
-    <Tabelas desenho={desenho} catalogo={catalogo} r={r} mudar={mudarDesenho} />
-
-    <ResultadoDoCircuito r={r} erro={conta.isError ? conta.error : null} carregando={conta.isFetching} />
-
-    {r?.status != null && <Bloco titulo={t(`${K}.register`)} ajuda={t(`${K}.help.registrar`)}>
-      {projetoId ? <div className="flex flex-wrap items-center gap-2">
-        <Botao disabled={!atual.id || sujo || ocupado} onClick={() => registrar.mutate()}>
-          <FileText size={13} />{t(`${K}.registerCircuit`)}
-        </Botao>
-        {atual.registroIds.length > 0 && <>
-          <span className="text-muted">{t(`${K}.registered`, { versao: atual.versao })}</span>
-          <Botao disabled={memorial.isPending} onClick={() => memorial.mutate(atual.registroIds[0]!)}>
-            <Download size={13} />{t(`${K}.word`)}
-          </Botao>
-        </>}
-        {(!atual.id || sujo) && <span className="text-muted">{t(`${K}.notSaved`)}</span>}
-        <ErroProjeto erro={registrar.error ?? memorial.error} />
-      </div> : <p className="text-muted">{t(`${K}.noProject`)}</p>}
-    </Bloco>}
-  </>
+      {mostrar === "tempo" && r?.cena && <ComponenteOriginal {...TOCADOR} rotulo="tocador-do-circuito" dados={r.cena} />}
+    </div>
+  </TelaDeCalculo>
 }
 
 function Condicoes({ e, mudar, catalogo }: { e: Entrada; mudar: Mudar; catalogo: Catalogo }) {
   const { t } = useTranslation()
-  return <Bloco titulo={t(`${K}.secConditions`)} ajuda={t(`${K}.help.sec_condicoes`)}>
-    <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+  return <GrupoComAjuda titulo={t(`${K}.secConditions`)} ajuda={t(`${K}.help.sec_condicoes`)}>
+    <div className="grid gap-3">
       <CampoEscolha rotulo={t(`${K}.fluid`)} ajuda={t(`${K}.help.fluido`)} valor={e.fluido ?? catalogo.fluidos[0]!}
         mudar={(fluido) => mudar({ fluido })} opcoes={catalogo.fluidos.map((f): [string, string] => [f, f])} />
       <CampoNumero rotulo={t(`${K}.tAir`)} ajuda={t(`${K}.help.t_ar`)} valor={e.t_ar ?? 30} passo={1} mudar={(t_ar) => mudar({ t_ar })} />
@@ -283,22 +314,22 @@ function Condicoes({ e, mudar, catalogo }: { e: Entrada; mudar: Mudar; catalogo:
       <CampoNumero rotulo={t(`${K}.vMax`)} ajuda={t(`${K}.help.v_max`)} valor={e.v_max ?? 3} minimo={0.1} passo={0.1}
         mudar={(v_max) => mudar({ v_max })} />
     </div>
-  </Bloco>
+  </GrupoComAjuda>
 }
 
 function Tempo({ e, mudar }: { e: Entrada; mudar: Mudar }) {
   const { t } = useTranslation()
   const ar = e.perfil_ar ?? []
   const carga = e.perfil_carga ?? []
-  return <Bloco titulo={t(`${K}.secTime`)} ajuda={t(`${K}.help.sec_tempo`)}>
-    <div className="grid gap-3 sm:grid-cols-[1.2fr_1fr_1.6fr]">
+  return <GrupoComAjuda titulo={t(`${K}.secTime`)} ajuda={t(`${K}.help.sec_tempo`)}>
+    <div className="grid gap-3">
       <Opcoes rotulo={t(`${K}.duration`)} ajuda={t(`${K}.help.duracao_modo`)} valor={e.automatico === false ? "informar" : "auto"}
         mudar={(v) => mudar({ automatico: v === "auto" })} opcoes={["auto", "informar"]}
         nomeDe={(v) => t(v === "auto" ? `${K}.auto` : `${K}.enter`)} />
       {e.automatico === false
         ? <CampoNumero rotulo={t(`${K}.hours`)} ajuda={t(`${K}.help.duracao`)} valor={e.horas ?? 2} minimo={0.01} passo={0.5}
           mudar={(horas) => mudar({ horas })} />
-        : <span />}
+        : null}
       <Interruptor rotulo={t(`${K}.day`)} ajuda={t(`${K}.help.dia`)} ligado={e.dia ?? false} mudar={(dia) => mudar({ dia })} />
     </div>
     {e.dia && <div className="max-h-64 overflow-y-auto">
@@ -318,7 +349,7 @@ function Tempo({ e, mudar }: { e: Entrada; mudar: Mudar }) {
         </tr>)}</tbody>
       </table>
     </div>}
-  </Bloco>
+  </GrupoComAjuda>
 }
 
 function comCampo(desenho: Desenho, lista: "nos" | "trechos", id: string, campo_: string, valor: unknown): Desenho {
@@ -333,7 +364,7 @@ function Selecionado({ desenho, selecao, catalogo, r, mudar }: {
   const lista = selecao?.tipo === "no" ? "nos" : "trechos"
   const item = selecao ? desenho[lista].find((x) => x.id === selecao.id) : undefined
   if (!selecao || !item) {
-    return <div data-testid="item-selecionado" className="space-y-1 rounded border border-line p-3">
+    return <div data-testid="item-selecionado" className="space-y-1">
       <p className="font-semibold">{t(`${K}.nothingSelected`)}</p>
       <p className="text-[11px] text-muted">{t(`${K}.help.sel_nada`)}</p>
     </div>
@@ -349,7 +380,7 @@ function Selecionado({ desenho, selecao, catalogo, r, mudar }: {
     : `${t(`${K}.type.${tipo}`, { defaultValue: catalogo.tipos[tipo] ?? tipo })} ${texto(item.nome)}`
   const ponto = lista === "nos" ? r?.por_ponto?.[id] : undefined
   const elemento = lista === "trechos" ? r?.por_elemento?.[id] : undefined
-  return <div data-testid="item-selecionado" key={id} className="grid max-h-[520px] content-start gap-2 overflow-y-auto rounded border border-line p-3">
+  return <div data-testid="item-selecionado" key={id} className="grid content-start gap-2">
     <p className="font-semibold">{titulo}</p>
     <CampoTexto rotulo={t(`${K}.name`)} ajuda={t(`${K}.help.c_nome`)} valor={texto(item.nome)} mudar={(v) => muda("nome", v)} />
     {campos.map((c) => <CampoDoItem key={c.campo} c={c} item={item} catalogo={catalogo} desenho={desenho} mudar={muda} />)}
@@ -415,8 +446,8 @@ function Tabelas({ desenho, catalogo, r, mudar }: { desenho: Desenho; catalogo: 
   const muda = (lista: "nos" | "trechos", id: unknown, campo_: string, valor: unknown) =>
     mudar({ ...desenho, [lista]: desenho[lista].map((x) => (x.id === id ? { ...x, [campo_]: valor } : x)) })
   const tubos = desenho.trechos.filter((x) => (texto(x.tipo) || catalogo.tubo) === catalogo.tubo)
-  return <Bloco titulo={t(`${K}.secTables`)} ajuda={t(`${K}.help.sec_tabelas`)}>
-    {!desenho.nos.length ? <p className="text-muted">{t(`${K}.emptyTables`)}</p> : <div className="grid gap-3 lg:grid-cols-[1fr_2.2fr]">
+  return <div className="space-y-3">
+    {!desenho.nos.length ? <p className="text-muted">{t(`${K}.emptyTables`)}</p> : <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(22rem,1fr))]">
       <div className="overflow-x-auto">
         <table aria-label={t(`${K}.point`)} className="w-full text-[12px]">
           <thead><tr>
@@ -462,14 +493,14 @@ function Tabelas({ desenho, catalogo, r, mudar }: { desenho: Desenho; catalogo: 
         </table>
       </div>}
     </div>}
-  </Bloco>
+  </div>
 }
 
 function ResultadoDoCircuito({ r, erro, carregando }: { r: Resultado | undefined; erro: unknown; carregando: boolean }) {
   const { t } = useTranslation()
   const f = useFormato()
   const estado = r?.status === "OK" ? "ok" : r?.status === "ALERTA" ? "alert" : "notOk"
-  return <Bloco titulo={t(`${K}.secResult`)} ajuda={t(`${K}.help.sec_resultado`)}>
+  return <div className="space-y-3">
     {erro ? <p role="alert" className="text-err">{mensagemDoErro(erro)}</p> : !r
       ? <p className="text-muted">{t(`${K}.calculating`)}</p>
       : <div className={cx("space-y-3", carregando && "opacity-60")} data-testid="resultado-do-circuito">
@@ -487,15 +518,10 @@ function ResultadoDoCircuito({ r, erro, carregando }: { r: Resultado | undefined
             </>}
           </div>
           {r.avisos?.map((a) => <p key={a} className="rounded border border-warn/50 p-2 text-warn">{a}</p>)}
-          {r.cena && <ComponenteOriginal {...TOCADOR} rotulo="tocador-do-circuito" dados={r.cena} />}
           {r.elementos && <TabelaDoMotor rotulo="elementos" colunas={r.elementos.colunas} linhas={r.elementos.linhas} />}
           {r.pontos && <TabelaDoMotor rotulo="pontos" colunas={r.pontos.colunas} linhas={r.pontos.linhas} />}
           <TabelaDeVerificacoes linhas={r.verificacoes ?? []} />
-          <details className="rounded border border-line p-2">
-            <summary className="cursor-pointer">{t(`${K}.assumptions`)}</summary>
-            <ul className="mt-2 list-disc space-y-1 pl-5">{r.premissas?.map((p) => <li key={p}>{p}</li>)}</ul>
-          </details>
         </>}
       </div>}
-  </Bloco>
+  </div>
 }
