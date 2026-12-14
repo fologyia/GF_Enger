@@ -10,6 +10,7 @@ async function abrirMontagem(page: Page) {
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
   await page.getByTestId("nova-montagem").click()
+  await page.getByTestId("nova-montagem-solidos").click()
   await expect(page.getByTestId("modelo")).toBeVisible()
 }
 

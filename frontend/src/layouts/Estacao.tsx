@@ -6,7 +6,6 @@
  * módulo entrega o conteúdo dos painéis pelo registro de telas.
  */
 import { useTranslation } from "react-i18next"
-import { useQueryClient } from "@tanstack/react-query"
 import {
   FileBox,
   PanelBottom,
@@ -23,7 +22,8 @@ import { Panel, PanelGroup, PanelResizeHandle, type ImperativePanelHandle } from
 
 import { NomeEditavel, useMenuDeContexto } from "@/components/MenuDeContexto"
 import { BotaoIcone, cx, TituloDePainel, Vazio } from "@/components/ui"
-import { criarMontagem } from "@/modules/overview/VisaoGeral"
+import { DialogoNovaMontagem } from "@/modules/formula-studio/NovaMontagem"
+import { useNovaMontagem } from "@/stores/novaMontagem"
 import { comandosDosModulos, telaDaVista } from "@/modules/registro"
 import { tituloNoIdioma } from "@/idioma"
 import type { ModuloDoCatalogo } from "@/services/api"
@@ -174,8 +174,6 @@ export function Estacao() {
   const explorador = useRef<ImperativePanelHandle>(null)
   const inspetor = useRef<ImperativePanelHandle>(null)
   const inferior = useRef<ImperativePanelHandle>(null)
-  const cliente = useQueryClient()
-  const avisar = useMensagens((s) => s.avisar)
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = tema
@@ -196,8 +194,7 @@ export function Estacao() {
   }, [paineis, maximizado, tela, podeAbrir])
 
   const novaMontagem = () => {
-    if (motivoNovaMontagem) return
-    void criarMontagem(estacao, cliente).catch((e: Error) => avisar("erro", e.message))
+    if (!motivoNovaMontagem) useNovaMontagem.getState().abrir()
   }
 
   /** Clicar de novo no que já está aberto recolhe ou reabre o painel da esquerda: mais espaço para o desenho. */
@@ -404,6 +401,7 @@ export function Estacao() {
       </div>
       <BuscaDeFerramentas dialogo={busca} modulos={modulos} carregando={catalogo.isPending} erro={catalogo.isError} abrir={irPara} />
       <BarraDeStatus montadorLiberado={!motivoNovaMontagem} />
+      <DialogoNovaMontagem />
       <Avisos />
     </div>
   )

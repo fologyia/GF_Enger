@@ -1,6 +1,6 @@
 /** A área central do Montador: a barra da montagem e a prancheta. */
 import { ReactFlowProvider } from "@xyflow/react"
-import { ChevronRight, Group, LayoutGrid, Maximize, Redo2, RotateCcw, Undo2, X } from "lucide-react"
+import { ChevronRight, Group, LayoutGrid, Maximize, Redo2, Plus, RotateCcw, Undo2, X } from "lucide-react"
 import { useEffect } from "react"
 import { useTranslation } from "react-i18next"
 
@@ -8,6 +8,7 @@ import { Botao, BotaoIcone, cx, Vazio } from "@/components/ui"
 import { useComandos } from "@/stores/comandos"
 import { useFormulas } from "@/stores/formulas"
 import { useMensagens } from "@/stores/mensagens"
+import { useNovaMontagem } from "@/stores/novaMontagem"
 import { NovaVariavelNaHora } from "@/modules/variaveis/contexto"
 import type { Grafo } from "@/types/montador"
 
@@ -55,7 +56,10 @@ export function CentroDoMontador() {
   if (!aba) {
     return (
       <Vazio titulo={t("builder.noAssembly")}>
-        {t("builder.openHelp")}
+        <p>{t("builder.openHelp")}</p>
+        <Botao variante="primario" className="mt-2" onClick={() => useNovaMontagem.getState().abrir()}>
+          <Plus size={13} />{t("shell.newAssembly")}
+        </Botao>
       </Vazio>
     )
   }
@@ -87,6 +91,13 @@ export function CentroDoMontador() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex h-9 shrink-0 items-center gap-1 border-b border-line bg-panel px-2">
+        <Botao onClick={() => useNovaMontagem.getState().abrir()}>
+          <Plus size={13} />{t("newAssembly.button")}
+        </Botao>
+        <span className="rounded bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent" data-testid="parte-da-montagem">
+          {t(`newAssembly.kind.${doc.parte ?? "solidos"}`)}
+        </span>
+        <div className="mx-1 h-5 w-px bg-line" />
         <select
           value={estado.modelo_atual ?? ""}
           onChange={(e) => e.target.value && void executar(aba.documentoId, [{ acao: "modelo", nome: e.target.value }])}

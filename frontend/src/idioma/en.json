@@ -13,7 +13,7 @@
   "builder.model": "Assembly template",
   "builder.noAssembly": "No assembly open",
   "builder.openFailed": "Could not open the assembly",
-  "builder.openHelp": "Open or create an assembly from Overview (Project → New assembly).",
+  "builder.openHelp": "Open an assembly from the project or create a new one: mechanical, fluids, thermal or process.",
   "builder.opening": "Opening assembly…",
   "builder.path": "Subflow path",
   "builder.redo": "Redo",
@@ -3023,5 +3023,18 @@
   "fluids.tanks.help.res_permanente": "Outlet temperature when everything stabilises, with the losses along the way.",
   "fluids.tanks.help.res_estabiliza_tubo": "When the water at the outlet is within 1 % of the steady temperature and stays there: the wall has already heated and only the loss to the air continues.",
   "fluids.tanks.help.sec_resultado": "The animation shows what happens and the curves move together. Play runs the time; the bar goes to any instant; hover to read the values.",
-  "fluids.tanks.help.registrar": "Saves the calculation in the active project, with the curves for the report (Word and PDF do not animate)."
+  "fluids.tanks.help.registrar": "Saves the calculation in the active project, with the curves for the report (Word and PDF do not animate).",
+  "newAssembly.title": "New assembly",
+  "newAssembly.help": "Choose the kind: it sets the block library and the ready-made models.",
+  "newAssembly.close": "Close",
+  "newAssembly.kind.solidos": "Mechanical",
+  "newAssembly.kind.fluidos": "Fluids",
+  "newAssembly.kind.termico": "Thermal",
+  "newAssembly.kind.processos": "Process",
+  "newAssembly.about.solidos": "Shafts, beams, joints, parts and sections.",
+  "newAssembly.about.fluidos": "Pipes, pumps, tanks and meters.",
+  "newAssembly.about.termico": "Conduction, convection, radiation and exchangers.",
+  "newAssembly.about.processos": "Balances, gases, steam and process equipment.",
+  "newAssembly.button": "New",
+  "newAssembly.current": "{{tipo}} assembly"
 }

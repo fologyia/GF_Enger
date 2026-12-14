@@ -155,6 +155,7 @@ test("três ferramentas em abas no mesmo projeto e a documentação reunida", as
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
   await page.getByTestId("nova-montagem").click()
+  await page.getByTestId("nova-montagem-solidos").click()
   await page.getByTestId("modelo").selectOption({ label: "Fórmula própria" })
   await expect(page.getByTestId("quadro-de-condicoes")).toContainText("34,41 mm")
 

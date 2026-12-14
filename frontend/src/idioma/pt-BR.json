@@ -34,7 +34,7 @@
   "builder.model": "Modelo pronto",
   "builder.noAssembly": "Nenhuma montagem aberta",
   "builder.openFailed": "A montagem não abriu",
-  "builder.openHelp": "Abra ou crie uma montagem pela Visão geral (menu Projeto → Nova montagem).",
+  "builder.openHelp": "Abra uma montagem do projeto ou crie uma nova: mecânica, fluidos, térmica ou processos.",
   "builder.opening": "Abrindo a montagem…",
   "builder.path": "Caminho do subfluxo",
   "builder.redo": "Refazer",
@@ -3015,5 +3015,18 @@
   "fluids.tanks.help.res_permanente": "Temperatura na saída quando tudo estabiliza, com a perda pelo caminho.",
   "fluids.tanks.help.res_estabiliza_tubo": "Quando a água na saída chega a 1 % da temperatura de regime e não sai mais dali: a parede já esquentou e só a perda para o ar continua.",
   "fluids.tanks.help.sec_resultado": "A animação mostra o que acontece e as curvas andam juntas. Tocar põe o tempo para correr; a barra leva a qualquer instante; passe o mouse para ler os valores.",
-  "fluids.tanks.help.registrar": "Grava o cálculo no projeto ativo, com as curvas para o memorial (o Word e o PDF não animam)."
+  "fluids.tanks.help.registrar": "Grava o cálculo no projeto ativo, com as curvas para o memorial (o Word e o PDF não animam).",
+  "newAssembly.title": "Nova montagem",
+  "newAssembly.help": "Escolha o tipo: ele define a biblioteca de blocos e os modelos prontos.",
+  "newAssembly.close": "Fechar",
+  "newAssembly.kind.solidos": "Mecânica",
+  "newAssembly.kind.fluidos": "Fluidos",
+  "newAssembly.kind.termico": "Térmica",
+  "newAssembly.kind.processos": "Processos",
+  "newAssembly.about.solidos": "Eixos, vigas, ligações, peças e seções.",
+  "newAssembly.about.fluidos": "Tubulações, bombas, tanques e medidores.",
+  "newAssembly.about.termico": "Condução, convecção, radiação e trocadores.",
+  "newAssembly.about.processos": "Balanços, gases, vapor e equipamentos de processo.",
+  "newAssembly.button": "Nova",
+  "newAssembly.current": "Montagem de {{tipo}}"
 }

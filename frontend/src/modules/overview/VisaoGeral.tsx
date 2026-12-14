@@ -14,6 +14,7 @@ import { criarDocumento, criarProjeto, exportarProjeto, importarProjeto, mensage
 import { useProjeto, useProjetos } from "@/services/consultas"
 import { useMotivoDoModulo } from "@/services/liberacao"
 import { useMensagens } from "@/stores/mensagens"
+import { useNovaMontagem } from "@/stores/novaMontagem"
 import { useEstacao } from "@/stores/workspace"
 
 import { InicioDoProjeto } from "@/modules/plataforma/InicioDoProjeto"
@@ -22,14 +23,15 @@ import { abrirDocumentoDoProjeto } from "@/modules/plataforma/projeto-consultas"
 type Estacao = ReturnType<typeof useEstacao.getState>
 
 /** Cria uma montagem no projeto aberto (ou num projeto novo, se não houver) e abre em aba. */
-export async function criarMontagem(estacao: Estacao, cliente: QueryClient, nome?: string) {
+export async function criarMontagem(estacao: Estacao, cliente: QueryClient, nome?: string, parte = "solidos") {
   let projetoId = estacao.projetoId
   if (!projetoId) {
     const projeto = await criarProjeto(traduzir("projects.anonymous"))
     projetoId = projeto.id
     estacao.abrirProjeto(projetoId)
   }
-  const doc = await criarDocumento(projetoId, "formula", nome ?? traduzir("projects.initialAssembly"), {})
+  const doc = await criarDocumento(projetoId, "formula", nome ?? traduzir("projects.initialAssembly"),
+    parte === "solidos" ? {} : { parte })
   await cliente.invalidateQueries({ queryKey: ["projeto", projetoId] })
   await cliente.invalidateQueries({ queryKey: ["projetos"] })
   estacao.abrirAba({ documentoId: doc.id, projetoId, tipo: "formula", nome: doc.nome })
@@ -172,7 +174,7 @@ export function CentroDaVisaoGeral() {
                     variante="primario"
                     disabled={!!motivoNovaMontagem}
                     title={motivoNovaMontagem ?? undefined}
-                    onClick={() => void criarMontagem(estacao, cliente).catch((e: Error) => avisar("erro", e.message))}
+                    onClick={() => useNovaMontagem.getState().abrir()}
                     data-testid="nova-montagem"
                   >
                     <FilePlus size={14} /> {t("shell.newAssembly")}
