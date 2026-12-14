@@ -99,6 +99,22 @@
       "app_pages/flambagem_colunas.py",
       "components/column_ui.py"
     ],
+    "rede_de_tubos": [
+      "app_pages/rede_de_tubos.py",
+      "components/rede_de_tubos_help.py"
+    ],
+    "tanques_e_linhas": [
+      "app_pages/tanques_e_linhas.py",
+      "components/tanques_e_linhas_help.py"
+    ],
+    "circuito_fechado": [
+      "app_pages/circuito_fechado.py",
+      "components/circuito_help.py"
+    ],
+    "calor_no_tempo": [
+      "app_pages/calor_no_tempo.py",
+      "components/calor_no_tempo_help.py"
+    ],
     "memorial_do_projeto": [
       "core/memorial_do_projeto.py"
     ]
@@ -130,10 +146,14 @@
     "casos_carga": 23,
     "viga_de_piso": 161,
     "flambagem_colunas": 158,
+    "rede_de_tubos": 170,
+    "tanques_e_linhas": 172,
+    "circuito_fechado": 172,
+    "calor_no_tempo": 171,
     "memorial_do_projeto": 154
   },
-  "total_modulos": 256,
-  "total_linhas_core": 171503,
+  "total_modulos": 268,
+  "total_linhas_core": 180158,
   "dependencias_externas": [
     "CoolProp",
     "PIL",
@@ -174,6 +194,11 @@
       "arquivo": "core/analise_desenho.py",
       "sha256": "dc0da6b4ce1f8b9a963fc63fc5bd7621b88585452a4b22c8ef98ead1c098b058",
       "linhas": 730
+    },
+    {
+      "arquivo": "core/animacao.py",
+      "sha256": "28e4d6998582b2af214052c28c1fe25019af7cb49678eb923553e9ae443f9ea2",
+      "linhas": 560
     },
     {
       "arquivo": "core/apoios_do_modelo.py",
@@ -266,6 +291,21 @@
       "linhas": 142
     },
     {
+      "arquivo": "core/calor_cenas.py",
+      "sha256": "05421b325864c91c21b3c448a876c54465b58b80df77211cd2a6a23d79f87676",
+      "linhas": 880
+    },
+    {
+      "arquivo": "core/calor_na_secao.py",
+      "sha256": "45e1342be19b04936c8a9ad89d9cd81b662ad07f1e86458281f382ad9caf8dd0",
+      "linhas": 580
+    },
+    {
+      "arquivo": "core/calor_no_tempo.py",
+      "sha256": "67a8cb90f9721deb22fe7b19c63f8f0df3a8159845bc159019e8edd2584e74ee",
+      "linhas": 768
+    },
+    {
       "arquivo": "core/cantoneiras.py",
       "sha256": "058336a9859965e4d1075fdf0d3c1117fdcbd3b4ba73fc692191c161a200d235",
       "linhas": 354
@@ -319,6 +359,21 @@
       "arquivo": "core/checklist_templates.py",
       "sha256": "c59c35c864afdb0603299c432e77f3a28d338453f427330091954785011035df",
       "linhas": 284
+    },
+    {
+      "arquivo": "core/circuito.py",
+      "sha256": "0928d7281083ec533193d0d757a69dfa6b74b9fdef4058d51dc9e7a490841118",
+      "linhas": 698
+    },
+    {
+      "arquivo": "core/circuito_cenas.py",
+      "sha256": "37ee48e97668b5d3ada887b9266ba2f50f4d5f6ae9c6e49ad8e8af31e789c87b",
+      "linhas": 656
+    },
+    {
+      "arquivo": "core/circuito_termico.py",
+      "sha256": "8c16dc49a0bca997dceaee122d419991da9bd193c6615bfdf0742ba18986e399",
+      "linhas": 659
     },
     {
       "arquivo": "core/column_buckling.py",
@@ -711,6 +766,11 @@
       "linhas": 393
     },
     {
+      "arquivo": "core/fluidos_cenas.py",
+      "sha256": "50bf9fc19af801df0bf7092265b8caef602eb2482d835144fffc1d2f6d6ac16c",
+      "linhas": 1211
+    },
+    {
       "arquivo": "core/forcas_localizadas.py",
       "sha256": "12de32f89217aab4f485c7219b767b34efc155a5d962decf714ec8df451a5fd2",
       "linhas": 856
@@ -779,6 +839,11 @@
       "arquivo": "core/ligacoes_soldadas.py",
       "sha256": "7fde06f2eaab2d5cd2a4c255728669fe7ae38920e46a44602601c2dde947a383",
       "linhas": 1970
+    },
+    {
+      "arquivo": "core/linha_no_tempo.py",
+      "sha256": "be61502314085aabe5b8974cc6035687e5dcc777eb308ce57e85f2db4698d034",
+      "linhas": 470
     },
     {
       "arquivo": "core/lista_de_material.py",
@@ -1211,6 +1276,16 @@
       "linhas": 1097
     },
     {
+      "arquivo": "core/rede_de_tubos.py",
+      "sha256": "5b17d22e0611bc34abb6290e69270adaf4cb0cac6e121a2f509626113b4ea933",
+      "linhas": 844
+    },
+    {
+      "arquivo": "core/rede_no_tempo.py",
+      "sha256": "8cba9c4dee1a2eaf3a969d2f68e8b7968e0119778c5f91ea43b1efd216a13c39",
+      "linhas": 529
+    },
+    {
       "arquivo": "core/report_plugins.py",
       "sha256": "d5a9893898f75b4da42499c50b856be1d95eda51afe4ab022f5e2283580b19c5",
       "linhas": 436
@@ -1289,6 +1364,11 @@
       "arquivo": "core/structural_2d.py",
       "sha256": "afe4c2bcaff294bf0fa89f06c390b3c6cd1a77ab016418718b094c05652ca9e1",
       "linhas": 661
+    },
+    {
+      "arquivo": "core/tanque_no_tempo.py",
+      "sha256": "deebb57a04c71d8e20f782140e25bf989f7156db67f1f5d8b90a5db5cc57c499",
+      "linhas": 800
     },
     {
       "arquivo": "core/technical_modules.py",

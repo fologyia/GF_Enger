@@ -1924,6 +1924,278 @@ def _referencias_de_flambagem_colunas(origem: Path, commit: str) -> None:
     print(f"Referências de Flambagem de colunas: {alvo}")
 
 
+def _referencias_de_rede_de_tubos(origem: Path, commit: str) -> None:
+    """Rede de tubos (FL-002): a página original rodada (AppTest) caso a caso, mais o dia com
+    tanques de nível variável pelo motor (a tabela dos tanques é um ``data_editor``, que o AppTest
+    não preenche), montado como a página monta.
+    """
+    import hashlib
+    from dataclasses import replace
+
+    from streamlit.testing.v1 import AppTest
+
+    from components import animacao_ui, prancheta_rede_ui, project_tools
+    from core import atualizacao_de_codigo
+    from core import montador_fluidos as fl
+    from core import rede_de_tubos as rt
+    from core import rede_no_tempo as rnt
+
+    atualizacao_de_codigo.registrar_codigo_atual()
+    capturado: dict[str, Any] = {}
+    prancheta = prancheta_rede_ui.prancheta_da_rede
+    tocador = animacao_ui.tocador
+    registrar = project_tools.botao_registrar_calculo
+    csv_da_rede = rt.csv_da_rede
+
+    def espia_prancheta(dados: Any, **kwargs: Any) -> Any:
+        capturado["marcas"] = dados.get("marcas")
+        return prancheta(dados, **kwargs)
+
+    def espia_tocador(cena: Any, **kwargs: Any) -> Any:
+        capturado["cena"] = cena
+        return tocador(cena, **kwargs)
+
+    def espia_registro(registro: Any, **kwargs: Any) -> Any:
+        capturado.setdefault("registros", {})[kwargs.get("key")] = registro
+        return registrar(registro, **kwargs)
+
+    def espia_csv(r: Any) -> bytes:
+        valor = csv_da_rede(r)
+        capturado["csv"] = valor.decode("utf-8-sig")
+        return valor
+
+    prancheta_rede_ui.prancheta_da_rede = espia_prancheta
+    animacao_ui.tocador = espia_tocador
+    project_tools.botao_registrar_calculo = espia_registro
+    rt.csv_da_rede = espia_csv
+    volateis = {"id", "criado_em", "atualizado_em"}
+
+    def rodar(estado: Mapping[str, Any]) -> Any:
+        at = AppTest.from_file(str(origem / "app.py"), default_timeout=240)
+        at.run()
+        at.switch_page("app_pages/rede_de_tubos.py")
+        for chave, valor in estado.items():
+            at.session_state[chave] = valor
+        capturado.clear()
+        at.run()
+        if at.exception:
+            raise SystemExit(f"A página quebrou: {[str(e.value) for e in at.exception]}")
+        return at
+
+    def tela(at: Any) -> dict[str, Any]:
+        cena = capturado.get("cena")
+        return {
+            "metricas": [[m.label, m.value] for m in at.metric],
+            "erros": [e.value for e in at.error],
+            "sucessos": [s.value for s in at.success],
+            "avisos": [w.value for w in at.warning],
+            "infos": [i.value for i in at.info],
+            "tabelas": [{"colunas": [str(c) for c in d.value.columns], "linhas": _json(d.value)} for d in at.dataframe],
+            "marcas": _json(capturado.get("marcas")),
+            "csv": capturado.get("csv"),
+            "registros": {
+                chave: {k: v for k, v in _json(r).items() if k not in volateis}
+                for chave, r in (capturado.get("registros") or {}).items()
+            },
+            "cena": None if cena is None else _json(cena),
+        }
+
+    exemplo = rt.exemplo_desenhado()
+    com_bomba = rt.exemplo_desenhado()
+    com_bomba["trechos"][6].update(bomba=12.0, k=4.5, material=rt.OUTRO_MATERIAL, rugosidade=0.5)
+    com_bomba["trechos"][1].update(material=list(fl.RUGOSIDADES)[3])
+    material_sem_rugosidade = rt.exemplo_desenhado()
+    material_sem_rugosidade["trechos"][1].update(material=rt.OUTRO_MATERIAL)
+    sem_reservatorio = {"nos": [n for n in exemplo["nos"] if n["tipo"] != rt.RESERVATORIO],
+                        "trechos": [t for t in exemplo["trechos"] if t["de"] not in ("n1", "n2")]}
+    tubo_sem_diametro = rt.exemplo_desenhado()
+    tubo_sem_diametro["trechos"][2]["diametro"] = 0.0
+    no_solto = rt.exemplo_desenhado()
+    no_solto["nos"].append({"id": "n7", "nome": "E", "tipo": rt.CONSUMO, "x": 1200.0, "y": 300.0,
+                            "cota": 5.0, "nivel": None, "retirada": 2.0})
+    casos: dict[str, dict[str, Any]] = {
+        "padrao": {},
+        "agua_quente_e_limites": {"rede_fluido": "Água a 60 °C", "rede_p_min": 25.0, "rede_v_max": 1.5,
+                                  "rede_v_min": 0.3, "rede_p_max": 30.0},
+        "fluido_informado": {"rede_fluido": fl.INFORMAR, "rede_rho": 870.0, "rede_mu": 0.012},
+        "bomba_e_pecas": {"rede_dados": com_bomba},
+        "material_sem_rugosidade": {"rede_dados": material_sem_rugosidade},
+        "padrao_de_exemplo_no_dia": {"rede_padrao": list(rnt.PADRAO_DE_EXEMPLO), "rede_dia_passo": 15,
+                                     "rede_dia_horas": 30.0},
+        "vazio": {"rede_dados": {"nos": [], "trechos": []}},
+        "sem_reservatorio": {"rede_dados": sem_reservatorio},
+        "tubo_sem_diametro": {"rede_dados": tubo_sem_diametro},
+        "no_solto": {"rede_dados": no_solto},
+        "padrao_negativo": {"rede_padrao": [1.0] * 23 + [-1.0]},
+    }
+    saida: dict[str, Any] = {}
+    for nome, estado in casos.items():
+        estado = dict(estado)
+        if "rede_dados" in estado:
+            estado.update(rede_versao=0, rede_tabela_rev=0)
+        at = rodar(estado)
+        saida[nome] = {"estado": _json(estado), "tela": tela(at)}
+        print(f"Rede de tubos · {nome}")
+
+    # O dia com tanques: a mesma montagem da página (nível de agora, NA − 4 e NA + 1).
+    nos, trechos, _ = rt.rede_do_desenho(exemplo, fl.RUGOSIDADES)
+    fluido = rt.Fluido("Água a 20 °C", *fl.FLUIDOS_TIPICOS["Água a 20 °C"][:2])
+    limites = rt.Limites(10.0, 40.0, 3.0, 0.0)
+    tanques_dia = {}
+    for nome, tanques, padrao in (
+        ("r1_variavel", [rnt.TanqueDaRede("R1", 100.0, 42.0, 47.0)], rnt.PADRAO_DE_EXEMPLO),
+        ("dois_tanques_pequenos", [rnt.TanqueDaRede("R1", 20.0, 42.0, 47.0),
+                                   rnt.TanqueDaRede("R2", 15.0, 40.0, 45.0)], rnt.PADRAO_DE_EXEMPLO),
+        ("tanque_que_esvazia", [rnt.TanqueDaRede("R1", 2.0, 45.5, 47.0)], rnt.PADRAO_PLANO),
+    ):
+        try:
+            d = rnt.simular(tuple(nos), tuple(trechos), fluido, limites, tuple(tanques), tuple(padrao), 24.0, 10.0)
+        except rnt.ErroDaSimulacao as erro:
+            tanques_dia[nome] = {"falha": str(erro)}
+            continue
+        pior, veloz = d.pior_pressao(), d.maior_velocidade()
+        registro = rnt.registro(d, padrao, 24.0, 10.0)
+        tanques_dia[nome] = {
+            "tanques": [[t.no, t.area_m2, t.nivel_min_m, t.nivel_max_m] for t in tanques],
+            "padrao": list(padrao), "evento": d.evento, "status": d.status,
+            "pior": _json(pior), "veloz": _json(veloz),
+            "nivel_no_fim": float(d.niveis[-1, 0]),
+            "verificacoes": _json([v.__dict__ for v in d.verificacoes]),
+            "cena_sha256": hashlib.sha256(json.dumps(_json(rnt.cena_da_rede(exemplo, d)), sort_keys=True).encode()).hexdigest(),
+            "registro": {k: v for k, v in _json(registro).items() if k not in volateis},
+        }
+    erros_do_dia = {
+        "tanque_que_nao_e_reservatorio": rnt.problemas(nos, [rnt.TanqueDaRede("A", 10.0, 1.0, 2.0)], [1.0] * 24, 24.0, 10.0),
+        "minimo_acima_do_maximo": rnt.problemas(nos, [rnt.TanqueDaRede("R1", 10.0, 50.0, 47.0)], [1.0] * 24, 24.0, 10.0),
+        "nivel_fora": rnt.problemas(nos, [rnt.TanqueDaRede("R1", 10.0, 47.0, 49.0)], [1.0] * 24, 24.0, 10.0),
+        "area_zero": rnt.problemas(nos, [rnt.TanqueDaRede("R1", 0.0, 42.0, 47.0)], [1.0] * 24, 24.0, 10.0),
+    }
+    del replace
+    referencia = {
+        "commit": commit,
+        "pagina": {
+            "exemplo": exemplo, "fluidos": _json(fl.FLUIDOS_TIPICOS), "rugosidades": _json(fl.RUGOSIDADES),
+            "padrao_de_exemplo": list(rnt.PADRAO_DE_EXEMPLO), "padrao_plano": list(rnt.PADRAO_PLANO),
+        },
+        "casos": saida, "tanques": tanques_dia, "erros_do_dia": erros_do_dia,
+    }
+    alvo = DESTINO.parent / "fluidos" / "rede_de_tubos.json"
+    alvo.parent.mkdir(parents=True, exist_ok=True)
+    alvo.write_text(json.dumps(referencia, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"Referências da Rede de tubos: {alvo}")
+
+
+def _referencias_de_circuito_fechado(origem: Path, commit: str) -> None:
+    """Circuito fechado (TE-003): a página original rodada (AppTest) caso a caso. O perfil do dia é
+    um ``data_editor`` que o AppTest não preenche: com o dia ligado, vale o perfil que a página põe
+    (o ar de projeto em toda hora e a carga 1)."""
+    import copy
+
+    from streamlit.testing.v1 import AppTest
+
+    from components import animacao_ui, prancheta_circuito_ui, project_tools
+    from core import atualizacao_de_codigo
+    from core import circuito as ci
+    from core import circuito_cenas as cc
+
+    atualizacao_de_codigo.registrar_codigo_atual()
+    capturado: dict[str, Any] = {}
+    prancheta = prancheta_circuito_ui.prancheta_do_circuito
+    tocador = animacao_ui.tocador
+    registrar = project_tools.botao_registrar_calculo
+    premissas = cc.premissas
+
+    def espia_prancheta(dados: Any, **kwargs: Any) -> Any:
+        capturado["marcas"] = dados.get("marcas")
+        return prancheta(dados, **kwargs)
+
+    def espia_tocador(cena: Any, **kwargs: Any) -> Any:
+        capturado["cena"] = cena
+        return tocador(cena, **kwargs)
+
+    def espia_registro(registro: Any, **kwargs: Any) -> Any:
+        capturado["registro"] = registro
+        return registrar(registro, **kwargs)
+
+    def espia_premissas(r: Any) -> Any:
+        capturado["premissas"] = premissas(r)
+        return capturado["premissas"]
+
+    prancheta_circuito_ui.prancheta_do_circuito = espia_prancheta
+    animacao_ui.tocador = espia_tocador
+    project_tools.botao_registrar_calculo = espia_registro
+    cc.premissas = espia_premissas
+    volateis = {"id", "criado_em", "atualizado_em"}
+
+    def rodar(estado: Mapping[str, Any]) -> Any:
+        at = AppTest.from_file(str(origem / "app.py"), default_timeout=300)
+        at.run()
+        at.switch_page("app_pages/circuito_fechado.py")
+        for chave, valor in estado.items():
+            at.session_state[chave] = valor
+        capturado.clear()
+        at.run()
+        if at.exception:
+            raise SystemExit(f"A página quebrou: {[str(e.value) for e in at.exception]}")
+        return at
+
+    def tela(at: Any) -> dict[str, Any]:
+        registro = capturado.get("registro")
+        return {
+            "metricas": [[m.label, m.value] for m in at.metric],
+            "erros": [e.value for e in at.error],
+            "sucessos": [s.value for s in at.success],
+            "avisos": [w.value for w in at.warning],
+            "tabelas": [{"colunas": [str(c) for c in d.value.columns], "linhas": _json(d.value)} for d in at.dataframe],
+            "marcas": _json(capturado.get("marcas")),
+            "cena": _json(capturado.get("cena")),
+            "premissas": capturado.get("premissas"),
+            "registro": None if registro is None else {k: v for k, v in _json(registro).items() if k not in volateis},
+        }
+
+    def mudar(**por_id: dict[str, Any]) -> dict[str, Any]:
+        d = copy.deepcopy(ci.exemplo_desenhado())
+        for item in [*d["nos"], *d["trechos"]]:
+            item.update(por_id.get(item["id"], {}))
+        return d
+
+    vazio_de_bomba = ci.exemplo_desenhado()
+    vazio_de_bomba["trechos"] = [t for t in vazio_de_bomba["trechos"] if t["tipo"] != ci.BOMBA]
+    casos: dict[str, dict[str, Any]] = {
+        "padrao": {},
+        "glicol_e_ar_quente": {"circ_fluido": list(ci.FLUIDOS)[2], "circ_t_ar": 38.0},
+        "duracao_informada": {"circ_dur_modo": "Informar (h)", "circ_dur": 0.5},
+        "dia_constante": {"circ_dia": True},
+        "pressao_minima_alta": {"circ_pmin": 2.0, "circ_vmax": 1.5},
+        "liga_desliga_e_tubo_que_perde_calor": {"circ_dados": mudar(
+            t10={"controle": ci.LIGA_DESLIGA, "t_ajuste": 33.0},
+            t2={"perde_calor": True, "isolamento_mm": 0.0, "comprimento": 40.0},
+        )},
+        "chiller_no_lugar_do_dry_cooler": {"circ_dados": mudar(t10={
+            "tipo": ci.CHILLER, "nome": "Chiller", "capacidade_kW": 70.0, "t_ajuste": 20.0, "cop": 3.2,
+            "volume_L": 30.0, "dp_kPa": 30.0, "q_nominal_m3h": 12.0,
+        })},
+        "bomba_desligada": {"circ_dados": mudar(t1={"ligada": False})},
+        "sem_bomba": {"circ_dados": vazio_de_bomba},
+        "tubo_sem_diametro": {"circ_dados": mudar(t3={"diametro_mm": 0.0})},
+        "vazio": {"circ_dados": {"nos": [], "trechos": []}},
+    }
+    saida: dict[str, Any] = {}
+    for nome, estado in casos.items():
+        estado = dict(estado)
+        if "circ_dados" in estado:
+            estado.update(circ_versao=0, circ_tabela_rev=0)
+        at = rodar(estado)
+        saida[nome] = {"estado": _json(estado), "tela": tela(at)}
+        print(f"Circuito fechado · {nome}")
+    referencia = {"commit": commit, "pagina": {"exemplo": ci.exemplo_desenhado(), "fluidos": list(ci.FLUIDOS)},
+                  "casos": saida}
+    alvo = DESTINO.parent / "termica" / "circuito_fechado.json"
+    alvo.parent.mkdir(parents=True, exist_ok=True)
+    alvo.write_text(json.dumps(referencia, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"Referências do Circuito fechado: {alvo}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -1948,6 +2220,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--bibliotecas", action="store_true", help="só as ferramentas de bibliotecas")
     parser.add_argument("--cargas-e-vento", action="store_true", help="só o módulo Cargas e vento")
     parser.add_argument("--viga-de-piso", action="store_true", help="só Vigas de piso (Estrutura metálica)")
+    parser.add_argument("--rede-de-tubos", action="store_true", help="só Rede de tubos (página rodada)")
+    parser.add_argument("--circuito-fechado", action="store_true", help="só Circuito fechado (página rodada)")
     parser.add_argument("--flambagem-colunas", action="store_true", help="só Flambagem de colunas (página rodada)")
     parser.add_argument(
         "--parte", choices=("solidos", "fluidos", "termico", "processos"), default="solidos",
@@ -1967,6 +2241,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.cargas_e_vento:
         commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
         _referencias_de_acoes(commit)
+        return 0
+
+    if args.rede_de_tubos:
+        commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+        _referencias_de_rede_de_tubos(origem, commit)
+        return 0
+
+    if args.circuito_fechado:
+        commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+        _referencias_de_circuito_fechado(origem, commit)
         return 0
 
     if args.flambagem_colunas:

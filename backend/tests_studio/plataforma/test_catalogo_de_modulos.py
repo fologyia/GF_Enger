@@ -21,7 +21,7 @@ def test_catalogo_preserva_paginas_e_apelidos_do_original(cliente: TestClient) -
     assert {m.id: m.situacao for m in catalogo} == {
         "plataforma": "disponivel", "calculo": "disponivel", "estruturas": "disponivel", "cargas": "disponivel",
         "modelo": "em_migracao", "metalica": "em_migracao", "maquinas": "planejado", "analises": "planejado",
-        "fluidos": "planejado", "termica": "planejado",
+        "fluidos": "em_migracao", "termica": "disponivel",
     }
     ferramentas = {f.id: f for m in catalogo for f in m.ferramentas}
     assert len(ferramentas) == sum(len(m.ferramentas) for m in catalogo)

@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.erros import FalhaDaApi
 from app.models import tabelas as t
-from app.schemas import cargas, metalica
+from app.schemas import cargas, fluidos, metalica, termica
 
 CADASTRO = "project_data"
 BASE = "design_basis"
@@ -19,12 +19,12 @@ GRAFO = "document_links"
 VERIFICACAO = "linked_check"
 MATERIAIS = "project_materials"
 UNICOS = {CADASTRO, BASE, GRAFO, MATERIAIS, *cargas.TIPOS.values()}
-GERENCIADOS = UNICOS | {EXTERNO, VERIFICACAO, *metalica.NOMES}
+GERENCIADOS = UNICOS | {EXTERNO, VERIFICACAO, *metalica.NOMES, *fluidos.NOMES, *termica.NOMES}
 
 NOMES = {
     CADASTRO: "Dados do projeto", BASE: "Base técnica", GRAFO: "Vínculos e execução",
     MATERIAIS: "Materiais do projeto", EXTERNO: "Cálculo externo", VERIFICACAO: "Limite de deslocamento",
-    **cargas.NOMES, **metalica.NOMES,
+    **cargas.NOMES, **metalica.NOMES, **fluidos.NOMES, **termica.NOMES,
 }
 
 

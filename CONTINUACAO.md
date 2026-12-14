@@ -1399,3 +1399,41 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
 - O gerador de referências ganhou `--parte`; as 31 referências estão em
   `fixtures/referencias/montador_{fluidos,termico,processos}` e
   `test_regressao_montador.py` compara cada modelo com a página original, como nos sólidos.
+
+### 11.16. Frente I — Rede de tubos (FL-002, 13/12/2026)
+
+- Motores copiados para o núcleo pelo copiador (`rede_de_tubos`, `tanques_e_linhas`,
+  `circuito_fechado` e `calor_no_tempo` no mapa PAGINAS): `animacao`, `rede_de_tubos`,
+  `rede_no_tempo` e os das páginas seguintes de I e J.
+- Os componentes JS do original (prancheta da rede, prancheta do circuito e o tocador de cenas)
+  são copiados por `migration/copiar_componentes_js.py` para `frontend/src/components/original/`,
+  com `desmontar` no fim. `ComponenteOriginal.tsx` os hospeda numa sombra com o mesmo contrato do
+  `st.components.v2` (`data`, `parentElement`, `setTriggerValue`) e as cores do Studio nas
+  variáveis `--st-*`. Os botões e as dicas desses componentes ficam em português (são do original).
+- Servidor: `app/calculo/fluidos/rede_de_tubos.py` (mesmos passos da página), rotas em
+  `/api/v1/fluids/pipe-network` (catálogo, conta, dia, CSV, redes do projeto) e o documento
+  `pipe_network` (gerenciado; o registro gera a rede e, com o dia simulado, o dia). O dia leva ~2 s:
+  rota própria e cache de 4 entradas, como o `st.cache_data(max_entries=4)` da página.
+- Diferença assumida: a tabela de tanques do original volta ao padrão a cada mudança no desenho
+  (a chave do `data_editor` leva a revisão); no Studio o que foi mudado fica, pelo nome do
+  reservatório. O `id` da cena sai do `hash()` do Python e muda a cada processo também no original.
+- Referência: `gerar_referencias.py --rede-de-tubos` roda a página (AppTest) em 11 casos e o motor
+  do dia com tanques em 3; `test_rede_de_tubos.py` compara tudo.
+- Teste e2e da Análise sobre desenho (`pecas-da-analise.spec.ts`): confere o selo da variável; o
+  `getByText("=F_pino")` achava às vezes dois elementos.
+
+### 11.17. Frente J — Circuito fechado (TE-003, 13/12/2026)
+
+- Servidor: `app/calculo/termica/circuito_fechado.py` (os passos da página: `circuito_do_desenho`,
+  `problemas`, `circuito_cenas.calcular` com cache de 4 entradas), rotas em
+  `/api/v1/thermal/closed-circuit` (catálogo com os `CAMPOS` de cada peça, conta, circuitos do
+  projeto) e o documento `closed_circuit` (gerenciado; o registro é o `cc.registro` da página).
+- Tela: `CentroDoCircuitoFechado.tsx`, com a prancheta do circuito e o tocador do original. O painel
+  do item selecionado é montado pelos campos que o servidor manda; as células e os cabeçalhos das
+  tabelas foram para `modules/fluidos/pecas.tsx`, usados também pela Rede de tubos.
+- O perfil do dia (`data_editor` do original) não é preenchido pelo AppTest: a referência
+  `dia_constante` usa o perfil que a página põe ao ligar (o ar de projeto e a carga 1); o Studio
+  manda os 24 valores e, vazio, vale o ar de projeto.
+- Referência: `gerar_referencias.py --circuito-fechado` (11 casos, ~1,8 MB);
+  `test_circuito_fechado.py` compara tudo. O catálogo de módulos passa Fluidos e Térmica a
+  "em migração".

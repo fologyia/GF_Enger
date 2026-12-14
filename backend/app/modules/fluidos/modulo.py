@@ -1,10 +1,11 @@
 from app.modules.manifestos import ferramenta, manifesto
+from app.schemas.fluidos import REDE
 
 MANIFESTO = manifesto(
     "fluidos", "Fluidos", "Fluids", "droplet", 80,
     (
         ferramenta("montador_fluidos", "Fluid formula builder", situacao="disponivel"),
-        ferramenta("rede_de_tubos", "Pipe networks"),
+        ferramenta("rede_de_tubos", "Pipe networks", tipos_documento=(REDE,), situacao="disponivel"),
         ferramenta("tanques_e_linhas", "Transient tanks and pipelines"),
     ),
 )

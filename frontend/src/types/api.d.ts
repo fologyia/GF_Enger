@@ -2757,6 +2757,250 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/fluids/pipe-network/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Catalogo */
+        get: operations["catalogo_api_v1_fluids_pipe_network_catalog_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fluids/pipe-network/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calcular */
+        post: operations["calcular_api_v1_fluids_pipe_network_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fluids/pipe-network/day": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dia */
+        post: operations["dia_api_v1_fluids_pipe_network_day_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fluids/pipe-network/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Em Csv */
+        post: operations["em_csv_api_v1_fluids_pipe_network_csv_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fluids/pipe-network/projects/{projeto_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Redes */
+        get: operations["redes_api_v1_fluids_pipe_network_projects__projeto_id__get"];
+        put?: never;
+        /** Criar */
+        post: operations["criar_api_v1_fluids_pipe_network_projects__projeto_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fluids/pipe-network/projects/{projeto_id}/{documento_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Gravar */
+        put: operations["gravar_api_v1_fluids_pipe_network_projects__projeto_id___documento_id__put"];
+        post?: never;
+        /** Apagar */
+        delete: operations["apagar_api_v1_fluids_pipe_network_projects__projeto_id___documento_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/thermal/closed-circuit/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Catalogo */
+        get: operations["catalogo_api_v1_thermal_closed_circuit_catalog_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/thermal/closed-circuit/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calcular */
+        post: operations["calcular_api_v1_thermal_closed_circuit_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/thermal/closed-circuit/projects/{projeto_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Circuitos */
+        get: operations["circuitos_api_v1_thermal_closed_circuit_projects__projeto_id__get"];
+        put?: never;
+        /** Criar */
+        post: operations["criar_api_v1_thermal_closed_circuit_projects__projeto_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/thermal/closed-circuit/projects/{projeto_id}/{documento_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Gravar */
+        put: operations["gravar_api_v1_thermal_closed_circuit_projects__projeto_id___documento_id__put"];
+        post?: never;
+        /** Apagar */
+        delete: operations["apagar_api_v1_thermal_closed_circuit_projects__projeto_id___documento_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/thermal/transient-heat/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Catalogo */
+        get: operations["catalogo_api_v1_thermal_transient_heat_catalog_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/thermal/transient-heat/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calcular */
+        post: operations["calcular_api_v1_thermal_transient_heat_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/thermal/transient-heat/projects/{projeto_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Calores */
+        get: operations["calores_api_v1_thermal_transient_heat_projects__projeto_id__get"];
+        put?: never;
+        /** Criar */
+        post: operations["criar_api_v1_thermal_transient_heat_projects__projeto_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/thermal/transient-heat/projects/{projeto_id}/{documento_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Gravar */
+        put: operations["gravar_api_v1_thermal_transient_heat_projects__projeto_id___documento_id__put"];
+        post?: never;
+        /** Apagar */
+        delete: operations["apagar_api_v1_thermal_transient_heat_projects__projeto_id___documento_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3252,6 +3496,19 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** CalorGravado */
+        CalorGravado: {
+            documento: components["schemas"]["ResumoDeDocumento"];
+            entrada: components["schemas"]["EntradaDoCalor"];
+            resumo: components["schemas"]["ResumoDoCalor"];
+            /** Registro Ids */
+            registro_ids?: string[];
+        };
+        /** CaloresDoProjeto */
+        CaloresDoProjeto: {
+            /** Calores */
+            calores: components["schemas"]["CalorGravado"][];
+        };
         /** CamadasDoDxf */
         CamadasDoDxf: {
             /** Camadas */
@@ -3372,6 +3629,19 @@ export interface components {
                 string,
                 string
             ][];
+        };
+        /**
+         * CampoDoCircuito
+         * @description Um campo do painel do item selecionado (``CAMPOS`` da página): o nome no desenho, o rótulo
+         *     do original e o formato (``%.2f``, ``liga``, ``material``, ``controle`` ou ``comprimento``).
+         */
+        CampoDoCircuito: {
+            /** Campo */
+            campo: string;
+            /** Rotulo */
+            rotulo: string;
+            /** Formato */
+            formato: string;
         };
         /** CampoVinculavel */
         CampoVinculavel: {
@@ -3677,6 +3947,33 @@ export interface components {
             textos: components["schemas"]["TextosDaColuna"];
             padrao: components["schemas"]["EntradaDaColuna"];
         };
+        /** CatalogoDaRede */
+        CatalogoDaRede: {
+            /** Fluidos */
+            fluidos: components["schemas"]["FluidoTipico"][];
+            /** Informar */
+            informar: string;
+            /** Materiais */
+            materiais: string[];
+            /** Outro Material */
+            outro_material: string;
+            /** Rugosidades */
+            rugosidades: {
+                [key: string]: number;
+            };
+            /** Reservatorio */
+            reservatorio: string;
+            /** Consumo */
+            consumo: string;
+            /** Passos */
+            passos: number[];
+            /** Padrao De Exemplo */
+            padrao_de_exemplo: number[];
+            /** Padrao Plano */
+            padrao_plano: number[];
+            exemplo: components["schemas"]["DesenhoDaRede"];
+            padrao: components["schemas"]["EntradaDaRede"];
+        };
         /** CatalogoDaVigaDePiso */
         CatalogoDaVigaDePiso: {
             /** Perfis */
@@ -3690,6 +3987,49 @@ export interface components {
             /** Usos */
             usos: components["schemas"]["UsoDoPiso"][];
             padrao: components["schemas"]["EntradaDaVigaDePiso"];
+        };
+        /** CatalogoDoCalor */
+        CatalogoDoCalor: {
+            /** Materiais */
+            materiais: components["schemas"]["MaterialDaTabela"][];
+            /** Fonte Materiais */
+            fonte_materiais: string;
+            /** Modelos */
+            modelos: components["schemas"]["ModeloDeSecao"][];
+            /** Faces Padrao */
+            faces_padrao: {
+                [key: string]: components["schemas"]["FaceDoCalor"];
+            };
+            padrao: components["schemas"]["EntradaDoCalor"];
+        };
+        /** CatalogoDoCircuito */
+        CatalogoDoCircuito: {
+            /** Fluidos */
+            fluidos: string[];
+            /** Materiais */
+            materiais: string[];
+            /** Tipos */
+            tipos: {
+                [key: string]: string;
+            };
+            /** Tubo */
+            tubo: string;
+            /** Controles */
+            controles: {
+                [key: string]: string;
+            };
+            /** Campos */
+            campos: {
+                [key: string]: components["schemas"]["CampoDoCircuito"][];
+            };
+            /** Campos Do Vaso */
+            campos_do_vaso: components["schemas"]["CampoDoCircuito"][];
+            /** Padroes */
+            padroes: {
+                [key: string]: unknown;
+            };
+            exemplo: components["schemas"]["DesenhoDoCircuito"];
+            padrao: components["schemas"]["EntradaDoCircuito"];
         };
         /** CatalogoPublico */
         CatalogoPublico: {
@@ -4050,6 +4390,19 @@ export interface components {
             /** Avisos */
             avisos: string[];
         };
+        /** CircuitoGravado */
+        CircuitoGravado: {
+            documento: components["schemas"]["ResumoDeDocumento"];
+            entrada: components["schemas"]["EntradaDoCircuito"];
+            resumo: components["schemas"]["ResumoDoCircuito"];
+            /** Registro Ids */
+            registro_ids?: string[];
+        };
+        /** CircuitosDoProjeto */
+        CircuitosDoProjeto: {
+            /** Circuitos */
+            circuitos: components["schemas"]["CircuitoGravado"][];
+        };
         /** CirculoDeFundo */
         CirculoDeFundo: {
             /**
@@ -4399,6 +4752,36 @@ export interface components {
             dominio: string;
         };
         /**
+         * DesenhoDaRede
+         * @description O desenho da prancheta do original (``components/prancheta_rede``): nós e tubos como ela os
+         *     guarda. Os campos passam sem mudança; o motor lê o que precisa (``rede_do_desenho``).
+         */
+        DesenhoDaRede: {
+            /** Nos */
+            nos?: {
+                [key: string]: unknown;
+            }[];
+            /** Trechos */
+            trechos?: {
+                [key: string]: unknown;
+            }[];
+        };
+        /**
+         * DesenhoDoCircuito
+         * @description O desenho da prancheta do original (``components/prancheta_circuito``): pontos e trechos
+         *     (tubos e peças) como ela os guarda. O motor lê o que precisa (``circuito_do_desenho``).
+         */
+        DesenhoDoCircuito: {
+            /** Nos */
+            nos?: {
+                [key: string]: unknown;
+            }[];
+            /** Trechos */
+            trechos?: {
+                [key: string]: unknown;
+            }[];
+        };
+        /**
          * DesenhosDaColuna
          * @description A seção (girada) e a coluna em pé, que a página só desenha quando pedidos.
          */
@@ -4530,7 +4913,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check" | "pipe_network" | "closed_circuit" | "transient_heat";
             /** Nome */
             nome: string;
             /** Versao */
@@ -4599,7 +4982,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check" | "pipe_network" | "closed_circuit" | "transient_heat";
             /** Nome */
             nome: string;
             /**
@@ -4626,7 +5009,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check" | "pipe_network" | "closed_circuit" | "transient_heat";
             /** Nome */
             nome: string;
             /**
@@ -4704,6 +5087,15 @@ export interface components {
             /** Versao */
             versao: number;
             tarefa: components["schemas"]["Tarefa"];
+        };
+        /** ElementoCalculado */
+        ElementoCalculado: {
+            /** Vazao M3H */
+            vazao_m3h: number;
+            /** Entrada */
+            entrada?: number | null;
+            /** Saida */
+            saida?: number | null;
         };
         /** ElementoDeEixo */
         ElementoDeEixo: {
@@ -5278,6 +5670,130 @@ export interface components {
              */
             esp_placa: number;
         };
+        /** EntradaDaPeca */
+        EntradaDaPeca: {
+            /**
+             * Forma
+             * @default cilindro
+             * @enum {string}
+             */
+            forma: "parede" | "cilindro" | "esfera";
+            /**
+             * Espessura Mm
+             * @default 50
+             */
+            espessura_mm: number;
+            /**
+             * Diametro Mm
+             * @default 100
+             */
+            diametro_mm: number;
+            /**
+             * Diametro Interno Mm
+             * @default 0
+             */
+            diametro_interno_mm: number;
+            /**
+             * T Inicial
+             * @default 20
+             */
+            t_inicial: number;
+            material?: components["schemas"]["MaterialDoCalor"];
+            face_a?: components["schemas"]["FaceDoCalor"] | null;
+            face_b?: components["schemas"]["FaceDoCalor"] | null;
+            tempo?: components["schemas"]["TempoDoCalor"];
+            /** Ponto */
+            ponto?: string | null;
+            /** Prazo */
+            prazo?: number | null;
+            /**
+             * Prazo Unidade
+             * @default min
+             * @enum {string}
+             */
+            prazo_unidade: "s" | "min" | "h";
+        };
+        /** EntradaDaRede */
+        EntradaDaRede: {
+            desenho: components["schemas"]["DesenhoDaRede"];
+            /**
+             * Fluido
+             * @default Água a 20 °C
+             */
+            fluido: string;
+            /**
+             * Rho
+             * @default 998.2
+             */
+            rho: number;
+            /**
+             * Mu
+             * @default 0.0010016
+             */
+            mu: number;
+            /**
+             * P Min
+             * @default 10
+             */
+            p_min: number;
+            /**
+             * P Max
+             * @default 40
+             */
+            p_max: number;
+            /**
+             * V Max
+             * @default 3
+             */
+            v_max: number;
+            /**
+             * V Min
+             * @default 0
+             */
+            v_min: number;
+            /** Tanques */
+            tanques?: components["schemas"]["TanqueDoDia"][];
+            /** Padrao */
+            padrao?: (number | null)[];
+            /**
+             * Horas
+             * @default 24
+             */
+            horas: number;
+            /**
+             * Passo
+             * @default 10
+             * @enum {integer}
+             */
+            passo: 5 | 10 | 15 | 30 | 60;
+        };
+        /** EntradaDaSecaoNoTempo */
+        EntradaDaSecaoNoTempo: {
+            /**
+             * Modelo Id
+             * @default tubo_circ
+             */
+            modelo_id: string | null;
+            /** Medidas */
+            medidas?: {
+                [key: string]: number;
+            };
+            /** Esboco */
+            esboco?: {
+                [key: string]: unknown;
+            } | null;
+            /** Documento Id */
+            documento_id?: string | null;
+            /**
+             * T Inicial
+             * @default 20
+             */
+            t_inicial: number;
+            material?: components["schemas"]["MaterialDoCalor"];
+            fora?: components["schemas"]["FaceDoCalor"] | null;
+            furos?: components["schemas"]["FaceDoCalor"] | null;
+            tempo?: components["schemas"]["TempoDoCalor"];
+        };
         /**
          * EntradaDaVigaDePiso
          * @description Os campos da página Vigas de piso, como a pessoa os deixou (inclusive os escondidos).
@@ -5390,6 +5906,65 @@ export interface components {
             nome: string;
             /** Texto */
             texto: string;
+        };
+        /** EntradaDoCalor */
+        EntradaDoCalor: {
+            /**
+             * Aba
+             * @default peca
+             * @enum {string}
+             */
+            aba: "peca" | "secao";
+            peca?: components["schemas"]["EntradaDaPeca"];
+            secao?: components["schemas"]["EntradaDaSecaoNoTempo"];
+        };
+        /** EntradaDoCircuito */
+        EntradaDoCircuito: {
+            desenho: components["schemas"]["DesenhoDoCircuito"];
+            /**
+             * Fluido
+             * @default Água
+             */
+            fluido: string;
+            /**
+             * T Ar
+             * @default 30
+             */
+            t_ar: number;
+            /**
+             * T Inicial
+             * @default 25
+             */
+            t_inicial: number;
+            /**
+             * P Min
+             * @default 0
+             */
+            p_min: number;
+            /**
+             * V Max
+             * @default 3
+             */
+            v_max: number;
+            /**
+             * Automatico
+             * @default true
+             */
+            automatico: boolean;
+            /**
+             * Horas
+             * @default 2
+             */
+            horas: number;
+            /**
+             * Dia
+             * @default false
+             */
+            dia: boolean;
+            /** Perfil Ar */
+            perfil_ar?: (number | null)[];
+            /** Perfil Carga */
+            perfil_carga?: (number | null)[];
         };
         /** EnvioAoPlano */
         EnvioAoPlano: {
@@ -5715,6 +6290,38 @@ export interface components {
             /** X M */
             x_m: number;
         };
+        /**
+         * FaceDoCalor
+         * @description ``_face`` da página: o que encosta na face e os valores de cada tipo.
+         */
+        FaceDoCalor: {
+            /**
+             * Tipo
+             * @default conveccao
+             * @enum {string}
+             */
+            tipo: "conveccao" | "temperatura" | "fluxo" | "isolada";
+            /**
+             * H
+             * @default 10
+             */
+            h: number;
+            /**
+             * T Fluido
+             * @default 20
+             */
+            t_fluido: number;
+            /**
+             * T Fixa
+             * @default 20
+             */
+            t_fixa: number;
+            /**
+             * Fluxo
+             * @default 5000
+             */
+            fluxo: number;
+        };
         /** FaixaNaTela */
         FaixaNaTela: {
             /** Chave */
@@ -5791,6 +6398,15 @@ export interface components {
             mrd_kNm: number | string | null;
             /** Da Norma */
             da_norma: boolean;
+        };
+        /** FluidoTipico */
+        FluidoTipico: {
+            /** Nome */
+            nome: string;
+            /** Rho */
+            rho: number;
+            /** Mu */
+            mu: number;
         };
         /**
          * Fonte
@@ -6039,6 +6655,19 @@ export interface components {
             /** Valor */
             valor: number;
         };
+        /** GradeDoCalor */
+        GradeDoCalor: {
+            /** Celulas */
+            celulas: number;
+            /** Area Mm2 */
+            area_mm2: number;
+            /** Contorno Fora Mm */
+            contorno_fora_mm: number;
+            /** Contorno Furos Mm */
+            contorno_furos_mm: number;
+            /** Tem Furo */
+            tem_furo: boolean;
+        };
         /** GraficoDeExploracao */
         GraficoDeExploracao: {
             /** X */
@@ -6099,11 +6728,44 @@ export interface components {
              */
             versao: number;
         };
+        /** GravacaoDaRede */
+        GravacaoDaRede: {
+            /** Nome */
+            nome: string;
+            entrada: components["schemas"]["EntradaDaRede"];
+            /**
+             * Versao
+             * @default 0
+             */
+            versao: number;
+        };
         /** GravacaoDaVigaDePiso */
         GravacaoDaVigaDePiso: {
             /** Nome */
             nome: string;
             entrada: components["schemas"]["EntradaDaVigaDePiso"];
+            /**
+             * Versao
+             * @default 0
+             */
+            versao: number;
+        };
+        /** GravacaoDoCalor */
+        GravacaoDoCalor: {
+            /** Nome */
+            nome: string;
+            entrada: components["schemas"]["EntradaDoCalor"];
+            /**
+             * Versao
+             * @default 0
+             */
+            versao: number;
+        };
+        /** GravacaoDoCircuito */
+        GravacaoDoCircuito: {
+            /** Nome */
+            nome: string;
+            entrada: components["schemas"]["EntradaDoCircuito"];
             /**
              * Versao
              * @default 0
@@ -6151,6 +6813,15 @@ export interface components {
             ] | null;
             /** Dentro De */
             dentro_de?: string | null;
+        };
+        /** Instante */
+        Instante: {
+            /** Nome */
+            nome: string;
+            /** Valor */
+            valor: number;
+            /** Hora */
+            hora: string;
         };
         /**
          * Interface
@@ -6567,6 +7238,19 @@ export interface components {
             /** Nivel */
             nivel?: string | null;
         };
+        /** MaterialDaTabela */
+        MaterialDaTabela: {
+            /** Nome */
+            nome: string;
+            /** K */
+            k: number;
+            /** Rho */
+            rho: number;
+            /** Cp */
+            cp: number;
+            /** Alfa Mm2 S */
+            alfa_mm2_s: number;
+        };
         /** MaterialDaViga */
         MaterialDaViga: {
             /**
@@ -6593,6 +7277,32 @@ export interface components {
              * @default
              */
             linha: string;
+        };
+        /**
+         * MaterialDoCalor
+         * @description ``_material``: um da tabela do original ou ``Informar`` (k, ρ e c_p).
+         */
+        MaterialDoCalor: {
+            /**
+             * Nome
+             * @default Aço carbono comum
+             */
+            nome: string;
+            /**
+             * K
+             * @default 60.5
+             */
+            k: number;
+            /**
+             * Rho
+             * @default 7854
+             */
+            rho: number;
+            /**
+             * Cp
+             * @default 434
+             */
+            cp: number;
         };
         /** MaterialDoProjeto */
         MaterialDoProjeto: {
@@ -6709,6 +7419,29 @@ export interface components {
             ajuda: string;
             /** Padrao */
             padrao: number;
+        };
+        /**
+         * MetricaDoCalor
+         * @description Uma métrica da página: ``rotulo`` e ``texto`` como o original mostra (pt-BR); ``chave``,
+         *     ``nome``, ``alvo`` e ``codigo``/``valores`` para a tela montar o mesmo em outro idioma.
+         */
+        MetricaDoCalor: {
+            /** Chave */
+            chave: string;
+            /** Rotulo */
+            rotulo: string;
+            /** Texto */
+            texto: string;
+            /** Nome */
+            nome?: string | null;
+            /** Alvo */
+            alvo?: number | null;
+            /** Codigo */
+            codigo?: string | null;
+            /** Valores */
+            valores?: {
+                [key: string]: string;
+            };
         };
         /** ModeloChecklist */
         ModeloChecklist: {
@@ -6874,6 +7607,17 @@ export interface components {
              */
             motivo: string;
         };
+        /** NaoChega */
+        NaoChega: {
+            /** Nome */
+            nome: string;
+            /** Alvo */
+            alvo: number;
+            /** Ultimo */
+            ultimo: number;
+            /** Final */
+            final?: number | null;
+        };
         /** No */
         No: {
             /** Id */
@@ -6889,6 +7633,15 @@ export interface components {
              */
             ligacao: "rigida" | "pino" | "parafuso" | "solda";
             capacidade?: components["schemas"]["Resistencia"] | null;
+        };
+        /** NoCalculado */
+        NoCalculado: {
+            /** Carga M */
+            carga_m: number;
+            /** Pressao M */
+            pressao_m: number;
+            /** Pressao Kpa */
+            pressao_kPa: number;
         };
         /**
          * NormaComparada
@@ -7864,6 +8617,13 @@ export interface components {
          * @enum {string}
          */
         PoliticaDeReferencia: "vinculo" | "fixado" | "copia";
+        /** PontoCalculado */
+        PontoCalculado: {
+            /** Pressao Bar */
+            pressao_bar: number;
+            /** Temperatura */
+            temperatura?: number | null;
+        };
         /** PontoDoDiagrama */
         PontoDoDiagrama: {
             /** S */
@@ -8167,6 +8927,19 @@ export interface components {
             /** Mz */
             mz: number;
         };
+        /** RedeGravada */
+        RedeGravada: {
+            documento: components["schemas"]["ResumoDeDocumento"];
+            entrada: components["schemas"]["EntradaDaRede"];
+            resumo: components["schemas"]["ResumoDaRede"];
+            /** Registro Ids */
+            registro_ids?: string[];
+        };
+        /** RedesDoProjeto */
+        RedesDoProjeto: {
+            /** Redes */
+            redes: components["schemas"]["RedeGravada"][];
+        };
         /**
          * Referencia
          * @description De onde vem um dado: documento do projeto, item de catálogo ou conjunto da biblioteca.
@@ -8360,7 +9133,7 @@ export interface components {
                 [key: string]: number | string;
             };
             /** Tabelas */
-            tabelas?: components["schemas"]["Tabela"][];
+            tabelas?: components["schemas"]["app__schemas__cargas__Tabela"][];
             /** Avisos */
             avisos?: string[];
             /** Vistas */
@@ -8481,6 +9254,50 @@ export interface components {
              * @default false
              */
             secao_padrao: boolean;
+        };
+        /** ResultadoDaRede */
+        ResultadoDaRede: {
+            /** Comprimentos */
+            comprimentos: {
+                [key: string]: number;
+            };
+            /** Tanques */
+            tanques: components["schemas"]["TanqueDoDia"][];
+            /** Vazia */
+            vazia: boolean;
+            /** Erros */
+            erros: string[];
+            /**
+             * Falha
+             * @default
+             */
+            falha: string;
+            /** Status */
+            status?: string | null;
+            /** Consumo L S */
+            consumo_L_s?: number | null;
+            menor_pressao?: components["schemas"]["app__schemas__fluidos__Ponto"] | null;
+            maior_velocidade?: components["schemas"]["app__schemas__fluidos__Ponto"] | null;
+            /** Malhas M */
+            malhas_m?: number | null;
+            /** Avisos */
+            avisos?: string[];
+            trechos?: components["schemas"]["app__schemas__fluidos__Tabela"] | null;
+            nos?: components["schemas"]["app__schemas__fluidos__Tabela"] | null;
+            /** Verificacoes */
+            verificacoes?: components["schemas"]["LinhaDeVerificacao"][];
+            /** Marcas */
+            marcas?: {
+                [key: string]: unknown;
+            } | null;
+            /** Por No */
+            por_no?: {
+                [key: string]: components["schemas"]["NoCalculado"];
+            };
+            /** Por Trecho */
+            por_trecho?: {
+                [key: string]: components["schemas"]["TrechoCalculado"];
+            };
         };
         /**
          * ResultadoDaViga
@@ -8655,6 +9472,44 @@ export interface components {
             alertas: string[];
             mapa: components["schemas"]["MapaDaBusca"] | null;
         };
+        /** ResultadoDoCalor */
+        ResultadoDoCalor: {
+            /** Erros */
+            erros?: string[];
+            /** Nomes Dos Pontos */
+            nomes_dos_pontos?: string[];
+            /** Situacao */
+            situacao?: string | null;
+            grade?: components["schemas"]["GradeDoCalor"] | null;
+            /** Nome Da Secao */
+            nome_da_secao?: string | null;
+            /**
+             * Calculado
+             * @default false
+             */
+            calculado: boolean;
+            /** Metricas */
+            metricas?: components["schemas"]["MetricaDoCalor"][];
+            /** Avisos */
+            avisos?: string[];
+            /** Biot */
+            biot?: number | null;
+            /**
+             * Uniforme
+             * @default false
+             */
+            uniforme: boolean;
+            nao_chega?: components["schemas"]["NaoChega"] | null;
+            /** Cena */
+            cena?: {
+                [key: string]: unknown;
+            } | null;
+            /** Verificacoes */
+            verificacoes?: components["schemas"]["LinhaDeVerificacao"][];
+            conferencias?: components["schemas"]["app__schemas__fluidos__Tabela"] | null;
+            /** Hipoteses */
+            hipoteses?: string[];
+        };
         /** ResultadoDoCaso */
         ResultadoDoCaso: {
             /** Caso */
@@ -8672,6 +9527,61 @@ export interface components {
              * @default []
              */
             usos: components["schemas"]["UsoDaCapacidade"][];
+        };
+        /** ResultadoDoCircuito */
+        ResultadoDoCircuito: {
+            /** Comprimentos */
+            comprimentos: {
+                [key: string]: number;
+            };
+            /** Erros */
+            erros: string[];
+            /**
+             * Falha
+             * @default
+             */
+            falha: string;
+            /** Status */
+            status?: string | null;
+            /** Vazao Bomba M3H */
+            vazao_bomba_m3h?: number | null;
+            /** Saida Mais Quente */
+            saida_mais_quente?: {
+                [key: string]: unknown;
+            } | null;
+            /** Vaso Bar */
+            vaso_bar?: number | null;
+            /** Estabiliza */
+            estabiliza?: string | null;
+            /**
+             * Tem Vaso
+             * @default false
+             */
+            tem_vaso: boolean;
+            /** Avisos */
+            avisos?: string[];
+            /** Cena */
+            cena?: {
+                [key: string]: unknown;
+            } | null;
+            elementos?: components["schemas"]["app__schemas__fluidos__Tabela"] | null;
+            pontos?: components["schemas"]["app__schemas__fluidos__Tabela"] | null;
+            /** Verificacoes */
+            verificacoes?: components["schemas"]["LinhaDeVerificacao"][];
+            /** Premissas */
+            premissas?: string[];
+            /** Marcas */
+            marcas?: {
+                [key: string]: unknown;
+            } | null;
+            /** Por Ponto */
+            por_ponto?: {
+                [key: string]: components["schemas"]["PontoCalculado"];
+            };
+            /** Por Elemento */
+            por_elemento?: {
+                [key: string]: components["schemas"]["ElementoCalculado"];
+            };
         };
         /** ResultadoDoConjunto */
         ResultadoDoConjunto: {
@@ -8744,6 +9654,32 @@ export interface components {
              * @default []
              */
             faltam: string[];
+        };
+        /** ResultadoDoDia */
+        ResultadoDoDia: {
+            /** Erros */
+            erros: string[];
+            /**
+             * Falha
+             * @default
+             */
+            falha: string;
+            /**
+             * Evento
+             * @default
+             */
+            evento: string;
+            /** Status */
+            status?: string | null;
+            menor_pressao?: components["schemas"]["Instante"] | null;
+            maior_velocidade?: components["schemas"]["Instante"] | null;
+            tanque_no_fim?: components["schemas"]["app__schemas__fluidos__Ponto"] | null;
+            /** Cena */
+            cena?: {
+                [key: string]: unknown;
+            } | null;
+            /** Verificacoes */
+            verificacoes?: components["schemas"]["LinhaDeVerificacao"][];
         };
         /** ResultadoDoPortico */
         ResultadoDoPortico: {
@@ -8827,6 +9763,15 @@ export interface components {
             /** Aproveitamento Maximo */
             aproveitamento_maximo: number | null;
         };
+        /** ResumoDaRede */
+        ResumoDaRede: {
+            /** Nos */
+            nos: number;
+            /** Trechos */
+            trechos: number;
+            /** Status */
+            status: string | null;
+        };
         /** ResumoDaVigaDePiso */
         ResumoDaVigaDePiso: {
             /** Perfil */
@@ -8848,7 +9793,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check" | "pipe_network" | "closed_circuit" | "transient_heat";
             /** Nome */
             nome: string;
             /** Versao */
@@ -8898,6 +9843,24 @@ export interface components {
              * Format: date-time
              */
             criado_em: string;
+        };
+        /** ResumoDoCalor */
+        ResumoDoCalor: {
+            /** Aba */
+            aba: string;
+            /** Descricao */
+            descricao: string;
+            /** Calculado */
+            calculado: boolean;
+        };
+        /** ResumoDoCircuito */
+        ResumoDoCircuito: {
+            /** Pontos */
+            pontos: number;
+            /** Trechos */
+            trechos: number;
+            /** Status */
+            status: string | null;
         };
         /** Revisao */
         Revisao: {
@@ -9196,15 +10159,6 @@ export interface components {
             /** Interface */
             interface?: string | null;
         };
-        /** Tabela */
-        Tabela: {
-            /** Titulo */
-            titulo: string;
-            /** Colunas */
-            colunas: string[];
-            /** Linhas */
-            linhas: unknown[][];
-        };
         /**
          * TabelaDaColuna
          * @description Uma tabela do núcleo, com as colunas que a página mostra (os nomes do original).
@@ -9214,6 +10168,28 @@ export interface components {
             colunas: string[];
             /** Linhas */
             linhas: (number | string | boolean | null)[][];
+        };
+        /**
+         * TanqueDoDia
+         * @description Uma linha da tabela "Tanques de nível variável" (``rede_dia_tanques``).
+         */
+        TanqueDoDia: {
+            /** Reservatorio */
+            reservatorio: string;
+            /**
+             * Variavel
+             * @default false
+             */
+            variavel: boolean;
+            /**
+             * Area
+             * @default 100
+             */
+            area: number | null;
+            /** Minimo */
+            minimo?: number | null;
+            /** Maximo */
+            maximo?: number | null;
         };
         /** Tarefa */
         Tarefa: {
@@ -9263,6 +10239,30 @@ export interface components {
              * @default
              */
             entregavel_id: string;
+        };
+        /**
+         * TempoDoCalor
+         * @description ``_tempo``: a duração (automática ou informada) e a temperatura a alcançar.
+         */
+        TempoDoCalor: {
+            /**
+             * Automatico
+             * @default true
+             */
+            automatico: boolean;
+            /**
+             * Duracao
+             * @default 30
+             */
+            duracao: number;
+            /**
+             * Unidade
+             * @default min
+             * @enum {string}
+             */
+            unidade: "s" | "min" | "h";
+            /** Alvo */
+            alvo?: number | null;
         };
         /** TensoesDaSecao */
         TensoesDaSecao: {
@@ -9433,6 +10433,19 @@ export interface components {
             /** Rigidez Kn Mm */
             rigidez_kN_mm: number;
         };
+        /** TrechoCalculado */
+        TrechoCalculado: {
+            /** Sentido */
+            sentido: string;
+            /** Vazao L S */
+            vazao_L_s: number;
+            /** Velocidade */
+            velocidade: number;
+            /** Perda M */
+            perda_m: number;
+            /** Regime */
+            regime: string;
+        };
         /** TrechoDaColuna */
         TrechoDaColuna: {
             /** Eixo */
@@ -9505,7 +10518,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check" | "pipe_network" | "closed_circuit" | "transient_heat";
             /** Chave */
             chave: string;
             /** Rotulo */
@@ -9748,6 +10761,15 @@ export interface components {
             fonte: string;
         };
         app__schemas__analise_desenho__Ponto: number[];
+        /** Tabela */
+        app__schemas__cargas__Tabela: {
+            /** Titulo */
+            titulo: string;
+            /** Colunas */
+            colunas: string[];
+            /** Linhas */
+            linhas: unknown[][];
+        };
         /**
          * Grandeza
          * @description Um número com unidade e dimensão. A unidade é conferida contra a dimensão.
@@ -9776,6 +10798,23 @@ export interface components {
              * @default global
              */
             referencial: string;
+        };
+        /** Ponto */
+        app__schemas__fluidos__Ponto: {
+            /** Nome */
+            nome: string;
+            /** Valor */
+            valor: number;
+        };
+        /**
+         * Tabela
+         * @description Uma tabela do motor, com as colunas do original (os números já nas casas de lá).
+         */
+        app__schemas__fluidos__Tabela: {
+            /** Colunas */
+            colunas: string[];
+            /** Linhas */
+            linhas: (number | string | boolean | null)[][];
         };
     };
     responses: never;
@@ -16184,6 +17223,846 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ColunasDoProjeto"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    catalogo_api_v1_fluids_pipe_network_catalog_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogoDaRede"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    calcular_api_v1_fluids_pipe_network_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntradaDaRede"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoDaRede"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    dia_api_v1_fluids_pipe_network_day_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntradaDaRede"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoDoDia"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    em_csv_api_v1_fluids_pipe_network_csv_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntradaDaRede"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    redes_api_v1_fluids_pipe_network_projects__projeto_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RedesDoProjeto"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    criar_api_v1_fluids_pipe_network_projects__projeto_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GravacaoDaRede"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RedeGravada"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    gravar_api_v1_fluids_pipe_network_projects__projeto_id___documento_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                documento_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GravacaoDaRede"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RedeGravada"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    apagar_api_v1_fluids_pipe_network_projects__projeto_id___documento_id__delete: {
+        parameters: {
+            query: {
+                versao: number;
+            };
+            header?: never;
+            path: {
+                projeto_id: string;
+                documento_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RedesDoProjeto"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    catalogo_api_v1_thermal_closed_circuit_catalog_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogoDoCircuito"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    calcular_api_v1_thermal_closed_circuit_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntradaDoCircuito"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoDoCircuito"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    circuitos_api_v1_thermal_closed_circuit_projects__projeto_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CircuitosDoProjeto"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    criar_api_v1_thermal_closed_circuit_projects__projeto_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GravacaoDoCircuito"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CircuitoGravado"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    gravar_api_v1_thermal_closed_circuit_projects__projeto_id___documento_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                documento_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GravacaoDoCircuito"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CircuitoGravado"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    apagar_api_v1_thermal_closed_circuit_projects__projeto_id___documento_id__delete: {
+        parameters: {
+            query: {
+                versao: number;
+            };
+            header?: never;
+            path: {
+                projeto_id: string;
+                documento_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CircuitosDoProjeto"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    catalogo_api_v1_thermal_transient_heat_catalog_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogoDoCalor"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    calcular_api_v1_thermal_transient_heat_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntradaDoCalor"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoDoCalor"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    calores_api_v1_thermal_transient_heat_projects__projeto_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaloresDoProjeto"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    criar_api_v1_thermal_transient_heat_projects__projeto_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GravacaoDoCalor"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalorGravado"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    gravar_api_v1_thermal_transient_heat_projects__projeto_id___documento_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                documento_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GravacaoDoCalor"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalorGravado"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    apagar_api_v1_thermal_transient_heat_projects__projeto_id___documento_id__delete: {
+        parameters: {
+            query: {
+                versao: number;
+            };
+            header?: never;
+            path: {
+                projeto_id: string;
+                documento_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaloresDoProjeto"];
                 };
             };
             /** @description Módulo não liberado para esta conta. */

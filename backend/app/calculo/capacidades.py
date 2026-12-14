@@ -10,10 +10,12 @@ from app.schemas import (
     buscas,
     cargas,
     conjuntos,
+    fluidos,
     metalica,
     montador,
     portico,
     secoes,
+    termica,
     vigas,
 )
 
@@ -54,6 +56,39 @@ REGISTRO = MappingProxyType({
             ("ABNT NBR 8800:2008", "ABNT NBR 8800:2025", "AISC 360-16"),
             (Campo("pedido", metalica.EntradaDaColuna, "mm, MPa, kN, kN·m"),),
             (Campo("resultado", metalica.ResultadoDaColuna, "kN, kN·m, mm"),), ("metalica",),
+        ),
+        Capacidade(
+            "fluidos.rede_de_tubos", "1.0",
+            "Rede de tubos com ramais e malhas: Darcy-Weisbach e Colebrook, continuidade nos nós e Newton "
+            "(Todini e Pilati, 1988); pressões e velocidades contra os limites",
+            (), (Campo("pedido", fluidos.EntradaDaRede, "m, mm, L/s, m/s"),),
+            (Campo("resultado", fluidos.ResultadoDaRede, "L/s, m/s, m, kPa"),), ("fluidos",),
+        ),
+        Capacidade(
+            "termica.circuito_fechado", "1.0",
+            "Circuito fechado com ramais em paralelo: hidráulica (bomba, perdas, vaso de expansão), "
+            "temperaturas em regime e o circuito no tempo, da partida a frio",
+            (), (Campo("pedido", termica.EntradaDoCircuito, "m, mm, kW, °C, bar"),),
+            (Campo("resultado", termica.ResultadoDoCircuito, "m³/h, bar, °C, kW"),), ("termica",),
+        ),
+        Capacidade(
+            "termica.calor_no_tempo", "1.0",
+            "Temperatura no tempo numa parede, tubo, cilindro ou esfera (uma dimensão, conferida com a "
+            "solução exata em série)",
+            (), (Campo("pedido", termica.EntradaDaPeca, "mm, °C, W/(m²·K), s"),),
+            (Campo("resultado", termica.ResultadoDoCalor, "°C, s, kJ"),), ("termica",),
+        ),
+        Capacidade(
+            "termica.calor_na_secao", "1.0",
+            "Temperatura no tempo numa seção desenhada (duas dimensões, diferenças finitas)",
+            (), (Campo("pedido", termica.EntradaDaSecaoNoTempo, "mm, °C, W/(m²·K), s"),),
+            (Campo("resultado", termica.ResultadoDoCalor, "°C, s"),), ("termica",),
+        ),
+        Capacidade(
+            "fluidos.rede_no_tempo", "1.0",
+            "A mesma rede ao longo do dia: padrão de consumo por hora e tanques de nível variável",
+            (), (Campo("pedido", fluidos.EntradaDaRede, "h, min, m²"),),
+            (Campo("resultado", fluidos.ResultadoDoDia, "m, m/s"),), ("fluidos",),
         ),
         Capacidade(
             "cargas.esqueleto", "1.0", "Áreas e larguras de influência por grade ou chapas do modelo",

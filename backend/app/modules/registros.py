@@ -11,13 +11,15 @@ from sqlalchemy.orm import Session
 
 from app.calculo import memoriais, nucleo, registros_estruturais, secoes
 from app.calculo import projeto as motor_projeto
+from app.calculo.fluidos import rede_de_tubos
 from app.calculo.formulas import montador
 from app.calculo.metalica import flambagem_colunas, viga_de_piso
+from app.calculo.termica import calor_no_tempo, circuito_fechado
 from app.models import tabelas as t
 from app.modules import memorial, vigas
 from app.modules.conjuntos import memorial as conjuntos
 from app.modules.plataforma import documentos_projeto as dp
-from app.schemas import cargas, metalica
+from app.schemas import cargas, fluidos, metalica, termica
 from app.schemas.registros import ResumoDeRegistro
 
 
@@ -31,6 +33,12 @@ def _avaliar(doc: t.Documento) -> list[tuple[str, dict[str, Any]]]:
         return [(doc.tipo, registro)]
     if doc.tipo == metalica.VIGA_DE_PISO and (entrada := conteudo.get("entrada")):
         return [("viga_de_piso", viga_de_piso.registrar(entrada))]
+    if doc.tipo == termica.CALOR and (entrada := conteudo.get("entrada")):
+        return [("calor_no_tempo", calor_no_tempo.registrar(entrada))]
+    if doc.tipo == termica.CIRCUITO and (entrada := conteudo.get("entrada")):
+        return [("circuito_fechado", circuito_fechado.registrar(entrada))]
+    if doc.tipo == fluidos.REDE and (entrada := conteudo.get("entrada")):
+        return rede_de_tubos.registrar(entrada)
     if doc.tipo == metalica.COLUNA and (entrada := conteudo.get("entrada")):
         materiais = dp.do_tipo(doc.projeto, dp.MATERIAIS)
         return [("flambagem_colunas", flambagem_colunas.registrar(

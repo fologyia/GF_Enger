@@ -82,6 +82,10 @@ ENTRADAS: dict[str, list[str]] = {
     "casos_carga": ["app_pages/casos_carga.py"],
     "viga_de_piso": ["app_pages/viga_de_piso.py"],
     "flambagem_colunas": ["app_pages/flambagem_colunas.py", "components/column_ui.py"],
+    "rede_de_tubos": ["app_pages/rede_de_tubos.py", "components/rede_de_tubos_help.py"],
+    "tanques_e_linhas": ["app_pages/tanques_e_linhas.py", "components/tanques_e_linhas_help.py"],
+    "circuito_fechado": ["app_pages/circuito_fechado.py", "components/circuito_help.py"],
+    "calor_no_tempo": ["app_pages/calor_no_tempo.py", "components/calor_no_tempo_help.py"],
     "memorial_do_projeto": ["core/memorial_do_projeto.py"],
 }
 

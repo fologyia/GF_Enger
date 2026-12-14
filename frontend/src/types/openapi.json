@@ -9562,6 +9562,1233 @@
           }
         }
       }
+    },
+    "/api/v1/fluids/pipe-network/catalog": {
+      "get": {
+        "tags": [
+          "fluidos"
+        ],
+        "summary": "Catalogo",
+        "operationId": "catalogo_api_v1_fluids_pipe_network_catalog_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogoDaRede"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/fluids/pipe-network/calculate": {
+      "post": {
+        "tags": [
+          "fluidos"
+        ],
+        "summary": "Calcular",
+        "operationId": "calcular_api_v1_fluids_pipe_network_calculate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaDaRede"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoDaRede"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/fluids/pipe-network/day": {
+      "post": {
+        "tags": [
+          "fluidos"
+        ],
+        "summary": "Dia",
+        "operationId": "dia_api_v1_fluids_pipe_network_day_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaDaRede"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoDoDia"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/fluids/pipe-network/csv": {
+      "post": {
+        "tags": [
+          "fluidos"
+        ],
+        "summary": "Em Csv",
+        "operationId": "em_csv_api_v1_fluids_pipe_network_csv_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaDaRede"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/csv": {}
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/fluids/pipe-network/projects/{projeto_id}": {
+      "get": {
+        "tags": [
+          "fluidos"
+        ],
+        "summary": "Redes",
+        "operationId": "redes_api_v1_fluids_pipe_network_projects__projeto_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedesDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "fluidos"
+        ],
+        "summary": "Criar",
+        "operationId": "criar_api_v1_fluids_pipe_network_projects__projeto_id__post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GravacaoDaRede"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedeGravada"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fluids/pipe-network/projects/{projeto_id}/{documento_id}": {
+      "put": {
+        "tags": [
+          "fluidos"
+        ],
+        "summary": "Gravar",
+        "operationId": "gravar_api_v1_fluids_pipe_network_projects__projeto_id___documento_id__put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "documento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Documento Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GravacaoDaRede"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedeGravada"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "fluidos"
+        ],
+        "summary": "Apagar",
+        "operationId": "apagar_api_v1_fluids_pipe_network_projects__projeto_id___documento_id__delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "documento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Documento Id"
+            }
+          },
+          {
+            "name": "versao",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Versao"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedesDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/thermal/closed-circuit/catalog": {
+      "get": {
+        "tags": [
+          "térmica"
+        ],
+        "summary": "Catalogo",
+        "operationId": "catalogo_api_v1_thermal_closed_circuit_catalog_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogoDoCircuito"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/thermal/closed-circuit/calculate": {
+      "post": {
+        "tags": [
+          "térmica"
+        ],
+        "summary": "Calcular",
+        "operationId": "calcular_api_v1_thermal_closed_circuit_calculate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaDoCircuito"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoDoCircuito"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/thermal/closed-circuit/projects/{projeto_id}": {
+      "get": {
+        "tags": [
+          "térmica"
+        ],
+        "summary": "Circuitos",
+        "operationId": "circuitos_api_v1_thermal_closed_circuit_projects__projeto_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CircuitosDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "térmica"
+        ],
+        "summary": "Criar",
+        "operationId": "criar_api_v1_thermal_closed_circuit_projects__projeto_id__post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GravacaoDoCircuito"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CircuitoGravado"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/thermal/closed-circuit/projects/{projeto_id}/{documento_id}": {
+      "put": {
+        "tags": [
+          "térmica"
+        ],
+        "summary": "Gravar",
+        "operationId": "gravar_api_v1_thermal_closed_circuit_projects__projeto_id___documento_id__put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "documento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Documento Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GravacaoDoCircuito"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CircuitoGravado"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "térmica"
+        ],
+        "summary": "Apagar",
+        "operationId": "apagar_api_v1_thermal_closed_circuit_projects__projeto_id___documento_id__delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "documento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Documento Id"
+            }
+          },
+          {
+            "name": "versao",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Versao"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CircuitosDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/thermal/transient-heat/catalog": {
+      "get": {
+        "tags": [
+          "térmica"
+        ],
+        "summary": "Catalogo",
+        "operationId": "catalogo_api_v1_thermal_transient_heat_catalog_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogoDoCalor"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/thermal/transient-heat/calculate": {
+      "post": {
+        "tags": [
+          "térmica"
+        ],
+        "summary": "Calcular",
+        "operationId": "calcular_api_v1_thermal_transient_heat_calculate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaDoCalor"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoDoCalor"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/thermal/transient-heat/projects/{projeto_id}": {
+      "get": {
+        "tags": [
+          "térmica"
+        ],
+        "summary": "Calores",
+        "operationId": "calores_api_v1_thermal_transient_heat_projects__projeto_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaloresDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "térmica"
+        ],
+        "summary": "Criar",
+        "operationId": "criar_api_v1_thermal_transient_heat_projects__projeto_id__post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GravacaoDoCalor"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalorGravado"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/thermal/transient-heat/projects/{projeto_id}/{documento_id}": {
+      "put": {
+        "tags": [
+          "térmica"
+        ],
+        "summary": "Gravar",
+        "operationId": "gravar_api_v1_thermal_transient_heat_projects__projeto_id___documento_id__put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "documento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Documento Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GravacaoDoCalor"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalorGravado"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "térmica"
+        ],
+        "summary": "Apagar",
+        "operationId": "apagar_api_v1_thermal_transient_heat_projects__projeto_id___documento_id__delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "documento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Documento Id"
+            }
+          },
+          {
+            "name": "versao",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Versao"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaloresDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -10831,6 +12058,49 @@
         "type": "object",
         "title": "Cadastro"
       },
+      "CalorGravado": {
+        "properties": {
+          "documento": {
+            "$ref": "#/components/schemas/ResumoDeDocumento"
+          },
+          "entrada": {
+            "$ref": "#/components/schemas/EntradaDoCalor"
+          },
+          "resumo": {
+            "$ref": "#/components/schemas/ResumoDoCalor"
+          },
+          "registro_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Registro Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento",
+          "entrada",
+          "resumo"
+        ],
+        "title": "CalorGravado"
+      },
+      "CaloresDoProjeto": {
+        "properties": {
+          "calores": {
+            "items": {
+              "$ref": "#/components/schemas/CalorGravado"
+            },
+            "type": "array",
+            "title": "Calores"
+          }
+        },
+        "type": "object",
+        "required": [
+          "calores"
+        ],
+        "title": "CaloresDoProjeto"
+      },
       "CamadasDoDxf": {
         "properties": {
           "camadas": {
@@ -11152,6 +12422,30 @@
           "rotulo"
         ],
         "title": "CampoDoAssistente"
+      },
+      "CampoDoCircuito": {
+        "properties": {
+          "campo": {
+            "type": "string",
+            "title": "Campo"
+          },
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          },
+          "formato": {
+            "type": "string",
+            "title": "Formato"
+          }
+        },
+        "type": "object",
+        "required": [
+          "campo",
+          "rotulo",
+          "formato"
+        ],
+        "title": "CampoDoCircuito",
+        "description": "Um campo do painel do item selecionado (``CAMPOS`` da página): o nome no desenho, o rótulo\ndo original e o formato (``%.2f``, ``liga``, ``material``, ``controle`` ou ``comprimento``)."
       },
       "CampoVinculavel": {
         "properties": {
@@ -11937,6 +13231,90 @@
         ],
         "title": "CatalogoDaColuna"
       },
+      "CatalogoDaRede": {
+        "properties": {
+          "fluidos": {
+            "items": {
+              "$ref": "#/components/schemas/FluidoTipico"
+            },
+            "type": "array",
+            "title": "Fluidos"
+          },
+          "informar": {
+            "type": "string",
+            "title": "Informar"
+          },
+          "materiais": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Materiais"
+          },
+          "outro_material": {
+            "type": "string",
+            "title": "Outro Material"
+          },
+          "rugosidades": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Rugosidades"
+          },
+          "reservatorio": {
+            "type": "string",
+            "title": "Reservatorio"
+          },
+          "consumo": {
+            "type": "string",
+            "title": "Consumo"
+          },
+          "passos": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Passos"
+          },
+          "padrao_de_exemplo": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Padrao De Exemplo"
+          },
+          "padrao_plano": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Padrao Plano"
+          },
+          "exemplo": {
+            "$ref": "#/components/schemas/DesenhoDaRede"
+          },
+          "padrao": {
+            "$ref": "#/components/schemas/EntradaDaRede"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fluidos",
+          "informar",
+          "materiais",
+          "outro_material",
+          "rugosidades",
+          "reservatorio",
+          "consumo",
+          "passos",
+          "padrao_de_exemplo",
+          "padrao_plano",
+          "exemplo",
+          "padrao"
+        ],
+        "title": "CatalogoDaRede"
+      },
       "CatalogoDaVigaDePiso": {
         "properties": {
           "perfis": {
@@ -11988,6 +13366,125 @@
           "padrao"
         ],
         "title": "CatalogoDaVigaDePiso"
+      },
+      "CatalogoDoCalor": {
+        "properties": {
+          "materiais": {
+            "items": {
+              "$ref": "#/components/schemas/MaterialDaTabela"
+            },
+            "type": "array",
+            "title": "Materiais"
+          },
+          "fonte_materiais": {
+            "type": "string",
+            "title": "Fonte Materiais"
+          },
+          "modelos": {
+            "items": {
+              "$ref": "#/components/schemas/ModeloDeSecao"
+            },
+            "type": "array",
+            "title": "Modelos"
+          },
+          "faces_padrao": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FaceDoCalor"
+            },
+            "type": "object",
+            "title": "Faces Padrao"
+          },
+          "padrao": {
+            "$ref": "#/components/schemas/EntradaDoCalor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "materiais",
+          "fonte_materiais",
+          "modelos",
+          "faces_padrao",
+          "padrao"
+        ],
+        "title": "CatalogoDoCalor"
+      },
+      "CatalogoDoCircuito": {
+        "properties": {
+          "fluidos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fluidos"
+          },
+          "materiais": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Materiais"
+          },
+          "tipos": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Tipos"
+          },
+          "tubo": {
+            "type": "string",
+            "title": "Tubo"
+          },
+          "controles": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Controles"
+          },
+          "campos": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/CampoDoCircuito"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Campos"
+          },
+          "campos_do_vaso": {
+            "items": {
+              "$ref": "#/components/schemas/CampoDoCircuito"
+            },
+            "type": "array",
+            "title": "Campos Do Vaso"
+          },
+          "padroes": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Padroes"
+          },
+          "exemplo": {
+            "$ref": "#/components/schemas/DesenhoDoCircuito"
+          },
+          "padrao": {
+            "$ref": "#/components/schemas/EntradaDoCircuito"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fluidos",
+          "materiais",
+          "tipos",
+          "tubo",
+          "controles",
+          "campos",
+          "campos_do_vaso",
+          "padroes",
+          "exemplo",
+          "padrao"
+        ],
+        "title": "CatalogoDoCircuito"
       },
       "CatalogoPublico": {
         "properties": {
@@ -13180,6 +14677,49 @@
         ],
         "title": "CenaParaVisualizar"
       },
+      "CircuitoGravado": {
+        "properties": {
+          "documento": {
+            "$ref": "#/components/schemas/ResumoDeDocumento"
+          },
+          "entrada": {
+            "$ref": "#/components/schemas/EntradaDoCircuito"
+          },
+          "resumo": {
+            "$ref": "#/components/schemas/ResumoDoCircuito"
+          },
+          "registro_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Registro Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento",
+          "entrada",
+          "resumo"
+        ],
+        "title": "CircuitoGravado"
+      },
+      "CircuitosDoProjeto": {
+        "properties": {
+          "circuitos": {
+            "items": {
+              "$ref": "#/components/schemas/CircuitoGravado"
+            },
+            "type": "array",
+            "title": "Circuitos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "circuitos"
+        ],
+        "title": "CircuitosDoProjeto"
+      },
       "CirculoDeFundo": {
         "properties": {
           "tipo": {
@@ -14047,6 +15587,56 @@
         "title": "DefinicaoVersionada",
         "description": "Uma versão de um conjunto da biblioteca do Montador (subfluxo matemático)."
       },
+      "DesenhoDaRede": {
+        "properties": {
+          "nos": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Nos"
+          },
+          "trechos": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Trechos"
+          }
+        },
+        "type": "object",
+        "title": "DesenhoDaRede",
+        "description": "O desenho da prancheta do original (``components/prancheta_rede``): nós e tubos como ela os\nguarda. Os campos passam sem mudança; o motor lê o que precisa (``rede_do_desenho``)."
+      },
+      "DesenhoDoCircuito": {
+        "properties": {
+          "nos": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Nos"
+          },
+          "trechos": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Trechos"
+          }
+        },
+        "type": "object",
+        "title": "DesenhoDoCircuito",
+        "description": "O desenho da prancheta do original (``components/prancheta_circuito``): pontos e trechos\n(tubos e peças) como ela os guarda. O motor lê o que precisa (``circuito_do_desenho``)."
+      },
       "DesenhosDaColuna": {
         "properties": {
           "secao": {
@@ -14369,7 +15959,10 @@
               "load_plan",
               "load_cases",
               "floor_beam",
-              "column_check"
+              "column_check",
+              "pipe_network",
+              "closed_circuit",
+              "transient_heat"
             ],
             "title": "Tipo"
           },
@@ -14540,7 +16133,10 @@
               "load_plan",
               "load_cases",
               "floor_beam",
-              "column_check"
+              "column_check",
+              "pipe_network",
+              "closed_circuit",
+              "transient_heat"
             ],
             "title": "Tipo"
           },
@@ -14602,7 +16198,10 @@
               "load_plan",
               "load_cases",
               "floor_beam",
-              "column_check"
+              "column_check",
+              "pipe_network",
+              "closed_circuit",
+              "transient_heat"
             ],
             "title": "Tipo"
           },
@@ -14846,6 +16445,41 @@
           "tarefa"
         ],
         "title": "EdicaoTarefa"
+      },
+      "ElementoCalculado": {
+        "properties": {
+          "vazao_m3h": {
+            "type": "number",
+            "title": "Vazao M3H"
+          },
+          "entrada": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entrada"
+          },
+          "saida": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saida"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vazao_m3h"
+        ],
+        "title": "ElementoCalculado"
       },
       "ElementoDeEixo": {
         "properties": {
@@ -15596,6 +17230,281 @@
         "title": "EntradaDaColuna",
         "description": "Os campos da página Flambagem de colunas, com os nomes das chaves dela (sem o ``col_``).\n\nOs interruptores (tipo de seção, travamentos, modo da carga, mão-francesa…) decidem quais campos\nvalem, como na página. ``None`` é o valor que a página põe sozinha: o ``f_y`` do material, os\ncomprimentos destravados iguais a ``L``, o ``r_y`` igual ao ``r_x``, ``L_z`` = maior K·L, a altura\nda mão-francesa (até 800 mm), a excentricidade dela (I/W) e os perfis do topo das listas."
       },
+      "EntradaDaPeca": {
+        "properties": {
+          "forma": {
+            "type": "string",
+            "enum": [
+              "parede",
+              "cilindro",
+              "esfera"
+            ],
+            "title": "Forma",
+            "default": "cilindro"
+          },
+          "espessura_mm": {
+            "type": "number",
+            "minimum": 0.01,
+            "title": "Espessura Mm",
+            "default": 50.0
+          },
+          "diametro_mm": {
+            "type": "number",
+            "minimum": 0.01,
+            "title": "Diametro Mm",
+            "default": 100.0
+          },
+          "diametro_interno_mm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Diametro Interno Mm",
+            "default": 0.0
+          },
+          "t_inicial": {
+            "type": "number",
+            "minimum": -273.0,
+            "title": "T Inicial",
+            "default": 20.0
+          },
+          "material": {
+            "$ref": "#/components/schemas/MaterialDoCalor"
+          },
+          "face_a": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FaceDoCalor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "face_b": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FaceDoCalor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tempo": {
+            "$ref": "#/components/schemas/TempoDoCalor"
+          },
+          "ponto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ponto"
+          },
+          "prazo": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prazo"
+          },
+          "prazo_unidade": {
+            "type": "string",
+            "enum": [
+              "s",
+              "min",
+              "h"
+            ],
+            "title": "Prazo Unidade",
+            "default": "min"
+          }
+        },
+        "type": "object",
+        "title": "EntradaDaPeca"
+      },
+      "EntradaDaRede": {
+        "properties": {
+          "desenho": {
+            "$ref": "#/components/schemas/DesenhoDaRede"
+          },
+          "fluido": {
+            "type": "string",
+            "title": "Fluido",
+            "default": "Água a 20 °C"
+          },
+          "rho": {
+            "type": "number",
+            "minimum": 0.01,
+            "title": "Rho",
+            "default": 998.2
+          },
+          "mu": {
+            "type": "number",
+            "minimum": 1e-07,
+            "title": "Mu",
+            "default": 0.0010016
+          },
+          "p_min": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "P Min",
+            "default": 10.0
+          },
+          "p_max": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "P Max",
+            "default": 40.0
+          },
+          "v_max": {
+            "type": "number",
+            "minimum": 0.1,
+            "title": "V Max",
+            "default": 3.0
+          },
+          "v_min": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "V Min",
+            "default": 0.0
+          },
+          "tanques": {
+            "items": {
+              "$ref": "#/components/schemas/TanqueDoDia"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Tanques"
+          },
+          "padrao": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "maxItems": 24,
+            "minItems": 24,
+            "title": "Padrao"
+          },
+          "horas": {
+            "type": "number",
+            "maximum": 168.0,
+            "minimum": 1.0,
+            "title": "Horas",
+            "default": 24.0
+          },
+          "passo": {
+            "type": "integer",
+            "enum": [
+              5,
+              10,
+              15,
+              30,
+              60
+            ],
+            "title": "Passo",
+            "default": 10
+          }
+        },
+        "type": "object",
+        "required": [
+          "desenho"
+        ],
+        "title": "EntradaDaRede"
+      },
+      "EntradaDaSecaoNoTempo": {
+        "properties": {
+          "modelo_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modelo Id",
+            "default": "tubo_circ"
+          },
+          "medidas": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Medidas"
+          },
+          "esboco": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Esboco"
+          },
+          "documento_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documento Id"
+          },
+          "t_inicial": {
+            "type": "number",
+            "minimum": -273.0,
+            "title": "T Inicial",
+            "default": 20.0
+          },
+          "material": {
+            "$ref": "#/components/schemas/MaterialDoCalor"
+          },
+          "fora": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FaceDoCalor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "furos": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FaceDoCalor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tempo": {
+            "$ref": "#/components/schemas/TempoDoCalor"
+          }
+        },
+        "type": "object",
+        "title": "EntradaDaSecaoNoTempo"
+      },
       "EntradaDaVigaDePiso": {
         "properties": {
           "perfil": {
@@ -15725,6 +17634,113 @@
           "texto"
         ],
         "title": "EntradaDeVarredura"
+      },
+      "EntradaDoCalor": {
+        "properties": {
+          "aba": {
+            "type": "string",
+            "enum": [
+              "peca",
+              "secao"
+            ],
+            "title": "Aba",
+            "default": "peca"
+          },
+          "peca": {
+            "$ref": "#/components/schemas/EntradaDaPeca"
+          },
+          "secao": {
+            "$ref": "#/components/schemas/EntradaDaSecaoNoTempo"
+          }
+        },
+        "type": "object",
+        "title": "EntradaDoCalor"
+      },
+      "EntradaDoCircuito": {
+        "properties": {
+          "desenho": {
+            "$ref": "#/components/schemas/DesenhoDoCircuito"
+          },
+          "fluido": {
+            "type": "string",
+            "title": "Fluido",
+            "default": "Água"
+          },
+          "t_ar": {
+            "type": "number",
+            "title": "T Ar",
+            "default": 30.0
+          },
+          "t_inicial": {
+            "type": "number",
+            "title": "T Inicial",
+            "default": 25.0
+          },
+          "p_min": {
+            "type": "number",
+            "title": "P Min",
+            "default": 0.0
+          },
+          "v_max": {
+            "type": "number",
+            "minimum": 0.1,
+            "title": "V Max",
+            "default": 3.0
+          },
+          "automatico": {
+            "type": "boolean",
+            "title": "Automatico",
+            "default": true
+          },
+          "horas": {
+            "type": "number",
+            "minimum": 0.01,
+            "title": "Horas",
+            "default": 2.0
+          },
+          "dia": {
+            "type": "boolean",
+            "title": "Dia",
+            "default": false
+          },
+          "perfil_ar": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "maxItems": 24,
+            "minItems": 24,
+            "title": "Perfil Ar"
+          },
+          "perfil_carga": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "maxItems": 24,
+            "minItems": 24,
+            "title": "Perfil Carga"
+          }
+        },
+        "type": "object",
+        "required": [
+          "desenho"
+        ],
+        "title": "EntradaDoCircuito"
       },
       "EnvioAoPlano": {
         "properties": {
@@ -16552,6 +18568,47 @@
         ],
         "title": "ExtremoDaViga"
       },
+      "FaceDoCalor": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "conveccao",
+              "temperatura",
+              "fluxo",
+              "isolada"
+            ],
+            "title": "Tipo",
+            "default": "conveccao"
+          },
+          "h": {
+            "type": "number",
+            "minimum": 0.01,
+            "title": "H",
+            "default": 10.0
+          },
+          "t_fluido": {
+            "type": "number",
+            "minimum": -273.0,
+            "title": "T Fluido",
+            "default": 20.0
+          },
+          "t_fixa": {
+            "type": "number",
+            "minimum": -273.0,
+            "title": "T Fixa",
+            "default": 20.0
+          },
+          "fluxo": {
+            "type": "number",
+            "title": "Fluxo",
+            "default": 5000.0
+          }
+        },
+        "type": "object",
+        "title": "FaceDoCalor",
+        "description": "``_face`` da página: o que encosta na face e os valores de cada tipo."
+      },
       "FaixaNaTela": {
         "properties": {
           "chave": {
@@ -16795,6 +18852,29 @@
         ],
         "title": "FlexaoDaColuna",
         "description": "Um eixo com momento: B₁, B₂, o momento amplificado e o M_Rd (da norma ou informado)."
+      },
+      "FluidoTipico": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "rho": {
+            "type": "number",
+            "title": "Rho"
+          },
+          "mu": {
+            "type": "number",
+            "title": "Mu"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "rho",
+          "mu"
+        ],
+        "title": "FluidoTipico"
       },
       "Fonte": {
         "properties": {
@@ -17384,6 +19464,39 @@
         "title": "GovernanteDaEstrutura",
         "description": "Que combinação dá o maior |esforço| e onde."
       },
+      "GradeDoCalor": {
+        "properties": {
+          "celulas": {
+            "type": "integer",
+            "title": "Celulas"
+          },
+          "area_mm2": {
+            "type": "number",
+            "title": "Area Mm2"
+          },
+          "contorno_fora_mm": {
+            "type": "number",
+            "title": "Contorno Fora Mm"
+          },
+          "contorno_furos_mm": {
+            "type": "number",
+            "title": "Contorno Furos Mm"
+          },
+          "tem_furo": {
+            "type": "boolean",
+            "title": "Tem Furo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "celulas",
+          "area_mm2",
+          "contorno_fora_mm",
+          "contorno_furos_mm",
+          "tem_furo"
+        ],
+        "title": "GradeDoCalor"
+      },
       "GraficoDeExploracao": {
         "properties": {
           "x": {
@@ -17537,6 +19650,30 @@
         ],
         "title": "GravacaoDaColuna"
       },
+      "GravacaoDaRede": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "entrada": {
+            "$ref": "#/components/schemas/EntradaDaRede"
+          },
+          "versao": {
+            "type": "integer",
+            "title": "Versao",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "entrada"
+        ],
+        "title": "GravacaoDaRede"
+      },
       "GravacaoDaVigaDePiso": {
         "properties": {
           "nome": {
@@ -17561,6 +19698,54 @@
           "entrada"
         ],
         "title": "GravacaoDaVigaDePiso"
+      },
+      "GravacaoDoCalor": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "entrada": {
+            "$ref": "#/components/schemas/EntradaDoCalor"
+          },
+          "versao": {
+            "type": "integer",
+            "title": "Versao",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "entrada"
+        ],
+        "title": "GravacaoDoCalor"
+      },
+      "GravacaoDoCircuito": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "entrada": {
+            "$ref": "#/components/schemas/EntradaDoCircuito"
+          },
+          "versao": {
+            "type": "integer",
+            "title": "Versao",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "entrada"
+        ],
+        "title": "GravacaoDoCircuito"
       },
       "Idioma": {
         "type": "string",
@@ -17671,6 +19856,29 @@
           "nome"
         ],
         "title": "Instancia"
+      },
+      "Instante": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "valor": {
+            "type": "number",
+            "title": "Valor"
+          },
+          "hora": {
+            "type": "string",
+            "title": "Hora"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "valor",
+          "hora"
+        ],
+        "title": "Instante"
       },
       "Interface": {
         "properties": {
@@ -18753,6 +20961,39 @@
         "title": "MaterialDaColuna",
         "description": "Uma opção de “Material de referência”: o valor que a página guarda e o f_y de referência."
       },
+      "MaterialDaTabela": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "k": {
+            "type": "number",
+            "title": "K"
+          },
+          "rho": {
+            "type": "number",
+            "title": "Rho"
+          },
+          "cp": {
+            "type": "number",
+            "title": "Cp"
+          },
+          "alfa_mm2_s": {
+            "type": "number",
+            "title": "Alfa Mm2 S"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "k",
+          "rho",
+          "cp",
+          "alfa_mm2_s"
+        ],
+        "title": "MaterialDaTabela"
+      },
       "MaterialDaViga": {
         "properties": {
           "tipo": {
@@ -18827,6 +21068,36 @@
         },
         "type": "object",
         "title": "MaterialDaViga"
+      },
+      "MaterialDoCalor": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome",
+            "default": "Aço carbono comum"
+          },
+          "k": {
+            "type": "number",
+            "minimum": 0.0001,
+            "title": "K",
+            "default": 60.5
+          },
+          "rho": {
+            "type": "number",
+            "minimum": 0.001,
+            "title": "Rho",
+            "default": 7854.0
+          },
+          "cp": {
+            "type": "number",
+            "minimum": 0.001,
+            "title": "Cp",
+            "default": 434.0
+          }
+        },
+        "type": "object",
+        "title": "MaterialDoCalor",
+        "description": "``_material``: um da tabela do original ou ``Informar`` (k, ρ e c_p)."
       },
       "MaterialDoProjeto": {
         "properties": {
@@ -19031,6 +21302,70 @@
           "padrao"
         ],
         "title": "MedidaDoModelo"
+      },
+      "MetricaDoCalor": {
+        "properties": {
+          "chave": {
+            "type": "string",
+            "title": "Chave"
+          },
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "nome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome"
+          },
+          "alvo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alvo"
+          },
+          "codigo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo"
+          },
+          "valores": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Valores"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chave",
+          "rotulo",
+          "texto"
+        ],
+        "title": "MetricaDoCalor",
+        "description": "Uma métrica da página: ``rotulo`` e ``texto`` como o original mostra (pt-BR); ``chave``,\n``nome``, ``alvo`` e ``codigo``/``valores`` para a tela montar o mesmo em outro idioma."
       },
       "ModeloChecklist": {
         "properties": {
@@ -19413,6 +21748,40 @@
         ],
         "title": "MudancaDeSituacao"
       },
+      "NaoChega": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "alvo": {
+            "type": "number",
+            "title": "Alvo"
+          },
+          "ultimo": {
+            "type": "number",
+            "title": "Ultimo"
+          },
+          "final": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "alvo",
+          "ultimo"
+        ],
+        "title": "NaoChega"
+      },
       "No": {
         "properties": {
           "id": {
@@ -19456,6 +21825,29 @@
           "y"
         ],
         "title": "No"
+      },
+      "NoCalculado": {
+        "properties": {
+          "carga_m": {
+            "type": "number",
+            "title": "Carga M"
+          },
+          "pressao_m": {
+            "type": "number",
+            "title": "Pressao M"
+          },
+          "pressao_kPa": {
+            "type": "number",
+            "title": "Pressao Kpa"
+          }
+        },
+        "type": "object",
+        "required": [
+          "carga_m",
+          "pressao_m",
+          "pressao_kPa"
+        ],
+        "title": "NoCalculado"
       },
       "NormaComparada": {
         "properties": {
@@ -21735,6 +24127,30 @@
         ],
         "title": "PoliticaDeReferencia"
       },
+      "PontoCalculado": {
+        "properties": {
+          "pressao_bar": {
+            "type": "number",
+            "title": "Pressao Bar"
+          },
+          "temperatura": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperatura"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pressao_bar"
+        ],
+        "title": "PontoCalculado"
+      },
       "PontoDoDiagrama": {
         "properties": {
           "s": {
@@ -22481,6 +24897,49 @@
         ],
         "title": "ReacaoDoApoio"
       },
+      "RedeGravada": {
+        "properties": {
+          "documento": {
+            "$ref": "#/components/schemas/ResumoDeDocumento"
+          },
+          "entrada": {
+            "$ref": "#/components/schemas/EntradaDaRede"
+          },
+          "resumo": {
+            "$ref": "#/components/schemas/ResumoDaRede"
+          },
+          "registro_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Registro Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento",
+          "entrada",
+          "resumo"
+        ],
+        "title": "RedeGravada"
+      },
+      "RedesDoProjeto": {
+        "properties": {
+          "redes": {
+            "items": {
+              "$ref": "#/components/schemas/RedeGravada"
+            },
+            "type": "array",
+            "title": "Redes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "redes"
+        ],
+        "title": "RedesDoProjeto"
+      },
       "Referencia": {
         "properties": {
           "documento": {
@@ -22942,7 +25401,7 @@
           },
           "tabelas": {
             "items": {
-              "$ref": "#/components/schemas/Tabela"
+              "$ref": "#/components/schemas/app__schemas__cargas__Tabela"
             },
             "type": "array",
             "title": "Tabelas"
@@ -23397,6 +25856,161 @@
           "flecha_max"
         ],
         "title": "ResultadoDaPeca"
+      },
+      "ResultadoDaRede": {
+        "properties": {
+          "comprimentos": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Comprimentos"
+          },
+          "tanques": {
+            "items": {
+              "$ref": "#/components/schemas/TanqueDoDia"
+            },
+            "type": "array",
+            "title": "Tanques"
+          },
+          "vazia": {
+            "type": "boolean",
+            "title": "Vazia"
+          },
+          "erros": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Erros"
+          },
+          "falha": {
+            "type": "string",
+            "title": "Falha",
+            "default": ""
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "consumo_L_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consumo L S"
+          },
+          "menor_pressao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__fluidos__Ponto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maior_velocidade": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__fluidos__Ponto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "malhas_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Malhas M"
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos"
+          },
+          "trechos": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__fluidos__Tabela"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nos": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__fluidos__Tabela"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verificacoes": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaDeVerificacao"
+            },
+            "type": "array",
+            "title": "Verificacoes"
+          },
+          "marcas": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marcas"
+          },
+          "por_no": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/NoCalculado"
+            },
+            "type": "object",
+            "title": "Por No"
+          },
+          "por_trecho": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TrechoCalculado"
+            },
+            "type": "object",
+            "title": "Por Trecho"
+          }
+        },
+        "type": "object",
+        "required": [
+          "comprimentos",
+          "tanques",
+          "vazia",
+          "erros"
+        ],
+        "title": "ResultadoDaRede"
       },
       "ResultadoDaViga": {
         "properties": {
@@ -23938,6 +26552,139 @@
         ],
         "title": "ResultadoDeFaixas"
       },
+      "ResultadoDoCalor": {
+        "properties": {
+          "erros": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Erros"
+          },
+          "nomes_dos_pontos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Nomes Dos Pontos"
+          },
+          "situacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Situacao"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GradeDoCalor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nome_da_secao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome Da Secao"
+          },
+          "calculado": {
+            "type": "boolean",
+            "title": "Calculado",
+            "default": false
+          },
+          "metricas": {
+            "items": {
+              "$ref": "#/components/schemas/MetricaDoCalor"
+            },
+            "type": "array",
+            "title": "Metricas"
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos"
+          },
+          "biot": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Biot"
+          },
+          "uniforme": {
+            "type": "boolean",
+            "title": "Uniforme",
+            "default": false
+          },
+          "nao_chega": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NaoChega"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cena": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cena"
+          },
+          "verificacoes": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaDeVerificacao"
+            },
+            "type": "array",
+            "title": "Verificacoes"
+          },
+          "conferencias": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__fluidos__Tabela"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hipoteses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Hipoteses"
+          }
+        },
+        "type": "object",
+        "title": "ResultadoDoCalor"
+      },
       "ResultadoDoCaso": {
         "properties": {
           "caso": {
@@ -23985,6 +26732,175 @@
           "deslocamentos"
         ],
         "title": "ResultadoDoCaso"
+      },
+      "ResultadoDoCircuito": {
+        "properties": {
+          "comprimentos": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Comprimentos"
+          },
+          "erros": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Erros"
+          },
+          "falha": {
+            "type": "string",
+            "title": "Falha",
+            "default": ""
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "vazao_bomba_m3h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vazao Bomba M3H"
+          },
+          "saida_mais_quente": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saida Mais Quente"
+          },
+          "vaso_bar": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vaso Bar"
+          },
+          "estabiliza": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estabiliza"
+          },
+          "tem_vaso": {
+            "type": "boolean",
+            "title": "Tem Vaso",
+            "default": false
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos"
+          },
+          "cena": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cena"
+          },
+          "elementos": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__fluidos__Tabela"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pontos": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__fluidos__Tabela"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verificacoes": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaDeVerificacao"
+            },
+            "type": "array",
+            "title": "Verificacoes"
+          },
+          "premissas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Premissas"
+          },
+          "marcas": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marcas"
+          },
+          "por_ponto": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PontoCalculado"
+            },
+            "type": "object",
+            "title": "Por Ponto"
+          },
+          "por_elemento": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ElementoCalculado"
+            },
+            "type": "object",
+            "title": "Por Elemento"
+          }
+        },
+        "type": "object",
+        "required": [
+          "comprimentos",
+          "erros"
+        ],
+        "title": "ResultadoDoCircuito"
       },
       "ResultadoDoConjunto": {
         "properties": {
@@ -24117,6 +27033,92 @@
           "estado"
         ],
         "title": "ResultadoDoConjunto"
+      },
+      "ResultadoDoDia": {
+        "properties": {
+          "erros": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Erros"
+          },
+          "falha": {
+            "type": "string",
+            "title": "Falha",
+            "default": ""
+          },
+          "evento": {
+            "type": "string",
+            "title": "Evento",
+            "default": ""
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "menor_pressao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instante"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maior_velocidade": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instante"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tanque_no_fim": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__fluidos__Ponto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cena": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cena"
+          },
+          "verificacoes": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaDeVerificacao"
+            },
+            "type": "array",
+            "title": "Verificacoes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "erros"
+        ],
+        "title": "ResultadoDoDia"
       },
       "ResultadoDoPortico": {
         "properties": {
@@ -24293,6 +27295,36 @@
         ],
         "title": "ResumoDaColuna"
       },
+      "ResumoDaRede": {
+        "properties": {
+          "nos": {
+            "type": "integer",
+            "title": "Nos"
+          },
+          "trechos": {
+            "type": "integer",
+            "title": "Trechos"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nos",
+          "trechos",
+          "status"
+        ],
+        "title": "ResumoDaRede"
+      },
       "ResumoDaVigaDePiso": {
         "properties": {
           "perfil": {
@@ -24352,7 +27384,10 @@
               "load_plan",
               "load_cases",
               "floor_beam",
-              "column_check"
+              "column_check",
+              "pipe_network",
+              "closed_circuit",
+              "transient_heat"
             ],
             "title": "Tipo"
           },
@@ -24490,6 +27525,59 @@
           "criado_em"
         ],
         "title": "ResumoDeRegistro"
+      },
+      "ResumoDoCalor": {
+        "properties": {
+          "aba": {
+            "type": "string",
+            "title": "Aba"
+          },
+          "descricao": {
+            "type": "string",
+            "title": "Descricao"
+          },
+          "calculado": {
+            "type": "boolean",
+            "title": "Calculado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "aba",
+          "descricao",
+          "calculado"
+        ],
+        "title": "ResumoDoCalor"
+      },
+      "ResumoDoCircuito": {
+        "properties": {
+          "pontos": {
+            "type": "integer",
+            "title": "Pontos"
+          },
+          "trechos": {
+            "type": "integer",
+            "title": "Trechos"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pontos",
+          "trechos",
+          "status"
+        ],
+        "title": "ResumoDoCircuito"
       },
       "Revisao": {
         "properties": {
@@ -25309,36 +28397,6 @@
         "title": "Solicitacao",
         "description": "O que o critério mede no conjunto (S em U = S/R)."
       },
-      "Tabela": {
-        "properties": {
-          "titulo": {
-            "type": "string",
-            "title": "Titulo"
-          },
-          "colunas": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Colunas"
-          },
-          "linhas": {
-            "items": {
-              "items": {},
-              "type": "array"
-            },
-            "type": "array",
-            "title": "Linhas"
-          }
-        },
-        "type": "object",
-        "required": [
-          "titulo",
-          "colunas",
-          "linhas"
-        ],
-        "title": "Tabela"
-      },
       "TabelaDaColuna": {
         "properties": {
           "colunas": {
@@ -25382,6 +28440,59 @@
         ],
         "title": "TabelaDaColuna",
         "description": "Uma tabela do núcleo, com as colunas que a página mostra (os nomes do original)."
+      },
+      "TanqueDoDia": {
+        "properties": {
+          "reservatorio": {
+            "type": "string",
+            "title": "Reservatorio"
+          },
+          "variavel": {
+            "type": "boolean",
+            "title": "Variavel",
+            "default": false
+          },
+          "area": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area",
+            "default": 100.0
+          },
+          "minimo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimo"
+          },
+          "maximo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reservatorio"
+        ],
+        "title": "TanqueDoDia",
+        "description": "Uma linha da tabela \"Tanques de nível variável\" (``rede_dia_tanques``)."
       },
       "Tarefa": {
         "properties": {
@@ -25460,6 +28571,45 @@
           "titulo"
         ],
         "title": "Tarefa"
+      },
+      "TempoDoCalor": {
+        "properties": {
+          "automatico": {
+            "type": "boolean",
+            "title": "Automatico",
+            "default": true
+          },
+          "duracao": {
+            "type": "number",
+            "minimum": 0.001,
+            "title": "Duracao",
+            "default": 30.0
+          },
+          "unidade": {
+            "type": "string",
+            "enum": [
+              "s",
+              "min",
+              "h"
+            ],
+            "title": "Unidade",
+            "default": "min"
+          },
+          "alvo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alvo"
+          }
+        },
+        "type": "object",
+        "title": "TempoDoCalor",
+        "description": "``_tempo``: a duração (automática ou informada) e a temperatura a alcançar."
       },
       "TensoesDaSecao": {
         "properties": {
@@ -25820,6 +28970,39 @@
         ],
         "title": "TravamentoExigido"
       },
+      "TrechoCalculado": {
+        "properties": {
+          "sentido": {
+            "type": "string",
+            "title": "Sentido"
+          },
+          "vazao_L_s": {
+            "type": "number",
+            "title": "Vazao L S"
+          },
+          "velocidade": {
+            "type": "number",
+            "title": "Velocidade"
+          },
+          "perda_m": {
+            "type": "number",
+            "title": "Perda M"
+          },
+          "regime": {
+            "type": "string",
+            "title": "Regime"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sentido",
+          "vazao_L_s",
+          "velocidade",
+          "perda_m",
+          "regime"
+        ],
+        "title": "TrechoCalculado"
+      },
       "TrechoDaColuna": {
         "properties": {
           "eixo": {
@@ -26004,7 +29187,10 @@
               "load_plan",
               "load_cases",
               "floor_beam",
-              "column_check"
+              "column_check",
+              "pipe_network",
+              "closed_circuit",
+              "transient_heat"
             ],
             "title": "Tipo"
           },
@@ -26638,6 +29824,36 @@
         "maxItems": 2,
         "minItems": 2
       },
+      "app__schemas__cargas__Tabela": {
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "colunas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Colunas"
+          },
+          "linhas": {
+            "items": {
+              "items": {},
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Linhas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "titulo",
+          "colunas",
+          "linhas"
+        ],
+        "title": "Tabela"
+      },
       "app__schemas__conjuntos__Grandeza": {
         "properties": {
           "valor": {
@@ -26696,6 +29912,65 @@
         ],
         "title": "Ponto",
         "description": "Uma posição em mm num referencial."
+      },
+      "app__schemas__fluidos__Ponto": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "valor": {
+            "type": "number",
+            "title": "Valor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "valor"
+        ],
+        "title": "Ponto"
+      },
+      "app__schemas__fluidos__Tabela": {
+        "properties": {
+          "colunas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Colunas"
+          },
+          "linhas": {
+            "items": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Linhas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "colunas",
+          "linhas"
+        ],
+        "title": "Tabela",
+        "description": "Uma tabela do motor, com as colunas do original (os números já nas casas de lá)."
       }
     },
     "securitySchemes": {
