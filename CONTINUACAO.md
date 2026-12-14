@@ -1317,7 +1317,143 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
 - Ruff, mypy, 6.373 testes de backend (4 pulados), typecheck, 306 testes unitários e
   72 E2E passaram. A matriz e a integridade do Núcleo conferiram.
 
-### 11.13. Frente F1 — Barras e vigas: Vigas de piso (12/12/2026)
+### 11.13. Frente E — Modelo estrutural
+
+- As nove páginas ME-001 a ME-009 estão disponíveis. O documento único Modelo estrutural
+  guarda as importações, a origem ativa e os ajustes do projeto. A troca de origem conserva as
+  remessas do SolidWorks e do Robot. As rotas aplicam a liberação do módulo e o acesso ao projeto.
+- **Enviar do Robot** reconhece as tabelas enviadas em arquivos, mostra a conferência e permite
+  escolher fontes alternativas e unidades. A revisão e as configurações das barras acompanham a
+  remessa. **Esforços do modelo** lê também os CSV de forças, reações, fixações, apoios,
+  esqueleto, malha e gerenciador do SolidWorks. A página consulta casos, diagnóstico, envoltória,
+  verificações, deslocamentos de serviço do Robot e o quadro de fundações e emendas do SolidWorks.
+- **Reações nas bases** mostra locação, ação e reação por caso, eixos da fundação ou do modelo
+  e a planilha para o engenheiro civil. **Pilares do modelo** verifica as barras do SolidWorks,
+  com hipótese de base e travamentos, desenho e CSV.
+- **Nomes das barras** usa a classificação e o gerador do original, com ajustes de papel, nome
+  e perfil, planta por nível, macro e relatório de renomeação. **Sensores do modelo** importa e
+  ajusta o quadro, apresenta a conferência e os extremos por caso e combinação. **Lista de
+  material** lê e edita os itens da lista de corte, agrupa massas por perfil e espessura, compara
+  com o peso do modelo e exporta CSV e XLSX.
+- **Modelo em 3D** usa a geometria da origem ativa com o visualizador WebGL da frente V. A vista
+  inclui perfis, apoio, cargas e reações conforme os dados importados. No SolidWorks, as cores
+  podem representar tipo, perfil, vento, força normal ou aproveitamento. O exemplo e a abertura
+  de uma cena JSON continuam disponíveis.
+- O modelo lê o plano de cargas da frente D e os critérios de vento da base técnica. A origem
+  pode copiar a geometria de um documento de cargas. A passagem aos próximos módulos está em
+  documentos_projeto.mapa(projeto, incluir_modelo=True), com as chaves esperadas pelos motores
+  originais. As consultas salvas guardam os ids e as versões das fontes e ficam superadas
+  quando o modelo, a base ou as cargas mudam. Podem emitir Word separado e participar do
+  memorial geral. O pacote projeto/v1 restaura tanto o modelo quanto os vínculos.
+- Gere as referências com migration/gerar_referencias.py --modelo-estrutural no original
+  fixado. O pórtico analítico do teste01 cobre esforços, apoios, pilares e nomes. As tabelas
+  do Robot, os sensores e a lista de corte cobrem as demais importações. A comparação de
+  grandezas usa tolerância absoluta de 10⁻⁵ na unidade da coluna para absorver o arredondamento
+  do JSON do original. O E2E importa um esqueleto, confere a planta, abre a cena do projeto e
+  baixa o Word registrado.
+- Passaram Ruff, mypy, typecheck, build, matriz e manifesto. O backend aprovou 6.376 testes
+  e pulou 4. O frontend aprovou 306 testes unitários e 73 E2E com quatro workers. OpenAPI e
+  tipos foram regerados. O manifesto reconheceu 277 arquivos idênticos e 5 correções
+  autorizadas.
+
+### 11.14. Frente F2 — Ligações e bases
+
+- Disponibilizei EM-013 a EM-019 em Estrutura metálica. Ligações estruturais reúne nove
+  arranjos do original. Projeto de parafusos oferece a junta mecânica e a ligação
+  estrutural, incluindo fadiga axial opcional, forças por parafuso e escolha da menor bitola
+  que atende ao caso estrutural.
+- Emenda de pilar verifica mesas, alma e disposições construtivas. Ligação rígida oferece
+  as chapas 4E e 4ES. Nós de treliça tubular verifica nós T/Y, X e K/N de seções circulares
+  ou retangulares. As três páginas apresentam os desenhos 2D do Núcleo e uma cena WebGL
+  esquemática dos perfis da conexão.
+- Ligação de contraventamento tem verificação e dimensionamento da chapa de nó com forças
+  de interface, parafusos, soldas e desenho em escala. Placas de base inclui as combinações
+  de cálculo, verificações de ancoragem, figuras e a comparação com placa deformável.
+- Placas de base pode trazer cada pé e seus esforços da frente E, inclusive os do Robot
+  com eixo forte confirmado. Emenda de pilar traz os perfis e esforços das emendas
+  reconhecidas no SolidWorks. Um documento vinculado guarda os ids e as versões das fontes.
+  A troca de uma fonte marca os registros como superados.
+- Cada ferramenta aceita mais de um documento por projeto. A revisão gravada emite Word
+  separado, entra no memorial geral e viaja no pacote projeto/v1. A prévia emite Word e CSV.
+- O oráculo é gerado com migration/gerar_referencias.py --ligacoes-metalicas a partir de
+  7d2e5b2. A suíte compara as verificações e o teste de navegador calcula chapa de cabeça,
+  grava a verificação e baixa o Word registrado.
+- Passaram Ruff, mypy, typecheck, build, 306 unitários, 74 E2E, matriz e manifesto. A
+  rodada geral de backend aprovou 6.395 testes, pulou 4 e apontou um erro na preparação
+  do teste de repasse do Robot. O teste passou a informar o perfil e o eixo forte no
+  modelo antes do repasse. A rodada específica da F2 passou com 20 testes.
+
+### 11.15. Frente F3 — Fadiga e incêndio
+
+- **Fadiga da estrutura** aceita ciclos da vida útil calculados pela frequência ou
+  informados diretamente. A lista editável verifica os detalhes da Tabela H.1 com suas
+  dimensões e tensões. A tela mostra as verificações e as curvas S–N do original.
+- **Estrutura em incêndio** calcula pilares, tirantes e vigas com o perfil de catálogo
+  ou soldado. Aceita TRRF, exposição, propriedades da proteção, temperatura informada
+  ou calculada e esforços característicos nas unidades do elemento. A seleção da
+  proteção carrega as propriedades iniciais do catálogo. A tela apresenta as curvas
+  e os fatores de redução do original.
+- As duas ferramentas reutilizam os documentos e registros da F2, com CSV,
+  Word separado e participação no memorial geral. Os gráficos da tela e do Word
+  usam as mesmas imagens do Núcleo. As tensões de fadiga e os esforços característicos
+  de incêndio são informados na tela.
+- O oráculo gerado com migration/gerar_referencias.py --fadiga-incendio cobre contagem
+  de ciclos, pilar protegido, viga sem proteção e tirante com temperatura informada.
+  O teste compara as grandezas e verifica a presença dos PNGs exibidos no Word.
+- A validação conjunta de F2 e F3 aprovou 6.402 testes no backend, com 4 pulados.
+  O frontend aprovou 306 unitários, 75 E2E e o build. Ruff, mypy, typecheck, matriz
+  e manifesto passaram. Os contratos OpenAPI e os tipos gerados estão atualizados.
+
+### 11.16. Frente G — Elementos de máquinas
+
+- **Cálculo de peças** usa uma tela genérica para os 69 casos do catálogo original. Busca
+  por nome e apelidos, navega por área e grupo e destaca os mais usados. Campos condicionais
+  e tabelas seguem os metadados dos casos. Os croquis originais mostram cotas editáveis no
+  desenho e na lista. O estudo da medida usa o motor original para sugerir valores na faixa.
+- Resultados exibem verificações, tensões, tabelas, gráficos e figuras. Repasses entre casos
+  carregam as entradas de destino. Equilíbrio de peça abre em Vigas e eixos. O catálogo de
+  materiais preenche as resistências nos casos que as usam.
+- **Ajustes e tolerâncias** calcula zonas, afastamentos e folgas de furo e eixo, avalia aperto
+  e montagem, compara os ajustes ISO recomendados e calcula cadeias por pior caso e por
+  estatística, com contribuição e probabilidade fora dos limites.
+- As duas ferramentas gravam documentos versionados, geram registros técnicos e participam
+  do memorial geral. Também emitem CSV e Word. Os motores de ajuste e cadeia foram copiados
+  do commit `7d2e5b2` sem alterações. A frente atualiza EL-001 e EL-002.
+- O oráculo de `migration/gerar_referencias.py --maquinas` cobre os 69 casos e duas entradas
+  alteradas, além de limites de ajuste, aperto, escolha e cadeia. Os testes de navegador
+  cobrem o croqui, o memorial registrado, as zonas e a exportação da cadeia.
+- O frontend passou em typecheck, build e 306 testes unitários. A rodada de navegador
+  aprovou 76 cenários. O cenário restante passou no reteste após usar o seletor da
+  própria indicação de variável na ficha da Análise sobre desenho.
+- A rodada final do backend aprovou 6.597 testes, com 4 pulados. Ruff, mypy,
+  matriz e verificação de integridade do Núcleo passaram.
+
+### 11.17. Frente H — Análises avançadas
+
+- **Análise estática** calcula o estado plano, tensões principais, von Mises e margens ao
+  escoamento e à ruptura. Usa valores informados, do catálogo ou dos materiais do projeto.
+- **Círculo de Mohr** apresenta estados planos e espaciais, rotação de eixos, tensões e direções
+  principais, invariantes, tração no plano e os critérios de von Mises, Tresca e Rankine.
+  Cálculo de peças repassa estados de tensão para Mohr e Estática. Mohr também repassa o
+  estado plano para Estática.
+- **Análise de fadiga** usa Norton ou Shigley, fatores de Marin, geometrias de tamanho,
+  entalhe manual ou por Neuber, Goodman, Soderberg, escoamento inicial e estimativa tensão–vida.
+  A análise da peça abre a ferramenta de fadiga estrutural da F3 quando se quer verificar o
+  Anexo H da NBR 8800. São cálculos de aplicações diferentes.
+- **Análise de sensibilidade** usa o catálogo original de modelos, variação OAT e simulação
+  de Monte Carlo reproduzível, com distribuições por variável e critério de aceitação.
+  Registros técnicos compatíveis do projeto podem preencher as entradas. A exploração do
+  Montador continua disponível pela mesma capacidade já utilizada na aba Exploração.
+- As quatro ferramentas gravam documentos versionados e emitem CSV e Word. Fadiga também
+  emite PDF direto. Os relatórios do projeto usam os registros gravados.
+- Os cinco motores novos foram copiados sem alterações de `7d2e5b2`. O oráculo
+  `migration/gerar_referencias.py --analises` compara tensões, tração no plano, fatores e vida
+  de fadiga, OAT e Monte Carlo. A matriz foi atualizada nos itens AA-001 a AA-004.
+- A versão final passou em 6.612 testes de backend, com 4 pulados. O frontend passou
+  em 306 unitários, 81 cenários de navegador e no reteste dos seis cenários de G e H
+  com o build final. Ruff, mypy, typecheck, matriz e manifesto do Núcleo passaram.
+
+### 11.18. Frente F1 — Barras e vigas: Vigas de piso (12/12/2026)
 
 - **Vigas de piso (EM-001)** abre em Estrutura metálica › Barras e vigas. A conta refaz 250 ms
   depois da última mudança, como na página original; cada conta leva de 17 a 49 ms. Os campos,
@@ -1358,7 +1494,24 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
   tipos foram regerados, só com acréscimos. A matriz conferiu e o manifesto reconheceu 266
   arquivos idênticos ao original e 5 correções autorizadas.
 
-### 11.14. Frente F1 — Flambagem de colunas (13/12/2026)
+### 11.19. Integração de E, F1, F2 e F3 para a VPS
+
+- A integração inclui E, F2, F3 e as duas ferramentas de F1 disponíveis no ponto de integração, Vigas de piso e Flambagem de colunas. A segunda foi integrada a partir de uma cópia dos arquivos de trabalho da outra IA.
+- Os módulos usam o catálogo da versão integrada. A API e os tipos foram regerados, e os arquivos do Núcleo foram conferidos pelo manifesto.
+- A validação integrada aprovou 6.736 testes de backend, 306 unitários de frontend e 77 E2E. Flambagem de colunas também abriu e executou o cálculo em navegador local.
+
+### 11.20. Publicação de G e H na VPS
+
+- O release `560ad25` preserva Vigas de piso e Flambagem de colunas da F1 e acrescenta
+  as frentes G e H. Foram aprovados 6.946 testes de backend, 85 de navegador,
+  build, Ruff, mypy, matriz e integridade do Núcleo.
+- A ativação concluiu com o serviço saudável e as rotas de projeto protegidas por
+  sessão. O banco ativo tinha uma conta e zero projetos, documentos e registros
+  antes e depois da atualização. Backup em `/var/backups/gbenger/r1797210891759/dados.tar.gz`.
+- Os bytes originais de `backend/normas_pdf/LEIA-ME.md` foram gravados no Git para
+  que um novo checkout preserve o SHA do manifesto. O pacote ativado já continha esses bytes.
+
+### 11.21. Frente F1 — Flambagem de colunas (13/12/2026)
 
 - **Flambagem de colunas (EM-002)** abre em Estrutura metálica › Barras e vigas. A API fica em
   `/api/v1/steel/column-buckling` (catálogo, conta, desenhos, comparação das três normas, CSV,
@@ -1383,7 +1536,7 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
 - O oráculo sai de `migration/gerar_referencias.py --flambagem-colunas` (53 casos e 4 erros);
   `tests_studio/metalica/test_flambagem_colunas.py` tem 277 testes.
 
-### 11.15. Frentes I e J — Montador de fluidos, térmico e de processos (13/12/2026)
+### 11.22. Frentes I e J — Montador de fluidos, térmico e de processos (13/12/2026)
 
 - **FL-001, TE-001 e TE-002** abrem o Montador do Studio com a parte `fluidos`, `termico` ou
   `processos` (`PARTE_FLUIDOS`, `PARTE_TERMICA`, `PARTE_PROCESSOS` do núcleo). O servidor já
@@ -1400,7 +1553,7 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
   `fixtures/referencias/montador_{fluidos,termico,processos}` e
   `test_regressao_montador.py` compara cada modelo com a página original, como nos sólidos.
 
-### 11.16. Frente I — Rede de tubos (FL-002, 13/12/2026)
+### 11.23. Frente I — Rede de tubos (FL-002, 13/12/2026)
 
 - Motores copiados para o núcleo pelo copiador (`rede_de_tubos`, `tanques_e_linhas`,
   `circuito_fechado` e `calor_no_tempo` no mapa PAGINAS): `animacao`, `rede_de_tubos`,
@@ -1422,7 +1575,7 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
 - Teste e2e da Análise sobre desenho (`pecas-da-analise.spec.ts`): confere o selo da variável; o
   `getByText("=F_pino")` achava às vezes dois elementos.
 
-### 11.17. Frente J — Circuito fechado (TE-003, 13/12/2026)
+### 11.24. Frente J — Circuito fechado (TE-003, 13/12/2026)
 
 - Servidor: `app/calculo/termica/circuito_fechado.py` (os passos da página: `circuito_do_desenho`,
   `problemas`, `circuito_cenas.calcular` com cache de 4 entradas), rotas em
@@ -1438,7 +1591,7 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
   `test_circuito_fechado.py` compara tudo. O catálogo de módulos passa Fluidos e Térmica a
   "em migração".
 
-### 11.18. Frente J — Calor no tempo (TE-004, 13/12/2026)
+### 11.25. Frente J — Calor no tempo (TE-004, 13/12/2026)
 
 - Servidor: `app/calculo/termica/calor_no_tempo.py` com as duas abas da página (a peça de uma
   dimensão e a seção), rotas em `/api/v1/thermal/transient-heat` e o documento `transient_heat`
@@ -1457,7 +1610,7 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
   também não se repete.
 - Referência: `gerar_referencias.py --calor-no-tempo` (15 casos, ~5 MB); `test_calor_no_tempo_studio.py`.
 
-### 11.19. Frente I — Tanques e linhas no tempo (FL-003, 13/12/2026)
+### 11.26. Frente I — Tanques e linhas no tempo (FL-003, 13/12/2026)
 
 - Servidor: `app/calculo/fluidos/tanques_e_linhas.py` com as quatro abas da página (nível com os
   vasos comunicantes, temperatura do tanque, partida da linha, água quente chegando), rotas em

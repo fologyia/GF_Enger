@@ -1395,6 +1395,291 @@ def _referencias_de_acoes(commit: str) -> None:
     print(f"Referências de Cargas e vento: {alvo}")
 
 
+def _referencias_de_modelo(commit: str) -> None:
+    from core import apoios_do_modelo as am
+    from core import colunas_do_modelo as cdm
+    from core import esforcos_modelo as em
+    from core import leitura_do_modelo as ld
+    from core import lista_de_material as lm
+    from core import load_combinations as comb
+    from core import nomes_das_barras as nb
+    from core import plano_de_cargas as pc
+    from core import reacoes_nas_bases as rb
+    from core import robot, robot_entrada
+    from core import sensores_do_modelo as sm
+    from tests import portico_3d_teste01 as portico
+    from tests.test_lista_de_material import CSV_DA_MACRO
+    from tests.test_nucleo_esforcos_ponta_a_ponta import montar
+    from tests.test_sensores_do_modelo import plano_com, quadro_sintetico
+
+    dados, apoios, geometria = montar(casos=("PP", "SC"), b2=1.0)
+    plano = portico.plano()
+    plano_gravado = pc.para_dicionario(plano)
+    plano_gravado.pop("atualizado_em", None)
+    for acao in plano_gravado["acoes"]:
+        acao.pop("atualizado_em", None)
+    g = ld.para_dicionario(geometria)
+    fontes = {
+        "esforcos_do_modelo": em.para_dicionario(dados),
+        "apoios_do_modelo": am.para_dicionario(apoios),
+        "geometria_do_modelo": g, "plano_de_cargas": plano_gravado,
+    }
+    reacoes = rb.do_projeto(fontes)
+    nomes = nb.sugerir(geometria, "Y")
+    colunas, _ = cdm.verificar_colunas(dados, geometria, plano, [comb.ELU_NORMAL])
+    arquivos_robot = ("nos", "barras", "casos", "combinacoes", "esforcos_5p", "reacoes")
+    pasta_robot = Path("tests/fixtures/robot_2027")
+    tabelas = {n + ".txt": (pasta_robot / (n + ".txt")).read_text(encoding="utf-8") for n in arquivos_robot}
+    remessa = robot_entrada.analisar([t for n, txt in tabelas.items() for t in robot.ler_tabelas(n, txt.encode())])
+    robot_orig = robot.importar(remessa.selecoes(), robot.Unidades(), "Pórtico Robot", "A")
+    quadro_csv = quadro_sintetico(plano_com("PP", "SC"))
+    quadro = sm.ler_quadro(quadro_csv)
+    sensores = sm.analisar(quadro)
+    itens, _ = lm.ler_lista_de_corte(CSV_DA_MACRO, "corte.csv")
+    resumo = lm.resumir(lm.ListaDeMaterial(itens=tuple(itens)))
+    referencia = {
+        "commit_original": commit,
+        "solidworks": {
+            "arquivos": {
+                "portico_esqueleto.csv": portico.csv_esqueleto().decode("cp1252"),
+                "fixacoes.csv": portico.csv_fixacoes().decode("cp1252"),
+                **{f"{caso}-{tipo}.csv": gerar(caso).decode("cp1252")
+                   for caso in ("PP", "SC")
+                   for tipo, gerar in (("forcas", portico.csv_forcas), ("apoios", portico.csv_apoios),
+                                       ("reacoes", portico.csv_reacoes))},
+            },
+            "plano": fontes["plano_de_cargas"],
+            "envoltoria": em.linhas_da_envoltoria(dados, em.envoltoria(dados, plano, [comb.ELU_NORMAL])),
+            "reacoes": rb.linhas(reacoes, plano),
+            "nomes": nomes.trocas, "barras": len(dados.membros),
+            "colunas": cdm.linhas_da_tabela(colunas),
+        },
+        "robot": {"arquivos": tabelas, "barras": len(robot_orig["barras"]),
+                  "reacoes": rb.linhas(rb.montar_do_robot(robot_orig))},
+        "sensores": {"csv": quadro_csv.decode("cp1252"), "linhas": sm.linhas_do_resumo(sensores)},
+        "materiais": {"csv": CSV_DA_MACRO.decode("cp1252"), "linhas": lm.linhas_da_tabela(resumo)},
+    }
+    alvo = DESTINO.parent / "modelo_estrutural.json"
+    alvo.write_text(json.dumps(referencia, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Referências de Modelo estrutural: {alvo}")
+
+
+def _referencias_de_ligacoes_metalicas(commit: str) -> None:
+    from core import (
+        base_de_pilar, bolt_design, bolted_joint_check, contraventamento_chapa,
+        contraventamento_dimensionamento, contraventamento_ligacao, emenda_pilar,
+        ligacao_barra_parafusada, ligacao_chapa_de_cabeca, ligacao_contorno,
+        ligacao_rigida, ligacoes, ligacoes_soldadas, nos_tubulares, verificacao,
+        verificacao_modulo,
+    )
+
+    def guardar(linhas):
+        return verificacao.linhas_para_registro(linhas)
+
+    ligacoes_solicitadas = {
+        "chapa_simples": ligacoes.EntradaChapaSimples(), "cantoneira_dupla": ligacoes.EntradaCantoneiraDupla(),
+        "barra_parafusada": ligacao_barra_parafusada.EntradaBarraParafusada(),
+        "chapa_cabeca": ligacao_chapa_de_cabeca.EntradaChapaDeCabeca(),
+        "perfil_frio": ligacoes.EntradaPerfilFrio(), "solda": ligacoes.EntradaSolda(),
+        "barra_soldada": ligacoes_soldadas.EntradaBarraSoldada(),
+        "chapa_apoio": ligacoes_soldadas.EntradaChapaNoApoio(), "contorno": ligacao_contorno.EntradaPerfilNoContorno(),
+    }
+    emenda = emenda_pilar.calcular(emenda_pilar.EntradaEmenda())
+    rigida = ligacao_rigida.calcular(ligacao_rigida.EntradaRigida())
+    no = nos_tubulares.calcular(nos_tubulares.EntradaNo())
+    perfil = contraventamento_chapa.PerfilDoNo("Perfil I", 400., 8., 13., 180., 24., 345., 1_070_000., 189_000_000.)
+    contraventamento = contraventamento_ligacao.EntradaLigacao(perfil, perfil)
+    rosca = bolt_design.obter_rosca("M16")
+    classe = bolt_design.obter_classe("8.8", rosca.diametro_mm)
+    junta = bolt_design.avaliar_junta(
+        rosca, classe, 4, 50., 30_000., 10_000., 0., 0., .75, .2, .2, .05, .25, True, .2, 1,
+        10., 18., 30., 370., 250.,
+    )
+    verificacoes = {
+        "ligacoes_estruturais": {modo: guardar(ligacoes.calcular(e).verificacoes)
+                                 for modo, e in ligacoes_solicitadas.items()},
+        "projeto_parafusos": {
+            "mecanico": guardar(bolt_design.diagnostico_junta(junta, rosca, classe, .25, 1.5)),
+            "estrutural": guardar(bolted_joint_check.verificar_ligacao(bolted_joint_check.EntradaLigacao()).verificacoes),
+        },
+        "emenda_pilar": {"verificar": guardar([*emenda.mesa, *emenda.alma, *emenda.disposicoes])},
+        "ligacao_rigida": {"verificar": guardar(verificacao_modulo.decisivas(rigida.grupos))},
+        "nos_tubulares": {"verificar": guardar(verificacao_modulo.decisivas(no.grupos))},
+        "ligacao_contraventamento": {
+            "verificar": guardar(contraventamento_ligacao.calcular_ligacao(contraventamento).verificacoes),
+            "dimensionar": guardar(contraventamento_dimensionamento.dimensionar_ligacao(contraventamento).resultado.verificacoes),
+        },
+        "placa_de_base": {"verificar": guardar(base_de_pilar.calcular(base_de_pilar.EntradaBase()).verificacoes)},
+    }
+    alvo = DESTINO.parent / "ligacoes_metalicas.json"
+    alvo.write_text(json.dumps({"commit_original": commit, "verificacoes": verificacoes},
+                               ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Referências de Ligações e bases: {alvo}")
+
+
+def _referencias_de_fadiga_incendio(commit: str) -> None:
+    from dataclasses import replace
+
+    from core import fadiga_estrutural as fe
+    from core import incendio as inc
+    from core import record_charts as graficos
+    from core import verificacao, verificacao_modulo as vm
+
+    casos = {}
+    for nome, entrada in (("fadiga_padrao", {}), ("fadiga_n_total", {"ciclos_informados": 100_000.})):
+        e = replace(fe.EntradaFadiga(), **entrada)
+        r = fe.calcular(e)
+        grafico = fe.registro(r)["resultados"]["grafico_fadiga"]
+        casos[nome] = {
+            "ferramenta": "fadiga_estrutural", "entrada": entrada,
+            "linhas": verificacao.linhas_para_registro(vm.decisivas(r.grupos)),
+            "tabela": "steel.ciclos", "grandezas": {"steel.vidaUtil": e.N, "f_y (MPa)": r.fy},
+            "graficos": len(graficos.grafico_da_fadiga(grafico)),
+        }
+    for nome, entrada in (
+        ("pilar_protegido", {}),
+        ("viga_sem_protecao", {"elemento": inc.VIGA, "protecao": "Sem proteção"}),
+        ("temperatura_informada", {"elemento": inc.TIRANTE, "temperatura_informada": 600.}),
+    ):
+        r = inc.calcular(replace(inc.EntradaIncendio(), **entrada))
+        grafico = inc.registro(r)["resultados"]["grafico_incendio"]
+        casos[nome] = {
+            "ferramenta": "incendio", "entrada": entrada,
+            "linhas": verificacao.linhas_para_registro(vm.decisivas(r.grupos)),
+            "tabela": "steel.resistenciaFogo",
+            "grandezas": {"steel.temperaturaAco": r.theta, "k_y,θ": r.ky, "k_E,θ": r.kE, "u/A (m⁻¹)": r.u_A},
+            "graficos": len(graficos.graficos_do_incendio(grafico)),
+        }
+    alvo = DESTINO.parent / "fadiga_incendio.json"
+    alvo.write_text(json.dumps({"commit_original": commit, "casos": casos}, ensure_ascii=False, indent=2)
+                    + "\n", encoding="utf-8")
+    print(f"Referências de Fadiga e incêndio: {alvo}")
+
+
+def _referencias_de_maquinas(commit: str) -> None:
+    from dataclasses import asdict
+
+    from core import ajustes_e_tolerancias as at
+    from core import cadeia_de_cotas as cc
+    from core import elementos_base as eb
+    from core.elementos_catalogo import CASOS
+
+    def medidas(r: eb.Resultado) -> list[dict[str, Any]]:
+        return [
+            asdict(m) if not isinstance(m.valor, float) or math.isfinite(m.valor)
+            else {**asdict(m), "valor": "∞" if m.valor > 0 else "−∞" if m.valor < 0 else None}
+            for m in r.metricas
+        ]
+
+    pecas = {}
+    entradas = [(id_, {}) for id_ in CASOS] + [
+        ("parafuso_axial", {"forca_kN": 50}),
+        ("viga_reacoes", {"l_m": 5}),
+    ]
+    for i, (id_, entrada) in enumerate(entradas):
+        caso = CASOS[id_]
+        try:
+            r = eb.calcular_caso(caso, entrada)
+        except ValueError as erro:
+            pecas[f"{i}_{id_}"] = {"modo": id_, "entrada": entrada, "erro": str(erro)}
+        else:
+            pecas[f"{i}_{id_}"] = {
+                "modo": id_, "entrada": entrada, "resumo": r.resumo,
+                "status": r.status if r.verificacoes else "Calculado",
+                "metricas": medidas(r), "graficos": len(r.graficos), "figuras": len(r.figuras),
+            }
+
+    ajustes = []
+    for d, furo, eixo in ((18, "H7", "g6"), (18.001, "H7", "g6"),
+                          (50, "H7", "k6"), (50, "H7", "s6"), (500, "H7", "h6")):
+        a = at.ajuste(d, furo, eixo)
+        ajustes.append({"entrada": {"diametro": d, "furo": furo, "eixo": eixo}, "tipo": a.tipo,
+                        "folgas": [a.folga_minima, a.folga_maxima],
+                        "zonas": [[z.inferior, z.superior] for z in (a.furo, a.eixo)]})
+
+    a = at.ajuste(50, "H7", "s6")
+    aperto = at.aperto(a, at.PADROES_DO_APERTO)
+    melhor = at.melhor_que_segura(at.escolher(50, at.PADROES_DO_APERTO))
+    c = cc.montar(cc.EXEMPLO, 0.05, 0.4)
+    alvo = DESTINO.parent / "maquinas.json"
+    alvo.write_text(json.dumps({
+        "commit_original": commit, "pecas": pecas, "ajustes": ajustes,
+        "aperto": medidas(aperto), "melhor": melhor.ajuste.nome if melhor else None,
+        "cadeia": {"entrada": {"elos": cc.EXEMPLO, "minima": 0.05, "maxima": 0.4},
+                   "valores": [c.nominal, c.pior_minima, c.pior_maxima, c.estatistica_minima,
+                               c.estatistica_maxima, c.media, c.sigma],
+                   "fora_abaixo": c.fora_abaixo(), "fora_acima": c.fora_acima()},
+    }, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    print(f"Referências de Elementos de máquinas: {alvo}")
+
+
+def _referencias_de_analises(commit: str) -> None:
+    """Executa os motores diretamente no checkout original."""
+    from core import failure_criteria as fc
+    from core import fatigue as fa
+    from core import mohr_analysis as mo
+    from core import sensitivity as se
+    from core import size_effect as size
+    from core import static_analysis as es
+
+    estado = {"sigma_x_MPa": 110, "sigma_y_MPa": -30, "tau_xy_MPa": 45}
+    x, y, tau = estado.values()
+    vm = es.tensao_von_mises_plana(x, y, tau)
+    s1, s2 = es.tensoes_principais_planas(x, y, tau)
+    plano = mo.analisar_estado_plano(x, y, tau, 30)
+    espacial = mo.analisar_estado_tridimensional(x, y, 20, tau, 16, -15)
+    tracao = mo.tracao_em_plano(espacial.tensor, (1, 2, 3))
+    fadigas = []
+    for modelo, geo in (("norton", "nao_rotativo"), ("shigley", "perfil_i")):
+        d = size.diametro_equivalente_por_area_95(
+            size.area_95_circulo_nao_rotativo(25) if geo == "nao_rotativo"
+            else size.area_95_perfil_i(50, 25, 8, "eixo 1-1")
+        )
+        Se0, _ = fa.se_linha(550, "aco")
+        Se = fa.calcular_se(Se0, fa.fator_carregamento("flexao", modelo), fa.fator_tamanho(d, "flexao", modelo),
+                            fa.fator_superficie(550, "usinado_ou_estirado_a_frio", material="aco"),
+                            fa.fator_temperatura_na_unidade(20, "c", modelo), fa.fator_confiabilidade(99))
+        Kf = fa.fator_concentracao_fadiga(1.7, .6)
+        amplitude = fa.tensao_com_concentracao(120, Kf)
+        equivalente = fa.tensao_alternada_equivalente_goodman(amplitude, 50, 550)
+        a, b = fa.parametros_curva_sn(fa.resistencia_em_1e3_ciclos(550, "flexao", modelo), Se, 1e6, 1e3)
+        fadigas.append({"entrada": {"modelo": modelo, "geometria": geo, "entalhe": "manual",
+                                    "sigma_a_nominal_MPa": 120, "Kt": 1.7, "q": .6},
+                        "dados": {"diametro_mm": d, "Se": Se, "Kf": Kf, "sigma_a_eq": equivalente,
+                                  "n_goodman": fa.fator_seguranca_goodman(amplitude, 50, Se, 550),
+                                  "ciclos_estimados": fa.ciclos_para_S(equivalente, a, b)}})
+    sensibilidades = []
+    for modelo_id in ("seguranca_vm", "goodman"):
+        modelo = se.obter_modelo(modelo_id)
+        entrada = {c.chave: c.padrao for c in modelo.entradas}
+        incerteza = {c: {"incerteza_percentual": 10., "distribuicao": "Uniforme"} for c in entrada}
+        criterio = {"ativo": True, "operador": ">=", "limite": 1.5}
+        oat = se.analisar_oat(modelo_id, entrada, variacao_percentual=10)
+        mc = se.analisar_monte_carlo(modelo_id, entrada, incerteza, amostras=400, semente=246, criterio=criterio)
+        sensibilidades.append({"entrada": {"modelo_id": modelo_id, "amostras": 400, "semente": 246,
+                                           "criterio": criterio},
+                               "dados": {"nominal": oat["saida_nominal"], **{k: mc[k] for k in (
+                                   "media", "p05", "p50", "p95", "probabilidade_nao_atendimento_pct",
+                               )}}, "ranking": [r["variavel"] for r in oat["ranking"]]})
+    dados = {
+        "commit_original": commit,
+        "estatica": {"entrada": estado, "dados": {"von_mises_MPa": vm, "sigma_1_MPa": s1, "sigma_2_MPa": s2,
+                    "fator_escoamento": es.fator_seguranca_escoamento(vm, 250)}},
+        "mohr": {"entrada": {**estado, "theta": 30, "Sy_MPa": 250},
+                 "dados": {"centro": plano.centro, "raio": plano.raio, "von_mises_MPa": plano.von_mises},
+                 "fator": fc.fator_seguranca_tresca(plano.tensoes_principais_3d, 250),
+                 "sigma_x_linha": plano.transformacao.sigma_x_linha},
+        "mohr_3d": {"entrada": {**estado, "estado": "espacial", "sigma_z_MPa": 20, "tau_xz_MPa": 16,
+                                "tau_yz_MPa": -15, "normal": [1, 2, 3]},
+                    "dados": {"von_mises_MPa": espacial.von_mises, "I1": espacial.I1, "J2": espacial.J2,
+                              "sigma_normal": tracao.sigma_normal, "tau_resultante": tracao.tau_resultante}},
+        "fadiga": fadigas, "sensibilidade": sensibilidades,
+    }
+    alvo = DESTINO.parent / "analises.json"
+    alvo.write_text(json.dumps(dados, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    print(f"Referências de Análises avançadas: {alvo}")
+
+
 # Casos de Vigas de piso: cada um passa por um ramo da página original (critério Anglo, mesa
 # travada, equipamento na mesa, apoio pela mesa, vibração, famílias U e HP, outra norma e um caso
 # que nenhum perfil da família atende).
@@ -2438,6 +2723,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--projeto-documentos", action="store_true", help="só os fluxos de projeto e documentos")
     parser.add_argument("--bibliotecas", action="store_true", help="só as ferramentas de bibliotecas")
     parser.add_argument("--cargas-e-vento", action="store_true", help="só o módulo Cargas e vento")
+    parser.add_argument("--modelo-estrutural", action="store_true", help="só o módulo Modelo estrutural")
+    parser.add_argument("--ligacoes-metalicas", action="store_true", help="só Ligações e bases")
+    parser.add_argument("--fadiga-incendio", action="store_true", help="só Fadiga e incêndio")
+    parser.add_argument("--maquinas", action="store_true", help="só Elementos de máquinas")
+    parser.add_argument("--analises", action="store_true", help="só Análises avançadas")
     parser.add_argument("--viga-de-piso", action="store_true", help="só Vigas de piso (Estrutura metálica)")
     parser.add_argument("--rede-de-tubos", action="store_true", help="só Rede de tubos (página rodada)")
     parser.add_argument("--tanques-e-linhas", action="store_true", help="só Tanques e linhas (página rodada)")
@@ -2458,6 +2748,31 @@ def main(argv: list[str] | None = None) -> int:
             del os.environ[variavel]
     os.chdir(origem)
     sys.path.insert(0, str(origem))
+
+    if args.analises:
+        commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+        _referencias_de_analises(commit)
+        return 0
+
+    if args.maquinas:
+        commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+        _referencias_de_maquinas(commit)
+        return 0
+
+    if args.fadiga_incendio:
+        commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+        _referencias_de_fadiga_incendio(commit)
+        return 0
+
+    if args.ligacoes_metalicas:
+        commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+        _referencias_de_ligacoes_metalicas(commit)
+        return 0
+
+    if args.modelo_estrutural:
+        commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+        _referencias_de_modelo(commit)
+        return 0
 
     if args.cargas_e_vento:
         commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()

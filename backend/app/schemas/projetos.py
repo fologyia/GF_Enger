@@ -12,7 +12,15 @@ from app.schemas.registros import RegistroNoPacote
 TipoDeDocumento = Literal[
     "formula", "drawing", "section", "assembly", "beam", "variables",
     "project_data", "design_basis", "external_calc", "document_links", "linked_check", "project_materials",
-    "frame_loads", "open_wind", "building_wind", "load_plan", "load_cases", "floor_beam", "column_check", "pipe_network", "closed_circuit", "transient_heat", "tanks_and_lines",
+    "frame_loads", "open_wind", "building_wind", "load_plan", "load_cases",
+    "structural_model", "model_forces", "model_reactions", "model_columns", "model_sensors",
+    "model_view", "model_bom",
+    "steel_connection", "steel_bolts", "steel_splice", "steel_moment_joint", "steel_tubular_joint",
+    "steel_brace_joint", "steel_base_plate",
+    "steel_fatigue", "steel_fire", "machine_part", "machine_fit",
+    "static_check", "mohr_check", "fatigue_check", "sensitivity_check",
+    "floor_beam", "column_check",
+    "pipe_network", "closed_circuit", "transient_heat", "tanks_and_lines",
 ]
 
 

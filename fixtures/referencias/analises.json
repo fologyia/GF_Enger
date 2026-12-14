@@ -1,0 +1,147 @@
+{
+  "commit_original": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+  "estatica": {
+    "entrada": {
+      "sigma_x_MPa": 110,
+      "sigma_y_MPa": -30,
+      "tau_xy_MPa": 45
+    },
+    "dados": {
+      "von_mises_MPa": 149.5827530165159,
+      "sigma_1_MPa": 123.21658488546619,
+      "sigma_2_MPa": -43.21658488546619,
+      "fator_escoamento": 1.671315676162189
+    }
+  },
+  "mohr": {
+    "entrada": {
+      "sigma_x_MPa": 110,
+      "sigma_y_MPa": -30,
+      "tau_xy_MPa": 45,
+      "theta": 30,
+      "Sy_MPa": 250
+    },
+    "dados": {
+      "centro": 40.0,
+      "raio": 83.21658488546619,
+      "von_mises_MPa": 149.5827530165159
+    },
+    "fator": 1.5021044203152742,
+    "sigma_x_linha": 113.97114317029974
+  },
+  "mohr_3d": {
+    "entrada": {
+      "sigma_x_MPa": 110,
+      "sigma_y_MPa": -30,
+      "tau_xy_MPa": 45,
+      "estado": "espacial",
+      "sigma_z_MPa": 20,
+      "tau_xz_MPa": 16,
+      "tau_yz_MPa": -15,
+      "normal": [
+        1,
+        2,
+        3
+      ]
+    },
+    "dados": {
+      "von_mises_MPa": 150.39281897750305,
+      "I1": 100.0,
+      "J2": 7539.333333333333,
+      "sigma_normal": 19.000000000000004,
+      "tau_resultante": 66.63654081229437
+    }
+  },
+  "fadiga": [
+    {
+      "entrada": {
+        "modelo": "norton",
+        "geometria": "nao_rotativo",
+        "entalhe": "manual",
+        "sigma_a_nominal_MPa": 120,
+        "Kt": 1.7,
+        "q": 0.6
+      },
+      "dados": {
+        "diametro_mm": 9.238287341418374,
+        "Se": 181.74271446693663,
+        "Kf": 1.42,
+        "sigma_a_eq": 187.43999999999997,
+        "n_goodman": 0.9722913906073861,
+        "ciclos_estimados": 808316.3772860422
+      }
+    },
+    {
+      "entrada": {
+        "modelo": "shigley",
+        "geometria": "perfil_i",
+        "entalhe": "manual",
+        "sigma_a_nominal_MPa": 120,
+        "Kt": 1.7,
+        "q": 0.6
+      },
+      "dados": {
+        "diametro_mm": 22.851547244951504,
+        "Se": 168.25006577717252,
+        "Kf": 1.42,
+        "sigma_a_eq": 187.43999999999997,
+        "n_goodman": 0.9060537360542653,
+        "ciclos_estimados": 500876.7859335093
+      }
+    }
+  ],
+  "sensibilidade": [
+    {
+      "entrada": {
+        "modelo_id": "seguranca_vm",
+        "amostras": 400,
+        "semente": 246,
+        "criterio": {
+          "ativo": true,
+          "operador": ">=",
+          "limite": 1.5
+        }
+      },
+      "dados": {
+        "nominal": 2.1457053771143726,
+        "media": 2.13656584165529,
+        "p05": 1.8802731194791458,
+        "p50": 2.1235334510438104,
+        "p95": 2.408276414489281,
+        "probabilidade_nao_atendimento_pct": 0.0
+      },
+      "ranking": [
+        "Limite de escoamento",
+        "Tensão σx",
+        "Cisalhamento τxy",
+        "Tensão σy"
+      ]
+    },
+    {
+      "entrada": {
+        "modelo_id": "goodman",
+        "amostras": 400,
+        "semente": 246,
+        "criterio": {
+          "ativo": true,
+          "operador": ">=",
+          "limite": 1.5
+        }
+      },
+      "dados": {
+        "nominal": 1.7999999999999998,
+        "media": 1.7973911987554394,
+        "p05": 1.5901085684630554,
+        "p50": 1.8014637904655144,
+        "p95": 2.007444613594119,
+        "probabilidade_nao_atendimento_pct": 0.0
+      },
+      "ranking": [
+        "Tensão alternada",
+        "Limite de fadiga corrigido",
+        "Resistência à tração",
+        "Tensão média"
+      ]
+    }
+  ]
+}

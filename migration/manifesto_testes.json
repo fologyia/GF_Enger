@@ -248,6 +248,11 @@
       "testes": 2
     },
     {
+      "arquivo": "test_materials_and_sensitivity.py",
+      "sha256": "45794832aedd7da496a87a57c127f6e9d18d87f9d0da4133d2d3b3dd340e6563",
+      "testes": 8
+    },
+    {
       "arquivo": "test_memorial_ligacao_parafusada.py",
       "sha256": "ee1bc0cdb60a47b613255b08ec75955b81dd528cc52b97f6e05a7f124d2b8b20",
       "testes": 21
@@ -374,6 +379,29 @@
       "sha256_original": "b042fb84c18fc211187afe068fd8ce71d31e8ff8f03198f2760efc35f312ef86",
       "testes_mantidos": 0,
       "testes_removidos": []
+    },
+    {
+      "arquivo": "test_ajustes_e_tolerancias.py",
+      "sha256_original": "11d92bb0edc932f0c64c707900bf24ab23b8bff1bc8710a6a1957ae06743e922",
+      "testes_mantidos": 19,
+      "testes_removidos": [
+        {
+          "teste": "test_pagina_abre_com_o_ajuste_padrao",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_pagina_com_classes_a_mao_e_ajuste_com_folga",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_pagina_com_classe_que_nao_existe_explica",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_usar_o_ajuste_que_segura",
+          "motivo": "usa abrir"
+        }
+      ]
     },
     {
       "arquivo": "test_analise_com_esboco.py",
@@ -581,6 +609,25 @@
         {
           "teste": "test_memorial_word_e_pdf_imprimem_a_tabela_de_verificacoes",
           "motivo": "importa tests.test_project_validation._projeto_documentado"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_cadeia_de_cotas.py",
+      "sha256_original": "24749fc67cd9aa4f7cabd90023093bdd5022967595af2e7ad033c3628da33fa1",
+      "testes_mantidos": 10,
+      "testes_removidos": [
+        {
+          "teste": "test_aba_da_cadeia_abre_com_o_exemplo",
+          "motivo": "usa _abrir"
+        },
+        {
+          "teste": "test_folga_minima_maior_avisa",
+          "motivo": "usa _abrir"
+        },
+        {
+          "teste": "test_editar_a_tabela",
+          "motivo": "importa components.edicao_de_tabela.com_edicoes"
         }
       ]
     },
@@ -1736,37 +1783,6 @@
         {
           "teste": "test_pagina_mostra_as_barras_com_o_esqueleto_pela_malha",
           "motivo": "usa AppTest, banco_com_projeto"
-        }
-      ]
-    },
-    {
-      "arquivo": "test_materials_and_sensitivity.py",
-      "sha256_original": "8952c2a899e18651a2603d09b9435c307f2c64094a86c0a780f1ad66654d3256",
-      "testes_mantidos": 2,
-      "testes_removidos": [
-        {
-          "teste": "test_oat_identifica_expoente_quatro_do_vao",
-          "motivo": "usa analisar_oat"
-        },
-        {
-          "teste": "test_monte_carlo_e_reproduzivel_e_calcula_probabilidade",
-          "motivo": "usa analisar_monte_carlo"
-        },
-        {
-          "teste": "test_importacao_de_registro_estatico_preserva_entradas",
-          "motivo": "usa sugerir_de_registro"
-        },
-        {
-          "teste": "test_sugestao_prefere_modulo_id_ao_texto_do_titulo",
-          "motivo": "usa sugerir_de_registro"
-        },
-        {
-          "teste": "test_mohr_2d_sugere_modelo_de_seguranca_sem_sy",
-          "motivo": "usa sugerir_de_registro"
-        },
-        {
-          "teste": "test_mohr_3d_nao_sugere_modelo_plano",
-          "motivo": "usa sugerir_de_registro"
         }
       ]
     },
@@ -3284,13 +3300,6 @@
       ]
     },
     {
-      "arquivo": "test_ajustes_e_tolerancias.py",
-      "motivos": [
-        "usa abrir",
-        "usa at"
-      ]
-    },
-    {
       "arquivo": "test_animacao.py",
       "motivos": [
         "usa NODE, _js",
@@ -3378,13 +3387,6 @@
       "arquivo": "test_bolt_design.py",
       "motivos": [
         "nada do núcleo"
-      ]
-    },
-    {
-      "arquivo": "test_cadeia_de_cotas.py",
-      "motivos": [
-        "usa _abrir",
-        "usa cc"
       ]
     },
     {

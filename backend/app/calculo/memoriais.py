@@ -29,7 +29,7 @@ def imagem_do_estudio(registro: Mapping[str, Any]) -> dict[str, Any] | None:
         largura, altura = imagem.size
     return {
         "titulo": str(registro.get("titulo_do_documento") or "Estrutura"),
-        "legenda": "Esquema do pórtico da versão registrada.",
+        "legenda": str(registro.get("figura_studio_legenda") or "Esquema do pórtico da versão registrada."),
         "png": png,
         "largura_px": largura,
         "altura_px": altura,

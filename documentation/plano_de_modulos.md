@@ -397,17 +397,17 @@ Totais: 68 páginas. 4 estão migradas, 3 parciais e 61 pendentes.
 
 | Id | Página do original | No Studio | Frente | 3D | Motores do núcleo que faltam | Editor JS | Situação |
 |---|---|---|---|---|---|---|---|
-| EL-001 | Cálculo de peças (`app_pages/assistente_cargas.py`) | Elementos de máquinas › Cálculo de peças | G | não | 0 | croqui editável | pendente |
-| EL-002 | Ajustes e tolerâncias (`app_pages/ajustes_e_tolerancias.py`) | Elementos de máquinas › Ajustes e tolerâncias | G | não | 2: `ajustes_e_tolerancias`, `cadeia_de_cotas` | — | pendente |
+| EL-001 | Cálculo de peças (`app_pages/assistente_cargas.py`) | Elementos de máquinas › Cálculo de peças | G | não | 0 | croqui editável | migrado |
+| EL-002 | Ajustes e tolerâncias (`app_pages/ajustes_e_tolerancias.py`) | Elementos de máquinas › Ajustes e tolerâncias | G | não | 0 | — | migrado |
 
 #### `analises`: Análises avançadas (4)
 
 | Id | Página do original | No Studio | Frente | 3D | Motores do núcleo que faltam | Editor JS | Situação |
 |---|---|---|---|---|---|---|---|
-| AA-001 | Análise estática (`app_pages/analise_estatica.py`) | Análises avançadas › Análise estática | H | não | 1: `static_analysis` | — | pendente |
-| AA-002 | Círculo de Mohr (`app_pages/circulo_mohr.py`) | Análises avançadas › Círculo de Mohr | H | não | 1: `failure_criteria` | — | pendente |
-| AA-003 | Análise de fadiga (`app_pages/analise_fadiga.py`) | Análises avançadas › Análise de fadiga | H | não | 2: `fatigue_report`, `size_effect` | — | pendente |
-| AA-004 | Análise de sensibilidade (`app_pages/analise_sensibilidade.py`) | Análises avançadas › Análise de sensibilidade | H | não | 1: `sensitivity` | — | pendente |
+| AA-001 | Análise estática (`app_pages/analise_estatica.py`) | Análises avançadas › Análise estática | H | não | 0 | — | migrado |
+| AA-002 | Círculo de Mohr (`app_pages/circulo_mohr.py`) | Análises avançadas › Círculo de Mohr | H | não | 0 | — | migrado |
+| AA-003 | Análise de fadiga (`app_pages/analise_fadiga.py`) | Análises avançadas › Análise de fadiga | H | não | 0 | — | migrado |
+| AA-004 | Análise de sensibilidade (`app_pages/analise_sensibilidade.py`) | Análises avançadas › Análise de sensibilidade | H | não | 0 | — | migrado |
 
 #### `fluidos`: Fluidos (3)
 

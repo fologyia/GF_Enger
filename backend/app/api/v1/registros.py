@@ -13,11 +13,15 @@ from app.modules import registros
 from app.modules.liberacao import RESPOSTA_DE_BLOQUEIO, Acesso
 from app.modules.plataforma import documentos_projeto as dp
 from app.repositories.banco import Banco
+from app.schemas.analises import NOMES as TIPOS_ANALISES
 from app.schemas.cargas import NOMES as TIPOS_DE_CARGAS
 from app.schemas.fluidos import NOMES as TIPOS_DE_FLUIDOS
+from app.schemas.maquinas import NOMES as TIPOS_MAQUINAS
 from app.schemas.metalica import NOMES as TIPOS_DA_METALICA
+from app.schemas.modelo import TIPOS_RESULTADO
 from app.schemas.registros import PedidoDeRegistro, ResumoDeRegistro
 from app.schemas.termica import NOMES as TIPOS_DA_TERMICA
+from app.schemas.verificacoes_metalicas import NOMES as TIPOS_VERIFICACAO_METALICA
 
 router = APIRouter(tags=["registros técnicos"])
 MIME = {"docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "pdf": "application/pdf"}
@@ -38,7 +42,8 @@ def registrar(
     doc = _documento(banco, documento_id, conta)
     modulo = acesso.modulo_do_documento(doc.tipo)
     if (doc.tipo not in {"formula", "section", "assembly", "beam", dp.EXTERNO, dp.VERIFICACAO, *TIPOS_DE_CARGAS,
-                        *TIPOS_DA_METALICA, *TIPOS_DE_FLUIDOS, *TIPOS_DA_TERMICA}
+                         *TIPOS_RESULTADO.values(), *TIPOS_VERIFICACAO_METALICA, *TIPOS_MAQUINAS, *TIPOS_ANALISES, *TIPOS_DA_METALICA,
+                         *TIPOS_DE_FLUIDOS, *TIPOS_DA_TERMICA}
             or modulo is None):
         raise FalhaDaApi(422, "tipo_sem_registro", "Este tipo de documento ainda não gera registro técnico.")
     acesso.exigir(modulo)

@@ -1,0 +1,230 @@
+import { useTranslation } from "react-i18next"
+import { useMutation, useQuery } from "@tanstack/react-query"
+import { ArrowLeft, Search, Undo2 } from "lucide-react"
+import { useId, useState } from "react"
+
+import { Tex } from "@/components/Tex"
+import { traduzir as t } from "@/idioma"
+import { Botao } from "@/components/ui"
+import { RepassesDaPeca } from "@/modules/analises/RepassesDaPeca"
+import { useBiblioteca } from "@/modules/plataforma/bibliotecas/consultas"
+import { Caixa, campo, ErroProjeto, Escolha, Numero, PaginaProjeto } from "@/modules/plataforma/ProjetoUI"
+import { pedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
+import { useEstacao } from "@/stores/workspace"
+
+import { Campos, Documentos, padroes, rota, texto, trocarCota, useCatalogo, usePrevia, type Campo, type Catalogo, type Entrada, type Pedido } from "./comum"
+import { Resultados } from "./Resultados"
+
+const normal = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase()
+const identidade = (c: Projetos["CotaMaquina"]) => [c.campo, c.linha, c.coluna].join("|")
+
+function Painel({ catalogo, recentes, abrir }: { catalogo: Catalogo; recentes: string[]; abrir: (id: string) => void }) {
+  const [busca, buscar] = useState("")
+  const irPara = useEstacao((s) => s.irPara)
+  const palavras = normal(busca).trim().split(/\s+/).filter(Boolean)
+  const achados = catalogo.casos.filter((c) => palavras.every((p) => normal(c.busca).includes(p)))
+  const vigas = palavras.every((p) => normal("equilibrio_peca Equilíbrio de peça Vigas e eixos apoios equilíbrio reações").includes(p))
+  const opcoes = (ids: string[]) => ids.flatMap((id) => {
+    const c = catalogo.casos.find((item) => item.id === id)
+    return c ? [<button key={id} type="button" className="rounded border border-line bg-bg p-2 text-left hover:border-accent focus-visible:outline-accent"
+      onClick={() => abrir(id)}><span className="block font-semibold">{c.titulo}</span><span className="text-muted">{c.resumo}</span></button>] : []
+  })
+  const grade = "grid gap-2 sm:grid-cols-2 xl:grid-cols-3"
+  return <div className="space-y-3">
+    <label className="flex items-center gap-2 rounded border border-line bg-panel px-3 py-2">
+      <Search size={16} />
+      <input type="search" className="w-full bg-transparent outline-none" aria-label={t("machines.search")}
+        placeholder={t("machines.searchHint")} value={busca} onChange={(e) => buscar(e.currentTarget.value)} />
+    </label>
+    {palavras.length ? <Caixa nome="machines.searchResults">
+      <div className={grade}>{opcoes(achados.map((c) => c.id))}
+        {vigas && <Botao onClick={() => irPara("assembly")}>{t("machines.equilibrium")}</Botao>}
+      </div>
+      {!achados.length && !vigas && <p className="text-muted">{t("machines.noCases")}</p>}
+    </Caixa> : <>
+      <Caixa nome="machines.mostUsed"><div className={grade}>{opcoes(catalogo.mais_usados)}</div></Caixa>
+      {recentes.length > 0 && <Caixa nome="machines.recent"><div className={grade}>{opcoes(recentes)}</div></Caixa>}
+      {Object.entries(catalogo.painel).map(([area, grupos]) => <Caixa key={area} nome={area}>
+        <div className="space-y-1">
+          {Object.entries(grupos).map(([grupo, ids]) => <details key={grupo} className="rounded border border-line">
+            <summary className="cursor-pointer p-2 font-medium">{grupo} ({ids.length})</summary>
+            <div className={grade + " p-2 pt-0"}>{opcoes(ids)}</div>
+          </details>)}
+        </div>
+      </Caixa>)}
+      <Botao onClick={() => irPara("assembly")}>{t("machines.equilibrium")}</Botao>
+    </>}
+  </div>
+}
+
+const propriedades: Record<string, string> = {
+  sy_MPa: "Sy_MPa", fy_MPa: "Sy_MPa", sut_MPa: "Sut_MPa", fu_MPa: "Sut_MPa", sigma_r_MPa: "Sut_MPa",
+}
+
+function Material({ campos, entrada, mudar }: { campos: Campo[]; entrada: Entrada; mudar: (v: Entrada) => void }) {
+  const relevantes = campos.filter((c) => propriedades[c.chave])
+  const consulta = useBiblioteca<Projetos["CatalogoPublico"]>("catalogs/materials", relevantes.length > 0)
+  if (!consulta.data || !relevantes.length) return null
+  const materiais = consulta.data.itens
+  return <div className="mb-3">
+    <Escolha nome="machines.material" valor="" opcoes={[["", t("machines.select")], ...materiais.map((m): [string, string] => [m.nome, m.nome])]}
+      mudar={(nome) => {
+        const m = materiais.find((item) => item.nome === nome)
+        if (!m) return
+        const valores = { ...entrada }
+        for (const c of relevantes) {
+          const valor = Number(m.dados[propriedades[c.chave] ?? ""])
+          if (Number.isFinite(valor) && valor > 0) valores[c.chave] = valor
+        }
+        mudar(valores)
+      }} />
+  </div>
+}
+
+function Croqui({ id, entrada, modelo, mudar }: {
+  id: string; entrada: Entrada; modelo: Projetos["ModeloMaquina"]; mudar: (v: Entrada) => void
+}) {
+  const lista = useId()
+  const [foco, focar] = useState("")
+  const [digitado, digitar] = useState<number | null>(null)
+  const [anterior, memorizar] = useState<Entrada | null>(null)
+  const [invalida, avisar] = useState(false)
+  const busca = useQuery({
+    queryKey: ["croqui-maquina", id, entrada],
+    queryFn: () => pedido<Projetos["CroquiMaquina"]>(rota + "/sketch", "POST", { modo: id, entrada }),
+    placeholderData: (ultimo) => ultimo, retry: false,
+  })
+  const estudo = useMutation({
+    mutationFn: ({ medida, dados }: { medida: Projetos["CotaMaquina"]; dados: Entrada }) =>
+      pedido<Projetos["EstudoMaquina"]>(rota + "/study", "POST", {
+        modo: id, entrada: dados, campo: medida.campo, linha: medida.linha, coluna: medida.coluna,
+      }),
+  })
+  const croqui = busca.data
+  if (!croqui) return <ErroProjeto erro={busca.error} />
+  const cota = croqui.cotas.find((c) => identidade(c) === foco)
+  const estudoAtual = cota && estudo.variables?.dados === entrada && identidade(estudo.variables.medida) === foco
+  function escolher(c: Projetos["CotaMaquina"]) {
+    focar(identidade(c))
+    digitar(c.valor)
+    avisar(false)
+  }
+  function aplicar(v: number | null) {
+    if (!cota) return
+    if (v === null || (cota.minimo != null && v < cota.minimo) || (cota.maximo != null && v > cota.maximo)
+      || (cota.inteiro && !Number.isInteger(v))) {
+      avisar(true)
+      return
+    }
+    memorizar(entrada)
+    mudar(trocarCota(cota, entrada, modelo.campos, v))
+    avisar(false)
+  }
+  return <Caixa nome="machines.sketch">
+    {croqui.svg && <div data-testid="croqui-maquina" className="mx-auto max-w-xl rounded bg-[#f1f5f9] px-3 py-2
+      [&_svg]:max-h-64 [&_svg]:w-full [&_[data-cota]]:cursor-pointer [&_[data-cota]]:fill-[#075985] [&_[data-cota]]:underline"
+      onClick={(e) => {
+        const alvo = (e.target as Element).closest("[data-cota]")
+        const medida = croqui.cotas.find((c) => String(c.indice) === alvo?.getAttribute("data-cota"))
+        if (medida) escolher(medida)
+      }}
+      dangerouslySetInnerHTML={{ __html: croqui.svg }} />}
+    <ErroProjeto erro={busca.error} />
+    <div className="mt-2 flex flex-wrap gap-1">
+      {croqui.cotas.filter((c) => c.letra).map((c) => <Botao key={identidade(c)} aria-pressed={foco === identidade(c)}
+        onClick={() => escolher(c)}>{c.letra} {texto(c.valor)} {c.unidade}</Botao>)}
+      {anterior && <Botao onClick={() => { mudar(anterior); memorizar(null); focar("") }}><Undo2 size={13} /> {t("machines.undoDimension")}</Botao>}
+    </div>
+    <details className="mt-2">
+      <summary className="cursor-pointer text-muted">{t("machines.allDimensions")}</summary>
+      <div className="mt-1 flex flex-wrap gap-1">
+        {croqui.cotas.map((c) => <Botao key={identidade(c)} onClick={() => escolher(c)}>{c.nome}</Botao>)}
+      </div>
+    </details>
+    {cota && <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); aplicar(digitado) }}>
+      <Numero nome={cota.nome + (cota.unidade ? " (" + cota.unidade + ")" : "")} valor={digitado}
+        mudar={digitar} passo={cota.inteiro ? 1 : "any"} minimo={cota.minimo ?? undefined} maximo={cota.maximo ?? undefined} />
+      {!!cota.comerciais.length && <div className="grid gap-1">
+        <label htmlFor={lista} className="text-muted">{t("machines.commercialSizes")}</label>
+        <select id={lista} className={campo} value="" onChange={(e) => {
+          if (e.currentTarget.value) digitar(Number(e.currentTarget.value))
+        }}>
+          <option value="">{t("machines.select")}</option>
+          {cota.comerciais.map((v) => <option key={v} value={v}>{texto(v)} {cota.unidade}</option>)}
+        </select>
+      </div>}
+      <Botao type="submit">{t("machines.applyDimension")}</Botao>
+      <Botao disabled={estudo.isPending} onClick={() => estudo.mutate({ medida: cota, dados: entrada })}>{t("machines.findLimit")}</Botao>
+      {estudoAtual && estudo.isPending && <p className="w-full text-muted" role="status">{t("machines.studying")}</p>}
+      {estudoAtual && <ErroProjeto erro={estudo.error} />}
+      {estudoAtual && estudo.data && <div className="w-full space-y-1">
+        <p>{estudo.data.texto}</p>
+        <div className="flex flex-wrap gap-1">
+          {estudo.data.opcoes.map((o) => <Botao key={o.rotulo} title={o.texto}
+            onClick={() => { digitar(o.valor); aplicar(o.valor) }}>{o.rotulo} · {texto(o.valor)} {cota.unidade}</Botao>)}
+        </div>
+      </div>}
+      {invalida && <p role="alert" className="w-full text-err">{t("machines.dimensionRange")}</p>}
+    </form>}
+  </Caixa>
+}
+
+export function Pecas() {
+  const { t } = useTranslation()
+  const catalogo = useCatalogo()
+  const irPara = useEstacao((s) => s.irPara)
+  const [edicao, editar] = useState<Pedido | null>(null)
+  const [recentes, listar] = useState<string[]>([])
+  const id = edicao?.modo
+  const modelo = useQuery({
+    queryKey: ["caso-maquina", id], enabled: !!id,
+    queryFn: () => pedido<Projetos["ModeloMaquina"]>(rota + "/parts/" + encodeURIComponent(id ?? ""), "GET"),
+  })
+  const entrada = edicao?.entrada ?? {}
+  const previa = usePrevia("assistente_cargas", modelo.data ? edicao : null)
+  const abrir = (p: Pedido) => {
+    if (p.modo === "equilibrio_peca") {
+      irPara("assembly")
+      return
+    }
+    editar(p)
+    listar((r) => [p.modo, ...r.filter((c) => c !== p.modo)].slice(0, 6))
+  }
+  const mudar = (v: Entrada) => { if (id) editar({ modo: id, entrada: v }) }
+  return <PaginaProjeto titulo="machines.parts">
+    <ErroProjeto erro={catalogo.error ?? modelo.error} />
+    {!catalogo.data && !catalogo.error && <p role="status" className="text-muted">{t("machines.partsLoading")}</p>}
+    <Documentos ferramenta="assistente_cargas" dados={edicao} titulo={modelo.data?.titulo ?? t("machines.parts")}
+      pronto={!!previa.resultado && !previa.pendente && !previa.erro} abrir={abrir}>
+      {!id && catalogo.data && <Painel catalogo={catalogo.data} recentes={recentes} abrir={(modo) => abrir({ modo, entrada: {} })} />}
+      {id && <Botao onClick={() => editar(null)}><ArrowLeft size={14} /> {t("machines.backToCases")}</Botao>}
+      {id && modelo.data && <div className="grid items-start gap-4 xl:grid-cols-2">
+        <div className="min-w-0 space-y-3">
+          <Caixa nome={modelo.data.titulo}>
+            <p className="mb-3 text-muted">{modelo.data.descricao}</p>
+            <Material campos={modelo.data.campos} entrada={entrada} mudar={mudar} />
+            <Campos campos={modelo.data.campos} entrada={entrada} mudar={(c, v) => mudar({ ...entrada, [c]: v })} />
+            <div className="mt-3"><Botao onClick={() => mudar(padroes(modelo.data.campos))}>{t("machines.resetExample")}</Botao></div>
+          </Caixa>
+          {modelo.data.campos.some((c) => c.chave === "desenho") &&
+            <Botao onClick={() => irPara("section")}>{t("machines.drawSection")}</Botao>}
+          <Croqui key={id} id={id} entrada={entrada} modelo={modelo.data} mudar={mudar} />
+          {modelo.data.formula && <Caixa nome="machines.equation"><div className="overflow-x-auto"><Tex latex={modelo.data.formula} /></div></Caixa>}
+        </div>
+        <div className="min-w-0 space-y-2">
+          {previa.pendente && <p role="status" className="text-muted">{t("machines.calculating")}</p>}
+          <ErroProjeto erro={previa.erro} />
+          {!previa.erro && previa.resultado && <Resultados r={previa.resultado} acoes={<>
+            <RepassesDaPeca key={id} resultado={previa.resultado} pendente={previa.pendente} />
+            {previa.resultado.envios.length > 0 && <Caixa nome="machines.useResult">
+              <div className="flex flex-wrap gap-2">
+                {previa.resultado.envios.map((e, i) => <Botao key={i} disabled={previa.pendente}
+                  onClick={() => abrir({ modo: e.destino, entrada: e.valores })}>{e.rotulo}</Botao>)}
+              </div>
+            </Caixa>}
+          </>} />}
+        </div>
+      </div>}
+    </Documentos>
+  </PaginaProjeto>
+}

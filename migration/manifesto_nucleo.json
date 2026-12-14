@@ -92,6 +92,81 @@
     "casos_carga": [
       "app_pages/casos_carga.py"
     ],
+    "origem_do_modelo": [
+      "app_pages/origem_do_modelo.py"
+    ],
+    "enviar_do_robot": [
+      "app_pages/enviar_do_robot.py",
+      "components/robot_ui.py"
+    ],
+    "esforcos_modelo": [
+      "app_pages/esforcos_modelo.py"
+    ],
+    "reacoes_nas_bases": [
+      "app_pages/reacoes_nas_bases.py"
+    ],
+    "nomes_das_barras": [
+      "app_pages/nomes_das_barras.py"
+    ],
+    "colunas_do_modelo": [
+      "app_pages/colunas_do_modelo.py"
+    ],
+    "sensores_do_modelo": [
+      "app_pages/sensores_do_modelo.py"
+    ],
+    "modelo_3d": [
+      "app_pages/modelo_3d.py"
+    ],
+    "lista_de_material": [
+      "app_pages/lista_de_material.py"
+    ],
+    "ligacoes_estruturais": [
+      "app_pages/ligacoes_estruturais.py"
+    ],
+    "projeto_parafusos": [
+      "app_pages/projeto_parafusos.py"
+    ],
+    "emenda_pilar": [
+      "app_pages/emenda_pilar.py"
+    ],
+    "ligacao_rigida": [
+      "app_pages/ligacao_rigida.py"
+    ],
+    "nos_tubulares": [
+      "app_pages/nos_tubulares.py"
+    ],
+    "ligacao_contraventamento": [
+      "app_pages/ligacao_contraventamento.py"
+    ],
+    "placa_de_base": [
+      "app_pages/placa_de_base.py"
+    ],
+    "fadiga_estrutural": [
+      "app_pages/fadiga_estrutural.py"
+    ],
+    "incendio": [
+      "app_pages/incendio.py"
+    ],
+    "assistente_cargas": [
+      "app_pages/assistente_cargas.py",
+      "components/assistente_cargas_ui.py"
+    ],
+    "ajustes_e_tolerancias": [
+      "app_pages/ajustes_e_tolerancias.py"
+    ],
+    "analise_estatica": [
+      "app_pages/analise_estatica.py"
+    ],
+    "circulo_mohr": [
+      "app_pages/circulo_mohr.py",
+      "core/failure_criteria.py"
+    ],
+    "analise_fadiga": [
+      "app_pages/analise_fadiga.py"
+    ],
+    "analise_sensibilidade": [
+      "app_pages/analise_sensibilidade.py"
+    ],
     "viga_de_piso": [
       "app_pages/viga_de_piso.py"
     ],
@@ -144,6 +219,30 @@
     "vento_nbr6123": 163,
     "plano_cargas": 163,
     "casos_carga": 23,
+    "origem_do_modelo": 157,
+    "enviar_do_robot": 165,
+    "esforcos_modelo": 168,
+    "reacoes_nas_bases": 165,
+    "nomes_das_barras": 159,
+    "colunas_do_modelo": 157,
+    "sensores_do_modelo": 157,
+    "modelo_3d": 157,
+    "lista_de_material": 158,
+    "ligacoes_estruturais": 157,
+    "projeto_parafusos": 156,
+    "emenda_pilar": 164,
+    "ligacao_rigida": 163,
+    "nos_tubulares": 159,
+    "ligacao_contraventamento": 164,
+    "placa_de_base": 160,
+    "fadiga_estrutural": 156,
+    "incendio": 156,
+    "assistente_cargas": 162,
+    "ajustes_e_tolerancias": 164,
+    "analise_estatica": 159,
+    "circulo_mohr": 159,
+    "analise_fadiga": 158,
+    "analise_sensibilidade": 157,
     "viga_de_piso": 161,
     "flambagem_colunas": 158,
     "rede_de_tubos": 170,
@@ -152,8 +251,8 @@
     "calor_no_tempo": 171,
     "memorial_do_projeto": 154
   },
-  "total_modulos": 268,
-  "total_linhas_core": 180158,
+  "total_modulos": 295,
+  "total_linhas_core": 190907,
   "dependencias_externas": [
     "CoolProp",
     "PIL",
@@ -191,6 +290,11 @@
       "linhas": 774
     },
     {
+      "arquivo": "core/ajustes_e_tolerancias.py",
+      "sha256": "6b9835bc06e0929b16092236f6ef0a192e526ccf01843967f4c2ab2bae366df6",
+      "linhas": 660
+    },
+    {
       "arquivo": "core/analise_desenho.py",
       "sha256": "dc0da6b4ce1f8b9a963fc63fc5bd7621b88585452a4b22c8ef98ead1c098b058",
       "linhas": 730
@@ -219,6 +323,11 @@
       "arquivo": "core/base_de_pilar_soldas.py",
       "sha256": "58ce5d07b8f6ef6793932bce7211d34248bc4b5cb0518267884595143100250b",
       "linhas": 626
+    },
+    {
+      "arquivo": "core/base_plate.py",
+      "sha256": "14c587cefbc5679a0ae8cb05191dc0ac001700ee314bb36b5d0bcfbb51c49fce",
+      "linhas": 421
     },
     {
       "arquivo": "core/base_tecnica.py",
@@ -286,6 +395,11 @@
       "linhas": 2022
     },
     {
+      "arquivo": "core/cadeia_de_cotas.py",
+      "sha256": "686e7625b17f418fe2f7ef9c1b626d46dead3df6840ec3b91b6df66f431f235f",
+      "linhas": 344
+    },
+    {
       "arquivo": "core/calculo_externo.py",
       "sha256": "7379e91ea022e6454f5e6c171eefdb460099eb67882a0ab72419d45f580d993d",
       "linhas": 142
@@ -309,6 +423,11 @@
       "arquivo": "core/cantoneiras.py",
       "sha256": "058336a9859965e4d1075fdf0d3c1117fdcbd3b4ba73fc692191c161a200d235",
       "linhas": 354
+    },
+    {
+      "arquivo": "core/cargas_aplicadas.py",
+      "sha256": "70d641421bd61cda97ed5e4971fc0de13ac02d5d6570f3d370c8a571c2418ee0",
+      "linhas": 297
     },
     {
       "arquivo": "core/cargas_esqueleto.py",
@@ -351,6 +470,11 @@
       "linhas": 283
     },
     {
+      "arquivo": "core/centro_das_cargas.py",
+      "sha256": "e5657531647ccf058aed1922e99af1c7f1394fc38c5ec04ca86d1f0c53e900f3",
+      "linhas": 318
+    },
+    {
       "arquivo": "core/centro_instantaneo.py",
       "sha256": "37c4e55ca24ec2b9774e87f7fd5df9d4b8636a83e6823eccd110cb67441159b5",
       "linhas": 94
@@ -389,6 +513,11 @@
       "arquivo": "core/coluna_word.py",
       "sha256": "7bf355054ec9039f9614c85d08d0ad9cd0af561cb6cc9c13f4be39efefcc130c",
       "linhas": 389
+    },
+    {
+      "arquivo": "core/colunas_do_modelo.py",
+      "sha256": "304f319f5803624436a8d9b2d5e988a8baf31778adc3976d8dcf8690e649b70d",
+      "linhas": 627
     },
     {
       "arquivo": "core/contencao_lateral.py",
@@ -466,6 +595,11 @@
       "linhas": 104
     },
     {
+      "arquivo": "core/desenho_4es.py",
+      "sha256": "1f2965acf0b5f866d90af66382ca7a8493620308b4478cf9a902f991d57809d3",
+      "linhas": 56
+    },
+    {
       "arquivo": "core/desenho_contraventamento.py",
       "sha256": "a34a19156618e8b7f702dc3be609d63e96f060a02cb0b046781d197a3784f640",
       "linhas": 315
@@ -501,6 +635,11 @@
       "linhas": 425
     },
     {
+      "arquivo": "core/desenho_emenda_pilar.py",
+      "sha256": "7a0b4c23ade8f2058acf193dd7ac8e3c295cf35418011ad92e56f950541a579c",
+      "linhas": 260
+    },
+    {
       "arquivo": "core/desenho_estatica.py",
       "sha256": "bb979d6ab0bd6ac0d372d954cdfe548b8be5ae74ed78803a2e784f3d85f8c929",
       "linhas": 1210
@@ -521,6 +660,21 @@
       "linhas": 308
     },
     {
+      "arquivo": "core/desenho_ligacao_rigida.py",
+      "sha256": "bb872bf65a6ec3903be1b83ca43a0c05ef9f9fc4916375292f24c2c35258cbd8",
+      "linhas": 71
+    },
+    {
+      "arquivo": "core/desenho_lista_material.py",
+      "sha256": "9eb4a052a3b16633ceb5e894ef32b469492570867403622e0e29a5fc1f16af9f",
+      "linhas": 153
+    },
+    {
+      "arquivo": "core/desenho_nos_tubulares.py",
+      "sha256": "15426336d572ff5c2f5877274b4e901a82e53c5396874e0da8013e3fcded2b33",
+      "linhas": 88
+    },
+    {
       "arquivo": "core/desenho_parafusos.py",
       "sha256": "d2ef85f59141bd0332f802105dd74d551470e662194628d280c500800f1d8df6",
       "linhas": 337
@@ -539,6 +693,11 @@
       "arquivo": "core/desenho_placa_base_contas.py",
       "sha256": "02f750665f42b34ed81cfcb51abc3af4d607e157af31b7a0282c0f45d539c35f",
       "linhas": 706
+    },
+    {
+      "arquivo": "core/desenho_reacoes.py",
+      "sha256": "ebb15fc93a8779a064fec921a1dca8ef16c3746548b83a6377b966c094bb0280",
+      "linhas": 177
     },
     {
       "arquivo": "core/desenho_tensoes.py",
@@ -671,6 +830,21 @@
       "linhas": 1492
     },
     {
+      "arquivo": "core/emendas_do_modelo.py",
+      "sha256": "b05cf2e4a90140e14c4796a3fbbc2991b0bbe4c9dde19203aa9497ba4688085a",
+      "linhas": 698
+    },
+    {
+      "arquivo": "core/emendas_padronizadas.py",
+      "sha256": "0171f0407ba55c99d4fdfea7250829563dd09e5fb4569df236cf98f75d3f10a8",
+      "linhas": 501
+    },
+    {
+      "arquivo": "core/enrijecedor_4es.py",
+      "sha256": "8e65a3e8319b0c3a0f8e7bb128c143badfca00d52c3fc5220f2d273230dbe4ee",
+      "linhas": 334
+    },
+    {
       "arquivo": "core/equacao_word.py",
       "sha256": "f0d8054f2892957c7c0ba50cea94dd813fbe4b48d514a2d7c9da4c9330c06df0",
       "linhas": 675
@@ -751,9 +925,19 @@
       "linhas": 415
     },
     {
+      "arquivo": "core/failure_criteria.py",
+      "sha256": "f9ae442942b5bdf0f1d77e949baa3de1d8af91f2b4b7f252f00901591a69cf3f",
+      "linhas": 107
+    },
+    {
       "arquivo": "core/fatigue.py",
       "sha256": "7683aeafe374ff64bc9abc1fb9d48beb6abd148275b6caba8953a919e124cf3d",
       "linhas": 417
+    },
+    {
+      "arquivo": "core/fatigue_report.py",
+      "sha256": "b35a02804dfc3b621595b6a4447e9e2ba05b7c97f069ef37d8372ad4215c9b50",
+      "linhas": 407
     },
     {
       "arquivo": "core/figuras_do_modelo.py",
@@ -899,6 +1083,11 @@
       "arquivo": "core/memorial_do_projeto.py",
       "sha256": "aa00bfbc42aa6d57ff8bade251df704af00285578be23afda5c2d6c0e6866206",
       "linhas": 326
+    },
+    {
+      "arquivo": "core/memorial_estrutura.py",
+      "sha256": "365fd9d64628b0f615a59b15485655c7385832b6678797a6006425d4e9060043",
+      "linhas": 1338
     },
     {
       "arquivo": "core/memorial_modelo.py",
@@ -1091,6 +1280,11 @@
       "linhas": 1034
     },
     {
+      "arquivo": "core/nomes_das_barras.py",
+      "sha256": "797507ef10ee347256c3018e5cfbbeca21af84df81232b445557caa4b8b59adf",
+      "linhas": 1280
+    },
+    {
       "arquivo": "core/nos_tubulares.py",
       "sha256": "b2161221e9aab1b56959734fcdec5063b67a62a56e26ed31d2307db6673508e9",
       "linhas": 483
@@ -1134,6 +1328,16 @@
       "arquivo": "core/piso_do_modelo.py",
       "sha256": "c7f65a9c796470235b18859e400e94fd46b56799a2d152d7aba8b55647d59c5a",
       "linhas": 1014
+    },
+    {
+      "arquivo": "core/placa_base_pilares.py",
+      "sha256": "cadb093313f81be0628d7b05068335a253d2c8b8181819e238521f2758eeac90",
+      "linhas": 866
+    },
+    {
+      "arquivo": "core/placa_flexivel.py",
+      "sha256": "cd7137e334165d58643565ca97027608e824b7a338ae81722a45630bd1fe0792",
+      "linhas": 339
     },
     {
       "arquivo": "core/planejamento.py",
@@ -1301,9 +1505,19 @@
       "linhas": 247
     },
     {
+      "arquivo": "core/robot_deslocamentos.py",
+      "sha256": "a27acd4f7e5b91f9b29326d972a1390bf3a561944783a34d53b49ce192a5c8e7",
+      "linhas": 156
+    },
+    {
       "arquivo": "core/robot_documentos.py",
       "sha256": "d970a458909c6ec7ffd9a40d458e676f6b396205405e24306798c753d1000ebc",
       "linhas": 249
+    },
+    {
+      "arquivo": "core/robot_entrada.py",
+      "sha256": "98af306ac2e763511e2f15f0a15e7464387bd7161546802316bcff8b0cde16af",
+      "linhas": 385
     },
     {
       "arquivo": "core/robot_integracao.py",
@@ -1336,6 +1550,11 @@
       "linhas": 220
     },
     {
+      "arquivo": "core/sensitivity.py",
+      "sha256": "7d4cfb3526703e149010c13e6a87de4e84cc144bd55a69e4ab53335ea196d012",
+      "linhas": 574
+    },
+    {
       "arquivo": "core/sensores_do_modelo.py",
       "sha256": "962e048e51ec0e6c7430ce10d6cfe6e1cc7869c89a9a5513aa69e7ee6cd183b4",
       "linhas": 1818
@@ -1346,6 +1565,16 @@
       "linhas": 480
     },
     {
+      "arquivo": "core/setas_do_vento.py",
+      "sha256": "e1d24916a4301a8551f16c2a6ef016ac74689576a3fe765dd673ff32df43697d",
+      "linhas": 145
+    },
+    {
+      "arquivo": "core/size_effect.py",
+      "sha256": "33f5e3f387898ef755a7e5df9bab417b85e1496beac1e4a9ca12e8936077c813",
+      "linhas": 88
+    },
+    {
       "arquivo": "core/soldas.py",
       "sha256": "f8c603733d005e0bc949048f07e31f855d095bac085a1cbbbb83256ab771a90d",
       "linhas": 573
@@ -1354,6 +1583,11 @@
       "arquivo": "core/standards_library.py",
       "sha256": "c1da21c127d371dc209f96b4f1d4eaacc64228c43b2e8667957fe10d97a397b9",
       "linhas": 354
+    },
+    {
+      "arquivo": "core/static_analysis.py",
+      "sha256": "7cd05a92fe330c6319086f2e5eefcd08094df5b3cf1dcb4adb338e8e2dca63c0",
+      "linhas": 59
     },
     {
       "arquivo": "core/steel_sections.py",
@@ -1587,7 +1821,7 @@
     },
     {
       "arquivo": "normas_pdf/LEIA-ME.md",
-      "sha256": "0be0495ff9c144d32125bc7de9569b7049abfb2d9dac1a915d7113d289c39521",
+      "sha256": "ad479a2bc7e521997c6b436dfb64668fe71ac364ec1b34acc3fd02f6ec983568",
       "linhas": null
     }
   ]

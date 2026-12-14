@@ -6,17 +6,21 @@ from typing import Any
 
 from app.schemas import (
     analise_desenho,
+    analises,
     bibliotecas,
     buscas,
     cargas,
     conjuntos,
     fluidos,
+    maquinas,
     metalica,
+    modelo,
     montador,
     portico,
     secoes,
     tanques,
     termica,
+    verificacoes_metalicas,
     vigas,
 )
 
@@ -43,6 +47,39 @@ class Capacidade:
 REGISTRO = MappingProxyType({
     capacidade.id: capacidade
     for capacidade in (
+        *(Capacidade(
+            "analises." + chave, "1.0", analises.NOMES[tipo], (),
+            (Campo("entrada", analises.PedidoAnalise, None),),
+            (Campo("resultado", analises.ResultadoAnalise, None),), ("analises",),
+        ) for chave, tipo in analises.TIPOS.items()),
+        *(Capacidade(
+            f"maquinas.{chave}", "1.0", metodo, normas,
+            (Campo("entrada", maquinas.PedidoMaquina, unidades),),
+            (Campo("resultado", maquinas.ResultadoMaquina, unidades),), ("maquinas",),
+        ) for chave, metodo, normas, unidades in (
+            ("calcular_peca", "Modelos paramétricos do catálogo de peças", (), None),
+            ("ajuste", "Tolerâncias e afastamentos do furo e do eixo", ("ABNT NBR 6158", "ISO 286"), "mm, µm"),
+            ("aperto", "Pressão de contato e montagem por interferência pelo modelo de Lamé",
+             ("ABNT NBR 6158",), "mm, µm, MPa, N·m, °C"),
+            ("cadeia_de_cotas", "Acúmulo de tolerâncias no pior caso e estatístico por raiz da soma dos quadrados",
+             ("ABNT NBR 6158",), "mm"),
+        )),
+        *(Capacidade(
+            f"metalica.{ferramenta}", "1.0", verificacoes_metalicas.NOMES[tipo], (),
+            (Campo("entrada", verificacoes_metalicas.PedidoDaVerificacaoMetalica, "mm, kN, kN·m"),),
+            (Campo("resultado", verificacoes_metalicas.ResultadoDaVerificacaoMetalica, None),), ("metalica",),
+        ) for ferramenta, tipo in verificacoes_metalicas.TIPOS.items()),
+        *(Capacidade(
+            f"modelo.{chave}", "1.0", metodo, (),
+            (Campo("opcoes", modelo.Opcoes, None),), (Campo("consulta", modelo.ConsultaModelo, unidades),), ("modelo",),
+        ) for chave, metodo, unidades in (
+            ("esforcos", "Envoltória e verificações de barras com os casos importados", "kN, kN·m"),
+            ("reacoes", "Ações nas bases com a convenção de sinal e os eixos selecionados", "kN, kN·m"),
+            ("pilares", "Verificação de pilares e comprimentos de flambagem", "m, kN, kN·m"),
+            ("sensores", "Extremos dos sensores por estado-limite e caso", "unidades dos sensores"),
+            ("vista", "Varredura dos perfis ao longo dos eixos das barras", "m"),
+            ("materiais", "Quantidade, massa e área da lista de corte", "kg, m, m²"),
+        )),
         Capacidade(
             "metalica.viga_de_piso", "1.0",
             "Viga biapoiada: combinações ELU, flexão com FLT, FLM e FLA, cortante, flechas, vibração "

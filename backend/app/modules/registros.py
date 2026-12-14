@@ -20,7 +20,11 @@ from app.modules import memorial, vigas
 from app.modules.conjuntos import memorial as conjuntos
 from app.modules.plataforma import documentos_projeto as dp
 from app.schemas import cargas, fluidos, metalica, termica
+from app.schemas.analises import NOMES as TIPOS_ANALISES
+from app.schemas.maquinas import NOMES as TIPOS_MAQUINAS
+from app.schemas.modelo import TIPOS_RESULTADO
 from app.schemas.registros import ResumoDeRegistro
+from app.schemas.verificacoes_metalicas import NOMES as TIPOS_VERIFICACAO_METALICA
 
 
 class RegistroInaplicavel(ValueError):
@@ -29,7 +33,8 @@ class RegistroInaplicavel(ValueError):
 
 def _avaliar(doc: t.Documento) -> list[tuple[str, dict[str, Any]]]:
     conteudo = doc.conteudo or {}
-    if doc.tipo in cargas.NOMES and (registro := conteudo.get("registro")):
+    if doc.tipo in (cargas.NOMES.keys() | set(TIPOS_RESULTADO.values()) | TIPOS_VERIFICACAO_METALICA.keys() | TIPOS_MAQUINAS.keys() | TIPOS_ANALISES.keys()) \
+            and (registro := conteudo.get("registro")):
         return [(doc.tipo, registro)]
     if doc.tipo == metalica.VIGA_DE_PISO and (entrada := conteudo.get("entrada")):
         return [("viga_de_piso", viga_de_piso.registrar(entrada))]
@@ -83,6 +88,10 @@ def salvar(banco: Session, doc: t.Documento, versao: int, modulo: str) -> list[t
         raise RegistroInaplicavel("A versão do documento mudou. Reabra ou salve a versão atual para registrar.")
     if doc.tipo in cargas.NOMES and dp.fonte_de_carga_desatualizada(doc):
         raise RegistroInaplicavel("Atualize as fontes das cargas antes de registrar o cálculo.")
+    if doc.tipo in TIPOS_RESULTADO.values() and dp.fonte_de_modelo_desatualizada(doc):
+        raise RegistroInaplicavel("As fontes do modelo mudaram. Salve novamente a consulta para registrar.")
+    if doc.tipo in TIPOS_VERIFICACAO_METALICA and dp.fonte_de_verificacao_metalica_desatualizada(doc):
+        raise RegistroInaplicavel("As fontes do modelo mudaram. Atualize a verificação para registrar.")
     if problemas := memorial.pendencias(doc.projeto.documentos, documento_id=doc.id):
         raise RegistroInaplicavel(" ".join(problemas))
     if existentes := _da_versao(banco, doc.id, versao):
@@ -147,6 +156,10 @@ def resumir(registros: Sequence[t.Registro], documentos: Sequence[t.Documento]) 
         elif fonte.tipo in cargas.NOMES and dp.fonte_de_carga_desatualizada(fonte):
             motivo = "A base técnica ou uma ação de origem mudou. Recalcule as cargas."
             codigo = "vinculos_pendentes"
+        elif ((fonte.tipo in TIPOS_RESULTADO.values() and dp.fonte_de_modelo_desatualizada(fonte))
+              or (fonte.tipo in TIPOS_VERIFICACAO_METALICA and dp.fonte_de_verificacao_metalica_desatualizada(fonte))):
+            motivo = "A revisão do modelo ou de uma fonte de cargas mudou."
+            codigo = "vinculos_pendentes"
         else:
             if fonte.id not in pendencias:
                 pendencias[fonte.id] = " ".join(memorial.pendencias(documentos, documento_id=fonte.id)) or None
@@ -173,7 +186,7 @@ def compor(projeto: t.Projeto, registros: Sequence[t.Registro]) -> dict[str, Any
     if not vigentes:
         raise RegistroInaplicavel("Registre ao menos um cálculo atual para emitir o memorial geral.")
     return {
-        **dp.mapa(projeto), "revisao": projeto.revisao,
+        **dp.mapa(projeto, incluir_modelo=True), "revisao": projeto.revisao,
         "componentes": dp.mapa(projeto).get("componentes", []) + [
             {"id": item["componentes_ids"][0], "descricao": item["titulo"]} for item in vigentes
         ],
