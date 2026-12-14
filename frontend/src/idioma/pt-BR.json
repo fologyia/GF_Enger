@@ -3056,5 +3056,8 @@
   "steel.floorBeam.value.reacaoMinima": "Reação mínima da ligação",
   "steel.floorBeam.value.frequenciaViga": "Frequência da viga",
   "steel.floorBeam.value.flechaVibracao": "Flecha na vibração",
-  "steel.floorBeam.value.pesoProprio": "Peso próprio"
+  "steel.floorBeam.value.pesoProprio": "Peso próprio",
+  "screen.notCalculated": "Preencha os dados no painel da direita e clique em Calcular.",
+  "screen.tables": "Tabelas",
+  "screen.usedData": "Dados usados"
 }

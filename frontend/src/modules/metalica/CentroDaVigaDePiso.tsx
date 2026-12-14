@@ -158,7 +158,7 @@ function Tela({ projetoId, catalogo, vigas }: { projetoId: string | null; catalo
   const numero = (valor: number | string | null | undefined, casas: number) =>
     valor == null ? "—" : typeof valor === "string" ? valor : formato(valor, casas)
   const leve = resultado?.mais_leve
-  const governa = resultado && linhaQueGoverna(resultado.verificacoes)
+  const governa = resultado && linhaQueGoverna(resultado.verificacoes, resultado.aproveitamento_maximo)
   const folga = resultado ? Math.round(100 - 100 * resultado.aproveitamento_maximo) : 0
   const ajuda = (chave: string) => t(`steel.floorBeam.help.${chave}`)
 
@@ -237,7 +237,7 @@ function Tela({ projetoId, catalogo, vigas }: { projetoId: string | null; catalo
   const abas = !resultado ? [] : [
     { id: "verificacoes", titulo: t("steel.floorBeam.checks"), contagem: resultado.verificacoes.length, conteudo:
       <div className="space-y-2">
-        <TabelaDeVerificacoes linhas={resultado.verificacoes} />
+        <TabelaDeVerificacoes linhas={resultado.verificacoes} maximo={resultado.aproveitamento_maximo} />
         <Dica texto={ajuda("btn_csv")}>
           <Botao disabled={csv.isPending} onClick={() => csv.mutate()}><Download size={13} />{t("steel.floorBeam.csv")}</Botao>
         </Dica>

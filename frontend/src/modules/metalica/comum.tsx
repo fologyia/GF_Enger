@@ -43,9 +43,9 @@ export function useVeredito() {
   const { t } = useTranslation()
   const status = useStatus()
   return (valor: string): { tom: "ok" | "erro" | "alerta" | "neutro"; veredito: string } => {
-    if (valor === "OK") return { tom: "ok", veredito: t("screen.verdict.ok") }
-    if (valor === "NÃO OK") return { tom: "erro", veredito: t("screen.verdict.notOk") }
-    if (valor === "ALERTA") return { tom: "alerta", veredito: t("screen.verdict.alert") }
+    if (valor === "OK" || valor === "Atende") return { tom: "ok", veredito: t("screen.verdict.ok") }
+    if (valor === "NÃO OK" || valor === "Não atende") return { tom: "erro", veredito: t("screen.verdict.notOk") }
+    if (valor === "ALERTA" || valor === "Atenção") return { tom: "alerta", veredito: t("screen.verdict.alert") }
     return { tom: "neutro", veredito: status(valor) }
   }
 }
@@ -193,23 +193,27 @@ export function Metrica({ rotulo, ajuda, valor, className }: { rotulo: string; a
 
 const COLUNAS = ["nome", "aproveitamento", "solicitante", "resistente", "status", "referencia"] as const
 
-/** A fração de uso de uma linha: "∞" passa de tudo; sem valor, vai para o fim. */
+/** A fração de uso de uma linha: "∞" passa de tudo; sem valor (vazio ou "—"), vai para o fim. */
 export function usoDaLinha(v: LinhaDeVerificacao): number {
   if (typeof v.aproveitamento === "number") return v.aproveitamento
-  return v.aproveitamento == null ? -1 : Number.POSITIVE_INFINITY
+  return v.aproveitamento === "∞" ? Number.POSITIVE_INFINITY : -1
 }
 
-/** A linha que governa: a de maior aproveitamento entre as que têm um. */
-export function linhaQueGoverna(linhas: LinhaDeVerificacao[]): LinhaDeVerificacao | undefined {
-  const comUso = linhas.filter((v) => usoDaLinha(v) >= 0)
-  return comUso.sort((a, b) => usoDaLinha(b) - usoDaLinha(a))[0]
+/**
+ * A linha que governa. Com o `maximo` do núcleo, é a linha desse valor: regras de detalhamento (uma
+ * distância mínima, por exemplo) podem passar dele sem serem o aproveitamento da peça. Sem ele, a
+ * de maior aproveitamento.
+ */
+export function linhaQueGoverna(linhas: LinhaDeVerificacao[], maximo?: number): LinhaDeVerificacao | undefined {
+  if (maximo != null) return linhas.find((v) => Math.abs(usoDaLinha(v) - maximo) < 0.0015)
+  return linhas.filter((v) => usoDaLinha(v) >= 0).sort((a, b) => usoDaLinha(b) - usoDaLinha(a))[0]
 }
 
 /**
  * As verificações da mais crítica para a menos, com o aproveitamento em barra. A fórmula aparece ao
  * abrir a linha; "—" sem valor e "∞" no infinito, como na tabela do original.
  */
-export function TabelaDeVerificacoes({ linhas }: { linhas: LinhaDeVerificacao[] }) {
+export function TabelaDeVerificacoes({ linhas, maximo }: { linhas: LinhaDeVerificacao[]; maximo?: number }) {
   const { t } = useTranslation()
   const formato = useFormato()
   const status = useStatus()
@@ -217,9 +221,9 @@ export function TabelaDeVerificacoes({ linhas }: { linhas: LinhaDeVerificacao[] 
   const celula = (valor: number | string | null | undefined, casas: number, escala = 1) =>
     valor == null ? "—" : typeof valor === "string" ? valor : formato(valor * escala, casas)
   const medida = (valor: number | string | null | undefined, unidade: string) =>
-    valor == null ? "—" : `${celula(valor, 2)}${unidade && unidade !== "-" ? ` ${unidade}` : ""}`
+    valor == null || valor === "—" ? "—" : `${celula(valor, 2)}${unidade && unidade !== "-" ? ` ${unidade}` : ""}`
   const ordenadas = linhas.map((v, i) => ({ v, i })).sort((a, b) => usoDaLinha(b.v) - usoDaLinha(a.v) || a.i - b.i)
-  const governa = linhaQueGoverna(linhas)
+  const governa = linhaQueGoverna(linhas, maximo)
   const alternar = (i: number) => setAbertas((antes) => {
     const depois = new Set(antes)
     if (!depois.delete(i)) depois.add(i)

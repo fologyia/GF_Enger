@@ -12,7 +12,7 @@ test("verifica uma ligação estrutural, grava a revisão e baixa o memorial", a
   await page.getByRole("combobox", { name: "Modo de cálculo" }).selectOption("chapa_cabeca")
   await page.getByLabel("Cortante de cálculo (kN)", { exact: true }).fill("38")
   await page.getByRole("button", { name: "Calcular", exact: true }).click()
-  await expect(page.getByRole("heading", { name: "Resultados", exact: true })).toBeVisible()
+  await expect(page.getByRole("region", { name: "Resultados", exact: true })).toBeVisible()
   await expect(page.getByRole("table").first()).toBeVisible()
   await page.getByLabel("Nome do documento").fill("Chapa A1")
   await page.getByRole("button", { name: "Salvar verificação", exact: true }).click()

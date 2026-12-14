@@ -6,7 +6,7 @@ import { CentroDaVigaDePiso } from "./CentroDaVigaDePiso"
 import { CentroDaVerificacao, type FerramentaAco } from "./CentroDaVerificacao"
 
 function tela(ferramenta: FerramentaAco): TelaDaFerramenta {
-  return { centro: () => <CentroDaVerificacao ferramenta={ferramenta} /> }
+  return { centro: () => <CentroDaVerificacao ferramenta={ferramenta} />, inspetor: LugarDoInspetor, inferior: LugarInferior }
 }
 
 export const telas = {

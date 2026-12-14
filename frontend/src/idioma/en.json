@@ -3064,5 +3064,8 @@
   "steel.floorBeam.value.reacaoMinima": "Minimum connection reaction",
   "steel.floorBeam.value.frequenciaViga": "Beam frequency",
   "steel.floorBeam.value.flechaVibracao": "Vibration deflection",
-  "steel.floorBeam.value.pesoProprio": "Self-weight"
+  "steel.floorBeam.value.pesoProprio": "Self-weight",
+  "screen.notCalculated": "Fill in the data on the right panel and click Calculate.",
+  "screen.tables": "Tables",
+  "screen.usedData": "Inputs used"
 }
