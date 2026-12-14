@@ -54,6 +54,18 @@ const COTAS: Record<string, Cota[]> = {
   ],
 }
 
+/** Onde o desenho é imagem: as medidas que ele mostra, para mudar em etiquetas em cima dele. */
+export function medidasDaImagem(ferramenta: string, entrada: Entrada): string[] {
+  if (ferramenta === "placa_de_base") {
+    return ["n_chumbadores", "a1_mm", "a2_mm", "t_placa_mm", "d_b_mm", "h_ef_mm", "bloco_x_mm", "bloco_y_mm",
+      "bloco_z_mm"].filter((k) => Number(entrada[k]) > 0) // zero é o que o programa decide
+  }
+  if (ferramenta !== "ligacoes_estruturais") return []
+  // Nas ligações, o que tem medida (_mm) ou é contagem (n_), sem os esforços.
+  return Object.keys(entrada).filter((k) => typeof entrada[k] === "number" && (k.endsWith("_mm") || k.startsWith("n_"))
+    && !k.includes("_sd") && !k.includes("arredondamento"))
+}
+
 const ler = (entrada: Entrada, caminho: string): unknown =>
   caminho.split(".").reduce<unknown>((v, chave) => (v as Entrada | undefined)?.[chave], entrada)
 

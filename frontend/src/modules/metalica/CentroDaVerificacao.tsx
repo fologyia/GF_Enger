@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useId, useState, type ReactNode } from "reac
 import { useTranslation } from "react-i18next"
 
 import { rotulosDoDesenho } from "@/components/Desenho2D"
+import { dadoDoCampo, DadosNoDesenho } from "@/components/DadosNoDesenho"
 import { DesenhoEditavel } from "@/components/DesenhoEditavel"
 import { Botao, cx } from "@/components/ui"
 import { idiomaAtual } from "@/idioma"
@@ -15,7 +16,7 @@ import { pedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
 import { useEstacao } from "@/stores/workspace"
 
 import { linhaQueGoverna, TabelaDeVerificacoes, useVeredito, type LinhaDeVerificacao } from "./comum"
-import { comValor, edicoesDoDesenho } from "./cotasDaVerificacao"
+import { comValor, edicoesDoDesenho, medidasDaImagem } from "./cotasDaVerificacao"
 
 const Cena3D = lazy(() => import("@/components/cena-3d/Cena3D").then(({ Cena3D }) => ({ default: Cena3D })))
 
@@ -152,7 +153,7 @@ export function CentroDaVerificacao({ ferramenta }: { ferramenta: FerramentaAco 
 function Bancada({ rota, id, modos, primeiro, ferramenta }: {
   rota: string; id: string | null; modos: Configuracao[]; primeiro: Configuracao; ferramenta: FerramentaAco
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const cliente = useQueryClient()
   const [modo, trocarModo] = useState(primeiro.modo)
   const config = modos.find((m) => m.modo === modo) ?? primeiro
@@ -352,6 +353,10 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
           <Cena3D dados={resultado.cena} />
         </Suspense>
       </div>}
+      {!!resultado?.imagens?.length && <DadosNoDesenho dados={medidasDaImagem(ferramenta, parametros.entrada)
+        .filter((k) => !(k in (componente?.campos ?? {})))
+        .map((k) => dadoDoCampo(k, tituloDoCampo(k), parametros.entrada[k] as number,
+          (v) => mudarNoDesenho(k, v), i18n.language))} />}
       {!!resultado?.imagens?.length && <div
         className="grid min-h-80 flex-1 auto-rows-fr gap-3 [grid-template-columns:repeat(auto-fit,minmax(28rem,1fr))]">
         {resultado.imagens.map(([nome, url], i) => <figure key={nome + i}

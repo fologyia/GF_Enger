@@ -36,7 +36,7 @@ de telas (`modulo.tsx`) a ferramenta pede `inspetor: LugarDoInspetor` e `inferio
 |---|---|---|
 | Vigas de piso | feito | feito |
 | Flambagem de colunas | feito | feito no desenho da coluna (L, L_x, L_y e apoios); a seção ainda edita no painel |
-| Verificações de ligações, bases, fadiga e incêndio (`CentroDaVerificacao`, 9 ferramentas) | feito | feito na emenda de pilar, ligação rígida, nós tubulares e contraventamento por chapa de nó; falta onde o desenho é só imagem (ligações estruturais, placa de base) e na cena 3D |
+| Verificações de ligações, bases, fadiga e incêndio (`CentroDaVerificacao`, 9 ferramentas) | feito | feito na emenda de pilar, ligação rígida, nós tubulares e contraventamento por chapa de nó; nas ligações estruturais e na placa de base, onde o desenho é imagem, as medidas vão em etiquetas em cima dele |
 | Fluidos: Rede de tubos | feito | feito (caixa ao lado do nó ou do tubo clicado) |
 | Fluidos: Tanques e linhas no tempo | feito | feito (etiquetas sobre a animação) |
 | Térmica: Circuito fechado | feito | feito (caixa ao lado do ponto ou do tubo clicado) |
@@ -44,7 +44,7 @@ de telas (`modulo.tsx`) a ferramenta pede `inspetor: LugarDoInspetor` e `inferio
 | Contenção lateral e demais do molde `PaginaPadrao` (branch `codex/completar-estrutura-metalica`, ainda fora do `main`) | falta | falta |
 | Elementos de máquinas: Cálculo de peças | feito | feito (cotas do croqui) |
 | Elementos de máquinas: Ajustes e tolerâncias | feito | sem dados no desenho |
-| Análises avançadas (4 ferramentas) | feito | feito no círculo de Mohr (tensões e θ); falta nas demais |
+| Análises avançadas (4 ferramentas) | feito | feito no círculo de Mohr e na análise estática (tensões e θ); fadiga e sensibilidade só têm gráficos de resultado |
 | Cargas e vento (5 ferramentas) | feito | feito em vento (edificações e abertas) e cargas do esqueleto, como etiquetas sobre a cena 3D; plano e casos de carga não têm desenho |
 | Modelo estrutural: consultas (7 ferramentas) | feito | falta (cena 3D e plantas) |
 | Modelo estrutural: Origem do modelo e Enviar do Robot | só importam; seguem como página | sem desenho |

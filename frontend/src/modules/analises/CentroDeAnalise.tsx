@@ -111,7 +111,7 @@ export function CentroDeAnalise({ ferramenta }: { ferramenta: FerramentaAnalise 
     editar((e) => ({ ...e, [chave]: valor }))
     if (mohr && chave === "theta" && valor !== null && pronto) enviar({ origem, entrada: { ...entrada, theta: valor } })
   }
-  const noDesenho = !mohr ? [] : ([["sigma_x_MPa", "σx", "MPa"], ["sigma_y_MPa", "σy", "MPa"], ["tau_xy_MPa", "τxy", "MPa"],
+  const noDesenho = sens || fadiga ? [] : ([["sigma_x_MPa", "σx", "MPa"], ["sigma_y_MPa", "σy", "MPa"], ["tau_xy_MPa", "τxy", "MPa"],
     ...(entrada.estado === "espacial"
       ? [["sigma_z_MPa", "σz", "MPa"], ["tau_xz_MPa", "τxz", "MPa"], ["tau_yz_MPa", "τyz", "MPa"]]
       : [["theta", "θ", "°"]])] as const).flatMap(([chave, nome, unidade]) => {
