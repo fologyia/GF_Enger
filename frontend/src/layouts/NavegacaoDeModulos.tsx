@@ -65,7 +65,7 @@ export function FerramentasDoModulo({ modulo, ferramentas, vista, abrir, noCentr
   }
   return (
     <nav aria-label={t("shell.moduleTools", { modulo: tituloNoIdioma(modulo.titulo) })}
-      className={cx("min-h-0", noCentro ? "space-y-3" : "flex max-h-[32%] shrink-0 flex-col border-t border-line")}>
+      className={cx("min-h-0", noCentro ? "space-y-3" : "flex min-h-0 flex-initial flex-col border-t border-line")}>
       {!noCentro && <TituloDePainel titulo={modulo.id === "plataforma" ? t("shell.tools") : tituloNoIdioma(modulo.titulo)!} />}
       <div className={cx(!noCentro && "min-h-0 overflow-y-auto py-1")}>
         {[...secoes].map(([secao, itens]) => (
