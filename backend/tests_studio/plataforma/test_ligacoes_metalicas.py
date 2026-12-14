@@ -88,3 +88,18 @@ def test_base_consulta_modelo_robot_e_grava_revisao_da_fonte(cliente: TestClient
     _ok(cliente.put(f"/api/v1/modelo/projects/{p}", json={"versao": 2, "eixo": "Z"}))
     assert not _ok(cliente.get(rota))[0]["atual"]
     assert _ok(cliente.get(f"/api/v1/projects/{p}/records"))[0]["situacao"] == "superado"
+
+
+def test_listas_fechadas_das_ligacoes_contem_o_valor_padrao() -> None:
+    """Cada lista vinda do núcleo precisa aceitar o valor de partida do próprio modo."""
+    from app.calculo import ligacoes_metalicas
+    from app.calculo.metalica.opcoes_das_ligacoes import opcoes_das_ligacoes
+
+    for ferramenta, modos in opcoes_das_ligacoes().items():
+        catalogo = {m.modo: m for m in ligacoes_metalicas.catalogo(ferramenta)}
+        for modo, listas in modos.items():
+            entrada = catalogo[modo].entrada
+            for campo, valores in listas.items():
+                if campo in entrada and isinstance(entrada[campo], str) and entrada[campo]:
+                    assert entrada[campo] in valores, (ferramenta, modo, campo)
+                    assert catalogo[modo].opcoes[campo] == valores

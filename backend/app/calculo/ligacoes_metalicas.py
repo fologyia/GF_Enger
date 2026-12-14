@@ -13,6 +13,7 @@ from pydantic import TypeAdapter
 
 from app.calculo import cargas, cenas
 from app.calculo.metalica import barras_vigas, estruturas_aco, padrao
+from app.calculo.metalica.opcoes_das_ligacoes import opcoes_das_ligacoes
 from app.schemas import verificacoes_metalicas as s
 from app.schemas.cargas import Tabela
 from core import (
@@ -565,9 +566,10 @@ def catalogo(ferramenta: str) -> list[s.ModoDaVerificacao]:
         "apoio": list(ligacoes.APOIOS), "arranjo": list(ligacoes.ARRANJOS),
         "norma": list(ligacoes.NORMAS_ROTULOS),
     }
+    proprias = opcoes_das_ligacoes().get(ferramenta, {})
     return [s.ModoDaVerificacao(
         modo=chave, titulo=modo.titulo, entrada=serializar(modo.padrao),
-        esquema=TypeAdapter(type(modo.padrao)).json_schema(), opcoes={**padrao, **modo.opcoes},
+        esquema=TypeAdapter(type(modo.padrao)).json_schema(), opcoes={**padrao, **modo.opcoes, **proprias.get(chave, {})},
         predefinicoes=modo.predefinicoes,
     ) for chave, modo in MODOS[ferramenta].items()]
 

@@ -37,6 +37,13 @@ de telas (`modulo.tsx`) a ferramenta pede `inspetor: LugarDoInspetor` e `inferio
 | Vigas de piso | feito | feito |
 | Flambagem de colunas | feito | feito no desenho da coluna (L, L_x, L_y e apoios); a seção ainda edita no painel |
 | Verificações de ligações, bases, fadiga e incêndio (`CentroDaVerificacao`, 9 ferramentas) | feito | feito na emenda de pilar, ligação rígida, nós tubulares e contraventamento por chapa de nó; nas ligações estruturais e na placa de base, onde o desenho é imagem, as medidas vão em etiquetas em cima dele |
+
+Nas verificações do `CentroDaVerificacao`, os campos têm o nome da página original por ferramenta
+(`steel.f.<ferramenta>.<campo>`, em pt-BR e inglês), as escolhas são listas fechadas com as listas do
+núcleo (`backend/app/calculo/metalica/opcoes_das_ligacoes.py`) e nomes legíveis (`steel.o.<campo>.<valor>`),
+e o inspetor separa os campos nas seções da página original (`gruposDasLigacoes.ts`), escondendo os que só
+valem com outro ligado. Falta: a ajuda de cada campo (os textos `AJUDA` do original) e os textos de
+resultado que vêm do núcleo, que seguem só em pt-BR.
 | Fluidos: Rede de tubos | feito | feito (caixa ao lado do nó ou do tubo clicado) |
 | Fluidos: Tanques e linhas no tempo | feito | feito (etiquetas sobre a animação) |
 | Térmica: Circuito fechado | feito | feito (caixa ao lado do ponto ou do tubo clicado) |

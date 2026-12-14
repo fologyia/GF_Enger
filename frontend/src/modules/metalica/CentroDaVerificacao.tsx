@@ -18,6 +18,7 @@ import { useEstacao } from "@/stores/workspace"
 import { linhaQueGoverna, TabelaDeVerificacoes, useVeredito, type LinhaDeVerificacao } from "./comum"
 import { comValor, edicoesDoDesenho, medidasDaImagem } from "./cotasDaVerificacao"
 import { edicoesDaFigura } from "./cotasEditaveis"
+import { GRUPOS_DAS_LIGACOES } from "./gruposDasLigacoes"
 import { ResultadoDaPagina, usePreenchimento } from "./PaginaPadrao"
 
 const Cena3D = lazy(() => import("@/components/cena-3d/Cena3D").then(({ Cena3D }) => ({ default: Cena3D })))
@@ -75,21 +76,50 @@ function rotulo(campo: string) {
     .replaceAll("_", " ").replace(/^\p{L}/u, (letra) => letra.toLocaleUpperCase(idiomaAtual()))
 }
 
-function CampoDaEntrada({ nome, esquema, raiz, valor, escolha, mudar, bloqueado, unidade, listasFechadas = false }: {
-  nome: string; esquema: Esquema; raiz: Esquema; valor: unknown
+/** O nome do campo: o da ferramenta (tirado da página original), senão o geral, senão o próprio nome. */
+function useNomeDoCampo(ferramenta: string) {
+  const { t } = useTranslation()
+  return (caminho: string) => {
+    const nome = caminho.split(".").at(-1) ?? caminho
+    return t(["steel.f." + ferramenta + "." + caminho, "steel.field." + nome], { defaultValue: rotulo(nome) })
+  }
+}
+
+/** A lista de um campo que depende de outro (o perfil pela forma, o nome pela família). */
+function listaDoCampo(escolha: Record<string, string[]>, nome: string, irmaos: Record<string, unknown>) {
+  for (const outro of ["familia", "forma"]) {
+    const lista = irmaos[outro] == null ? undefined : escolha[nome + ":" + String(irmaos[outro])]
+    if (lista) return lista
+  }
+  return escolha[nome] ?? []
+}
+
+function CampoDaEntrada({ ferramenta, caminho, titulo: tituloFixo, nome, esquema, raiz, valor, irmaos = {}, escolha, mudar, bloqueado,
+  unidade, listasFechadas = false }: {
+  ferramenta: string; caminho: string; titulo?: string; nome: string; esquema: Esquema; raiz: Esquema; valor: unknown
+  irmaos?: Record<string, unknown>
   escolha: Record<string, string[]>; mudar: (v: unknown) => void; bloqueado?: boolean; unidade?: string; listasFechadas?: boolean
 }) {
   const { t } = useTranslation()
+  const nomeDoCampo = useNomeDoCampo(ferramenta)
   const listId = useId()
   const e = objetoEsquema(esquema, raiz)
-  const titulo = t("steel.field." + nome, { defaultValue: rotulo(nome) }) + (unidade ? " (" + unidade + ")" : "")
+  const titulo = (tituloFixo ?? nomeDoCampo(caminho)) + (unidade ? " (" + unidade + ")" : "")
+  const nomeDaOpcao = (v: string) => v === "true" ? t("steel.yes") : v === "false" ? t("steel.no")
+    : t(["steel.o." + nome + "." + v, "steel.o.*." + v], { defaultValue: v })
   if (e.type === "object") {
-    return <details className="rounded border border-line p-2">
+    const atual = objeto(valor)
+    return <details className="rounded border border-line p-2" open>
       <summary className="cursor-pointer font-medium">{titulo}</summary>
-      <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-2 grid gap-2">
         {Object.entries(e.properties ?? {}).map(([chave, filho]) => (
-          <CampoDaEntrada key={chave} nome={chave} esquema={filho} raiz={raiz} valor={objeto(valor)[chave]}
-            escolha={escolha} listasFechadas={listasFechadas} mudar={(v) => mudar({ ...objeto(valor), [chave]: v })} bloqueado={bloqueado} />
+          <CampoDaEntrada key={chave} ferramenta={ferramenta} caminho={caminho + "." + chave} nome={chave} esquema={filho} raiz={raiz}
+            valor={atual[chave]} irmaos={atual} escolha={escolha} listasFechadas={listasFechadas} bloqueado={bloqueado}
+            mudar={(v) => {
+              // Trocar a família troca a lista dos nomes: o nome que não existe na nova lista vira o primeiro dela.
+              const lista = chave === "familia" ? escolha["nome:" + String(v)] : undefined
+              mudar({ ...atual, [chave]: v, ...(lista?.length && !lista.includes(String(atual.nome)) ? { nome: lista[0] } : {}) })
+            }} />
         ))}
       </div>
     </details>
@@ -103,8 +133,9 @@ function CampoDaEntrada({ nome, esquema, raiz, valor, escolha, mudar, bloqueado,
         {itens.map((item, i) => (
           <div key={i} className="flex flex-wrap items-start gap-2">
             <div className="min-w-32 flex-1">
-              <CampoDaEntrada nome={String(i + 1)} esquema={e.prefixItems?.[i] ?? filho} raiz={raiz} valor={item}
-                escolha={escolha} listasFechadas={listasFechadas} mudar={(v) => mudar(itens.map((a, j) => i === j ? v : a))} bloqueado={bloqueado} />
+              <CampoDaEntrada ferramenta={ferramenta} caminho={caminho} titulo={String(i + 1)} nome={nome} esquema={e.prefixItems?.[i] ?? filho}
+                raiz={raiz} valor={item} escolha={escolha} listasFechadas={listasFechadas}
+                mudar={(v) => mudar(itens.map((a, j) => i === j ? v : a))} bloqueado={bloqueado} />
             </div>
             {!bloqueado && !e.prefixItems && <Botao type="button" onClick={() => mudar(itens.filter((_, j) => j !== i))}>
               {t("steel.remove")}
@@ -123,7 +154,7 @@ function CampoDaEntrada({ nome, esquema, raiz, valor, escolha, mudar, bloqueado,
       {titulo}
     </label>
   }
-  const opcoes = escolha[nome] ?? []
+  const opcoes = listaDoCampo(escolha, nome, irmaos)
   const fechado = listasFechadas && e.type === "string" && opcoes.length > 0
   if (e.enum || fechado || (e.type === "boolean" && esquema.anyOf)) {
     const valores = e.enum ?? (fechado ? opcoes : ["true", "false"])
@@ -134,8 +165,8 @@ function CampoDaEntrada({ nome, esquema, raiz, valor, escolha, mudar, bloqueado,
         onChange={(a) => mudar(e.type === "boolean" ? a.currentTarget.value === "" ? null
           : a.currentTarget.value === "true" : a.currentTarget.value)}>
         {esquema.anyOf && <option value="">—</option>}
-        {fechado && !valores.includes(atual) && <option value={atual}>{atual || "—"}</option>}
-        {valores.map((v) => <option value={v} key={v}>{v === "true" ? t("steel.yes") : v === "false" ? t("steel.no") : v}</option>)}
+        {fechado && !valores.includes(atual) && <option value={atual}>{atual ? nomeDaOpcao(atual) : "—"}</option>}
+        {valores.map((v) => <option value={v} key={v}>{nomeDaOpcao(v)}</option>)}
       </select>
     </label>
   }
@@ -182,7 +213,8 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
   const formulario = useId()
   const veredito = useVeredito()
   const raiz = config.esquema as Esquema
-  const listasFechadas = ferramenta in CAMPOS_DA_F1
+  // Todas as ferramentas usam listas fechadas onde o núcleo tem a lista (o valor fora dela continua aparecendo).
+  const listasFechadas = true
   const rotaProjeto = rota + "/projects/" + id
   const documentos = useQuery({
     queryKey: ["steel-docs", rotaProjeto], queryFn: () => pedido<Documento[]>(rotaProjeto, "GET"), enabled: !!id,
@@ -285,13 +317,12 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
   }, [ferramenta, preenchimento, primeiro])
   const resultado = calcular.data ?? (toques ? ultimo : undefined)
   const campos = raiz.properties ?? {}
-  const grupos = gruposDaEntrada(ferramenta, parametros.entrada, campos)
-  const perfis = config.opcoes["perfil:" + String(parametros.entrada.familia)]
-  const escolhas = perfis ? { ...config.opcoes, perfil: perfis } : config.opcoes
+  const grupos = gruposDaEntrada(ferramenta, modo, parametros.entrada, campos)
+  const escolhas = config.opcoes
   const verificacoes = linhasDaVerificacao(resultado)
   const uso = typeof resultado?.aproveitamento === "number" ? resultado.aproveitamento : undefined
   const governa = linhaQueGoverna(verificacoes, uso)
-  const tituloDoCampo = (chave: string) => t("steel.field." + chave, { defaultValue: rotulo(chave) })
+  const tituloDoCampo = useNomeDoCampo(ferramenta)
 
   const barra = <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
     {ferramenta === "estruturas_aco" && <>
@@ -378,12 +409,12 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
         const visivel = esquemaVisivel ? { ...esquemaVisivel, properties: Object.fromEntries(subcampos) } : esquema
         const unidade = ferramenta === "incendio" && (chave === "G_k" || chave === "Q_k")
           ? parametros.entrada.elemento === "Viga (flexão)" ? "kN·m" : "kN" : undefined
-        return <CampoDaEntrada key={modo + "/" + chave} nome={chave} esquema={visivel} raiz={raiz}
-          valor={parametros.entrada[chave]} escolha={escolhas} listasFechadas={listasFechadas} unidade={unidade}
+        return <CampoDaEntrada key={modo + "/" + chave} ferramenta={ferramenta} caminho={chave} nome={chave} esquema={visivel} raiz={raiz}
+          valor={parametros.entrada[chave]} irmaos={parametros.entrada} escolha={escolhas} listasFechadas={listasFechadas} unidade={unidade}
           bloqueado={componente && chave in componente.campos}
           mudar={(v) => {
             const extras = typeof v === "string" ? config.predefinicoes?.[chave]?.[v] : undefined
-            const lista = chave === "familia" ? config.opcoes["perfil:" + String(v)] : undefined
+            const lista = chave === "familia" || chave === "forma" ? config.opcoes["perfil:" + String(v)] : undefined
             editar((anterior) => ({
               ...anterior, [chave]: v, ...extras,
               ...(ferramenta === "escada_marinheiro" && chave === "tipo_gaiola"
@@ -400,12 +431,18 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
     </Grupo>)}
   </form>
 
-  const tabela = (tb: NonNullable<Resultado["tabelas"]>[number], i: number) => <section key={tb.titulo + i} aria-label={t(tb.titulo)}
-    className="space-y-1">
-    <h3 className="text-[10.5px] font-semibold tracking-[0.08em] text-muted uppercase">{t(tb.titulo)}</h3>
-    <TabelaProjeto colunas={tb.colunas} linhas={tb.linhas.map((linha) => linha.map((v) =>
-      typeof v === "string" && v.startsWith("steel.") ? t(v) : celula(v)))} />
-  </section>
+  const tituloDaTabela = (titulo: string) => t(titulo.startsWith("steel.") ? titulo : "steel.tab." + titulo, { defaultValue: titulo })
+  const tabela = (tb: NonNullable<Resultado["tabelas"]>[number], i: number) => {
+    const resumo = tb.titulo === "steel.resumo"
+    const linhas = resumo ? tb.linhas.filter(([chave]) => !OCULTOS_DO_RESUMO.has(String(chave))) : tb.linhas
+    return <section key={tb.titulo + i} aria-label={tituloDaTabela(tb.titulo)} className="space-y-1">
+      <h3 className="text-[10.5px] font-semibold tracking-[0.08em] text-muted uppercase">{tituloDaTabela(tb.titulo)}</h3>
+      <TabelaProjeto colunas={tb.colunas.map((c) => t(c.startsWith("steel.") ? c : "steel.col." + c, { defaultValue: c }))}
+        linhas={linhas.map((linha) => linha.map((v, j) =>
+          resumo && j === 0 ? t("steel.r." + String(v), { defaultValue: rotulo(String(v)) })
+            : typeof v === "string" && v.startsWith("steel.") ? t(v) : celula(v)))} />
+    </section>
+  }
   const outras = (resultado?.tabelas ?? []).filter((tb) => tb.linhas.length && tb.titulo !== "steel.verificacoes")
   const abas: AbaDaTela[] = !resultado
     ? [{ id: "vazio", titulo: t("steel.results"), conteudo: <p className="text-muted">{t("screen.notCalculated")}</p> }]
@@ -569,7 +606,46 @@ const CAMPOS_DA_F1: Partial<Record<FerramentaAco, Grupos>> = {
   ],
 }
 
-function gruposDaEntrada(ferramenta: FerramentaAco, entrada: Record<string, unknown>, campos: Record<string, Esquema>): Grupos {
+/** Chaves do resumo que são do memorial (formatação), não resultado. */
+const OCULTOS_DO_RESUMO = new Set(["casas_decimais_da_tabela", "destaque_memorial"])
+
+/** Campos que só valem quando outro está ligado, ou tem o valor depois do "=" (como na página original, que os esconde). */
+const SO_COM: Record<string, Record<string, string>> = {
+  ligacoes_estruturais: { recorte_altura_mm: "recorte", recorte_comprimento_mm: "recorte", n_rd_barra_kN: "barra_axial",
+    segmento_mm: "intermitente", n_segmentos: "intermitente", l_apoio_mm: "com_apoio", perna_apoio_mm: "com_apoio",
+    perfil_apoio: "apoio=perfil", orientacao: "apoio=perfil", perto_da_extremidade: "apoio=perfil" },
+  projeto_parafusos: { carga_axial_min_kN: "fadiga_axial", carga_axial_max_kN: "fadiga_axial", momento_min_Nm: "fadiga_axial",
+    momento_max_Nm: "fadiga_axial", fator_concentracao_fadiga_Kf: "fadiga_axial", limite_fadiga_parafuso_MPa: "fadiga_axial",
+    alav_a: "alavanca", alav_b: "alavanca", alav_p: "alavanca", alav_d_f: "alavanca", alav_t: "alavanca", alav_plastico: "alavanca",
+    F_t_com_alavanca: "alavanca" },
+  emenda_pilar: { superficie: "verificar_deslizamento", fator_servico: "verificar_deslizamento", bi: "talas_internas", ti: "talas_internas" },
+  ligacao_rigida: { M2: "outro_lado", ts: "enrijecedores", bs: "enrijecedores", corte: "enrijecedores" },
+  ligacao_contraventamento: { delta_Vb_kN: "anular_Vb", area_do_contraventamento_mm2: "considerar_distorcao",
+    b_viga_mm: "considerar_distorcao", c_coluna_mm: "considerar_distorcao" },
+  placa_de_base: { h_ef_mm: "verificar_concreto", armadura_de_ancoragem: "verificar_concreto", aco_ductil: "verificar_concreto",
+    armadura_suplementar: "verificar_concreto", concreto_nao_fissurado: "verificar_concreto", armadura_de_borda: "verificar_concreto",
+    dispensas: "verificar_concreto" },
+  estruturas_aco: { carga_nocional_pct: "segunda_ordem", sentido_nocional: "segunda_ordem", reducao_rigidez: "segunda_ordem" },
+}
+
+function gruposDaEntrada(ferramenta: FerramentaAco, modo: string, entrada: Record<string, unknown>,
+  campos: Record<string, Esquema>): Grupos {
+  const doOriginal = GRUPOS_DAS_LIGACOES[ferramenta]?.[modo]
+  if (doOriginal) {
+    const depende = SO_COM[ferramenta] ?? {}
+    const visivel = (chave: string) => {
+      const liga = depende[chave]
+      if (!(chave in campos)) return false
+      if (liga === undefined) return true
+      const [outro = "", valor] = liga.split("=")
+      return valor === undefined ? entrada[outro] === true : String(entrada[outro]) === valor
+    }
+    const incluidos = new Set(doOriginal.flatMap(([, chaves]) => chaves))
+    const extras = Object.keys(campos).filter((chave) => !incluidos.has(chave))
+    return [...doOriginal, ["steel.sec.others", extras] as Grupos[number]]
+      .map(([titulo, chaves]): Grupos[number] => [titulo, chaves.filter(visivel)])
+      .filter(([, chaves]) => chaves.length > 0)
+  }
   if (ferramenta === "fadiga_estrutural") return [
     ["steel.ciclos", Object.keys(campos).filter((chave) => chave !== "detalhes")], ["", ["detalhes"]],
   ]
