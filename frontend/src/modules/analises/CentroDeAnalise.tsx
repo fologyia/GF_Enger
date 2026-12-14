@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query"
 import { Download, Plus } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -57,8 +57,16 @@ export function CentroDeAnalise({ ferramenta }: { ferramenta: FerramentaAnalise 
     useRepasseAnalise.setState({ atual: null })
   }, [atual, ferramenta])
 
+  // Mudar um dado sobre o desenho refaz a conta sozinha, sem tirar o desenho anterior da tela.
+  const [doDesenho, marcarDoDesenho] = useState(0)
+  useEffect(() => {
+    if (!doDesenho) return
+    const espera = window.setTimeout(() => enviar({ origem, entrada }), 500)
+    return () => window.clearTimeout(espera)
+  }, [doDesenho])
   const previa = useQuery({
     queryKey: ["previa-analise", ferramenta, enviado],
+    placeholderData: doDesenho ? keepPreviousData : undefined,
     queryFn: () => pedido<Resultado>(caminho + "/preview", "POST", enviado),
     enabled: !!enviado, retry: false,
   })
@@ -103,6 +111,22 @@ export function CentroDeAnalise({ ferramenta }: { ferramenta: FerramentaAnalise 
     editar((e) => ({ ...e, [chave]: valor }))
     if (mohr && chave === "theta" && valor !== null && pronto) enviar({ origem, entrada: { ...entrada, theta: valor } })
   }
+  const noDesenho = !mohr ? [] : ([["sigma_x_MPa", "σx", "MPa"], ["sigma_y_MPa", "σy", "MPa"], ["tau_xy_MPa", "τxy", "MPa"],
+    ...(entrada.estado === "espacial"
+      ? [["sigma_z_MPa", "σz", "MPa"], ["tau_xz_MPa", "τxz", "MPa"], ["tau_yz_MPa", "τyz", "MPa"]]
+      : [["theta", "θ", "°"]])] as const).flatMap(([chave, nome, unidade]) => {
+    const valor = entrada[chave]
+    if (typeof valor !== "number") return []
+    const titulo = unidade === "°" ? t("analysis.angle") : `${nome} (${unidade})`
+    return [{
+      titulo, texto: `${nome} = ${valor}${unidade === "°" ? "°" : " " + unidade}`, casa: () => false,
+      campos: [{ rotulo: titulo, valor, ...(unidade === "°" ? { minimo: -180, maximo: 180 } : {}),
+        mudar: (v: number) => {
+          editar((e) => ({ ...e, [chave]: v }))
+          marcarDoDesenho((n) => n + 1)
+        } }],
+    }]
+  })
   function trocarModelo(id: string) {
     editar((e) => ({ ...e, modelo_id: id, nominais: {}, incertezas: {}, criterio: undefined }))
     setOrigem(undefined)
@@ -211,7 +235,7 @@ export function CentroDeAnalise({ ferramenta }: { ferramenta: FerramentaAnalise 
       {completo && <>
         {!pronto && <p role="status" className="text-muted">{t("analysis.previousResult")}</p>}
         {completo.alertas.map((a, i) => <p key={i} className="rounded border border-warn/50 p-2 text-warn">{a}</p>)}
-        <Circulos circulos={completo.circulos} marcadores={completo.marcadores} />
+        <Circulos circulos={completo.circulos} marcadores={completo.marcadores} dados={noDesenho} />
         <DesenhoDoResultado r={completo} />
       </>}
     </div>
