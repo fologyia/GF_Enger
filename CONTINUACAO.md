@@ -1499,3 +1499,14 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
 - A integração inclui E, F2, F3 e as duas ferramentas de F1 disponíveis no ponto de integração, Vigas de piso e Flambagem de colunas. A segunda foi integrada a partir de uma cópia dos arquivos de trabalho da outra IA.
 - Os módulos usam o catálogo da versão integrada. A API e os tipos foram regerados, e os arquivos do Núcleo foram conferidos pelo manifesto.
 - A validação integrada aprovou 6.736 testes de backend, 306 unitários de frontend e 77 E2E. Flambagem de colunas também abriu e executou o cálculo em navegador local.
+
+### 11.20. Publicação de G e H na VPS
+
+- O release `560ad25` preserva Vigas de piso e Flambagem de colunas da F1 e acrescenta
+  as frentes G e H. Foram aprovados 6.946 testes de backend, 85 de navegador,
+  build, Ruff, mypy, matriz e integridade do Núcleo.
+- A ativação concluiu com o serviço saudável e as rotas de projeto protegidas por
+  sessão. O banco ativo tinha uma conta e zero projetos, documentos e registros
+  antes e depois da atualização. Backup em `/var/backups/gbenger/r1797210891759/dados.tar.gz`.
+- Os bytes originais de `backend/normas_pdf/LEIA-ME.md` foram gravados no Git para
+  que um novo checkout preserve o SHA do manifesto. O pacote ativado já continha esses bytes.
