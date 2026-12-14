@@ -1625,3 +1625,15 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
   tocador). Corrigido para "não", como na EM-001.
 - Referência: `gerar_referencias.py --tanques-e-linhas` (21 casos, ~2 MB); `test_tanques_e_linhas.py`.
   O `id` da cena sai do `hash()` do Python e não é comparado.
+
+### 11.27. Frente L2 — Primeira etapa da tradução das telas técnicas
+
+- Variáveis do projeto ganhou traduções para a tabela, as confirmações, a ajuda e os controles de
+  criação e uso em campo. Desenhar seção ganhou traduções para os modos, a importação, os
+  controles de geometria e a emissão do memorial.
+- Estruturas ganhou traduções para a navegação entre modos, a barra de casos de carga, os estados
+  da solução e os principais controles. Na Análise sobre desenho, foram localizados os controles
+  de abertura do fundo, gravação e marcação. No Montador, foi localizada a barra da montagem.
+- `frontend/tests/e2e/idioma-ferramentas.spec.ts` abre as cinco ferramentas em inglês e usa os
+  controles traduzidos. A PL-007 segue parcial. Mensagens das pranchetas, editores e painéis
+  especializados ainda têm trechos em português.
