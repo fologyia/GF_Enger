@@ -37,9 +37,9 @@ de telas (`modulo.tsx`) a ferramenta pede `inspetor: LugarDoInspetor` e `inferio
 | Vigas de piso | feito | feito |
 | Flambagem de colunas | feito | feito no desenho da coluna (L, L_x, L_y e apoios); a seção ainda edita no painel |
 | Verificações de ligações, bases, fadiga e incêndio (`CentroDaVerificacao`, 9 ferramentas) | feito | feito na emenda de pilar, ligação rígida, nós tubulares e contraventamento por chapa de nó; falta onde o desenho é só imagem (ligações estruturais, placa de base) e na cena 3D |
-| Fluidos: Rede de tubos | feito | os dados do nó e do tubo se editam no painel, ao clicar |
+| Fluidos: Rede de tubos | feito | feito (caixa ao lado do nó ou do tubo clicado) |
 | Fluidos: Tanques e linhas no tempo | feito | falta |
-| Térmica: Circuito fechado | feito | os dados do ponto e do tubo se editam no painel, ao clicar |
+| Térmica: Circuito fechado | feito | feito (caixa ao lado do ponto ou do tubo clicado) |
 | Térmica: Calor no tempo | feito | falta |
 | Contenção lateral e demais do molde `PaginaPadrao` (branch `codex/completar-estrutura-metalica`, ainda fora do `main`) | falta | falta |
 | Elementos de máquinas: Cálculo de peças | feito | feito (cotas do croqui) |

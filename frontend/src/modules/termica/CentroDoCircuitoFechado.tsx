@@ -18,6 +18,7 @@ import { Cabecalho, Celula, TabelaDoMotor } from "@/modules/fluidos/pecas"
 import {
   Ajuda, CampoEscolha, CampoNumero, CampoTexto, GrupoComAjuda, Interruptor, Metrica, Opcoes, TabelaDeVerificacoes, linhaQueGoverna, useFormato, useVeredito, usoDaLinha,
 } from "@/modules/metalica/comum"
+import { CaixaNoClique } from "@/modules/plataforma/CaixaNoClique"
 import { campo, ErroProjeto, EsperaProjeto, PaginaProjeto } from "@/modules/plataforma/ProjetoUI"
 import { useDocumentoPedido } from "@/modules/plataforma/projeto-consultas"
 import { Grupo, Resposta, TelaDeCalculo, type AbaDaTela } from "@/modules/plataforma/TelaDeCalculo"
@@ -284,16 +285,20 @@ function Tela({ projetoId, catalogo, circuitos }: { projetoId: string | null; ca
         </div>}
       </div>
       <div hidden={mostrar !== "prancheta"} className="space-y-1">
-        <ComponenteOriginal {...PRANCHETA} rotulo="prancheta-do-circuito" dados={naPrancheta}
-          aoEvento={(evento, valor) => {
-            const v = valor as { dados?: Desenho; versao?: number; tipo?: string; id?: string } | null
-            if (evento === "edicao" && v?.dados && Array.isArray(v.dados.nos) && Array.isArray(v.dados.trechos)) {
-              mudar({ desenho: { nos: v.dados.nos, trechos: v.dados.trechos } })
-              setVersao(Number(v.versao ?? 0))
-            } else if (evento === "selecao") {
-              setSelecao(v && (v.tipo === "no" || v.tipo === "trecho") && v.id ? { tipo: v.tipo, id: v.id } : null)
-            }
-          }} />
+        <CaixaNoClique caixa={selecao && desenho[selecao.tipo === "no" ? "nos" : "trechos"].some((x) => x.id === selecao.id)
+          ? <Selecionado desenho={desenho} selecao={selecao} catalogo={catalogo} r={r} mudar={mudarDesenho} marca="item-no-desenho" />
+          : null}>
+          <ComponenteOriginal {...PRANCHETA} rotulo="prancheta-do-circuito" dados={naPrancheta}
+            aoEvento={(evento, valor) => {
+              const v = valor as { dados?: Desenho; versao?: number; tipo?: string; id?: string } | null
+              if (evento === "edicao" && v?.dados && Array.isArray(v.dados.nos) && Array.isArray(v.dados.trechos)) {
+                mudar({ desenho: { nos: v.dados.nos, trechos: v.dados.trechos } })
+                setVersao(Number(v.versao ?? 0))
+              } else if (evento === "selecao") {
+                setSelecao(v && (v.tipo === "no" || v.tipo === "trecho") && v.id ? { tipo: v.tipo, id: v.id } : null)
+              }
+            }} />
+        </CaixaNoClique>
         <p className="text-[11px] text-muted">{t(`${K}.drawingNote`)}</p>
       </div>
       {mostrar === "tempo" && r?.cena && <ComponenteOriginal {...TOCADOR} rotulo="tocador-do-circuito" dados={r.cena} />}
@@ -356,15 +361,17 @@ function comCampo(desenho: Desenho, lista: "nos" | "trechos", id: string, campo_
   return { ...desenho, [lista]: desenho[lista].map((x) => (x.id === id ? { ...x, [campo_]: valor } : x)) }
 }
 
-function Selecionado({ desenho, selecao, catalogo, r, mudar }: {
+function Selecionado({ desenho, selecao, catalogo, r, mudar, marca = "item-selecionado" }: {
   desenho: Desenho; selecao: Selecao; catalogo: Catalogo; r: Resultado | undefined; mudar: (d: Desenho) => void
+  /** Para distinguir o do painel do que abre sobre o desenho. */
+  marca?: string
 }) {
   const { t } = useTranslation()
   const f = useFormato()
   const lista = selecao?.tipo === "no" ? "nos" : "trechos"
   const item = selecao ? desenho[lista].find((x) => x.id === selecao.id) : undefined
   if (!selecao || !item) {
-    return <div data-testid="item-selecionado" className="space-y-1">
+    return <div data-testid={marca} className="space-y-1">
       <p className="font-semibold">{t(`${K}.nothingSelected`)}</p>
       <p className="text-[11px] text-muted">{t(`${K}.help.sel_nada`)}</p>
     </div>
@@ -380,7 +387,7 @@ function Selecionado({ desenho, selecao, catalogo, r, mudar }: {
     : `${t(`${K}.type.${tipo}`, { defaultValue: catalogo.tipos[tipo] ?? tipo })} ${texto(item.nome)}`
   const ponto = lista === "nos" ? r?.por_ponto?.[id] : undefined
   const elemento = lista === "trechos" ? r?.por_elemento?.[id] : undefined
-  return <div data-testid="item-selecionado" key={id} className="grid content-start gap-2">
+  return <div data-testid={marca} key={id} className="grid content-start gap-2">
     <p className="font-semibold">{titulo}</p>
     <CampoTexto rotulo={t(`${K}.name`)} ajuda={t(`${K}.help.c_nome`)} valor={texto(item.nome)} mudar={(v) => muda("nome", v)} />
     {campos.map((c) => <CampoDoItem key={c.campo} c={c} item={item} catalogo={catalogo} desenho={desenho} mudar={muda} />)}

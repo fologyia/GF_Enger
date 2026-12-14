@@ -21,6 +21,14 @@ test("Rede de tubos: o exemplo resolve, o painel muda um nó, o dia toca e a red
   await expect(resultado).toContainText("32,3 m (B)")
   await expect(page.getByTestId("prancheta-da-rede").locator("svg").first()).toBeAttached()
 
+  // Um clique num nó do desenho abre os dados dele ali mesmo.
+  const no = page.getByTestId("prancheta-da-rede").locator("svg circle").first()
+  await no.click({ force: true })
+  const noDesenho = page.getByRole("dialog", { name: "Item selecionado" })
+  await expect(noDesenho.getByTestId("item-no-desenho")).toBeVisible()
+  await noDesenho.getByRole("button", { name: "Fechar a edição" }).click()
+  await expect(noDesenho).toBeHidden()
+
   // A retirada do nó B mudada na tabela: a conta refaz.
   const abaixo = page.getByTestId("lugar-inferior")
   const aba = (nome: string | RegExp) => abaixo.getByRole("tab", { name: nome }).click()
