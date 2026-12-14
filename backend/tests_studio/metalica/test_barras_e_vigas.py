@@ -1,14 +1,18 @@
 """O fluxo do Studio conserva as verificações dos motores originais da F1."""
 
+import json
 from base64 import b64decode
+from pathlib import Path
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app.calculo.ligacoes_metalicas import serializar
+from app.calculo.metalica import barras_vigas
 from core import (
     aberturas_alma,
+    cena_3d,
     contraventamento_plataforma,
     degrau_escada,
     escada_marinheiro,
@@ -93,3 +97,27 @@ def test_documento_reaberto_com_registro_e_word(cliente: TestClient) -> None:
     assert word.content.startswith(b"PK")
     invalido = cliente.post(rota + "/preview", json={**pedido, "entrada": {"L": -1}})
     assert invalido.status_code == 422
+
+
+ORACULOS = Path(__file__).resolve().parents[3] / "fixtures/referencias/metalica"
+
+
+@pytest.mark.parametrize(("ferramenta", "campos"), [
+    ("forcas_localizadas", {"comprimento_destravado": 3600.0}),
+    ("monovia", {"capacidade": 40.0}),
+    ("viga_mista", {"L": 6700.0}),
+    ("aberturas_alma", {"q": 45.0}),
+    ("tercas", {"L": 3600.0}),
+])
+def test_pagina_original_verificacoes_e_desenhos(ferramenta: str, campos: dict[str, Any]) -> None:
+    from dataclasses import replace
+
+    fixture = json.loads((ORACULOS / f"{ferramenta}.json").read_text(encoding="utf-8"))
+    padrao = barras_vigas.VERIFICACOES[ferramenta].entrada
+    for caso, entrada in (("padrao", padrao), ("variacao", replace(padrao, **campos))):
+        registro, _, desenhos, _, _ = barras_vigas.executar(ferramenta, entrada)
+        tela = fixture["casos"][caso]["tela"]
+        assert tela["registro"] is not None
+        assert registro["status"] == tela["registro"]["status"]
+        assert serializar(registro["resultados"]["verificações"]) == tela["registro"]["resultados"]["verificações"]
+        assert serializar([cena_3d.desenho_para_dicionario(d) for d in desenhos]) == tela["desenhos"]

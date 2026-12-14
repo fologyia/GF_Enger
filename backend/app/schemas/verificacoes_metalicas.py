@@ -85,6 +85,7 @@ class ResultadoDaVerificacaoMetalica(BaseModel):
     avisos: list[str] = Field(default_factory=list)
     imagens: list[tuple[str, str]] = Field(default_factory=list)
     cena: CenaParaVisualizar | None = None
+    arquivos: list[str] = Field(default_factory=list)
 
 
 class Repasse(BaseModel):
@@ -99,11 +100,14 @@ class FontesDaVerificacaoMetalica(BaseModel):
     repasses: list[Repasse]
 
 
-class GravacaoDaVerificacaoMetalica(PedidoDaVerificacaoMetalica):
-    nome: str = Field(min_length=1, max_length=120, pattern=r"\S")
-    versao: int = Field(default=0, ge=0)
+class PedidoComFonte(PedidoDaVerificacaoMetalica):
     repasse: str = Field(default="", max_length=300)
     fontes: dict[str, int] = Field(default_factory=dict)
+
+
+class GravacaoDaVerificacaoMetalica(PedidoComFonte):
+    nome: str = Field(min_length=1, max_length=120, pattern=r"\S")
+    versao: int = Field(default=0, ge=0)
 
 
 class VerificacaoMetalicaGravada(BaseModel):

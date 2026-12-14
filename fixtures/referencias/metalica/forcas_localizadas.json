@@ -1,0 +1,2114 @@
+{
+ "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+ "pagina": "forcas_localizadas",
+ "casos": {
+  "padrao": {
+   "estado": {},
+   "tela": {
+    "metricas": [
+     [
+      "Situação",
+      "ATENDE"
+     ],
+     [
+      "Maior aproveitamento",
+      "70 %"
+     ]
+    ],
+    "erros": [],
+    "avisos": [],
+    "sucessos": [
+     "O elemento atende a todas as verificações aplicáveis; governa enrugamento da alma (70 %)."
+    ],
+    "markdown": [
+     ":gray-badge[:material/folder_off: Sem projeto ativo]",
+     ":gray-badge[:material/straighten: Unidades SI]",
+     "**Governa**  \nEnrugamento da alma",
+     "**Força: Reação de apoio**",
+     "**Força: Equipamento no vão**",
+     "#### Força: Reação de apoio",
+     "**Escoamento local da alma** — OK (150,00 kN / 381,57 kN)  \nFórmula: 1,10·(2,5·k + ℓ\\_n)·f\\_y·t\\_w/γ\\_a1, k = 23,2 mm, ℓ\\_n = 100 mm, t\\_w = 7 mm  \nReferência: ABNT NBR 8800:2025, 5.7.3.2 b)",
+     "**Enrugamento da alma** — OK (150,00 kN / 214,94 kN)  \nFórmula: 0,33·t\\_w²·\\[1 + …·(t\\_w/t\\_f)^1,5\\]·√(E·f\\_y·t\\_f/t\\_w)/γ\\_a1, ℓ\\_n/d = 0,248, a menos de d/2 da ponta  \nReferência: ABNT NBR 8800:2025, 5.7.4.2 b), ℓ\\_n/d \\> 0,2",
+     "#### Força: Equipamento no vão",
+     "**Escoamento local da alma** — OK (120,00 kN / 642,39 kN)  \nFórmula: 1,10·(5·k + ℓ\\_n)·f\\_y·t\\_w/γ\\_a1, k = 23,2 mm, ℓ\\_n = 150 mm, t\\_w = 7 mm  \nReferência: ABNT NBR 8800:2025, 5.7.3.2 a)",
+     "**Enrugamento da alma** — OK (120,00 kN / 479,35 kN)  \nFórmula: 0,66·t\\_w²·\\[1 + …·(t\\_w/t\\_f)^1,5\\]·√(E·f\\_y·t\\_f/t\\_w)/γ\\_a1, ℓ\\_n/d = 0,372  \nReferência: ABNT NBR 8800:2025, 5.7.4.2 a)",
+     "**Flambagem lateral da alma** — N/A (— / —)  \nFórmula: (h/t\\_w)/(ℓ/b\\_f) = 2,38 \\> 2,3: o estado-limite não ocorre  \nReferência: ABNT NBR 8800:2025, 5.7.5.3",
+     "**Nenhum projeto ativo**  \n:small[Abra ou crie um projeto.]"
+    ],
+    "tabelas": [
+     {
+      "colunas": [
+       "Força",
+       "F_Sd (kN)",
+       "Tipo",
+       "ℓn (mm)",
+       "Largura (mm)",
+       "Dist. à ponta (mm)",
+       "Mesa comprimida",
+       "M_Sd (kN·m)"
+      ],
+      "linhas": [
+       {
+        "Força": "Reação de apoio",
+        "F_Sd (kN)": 150.0,
+        "Tipo": "Compressão na mesa (empurra a alma)",
+        "ℓn (mm)": 100.0,
+        "Largura (mm)": 100.0,
+        "Dist. à ponta (mm)": 0.0,
+        "Mesa comprimida": false,
+        "M_Sd (kN·m)": 0.0
+       },
+       {
+        "Força": "Equipamento no vão",
+        "F_Sd (kN)": 120.0,
+        "Tipo": "Compressão na mesa (empurra a alma)",
+        "ℓn (mm)": 150.0,
+        "Largura (mm)": 150.0,
+        "Dist. à ponta (mm)": 2500.0,
+        "Mesa comprimida": true,
+        "M_Sd (kN·m)": 180.0
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Escoamento local da alma",
+        "Solicitante": "150,00 kN",
+        "Resistente / limite": "381,57 kN",
+        "Aproveitamento": "39 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Enrugamento da alma",
+        "Solicitante": "150,00 kN",
+        "Resistente / limite": "214,94 kN",
+        "Aproveitamento": "70 %",
+        "Status": "OK"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Escoamento local da alma",
+        "Solicitante": "120,00 kN",
+        "Resistente / limite": "642,39 kN",
+        "Aproveitamento": "19 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Enrugamento da alma",
+        "Solicitante": "120,00 kN",
+        "Resistente / limite": "479,35 kN",
+        "Aproveitamento": "25 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Flambagem lateral da alma",
+        "Solicitante": "—",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "N/A"
+       }
+      ]
+     }
+    ],
+    "desenhos": [
+     {
+      "largura": 700,
+      "altura": 395,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          217.44,
+          256.14
+         ],
+         [
+          482.56,
+          256.14
+         ],
+         [
+          482.56,
+          108.86
+         ],
+         [
+          217.44,
+          108.86
+         ]
+        ],
+        "#e3edf1",
+        "#496271",
+        1.1,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          217.44,
+          112.95
+         ],
+         [
+          482.56,
+          112.95
+         ],
+         [
+          482.56,
+          108.86
+         ],
+         [
+          217.44,
+          108.86
+         ]
+        ],
+        "#718d9d",
+        "#496271",
+        1.1,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          217.44,
+          256.14
+         ],
+         [
+          482.56,
+          256.14
+         ],
+         [
+          482.56,
+          252.05
+         ],
+         [
+          217.44,
+          252.05
+         ]
+        ],
+        "#718d9d",
+        "#496271",
+        1.1,
+        1.0
+       ],
+       [
+        "s",
+        [
+         350.0,
+         58.86
+        ],
+        [
+         350.0,
+         100.86
+        ],
+        "#b45309",
+        2.2,
+        8,
+        false
+       ],
+       [
+        "l",
+        [
+         331.73,
+         75.96
+        ],
+        [
+         368.27,
+         75.96
+        ],
+        "#6b7280",
+        1.0,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         327.73,
+         71.96
+        ],
+        [
+         335.73,
+         79.96
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         364.27,
+         71.96
+        ],
+        [
+         372.27,
+         79.96
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        350.0,
+        66.96,
+        "ℓ_n = 100 mm",
+        "#6b7280",
+        11.0,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        350,
+        337,
+        "Compressão na mesa (empurra a alma) · F = 150 kN",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        350,
+        357,
+        "Distância informada à ponta: 0 mm (ponta não representada)",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        350,
+        377,
+        "Vista local esquemática; enrijecedores, quando mostrados, estão na seção da força.",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Reação de apoio — detalhe local",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     },
+     {
+      "largura": 700,
+      "altura": 395,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          217.44,
+          256.14
+         ],
+         [
+          482.56,
+          256.14
+         ],
+         [
+          482.56,
+          108.86
+         ],
+         [
+          217.44,
+          108.86
+         ]
+        ],
+        "#e3edf1",
+        "#496271",
+        1.1,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          217.44,
+          112.95
+         ],
+         [
+          482.56,
+          112.95
+         ],
+         [
+          482.56,
+          108.86
+         ],
+         [
+          217.44,
+          108.86
+         ]
+        ],
+        "#718d9d",
+        "#496271",
+        1.1,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          217.44,
+          256.14
+         ],
+         [
+          482.56,
+          256.14
+         ],
+         [
+          482.56,
+          252.05
+         ],
+         [
+          217.44,
+          252.05
+         ]
+        ],
+        "#718d9d",
+        "#496271",
+        1.1,
+        1.0
+       ],
+       [
+        "s",
+        [
+         350.0,
+         58.86
+        ],
+        [
+         350.0,
+         100.86
+        ],
+        "#b45309",
+        2.2,
+        8,
+        false
+       ],
+       [
+        "l",
+        [
+         322.59,
+         75.96
+        ],
+        [
+         377.41,
+         75.96
+        ],
+        "#6b7280",
+        1.0,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         318.59,
+         71.96
+        ],
+        [
+         326.59,
+         79.96
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         373.41,
+         71.96
+        ],
+        [
+         381.41,
+         79.96
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        350.0,
+        66.96,
+        "ℓ_n = 150 mm",
+        "#6b7280",
+        11.0,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        350,
+        337,
+        "Compressão na mesa (empurra a alma) · F = 120 kN",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        350,
+        357,
+        "Distância informada à ponta: 2500 mm (ponta não representada)",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        350,
+        377,
+        "Vista local esquemática; enrijecedores, quando mostrados, estão na seção da força.",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Equipamento no vão — detalhe local",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     }
+    ],
+    "grafico": [
+     [
+      "Escoamento local da alma",
+      39.31126660901014,
+      "OK"
+     ],
+     [
+      "Enrugamento da alma",
+      69.78674445768567,
+      "OK"
+     ],
+     [
+      "Escoamento local da alma",
+      18.68024097510858,
+      "OK"
+     ],
+     [
+      "Enrugamento da alma",
+      25.034153125481488,
+      "OK"
+     ]
+    ],
+    "registro": {
+     "modulo": "Forças localizadas na alma",
+     "modulo_id": "forcas_localizadas",
+     "titulo": "Forças localizadas — W 410 x 46,1",
+     "status": "Atende",
+     "resumo": "A seção do perfil W 410 x 46,1 atende a todas as verificações aplicáveis; governa enrugamento da alma (70 %).",
+     "entradas": {
+      "perfil": "W 410 x 46,1: d = 403, b_f = 140, t_f = 11,2, t_w = 7 mm, raio = 12 mm",
+      "aco": "ASTM A572 Gr 50 (f_y = 345 MPa)",
+      "forcas": "Reação de apoio: 150 kN, compressão na mesa, ℓ_n = 100 mm, a 0 mm da extremidade; Equipamento no vão: 120 kN, compressão na mesa, ℓ_n = 150 mm, a 2500 mm da extremidade",
+      "comprimento_destravado_mm": 3000.0,
+      "rotacao_da_mesa_impedida": true,
+      "deslocamento_lateral_impedido": false
+     },
+     "resultados": {
+      "status_geral": "OK",
+      "verificações": [
+       {
+        "verificação": "Escoamento local da alma",
+        "solicitante": 150.0,
+        "resistente": 381.57,
+        "unidade": "kN",
+        "aproveitamento_pct": 39.3,
+        "status": "OK",
+        "fórmula": "1,10·(2,5·k + ℓ_n)·f_y·t_w/γ_a1, k = 23,2 mm, ℓ_n = 100 mm, t_w = 7 mm",
+        "referência": "ABNT NBR 8800:2025, 5.7.3.2 b)",
+        "equações": [
+         "F_Rd = 1,10 (2,5 k + ℓ_n) f_y t_w / γ_a1",
+         "F_Rd = 1,10 · (2,5 · 23,2 + 100) · 345 · 7 / 1,1 = 381,6 kN"
+        ]
+       },
+       {
+        "verificação": "Enrugamento da alma",
+        "solicitante": 150.0,
+        "resistente": 214.941,
+        "unidade": "kN",
+        "aproveitamento_pct": 69.8,
+        "status": "OK",
+        "fórmula": "0,33·t_w²·[1 + …·(t_w/t_f)^1,5]·√(E·f_y·t_f/t_w)/γ_a1, ℓ_n/d = 0,248, a menos de d/2 da ponta",
+        "referência": "ABNT NBR 8800:2025, 5.7.4.2 b), ℓ_n/d > 0,2",
+        "equações": [
+         "F_Rd = 0,33 t_w^2 / γ_a1 [1 + (4 ℓ_n/d - 0,2) (t_w/t_f)^1,5] √(E f_y t_f / t_w)",
+         "F_Rd = 214,9 kN"
+        ]
+       },
+       {
+        "verificação": "Escoamento local da alma",
+        "solicitante": 120.0,
+        "resistente": 642.39,
+        "unidade": "kN",
+        "aproveitamento_pct": 18.7,
+        "status": "OK",
+        "fórmula": "1,10·(5·k + ℓ_n)·f_y·t_w/γ_a1, k = 23,2 mm, ℓ_n = 150 mm, t_w = 7 mm",
+        "referência": "ABNT NBR 8800:2025, 5.7.3.2 a)",
+        "equações": [
+         "F_Rd = 1,10 (5 k + ℓ_n) f_y t_w / γ_a1",
+         "F_Rd = 1,10 · (5 · 23,2 + 150) · 345 · 7 / 1,1 = 642,4 kN"
+        ]
+       },
+       {
+        "verificação": "Enrugamento da alma",
+        "solicitante": 120.0,
+        "resistente": 479.345,
+        "unidade": "kN",
+        "aproveitamento_pct": 25.0,
+        "status": "OK",
+        "fórmula": "0,66·t_w²·[1 + …·(t_w/t_f)^1,5]·√(E·f_y·t_f/t_w)/γ_a1, ℓ_n/d = 0,372",
+        "referência": "ABNT NBR 8800:2025, 5.7.4.2 a)",
+        "equações": [
+         "F_Rd = 0,66 t_w^2 / γ_a1 [1 + 3 (ℓ_n/d) (t_w/t_f)^1,5] √(E f_y t_f / t_w)",
+         "F_Rd = 479,3 kN"
+        ]
+       }
+      ],
+      "grupos": [
+       {
+        "nome": "Força: Reação de apoio",
+        "verificacoes": [
+         "Escoamento local da alma",
+         "Enrugamento da alma"
+        ]
+       },
+       {
+        "nome": "Força: Equipamento no vão",
+        "verificacoes": [
+         "Escoamento local da alma",
+         "Enrugamento da alma"
+        ]
+       }
+      ],
+      "utilizacao_maxima": 0.6979,
+      "destaque_memorial": "A seção do perfil W 410 x 46,1 atende a todas as verificações aplicáveis; governa enrugamento da alma (70 %).",
+      "figuras_2d": [
+       {
+        "largura": 700,
+        "altura": 395,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            217.44,
+            256.14
+           ],
+           [
+            482.56,
+            256.14
+           ],
+           [
+            482.56,
+            108.86
+           ],
+           [
+            217.44,
+            108.86
+           ]
+          ],
+          "#e3edf1",
+          "#496271",
+          1.1,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            217.44,
+            112.95
+           ],
+           [
+            482.56,
+            112.95
+           ],
+           [
+            482.56,
+            108.86
+           ],
+           [
+            217.44,
+            108.86
+           ]
+          ],
+          "#718d9d",
+          "#496271",
+          1.1,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            217.44,
+            256.14
+           ],
+           [
+            482.56,
+            256.14
+           ],
+           [
+            482.56,
+            252.05
+           ],
+           [
+            217.44,
+            252.05
+           ]
+          ],
+          "#718d9d",
+          "#496271",
+          1.1,
+          1.0
+         ],
+         [
+          "s",
+          [
+           350.0,
+           58.86
+          ],
+          [
+           350.0,
+           100.86
+          ],
+          "#b45309",
+          2.2,
+          8,
+          false
+         ],
+         [
+          "l",
+          [
+           331.73,
+           75.96
+          ],
+          [
+           368.27,
+           75.96
+          ],
+          "#6b7280",
+          1.0,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           327.73,
+           71.96
+          ],
+          [
+           335.73,
+           79.96
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           364.27,
+           71.96
+          ],
+          [
+           372.27,
+           79.96
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          350.0,
+          66.96,
+          "ℓ_n = 100 mm",
+          "#6b7280",
+          11.0,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          350,
+          337,
+          "Compressão na mesa (empurra a alma) · F = 150 kN",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          350,
+          357,
+          "Distância informada à ponta: 0 mm (ponta não representada)",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          350,
+          377,
+          "Vista local esquemática; enrijecedores, quando mostrados, estão na seção da força.",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Reação de apoio — detalhe local",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       },
+       {
+        "largura": 700,
+        "altura": 395,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            217.44,
+            256.14
+           ],
+           [
+            482.56,
+            256.14
+           ],
+           [
+            482.56,
+            108.86
+           ],
+           [
+            217.44,
+            108.86
+           ]
+          ],
+          "#e3edf1",
+          "#496271",
+          1.1,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            217.44,
+            112.95
+           ],
+           [
+            482.56,
+            112.95
+           ],
+           [
+            482.56,
+            108.86
+           ],
+           [
+            217.44,
+            108.86
+           ]
+          ],
+          "#718d9d",
+          "#496271",
+          1.1,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            217.44,
+            256.14
+           ],
+           [
+            482.56,
+            256.14
+           ],
+           [
+            482.56,
+            252.05
+           ],
+           [
+            217.44,
+            252.05
+           ]
+          ],
+          "#718d9d",
+          "#496271",
+          1.1,
+          1.0
+         ],
+         [
+          "s",
+          [
+           350.0,
+           58.86
+          ],
+          [
+           350.0,
+           100.86
+          ],
+          "#b45309",
+          2.2,
+          8,
+          false
+         ],
+         [
+          "l",
+          [
+           322.59,
+           75.96
+          ],
+          [
+           377.41,
+           75.96
+          ],
+          "#6b7280",
+          1.0,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           318.59,
+           71.96
+          ],
+          [
+           326.59,
+           79.96
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           373.41,
+           71.96
+          ],
+          [
+           381.41,
+           79.96
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          350.0,
+          66.96,
+          "ℓ_n = 150 mm",
+          "#6b7280",
+          11.0,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          350,
+          337,
+          "Compressão na mesa (empurra a alma) · F = 120 kN",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          350,
+          357,
+          "Distância informada à ponta: 2500 mm (ponta não representada)",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          350,
+          377,
+          "Vista local esquemática; enrijecedores, quando mostrados, estão na seção da força.",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Equipamento no vão — detalhe local",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       }
+      ]
+     },
+     "premissas": [
+      "Forças centradas na alma, aplicadas na face externa da mesa (5.7.1).",
+      "Perfil laminado: k = t_f + raio de concordância e h = distância entre as faces internas das mesas menos os raios; perfil soldado: k = t_f + perna do filete mesa–alma.",
+      "Com enrijecedores, a barra comprimida (5.7.9.4) é verificada para a força total da seção; o esmagamento das pontas ajustadas, a tração e as soldas, para a diferença entre a força e a menor resistência da alma (5.7.9.1 a 5.7.9.3)."
+     ],
+     "metodo": "Verificação das mesas e da alma de perfil I/H sob forças transversais localizadas pela ABNT NBR 8800:2025, 5.7: flexão local da mesa, escoamento local e enrugamento da alma, flambagem lateral da alma, instabilidade por compressão e enrijecedores.",
+     "equacoes": [],
+     "criterios": [],
+     "incertezas": {},
+     "alertas": [],
+     "referencias": [
+      "ABNT NBR 8800:2025 — 5.7 Mesas e almas de perfis I e H submetidas a forças transversais localizadas (5.7.2 a 5.7.9).",
+      "ABNT NBR 8800:2025 — 5.3 (barras comprimidas), 5.2 (tração), 6.2 (soldas) e 6.6.2 (pressão de contato em superfícies usinadas).",
+      "AISC 360-16 — J10 Flanges and Webs with Concentrated Forces (mesma origem das expressões)."
+     ],
+     "conclusao": "A seção do perfil W 410 x 46,1 atende a todas as verificações aplicáveis; governa enrugamento da alma (70 %).",
+     "responsavel": "",
+     "casos_carga_ids": [],
+     "componentes_ids": [],
+     "materiais_ids": [],
+     "modulo_versao": "1.0",
+     "metodo_versao": "1.0",
+     "schema_registro": "mecanica-toolkit/registro-tecnico/v2",
+     "peca": "",
+     "hash_calculo": "0a8023b5cab2c799129259b9a1db9d4e46de53455fab4fa193e7151e23d96cca"
+    }
+   }
+  },
+  "variacao": {
+   "estado": {
+    "fl_comprimento_destravado": 3600.0
+   },
+   "tela": {
+    "metricas": [
+     [
+      "Situação",
+      "ATENDE"
+     ],
+     [
+      "Maior aproveitamento",
+      "70 %"
+     ]
+    ],
+    "erros": [],
+    "avisos": [],
+    "sucessos": [
+     "O elemento atende a todas as verificações aplicáveis; governa enrugamento da alma (70 %)."
+    ],
+    "markdown": [
+     ":gray-badge[:material/folder_off: Sem projeto ativo]",
+     ":gray-badge[:material/straighten: Unidades SI]",
+     "**Governa**  \nEnrugamento da alma",
+     "**Força: Reação de apoio**",
+     "**Força: Equipamento no vão**",
+     "#### Força: Reação de apoio",
+     "**Escoamento local da alma** — OK (150,00 kN / 381,57 kN)  \nFórmula: 1,10·(2,5·k + ℓ\\_n)·f\\_y·t\\_w/γ\\_a1, k = 23,2 mm, ℓ\\_n = 100 mm, t\\_w = 7 mm  \nReferência: ABNT NBR 8800:2025, 5.7.3.2 b)",
+     "**Enrugamento da alma** — OK (150,00 kN / 214,94 kN)  \nFórmula: 0,33·t\\_w²·\\[1 + …·(t\\_w/t\\_f)^1,5\\]·√(E·f\\_y·t\\_f/t\\_w)/γ\\_a1, ℓ\\_n/d = 0,248, a menos de d/2 da ponta  \nReferência: ABNT NBR 8800:2025, 5.7.4.2 b), ℓ\\_n/d \\> 0,2",
+     "#### Força: Equipamento no vão",
+     "**Escoamento local da alma** — OK (120,00 kN / 642,39 kN)  \nFórmula: 1,10·(5·k + ℓ\\_n)·f\\_y·t\\_w/γ\\_a1, k = 23,2 mm, ℓ\\_n = 150 mm, t\\_w = 7 mm  \nReferência: ABNT NBR 8800:2025, 5.7.3.2 a)",
+     "**Enrugamento da alma** — OK (120,00 kN / 479,35 kN)  \nFórmula: 0,66·t\\_w²·\\[1 + …·(t\\_w/t\\_f)^1,5\\]·√(E·f\\_y·t\\_f/t\\_w)/γ\\_a1, ℓ\\_n/d = 0,372  \nReferência: ABNT NBR 8800:2025, 5.7.4.2 a)",
+     "**Flambagem lateral da alma** — OK (120,00 kN / 670,89 kN)  \nFórmula: C\\_r·t\\_w³·t\\_f/(γ\\_a1·h²)·\\[0,94 + 0,37·(1,98)³\\], C\\_r = 32·E, h = 356,6 mm, ℓ = 3600 mm  \nReferência: ABNT NBR 8800:2025, 5.7.5.2 a)",
+     "**Nenhum projeto ativo**  \n:small[Abra ou crie um projeto.]"
+    ],
+    "tabelas": [
+     {
+      "colunas": [
+       "Força",
+       "F_Sd (kN)",
+       "Tipo",
+       "ℓn (mm)",
+       "Largura (mm)",
+       "Dist. à ponta (mm)",
+       "Mesa comprimida",
+       "M_Sd (kN·m)"
+      ],
+      "linhas": [
+       {
+        "Força": "Reação de apoio",
+        "F_Sd (kN)": 150.0,
+        "Tipo": "Compressão na mesa (empurra a alma)",
+        "ℓn (mm)": 100.0,
+        "Largura (mm)": 100.0,
+        "Dist. à ponta (mm)": 0.0,
+        "Mesa comprimida": false,
+        "M_Sd (kN·m)": 0.0
+       },
+       {
+        "Força": "Equipamento no vão",
+        "F_Sd (kN)": 120.0,
+        "Tipo": "Compressão na mesa (empurra a alma)",
+        "ℓn (mm)": 150.0,
+        "Largura (mm)": 150.0,
+        "Dist. à ponta (mm)": 2500.0,
+        "Mesa comprimida": true,
+        "M_Sd (kN·m)": 180.0
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Escoamento local da alma",
+        "Solicitante": "150,00 kN",
+        "Resistente / limite": "381,57 kN",
+        "Aproveitamento": "39 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Enrugamento da alma",
+        "Solicitante": "150,00 kN",
+        "Resistente / limite": "214,94 kN",
+        "Aproveitamento": "70 %",
+        "Status": "OK"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Escoamento local da alma",
+        "Solicitante": "120,00 kN",
+        "Resistente / limite": "642,39 kN",
+        "Aproveitamento": "19 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Enrugamento da alma",
+        "Solicitante": "120,00 kN",
+        "Resistente / limite": "479,35 kN",
+        "Aproveitamento": "25 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Flambagem lateral da alma",
+        "Solicitante": "120,00 kN",
+        "Resistente / limite": "670,89 kN",
+        "Aproveitamento": "18 %",
+        "Status": "OK"
+       }
+      ]
+     }
+    ],
+    "desenhos": [
+     {
+      "largura": 700,
+      "altura": 395,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          217.44,
+          256.14
+         ],
+         [
+          482.56,
+          256.14
+         ],
+         [
+          482.56,
+          108.86
+         ],
+         [
+          217.44,
+          108.86
+         ]
+        ],
+        "#e3edf1",
+        "#496271",
+        1.1,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          217.44,
+          112.95
+         ],
+         [
+          482.56,
+          112.95
+         ],
+         [
+          482.56,
+          108.86
+         ],
+         [
+          217.44,
+          108.86
+         ]
+        ],
+        "#718d9d",
+        "#496271",
+        1.1,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          217.44,
+          256.14
+         ],
+         [
+          482.56,
+          256.14
+         ],
+         [
+          482.56,
+          252.05
+         ],
+         [
+          217.44,
+          252.05
+         ]
+        ],
+        "#718d9d",
+        "#496271",
+        1.1,
+        1.0
+       ],
+       [
+        "s",
+        [
+         350.0,
+         58.86
+        ],
+        [
+         350.0,
+         100.86
+        ],
+        "#b45309",
+        2.2,
+        8,
+        false
+       ],
+       [
+        "l",
+        [
+         331.73,
+         75.96
+        ],
+        [
+         368.27,
+         75.96
+        ],
+        "#6b7280",
+        1.0,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         327.73,
+         71.96
+        ],
+        [
+         335.73,
+         79.96
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         364.27,
+         71.96
+        ],
+        [
+         372.27,
+         79.96
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        350.0,
+        66.96,
+        "ℓ_n = 100 mm",
+        "#6b7280",
+        11.0,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        350,
+        337,
+        "Compressão na mesa (empurra a alma) · F = 150 kN",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        350,
+        357,
+        "Distância informada à ponta: 0 mm (ponta não representada)",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        350,
+        377,
+        "Vista local esquemática; enrijecedores, quando mostrados, estão na seção da força.",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Reação de apoio — detalhe local",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     },
+     {
+      "largura": 700,
+      "altura": 395,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          217.44,
+          256.14
+         ],
+         [
+          482.56,
+          256.14
+         ],
+         [
+          482.56,
+          108.86
+         ],
+         [
+          217.44,
+          108.86
+         ]
+        ],
+        "#e3edf1",
+        "#496271",
+        1.1,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          217.44,
+          112.95
+         ],
+         [
+          482.56,
+          112.95
+         ],
+         [
+          482.56,
+          108.86
+         ],
+         [
+          217.44,
+          108.86
+         ]
+        ],
+        "#718d9d",
+        "#496271",
+        1.1,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          217.44,
+          256.14
+         ],
+         [
+          482.56,
+          256.14
+         ],
+         [
+          482.56,
+          252.05
+         ],
+         [
+          217.44,
+          252.05
+         ]
+        ],
+        "#718d9d",
+        "#496271",
+        1.1,
+        1.0
+       ],
+       [
+        "s",
+        [
+         350.0,
+         58.86
+        ],
+        [
+         350.0,
+         100.86
+        ],
+        "#b45309",
+        2.2,
+        8,
+        false
+       ],
+       [
+        "l",
+        [
+         322.59,
+         75.96
+        ],
+        [
+         377.41,
+         75.96
+        ],
+        "#6b7280",
+        1.0,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         318.59,
+         71.96
+        ],
+        [
+         326.59,
+         79.96
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         373.41,
+         71.96
+        ],
+        [
+         381.41,
+         79.96
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        350.0,
+        66.96,
+        "ℓ_n = 150 mm",
+        "#6b7280",
+        11.0,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        350,
+        337,
+        "Compressão na mesa (empurra a alma) · F = 120 kN",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        350,
+        357,
+        "Distância informada à ponta: 2500 mm (ponta não representada)",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        350,
+        377,
+        "Vista local esquemática; enrijecedores, quando mostrados, estão na seção da força.",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Equipamento no vão — detalhe local",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     }
+    ],
+    "grafico": [
+     [
+      "Escoamento local da alma",
+      39.31126660901014,
+      "OK"
+     ],
+     [
+      "Enrugamento da alma",
+      69.78674445768567,
+      "OK"
+     ],
+     [
+      "Escoamento local da alma",
+      18.68024097510858,
+      "OK"
+     ],
+     [
+      "Enrugamento da alma",
+      25.034153125481488,
+      "OK"
+     ],
+     [
+      "Flambagem lateral da alma",
+      17.886736249734387,
+      "OK"
+     ]
+    ],
+    "registro": {
+     "modulo": "Forças localizadas na alma",
+     "modulo_id": "forcas_localizadas",
+     "titulo": "Forças localizadas — W 410 x 46,1",
+     "status": "Atende",
+     "resumo": "A seção do perfil W 410 x 46,1 atende a todas as verificações aplicáveis; governa enrugamento da alma (70 %).",
+     "entradas": {
+      "perfil": "W 410 x 46,1: d = 403, b_f = 140, t_f = 11,2, t_w = 7 mm, raio = 12 mm",
+      "aco": "ASTM A572 Gr 50 (f_y = 345 MPa)",
+      "forcas": "Reação de apoio: 150 kN, compressão na mesa, ℓ_n = 100 mm, a 0 mm da extremidade; Equipamento no vão: 120 kN, compressão na mesa, ℓ_n = 150 mm, a 2500 mm da extremidade",
+      "comprimento_destravado_mm": 3600.0,
+      "rotacao_da_mesa_impedida": true,
+      "deslocamento_lateral_impedido": false
+     },
+     "resultados": {
+      "status_geral": "OK",
+      "verificações": [
+       {
+        "verificação": "Escoamento local da alma",
+        "solicitante": 150.0,
+        "resistente": 381.57,
+        "unidade": "kN",
+        "aproveitamento_pct": 39.3,
+        "status": "OK",
+        "fórmula": "1,10·(2,5·k + ℓ_n)·f_y·t_w/γ_a1, k = 23,2 mm, ℓ_n = 100 mm, t_w = 7 mm",
+        "referência": "ABNT NBR 8800:2025, 5.7.3.2 b)",
+        "equações": [
+         "F_Rd = 1,10 (2,5 k + ℓ_n) f_y t_w / γ_a1",
+         "F_Rd = 1,10 · (2,5 · 23,2 + 100) · 345 · 7 / 1,1 = 381,6 kN"
+        ]
+       },
+       {
+        "verificação": "Enrugamento da alma",
+        "solicitante": 150.0,
+        "resistente": 214.941,
+        "unidade": "kN",
+        "aproveitamento_pct": 69.8,
+        "status": "OK",
+        "fórmula": "0,33·t_w²·[1 + …·(t_w/t_f)^1,5]·√(E·f_y·t_f/t_w)/γ_a1, ℓ_n/d = 0,248, a menos de d/2 da ponta",
+        "referência": "ABNT NBR 8800:2025, 5.7.4.2 b), ℓ_n/d > 0,2",
+        "equações": [
+         "F_Rd = 0,33 t_w^2 / γ_a1 [1 + (4 ℓ_n/d - 0,2) (t_w/t_f)^1,5] √(E f_y t_f / t_w)",
+         "F_Rd = 214,9 kN"
+        ]
+       },
+       {
+        "verificação": "Escoamento local da alma",
+        "solicitante": 120.0,
+        "resistente": 642.39,
+        "unidade": "kN",
+        "aproveitamento_pct": 18.7,
+        "status": "OK",
+        "fórmula": "1,10·(5·k + ℓ_n)·f_y·t_w/γ_a1, k = 23,2 mm, ℓ_n = 150 mm, t_w = 7 mm",
+        "referência": "ABNT NBR 8800:2025, 5.7.3.2 a)",
+        "equações": [
+         "F_Rd = 1,10 (5 k + ℓ_n) f_y t_w / γ_a1",
+         "F_Rd = 1,10 · (5 · 23,2 + 150) · 345 · 7 / 1,1 = 642,4 kN"
+        ]
+       },
+       {
+        "verificação": "Enrugamento da alma",
+        "solicitante": 120.0,
+        "resistente": 479.345,
+        "unidade": "kN",
+        "aproveitamento_pct": 25.0,
+        "status": "OK",
+        "fórmula": "0,66·t_w²·[1 + …·(t_w/t_f)^1,5]·√(E·f_y·t_f/t_w)/γ_a1, ℓ_n/d = 0,372",
+        "referência": "ABNT NBR 8800:2025, 5.7.4.2 a)",
+        "equações": [
+         "F_Rd = 0,66 t_w^2 / γ_a1 [1 + 3 (ℓ_n/d) (t_w/t_f)^1,5] √(E f_y t_f / t_w)",
+         "F_Rd = 479,3 kN"
+        ]
+       },
+       {
+        "verificação": "Flambagem lateral da alma",
+        "solicitante": 120.0,
+        "resistente": 670.888,
+        "unidade": "kN",
+        "aproveitamento_pct": 17.9,
+        "status": "OK",
+        "fórmula": "C_r·t_w³·t_f/(γ_a1·h²)·[0,94 + 0,37·(1,98)³], C_r = 32·E, h = 356,6 mm, ℓ = 3600 mm",
+        "referência": "ABNT NBR 8800:2025, 5.7.5.2 a)"
+       }
+      ],
+      "grupos": [
+       {
+        "nome": "Força: Reação de apoio",
+        "verificacoes": [
+         "Escoamento local da alma",
+         "Enrugamento da alma"
+        ]
+       },
+       {
+        "nome": "Força: Equipamento no vão",
+        "verificacoes": [
+         "Escoamento local da alma",
+         "Enrugamento da alma",
+         "Flambagem lateral da alma"
+        ]
+       }
+      ],
+      "utilizacao_maxima": 0.6979,
+      "destaque_memorial": "A seção do perfil W 410 x 46,1 atende a todas as verificações aplicáveis; governa enrugamento da alma (70 %).",
+      "figuras_2d": [
+       {
+        "largura": 700,
+        "altura": 395,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            217.44,
+            256.14
+           ],
+           [
+            482.56,
+            256.14
+           ],
+           [
+            482.56,
+            108.86
+           ],
+           [
+            217.44,
+            108.86
+           ]
+          ],
+          "#e3edf1",
+          "#496271",
+          1.1,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            217.44,
+            112.95
+           ],
+           [
+            482.56,
+            112.95
+           ],
+           [
+            482.56,
+            108.86
+           ],
+           [
+            217.44,
+            108.86
+           ]
+          ],
+          "#718d9d",
+          "#496271",
+          1.1,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            217.44,
+            256.14
+           ],
+           [
+            482.56,
+            256.14
+           ],
+           [
+            482.56,
+            252.05
+           ],
+           [
+            217.44,
+            252.05
+           ]
+          ],
+          "#718d9d",
+          "#496271",
+          1.1,
+          1.0
+         ],
+         [
+          "s",
+          [
+           350.0,
+           58.86
+          ],
+          [
+           350.0,
+           100.86
+          ],
+          "#b45309",
+          2.2,
+          8,
+          false
+         ],
+         [
+          "l",
+          [
+           331.73,
+           75.96
+          ],
+          [
+           368.27,
+           75.96
+          ],
+          "#6b7280",
+          1.0,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           327.73,
+           71.96
+          ],
+          [
+           335.73,
+           79.96
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           364.27,
+           71.96
+          ],
+          [
+           372.27,
+           79.96
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          350.0,
+          66.96,
+          "ℓ_n = 100 mm",
+          "#6b7280",
+          11.0,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          350,
+          337,
+          "Compressão na mesa (empurra a alma) · F = 150 kN",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          350,
+          357,
+          "Distância informada à ponta: 0 mm (ponta não representada)",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          350,
+          377,
+          "Vista local esquemática; enrijecedores, quando mostrados, estão na seção da força.",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Reação de apoio — detalhe local",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       },
+       {
+        "largura": 700,
+        "altura": 395,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            217.44,
+            256.14
+           ],
+           [
+            482.56,
+            256.14
+           ],
+           [
+            482.56,
+            108.86
+           ],
+           [
+            217.44,
+            108.86
+           ]
+          ],
+          "#e3edf1",
+          "#496271",
+          1.1,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            217.44,
+            112.95
+           ],
+           [
+            482.56,
+            112.95
+           ],
+           [
+            482.56,
+            108.86
+           ],
+           [
+            217.44,
+            108.86
+           ]
+          ],
+          "#718d9d",
+          "#496271",
+          1.1,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            217.44,
+            256.14
+           ],
+           [
+            482.56,
+            256.14
+           ],
+           [
+            482.56,
+            252.05
+           ],
+           [
+            217.44,
+            252.05
+           ]
+          ],
+          "#718d9d",
+          "#496271",
+          1.1,
+          1.0
+         ],
+         [
+          "s",
+          [
+           350.0,
+           58.86
+          ],
+          [
+           350.0,
+           100.86
+          ],
+          "#b45309",
+          2.2,
+          8,
+          false
+         ],
+         [
+          "l",
+          [
+           322.59,
+           75.96
+          ],
+          [
+           377.41,
+           75.96
+          ],
+          "#6b7280",
+          1.0,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           318.59,
+           71.96
+          ],
+          [
+           326.59,
+           79.96
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           373.41,
+           71.96
+          ],
+          [
+           381.41,
+           79.96
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          350.0,
+          66.96,
+          "ℓ_n = 150 mm",
+          "#6b7280",
+          11.0,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          350,
+          337,
+          "Compressão na mesa (empurra a alma) · F = 120 kN",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          350,
+          357,
+          "Distância informada à ponta: 2500 mm (ponta não representada)",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          350,
+          377,
+          "Vista local esquemática; enrijecedores, quando mostrados, estão na seção da força.",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Equipamento no vão — detalhe local",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       }
+      ]
+     },
+     "premissas": [
+      "Forças centradas na alma, aplicadas na face externa da mesa (5.7.1).",
+      "Perfil laminado: k = t_f + raio de concordância e h = distância entre as faces internas das mesas menos os raios; perfil soldado: k = t_f + perna do filete mesa–alma.",
+      "Com enrijecedores, a barra comprimida (5.7.9.4) é verificada para a força total da seção; o esmagamento das pontas ajustadas, a tração e as soldas, para a diferença entre a força e a menor resistência da alma (5.7.9.1 a 5.7.9.3)."
+     ],
+     "metodo": "Verificação das mesas e da alma de perfil I/H sob forças transversais localizadas pela ABNT NBR 8800:2025, 5.7: flexão local da mesa, escoamento local e enrugamento da alma, flambagem lateral da alma, instabilidade por compressão e enrijecedores.",
+     "equacoes": [],
+     "criterios": [],
+     "incertezas": {},
+     "alertas": [],
+     "referencias": [
+      "ABNT NBR 8800:2025 — 5.7 Mesas e almas de perfis I e H submetidas a forças transversais localizadas (5.7.2 a 5.7.9).",
+      "ABNT NBR 8800:2025 — 5.3 (barras comprimidas), 5.2 (tração), 6.2 (soldas) e 6.6.2 (pressão de contato em superfícies usinadas).",
+      "AISC 360-16 — J10 Flanges and Webs with Concentrated Forces (mesma origem das expressões)."
+     ],
+     "conclusao": "A seção do perfil W 410 x 46,1 atende a todas as verificações aplicáveis; governa enrugamento da alma (70 %).",
+     "responsavel": "",
+     "casos_carga_ids": [],
+     "componentes_ids": [],
+     "materiais_ids": [],
+     "modulo_versao": "1.0",
+     "metodo_versao": "1.0",
+     "schema_registro": "mecanica-toolkit/registro-tecnico/v2",
+     "peca": "",
+     "hash_calculo": "e80fd96177ee76498d1740d73096e2221ed149cf31bb99cbf652edc546a1aa0d"
+    }
+   }
+  }
+ }
+}

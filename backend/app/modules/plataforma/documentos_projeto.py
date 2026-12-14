@@ -79,13 +79,17 @@ def fonte_de_carga_desatualizada(doc: t.Documento) -> bool:
     return False
 
 
-def fontes_do_modelo(projeto: t.Projeto) -> list[t.Documento]:
-    return [doc for doc in projeto.documentos if doc.tipo in FONTES_DO_MODELO]
+def fontes_do_modelo(projeto: t.Projeto, *, incluir_esqueleto: bool = False) -> list[t.Documento]:
+    tipos = FONTES_DO_MODELO | {"frame_loads"} if incluir_esqueleto else FONTES_DO_MODELO
+    return [doc for doc in projeto.documentos if doc.tipo in tipos]
 
 
 def fonte_de_modelo_desatualizada(doc: t.Documento) -> bool:
     salvas = {r["documento"]: r["versao"] for r in doc.conteudo.get("fontes_modelo", [])}
-    atuais = {d.id: d.versao for d in fontes_do_modelo(doc.projeto)}
+    incluir_esqueleto = doc.tipo == "steel_frame_bracing" and doc.conteudo.get("repasse") in {
+        "esqueleto", "base-esqueleto",
+    }
+    atuais = {d.id: d.versao for d in fontes_do_modelo(doc.projeto, incluir_esqueleto=incluir_esqueleto)}
     return salvas != atuais or any(
         fonte_de_carga_desatualizada(d) for d in fontes_do_modelo(doc.projeto) if d.tipo == "load_plan"
     )

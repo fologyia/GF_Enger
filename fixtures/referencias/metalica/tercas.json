@@ -1,0 +1,2004 @@
+{
+ "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+ "pagina": "tercas",
+ "casos": {
+  "padrao": {
+   "estado": {},
+   "tela": {
+    "metricas": [
+     [
+      "Situação",
+      "ATENDE COM RESSALVAS"
+     ],
+     [
+      "Maior aproveitamento",
+      "34 %"
+     ]
+    ],
+    "erros": [],
+    "avisos": [
+     "O elemento atende a todas as verificações aplicáveis; governa sucção: flambagem lateral com torção (34 %). Pedem atenção: Flambagem distorcional."
+    ],
+    "sucessos": [],
+    "markdown": [
+     ":gray-badge[:material/folder_off: Sem projeto ativo]",
+     ":gray-badge[:material/straighten: Unidades SI]",
+     "**Governa**  \nSucção: flambagem lateral com torção",
+     "- Gravidade: a telha parafusada trava a mesa de cima comprimida (sem FLT).\n- Sucção: condições do Anexo F não atendidas: 2,8 ≤ b_w/b_f ≤ 4,5; usada a FLT entre tirantes.\n- C_w do perfil U estimado sem os enrijecedores de borda (a favor da segurança na FLT); dimensões nominais sem os raios de dobra.",
+     "**Estado-limite último**",
+     "**Deslocamentos**",
+     "#### Estado-limite último",
+     "**Coeficiente de flambagem local** — INFO (25,93 / —)  \nFórmula: η = b\\_f/b\\_w = 0,375, μ = D/b\\_w = 0,1  \nReferência: ABNT NBR 14762:2010, Tabela 13 (caso b)",
+     "**Gravidade: escoamento da seção efetiva** — OK (4,52 kN·m / 19,80 kN·m)  \nFórmula: W\\_ef·f\\_y/γ, λ\\_p = 0,648, W\\_ef = 63,13 cm³; q\\_d = 1,004 kN/m  \nReferência: ABNT NBR 14762:2010, 9.8.2.1 b) (MSE)",
+     "**Sucção: flambagem lateral com torção** — OK (4,33 kN·m / 12,58 kN·m)  \nFórmula: mesa de baixo comprimida, L\\_b = 3000 mm, λ₀ = 1,24, χ\\_FLT = 0,636  \nReferência: ABNT NBR 14762:2010, 9.8.2.2",
+     "**Flambagem distorcional** — ALERTA (— / —)  \nFórmula: D/b\\_w = 0,1 \\< 0,184 (Tabela 14): informe M\\_dist de uma análise de estabilidade elástica (ex.: faixas finitas)  \nReferência: ABNT NBR 14762:2010, 9.8.2.3 e Tabela 14",
+     "**Cortante** — OK (3,01 kN / 77,08 kN)  \nFórmula: h/t = 73,5, k\\_v = 5  \nReferência: ABNT NBR 14762:2010, 9.8.3",
+     "**Interação momento × cortante (a L/4)** — OK (0,07 / 1,00)  \nFórmula: (M/M\\_Rd)² + (V/V\\_Rd)²  \nReferência: ABNT NBR 14762:2010, 9.8.4",
+     "**Flexão oblíqua (gravidade)** — OK (0,27 / 1,00)  \nFórmula: M\\_x/M\\_x,Rd + M\\_y/M\\_y,Rd, M\\_y = q\\_t·(L/(n+1))²/8 com 1 linha(s) de corrente; M\\_y,Rd com W\\_y bruto  \nReferência: ABNT NBR 14762:2010, 9.9",
+     "#### Deslocamentos",
+     "**Flecha na gravidade** — OK (10,01 mm / 33,33 mm)  \nFórmula: g + q (ou pressão) característicos; L/180  \nReferência: ABNT NBR 14762:2010, Anexo A (Tabela A.1) e 9.8.5",
+     "**Flecha na sucção** — OK (12,03 mm / 50,00 mm)  \nFórmula: só o vento de sucção característico; L/120  \nReferência: ABNT NBR 14762:2010, Anexo A (Tabela A.1, nota f)",
+     "**Nenhum projeto ativo**  \n:small[Abra ou crie um projeto.]"
+    ],
+    "tabelas": [
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Coeficiente de flambagem local",
+        "Solicitante": "25,93",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Gravidade: escoamento da seção efetiva",
+        "Solicitante": "4,52 kN·m",
+        "Resistente / limite": "19,80 kN·m",
+        "Aproveitamento": "23 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Sucção: flambagem lateral com torção",
+        "Solicitante": "4,33 kN·m",
+        "Resistente / limite": "12,58 kN·m",
+        "Aproveitamento": "34 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Flambagem distorcional",
+        "Solicitante": "—",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "ALERTA"
+       },
+       {
+        "Verificação": "Cortante",
+        "Solicitante": "3,01 kN",
+        "Resistente / limite": "77,08 kN",
+        "Aproveitamento": "4 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Interação momento × cortante (a L/4)",
+        "Solicitante": "0,07",
+        "Resistente / limite": "1,00",
+        "Aproveitamento": "7 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Flexão oblíqua (gravidade)",
+        "Solicitante": "0,27",
+        "Resistente / limite": "1,00",
+        "Aproveitamento": "27 %",
+        "Status": "OK"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Flecha na gravidade",
+        "Solicitante": "10,01 mm",
+        "Resistente / limite": "33,33 mm",
+        "Aproveitamento": "30 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Flecha na sucção",
+        "Solicitante": "12,03 mm",
+        "Resistente / limite": "50,00 mm",
+        "Aproveitamento": "24 %",
+        "Status": "OK"
+       }
+      ]
+     }
+    ],
+    "desenhos": [
+     {
+      "largura": 600,
+      "altura": 445,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          238.73,
+          316.39
+         ],
+         [
+          241.55,
+          316.39
+         ],
+         [
+          241.55,
+          103.28
+         ],
+         [
+          238.73,
+          103.28
+         ]
+        ],
+        "#7c9bac",
+        "#345568",
+        1.0,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          241.55,
+          316.39
+         ],
+         [
+          318.65,
+          316.39
+         ],
+         [
+          318.65,
+          313.57
+         ],
+         [
+          241.55,
+          313.57
+         ]
+        ],
+        "#7c9bac",
+        "#345568",
+        1.0,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          241.55,
+          106.1
+         ],
+         [
+          318.65,
+          106.1
+         ],
+         [
+          318.65,
+          103.28
+         ],
+         [
+          241.55,
+          103.28
+         ]
+        ],
+        "#7c9bac",
+        "#345568",
+        1.0,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          315.82,
+          313.57
+         ],
+         [
+          318.65,
+          313.57
+         ],
+         [
+          318.65,
+          292.26
+         ],
+         [
+          315.82,
+          292.26
+         ]
+        ],
+        "#7c9bac",
+        "#345568",
+        1.0,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          315.82,
+          127.41
+         ],
+         [
+          318.65,
+          127.41
+         ],
+         [
+          318.65,
+          106.1
+         ],
+         [
+          315.82,
+          106.1
+         ]
+        ],
+        "#7c9bac",
+        "#345568",
+        1.0,
+        1.0
+       ],
+       [
+        "l",
+        [
+         212.09,
+         316.39
+        ],
+        [
+         212.09,
+         103.28
+        ],
+        "#6b7280",
+        1.0,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         208.09,
+         320.39
+        ],
+        [
+         216.09,
+         312.39
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         208.09,
+         107.28
+        ],
+        [
+         216.09,
+         99.28
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        203.09,
+        209.84,
+        "b_w = 200 mm",
+        "#6b7280",
+        11.0,
+        "normal",
+        false,
+        "middle",
+        -90.0
+       ],
+       [
+        "l",
+        [
+         238.73,
+         339.84
+        ],
+        [
+         318.65,
+         339.84
+        ],
+        "#6b7280",
+        1.0,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         234.73,
+         335.84
+        ],
+        [
+         242.73,
+         343.84
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         314.65,
+         335.84
+        ],
+        [
+         322.65,
+         343.84
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        278.69,
+        330.84,
+        "b_f = 75 mm",
+        "#6b7280",
+        11.0,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "l",
+        [
+         345.29,
+         313.57
+        ],
+        [
+         345.29,
+         292.26
+        ],
+        "#6b7280",
+        1.0,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         341.29,
+         317.57
+        ],
+        [
+         349.29,
+         309.57
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         341.29,
+         296.26
+        ],
+        [
+         349.29,
+         288.26
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        336.29,
+        302.91,
+        "D = 20 mm",
+        "#6b7280",
+        11.0,
+        "normal",
+        false,
+        "middle",
+        -90.0
+       ],
+       [
+        "e",
+        300,
+        407,
+        "Espessura t = 2,65 mm · aço ZAR 345",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        426,
+        "Seção nominal idealizada: sem raios de dobra.",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Perfil U enrijecido — seção transversal",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     }
+    ],
+    "grafico": [
+     [
+      "Coeficiente de flambagem local",
+      null,
+      "INFO"
+     ],
+     [
+      "Gravidade: escoamento da seção efetiva",
+      22.80961597588161,
+      "OK"
+     ],
+     [
+      "Sucção: flambagem lateral com torção",
+      34.3730518859648,
+      "OK"
+     ],
+     [
+      "Flambagem distorcional",
+      null,
+      "ALERTA"
+     ],
+     [
+      "Cortante",
+      3.906197336085841,
+      "OK"
+     ],
+     [
+      "Interação momento × cortante (a L/4)",
+      7.284234600806712,
+      "OK"
+     ],
+     [
+      "Flexão oblíqua (gravidade)",
+      26.699879956376808,
+      "OK"
+     ],
+     [
+      "Flecha na gravidade",
+      30.0274238597608,
+      "OK"
+     ],
+     [
+      "Flecha na sucção",
+      24.058207644639573,
+      "OK"
+     ]
+    ],
+    "registro": {
+     "modulo": "Terças e travessas (perfil formado a frio)",
+     "modulo_id": "tercas_formadas_a_frio",
+     "titulo": "Terça de cobertura — Ue 200 × 75 × 20 × 2,65, vão 6 m",
+     "status": "Atenção",
+     "resumo": "A terça de cobertura atende a todas as verificações aplicáveis; governa sucção: flambagem lateral com torção (34 %). Pedem atenção: Flambagem distorcional.",
+     "entradas": {
+      "uso": "Terça de cobertura",
+      "perfil": "Ue 200 × 75 × 20 × 2,65 mm, ZAR 345 (f_y = 345 MPa)",
+      "vao": "L = 6000 mm, 1 linha(s) de corrente, espaçamento 1500 mm",
+      "cargas": "g = 0,15, q = 0,25, sucção 0,6, pressão 0,3 kN/m²; inclinação 10°",
+      "coeficientes": "γ_g = 1,25, γ_q = 1,5, γ_w = 1,4"
+     },
+     "resultados": {
+      "status_geral": "ALERTA",
+      "verificações": [
+       {
+        "verificação": "Coeficiente de flambagem local",
+        "solicitante": 25.925,
+        "resistente": "—",
+        "unidade": "",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "η = b_f/b_w = 0,375, μ = D/b_w = 0,1",
+        "referência": "ABNT NBR 14762:2010, Tabela 13 (caso b)"
+       },
+       {
+        "verificação": "Gravidade: escoamento da seção efetiva",
+        "solicitante": 4.516,
+        "resistente": 19.799,
+        "unidade": "kN·m",
+        "aproveitamento_pct": 22.8,
+        "status": "OK",
+        "fórmula": "W_ef·f_y/γ, λ_p = 0,648, W_ef = 63,13 cm³; q_d = 1,004 kN/m",
+        "referência": "ABNT NBR 14762:2010, 9.8.2.1 b) (MSE)"
+       },
+       {
+        "verificação": "Sucção: flambagem lateral com torção",
+        "solicitante": 4.325,
+        "resistente": 12.583,
+        "unidade": "kN·m",
+        "aproveitamento_pct": 34.4,
+        "status": "OK",
+        "fórmula": "mesa de baixo comprimida, L_b = 3000 mm, λ₀ = 1,24, χ_FLT = 0,636",
+        "referência": "ABNT NBR 14762:2010, 9.8.2.2"
+       },
+       {
+        "verificação": "Flambagem distorcional",
+        "solicitante": "—",
+        "resistente": "—",
+        "unidade": "",
+        "aproveitamento_pct": "—",
+        "status": "ALERTA",
+        "fórmula": "D/b_w = 0,1 < 0,184 (Tabela 14): informe M_dist de uma análise de estabilidade elástica (ex.: faixas finitas)",
+        "referência": "ABNT NBR 14762:2010, 9.8.2.3 e Tabela 14"
+       },
+       {
+        "verificação": "Cortante",
+        "solicitante": 3.011,
+        "resistente": 77.076,
+        "unidade": "kN",
+        "aproveitamento_pct": 3.9,
+        "status": "OK",
+        "fórmula": "h/t = 73,5, k_v = 5",
+        "referência": "ABNT NBR 14762:2010, 9.8.3"
+       },
+       {
+        "verificação": "Interação momento × cortante (a L/4)",
+        "solicitante": 0.073,
+        "resistente": 1.0,
+        "unidade": "",
+        "aproveitamento_pct": 7.3,
+        "status": "OK",
+        "fórmula": "(M/M_Rd)² + (V/V_Rd)²",
+        "referência": "ABNT NBR 14762:2010, 9.8.4"
+       },
+       {
+        "verificação": "Flexão oblíqua (gravidade)",
+        "solicitante": 0.267,
+        "resistente": 1.0,
+        "unidade": "",
+        "aproveitamento_pct": 26.7,
+        "status": "OK",
+        "fórmula": "M_x/M_x,Rd + M_y/M_y,Rd, M_y = q_t·(L/(n+1))²/8 com 1 linha(s) de corrente; M_y,Rd com W_y bruto",
+        "referência": "ABNT NBR 14762:2010, 9.9"
+       },
+       {
+        "verificação": "Flecha na gravidade",
+        "solicitante": 10.009,
+        "resistente": 33.333,
+        "unidade": "mm",
+        "aproveitamento_pct": 30.0,
+        "status": "OK",
+        "fórmula": "g + q (ou pressão) característicos; L/180",
+        "referência": "ABNT NBR 14762:2010, Anexo A (Tabela A.1) e 9.8.5"
+       },
+       {
+        "verificação": "Flecha na sucção",
+        "solicitante": 12.029,
+        "resistente": 50.0,
+        "unidade": "mm",
+        "aproveitamento_pct": 24.1,
+        "status": "OK",
+        "fórmula": "só o vento de sucção característico; L/120",
+        "referência": "ABNT NBR 14762:2010, Anexo A (Tabela A.1, nota f)"
+       }
+      ],
+      "grupos": [
+       {
+        "nome": "Estado-limite último",
+        "verificacoes": [
+         "Coeficiente de flambagem local",
+         "Gravidade: escoamento da seção efetiva",
+         "Sucção: flambagem lateral com torção",
+         "Flambagem distorcional",
+         "Cortante",
+         "Interação momento × cortante (a L/4)",
+         "Flexão oblíqua (gravidade)"
+        ]
+       },
+       {
+        "nome": "Deslocamentos",
+        "verificacoes": [
+         "Flecha na gravidade",
+         "Flecha na sucção"
+        ]
+       }
+      ],
+      "utilizacao_maxima": 0.3437,
+      "destaque_memorial": "A terça de cobertura atende a todas as verificações aplicáveis; governa sucção: flambagem lateral com torção (34 %). Pedem atenção: Flambagem distorcional.",
+      "figuras_2d": [
+       {
+        "largura": 600,
+        "altura": 445,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            238.73,
+            316.39
+           ],
+           [
+            241.55,
+            316.39
+           ],
+           [
+            241.55,
+            103.28
+           ],
+           [
+            238.73,
+            103.28
+           ]
+          ],
+          "#7c9bac",
+          "#345568",
+          1.0,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            241.55,
+            316.39
+           ],
+           [
+            318.65,
+            316.39
+           ],
+           [
+            318.65,
+            313.57
+           ],
+           [
+            241.55,
+            313.57
+           ]
+          ],
+          "#7c9bac",
+          "#345568",
+          1.0,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            241.55,
+            106.1
+           ],
+           [
+            318.65,
+            106.1
+           ],
+           [
+            318.65,
+            103.28
+           ],
+           [
+            241.55,
+            103.28
+           ]
+          ],
+          "#7c9bac",
+          "#345568",
+          1.0,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            315.82,
+            313.57
+           ],
+           [
+            318.65,
+            313.57
+           ],
+           [
+            318.65,
+            292.26
+           ],
+           [
+            315.82,
+            292.26
+           ]
+          ],
+          "#7c9bac",
+          "#345568",
+          1.0,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            315.82,
+            127.41
+           ],
+           [
+            318.65,
+            127.41
+           ],
+           [
+            318.65,
+            106.1
+           ],
+           [
+            315.82,
+            106.1
+           ]
+          ],
+          "#7c9bac",
+          "#345568",
+          1.0,
+          1.0
+         ],
+         [
+          "l",
+          [
+           212.09,
+           316.39
+          ],
+          [
+           212.09,
+           103.28
+          ],
+          "#6b7280",
+          1.0,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           208.09,
+           320.39
+          ],
+          [
+           216.09,
+           312.39
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           208.09,
+           107.28
+          ],
+          [
+           216.09,
+           99.28
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          203.09,
+          209.84,
+          "b_w = 200 mm",
+          "#6b7280",
+          11.0,
+          "normal",
+          false,
+          "middle",
+          -90.0
+         ],
+         [
+          "l",
+          [
+           238.73,
+           339.84
+          ],
+          [
+           318.65,
+           339.84
+          ],
+          "#6b7280",
+          1.0,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           234.73,
+           335.84
+          ],
+          [
+           242.73,
+           343.84
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           314.65,
+           335.84
+          ],
+          [
+           322.65,
+           343.84
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          278.69,
+          330.84,
+          "b_f = 75 mm",
+          "#6b7280",
+          11.0,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "l",
+          [
+           345.29,
+           313.57
+          ],
+          [
+           345.29,
+           292.26
+          ],
+          "#6b7280",
+          1.0,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           341.29,
+           317.57
+          ],
+          [
+           349.29,
+           309.57
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           341.29,
+           296.26
+          ],
+          [
+           349.29,
+           288.26
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          336.29,
+          302.91,
+          "D = 20 mm",
+          "#6b7280",
+          11.0,
+          "normal",
+          false,
+          "middle",
+          -90.0
+         ],
+         [
+          "e",
+          300,
+          407,
+          "Espessura t = 2,65 mm · aço ZAR 345",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          426,
+          "Seção nominal idealizada: sem raios de dobra.",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Perfil U enrijecido — seção transversal",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       }
+      ]
+     },
+     "premissas": [
+      "Barra biapoiada com carga uniforme; combinações de gravidade (γ_g·g + γ_q·q ou vento de pressão) e de sucção (1,0·g − γ_w·w).",
+      "As linhas de corrente seguram a componente paralela ao telhado e travam a mesa comprimida (L_b = vão/(n + 1)).",
+      "Sucção com o fator R do Anexo F quando as condições geométricas valem; as de montagem (parafusos, telha, traspasse) cabem ao projeto."
+     ],
+     "metodo": "Perfil U enrijecido formado a frio pela ABNT NBR 14762:2010: método da seção efetiva, FLT, distorcional, cortante, interação, flexão oblíqua entre linhas de corrente e flechas da Tabela A.1.",
+     "equacoes": [],
+     "criterios": [],
+     "incertezas": {},
+     "alertas": [
+      "Flambagem distorcional: D/b_w = 0,1 < 0,184 (Tabela 14): informe M_dist de uma análise de estabilidade elástica (ex.: faixas finitas)",
+      "Gravidade: a telha parafusada trava a mesa de cima comprimida (sem FLT).",
+      "Sucção: condições do Anexo F não atendidas: 2,8 ≤ b_w/b_f ≤ 4,5; usada a FLT entre tirantes.",
+      "C_w do perfil U estimado sem os enrijecedores de borda (a favor da segurança na FLT); dimensões nominais sem os raios de dobra."
+     ],
+     "referencias": [
+      "ABNT NBR 14762:2010 — Dimensionamento de estruturas de aço constituídas por perfis formados a frio: 9.8.2 (momento fletor: seção efetiva, FLT e distorcional; Tabelas 12 a 14), 9.8.3 (cortante), 9.8.4 (interação), 9.8.5 (deslocamentos), 9.9 (flexão oblíqua), Anexo A (deslocamentos máximos) e Anexo F (barras com painel conectado à mesa tracionada)."
+     ],
+     "conclusao": "A terça de cobertura atende a todas as verificações aplicáveis; governa sucção: flambagem lateral com torção (34 %). Pedem atenção: Flambagem distorcional.",
+     "responsavel": "",
+     "casos_carga_ids": [],
+     "componentes_ids": [],
+     "materiais_ids": [],
+     "modulo_versao": "1.0",
+     "metodo_versao": "1.0",
+     "schema_registro": "mecanica-toolkit/registro-tecnico/v2",
+     "peca": "",
+     "hash_calculo": "9a73418890fe51c7f62a24cd3bef67d4349b8e09f2f292ad4c992918f24a7487"
+    }
+   }
+  },
+  "variacao": {
+   "estado": {
+    "tc_L": 3600.0
+   },
+   "tela": {
+    "metricas": [
+     [
+      "Situação",
+      "ATENDE COM RESSALVAS"
+     ],
+     [
+      "Maior aproveitamento",
+      "10 %"
+     ]
+    ],
+    "erros": [],
+    "avisos": [
+     "O elemento atende a todas as verificações aplicáveis; governa flexão oblíqua (gravidade) (10 %). Pedem atenção: Flambagem distorcional."
+    ],
+    "sucessos": [],
+    "markdown": [
+     ":gray-badge[:material/folder_off: Sem projeto ativo]",
+     ":gray-badge[:material/straighten: Unidades SI]",
+     "**Governa**  \nFlexão oblíqua (gravidade)",
+     "- Gravidade: a telha parafusada trava a mesa de cima comprimida (sem FLT).\n- Sucção: condições do Anexo F não atendidas: 2,8 ≤ b_w/b_f ≤ 4,5; usada a FLT entre tirantes.\n- C_w do perfil U estimado sem os enrijecedores de borda (a favor da segurança na FLT); dimensões nominais sem os raios de dobra.",
+     "**Estado-limite último**",
+     "**Deslocamentos**",
+     "#### Estado-limite último",
+     "**Coeficiente de flambagem local** — INFO (25,93 / —)  \nFórmula: η = b\\_f/b\\_w = 0,375, μ = D/b\\_w = 0,1  \nReferência: ABNT NBR 14762:2010, Tabela 13 (caso b)",
+     "**Gravidade: escoamento da seção efetiva** — OK (1,63 kN·m / 19,80 kN·m)  \nFórmula: W\\_ef·f\\_y/γ, λ\\_p = 0,648, W\\_ef = 63,13 cm³; q\\_d = 1,004 kN/m  \nReferência: ABNT NBR 14762:2010, 9.8.2.1 b) (MSE)",
+     "**Sucção: flambagem lateral com torção** — OK (1,56 kN·m / 18,35 kN·m)  \nFórmula: mesa de baixo comprimida, L\\_b = 1800 mm, λ₀ = 0,771, χ\\_FLT = 0,927  \nReferência: ABNT NBR 14762:2010, 9.8.2.2",
+     "**Flambagem distorcional** — ALERTA (— / —)  \nFórmula: D/b\\_w = 0,1 \\< 0,184 (Tabela 14): informe M\\_dist de uma análise de estabilidade elástica (ex.: faixas finitas)  \nReferência: ABNT NBR 14762:2010, 9.8.2.3 e Tabela 14",
+     "**Cortante** — OK (1,81 kN / 77,08 kN)  \nFórmula: h/t = 73,5, k\\_v = 5  \nReferência: ABNT NBR 14762:2010, 9.8.3",
+     "**Interação momento × cortante (a L/4)** — OK (0,00 / 1,00)  \nFórmula: (M/M\\_Rd)² + (V/V\\_Rd)²  \nReferência: ABNT NBR 14762:2010, 9.8.4",
+     "**Flexão oblíqua (gravidade)** — OK (0,10 / 1,00)  \nFórmula: M\\_x/M\\_x,Rd + M\\_y/M\\_y,Rd, M\\_y = q\\_t·(L/(n+1))²/8 com 1 linha(s) de corrente; M\\_y,Rd com W\\_y bruto  \nReferência: ABNT NBR 14762:2010, 9.9",
+     "#### Deslocamentos",
+     "**Flecha na gravidade** — OK (1,30 mm / 20,00 mm)  \nFórmula: g + q (ou pressão) característicos; L/180  \nReferência: ABNT NBR 14762:2010, Anexo A (Tabela A.1) e 9.8.5",
+     "**Flecha na sucção** — OK (1,56 mm / 30,00 mm)  \nFórmula: só o vento de sucção característico; L/120  \nReferência: ABNT NBR 14762:2010, Anexo A (Tabela A.1, nota f)",
+     "**Nenhum projeto ativo**  \n:small[Abra ou crie um projeto.]"
+    ],
+    "tabelas": [
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Coeficiente de flambagem local",
+        "Solicitante": "25,93",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Gravidade: escoamento da seção efetiva",
+        "Solicitante": "1,63 kN·m",
+        "Resistente / limite": "19,80 kN·m",
+        "Aproveitamento": "8 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Sucção: flambagem lateral com torção",
+        "Solicitante": "1,56 kN·m",
+        "Resistente / limite": "18,35 kN·m",
+        "Aproveitamento": "8 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Flambagem distorcional",
+        "Solicitante": "—",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "ALERTA"
+       },
+       {
+        "Verificação": "Cortante",
+        "Solicitante": "1,81 kN",
+        "Resistente / limite": "77,08 kN",
+        "Aproveitamento": "2 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Interação momento × cortante (a L/4)",
+        "Solicitante": "0,00",
+        "Resistente / limite": "1,00",
+        "Aproveitamento": "0 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Flexão oblíqua (gravidade)",
+        "Solicitante": "0,10",
+        "Resistente / limite": "1,00",
+        "Aproveitamento": "10 %",
+        "Status": "OK"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Flecha na gravidade",
+        "Solicitante": "1,30 mm",
+        "Resistente / limite": "20,00 mm",
+        "Aproveitamento": "6 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Flecha na sucção",
+        "Solicitante": "1,56 mm",
+        "Resistente / limite": "30,00 mm",
+        "Aproveitamento": "5 %",
+        "Status": "OK"
+       }
+      ]
+     }
+    ],
+    "desenhos": [
+     {
+      "largura": 600,
+      "altura": 445,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          238.73,
+          316.39
+         ],
+         [
+          241.55,
+          316.39
+         ],
+         [
+          241.55,
+          103.28
+         ],
+         [
+          238.73,
+          103.28
+         ]
+        ],
+        "#7c9bac",
+        "#345568",
+        1.0,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          241.55,
+          316.39
+         ],
+         [
+          318.65,
+          316.39
+         ],
+         [
+          318.65,
+          313.57
+         ],
+         [
+          241.55,
+          313.57
+         ]
+        ],
+        "#7c9bac",
+        "#345568",
+        1.0,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          241.55,
+          106.1
+         ],
+         [
+          318.65,
+          106.1
+         ],
+         [
+          318.65,
+          103.28
+         ],
+         [
+          241.55,
+          103.28
+         ]
+        ],
+        "#7c9bac",
+        "#345568",
+        1.0,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          315.82,
+          313.57
+         ],
+         [
+          318.65,
+          313.57
+         ],
+         [
+          318.65,
+          292.26
+         ],
+         [
+          315.82,
+          292.26
+         ]
+        ],
+        "#7c9bac",
+        "#345568",
+        1.0,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          315.82,
+          127.41
+         ],
+         [
+          318.65,
+          127.41
+         ],
+         [
+          318.65,
+          106.1
+         ],
+         [
+          315.82,
+          106.1
+         ]
+        ],
+        "#7c9bac",
+        "#345568",
+        1.0,
+        1.0
+       ],
+       [
+        "l",
+        [
+         212.09,
+         316.39
+        ],
+        [
+         212.09,
+         103.28
+        ],
+        "#6b7280",
+        1.0,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         208.09,
+         320.39
+        ],
+        [
+         216.09,
+         312.39
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         208.09,
+         107.28
+        ],
+        [
+         216.09,
+         99.28
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        203.09,
+        209.84,
+        "b_w = 200 mm",
+        "#6b7280",
+        11.0,
+        "normal",
+        false,
+        "middle",
+        -90.0
+       ],
+       [
+        "l",
+        [
+         238.73,
+         339.84
+        ],
+        [
+         318.65,
+         339.84
+        ],
+        "#6b7280",
+        1.0,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         234.73,
+         335.84
+        ],
+        [
+         242.73,
+         343.84
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         314.65,
+         335.84
+        ],
+        [
+         322.65,
+         343.84
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        278.69,
+        330.84,
+        "b_f = 75 mm",
+        "#6b7280",
+        11.0,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "l",
+        [
+         345.29,
+         313.57
+        ],
+        [
+         345.29,
+         292.26
+        ],
+        "#6b7280",
+        1.0,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         341.29,
+         317.57
+        ],
+        [
+         349.29,
+         309.57
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         341.29,
+         296.26
+        ],
+        [
+         349.29,
+         288.26
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        336.29,
+        302.91,
+        "D = 20 mm",
+        "#6b7280",
+        11.0,
+        "normal",
+        false,
+        "middle",
+        -90.0
+       ],
+       [
+        "e",
+        300,
+        407,
+        "Espessura t = 2,65 mm · aço ZAR 345",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        426,
+        "Seção nominal idealizada: sem raios de dobra.",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Perfil U enrijecido — seção transversal",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     }
+    ],
+    "grafico": [
+     [
+      "Coeficiente de flambagem local",
+      null,
+      "INFO"
+     ],
+     [
+      "Gravidade: escoamento da seção efetiva",
+      8.211461751317378,
+      "OK"
+     ],
+     [
+      "Sucção: flambagem lateral com torção",
+      8.48517000028005,
+      "OK"
+     ],
+     [
+      "Flambagem distorcional",
+      null,
+      "ALERTA"
+     ],
+     [
+      "Cortante",
+      2.3437184016515045,
+      "OK"
+     ],
+     [
+      "Interação momento × cortante (a L/4)",
+      0.4552913473464604,
+      "OK"
+     ],
+     [
+      "Flexão oblíqua (gravidade)",
+      9.611956784295652,
+      "OK"
+     ],
+     [
+      "Flecha na gravidade",
+      6.485923553708334,
+      "OK"
+     ],
+     [
+      "Flecha na sucção",
+      5.196572851242148,
+      "OK"
+     ]
+    ],
+    "registro": {
+     "modulo": "Terças e travessas (perfil formado a frio)",
+     "modulo_id": "tercas_formadas_a_frio",
+     "titulo": "Terça de cobertura — Ue 200 × 75 × 20 × 2,65, vão 3,6 m",
+     "status": "Atenção",
+     "resumo": "A terça de cobertura atende a todas as verificações aplicáveis; governa flexão oblíqua (gravidade) (10 %). Pedem atenção: Flambagem distorcional.",
+     "entradas": {
+      "uso": "Terça de cobertura",
+      "perfil": "Ue 200 × 75 × 20 × 2,65 mm, ZAR 345 (f_y = 345 MPa)",
+      "vao": "L = 3600 mm, 1 linha(s) de corrente, espaçamento 1500 mm",
+      "cargas": "g = 0,15, q = 0,25, sucção 0,6, pressão 0,3 kN/m²; inclinação 10°",
+      "coeficientes": "γ_g = 1,25, γ_q = 1,5, γ_w = 1,4"
+     },
+     "resultados": {
+      "status_geral": "ALERTA",
+      "verificações": [
+       {
+        "verificação": "Coeficiente de flambagem local",
+        "solicitante": 25.925,
+        "resistente": "—",
+        "unidade": "",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "η = b_f/b_w = 0,375, μ = D/b_w = 0,1",
+        "referência": "ABNT NBR 14762:2010, Tabela 13 (caso b)"
+       },
+       {
+        "verificação": "Gravidade: escoamento da seção efetiva",
+        "solicitante": 1.626,
+        "resistente": 19.799,
+        "unidade": "kN·m",
+        "aproveitamento_pct": 8.2,
+        "status": "OK",
+        "fórmula": "W_ef·f_y/γ, λ_p = 0,648, W_ef = 63,13 cm³; q_d = 1,004 kN/m",
+        "referência": "ABNT NBR 14762:2010, 9.8.2.1 b) (MSE)"
+       },
+       {
+        "verificação": "Sucção: flambagem lateral com torção",
+        "solicitante": 1.557,
+        "resistente": 18.35,
+        "unidade": "kN·m",
+        "aproveitamento_pct": 8.5,
+        "status": "OK",
+        "fórmula": "mesa de baixo comprimida, L_b = 1800 mm, λ₀ = 0,771, χ_FLT = 0,927",
+        "referência": "ABNT NBR 14762:2010, 9.8.2.2"
+       },
+       {
+        "verificação": "Flambagem distorcional",
+        "solicitante": "—",
+        "resistente": "—",
+        "unidade": "",
+        "aproveitamento_pct": "—",
+        "status": "ALERTA",
+        "fórmula": "D/b_w = 0,1 < 0,184 (Tabela 14): informe M_dist de uma análise de estabilidade elástica (ex.: faixas finitas)",
+        "referência": "ABNT NBR 14762:2010, 9.8.2.3 e Tabela 14"
+       },
+       {
+        "verificação": "Cortante",
+        "solicitante": 1.806,
+        "resistente": 77.076,
+        "unidade": "kN",
+        "aproveitamento_pct": 2.3,
+        "status": "OK",
+        "fórmula": "h/t = 73,5, k_v = 5",
+        "referência": "ABNT NBR 14762:2010, 9.8.3"
+       },
+       {
+        "verificação": "Interação momento × cortante (a L/4)",
+        "solicitante": 0.005,
+        "resistente": 1.0,
+        "unidade": "",
+        "aproveitamento_pct": 0.5,
+        "status": "OK",
+        "fórmula": "(M/M_Rd)² + (V/V_Rd)²",
+        "referência": "ABNT NBR 14762:2010, 9.8.4"
+       },
+       {
+        "verificação": "Flexão oblíqua (gravidade)",
+        "solicitante": 0.096,
+        "resistente": 1.0,
+        "unidade": "",
+        "aproveitamento_pct": 9.6,
+        "status": "OK",
+        "fórmula": "M_x/M_x,Rd + M_y/M_y,Rd, M_y = q_t·(L/(n+1))²/8 com 1 linha(s) de corrente; M_y,Rd com W_y bruto",
+        "referência": "ABNT NBR 14762:2010, 9.9"
+       },
+       {
+        "verificação": "Flecha na gravidade",
+        "solicitante": 1.297,
+        "resistente": 20.0,
+        "unidade": "mm",
+        "aproveitamento_pct": 6.5,
+        "status": "OK",
+        "fórmula": "g + q (ou pressão) característicos; L/180",
+        "referência": "ABNT NBR 14762:2010, Anexo A (Tabela A.1) e 9.8.5"
+       },
+       {
+        "verificação": "Flecha na sucção",
+        "solicitante": 1.559,
+        "resistente": 30.0,
+        "unidade": "mm",
+        "aproveitamento_pct": 5.2,
+        "status": "OK",
+        "fórmula": "só o vento de sucção característico; L/120",
+        "referência": "ABNT NBR 14762:2010, Anexo A (Tabela A.1, nota f)"
+       }
+      ],
+      "grupos": [
+       {
+        "nome": "Estado-limite último",
+        "verificacoes": [
+         "Coeficiente de flambagem local",
+         "Gravidade: escoamento da seção efetiva",
+         "Sucção: flambagem lateral com torção",
+         "Flambagem distorcional",
+         "Cortante",
+         "Interação momento × cortante (a L/4)",
+         "Flexão oblíqua (gravidade)"
+        ]
+       },
+       {
+        "nome": "Deslocamentos",
+        "verificacoes": [
+         "Flecha na gravidade",
+         "Flecha na sucção"
+        ]
+       }
+      ],
+      "utilizacao_maxima": 0.0961,
+      "destaque_memorial": "A terça de cobertura atende a todas as verificações aplicáveis; governa flexão oblíqua (gravidade) (10 %). Pedem atenção: Flambagem distorcional.",
+      "figuras_2d": [
+       {
+        "largura": 600,
+        "altura": 445,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            238.73,
+            316.39
+           ],
+           [
+            241.55,
+            316.39
+           ],
+           [
+            241.55,
+            103.28
+           ],
+           [
+            238.73,
+            103.28
+           ]
+          ],
+          "#7c9bac",
+          "#345568",
+          1.0,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            241.55,
+            316.39
+           ],
+           [
+            318.65,
+            316.39
+           ],
+           [
+            318.65,
+            313.57
+           ],
+           [
+            241.55,
+            313.57
+           ]
+          ],
+          "#7c9bac",
+          "#345568",
+          1.0,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            241.55,
+            106.1
+           ],
+           [
+            318.65,
+            106.1
+           ],
+           [
+            318.65,
+            103.28
+           ],
+           [
+            241.55,
+            103.28
+           ]
+          ],
+          "#7c9bac",
+          "#345568",
+          1.0,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            315.82,
+            313.57
+           ],
+           [
+            318.65,
+            313.57
+           ],
+           [
+            318.65,
+            292.26
+           ],
+           [
+            315.82,
+            292.26
+           ]
+          ],
+          "#7c9bac",
+          "#345568",
+          1.0,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            315.82,
+            127.41
+           ],
+           [
+            318.65,
+            127.41
+           ],
+           [
+            318.65,
+            106.1
+           ],
+           [
+            315.82,
+            106.1
+           ]
+          ],
+          "#7c9bac",
+          "#345568",
+          1.0,
+          1.0
+         ],
+         [
+          "l",
+          [
+           212.09,
+           316.39
+          ],
+          [
+           212.09,
+           103.28
+          ],
+          "#6b7280",
+          1.0,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           208.09,
+           320.39
+          ],
+          [
+           216.09,
+           312.39
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           208.09,
+           107.28
+          ],
+          [
+           216.09,
+           99.28
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          203.09,
+          209.84,
+          "b_w = 200 mm",
+          "#6b7280",
+          11.0,
+          "normal",
+          false,
+          "middle",
+          -90.0
+         ],
+         [
+          "l",
+          [
+           238.73,
+           339.84
+          ],
+          [
+           318.65,
+           339.84
+          ],
+          "#6b7280",
+          1.0,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           234.73,
+           335.84
+          ],
+          [
+           242.73,
+           343.84
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           314.65,
+           335.84
+          ],
+          [
+           322.65,
+           343.84
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          278.69,
+          330.84,
+          "b_f = 75 mm",
+          "#6b7280",
+          11.0,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "l",
+          [
+           345.29,
+           313.57
+          ],
+          [
+           345.29,
+           292.26
+          ],
+          "#6b7280",
+          1.0,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           341.29,
+           317.57
+          ],
+          [
+           349.29,
+           309.57
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           341.29,
+           296.26
+          ],
+          [
+           349.29,
+           288.26
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          336.29,
+          302.91,
+          "D = 20 mm",
+          "#6b7280",
+          11.0,
+          "normal",
+          false,
+          "middle",
+          -90.0
+         ],
+         [
+          "e",
+          300,
+          407,
+          "Espessura t = 2,65 mm · aço ZAR 345",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          426,
+          "Seção nominal idealizada: sem raios de dobra.",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Perfil U enrijecido — seção transversal",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       }
+      ]
+     },
+     "premissas": [
+      "Barra biapoiada com carga uniforme; combinações de gravidade (γ_g·g + γ_q·q ou vento de pressão) e de sucção (1,0·g − γ_w·w).",
+      "As linhas de corrente seguram a componente paralela ao telhado e travam a mesa comprimida (L_b = vão/(n + 1)).",
+      "Sucção com o fator R do Anexo F quando as condições geométricas valem; as de montagem (parafusos, telha, traspasse) cabem ao projeto."
+     ],
+     "metodo": "Perfil U enrijecido formado a frio pela ABNT NBR 14762:2010: método da seção efetiva, FLT, distorcional, cortante, interação, flexão oblíqua entre linhas de corrente e flechas da Tabela A.1.",
+     "equacoes": [],
+     "criterios": [],
+     "incertezas": {},
+     "alertas": [
+      "Flambagem distorcional: D/b_w = 0,1 < 0,184 (Tabela 14): informe M_dist de uma análise de estabilidade elástica (ex.: faixas finitas)",
+      "Gravidade: a telha parafusada trava a mesa de cima comprimida (sem FLT).",
+      "Sucção: condições do Anexo F não atendidas: 2,8 ≤ b_w/b_f ≤ 4,5; usada a FLT entre tirantes.",
+      "C_w do perfil U estimado sem os enrijecedores de borda (a favor da segurança na FLT); dimensões nominais sem os raios de dobra."
+     ],
+     "referencias": [
+      "ABNT NBR 14762:2010 — Dimensionamento de estruturas de aço constituídas por perfis formados a frio: 9.8.2 (momento fletor: seção efetiva, FLT e distorcional; Tabelas 12 a 14), 9.8.3 (cortante), 9.8.4 (interação), 9.8.5 (deslocamentos), 9.9 (flexão oblíqua), Anexo A (deslocamentos máximos) e Anexo F (barras com painel conectado à mesa tracionada)."
+     ],
+     "conclusao": "A terça de cobertura atende a todas as verificações aplicáveis; governa flexão oblíqua (gravidade) (10 %). Pedem atenção: Flambagem distorcional.",
+     "responsavel": "",
+     "casos_carga_ids": [],
+     "componentes_ids": [],
+     "materiais_ids": [],
+     "modulo_versao": "1.0",
+     "metodo_versao": "1.0",
+     "schema_registro": "mecanica-toolkit/registro-tecnico/v2",
+     "peca": "",
+     "hash_calculo": "2df52c43ebfee70ebae57ca30f4b4c8ca7be7439b9d75a3c77af77cf7adb2478"
+    }
+   }
+  }
+ }
+}

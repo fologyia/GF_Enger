@@ -1,0 +1,3312 @@
+{
+ "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+ "pagina": "monovia",
+ "casos": {
+  "padrao": {
+   "estado": {},
+   "tela": {
+    "metricas": [
+     [
+      "M_Sd",
+      "49,64 kN·m"
+     ],
+     [
+      "V_Sd",
+      "40,91 kN"
+     ],
+     [
+      "Carga por roda",
+      "10,24 kN"
+     ],
+     [
+      "Reação de serviço",
+      "23,26 kN"
+     ],
+     [
+      "Situação",
+      "ATENDE"
+     ],
+     [
+      "Maior aproveitamento",
+      "67 %"
+     ]
+    ],
+    "erros": [],
+    "avisos": [],
+    "sucessos": [
+     "O elemento atende a todas as verificações aplicáveis; governa interação: flexão vertical + lateral (67 %)."
+    ],
+    "markdown": [
+     ":gray-badge[:material/folder_off: Sem projeto ativo]",
+     ":gray-badge[:material/straighten: Unidades SI]",
+     "**Governa**  \nInteração: flexão vertical + lateral",
+     "- Monovia sob muitos ciclos de carga: verifique a fadiga das soldas e dos furos na página Fadiga da estrutura (NBR 8800:2025, Anexo H).",
+     "**Flexão e cortante**",
+     "**Mesa inferior sob as rodas**",
+     "**Deslocamentos (serviço, sem impacto)**",
+     "**Mesa e alma no apoio**",
+     "#### Flexão e cortante",
+     "**Cargas por eixo da talha** — INFO (20,48 kN / —)  \nFórmula: γ\\_q·\\[Q·(1 + 20 %) + G\\_t·(1 + 10 %)\\]/2 eixo(s) = 20,48 kN; por roda 10,24 kN; serviço 11,5 kN  \nReferência: Critério Anglo 5.4; ABNT NBR 8800:2025, 4.8",
+     "**Flexão vertical** — OK (49,64 kN·m / 104,66 kN·m)  \nFórmula: M\\_Sd = rodas na posição crítica + γ\\_g·q·L²/8 (q = 0,38 kN/m); M\\_Rd governado por FLT (G.2), L\\_b = 5000 mm, C\\_b = 1  \nReferência: ABNT NBR 8800:2025, 5.4.2 e Anexo G",
+     "**Cortante** — OK (40,91 kN / 338,35 kN)  \nFórmula: V\\_Rd = plástico (λ ≤ λp), k\\_v = 5  \nReferência: ABNT NBR 8800:2025, 5.4.3",
+     "**Flexão lateral da mesa inferior** — OK (4,06 kN·m / 20,71 kN·m)  \nFórmula: força lateral de 10 % de (Q + G\\_t) na mesa inferior; M\\_y,Rd = Z\\_mesa·f\\_y/γ\\_a1, Z\\_mesa = t\\_f·b\\_f²/4 = 66 cm³  \nReferência: ABNT NBR 8800:2025, 5.4.2 (mesa isolada)",
+     "**Interação: flexão vertical + lateral** — OK (0,67 / 1,00)  \nFórmula: M\\_x,Sd/M\\_x,Rd + M\\_lat/M\\_y,Rd = 0,474 + 0,196  \nReferência: ABNT NBR 8800:2025, 5.5.1.2 (N = 0)",
+     "#### Mesa inferior sob as rodas",
+     "**Flexão local da mesa inferior** — OK (10,24 kN / 46,53 kN)  \nFórmula: F\\_f,Rd = l\\_eff·t\\_f²·f\\_y/(4·m·γ\\_a1)·\\[1 − (σ\\_f/(f\\_y/γ\\_a1))²\\], m = 0,5·(b\\_f − t\\_w) − 0,8·r − n = 51,6 mm, l\\_eff = 353 mm (rodas vizinhas a x\\_w: 2·√2·(m + n) + 0,5·x\\_w), σ\\_f = 86,9 MPa  \nReferência: EN 1993-6:2007, 6.7(3) e Tabela 6.2",
+     "**Tensão combinada na mesa inferior (serviço)** — OK (170,72 MPa / 345,00 MPa)  \nFórmula: von Mises de σ\\_x = σ\\_global + c\\_x·F/t\\_f² e σ\\_y = c\\_y·F/t\\_f² no ponto 1 (0 = junto à alma, 1 = sob a roda, 2 = borda), μ = 2n/(b\\_f − t\\_w) = 0,251; cargas de serviço com impacto  \nReferência: EN 1993-6:2007, 6.7(1); CMAA 74",
+     "#### Deslocamentos (serviço, sem impacto)",
+     "**Flecha vertical** — OK (3,47 mm / 10,00 mm)  \nFórmula: talha + carga içada sem impacto; limite L/500  \nReferência: Critério Anglo, Tabela 3 (monovias); ABNT NBR 8800:2025, Anexo B",
+     "**Flecha horizontal** — OK (8,20 mm / 12,50 mm)  \nFórmula: força lateral na mesa inferior (I da mesa = 363 cm⁴); limite L/400  \nReferência: Critério Anglo, Tabela 4",
+     "#### Mesa e alma no apoio",
+     "**Flexão local da mesa** — OK (40,91 kN / 92,22 kN)  \nFórmula: 6,25·t\\_f²·f\\_y/γ\\_a1 × 0,5 (a menos de 10·t\\_f da ponta), t\\_f = 9,7 mm  \nReferência: ABNT NBR 8800:2025, 5.7.2.2 e 5.7.2.3",
+     "**Escoamento local da alma** — OK (40,91 kN / 398,70 kN)  \nFórmula: 1,10·(2,5·k + ℓ\\_n)·f\\_y·t\\_w/γ\\_a1, k = 19,7 mm, ℓ\\_n = 150 mm, t\\_w = 5,8 mm  \nReferência: ABNT NBR 8800:2025, 5.7.3.2 b)",
+     "**Nenhum projeto ativo**  \n:small[Abra ou crie um projeto.]"
+    ],
+    "tabelas": [
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Cargas por eixo da talha",
+        "Solicitante": "20,48 kN",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Flexão vertical",
+        "Solicitante": "49,64 kN·m",
+        "Resistente / limite": "104,66 kN·m",
+        "Aproveitamento": "47 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Cortante",
+        "Solicitante": "40,91 kN",
+        "Resistente / limite": "338,35 kN",
+        "Aproveitamento": "12 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Flexão lateral da mesa inferior",
+        "Solicitante": "4,06 kN·m",
+        "Resistente / limite": "20,71 kN·m",
+        "Aproveitamento": "20 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Interação: flexão vertical + lateral",
+        "Solicitante": "0,67",
+        "Resistente / limite": "1,00",
+        "Aproveitamento": "67 %",
+        "Status": "OK"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Flexão local da mesa inferior",
+        "Solicitante": "10,24 kN",
+        "Resistente / limite": "46,53 kN",
+        "Aproveitamento": "22 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Tensão combinada na mesa inferior (serviço)",
+        "Solicitante": "170,72 MPa",
+        "Resistente / limite": "345,00 MPa",
+        "Aproveitamento": "49 %",
+        "Status": "OK"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Flecha vertical",
+        "Solicitante": "3,47 mm",
+        "Resistente / limite": "10,00 mm",
+        "Aproveitamento": "35 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Flecha horizontal",
+        "Solicitante": "8,20 mm",
+        "Resistente / limite": "12,50 mm",
+        "Aproveitamento": "66 %",
+        "Status": "OK"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Flexão local da mesa",
+        "Solicitante": "40,91 kN",
+        "Resistente / limite": "92,22 kN",
+        "Aproveitamento": "44 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Escoamento local da alma",
+        "Solicitante": "40,91 kN",
+        "Resistente / limite": "398,70 kN",
+        "Aproveitamento": "10 %",
+        "Status": "OK"
+       }
+      ]
+     }
+    ],
+    "desenhos": [
+     {
+      "largura": 590,
+      "altura": 455,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          292.94,
+          325.22
+         ],
+         [
+          297.06,
+          325.22
+         ],
+         [
+          297.06,
+          104.78
+         ],
+         [
+          292.94,
+          104.78
+         ]
+        ],
+        "#a8c0cf",
+        "#344e5e",
+        1.4,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          236.33,
+          111.68
+         ],
+         [
+          353.67,
+          111.68
+         ],
+         [
+          353.67,
+          104.78
+         ],
+         [
+          236.33,
+          104.78
+         ]
+        ],
+        "#a8c0cf",
+        "#344e5e",
+        1.4,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          236.33,
+          325.22
+         ],
+         [
+          353.67,
+          325.22
+         ],
+         [
+          353.67,
+          318.32
+         ],
+         [
+          236.33,
+          318.32
+         ]
+        ],
+        "#a8c0cf",
+        "#344e5e",
+        1.4,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          255.06,
+          318.32
+         ],
+         [
+          254.94,
+          319.33
+         ],
+         [
+          254.61,
+          320.28
+         ],
+         [
+          254.07,
+          321.13
+         ],
+         [
+          253.36,
+          321.84
+         ],
+         [
+          252.51,
+          322.38
+         ],
+         [
+          251.56,
+          322.71
+         ],
+         [
+          250.56,
+          322.82
+         ],
+         [
+          249.55,
+          322.71
+         ],
+         [
+          248.6,
+          322.38
+         ],
+         [
+          247.75,
+          321.84
+         ],
+         [
+          247.04,
+          321.13
+         ],
+         [
+          246.5,
+          320.28
+         ],
+         [
+          246.17,
+          319.33
+         ],
+         [
+          246.06,
+          318.32
+         ],
+         [
+          246.17,
+          317.32
+         ],
+         [
+          246.5,
+          316.37
+         ],
+         [
+          247.04,
+          315.52
+         ],
+         [
+          247.75,
+          314.81
+         ],
+         [
+          248.6,
+          314.27
+         ],
+         [
+          249.55,
+          313.94
+         ],
+         [
+          250.56,
+          313.82
+         ],
+         [
+          251.56,
+          313.94
+         ],
+         [
+          252.51,
+          314.27
+         ],
+         [
+          253.36,
+          314.81
+         ],
+         [
+          254.07,
+          315.52
+         ],
+         [
+          254.61,
+          316.37
+         ],
+         [
+          254.94,
+          317.32
+         ]
+        ],
+        "#b45309",
+        "#b45309",
+        1.0,
+        1.0
+       ],
+       [
+        "l",
+        [
+         250.56,
+         290.32
+        ],
+        [
+         250.56,
+         312.32
+        ],
+        "#b45309",
+        2.0,
+        "",
+        1.0
+       ],
+       [
+        "s",
+        [
+         250.56,
+         290.32
+        ],
+        [
+         250.56,
+         312.32
+        ],
+        "#b45309",
+        2.0,
+        6.0,
+        false
+       ],
+       [
+        "p",
+        [
+         [
+          343.94,
+          318.32
+         ],
+         [
+          343.83,
+          319.33
+         ],
+         [
+          343.5,
+          320.28
+         ],
+         [
+          342.96,
+          321.13
+         ],
+         [
+          342.25,
+          321.84
+         ],
+         [
+          341.4,
+          322.38
+         ],
+         [
+          340.45,
+          322.71
+         ],
+         [
+          339.44,
+          322.82
+         ],
+         [
+          338.44,
+          322.71
+         ],
+         [
+          337.49,
+          322.38
+         ],
+         [
+          336.64,
+          321.84
+         ],
+         [
+          335.93,
+          321.13
+         ],
+         [
+          335.39,
+          320.28
+         ],
+         [
+          335.06,
+          319.33
+         ],
+         [
+          334.94,
+          318.32
+         ],
+         [
+          335.06,
+          317.32
+         ],
+         [
+          335.39,
+          316.37
+         ],
+         [
+          335.93,
+          315.52
+         ],
+         [
+          336.64,
+          314.81
+         ],
+         [
+          337.49,
+          314.27
+         ],
+         [
+          338.44,
+          313.94
+         ],
+         [
+          339.44,
+          313.82
+         ],
+         [
+          340.45,
+          313.94
+         ],
+         [
+          341.4,
+          314.27
+         ],
+         [
+          342.25,
+          314.81
+         ],
+         [
+          342.96,
+          315.52
+         ],
+         [
+          343.5,
+          316.37
+         ],
+         [
+          343.83,
+          317.32
+         ]
+        ],
+        "#b45309",
+        "#b45309",
+        1.0,
+        1.0
+       ],
+       [
+        "l",
+        [
+         339.44,
+         290.32
+        ],
+        [
+         339.44,
+         312.32
+        ],
+        "#b45309",
+        2.0,
+        "",
+        1.0
+       ],
+       [
+        "s",
+        [
+         339.44,
+         290.32
+        ],
+        [
+         339.44,
+         312.32
+        ],
+        "#b45309",
+        2.0,
+        6.0,
+        false
+       ],
+       [
+        "l",
+        [
+         236.33,
+         343.0
+        ],
+        [
+         353.67,
+         343.0
+        ],
+        "#6b7280",
+        1.0,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         232.33,
+         339.0
+        ],
+        [
+         240.33,
+         347.0
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         349.67,
+         339.0
+        ],
+        [
+         357.67,
+         347.0
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        295.0,
+        334.0,
+        "b_f = 165 mm",
+        "#6b7280",
+        11.0,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "l",
+        [
+         376.42,
+         325.22
+        ],
+        [
+         376.42,
+         104.78
+        ],
+        "#6b7280",
+        1.0,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         372.42,
+         329.22
+        ],
+        [
+         380.42,
+         321.22
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         372.42,
+         108.78
+        ],
+        [
+         380.42,
+         100.78
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        367.42,
+        215.0,
+        "d = 310 mm",
+        "#6b7280",
+        11.0,
+        "normal",
+        false,
+        "middle",
+        -90.0
+       ],
+       [
+        "l",
+        [
+         339.44,
+         359.36
+        ],
+        [
+         353.67,
+         359.36
+        ],
+        "#6b7280",
+        1.0,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         335.44,
+         355.36
+        ],
+        [
+         343.44,
+         363.36
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         349.67,
+         355.36
+        ],
+        [
+         357.67,
+         363.36
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        346.56,
+        350.36,
+        "n = 20 mm",
+        "#6b7280",
+        11.0,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        295,
+        413,
+        "2 roda(s) por eixo · contato na mesa inferior",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        295,
+        433,
+        "Setas indicam contatos; forma e dimensão das rodas não são modeladas.",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Seção da monovia — W 310 x 38,7",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     }
+    ],
+    "grafico": [
+     [
+      "Cargas por eixo da talha",
+      null,
+      "INFO"
+     ],
+     [
+      "Flexão vertical",
+      47.43513155940622,
+      "OK"
+     ],
+     [
+      "Cortante",
+      12.090256191208832,
+      "OK"
+     ],
+     [
+      "Flexão lateral da mesa inferior",
+      19.5959595959596,
+      "OK"
+     ],
+     [
+      "Interação: flexão vertical + lateral",
+      67.03109115536583,
+      "OK"
+     ],
+     [
+      "Flexão local da mesa inferior",
+      21.999813513941977,
+      "OK"
+     ],
+     [
+      "Tensão combinada na mesa inferior (serviço)",
+      49.48301689493289,
+      "OK"
+     ],
+     [
+      "Flecha vertical",
+      34.7155719515985,
+      "OK"
+     ],
+     [
+      "Flecha horizontal",
+      65.63113168548969,
+      "OK"
+     ],
+     [
+      "Flexão local da mesa",
+      44.35912298123444,
+      "OK"
+     ],
+     [
+      "Escoamento local da alma",
+      10.260237944860695,
+      "OK"
+     ]
+    ],
+    "registro": {
+     "modulo": "Viga de monovia",
+     "modulo_id": "monovia",
+     "titulo": "Viga de monovia — W 310 x 38,7, 20 kN",
+     "status": "Atende",
+     "resumo": "A viga de monovia W 310 x 38,7 atende a todas as verificações aplicáveis; governa interação: flexão vertical + lateral (67 %).",
+     "entradas": {
+      "perfil": "W 310 x 38,7: d = 310, b_f = 165, t_f = 9,7, t_w = 5,8 mm, raio = 10 mm",
+      "aco": "ASTM A572 Gr 50 (f_y = 345 MPa)",
+      "sistema": "Biapoiada (vão entre apoios)",
+      "vao_mm": 5000.0,
+      "comprimento_destravado_mm": 5000.0,
+      "talha": "carga içada 20 kN, talha 3 kN, 2 eixo(s) × 2 roda(s), entre eixos 300 mm, roda a 20 mm da borda da mesa",
+      "impactos": "+20 % na carga içada, +10 % nas partes móveis; lateral 10 %",
+      "coeficientes": "γ_g = 1,25, γ_q = 1,5, γ_a1 = 1,1",
+      "apoio": "Pendurada pela mesa superior (tirante ou chapa)"
+     },
+     "resultados": {
+      "status_geral": "OK",
+      "verificações": [
+       {
+        "verificação": "Cargas por eixo da talha",
+        "solicitante": 20.475,
+        "resistente": "—",
+        "unidade": "kN",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "γ_q·[Q·(1 + 20 %) + G_t·(1 + 10 %)]/2 eixo(s) = 20,48 kN; por roda 10,24 kN; serviço 11,5 kN",
+        "referência": "Critério Anglo 5.4; ABNT NBR 8800:2025, 4.8"
+       },
+       {
+        "verificação": "Flexão vertical",
+        "solicitante": 49.645,
+        "resistente": 104.658,
+        "unidade": "kN·m",
+        "aproveitamento_pct": 47.4,
+        "status": "OK",
+        "fórmula": "M_Sd = rodas na posição crítica + γ_g·q·L²/8 (q = 0,38 kN/m); M_Rd governado por FLT (G.2), L_b = 5000 mm, C_b = 1",
+        "referência": "ABNT NBR 8800:2025, 5.4.2 e Anexo G"
+       },
+       {
+        "verificação": "Cortante",
+        "solicitante": 40.907,
+        "resistente": 338.351,
+        "unidade": "kN",
+        "aproveitamento_pct": 12.1,
+        "status": "OK",
+        "fórmula": "V_Rd = plástico (λ ≤ λp), k_v = 5",
+        "referência": "ABNT NBR 8800:2025, 5.4.3"
+       },
+       {
+        "verificação": "Flexão lateral da mesa inferior",
+        "solicitante": 4.058,
+        "resistente": 20.706,
+        "unidade": "kN·m",
+        "aproveitamento_pct": 19.6,
+        "status": "OK",
+        "fórmula": "força lateral de 10 % de (Q + G_t) na mesa inferior; M_y,Rd = Z_mesa·f_y/γ_a1, Z_mesa = t_f·b_f²/4 = 66 cm³",
+        "referência": "ABNT NBR 8800:2025, 5.4.2 (mesa isolada)"
+       },
+       {
+        "verificação": "Interação: flexão vertical + lateral",
+        "solicitante": 0.67,
+        "resistente": 1.0,
+        "unidade": "",
+        "aproveitamento_pct": 67.0,
+        "status": "OK",
+        "fórmula": "M_x,Sd/M_x,Rd + M_lat/M_y,Rd = 0,474 + 0,196",
+        "referência": "ABNT NBR 8800:2025, 5.5.1.2 (N = 0)"
+       },
+       {
+        "verificação": "Flexão local da mesa inferior",
+        "solicitante": 10.238,
+        "resistente": 46.534,
+        "unidade": "kN",
+        "aproveitamento_pct": 22.0,
+        "status": "OK",
+        "fórmula": "F_f,Rd = l_eff·t_f²·f_y/(4·m·γ_a1)·[1 − (σ_f/(f_y/γ_a1))²], m = 0,5·(b_f − t_w) − 0,8·r − n = 51,6 mm, l_eff = 353 mm (rodas vizinhas a x_w: 2·√2·(m + n) + 0,5·x_w), σ_f = 86,9 MPa",
+        "referência": "EN 1993-6:2007, 6.7(3) e Tabela 6.2",
+        "equações": [
+         "F_f,Rd = l_eff t_f^2 f_y / (4 m γ_a1) [1 - (σ_f / (f_y/γ_a1))^2]",
+         "F_f,Rd = 353 · 9,7^2 · 345 / (4 · 51,6 · 1,1) · 0,923 = 46,53 kN"
+        ]
+       },
+       {
+        "verificação": "Tensão combinada na mesa inferior (serviço)",
+        "solicitante": 170.716,
+        "resistente": 345.0,
+        "unidade": "MPa",
+        "aproveitamento_pct": 49.5,
+        "status": "OK",
+        "fórmula": "von Mises de σ_x = σ_global + c_x·F/t_f² e σ_y = c_y·F/t_f² no ponto 1 (0 = junto à alma, 1 = sob a roda, 2 = borda), μ = 2n/(b_f − t_w) = 0,251; cargas de serviço com impacto",
+        "referência": "EN 1993-6:2007, 6.7(1); CMAA 74"
+       },
+       {
+        "verificação": "Flecha vertical",
+        "solicitante": 3.472,
+        "resistente": 10.0,
+        "unidade": "mm",
+        "aproveitamento_pct": 34.7,
+        "status": "OK",
+        "fórmula": "talha + carga içada sem impacto; limite L/500",
+        "referência": "Critério Anglo, Tabela 3 (monovias); ABNT NBR 8800:2025, Anexo B"
+       },
+       {
+        "verificação": "Flecha horizontal",
+        "solicitante": 8.204,
+        "resistente": 12.5,
+        "unidade": "mm",
+        "aproveitamento_pct": 65.6,
+        "status": "OK",
+        "fórmula": "força lateral na mesa inferior (I da mesa = 363 cm⁴); limite L/400",
+        "referência": "Critério Anglo, Tabela 4"
+       },
+       {
+        "verificação": "Flexão local da mesa",
+        "solicitante": 40.907,
+        "resistente": 92.219,
+        "unidade": "kN",
+        "aproveitamento_pct": 44.4,
+        "status": "OK",
+        "fórmula": "6,25·t_f²·f_y/γ_a1 × 0,5 (a menos de 10·t_f da ponta), t_f = 9,7 mm",
+        "referência": "ABNT NBR 8800:2025, 5.7.2.2 e 5.7.2.3",
+        "equações": [
+         "F_Rd = 6,25 t_f^2 f_y / γ_a1",
+         "F_Rd = 0,5 · 6,25 · 9,7^2 · 345 / 1,1 = 92,2 kN"
+        ]
+       },
+       {
+        "verificação": "Escoamento local da alma",
+        "solicitante": 40.907,
+        "resistente": 398.699,
+        "unidade": "kN",
+        "aproveitamento_pct": 10.3,
+        "status": "OK",
+        "fórmula": "1,10·(2,5·k + ℓ_n)·f_y·t_w/γ_a1, k = 19,7 mm, ℓ_n = 150 mm, t_w = 5,8 mm",
+        "referência": "ABNT NBR 8800:2025, 5.7.3.2 b)",
+        "equações": [
+         "F_Rd = 1,10 (2,5 k + ℓ_n) f_y t_w / γ_a1",
+         "F_Rd = 1,10 · (2,5 · 19,7 + 150) · 345 · 5,8 / 1,1 = 398,7 kN"
+        ]
+       }
+      ],
+      "grupos": [
+       {
+        "nome": "Flexão e cortante",
+        "verificacoes": [
+         "Cargas por eixo da talha",
+         "Flexão vertical",
+         "Cortante",
+         "Flexão lateral da mesa inferior",
+         "Interação: flexão vertical + lateral"
+        ]
+       },
+       {
+        "nome": "Mesa inferior sob as rodas",
+        "verificacoes": [
+         "Flexão local da mesa inferior",
+         "Tensão combinada na mesa inferior (serviço)"
+        ]
+       },
+       {
+        "nome": "Deslocamentos (serviço, sem impacto)",
+        "verificacoes": [
+         "Flecha vertical",
+         "Flecha horizontal"
+        ]
+       },
+       {
+        "nome": "Mesa e alma no apoio",
+        "verificacoes": [
+         "Flexão local da mesa",
+         "Escoamento local da alma"
+        ]
+       }
+      ],
+      "utilizacao_maxima": 0.6703,
+      "destaque_memorial": "A viga de monovia W 310 x 38,7 atende a todas as verificações aplicáveis; governa interação: flexão vertical + lateral (67 %).",
+      "tabelas_memorial": [
+       {
+        "titulo": "Esforços de cálculo",
+        "colunas": [
+         "Grandeza",
+         "Valor"
+        ],
+        "linhas": [
+         [
+          "Carga por roda (cálculo)",
+          "10,24 kN"
+         ],
+         [
+          "M_Sd vertical",
+          "49,64 kN·m"
+         ],
+         [
+          "M lateral (mesa inferior)",
+          "4,06 kN·m"
+         ],
+         [
+          "V_Sd",
+          "40,91 kN"
+         ],
+         [
+          "Reação de serviço por apoio",
+          "23,26 kN"
+         ]
+        ]
+       }
+      ],
+      "figuras_2d": [
+       {
+        "largura": 590,
+        "altura": 455,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            292.94,
+            325.22
+           ],
+           [
+            297.06,
+            325.22
+           ],
+           [
+            297.06,
+            104.78
+           ],
+           [
+            292.94,
+            104.78
+           ]
+          ],
+          "#a8c0cf",
+          "#344e5e",
+          1.4,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            236.33,
+            111.68
+           ],
+           [
+            353.67,
+            111.68
+           ],
+           [
+            353.67,
+            104.78
+           ],
+           [
+            236.33,
+            104.78
+           ]
+          ],
+          "#a8c0cf",
+          "#344e5e",
+          1.4,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            236.33,
+            325.22
+           ],
+           [
+            353.67,
+            325.22
+           ],
+           [
+            353.67,
+            318.32
+           ],
+           [
+            236.33,
+            318.32
+           ]
+          ],
+          "#a8c0cf",
+          "#344e5e",
+          1.4,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            255.06,
+            318.32
+           ],
+           [
+            254.94,
+            319.33
+           ],
+           [
+            254.61,
+            320.28
+           ],
+           [
+            254.07,
+            321.13
+           ],
+           [
+            253.36,
+            321.84
+           ],
+           [
+            252.51,
+            322.38
+           ],
+           [
+            251.56,
+            322.71
+           ],
+           [
+            250.56,
+            322.82
+           ],
+           [
+            249.55,
+            322.71
+           ],
+           [
+            248.6,
+            322.38
+           ],
+           [
+            247.75,
+            321.84
+           ],
+           [
+            247.04,
+            321.13
+           ],
+           [
+            246.5,
+            320.28
+           ],
+           [
+            246.17,
+            319.33
+           ],
+           [
+            246.06,
+            318.32
+           ],
+           [
+            246.17,
+            317.32
+           ],
+           [
+            246.5,
+            316.37
+           ],
+           [
+            247.04,
+            315.52
+           ],
+           [
+            247.75,
+            314.81
+           ],
+           [
+            248.6,
+            314.27
+           ],
+           [
+            249.55,
+            313.94
+           ],
+           [
+            250.56,
+            313.82
+           ],
+           [
+            251.56,
+            313.94
+           ],
+           [
+            252.51,
+            314.27
+           ],
+           [
+            253.36,
+            314.81
+           ],
+           [
+            254.07,
+            315.52
+           ],
+           [
+            254.61,
+            316.37
+           ],
+           [
+            254.94,
+            317.32
+           ]
+          ],
+          "#b45309",
+          "#b45309",
+          1.0,
+          1.0
+         ],
+         [
+          "l",
+          [
+           250.56,
+           290.32
+          ],
+          [
+           250.56,
+           312.32
+          ],
+          "#b45309",
+          2.0,
+          "",
+          1.0
+         ],
+         [
+          "s",
+          [
+           250.56,
+           290.32
+          ],
+          [
+           250.56,
+           312.32
+          ],
+          "#b45309",
+          2.0,
+          6.0,
+          false
+         ],
+         [
+          "p",
+          [
+           [
+            343.94,
+            318.32
+           ],
+           [
+            343.83,
+            319.33
+           ],
+           [
+            343.5,
+            320.28
+           ],
+           [
+            342.96,
+            321.13
+           ],
+           [
+            342.25,
+            321.84
+           ],
+           [
+            341.4,
+            322.38
+           ],
+           [
+            340.45,
+            322.71
+           ],
+           [
+            339.44,
+            322.82
+           ],
+           [
+            338.44,
+            322.71
+           ],
+           [
+            337.49,
+            322.38
+           ],
+           [
+            336.64,
+            321.84
+           ],
+           [
+            335.93,
+            321.13
+           ],
+           [
+            335.39,
+            320.28
+           ],
+           [
+            335.06,
+            319.33
+           ],
+           [
+            334.94,
+            318.32
+           ],
+           [
+            335.06,
+            317.32
+           ],
+           [
+            335.39,
+            316.37
+           ],
+           [
+            335.93,
+            315.52
+           ],
+           [
+            336.64,
+            314.81
+           ],
+           [
+            337.49,
+            314.27
+           ],
+           [
+            338.44,
+            313.94
+           ],
+           [
+            339.44,
+            313.82
+           ],
+           [
+            340.45,
+            313.94
+           ],
+           [
+            341.4,
+            314.27
+           ],
+           [
+            342.25,
+            314.81
+           ],
+           [
+            342.96,
+            315.52
+           ],
+           [
+            343.5,
+            316.37
+           ],
+           [
+            343.83,
+            317.32
+           ]
+          ],
+          "#b45309",
+          "#b45309",
+          1.0,
+          1.0
+         ],
+         [
+          "l",
+          [
+           339.44,
+           290.32
+          ],
+          [
+           339.44,
+           312.32
+          ],
+          "#b45309",
+          2.0,
+          "",
+          1.0
+         ],
+         [
+          "s",
+          [
+           339.44,
+           290.32
+          ],
+          [
+           339.44,
+           312.32
+          ],
+          "#b45309",
+          2.0,
+          6.0,
+          false
+         ],
+         [
+          "l",
+          [
+           236.33,
+           343.0
+          ],
+          [
+           353.67,
+           343.0
+          ],
+          "#6b7280",
+          1.0,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           232.33,
+           339.0
+          ],
+          [
+           240.33,
+           347.0
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           349.67,
+           339.0
+          ],
+          [
+           357.67,
+           347.0
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          295.0,
+          334.0,
+          "b_f = 165 mm",
+          "#6b7280",
+          11.0,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "l",
+          [
+           376.42,
+           325.22
+          ],
+          [
+           376.42,
+           104.78
+          ],
+          "#6b7280",
+          1.0,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           372.42,
+           329.22
+          ],
+          [
+           380.42,
+           321.22
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           372.42,
+           108.78
+          ],
+          [
+           380.42,
+           100.78
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          367.42,
+          215.0,
+          "d = 310 mm",
+          "#6b7280",
+          11.0,
+          "normal",
+          false,
+          "middle",
+          -90.0
+         ],
+         [
+          "l",
+          [
+           339.44,
+           359.36
+          ],
+          [
+           353.67,
+           359.36
+          ],
+          "#6b7280",
+          1.0,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           335.44,
+           355.36
+          ],
+          [
+           343.44,
+           363.36
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           349.67,
+           355.36
+          ],
+          [
+           357.67,
+           363.36
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          346.56,
+          350.36,
+          "n = 20 mm",
+          "#6b7280",
+          11.0,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          295,
+          413,
+          "2 roda(s) por eixo · contato na mesa inferior",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          295,
+          433,
+          "Setas indicam contatos; forma e dimensão das rodas não são modeladas.",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Seção da monovia — W 310 x 38,7",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       }
+      ]
+     },
+     "premissas": [
+      "Rodas na posição mais desfavorável: no vão, os dois eixos simétricos à seção de momento máximo; no balanço, a roda dianteira na ponta.",
+      "A carga abaixo do centro de cisalhamento é estabilizante; o programa não conta com esse benefício na FLT (C_b = 1).",
+      "A força lateral entra na mesa inferior e é resistida só por ela (a torção vira flexão da mesa), a favor da segurança.",
+      "Balanço tratado como engastado no apoio; a rotação do apoio aumenta a flecha real.",
+      "A tensão combinada na mesa usa cargas de serviço com impacto e é um alerta (não reprova): a NBR não tem essa verificação; o limite f_y segue o CMAA 74."
+     ],
+     "metodo": "Viga de monovia com talha na mesa inferior: flexão vertical e cortante pela ABNT NBR 8800:2025, flexão lateral só na mesa inferior, flexão local da mesa sob as rodas pela EN 1993-6:2007 (6.7), flechas pelo critério Anglo e a mesa no apoio pela 5.7.",
+     "equacoes": [],
+     "criterios": [],
+     "incertezas": {},
+     "alertas": [
+      "Monovia sob muitos ciclos de carga: verifique a fadiga das soldas e dos furos na página Fadiga da estrutura (NBR 8800:2025, Anexo H)."
+     ],
+     "referencias": [
+      "ABNT NBR 8800:2025 — 5.4 (flexão e cortante), 5.5.1 (interação), 5.7 (forças localizadas), Anexo G (momento resistente) e Anexo B (deslocamentos).",
+      "EN 1993-6:2007 — Eurocode 3, Part 6: Crane supporting structures, 6.7 (flexão local da mesa inferior sob as rodas) e Tabela 6.2 (comprimento efetivo).",
+      "Critério Anglo American — 5.4 (impacto de monovias: +20 % da carga içada, +10 % das partes móveis) e Tabelas 3 e 4 (flechas L/500 vertical e L/400 horizontal).",
+      "CMAA 74 / BS 2853 — tensões locais na mesa inferior combinadas com as globais."
+     ],
+     "conclusao": "A viga de monovia W 310 x 38,7 atende a todas as verificações aplicáveis; governa interação: flexão vertical + lateral (67 %).",
+     "responsavel": "",
+     "casos_carga_ids": [],
+     "componentes_ids": [],
+     "materiais_ids": [],
+     "modulo_versao": "1.0",
+     "metodo_versao": "1.0",
+     "schema_registro": "mecanica-toolkit/registro-tecnico/v2",
+     "peca": "",
+     "hash_calculo": "d1bab9fef1ca90ff490d3a8f18aea92c30cec6028a19028a98b8dd79782921d4"
+    }
+   }
+  },
+  "variacao": {
+   "estado": {
+    "mo_capacidade": 40.0
+   },
+   "tela": {
+    "metricas": [
+     [
+      "M_Sd",
+      "91,99 kN·m"
+     ],
+     [
+      "V_Sd",
+      "75,83 kN"
+     ],
+     [
+      "Carga por roda",
+      "19,24 kN"
+     ],
+     [
+      "Reação de serviço",
+      "42,66 kN"
+     ],
+     [
+      "Situação",
+      "NÃO ATENDE"
+     ],
+     [
+      "Maior aproveitamento",
+      "125 %"
+     ]
+    ],
+    "erros": [
+     "O elemento não atende: Interação: flexão vertical + lateral; Flecha horizontal."
+    ],
+    "avisos": [],
+    "sucessos": [],
+    "markdown": [
+     ":gray-badge[:material/folder_off: Sem projeto ativo]",
+     ":gray-badge[:material/straighten: Unidades SI]",
+     "**Governa**  \nInteração: flexão vertical + lateral",
+     "- Monovia sob muitos ciclos de carga: verifique a fadiga das soldas e dos furos na página Fadiga da estrutura (NBR 8800:2025, Anexo H).",
+     "**Flexão e cortante**",
+     "**Mesa inferior sob as rodas**",
+     "**Deslocamentos (serviço, sem impacto)**",
+     "**Mesa e alma no apoio**",
+     "#### Flexão e cortante",
+     "**Cargas por eixo da talha** — INFO (38,48 kN / —)  \nFórmula: γ\\_q·\\[Q·(1 + 20 %) + G\\_t·(1 + 10 %)\\]/2 eixo(s) = 38,48 kN; por roda 19,24 kN; serviço 21,5 kN  \nReferência: Critério Anglo 5.4; ABNT NBR 8800:2025, 4.8",
+     "**Flexão vertical** — OK (91,99 kN·m / 104,66 kN·m)  \nFórmula: M\\_Sd = rodas na posição crítica + γ\\_g·q·L²/8 (q = 0,38 kN/m); M\\_Rd governado por FLT (G.2), L\\_b = 5000 mm, C\\_b = 1  \nReferência: ABNT NBR 8800:2025, 5.4.2 e Anexo G",
+     "**Cortante** — OK (75,83 kN / 338,35 kN)  \nFórmula: V\\_Rd = plástico (λ ≤ λp), k\\_v = 5  \nReferência: ABNT NBR 8800:2025, 5.4.3",
+     "**Flexão lateral da mesa inferior** — OK (7,59 kN·m / 20,71 kN·m)  \nFórmula: força lateral de 10 % de (Q + G\\_t) na mesa inferior; M\\_y,Rd = Z\\_mesa·f\\_y/γ\\_a1, Z\\_mesa = t\\_f·b\\_f²/4 = 66 cm³  \nReferência: ABNT NBR 8800:2025, 5.4.2 (mesa isolada)",
+     "**Interação: flexão vertical + lateral** — NÃO OK (1,25 / 1,00)  \nFórmula: M\\_x,Sd/M\\_x,Rd + M\\_lat/M\\_y,Rd = 0,879 + 0,366  \nReferência: ABNT NBR 8800:2025, 5.5.1.2 (N = 0)",
+     "#### Mesa inferior sob as rodas",
+     "**Flexão local da mesa inferior** — OK (19,24 kN / 37,13 kN)  \nFórmula: F\\_f,Rd = l\\_eff·t\\_f²·f\\_y/(4·m·γ\\_a1)·\\[1 − (σ\\_f/(f\\_y/γ\\_a1))²\\], m = 0,5·(b\\_f − t\\_w) − 0,8·r − n = 51,6 mm, l\\_eff = 353 mm (rodas vizinhas a x\\_w: 2·√2·(m + n) + 0,5·x\\_w), σ\\_f = 161 MPa  \nReferência: EN 1993-6:2007, 6.7(3) e Tabela 6.2",
+     "**Tensão combinada na mesa inferior (serviço)** — OK (319,07 MPa / 345,00 MPa)  \nFórmula: von Mises de σ\\_x = σ\\_global + c\\_x·F/t\\_f² e σ\\_y = c\\_y·F/t\\_f² no ponto 1 (0 = junto à alma, 1 = sob a roda, 2 = borda), μ = 2n/(b\\_f − t\\_w) = 0,251; cargas de serviço com impacto  \nReferência: EN 1993-6:2007, 6.7(1); CMAA 74",
+     "#### Deslocamentos (serviço, sem impacto)",
+     "**Flecha vertical** — OK (6,49 mm / 10,00 mm)  \nFórmula: talha + carga içada sem impacto; limite L/500  \nReferência: Critério Anglo, Tabela 3 (monovias); ABNT NBR 8800:2025, Anexo B",
+     "**Flecha horizontal** — NÃO OK (15,34 mm / 12,50 mm)  \nFórmula: força lateral na mesa inferior (I da mesa = 363 cm⁴); limite L/400  \nReferência: Critério Anglo, Tabela 4",
+     "#### Mesa e alma no apoio",
+     "**Flexão local da mesa** — OK (75,83 kN / 92,22 kN)  \nFórmula: 6,25·t\\_f²·f\\_y/γ\\_a1 × 0,5 (a menos de 10·t\\_f da ponta), t\\_f = 9,7 mm  \nReferência: ABNT NBR 8800:2025, 5.7.2.2 e 5.7.2.3",
+     "**Escoamento local da alma** — OK (75,83 kN / 398,70 kN)  \nFórmula: 1,10·(2,5·k + ℓ\\_n)·f\\_y·t\\_w/γ\\_a1, k = 19,7 mm, ℓ\\_n = 150 mm, t\\_w = 5,8 mm  \nReferência: ABNT NBR 8800:2025, 5.7.3.2 b)",
+     "**Nenhum projeto ativo**  \n:small[Abra ou crie um projeto.]"
+    ],
+    "tabelas": [
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Cargas por eixo da talha",
+        "Solicitante": "38,48 kN",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Flexão vertical",
+        "Solicitante": "91,99 kN·m",
+        "Resistente / limite": "104,66 kN·m",
+        "Aproveitamento": "88 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Cortante",
+        "Solicitante": "75,83 kN",
+        "Resistente / limite": "338,35 kN",
+        "Aproveitamento": "22 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Flexão lateral da mesa inferior",
+        "Solicitante": "7,59 kN·m",
+        "Resistente / limite": "20,71 kN·m",
+        "Aproveitamento": "37 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Interação: flexão vertical + lateral",
+        "Solicitante": "1,25",
+        "Resistente / limite": "1,00",
+        "Aproveitamento": "125 %",
+        "Status": "NÃO OK"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Flexão local da mesa inferior",
+        "Solicitante": "19,24 kN",
+        "Resistente / limite": "37,13 kN",
+        "Aproveitamento": "52 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Tensão combinada na mesa inferior (serviço)",
+        "Solicitante": "319,07 MPa",
+        "Resistente / limite": "345,00 MPa",
+        "Aproveitamento": "92 %",
+        "Status": "OK"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Flecha vertical",
+        "Solicitante": "6,49 mm",
+        "Resistente / limite": "10,00 mm",
+        "Aproveitamento": "65 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Flecha horizontal",
+        "Solicitante": "15,34 mm",
+        "Resistente / limite": "12,50 mm",
+        "Aproveitamento": "123 %",
+        "Status": "NÃO OK"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Flexão local da mesa",
+        "Solicitante": "75,83 kN",
+        "Resistente / limite": "92,22 kN",
+        "Aproveitamento": "82 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Escoamento local da alma",
+        "Solicitante": "75,83 kN",
+        "Resistente / limite": "398,70 kN",
+        "Aproveitamento": "19 %",
+        "Status": "OK"
+       }
+      ]
+     }
+    ],
+    "desenhos": [
+     {
+      "largura": 590,
+      "altura": 455,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          292.94,
+          325.22
+         ],
+         [
+          297.06,
+          325.22
+         ],
+         [
+          297.06,
+          104.78
+         ],
+         [
+          292.94,
+          104.78
+         ]
+        ],
+        "#a8c0cf",
+        "#344e5e",
+        1.4,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          236.33,
+          111.68
+         ],
+         [
+          353.67,
+          111.68
+         ],
+         [
+          353.67,
+          104.78
+         ],
+         [
+          236.33,
+          104.78
+         ]
+        ],
+        "#a8c0cf",
+        "#344e5e",
+        1.4,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          236.33,
+          325.22
+         ],
+         [
+          353.67,
+          325.22
+         ],
+         [
+          353.67,
+          318.32
+         ],
+         [
+          236.33,
+          318.32
+         ]
+        ],
+        "#a8c0cf",
+        "#344e5e",
+        1.4,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          255.06,
+          318.32
+         ],
+         [
+          254.94,
+          319.33
+         ],
+         [
+          254.61,
+          320.28
+         ],
+         [
+          254.07,
+          321.13
+         ],
+         [
+          253.36,
+          321.84
+         ],
+         [
+          252.51,
+          322.38
+         ],
+         [
+          251.56,
+          322.71
+         ],
+         [
+          250.56,
+          322.82
+         ],
+         [
+          249.55,
+          322.71
+         ],
+         [
+          248.6,
+          322.38
+         ],
+         [
+          247.75,
+          321.84
+         ],
+         [
+          247.04,
+          321.13
+         ],
+         [
+          246.5,
+          320.28
+         ],
+         [
+          246.17,
+          319.33
+         ],
+         [
+          246.06,
+          318.32
+         ],
+         [
+          246.17,
+          317.32
+         ],
+         [
+          246.5,
+          316.37
+         ],
+         [
+          247.04,
+          315.52
+         ],
+         [
+          247.75,
+          314.81
+         ],
+         [
+          248.6,
+          314.27
+         ],
+         [
+          249.55,
+          313.94
+         ],
+         [
+          250.56,
+          313.82
+         ],
+         [
+          251.56,
+          313.94
+         ],
+         [
+          252.51,
+          314.27
+         ],
+         [
+          253.36,
+          314.81
+         ],
+         [
+          254.07,
+          315.52
+         ],
+         [
+          254.61,
+          316.37
+         ],
+         [
+          254.94,
+          317.32
+         ]
+        ],
+        "#b45309",
+        "#b45309",
+        1.0,
+        1.0
+       ],
+       [
+        "l",
+        [
+         250.56,
+         290.32
+        ],
+        [
+         250.56,
+         312.32
+        ],
+        "#b45309",
+        2.0,
+        "",
+        1.0
+       ],
+       [
+        "s",
+        [
+         250.56,
+         290.32
+        ],
+        [
+         250.56,
+         312.32
+        ],
+        "#b45309",
+        2.0,
+        6.0,
+        false
+       ],
+       [
+        "p",
+        [
+         [
+          343.94,
+          318.32
+         ],
+         [
+          343.83,
+          319.33
+         ],
+         [
+          343.5,
+          320.28
+         ],
+         [
+          342.96,
+          321.13
+         ],
+         [
+          342.25,
+          321.84
+         ],
+         [
+          341.4,
+          322.38
+         ],
+         [
+          340.45,
+          322.71
+         ],
+         [
+          339.44,
+          322.82
+         ],
+         [
+          338.44,
+          322.71
+         ],
+         [
+          337.49,
+          322.38
+         ],
+         [
+          336.64,
+          321.84
+         ],
+         [
+          335.93,
+          321.13
+         ],
+         [
+          335.39,
+          320.28
+         ],
+         [
+          335.06,
+          319.33
+         ],
+         [
+          334.94,
+          318.32
+         ],
+         [
+          335.06,
+          317.32
+         ],
+         [
+          335.39,
+          316.37
+         ],
+         [
+          335.93,
+          315.52
+         ],
+         [
+          336.64,
+          314.81
+         ],
+         [
+          337.49,
+          314.27
+         ],
+         [
+          338.44,
+          313.94
+         ],
+         [
+          339.44,
+          313.82
+         ],
+         [
+          340.45,
+          313.94
+         ],
+         [
+          341.4,
+          314.27
+         ],
+         [
+          342.25,
+          314.81
+         ],
+         [
+          342.96,
+          315.52
+         ],
+         [
+          343.5,
+          316.37
+         ],
+         [
+          343.83,
+          317.32
+         ]
+        ],
+        "#b45309",
+        "#b45309",
+        1.0,
+        1.0
+       ],
+       [
+        "l",
+        [
+         339.44,
+         290.32
+        ],
+        [
+         339.44,
+         312.32
+        ],
+        "#b45309",
+        2.0,
+        "",
+        1.0
+       ],
+       [
+        "s",
+        [
+         339.44,
+         290.32
+        ],
+        [
+         339.44,
+         312.32
+        ],
+        "#b45309",
+        2.0,
+        6.0,
+        false
+       ],
+       [
+        "l",
+        [
+         236.33,
+         343.0
+        ],
+        [
+         353.67,
+         343.0
+        ],
+        "#6b7280",
+        1.0,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         232.33,
+         339.0
+        ],
+        [
+         240.33,
+         347.0
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         349.67,
+         339.0
+        ],
+        [
+         357.67,
+         347.0
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        295.0,
+        334.0,
+        "b_f = 165 mm",
+        "#6b7280",
+        11.0,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "l",
+        [
+         376.42,
+         325.22
+        ],
+        [
+         376.42,
+         104.78
+        ],
+        "#6b7280",
+        1.0,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         372.42,
+         329.22
+        ],
+        [
+         380.42,
+         321.22
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         372.42,
+         108.78
+        ],
+        [
+         380.42,
+         100.78
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        367.42,
+        215.0,
+        "d = 310 mm",
+        "#6b7280",
+        11.0,
+        "normal",
+        false,
+        "middle",
+        -90.0
+       ],
+       [
+        "l",
+        [
+         339.44,
+         359.36
+        ],
+        [
+         353.67,
+         359.36
+        ],
+        "#6b7280",
+        1.0,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         335.44,
+         355.36
+        ],
+        [
+         343.44,
+         363.36
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         349.67,
+         355.36
+        ],
+        [
+         357.67,
+         363.36
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        346.56,
+        350.36,
+        "n = 20 mm",
+        "#6b7280",
+        11.0,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        295,
+        413,
+        "2 roda(s) por eixo · contato na mesa inferior",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        295,
+        433,
+        "Setas indicam contatos; forma e dimensão das rodas não são modeladas.",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Seção da monovia — W 310 x 38,7",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     }
+    ],
+    "grafico": [
+     [
+      "Cargas por eixo da talha",
+      null,
+      "INFO"
+     ],
+     [
+      "Flexão vertical",
+      87.89106747281981,
+      "OK"
+     ],
+     [
+      "Cortante",
+      22.410902319757465,
+      "OK"
+     ],
+     [
+      "Flexão lateral da mesa inferior",
+      36.635924462011424,
+      "OK"
+     ],
+     [
+      "Interação: flexão vertical + lateral",
+      124.52699193483123,
+      "NÃO OK"
+     ],
+     [
+      "Flexão local da mesa inferior",
+      51.8153405794336,
+      "OK"
+     ],
+     [
+      "Tensão combinada na mesa inferior (serviço)",
+      92.48316366003063,
+      "OK"
+     ],
+     [
+      "Flecha vertical",
+      64.9030258225537,
+      "OK"
+     ],
+     [
+      "Flecha horizontal",
+      122.70168097721988,
+      "NÃO OK"
+     ],
+     [
+      "Flexão local da mesa",
+      82.22555059217126,
+      "OK"
+     ],
+     [
+      "Escoamento local da alma",
+      19.018719431846186,
+      "OK"
+     ]
+    ],
+    "registro": {
+     "modulo": "Viga de monovia",
+     "modulo_id": "monovia",
+     "titulo": "Viga de monovia — W 310 x 38,7, 40 kN",
+     "status": "Não atende",
+     "resumo": "A viga de monovia W 310 x 38,7 não atende: Interação: flexão vertical + lateral; Flecha horizontal.",
+     "entradas": {
+      "perfil": "W 310 x 38,7: d = 310, b_f = 165, t_f = 9,7, t_w = 5,8 mm, raio = 10 mm",
+      "aco": "ASTM A572 Gr 50 (f_y = 345 MPa)",
+      "sistema": "Biapoiada (vão entre apoios)",
+      "vao_mm": 5000.0,
+      "comprimento_destravado_mm": 5000.0,
+      "talha": "carga içada 40 kN, talha 3 kN, 2 eixo(s) × 2 roda(s), entre eixos 300 mm, roda a 20 mm da borda da mesa",
+      "impactos": "+20 % na carga içada, +10 % nas partes móveis; lateral 10 %",
+      "coeficientes": "γ_g = 1,25, γ_q = 1,5, γ_a1 = 1,1",
+      "apoio": "Pendurada pela mesa superior (tirante ou chapa)"
+     },
+     "resultados": {
+      "status_geral": "NÃO OK",
+      "verificações": [
+       {
+        "verificação": "Cargas por eixo da talha",
+        "solicitante": 38.475,
+        "resistente": "—",
+        "unidade": "kN",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "γ_q·[Q·(1 + 20 %) + G_t·(1 + 10 %)]/2 eixo(s) = 38,48 kN; por roda 19,24 kN; serviço 21,5 kN",
+        "referência": "Critério Anglo 5.4; ABNT NBR 8800:2025, 4.8"
+       },
+       {
+        "verificação": "Flexão vertical",
+        "solicitante": 91.985,
+        "resistente": 104.658,
+        "unidade": "kN·m",
+        "aproveitamento_pct": 87.9,
+        "status": "OK",
+        "fórmula": "M_Sd = rodas na posição crítica + γ_g·q·L²/8 (q = 0,38 kN/m); M_Rd governado por FLT (G.2), L_b = 5000 mm, C_b = 1",
+        "referência": "ABNT NBR 8800:2025, 5.4.2 e Anexo G"
+       },
+       {
+        "verificação": "Cortante",
+        "solicitante": 75.827,
+        "resistente": 338.351,
+        "unidade": "kN",
+        "aproveitamento_pct": 22.4,
+        "status": "OK",
+        "fórmula": "V_Rd = plástico (λ ≤ λp), k_v = 5",
+        "referência": "ABNT NBR 8800:2025, 5.4.3"
+       },
+       {
+        "verificação": "Flexão lateral da mesa inferior",
+        "solicitante": 7.586,
+        "resistente": 20.706,
+        "unidade": "kN·m",
+        "aproveitamento_pct": 36.6,
+        "status": "OK",
+        "fórmula": "força lateral de 10 % de (Q + G_t) na mesa inferior; M_y,Rd = Z_mesa·f_y/γ_a1, Z_mesa = t_f·b_f²/4 = 66 cm³",
+        "referência": "ABNT NBR 8800:2025, 5.4.2 (mesa isolada)"
+       },
+       {
+        "verificação": "Interação: flexão vertical + lateral",
+        "solicitante": 1.245,
+        "resistente": 1.0,
+        "unidade": "",
+        "aproveitamento_pct": 124.5,
+        "status": "NÃO OK",
+        "fórmula": "M_x,Sd/M_x,Rd + M_lat/M_y,Rd = 0,879 + 0,366",
+        "referência": "ABNT NBR 8800:2025, 5.5.1.2 (N = 0)"
+       },
+       {
+        "verificação": "Flexão local da mesa inferior",
+        "solicitante": 19.238,
+        "resistente": 37.127,
+        "unidade": "kN",
+        "aproveitamento_pct": 51.8,
+        "status": "OK",
+        "fórmula": "F_f,Rd = l_eff·t_f²·f_y/(4·m·γ_a1)·[1 − (σ_f/(f_y/γ_a1))²], m = 0,5·(b_f − t_w) − 0,8·r − n = 51,6 mm, l_eff = 353 mm (rodas vizinhas a x_w: 2·√2·(m + n) + 0,5·x_w), σ_f = 161 MPa",
+        "referência": "EN 1993-6:2007, 6.7(3) e Tabela 6.2",
+        "equações": [
+         "F_f,Rd = l_eff t_f^2 f_y / (4 m γ_a1) [1 - (σ_f / (f_y/γ_a1))^2]",
+         "F_f,Rd = 353 · 9,7^2 · 345 / (4 · 51,6 · 1,1) · 0,737 = 37,13 kN"
+        ]
+       },
+       {
+        "verificação": "Tensão combinada na mesa inferior (serviço)",
+        "solicitante": 319.067,
+        "resistente": 345.0,
+        "unidade": "MPa",
+        "aproveitamento_pct": 92.5,
+        "status": "OK",
+        "fórmula": "von Mises de σ_x = σ_global + c_x·F/t_f² e σ_y = c_y·F/t_f² no ponto 1 (0 = junto à alma, 1 = sob a roda, 2 = borda), μ = 2n/(b_f − t_w) = 0,251; cargas de serviço com impacto",
+        "referência": "EN 1993-6:2007, 6.7(1); CMAA 74"
+       },
+       {
+        "verificação": "Flecha vertical",
+        "solicitante": 6.49,
+        "resistente": 10.0,
+        "unidade": "mm",
+        "aproveitamento_pct": 64.9,
+        "status": "OK",
+        "fórmula": "talha + carga içada sem impacto; limite L/500",
+        "referência": "Critério Anglo, Tabela 3 (monovias); ABNT NBR 8800:2025, Anexo B"
+       },
+       {
+        "verificação": "Flecha horizontal",
+        "solicitante": 15.338,
+        "resistente": 12.5,
+        "unidade": "mm",
+        "aproveitamento_pct": 122.7,
+        "status": "NÃO OK",
+        "fórmula": "força lateral na mesa inferior (I da mesa = 363 cm⁴); limite L/400",
+        "referência": "Critério Anglo, Tabela 4"
+       },
+       {
+        "verificação": "Flexão local da mesa",
+        "solicitante": 75.827,
+        "resistente": 92.219,
+        "unidade": "kN",
+        "aproveitamento_pct": 82.2,
+        "status": "OK",
+        "fórmula": "6,25·t_f²·f_y/γ_a1 × 0,5 (a menos de 10·t_f da ponta), t_f = 9,7 mm",
+        "referência": "ABNT NBR 8800:2025, 5.7.2.2 e 5.7.2.3",
+        "equações": [
+         "F_Rd = 6,25 t_f^2 f_y / γ_a1",
+         "F_Rd = 0,5 · 6,25 · 9,7^2 · 345 / 1,1 = 92,2 kN"
+        ]
+       },
+       {
+        "verificação": "Escoamento local da alma",
+        "solicitante": 75.827,
+        "resistente": 398.699,
+        "unidade": "kN",
+        "aproveitamento_pct": 19.0,
+        "status": "OK",
+        "fórmula": "1,10·(2,5·k + ℓ_n)·f_y·t_w/γ_a1, k = 19,7 mm, ℓ_n = 150 mm, t_w = 5,8 mm",
+        "referência": "ABNT NBR 8800:2025, 5.7.3.2 b)",
+        "equações": [
+         "F_Rd = 1,10 (2,5 k + ℓ_n) f_y t_w / γ_a1",
+         "F_Rd = 1,10 · (2,5 · 19,7 + 150) · 345 · 5,8 / 1,1 = 398,7 kN"
+        ]
+       }
+      ],
+      "grupos": [
+       {
+        "nome": "Flexão e cortante",
+        "verificacoes": [
+         "Cargas por eixo da talha",
+         "Flexão vertical",
+         "Cortante",
+         "Flexão lateral da mesa inferior",
+         "Interação: flexão vertical + lateral"
+        ]
+       },
+       {
+        "nome": "Mesa inferior sob as rodas",
+        "verificacoes": [
+         "Flexão local da mesa inferior",
+         "Tensão combinada na mesa inferior (serviço)"
+        ]
+       },
+       {
+        "nome": "Deslocamentos (serviço, sem impacto)",
+        "verificacoes": [
+         "Flecha vertical",
+         "Flecha horizontal"
+        ]
+       },
+       {
+        "nome": "Mesa e alma no apoio",
+        "verificacoes": [
+         "Flexão local da mesa",
+         "Escoamento local da alma"
+        ]
+       }
+      ],
+      "utilizacao_maxima": 1.2453,
+      "destaque_memorial": "A viga de monovia W 310 x 38,7 não atende: Interação: flexão vertical + lateral; Flecha horizontal.",
+      "tabelas_memorial": [
+       {
+        "titulo": "Esforços de cálculo",
+        "colunas": [
+         "Grandeza",
+         "Valor"
+        ],
+        "linhas": [
+         [
+          "Carga por roda (cálculo)",
+          "19,24 kN"
+         ],
+         [
+          "M_Sd vertical",
+          "91,99 kN·m"
+         ],
+         [
+          "M lateral (mesa inferior)",
+          "7,59 kN·m"
+         ],
+         [
+          "V_Sd",
+          "75,83 kN"
+         ],
+         [
+          "Reação de serviço por apoio",
+          "42,66 kN"
+         ]
+        ]
+       }
+      ],
+      "figuras_2d": [
+       {
+        "largura": 590,
+        "altura": 455,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            292.94,
+            325.22
+           ],
+           [
+            297.06,
+            325.22
+           ],
+           [
+            297.06,
+            104.78
+           ],
+           [
+            292.94,
+            104.78
+           ]
+          ],
+          "#a8c0cf",
+          "#344e5e",
+          1.4,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            236.33,
+            111.68
+           ],
+           [
+            353.67,
+            111.68
+           ],
+           [
+            353.67,
+            104.78
+           ],
+           [
+            236.33,
+            104.78
+           ]
+          ],
+          "#a8c0cf",
+          "#344e5e",
+          1.4,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            236.33,
+            325.22
+           ],
+           [
+            353.67,
+            325.22
+           ],
+           [
+            353.67,
+            318.32
+           ],
+           [
+            236.33,
+            318.32
+           ]
+          ],
+          "#a8c0cf",
+          "#344e5e",
+          1.4,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            255.06,
+            318.32
+           ],
+           [
+            254.94,
+            319.33
+           ],
+           [
+            254.61,
+            320.28
+           ],
+           [
+            254.07,
+            321.13
+           ],
+           [
+            253.36,
+            321.84
+           ],
+           [
+            252.51,
+            322.38
+           ],
+           [
+            251.56,
+            322.71
+           ],
+           [
+            250.56,
+            322.82
+           ],
+           [
+            249.55,
+            322.71
+           ],
+           [
+            248.6,
+            322.38
+           ],
+           [
+            247.75,
+            321.84
+           ],
+           [
+            247.04,
+            321.13
+           ],
+           [
+            246.5,
+            320.28
+           ],
+           [
+            246.17,
+            319.33
+           ],
+           [
+            246.06,
+            318.32
+           ],
+           [
+            246.17,
+            317.32
+           ],
+           [
+            246.5,
+            316.37
+           ],
+           [
+            247.04,
+            315.52
+           ],
+           [
+            247.75,
+            314.81
+           ],
+           [
+            248.6,
+            314.27
+           ],
+           [
+            249.55,
+            313.94
+           ],
+           [
+            250.56,
+            313.82
+           ],
+           [
+            251.56,
+            313.94
+           ],
+           [
+            252.51,
+            314.27
+           ],
+           [
+            253.36,
+            314.81
+           ],
+           [
+            254.07,
+            315.52
+           ],
+           [
+            254.61,
+            316.37
+           ],
+           [
+            254.94,
+            317.32
+           ]
+          ],
+          "#b45309",
+          "#b45309",
+          1.0,
+          1.0
+         ],
+         [
+          "l",
+          [
+           250.56,
+           290.32
+          ],
+          [
+           250.56,
+           312.32
+          ],
+          "#b45309",
+          2.0,
+          "",
+          1.0
+         ],
+         [
+          "s",
+          [
+           250.56,
+           290.32
+          ],
+          [
+           250.56,
+           312.32
+          ],
+          "#b45309",
+          2.0,
+          6.0,
+          false
+         ],
+         [
+          "p",
+          [
+           [
+            343.94,
+            318.32
+           ],
+           [
+            343.83,
+            319.33
+           ],
+           [
+            343.5,
+            320.28
+           ],
+           [
+            342.96,
+            321.13
+           ],
+           [
+            342.25,
+            321.84
+           ],
+           [
+            341.4,
+            322.38
+           ],
+           [
+            340.45,
+            322.71
+           ],
+           [
+            339.44,
+            322.82
+           ],
+           [
+            338.44,
+            322.71
+           ],
+           [
+            337.49,
+            322.38
+           ],
+           [
+            336.64,
+            321.84
+           ],
+           [
+            335.93,
+            321.13
+           ],
+           [
+            335.39,
+            320.28
+           ],
+           [
+            335.06,
+            319.33
+           ],
+           [
+            334.94,
+            318.32
+           ],
+           [
+            335.06,
+            317.32
+           ],
+           [
+            335.39,
+            316.37
+           ],
+           [
+            335.93,
+            315.52
+           ],
+           [
+            336.64,
+            314.81
+           ],
+           [
+            337.49,
+            314.27
+           ],
+           [
+            338.44,
+            313.94
+           ],
+           [
+            339.44,
+            313.82
+           ],
+           [
+            340.45,
+            313.94
+           ],
+           [
+            341.4,
+            314.27
+           ],
+           [
+            342.25,
+            314.81
+           ],
+           [
+            342.96,
+            315.52
+           ],
+           [
+            343.5,
+            316.37
+           ],
+           [
+            343.83,
+            317.32
+           ]
+          ],
+          "#b45309",
+          "#b45309",
+          1.0,
+          1.0
+         ],
+         [
+          "l",
+          [
+           339.44,
+           290.32
+          ],
+          [
+           339.44,
+           312.32
+          ],
+          "#b45309",
+          2.0,
+          "",
+          1.0
+         ],
+         [
+          "s",
+          [
+           339.44,
+           290.32
+          ],
+          [
+           339.44,
+           312.32
+          ],
+          "#b45309",
+          2.0,
+          6.0,
+          false
+         ],
+         [
+          "l",
+          [
+           236.33,
+           343.0
+          ],
+          [
+           353.67,
+           343.0
+          ],
+          "#6b7280",
+          1.0,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           232.33,
+           339.0
+          ],
+          [
+           240.33,
+           347.0
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           349.67,
+           339.0
+          ],
+          [
+           357.67,
+           347.0
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          295.0,
+          334.0,
+          "b_f = 165 mm",
+          "#6b7280",
+          11.0,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "l",
+          [
+           376.42,
+           325.22
+          ],
+          [
+           376.42,
+           104.78
+          ],
+          "#6b7280",
+          1.0,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           372.42,
+           329.22
+          ],
+          [
+           380.42,
+           321.22
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           372.42,
+           108.78
+          ],
+          [
+           380.42,
+           100.78
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          367.42,
+          215.0,
+          "d = 310 mm",
+          "#6b7280",
+          11.0,
+          "normal",
+          false,
+          "middle",
+          -90.0
+         ],
+         [
+          "l",
+          [
+           339.44,
+           359.36
+          ],
+          [
+           353.67,
+           359.36
+          ],
+          "#6b7280",
+          1.0,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           335.44,
+           355.36
+          ],
+          [
+           343.44,
+           363.36
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           349.67,
+           355.36
+          ],
+          [
+           357.67,
+           363.36
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          346.56,
+          350.36,
+          "n = 20 mm",
+          "#6b7280",
+          11.0,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          295,
+          413,
+          "2 roda(s) por eixo · contato na mesa inferior",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          295,
+          433,
+          "Setas indicam contatos; forma e dimensão das rodas não são modeladas.",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Seção da monovia — W 310 x 38,7",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       }
+      ]
+     },
+     "premissas": [
+      "Rodas na posição mais desfavorável: no vão, os dois eixos simétricos à seção de momento máximo; no balanço, a roda dianteira na ponta.",
+      "A carga abaixo do centro de cisalhamento é estabilizante; o programa não conta com esse benefício na FLT (C_b = 1).",
+      "A força lateral entra na mesa inferior e é resistida só por ela (a torção vira flexão da mesa), a favor da segurança.",
+      "Balanço tratado como engastado no apoio; a rotação do apoio aumenta a flecha real.",
+      "A tensão combinada na mesa usa cargas de serviço com impacto e é um alerta (não reprova): a NBR não tem essa verificação; o limite f_y segue o CMAA 74."
+     ],
+     "metodo": "Viga de monovia com talha na mesa inferior: flexão vertical e cortante pela ABNT NBR 8800:2025, flexão lateral só na mesa inferior, flexão local da mesa sob as rodas pela EN 1993-6:2007 (6.7), flechas pelo critério Anglo e a mesa no apoio pela 5.7.",
+     "equacoes": [],
+     "criterios": [],
+     "incertezas": {},
+     "alertas": [
+      "Interação: flexão vertical + lateral: M_x,Sd/M_x,Rd + M_lat/M_y,Rd = 0,879 + 0,366",
+      "Flecha horizontal: força lateral na mesa inferior (I da mesa = 363 cm⁴); limite L/400",
+      "Monovia sob muitos ciclos de carga: verifique a fadiga das soldas e dos furos na página Fadiga da estrutura (NBR 8800:2025, Anexo H)."
+     ],
+     "referencias": [
+      "ABNT NBR 8800:2025 — 5.4 (flexão e cortante), 5.5.1 (interação), 5.7 (forças localizadas), Anexo G (momento resistente) e Anexo B (deslocamentos).",
+      "EN 1993-6:2007 — Eurocode 3, Part 6: Crane supporting structures, 6.7 (flexão local da mesa inferior sob as rodas) e Tabela 6.2 (comprimento efetivo).",
+      "Critério Anglo American — 5.4 (impacto de monovias: +20 % da carga içada, +10 % das partes móveis) e Tabelas 3 e 4 (flechas L/500 vertical e L/400 horizontal).",
+      "CMAA 74 / BS 2853 — tensões locais na mesa inferior combinadas com as globais."
+     ],
+     "conclusao": "A viga de monovia W 310 x 38,7 não atende: Interação: flexão vertical + lateral; Flecha horizontal.",
+     "responsavel": "",
+     "casos_carga_ids": [],
+     "componentes_ids": [],
+     "materiais_ids": [],
+     "modulo_versao": "1.0",
+     "metodo_versao": "1.0",
+     "schema_registro": "mecanica-toolkit/registro-tecnico/v2",
+     "peca": "",
+     "hash_calculo": "58d39e1a779437f13755c9901f8642388b2072e5692a841b8454b99bfdea6f19"
+    }
+   }
+  }
+ }
+}

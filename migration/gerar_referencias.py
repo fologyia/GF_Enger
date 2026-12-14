@@ -2856,6 +2856,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--viga-de-piso", action="store_true", help="só Vigas de piso (Estrutura metálica)")
     parser.add_argument("--rede-de-tubos", action="store_true", help="só Rede de tubos (página rodada)")
     parser.add_argument("--botao-da-contencao", action="store_true", help="só o botão da coluna para a Contenção lateral")
+    parser.add_argument("--barras-e-vigas", action="store_true", help="páginas de vigas do molde padrão")
     parser.add_argument("--contencao-lateral", action="store_true", help="só Contenção lateral (página rodada)")
     parser.add_argument("--tanques-e-linhas", action="store_true", help="só Tanques e linhas (página rodada)")
     parser.add_argument("--calor-no-tempo", action="store_true", help="só Calor no tempo (página rodada)")
@@ -2916,6 +2917,18 @@ def main(argv: list[str] | None = None) -> int:
         _referencias_do_botao_da_contencao(origem, commit)
         return 0
 
+    if args.barras_e_vigas:
+        commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+        variacoes = {
+            "forcas_localizadas": {"fl_comprimento_destravado": 3600.0},
+            "monovia": {"mo_capacidade": 40.0},
+            "viga_mista": {"vmx_L": 6700.0},
+            "aberturas_alma": {"ab_q": 45.0},
+            "tercas": {"tc_L": 3600.0},
+        }
+        for pagina, variacao in variacoes.items():
+            _referencias_de_pagina_padrao(origem, commit, pagina, pagina, {"padrao": {}, "variacao": variacao})
+        return 0
     if args.contencao_lateral:
         commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
         _referencias_de_pagina_padrao(origem, commit, "contencao_lateral", "contencao_lateral", CASOS_DA_CONTENCAO)

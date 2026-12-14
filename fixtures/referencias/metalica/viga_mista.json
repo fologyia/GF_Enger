@@ -1,0 +1,1786 @@
+{
+ "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+ "pagina": "viga_mista",
+ "casos": {
+  "padrao": {
+   "estado": {},
+   "tela": {
+    "metricas": [
+     [
+      "Situação",
+      "ATENDE"
+     ],
+     [
+      "Maior aproveitamento",
+      "60 %"
+     ]
+    ],
+    "erros": [],
+    "avisos": [],
+    "sucessos": [
+     "O elemento atende a todas as verificações aplicáveis; governa tensão em serviço na mesa inferior (60 %)."
+    ],
+    "markdown": [
+     ":gray-badge[:material/folder_off: Sem projeto ativo]",
+     ":gray-badge[:material/straighten: Unidades SI]",
+     "**Governa**  \nTensão em serviço na mesa inferior",
+     "- Armadura de costura (L.1.3.4) e fissuração (L.5) não são verificadas aqui: confira no projeto da laje.",
+     "**Viga mista (estado-limite último)**",
+     "**Construção não escorada**",
+     "**Deslocamentos**",
+     "**Conectores**",
+     "#### Viga mista (estado-limite último)",
+     "**Largura efetiva da laje** — INFO (2000,00 mm / —)  \nFórmula: 1000 + 1000 mm (L/8 = 1000 mm)  \nReferência: ABNT NBR 8800:2025, L.2.2.1.1",
+     "**Força resistente de um conector** — INFO (70,60 kN / —)  \nFórmula: pino Ø 19 mm, R\\_g·R\\_p·A\\_cs·f\\_ucs/γ\\_cs (aço governa), R\\_g = 1, R\\_p = 0,75  \nReferência: ABNT NBR 8800:2025, L.4.2.1.1",
+     "**Grau de interação** — INFO (1,00 / —)  \nFórmula: η\\_i = ΣQ\\_Rd/F\\_hd = 1694,4/1538,4 kN (24 conectores do apoio ao meio do vão)  \nReferência: ABNT NBR 8800:2025, L.2.3.1.1.2",
+     "**Momento fletor (viga mista)** — OK (252,60 kN·m / 421,76 kN·m)  \nFórmula: a) interação completa, linha neutra na laje; f\\_cd·0,85·η\\_c = 15,18 MPa, a = 50,7 mm  \nReferência: ABNT NBR 8800:2025, L.2.3.1.1.1 a)",
+     "**Cortante (só o perfil)** — OK (126,30 kN / 477,54 kN)  \nFórmula: V\\_Rd do perfil, inelástico (λp \\< λ ≤ λr)  \nReferência: ABNT NBR 8800:2025, L.3.1 e 5.4.3",
+     "#### Construção não escorada",
+     "**Perfil sozinho na concretagem** — OK (101,60 kN·m / 231,09 kN·m)  \nFórmula: γ\\_g·g₁ + γ·q\\_constr; FLM (G.2), contido pela fôrma de aço  \nReferência: ABNT NBR 8800:2025, L.2.3.2 a) e 5.4",
+     "**Tensão em serviço na mesa inferior** — OK (207,32 MPa / 345,00 MPa)  \nFórmula: M\\_Ga/W\\_a + M\\_L/W\\_ef ≤ f\\_y (combinação rara, ações antes e depois da cura)  \nReferência: ABNT NBR 8800:2025, L.2.3.2 b)",
+     "#### Deslocamentos",
+     "**Momento de inércia efetivo** — INFO (406,07 ×10⁶ mm⁴ / —)  \nFórmula: I\\_a + √η\\_i·(I\\_tr − I\\_a), α\\_E = 8,4 (×3 nas permanentes)  \nReferência: ABNT NBR 8800:2025, L.1.2.2.1",
+     "**Flecha total** — OK (9,86 mm / 22,86 mm)  \nFórmula: permanentes 16,7 + sobrecarga 8,2 − contraflecha 15 mm; L/350  \nReferência: ABNT NBR 8800:2025, Anexo B (Tabela B.1) e L.1.2.3",
+     "#### Conectores",
+     "**Espaçamento máximo dos conectores** — OK (166,67 mm / 800,00 mm)  \nFórmula: 8·(t\\_c + h\\_F)  \nReferência: ABNT NBR 8800:2025, L.4.3.3",
+     "**Espaçamento mínimo dos conectores** — OK (166,666667 mm / 114,000000 mm)  \nFórmula: 6·d ao longo do vão  \nReferência: ABNT NBR 8800:2025, L.4.3.4",
+     "**Diâmetro do conector** — OK (19,00 mm / 22,00 mm)  \nFórmula: d ≤ 2,5·t\\_f (fora da linha da alma)  \nReferência: ABNT NBR 8800:2025, L.4.4.1",
+     "**Nenhum projeto ativo**  \n:small[Abra ou crie um projeto.]"
+    ],
+    "tabelas": [
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Largura efetiva da laje",
+        "Solicitante": "2000,00 mm",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Força resistente de um conector",
+        "Solicitante": "70,60 kN",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Grau de interação",
+        "Solicitante": "1,00",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Momento fletor (viga mista)",
+        "Solicitante": "252,60 kN·m",
+        "Resistente / limite": "421,76 kN·m",
+        "Aproveitamento": "60 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Cortante (só o perfil)",
+        "Solicitante": "126,30 kN",
+        "Resistente / limite": "477,54 kN",
+        "Aproveitamento": "26 %",
+        "Status": "OK"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Perfil sozinho na concretagem",
+        "Solicitante": "101,60 kN·m",
+        "Resistente / limite": "231,09 kN·m",
+        "Aproveitamento": "44 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Tensão em serviço na mesa inferior",
+        "Solicitante": "207,32 MPa",
+        "Resistente / limite": "345,00 MPa",
+        "Aproveitamento": "60 %",
+        "Status": "OK"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Momento de inércia efetivo",
+        "Solicitante": "406,07 ×10⁶ mm⁴",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Flecha total",
+        "Solicitante": "9,86 mm",
+        "Resistente / limite": "22,86 mm",
+        "Aproveitamento": "43 %",
+        "Status": "OK"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Espaçamento máximo dos conectores",
+        "Solicitante": "166,67 mm",
+        "Resistente / limite": "800,00 mm",
+        "Aproveitamento": "21 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Espaçamento mínimo dos conectores",
+        "Solicitante": "166,666667 mm",
+        "Resistente / limite": "114,000000 mm",
+        "Aproveitamento": "68 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Diâmetro do conector",
+        "Solicitante": "19,00 mm",
+        "Resistente / limite": "22,00 mm",
+        "Aproveitamento": "86 %",
+        "Status": "OK"
+       }
+      ]
+     }
+    ],
+    "desenhos": [
+     {
+      "largura": 720,
+      "altura": 420,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          346.24,
+          310.49
+         ],
+         [
+          349.37,
+          310.49
+         ],
+         [
+          349.37,
+          115.85
+         ],
+         [
+          346.24,
+          115.85
+         ]
+        ],
+        "#8da4b1",
+        "#496271",
+        1,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          313.66,
+          120.15
+         ],
+         [
+          381.95,
+          120.15
+         ],
+         [
+          381.95,
+          115.85
+         ],
+         [
+          313.66,
+          115.85
+         ]
+        ],
+        "#657f8d",
+        "#496271",
+        1,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          313.66,
+          310.49
+         ],
+         [
+          381.95,
+          310.49
+         ],
+         [
+          381.95,
+          306.2
+         ],
+         [
+          313.66,
+          306.2
+         ]
+        ],
+        "#657f8d",
+        "#496271",
+        1,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          254.38,
+          115.85
+         ],
+         [
+          441.23,
+          115.85
+         ],
+         [
+          441.23,
+          67.07
+         ],
+         [
+          254.38,
+          67.07
+         ]
+        ],
+        "#e2ded6",
+        "#496271",
+        1,
+        1.0
+       ],
+       [
+        "l",
+        [
+         347.8,
+         115.85
+        ],
+        [
+         347.8,
+         93.85
+        ],
+        "#a85b2f",
+        3,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         341.8,
+         93.85
+        ],
+        [
+         353.8,
+         93.85
+        ],
+        "#a85b2f",
+        3,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         454.89,
+         115.85
+        ],
+        [
+         454.89,
+         67.07
+        ],
+        "#6b7280",
+        1.0,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         450.89,
+         119.85
+        ],
+        [
+         458.89,
+         111.85
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         450.89,
+         71.07
+        ],
+        [
+         458.89,
+         63.07
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        445.89,
+        91.46,
+        "t_c = 100 mm",
+        "#6b7280",
+        11.0,
+        "normal",
+        false,
+        "middle",
+        -90.0
+       ],
+       [
+        "e",
+        360,
+        360,
+        "Largura efetiva calculada = 2000 mm · recorte local sem largura total",
+        "#1f2328",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        360,
+        380,
+        "Conector Ø 19 mm: símbolo sem altura ou quantidade na seção",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Viga mista — seção local esquemática",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     }
+    ],
+    "grafico": [
+     [
+      "Largura efetiva da laje",
+      null,
+      "INFO"
+     ],
+     [
+      "Força resistente de um conector",
+      null,
+      "INFO"
+     ],
+     [
+      "Grau de interação",
+      null,
+      "INFO"
+     ],
+     [
+      "Momento fletor (viga mista)",
+      59.8913472548704,
+      "OK"
+     ],
+     [
+      "Cortante (só o perfil)",
+      26.447851496520354,
+      "OK"
+     ],
+     [
+      "Perfil sozinho na concretagem",
+      43.966073423657335,
+      "OK"
+     ],
+     [
+      "Tensão em serviço na mesa inferior",
+      60.09130789767391,
+      "OK"
+     ],
+     [
+      "Momento de inércia efetivo",
+      null,
+      "INFO"
+     ],
+     [
+      "Flecha total",
+      43.15203436288552,
+      "OK"
+     ],
+     [
+      "Espaçamento máximo dos conectores",
+      20.833333333333332,
+      "OK"
+     ],
+     [
+      "Espaçamento mínimo dos conectores",
+      68.4,
+      "OK"
+     ],
+     [
+      "Diâmetro do conector",
+      86.36363636363636,
+      "OK"
+     ]
+    ],
+    "registro": {
+     "modulo": "Viga mista",
+     "modulo_id": "viga_mista",
+     "titulo": "Viga mista — W 410 x 38,8, vão 8 m",
+     "status": "Atende",
+     "resumo": "A viga mista W 410 x 38,8 atende a todas as verificações aplicáveis; governa tensão em serviço na mesa inferior (60 %).",
+     "entradas": {
+      "perfil": "W 410 x 38,8: d = 399, b_f = 140, t_f = 8,8, t_w = 6,4 mm, raio = 12 mm",
+      "aco": "ASTM A572 Gr 50 (f_y = 345 MPa)",
+      "vao_mm": 8000.0,
+      "laje": "t_c = 100 mm (maciça), f_ck = 25 MPa, granito ou gnaisse",
+      "largura_efetiva_mm": 2000.0,
+      "conectores": "24 pinos Ø 19 mm do apoio ao meio do vão, 1 por linha, f_u = 415 MPa; soldado no perfil (laje maciça)",
+      "cargas": "g₁ = 7, q_constr = 2,5, g₂ = 2,5, q = 12,5 kN/m; γ_g = 1,35, γ_q = 1,5",
+      "construcao": "não escorada"
+     },
+     "resultados": {
+      "status_geral": "OK",
+      "verificações": [
+       {
+        "verificação": "Largura efetiva da laje",
+        "solicitante": 2000.0,
+        "resistente": "—",
+        "unidade": "mm",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "1000 + 1000 mm (L/8 = 1000 mm)",
+        "referência": "ABNT NBR 8800:2025, L.2.2.1.1"
+       },
+       {
+        "verificação": "Força resistente de um conector",
+        "solicitante": 70.599,
+        "resistente": "—",
+        "unidade": "kN",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "pino Ø 19 mm, R_g·R_p·A_cs·f_ucs/γ_cs (aço governa), R_g = 1, R_p = 0,75",
+        "referência": "ABNT NBR 8800:2025, L.4.2.1.1"
+       },
+       {
+        "verificação": "Grau de interação",
+        "solicitante": 1.0,
+        "resistente": "—",
+        "unidade": "",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "η_i = ΣQ_Rd/F_hd = 1694,4/1538,4 kN (24 conectores do apoio ao meio do vão)",
+        "referência": "ABNT NBR 8800:2025, L.2.3.1.1.2"
+       },
+       {
+        "verificação": "Momento fletor (viga mista)",
+        "solicitante": 252.6,
+        "resistente": 421.764,
+        "unidade": "kN·m",
+        "aproveitamento_pct": 59.9,
+        "status": "OK",
+        "fórmula": "a) interação completa, linha neutra na laje; f_cd·0,85·η_c = 15,18 MPa, a = 50,7 mm",
+        "referência": "ABNT NBR 8800:2025, L.2.3.1.1.1 a)"
+       },
+       {
+        "verificação": "Cortante (só o perfil)",
+        "solicitante": 126.3,
+        "resistente": 477.544,
+        "unidade": "kN",
+        "aproveitamento_pct": 26.4,
+        "status": "OK",
+        "fórmula": "V_Rd do perfil, inelástico (λp < λ ≤ λr)",
+        "referência": "ABNT NBR 8800:2025, L.3.1 e 5.4.3"
+       },
+       {
+        "verificação": "Perfil sozinho na concretagem",
+        "solicitante": 101.6,
+        "resistente": 231.087,
+        "unidade": "kN·m",
+        "aproveitamento_pct": 44.0,
+        "status": "OK",
+        "fórmula": "γ_g·g₁ + γ·q_constr; FLM (G.2), contido pela fôrma de aço",
+        "referência": "ABNT NBR 8800:2025, L.2.3.2 a) e 5.4"
+       },
+       {
+        "verificação": "Tensão em serviço na mesa inferior",
+        "solicitante": 207.315,
+        "resistente": 345.0,
+        "unidade": "MPa",
+        "aproveitamento_pct": 60.1,
+        "status": "OK",
+        "fórmula": "M_Ga/W_a + M_L/W_ef ≤ f_y (combinação rara, ações antes e depois da cura)",
+        "referência": "ABNT NBR 8800:2025, L.2.3.2 b)"
+       },
+       {
+        "verificação": "Momento de inércia efetivo",
+        "solicitante": 406.07,
+        "resistente": "—",
+        "unidade": "×10⁶ mm⁴",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "I_a + √η_i·(I_tr − I_a), α_E = 8,4 (×3 nas permanentes)",
+        "referência": "ABNT NBR 8800:2025, L.1.2.2.1"
+       },
+       {
+        "verificação": "Flecha total",
+        "solicitante": 9.863,
+        "resistente": 22.857,
+        "unidade": "mm",
+        "aproveitamento_pct": 43.2,
+        "status": "OK",
+        "fórmula": "permanentes 16,7 + sobrecarga 8,2 − contraflecha 15 mm; L/350",
+        "referência": "ABNT NBR 8800:2025, Anexo B (Tabela B.1) e L.1.2.3"
+       },
+       {
+        "verificação": "Espaçamento máximo dos conectores",
+        "solicitante": 166.667,
+        "resistente": 800.0,
+        "unidade": "mm",
+        "aproveitamento_pct": 20.8,
+        "status": "OK",
+        "fórmula": "8·(t_c + h_F)",
+        "referência": "ABNT NBR 8800:2025, L.4.3.3"
+       },
+       {
+        "verificação": "Espaçamento mínimo dos conectores",
+        "solicitante": 166.666667,
+        "resistente": 114.0,
+        "unidade": "mm",
+        "aproveitamento_pct": 68.4,
+        "status": "OK",
+        "fórmula": "6·d ao longo do vão",
+        "referência": "ABNT NBR 8800:2025, L.4.3.4"
+       },
+       {
+        "verificação": "Diâmetro do conector",
+        "solicitante": 19.0,
+        "resistente": 22.0,
+        "unidade": "mm",
+        "aproveitamento_pct": 86.4,
+        "status": "OK",
+        "fórmula": "d ≤ 2,5·t_f (fora da linha da alma)",
+        "referência": "ABNT NBR 8800:2025, L.4.4.1"
+       }
+      ],
+      "grupos": [
+       {
+        "nome": "Viga mista (estado-limite último)",
+        "verificacoes": [
+         "Largura efetiva da laje",
+         "Força resistente de um conector",
+         "Grau de interação",
+         "Momento fletor (viga mista)",
+         "Cortante (só o perfil)"
+        ]
+       },
+       {
+        "nome": "Construção não escorada",
+        "verificacoes": [
+         "Perfil sozinho na concretagem",
+         "Tensão em serviço na mesa inferior"
+        ]
+       },
+       {
+        "nome": "Deslocamentos",
+        "verificacoes": [
+         "Momento de inércia efetivo",
+         "Flecha total"
+        ]
+       },
+       {
+        "nome": "Conectores",
+        "verificacoes": [
+         "Espaçamento máximo dos conectores",
+         "Espaçamento mínimo dos conectores",
+         "Diâmetro do conector"
+        ]
+       }
+      ],
+      "utilizacao_maxima": 0.6009,
+      "destaque_memorial": "A viga mista W 410 x 38,8 atende a todas as verificações aplicáveis; governa tensão em serviço na mesa inferior (60 %).",
+      "figuras_2d": [
+       {
+        "largura": 720,
+        "altura": 420,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            346.24,
+            310.49
+           ],
+           [
+            349.37,
+            310.49
+           ],
+           [
+            349.37,
+            115.85
+           ],
+           [
+            346.24,
+            115.85
+           ]
+          ],
+          "#8da4b1",
+          "#496271",
+          1,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            313.66,
+            120.15
+           ],
+           [
+            381.95,
+            120.15
+           ],
+           [
+            381.95,
+            115.85
+           ],
+           [
+            313.66,
+            115.85
+           ]
+          ],
+          "#657f8d",
+          "#496271",
+          1,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            313.66,
+            310.49
+           ],
+           [
+            381.95,
+            310.49
+           ],
+           [
+            381.95,
+            306.2
+           ],
+           [
+            313.66,
+            306.2
+           ]
+          ],
+          "#657f8d",
+          "#496271",
+          1,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            254.38,
+            115.85
+           ],
+           [
+            441.23,
+            115.85
+           ],
+           [
+            441.23,
+            67.07
+           ],
+           [
+            254.38,
+            67.07
+           ]
+          ],
+          "#e2ded6",
+          "#496271",
+          1,
+          1.0
+         ],
+         [
+          "l",
+          [
+           347.8,
+           115.85
+          ],
+          [
+           347.8,
+           93.85
+          ],
+          "#a85b2f",
+          3,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           341.8,
+           93.85
+          ],
+          [
+           353.8,
+           93.85
+          ],
+          "#a85b2f",
+          3,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           454.89,
+           115.85
+          ],
+          [
+           454.89,
+           67.07
+          ],
+          "#6b7280",
+          1.0,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           450.89,
+           119.85
+          ],
+          [
+           458.89,
+           111.85
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           450.89,
+           71.07
+          ],
+          [
+           458.89,
+           63.07
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          445.89,
+          91.46,
+          "t_c = 100 mm",
+          "#6b7280",
+          11.0,
+          "normal",
+          false,
+          "middle",
+          -90.0
+         ],
+         [
+          "e",
+          360,
+          360,
+          "Largura efetiva calculada = 2000 mm · recorte local sem largura total",
+          "#1f2328",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          360,
+          380,
+          "Conector Ø 19 mm: símbolo sem altura ou quantidade na seção",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Viga mista — seção local esquemática",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       }
+      ]
+     },
+     "premissas": [
+      "Carga uniforme; perfil I duplamente simétrico; áreas do perfil sem os raios de concordância no cálculo plástico (a favor da segurança).",
+      "Fluência simplificada: razão modular × 3 nas ações permanentes (L.1.2.1).",
+      "Concreto de densidade normal, E_c = 0,85·α_e·5600·√f_ck (4.6.3.1)."
+     ],
+     "metodo": "Viga mista biapoiada com conectores tipo pino com cabeça pela ABNT NBR 8800:2025, Anexo L: momento resistente plástico (interação completa ou parcial), grau de interação mínimo, cortante no perfil, construção não escorada e flecha com o momento de inércia efetivo.",
+     "equacoes": [],
+     "criterios": [],
+     "incertezas": {},
+     "alertas": [
+      "Armadura de costura (L.1.3.4) e fissuração (L.5) não são verificadas aqui: confira no projeto da laje."
+     ],
+     "referencias": [
+      "ABNT NBR 8800:2025 — Anexo L (normativo) Vigas mistas de aço e concreto: L.1.2 (deslocamentos), L.2.2 (largura efetiva), L.2.3 (momento positivo, construção escorada e não escorada), L.3 (cortante) e L.4 (conectores).",
+      "ABNT NBR 8800:2025 — 4.6.3 (concreto), 5.4 (perfil isolado na construção) e Anexo B (deslocamentos)."
+     ],
+     "conclusao": "A viga mista W 410 x 38,8 atende a todas as verificações aplicáveis; governa tensão em serviço na mesa inferior (60 %).",
+     "responsavel": "",
+     "casos_carga_ids": [],
+     "componentes_ids": [],
+     "materiais_ids": [],
+     "modulo_versao": "1.0",
+     "metodo_versao": "1.0",
+     "schema_registro": "mecanica-toolkit/registro-tecnico/v2",
+     "peca": "",
+     "hash_calculo": "2a5c6168cc12717b184978831fb0eedd45254781c897aa1e86469be04909d2f7"
+    }
+   }
+  },
+  "variacao": {
+   "estado": {
+    "vmx_L": 6700.0
+   },
+   "tela": {
+    "metricas": [
+     [
+      "Situação",
+      "ATENDE"
+     ],
+     [
+      "Maior aproveitamento",
+      "43 %"
+     ]
+    ],
+    "erros": [],
+    "avisos": [],
+    "sucessos": [
+     "O elemento atende a todas as verificações aplicáveis; governa momento fletor (viga mista) (43 %)."
+    ],
+    "markdown": [
+     ":gray-badge[:material/folder_off: Sem projeto ativo]",
+     ":gray-badge[:material/straighten: Unidades SI]",
+     "**Governa**  \nMomento fletor (viga mista)",
+     "- Armadura de costura (L.1.3.4) e fissuração (L.5) não são verificadas aqui: confira no projeto da laje.",
+     "**Viga mista (estado-limite último)**",
+     "**Construção não escorada**",
+     "**Deslocamentos**",
+     "**Conectores**",
+     "#### Viga mista (estado-limite último)",
+     "**Largura efetiva da laje** — INFO (1675,00 mm / —)  \nFórmula: 838 + 838 mm (L/8 = 838 mm)  \nReferência: ABNT NBR 8800:2025, L.2.2.1.1",
+     "**Força resistente de um conector** — INFO (70,60 kN / —)  \nFórmula: pino Ø 19 mm, R\\_g·R\\_p·A\\_cs·f\\_ucs/γ\\_cs (aço governa), R\\_g = 1, R\\_p = 0,75  \nReferência: ABNT NBR 8800:2025, L.4.2.1.1",
+     "**Grau de interação** — INFO (1,00 / —)  \nFórmula: η\\_i = ΣQ\\_Rd/F\\_hd = 1694,4/1538,4 kN (24 conectores do apoio ao meio do vão)  \nReferência: ABNT NBR 8800:2025, L.2.3.1.1.2",
+     "**Momento fletor (viga mista)** — OK (177,18 kN·m / 414,20 kN·m)  \nFórmula: a) interação completa, linha neutra na laje; f\\_cd·0,85·η\\_c = 15,18 MPa, a = 60,5 mm  \nReferência: ABNT NBR 8800:2025, L.2.3.1.1.1 a)",
+     "**Cortante (só o perfil)** — OK (105,78 kN / 477,54 kN)  \nFórmula: V\\_Rd do perfil, inelástico (λp \\< λ ≤ λr)  \nReferência: ABNT NBR 8800:2025, L.3.1 e 5.4.3",
+     "#### Construção não escorada",
+     "**Perfil sozinho na concretagem** — OK (71,26 kN·m / 231,09 kN·m)  \nFórmula: γ\\_g·g₁ + γ·q\\_constr; FLM (G.2), contido pela fôrma de aço  \nReferência: ABNT NBR 8800:2025, L.2.3.2 a) e 5.4",
+     "**Tensão em serviço na mesa inferior** — OK (146,42 MPa / 345,00 MPa)  \nFórmula: M\\_Ga/W\\_a + M\\_L/W\\_ef ≤ f\\_y (combinação rara, ações antes e depois da cura)  \nReferência: ABNT NBR 8800:2025, L.2.3.2 b)",
+     "#### Deslocamentos",
+     "**Momento de inércia efetivo** — INFO (394,41 ×10⁶ mm⁴ / —)  \nFórmula: I\\_a + √η\\_i·(I\\_tr − I\\_a), α\\_E = 8,4 (×3 nas permanentes)  \nReferência: ABNT NBR 8800:2025, L.1.2.2.1",
+     "**Flecha total** — OK (-2,60 mm / 19,14 mm)  \nFórmula: permanentes 8,2 + sobrecarga 4,2 − contraflecha 15 mm; L/350  \nReferência: ABNT NBR 8800:2025, Anexo B (Tabela B.1) e L.1.2.3",
+     "#### Conectores",
+     "**Espaçamento máximo dos conectores** — OK (139,58 mm / 800,00 mm)  \nFórmula: 8·(t\\_c + h\\_F)  \nReferência: ABNT NBR 8800:2025, L.4.3.3",
+     "**Espaçamento mínimo dos conectores** — OK (139,583333 mm / 114,000000 mm)  \nFórmula: 6·d ao longo do vão  \nReferência: ABNT NBR 8800:2025, L.4.3.4",
+     "**Diâmetro do conector** — OK (19,00 mm / 22,00 mm)  \nFórmula: d ≤ 2,5·t\\_f (fora da linha da alma)  \nReferência: ABNT NBR 8800:2025, L.4.4.1",
+     "**Nenhum projeto ativo**  \n:small[Abra ou crie um projeto.]"
+    ],
+    "tabelas": [
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Largura efetiva da laje",
+        "Solicitante": "1675,00 mm",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Força resistente de um conector",
+        "Solicitante": "70,60 kN",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Grau de interação",
+        "Solicitante": "1,00",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Momento fletor (viga mista)",
+        "Solicitante": "177,18 kN·m",
+        "Resistente / limite": "414,20 kN·m",
+        "Aproveitamento": "43 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Cortante (só o perfil)",
+        "Solicitante": "105,78 kN",
+        "Resistente / limite": "477,54 kN",
+        "Aproveitamento": "22 %",
+        "Status": "OK"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Perfil sozinho na concretagem",
+        "Solicitante": "71,26 kN·m",
+        "Resistente / limite": "231,09 kN·m",
+        "Aproveitamento": "31 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Tensão em serviço na mesa inferior",
+        "Solicitante": "146,42 MPa",
+        "Resistente / limite": "345,00 MPa",
+        "Aproveitamento": "42 %",
+        "Status": "OK"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Momento de inércia efetivo",
+        "Solicitante": "394,41 ×10⁶ mm⁴",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Flecha total",
+        "Solicitante": "-2,60 mm",
+        "Resistente / limite": "19,14 mm",
+        "Aproveitamento": "-14 %",
+        "Status": "OK"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Espaçamento máximo dos conectores",
+        "Solicitante": "139,58 mm",
+        "Resistente / limite": "800,00 mm",
+        "Aproveitamento": "17 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Espaçamento mínimo dos conectores",
+        "Solicitante": "139,583333 mm",
+        "Resistente / limite": "114,000000 mm",
+        "Aproveitamento": "82 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Diâmetro do conector",
+        "Solicitante": "19,00 mm",
+        "Resistente / limite": "22,00 mm",
+        "Aproveitamento": "86 %",
+        "Status": "OK"
+       }
+      ]
+     }
+    ],
+    "desenhos": [
+     {
+      "largura": 720,
+      "altura": 420,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          346.24,
+          310.49
+         ],
+         [
+          349.37,
+          310.49
+         ],
+         [
+          349.37,
+          115.85
+         ],
+         [
+          346.24,
+          115.85
+         ]
+        ],
+        "#8da4b1",
+        "#496271",
+        1,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          313.66,
+          120.15
+         ],
+         [
+          381.95,
+          120.15
+         ],
+         [
+          381.95,
+          115.85
+         ],
+         [
+          313.66,
+          115.85
+         ]
+        ],
+        "#657f8d",
+        "#496271",
+        1,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          313.66,
+          310.49
+         ],
+         [
+          381.95,
+          310.49
+         ],
+         [
+          381.95,
+          306.2
+         ],
+         [
+          313.66,
+          306.2
+         ]
+        ],
+        "#657f8d",
+        "#496271",
+        1,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          254.38,
+          115.85
+         ],
+         [
+          441.23,
+          115.85
+         ],
+         [
+          441.23,
+          67.07
+         ],
+         [
+          254.38,
+          67.07
+         ]
+        ],
+        "#e2ded6",
+        "#496271",
+        1,
+        1.0
+       ],
+       [
+        "l",
+        [
+         347.8,
+         115.85
+        ],
+        [
+         347.8,
+         93.85
+        ],
+        "#a85b2f",
+        3,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         341.8,
+         93.85
+        ],
+        [
+         353.8,
+         93.85
+        ],
+        "#a85b2f",
+        3,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         454.89,
+         115.85
+        ],
+        [
+         454.89,
+         67.07
+        ],
+        "#6b7280",
+        1.0,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         450.89,
+         119.85
+        ],
+        [
+         458.89,
+         111.85
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         450.89,
+         71.07
+        ],
+        [
+         458.89,
+         63.07
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        445.89,
+        91.46,
+        "t_c = 100 mm",
+        "#6b7280",
+        11.0,
+        "normal",
+        false,
+        "middle",
+        -90.0
+       ],
+       [
+        "e",
+        360,
+        360,
+        "Largura efetiva calculada = 1675 mm · recorte local sem largura total",
+        "#1f2328",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        360,
+        380,
+        "Conector Ø 19 mm: símbolo sem altura ou quantidade na seção",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Viga mista — seção local esquemática",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     }
+    ],
+    "grafico": [
+     [
+      "Largura efetiva da laje",
+      null,
+      "INFO"
+     ],
+     [
+      "Força resistente de um conector",
+      null,
+      "INFO"
+     ],
+     [
+      "Grau de interação",
+      null,
+      "INFO"
+     ],
+     [
+      "Momento fletor (viga mista)",
+      42.77521651861364,
+      "OK"
+     ],
+     [
+      "Cortante (só o perfil)",
+      22.150075628335795,
+      "OK"
+     ],
+     [
+      "Perfil sozinho na concretagem",
+      30.838078687312148,
+      "OK"
+     ],
+     [
+      "Tensão em serviço na mesa inferior",
+      42.44072920771668,
+      "OK"
+     ],
+     [
+      "Momento de inércia efetivo",
+      null,
+      "INFO"
+     ],
+     [
+      "Flecha total",
+      -13.59115687177283,
+      "OK"
+     ],
+     [
+      "Espaçamento máximo dos conectores",
+      17.447916666666668,
+      "OK"
+     ],
+     [
+      "Espaçamento mínimo dos conectores",
+      81.67164179104476,
+      "OK"
+     ],
+     [
+      "Diâmetro do conector",
+      86.36363636363636,
+      "OK"
+     ]
+    ],
+    "registro": {
+     "modulo": "Viga mista",
+     "modulo_id": "viga_mista",
+     "titulo": "Viga mista — W 410 x 38,8, vão 6,7 m",
+     "status": "Atende",
+     "resumo": "A viga mista W 410 x 38,8 atende a todas as verificações aplicáveis; governa momento fletor (viga mista) (43 %).",
+     "entradas": {
+      "perfil": "W 410 x 38,8: d = 399, b_f = 140, t_f = 8,8, t_w = 6,4 mm, raio = 12 mm",
+      "aco": "ASTM A572 Gr 50 (f_y = 345 MPa)",
+      "vao_mm": 6700.0,
+      "laje": "t_c = 100 mm (maciça), f_ck = 25 MPa, granito ou gnaisse",
+      "largura_efetiva_mm": 1675.0,
+      "conectores": "24 pinos Ø 19 mm do apoio ao meio do vão, 1 por linha, f_u = 415 MPa; soldado no perfil (laje maciça)",
+      "cargas": "g₁ = 7, q_constr = 2,5, g₂ = 2,5, q = 12,5 kN/m; γ_g = 1,35, γ_q = 1,5",
+      "construcao": "não escorada"
+     },
+     "resultados": {
+      "status_geral": "OK",
+      "verificações": [
+       {
+        "verificação": "Largura efetiva da laje",
+        "solicitante": 1675.0,
+        "resistente": "—",
+        "unidade": "mm",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "838 + 838 mm (L/8 = 838 mm)",
+        "referência": "ABNT NBR 8800:2025, L.2.2.1.1"
+       },
+       {
+        "verificação": "Força resistente de um conector",
+        "solicitante": 70.599,
+        "resistente": "—",
+        "unidade": "kN",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "pino Ø 19 mm, R_g·R_p·A_cs·f_ucs/γ_cs (aço governa), R_g = 1, R_p = 0,75",
+        "referência": "ABNT NBR 8800:2025, L.4.2.1.1"
+       },
+       {
+        "verificação": "Grau de interação",
+        "solicitante": 1.0,
+        "resistente": "—",
+        "unidade": "",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "η_i = ΣQ_Rd/F_hd = 1694,4/1538,4 kN (24 conectores do apoio ao meio do vão)",
+        "referência": "ABNT NBR 8800:2025, L.2.3.1.1.2"
+       },
+       {
+        "verificação": "Momento fletor (viga mista)",
+        "solicitante": 177.175,
+        "resistente": 414.201,
+        "unidade": "kN·m",
+        "aproveitamento_pct": 42.8,
+        "status": "OK",
+        "fórmula": "a) interação completa, linha neutra na laje; f_cd·0,85·η_c = 15,18 MPa, a = 60,5 mm",
+        "referência": "ABNT NBR 8800:2025, L.2.3.1.1.1 a)"
+       },
+       {
+        "verificação": "Cortante (só o perfil)",
+        "solicitante": 105.776,
+        "resistente": 477.544,
+        "unidade": "kN",
+        "aproveitamento_pct": 22.2,
+        "status": "OK",
+        "fórmula": "V_Rd do perfil, inelástico (λp < λ ≤ λr)",
+        "referência": "ABNT NBR 8800:2025, L.3.1 e 5.4.3"
+       },
+       {
+        "verificação": "Perfil sozinho na concretagem",
+        "solicitante": 71.263,
+        "resistente": 231.087,
+        "unidade": "kN·m",
+        "aproveitamento_pct": 30.8,
+        "status": "OK",
+        "fórmula": "γ_g·g₁ + γ·q_constr; FLM (G.2), contido pela fôrma de aço",
+        "referência": "ABNT NBR 8800:2025, L.2.3.2 a) e 5.4"
+       },
+       {
+        "verificação": "Tensão em serviço na mesa inferior",
+        "solicitante": 146.421,
+        "resistente": 345.0,
+        "unidade": "MPa",
+        "aproveitamento_pct": 42.4,
+        "status": "OK",
+        "fórmula": "M_Ga/W_a + M_L/W_ef ≤ f_y (combinação rara, ações antes e depois da cura)",
+        "referência": "ABNT NBR 8800:2025, L.2.3.2 b)"
+       },
+       {
+        "verificação": "Momento de inércia efetivo",
+        "solicitante": 394.405,
+        "resistente": "—",
+        "unidade": "×10⁶ mm⁴",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "I_a + √η_i·(I_tr − I_a), α_E = 8,4 (×3 nas permanentes)",
+        "referência": "ABNT NBR 8800:2025, L.1.2.2.1"
+       },
+       {
+        "verificação": "Flecha total",
+        "solicitante": -2.602,
+        "resistente": 19.143,
+        "unidade": "mm",
+        "aproveitamento_pct": -13.6,
+        "status": "OK",
+        "fórmula": "permanentes 8,2 + sobrecarga 4,2 − contraflecha 15 mm; L/350",
+        "referência": "ABNT NBR 8800:2025, Anexo B (Tabela B.1) e L.1.2.3"
+       },
+       {
+        "verificação": "Espaçamento máximo dos conectores",
+        "solicitante": 139.583,
+        "resistente": 800.0,
+        "unidade": "mm",
+        "aproveitamento_pct": 17.4,
+        "status": "OK",
+        "fórmula": "8·(t_c + h_F)",
+        "referência": "ABNT NBR 8800:2025, L.4.3.3"
+       },
+       {
+        "verificação": "Espaçamento mínimo dos conectores",
+        "solicitante": 139.583333,
+        "resistente": 114.0,
+        "unidade": "mm",
+        "aproveitamento_pct": 81.7,
+        "status": "OK",
+        "fórmula": "6·d ao longo do vão",
+        "referência": "ABNT NBR 8800:2025, L.4.3.4"
+       },
+       {
+        "verificação": "Diâmetro do conector",
+        "solicitante": 19.0,
+        "resistente": 22.0,
+        "unidade": "mm",
+        "aproveitamento_pct": 86.4,
+        "status": "OK",
+        "fórmula": "d ≤ 2,5·t_f (fora da linha da alma)",
+        "referência": "ABNT NBR 8800:2025, L.4.4.1"
+       }
+      ],
+      "grupos": [
+       {
+        "nome": "Viga mista (estado-limite último)",
+        "verificacoes": [
+         "Largura efetiva da laje",
+         "Força resistente de um conector",
+         "Grau de interação",
+         "Momento fletor (viga mista)",
+         "Cortante (só o perfil)"
+        ]
+       },
+       {
+        "nome": "Construção não escorada",
+        "verificacoes": [
+         "Perfil sozinho na concretagem",
+         "Tensão em serviço na mesa inferior"
+        ]
+       },
+       {
+        "nome": "Deslocamentos",
+        "verificacoes": [
+         "Momento de inércia efetivo",
+         "Flecha total"
+        ]
+       },
+       {
+        "nome": "Conectores",
+        "verificacoes": [
+         "Espaçamento máximo dos conectores",
+         "Espaçamento mínimo dos conectores",
+         "Diâmetro do conector"
+        ]
+       }
+      ],
+      "utilizacao_maxima": 0.4278,
+      "destaque_memorial": "A viga mista W 410 x 38,8 atende a todas as verificações aplicáveis; governa momento fletor (viga mista) (43 %).",
+      "figuras_2d": [
+       {
+        "largura": 720,
+        "altura": 420,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            346.24,
+            310.49
+           ],
+           [
+            349.37,
+            310.49
+           ],
+           [
+            349.37,
+            115.85
+           ],
+           [
+            346.24,
+            115.85
+           ]
+          ],
+          "#8da4b1",
+          "#496271",
+          1,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            313.66,
+            120.15
+           ],
+           [
+            381.95,
+            120.15
+           ],
+           [
+            381.95,
+            115.85
+           ],
+           [
+            313.66,
+            115.85
+           ]
+          ],
+          "#657f8d",
+          "#496271",
+          1,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            313.66,
+            310.49
+           ],
+           [
+            381.95,
+            310.49
+           ],
+           [
+            381.95,
+            306.2
+           ],
+           [
+            313.66,
+            306.2
+           ]
+          ],
+          "#657f8d",
+          "#496271",
+          1,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            254.38,
+            115.85
+           ],
+           [
+            441.23,
+            115.85
+           ],
+           [
+            441.23,
+            67.07
+           ],
+           [
+            254.38,
+            67.07
+           ]
+          ],
+          "#e2ded6",
+          "#496271",
+          1,
+          1.0
+         ],
+         [
+          "l",
+          [
+           347.8,
+           115.85
+          ],
+          [
+           347.8,
+           93.85
+          ],
+          "#a85b2f",
+          3,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           341.8,
+           93.85
+          ],
+          [
+           353.8,
+           93.85
+          ],
+          "#a85b2f",
+          3,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           454.89,
+           115.85
+          ],
+          [
+           454.89,
+           67.07
+          ],
+          "#6b7280",
+          1.0,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           450.89,
+           119.85
+          ],
+          [
+           458.89,
+           111.85
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           450.89,
+           71.07
+          ],
+          [
+           458.89,
+           63.07
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          445.89,
+          91.46,
+          "t_c = 100 mm",
+          "#6b7280",
+          11.0,
+          "normal",
+          false,
+          "middle",
+          -90.0
+         ],
+         [
+          "e",
+          360,
+          360,
+          "Largura efetiva calculada = 1675 mm · recorte local sem largura total",
+          "#1f2328",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          360,
+          380,
+          "Conector Ø 19 mm: símbolo sem altura ou quantidade na seção",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Viga mista — seção local esquemática",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       }
+      ]
+     },
+     "premissas": [
+      "Carga uniforme; perfil I duplamente simétrico; áreas do perfil sem os raios de concordância no cálculo plástico (a favor da segurança).",
+      "Fluência simplificada: razão modular × 3 nas ações permanentes (L.1.2.1).",
+      "Concreto de densidade normal, E_c = 0,85·α_e·5600·√f_ck (4.6.3.1)."
+     ],
+     "metodo": "Viga mista biapoiada com conectores tipo pino com cabeça pela ABNT NBR 8800:2025, Anexo L: momento resistente plástico (interação completa ou parcial), grau de interação mínimo, cortante no perfil, construção não escorada e flecha com o momento de inércia efetivo.",
+     "equacoes": [],
+     "criterios": [],
+     "incertezas": {},
+     "alertas": [
+      "Armadura de costura (L.1.3.4) e fissuração (L.5) não são verificadas aqui: confira no projeto da laje."
+     ],
+     "referencias": [
+      "ABNT NBR 8800:2025 — Anexo L (normativo) Vigas mistas de aço e concreto: L.1.2 (deslocamentos), L.2.2 (largura efetiva), L.2.3 (momento positivo, construção escorada e não escorada), L.3 (cortante) e L.4 (conectores).",
+      "ABNT NBR 8800:2025 — 4.6.3 (concreto), 5.4 (perfil isolado na construção) e Anexo B (deslocamentos)."
+     ],
+     "conclusao": "A viga mista W 410 x 38,8 atende a todas as verificações aplicáveis; governa momento fletor (viga mista) (43 %).",
+     "responsavel": "",
+     "casos_carga_ids": [],
+     "componentes_ids": [],
+     "materiais_ids": [],
+     "modulo_versao": "1.0",
+     "metodo_versao": "1.0",
+     "schema_registro": "mecanica-toolkit/registro-tecnico/v2",
+     "peca": "",
+     "hash_calculo": "2c88bb3f3efb1bfa79a391ae11547d2eb8519c310efe74dcee86420054f5990b"
+    }
+   }
+  }
+ }
+}

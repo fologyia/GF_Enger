@@ -1,0 +1,4158 @@
+{
+ "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+ "pagina": "aberturas_alma",
+ "casos": {
+  "padrao": {
+   "estado": {},
+   "tela": {
+    "metricas": [
+     [
+      "Situação",
+      "ATENDE"
+     ],
+     [
+      "Maior aproveitamento",
+      "66 %"
+     ]
+    ],
+    "erros": [],
+    "avisos": [],
+    "sucessos": [
+     "O elemento atende a todas as verificações aplicáveis; governa viga sem aberturas: flexão (66 %)."
+    ],
+    "markdown": [
+     ":gray-badge[:material/folder_off: Sem projeto ativo]",
+     ":gray-badge[:material/straighten: Unidades SI]",
+     "**Governa**  \nViga sem aberturas: flexão",
+     "- As aberturas não se enquadram em F.3: verificadas pelo AISC Design Guide 2 (F.2).",
+     "**Viga**",
+     "**Dispensa da NBR 8800 (F.3)**",
+     "**Abertura: Passagem de tubo**",
+     "**Abertura: Eletrocalha**",
+     "**Espaço entre aberturas**",
+     "#### Viga",
+     "**Viga sem aberturas: flexão** — OK (183,75 kN·m / 279,48 kN·m)  \nFórmula: q·L²/8; FLM (G.2)  \nReferência: ABNT NBR 8800:2025, 5.4.2",
+     "**Viga sem aberturas: cortante** — OK (105,00 kN / 530,86 kN)  \nFórmula: q·L/2  \nReferência: ABNT NBR 8800:2025, 5.4.3",
+     "#### Dispensa da NBR 8800 (F.3)",
+     "**Alma compacta (h/t\\_w)** — OK (54,37 / 90,53)  \nFórmula: h/t\\_w ≤ 3,76·√(E/f\\_y)  \nReferência: ABNT NBR 8800:2025, F.3",
+     "**Mesa comprimida (b\\_f/2t\\_f)** — OK (6,25 / 9,15)  \nFórmula: b\\_fc/(2·t\\_fc) ≤ 0,38·√(E/f\\_y)  \nReferência: ABNT NBR 8800:2025, F.3",
+     "**Cortante nos apoios** — OK (105,00 kN / 265,43 kN)  \nFórmula: V\\_Sd ≤ 0,5·V\\_Rd  \nReferência: ABNT NBR 8800:2025, F.3 d)",
+     "**Passagem de tubo: terço médio da altura** — INFO (75,00 mm / 67,17 mm)  \nFórmula: \\|e\\| + D/2 ≤ d/6 — não atendida: a dispensa de F.3 não vale  \nReferência: ABNT NBR 8800:2025, F.3 b)",
+     "**Passagem de tubo: dois quartos centrais do vão** — OK (2500,00 mm / —)  \nFórmula: a abertura inteira entre L/4 = 1750 e 3L/4 = 5250 mm  \nReferência: ABNT NBR 8800:2025, F.3 b)",
+     "**Eletrocalha: forma** — INFO (— / —)  \nFórmula: só aberturas circulares — não atendida: a dispensa de F.3 não vale  \nReferência: ABNT NBR 8800:2025, F.3",
+     "#### Abertura: Passagem de tubo",
+     "**Esforços no centro da abertura** — INFO (168,75 kN·m / —)  \nFórmula: M = 168,75 kN·m, V = 30 kN a 2500 mm do apoio  \nReferência: Viga biapoiada",
+     "**Momento resistente na abertura** — INFO (267,13 kN·m / —)  \nFórmula: M\\_p·\\[1 − h₀·t\\_w·(h₀/4 + \\|e\\|)/Z\\]/γ\\_a1, h₀ = 150 mm  \nReferência: AISC Design Guide 2 (F.2)",
+     "**Cortante resistente na abertura** — INFO (339,70 kN / —)  \nFórmula: Σ V\\_p,tê·√6/(ν + √3) ≤ V\\_p,tê, tês de 134 e 134 mm, a₀ = 68 mm  \nReferência: AISC Design Guide 2 (F.2)",
+     "**Interação momento × cortante** — OK (0,25 / 1,00)  \nFórmula: (M/M\\_Rd)³ + (V/V\\_Rd)³ = 0,252 + 0,001  \nReferência: AISC Design Guide 2 (F.2)",
+     "**Altura da abertura** — OK (150,00 mm / 282,10 mm)  \nFórmula: h₀ ≤ 0,7·d  \nReferência: AISC Design Guide 2 (F.2), 3.7",
+     "**Altura do tê mais baixo** — OK (134,000000 mm / 60,450000 mm)  \nFórmula: s ≥ 0,15·d  \nReferência: AISC Design Guide 2 (F.2), 3.7",
+     "**Distância ao apoio** — OK (2425,000000 mm / 403,000000 mm)  \nFórmula: borda da abertura a pelo menos d do apoio  \nReferência: AISC Design Guide 2 (F.2), 3.7",
+     "#### Abertura: Eletrocalha",
+     "**Esforços no centro da abertura** — INFO (176,40 kN·m / —)  \nFórmula: M = 176,4 kN·m, V = 21 kN a 4200 mm do apoio  \nReferência: Viga biapoiada",
+     "**Momento resistente na abertura** — INFO (271,58 kN·m / —)  \nFórmula: M\\_p·\\[1 − h₀·t\\_w·(h₀/4 + \\|e\\|)/Z\\]/γ\\_a1, h₀ = 120 mm  \nReferência: AISC Design Guide 2 (F.2)",
+     "**Cortante resistente na abertura** — INFO (228,10 kN / —)  \nFórmula: Σ V\\_p,tê·√6/(ν + √3) ≤ V\\_p,tê, tês de 142 e 142 mm, a₀ = 300 mm  \nReferência: AISC Design Guide 2 (F.2)",
+     "**Interação momento × cortante** — OK (0,27 / 1,00)  \nFórmula: (M/M\\_Rd)³ + (V/V\\_Rd)³ = 0,274 + 0,001  \nReferência: AISC Design Guide 2 (F.2)",
+     "**Altura da abertura** — OK (120,00 mm / 282,10 mm)  \nFórmula: h₀ ≤ 0,7·d  \nReferência: AISC Design Guide 2 (F.2), 3.7",
+     "**Altura do tê mais baixo** — OK (141,500000 mm / 60,450000 mm)  \nFórmula: s ≥ 0,15·d  \nReferência: AISC Design Guide 2 (F.2), 3.7",
+     "**Proporção a₀/h₀** — OK (2,50 / 3,00)  \nFórmula: a₀/h₀ ≤ 3,0  \nReferência: AISC Design Guide 2 (F.2), 3.7",
+     "**Esbeltez da abertura** — OK (4,29 / 5,60)  \nFórmula: a₀/h₀ + 6·h₀/d ≤ 5,6 (sem reforço)  \nReferência: AISC Design Guide 2 (F.2), 3.7",
+     "**Proporção do tê** — OK (2,12 / 12,00)  \nFórmula: ν = a₀/s ≤ 12  \nReferência: AISC Design Guide 2 (F.2), 3.7",
+     "**Distância ao apoio** — OK (2650,000000 mm / 403,000000 mm)  \nFórmula: borda da abertura a pelo menos d do apoio  \nReferência: AISC Design Guide 2 (F.2), 3.7",
+     "#### Espaço entre aberturas",
+     "**Entre Passagem de tubo e Eletrocalha** — OK (1475,000000 mm / 225,000000 mm)  \nFórmula: espaço livre ≥ h₀ (ou 1,5·D₀)  \nReferência: AISC Design Guide 2, 3.7",
+     "**Nenhum projeto ativo**  \n:small[Abra ou crie um projeto.]"
+    ],
+    "tabelas": [
+     {
+      "colunas": [
+       "Abertura",
+       "Forma",
+       "Largura ou D (mm)",
+       "Altura (mm)",
+       "Centro a partir do apoio (mm)",
+       "Excentricidade (mm)"
+      ],
+      "linhas": [
+       {
+        "Abertura": "Passagem de tubo",
+        "Forma": "Circular",
+        "Largura ou D (mm)": 150.0,
+        "Altura (mm)": 150.0,
+        "Centro a partir do apoio (mm)": 2500.0,
+        "Excentricidade (mm)": 0.0
+       },
+       {
+        "Abertura": "Eletrocalha",
+        "Forma": "Retangular",
+        "Largura ou D (mm)": 300.0,
+        "Altura (mm)": 120.0,
+        "Centro a partir do apoio (mm)": 4200.0,
+        "Excentricidade (mm)": 0.0
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Viga sem aberturas: flexão",
+        "Solicitante": "183,75 kN·m",
+        "Resistente / limite": "279,48 kN·m",
+        "Aproveitamento": "66 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Viga sem aberturas: cortante",
+        "Solicitante": "105,00 kN",
+        "Resistente / limite": "530,86 kN",
+        "Aproveitamento": "20 %",
+        "Status": "OK"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Alma compacta (h/t_w)",
+        "Solicitante": "54,37",
+        "Resistente / limite": "90,53",
+        "Aproveitamento": "60 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Mesa comprimida (b_f/2t_f)",
+        "Solicitante": "6,25",
+        "Resistente / limite": "9,15",
+        "Aproveitamento": "68 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Cortante nos apoios",
+        "Solicitante": "105,00 kN",
+        "Resistente / limite": "265,43 kN",
+        "Aproveitamento": "40 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Passagem de tubo: terço médio da altura",
+        "Solicitante": "75,00 mm",
+        "Resistente / limite": "67,17 mm",
+        "Aproveitamento": "112 %",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Passagem de tubo: dois quartos centrais do vão",
+        "Solicitante": "2500,00 mm",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Eletrocalha: forma",
+        "Solicitante": "—",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Esforços no centro da abertura",
+        "Solicitante": "168,75 kN·m",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Momento resistente na abertura",
+        "Solicitante": "267,13 kN·m",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Cortante resistente na abertura",
+        "Solicitante": "339,70 kN",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Interação momento × cortante",
+        "Solicitante": "0,25",
+        "Resistente / limite": "1,00",
+        "Aproveitamento": "25 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Altura da abertura",
+        "Solicitante": "150,00 mm",
+        "Resistente / limite": "282,10 mm",
+        "Aproveitamento": "53 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Altura do tê mais baixo",
+        "Solicitante": "134,000000 mm",
+        "Resistente / limite": "60,450000 mm",
+        "Aproveitamento": "45 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Distância ao apoio",
+        "Solicitante": "2425,000000 mm",
+        "Resistente / limite": "403,000000 mm",
+        "Aproveitamento": "17 %",
+        "Status": "OK"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Esforços no centro da abertura",
+        "Solicitante": "176,40 kN·m",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Momento resistente na abertura",
+        "Solicitante": "271,58 kN·m",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Cortante resistente na abertura",
+        "Solicitante": "228,10 kN",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Interação momento × cortante",
+        "Solicitante": "0,27",
+        "Resistente / limite": "1,00",
+        "Aproveitamento": "27 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Altura da abertura",
+        "Solicitante": "120,00 mm",
+        "Resistente / limite": "282,10 mm",
+        "Aproveitamento": "43 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Altura do tê mais baixo",
+        "Solicitante": "141,500000 mm",
+        "Resistente / limite": "60,450000 mm",
+        "Aproveitamento": "43 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Proporção a₀/h₀",
+        "Solicitante": "2,50",
+        "Resistente / limite": "3,00",
+        "Aproveitamento": "83 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Esbeltez da abertura",
+        "Solicitante": "4,29",
+        "Resistente / limite": "5,60",
+        "Aproveitamento": "77 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Proporção do tê",
+        "Solicitante": "2,12",
+        "Resistente / limite": "12,00",
+        "Aproveitamento": "18 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Distância ao apoio",
+        "Solicitante": "2650,000000 mm",
+        "Resistente / limite": "403,000000 mm",
+        "Aproveitamento": "15 %",
+        "Status": "OK"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Entre Passagem de tubo e Eletrocalha",
+        "Solicitante": "1475,000000 mm",
+        "Resistente / limite": "225,000000 mm",
+        "Aproveitamento": "15 %",
+        "Status": "OK"
+       }
+      ]
+     }
+    ],
+    "desenhos": [
+     {
+      "largura": 630,
+      "altura": 430,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          95.0,
+          302.5
+         ],
+         [
+          535.0,
+          302.5
+         ],
+         [
+          535.0,
+          102.5
+         ],
+         [
+          95.0,
+          102.5
+         ]
+        ],
+        "#e7eef2",
+        "#3f4652",
+        1.3,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          95.0,
+          108.06
+         ],
+         [
+          535.0,
+          108.06
+         ],
+         [
+          535.0,
+          102.5
+         ],
+         [
+          95.0,
+          102.5
+         ]
+        ],
+        "#7893a2",
+        "#3f4652",
+        1.3,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          95.0,
+          302.5
+         ],
+         [
+          535.0,
+          302.5
+         ],
+         [
+          535.0,
+          296.94
+         ],
+         [
+          95.0,
+          296.94
+         ]
+        ],
+        "#7893a2",
+        "#3f4652",
+        1.3,
+        1.0
+       ],
+       [
+        "l",
+        [
+         95.0,
+         202.5
+        ],
+        [
+         535.0,
+         202.5
+        ],
+        "#6b7280",
+        0.8,
+        "6 4",
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          352.22,
+          202.5
+         ],
+         [
+          351.29,
+          210.78
+         ],
+         [
+          348.53,
+          218.65
+         ],
+         [
+          344.1,
+          225.71
+         ],
+         [
+          338.21,
+          231.6
+         ],
+         [
+          331.15,
+          236.03
+         ],
+         [
+          323.28,
+          238.79
+         ],
+         [
+          315.0,
+          239.72
+         ],
+         [
+          306.72,
+          238.79
+         ],
+         [
+          298.85,
+          236.03
+         ],
+         [
+          291.79,
+          231.6
+         ],
+         [
+          285.9,
+          225.71
+         ],
+         [
+          281.47,
+          218.65
+         ],
+         [
+          278.71,
+          210.78
+         ],
+         [
+          277.78,
+          202.5
+         ],
+         [
+          278.71,
+          194.22
+         ],
+         [
+          281.47,
+          186.35
+         ],
+         [
+          285.9,
+          179.29
+         ],
+         [
+          291.79,
+          173.4
+         ],
+         [
+          298.85,
+          168.97
+         ],
+         [
+          306.72,
+          166.21
+         ],
+         [
+          315.0,
+          165.28
+         ],
+         [
+          323.28,
+          166.21
+         ],
+         [
+          331.15,
+          168.97
+         ],
+         [
+          338.21,
+          173.4
+         ],
+         [
+          344.1,
+          179.29
+         ],
+         [
+          348.53,
+          186.35
+         ],
+         [
+          351.29,
+          194.22
+         ]
+        ],
+        "#ffffff",
+        "#334e5e",
+        1.8,
+        1.0
+       ],
+       [
+        "l",
+        [
+         306.0,
+         202.5
+        ],
+        [
+         324.0,
+         202.5
+        ],
+        "#64748b",
+        0.8,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         315.0,
+         193.5
+        ],
+        [
+         315.0,
+         211.5
+        ],
+        "#64748b",
+        0.8,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         277.78,
+         328.5
+        ],
+        [
+         352.22,
+         328.5
+        ],
+        "#6b7280",
+        1.0,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         273.78,
+         324.5
+        ],
+        [
+         281.78,
+         332.5
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         348.22,
+         324.5
+        ],
+        [
+         356.22,
+         332.5
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        315.0,
+        319.5,
+        "largura = 150 mm",
+        "#6b7280",
+        11.0,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        315,
+        390,
+        "Centro: x = 2500 mm do apoio esquerdo · e = 0 mm",
+        "#6b7280",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        315,
+        411,
+        "Linha tracejada: eixo médio da viga · trecho local, não o vão inteiro",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Passagem de tubo — circular",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     },
+     {
+      "largura": 630,
+      "altura": 430,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          95.0,
+          302.5
+         ],
+         [
+          535.0,
+          302.5
+         ],
+         [
+          535.0,
+          102.5
+         ],
+         [
+          95.0,
+          102.5
+         ]
+        ],
+        "#e7eef2",
+        "#3f4652",
+        1.3,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          95.0,
+          108.06
+         ],
+         [
+          535.0,
+          108.06
+         ],
+         [
+          535.0,
+          102.5
+         ],
+         [
+          95.0,
+          102.5
+         ]
+        ],
+        "#7893a2",
+        "#3f4652",
+        1.3,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          95.0,
+          302.5
+         ],
+         [
+          535.0,
+          302.5
+         ],
+         [
+          535.0,
+          296.94
+         ],
+         [
+          95.0,
+          296.94
+         ]
+        ],
+        "#7893a2",
+        "#3f4652",
+        1.3,
+        1.0
+       ],
+       [
+        "l",
+        [
+         95.0,
+         202.5
+        ],
+        [
+         535.0,
+         202.5
+        ],
+        "#6b7280",
+        0.8,
+        "6 4",
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          240.56,
+          232.28
+         ],
+         [
+          389.44,
+          232.28
+         ],
+         [
+          389.44,
+          172.72
+         ],
+         [
+          240.56,
+          172.72
+         ]
+        ],
+        "#ffffff",
+        "#3f4652",
+        1.3,
+        1.0
+       ],
+       [
+        "l",
+        [
+         306.0,
+         202.5
+        ],
+        [
+         324.0,
+         202.5
+        ],
+        "#64748b",
+        0.8,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         315.0,
+         193.5
+        ],
+        [
+         315.0,
+         211.5
+        ],
+        "#64748b",
+        0.8,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         240.56,
+         328.5
+        ],
+        [
+         389.44,
+         328.5
+        ],
+        "#6b7280",
+        1.0,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         236.56,
+         324.5
+        ],
+        [
+         244.56,
+         332.5
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         385.44,
+         324.5
+        ],
+        [
+         393.44,
+         332.5
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        315.0,
+        319.5,
+        "largura = 300 mm",
+        "#6b7280",
+        11.0,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "l",
+        [
+         480.0,
+         232.28
+        ],
+        [
+         480.0,
+         172.72
+        ],
+        "#6b7280",
+        1.0,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         476.0,
+         236.28
+        ],
+        [
+         484.0,
+         228.28
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         476.0,
+         176.72
+        ],
+        [
+         484.0,
+         168.72
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        471.0,
+        202.5,
+        "altura = 120 mm",
+        "#6b7280",
+        11.0,
+        "normal",
+        false,
+        "middle",
+        -90.0
+       ],
+       [
+        "e",
+        315,
+        390,
+        "Centro: x = 4200 mm do apoio esquerdo · e = 0 mm",
+        "#6b7280",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        315,
+        411,
+        "Linha tracejada: eixo médio da viga · trecho local, não o vão inteiro",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Eletrocalha — retangular",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     }
+    ],
+    "grafico": [
+     [
+      "Viga sem aberturas: flexão",
+      65.74678096929539,
+      "OK"
+     ],
+     [
+      "Viga sem aberturas: cortante",
+      19.779192289711222,
+      "OK"
+     ],
+     [
+      "Alma compacta (h/t_w)",
+      60.0589103766455,
+      "OK"
+     ],
+     [
+      "Mesa comprimida (b_f/2t_f)",
+      68.31105150426048,
+      "OK"
+     ],
+     [
+      "Cortante nos apoios",
+      39.558384579422444,
+      "OK"
+     ],
+     [
+      "Passagem de tubo: terço médio da altura",
+      111.66253101736972,
+      "INFO"
+     ],
+     [
+      "Passagem de tubo: dois quartos centrais do vão",
+      null,
+      "OK"
+     ],
+     [
+      "Eletrocalha: forma",
+      null,
+      "INFO"
+     ],
+     [
+      "Esforços no centro da abertura",
+      null,
+      "INFO"
+     ],
+     [
+      "Momento resistente na abertura",
+      null,
+      "INFO"
+     ],
+     [
+      "Cortante resistente na abertura",
+      null,
+      "INFO"
+     ],
+     [
+      "Interação momento × cortante",
+      25.277778001558815,
+      "OK"
+     ],
+     [
+      "Altura da abertura",
+      53.17263381779511,
+      "OK"
+     ],
+     [
+      "Altura do tê mais baixo",
+      45.111940298507456,
+      "OK"
+     ],
+     [
+      "Distância ao apoio",
+      16.61855670103093,
+      "OK"
+     ],
+     [
+      "Esforços no centro da abertura",
+      null,
+      "INFO"
+     ],
+     [
+      "Momento resistente na abertura",
+      null,
+      "INFO"
+     ],
+     [
+      "Cortante resistente na abertura",
+      null,
+      "INFO"
+     ],
+     [
+      "Interação momento × cortante",
+      27.481995657948925,
+      "OK"
+     ],
+     [
+      "Altura da abertura",
+      42.53810705423609,
+      "OK"
+     ],
+     [
+      "Altura do tê mais baixo",
+      42.7208480565371,
+      "OK"
+     ],
+     [
+      "Proporção a₀/h₀",
+      83.33333333333334,
+      "OK"
+     ],
+     [
+      "Esbeltez da abertura",
+      76.54643743353421,
+      "OK"
+     ],
+     [
+      "Proporção do tê",
+      17.6678445229682,
+      "OK"
+     ],
+     [
+      "Distância ao apoio",
+      15.20754716981132,
+      "OK"
+     ],
+     [
+      "Entre Passagem de tubo e Eletrocalha",
+      15.254237288135593,
+      "OK"
+     ]
+    ],
+    "registro": {
+     "modulo": "Aberturas na alma",
+     "modulo_id": "aberturas_alma",
+     "titulo": "Aberturas na alma — W 410 x 46,1",
+     "status": "Atende",
+     "resumo": "A viga W 410 x 46,1 com aberturas atende a todas as verificações aplicáveis; governa viga sem aberturas: flexão (66 %).",
+     "entradas": {
+      "perfil": "W 410 x 46,1: d = 403, b_f = 140, t_f = 11,2, t_w = 7 mm, raio = 12 mm",
+      "aco": "ASTM A572 Gr 50 (f_y = 345 MPa)",
+      "viga": "biapoiada, L = 7000 mm, q_d = 30 kN/m",
+      "aberturas": "Passagem de tubo: circular Ø 150 mm a 2500 mm do apoio, e = 0 mm; Eletrocalha: retangular 300 × 120 mm a 4200 mm do apoio, e = 0 mm"
+     },
+     "resultados": {
+      "status_geral": "OK",
+      "verificações": [
+       {
+        "verificação": "Viga sem aberturas: flexão",
+        "solicitante": 183.75,
+        "resistente": 279.481,
+        "unidade": "kN·m",
+        "aproveitamento_pct": 65.7,
+        "status": "OK",
+        "fórmula": "q·L²/8; FLM (G.2)",
+        "referência": "ABNT NBR 8800:2025, 5.4.2"
+       },
+       {
+        "verificação": "Viga sem aberturas: cortante",
+        "solicitante": 105.0,
+        "resistente": 530.861,
+        "unidade": "kN",
+        "aproveitamento_pct": 19.8,
+        "status": "OK",
+        "fórmula": "q·L/2",
+        "referência": "ABNT NBR 8800:2025, 5.4.3"
+       },
+       {
+        "verificação": "Alma compacta (h/t_w)",
+        "solicitante": 54.371,
+        "resistente": 90.53,
+        "unidade": "",
+        "aproveitamento_pct": 60.1,
+        "status": "OK",
+        "fórmula": "h/t_w ≤ 3,76·√(E/f_y)",
+        "referência": "ABNT NBR 8800:2025, F.3"
+       },
+       {
+        "verificação": "Mesa comprimida (b_f/2t_f)",
+        "solicitante": 6.25,
+        "resistente": 9.149,
+        "unidade": "",
+        "aproveitamento_pct": 68.3,
+        "status": "OK",
+        "fórmula": "b_fc/(2·t_fc) ≤ 0,38·√(E/f_y)",
+        "referência": "ABNT NBR 8800:2025, F.3"
+       },
+       {
+        "verificação": "Cortante nos apoios",
+        "solicitante": 105.0,
+        "resistente": 265.43,
+        "unidade": "kN",
+        "aproveitamento_pct": 39.6,
+        "status": "OK",
+        "fórmula": "V_Sd ≤ 0,5·V_Rd",
+        "referência": "ABNT NBR 8800:2025, F.3 d)"
+       },
+       {
+        "verificação": "Passagem de tubo: terço médio da altura",
+        "solicitante": 75.0,
+        "resistente": 67.167,
+        "unidade": "mm",
+        "aproveitamento_pct": 111.7,
+        "status": "INFO",
+        "fórmula": "|e| + D/2 ≤ d/6 — não atendida: a dispensa de F.3 não vale",
+        "referência": "ABNT NBR 8800:2025, F.3 b)"
+       },
+       {
+        "verificação": "Passagem de tubo: dois quartos centrais do vão",
+        "solicitante": 2500.0,
+        "resistente": "—",
+        "unidade": "mm",
+        "aproveitamento_pct": "—",
+        "status": "OK",
+        "fórmula": "a abertura inteira entre L/4 = 1750 e 3L/4 = 5250 mm",
+        "referência": "ABNT NBR 8800:2025, F.3 b)"
+       },
+       {
+        "verificação": "Eletrocalha: forma",
+        "solicitante": "—",
+        "resistente": "—",
+        "unidade": "",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "só aberturas circulares — não atendida: a dispensa de F.3 não vale",
+        "referência": "ABNT NBR 8800:2025, F.3"
+       },
+       {
+        "verificação": "Esforços no centro da abertura",
+        "solicitante": 168.75,
+        "resistente": "—",
+        "unidade": "kN·m",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "M = 168,75 kN·m, V = 30 kN a 2500 mm do apoio",
+        "referência": "Viga biapoiada"
+       },
+       {
+        "verificação": "Momento resistente na abertura",
+        "solicitante": 267.132,
+        "resistente": "—",
+        "unidade": "kN·m",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "M_p·[1 − h₀·t_w·(h₀/4 + |e|)/Z]/γ_a1, h₀ = 150 mm",
+        "referência": "AISC Design Guide 2 (F.2)"
+       },
+       {
+        "verificação": "Cortante resistente na abertura",
+        "solicitante": 339.702,
+        "resistente": "—",
+        "unidade": "kN",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "Σ V_p,tê·√6/(ν + √3) ≤ V_p,tê, tês de 134 e 134 mm, a₀ = 68 mm",
+        "referência": "AISC Design Guide 2 (F.2)"
+       },
+       {
+        "verificação": "Interação momento × cortante",
+        "solicitante": 0.253,
+        "resistente": 1.0,
+        "unidade": "",
+        "aproveitamento_pct": 25.3,
+        "status": "OK",
+        "fórmula": "(M/M_Rd)³ + (V/V_Rd)³ = 0,252 + 0,001",
+        "referência": "AISC Design Guide 2 (F.2)"
+       },
+       {
+        "verificação": "Altura da abertura",
+        "solicitante": 150.0,
+        "resistente": 282.1,
+        "unidade": "mm",
+        "aproveitamento_pct": 53.2,
+        "status": "OK",
+        "fórmula": "h₀ ≤ 0,7·d",
+        "referência": "AISC Design Guide 2 (F.2), 3.7"
+       },
+       {
+        "verificação": "Altura do tê mais baixo",
+        "solicitante": 134.0,
+        "resistente": 60.45,
+        "unidade": "mm",
+        "aproveitamento_pct": 45.1,
+        "status": "OK",
+        "fórmula": "s ≥ 0,15·d",
+        "referência": "AISC Design Guide 2 (F.2), 3.7"
+       },
+       {
+        "verificação": "Distância ao apoio",
+        "solicitante": 2425.0,
+        "resistente": 403.0,
+        "unidade": "mm",
+        "aproveitamento_pct": 16.6,
+        "status": "OK",
+        "fórmula": "borda da abertura a pelo menos d do apoio",
+        "referência": "AISC Design Guide 2 (F.2), 3.7"
+       },
+       {
+        "verificação": "Esforços no centro da abertura",
+        "solicitante": 176.4,
+        "resistente": "—",
+        "unidade": "kN·m",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "M = 176,4 kN·m, V = 21 kN a 4200 mm do apoio",
+        "referência": "Viga biapoiada"
+       },
+       {
+        "verificação": "Momento resistente na abertura",
+        "solicitante": 271.578,
+        "resistente": "—",
+        "unidade": "kN·m",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "M_p·[1 − h₀·t_w·(h₀/4 + |e|)/Z]/γ_a1, h₀ = 120 mm",
+        "referência": "AISC Design Guide 2 (F.2)"
+       },
+       {
+        "verificação": "Cortante resistente na abertura",
+        "solicitante": 228.096,
+        "resistente": "—",
+        "unidade": "kN",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "Σ V_p,tê·√6/(ν + √3) ≤ V_p,tê, tês de 142 e 142 mm, a₀ = 300 mm",
+        "referência": "AISC Design Guide 2 (F.2)"
+       },
+       {
+        "verificação": "Interação momento × cortante",
+        "solicitante": 0.275,
+        "resistente": 1.0,
+        "unidade": "",
+        "aproveitamento_pct": 27.5,
+        "status": "OK",
+        "fórmula": "(M/M_Rd)³ + (V/V_Rd)³ = 0,274 + 0,001",
+        "referência": "AISC Design Guide 2 (F.2)"
+       },
+       {
+        "verificação": "Altura da abertura",
+        "solicitante": 120.0,
+        "resistente": 282.1,
+        "unidade": "mm",
+        "aproveitamento_pct": 42.5,
+        "status": "OK",
+        "fórmula": "h₀ ≤ 0,7·d",
+        "referência": "AISC Design Guide 2 (F.2), 3.7"
+       },
+       {
+        "verificação": "Altura do tê mais baixo",
+        "solicitante": 141.5,
+        "resistente": 60.45,
+        "unidade": "mm",
+        "aproveitamento_pct": 42.7,
+        "status": "OK",
+        "fórmula": "s ≥ 0,15·d",
+        "referência": "AISC Design Guide 2 (F.2), 3.7"
+       },
+       {
+        "verificação": "Proporção a₀/h₀",
+        "solicitante": 2.5,
+        "resistente": 3.0,
+        "unidade": "",
+        "aproveitamento_pct": 83.3,
+        "status": "OK",
+        "fórmula": "a₀/h₀ ≤ 3,0",
+        "referência": "AISC Design Guide 2 (F.2), 3.7"
+       },
+       {
+        "verificação": "Esbeltez da abertura",
+        "solicitante": 4.287,
+        "resistente": 5.6,
+        "unidade": "",
+        "aproveitamento_pct": 76.5,
+        "status": "OK",
+        "fórmula": "a₀/h₀ + 6·h₀/d ≤ 5,6 (sem reforço)",
+        "referência": "AISC Design Guide 2 (F.2), 3.7"
+       },
+       {
+        "verificação": "Proporção do tê",
+        "solicitante": 2.12,
+        "resistente": 12.0,
+        "unidade": "",
+        "aproveitamento_pct": 17.7,
+        "status": "OK",
+        "fórmula": "ν = a₀/s ≤ 12",
+        "referência": "AISC Design Guide 2 (F.2), 3.7"
+       },
+       {
+        "verificação": "Distância ao apoio",
+        "solicitante": 2650.0,
+        "resistente": 403.0,
+        "unidade": "mm",
+        "aproveitamento_pct": 15.2,
+        "status": "OK",
+        "fórmula": "borda da abertura a pelo menos d do apoio",
+        "referência": "AISC Design Guide 2 (F.2), 3.7"
+       },
+       {
+        "verificação": "Entre Passagem de tubo e Eletrocalha",
+        "solicitante": 1475.0,
+        "resistente": 225.0,
+        "unidade": "mm",
+        "aproveitamento_pct": 15.3,
+        "status": "OK",
+        "fórmula": "espaço livre ≥ h₀ (ou 1,5·D₀)",
+        "referência": "AISC Design Guide 2, 3.7"
+       }
+      ],
+      "grupos": [
+       {
+        "nome": "Viga",
+        "verificacoes": [
+         "Viga sem aberturas: flexão",
+         "Viga sem aberturas: cortante"
+        ]
+       },
+       {
+        "nome": "Dispensa da NBR 8800 (F.3)",
+        "verificacoes": [
+         "Alma compacta (h/t_w)",
+         "Mesa comprimida (b_f/2t_f)",
+         "Cortante nos apoios",
+         "Passagem de tubo: terço médio da altura",
+         "Passagem de tubo: dois quartos centrais do vão",
+         "Eletrocalha: forma"
+        ]
+       },
+       {
+        "nome": "Abertura: Passagem de tubo",
+        "verificacoes": [
+         "Esforços no centro da abertura",
+         "Momento resistente na abertura",
+         "Cortante resistente na abertura",
+         "Interação momento × cortante",
+         "Altura da abertura",
+         "Altura do tê mais baixo",
+         "Distância ao apoio"
+        ]
+       },
+       {
+        "nome": "Abertura: Eletrocalha",
+        "verificacoes": [
+         "Esforços no centro da abertura",
+         "Momento resistente na abertura",
+         "Cortante resistente na abertura",
+         "Interação momento × cortante",
+         "Altura da abertura",
+         "Altura do tê mais baixo",
+         "Proporção a₀/h₀",
+         "Esbeltez da abertura",
+         "Proporção do tê",
+         "Distância ao apoio"
+        ]
+       },
+       {
+        "nome": "Espaço entre aberturas",
+        "verificacoes": [
+         "Entre Passagem de tubo e Eletrocalha"
+        ]
+       }
+      ],
+      "utilizacao_maxima": 0.6575,
+      "destaque_memorial": "A viga W 410 x 46,1 com aberturas atende a todas as verificações aplicáveis; governa viga sem aberturas: flexão (66 %).",
+      "figuras_2d": [
+       {
+        "largura": 630,
+        "altura": 430,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            95.0,
+            302.5
+           ],
+           [
+            535.0,
+            302.5
+           ],
+           [
+            535.0,
+            102.5
+           ],
+           [
+            95.0,
+            102.5
+           ]
+          ],
+          "#e7eef2",
+          "#3f4652",
+          1.3,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            95.0,
+            108.06
+           ],
+           [
+            535.0,
+            108.06
+           ],
+           [
+            535.0,
+            102.5
+           ],
+           [
+            95.0,
+            102.5
+           ]
+          ],
+          "#7893a2",
+          "#3f4652",
+          1.3,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            95.0,
+            302.5
+           ],
+           [
+            535.0,
+            302.5
+           ],
+           [
+            535.0,
+            296.94
+           ],
+           [
+            95.0,
+            296.94
+           ]
+          ],
+          "#7893a2",
+          "#3f4652",
+          1.3,
+          1.0
+         ],
+         [
+          "l",
+          [
+           95.0,
+           202.5
+          ],
+          [
+           535.0,
+           202.5
+          ],
+          "#6b7280",
+          0.8,
+          "6 4",
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            352.22,
+            202.5
+           ],
+           [
+            351.29,
+            210.78
+           ],
+           [
+            348.53,
+            218.65
+           ],
+           [
+            344.1,
+            225.71
+           ],
+           [
+            338.21,
+            231.6
+           ],
+           [
+            331.15,
+            236.03
+           ],
+           [
+            323.28,
+            238.79
+           ],
+           [
+            315.0,
+            239.72
+           ],
+           [
+            306.72,
+            238.79
+           ],
+           [
+            298.85,
+            236.03
+           ],
+           [
+            291.79,
+            231.6
+           ],
+           [
+            285.9,
+            225.71
+           ],
+           [
+            281.47,
+            218.65
+           ],
+           [
+            278.71,
+            210.78
+           ],
+           [
+            277.78,
+            202.5
+           ],
+           [
+            278.71,
+            194.22
+           ],
+           [
+            281.47,
+            186.35
+           ],
+           [
+            285.9,
+            179.29
+           ],
+           [
+            291.79,
+            173.4
+           ],
+           [
+            298.85,
+            168.97
+           ],
+           [
+            306.72,
+            166.21
+           ],
+           [
+            315.0,
+            165.28
+           ],
+           [
+            323.28,
+            166.21
+           ],
+           [
+            331.15,
+            168.97
+           ],
+           [
+            338.21,
+            173.4
+           ],
+           [
+            344.1,
+            179.29
+           ],
+           [
+            348.53,
+            186.35
+           ],
+           [
+            351.29,
+            194.22
+           ]
+          ],
+          "#ffffff",
+          "#334e5e",
+          1.8,
+          1.0
+         ],
+         [
+          "l",
+          [
+           306.0,
+           202.5
+          ],
+          [
+           324.0,
+           202.5
+          ],
+          "#64748b",
+          0.8,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           315.0,
+           193.5
+          ],
+          [
+           315.0,
+           211.5
+          ],
+          "#64748b",
+          0.8,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           277.78,
+           328.5
+          ],
+          [
+           352.22,
+           328.5
+          ],
+          "#6b7280",
+          1.0,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           273.78,
+           324.5
+          ],
+          [
+           281.78,
+           332.5
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           348.22,
+           324.5
+          ],
+          [
+           356.22,
+           332.5
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          315.0,
+          319.5,
+          "largura = 150 mm",
+          "#6b7280",
+          11.0,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          315,
+          390,
+          "Centro: x = 2500 mm do apoio esquerdo · e = 0 mm",
+          "#6b7280",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          315,
+          411,
+          "Linha tracejada: eixo médio da viga · trecho local, não o vão inteiro",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Passagem de tubo — circular",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       },
+       {
+        "largura": 630,
+        "altura": 430,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            95.0,
+            302.5
+           ],
+           [
+            535.0,
+            302.5
+           ],
+           [
+            535.0,
+            102.5
+           ],
+           [
+            95.0,
+            102.5
+           ]
+          ],
+          "#e7eef2",
+          "#3f4652",
+          1.3,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            95.0,
+            108.06
+           ],
+           [
+            535.0,
+            108.06
+           ],
+           [
+            535.0,
+            102.5
+           ],
+           [
+            95.0,
+            102.5
+           ]
+          ],
+          "#7893a2",
+          "#3f4652",
+          1.3,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            95.0,
+            302.5
+           ],
+           [
+            535.0,
+            302.5
+           ],
+           [
+            535.0,
+            296.94
+           ],
+           [
+            95.0,
+            296.94
+           ]
+          ],
+          "#7893a2",
+          "#3f4652",
+          1.3,
+          1.0
+         ],
+         [
+          "l",
+          [
+           95.0,
+           202.5
+          ],
+          [
+           535.0,
+           202.5
+          ],
+          "#6b7280",
+          0.8,
+          "6 4",
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            240.56,
+            232.28
+           ],
+           [
+            389.44,
+            232.28
+           ],
+           [
+            389.44,
+            172.72
+           ],
+           [
+            240.56,
+            172.72
+           ]
+          ],
+          "#ffffff",
+          "#3f4652",
+          1.3,
+          1.0
+         ],
+         [
+          "l",
+          [
+           306.0,
+           202.5
+          ],
+          [
+           324.0,
+           202.5
+          ],
+          "#64748b",
+          0.8,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           315.0,
+           193.5
+          ],
+          [
+           315.0,
+           211.5
+          ],
+          "#64748b",
+          0.8,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           240.56,
+           328.5
+          ],
+          [
+           389.44,
+           328.5
+          ],
+          "#6b7280",
+          1.0,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           236.56,
+           324.5
+          ],
+          [
+           244.56,
+           332.5
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           385.44,
+           324.5
+          ],
+          [
+           393.44,
+           332.5
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          315.0,
+          319.5,
+          "largura = 300 mm",
+          "#6b7280",
+          11.0,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "l",
+          [
+           480.0,
+           232.28
+          ],
+          [
+           480.0,
+           172.72
+          ],
+          "#6b7280",
+          1.0,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           476.0,
+           236.28
+          ],
+          [
+           484.0,
+           228.28
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           476.0,
+           176.72
+          ],
+          [
+           484.0,
+           168.72
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          471.0,
+          202.5,
+          "altura = 120 mm",
+          "#6b7280",
+          11.0,
+          "normal",
+          false,
+          "middle",
+          -90.0
+         ],
+         [
+          "e",
+          315,
+          390,
+          "Centro: x = 4200 mm do apoio esquerdo · e = 0 mm",
+          "#6b7280",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          315,
+          411,
+          "Linha tracejada: eixo médio da viga · trecho local, não o vão inteiro",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Eletrocalha — retangular",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       }
+      ]
+     },
+     "premissas": [
+      "Viga biapoiada com carga uniforme de cálculo; aberturas sem chapa de reforço.",
+      "Abertura circular: h₀ = D₀ na flexão; h₀ = 0,9·D₀ e a₀ = 0,45·D₀ no cortante (DG2).",
+      "Coeficiente γ_a1 da NBR 8800 no lugar de φ = 0,90 do guia."
+     ],
+     "metodo": "Aberturas na alma pela ABNT NBR 8800:2025, Anexo F: dispensa de F.3 para aberturas circulares; nos demais casos, resistência na abertura pelo AISC Design Guide 2 (aberturas sem reforço em viga de aço).",
+     "equacoes": [],
+     "criterios": [],
+     "incertezas": {},
+     "alertas": [
+      "As aberturas não se enquadram em F.3: verificadas pelo AISC Design Guide 2 (F.2)."
+     ],
+     "referencias": [
+      "ABNT NBR 8800:2025 — Anexo F (normativo) Aberturas em almas de vigas: F.1 a F.3.",
+      "AISC Design Guide 2 — Steel and Composite Beams with Web Openings (Darwin, 1990): resistência à flexão e ao cortante na abertura, interação cúbica e limites de proporção."
+     ],
+     "conclusao": "A viga W 410 x 46,1 com aberturas atende a todas as verificações aplicáveis; governa viga sem aberturas: flexão (66 %).",
+     "responsavel": "",
+     "casos_carga_ids": [],
+     "componentes_ids": [],
+     "materiais_ids": [],
+     "modulo_versao": "1.0",
+     "metodo_versao": "1.0",
+     "schema_registro": "mecanica-toolkit/registro-tecnico/v2",
+     "peca": "",
+     "hash_calculo": "0625aae1d8052716c060875561be0af3193af8146ff6ad0fc86b7eb30b388fc6"
+    }
+   }
+  },
+  "variacao": {
+   "estado": {
+    "ab_q": 45.0
+   },
+   "tela": {
+    "metricas": [
+     [
+      "Situação",
+      "ATENDE"
+     ],
+     [
+      "Maior aproveitamento",
+      "99 %"
+     ]
+    ],
+    "erros": [],
+    "avisos": [],
+    "sucessos": [
+     "O elemento atende a todas as verificações aplicáveis; governa viga sem aberturas: flexão (99 %)."
+    ],
+    "markdown": [
+     ":gray-badge[:material/folder_off: Sem projeto ativo]",
+     ":gray-badge[:material/straighten: Unidades SI]",
+     "**Governa**  \nViga sem aberturas: flexão",
+     "- As aberturas não se enquadram em F.3: verificadas pelo AISC Design Guide 2 (F.2).",
+     "**Viga**",
+     "**Dispensa da NBR 8800 (F.3)**",
+     "**Abertura: Passagem de tubo**",
+     "**Abertura: Eletrocalha**",
+     "**Espaço entre aberturas**",
+     "#### Viga",
+     "**Viga sem aberturas: flexão** — OK (275,62 kN·m / 279,48 kN·m)  \nFórmula: q·L²/8; FLM (G.2)  \nReferência: ABNT NBR 8800:2025, 5.4.2",
+     "**Viga sem aberturas: cortante** — OK (157,50 kN / 530,86 kN)  \nFórmula: q·L/2  \nReferência: ABNT NBR 8800:2025, 5.4.3",
+     "#### Dispensa da NBR 8800 (F.3)",
+     "**Alma compacta (h/t\\_w)** — OK (54,37 / 90,53)  \nFórmula: h/t\\_w ≤ 3,76·√(E/f\\_y)  \nReferência: ABNT NBR 8800:2025, F.3",
+     "**Mesa comprimida (b\\_f/2t\\_f)** — OK (6,25 / 9,15)  \nFórmula: b\\_fc/(2·t\\_fc) ≤ 0,38·√(E/f\\_y)  \nReferência: ABNT NBR 8800:2025, F.3",
+     "**Cortante nos apoios** — OK (157,50 kN / 265,43 kN)  \nFórmula: V\\_Sd ≤ 0,5·V\\_Rd  \nReferência: ABNT NBR 8800:2025, F.3 d)",
+     "**Passagem de tubo: terço médio da altura** — INFO (75,00 mm / 67,17 mm)  \nFórmula: \\|e\\| + D/2 ≤ d/6 — não atendida: a dispensa de F.3 não vale  \nReferência: ABNT NBR 8800:2025, F.3 b)",
+     "**Passagem de tubo: dois quartos centrais do vão** — OK (2500,00 mm / —)  \nFórmula: a abertura inteira entre L/4 = 1750 e 3L/4 = 5250 mm  \nReferência: ABNT NBR 8800:2025, F.3 b)",
+     "**Eletrocalha: forma** — INFO (— / —)  \nFórmula: só aberturas circulares — não atendida: a dispensa de F.3 não vale  \nReferência: ABNT NBR 8800:2025, F.3",
+     "#### Abertura: Passagem de tubo",
+     "**Esforços no centro da abertura** — INFO (253,12 kN·m / —)  \nFórmula: M = 253,12 kN·m, V = 45 kN a 2500 mm do apoio  \nReferência: Viga biapoiada",
+     "**Momento resistente na abertura** — INFO (267,13 kN·m / —)  \nFórmula: M\\_p·\\[1 − h₀·t\\_w·(h₀/4 + \\|e\\|)/Z\\]/γ\\_a1, h₀ = 150 mm  \nReferência: AISC Design Guide 2 (F.2)",
+     "**Cortante resistente na abertura** — INFO (339,70 kN / —)  \nFórmula: Σ V\\_p,tê·√6/(ν + √3) ≤ V\\_p,tê, tês de 134 e 134 mm, a₀ = 68 mm  \nReferência: AISC Design Guide 2 (F.2)",
+     "**Interação momento × cortante** — OK (0,85 / 1,00)  \nFórmula: (M/M\\_Rd)³ + (V/V\\_Rd)³ = 0,851 + 0,002  \nReferência: AISC Design Guide 2 (F.2)",
+     "**Altura da abertura** — OK (150,00 mm / 282,10 mm)  \nFórmula: h₀ ≤ 0,7·d  \nReferência: AISC Design Guide 2 (F.2), 3.7",
+     "**Altura do tê mais baixo** — OK (134,000000 mm / 60,450000 mm)  \nFórmula: s ≥ 0,15·d  \nReferência: AISC Design Guide 2 (F.2), 3.7",
+     "**Distância ao apoio** — OK (2425,000000 mm / 403,000000 mm)  \nFórmula: borda da abertura a pelo menos d do apoio  \nReferência: AISC Design Guide 2 (F.2), 3.7",
+     "#### Abertura: Eletrocalha",
+     "**Esforços no centro da abertura** — INFO (264,60 kN·m / —)  \nFórmula: M = 264,6 kN·m, V = 31,5 kN a 4200 mm do apoio  \nReferência: Viga biapoiada",
+     "**Momento resistente na abertura** — INFO (271,58 kN·m / —)  \nFórmula: M\\_p·\\[1 − h₀·t\\_w·(h₀/4 + \\|e\\|)/Z\\]/γ\\_a1, h₀ = 120 mm  \nReferência: AISC Design Guide 2 (F.2)",
+     "**Cortante resistente na abertura** — INFO (228,10 kN / —)  \nFórmula: Σ V\\_p,tê·√6/(ν + √3) ≤ V\\_p,tê, tês de 142 e 142 mm, a₀ = 300 mm  \nReferência: AISC Design Guide 2 (F.2)",
+     "**Interação momento × cortante** — OK (0,93 / 1,00)  \nFórmula: (M/M\\_Rd)³ + (V/V\\_Rd)³ = 0,925 + 0,003  \nReferência: AISC Design Guide 2 (F.2)",
+     "**Altura da abertura** — OK (120,00 mm / 282,10 mm)  \nFórmula: h₀ ≤ 0,7·d  \nReferência: AISC Design Guide 2 (F.2), 3.7",
+     "**Altura do tê mais baixo** — OK (141,500000 mm / 60,450000 mm)  \nFórmula: s ≥ 0,15·d  \nReferência: AISC Design Guide 2 (F.2), 3.7",
+     "**Proporção a₀/h₀** — OK (2,50 / 3,00)  \nFórmula: a₀/h₀ ≤ 3,0  \nReferência: AISC Design Guide 2 (F.2), 3.7",
+     "**Esbeltez da abertura** — OK (4,29 / 5,60)  \nFórmula: a₀/h₀ + 6·h₀/d ≤ 5,6 (sem reforço)  \nReferência: AISC Design Guide 2 (F.2), 3.7",
+     "**Proporção do tê** — OK (2,12 / 12,00)  \nFórmula: ν = a₀/s ≤ 12  \nReferência: AISC Design Guide 2 (F.2), 3.7",
+     "**Distância ao apoio** — OK (2650,000000 mm / 403,000000 mm)  \nFórmula: borda da abertura a pelo menos d do apoio  \nReferência: AISC Design Guide 2 (F.2), 3.7",
+     "#### Espaço entre aberturas",
+     "**Entre Passagem de tubo e Eletrocalha** — OK (1475,000000 mm / 225,000000 mm)  \nFórmula: espaço livre ≥ h₀ (ou 1,5·D₀)  \nReferência: AISC Design Guide 2, 3.7",
+     "**Nenhum projeto ativo**  \n:small[Abra ou crie um projeto.]"
+    ],
+    "tabelas": [
+     {
+      "colunas": [
+       "Abertura",
+       "Forma",
+       "Largura ou D (mm)",
+       "Altura (mm)",
+       "Centro a partir do apoio (mm)",
+       "Excentricidade (mm)"
+      ],
+      "linhas": [
+       {
+        "Abertura": "Passagem de tubo",
+        "Forma": "Circular",
+        "Largura ou D (mm)": 150.0,
+        "Altura (mm)": 150.0,
+        "Centro a partir do apoio (mm)": 2500.0,
+        "Excentricidade (mm)": 0.0
+       },
+       {
+        "Abertura": "Eletrocalha",
+        "Forma": "Retangular",
+        "Largura ou D (mm)": 300.0,
+        "Altura (mm)": 120.0,
+        "Centro a partir do apoio (mm)": 4200.0,
+        "Excentricidade (mm)": 0.0
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Viga sem aberturas: flexão",
+        "Solicitante": "275,62 kN·m",
+        "Resistente / limite": "279,48 kN·m",
+        "Aproveitamento": "99 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Viga sem aberturas: cortante",
+        "Solicitante": "157,50 kN",
+        "Resistente / limite": "530,86 kN",
+        "Aproveitamento": "30 %",
+        "Status": "OK"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Alma compacta (h/t_w)",
+        "Solicitante": "54,37",
+        "Resistente / limite": "90,53",
+        "Aproveitamento": "60 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Mesa comprimida (b_f/2t_f)",
+        "Solicitante": "6,25",
+        "Resistente / limite": "9,15",
+        "Aproveitamento": "68 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Cortante nos apoios",
+        "Solicitante": "157,50 kN",
+        "Resistente / limite": "265,43 kN",
+        "Aproveitamento": "59 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Passagem de tubo: terço médio da altura",
+        "Solicitante": "75,00 mm",
+        "Resistente / limite": "67,17 mm",
+        "Aproveitamento": "112 %",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Passagem de tubo: dois quartos centrais do vão",
+        "Solicitante": "2500,00 mm",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Eletrocalha: forma",
+        "Solicitante": "—",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Esforços no centro da abertura",
+        "Solicitante": "253,12 kN·m",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Momento resistente na abertura",
+        "Solicitante": "267,13 kN·m",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Cortante resistente na abertura",
+        "Solicitante": "339,70 kN",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Interação momento × cortante",
+        "Solicitante": "0,85",
+        "Resistente / limite": "1,00",
+        "Aproveitamento": "85 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Altura da abertura",
+        "Solicitante": "150,00 mm",
+        "Resistente / limite": "282,10 mm",
+        "Aproveitamento": "53 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Altura do tê mais baixo",
+        "Solicitante": "134,000000 mm",
+        "Resistente / limite": "60,450000 mm",
+        "Aproveitamento": "45 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Distância ao apoio",
+        "Solicitante": "2425,000000 mm",
+        "Resistente / limite": "403,000000 mm",
+        "Aproveitamento": "17 %",
+        "Status": "OK"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Esforços no centro da abertura",
+        "Solicitante": "264,60 kN·m",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Momento resistente na abertura",
+        "Solicitante": "271,58 kN·m",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Cortante resistente na abertura",
+        "Solicitante": "228,10 kN",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Interação momento × cortante",
+        "Solicitante": "0,93",
+        "Resistente / limite": "1,00",
+        "Aproveitamento": "93 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Altura da abertura",
+        "Solicitante": "120,00 mm",
+        "Resistente / limite": "282,10 mm",
+        "Aproveitamento": "43 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Altura do tê mais baixo",
+        "Solicitante": "141,500000 mm",
+        "Resistente / limite": "60,450000 mm",
+        "Aproveitamento": "43 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Proporção a₀/h₀",
+        "Solicitante": "2,50",
+        "Resistente / limite": "3,00",
+        "Aproveitamento": "83 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Esbeltez da abertura",
+        "Solicitante": "4,29",
+        "Resistente / limite": "5,60",
+        "Aproveitamento": "77 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Proporção do tê",
+        "Solicitante": "2,12",
+        "Resistente / limite": "12,00",
+        "Aproveitamento": "18 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Distância ao apoio",
+        "Solicitante": "2650,000000 mm",
+        "Resistente / limite": "403,000000 mm",
+        "Aproveitamento": "15 %",
+        "Status": "OK"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Entre Passagem de tubo e Eletrocalha",
+        "Solicitante": "1475,000000 mm",
+        "Resistente / limite": "225,000000 mm",
+        "Aproveitamento": "15 %",
+        "Status": "OK"
+       }
+      ]
+     }
+    ],
+    "desenhos": [
+     {
+      "largura": 630,
+      "altura": 430,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          95.0,
+          302.5
+         ],
+         [
+          535.0,
+          302.5
+         ],
+         [
+          535.0,
+          102.5
+         ],
+         [
+          95.0,
+          102.5
+         ]
+        ],
+        "#e7eef2",
+        "#3f4652",
+        1.3,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          95.0,
+          108.06
+         ],
+         [
+          535.0,
+          108.06
+         ],
+         [
+          535.0,
+          102.5
+         ],
+         [
+          95.0,
+          102.5
+         ]
+        ],
+        "#7893a2",
+        "#3f4652",
+        1.3,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          95.0,
+          302.5
+         ],
+         [
+          535.0,
+          302.5
+         ],
+         [
+          535.0,
+          296.94
+         ],
+         [
+          95.0,
+          296.94
+         ]
+        ],
+        "#7893a2",
+        "#3f4652",
+        1.3,
+        1.0
+       ],
+       [
+        "l",
+        [
+         95.0,
+         202.5
+        ],
+        [
+         535.0,
+         202.5
+        ],
+        "#6b7280",
+        0.8,
+        "6 4",
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          352.22,
+          202.5
+         ],
+         [
+          351.29,
+          210.78
+         ],
+         [
+          348.53,
+          218.65
+         ],
+         [
+          344.1,
+          225.71
+         ],
+         [
+          338.21,
+          231.6
+         ],
+         [
+          331.15,
+          236.03
+         ],
+         [
+          323.28,
+          238.79
+         ],
+         [
+          315.0,
+          239.72
+         ],
+         [
+          306.72,
+          238.79
+         ],
+         [
+          298.85,
+          236.03
+         ],
+         [
+          291.79,
+          231.6
+         ],
+         [
+          285.9,
+          225.71
+         ],
+         [
+          281.47,
+          218.65
+         ],
+         [
+          278.71,
+          210.78
+         ],
+         [
+          277.78,
+          202.5
+         ],
+         [
+          278.71,
+          194.22
+         ],
+         [
+          281.47,
+          186.35
+         ],
+         [
+          285.9,
+          179.29
+         ],
+         [
+          291.79,
+          173.4
+         ],
+         [
+          298.85,
+          168.97
+         ],
+         [
+          306.72,
+          166.21
+         ],
+         [
+          315.0,
+          165.28
+         ],
+         [
+          323.28,
+          166.21
+         ],
+         [
+          331.15,
+          168.97
+         ],
+         [
+          338.21,
+          173.4
+         ],
+         [
+          344.1,
+          179.29
+         ],
+         [
+          348.53,
+          186.35
+         ],
+         [
+          351.29,
+          194.22
+         ]
+        ],
+        "#ffffff",
+        "#334e5e",
+        1.8,
+        1.0
+       ],
+       [
+        "l",
+        [
+         306.0,
+         202.5
+        ],
+        [
+         324.0,
+         202.5
+        ],
+        "#64748b",
+        0.8,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         315.0,
+         193.5
+        ],
+        [
+         315.0,
+         211.5
+        ],
+        "#64748b",
+        0.8,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         277.78,
+         328.5
+        ],
+        [
+         352.22,
+         328.5
+        ],
+        "#6b7280",
+        1.0,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         273.78,
+         324.5
+        ],
+        [
+         281.78,
+         332.5
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         348.22,
+         324.5
+        ],
+        [
+         356.22,
+         332.5
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        315.0,
+        319.5,
+        "largura = 150 mm",
+        "#6b7280",
+        11.0,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        315,
+        390,
+        "Centro: x = 2500 mm do apoio esquerdo · e = 0 mm",
+        "#6b7280",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        315,
+        411,
+        "Linha tracejada: eixo médio da viga · trecho local, não o vão inteiro",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Passagem de tubo — circular",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     },
+     {
+      "largura": 630,
+      "altura": 430,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          95.0,
+          302.5
+         ],
+         [
+          535.0,
+          302.5
+         ],
+         [
+          535.0,
+          102.5
+         ],
+         [
+          95.0,
+          102.5
+         ]
+        ],
+        "#e7eef2",
+        "#3f4652",
+        1.3,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          95.0,
+          108.06
+         ],
+         [
+          535.0,
+          108.06
+         ],
+         [
+          535.0,
+          102.5
+         ],
+         [
+          95.0,
+          102.5
+         ]
+        ],
+        "#7893a2",
+        "#3f4652",
+        1.3,
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          95.0,
+          302.5
+         ],
+         [
+          535.0,
+          302.5
+         ],
+         [
+          535.0,
+          296.94
+         ],
+         [
+          95.0,
+          296.94
+         ]
+        ],
+        "#7893a2",
+        "#3f4652",
+        1.3,
+        1.0
+       ],
+       [
+        "l",
+        [
+         95.0,
+         202.5
+        ],
+        [
+         535.0,
+         202.5
+        ],
+        "#6b7280",
+        0.8,
+        "6 4",
+        1.0
+       ],
+       [
+        "p",
+        [
+         [
+          240.56,
+          232.28
+         ],
+         [
+          389.44,
+          232.28
+         ],
+         [
+          389.44,
+          172.72
+         ],
+         [
+          240.56,
+          172.72
+         ]
+        ],
+        "#ffffff",
+        "#3f4652",
+        1.3,
+        1.0
+       ],
+       [
+        "l",
+        [
+         306.0,
+         202.5
+        ],
+        [
+         324.0,
+         202.5
+        ],
+        "#64748b",
+        0.8,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         315.0,
+         193.5
+        ],
+        [
+         315.0,
+         211.5
+        ],
+        "#64748b",
+        0.8,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         240.56,
+         328.5
+        ],
+        [
+         389.44,
+         328.5
+        ],
+        "#6b7280",
+        1.0,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         236.56,
+         324.5
+        ],
+        [
+         244.56,
+         332.5
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         385.44,
+         324.5
+        ],
+        [
+         393.44,
+         332.5
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        315.0,
+        319.5,
+        "largura = 300 mm",
+        "#6b7280",
+        11.0,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "l",
+        [
+         480.0,
+         232.28
+        ],
+        [
+         480.0,
+         172.72
+        ],
+        "#6b7280",
+        1.0,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         476.0,
+         236.28
+        ],
+        [
+         484.0,
+         228.28
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "l",
+        [
+         476.0,
+         176.72
+        ],
+        [
+         484.0,
+         168.72
+        ],
+        "#6b7280",
+        1.2,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        471.0,
+        202.5,
+        "altura = 120 mm",
+        "#6b7280",
+        11.0,
+        "normal",
+        false,
+        "middle",
+        -90.0
+       ],
+       [
+        "e",
+        315,
+        390,
+        "Centro: x = 4200 mm do apoio esquerdo · e = 0 mm",
+        "#6b7280",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        315,
+        411,
+        "Linha tracejada: eixo médio da viga · trecho local, não o vão inteiro",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Eletrocalha — retangular",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     }
+    ],
+    "grafico": [
+     [
+      "Viga sem aberturas: flexão",
+      98.6201714539431,
+      "OK"
+     ],
+     [
+      "Viga sem aberturas: cortante",
+      29.668788434566835,
+      "OK"
+     ],
+     [
+      "Alma compacta (h/t_w)",
+      60.0589103766455,
+      "OK"
+     ],
+     [
+      "Mesa comprimida (b_f/2t_f)",
+      68.31105150426048,
+      "OK"
+     ],
+     [
+      "Cortante nos apoios",
+      59.33757686913367,
+      "OK"
+     ],
+     [
+      "Passagem de tubo: terço médio da altura",
+      111.66253101736972,
+      "INFO"
+     ],
+     [
+      "Passagem de tubo: dois quartos centrais do vão",
+      null,
+      "OK"
+     ],
+     [
+      "Eletrocalha: forma",
+      null,
+      "INFO"
+     ],
+     [
+      "Esforços no centro da abertura",
+      null,
+      "INFO"
+     ],
+     [
+      "Momento resistente na abertura",
+      null,
+      "INFO"
+     ],
+     [
+      "Cortante resistente na abertura",
+      null,
+      "INFO"
+     ],
+     [
+      "Interação momento × cortante",
+      85.31250075526098,
+      "OK"
+     ],
+     [
+      "Altura da abertura",
+      53.17263381779511,
+      "OK"
+     ],
+     [
+      "Altura do tê mais baixo",
+      45.111940298507456,
+      "OK"
+     ],
+     [
+      "Distância ao apoio",
+      16.61855670103093,
+      "OK"
+     ],
+     [
+      "Esforços no centro da abertura",
+      null,
+      "INFO"
+     ],
+     [
+      "Momento resistente na abertura",
+      null,
+      "INFO"
+     ],
+     [
+      "Cortante resistente na abertura",
+      null,
+      "INFO"
+     ],
+     [
+      "Interação momento × cortante",
+      92.75173534557763,
+      "OK"
+     ],
+     [
+      "Altura da abertura",
+      42.53810705423609,
+      "OK"
+     ],
+     [
+      "Altura do tê mais baixo",
+      42.7208480565371,
+      "OK"
+     ],
+     [
+      "Proporção a₀/h₀",
+      83.33333333333334,
+      "OK"
+     ],
+     [
+      "Esbeltez da abertura",
+      76.54643743353421,
+      "OK"
+     ],
+     [
+      "Proporção do tê",
+      17.6678445229682,
+      "OK"
+     ],
+     [
+      "Distância ao apoio",
+      15.20754716981132,
+      "OK"
+     ],
+     [
+      "Entre Passagem de tubo e Eletrocalha",
+      15.254237288135593,
+      "OK"
+     ]
+    ],
+    "registro": {
+     "modulo": "Aberturas na alma",
+     "modulo_id": "aberturas_alma",
+     "titulo": "Aberturas na alma — W 410 x 46,1",
+     "status": "Atende",
+     "resumo": "A viga W 410 x 46,1 com aberturas atende a todas as verificações aplicáveis; governa viga sem aberturas: flexão (99 %).",
+     "entradas": {
+      "perfil": "W 410 x 46,1: d = 403, b_f = 140, t_f = 11,2, t_w = 7 mm, raio = 12 mm",
+      "aco": "ASTM A572 Gr 50 (f_y = 345 MPa)",
+      "viga": "biapoiada, L = 7000 mm, q_d = 45 kN/m",
+      "aberturas": "Passagem de tubo: circular Ø 150 mm a 2500 mm do apoio, e = 0 mm; Eletrocalha: retangular 300 × 120 mm a 4200 mm do apoio, e = 0 mm"
+     },
+     "resultados": {
+      "status_geral": "OK",
+      "verificações": [
+       {
+        "verificação": "Viga sem aberturas: flexão",
+        "solicitante": 275.625,
+        "resistente": 279.481,
+        "unidade": "kN·m",
+        "aproveitamento_pct": 98.6,
+        "status": "OK",
+        "fórmula": "q·L²/8; FLM (G.2)",
+        "referência": "ABNT NBR 8800:2025, 5.4.2"
+       },
+       {
+        "verificação": "Viga sem aberturas: cortante",
+        "solicitante": 157.5,
+        "resistente": 530.861,
+        "unidade": "kN",
+        "aproveitamento_pct": 29.7,
+        "status": "OK",
+        "fórmula": "q·L/2",
+        "referência": "ABNT NBR 8800:2025, 5.4.3"
+       },
+       {
+        "verificação": "Alma compacta (h/t_w)",
+        "solicitante": 54.371,
+        "resistente": 90.53,
+        "unidade": "",
+        "aproveitamento_pct": 60.1,
+        "status": "OK",
+        "fórmula": "h/t_w ≤ 3,76·√(E/f_y)",
+        "referência": "ABNT NBR 8800:2025, F.3"
+       },
+       {
+        "verificação": "Mesa comprimida (b_f/2t_f)",
+        "solicitante": 6.25,
+        "resistente": 9.149,
+        "unidade": "",
+        "aproveitamento_pct": 68.3,
+        "status": "OK",
+        "fórmula": "b_fc/(2·t_fc) ≤ 0,38·√(E/f_y)",
+        "referência": "ABNT NBR 8800:2025, F.3"
+       },
+       {
+        "verificação": "Cortante nos apoios",
+        "solicitante": 157.5,
+        "resistente": 265.43,
+        "unidade": "kN",
+        "aproveitamento_pct": 59.3,
+        "status": "OK",
+        "fórmula": "V_Sd ≤ 0,5·V_Rd",
+        "referência": "ABNT NBR 8800:2025, F.3 d)"
+       },
+       {
+        "verificação": "Passagem de tubo: terço médio da altura",
+        "solicitante": 75.0,
+        "resistente": 67.167,
+        "unidade": "mm",
+        "aproveitamento_pct": 111.7,
+        "status": "INFO",
+        "fórmula": "|e| + D/2 ≤ d/6 — não atendida: a dispensa de F.3 não vale",
+        "referência": "ABNT NBR 8800:2025, F.3 b)"
+       },
+       {
+        "verificação": "Passagem de tubo: dois quartos centrais do vão",
+        "solicitante": 2500.0,
+        "resistente": "—",
+        "unidade": "mm",
+        "aproveitamento_pct": "—",
+        "status": "OK",
+        "fórmula": "a abertura inteira entre L/4 = 1750 e 3L/4 = 5250 mm",
+        "referência": "ABNT NBR 8800:2025, F.3 b)"
+       },
+       {
+        "verificação": "Eletrocalha: forma",
+        "solicitante": "—",
+        "resistente": "—",
+        "unidade": "",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "só aberturas circulares — não atendida: a dispensa de F.3 não vale",
+        "referência": "ABNT NBR 8800:2025, F.3"
+       },
+       {
+        "verificação": "Esforços no centro da abertura",
+        "solicitante": 253.125,
+        "resistente": "—",
+        "unidade": "kN·m",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "M = 253,12 kN·m, V = 45 kN a 2500 mm do apoio",
+        "referência": "Viga biapoiada"
+       },
+       {
+        "verificação": "Momento resistente na abertura",
+        "solicitante": 267.132,
+        "resistente": "—",
+        "unidade": "kN·m",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "M_p·[1 − h₀·t_w·(h₀/4 + |e|)/Z]/γ_a1, h₀ = 150 mm",
+        "referência": "AISC Design Guide 2 (F.2)"
+       },
+       {
+        "verificação": "Cortante resistente na abertura",
+        "solicitante": 339.702,
+        "resistente": "—",
+        "unidade": "kN",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "Σ V_p,tê·√6/(ν + √3) ≤ V_p,tê, tês de 134 e 134 mm, a₀ = 68 mm",
+        "referência": "AISC Design Guide 2 (F.2)"
+       },
+       {
+        "verificação": "Interação momento × cortante",
+        "solicitante": 0.853,
+        "resistente": 1.0,
+        "unidade": "",
+        "aproveitamento_pct": 85.3,
+        "status": "OK",
+        "fórmula": "(M/M_Rd)³ + (V/V_Rd)³ = 0,851 + 0,002",
+        "referência": "AISC Design Guide 2 (F.2)"
+       },
+       {
+        "verificação": "Altura da abertura",
+        "solicitante": 150.0,
+        "resistente": 282.1,
+        "unidade": "mm",
+        "aproveitamento_pct": 53.2,
+        "status": "OK",
+        "fórmula": "h₀ ≤ 0,7·d",
+        "referência": "AISC Design Guide 2 (F.2), 3.7"
+       },
+       {
+        "verificação": "Altura do tê mais baixo",
+        "solicitante": 134.0,
+        "resistente": 60.45,
+        "unidade": "mm",
+        "aproveitamento_pct": 45.1,
+        "status": "OK",
+        "fórmula": "s ≥ 0,15·d",
+        "referência": "AISC Design Guide 2 (F.2), 3.7"
+       },
+       {
+        "verificação": "Distância ao apoio",
+        "solicitante": 2425.0,
+        "resistente": 403.0,
+        "unidade": "mm",
+        "aproveitamento_pct": 16.6,
+        "status": "OK",
+        "fórmula": "borda da abertura a pelo menos d do apoio",
+        "referência": "AISC Design Guide 2 (F.2), 3.7"
+       },
+       {
+        "verificação": "Esforços no centro da abertura",
+        "solicitante": 264.6,
+        "resistente": "—",
+        "unidade": "kN·m",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "M = 264,6 kN·m, V = 31,5 kN a 4200 mm do apoio",
+        "referência": "Viga biapoiada"
+       },
+       {
+        "verificação": "Momento resistente na abertura",
+        "solicitante": 271.578,
+        "resistente": "—",
+        "unidade": "kN·m",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "M_p·[1 − h₀·t_w·(h₀/4 + |e|)/Z]/γ_a1, h₀ = 120 mm",
+        "referência": "AISC Design Guide 2 (F.2)"
+       },
+       {
+        "verificação": "Cortante resistente na abertura",
+        "solicitante": 228.096,
+        "resistente": "—",
+        "unidade": "kN",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "Σ V_p,tê·√6/(ν + √3) ≤ V_p,tê, tês de 142 e 142 mm, a₀ = 300 mm",
+        "referência": "AISC Design Guide 2 (F.2)"
+       },
+       {
+        "verificação": "Interação momento × cortante",
+        "solicitante": 0.928,
+        "resistente": 1.0,
+        "unidade": "",
+        "aproveitamento_pct": 92.8,
+        "status": "OK",
+        "fórmula": "(M/M_Rd)³ + (V/V_Rd)³ = 0,925 + 0,003",
+        "referência": "AISC Design Guide 2 (F.2)"
+       },
+       {
+        "verificação": "Altura da abertura",
+        "solicitante": 120.0,
+        "resistente": 282.1,
+        "unidade": "mm",
+        "aproveitamento_pct": 42.5,
+        "status": "OK",
+        "fórmula": "h₀ ≤ 0,7·d",
+        "referência": "AISC Design Guide 2 (F.2), 3.7"
+       },
+       {
+        "verificação": "Altura do tê mais baixo",
+        "solicitante": 141.5,
+        "resistente": 60.45,
+        "unidade": "mm",
+        "aproveitamento_pct": 42.7,
+        "status": "OK",
+        "fórmula": "s ≥ 0,15·d",
+        "referência": "AISC Design Guide 2 (F.2), 3.7"
+       },
+       {
+        "verificação": "Proporção a₀/h₀",
+        "solicitante": 2.5,
+        "resistente": 3.0,
+        "unidade": "",
+        "aproveitamento_pct": 83.3,
+        "status": "OK",
+        "fórmula": "a₀/h₀ ≤ 3,0",
+        "referência": "AISC Design Guide 2 (F.2), 3.7"
+       },
+       {
+        "verificação": "Esbeltez da abertura",
+        "solicitante": 4.287,
+        "resistente": 5.6,
+        "unidade": "",
+        "aproveitamento_pct": 76.5,
+        "status": "OK",
+        "fórmula": "a₀/h₀ + 6·h₀/d ≤ 5,6 (sem reforço)",
+        "referência": "AISC Design Guide 2 (F.2), 3.7"
+       },
+       {
+        "verificação": "Proporção do tê",
+        "solicitante": 2.12,
+        "resistente": 12.0,
+        "unidade": "",
+        "aproveitamento_pct": 17.7,
+        "status": "OK",
+        "fórmula": "ν = a₀/s ≤ 12",
+        "referência": "AISC Design Guide 2 (F.2), 3.7"
+       },
+       {
+        "verificação": "Distância ao apoio",
+        "solicitante": 2650.0,
+        "resistente": 403.0,
+        "unidade": "mm",
+        "aproveitamento_pct": 15.2,
+        "status": "OK",
+        "fórmula": "borda da abertura a pelo menos d do apoio",
+        "referência": "AISC Design Guide 2 (F.2), 3.7"
+       },
+       {
+        "verificação": "Entre Passagem de tubo e Eletrocalha",
+        "solicitante": 1475.0,
+        "resistente": 225.0,
+        "unidade": "mm",
+        "aproveitamento_pct": 15.3,
+        "status": "OK",
+        "fórmula": "espaço livre ≥ h₀ (ou 1,5·D₀)",
+        "referência": "AISC Design Guide 2, 3.7"
+       }
+      ],
+      "grupos": [
+       {
+        "nome": "Viga",
+        "verificacoes": [
+         "Viga sem aberturas: flexão",
+         "Viga sem aberturas: cortante"
+        ]
+       },
+       {
+        "nome": "Dispensa da NBR 8800 (F.3)",
+        "verificacoes": [
+         "Alma compacta (h/t_w)",
+         "Mesa comprimida (b_f/2t_f)",
+         "Cortante nos apoios",
+         "Passagem de tubo: terço médio da altura",
+         "Passagem de tubo: dois quartos centrais do vão",
+         "Eletrocalha: forma"
+        ]
+       },
+       {
+        "nome": "Abertura: Passagem de tubo",
+        "verificacoes": [
+         "Esforços no centro da abertura",
+         "Momento resistente na abertura",
+         "Cortante resistente na abertura",
+         "Interação momento × cortante",
+         "Altura da abertura",
+         "Altura do tê mais baixo",
+         "Distância ao apoio"
+        ]
+       },
+       {
+        "nome": "Abertura: Eletrocalha",
+        "verificacoes": [
+         "Esforços no centro da abertura",
+         "Momento resistente na abertura",
+         "Cortante resistente na abertura",
+         "Interação momento × cortante",
+         "Altura da abertura",
+         "Altura do tê mais baixo",
+         "Proporção a₀/h₀",
+         "Esbeltez da abertura",
+         "Proporção do tê",
+         "Distância ao apoio"
+        ]
+       },
+       {
+        "nome": "Espaço entre aberturas",
+        "verificacoes": [
+         "Entre Passagem de tubo e Eletrocalha"
+        ]
+       }
+      ],
+      "utilizacao_maxima": 0.9862,
+      "destaque_memorial": "A viga W 410 x 46,1 com aberturas atende a todas as verificações aplicáveis; governa viga sem aberturas: flexão (99 %).",
+      "figuras_2d": [
+       {
+        "largura": 630,
+        "altura": 430,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            95.0,
+            302.5
+           ],
+           [
+            535.0,
+            302.5
+           ],
+           [
+            535.0,
+            102.5
+           ],
+           [
+            95.0,
+            102.5
+           ]
+          ],
+          "#e7eef2",
+          "#3f4652",
+          1.3,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            95.0,
+            108.06
+           ],
+           [
+            535.0,
+            108.06
+           ],
+           [
+            535.0,
+            102.5
+           ],
+           [
+            95.0,
+            102.5
+           ]
+          ],
+          "#7893a2",
+          "#3f4652",
+          1.3,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            95.0,
+            302.5
+           ],
+           [
+            535.0,
+            302.5
+           ],
+           [
+            535.0,
+            296.94
+           ],
+           [
+            95.0,
+            296.94
+           ]
+          ],
+          "#7893a2",
+          "#3f4652",
+          1.3,
+          1.0
+         ],
+         [
+          "l",
+          [
+           95.0,
+           202.5
+          ],
+          [
+           535.0,
+           202.5
+          ],
+          "#6b7280",
+          0.8,
+          "6 4",
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            352.22,
+            202.5
+           ],
+           [
+            351.29,
+            210.78
+           ],
+           [
+            348.53,
+            218.65
+           ],
+           [
+            344.1,
+            225.71
+           ],
+           [
+            338.21,
+            231.6
+           ],
+           [
+            331.15,
+            236.03
+           ],
+           [
+            323.28,
+            238.79
+           ],
+           [
+            315.0,
+            239.72
+           ],
+           [
+            306.72,
+            238.79
+           ],
+           [
+            298.85,
+            236.03
+           ],
+           [
+            291.79,
+            231.6
+           ],
+           [
+            285.9,
+            225.71
+           ],
+           [
+            281.47,
+            218.65
+           ],
+           [
+            278.71,
+            210.78
+           ],
+           [
+            277.78,
+            202.5
+           ],
+           [
+            278.71,
+            194.22
+           ],
+           [
+            281.47,
+            186.35
+           ],
+           [
+            285.9,
+            179.29
+           ],
+           [
+            291.79,
+            173.4
+           ],
+           [
+            298.85,
+            168.97
+           ],
+           [
+            306.72,
+            166.21
+           ],
+           [
+            315.0,
+            165.28
+           ],
+           [
+            323.28,
+            166.21
+           ],
+           [
+            331.15,
+            168.97
+           ],
+           [
+            338.21,
+            173.4
+           ],
+           [
+            344.1,
+            179.29
+           ],
+           [
+            348.53,
+            186.35
+           ],
+           [
+            351.29,
+            194.22
+           ]
+          ],
+          "#ffffff",
+          "#334e5e",
+          1.8,
+          1.0
+         ],
+         [
+          "l",
+          [
+           306.0,
+           202.5
+          ],
+          [
+           324.0,
+           202.5
+          ],
+          "#64748b",
+          0.8,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           315.0,
+           193.5
+          ],
+          [
+           315.0,
+           211.5
+          ],
+          "#64748b",
+          0.8,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           277.78,
+           328.5
+          ],
+          [
+           352.22,
+           328.5
+          ],
+          "#6b7280",
+          1.0,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           273.78,
+           324.5
+          ],
+          [
+           281.78,
+           332.5
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           348.22,
+           324.5
+          ],
+          [
+           356.22,
+           332.5
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          315.0,
+          319.5,
+          "largura = 150 mm",
+          "#6b7280",
+          11.0,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          315,
+          390,
+          "Centro: x = 2500 mm do apoio esquerdo · e = 0 mm",
+          "#6b7280",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          315,
+          411,
+          "Linha tracejada: eixo médio da viga · trecho local, não o vão inteiro",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Passagem de tubo — circular",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       },
+       {
+        "largura": 630,
+        "altura": 430,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            95.0,
+            302.5
+           ],
+           [
+            535.0,
+            302.5
+           ],
+           [
+            535.0,
+            102.5
+           ],
+           [
+            95.0,
+            102.5
+           ]
+          ],
+          "#e7eef2",
+          "#3f4652",
+          1.3,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            95.0,
+            108.06
+           ],
+           [
+            535.0,
+            108.06
+           ],
+           [
+            535.0,
+            102.5
+           ],
+           [
+            95.0,
+            102.5
+           ]
+          ],
+          "#7893a2",
+          "#3f4652",
+          1.3,
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            95.0,
+            302.5
+           ],
+           [
+            535.0,
+            302.5
+           ],
+           [
+            535.0,
+            296.94
+           ],
+           [
+            95.0,
+            296.94
+           ]
+          ],
+          "#7893a2",
+          "#3f4652",
+          1.3,
+          1.0
+         ],
+         [
+          "l",
+          [
+           95.0,
+           202.5
+          ],
+          [
+           535.0,
+           202.5
+          ],
+          "#6b7280",
+          0.8,
+          "6 4",
+          1.0
+         ],
+         [
+          "p",
+          [
+           [
+            240.56,
+            232.28
+           ],
+           [
+            389.44,
+            232.28
+           ],
+           [
+            389.44,
+            172.72
+           ],
+           [
+            240.56,
+            172.72
+           ]
+          ],
+          "#ffffff",
+          "#3f4652",
+          1.3,
+          1.0
+         ],
+         [
+          "l",
+          [
+           306.0,
+           202.5
+          ],
+          [
+           324.0,
+           202.5
+          ],
+          "#64748b",
+          0.8,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           315.0,
+           193.5
+          ],
+          [
+           315.0,
+           211.5
+          ],
+          "#64748b",
+          0.8,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           240.56,
+           328.5
+          ],
+          [
+           389.44,
+           328.5
+          ],
+          "#6b7280",
+          1.0,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           236.56,
+           324.5
+          ],
+          [
+           244.56,
+           332.5
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           385.44,
+           324.5
+          ],
+          [
+           393.44,
+           332.5
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          315.0,
+          319.5,
+          "largura = 300 mm",
+          "#6b7280",
+          11.0,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "l",
+          [
+           480.0,
+           232.28
+          ],
+          [
+           480.0,
+           172.72
+          ],
+          "#6b7280",
+          1.0,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           476.0,
+           236.28
+          ],
+          [
+           484.0,
+           228.28
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "l",
+          [
+           476.0,
+           176.72
+          ],
+          [
+           484.0,
+           168.72
+          ],
+          "#6b7280",
+          1.2,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          471.0,
+          202.5,
+          "altura = 120 mm",
+          "#6b7280",
+          11.0,
+          "normal",
+          false,
+          "middle",
+          -90.0
+         ],
+         [
+          "e",
+          315,
+          390,
+          "Centro: x = 4200 mm do apoio esquerdo · e = 0 mm",
+          "#6b7280",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          315,
+          411,
+          "Linha tracejada: eixo médio da viga · trecho local, não o vão inteiro",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Eletrocalha — retangular",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       }
+      ]
+     },
+     "premissas": [
+      "Viga biapoiada com carga uniforme de cálculo; aberturas sem chapa de reforço.",
+      "Abertura circular: h₀ = D₀ na flexão; h₀ = 0,9·D₀ e a₀ = 0,45·D₀ no cortante (DG2).",
+      "Coeficiente γ_a1 da NBR 8800 no lugar de φ = 0,90 do guia."
+     ],
+     "metodo": "Aberturas na alma pela ABNT NBR 8800:2025, Anexo F: dispensa de F.3 para aberturas circulares; nos demais casos, resistência na abertura pelo AISC Design Guide 2 (aberturas sem reforço em viga de aço).",
+     "equacoes": [],
+     "criterios": [],
+     "incertezas": {},
+     "alertas": [
+      "As aberturas não se enquadram em F.3: verificadas pelo AISC Design Guide 2 (F.2)."
+     ],
+     "referencias": [
+      "ABNT NBR 8800:2025 — Anexo F (normativo) Aberturas em almas de vigas: F.1 a F.3.",
+      "AISC Design Guide 2 — Steel and Composite Beams with Web Openings (Darwin, 1990): resistência à flexão e ao cortante na abertura, interação cúbica e limites de proporção."
+     ],
+     "conclusao": "A viga W 410 x 46,1 com aberturas atende a todas as verificações aplicáveis; governa viga sem aberturas: flexão (99 %).",
+     "responsavel": "",
+     "casos_carga_ids": [],
+     "componentes_ids": [],
+     "materiais_ids": [],
+     "modulo_versao": "1.0",
+     "metodo_versao": "1.0",
+     "schema_registro": "mecanica-toolkit/registro-tecnico/v2",
+     "peca": "",
+     "hash_calculo": "f4af1d2cb6b5a860a193cccc23504f0bc4120a648487ae0bacf57872107264ad"
+    }
+   }
+  }
+ }
+}

@@ -1672,3 +1672,16 @@ Os testes da API comparam as tabelas com os motores copiados e conferem o regist
 testes de navegador exercitam o pórtico e a monovia. A matriz mantém as nove linhas como parciais
 até a paridade de interface e dos fluxos complementares, em especial a seleção de esforços do Robot
 para aberturas e os vínculos do contraventamento com a base técnica e o vento do modelo.
+
+### 11.30. Frente F1 — Fontes do projeto e exportações específicas
+
+Aberturas na alma pode buscar esforços simultâneos do Robot no centro de cada abertura, pelo
+apoio esquerdo e estado-limite selecionados. A revisão e a procedência acompanham o documento.
+O Contraventamento recebe os parâmetros da base técnica e calcula o vento barra a barra a partir
+do esqueleto salvo no projeto. Ambos conferem as revisões na prévia, exportação e gravação.
+
+A escada em grade ganhou o CSV do catálogo e o PDF do núcleo. O contraventamento exporta o CSV
+do vento por barra. Treliças e pórticos exportam deslocamentos, reações e esforços em arquivos
+separados. A página original rodou em dez cenários de Forças localizadas, Monovia, Viga mista,
+Aberturas na alma e Terças. As referências cobrem os resultados e os desenhos nesses cenários.
+A interface usa a bancada do Studio, de forma que a matriz ainda indica paridade parcial.

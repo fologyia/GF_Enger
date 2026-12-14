@@ -12,6 +12,7 @@ from core import (
     contraventamento_plataforma,
     degrau_escada,
     degrau_registro,
+    degrau_relatorio,
     desenho_aberturas_alma,
     desenho_contraventamento,
     desenho_escada_marinheiro,
@@ -26,6 +27,7 @@ from core import (
     monovia,
     perfil_i,
     tercas,
+    vento_por_barras,
     verificacao_modulo,
     viga_mista,
 )
@@ -44,6 +46,7 @@ class VerificacaoDeBarras:
     verifica: Callable[[Any], Sequence[Verificacao]] | None = None
     cena: Callable[[Any], Cena] | None = None
     registra_desenhos: bool = False
+    exportacoes: Callable[[Any], dict[str, Callable[[], bytes]]] = lambda r: {}
 
 
 _FAMILIAS = {
@@ -72,6 +75,7 @@ class EscadaGrade:
     registro: dict[str, Any]
     linhas: Sequence[Verificacao]
     cena: Cena
+    exportacoes: dict[str, Callable[[], bytes]]
 
 
 def _validar_escada(e: EntradaEscadaGrade) -> list[str]:
@@ -94,7 +98,10 @@ def _escada(e: EntradaEscadaGrade) -> EscadaGrade:
     )
     registro = degrau_registro.registro_degrau(r, escada=escada, longarina=longarina, escada_3d=cena)
     linhas = [*r.verificacoes, *(longarina.decisivas if longarina is not None else ())]
-    return EscadaGrade(registro, linhas, cena_escada.cena_do_registro(cena))
+    return EscadaGrade(registro, linhas, cena_escada.cena_do_registro(cena), {
+        "degrau_escada_catalogo.csv": lambda: degrau_registro.csv_do_catalogo(r),
+        "degrau_escada.pdf": lambda: degrau_relatorio.gerar_pdf_degrau(r, escada=escada, longarina=longarina, escada_3d=cena),
+    })
 
 
 def _desenhos_contraventamento(r: Any) -> list[Desenho2D]:
@@ -110,13 +117,16 @@ VERIFICACOES = {
         contraventamento_plataforma.calcular, contraventamento_estrutura_registro.registro_contraventamento,
         _desenhos_contraventamento, {"tipo": list(contraventamento_plataforma.TIPOS)},
         verifica=lambda r: r.verificacoes, registra_desenhos=True,
+        exportacoes=lambda r: {
+            "contraventamento_vento_barra_a_barra.csv": lambda: vento_por_barras.csv_das_cargas(r.entrada.vento_do_esqueleto.resultado),
+        } if r.entrada.vento_do_esqueleto else {},
     ),
     "degrau_escada": VerificacaoDeBarras(
         EntradaEscadaGrade(), _validar_escada, _escada, lambda r: r.registro, lambda r: (),
         {"enquadramento": list(degrau_escada.ENQUADRAMENTOS), "uso": list(degrau_escada.USOS),
          "superficie": list(degrau_escada.SUPERFICIES), "acabamento": list(degrau_escada.ACABAMENTOS),
          "malha_preferida": list(degrau_escada.MALHAS), "modo_3d": list(cena_escada.MODOS)},
-        verifica=lambda r: r.linhas, cena=lambda r: r.cena,
+        verifica=lambda r: r.linhas, cena=lambda r: r.cena, exportacoes=lambda r: r.exportacoes,
     ),
     "forcas_localizadas": VerificacaoDeBarras(
         forcas_localizadas.EntradaForcas(), forcas_localizadas.validar, forcas_localizadas.calcular,
@@ -156,7 +166,7 @@ VERIFICACOES = {
 
 def executar(
     ferramenta: str, e: Any,
-) -> tuple[dict[str, Any], Sequence[Verificacao], Sequence[Desenho2D], Cena | None]:
+) -> tuple[dict[str, Any], Sequence[Verificacao], Sequence[Desenho2D], Cena | None, dict[str, Callable[[], bytes]]]:
     modo = VERIFICACOES[ferramenta]
     erros = modo.validar(e)
     if erros:
@@ -167,4 +177,4 @@ def executar(
     linhas = modo.verifica(resultado) if modo.verifica else verificacao_modulo.decisivas(resultado.grupos)
     if imagens and not modo.registra_desenhos:
         registro = verificacao_modulo.com_desenhos(registro, imagens)
-    return registro, linhas, imagens, modo.cena(resultado) if modo.cena else None
+    return registro, linhas, imagens, modo.cena(resultado) if modo.cena else None, modo.exportacoes(resultado)

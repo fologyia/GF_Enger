@@ -3016,6 +3016,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/steel/checks/{ferramenta}/projects/{projeto_id}/source-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Previa Vinculada */
+        post: operations["previa_vinculada_api_v1_steel_checks__ferramenta__projects__projeto_id__source_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steel/checks/{ferramenta}/projects/{projeto_id}/source-files/{formato}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Arquivo Vinculado */
+        post: operations["arquivo_vinculado_api_v1_steel_checks__ferramenta__projects__projeto_id__source_files__formato__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steel/checks/{ferramenta}/files/{nome}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Arquivo Extra */
+        post: operations["arquivo_extra_api_v1_steel_checks__ferramenta__files__nome__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/steel/checks/{ferramenta}/projects/{projeto_id}": {
         parameters: {
             query?: never;
@@ -8285,13 +8336,6 @@ export interface components {
             entrada: {
                 [key: string]: unknown;
             };
-            /** Nome */
-            nome: string;
-            /**
-             * Versao
-             * @default 0
-             */
-            versao: number;
             /**
              * Repasse
              * @default
@@ -8301,6 +8345,13 @@ export interface components {
             fontes?: {
                 [key: string]: number;
             };
+            /** Nome */
+            nome: string;
+            /**
+             * Versao
+             * @default 0
+             */
+            versao: number;
         };
         /** GravacaoDaVigaDePiso */
         GravacaoDaVigaDePiso: {
@@ -9921,6 +9972,24 @@ export interface components {
             /** Origem */
             origem?: string | null;
         };
+        /** PedidoComFonte */
+        PedidoComFonte: {
+            /** Modo */
+            modo: string;
+            /** Entrada */
+            entrada: {
+                [key: string]: unknown;
+            };
+            /**
+             * Repasse
+             * @default
+             */
+            repasse: string;
+            /** Fontes */
+            fontes?: {
+                [key: string]: number;
+            };
+        };
         /** PedidoDaVerificacaoMetalica */
         PedidoDaVerificacaoMetalica: {
             /** Modo */
@@ -11309,6 +11378,8 @@ export interface components {
                 string
             ][];
             cena?: components["schemas"]["CenaParaVisualizar"] | null;
+            /** Arquivos */
+            arquivos?: string[];
         };
         /**
          * ResultadoDaViga
@@ -20350,6 +20421,138 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["FontesDaVerificacaoMetalica"];
                 };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    previa_vinculada_api_v1_steel_checks__ferramenta__projects__projeto_id__source_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ferramenta: "ligacoes_estruturais" | "projeto_parafusos" | "emenda_pilar" | "ligacao_rigida" | "nos_tubulares" | "ligacao_contraventamento" | "placa_de_base" | "fadiga_estrutural" | "incendio" | "contraventamento_estrutura" | "degrau_escada" | "escada_marinheiro" | "estruturas_aco" | "forcas_localizadas" | "monovia" | "viga_mista" | "aberturas_alma" | "tercas";
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoComFonte"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoDaVerificacaoMetalica"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    arquivo_vinculado_api_v1_steel_checks__ferramenta__projects__projeto_id__source_files__formato__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ferramenta: "ligacoes_estruturais" | "projeto_parafusos" | "emenda_pilar" | "ligacao_rigida" | "nos_tubulares" | "ligacao_contraventamento" | "placa_de_base" | "fadiga_estrutural" | "incendio" | "contraventamento_estrutura" | "degrau_escada" | "escada_marinheiro" | "estruturas_aco" | "forcas_localizadas" | "monovia" | "viga_mista" | "aberturas_alma" | "tercas";
+                projeto_id: string;
+                formato: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoComFonte"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    arquivo_extra_api_v1_steel_checks__ferramenta__files__nome__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ferramenta: "ligacoes_estruturais" | "projeto_parafusos" | "emenda_pilar" | "ligacao_rigida" | "nos_tubulares" | "ligacao_contraventamento" | "placa_de_base" | "fadiga_estrutural" | "incendio" | "contraventamento_estrutura" | "degrau_escada" | "escada_marinheiro" | "estruturas_aco" | "forcas_localizadas" | "monovia" | "viga_mista" | "aberturas_alma" | "tercas";
+                nome: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDaVerificacaoMetalica"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Módulo não liberado para esta conta. */
             403: {

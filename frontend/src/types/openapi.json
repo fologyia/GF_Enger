@@ -10932,6 +10932,289 @@
         }
       }
     },
+    "/api/v1/steel/checks/{ferramenta}/projects/{projeto_id}/source-preview": {
+      "post": {
+        "tags": [
+          "verificações da estrutura metálica"
+        ],
+        "summary": "Previa Vinculada",
+        "operationId": "previa_vinculada_api_v1_steel_checks__ferramenta__projects__projeto_id__source_preview_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ferramenta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ligacoes_estruturais",
+                "projeto_parafusos",
+                "emenda_pilar",
+                "ligacao_rigida",
+                "nos_tubulares",
+                "ligacao_contraventamento",
+                "placa_de_base",
+                "fadiga_estrutural",
+                "incendio",
+                "contraventamento_estrutura",
+                "degrau_escada",
+                "escada_marinheiro",
+                "estruturas_aco",
+                "forcas_localizadas",
+                "monovia",
+                "viga_mista",
+                "aberturas_alma",
+                "tercas"
+              ],
+              "type": "string",
+              "title": "Ferramenta"
+            }
+          },
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoComFonte"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoDaVerificacaoMetalica"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/steel/checks/{ferramenta}/projects/{projeto_id}/source-files/{formato}": {
+      "post": {
+        "tags": [
+          "verificações da estrutura metálica"
+        ],
+        "summary": "Arquivo Vinculado",
+        "operationId": "arquivo_vinculado_api_v1_steel_checks__ferramenta__projects__projeto_id__source_files__formato__post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ferramenta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ligacoes_estruturais",
+                "projeto_parafusos",
+                "emenda_pilar",
+                "ligacao_rigida",
+                "nos_tubulares",
+                "ligacao_contraventamento",
+                "placa_de_base",
+                "fadiga_estrutural",
+                "incendio",
+                "contraventamento_estrutura",
+                "degrau_escada",
+                "escada_marinheiro",
+                "estruturas_aco",
+                "forcas_localizadas",
+                "monovia",
+                "viga_mista",
+                "aberturas_alma",
+                "tercas"
+              ],
+              "type": "string",
+              "title": "Ferramenta"
+            }
+          },
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "formato",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Formato"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoComFonte"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/steel/checks/{ferramenta}/files/{nome}": {
+      "post": {
+        "tags": [
+          "verificações da estrutura metálica"
+        ],
+        "summary": "Arquivo Extra",
+        "operationId": "arquivo_extra_api_v1_steel_checks__ferramenta__files__nome__post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ferramenta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ligacoes_estruturais",
+                "projeto_parafusos",
+                "emenda_pilar",
+                "ligacao_rigida",
+                "nos_tubulares",
+                "ligacao_contraventamento",
+                "placa_de_base",
+                "fadiga_estrutural",
+                "incendio",
+                "contraventamento_estrutura",
+                "degrau_escada",
+                "escada_marinheiro",
+                "estruturas_aco",
+                "forcas_localizadas",
+                "monovia",
+                "viga_mista",
+                "aberturas_alma",
+                "tercas"
+              ],
+              "type": "string",
+              "title": "Ferramenta"
+            }
+          },
+          {
+            "name": "nome",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Nome"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDaVerificacaoMetalica"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/steel/checks/{ferramenta}/projects/{projeto_id}": {
       "get": {
         "tags": [
@@ -24739,19 +25022,6 @@
             "type": "object",
             "title": "Entrada"
           },
-          "nome": {
-            "type": "string",
-            "maxLength": 120,
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Nome"
-          },
-          "versao": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Versao",
-            "default": 0
-          },
           "repasse": {
             "type": "string",
             "maxLength": 300,
@@ -24764,6 +25034,19 @@
             },
             "type": "object",
             "title": "Fontes"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Nome"
+          },
+          "versao": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Versao",
+            "default": 0
           }
         },
         "type": "object",
@@ -28590,6 +28873,40 @@
         "type": "object",
         "title": "PedidoAnalise"
       },
+      "PedidoComFonte": {
+        "properties": {
+          "modo": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Modo"
+          },
+          "entrada": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Entrada"
+          },
+          "repasse": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Repasse",
+            "default": ""
+          },
+          "fontes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Fontes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "modo",
+          "entrada"
+        ],
+        "title": "PedidoComFonte"
+      },
       "PedidoDaVerificacaoMetalica": {
         "properties": {
           "modo": {
@@ -32106,6 +32423,13 @@
                 "type": "null"
               }
             ]
+          },
+          "arquivos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Arquivos"
           }
         },
         "type": "object",

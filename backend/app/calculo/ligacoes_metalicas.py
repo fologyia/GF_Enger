@@ -108,6 +108,7 @@ class Calculo:
     tabelas: list[Tabela] = field(default_factory=list)
     imagens: list[tuple[str, str]] = field(default_factory=list)
     cena: Any = None
+    arquivos: dict[str, Callable[[], bytes]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -476,8 +477,9 @@ MODOS: dict[str, dict[str, Modo]] = {
 
 
 def _verificar_barras(ferramenta: str, entrada: Any) -> Calculo:
-    registro, linhas, desenhos, cena = barras_vigas.executar(ferramenta, entrada)
-    return Calculo(registro, linhas, imagens=[desenho(objeto.titulo, objeto) for objeto in desenhos], cena=cena)
+    registro, linhas, desenhos, cena, arquivos = barras_vigas.executar(ferramenta, entrada)
+    return Calculo(registro, linhas, imagens=[desenho(objeto.titulo, objeto) for objeto in desenhos], cena=cena,
+                   arquivos=arquivos)
 
 
 def _barra_isolada(entrada: estruturas_aco.Barra) -> Calculo:
@@ -487,7 +489,15 @@ def _barra_isolada(entrada: estruturas_aco.Barra) -> Calculo:
 
 def _estrutura_plana(entrada: estruturas_aco.Trelica | estruturas_aco.Portico) -> Calculo:
     registro, linhas, figura = estruturas_aco.analisar(entrada)
-    return Calculo(registro, linhas, imagens=[desenho(figura.titulo, figura)])
+    tabelas = registro["resultados"]["tabelas_memorial"]
+    nomes = ("deslocamentos", "reacoes", "esforcos")
+    arquivos: dict[str, Callable[[], bytes]] = {
+        f"estrutura_aco_2d_{nome}.csv": partial(cargas._csv, Tabela(
+            titulo=tabela["legenda"], colunas=tabela["cabecalhos"], linhas=tabela["linhas"],
+        ))
+        for nome, tabela in zip(nomes, tabelas, strict=True)
+    }
+    return Calculo(registro, linhas, imagens=[desenho(figura.titulo, figura)], arquivos=arquivos)
 
 
 MODOS.update({
@@ -554,6 +564,7 @@ def apresentar(calculo: Calculo) -> s.ResultadoDaVerificacaoMetalica:
         aproveitamento=serializar(verificacao_modulo.utilizacao_maxima(calculo.linhas)),
         tabelas=tabelas, avisos=[str(a) for a in r.get("alertas", [])],
         imagens=calculo.imagens, cena=cenas.preparar(calculo.cena) if calculo.cena else None,
+        arquivos=list(calculo.arquivos),
     )
 
 

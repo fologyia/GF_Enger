@@ -26,7 +26,7 @@ export type FerramentaAco = "ligacoes_estruturais" | "projeto_parafusos" | "emen
   | "tercas"
 type Configuracao = Projetos["ModoDaVerificacao"]
 type Resultado = Projetos["ResultadoDaVerificacaoMetalica"]
-type Pedido = Projetos["PedidoDaVerificacaoMetalica"]
+type Pedido = Projetos["PedidoComFonte"]
 type Documento = Projetos["VerificacaoMetalicaGravada"]
 type ModeloVinculado = Projetos["FontesDaVerificacaoMetalica"]
 
@@ -184,14 +184,21 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
   })
   const repasses = fontes.data?.repasses.filter((r) => !r.motivo) ?? []
   const componente = repasses.find((r) => r.chave === repasse)
-  const parametros: Pedido = { modo, entrada: { ...entrada, ...componente?.campos } }
+  const parametros: Pedido = {
+    modo, entrada: { ...entrada, ...componente?.campos }, repasse, fontes: fontes.data?.fontes ?? {},
+  }
+  const usaBase = ferramenta === "contraventamento_estrutura" && ["base", "base-esqueleto"].includes(repasse)
+  const usaVento = ferramenta === "contraventamento_estrutura" && ["esqueleto", "base-esqueleto"].includes(repasse)
+  const usaRobot = ferramenta === "aberturas_alma" && !!componente
   const calcular = useMutation({
-    mutationFn: (dados: Pedido) => pedido<Resultado>(rota + "/preview", "POST", dados),
+    mutationFn: (dados: Pedido) => pedido<Resultado>(
+      dados.repasse ? rotaProjeto + "/source-preview" : rota + "/preview", "POST", dados,
+    ),
   })
   const salvar = useMutation({
     mutationFn: () => pedido<Documento>(registro ? rotaProjeto + "/" + registro.documento.id : rotaProjeto,
       registro ? "PUT" : "POST", {
-        ...parametros, nome, repasse, fontes: fontes.data?.fontes ?? {}, versao: registro?.documento.versao ?? 0,
+        ...calcular.variables, nome, versao: registro?.documento.versao ?? 0,
       }),
     onSuccess: (doc) => {
       selecionar(doc)
@@ -201,18 +208,27 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
     },
   })
   const baixar = useMutation({
-    mutationFn: async (formato: "word" | "csv") => {
-      const r = await fetch(rota + "/" + formato, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(parametros),
+    mutationFn: async (formato: string) => {
+      const dados = calcular.variables
+      const extra = formato !== "word" && formato !== "csv"
+      const arquivo = encodeURIComponent(formato)
+      const url = dados?.repasse ? rotaProjeto + "/source-files/" + arquivo
+        : rota + (extra ? "/files/" : "/") + arquivo
+      const r = await fetch(url, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados),
       })
       if (!r.ok) throw new Error(t("steel.downloadError"))
       const extensao = formato === "word" ? "docx" : "csv"
-      baixarArquivo(await r.blob(), (rota.split("/").at(-1) || "verificacao") + "." + extensao)
+      baixarArquivo(await r.blob(), extra ? formato : (rota.split("/").at(-1) || "verificacao") + "." + extensao)
     },
   })
   function alterar() {
     marcarAlterado(true)
     calcular.reset()
+  }
+  function mudarEntrada(chave: string, valor: unknown) {
+    editar((anterior) => ({ ...anterior, [chave]: valor }))
+    alterar()
   }
   function carregar(salvo: Documento | undefined) {
     selecionar(salvo ?? null)
@@ -254,8 +270,16 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
             alterar()
           }} />}
         {!!repasses.length && <Escolha nome="steel.modelSource" valor={repasse}
-          opcoes={[["", t("steel.manual")], ...repasses.map((r): [string, string] => [r.chave, r.titulo])]}
-          mudar={(v) => { selecionarRepasse(v); alterar() }} />}
+          opcoes={[["", t("steel.manual")], ...repasses.map((r): [string, string] => [r.chave, t(r.titulo)])]}
+          mudar={(v) => { selecionarRepasse(v); mudarEntrada("confirmar_viga_robot", false) }} />}
+        {usaBase && <p className="text-muted">{t("steel.baseLinkedValues")}</p>}
+        {usaRobot && <label className="flex items-start gap-2">
+          <input type="checkbox" checked={entrada.confirmar_viga_robot === true}
+            onChange={(e) => mudarEntrada("confirmar_viga_robot", e.currentTarget.checked)} />
+          {t("steel.confirmRobotBeam")}
+        </label>}
+        {usaVento && <OpcoesDoVento dados={objeto(entrada.opcoes_vento_modelo)}
+          mudar={(v) => mudarEntrada("opcoes_vento_modelo", v)} />}
         {fontes.data?.repasses.filter((r) => r.motivo).map((r) => <p key={r.chave} className="text-warn">
           {r.titulo} · {r.motivo}
         </p>)}
@@ -264,10 +288,13 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
           {grupo && <legend className="mb-2 font-medium">{t(grupo)}</legend>}
           {chaves.map((chave) => {
             const esquema = campos[chave]
-            if (!esquema) return null
+            if (!esquema || (usaBase && ["vento", "criterio_anglo", "tipo_de_estrutura"].includes(chave))) return null
+            const esquemaVisivel = usaBase && chave === "cargas" ? objetoEsquema(esquema, raiz) : null
+            const subcampos = Object.entries(esquemaVisivel?.properties ?? {}).filter(([k]) => k !== "sobrecarga_kN_m2")
+            const visivel = esquemaVisivel ? { ...esquemaVisivel, properties: Object.fromEntries(subcampos) } : esquema
             const unidade = ferramenta === "incendio" && (chave === "G_k" || chave === "Q_k")
               ? parametros.entrada.elemento === "Viga (flexão)" ? "kN·m" : "kN" : undefined
-            return <CampoDaEntrada key={modo + "/" + chave} nome={chave} esquema={esquema} raiz={raiz}
+            return <CampoDaEntrada key={modo + "/" + chave} nome={chave} esquema={visivel} raiz={raiz}
               valor={parametros.entrada[chave]} escolha={escolhas} unidade={unidade}
               bloqueado={componente && chave in componente.campos}
               mudar={(v) => {
@@ -282,7 +309,7 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
           })}
         </fieldset>)}
         <div className="flex flex-wrap gap-2">
-          <Botao variante="primario" type="submit" disabled={calcular.isPending || (!!repasse && !componente)}>
+          <Botao variante="primario" type="submit" disabled={calcular.isPending || (!!repasse && !componente) || (usaRobot && entrada.confirmar_viga_robot !== true)}>
             {t(calcular.isPending ? "steel.calculating" : "steel.calculate")}
           </Botao>
           {id && <Botao type="button" disabled={!resultado || !nome.trim() || salvar.isPending}
@@ -295,6 +322,25 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
     </Caixa>
     {resultado && <Resultados resultado={resultado} baixar={baixar.mutate} ocupado={baixar.isPending} />}
   </>
+}
+
+function OpcoesDoVento({ dados, mudar }: { dados: Record<string, unknown>; mudar: (dados: Record<string, unknown>) => void }) {
+  const { t } = useTranslation()
+  return <div className="grid gap-2 sm:grid-cols-2">
+    <Escolha nome="steel.windAxis" valor={String(dados.eixo_vertical ?? "")}
+      opcoes={[["", t("steel.windAxisFromModel")], ["Y", "Y"], ["Z", "Z"]]}
+      mudar={(v) => mudar({ ...dados, eixo_vertical: v || null })} />
+    <label className="grid gap-1">
+      <span className="text-muted">{t("steel.windGround")}</span>
+      <input className={campo} type="number" step="any" value={String(dados.cota_do_terreno_m ?? "")}
+        onChange={(e) => mudar({ ...dados, cota_do_terreno_m: e.currentTarget.value ? e.currentTarget.valueAsNumber : null })} />
+    </label>
+    {(["diagonais", "protecao"] as const).map((chave) => <label key={chave} className="flex items-center gap-2">
+      <input type="checkbox" checked={dados[chave] !== false}
+        onChange={(e) => mudar({ ...dados, [chave]: e.currentTarget.checked })} />
+      {t(chave === "diagonais" ? "steel.windDiagonals" : "steel.windShielding")}
+    </label>)}
+  </div>
 }
 
 function gruposDaEntrada(ferramenta: FerramentaAco, entrada: Record<string, unknown>, campos: Record<string, Esquema>):
@@ -340,7 +386,7 @@ function celula(valor: unknown): ReactNode {
 }
 
 function Resultados({ resultado, baixar, ocupado }: {
-  resultado: Resultado; baixar: (f: "word" | "csv") => void; ocupado: boolean
+  resultado: Resultado; baixar: (f: string) => void; ocupado: boolean
 }) {
   const { t } = useTranslation()
   return <>
@@ -352,6 +398,9 @@ function Resultados({ resultado, baixar, ocupado }: {
         <div className="flex flex-wrap gap-2">
           <Botao disabled={ocupado} onClick={() => baixar("csv")}><Download size={14} />{t("steel.csv")}</Botao>
           <Botao disabled={ocupado} onClick={() => baixar("word")}><Download size={14} />{t("steel.word")}</Botao>
+          {resultado.arquivos?.map((arquivo) => <Botao key={arquivo} disabled={ocupado} onClick={() => baixar(arquivo)}>
+            <Download size={14} />{t("steel.file." + arquivo.replace(".", "_"), { defaultValue: arquivo })}
+          </Botao>)}
         </div>
       </div>
     </Caixa>

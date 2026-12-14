@@ -1,18 +1,24 @@
 """Verificações, repasses do modelo e documentos de ligações e bases."""
 
+from typing import Any
+
 from fastapi import APIRouter, Response, status
 
 from app.api.v1.projetos import _projeto
 from app.calculo import ligacoes_metalicas as motor
 from app.calculo import memoriais, nucleo
+from app.calculo.metalica import contencao_lateral, fontes_do_projeto
 from app.dependencias_de_conta import UsuarioAtual
 from app.erros import FalhaDaApi
 from app.models import tabelas as t
+from app.modules.metalica import colunas_api, vigas_de_piso_api
+from app.modules.metalica.padrao_api import rotas as rotas_padrao
 from app.modules.plataforma import documentos_projeto as dp
 from app.modules.plataforma.projeto_api import _executar
 from app.repositories.banco import Banco
 from app.schemas import verificacoes_metalicas as s
 from app.schemas.projetos import ResumoDeDocumento
+from core import robot_integracao
 
 router = APIRouter(prefix="/steel/checks", tags=["verificações da estrutura metálica"])
 _MIME_WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -42,15 +48,98 @@ def word(ferramenta: s.Ferramenta, pedido: s.PedidoDaVerificacaoMetalica) -> Res
                     headers={"Content-Disposition": f'attachment; filename="{ferramenta}.docx"'})
 
 
-def _fontes(projeto: t.Projeto) -> dict[str, int]:
-    return {d.tipo: d.versao for d in dp.fontes_do_modelo(projeto)}
+def _modelo(projeto: t.Projeto) -> dict[str, Any]:
+    dados = dp.mapa(projeto, incluir_modelo=True)
+    if esqueleto := dp.do_tipo(projeto, "frame_loads"):
+        dados["cargas_do_esqueleto"] = esqueleto.conteudo.get("entrada", {})
+    return dados
+
+
+def _repasses(ferramenta: s.Ferramenta, modelo: dict[str, Any]) -> list[s.Repasse]:
+    if ferramenta in fontes_do_projeto.VINCULADAS:
+        return fontes_do_projeto.repasses(ferramenta, modelo)
+    return motor.repasses(ferramenta, modelo)
 
 
 @router.get("/{ferramenta}/projects/{projeto_id}/sources")
 def fontes(ferramenta: s.Ferramenta, projeto_id: str, banco: Banco, conta: UsuarioAtual) -> s.FontesDaVerificacaoMetalica:
     projeto = _projeto(banco, projeto_id, conta)
-    dados = dp.mapa(projeto, incluir_modelo=True)
-    return s.FontesDaVerificacaoMetalica(fontes=_fontes(projeto), repasses=_executar(motor.repasses, ferramenta, dados))
+    fontes = dp.fontes_do_modelo(projeto, incluir_esqueleto=ferramenta == fontes_do_projeto.CONTRAVENTAMENTO)
+    return s.FontesDaVerificacaoMetalica(
+        fontes={d.tipo: d.versao for d in fontes}, repasses=_executar(_repasses, ferramenta, _modelo(projeto)),
+    )
+
+
+def _calcular_vinculado(
+    projeto: t.Projeto, ferramenta: s.Ferramenta, pedido: s.PedidoComFonte,
+) -> tuple[motor.Calculo, dict[str, Any], list[dict[str, Any]]]:
+    if not pedido.repasse:
+        return _executar(motor.executar, ferramenta, pedido), pedido.entrada, []
+    consulta_esqueleto = ferramenta == fontes_do_projeto.CONTRAVENTAMENTO
+    fontes = dp.fontes_do_modelo(projeto, incluir_esqueleto=consulta_esqueleto)
+    if pedido.fontes != {d.tipo: d.versao for d in fontes} or any(
+        dp.fonte_de_carga_desatualizada(d) for d in fontes if d.tipo == "load_plan"
+    ):
+        raise FalhaDaApi(409, "dados_projeto_alterados", "Atualize as fontes do projeto antes de calcular.")
+    modelo = _modelo(projeto)
+    repasses = _executar(_repasses, ferramenta, modelo)
+    repasse = next((r for r in repasses if r.chave == pedido.repasse), None)
+    if repasse is None or repasse.motivo:
+        motivo = repasse.motivo if repasse else "A fonte escolhida não está disponível no projeto."
+        raise FalhaDaApi(422, "dados_de_projeto_invalidos", motivo)
+    entrada = {**pedido.entrada, **repasse.campos}
+    if ferramenta in fontes_do_projeto.VINCULADAS:
+        dados, origem = _executar(fontes_do_projeto.aplicar, ferramenta, modelo, repasse.chave, entrada)
+    else:
+        dados, origem = entrada, {}
+    calculo = _executar(motor.executar, ferramenta, s.PedidoDaVerificacaoMetalica(modo=pedido.modo, entrada=dados))
+    if origem:
+        calculo.registro = robot_integracao.registrar(calculo.registro, origem)
+    ler_esqueleto = consulta_esqueleto and pedido.repasse in {"esqueleto", "base-esqueleto"}
+    fontes_gravadas = [
+        {"documento": d.id, "versao": d.versao} for d in fontes if ler_esqueleto or d.tipo != "frame_loads"
+    ]
+    if ferramenta == fontes_do_projeto.CONTRAVENTAMENTO:
+        calculo.registro["entradas"]["fonte_do_projeto"] = repasse.chave
+    return calculo, entrada, fontes_gravadas
+
+
+@router.post("/{ferramenta}/projects/{projeto_id}/source-preview")
+def previa_vinculada(
+    ferramenta: s.Ferramenta, projeto_id: str, pedido: s.PedidoComFonte, banco: Banco, conta: UsuarioAtual,
+) -> s.ResultadoDaVerificacaoMetalica:
+    calculo, _, _ = _calcular_vinculado(_projeto(banco, projeto_id, conta), ferramenta, pedido)
+    return _executar(motor.apresentar, calculo)
+
+
+@router.post("/{ferramenta}/projects/{projeto_id}/source-files/{formato}", response_class=Response)
+def arquivo_vinculado(
+    ferramenta: s.Ferramenta, projeto_id: str, formato: str,
+    pedido: s.PedidoComFonte, banco: Banco, conta: UsuarioAtual,
+) -> Response:
+    calculo, _, _ = _calcular_vinculado(_projeto(banco, projeto_id, conta), ferramenta, pedido)
+    if formato not in {"csv", "word"}:
+        return _arquivo_extra(calculo, formato)
+    if formato == "csv":
+        dados, mime, ext = _executar(motor.csv, calculo), "text/csv", "csv"
+    else:
+        dados = nucleo.executar(memoriais.trecho, motor.serializar(calculo.registro))
+        mime, ext = _MIME_WORD, "docx"
+    return Response(dados, media_type=mime, headers={"Content-Disposition": f'attachment; filename="{ferramenta}.{ext}"'})
+
+
+def _arquivo_extra(calculo: motor.Calculo, nome: str) -> Response:
+    gerar = calculo.arquivos.get(nome)
+    if gerar is None:
+        raise FalhaDaApi(404, "arquivo_ausente", "Arquivo indisponível para este cálculo.")
+    dados = _executar(gerar)
+    mime = "application/pdf" if nome.endswith(".pdf") else "text/csv"
+    return Response(dados, media_type=mime, headers={"Content-Disposition": f'attachment; filename="{nome}"'})
+
+
+@router.post("/{ferramenta}/files/{nome}", response_class=Response)
+def arquivo_extra(ferramenta: s.Ferramenta, nome: str, pedido: s.PedidoDaVerificacaoMetalica) -> Response:
+    return _arquivo_extra(_executar(motor.executar, ferramenta, pedido), nome)
 
 
 def _vista(doc: t.Documento) -> s.VerificacaoMetalicaGravada:
@@ -71,25 +160,8 @@ def _salvar(
     banco: Banco, projeto: t.Projeto, ferramenta: s.Ferramenta, doc: t.Documento | None, pedido: s.GravacaoDaVerificacaoMetalica,
 ) -> s.VerificacaoMetalicaGravada:
     dp.conferir_versao(doc, pedido.versao)
-    fontes_gravadas = []
-    entrada = pedido.entrada
-    if pedido.repasse:
-        if pedido.fontes != _fontes(projeto) or any(
-            dp.fonte_de_carga_desatualizada(d) for d in dp.fontes_do_modelo(projeto) if d.tipo == "load_plan"
-        ):
-            raise FalhaDaApi(409, "dados_projeto_alterados", "Atualize as fontes do modelo antes de gravar.")
-        modelo = dp.mapa(projeto, incluir_modelo=True)
-        repasses = _executar(motor.repasses, ferramenta, modelo)
-        repasse = next((r for r in repasses if r.chave == pedido.repasse), None)
-        if repasse is None:
-            raise FalhaDaApi(422, "dados_de_projeto_invalidos", "O componente já não está disponível no modelo.")
-        if repasse.motivo:
-            raise FalhaDaApi(422, "dados_de_projeto_invalidos", repasse.motivo)
-        entrada = {**entrada, **repasse.campos}
-        fontes_gravadas = [{"documento": d.id, "versao": d.versao} for d in dp.fontes_do_modelo(projeto)]
-    dados = s.PedidoDaVerificacaoMetalica(modo=pedido.modo, entrada=entrada)
-    calculo = _executar(motor.executar, ferramenta, dados)
-    conteudo = {**dados.model_dump(), "registro": motor.serializar(calculo.registro),
+    calculo, entrada, fontes_gravadas = _calcular_vinculado(projeto, ferramenta, pedido)
+    conteudo = {"modo": pedido.modo, "entrada": entrada, "registro": motor.serializar(calculo.registro),
                 "repasse": pedido.repasse, "fontes_modelo": fontes_gravadas}
     salvo = dp.salvar(banco, projeto, s.TIPOS[ferramenta], doc, pedido.versao, conteudo,
                       motivo="Verificação da estrutura metálica", nome=pedido.nome.strip())
@@ -109,9 +181,6 @@ def atualizar(
     projeto = _projeto(banco, projeto_id, conta)
     return _salvar(banco, projeto, ferramenta, dp.encontrar(projeto, documento_id, s.TIPOS[ferramenta]), pedido)
 
-from app.calculo.metalica import contencao_lateral
-from app.modules.metalica import colunas_api, vigas_de_piso_api
-from app.modules.metalica.padrao_api import rotas as rotas_padrao
 
 rotas_verificacoes = router
 router = APIRouter()
