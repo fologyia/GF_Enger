@@ -11,8 +11,19 @@ from app.schemas.projetos import ResumoDeDocumento
 Ferramenta = Literal[
     "ligacoes_estruturais", "projeto_parafusos", "emenda_pilar", "ligacao_rigida", "nos_tubulares",
     "ligacao_contraventamento", "placa_de_base", "fadiga_estrutural", "incendio",
+    "contraventamento_estrutura", "degrau_escada",
+    "forcas_localizadas", "monovia", "viga_mista", "contencao_lateral", "aberturas_alma", "tercas", "escada_marinheiro",
 ]
 TIPOS = {
+    "contraventamento_estrutura": "steel_frame_bracing",
+    "degrau_escada": "steel_grating_stair",
+    "forcas_localizadas": "steel_web_forces",
+    "monovia": "steel_monorail",
+    "viga_mista": "steel_composite",
+    "contencao_lateral": "steel_restraint",
+    "aberturas_alma": "steel_web_openings",
+    "tercas": "steel_purlins",
+    "escada_marinheiro": "steel_fixed_ladder",
     "ligacoes_estruturais": "steel_connection",
     "projeto_parafusos": "steel_bolts",
     "emenda_pilar": "steel_splice",
@@ -24,6 +35,15 @@ TIPOS = {
     "incendio": "steel_fire",
 }
 NOMES = {
+    "steel_frame_bracing": "Contraventamento",
+    "steel_grating_stair": "Escada em grade",
+    "steel_web_forces": "Forças localizadas na alma",
+    "steel_monorail": "Viga de monovia",
+    "steel_composite": "Viga mista",
+    "steel_restraint": "Contenção lateral (travamentos)",
+    "steel_web_openings": "Aberturas na alma",
+    "steel_purlins": "Terças e travessas",
+    "steel_fixed_ladder": "Escada marinheiro",
     "steel_connection": "Ligações estruturais",
     "steel_bolts": "Projeto de parafusos",
     "steel_splice": "Emenda de pilar",

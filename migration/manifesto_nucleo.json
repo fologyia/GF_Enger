@@ -174,6 +174,36 @@
       "app_pages/flambagem_colunas.py",
       "components/column_ui.py"
     ],
+    "contraventamento_estrutura": [
+      "app_pages/contraventamento_estrutura.py"
+    ],
+    "degrau_escada": [
+      "app_pages/degrau_escada.py"
+    ],
+    "escada_marinheiro": [
+      "app_pages/escada_marinheiro.py"
+    ],
+    "estruturas_aco": [
+      "app_pages/estruturas_aco.py"
+    ],
+    "forcas_localizadas": [
+      "app_pages/forcas_localizadas.py"
+    ],
+    "monovia": [
+      "app_pages/monovia.py"
+    ],
+    "viga_mista": [
+      "app_pages/viga_mista.py"
+    ],
+    "contencao_lateral": [
+      "app_pages/contencao_lateral.py"
+    ],
+    "aberturas_alma": [
+      "app_pages/aberturas_alma.py"
+    ],
+    "tercas": [
+      "app_pages/tercas.py"
+    ],
     "memorial_do_projeto": [
       "core/memorial_do_projeto.py"
     ]
@@ -229,10 +259,20 @@
     "analise_sensibilidade": 157,
     "viga_de_piso": 161,
     "flambagem_colunas": 158,
+    "contraventamento_estrutura": 169,
+    "degrau_escada": 160,
+    "escada_marinheiro": 159,
+    "estruturas_aco": 162,
+    "forcas_localizadas": 159,
+    "monovia": 160,
+    "viga_mista": 159,
+    "contencao_lateral": 159,
+    "aberturas_alma": 159,
+    "tercas": 159,
     "memorial_do_projeto": 154
   },
-  "total_modulos": 283,
-  "total_linhas_core": 182252,
+  "total_modulos": 298,
+  "total_linhas_core": 186102,
   "dependencias_externas": [
     "CoolProp",
     "PIL",
@@ -535,6 +575,21 @@
       "linhas": 1954
     },
     {
+      "arquivo": "core/degrau_registro.py",
+      "sha256": "e0f4ffe3d15e240809574fd591a83012bbe6f20f0b3c5e68569d6e44ac3c736a",
+      "linhas": 788
+    },
+    {
+      "arquivo": "core/degrau_relatorio.py",
+      "sha256": "2c5348f2a8de03e1ea683bd454aa5e8f5b285df4705b7403d8666e416c9a40be",
+      "linhas": 562
+    },
+    {
+      "arquivo": "core/degrau_word.py",
+      "sha256": "6a998ee860e59f71341ed681bf10469215377d472976d0fe120ff1c4c81f4939",
+      "linhas": 373
+    },
+    {
       "arquivo": "core/desenho_2d.py",
       "sha256": "7af475a5d82049e2342e60d2eb3219ff51b2f1d496ae39662ca8600246b727d7",
       "linhas": 104
@@ -543,6 +598,16 @@
       "arquivo": "core/desenho_4es.py",
       "sha256": "1f2965acf0b5f866d90af66382ca7a8493620308b4478cf9a902f991d57809d3",
       "linhas": 56
+    },
+    {
+      "arquivo": "core/desenho_aberturas_alma.py",
+      "sha256": "28ae83b732d187e3f6f57153e47ae2f99e59e4a2f3d624a463983d8322ecf142",
+      "linhas": 92
+    },
+    {
+      "arquivo": "core/desenho_contencao_lateral.py",
+      "sha256": "fc6d3c615a9697cf0c9717c353322b40946e0b455383e44460d5791f276b3e59",
+      "linhas": 49
     },
     {
       "arquivo": "core/desenho_contraventamento.py",
@@ -585,6 +650,11 @@
       "linhas": 260
     },
     {
+      "arquivo": "core/desenho_escada_marinheiro.py",
+      "sha256": "b7f5aaafc29031fc37a4957aa7d23b8e0178e1a0db36112c3c27d0c7751baec8",
+      "linhas": 235
+    },
+    {
       "arquivo": "core/desenho_estatica.py",
       "sha256": "bb979d6ab0bd6ac0d372d954cdfe548b8be5ae74ed78803a2e784f3d85f8c929",
       "linhas": 1210
@@ -593,6 +663,11 @@
       "arquivo": "core/desenho_flexao.py",
       "sha256": "fe4b9a1e97ca8bcdd074d204e94e65482ebaa525a339e9bfb7225b2c2d0104b8",
       "linhas": 374
+    },
+    {
+      "arquivo": "core/desenho_forcas_localizadas.py",
+      "sha256": "9023c9b4451c5adedd16c1c1ab5f075f92bc8a579a08f279eb00685df89c5e96",
+      "linhas": 60
     },
     {
       "arquivo": "core/desenho_girado.py",
@@ -613,6 +688,11 @@
       "arquivo": "core/desenho_lista_material.py",
       "sha256": "9eb4a052a3b16633ceb5e894ef32b469492570867403622e0e29a5fc1f16af9f",
       "linhas": 153
+    },
+    {
+      "arquivo": "core/desenho_monovia.py",
+      "sha256": "a6ce782fc381979f2fecdb030610ccbcc1f2d6e19a1e7ba4887ead8ca721d11b",
+      "linhas": 60
     },
     {
       "arquivo": "core/desenho_nos_tubulares.py",
@@ -650,9 +730,19 @@
       "linhas": 249
     },
     {
+      "arquivo": "core/desenho_tercas.py",
+      "sha256": "d51ef84e9b942fdfc71f7a09a098aa0adc6f4865c0efbf8f871510285ef8cf76",
+      "linhas": 43
+    },
+    {
       "arquivo": "core/desenho_viga_de_piso.py",
       "sha256": "91fefb92673d5182bda1a7e7905944bc3e2e332adf5a78d3a37daa09f8a0393c",
       "linhas": 92
+    },
+    {
+      "arquivo": "core/desenho_viga_mista.py",
+      "sha256": "32a5f65f6b3cd5facd5766e7a3bc7be6d066494155bcedd0f9fbddfb8fb37724",
+      "linhas": 78
     },
     {
       "arquivo": "core/diagnostico.py",
@@ -985,6 +1075,11 @@
       "linhas": 201
     },
     {
+      "arquivo": "core/longarina_escada.py",
+      "sha256": "73093c7ee1140abfba385495fb4b9e3ad1a8cb2ba05ba7a72cd50b089eee698c",
+      "linhas": 593
+    },
+    {
       "arquivo": "core/malha_do_modelo.py",
       "sha256": "5e6cf9d77c88fb5c3b875e5fb8e888844708c21d4cebede3462abb7bba70ff9c",
       "linhas": 235
@@ -1285,6 +1380,11 @@
       "linhas": 769
     },
     {
+      "arquivo": "core/platform_loads.py",
+      "sha256": "d176947931551ca783b8043dfc82d0a90495703e378406fa4ed8aff5cbb9a617",
+      "linhas": 250
+    },
+    {
       "arquivo": "core/portico_desenhado.py",
       "sha256": "1859813e73768338722148e6c28aa31c60df54cdc6fba212c5392387870fed4f",
       "linhas": 583
@@ -1515,6 +1615,16 @@
       "linhas": 59
     },
     {
+      "arquivo": "core/steel_connections.py",
+      "sha256": "b6277d5d5de5e9e6f60e7c6ed69975fd2b2635395df9b29b4e1a2a650240984a",
+      "linhas": 188
+    },
+    {
+      "arquivo": "core/steel_member_design.py",
+      "sha256": "904c4286e88d54dccb946316d8967e9a590a7ba41dd31aa006d8c83f3955f420",
+      "linhas": 303
+    },
+    {
       "arquivo": "core/steel_sections.py",
       "sha256": "4883496b517e5cd2821b5ef7aa4c0f42bd1b9c9e91b28b72c295dcc07ea448d2",
       "linhas": 726
@@ -1663,6 +1773,11 @@
       "arquivo": "core/viga_mista.py",
       "sha256": "1c9fe240588a6a6b6fdea2d4c483f2dfb8864715076ea64a7d2b50472742b98e",
       "linhas": 538
+    },
+    {
+      "arquivo": "core/wind_load.py",
+      "sha256": "eb4f57f2d40bf5a237e8cda8f10942c7383cc515d1f886220fd6812db13358c0",
+      "linhas": 176
     },
     {
       "arquivo": "core/word_documento.py",

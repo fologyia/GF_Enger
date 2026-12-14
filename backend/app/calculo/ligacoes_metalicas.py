@@ -3,12 +3,14 @@
 from base64 import b64encode
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field, is_dataclass
+from functools import partial
 from math import cos, isfinite, radians, sin
 from typing import Any, cast
 
 from pydantic import TypeAdapter
 
 from app.calculo import cargas, cenas
+from app.calculo.metalica import barras_vigas
 from app.schemas import verificacoes_metalicas as s
 from app.schemas.cargas import Tabela
 from core import (
@@ -469,6 +471,18 @@ MODOS: dict[str, dict[str, Modo]] = {
                       for nome, (lam, rho, calor) in incendio.PROTECOES.items()}},
     )},
 }
+
+
+def _verificar_barras(ferramenta: str, entrada: Any) -> Calculo:
+    registro, linhas, desenhos, cena = barras_vigas.executar(ferramenta, entrada)
+    return Calculo(registro, linhas, imagens=[desenho(objeto.titulo, objeto) for objeto in desenhos], cena=cena)
+
+
+for _ferramenta, _especificacao in barras_vigas.VERIFICACOES.items():
+    MODOS[_ferramenta] = {"verificar": Modo(
+        "steel.verificar", _especificacao.entrada,
+        partial(_verificar_barras, _ferramenta), _especificacao.opcoes,
+    )}
 
 
 def _modo(ferramenta: str, modo: str) -> Modo:

@@ -106,6 +106,16 @@ ENTRADAS: dict[str, list[str]] = {
     "analise_sensibilidade": ["app_pages/analise_sensibilidade.py"],
     "viga_de_piso": ["app_pages/viga_de_piso.py"],
     "flambagem_colunas": ["app_pages/flambagem_colunas.py", "components/column_ui.py"],
+    "contraventamento_estrutura": ["app_pages/contraventamento_estrutura.py"],
+    "degrau_escada": ["app_pages/degrau_escada.py"],
+    "escada_marinheiro": ["app_pages/escada_marinheiro.py"],
+    "estruturas_aco": ["app_pages/estruturas_aco.py"],
+    "forcas_localizadas": ["app_pages/forcas_localizadas.py"],
+    "monovia": ["app_pages/monovia.py"],
+    "viga_mista": ["app_pages/viga_mista.py"],
+    "contencao_lateral": ["app_pages/contencao_lateral.py"],
+    "aberturas_alma": ["app_pages/aberturas_alma.py"],
+    "tercas": ["app_pages/tercas.py"],
     "memorial_do_projeto": ["core/memorial_do_projeto.py"],
 }
 

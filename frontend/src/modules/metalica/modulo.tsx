@@ -9,6 +9,15 @@ function tela(ferramenta: FerramentaAco): TelaDaFerramenta {
 }
 
 export const telas = {
+  contraventamento_estrutura: tela("contraventamento_estrutura"),
+  degrau_escada: tela("degrau_escada"),
+  forcas_localizadas: tela("forcas_localizadas"),
+  monovia: tela("monovia"),
+  viga_mista: tela("viga_mista"),
+  contencao_lateral: tela("contencao_lateral"),
+  aberturas_alma: tela("aberturas_alma"),
+  tercas: tela("tercas"),
+  escada_marinheiro: tela("escada_marinheiro"),
   viga_de_piso: { centro: CentroDaVigaDePiso },
   flambagem_colunas: { centro: CentroDaFlambagemDeColunas },
   ligacoes_estruturais: tela("ligacoes_estruturais"),

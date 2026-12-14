@@ -20,6 +20,8 @@ TipoDeDocumento = Literal[
     "steel_fatigue", "steel_fire", "machine_part", "machine_fit",
     "static_check", "mohr_check", "fatigue_check", "sensitivity_check",
     "floor_beam", "column_check",
+    "steel_frame_bracing", "steel_grating_stair",
+    "steel_web_forces", "steel_monorail", "steel_composite", "steel_restraint", "steel_web_openings", "steel_purlins", "steel_fixed_ladder",
 ]
 
 

@@ -15,6 +15,8 @@ const Cena3D = lazy(() => import("@/components/cena-3d/Cena3D").then(({ Cena3D }
 
 export type FerramentaAco = "ligacoes_estruturais" | "projeto_parafusos" | "emenda_pilar" | "ligacao_rigida"
   | "nos_tubulares" | "ligacao_contraventamento" | "placa_de_base" | "fadiga_estrutural" | "incendio"
+  | "contraventamento_estrutura" | "degrau_escada"
+  | "forcas_localizadas" | "monovia" | "viga_mista" | "contencao_lateral" | "aberturas_alma" | "tercas" | "escada_marinheiro"
 type Configuracao = Projetos["ModoDaVerificacao"]
 type Resultado = Projetos["ResultadoDaVerificacaoMetalica"]
 type Pedido = Projetos["PedidoDaVerificacaoMetalica"]

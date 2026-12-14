@@ -1,4 +1,13 @@
 {
+  "steel.contraventamento_estrutura": "Contraventamento",
+  "steel.degrau_escada": "Escada em grade",
+  "steel.forcas_localizadas": "Forças localizadas na alma",
+  "steel.monovia": "Viga de monovia",
+  "steel.viga_mista": "Viga mista",
+  "steel.contencao_lateral": "Contenção lateral (travamentos)",
+  "steel.aberturas_alma": "Aberturas na alma",
+  "steel.tercas": "Terças e travessas",
+  "steel.escada_marinheiro": "Escada marinheiro",
   "analysis.static": "Análise estática",
   "analysis.mohr": "Círculo de Mohr",
   "analysis.fatigue": "Análise de fadiga",

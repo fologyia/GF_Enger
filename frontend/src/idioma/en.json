@@ -1,4 +1,13 @@
 {
+  "steel.contraventamento_estrutura": "Bracing",
+  "steel.degrau_escada": "Grating stairs",
+  "steel.forcas_localizadas": "Concentrated web forces",
+  "steel.monovia": "Monorail beams",
+  "steel.viga_mista": "Composite beams",
+  "steel.contencao_lateral": "Lateral restraints",
+  "steel.aberturas_alma": "Web openings",
+  "steel.tercas": "Purlins and girts",
+  "steel.escada_marinheiro": "Fixed ladders",
   "analysis.static": "Static analysis",
   "analysis.mohr": "Mohr’s circle",
   "analysis.fatigue": "Fatigue analysis",
