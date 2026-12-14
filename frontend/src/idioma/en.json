@@ -3070,5 +3070,7 @@
   "screen.usedData": "Inputs used",
   "screen.compare": "Compare",
   "screen.drawing": "Drawing",
-  "steel.column.field.dadosUsados": "Inputs used"
+  "steel.column.field.dadosUsados": "Inputs used",
+  "screen.selectedItem": "Selected item",
+  "fluids.network.builderShort": "Fluids builder"
 }

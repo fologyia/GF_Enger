@@ -15,10 +15,11 @@ import { PRANCHETA_DA_REDE, TOCADOR } from "@/components/original/componentes"
 import { Botao, cx } from "@/components/ui"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
 import {
-  Ajuda, Bloco, CampoEscolha, CampoNumero, CampoTexto, Metrica, TabelaDeVerificacoes, TituloComAjuda, useFormato,
+  Ajuda, CampoEscolha, CampoNumero, CampoTexto, Metrica, TabelaDeVerificacoes, TituloComAjuda, useFormato,
 } from "@/modules/metalica/comum"
 import { campo, ErroProjeto, EsperaProjeto, PaginaProjeto } from "@/modules/plataforma/ProjetoUI"
 import { useDocumentoPedido } from "@/modules/plataforma/projeto-consultas"
+import { Grupo, Resposta, TelaDeCalculo, type AbaDaTela } from "@/modules/plataforma/TelaDeCalculo"
 import { api, baixarEmissao, baixarTrecho, dados, mensagemDoErro, registrarDocumento } from "@/services/api"
 import { useEstacao, type Modulo } from "@/stores/workspace"
 import type { components } from "@/types/api"
@@ -39,6 +40,8 @@ type Atual = { id: string | null; nome: string; versao: number; registroIds: str
 type Mudar = (parte: Partial<Entrada>) => void
 
 const URL = "/api/v1/fluids/pipe-network"
+/** A prancheta do original tem 470 px fixos; aqui ela ocupa o que sobra da tela, em FHD ou QHD. */
+const PRANCHETA = { ...PRANCHETA_DA_REDE, css: `${PRANCHETA_DA_REDE.css}\n.area { height: max(330px, calc(100vh - 34vh - 290px)); }` }
 const K = "fluids.network"
 
 const daGravada = (r: Gravada): Atual => ({
@@ -51,7 +54,6 @@ const texto = (v: unknown): string => (v == null ? "" : String(v))
 export function CentroDaRedeDeTubos() {
   const { t } = useTranslation()
   const projetoId = useEstacao((s) => s.projetoId)
-  const irPara = useEstacao((s) => s.irPara)
   const catalogo = useQuery({
     queryKey: ["rede-de-tubos", "catalogo"], staleTime: Infinity,
     queryFn: () => dados(api.GET("/api/v1/fluids/pipe-network/catalog"), "project.readError"),
@@ -63,15 +65,10 @@ export function CentroDaRedeDeTubos() {
     }), "project.readError"),
   })
   const pronto = catalogo.data && (!projetoId || redes.data)
+  if (pronto) return <Tela key={projetoId ?? "sem-projeto"} projetoId={projetoId} catalogo={catalogo.data!} redes={redes.data} />
   return <PaginaProjeto titulo={`${K}.title`}>
     <p className="max-w-4xl text-muted">{t(`${K}.subtitle`)}</p>
-    <button type="button" className="flex items-center gap-1.5 text-accent hover:underline"
-      onClick={() => irPara("ferramenta:fluidos/montador_fluidos" as Modulo)}>
-      <Droplets size={13} />{t(`${K}.toBuilder`)}
-    </button>
-    {pronto
-      ? <Tela key={projetoId ?? "sem-projeto"} projetoId={projetoId} catalogo={catalogo.data!} redes={redes.data} />
-      : <EsperaProjeto erro={catalogo.error ?? redes.error} />}
+    <EsperaProjeto erro={catalogo.error ?? redes.error} />
   </PaginaProjeto>
 }
 
@@ -190,55 +187,123 @@ function Tela({ projetoId, catalogo, redes }: { projetoId: string | null; catalo
   const props = { e: atual.entrada, mudar, catalogo }
   const naPrancheta = useMemo(() => ({ dados: desenho, versao, ajustar: ajuste, marcas: r?.marcas ?? null }),
     [atual.entrada.desenho, versao, ajuste, r?.marcas])
+  const irPara = useEstacao((s) => s.irPara)
+  const { f } = useMetrica()
+  const [vista, setVista] = useState<"prancheta" | "dia">("prancheta")
 
-  return <>
-    {projetoId
-      ? <section aria-label={t(`${K}.networks`)} className="flex flex-wrap items-end gap-2 rounded border border-line p-3">
-        <div className="grid gap-1">
-          <label htmlFor="rede-escolhida" className="text-muted">{t(`${K}.network`)}</label>
-          <select id="rede-escolhida" className={cx(campo, "min-w-48")} value={atual.id ?? ""} disabled={ocupado}
-            onChange={(e) => {
-              const rede = lista.find((x) => x.documento.id === e.currentTarget.value)
-              if (rede && podeSair()) trocar(daGravada(rede))
-            }}>
-            {!atual.id && <option value="">{t(`${K}.unsavedOption`, { nome: atual.nome })}</option>}
-            {lista.map((x) => <option key={x.documento.id} value={x.documento.id}>
-              {x.documento.nome} — {t(`${K}.summary`, { nos: x.resumo.nos, trechos: x.resumo.trechos })}
-              {x.resumo.status ? ` · ${x.resumo.status}` : ""}
-            </option>)}
-          </select>
-        </div>
-        <div className="grid gap-1">
-          <label htmlFor="rede-nome" className="text-muted">{t(`${K}.name`)}</label>
-          <input id="rede-nome" className={cx(campo, "min-w-48")} value={atual.nome} maxLength={120} onChange={(e) => {
-            const nome = e.currentTarget.value
-            setAtual((a) => ({ ...a, nome }))
-            setSujo(true)
-          }} />
-        </div>
-        <Botao disabled={ocupado} onClick={() => { if (podeSair()) trocar(nova(lista.length)) }}>
-          <Plus size={13} />{t(`${K}.newNetwork`)}
-        </Botao>
-        <Botao variante="primario" disabled={ocupado || !atual.nome.trim() || (!sujo && !!atual.id)} onClick={() => gravar.mutate()}>
-          <Save size={13} />{t(`${K}.save`)}
-        </Botao>
-        {atual.id && <Botao disabled={ocupado} onClick={() => {
-          if (window.confirm(t(`${K}.deleteConfirm`, { nome: atual.nome }))) apagar.mutate()
-        }}><Trash2 size={13} />{t(`${K}.delete`)}</Botao>}
-        <p role="status" className="basis-full text-muted">
-          {mensagem || (atual.id
-            ? t(sujo ? `${K}.versionDirty` : `${K}.version`, { versao: atual.versao })
-            : t(`${K}.notSaved`))}
-        </p>
-        <ErroProjeto erro={gravar.error ?? apagar.error} />
-      </section>
-      : <p className="text-muted">{t(`${K}.noProject`)}</p>}
+  const paraOMontador = <Botao variante="fantasma" title={t(`${K}.toBuilder`)} onClick={() => irPara("ferramenta:fluidos/montador_fluidos" as Modulo)}>
+    <Droplets size={13} />{t(`${K}.builderShort`)}
+  </Botao>
+  const barra = projetoId ? <section aria-label={t(`${K}.networks`)} className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+    <label htmlFor="rede-escolhida" className="sr-only">{t(`${K}.network`)}</label>
+    <select id="rede-escolhida" className={cx(campo, "!w-56")} value={atual.id ?? ""} disabled={ocupado}
+      onChange={(e) => {
+        const rede = lista.find((x) => x.documento.id === e.currentTarget.value)
+        if (rede && podeSair()) trocar(daGravada(rede))
+      }}>
+      {!atual.id && <option value="">{t(`${K}.unsavedOption`, { nome: atual.nome })}</option>}
+      {lista.map((x) => <option key={x.documento.id} value={x.documento.id}>
+        {x.documento.nome} — {t(`${K}.summary`, { nos: x.resumo.nos, trechos: x.resumo.trechos })}
+        {x.resumo.status ? ` · ${x.resumo.status}` : ""}
+      </option>)}
+    </select>
+    <label htmlFor="rede-nome" className="sr-only">{t(`${K}.name`)}</label>
+    <input id="rede-nome" className={cx(campo, "!w-44")} value={atual.nome} maxLength={120} onChange={(e) => {
+      const nome = e.currentTarget.value
+      setAtual((a) => ({ ...a, nome }))
+      setSujo(true)
+    }} />
+    <Botao disabled={ocupado} onClick={() => { if (podeSair()) trocar(nova(lista.length)) }}>
+      <Plus size={13} />{t(`${K}.newNetwork`)}
+    </Botao>
+    {atual.id && <Botao disabled={ocupado} onClick={() => {
+      if (window.confirm(t(`${K}.deleteConfirm`, { nome: atual.nome }))) apagar.mutate()
+    }}><Trash2 size={13} />{t(`${K}.delete`)}</Botao>}
+    <p role="status" className="text-muted">
+      {mensagem || (atual.id
+        ? t(sujo ? `${K}.versionDirty` : `${K}.version`, { versao: atual.versao })
+        : t(`${K}.notSaved`))}
+    </p>
+    <div className="ml-auto flex flex-wrap items-center gap-2">
+      {paraOMontador}
+      {r?.status != null && <Botao disabled={!atual.id || sujo || ocupado} onClick={() => registrar.mutate()} title={t(`${K}.help.registrar`)}>
+        <FileText size={13} />{t(`${K}.registerNetwork`)}
+      </Botao>}
+      <Botao variante="primario" disabled={ocupado || !atual.nome.trim() || (!sujo && !!atual.id)} onClick={() => gravar.mutate()}>
+        <Save size={13} />{t(`${K}.save`)}
+      </Botao>
+    </div>
+    {atual.registroIds.length > 0 && <div className="flex w-full flex-wrap items-center gap-2">
+      <span className="text-ok">{t(`${K}.registered`, { quantos: atual.registroIds.length })}</span>
+      {atual.registroIds.map((id, i) => <Botao key={id} disabled={memorial.isPending} onClick={() => memorial.mutate(id)}>
+        <Download size={13} />{t(`${K}.word`)} {i + 1}
+      </Botao>)}
+    </div>}
+    <ErroProjeto erro={gravar.error ?? apagar.error ?? registrar.error ?? memorial.error} />
+  </section> : <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+    <p className="text-muted">{t(`${K}.noProject`)}</p>
+    <div className="ml-auto">{paraOMontador}</div>
+  </div>
 
+  const pronta = r && !r.vazia && r.status != null
+  const resposta = pronta && <Resposta rotulo={t("screen.results")} desatualizada={conta.isPlaceholderData}
+    tom={r.status === "OK" ? "ok" : "erro"}
+    veredito={t(r.status === "OK" ? "screen.verdict.ok" : "screen.verdict.notOk")}
+    metricas={[
+      { rotulo: t(`${K}.consumoTotal`), valor: `${f(r.consumo_L_s ?? 0, 2)} L/s` },
+      { rotulo: t(`${K}.lowestPressure`), valor: r.menor_pressao ? `${f(r.menor_pressao.valor, 1)} m (${r.menor_pressao.nome})` : "—" },
+      { rotulo: t(`${K}.highestVelocity`), valor: r.maior_velocidade ? `${f(r.maior_velocidade.valor, 2)} m/s (${r.maior_velocidade.nome})` : "—" },
+    ]} />
+
+  const dadosDaTela = <>
+    <Grupo titulo={t("screen.selectedItem")}>
+      <Selecionado desenho={desenho} selecao={selecao} catalogo={catalogo} r={r} mudar={mudarDesenho} />
+    </Grupo>
     <SecaoFluido {...props} />
+  </>
 
-    <Bloco titulo={t(`${K}.secDrawing`)} ajuda={t(`${K}.help.sec_desenho`)}>
-      <div className="grid gap-3 lg:grid-cols-[2.6fr_1fr]">
-        <ComponenteOriginal {...PRANCHETA_DA_REDE} rotulo="prancheta-da-rede"
+  const temDia = r?.status != null
+  const abas: AbaDaTela[] = [
+    { id: "resultados", titulo: t("screen.results"), conteudo: <div className="space-y-2">
+      <ResultadoDaRede r={r} erro={conta.isError ? conta.error : null} desatualizado={conta.isPlaceholderData}
+        baixarCsv={() => csv.mutate()} baixandoCsv={csv.isPending} />
+      <ErroProjeto erro={csv.error} />
+    </div> },
+    { id: "tabelas", titulo: t(`${K}.secTables`), contagem: desenho.nos.length + desenho.trechos.length,
+      conteudo: <Tabelas desenho={desenho} catalogo={catalogo} r={r} mudar={mudarDesenho} /> },
+    ...(temDia ? [{ id: "dia", titulo: t(`${K}.secDay`), conteudo:
+      <Dia {...props} r={r} dia={dia.data} carregando={dia.isFetching} erro={dia.isError ? dia.error : null} /> }] : []),
+  ]
+  const mostrar = temDia && dia.data?.cena ? vista : "prancheta"
+
+  return <TelaDeCalculo
+    titulo={<><h1>{t(`${K}.title`)}</h1><Ajuda texto={t(`${K}.subtitle`)} rotulo={t(`${K}.title`)} /></>}
+    barra={barra} resposta={resposta} dados={dadosDaTela} abas={abas}>
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {temDia && dia.data?.cena && <>
+          <Botao aria-pressed={mostrar === "prancheta"} variante={mostrar === "prancheta" ? "primario" : "normal"}
+            onClick={() => setVista("prancheta")}>{t("screen.drawing")}</Botao>
+          <Botao aria-pressed={mostrar === "dia"} variante={mostrar === "dia" ? "primario" : "normal"}
+            onClick={() => setVista("dia")}>{t(`${K}.secDay`)}</Botao>
+        </>}
+        {mostrar === "prancheta" && <div className="ml-auto flex flex-wrap items-center gap-2">
+          <span className="flex items-center gap-1">
+            <Botao onClick={() => { setSelecao(null); mudarDesenho(catalogo.exemplo as Desenho, { ajustar: true }) }}>
+              <RotateCcw size={13} />{t(`${K}.example`)}
+            </Botao>
+            <Ajuda texto={t(`${K}.help.exemplo`)} rotulo={t(`${K}.example`)} />
+          </span>
+          <span className="flex items-center gap-1">
+            <Botao onClick={() => { setSelecao(null); mudarDesenho({ nos: [], trechos: [] }, { ajustar: true }) }}>
+              <Eraser size={13} />{t(`${K}.clear`)}
+            </Botao>
+            <Ajuda texto={t(`${K}.help.limpar`)} rotulo={t(`${K}.clear`)} />
+          </span>
+        </div>}
+      </div>
+      <div hidden={mostrar !== "prancheta"} className="space-y-1">
+        <ComponenteOriginal {...PRANCHETA} rotulo="prancheta-da-rede"
           dados={naPrancheta}
           aoEvento={(evento, valor) => {
             const v = valor as { dados?: Desenho; versao?: number; tipo?: string; id?: string } | null
@@ -249,50 +314,11 @@ function Tela({ projetoId, catalogo, redes }: { projetoId: string | null; catalo
               setSelecao(v && (v.tipo === "no" || v.tipo === "trecho") && v.id ? { tipo: v.tipo, id: v.id } : null)
             }
           }} />
-        <Selecionado desenho={desenho} selecao={selecao} catalogo={catalogo} r={r} mudar={mudarDesenho} />
+        <p className="text-[11px] text-muted">{t(`${K}.drawingNote`)}</p>
       </div>
-      <p className="text-[11px] text-muted">{t(`${K}.drawingNote`)}</p>
-      <div className="flex flex-wrap gap-2">
-        <span className="flex items-center gap-1">
-          <Botao onClick={() => { setSelecao(null); mudarDesenho(catalogo.exemplo as Desenho, { ajustar: true }) }}>
-            <RotateCcw size={13} />{t(`${K}.example`)}
-          </Botao>
-          <Ajuda texto={t(`${K}.help.exemplo`)} rotulo={t(`${K}.example`)} />
-        </span>
-        <span className="flex items-center gap-1">
-          <Botao onClick={() => { setSelecao(null); mudarDesenho({ nos: [], trechos: [] }, { ajustar: true }) }}>
-            <Eraser size={13} />{t(`${K}.clear`)}
-          </Botao>
-          <Ajuda texto={t(`${K}.help.limpar`)} rotulo={t(`${K}.clear`)} />
-        </span>
-      </div>
-    </Bloco>
-
-    <Tabelas desenho={desenho} catalogo={catalogo} r={r} mudar={mudarDesenho} />
-
-    <ResultadoDaRede r={r} erro={conta.isError ? conta.error : null} desatualizado={conta.isPlaceholderData}
-      baixarCsv={() => csv.mutate()} baixandoCsv={csv.isPending} />
-    <ErroProjeto erro={csv.error} />
-
-    {r?.status != null && <>
-      <Dia {...props} r={r} dia={dia.data} carregando={dia.isFetching} erro={dia.isError ? dia.error : null} />
-      <Bloco titulo={t(`${K}.register`)} ajuda={t(`${K}.help.registrar`)}>
-        {projetoId ? <div className="flex flex-wrap items-center gap-2">
-          <Botao disabled={!atual.id || sujo || ocupado} onClick={() => registrar.mutate()}>
-            <FileText size={13} />{t(`${K}.registerNetwork`)}
-          </Botao>
-          {atual.registroIds.length > 0 && <>
-            <span className="text-muted">{t(`${K}.registered`, { quantos: atual.registroIds.length })}</span>
-            {atual.registroIds.map((id, i) => <Botao key={id} disabled={memorial.isPending} onClick={() => memorial.mutate(id)}>
-              <Download size={13} />{t(`${K}.word`)} {i + 1}
-            </Botao>)}
-          </>}
-          {(!atual.id || sujo) && <span className="text-muted">{t(`${K}.notSaved`)}</span>}
-          <ErroProjeto erro={registrar.error ?? memorial.error} />
-        </div> : <p className="text-muted">{t(`${K}.noProject`)}</p>}
-      </Bloco>
-    </>}
-  </>
+      {mostrar === "dia" && dia.data?.cena && <ComponenteOriginal {...TOCADOR} rotulo="tocador-da-rede" dados={dia.data.cena} />}
+    </div>
+  </TelaDeCalculo>
 }
 
 function SecaoFluido({ e, mudar, catalogo }: { e: Entrada; mudar: Mudar; catalogo: Catalogo }) {
@@ -300,8 +326,7 @@ function SecaoFluido({ e, mudar, catalogo }: { e: Entrada; mudar: Mudar; catalog
   const g = (v: number) => new Intl.NumberFormat(i18n.language, { maximumSignificantDigits: 4, useGrouping: false }).format(v)
   const informar = e.fluido === catalogo.informar
   const tipico = catalogo.fluidos.find((x) => x.nome === e.fluido)
-  return <Bloco titulo={t(`${K}.secFluid`)} ajuda={t(`${K}.help.sec_fluido`)}>
-    <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+  return <Grupo titulo={t(`${K}.secFluid`)} ajuda={<Ajuda texto={t(`${K}.help.sec_fluido`)} rotulo={t(`${K}.secFluid`)} />}>
       <CampoEscolha rotulo={t(`${K}.fluid`)} ajuda={t(`${K}.help.fluido`)} valor={e.fluido ?? ""}
         mudar={(fluido) => mudar({ fluido })}
         opcoes={[...catalogo.fluidos.map((x): [string, string] => [x.nome, x.nome]), [catalogo.informar, catalogo.informar]]} />
@@ -323,8 +348,7 @@ function SecaoFluido({ e, mudar, catalogo }: { e: Entrada; mudar: Mudar; catalog
         mudar={(v_max) => mudar({ v_max })} />
       <CampoNumero rotulo={t(`${K}.vMin`)} ajuda={t(`${K}.help.v_min`)} valor={e.v_min ?? 0} minimo={0} passo={0.1}
         mudar={(v_min) => mudar({ v_min })} />
-    </div>
-  </Bloco>
+  </Grupo>
 }
 
 /** Muda um campo de um nó ou de um tubo, como o `_ao_mudar_campo` da página. */
@@ -351,7 +375,7 @@ function Selecionado({ desenho, selecao, catalogo, r, mudar }: {
   const lista = selecao?.tipo === "no" ? "nos" : "trechos"
   const item = selecao ? desenho[lista].find((x) => x.id === selecao.id) : undefined
   if (!selecao || !item) {
-    return <div data-testid="item-selecionado" className="space-y-1 rounded border border-line p-3">
+    return <div data-testid="item-selecionado" className="space-y-1">
       <p className="font-semibold">{t(`${K}.nothingSelected`)}</p>
       <p className="text-[11px] text-muted">{t(`${K}.help.sel_nada`)}</p>
     </div>
@@ -362,7 +386,7 @@ function Selecionado({ desenho, selecao, catalogo, r, mudar }: {
   if (lista === "nos") {
     const reservatorio = item.tipo === catalogo.reservatorio
     const calculado = r?.por_no?.[nome]
-    return <div data-testid="item-selecionado" key={id} className="grid content-start gap-2 rounded border border-line p-3">
+    return <div data-testid="item-selecionado" key={id} className="grid content-start gap-2">
       <CampoTexto rotulo={t(`${K}.name`)} ajuda={t(`${K}.help.no_nome`)} valor={nome} mudar={(v) => muda("nome", v)} />
       <CampoEscolha rotulo={t(`${K}.type`)} ajuda={t(`${K}.help.no_tipo`)} valor={reservatorio ? catalogo.reservatorio : catalogo.consumo}
         mudar={(v) => muda("tipo", v)}
@@ -380,7 +404,7 @@ function Selecionado({ desenho, selecao, catalogo, r, mudar }: {
     </div>
   }
   const calculado = r?.por_trecho?.[nome]
-  return <div data-testid="item-selecionado" key={id} className="grid content-start gap-2 rounded border border-line p-3">
+  return <div data-testid="item-selecionado" key={id} className="grid content-start gap-2">
     <CampoTexto rotulo={t(`${K}.name`)} ajuda={t(`${K}.help.tr_nome`)} valor={nome} mudar={(v) => muda("nome", v)} />
     <CampoNumero rotulo={t(`${K}.diameter`)} ajuda={t(`${K}.help.tr_diametro`)} valor={numero(item.diametro) ?? 0} minimo={0}
       passo={1} mudar={(v) => muda("diametro", v)} />
@@ -408,7 +432,7 @@ function Tabelas({ desenho, catalogo, r, mudar }: { desenho: Desenho; catalogo: 
   const nomes = new Map(desenho.nos.map((n) => [String(n.id), texto(n.nome) || String(n.id)]))
   const muda = (lista: "nos" | "trechos", id: unknown, campo_: string, valor: unknown) =>
     mudar({ ...desenho, [lista]: desenho[lista].map((x) => (x.id === id ? { ...x, [campo_]: valor } : x)) })
-  return <Bloco titulo={t(`${K}.secTables`)} ajuda={t(`${K}.help.sec_tabelas`)}>
+  return <div className="space-y-3">
     {!desenho.nos.length ? <p className="text-muted">{t(`${K}.emptyTables`)}</p> : <>
       <div className="overflow-x-auto">
         <table aria-label={t(`${K}.node`)} className="w-full text-[12px]">
@@ -471,7 +495,7 @@ function Tabelas({ desenho, catalogo, r, mudar }: { desenho: Desenho; catalogo: 
         </table>
       </div>}
     </>}
-  </Bloco>
+  </div>
 }
 
 function ResultadoDaRede({ r, erro, desatualizado, baixarCsv, baixandoCsv }: {
@@ -479,7 +503,7 @@ function ResultadoDaRede({ r, erro, desatualizado, baixarCsv, baixandoCsv }: {
 }) {
   const { t } = useTranslation()
   const { f, exp } = useMetrica()
-  return <Bloco titulo={t(`${K}.secResult`)} ajuda={t(`${K}.help.sec_resultado`)}>
+  return <div className="space-y-3">
     {erro ? <p role="alert" className="text-err">{mensagemDoErro(erro)}</p> : !r ? null : r.vazia
       ? <p role="note" className="rounded border border-line bg-surface p-2">{t(`${K}.empty`)}</p>
       : <div className={cx("space-y-3", desatualizado && "opacity-60")} data-testid="resultado-da-rede">
@@ -507,7 +531,7 @@ function ResultadoDaRede({ r, erro, desatualizado, baixarCsv, baixandoCsv }: {
           </span>
         </>}
       </div>}
-  </Bloco>
+  </div>
 }
 
 function Dia({ e, mudar, catalogo, r, dia, carregando, erro }: {
@@ -524,8 +548,8 @@ function Dia({ e, mudar, catalogo, r, dia, carregando, erro }: {
     const linhas = tanques.map((x) => (x.reservatorio === nome ? { ...x, ...parte } : x))
     mudar({ tanques: linhas })
   }
-  return <Bloco titulo={t(`${K}.secDay`)} ajuda={t(`${K}.help.sec_dia`)}>
-    <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+  return <div className="space-y-3">
+    <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(24rem,1fr))]">
       <div className="space-y-3">
         <TituloComAjuda titulo={t(`${K}.tanks`)} ajuda={t(`${K}.help.dia_tanques`)} nivel={3} />
         {!tanques.length ? <p className="text-muted">{t(`${K}.noReservoirs`)}</p> : <div className="overflow-x-auto">
@@ -600,9 +624,8 @@ function Dia({ e, mudar, catalogo, r, dia, carregando, erro }: {
             {dia.tanque_no_fim && <Metrica rotulo={t(`${K}.tankAtEnd`, { nome: dia.tanque_no_fim.nome })}
               ajuda={t(`${K}.help.dia_tanque`)} valor={`NA ${f(dia.tanque_no_fim.valor, 2)} m`} />}
           </div>
-          {dia.cena && <ComponenteOriginal {...TOCADOR} rotulo="tocador-da-rede" dados={dia.cena} />}
           <TabelaDeVerificacoes linhas={dia.verificacoes ?? []} />
         </>}
       </div>}
-  </Bloco>
+  </div>
 }

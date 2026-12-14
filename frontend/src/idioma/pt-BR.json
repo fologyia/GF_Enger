@@ -3062,5 +3062,7 @@
   "screen.usedData": "Dados usados",
   "screen.compare": "Comparar",
   "screen.drawing": "Desenho",
-  "steel.column.field.dadosUsados": "Dados usados"
+  "steel.column.field.dadosUsados": "Dados usados",
+  "screen.selectedItem": "Item selecionado",
+  "fluids.network.builderShort": "Montador de fluidos"
 }
