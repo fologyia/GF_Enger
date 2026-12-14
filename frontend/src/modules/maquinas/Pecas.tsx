@@ -122,7 +122,7 @@ function Croqui({ id, entrada, modelo, mudar }: {
     avisar(false)
   }
   return <Caixa nome="machines.sketch">
-    {croqui.svg && <div data-testid="croqui-maquina" className="mx-auto max-w-4xl rounded bg-[#f1f5f9] px-3 py-2
+    {croqui.svg && <div data-testid="croqui-maquina" className="mx-auto max-w-4xl rounded bg-[#f1f5f9] px-12 py-2 [&_svg]:overflow-visible
       [&_svg]:max-h-[calc(66vh-320px)] [&_svg]:min-h-56 [&_svg]:w-full [&_[data-cota]]:cursor-pointer [&_[data-cota]]:fill-[#075985] [&_[data-cota]]:underline"
       onClick={(e) => {
         const alvo = (e.target as Element).closest("[data-cota]")
