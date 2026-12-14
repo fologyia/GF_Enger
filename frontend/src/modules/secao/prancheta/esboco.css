@@ -733,3 +733,16 @@
   border-color: var(--st-border-color);
   color: var(--st-text-color);
 }
+.es .es-botao-construcao {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border: 1px dashed var(--es-construcao);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.es .es-botao-construcao:hover {
+  border-color: var(--es-sel);
+}

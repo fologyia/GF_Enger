@@ -4569,7 +4569,20 @@ function esCriar(raiz) {
       if (servem.length) texto += ` Pode prender com: ${servem.map((t) => ES_NOMES_DAS_RESTRICOES[t]).join(", ")}.`
       texto += " Delete apaga."
     }
-    caixaSelecao.textContent = texto
+    caixaSelecao.innerHTML = esc(texto)
+    if (sel.curvas.length) {
+      const todas = sel.curvas.every((c) => c.construcao)
+      const rotulo = todas ? "Voltar a ser contorno" : "Virar construção"
+      const titulo = todas
+        ? "As curvas escolhidas voltam a ser contorno (aço) e contam na seção (Q)"
+        : "As curvas escolhidas viram guia tracejada: ajudam a desenhar e cotar, mas não contam na seção (Q)"
+      caixaSelecao.insertAdjacentHTML("beforeend", ` <button type="button" class="es-botao-construcao" data-virar-construcao title="${titulo}">${rotulo} <kbd>Q</kbd></button>`)
+      caixaSelecao.querySelector("[data-virar-construcao]").addEventListener("click", () => {
+        alternarConstrucao()
+        montarPainel()
+        desenhar()
+      })
+    }
     montarOpcoes()
     raiz.querySelectorAll("[data-r]").forEach((b) => b.classList.toggle("ativo", e.ferramenta === `r:${b.dataset.r}`))
   }
