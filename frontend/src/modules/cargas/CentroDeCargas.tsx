@@ -1,7 +1,8 @@
-import { lazy, Suspense, useId, useState } from "react"
+import { lazy, Suspense, useEffect, useId, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 
+import { dadoDoCampo, DadosNoDesenho, type DadoNoDesenho } from "@/components/DadosNoDesenho"
 import { Botao } from "@/components/ui"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
 import { campo, ErroProjeto, EsperaProjeto, PaginaProjeto, TabelaProjeto } from "@/modules/plataforma/ProjetoUI"
@@ -99,6 +100,13 @@ function Editor({ ferramenta, catalogo, id, inicial, rota }: {
       if (r.edicao) setDados((atual) => ({ ...atual, ...r.edicao }))
     },
   })
+  // Um valor mudado sobre o desenho refaz a conta sozinho, na mesma vista.
+  const [toques, setToques] = useState(0)
+  useEffect(() => {
+    if (!toques) return
+    const espera = window.setTimeout(() => previo.mutate(vista), 600)
+    return () => window.clearTimeout(espera)
+  }, [toques])
   const guardar = useMutation({
     mutationFn: () => pedido<Documento>(rota, "PUT", corpo("")),
     onSuccess: (r) => {
@@ -178,6 +186,11 @@ function Editor({ ferramenta, catalogo, id, inicial, rota }: {
   }
   // Nestas duas as listas são o conteúdo da tela e ficam no centro; nas outras o centro é a cena.
   const noCentro = ferramenta === "plano_cargas" || ferramenta === "casos_carga"
+
+  const noDesenho = dadosDoDesenho(ferramenta, dados, (proximos) => {
+    muda(proximos)
+    setToques((n) => n + 1)
+  }, (chave) => t(`loads.field.${chave}`, { defaultValue: chave }), i18n.language)
 
   const usarDadosDeBase = inicial?.base_disponivel && ferramenta !== "casos_carga" &&
     <label className="flex items-center gap-2 px-3 py-2">
@@ -279,7 +292,7 @@ function Editor({ ferramenta, catalogo, id, inicial, rota }: {
         <p role="status" className="text-warn">{t("loads.stale")}</p>}
       {mensagem && <p role="status">{mensagem}</p>}
       <ErroProjeto erro={previo.error ?? guardar.error ?? file.error ?? salvarRegistro.error ?? enviar.error ?? baixar.error ?? baixarWord.error} />
-      {resultado && !!resultado.vistas.length && <Vistas resultado={resultado} vista={vista}
+      {resultado && !!resultado.vistas.length && <Vistas resultado={resultado} vista={vista} dados={noDesenho}
         mudarVista={(v) => previo.mutate(v)} pendente={pendente} />}
       {!resultado && !noCentro && <p className="text-muted">{t("loads.notCalculated")}</p>}
       {noCentro && <form onSubmit={calcular}>
@@ -291,7 +304,32 @@ function Editor({ ferramenta, catalogo, id, inicial, rota }: {
   </TelaDeCalculo>
 }
 
-function Vistas({ resultado, vista, mudarVista, pendente }: {
+/** Os valores que desenham a geometria de cada ferramenta: os números soltos dos grupos dela. */
+const NO_DESENHO: Partial<Record<Ferramenta, { grupo?: string; chaves?: string[] }[]>> = {
+  vento_nbr6123: [{ chaves: ["v0_m_s", "comprimento_a_m", "largura_b_m", "altura_h_m", "theta_graus",
+    "espacamento_porticos_m", "beiral_m"] }],
+  vento_estrutura_aberta: [{ grupo: "vento", chaves: ["v0_m_s"] }, { grupo: "geometria", chaves: ["comprimento_x_m",
+    "largura_y_m", "vaos_x", "vaos_y", "largura_pilar_m", "altura_viga_m", "altura_guarda_corpo_m"] }],
+  cargas_esqueleto: [{ chaves: ["guarda_corpo_kN_m", "acrescimo_ligacoes_pct"] }],
+}
+
+function dadosDoDesenho(ferramenta: Ferramenta, dados: Entrada, mudar: (d: Entrada) => void,
+  rotulo: (chave: string) => string, idioma: string): DadoNoDesenho[] {
+  return (NO_DESENHO[ferramenta] ?? []).flatMap(({ grupo, chaves }) => {
+    // Com o modelo importado a geometria vem do arquivo, não dos campos.
+    if (dados.metodo === "modelo" && grupo !== "vento" && ferramenta !== "vento_nbr6123") return []
+    const fonte = (grupo ? dados[grupo] ?? {} : dados) as Entrada
+    return (chaves ?? Object.keys(fonte)).flatMap((chave) => {
+      const valor = fonte[chave]
+      if (typeof valor !== "number") return []
+      return [dadoDoCampo(`${grupo ?? ""}.${chave}`, rotulo(chave), valor,
+        (v) => mudar(grupo ? { ...dados, [grupo]: { ...fonte, [chave]: v } } : { ...dados, [chave]: v }), idioma)]
+    })
+  })
+}
+
+function Vistas({ resultado, vista, mudarVista, pendente, dados }: {
+  dados: DadoNoDesenho[]
   resultado: Resultado; vista: string; mudarVista: (v: string) => void; pendente: boolean
 }) {
   const { t } = useTranslation()
@@ -307,7 +345,8 @@ function Vistas({ resultado, vista, mudarVista, pendente }: {
         {t("loads.showScene")}
       </Botao>}
     </fieldset>
-    {resultado.cena && <div className="h-[max(18rem,calc(66vh-230px))]">
+    <DadosNoDesenho dados={dados} />
+    {resultado.cena && <div className="h-[max(18rem,calc(66vh-260px))]">
       <Suspense fallback={<p role="status">{t("scene.exampleLoading")}</p>}>
         <Cena3D dados={resultado.cena} />
       </Suspense>
