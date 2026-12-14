@@ -1357,3 +1357,28 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
   typecheck, no build, em 306 testes unitários e em 74 E2E com quatro workers. OpenAPI e os
   tipos foram regerados, só com acréscimos. A matriz conferiu e o manifesto reconheceu 266
   arquivos idênticos ao original e 5 correções autorizadas.
+
+### 11.14. Frente F1 — Flambagem de colunas (13/12/2026)
+
+- **Flambagem de colunas (EM-002)** abre em Estrutura metálica › Barras e vigas. A API fica em
+  `/api/v1/steel/column-buckling` (catálogo, conta, desenhos, comparação das três normas, CSV,
+  Word e colunas do projeto, tipo de documento `column_check`). A conta refaz 250 ms depois da
+  última mudança. Os 10 tipos de seção, a tabela de travamentos, a barra composta com
+  espaçadores, a flexocompressão, a mão-francesa e o critério Anglo seguem `column_ui.py`.
+- O motor `coluna_word` entrou no núcleo pelo `copiar_nucleo.py`. O copiador também reescreve os
+  5 arquivos com correção autorizada; depois de rodá-lo é preciso devolvê-los com
+  `git checkout -- backend/core/{analise_desenho,montador,montador_casos,montador_registro,montador_sensibilidade}.py`.
+- `app/modules/metalica/api.py` passou a só juntar as rotas; Vigas de piso foi para
+  `vigas_de_piso_api.py` e a coluna está em `colunas_api.py`.
+- A curva e os desenhos são os PNG do núcleo (matplotlib), no tamanho em que a página mostra.
+  O comparador de cenários (até 4) e os painéis abertos ficam só na sessão do navegador, como no
+  `st.session_state` do original.
+- Não migrados: o botão "Verificar a barra de travamento", que abre a contenção lateral
+  (EM-010, motor `contencao_lateral` ainda fora do núcleo), e o capítulo do guia já escolhido;
+  o atalho abre o guia geral.
+- `modules/metalica/comum.tsx`: o campo numérico só fica vermelho fora da faixa (o passo das
+  setas não conta mais), as dicas aceitam negrito e quebras de linha, e entraram `Marcador` e
+  `CampoTexto`. Vale também para Vigas de piso.
+- Ruff e mypy passaram; o backend aprovou 6.707 testes e pulou 4; o frontend passou no typecheck, no build, em 306 unitários e em 76 E2E.
+- O oráculo sai de `migration/gerar_referencias.py --flambagem-colunas` (53 casos e 4 erros);
+  `tests_studio/metalica/test_flambagem_colunas.py` tem 277 testes.

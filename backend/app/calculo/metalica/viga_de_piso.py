@@ -12,6 +12,7 @@ from dataclasses import asdict
 from typing import Any, cast
 
 from app.calculo.capacidades import REGISTRO
+from app.calculo.metalica.comum import linha_de_verificacao, numero
 from app.schemas import metalica as s
 from core import base_tecnica as bt
 from core import cena_3d as c3
@@ -33,15 +34,6 @@ FAMILIAS_DE_VIGA = (
 )
 ACO_PADRAO = "ASTM A572 Gr 50"
 NORMA_PADRAO = "NBR8800_2024"
-
-
-def _numero(valor: float | None) -> s.Numero:
-    """Como a tabela do original: sem número, "—"; infinito, "∞" (o JSON não leva infinito)."""
-    if valor is None or math.isnan(valor):
-        return None
-    if math.isinf(valor):
-        return "∞" if valor > 0 else "−∞"
-    return valor
 
 
 def perfis() -> list[s.PerfilDaLista]:
@@ -146,14 +138,6 @@ def _validada(e: s.EntradaDaVigaDePiso) -> vp.EntradaVigaDePiso:
     return entrada
 
 
-def _linha(v: Any) -> s.LinhaDeVerificacao:
-    return s.LinhaDeVerificacao(
-        nome=v.nome, solicitante=_numero(v.solicitante), resistente=_numero(v.resistente),
-        unidade=v.unidade, referencia=v.referencia, formula=v.formula, status=v.status,
-        aproveitamento=_numero(v.aproveitamento), tipo=v.tipo, obrigatoria=v.obrigatoria,
-    )
-
-
 def calcular(e: s.EntradaDaVigaDePiso) -> s.ResultadoDaVigaDePiso:
     entrada = _validada(e)
     r = vp.calcular(entrada)
@@ -172,15 +156,15 @@ def calcular(e: s.EntradaDaVigaDePiso) -> s.ResultadoDaVigaDePiso:
         cb=r.cb,
         lb_m=r.lb_m,
         flecha_mm=r.flecha_mm,
-        vao_por_flecha=_numero(entrada.vao_m * 1000 / r.flecha_mm if r.flecha_mm else math.inf),
+        vao_por_flecha=numero(entrada.vao_m * 1000 / r.flecha_mm if r.flecha_mm else math.inf),
         flecha_sobrecarga_mm=r.flecha_sobrecarga_mm,
         reacao_caracteristica_kN=r.reacao_caracteristica_kN,
         reacao_calculo_kN=r.reacao_calculo_kN,
         reacao_minima_ligacao_kN=r.reacao_minima_ligacao_kN,
-        frequencia_Hz=_numero(r.frequencia_Hz),
+        frequencia_Hz=numero(r.frequencia_Hz),
         flecha_vibracao_mm=r.flecha_vibracao_mm,
-        frequencia_piso_Hz=_numero(r.frequencia_piso_Hz),
-        verificacoes=[_linha(v) for v in r.verificacoes],
+        frequencia_piso_Hz=numero(r.frequencia_piso_Hz),
+        verificacoes=[linha_de_verificacao(v) for v in r.verificacoes],
         desenho=c3.desenho_para_dicionario(vp.esquema_da_viga(r)),
         mais_leve=None if leve is None else s.PerfilMaisLeve(
             perfil=leve[0], massa_kg_m=sc.obter_perfil(leve[0]).massa_kg_m,

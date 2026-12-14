@@ -19,6 +19,7 @@ export const vistasProjeto: Partial<Record<ResumoDeDocumento["tipo"], Modulo>> =
   load_plan: "ferramenta:cargas/plano_cargas",
   load_cases: "ferramenta:cargas/casos_carga",
   floor_beam: "ferramenta:metalica/viga_de_piso",
+  column_check: "ferramenta:metalica/flambagem_colunas",
   project_materials: "ferramenta:plataforma/materiais_tecnicos",
 }
 

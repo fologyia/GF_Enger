@@ -95,6 +95,10 @@
     "viga_de_piso": [
       "app_pages/viga_de_piso.py"
     ],
+    "flambagem_colunas": [
+      "app_pages/flambagem_colunas.py",
+      "components/column_ui.py"
+    ],
     "memorial_do_projeto": [
       "core/memorial_do_projeto.py"
     ]
@@ -125,10 +129,11 @@
     "plano_cargas": 163,
     "casos_carga": 23,
     "viga_de_piso": 161,
+    "flambagem_colunas": 158,
     "memorial_do_projeto": 154
   },
-  "total_modulos": 255,
-  "total_linhas_core": 171114,
+  "total_modulos": 256,
+  "total_linhas_core": 171503,
   "dependencias_externas": [
     "CoolProp",
     "PIL",
@@ -324,6 +329,11 @@
       "arquivo": "core/column_design.py",
       "sha256": "f60db9ba3c0779b29d542489c7bb4c448f6db7c59287818df03b5d8a7e6786af",
       "linhas": 928
+    },
+    {
+      "arquivo": "core/coluna_word.py",
+      "sha256": "7bf355054ec9039f9614c85d08d0ad9cd0af561cb6cc9c13f4be39efefcc130c",
+      "linhas": 389
     },
     {
       "arquivo": "core/contencao_lateral.py",

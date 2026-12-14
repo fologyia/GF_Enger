@@ -48,6 +48,14 @@ REGISTRO = MappingProxyType({
             (Campo("resultado", metalica.ResultadoDaVigaDePiso, "kN·m, kN, mm, Hz"),), ("metalica",),
         ),
         Capacidade(
+            "metalica.flambagem_colunas", "1.0",
+            "Barra inteira comprimida e fletida: todos os modos de flambagem, flambagem local, flexão em "
+            "x e y, interação N + Mx + My, travamentos, barra composta, mão-francesa e critério Anglo",
+            ("ABNT NBR 8800:2008", "ABNT NBR 8800:2025", "AISC 360-16"),
+            (Campo("pedido", metalica.EntradaDaColuna, "mm, MPa, kN, kN·m"),),
+            (Campo("resultado", metalica.ResultadoDaColuna, "kN, kN·m, mm"),), ("metalica",),
+        ),
+        Capacidade(
             "cargas.esqueleto", "1.0", "Áreas e larguras de influência por grade ou chapas do modelo",
             ("ABNT NBR 8800",), (Campo("pedido", cargas.Entrada, "m, kN"),),
             (Campo("resultado", cargas.Resultado, "kN, kN/m"),), ("cargas",),

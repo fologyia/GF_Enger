@@ -81,6 +81,7 @@ ENTRADAS: dict[str, list[str]] = {
     "plano_cargas": ["app_pages/plano_cargas.py"],
     "casos_carga": ["app_pages/casos_carga.py"],
     "viga_de_piso": ["app_pages/viga_de_piso.py"],
+    "flambagem_colunas": ["app_pages/flambagem_colunas.py", "components/column_ui.py"],
     "memorial_do_projeto": ["core/memorial_do_projeto.py"],
 }
 

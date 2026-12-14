@@ -372,7 +372,7 @@ Totais: 68 páginas. 4 estão migradas, 3 parciais e 61 pendentes.
 | Id | Página do original | No Studio | Frente | 3D | Motores do núcleo que faltam | Editor JS | Situação |
 |---|---|---|---|---|---|---|---|
 | EM-001 | Vigas de piso (`app_pages/viga_de_piso.py`) | Estrutura metálica › Vigas de piso | F1 | não (o esquema da viga é 2D) | 0 | — | migrado |
-| EM-002 | Flambagem de colunas (`app_pages/flambagem_colunas.py`) | Estrutura metálica › Flambagem de colunas | F1 | não | 2: `coluna_word`, `contencao_lateral` | — | pendente |
+| EM-002 | Flambagem de colunas (`app_pages/flambagem_colunas.py`) | Estrutura metálica › Flambagem de colunas | F1 | não | 1: `coluna_word` (copiado); `contencao_lateral` fica para EM-010 | — | migrado |
 | EM-003 | Contraventamento (`app_pages/contraventamento_estrutura.py`) | Estrutura metálica › Contraventamento | F1 | sim | 8: `base_tecnica`, `contraventamento_do_esqueleto`, `contraventamento_estrutura_registro`, `contraventamento_plataforma`, `contraventamento_vento_barras`, `desenho_2d` … | — | pendente |
 | EM-004 | Escada em grade (`app_pages/degrau_escada.py`) | Estrutura metálica › Escada em grade | F1 | sim | 4: `degrau_registro`, `degrau_relatorio`, `degrau_word`, `longarina_escada` | — | pendente |
 | EM-005 | Escada marinheiro (`app_pages/escada_marinheiro.py`) | Estrutura metálica › Escada marinheiro | F1 | sim | 3: `desenho_2d`, `desenho_escada_marinheiro`, `escada_marinheiro` | — | pendente |

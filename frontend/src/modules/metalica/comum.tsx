@@ -6,6 +6,7 @@ import { CircleHelp } from "lucide-react"
 import { useId, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
+import { TextoMarcado } from "@/components/Tex"
 import { cx, Dica } from "@/components/ui"
 import { campo } from "@/modules/plataforma/ProjetoUI"
 import type { components } from "@/types/api"
@@ -37,9 +38,10 @@ export function corDoStatus(status: string): string {
   return STATUS[status]?.texto ?? ""
 }
 
+/** O "?" das páginas originais: o texto leva **negrito** e quebras de linha, como lá. */
 export function Ajuda({ texto, rotulo }: { texto: string; rotulo: string }) {
   const { t } = useTranslation()
-  return <Dica texto={texto}>
+  return <Dica texto={<span className="whitespace-pre-line"><TextoMarcado texto={texto} /></span>}>
     <button type="button" aria-label={t("steel.helpFor", { campo: rotulo })}
       className="inline-flex shrink-0 rounded-full text-muted outline-none hover:text-text focus-visible:text-accent">
       <CircleHelp size={13} aria-hidden />
@@ -82,10 +84,16 @@ export function CampoNumero({ rotulo, ajuda, valor, mudar, minimo, maximo, passo
     setAnterior(valor)
     if (Number(texto) !== valor) setTexto(String(valor))
   }
+  // Vermelho só fora da faixa (ou vazio): o passo, como no `st.number_input`, vale só para as setas,
+  // e um valor fora dele (8,3 com passo 0,5) é aceito.
+  const numero = Number(texto)
+  const fora = texto === "" || !Number.isFinite(numero) || (minimo != null && numero < minimo)
+    || (maximo != null && numero > maximo)
   // Os campos de uma linha ficam alinhados embaixo mesmo quando um rótulo quebra em duas linhas.
   return <div className="flex flex-col justify-end gap-1">
     <Rotulo id={id} rotulo={rotulo} ajuda={ajuda} />
-    <input id={id} className={cx(campo, "invalid:border-err")} type="number" inputMode="decimal" min={minimo} max={maximo}
+    <input id={id} className={cx(campo, fora && "border-err")} aria-invalid={fora || undefined} type="number"
+      inputMode="decimal" min={minimo} max={maximo}
       step={passo ?? "any"} value={texto} onChange={(e) => {
         const digitado = e.currentTarget.value
         const numero = e.currentTarget.valueAsNumber
@@ -123,17 +131,44 @@ export function Interruptor({ rotulo, ajuda, ligado, mudar }: {
   </div>
 }
 
-/** O `st.radio` do original. */
-export function Opcoes({ rotulo, ajuda, valor, mudar, opcoes }: {
+/** O `st.checkbox` do original (o `st.toggle` é o Interruptor). */
+export function Marcador({ rotulo, ajuda, marcado, mudar }: {
+  rotulo: string; ajuda?: string; marcado: boolean; mudar: (v: boolean) => void
+}) {
+  const id = useId()
+  return <div className="flex items-center gap-2 self-end py-1.5">
+    <input id={id} type="checkbox" className="h-3.5 w-3.5 accent-accent" checked={marcado}
+      onChange={(e) => mudar(e.currentTarget.checked)} />
+    <Rotulo id={id} rotulo={rotulo} ajuda={ajuda} />
+  </div>
+}
+
+/** O `st.text_input` do original; sem `mudar`, fica só para leitura (o `disabled=True` de lá). */
+export function CampoTexto({ rotulo, ajuda, valor, mudar, maximo }: {
+  rotulo: string; ajuda?: string; valor: string; mudar?: (v: string) => void; maximo?: number
+}) {
+  const id = useId()
+  return <div className="flex flex-col justify-end gap-1">
+    <Rotulo id={id} rotulo={rotulo} ajuda={ajuda} />
+    <input id={id} className={cx(campo, !mudar && "opacity-70")} value={valor} maxLength={maximo} disabled={!mudar}
+      onChange={(e) => mudar?.(e.currentTarget.value)} />
+  </div>
+}
+
+/** O `st.radio` do original; `nomeDe` dá o texto de cada opção (o valor do motor, se faltar). */
+export function Opcoes({ rotulo, ajuda, valor, mudar, opcoes, nomeDe, deLado = false }: {
   rotulo: string; ajuda?: string; valor: string; mudar: (v: string) => void; opcoes: string[]
+  nomeDe?: (opcao: string) => string; deLado?: boolean
 }) {
   const nome = useId()
   return <fieldset className="grid content-start gap-1">
     <legend className="contents"><Rotulo rotulo={rotulo} ajuda={ajuda} /></legend>
-    {opcoes.map((opcao) => <label key={opcao} className="flex items-center gap-2">
-      <input type="radio" name={nome} value={opcao} checked={valor === opcao} onChange={() => mudar(opcao)} />
-      {opcao}
-    </label>)}
+    <div className={cx("grid gap-1", deLado && "sm:flex sm:flex-wrap sm:gap-x-4")}>
+      {opcoes.map((opcao) => <label key={opcao} className="flex items-center gap-2">
+        <input type="radio" name={nome} value={opcao} checked={valor === opcao} onChange={() => mudar(opcao)} />
+        {nomeDe ? nomeDe(opcao) : opcao}
+      </label>)}
+    </div>
   </fieldset>
 }
 
