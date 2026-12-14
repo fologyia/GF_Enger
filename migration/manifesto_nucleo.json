@@ -147,6 +147,13 @@
     "incendio": [
       "app_pages/incendio.py"
     ],
+    "assistente_cargas": [
+      "app_pages/assistente_cargas.py",
+      "components/assistente_cargas_ui.py"
+    ],
+    "ajustes_e_tolerancias": [
+      "app_pages/ajustes_e_tolerancias.py"
+    ],
     "memorial_do_projeto": [
       "core/memorial_do_projeto.py"
     ]
@@ -194,10 +201,12 @@
     "placa_de_base": 160,
     "fadiga_estrutural": 156,
     "incendio": 156,
+    "assistente_cargas": 162,
+    "ajustes_e_tolerancias": 164,
     "memorial_do_projeto": 154
   },
-  "total_modulos": 275,
-  "total_linhas_core": 179624,
+  "total_modulos": 277,
+  "total_linhas_core": 180628,
   "dependencias_externas": [
     "CoolProp",
     "PIL",
@@ -233,6 +242,11 @@
       "arquivo": "core/additional_load_models.py",
       "sha256": "ee8f4c5170eb5d36dd950f1031615b4165111aece358d9ad52cce2e66d237263",
       "linhas": 774
+    },
+    {
+      "arquivo": "core/ajustes_e_tolerancias.py",
+      "sha256": "6b9835bc06e0929b16092236f6ef0a192e526ccf01843967f4c2ab2bae366df6",
+      "linhas": 660
     },
     {
       "arquivo": "core/analise_desenho.py",
@@ -328,6 +342,11 @@
       "arquivo": "core/bolted_joint_check.py",
       "sha256": "62ee54840061b70ad2175071c4f70b63dddd2f3e7d63f02a1ed5f655e0364493",
       "linhas": 2022
+    },
+    {
+      "arquivo": "core/cadeia_de_cotas.py",
+      "sha256": "686e7625b17f418fe2f7ef9c1b626d46dead3df6840ec3b91b6df66f431f235f",
+      "linhas": 344
     },
     {
       "arquivo": "core/calculo_externo.py",

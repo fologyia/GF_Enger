@@ -397,8 +397,8 @@ Totais: 68 páginas. 4 estão migradas, 3 parciais e 61 pendentes.
 
 | Id | Página do original | No Studio | Frente | 3D | Motores do núcleo que faltam | Editor JS | Situação |
 |---|---|---|---|---|---|---|---|
-| EL-001 | Cálculo de peças (`app_pages/assistente_cargas.py`) | Elementos de máquinas › Cálculo de peças | G | não | 0 | croqui editável | pendente |
-| EL-002 | Ajustes e tolerâncias (`app_pages/ajustes_e_tolerancias.py`) | Elementos de máquinas › Ajustes e tolerâncias | G | não | 2: `ajustes_e_tolerancias`, `cadeia_de_cotas` | — | pendente |
+| EL-001 | Cálculo de peças (`app_pages/assistente_cargas.py`) | Elementos de máquinas › Cálculo de peças | G | não | 0 | croqui editável | migrado |
+| EL-002 | Ajustes e tolerâncias (`app_pages/ajustes_e_tolerancias.py`) | Elementos de máquinas › Ajustes e tolerâncias | G | não | 0 | — | migrado |
 
 #### `analises`: Análises avançadas (4)
 

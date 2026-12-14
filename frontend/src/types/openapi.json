@@ -9615,6 +9615,614 @@
           }
         }
       }
+    },
+    "/api/v1/machines/catalog": {
+      "get": {
+        "tags": [
+          "elementos de máquinas"
+        ],
+        "summary": "Catalogo",
+        "operationId": "catalogo_api_v1_machines_catalog_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogoMaquinas"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/machines/parts/{caso}": {
+      "get": {
+        "tags": [
+          "elementos de máquinas"
+        ],
+        "summary": "Modelo",
+        "operationId": "modelo_api_v1_machines_parts__caso__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "caso",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Caso"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModeloMaquina"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/sketch": {
+      "post": {
+        "tags": [
+          "elementos de máquinas"
+        ],
+        "summary": "Croqui",
+        "operationId": "croqui_api_v1_machines_sketch_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoMaquina"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CroquiMaquina"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/machines/study": {
+      "post": {
+        "tags": [
+          "elementos de máquinas"
+        ],
+        "summary": "Estudo",
+        "operationId": "estudo_api_v1_machines_study_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoEstudoMaquina"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstudoMaquina"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/machines/{ferramenta}/preview": {
+      "post": {
+        "tags": [
+          "elementos de máquinas"
+        ],
+        "summary": "Calcular",
+        "operationId": "calcular_api_v1_machines__ferramenta__preview_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ferramenta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "assistente_cargas",
+                "ajustes_e_tolerancias"
+              ],
+              "type": "string",
+              "title": "Ferramenta"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoMaquina"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoMaquina"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{ferramenta}/report/{formato}": {
+      "post": {
+        "tags": [
+          "elementos de máquinas"
+        ],
+        "summary": "Emitir",
+        "operationId": "emitir_api_v1_machines__ferramenta__report__formato__post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ferramenta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "assistente_cargas",
+                "ajustes_e_tolerancias"
+              ],
+              "type": "string",
+              "title": "Ferramenta"
+            }
+          },
+          {
+            "name": "formato",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "csv",
+                "docx"
+              ],
+              "type": "string",
+              "title": "Formato"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoMaquina"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/csv": {},
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{ferramenta}/projects/{projeto_id}": {
+      "get": {
+        "tags": [
+          "elementos de máquinas"
+        ],
+        "summary": "Documentos",
+        "operationId": "documentos_api_v1_machines__ferramenta__projects__projeto_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ferramenta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "assistente_cargas",
+                "ajustes_e_tolerancias"
+              ],
+              "type": "string",
+              "title": "Ferramenta"
+            }
+          },
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MaquinaGravada"
+                  },
+                  "title": "Response Documentos Api V1 Machines  Ferramenta  Projects  Projeto Id  Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "elementos de máquinas"
+        ],
+        "summary": "Criar",
+        "operationId": "criar_api_v1_machines__ferramenta__projects__projeto_id__post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ferramenta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "assistente_cargas",
+                "ajustes_e_tolerancias"
+              ],
+              "type": "string",
+              "title": "Ferramenta"
+            }
+          },
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuardarMaquina"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaquinaGravada"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{ferramenta}/projects/{projeto_id}/{doc_id}": {
+      "put": {
+        "tags": [
+          "elementos de máquinas"
+        ],
+        "summary": "Atualizar",
+        "operationId": "atualizar_api_v1_machines__ferramenta__projects__projeto_id___doc_id__put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ferramenta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "assistente_cargas",
+                "ajustes_e_tolerancias"
+              ],
+              "type": "string",
+              "title": "Ferramenta"
+            }
+          },
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuardarMaquina"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaquinaGravada"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -11334,6 +11942,121 @@
         ],
         "title": "CampoDoAssistente"
       },
+      "CampoMaquina": {
+        "properties": {
+          "chave": {
+            "type": "string",
+            "title": "Chave"
+          },
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          },
+          "ajuda": {
+            "type": "string",
+            "title": "Ajuda"
+          },
+          "padrao": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade",
+            "default": ""
+          },
+          "minimo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimo"
+          },
+          "maximo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximo"
+          },
+          "opcoes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Opcoes",
+            "default": []
+          },
+          "opcional": {
+            "type": "boolean",
+            "title": "Opcional",
+            "default": false
+          },
+          "passo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passo"
+          },
+          "secao": {
+            "type": "string",
+            "title": "Secao",
+            "default": ""
+          },
+          "quando": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "$ref": "#/components/schemas/JsonValue"
+                    },
+                    "type": "array"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quando"
+          },
+          "colunas": {
+            "items": {
+              "$ref": "#/components/schemas/ColunaMaquina"
+            },
+            "type": "array",
+            "title": "Colunas",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "chave",
+          "rotulo",
+          "ajuda",
+          "padrao"
+        ],
+        "title": "CampoMaquina"
+      },
       "CampoVinculavel": {
         "properties": {
           "origem": {
@@ -11830,6 +12553,39 @@
         ],
         "title": "CasoDeCarga"
       },
+      "CasoMaquina": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "grupo": {
+            "type": "string",
+            "title": "Grupo"
+          },
+          "resumo": {
+            "type": "string",
+            "title": "Resumo"
+          },
+          "busca": {
+            "type": "string",
+            "title": "Busca"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "titulo",
+          "grupo",
+          "resumo",
+          "busca"
+        ],
+        "title": "CasoMaquina"
+      },
       "Catalogo": {
         "properties": {
           "padrao": {
@@ -11863,6 +12619,103 @@
           "linhas"
         ],
         "title": "Catalogo"
+      },
+      "CatalogoMaquinas": {
+        "properties": {
+          "casos": {
+            "items": {
+              "$ref": "#/components/schemas/CasoMaquina"
+            },
+            "type": "array",
+            "title": "Casos"
+          },
+          "painel": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Painel"
+          },
+          "mais_usados": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Mais Usados"
+          },
+          "furo": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Furo"
+          },
+          "eixo": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Eixo"
+          },
+          "graus": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Graus"
+          },
+          "recomendados": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Recomendados"
+          },
+          "aperto": {
+            "items": {
+              "$ref": "#/components/schemas/CampoMaquina"
+            },
+            "type": "array",
+            "title": "Aperto"
+          },
+          "cadeia": {
+            "items": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/JsonValue"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Cadeia"
+          },
+          "sentidos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sentidos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "casos",
+          "painel",
+          "mais_usados",
+          "furo",
+          "eixo",
+          "graus",
+          "recomendados",
+          "aperto",
+          "cadeia",
+          "sentidos"
+        ],
+        "title": "CatalogoMaquinas"
       },
       "CatalogoPublico": {
         "properties": {
@@ -13078,6 +13931,73 @@
         ],
         "title": "CirculoDeFundo"
       },
+      "ColunaMaquina": {
+        "properties": {
+          "chave": {
+            "type": "string",
+            "title": "Chave"
+          },
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          },
+          "ajuda": {
+            "type": "string",
+            "title": "Ajuda"
+          },
+          "padrao": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade",
+            "default": ""
+          },
+          "minimo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimo"
+          },
+          "maximo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximo"
+          },
+          "opcoes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Opcoes",
+            "default": []
+          },
+          "opcional": {
+            "type": "boolean",
+            "title": "Opcional",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "chave",
+          "rotulo",
+          "ajuda",
+          "padrao"
+        ],
+        "title": "ColunaMaquina"
+      },
       "CombinacaoDaViga": {
         "properties": {
           "nome": {
@@ -13575,6 +14495,115 @@
         ],
         "title": "ConversaoDeUnidade"
       },
+      "CotaMaquina": {
+        "properties": {
+          "indice": {
+            "type": "integer",
+            "title": "Indice"
+          },
+          "letra": {
+            "type": "string",
+            "title": "Letra"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "campo": {
+            "type": "string",
+            "title": "Campo"
+          },
+          "linha": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linha"
+          },
+          "coluna": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coluna"
+          },
+          "valor": {
+            "type": "number",
+            "title": "Valor"
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade"
+          },
+          "passo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passo"
+          },
+          "minimo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimo"
+          },
+          "maximo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximo"
+          },
+          "comerciais": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Comerciais"
+          },
+          "inteiro": {
+            "type": "boolean",
+            "title": "Inteiro"
+          }
+        },
+        "type": "object",
+        "required": [
+          "indice",
+          "letra",
+          "nome",
+          "campo",
+          "valor",
+          "unidade",
+          "passo",
+          "minimo",
+          "maximo",
+          "comerciais",
+          "inteiro"
+        ],
+        "title": "CotaMaquina"
+      },
       "Credenciais": {
         "properties": {
           "email": {
@@ -13690,6 +14719,33 @@
         ],
         "title": "Criterio",
         "description": "Uma condição do subfluxo que entra na verificação do conjunto."
+      },
+      "CroquiMaquina": {
+        "properties": {
+          "svg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Svg"
+          },
+          "cotas": {
+            "items": {
+              "$ref": "#/components/schemas/CotaMaquina"
+            },
+            "type": "array",
+            "title": "Cotas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cotas"
+        ],
+        "title": "CroquiMaquina"
       },
       "CurvaDeUtilizacao": {
         "properties": {
@@ -14189,7 +15245,9 @@
               "steel_brace_joint",
               "steel_base_plate",
               "steel_fatigue",
-              "steel_fire"
+              "steel_fire",
+              "machine_part",
+              "machine_fit"
             ],
             "title": "Tipo"
           },
@@ -14374,7 +15432,9 @@
               "steel_brace_joint",
               "steel_base_plate",
               "steel_fatigue",
-              "steel_fire"
+              "steel_fire",
+              "machine_part",
+              "machine_fit"
             ],
             "title": "Tipo"
           },
@@ -14450,7 +15510,9 @@
               "steel_brace_joint",
               "steel_base_plate",
               "steel_fatigue",
-              "steel_fire"
+              "steel_fire",
+              "machine_part",
+              "machine_fit"
             ],
             "title": "Tipo"
           },
@@ -14831,6 +15893,32 @@
           "versao_plano"
         ],
         "title": "EnvioAoPlano"
+      },
+      "EnvioMaquina": {
+        "properties": {
+          "destino": {
+            "type": "string",
+            "title": "Destino"
+          },
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          },
+          "valores": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Valores"
+          }
+        },
+        "type": "object",
+        "required": [
+          "destino",
+          "rotulo",
+          "valores"
+        ],
+        "title": "EnvioMaquina"
       },
       "EnvoltoriaDaPeca": {
         "properties": {
@@ -15348,6 +16436,27 @@
           "situacao"
         ],
         "title": "EstadoDoVinculo"
+      },
+      "EstudoMaquina": {
+        "properties": {
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "opcoes": {
+            "items": {
+              "$ref": "#/components/schemas/OpcaoEstudoMaquina"
+            },
+            "type": "array",
+            "title": "Opcoes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "texto",
+          "opcoes"
+        ],
+        "title": "EstudoMaquina"
       },
       "ExecucaoDeDocumentos": {
         "properties": {
@@ -16302,6 +17411,81 @@
         ],
         "title": "GraficoDeExploracao"
       },
+      "GraficoMaquina": {
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "rotulo_x": {
+            "type": "string",
+            "title": "Rotulo X"
+          },
+          "rotulo_y": {
+            "type": "string",
+            "title": "Rotulo Y"
+          },
+          "pontos": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array",
+              "maxItems": 3,
+              "minItems": 3
+            },
+            "type": "array",
+            "title": "Pontos"
+          },
+          "area": {
+            "type": "boolean",
+            "title": "Area",
+            "default": false
+          },
+          "cor": {
+            "type": "string",
+            "title": "Cor",
+            "default": ""
+          },
+          "destaques": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array",
+              "maxItems": 3,
+              "minItems": 3
+            },
+            "type": "array",
+            "title": "Destaques",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "titulo",
+          "rotulo_x",
+          "rotulo_y",
+          "pontos"
+        ],
+        "title": "GraficoMaquina"
+      },
       "GrandezaVinculada": {
         "properties": {
           "tipo": {
@@ -16451,6 +17635,43 @@
           "nome"
         ],
         "title": "GravacaoDaVerificacaoMetalica"
+      },
+      "GuardarMaquina": {
+        "properties": {
+          "modo": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Modo"
+          },
+          "entrada": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "maxProperties": 150,
+            "title": "Entrada"
+          },
+          "versao": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Versao"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 180,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Nome"
+          }
+        },
+        "type": "object",
+        "required": [
+          "modo",
+          "versao",
+          "nome"
+        ],
+        "title": "GuardarMaquina"
       },
       "Idioma": {
         "type": "string",
@@ -16726,6 +17947,7 @@
         ],
         "title": "ItemDeCarteira"
       },
+      "JsonValue": {},
       "LadoDaInterface": {
         "properties": {
           "instancia": {
@@ -17154,6 +18376,22 @@
           "convergencia"
         ],
         "title": "MapaDaBusca"
+      },
+      "MaquinaGravada": {
+        "properties": {
+          "documento": {
+            "$ref": "#/components/schemas/ResumoDeDocumento"
+          },
+          "pedido": {
+            "$ref": "#/components/schemas/PedidoMaquina"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento",
+          "pedido"
+        ],
+        "title": "MaquinaGravada"
       },
       "Marca": {
         "properties": {
@@ -17650,6 +18888,44 @@
         ],
         "title": "MedidaDoModelo"
       },
+      "MetricaMaquina": {
+        "properties": {
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor"
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade",
+            "default": ""
+          },
+          "casas": {
+            "type": "integer",
+            "title": "Casas",
+            "default": 2
+          }
+        },
+        "type": "object",
+        "required": [
+          "rotulo",
+          "valor"
+        ],
+        "title": "MetricaMaquina"
+      },
       "ModeloChecklist": {
         "properties": {
           "versao": {
@@ -17833,6 +19109,37 @@
           "modelo"
         ],
         "title": "ModeloDeViga"
+      },
+      "ModeloMaquina": {
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "descricao": {
+            "type": "string",
+            "title": "Descricao"
+          },
+          "formula": {
+            "type": "string",
+            "title": "Formula"
+          },
+          "campos": {
+            "items": {
+              "$ref": "#/components/schemas/CampoMaquina"
+            },
+            "type": "array",
+            "title": "Campos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "titulo",
+          "descricao",
+          "formula",
+          "campos"
+        ],
+        "title": "ModeloMaquina"
       },
       "ModoDaVerificacao": {
         "properties": {
@@ -18198,6 +19505,29 @@
           "nome"
         ],
         "title": "NovoProjetoAssistido"
+      },
+      "OpcaoEstudoMaquina": {
+        "properties": {
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          },
+          "valor": {
+            "type": "number",
+            "title": "Valor"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rotulo",
+          "valor",
+          "texto"
+        ],
+        "title": "OpcaoEstudoMaquina"
       },
       "Opcoes": {
         "properties": {
@@ -20038,6 +21368,83 @@
           "revisao"
         ],
         "title": "PedidoDeVinculo"
+      },
+      "PedidoEstudoMaquina": {
+        "properties": {
+          "modo": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Modo"
+          },
+          "entrada": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "maxProperties": 150,
+            "title": "Entrada"
+          },
+          "campo": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Campo"
+          },
+          "linha": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 499.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linha"
+          },
+          "coluna": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coluna"
+          }
+        },
+        "type": "object",
+        "required": [
+          "modo",
+          "campo"
+        ],
+        "title": "PedidoEstudoMaquina"
+      },
+      "PedidoMaquina": {
+        "properties": {
+          "modo": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Modo"
+          },
+          "entrada": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "maxProperties": 150,
+            "title": "Entrada"
+          }
+        },
+        "type": "object",
+        "required": [
+          "modo"
+        ],
+        "title": "PedidoMaquina"
       },
       "PedidoParaOMontador": {
         "properties": {
@@ -22458,6 +23865,120 @@
         ],
         "title": "ResultadoDoPortico"
       },
+      "ResultadoMaquina": {
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "resumo": {
+            "type": "string",
+            "title": "Resumo"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "metricas": {
+            "items": {
+              "$ref": "#/components/schemas/MetricaMaquina"
+            },
+            "type": "array",
+            "title": "Metricas",
+            "default": []
+          },
+          "tabelas": {
+            "items": {
+              "$ref": "#/components/schemas/TabelaMaquina"
+            },
+            "type": "array",
+            "title": "Tabelas",
+            "default": []
+          },
+          "graficos": {
+            "items": {
+              "$ref": "#/components/schemas/GraficoMaquina"
+            },
+            "type": "array",
+            "title": "Graficos",
+            "default": []
+          },
+          "figuras": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array",
+              "maxItems": 3,
+              "minItems": 3
+            },
+            "type": "array",
+            "title": "Figuras",
+            "default": []
+          },
+          "alertas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Alertas",
+            "default": []
+          },
+          "hipoteses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Hipoteses",
+            "default": []
+          },
+          "referencias": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Referencias",
+            "default": []
+          },
+          "envios": {
+            "items": {
+              "$ref": "#/components/schemas/EnvioMaquina"
+            },
+            "type": "array",
+            "title": "Envios",
+            "default": []
+          },
+          "zonas": {
+            "items": {
+              "$ref": "#/components/schemas/ZonaMaquina"
+            },
+            "type": "array",
+            "title": "Zonas",
+            "default": []
+          },
+          "dados": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Dados",
+            "default": {}
+          }
+        },
+        "type": "object",
+        "required": [
+          "titulo",
+          "resumo",
+          "status"
+        ],
+        "title": "ResultadoMaquina"
+      },
       "ResultadoRestauracao": {
         "properties": {
           "importados": {
@@ -22535,7 +24056,9 @@
               "steel_brace_joint",
               "steel_base_plate",
               "steel_fatigue",
-              "steel_fire"
+              "steel_fire",
+              "machine_part",
+              "machine_fit"
             ],
             "title": "Tipo"
           },
@@ -23422,6 +24945,35 @@
         ],
         "title": "Tabela"
       },
+      "TabelaMaquina": {
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "linhas": {
+            "items": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/JsonValue"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Linhas"
+          },
+          "legenda": {
+            "type": "string",
+            "title": "Legenda",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "titulo",
+          "linhas"
+        ],
+        "title": "TabelaMaquina"
+      },
       "Tarefa": {
         "properties": {
           "titulo": {
@@ -23880,7 +25432,9 @@
               "steel_brace_joint",
               "steel_base_plate",
               "steel_fatigue",
-              "steel_fire"
+              "steel_fire",
+              "machine_part",
+              "machine_fit"
             ],
             "title": "Tipo"
           },
@@ -24549,6 +26103,29 @@
         },
         "type": "object",
         "title": "VistaModelo"
+      },
+      "ZonaMaquina": {
+        "properties": {
+          "classe": {
+            "type": "string",
+            "title": "Classe"
+          },
+          "inferior": {
+            "type": "number",
+            "title": "Inferior"
+          },
+          "superior": {
+            "type": "number",
+            "title": "Superior"
+          }
+        },
+        "type": "object",
+        "required": [
+          "classe",
+          "inferior",
+          "superior"
+        ],
+        "title": "ZonaMaquina"
       },
       "app__modules__plataforma__projeto_schemas__Grandeza": {
         "properties": {

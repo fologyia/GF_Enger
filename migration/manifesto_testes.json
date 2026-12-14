@@ -376,6 +376,29 @@
       "testes_removidos": []
     },
     {
+      "arquivo": "test_ajustes_e_tolerancias.py",
+      "sha256_original": "11d92bb0edc932f0c64c707900bf24ab23b8bff1bc8710a6a1957ae06743e922",
+      "testes_mantidos": 19,
+      "testes_removidos": [
+        {
+          "teste": "test_pagina_abre_com_o_ajuste_padrao",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_pagina_com_classes_a_mao_e_ajuste_com_folga",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_pagina_com_classe_que_nao_existe_explica",
+          "motivo": "usa abrir"
+        },
+        {
+          "teste": "test_usar_o_ajuste_que_segura",
+          "motivo": "usa abrir"
+        }
+      ]
+    },
+    {
       "arquivo": "test_analise_com_esboco.py",
       "sha256_original": "34f1f70b8cf972087927c1161069a28248d9f20a3882a1a7a2088c6668d1e66e",
       "testes_mantidos": 4,
@@ -581,6 +604,25 @@
         {
           "teste": "test_memorial_word_e_pdf_imprimem_a_tabela_de_verificacoes",
           "motivo": "importa tests.test_project_validation._projeto_documentado"
+        }
+      ]
+    },
+    {
+      "arquivo": "test_cadeia_de_cotas.py",
+      "sha256_original": "24749fc67cd9aa4f7cabd90023093bdd5022967595af2e7ad033c3628da33fa1",
+      "testes_mantidos": 10,
+      "testes_removidos": [
+        {
+          "teste": "test_aba_da_cadeia_abre_com_o_exemplo",
+          "motivo": "usa _abrir"
+        },
+        {
+          "teste": "test_folga_minima_maior_avisa",
+          "motivo": "usa _abrir"
+        },
+        {
+          "teste": "test_editar_a_tabela",
+          "motivo": "importa components.edicao_de_tabela.com_edicoes"
         }
       ]
     },
@@ -3284,13 +3326,6 @@
       ]
     },
     {
-      "arquivo": "test_ajustes_e_tolerancias.py",
-      "motivos": [
-        "usa abrir",
-        "usa at"
-      ]
-    },
-    {
       "arquivo": "test_animacao.py",
       "motivos": [
         "usa NODE, _js",
@@ -3378,13 +3413,6 @@
       "arquivo": "test_bolt_design.py",
       "motivos": [
         "nada do núcleo"
-      ]
-    },
-    {
-      "arquivo": "test_cadeia_de_cotas.py",
-      "motivos": [
-        "usa _abrir",
-        "usa cc"
       ]
     },
     {

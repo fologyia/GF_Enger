@@ -10,6 +10,7 @@ from app.schemas import (
     buscas,
     cargas,
     conjuntos,
+    maquinas,
     modelo,
     montador,
     portico,
@@ -41,6 +42,18 @@ class Capacidade:
 REGISTRO = MappingProxyType({
     capacidade.id: capacidade
     for capacidade in (
+        *(Capacidade(
+            f"maquinas.{chave}", "1.0", metodo, normas,
+            (Campo("entrada", maquinas.PedidoMaquina, unidades),),
+            (Campo("resultado", maquinas.ResultadoMaquina, unidades),), ("maquinas",),
+        ) for chave, metodo, normas, unidades in (
+            ("calcular_peca", "Modelos paramétricos do catálogo de peças", (), None),
+            ("ajuste", "Tolerâncias e afastamentos do furo e do eixo", ("ABNT NBR 6158", "ISO 286"), "mm, µm"),
+            ("aperto", "Pressão de contato e montagem por interferência pelo modelo de Lamé",
+             ("ABNT NBR 6158",), "mm, µm, MPa, N·m, °C"),
+            ("cadeia_de_cotas", "Acúmulo de tolerâncias no pior caso e estatístico por raiz da soma dos quadrados",
+             ("ABNT NBR 6158",), "mm"),
+        )),
         *(Capacidade(
             f"metalica.{ferramenta}", "1.0", verificacoes_metalicas.NOMES[tipo], (),
             (Campo("entrada", verificacoes_metalicas.PedidoDaVerificacaoMetalica, "mm, kN, kN·m"),),

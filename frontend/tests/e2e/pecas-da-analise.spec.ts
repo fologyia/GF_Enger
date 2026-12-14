@@ -66,7 +66,7 @@ test("marcar um ponto pergunta o que é; o pino em corte simples abre com a figu
   await forca.fill("F_pino = 30")
   await forca.press("Enter")
   await expect(forca).toHaveValue("30")
-  await expect(ficha.getByText("=F_pino")).toBeVisible()
+  await expect(ficha.getByTestId("selo-da-variavel")).toHaveText("=F_pino")
   await expect(ficha.getByTestId("resultado-da-ficha")).toContainText("d_p ≥")
 
   // Conferir: com o diâmetro adotado na figura, passou ou não.

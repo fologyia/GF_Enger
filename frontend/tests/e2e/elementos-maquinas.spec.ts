@@ -1,0 +1,53 @@
+import { expect, test, type Page } from "@playwright/test"
+
+async function abrir(page: Page, ferramenta: string) {
+  await page.getByRole("button", { name: "Buscar ferramentas", exact: true }).click()
+  const busca = page.getByRole("dialog", { name: "Buscar ferramentas" })
+  await busca.getByRole("searchbox").fill(ferramenta)
+  await busca.getByRole("button", { name: ferramenta, exact: false }).click()
+}
+
+test("encontra uma peça, edita a cota no croqui e registra a versão calculada", async ({ page, request }) => {
+  const nome = "Projeto de peças " + Date.now()
+  expect((await request.post("/api/v1/projects", { data: { nome } })).ok()).toBe(true)
+  const falhas: string[] = []
+  page.on("pageerror", (erro) => falhas.push(erro.message))
+  await page.goto("/")
+  await page.getByRole("button", { name: new RegExp(nome) }).first().click()
+  await abrir(page, "Cálculo de peças")
+  await page.getByRole("searchbox", { name: "Buscar caso de cálculo" }).fill("parafuso axial")
+  await page.getByRole("button", { name: /Parafuso sob tração/ }).first().click()
+  await expect(page.getByTestId("status-maquinas")).toBeVisible()
+  const cota = page.getByTestId("croqui-maquina").locator('[data-cota="0"]').first()
+  await cota.click()
+  await page.locator("form").getByRole("spinbutton").fill("50")
+  await page.getByRole("button", { name: "Aplicar cota" }).click()
+  await expect(cota).toContainText("50")
+  await expect(page.getByRole("region", { name: "Resultado do cálculo" })).toContainText("12.5 kN")
+  await page.getByLabel("Nome do cálculo").fill("Parafusos P1")
+  await page.getByRole("button", { name: "Salvar novo cálculo" }).click()
+  await page.getByRole("button", { name: "Registrar no projeto", exact: true }).click()
+  await expect(page.getByText("Cálculo registrado no projeto.")).toBeVisible()
+  const download = page.waitForEvent("download")
+  await page.getByRole("button", { name: "Memorial separado", exact: true }).click()
+  expect((await download).suggestedFilename()).toBe("memorial-do-componente.docx")
+  expect(falhas).toEqual([])
+})
+
+test("compara ajustes, calcula aperto e exporta cadeia de cotas", async ({ page }) => {
+  await page.goto("/")
+  await abrir(page, "Ajustes e tolerâncias")
+  await expect(page.getByRole("img", { name: "Zonas de tolerância em micrômetros" })).toBeVisible()
+  await page.getByRole("combobox", { name: "Ajuste recomendado" }).selectOption("H7/s6")
+  await page.getByRole("button", { name: "Aperto", exact: true }).click()
+  await expect(page.getByText("Transmissão por atrito", { exact: true })).toBeVisible()
+  await page.getByRole("button", { name: "Escolher ajuste", exact: true }).click()
+  await page.getByRole("checkbox", { name: "Considerar torque, escoamento e montagem" }).check()
+  await expect(page.getByRole("columnheader", { name: "Transmite" })).toBeVisible()
+  await page.getByRole("button", { name: "Cadeia de cotas", exact: true }).click()
+  await page.getByLabel("Folga máxima exigida (mm)").fill("0.4")
+  await expect(page.getByText("Estatístico máximo", { exact: true })).toBeVisible()
+  const download = page.waitForEvent("download")
+  await page.getByRole("button", { name: "CSV", exact: true }).click()
+  expect((await download).suggestedFilename()).toBe("ajustes_e_tolerancias.csv")
+})

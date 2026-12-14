@@ -17,7 +17,7 @@ TipoDeDocumento = Literal[
     "model_view", "model_bom",
     "steel_connection", "steel_bolts", "steel_splice", "steel_moment_joint", "steel_tubular_joint",
     "steel_brace_joint", "steel_base_plate",
-    "steel_fatigue", "steel_fire",
+    "steel_fatigue", "steel_fire", "machine_part", "machine_fit",
 ]
 
 

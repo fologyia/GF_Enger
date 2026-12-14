@@ -98,6 +98,8 @@ ENTRADAS: dict[str, list[str]] = {
     "placa_de_base": ["app_pages/placa_de_base.py"],
     "fadiga_estrutural": ["app_pages/fadiga_estrutural.py"],
     "incendio": ["app_pages/incendio.py"],
+    "assistente_cargas": ["app_pages/assistente_cargas.py", "components/assistente_cargas_ui.py"],
+    "ajustes_e_tolerancias": ["app_pages/ajustes_e_tolerancias.py"],
     "memorial_do_projeto": ["core/memorial_do_projeto.py"],
 }
 

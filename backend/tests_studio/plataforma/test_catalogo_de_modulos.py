@@ -20,7 +20,7 @@ def test_catalogo_preserva_paginas_e_apelidos_do_original(cliente: TestClient) -
     ]
     assert {m.id: m.situacao for m in catalogo} == {
         "plataforma": "disponivel", "calculo": "disponivel", "estruturas": "disponivel", "cargas": "disponivel",
-        "modelo": "disponivel", "metalica": "em_migracao", "maquinas": "planejado", "analises": "planejado",
+        "modelo": "disponivel", "metalica": "em_migracao", "maquinas": "disponivel", "analises": "planejado",
         "fluidos": "planejado", "termica": "planejado",
     }
     ferramentas = {f.id: f for m in catalogo for f in m.ferramentas}
@@ -35,6 +35,8 @@ def test_catalogo_preserva_paginas_e_apelidos_do_original(cliente: TestClient) -
     assert ferramentas["vigas_eixos"].tipos_documento == ("assembly", "beam")
     assert ferramentas["desenhar_secao"].area == "bibliotecas"
     assert ferramentas["modelo_3d"].situacao == "disponivel"
+    assert ferramentas["assistente_cargas"].tipos_documento == ("machine_part",)
+    assert ferramentas["ajustes_e_tolerancias"].tipos_documento == ("machine_fit",)
     assert ferramentas["materiais_tecnicos"].tipos_documento == ("project_materials",)
     for id_ in ("catalogo_perfis", "catalogo_materiais", "materiais_tecnicos", "guia_geral",
                 "assistente_projeto", "normas_tecnicas", "conversor_unidades"):

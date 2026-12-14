@@ -1555,6 +1555,63 @@ def _referencias_de_fadiga_incendio(commit: str) -> None:
     print(f"Referências de Fadiga e incêndio: {alvo}")
 
 
+def _referencias_de_maquinas(commit: str) -> None:
+    from dataclasses import asdict
+
+    from core import ajustes_e_tolerancias as at
+    from core import cadeia_de_cotas as cc
+    from core import elementos_base as eb
+    from core.elementos_catalogo import CASOS
+
+    def medidas(r: eb.Resultado) -> list[dict[str, Any]]:
+        return [
+            asdict(m) if not isinstance(m.valor, float) or math.isfinite(m.valor)
+            else {**asdict(m), "valor": "∞" if m.valor > 0 else "−∞" if m.valor < 0 else None}
+            for m in r.metricas
+        ]
+
+    pecas = {}
+    entradas = [(id_, {}) for id_ in CASOS] + [
+        ("parafuso_axial", {"forca_kN": 50}),
+        ("viga_reacoes", {"l_m": 5}),
+    ]
+    for i, (id_, entrada) in enumerate(entradas):
+        caso = CASOS[id_]
+        try:
+            r = eb.calcular_caso(caso, entrada)
+        except ValueError as erro:
+            pecas[f"{i}_{id_}"] = {"modo": id_, "entrada": entrada, "erro": str(erro)}
+        else:
+            pecas[f"{i}_{id_}"] = {
+                "modo": id_, "entrada": entrada, "resumo": r.resumo,
+                "status": r.status if r.verificacoes else "Calculado",
+                "metricas": medidas(r), "graficos": len(r.graficos), "figuras": len(r.figuras),
+            }
+
+    ajustes = []
+    for d, furo, eixo in ((18, "H7", "g6"), (18.001, "H7", "g6"),
+                          (50, "H7", "k6"), (50, "H7", "s6"), (500, "H7", "h6")):
+        a = at.ajuste(d, furo, eixo)
+        ajustes.append({"entrada": {"diametro": d, "furo": furo, "eixo": eixo}, "tipo": a.tipo,
+                        "folgas": [a.folga_minima, a.folga_maxima],
+                        "zonas": [[z.inferior, z.superior] for z in (a.furo, a.eixo)]})
+
+    a = at.ajuste(50, "H7", "s6")
+    aperto = at.aperto(a, at.PADROES_DO_APERTO)
+    melhor = at.melhor_que_segura(at.escolher(50, at.PADROES_DO_APERTO))
+    c = cc.montar(cc.EXEMPLO, 0.05, 0.4)
+    alvo = DESTINO.parent / "maquinas.json"
+    alvo.write_text(json.dumps({
+        "commit_original": commit, "pecas": pecas, "ajustes": ajustes,
+        "aperto": medidas(aperto), "melhor": melhor.ajuste.nome if melhor else None,
+        "cadeia": {"entrada": {"elos": cc.EXEMPLO, "minima": 0.05, "maxima": 0.4},
+                   "valores": [c.nominal, c.pior_minima, c.pior_maxima, c.estatistica_minima,
+                               c.estatistica_maxima, c.media, c.sigma],
+                   "fora_abaixo": c.fora_abaixo(), "fora_acima": c.fora_acima()},
+    }, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    print(f"Referências de Elementos de máquinas: {alvo}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -1581,6 +1638,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--modelo-estrutural", action="store_true", help="só o módulo Modelo estrutural")
     parser.add_argument("--ligacoes-metalicas", action="store_true", help="só Ligações e bases")
     parser.add_argument("--fadiga-incendio", action="store_true", help="só Fadiga e incêndio")
+    parser.add_argument("--maquinas", action="store_true", help="só Elementos de máquinas")
     args = parser.parse_args(argv)
     origem = args.origem.resolve()
 
@@ -1591,6 +1649,11 @@ def main(argv: list[str] | None = None) -> int:
             del os.environ[variavel]
     os.chdir(origem)
     sys.path.insert(0, str(origem))
+
+    if args.maquinas:
+        commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+        _referencias_de_maquinas(commit)
+        return 0
 
     if args.fadiga_incendio:
         commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()

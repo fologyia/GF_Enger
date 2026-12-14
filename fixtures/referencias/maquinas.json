@@ -1,0 +1,3837 @@
+{
+  "commit_original": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+  "pecas": {
+    "0_parafuso_axial": {
+      "modo": "parafuso_axial",
+      "entrada": {},
+      "resumo": "A M12 aguenta: cada parafuso recebe 10.0 kN, e o limite é 17.9 kN por parafuso, dado pela separação da junta.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Carga por parafuso",
+          "valor": 10.0,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Força resistente do conjunto",
+          "valor": 71.56496574618464,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Pré-carga",
+          "valor": 29.336399999999998,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Torque de aperto",
+          "valor": 70.40736,
+          "unidade": "N·m",
+          "casas": 1
+        },
+        {
+          "rotulo": "Rigidez C",
+          "valor": 0.18014632735113079,
+          "unidade": "",
+          "casas": 3
+        }
+      ],
+      "graficos": 1,
+      "figuras": 0
+    },
+    "1_rosca_arrancamento": {
+      "modo": "rosca_arrancamento",
+      "entrada": {},
+      "resumo": "Com 18.0 mm engrenados, o parafuso rompe primeiro, com 67.4 kN. O parafuso rompe antes de a rosca arrancar, que é o modo desejado.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Rosca da peça arranca com",
+          "valor": 94.71784635538765,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Parafuso rompe com",
+          "valor": 67.44,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Engrenamento mínimo",
+          "valor": 12.816169779085682,
+          "unidade": "mm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Filetes engrenados",
+          "valor": 10.285714285714286,
+          "unidade": "",
+          "casas": 1
+        }
+      ],
+      "graficos": 1,
+      "figuras": 0
+    },
+    "2_torque_aperto": {
+      "modo": "torque_aperto",
+      "entrada": {},
+      "resumo": "Torque de 70.4 N·m para 29.3 kN de pré-carga na M12. A pré-carga real fica entre 22.0 e 36.7 kN.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Torque de aperto",
+          "valor": 70.40736,
+          "unidade": "N·m",
+          "casas": 1
+        },
+        {
+          "rotulo": "Pré-carga",
+          "valor": 29.336399999999998,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Fração da carga de prova",
+          "valor": 60.0,
+          "unidade": "%",
+          "casas": 0
+        },
+        {
+          "rotulo": "Tensão no aperto",
+          "valor": 557.8759332355969,
+          "unidade": "MPa",
+          "casas": 0
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "3_grupo_parafusos": {
+      "modo": "grupo_parafusos",
+      "entrada": {},
+      "resumo": "Parafuso mais carregado: 18.33 kN de tração e 2.50 kN de cortante, em 8 parafusos M16.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Maior tração",
+          "valor": 18.333333333333336,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Maior cortante",
+          "valor": 2.5,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Tensão combinada",
+          "valor": 119.9857171492284,
+          "unidade": "MPa",
+          "casas": 0
+        },
+        {
+          "rotulo": "Parafusos",
+          "valor": 8.0,
+          "unidade": "",
+          "casas": 0
+        }
+      ],
+      "graficos": 0,
+      "figuras": 1
+    },
+    "4_Pinos ou parafusos sob cisalhamento": {
+      "modo": "Pinos ou parafusos sob cisalhamento",
+      "entrada": {},
+      "resumo": "1 × pino maciço em corte duplo: cada plano leva 10.00 kN. Quem limita é esmagamento na chapa de dentro, com a ligação aguentando até 32.0 kN.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Força resistente da ligação",
+          "valor": 31.999999999999993,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Força por plano V",
+          "valor": 10.0,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "τ médio",
+          "valor": 49.735919716217296,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "τ máximo",
+          "valor": 66.31455962162305,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Momento no pino",
+          "valor": 80.0,
+          "unidade": "N·m",
+          "casas": 1
+        },
+        {
+          "rotulo": "Flexão σ",
+          "valor": 198.94367886486918,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Esmagamento na ponta",
+          "valor": 78.125,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Esmagamento dentro",
+          "valor": 104.16666666666667,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Planos de corte",
+          "valor": 2,
+          "unidade": "",
+          "casas": 0
+        },
+        {
+          "rotulo": "Chapas",
+          "valor": 3,
+          "unidade": "",
+          "casas": 0
+        }
+      ],
+      "graficos": 0,
+      "figuras": 1
+    },
+    "5_pino_articulacao": {
+      "modo": "pino_articulacao",
+      "entrada": {},
+      "resumo": "Com F = 125.0 kN de projeto, o pino flete a 219 MPa e corta a 66 MPa.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Momento no pino",
+          "valor": 1375.0,
+          "unidade": "N·m",
+          "casas": 1
+        },
+        {
+          "rotulo": "Flexão σ",
+          "valor": 218.8380467513561,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Cisalhamento τ máx",
+          "valor": 66.31455962162305,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Esmagamento no olhal",
+          "valor": 78.125,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Esmagamento no garfo",
+          "valor": 78.125,
+          "unidade": "MPa",
+          "casas": 1
+        }
+      ],
+      "graficos": 0,
+      "figuras": 1
+    },
+    "6_pino_balanco": {
+      "modo": "pino_balanco",
+      "entrada": {},
+      "resumo": "O pino flete a 182 MPa e aperta o furo a 94 MPa na boca. Com essa força, o engaste não pode ser menor que 26.6 mm.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Momento máximo",
+          "valor": 278.514739229025,
+          "unidade": "N·m",
+          "casas": 1
+        },
+        {
+          "rotulo": "Momento na boca do furo",
+          "valor": 225.0,
+          "unidade": "N·m",
+          "casas": 1
+        },
+        {
+          "rotulo": "Flexão σ",
+          "valor": 181.56338164633414,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "τ máximo",
+          "valor": 40.7436654315252,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Pressão na boca do furo",
+          "valor": 93.75,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Pressão no fundo do furo",
+          "valor": 63.75,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Engaste mínimo",
+          "valor": 26.586593305684218,
+          "unidade": "mm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Esmagamento na chapa",
+          "valor": 50.0,
+          "unidade": "MPa",
+          "casas": 1
+        }
+      ],
+      "graficos": 0,
+      "figuras": 1
+    },
+    "7_pino_transversal": {
+      "modo": "pino_transversal",
+      "entrada": {},
+      "resumo": "Cada lado do pino leva 5.00 kN e corta a 85 MPa. A pressão chega a 75 MPa no eixo e a 24 MPa no cubo.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Força em cada plano",
+          "valor": 5.0,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "τ máximo no pino",
+          "valor": 84.8826363156775,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Pressão no eixo",
+          "valor": 75.0,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Pressão no cubo",
+          "valor": 24.242424242424242,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "τ no eixo com o furo",
+          "valor": 20.202624346823768,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Razão d/D",
+          "valor": 0.25,
+          "unidade": "",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 1
+    },
+    "8_chapa_furo": {
+      "modo": "chapa_furo",
+      "entrada": {},
+      "resumo": "A chapa aguenta 166.7 kN com FS = 1.50. Tensão de 80.0 MPa na seção bruta e 97.6 MPa na seção do furo.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Força resistente da chapa",
+          "valor": 166.66666666666666,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Tensão na seção bruta",
+          "valor": 80.0,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Tensão na seção do furo",
+          "valor": 97.5609756097561,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Concentração de tensão K_t",
+          "valor": 2.5572457600000003,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "Pico no furo",
+          "valor": 249.48739121951223,
+          "unidade": "MPa",
+          "casas": 0
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "9_solda_filete": {
+      "modo": "solda_filete",
+      "entrada": {},
+      "resumo": "Ponto mais carregado (Cordão 1, fim): 523 N/mm, contra 1219 N/mm do filete de 8 mm E70.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Força no ponto crítico",
+          "valor": 523.416445659092,
+          "unidade": "N/mm",
+          "casas": 0
+        },
+        {
+          "rotulo": "Resistência do filete",
+          "valor": 1219.1822222222222,
+          "unidade": "N/mm",
+          "casas": 0
+        },
+        {
+          "rotulo": "Tensão na garganta",
+          "valor": 92.54180439517187,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Comprimento total",
+          "valor": 300.0,
+          "unidade": "mm",
+          "casas": 0
+        },
+        {
+          "rotulo": "J_u",
+          "valor": 1300781.25,
+          "unidade": "mm³",
+          "casas": 0
+        },
+        {
+          "rotulo": "I_ux",
+          "valor": 1125000.0,
+          "unidade": "mm³",
+          "casas": 0
+        }
+      ],
+      "graficos": 0,
+      "figuras": 1
+    },
+    "10_Barra sob carga axial": {
+      "modo": "Barra sob carga axial",
+      "entrada": {},
+      "resumo": "Barra sob carga axial. Ponto crítico: Seção da barra, com 100.0 MPa.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Fator de segurança obtido",
+          "valor": 2.5,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "von Mises máximo",
+          "valor": 100.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σx no ponto crítico",
+          "valor": 100.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "τxy no ponto crítico",
+          "valor": 0.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₁",
+          "valor": 100.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₃",
+          "valor": 0.0,
+          "unidade": "MPa",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "11_Barra sob carga axial excêntrica": {
+      "modo": "Barra sob carga axial excêntrica",
+      "entrada": {},
+      "resumo": "Barra retangular sob carga axial excêntrica. Ponto crítico: Canto (+y, +z), com 55.0 MPa.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Fator de segurança obtido",
+          "valor": 4.545454545454545,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "von Mises máximo",
+          "valor": 55.00000000000001,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σx no ponto crítico",
+          "valor": -55.00000000000001,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "τxy no ponto crítico",
+          "valor": 0.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₁",
+          "valor": 0.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₃",
+          "valor": -55.00000000000001,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "Posição no núcleo central",
+          "valor": 1.2,
+          "unidade": "",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "12_barra_axial": {
+      "modo": "barra_axial",
+      "entrada": {},
+      "resumo": "Maior tensão de 100.0 MPa no trecho 2, e deslocamento máximo de 0.275 mm.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Reação à esquerda",
+          "valor": -39.99999999999999,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Maior tensão",
+          "valor": 100.0,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Deslocamento no fim",
+          "valor": 0.27499999999999997,
+          "unidade": "mm",
+          "casas": 3
+        },
+        {
+          "rotulo": "Alongamento máximo",
+          "valor": 0.15,
+          "unidade": "mm",
+          "casas": 3
+        }
+      ],
+      "graficos": 2,
+      "figuras": 1
+    },
+    "13_barra_torcao": {
+      "modo": "barra_torcao",
+      "entrada": {},
+      "resumo": "Maior cisalhamento de 23.9 MPa no trecho 2, e giro de 0.412° na ponta mais girada.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Reação à esquerda",
+          "valor": -299.99999999999994,
+          "unidade": "N·m",
+          "casas": 1
+        },
+        {
+          "rotulo": "Maior tensão",
+          "valor": 23.8732414637843,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Giro máximo",
+          "valor": 0.4119850912850236,
+          "unidade": "°",
+          "casas": 3
+        },
+        {
+          "rotulo": "Maior giro por metro",
+          "valor": 0.8882051812802338,
+          "unidade": "°/m",
+          "casas": 3
+        }
+      ],
+      "graficos": 2,
+      "figuras": 1
+    },
+    "14_coluna_simples": {
+      "modo": "coluna_simples",
+      "entrada": {},
+      "resumo": "A coluna aguenta 101.9 kN com FS = 1.50, pela fórmula de Johnson, coluna intermediária. Esbeltez de 96.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Carga crítica",
+          "valor": 152.86775967412618,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Carga admissível",
+          "valor": 101.91183978275077,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Esbeltez K·L/r",
+          "valor": 96.07791876202668,
+          "unidade": "",
+          "casas": 0
+        },
+        {
+          "rotulo": "Raio de giração mínimo",
+          "valor": 20.81643759325966,
+          "unidade": "mm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Fator K",
+          "valor": 1.0,
+          "unidade": "",
+          "casas": 2
+        }
+      ],
+      "graficos": 1,
+      "figuras": 0
+    },
+    "15_viga_reacoes": {
+      "modo": "viga_reacoes",
+      "entrada": {},
+      "resumo": "Momento máximo de 37.50 kN·m, cortante de 20.00 kN e flecha de 15.99 mm, com W 250 x 28,4.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Reação em A",
+          "valor": 19.999999999999993,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Reação em B",
+          "valor": 19.999999999999986,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Momento máximo",
+          "valor": 37.50000000000001,
+          "unidade": "kN·m",
+          "casas": 2
+        },
+        {
+          "rotulo": "Cortante máximo",
+          "valor": 19.999999999999993,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Flecha máxima",
+          "valor": 15.98801285219971,
+          "unidade": "mm",
+          "casas": 2
+        },
+        {
+          "rotulo": "Tensão máxima",
+          "valor": 120.48937221947605,
+          "unidade": "MPa",
+          "casas": 1
+        }
+      ],
+      "graficos": 3,
+      "figuras": 1
+    },
+    "16_flexao_secao": {
+      "modo": "flexao_secao",
+      "entrada": {},
+      "resumo": "Maior tensão normal de 96.4 MPa, com W 250 x 28,4. O limite é 166.7 MPa.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Tensão na fibra de cima",
+          "valor": -96.39149777558082,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Tensão na fibra de baixo",
+          "valor": 96.39149777558082,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Cortante máximo",
+          "valor": 13.814854526194281,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "W da seção",
+          "valor": 311.2307692307692,
+          "unidade": "cm³",
+          "casas": 1
+        },
+        {
+          "rotulo": "W necessário",
+          "valor": 180.0,
+          "unidade": "cm³",
+          "casas": 1
+        },
+        {
+          "rotulo": "Momento admissível",
+          "valor": 51.87179487179487,
+          "unidade": "kN·m",
+          "casas": 1
+        },
+        {
+          "rotulo": "Cortante admissível",
+          "valor": 139.22211990625811,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "von Mises máximo",
+          "valor": 96.39149777558082,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Início do escoamento M_y",
+          "valor": 77.80769230769232,
+          "unidade": "kN·m",
+          "casas": 1
+        },
+        {
+          "rotulo": "Seção toda escoada M_p",
+          "valor": 86.78999999998385,
+          "unidade": "kN·m",
+          "casas": 1
+        },
+        {
+          "rotulo": "Fator de forma Z/W",
+          "valor": 1.1154424122588136,
+          "unidade": "",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 1
+    },
+    "17_perfil_nbr8800": {
+      "modo": "perfil_nbr8800",
+      "entrada": {},
+      "resumo": "W 250 x 28,4: aproveitamento de 59 %. Governa: Interação N + Mx + My (tração).",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Mx,Rd",
+          "valor": 67.25969007940182,
+          "unidade": "kN·m",
+          "casas": 2
+        },
+        {
+          "rotulo": "My,Rd",
+          "valor": 16.419786096256683,
+          "unidade": "kN·m",
+          "casas": 2
+        },
+        {
+          "rotulo": "Massa",
+          "valor": 28.4,
+          "unidade": "kg/m",
+          "casas": 1
+        },
+        {
+          "rotulo": "N resistente",
+          "valor": 1147.9090909090908,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Aproveitamento",
+          "valor": 59.470984705369524,
+          "unidade": "%",
+          "casas": 0
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "18_secao_montada": {
+      "modo": "secao_montada",
+      "entrada": {},
+      "resumo": "Área de 6240 mm², Ix de 5296 cm⁴ e W de 370.5 cm³, com o centro de gravidade em y = 130.9 mm.",
+      "status": "Calculado",
+      "metricas": [
+        {
+          "rotulo": "Área",
+          "valor": 6240.0,
+          "unidade": "mm²",
+          "casas": 0
+        },
+        {
+          "rotulo": "Ix",
+          "valor": 5295.6603076923075,
+          "unidade": "cm⁴",
+          "casas": 1
+        },
+        {
+          "rotulo": "Iy",
+          "valor": 1240.32,
+          "unidade": "cm⁴",
+          "casas": 1
+        },
+        {
+          "rotulo": "Menor W em x",
+          "valor": 370.52520990312155,
+          "unidade": "cm³",
+          "casas": 1
+        },
+        {
+          "rotulo": "Massa",
+          "valor": 48.984,
+          "unidade": "kg/m",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 1
+    },
+    "19_Viga de seção retangular": {
+      "modo": "Viga de seção retangular",
+      "entrada": {},
+      "resumo": "Ponto de seção retangular sob força axial, flexão e cortante. Ponto crítico: Fibra superior, com 93.8 MPa.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Fator de segurança obtido",
+          "valor": 2.6666666666666665,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "von Mises máximo",
+          "valor": 93.75,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σx no ponto crítico",
+          "valor": -93.75,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "τxy no ponto crítico",
+          "valor": 0.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₁",
+          "valor": 0.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₃",
+          "valor": -93.75,
+          "unidade": "MPa",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 1
+    },
+    "20_Seção retangular com flexão biaxial": {
+      "modo": "Seção retangular com flexão biaxial",
+      "entrada": {},
+      "resumo": "Seção retangular sob força axial e flexão biaxial. Ponto crítico: Canto (+y, −z), com 33.3 MPa.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Fator de segurança obtido",
+          "valor": 7.500000000000001,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "von Mises máximo",
+          "valor": 33.33333333333333,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σx no ponto crítico",
+          "valor": -33.33333333333333,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "τxy no ponto crítico",
+          "valor": 0.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₁",
+          "valor": 0.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₃",
+          "valor": -33.33333333333333,
+          "unidade": "MPa",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "21_Torção de seção retangular": {
+      "modo": "Torção de seção retangular",
+      "entrada": {},
+      "resumo": "Seção retangular em torção livre. Ponto crítico: Meio do lado maior, com 65.2 MPa.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Fator de segurança obtido",
+          "valor": 3.8347604879574946,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "von Mises máximo",
+          "valor": 65.19311982719351,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σx no ponto crítico",
+          "valor": 0.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "τxy no ponto crítico",
+          "valor": 37.639265281541704,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₁",
+          "valor": 37.639265281541704,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₃",
+          "valor": -37.639265281541704,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "Cisalhamento τ máx",
+          "valor": 37.639265281541704,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "Giro total",
+          "valor": 0.9774961343080066,
+          "unidade": "°",
+          "casas": 3
+        },
+        {
+          "rotulo": "Coeficiente α",
+          "valor": 0.246,
+          "unidade": "",
+          "casas": 3
+        },
+        {
+          "rotulo": "Coeficiente β",
+          "valor": 0.229,
+          "unidade": "",
+          "casas": 3
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "22_Seção I sob força axial, flexão e cortante": {
+      "modo": "Seção I sob força axial, flexão e cortante",
+      "entrada": {},
+      "resumo": "Seção I duplamente simétrica sob força axial, flexão e cortante. Ponto crítico: Fibra superior, com 23.8 MPa.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Fator de segurança obtido",
+          "valor": 10.491333333333333,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "von Mises máximo",
+          "valor": 23.829192349240643,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σx no ponto crítico",
+          "valor": -23.829192349240643,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "τxy no ponto crítico",
+          "valor": 0.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₁",
+          "valor": 0.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₃",
+          "valor": -23.829192349240643,
+          "unidade": "MPa",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 1
+    },
+    "23_Perfil U sob força axial, flexão e cortante": {
+      "modo": "Perfil U sob força axial, flexão e cortante",
+      "entrada": {},
+      "resumo": "Perfil U sob força axial, flexão no eixo forte e cortante. Ponto crítico: Centroide, com 83.8 MPa.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Fator de segurança obtido",
+          "valor": 2.9848193194588313,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "von Mises máximo",
+          "valor": 83.7571635811198,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σx no ponto crítico",
+          "valor": 0.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "τxy no ponto crítico",
+          "valor": 48.357220940119035,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₁",
+          "valor": 48.357220940119035,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₃",
+          "valor": -48.357220940119035,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "Área",
+          "valor": 25.8,
+          "unidade": "cm²",
+          "casas": 2
+        },
+        {
+          "rotulo": "Centroide (da face da alma)",
+          "valor": 23.058139534883722,
+          "unidade": "mm",
+          "casas": 2
+        },
+        {
+          "rotulo": "Centro de cisalhamento",
+          "valor": 28.483516483516482,
+          "unidade": "mm",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 1
+    },
+    "24_Cantoneira de abas iguais": {
+      "modo": "Cantoneira de abas iguais",
+      "entrada": {},
+      "resumo": "Cantoneira de abas iguais sob força axial e flexão, com linha neutra a -30.6° do eixo z. Ponto crítico: Ponta da aba vertical, com 46.5 MPa.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Fator de segurança obtido",
+          "valor": 5.378951881558285,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "von Mises máximo",
+          "valor": 46.47745611131492,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σx no ponto crítico",
+          "valor": -46.47745611131492,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "τxy no ponto crítico",
+          "valor": 0.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₁",
+          "valor": 0.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₃",
+          "valor": -46.47745611131492,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "Área",
+          "valor": 19.0,
+          "unidade": "cm²",
+          "casas": 2
+        },
+        {
+          "rotulo": "Centroide (da face)",
+          "valor": 28.68421052631579,
+          "unidade": "mm",
+          "casas": 2
+        },
+        {
+          "rotulo": "Inclinação da linha neutra",
+          "valor": -30.629386439935047,
+          "unidade": "°",
+          "casas": 1
+        },
+        {
+          "rotulo": "I_máx",
+          "valor": 286.5833333333333,
+          "unidade": "cm⁴",
+          "casas": 1
+        },
+        {
+          "rotulo": "I_mín",
+          "valor": 73.42543859649122,
+          "unidade": "cm⁴",
+          "casas": 1
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "25_Perfil tubular retangular (caixão)": {
+      "modo": "Perfil tubular retangular (caixão)",
+      "entrada": {},
+      "resumo": "Perfil tubular retangular sob força axial, flexão e torção. Ponto crítico: Fibra superior, com 53.6 MPa.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Fator de segurança obtido",
+          "valor": 4.665630191960047,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "von Mises máximo",
+          "valor": 53.583329521231114,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σx no ponto crítico",
+          "valor": -50.955414012738856,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "τxy no ponto crítico",
+          "valor": 9.569377990430622,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₁",
+          "valor": 1.7378501149930479,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₃",
+          "valor": -52.69326412773191,
+          "unidade": "MPa",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 1
+    },
+    "26_trelica_plana": {
+      "modo": "trelica_plana",
+      "entrada": {},
+      "resumo": "Maior tração de 20.0 kN, maior compressão de 28.3 kN e deslocamento de 1.50 mm no nó C.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Maior tração",
+          "valor": 20.0,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Maior compressão",
+          "valor": 28.284271247,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Maior deslocamento",
+          "valor": 1.4995872049805052,
+          "unidade": "mm",
+          "casas": 2
+        },
+        {
+          "rotulo": "Barras",
+          "valor": 9.0,
+          "unidade": "",
+          "casas": 0
+        }
+      ],
+      "graficos": 0,
+      "figuras": 1
+    },
+    "27_portico_simples": {
+      "modo": "portico_simples",
+      "entrada": {},
+      "resumo": "Maior tensão de 58.5 MPa em viga e maior deslocamento de 5.10 mm.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Maior momento",
+          "valor": 17.845981733737496,
+          "unidade": "kN·m",
+          "casas": 2
+        },
+        {
+          "rotulo": "Maior normal",
+          "valor": 18.70000000000005,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Maior tensão",
+          "valor": 58.549412642115385,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Maior deslocamento",
+          "valor": 5.102398086024301,
+          "unidade": "mm",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 3
+    },
+    "28_acionamento": {
+      "modo": "acionamento",
+      "entrada": {},
+      "resumo": "15.0 kW a 1750 rpm viram 1540 N·m a 87.5 rpm na saída (redução 20.00, rendimento 0.941).",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Torque no motor",
+          "valor": 81.8511135901176,
+          "unidade": "N·m",
+          "casas": 1
+        },
+        {
+          "rotulo": "Rotação na saída",
+          "valor": 87.5,
+          "unidade": "rpm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Torque na saída",
+          "valor": 1540.2742555388331,
+          "unidade": "N·m",
+          "casas": 1
+        },
+        {
+          "rotulo": "Torque de projeto",
+          "valor": 1925.3428194235414,
+          "unidade": "N·m",
+          "casas": 1
+        },
+        {
+          "rotulo": "Torque de pico",
+          "valor": 3080.5485110776663,
+          "unidade": "N·m",
+          "casas": 1
+        },
+        {
+          "rotulo": "Potência na saída",
+          "valor": 14.1135,
+          "unidade": "kW",
+          "casas": 2
+        },
+        {
+          "rotulo": "Tempo de partida",
+          "valor": 0.17957926775721436,
+          "unidade": "s",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "29_engrenagem": {
+      "modo": "engrenagem",
+      "entrada": {},
+      "resumo": "Pinhão d = 125.0 mm: F_t = 1.31 kN, F_r = 0.48 kN e F_a = 0.00 kN no eixo.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Força tangencial F_t",
+          "valor": 1.3096178174418818,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Força radial F_r",
+          "valor": 0.4766619038135143,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Força axial F_a",
+          "valor": 0.0,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Força normal F_n",
+          "valor": 1.3936661717600674,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Primitivo do pinhão d₁",
+          "valor": 125.0,
+          "unidade": "mm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Primitivo da coroa d₂",
+          "valor": 405.0,
+          "unidade": "mm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Entre centros",
+          "valor": 265.0,
+          "unidade": "mm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Velocidade na primitiva",
+          "valor": 11.453723216212786,
+          "unidade": "m/s",
+          "casas": 2
+        },
+        {
+          "rotulo": "Fator dinâmico K_v",
+          "valor": 1.9506558915719219,
+          "unidade": "",
+          "casas": 3
+        },
+        {
+          "rotulo": "Relação i",
+          "valor": 3.24,
+          "unidade": "",
+          "casas": 3
+        },
+        {
+          "rotulo": "Torque na coroa",
+          "valor": 265.197608031981,
+          "unidade": "N·m",
+          "casas": 1
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "30_engrenagem_conica": {
+      "modo": "engrenagem_conica",
+      "entrada": {},
+      "resumo": "No pinhão: F_t = 6.53 kN, F_r = 2.13 kN e F_a = 1.06 kN, com γ = 26.6°.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Força tangencial F_t",
+          "valor": 6.5288136278408295,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Força radial no pinhão",
+          "valor": 2.1254218114268615,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Força axial no pinhão",
+          "valor": 1.0627109057134307,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Ângulo do cone γ",
+          "valor": 26.56505117707799,
+          "unidade": "°",
+          "casas": 1
+        },
+        {
+          "rotulo": "Primitivo médio",
+          "valor": 61.26687370800101,
+          "unidade": "mm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Geratriz do cone A₀",
+          "valor": 80.49844718999243,
+          "unidade": "mm",
+          "casas": 1
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "31_sem_fim": {
+      "modo": "sem_fim",
+      "entrada": {},
+      "resumo": "Redução 20.0, rendimento 88.4 %, 1061 N·m na coroa. O par não é autotravante.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Rendimento",
+          "valor": 88.41166455685578,
+          "unidade": "%",
+          "casas": 1
+        },
+        {
+          "rotulo": "Ângulo de avanço λ",
+          "valor": 9.462322208025617,
+          "unidade": "°",
+          "casas": 2
+        },
+        {
+          "rotulo": "Atrito f",
+          "valor": 0.019902657267336275,
+          "unidade": "",
+          "casas": 4
+        },
+        {
+          "rotulo": "Torque na coroa",
+          "valor": 1060.9399746822696,
+          "unidade": "N·m",
+          "casas": 1
+        },
+        {
+          "rotulo": "Rotação na coroa",
+          "valor": 87.5,
+          "unidade": "rpm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Calor a dissipar",
+          "valor": 1.2742040323430628,
+          "unidade": "kW",
+          "casas": 2
+        },
+        {
+          "rotulo": "Velocidade de escorregamento",
+          "valor": 5.573622272958875,
+          "unidade": "m/s",
+          "casas": 2
+        },
+        {
+          "rotulo": "Entre centros",
+          "valor": 130.0,
+          "unidade": "mm",
+          "casas": 1
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "32_correia": {
+      "modo": "correia",
+      "entrada": {},
+      "resumo": "Precisa de pré-tensão de 0.77 kN no conjunto; o eixo recebe 1.52 kN.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Força útil F_t",
+          "valor": 1.309617817441882,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Ramo tenso F₁",
+          "valor": 1.534211570577026,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Ramo frouxo F₂",
+          "valor": 0.22459375313514413,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Carga no eixo",
+          "valor": 1.5248414679130498,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Pré-tensão mínima",
+          "valor": 0.7660564238123245,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Comprimento da correia",
+          "valor": 2570.68607647973,
+          "unidade": "mm",
+          "casas": 0
+        },
+        {
+          "rotulo": "Velocidade",
+          "valor": 13.744467859455346,
+          "unidade": "m/s",
+          "casas": 2
+        },
+        {
+          "rotulo": "Abraçamento",
+          "valor": 158.3861542502793,
+          "unidade": "°",
+          "casas": 1
+        },
+        {
+          "rotulo": "Por correia, ramo tenso",
+          "valor": 0.5114038568590087,
+          "unidade": "kN",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "33_corrente": {
+      "modo": "corrente",
+      "entrada": {},
+      "resumo": "Tração de 4.04 kN a 2.41 m/s, corrente de 120 elos e fator de segurança 14.8.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Tração F_t",
+          "valor": 4.0406133443845835,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Velocidade",
+          "valor": 2.413,
+          "unidade": "m/s",
+          "casas": 2
+        },
+        {
+          "rotulo": "Primitivo da roda menor",
+          "valor": 154.3185590527462,
+          "unidade": "mm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Primitivo da roda maior",
+          "valor": 461.08245889679824,
+          "unidade": "mm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Número de elos",
+          "valor": 120,
+          "unidade": "",
+          "casas": 0
+        },
+        {
+          "rotulo": "Variação de velocidade",
+          "valor": 1.3638696597277677,
+          "unidade": "%",
+          "casas": 2
+        },
+        {
+          "rotulo": "Carga no eixo",
+          "valor": 4.646705346042271,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Fator de segurança à ruptura",
+          "valor": 14.791680332093797,
+          "unidade": "",
+          "casas": 1
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "34_acoplamento": {
+      "modo": "acoplamento",
+      "entrada": {},
+      "resumo": "Cada parafuso recebe 3.12 kN com T = 2250 N·m de projeto.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Força por parafuso",
+          "valor": 3.125,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Tensão no parafuso",
+          "valor": 15.542474911317905,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Esmagamento",
+          "valor": 9.765625,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Torque de projeto",
+          "valor": 2250.0,
+          "unidade": "N·m",
+          "casas": 1
+        },
+        {
+          "rotulo": "Torque por atrito",
+          "valor": 0.0,
+          "unidade": "N·m",
+          "casas": 1
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "35_eixo_transmissao": {
+      "modo": "eixo_transmissao",
+      "entrada": {},
+      "resumo": "Reações radiais de 6.41 kN em A e 2.14 kN em B. Seção crítica em x = 150 mm: M = 641 N·m e T = 800 N·m. Rotação crítica de 24883 rpm.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Reação radial em A",
+          "valor": 6.408002808988148,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Reação radial em B",
+          "valor": 2.136000936329383,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Reação axial",
+          "valor": 0.0,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Momento máximo",
+          "valor": 640.8002808988148,
+          "unidade": "N·m",
+          "casas": 1
+        },
+        {
+          "rotulo": "Torque máximo",
+          "valor": 800.0,
+          "unidade": "N·m",
+          "casas": 1
+        },
+        {
+          "rotulo": "Flecha máxima",
+          "valor": 0.061038378759138645,
+          "unidade": "mm",
+          "casas": 3
+        },
+        {
+          "rotulo": "Rotação crítica",
+          "valor": 24883.171647393443,
+          "unidade": "rpm",
+          "casas": 0
+        },
+        {
+          "rotulo": "Torção",
+          "valor": 0.45690636742777485,
+          "unidade": "°/m",
+          "casas": 3
+        }
+      ],
+      "graficos": 3,
+      "figuras": 0
+    },
+    "36_eixo_secao": {
+      "modo": "eixo_secao",
+      "entrada": {},
+      "resumo": "S_e = 186 MPa, K_f = 1.75, K_fs = 1.56: fator à fadiga 1.51 (DE-Goodman) e ao escoamento 4.50. Diâmetro mínimo para n = 1.5: 49.9 mm.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Fator à fadiga (DE-Goodman)",
+          "valor": 1.5082605880019282,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "Fator ao escoamento",
+          "valor": 4.500593806407889,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "Diâmetro mínimo",
+          "valor": 49.90583233787256,
+          "unidade": "mm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Limite de fadiga S_e",
+          "valor": 186.3257580829303,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "K_t / K_f",
+          "valor": "1.89 / 1.75",
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "K_ts / K_fs",
+          "valor": "1.64 / 1.56",
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ'a",
+          "valor": 100.09901642852942,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "σ'm",
+          "valor": 88.05267635122242,
+          "unidade": "MPa",
+          "casas": 1
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "37_Eixo circular maciço": {
+      "modo": "Eixo circular maciço",
+      "entrada": {},
+      "resumo": "Superfície tracionada de eixo circular maciço. Ponto crítico: Superfície, lado tracionado, com 212.6 MPa.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Fator de segurança obtido",
+          "valor": 1.9757913698148182,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "von Mises máximo",
+          "valor": 212.57305119181925,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σx no ponto crítico",
+          "valor": 188.6280807015056,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "τxy no ponto crítico",
+          "valor": 56.58842421045168,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₁",
+          "valor": 204.30216680950042,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₃",
+          "valor": -15.674086107994825,
+          "unidade": "MPa",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "38_Eixo circular vazado": {
+      "modo": "Eixo circular vazado",
+      "entrada": {},
+      "resumo": "Superfície tracionada de eixo circular vazado. Ponto crítico: Superfície, lado tracionado, com 105.8 MPa.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Fator de segurança obtido",
+          "valor": 2.929303449948251,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "von Mises máximo",
+          "valor": 105.82720612488149,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σx no ponto crítico",
+          "valor": 93.90646022823442,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "τxy no ponto crítico",
+          "valor": 28.171938068470325,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₁",
+          "valor": 101.70963533472104,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₃",
+          "valor": -7.80317510648662,
+          "unidade": "MPa",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "39_chaveta": {
+      "modo": "chaveta",
+      "entrada": {},
+      "resumo": "Chaveta 14 × 9 × 80 mm recebe 30.0 kN. Comprimento mínimo: 69 mm.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Força na chaveta",
+          "valor": 30.0,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Comprimento mínimo",
+          "valor": 69.2995391705069,
+          "unidade": "mm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Seção b × h",
+          "valor": "14 × 9",
+          "unidade": "mm",
+          "casas": 2
+        },
+        {
+          "rotulo": "Rasgo no eixo t₁",
+          "valor": 5.5,
+          "unidade": "mm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Cisalhamento τ",
+          "valor": 32.467532467532465,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Esmagamento no eixo",
+          "valor": 82.64462809917356,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Esmagamento no cubo",
+          "valor": 129.87012987012986,
+          "unidade": "MPa",
+          "casas": 1
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "40_ajuste_prensado": {
+      "modo": "ajuste_prensado",
+      "entrada": {},
+      "resumo": "Interferência de 29 a 78 µm: pressão de 17.9 a 60.2 MPa e capacidade de 1729 N·m por atrito.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Interferência mínima",
+          "valor": 29.0,
+          "unidade": "µm",
+          "casas": 0
+        },
+        {
+          "rotulo": "Interferência máxima",
+          "valor": 78.0,
+          "unidade": "µm",
+          "casas": 0
+        },
+        {
+          "rotulo": "Pressão mínima",
+          "valor": 17.913443877551018,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Pressão máxima",
+          "valor": 60.194693877551025,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Torque por atrito",
+          "valor": 1728.8215660402896,
+          "unidade": "N·m",
+          "casas": 0
+        },
+        {
+          "rotulo": "Força axial por atrito",
+          "valor": 43.22053915100724,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Força de prensagem",
+          "valor": 121.0286131653125,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Aquecimento para montar",
+          "valor": 171.7391304347826,
+          "unidade": "°C",
+          "casas": 0
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "41_rolamento": {
+      "modo": "rolamento",
+      "entrada": {},
+      "resumo": "Carga equivalente de 6.00 kN: vida de 61 298 h (exigida: 20 000 h). C necessário: 42.7 kN.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Vida ajustada",
+          "valor": 61298.35390946503,
+          "unidade": "h",
+          "casas": 0
+        },
+        {
+          "rotulo": "Vida básica L₁₀h",
+          "valor": 61298.35390946503,
+          "unidade": "h",
+          "casas": 0
+        },
+        {
+          "rotulo": "Carga equivalente P",
+          "valor": 6.0,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "C necessário",
+          "valor": 42.682719653880746,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Segurança estática s₀",
+          "valor": 8.8,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "Fator X",
+          "valor": 1.0,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "Fator Y",
+          "valor": 0.0,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "Razão e",
+          "valor": 0.21246753246753247,
+          "unidade": "",
+          "casas": 3
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "42_bucha": {
+      "modo": "bucha",
+      "entrada": {},
+      "resumo": "Pressão de 8.00 MPa a 0.005 m/s: pV = 0.042 MPa·m/s.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Pressão p",
+          "valor": 8.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "Velocidade V",
+          "valor": 0.005235987755982989,
+          "unidade": "m/s",
+          "casas": 3
+        },
+        {
+          "rotulo": "Produto pV",
+          "valor": 0.04188790204786391,
+          "unidade": "MPa·m/s",
+          "casas": 3
+        },
+        {
+          "rotulo": "Calor no atrito",
+          "valor": 12.566370614359174,
+          "unidade": "W",
+          "casas": 0
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "43_hertz": {
+      "modo": "hertz",
+      "entrada": {},
+      "resumo": "Pressão máxima de 536 MPa e área de contato com semilargura de 2.377 mm.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Pressão máxima p₀",
+          "valor": 535.5638978209137,
+          "unidade": "MPa",
+          "casas": 0
+        },
+        {
+          "rotulo": "Semilargura do contato",
+          "valor": 2.377381204961129,
+          "unidade": "mm",
+          "casas": 3
+        },
+        {
+          "rotulo": "τ máx abaixo da superfície",
+          "valor": 160.6691693462741,
+          "unidade": "MPa",
+          "casas": 0
+        },
+        {
+          "rotulo": "Profundidade do τ máx",
+          "valor": 1.8543573398696809,
+          "unidade": "mm",
+          "casas": 3
+        },
+        {
+          "rotulo": "von Mises máximo",
+          "valor": 299.91578277971166,
+          "unidade": "MPa",
+          "casas": 0
+        },
+        {
+          "rotulo": "Aproximação dos corpos",
+          "valor": 0.0,
+          "unidade": "mm",
+          "casas": 4
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "44_mola_compressao": {
+      "modo": "mola_compressao",
+      "entrada": {},
+      "resumo": "k = 89.4 N/mm: com 3500 N a mola encurta 39.2 mm e fica a 402 MPa.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Rigidez k",
+          "valor": 89.35185185185185,
+          "unidade": "N/mm",
+          "casas": 2
+        },
+        {
+          "rotulo": "Deflexão na força máxima",
+          "valor": 39.17098445595855,
+          "unidade": "mm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Tensão na força máxima",
+          "valor": 402.3083283711799,
+          "unidade": "MPa",
+          "casas": 0
+        },
+        {
+          "rotulo": "Comprimento de bloco",
+          "valor": 96.0,
+          "unidade": "mm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Passo",
+          "valor": 19.666666666666668,
+          "unidade": "mm",
+          "casas": 2
+        },
+        {
+          "rotulo": "Força para fechar",
+          "valor": 4110.185185185185,
+          "unidade": "N",
+          "casas": 0
+        },
+        {
+          "rotulo": "Resistência S_ut do fio",
+          "valor": 1165.5664039876322,
+          "unidade": "MPa",
+          "casas": 0
+        },
+        {
+          "rotulo": "Frequência própria",
+          "valor": 136.1582492109585,
+          "unidade": "Hz",
+          "casas": 0
+        },
+        {
+          "rotulo": "Massa",
+          "valor": 1.6065505173587629,
+          "unidade": "kg",
+          "casas": 3
+        },
+        {
+          "rotulo": "Índice C",
+          "valor": 6.0,
+          "unidade": "",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "45_Mola helicoidal de compressão": {
+      "modo": "Mola helicoidal de compressão",
+      "entrada": {},
+      "resumo": "Mola helicoidal de espiras circulares, C = 8.00, fator de Wahl K = 1.184. Ponto crítico: Fibra interna do fio, com 835.6 MPa.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Fator de segurança obtido",
+          "valor": 1.6755178502276724,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "von Mises máximo",
+          "valor": 835.5625693929584,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σx no ponto crítico",
+          "valor": 0.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "τxy no ponto crítico",
+          "valor": 482.4122743637999,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₁",
+          "valor": 482.4122743637999,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₃",
+          "valor": -482.4122743637999,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "Índice C = D/d",
+          "valor": 8.0,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "Fator de Wahl",
+          "valor": 1.1840178571428572,
+          "unidade": "",
+          "casas": 3
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "46_mola_tracao": {
+      "modo": "mola_tracao",
+      "entrada": {},
+      "resumo": "k = 4.72 N/mm: com 150 N a mola abre 22.2 mm. A tensão que manda fica no gancho, com 770 MPa.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Rigidez k",
+          "valor": 4.7236854835424475,
+          "unidade": "N/mm",
+          "casas": 2
+        },
+        {
+          "rotulo": "Abertura na força máxima",
+          "valor": 22.228406265790802,
+          "unidade": "mm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Comprimento livre",
+          "valor": 81.0,
+          "unidade": "mm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Comprimento na força máxima",
+          "valor": 103.2284062657908,
+          "unidade": "mm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Tensão no corpo",
+          "valor": 398.07029444593593,
+          "unidade": "MPa",
+          "casas": 0
+        },
+        {
+          "rotulo": "Flexão no gancho",
+          "valor": 770.0067722922175,
+          "unidade": "MPa",
+          "casas": 0
+        },
+        {
+          "rotulo": "Torção no gancho",
+          "valor": 424.41318157838765,
+          "unidade": "MPa",
+          "casas": 0
+        },
+        {
+          "rotulo": "Tensão inicial",
+          "valor": 101.85916357881302,
+          "unidade": "MPa",
+          "casas": 0
+        },
+        {
+          "rotulo": "Resistência S_ut do fio",
+          "valor": 1447.0992044891952,
+          "unidade": "MPa",
+          "casas": 0
+        },
+        {
+          "rotulo": "Frequência própria",
+          "valor": 150.8494565148979,
+          "unidade": "Hz",
+          "casas": 0
+        },
+        {
+          "rotulo": "Massa",
+          "valor": 0.06275587958432667,
+          "unidade": "kg",
+          "casas": 3
+        },
+        {
+          "rotulo": "Índice C",
+          "valor": 8.0,
+          "unidade": "",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "47_mola_torcao": {
+      "modo": "mola_torcao",
+      "entrada": {},
+      "resumo": "k = 24.6 N·mm por grau: com 1600 N·mm a mola gira 65° e fica a 680 MPa na fibra interna.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Rigidez",
+          "valor": 24.60686158614667,
+          "unidade": "N·mm/°",
+          "casas": 2
+        },
+        {
+          "rotulo": "Giro na força máxima",
+          "valor": 65.02251391948245,
+          "unidade": "°",
+          "casas": 1
+        },
+        {
+          "rotulo": "Momento máximo",
+          "valor": 1600.0,
+          "unidade": "N·mm",
+          "casas": 0
+        },
+        {
+          "rotulo": "Tensão na força máxima",
+          "valor": 679.5049213035414,
+          "unidade": "MPa",
+          "casas": 0
+        },
+        {
+          "rotulo": "Diâmetro interno sob carga",
+          "valor": 16.57496264320106,
+          "unidade": "mm",
+          "casas": 2
+        },
+        {
+          "rotulo": "Comprimento do corpo sob carga",
+          "valor": 27.521119592875316,
+          "unidade": "mm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Resistência S_ut do fio",
+          "valor": 1885.4115387559352,
+          "unidade": "MPa",
+          "casas": 0
+        },
+        {
+          "rotulo": "Limite S_y em flexão",
+          "valor": 1470.424943570487,
+          "unidade": "MPa",
+          "casas": 0
+        },
+        {
+          "rotulo": "Espiras ativas equivalentes",
+          "valor": 8.31830988618379,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "Massa",
+          "valor": 0.031220804852120306,
+          "unidade": "kg",
+          "casas": 3
+        },
+        {
+          "rotulo": "Índice C",
+          "valor": 6.666666666666667,
+          "unidade": "",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "48_mola_prato": {
+      "modo": "mola_prato",
+      "entrada": {},
+      "resumo": "Com 5000 N a pilha baixa 2.03 mm, com cada disco em 56 % do curso até o plano, e |σ_OM| = 898 MPa.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Deflexão da pilha",
+          "valor": 2.026968995652359,
+          "unidade": "mm",
+          "casas": 2
+        },
+        {
+          "rotulo": "Altura livre da pilha",
+          "valor": 12.6,
+          "unidade": "mm",
+          "casas": 2
+        },
+        {
+          "rotulo": "Altura na força máxima",
+          "valor": 10.57303100434764,
+          "unidade": "mm",
+          "casas": 2
+        },
+        {
+          "rotulo": "Rigidez na força máxima",
+          "valor": 2268.4838612259286,
+          "unidade": "N/mm",
+          "casas": 0
+        },
+        {
+          "rotulo": "Força com o disco plano",
+          "valor": 8455.528933458729,
+          "unidade": "N",
+          "casas": 0
+        },
+        {
+          "rotulo": "Força a 0,75·h₀",
+          "valor": 6500.187867596398,
+          "unidade": "N",
+          "casas": 0
+        },
+        {
+          "rotulo": "Tensão σ_OM",
+          "valor": -898.0318313659386,
+          "unidade": "MPa",
+          "casas": 0
+        },
+        {
+          "rotulo": "Tensão σ_I, borda interna de cima",
+          "valor": -1608.6269543016995,
+          "unidade": "MPa",
+          "casas": 0
+        },
+        {
+          "rotulo": "Tensão σ_II, borda interna de baixo",
+          "valor": 954.1468666802093,
+          "unidade": "MPa",
+          "casas": 0
+        },
+        {
+          "rotulo": "Tensão σ_III, borda externa de baixo",
+          "valor": 862.2386409438868,
+          "unidade": "MPa",
+          "casas": 0
+        },
+        {
+          "rotulo": "Discos na pilha",
+          "valor": 4,
+          "unidade": "",
+          "casas": 0
+        },
+        {
+          "rotulo": "Razão h₀/t",
+          "valor": 0.4,
+          "unidade": "",
+          "casas": 2
+        }
+      ],
+      "graficos": 1,
+      "figuras": 0
+    },
+    "49_embreagem_disco": {
+      "modo": "embreagem_disco",
+      "entrada": {},
+      "resumo": "Transmite 768 N·m com pressão de 0.13 MPa no forro.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Torque de atrito",
+          "valor": 768.0,
+          "unidade": "N·m",
+          "casas": 1
+        },
+        {
+          "rotulo": "Torque exigido",
+          "valor": 750.0,
+          "unidade": "N·m",
+          "casas": 1
+        },
+        {
+          "rotulo": "Pressão no forro",
+          "valor": 0.1326291192432461,
+          "unidade": "MPa",
+          "casas": 3
+        },
+        {
+          "rotulo": "Raio efetivo",
+          "valor": 160.0,
+          "unidade": "mm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Energia dissipada",
+          "valor": 83.96017632871153,
+          "unidade": "kJ",
+          "casas": 2
+        },
+        {
+          "rotulo": "Aquecimento",
+          "valor": 11.194690177161538,
+          "unidade": "°C",
+          "casas": 1
+        },
+        {
+          "rotulo": "Tempo de acionamento",
+          "valor": 1.1930961683554986,
+          "unidade": "s",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "50_freio_cinta": {
+      "modo": "freio_cinta",
+      "entrada": {},
+      "resumo": "Tensões de 7.93 kN e 1.93 kN na cinta, com 241 N de acionamento.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Ramo tenso P₁",
+          "valor": 7.928511900508034,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Ramo frouxo P₂",
+          "valor": 1.9285119005080333,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Pressão máxima",
+          "valor": 0.26428373001693445,
+          "unidade": "MPa",
+          "casas": 3
+        },
+        {
+          "rotulo": "Força de acionamento",
+          "valor": 241.06398756350416,
+          "unidade": "N",
+          "casas": 0
+        },
+        {
+          "rotulo": "Torque no giro contrário",
+          "valor": 364.8563421562993,
+          "unidade": "N·m",
+          "casas": 1
+        },
+        {
+          "rotulo": "Razão P₁/P₂",
+          "valor": 4.111207142885353,
+          "unidade": "",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "51_parafuso_potencia": {
+      "modo": "parafuso_potencia",
+      "entrada": {},
+      "resumo": "Para subir: 85.7 N·m, rendimento de 26 %. O fuso trava sozinho.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Torque para subir",
+          "valor": 85.718787350546,
+          "unidade": "N·m",
+          "casas": 1
+        },
+        {
+          "rotulo": "Torque para descer",
+          "valor": 40.07663646184496,
+          "unidade": "N·m",
+          "casas": 1
+        },
+        {
+          "rotulo": "Rendimento",
+          "valor": 25.993942193494433,
+          "unidade": "%",
+          "casas": 1
+        },
+        {
+          "rotulo": "Avanço por volta",
+          "valor": 7.0,
+          "unidade": "mm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Velocidade",
+          "valor": 7.0,
+          "unidade": "mm/s",
+          "casas": 1
+        },
+        {
+          "rotulo": "Potência",
+          "valor": 0.538587025230202,
+          "unidade": "kW",
+          "casas": 2
+        },
+        {
+          "rotulo": "Pressão nos filetes",
+          "valor": 6.229156285397078,
+          "unidade": "MPa",
+          "casas": 1
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "52_desbalanceamento": {
+      "modo": "desbalanceamento",
+      "entrada": {},
+      "resumo": "Força rotativa de 0.58 kN a 29.2 Hz; chegam 0.02 kN ao apoio (TR = 0.03).",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Força rotativa",
+          "valor": 0.5772676500971244,
+          "unidade": "kN",
+          "casas": 3
+        },
+        {
+          "rotulo": "Excentricidade",
+          "valor": 0.0343774677078494,
+          "unidade": "mm",
+          "casas": 4
+        },
+        {
+          "rotulo": "Frequência de excitação",
+          "valor": 29.166666666666668,
+          "unidade": "Hz",
+          "casas": 2
+        },
+        {
+          "rotulo": "Frequência própria do apoio",
+          "valor": 4.984027953287712,
+          "unidade": "Hz",
+          "casas": 2
+        },
+        {
+          "rotulo": "Razão r = f/f_n",
+          "valor": 5.8520271033847004,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "Transmissibilidade",
+          "valor": 0.03484508077719874,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "Força na estrutura",
+          "valor": 0.020114937897698002,
+          "unidade": "kN",
+          "casas": 3
+        },
+        {
+          "rotulo": "Por apoio",
+          "valor": 0.0050287344744245005,
+          "unidade": "kN",
+          "casas": 3
+        },
+        {
+          "rotulo": "Amplitude",
+          "valor": 0.011802003156756185,
+          "unidade": "mm",
+          "casas": 3
+        },
+        {
+          "rotulo": "Velocidade rms",
+          "valor": 1.529351788452927,
+          "unidade": "mm/s",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "53_base_maquina": {
+      "modo": "base_maquina",
+      "entrada": {},
+      "resumo": "Reações de 6.19 a 8.81 kN nos pés. Nenhum pé levanta.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Maior reação",
+          "valor": 8.8125,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Menor reação",
+          "valor": 6.1875,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Força horizontal total",
+          "valor": 3.0,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Corte no chumbador",
+          "valor": 0.75,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Tensão no chumbador",
+          "valor": 5.302196349700645,
+          "unidade": "MPa",
+          "casas": 1
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "54_disco_girante": {
+      "modo": "disco_girante",
+      "entrada": {},
+      "resumo": "A 1800 rpm a borda anda a 75 m/s e a maior tensão é de 37 MPa. Energia acumulada: 336.4 kJ.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Tensão tangencial máxima",
+          "valor": 36.938808010885616,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Velocidade na borda",
+          "valor": 75.39822368615503,
+          "unidade": "m/s",
+          "casas": 1
+        },
+        {
+          "rotulo": "Rotação limite",
+          "valor": 3297.93361379631,
+          "unidade": "rpm",
+          "casas": 0
+        },
+        {
+          "rotulo": "Inércia",
+          "valor": 18.935409758275146,
+          "unidade": "kg·m²",
+          "casas": 3
+        },
+        {
+          "rotulo": "Energia cinética",
+          "valor": 336.3930062760649,
+          "unidade": "kJ",
+          "casas": 1
+        },
+        {
+          "rotulo": "Massa",
+          "valor": 233.05119702492487,
+          "unidade": "kg",
+          "casas": 1
+        },
+        {
+          "rotulo": "Inércia necessária",
+          "valor": 0.0,
+          "unidade": "kg·m²",
+          "casas": 3
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "55_impacto": {
+      "modo": "impacto",
+      "entrada": {},
+      "resumo": "O impacto faz 37.38 kN, 18.7 vezes o peso, com 1.20 mm de deslocamento. Tensão máxima: 74 MPa.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Força máxima",
+          "valor": 37.38361202590826,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Fator de impacto n",
+          "valor": 18.69180601295413,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "Deslocamento máximo",
+          "valor": 1.1981926931380853,
+          "unidade": "mm",
+          "casas": 2
+        },
+        {
+          "rotulo": "Deslocamento estático",
+          "valor": 0.0641025641025641,
+          "unidade": "mm",
+          "casas": 3
+        },
+        {
+          "rotulo": "Rigidez k",
+          "valor": 31200.0,
+          "unidade": "N/mm",
+          "casas": 0
+        },
+        {
+          "rotulo": "Energia absorvida",
+          "valor": 22.396385386276172,
+          "unidade": "J",
+          "casas": 1
+        },
+        {
+          "rotulo": "Tensão máxima",
+          "valor": 74.1738333847386,
+          "unidade": "MPa",
+          "casas": 1
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "56_acoes_icamento": {
+      "modo": "acoes_icamento",
+      "entrada": {},
+      "resumo": "ψ = 1.15 e M_x = 1.00: solicitação de 62.5 kN no caso I, contra 55.0 kN estáticos.",
+      "status": "N/A",
+      "metricas": [
+        {
+          "rotulo": "Coeficiente dinâmico ψ",
+          "valor": 1.15,
+          "unidade": "",
+          "casas": 3
+        },
+        {
+          "rotulo": "Majoração M_x",
+          "valor": 1.0,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "Caso I com M_x",
+          "valor": 62.49999999999999,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Caso I sem M_x",
+          "valor": 62.49999999999999,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Assentamento da carga",
+          "valor": 1.2500000000000022,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Fator sobre o estático",
+          "valor": 1.1363636363636362,
+          "unidade": "",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "57_cabo_tambor": {
+      "modo": "cabo_tambor",
+      "entrada": {},
+      "resumo": "Grupo 2m: T = 26.54 kN pede cabo de 15.5 mm, tambor de 278 mm e polia de 346 mm.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Grupo do mecanismo",
+          "valor": "2m",
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "Tração no cabo",
+          "valor": 26.535503989084877,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Rendimento do moitão",
+          "valor": 0.9703980000000006,
+          "unidade": "",
+          "casas": 3
+        },
+        {
+          "rotulo": "Cabo mínimo",
+          "valor": 15.453787105488537,
+          "unidade": "mm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Tambor mínimo",
+          "valor": 278.1681678987937,
+          "unidade": "mm",
+          "casas": 0
+        },
+        {
+          "rotulo": "Polia mínima",
+          "valor": 346.16483116294324,
+          "unidade": "mm",
+          "casas": 0
+        },
+        {
+          "rotulo": "Carga de ruptura",
+          "valor": 178.62655999999998,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Fator de segurança à ruptura",
+          "valor": 6.731606080422528,
+          "unidade": "",
+          "casas": 1
+        },
+        {
+          "rotulo": "Torque no tambor",
+          "valor": 10.61420159563395,
+          "unidade": "kN·m",
+          "casas": 2
+        },
+        {
+          "rotulo": "Massa do cabo",
+          "valor": 1.04704,
+          "unidade": "kg/m",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "58_roda_ponte": {
+      "modo": "roda_ponte",
+      "entrada": {},
+      "resumo": "Grupo 2m: F_r = 93.3 kN, largura útil 64.3 mm e pressão de 0.230 daN/mm² para 0.649 admissíveis.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Grupo do mecanismo",
+          "valor": "2m",
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "Carga média F_r",
+          "valor": 93.33333333333334,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Largura útil b",
+          "valor": 64.33333333333333,
+          "unidade": "mm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Rotação da roda",
+          "valor": 31.830988618379067,
+          "unidade": "rpm",
+          "casas": 1
+        },
+        {
+          "rotulo": "c₁",
+          "valor": 0.9991725284540524,
+          "unidade": "",
+          "casas": 3
+        },
+        {
+          "rotulo": "c₂",
+          "valor": 1.0,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "P_lim",
+          "valor": 0.65,
+          "unidade": "daN/mm²",
+          "casas": 2
+        },
+        {
+          "rotulo": "Diâmetro mínimo",
+          "valor": 223.3813343245939,
+          "unidade": "mm",
+          "casas": 0
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "59_mecanismo_nbr8400": {
+      "modo": "mecanismo_nbr8400",
+      "entrada": {},
+      "resumo": "Grupo 2m: tensão admissível de 191 MPa nos casos I e II.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Grupo do mecanismo",
+          "valor": "2m",
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "q",
+          "valor": 1.12,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "Fator de segurança à ruptura FS_r",
+          "valor": 2.8,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ_a, casos I e II",
+          "valor": 191.32653061224488,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Tensão equivalente",
+          "valor": 95.39392014169457,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Coeficiente δ de fadiga",
+          "valor": 1.06,
+          "unidade": "",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "60_gancho": {
+      "modo": "gancho",
+      "entrada": {},
+      "resumo": "Fibra interna a 151 MPa e externa a -91 MPa, com a linha neutra deslocada 5.1 mm para dentro.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Fibra interna σ_i",
+          "valor": 150.99187359552215,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Fibra externa σ_o",
+          "valor": -90.59512415731324,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Pela viga reta",
+          "valor": 115.05681818181822,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Raio do centroide r_c",
+          "valor": 93.33333333333334,
+          "unidade": "mm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Raio da linha neutra r_n",
+          "valor": 88.25928774203962,
+          "unidade": "mm",
+          "casas": 2
+        },
+        {
+          "rotulo": "Deslocamento e",
+          "valor": 5.074045591293725,
+          "unidade": "mm",
+          "casas": 2
+        },
+        {
+          "rotulo": "Momento",
+          "valor": 4.666666666666667,
+          "unidade": "kN·m",
+          "casas": 2
+        },
+        {
+          "rotulo": "Área",
+          "valor": 3200.0,
+          "unidade": "mm²",
+          "casas": 0
+        }
+      ],
+      "graficos": 1,
+      "figuras": 0
+    },
+    "61_olhal": {
+      "modo": "olhal",
+      "entrada": {},
+      "resumo": "Carga de cálculo de 57.5 kN e menor capacidade de 132.5 kN entre os modos de ruptura no furo.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Carga de cálculo",
+          "valor": 57.49999999999999,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Tração no furo R_n",
+          "valor": 1008.0,
+          "unidade": "kN",
+          "casas": 0
+        },
+        {
+          "rotulo": "Rasgamento R_n",
+          "valor": 1144.8,
+          "unidade": "kN",
+          "casas": 0
+        },
+        {
+          "rotulo": "Esmagamento R_n",
+          "valor": 397.44,
+          "unidade": "kN",
+          "casas": 0
+        },
+        {
+          "rotulo": "Largura efetiva b_e",
+          "valor": 56.0,
+          "unidade": "mm",
+          "casas": 1
+        },
+        {
+          "rotulo": "Tensão na base",
+          "valor": 14.374999999999998,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Tensão na solda",
+          "valor": 25.41548797736916,
+          "unidade": "MPa",
+          "casas": 1
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "62_linga_corrente": {
+      "modo": "linga_corrente",
+      "entrada": {},
+      "resumo": "CMT ajustada de 6.70 t para 3 t de carga (45 %).",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "CMT ajustada",
+          "valor": 6.7,
+          "unidade": "t",
+          "casas": 2
+        },
+        {
+          "rotulo": "Aproveitamento",
+          "valor": 44.776119402985074,
+          "unidade": "%",
+          "casas": 0
+        },
+        {
+          "rotulo": "Força por perna",
+          "valor": 19.202508590895587,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Fator total sobre a marcada",
+          "valor": 1.0,
+          "unidade": "",
+          "casas": 3
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "63_Vaso cilíndrico de parede fina": {
+      "modo": "Vaso cilíndrico de parede fina",
+      "entrada": {},
+      "resumo": "Tubo fino sob pressão, força axial e torção. Ponto crítico: Parede (x longitudinal, y circunferencial), com 86.6 MPa.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Fator de segurança obtido",
+          "valor": 2.886751345948129,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "von Mises máximo",
+          "valor": 86.60254037844386,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σx no ponto crítico",
+          "valor": 50.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "τxy no ponto crítico",
+          "valor": 0.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₁",
+          "valor": 100.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₃",
+          "valor": 0.0,
+          "unidade": "MPa",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "64_Vaso esférico de parede fina": {
+      "modo": "Vaso esférico de parede fina",
+      "entrada": {},
+      "resumo": "Parede de vaso esférico fino sob pressão interna. Ponto crítico: Parede, com 50.0 MPa.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Fator de segurança obtido",
+          "valor": 5.0,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "von Mises máximo",
+          "valor": 50.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σx no ponto crítico",
+          "valor": 50.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "τxy no ponto crítico",
+          "valor": 0.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₁",
+          "valor": 50.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₃",
+          "valor": 0.0,
+          "unidade": "MPa",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "65_Cilindro de parede espessa": {
+      "modo": "Cilindro de parede espessa",
+      "entrada": {},
+      "resumo": "Cilindro de parede espessa (Lamé). Ponto crítico: Parede interna, com 142.1 MPa.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Fator de segurança obtido",
+          "valor": 1.759114101437141,
+          "unidade": "",
+          "casas": 2
+        },
+        {
+          "rotulo": "von Mises máximo",
+          "valor": 142.1169893389848,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σx no ponto crítico",
+          "valor": -49.99999999999999,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "τxy no ponto crítico",
+          "valor": 0.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₁",
+          "valor": 114.10256410256409,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "σ₃",
+          "valor": -50.0,
+          "unidade": "MPa",
+          "casas": 2
+        },
+        {
+          "rotulo": "Relação D_e/t",
+          "valor": 5.333333333333333,
+          "unidade": "",
+          "casas": 1
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "66_cilindro_hidraulico": {
+      "modo": "cilindro_hidraulico",
+      "entrada": {},
+      "resumo": "Avança com 125.7 kN e recua com 86.3 kN, a 85 e 124 mm/s.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Força de avanço",
+          "valor": 125.66370614359172,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Força de recuo",
+          "valor": 86.25556789696137,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Velocidade de avanço",
+          "valor": 84.88263631567752,
+          "unidade": "mm/s",
+          "casas": 0
+        },
+        {
+          "rotulo": "Velocidade de recuo",
+          "valor": 123.66351444591712,
+          "unidade": "mm/s",
+          "casas": 0
+        },
+        {
+          "rotulo": "Potência hidráulica",
+          "valor": 10.666666666666666,
+          "unidade": "kW",
+          "casas": 1
+        },
+        {
+          "rotulo": "Tempo de avanço",
+          "valor": 7.0685834705770345,
+          "unidade": "s",
+          "casas": 1
+        },
+        {
+          "rotulo": "Carga crítica da haste",
+          "valor": 498.3328788057787,
+          "unidade": "kN",
+          "casas": 0
+        },
+        {
+          "rotulo": "Pressão na câmara da haste",
+          "valor": 233.10023310023308,
+          "unidade": "bar",
+          "casas": 0
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "67_placa_circular": {
+      "modo": "placa_circular",
+      "entrada": {},
+      "resumo": "Tensão máxima de 61.9 MPa no centro e flecha de 0.34 mm.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Tensão máxima",
+          "valor": 61.87499999999999,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Flecha máxima",
+          "valor": 0.33932926829268295,
+          "unidade": "mm",
+          "casas": 3
+        },
+        {
+          "rotulo": "Espessura mínima",
+          "valor": 12.18605760695394,
+          "unidade": "mm",
+          "casas": 1
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "68_placa_retangular": {
+      "modo": "placa_retangular",
+      "entrada": {},
+      "resumo": "Tensão máxima de 161.6 MPa e flecha de 1.73 mm.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Tensão máxima",
+          "valor": 161.625,
+          "unidade": "MPa",
+          "casas": 1
+        },
+        {
+          "rotulo": "Flecha máxima",
+          "valor": 1.7263719512195121,
+          "unidade": "mm",
+          "casas": 3
+        },
+        {
+          "rotulo": "Coeficiente β",
+          "valor": 0.5172,
+          "unidade": "",
+          "casas": 4
+        },
+        {
+          "rotulo": "Coeficiente α",
+          "valor": 0.0906,
+          "unidade": "",
+          "casas": 4
+        },
+        {
+          "rotulo": "Relação a/b",
+          "valor": 1.6,
+          "unidade": "",
+          "casas": 2
+        }
+      ],
+      "graficos": 0,
+      "figuras": 0
+    },
+    "69_parafuso_axial": {
+      "modo": "parafuso_axial",
+      "entrada": {
+        "forca_kN": 50
+      },
+      "resumo": "A M12 aguenta: cada parafuso recebe 12.5 kN, e o limite é 17.9 kN por parafuso, dado pela separação da junta.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Carga por parafuso",
+          "valor": 12.5,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Força resistente do conjunto",
+          "valor": 71.56496574618464,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Pré-carga",
+          "valor": 29.336399999999998,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Torque de aperto",
+          "valor": 70.40736,
+          "unidade": "N·m",
+          "casas": 1
+        },
+        {
+          "rotulo": "Rigidez C",
+          "valor": 0.18014632735113079,
+          "unidade": "",
+          "casas": 3
+        }
+      ],
+      "graficos": 1,
+      "figuras": 0
+    },
+    "70_viga_reacoes": {
+      "modo": "viga_reacoes",
+      "entrada": {
+        "l_m": 5
+      },
+      "resumo": "Momento máximo de 27.00 kN·m, cortante de 18.50 kN e flecha de 8.07 mm, com W 250 x 28,4.",
+      "status": "OK",
+      "metricas": [
+        {
+          "rotulo": "Reação em A",
+          "valor": 16.49999999999999,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Reação em B",
+          "valor": 18.49999999999998,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Momento máximo",
+          "valor": 26.999999999999975,
+          "unidade": "kN·m",
+          "casas": 2
+        },
+        {
+          "rotulo": "Cortante máximo",
+          "valor": 18.49999999999997,
+          "unidade": "kN",
+          "casas": 2
+        },
+        {
+          "rotulo": "Flecha máxima",
+          "valor": 8.071825201606417,
+          "unidade": "mm",
+          "casas": 2
+        },
+        {
+          "rotulo": "Tensão máxima",
+          "valor": 86.75234799802266,
+          "unidade": "MPa",
+          "casas": 1
+        }
+      ],
+      "graficos": 3,
+      "figuras": 1
+    }
+  },
+  "ajustes": [
+    {
+      "entrada": {
+        "diametro": 18,
+        "furo": "H7",
+        "eixo": "g6"
+      },
+      "tipo": "Com folga",
+      "folgas": [
+        6.0,
+        35.0
+      ],
+      "zonas": [
+        [
+          0.0,
+          18.0
+        ],
+        [
+          -17.0,
+          -6.0
+        ]
+      ]
+    },
+    {
+      "entrada": {
+        "diametro": 18.001,
+        "furo": "H7",
+        "eixo": "g6"
+      },
+      "tipo": "Com folga",
+      "folgas": [
+        7.0,
+        41.0
+      ],
+      "zonas": [
+        [
+          0.0,
+          21.0
+        ],
+        [
+          -20.0,
+          -7.0
+        ]
+      ]
+    },
+    {
+      "entrada": {
+        "diametro": 50,
+        "furo": "H7",
+        "eixo": "k6"
+      },
+      "tipo": "Incerto",
+      "folgas": [
+        -18.0,
+        23.0
+      ],
+      "zonas": [
+        [
+          0.0,
+          25.0
+        ],
+        [
+          2.0,
+          18.0
+        ]
+      ]
+    },
+    {
+      "entrada": {
+        "diametro": 50,
+        "furo": "H7",
+        "eixo": "s6"
+      },
+      "tipo": "Com interferência",
+      "folgas": [
+        -59.0,
+        -18.0
+      ],
+      "zonas": [
+        [
+          0.0,
+          25.0
+        ],
+        [
+          43.0,
+          59.0
+        ]
+      ]
+    },
+    {
+      "entrada": {
+        "diametro": 500,
+        "furo": "H7",
+        "eixo": "h6"
+      },
+      "tipo": "Com folga",
+      "folgas": [
+        0.0,
+        103.0
+      ],
+      "zonas": [
+        [
+          0.0,
+          63.0
+        ],
+        [
+          -40.0,
+          0.0
+        ]
+      ]
+    }
+  ],
+  "aperto": [
+    {
+      "rotulo": "Interferência mínima",
+      "valor": 18.0,
+      "unidade": "µm",
+      "casas": 0
+    },
+    {
+      "rotulo": "Interferência máxima",
+      "valor": 59.0,
+      "unidade": "µm",
+      "casas": 0
+    },
+    {
+      "rotulo": "Pressão mínima",
+      "valor": 17.455959183673468,
+      "unidade": "MPa",
+      "casas": 1
+    },
+    {
+      "rotulo": "Pressão máxima",
+      "valor": 90.78529591836735,
+      "unidade": "MPa",
+      "casas": 1
+    },
+    {
+      "rotulo": "Torque por atrito",
+      "valor": 658.0741575935022,
+      "unidade": "N·m",
+      "casas": 0
+    },
+    {
+      "rotulo": "Força axial por atrito",
+      "valor": 26.322966303740085,
+      "unidade": "kN",
+      "casas": 1
+    },
+    {
+      "rotulo": "Força de prensagem",
+      "valor": 114.08416748444732,
+      "unidade": "kN",
+      "casas": 1
+    },
+    {
+      "rotulo": "Aquecimento para montar",
+      "valor": 189.56521739130434,
+      "unidade": "°C",
+      "casas": 0
+    }
+  ],
+  "melhor": "H7/u6",
+  "cadeia": {
+    "entrada": {
+      "elos": [
+        {
+          "nome": "Largura interna da caixa",
+          "sentido": "Aumenta a folga",
+          "nominal": 60.0,
+          "classe": "",
+          "superior": 0.1,
+          "inferior": 0.0
+        },
+        {
+          "nome": "Rolamento 1 (largura)",
+          "sentido": "Diminui a folga",
+          "nominal": 20.0,
+          "classe": "",
+          "superior": 0.0,
+          "inferior": -0.12
+        },
+        {
+          "nome": "Rolamento 2 (largura)",
+          "sentido": "Diminui a folga",
+          "nominal": 20.0,
+          "classe": "",
+          "superior": 0.0,
+          "inferior": -0.12
+        },
+        {
+          "nome": "Espaçador",
+          "sentido": "Diminui a folga",
+          "nominal": 19.8,
+          "classe": "h11",
+          "superior": null,
+          "inferior": null
+        }
+      ],
+      "minima": 0.05,
+      "maxima": 0.4
+    },
+    "valores": [
+      0.1999999999999993,
+      0.1999999999999993,
+      0.6700000000000017,
+      0.31699576278793573,
+      0.5530042372120546,
+      0.43499999999999517,
+      0.039334745737353155
+    ],
+    "fora_abaixo": 0.0,
+    "fora_acima": 0.8132129692415931
+  }
+}

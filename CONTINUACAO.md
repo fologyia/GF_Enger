@@ -1403,3 +1403,27 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
 - A validação conjunta de F2 e F3 aprovou 6.402 testes no backend, com 4 pulados.
   O frontend aprovou 306 unitários, 75 E2E e o build. Ruff, mypy, typecheck, matriz
   e manifesto passaram. Os contratos OpenAPI e os tipos gerados estão atualizados.
+
+### 11.16. Frente G — Elementos de máquinas
+
+- **Cálculo de peças** usa uma tela genérica para os 69 casos do catálogo original. Busca
+  por nome e apelidos, navega por área e grupo e destaca os mais usados. Campos condicionais
+  e tabelas seguem os metadados dos casos. Os croquis originais mostram cotas editáveis no
+  desenho e na lista. O estudo da medida usa o motor original para sugerir valores na faixa.
+- Resultados exibem verificações, tensões, tabelas, gráficos e figuras. Repasses entre casos
+  carregam as entradas de destino. Equilíbrio de peça abre em Vigas e eixos. O catálogo de
+  materiais preenche as resistências nos casos que as usam.
+- **Ajustes e tolerâncias** calcula zonas, afastamentos e folgas de furo e eixo, avalia aperto
+  e montagem, compara os ajustes ISO recomendados e calcula cadeias por pior caso e por
+  estatística, com contribuição e probabilidade fora dos limites.
+- As duas ferramentas gravam documentos versionados, geram registros técnicos e participam
+  do memorial geral. Também emitem CSV e Word. Os motores de ajuste e cadeia foram copiados
+  do commit `7d2e5b2` sem alterações. A frente atualiza EL-001 e EL-002.
+- O oráculo de `migration/gerar_referencias.py --maquinas` cobre os 69 casos e duas entradas
+  alteradas, além de limites de ajuste, aperto, escolha e cadeia. Os testes de navegador
+  cobrem o croqui, o memorial registrado, as zonas e a exportação da cadeia.
+- O frontend passou em typecheck, build e 306 testes unitários. A rodada de navegador
+  aprovou 76 cenários. O cenário restante passou no reteste após usar o seletor da
+  própria indicação de variável na ficha da Análise sobre desenho.
+- A rodada final do backend aprovou 6.597 testes, com 4 pulados. Ruff, mypy,
+  matriz e verificação de integridade do Núcleo passaram.

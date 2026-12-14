@@ -34,6 +34,8 @@ export const vistasProjeto: Partial<Record<ResumoDeDocumento["tipo"], Modulo>> =
   steel_base_plate: "ferramenta:metalica/placa_de_base",
   steel_fatigue: "ferramenta:metalica/fadiga_estrutural",
   steel_fire: "ferramenta:metalica/incendio",
+  machine_part: "ferramenta:maquinas/assistente_cargas",
+  machine_fit: "ferramenta:maquinas/ajustes_e_tolerancias",
 }
 
 export function useCarteira(responsavel = "") {
