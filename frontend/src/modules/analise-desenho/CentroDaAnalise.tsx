@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Download, FilePlus, FolderOpen, Ruler, Save, Shapes, Trash2 } from "lucide-react"
 import { useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { useLarguraDoPainel } from "@/components/LarguraDoPainel"
 import { Botao, Linha, Secao, Vazio } from "@/components/ui"
@@ -46,6 +47,7 @@ function letrasDoFundo(fundo: Pedido["fundo"]) {
 }
 
 export function CentroDaAnalise() {
+  const { t } = useTranslation()
   const { abas, abaAtiva, projetoId, abrirAba, irPara } = useEstacao()
   const consultas = useQueryClient()
   const avisar = useMensagens((s) => s.avisar)
@@ -59,9 +61,9 @@ export function CentroDaAnalise() {
     onError: (erro) => avisar("erro", erro.message),
   })
   if (!aba) {
-    return <Vazio titulo="Análise sobre desenho">
+    return <Vazio titulo={t("type.drawing")}>
       <Botao variante="primario" disabled={criar.isPending} onClick={() => projetoId ? criar.mutate(projetoId) : irPara("overview")}>
-        <FilePlus size={14} /> {projetoId ? "Nova análise sobre desenho" : "Abrir um projeto"}
+        <FilePlus size={14} /> {t(projetoId ? "drawing.newDocument" : "sketch.openProject")}
       </Botao>
     </Vazio>
   }
@@ -69,6 +71,7 @@ export function CentroDaAnalise() {
 }
 
 function Analise({ documento, criando, aoCriar }: { documento: string; criando: boolean; aoCriar: () => void }) {
+  const { t } = useTranslation()
   const consultas = useQueryClient()
   const avisar = useMensagens((s) => s.avisar)
   const chave = ["rascunho-da-analise", documento]
@@ -140,13 +143,13 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
   const salvar = useMutation({
     mutationFn: async () => {
       const atual = consultas.getQueryData<Rascunho>(chave)
-      if (!atual) throw new Error("A análise ainda está abrindo.")
+      if (!atual) throw new Error(t("drawing.openingError"))
       const salvo = await gravarDocumento(documento, atual.versao, { formato: FORMATO, estado: atual.estado })
       consultas.setQueryData<Rascunho>(chave, (depois) => depois && ({
         ...depois, versao: salvo.versao, alterado: depois.estado !== atual.estado,
       }))
     },
-    onSuccess: () => avisar("ok", "Análise salva no projeto."),
+    onSuccess: () => avisar("ok", t("drawing.saved")),
     onError: (erro) => avisar("erro", erro.message),
   })
 
@@ -274,27 +277,27 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
   const peca = emEdicao ? acharVariante(familias, emEdicao.marca.variante) : null
   const marcaPerguntada = marcas.find((m) => m.id === perguntar)
 
-  if (!rascunho.data) return <Vazio titulo={rascunho.isError ? "A análise não abriu" : "Abrindo a análise…"}>{rascunho.error?.message}</Vazio>
+  if (!rascunho.data) return <Vazio titulo={t(rascunho.isError ? "drawing.failed" : "drawing.opening")}>{rascunho.error?.message}</Vazio>
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-wrap items-center gap-1 border-b border-line bg-panel p-1.5">
-        <Botao disabled={criando} onClick={aoCriar}><FilePlus size={14} /> Nova análise</Botao>
-        <input hidden ref={arquivo} type="file" aria-label="Arquivo de fundo" accept="image/*,.pdf,.dxf" onChange={(e) => {
+        <Botao disabled={criando} onClick={aoCriar}><FilePlus size={14} /> {t("drawing.new")}</Botao>
+        <input hidden ref={arquivo} type="file" aria-label={t("drawing.backgroundFile")} accept="image/*,.pdf,.dxf" onChange={(e) => {
           const arquivo = e.currentTarget.files?.[0]
           if (arquivo) abrir.mutate({ arquivo })
           e.currentTarget.value = ""
         }} />
-        <Botao disabled={abrir.isPending} onClick={() => arquivo.current?.click()}><FolderOpen size={14} /> Abrir fundo</Botao>
+        <Botao disabled={abrir.isPending} onClick={() => arquivo.current?.click()}><FolderOpen size={14} /> {t("drawing.openBackground")}</Botao>
         {fundo && <span className="max-w-48 truncate px-1 text-[11px] text-muted" title={fundo.nome}>{fundo.nome}</span>}
-        {pdf && <label className="text-[12px]">Página <select aria-label="Página do PDF" value={pdf.pagina}
+        {pdf && <label className="text-[12px]">{t("drawing.page")} <select aria-label={t("drawing.pdfPage")} value={pdf.pagina}
           disabled={abrir.isPending} onChange={(e) => abrir.mutate({ arquivo: pdf.arquivo, pagina: Number(e.target.value) })}>
           {Array.from({ length: pdf.paginas }, (_, i) => <option key={i + 1}>{i + 1}</option>)}
         </select></label>}
         {dxf && dxf.camadas.length > 0 && <details className="relative text-[12px]" data-testid="camadas-do-dxf">
-          <summary className="cursor-pointer px-1">Camadas ({dxf.marcadas.length}/{dxf.camadas.length})</summary>
+          <summary className="cursor-pointer px-1">{t("drawing.layers", { selected: dxf.marcadas.length, total: dxf.camadas.length })}</summary>
           <div className="absolute z-10 mt-1 max-h-72 w-64 overflow-y-auto rounded border border-line bg-panel p-2 shadow">
-            {dxf.maximo && <p className="mb-1 text-muted">A prancheta aguenta até {dxf.maximo} curvas: deixe só as camadas da peça.</p>}
+            {dxf.maximo && <p className="mb-1 text-muted">{t("drawing.layerLimit", { count: dxf.maximo })}</p>}
             {dxf.camadas.map((camada) => <label key={camada} className="flex items-center gap-1">
               <input type="checkbox" checked={dxf.marcadas.includes(camada)} onChange={(e) => {
                 const marcadas = e.currentTarget.checked ? [...dxf.marcadas, camada] : dxf.marcadas.filter((c) => c !== camada)
@@ -302,38 +305,38 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
               }} />{camada}
             </label>)}
             <Botao className="mt-1" disabled={!dxf.marcadas.length || abrir.isPending}
-              onClick={() => abrir.mutate({ arquivo: dxf.arquivo, camadas: dxf.marcadas })}>Abrir com estas camadas</Botao>
+              onClick={() => abrir.mutate({ arquivo: dxf.arquivo, camadas: dxf.marcadas })}>{t("drawing.openLayers")}</Botao>
           </div>
         </details>}
-        {!!fontes.data?.esbocos.length && <select aria-label="Seção salva como fundo" className="h-7 rounded border border-line bg-surface px-1 text-[12px]"
+        {!!fontes.data?.esbocos.length && <select aria-label={t("drawing.savedSectionAsBackground")} className="h-7 rounded border border-line bg-surface px-1 text-[12px]"
           value="" disabled={daBiblioteca.isPending} onChange={(e) => daBiblioteca.mutate({ nome: e.target.value })}>
-          <option value="" disabled>Seção salva…</option>
+          <option value="" disabled>{t("drawing.savedSection")}</option>
           {fontes.data.esbocos.map((e) => <option key={e}>{e}</option>)}
         </select>}
         <Botao disabled={!marcas.length || word.isPending} onClick={() => word.mutate()}><Download size={14} /> Word</Botao>
-        <Botao className="ml-auto" disabled={!rascunho.data.alterado || salvar.isPending} onClick={() => salvar.mutate()}><Save size={14} /> Salvar análise</Botao>
+        <Botao className="ml-auto" disabled={!rascunho.data.alterado || salvar.isPending} onClick={() => salvar.mutate()}><Save size={14} /> {t("drawing.save")}</Botao>
       </div>
       <div className="relative grid min-h-0 flex-1" style={{ gridTemplateColumns: `minmax(0,1fr) ${largura.largura}px` }}>
         <div className="flex min-h-0 min-w-0 flex-col p-2">
           <PranchetaDeAnalise aoEvento={aoEvento} dados={{
             fundo: fundo ?? null, escala, versao: versaoDaVista, ajustar: ajuste, selecionada, pedido,
             marcas: marcas.map((m, i) => ({ id: m.id, x: m.x, y: m.y, numero: i + 1,
-              rotulo: resultados.get(m.id)?.rotulo ?? m.nome ?? `Marca ${i + 1}`,
+              rotulo: resultados.get(m.id)?.rotulo ?? m.nome ?? t("drawing.mark", { number: i + 1 }),
               situacao: resultados.get(m.id)?.resultado.situacao ?? "falta" })),
           }} />
         </div>
-        <aside className="min-h-0 overflow-y-auto border-l border-line bg-panel" aria-label="Marcas de análise">
+        <aside className="min-h-0 overflow-y-auto border-l border-line bg-panel" aria-label={t("drawing.analysisMarks")}>
           {fundo?.tipo === "esboco" && <details className="border-b border-line px-3 py-2">
-            <summary className="cursor-pointer text-[12px] font-semibold">Letras da seção de fundo</summary>
-            {Object.entries(letrasDoFundo(fundo)).map(([letra, valor]) => <CampoDeValor key={letra} rotulo={`Esboço · ${letra}`}
+            <summary className="cursor-pointer text-[12px] font-semibold">{t("drawing.backgroundVariables")}</summary>
+            {Object.entries(letrasDoFundo(fundo)).map(([letra, valor]) => <CampoDeValor key={letra} rotulo={t("drawing.sketchVariable", { name: letra })}
               valor={valor} unidade="mm" desabilitado={daBiblioteca.isPending} aoConfirmar={(v) => { if (v != null) redesenhar(letra, v) }} />)}
           </details>}
-          <Secao titulo="Marcas">
-            {!marcas.length && <p className="text-[12px] text-muted">Use Marcar na prancheta para escolher um ponto.</p>}
+          <Secao titulo={t("drawing.marks")}>
+            {!marcas.length && <p className="text-[12px] text-muted">{t("drawing.placeMark")}</p>}
             <ul>{marcas.map((m, i) => (
               <li key={m.id}><Botao variante={m.id === selecionada ? "normal" : "fantasma"} className="h-auto min-h-7 w-full justify-start text-left"
                 onClick={() => { selecionar(m.id); definirVersaoDaVista((n) => n + POR_FORA) }}>
-                {resultados.get(m.id)?.rotulo ?? `Marca ${i + 1}`}
+                {resultados.get(m.id)?.rotulo ?? t("drawing.mark", { number: i + 1 })}
               </Botao></li>
             ))}</ul>
           </Secao>

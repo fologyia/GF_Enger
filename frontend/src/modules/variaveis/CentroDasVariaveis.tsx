@@ -1,3 +1,4 @@
+import { Trans, useTranslation } from "react-i18next"
 /**
  * Variáveis do projeto: uma tabela por projeto com nome, conta, unidade e descrição. O valor sai na
  * hora, com a grandeza conferida; cada mudança é gravada ao sair do campo. "Usada em" mostra os
@@ -28,6 +29,7 @@ const EXEMPLO: LinhaDeVariavel[] = [
 ]
 
 export function CentroDasVariaveis() {
+  const { t } = useTranslation()
   const projetoId = useEstacao((s) => s.projetoId)
   const projeto = useProjeto(projetoId)
   const { abrirAba, irPara } = useEstacao()
@@ -43,24 +45,20 @@ export function CentroDasVariaveis() {
     },
     onError: (e) => avisar("erro", e.message),
   })
-  if (!projetoId) return <Vazio titulo="Nenhum projeto aberto"><Botao onClick={() => irPara("overview")}>Abrir projeto</Botao></Vazio>
-  if (!projeto.data) return <Vazio titulo="Abrindo o projeto…">{projeto.error?.message}</Vazio>
+  if (!projetoId) return <Vazio titulo={t("vars.noProject")}><Botao onClick={() => irPara("overview")}>{t("vars.openProject")}</Botao></Vazio>
+  if (!projeto.data) return <Vazio titulo={t("vars.openingProject")}>{projeto.error?.message}</Vazio>
   if (!documento) {
     return (
-      <Vazio titulo="Variáveis do projeto">
+      <Vazio titulo={t("vars.projectVariables")}>
         <div className="max-w-md space-y-2 text-[12px]">
-          <p>
-            Valores com nome que valem para todos os documentos do projeto. Por exemplo, a força no braço{" "}
-            <b>F = 10 kN</b>, e a parte que vai para o pino <b>F_pino = 25% * F</b>. Num campo da montagem ou do conjunto,
-            digite <b>=F_pino</b>: o campo recebe 2,5 kN e avisa quando F mudar.
-          </p>
+          <p><Trans i18nKey="vars.intro" components={[<b />, <b />, <b />]} /></p>
           <div className="flex justify-center gap-2">
             <Botao variante="primario" disabled={criar.isPending} onClick={() => criar.mutate(EXEMPLO)} data-testid="criar-variaveis-exemplo">
-              <Sparkles size={13} /> Começar com um exemplo
+              <Sparkles size={13} /> {t("vars.startExample")}
             </Botao>
             <Botao disabled={criar.isPending} onClick={() => criar.mutate([{ nome: "", expressao: "", unidade: "", descricao: "" }])}
               data-testid="criar-variaveis">
-              <Plus size={13} /> Tabela vazia
+              <Plus size={13} /> {t("vars.emptyTable")}
             </Botao>
           </div>
         </div>
@@ -71,6 +69,7 @@ export function CentroDasVariaveis() {
 }
 
 function EditorDasVariaveis({ documento, documentos }: { documento: ResumoDeDocumento; documentos: ResumoDeDocumento[] }) {
+  const { t } = useTranslation()
   const consultas = useQueryClient()
   const avisar = useMensagens((s) => s.avisar)
   const { abrirAba } = useEstacao()
@@ -114,11 +113,11 @@ function EditorDasVariaveis({ documento, documentos }: { documento: ResumoDeDocu
     },
     onError: (erro) => {
       avisar("erro", erro instanceof ErroDaApi && erro.status === 409
-        ? "As variáveis foram mudadas em outra janela: recarregue antes de continuar."
+        ? t("vars.conflict")
         : erro.message)
     },
   })
-  if (!linhas) return <Vazio titulo="Abrindo as variáveis…">{doc.error?.message}</Vazio>
+  if (!linhas) return <Vazio titulo={t("vars.opening")}>{doc.error?.message}</Vazio>
 
   const mudar = (novas: LinhaDeVariavel[]) => {
     definirLinhas(novas)
@@ -129,7 +128,7 @@ function EditorDasVariaveis({ documento, documentos }: { documento: ResumoDeDocu
     if (Object.entries(parcial).every(([c, v]) => atual[c as keyof LinhaDeVariavel] === v)) return
     if (parcial.nome !== undefined && atual.nome.trim()) {
       const usada = (usos.data ?? []).filter((u) => u.variaveis.includes(atual.nome.trim()))
-      if (usada.length && !window.confirm(`${atual.nome} é usada em ${usada.length} campo(s). Com outro nome, eles ficam com a referência quebrada até você trocar a conta neles. Renomear assim mesmo?`)) {
+      if (usada.length && !window.confirm(t("vars.confirmRename", { name: atual.nome, count: usada.length }))) {
         definirGeracao((g) => g + 1)
         return
       }
@@ -147,26 +146,26 @@ function EditorDasVariaveis({ documento, documentos }: { documento: ResumoDeDocu
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <h1 className="flex items-center gap-1.5 text-[14px] font-semibold"><Variable size={16} /> {documento.nome}</h1>
         <span className="text-muted" data-testid="estado-das-variaveis">
-          {gravar.isPending ? "Gravando…" : gravar.isError ? "Não gravado" : "Gravado"}
+          {gravar.isPending ? t("vars.saving") : gravar.isError ? t("vars.unsaved") : t("vars.saved")}
         </span>
       </div>
-      <Secao titulo="Como usar">
+      <Secao titulo={t("vars.help")}>
         <ul className="list-disc space-y-0.5 pl-4 text-muted">
-          <li>Num campo de valor (Montador: valores da montagem; Conjunto: cargas e "resiste a"), digite <b className="text-text">=</b> e o nome: <code>=F_pino</code>, ou uma conta: <code>=F/4</code>. Ao digitar "=" aparece a lista.</li>
-          <li>O campo guarda a conta. Mudou aqui, o documento avisa e atualiza com um clique; o memorial consolidado não sai com campo desatualizado.</li>
-          <li>Contas: <code>+ − * / ^</code>, parênteses, <code>25%</code>, <code>1/4</code>, unidade no número (<code>2 kN</code>, <code>300 mm</code>, <code>30°</code>), <code>raiz()</code>, <code>sen(30°)</code>, <code>cos()</code>, <code>min(a; b)</code>, <code>max(a; b)</code>, <code>pi</code>. A grandeza é conferida: força + comprimento é erro.</li>
-          <li>Unidade vazia: a conta decide (força sai em kN, momento em kN·m). Um número sozinho vale na unidade escolhida.</li>
+          <li><Trans i18nKey="vars.entryHelp" components={[<b className="text-text" />, <code />, <code />]} /></li>
+          <li>{t("vars.updateHelp")}</li>
+          <li>{t("vars.syntaxHelp")}</li>
+          <li>{t("vars.unitHelp")}</li>
         </ul>
       </Secao>
-      <table className="mt-2 w-full border-collapse" aria-label="Variáveis do projeto">
+      <table className="mt-2 w-full border-collapse" aria-label={t("vars.projectVariables")}>
         <thead>
           <tr className="text-left text-[11px] text-muted">
-            <th className="w-32 px-1 font-medium">Nome</th>
-            <th className="px-1 font-medium">Conta</th>
-            <th className="w-24 px-1 font-medium">Unidade</th>
-            <th className="w-40 px-1 font-medium">Valor</th>
-            <th className="px-1 font-medium">Descrição</th>
-            <th className="w-24 px-1 font-medium">Usada em</th>
+            <th className="w-32 px-1 font-medium">{t("vars.name")}</th>
+            <th className="px-1 font-medium">{t("vars.expression")}</th>
+            <th className="w-24 px-1 font-medium">{t("vars.unit")}</th>
+            <th className="w-40 px-1 font-medium">{t("vars.value")}</th>
+            <th className="px-1 font-medium">{t("vars.description")}</th>
+            <th className="w-24 px-1 font-medium">{t("vars.usedIn")}</th>
             <th className="w-8" />
           </tr>
         </thead>
@@ -177,18 +176,18 @@ function EditorDasVariaveis({ documento, documentos }: { documento: ResumoDeDocu
             return [
               <tr key={`l${k}`} className="border-t border-line align-top" data-testid={`variavel-${k}`}>
                 <td className="p-1">
-                  <input key={`n${k}-${l.nome}-${geracao}`} className={cx(CAMPO, "font-mono")} defaultValue={l.nome} aria-label={`Nome da variável ${k + 1}`}
+                  <input key={`n${k}-${l.nome}-${geracao}`} className={cx(CAMPO, "font-mono")} defaultValue={l.nome} aria-label={t("vars.fieldName", { number: k + 1 })}
                     data-testid={`variavel-${k}-nome`} placeholder="F_pino"
                     onBlur={(e) => mudarLinha(k, { nome: e.target.value.trim() })} onKeyDown={enter} />
                 </td>
                 <td className="p-1">
-                  <input key={`e${k}-${l.expressao}`} className={cx(CAMPO, "font-mono")} defaultValue={l.expressao} aria-label={`Conta de ${l.nome || `variável ${k + 1}`}`}
+                  <input key={`e${k}-${l.expressao}`} className={cx(CAMPO, "font-mono")} defaultValue={l.expressao} aria-label={t("vars.fieldExpression", { name: l.nome || t("vars.unnamed", { number: k + 1 }) })}
                     data-testid={`variavel-${k}-conta`} placeholder="10 kN · 25% * F · F/4"
                     onBlur={(e) => mudarLinha(k, { expressao: e.target.value })} onKeyDown={enter} />
                 </td>
                 <td className="p-1">
                   <input key={`u${k}-${l.unidade}`} className={CAMPO} defaultValue={l.unidade} list="unidades-das-variaveis" placeholder="auto"
-                    aria-label={`Unidade de ${l.nome || `variável ${k + 1}`}`} data-testid={`variavel-${k}-unidade`}
+                    aria-label={t("vars.fieldUnit", { name: l.nome || t("vars.unnamed", { number: k + 1 }) })} data-testid={`variavel-${k}-unidade`}
                     onBlur={(e) => mudarLinha(k, { unidade: e.target.value.trim() })} onKeyDown={enter} />
                 </td>
                 <td className="p-1 pt-1.5" data-testid={`variavel-${k}-valor`}>
@@ -197,7 +196,7 @@ function EditorDasVariaveis({ documento, documentos }: { documento: ResumoDeDocu
                     : l.valor && <span className="font-mono font-semibold">{textoDaGrandeza(l.valor, l.unidade)}</span>}
                 </td>
                 <td className="p-1">
-                  <input key={`d${k}-${l.descricao}`} className={CAMPO} defaultValue={l.descricao ?? ""} aria-label={`Descrição de ${l.nome || `variável ${k + 1}`}`}
+                  <input key={`d${k}-${l.descricao}`} className={CAMPO} defaultValue={l.descricao ?? ""} aria-label={t("vars.fieldDescription", { name: l.nome || t("vars.unnamed", { number: k + 1 }) })}
                     onBlur={(e) => mudarLinha(k, { descricao: e.target.value })} onKeyDown={enter} />
                 </td>
                 <td className="p-1 pt-1.5">
@@ -205,14 +204,14 @@ function EditorDasVariaveis({ documento, documentos }: { documento: ResumoDeDocu
                     <button type="button" className={cx("flex items-center gap-0.5", atrasados ? "text-warn" : "text-accent")}
                       onClick={() => definirAberta(aberta === l.nome ? null : l.nome)} data-testid={`variavel-${k}-usos`}>
                       {aberta === l.nome ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
-                      {usadaEm.length} campo{usadaEm.length > 1 ? "s" : ""}{atrasados ? ` · ${atrasados} a atualizar` : ""}
+                      {t("vars.fieldCount", { count: usadaEm.length })}{atrasados ? t("vars.updateCount", { count: atrasados }) : ""}
                     </button>
                   ) : <span className="text-muted">—</span>}
                 </td>
                 <td className="p-1">
-                  <button type="button" aria-label={`Apagar ${l.nome || `variável ${k + 1}`}`} className="rounded p-1 text-muted hover:bg-surface hover:text-err"
+                  <button type="button" aria-label={t("vars.delete", { name: l.nome || t("vars.unnamed", { number: k + 1 }) })} className="rounded p-1 text-muted hover:bg-surface hover:text-err"
                     onClick={() => {
-                      if (usadaEm.length && !window.confirm(`${l.nome} é usada em ${usadaEm.length} campo(s): eles ficam com a referência quebrada. Apagar?`)) return
+                      if (usadaEm.length && !window.confirm(t("vars.confirmDelete", { name: l.nome, count: usadaEm.length }))) return
                       mudar(linhas.filter((_, j) => j !== k))
                     }}>
                     <Trash2 size={13} />
@@ -233,7 +232,7 @@ function EditorDasVariaveis({ documento, documentos }: { documento: ResumoDeDocu
                           <span>{u.rotulo}</span>
                           <span className="font-mono text-muted">={u.expressao}</span>
                           <span className={cx("rounded px-1 text-[10.5px]", u.situacao === "em dia" ? "bg-ok/15 text-ok" : u.situacao === "desatualizado" ? "bg-warn/15 text-warn" : "bg-err/15 text-err")}>
-                            {u.situacao === "em dia" ? "em dia" : u.situacao === "desatualizado" ? "a atualizar no documento" : "quebrada"}
+                            {u.situacao === "em dia" ? t("vars.current") : u.situacao === "desatualizado" ? t("vars.outdated") : t("vars.broken")}
                           </span>
                         </li>
                       ))}
@@ -250,7 +249,7 @@ function EditorDasVariaveis({ documento, documentos }: { documento: ResumoDeDocu
         <Botao onClick={() => mudar([...linhas, { nome: novoNome(), expressao: "", unidade: "", descricao: "" }])} data-testid="nova-variavel">
           <Plus size={13} /> Variável
         </Botao>
-        {!linhas.length && <Botao onClick={() => mudar(EXEMPLO)}><Sparkles size={13} /> Exemplo</Botao>}
+        {!linhas.length && <Botao onClick={() => mudar(EXEMPLO)}><Sparkles size={13} /> {t("vars.example")}</Botao>}
       </div>
     </div>
   )

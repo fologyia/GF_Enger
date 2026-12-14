@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 /**
  * Desenhar seção no Studio: o editor de esboço do original, as propriedades calculadas pelo núcleo
  * e o documento `section` do projeto.
@@ -51,6 +52,7 @@ type Rascunho = {
 const CAMPO = "h-7 w-full rounded border border-line bg-surface px-1.5 text-[12px]"
 
 export function CentroDaSecao() {
+  const { t } = useTranslation()
   const { abas, abaAtiva, projetoId, abrirAba, irPara } = useEstacao()
   const consultas = useQueryClient()
   const avisar = useMensagens((s) => s.avisar)
@@ -65,14 +67,14 @@ export function CentroDaSecao() {
   })
   if (!aba) {
     return (
-      <Vazio titulo="Desenhar seção">
+      <Vazio titulo={t("sketch.draw")}>
         <Botao
           variante="primario"
           disabled={criar.isPending}
           onClick={() => (projetoId ? criar.mutate(projetoId) : irPara("overview"))}
           data-testid="nova-secao"
         >
-          <FilePlus size={14} /> {projetoId ? "Nova seção" : "Abrir um projeto"}
+          <FilePlus size={14} /> {projetoId ? t("sketch.new") : t("sketch.openProject")}
         </Botao>
       </Vazio>
     )
@@ -81,20 +83,22 @@ export function CentroDaSecao() {
 }
 
 function Selo({ motor }: { motor: string }) {
+  const { t } = useTranslation()
   return (
     <span
       className={cx(
         "ml-1.5 rounded px-1 py-px text-[9.5px] font-semibold tracking-wide uppercase",
         motor === "exato" ? "bg-ok/15 text-ok" : "bg-accent-soft text-accent",
       )}
-      title={motor === "exato" ? "Motor exato: contornos (teorema de Green)" : "Motor de malha: elementos finitos"}
+      title={motor === "exato" ? t("sketch.exactMethod") : t("sketch.meshMethod")}
     >
-      {motor}
+      {motor === "exato" ? t("sketch.exact") : motor === "malha" ? t("sketch.mesh") : motor}
     </span>
   )
 }
 
 function DocumentoDeSecao({ documento, projetoId }: { documento: string; projetoId: string }) {
+  const { t } = useTranslation()
   const consultas = useQueryClient()
   const avisar = useMensagens((s) => s.avisar)
   const chave = useMemo(() => ["rascunho-da-secao", documento], [documento])
@@ -267,20 +271,20 @@ function DocumentoDeSecao({ documento, projetoId }: { documento: string; projeto
     },
     onSuccess: async () => {
       await consultas.invalidateQueries({ queryKey: ["projeto", projetoId] })
-      avisar("ok", "Seção salva no projeto.")
+      avisar("ok", t("sketch.savedProject"))
     },
     onError: (erro) => avisar("erro", erro.message),
   })
 
   if (!rascunho.data) {
-    return <Vazio titulo={rascunho.isError ? "A seção não abriu" : "Abrindo a seção…"}>{rascunho.error?.message}</Vazio>
+    return <Vazio titulo={rascunho.isError ? t("sketch.openError") : t("sketch.opening")}>{rascunho.error?.message}</Vazio>
   }
   const resultado = conta.data
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex h-9 shrink-0 items-center gap-1 border-b border-line bg-panel px-2">
-        <div role="tablist" aria-label="Modos da seção" className="flex items-center gap-0.5">
+        <div role="tablist" aria-label={t("sketch.modes")} className="flex items-center gap-0.5">
           {MODOS.map((m) => (
             <button
               key={m}
@@ -290,12 +294,12 @@ function DocumentoDeSecao({ documento, projetoId }: { documento: string; projeto
               onClick={() => definirModo(m)}
               className={cx("h-7 rounded px-2.5 text-[12px]", modo === m ? "bg-surface-2 font-semibold" : "text-muted hover:text-text")}
             >
-              {m}
+              {t("sketch." + ({ Geometria: "geometry", Propriedades: "properties", Análise: "analysis", Memorial: "report" } as const)[m])}
             </button>
           ))}
         </div>
         <div className="ml-2 text-[11.5px] text-muted" data-testid="situacao-da-secao">
-          {conta.isFetching ? "Calculando…" : resultado?.quadro ? resultado.quadro.forma.nome : esboco ? "Esboço sem seção fechada" : "Escolha um modelo ou desenhe"}
+          {conta.isFetching ? t("sketch.calculating") : resultado?.quadro ? resultado.quadro.forma.nome : esboco ? t("sketch.openSketch") : t("sketch.chooseOrDraw")}
         </div>
         <Botao
           className="ml-auto"
@@ -303,7 +307,7 @@ function DocumentoDeSecao({ documento, projetoId }: { documento: string; projeto
           onClick={() => salvar.mutate()}
           data-testid="salvar-secao"
         >
-          <Save size={14} /> {rascunho.data.alterado ? "Salvar seção" : "Salva"}
+          <Save size={14} /> {rascunho.data.alterado ? t("sketch.save") : t("sketch.saved")}
         </Botao>
       </div>
       {modo === "Geometria" ? (
@@ -324,28 +328,28 @@ function DocumentoDeSecao({ documento, projetoId }: { documento: string; projeto
                 }}
               />
             ) : (
-              <Vazio titulo="Comece por um modelo pronto">
-                Escolha um modelo ao lado e clique em Aplicar. Depois edite o esboço: cotas, restrições, furos.
+              <Vazio titulo={t("sketch.templateStart")}>
+                {t("sketch.templateHelp")}
               </Vazio>
             )}
           </div>
-          <aside className="min-h-0 overflow-y-auto border-l border-line bg-panel" aria-label="Modelo e resumo">
+          <aside className="min-h-0 overflow-y-auto border-l border-line bg-panel" aria-label={t("sketch.panel")}>
             {volta && (
               <div className="m-2 rounded-md border border-accent/40 bg-accent-soft p-2 text-[12px]" data-testid="aviso-de-volta">
                 <p>
-                  Você veio do <b>{volta.origem === "conjunto" ? "Estruturas" : "Montador"} ({volta.rotulo})</b>. Desenhe a seção, dê um nome e clique em <b>Salvar e voltar</b> (no
+                  Você veio do <b>{volta.origem === "conjunto" ? "Estruturas" : "Montador"} ({volta.rotulo})</b>. Desenhe a seção, dê um nome e clique em <b>{t("sketch.saveReturn")}</b> (no
                   quadro Usar esta seção): ela volta já escolhida no bloco que a pediu.
                 </p>
                 <Botao className="mt-1.5" disabled={!!motivoDaVolta} onClick={voltarParaMontagem}
                   title={motivoDaVolta ?? `Volta (${volta.rotulo}) sem trazer seção nenhuma.`}>
-                  Voltar sem seção
+                  {t("sketch.returnWithout")}
                 </Botao>
                 {motivoDaVolta && <p className="mt-1 text-warn">{motivoDaVolta}</p>}
               </div>
             )}
-            <Secao titulo="Modelo pronto">
+            <Secao titulo={t("sketch.template")}>
               <select
-                aria-label="Modelo de seção"
+                aria-label={t("sketch.sectionTemplate")}
                 className="h-7 w-full rounded border border-line bg-surface px-1 text-[12px]"
                 value={modelo?.id ?? ""}
                 onChange={(e) => {
@@ -355,7 +359,7 @@ function DocumentoDeSecao({ documento, projetoId }: { documento: string; projeto
                 data-testid="modelo-de-secao"
               >
                 <option value="" disabled>
-                  Escolher…
+                  {t("sketch.choose")}
                 </option>
                 {fontes.data?.modelos.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -383,42 +387,42 @@ function DocumentoDeSecao({ documento, projetoId }: { documento: string; projeto
                     onClick={() => aplicar.mutate({ id: modelo.id, valores: medidas })}
                     data-testid="aplicar-modelo"
                   >
-                    <Shapes size={14} /> Aplicar ao esboço
+                    <Shapes size={14} /> {t("sketch.apply")}
                   </Botao>
                   {(esboco?.curvas as unknown[] | undefined)?.length ? (
-                    <p className="mt-1 text-[11px] text-muted">Aplicar troca o esboço atual pelo modelo.</p>
+                    <p className="mt-1 text-[11px] text-muted">{t("sketch.replaceSketch")}</p>
                   ) : null}
                 </div>
               )}
             </Secao>
-            <Secao titulo="Perfil do catálogo">
-              <select aria-label="Perfil do catálogo" className={CAMPO} value={perfil} onChange={(e) => escolherPerfil(e.target.value)} data-testid="perfil-do-catalogo">
-                <option value="" disabled>W 310, U 200, tubo…</option>
+            <Secao titulo={t("sketch.catalogProfile")}>
+              <select aria-label={t("sketch.catalogProfile")} className={CAMPO} value={perfil} onChange={(e) => escolherPerfil(e.target.value)} data-testid="perfil-do-catalogo">
+                <option value="" disabled>{t("sketch.profileHint")}</option>
                 {fontes.data?.perfis.map((p) => <option key={p}>{p}</option>)}
               </select>
               <div className="mt-1.5 flex gap-1.5">
-                <select aria-label="Onde encostar" className={CAMPO} value={lado || (fontes.data?.lados[0] ?? "")} onChange={(e) => escolherLado(e.target.value)}>
+                <select aria-label={t("sketch.placement")} className={CAMPO} value={lado || (fontes.data?.lados[0] ?? "")} onChange={(e) => escolherLado(e.target.value)}>
                   {fontes.data?.lados.map((l) => <option key={l}>{l}</option>)}
                 </select>
-                <Botao disabled={!perfil || porPerfil.isPending} onClick={() => porPerfil.mutate()} data-testid="por-perfil">Pôr no desenho</Botao>
+                <Botao disabled={!perfil || porPerfil.isPending} onClick={() => porPerfil.mutate()} data-testid="por-perfil">{t("sketch.insert")}</Botao>
               </div>
-              <p className="mt-1 text-[11px] text-muted">Com desenho, o perfil entra encostado no lado escolhido; use Unir (U) para virar uma peça só.</p>
+              <p className="mt-1 text-[11px] text-muted">{t("sketch.insertHelp")}</p>
             </Secao>
-            <Secao titulo="Seção salva">
+            <Secao titulo={t("sketch.savedSection")}>
               {fontes.data?.salvas.length ? (
-                <select aria-label="Abrir seção salva" className={CAMPO} value="" onChange={(e) => e.target.value && abrirSalva.mutate(e.target.value)} data-testid="abrir-salva">
-                  <option value="" disabled>Abrir…</option>
+                <select aria-label={t("sketch.openSaved")} className={CAMPO} value="" onChange={(e) => e.target.value && abrirSalva.mutate(e.target.value)} data-testid="abrir-salva">
+                  <option value="" disabled>{t("sketch.open")}</option>
                   {fontes.data.salvas.map((s) => <option key={s}>{s}</option>)}
                 </select>
-              ) : <p className="text-[12px] text-muted">Nenhuma seção salva ainda.</p>}
+              ) : <p className="text-[12px] text-muted">{t("sketch.noSaved")}</p>}
             </Secao>
-            <Secao titulo="Importar DXF">
-              <input type="file" accept=".dxf,.dwg" aria-label="Arquivo DXF" className="w-full text-[11.5px]"
+            <Secao titulo={t("sketch.importDxf")}>
+              <input type="file" accept=".dxf,.dwg" aria-label={t("sketch.dxfFile")} className="w-full text-[11.5px]"
                 data-testid="arquivo-dxf"
                 onChange={(e) => { const f = e.currentTarget.files?.[0]; if (f) lerCamadas.mutate(f); e.currentTarget.value = "" }} />
               {dxf && (
                 <div className="mt-1.5">
-                  <div className="text-[11px] text-muted">Camadas que entram ({dxf.arquivo.name})</div>
+                  <div className="text-[11px] text-muted">{t("sketch.fileLayers", { file: dxf.arquivo.name })}</div>
                   {dxf.camadas.map((c) => (
                     <label key={c} className="flex items-center gap-1.5 text-[12px]">
                       <input type="checkbox" checked={dxf.usar.includes(c)}
@@ -428,24 +432,24 @@ function DocumentoDeSecao({ documento, projetoId }: { documento: string; projeto
                   ))}
                   <label className="mt-1 flex items-center gap-1.5 text-[12px]">
                     <input type="checkbox" checked={dxf.origem} onChange={(e) => definirDxf({ ...dxf, origem: e.target.checked })} />
-                    Levar o desenho para a origem
+                    {t("sketch.origin")}
                   </label>
                   <Botao className="mt-1.5 w-full justify-center" disabled={!dxf.usar.length || abrirDxf.isPending} onClick={() => abrirDxf.mutate()} data-testid="abrir-dxf">
-                    Abrir no esboço
+                    {t("sketch.openSketchFile")}
                   </Botao>
                 </div>
               )}
             </Secao>
             <Resumo resultado={resultado} />
             {resultado?.quadro && (
-              <Secao titulo="Usar esta seção">
-                <input className={CAMPO} aria-label="Nome no catálogo" placeholder={resultado.nome_automatico ?? "Nome"}
+              <Secao titulo={t("sketch.useSection")}>
+                <input className={CAMPO} aria-label={t("sketch.catalogName")} placeholder={resultado.nome_automatico ?? "Nome"}
                   value={nomeNoCatalogo} onChange={(e) => definirNomeNoCatalogo(e.target.value)} data-testid="nome-no-catalogo" />
                 <Botao variante="primario" className="mt-1.5 w-full justify-center"
                   disabled={noCatalogo.isPending || resultado.pedacos !== 1}
                   onClick={() => noCatalogo.mutate(nomeNoCatalogo.trim() || resultado.nome_automatico || "Seção")}
                   data-testid="salvar-no-catalogo">
-                  Salvar no catálogo
+                  {t("sketch.saveCatalog")}
                 </Botao>
                 {volta && (
                   <Botao className="mt-1.5 w-full justify-center"
@@ -453,10 +457,10 @@ function DocumentoDeSecao({ documento, projetoId }: { documento: string; projeto
                     title={motivoDaVolta ?? undefined}
                     onClick={() => salvarEVoltar.mutate(nomeNoCatalogo.trim() || resultado.nome_automatico || "Seção")}
                     data-testid="salvar-e-voltar">
-                    Salvar e voltar
+                    {t("sketch.saveReturn")}
                   </Botao>
                 )}
-                {resultado.pedacos !== 1 && <p className="mt-1 text-[11px] text-warn">Só uma peça inteira vai para o catálogo: junte as partes com Unir.</p>}
+                {resultado.pedacos !== 1 && <p className="mt-1 text-[11px] text-warn">{t("sketch.joinParts")}</p>}
               </Secao>
             )}
           </aside>
@@ -487,11 +491,12 @@ function DocumentoDeSecao({ documento, projetoId }: { documento: string; projeto
 }
 
 function Resumo({ resultado }: { resultado: SecaoAvaliada | undefined }) {
+  const { t } = useTranslation()
   if (!resultado) return null
   return (
     <>
       {resultado.problemas.length > 0 && (
-        <Secao titulo="Problemas do esboço">
+        <Secao titulo={t("sketch.problems")}>
           {resultado.problemas.map((p, i) => (
             <p key={i} className="text-[12px] text-err">
               {p.mensagem}
@@ -501,7 +506,7 @@ function Resumo({ resultado }: { resultado: SecaoAvaliada | undefined }) {
       )}
       {resultado.falha && <p className="px-3 py-2 text-[12px] text-err">{resultado.falha}</p>}
       {resultado.quadro && (
-        <Secao titulo="Seção">
+        <Secao titulo={t("sketch.section")}>
           <div className={cx("mb-1.5 text-[12.5px] font-semibold", resultado.quadro.forma.reconhecida ? "text-ok" : "text-accent")}>
             {resultado.quadro.forma.nome}
           </div>
@@ -539,14 +544,15 @@ const NOMES_EXATOS: Record<string, [string, string]> = {
 }
 
 function Propriedades({ resultado, children }: { resultado: SecaoAvaliada | undefined; children?: React.ReactNode }) {
+  const { t } = useTranslation()
   if (!resultado?.quadro) {
-    return <Vazio titulo="Sem propriedades">Feche um contorno no esboço (modo Geometria) para calcular a seção.</Vazio>
+    return <Vazio titulo={t("sketch.noProperties")}>{t("sketch.closeContour")}</Vazio>
   }
   return (
     <div className="h-full overflow-y-auto p-4">
       <div className="mx-auto grid max-w-6xl gap-4 lg:grid-cols-2">
         <section className="rounded-md border border-line bg-panel p-3">
-          <h3 className="mb-1 text-[12px] font-semibold">Todas as propriedades</h3>
+          <h3 className="mb-1 text-[12px] font-semibold">{t("sketch.propertiesAll")}</h3>
           <table className="w-full text-[12px]" data-testid="propriedades-da-secao">
             <tbody>
               {resultado.propriedades.map((linha) => (
@@ -572,7 +578,7 @@ function Propriedades({ resultado, children }: { resultado: SecaoAvaliada | unde
         <div className="space-y-4">
           {resultado.exatas && (
             <section className="rounded-md border border-line bg-panel p-3">
-              <h3 className="mb-1 text-[12px] font-semibold">Pelo contorno (motor exato)</h3>
+              <h3 className="mb-1 text-[12px] font-semibold">{t("sketch.exactContour")}</h3>
               {Object.entries(NOMES_EXATOS).map(([chave, [nome, unidade]]) =>
                 resultado.exatas && chave in resultado.exatas ? (
                   <Linha
@@ -588,13 +594,13 @@ function Propriedades({ resultado, children }: { resultado: SecaoAvaliada | unde
             </section>
           )}
           <section className="rounded-md border border-line bg-panel p-3">
-            <h3 className="mb-1 text-[12px] font-semibold">Partes</h3>
+            <h3 className="mb-1 text-[12px] font-semibold">{t("sketch.parts")}</h3>
             <table className="w-full text-[12px]">
               <thead>
                 <tr className="text-left text-[11px] text-muted">
-                  <th className="font-medium">Forma</th>
-                  <th className="font-medium">Tipo</th>
-                  <th className="font-medium">Pontos ou medidas</th>
+                  <th className="font-medium">{t("sketch.shape")}</th>
+                  <th className="font-medium">{t("sketch.kind")}</th>
+                  <th className="font-medium">{t("sketch.pointsOrSize")}</th>
                 </tr>
               </thead>
               <tbody>

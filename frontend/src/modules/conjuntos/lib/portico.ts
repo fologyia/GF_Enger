@@ -43,10 +43,6 @@ export const NOME_DO_APOIO: Record<Apoio["tipo"], string> = {
 export const NOME_DA_LIGACAO: Record<No["ligacao"] & string, string> = {
   rigida: "Rígida", pino: "Pino", parafuso: "Parafuso (rígida)", solda: "Solda (rígida)",
 }
-export const NOME_DO_ESTADO: Record<ResultadoDoPortico["estado"], string> = {
-  vazio: "Vazio", isostatico: "Isostático", hiperestatico: "Hiperestático", mecanismo: "Mecanismo", invalido: "Incompleto",
-}
-
 export function novoId(prefixo: string, usados: Iterable<string>): string {
   const ja = new Set(usados)
   let n = 1

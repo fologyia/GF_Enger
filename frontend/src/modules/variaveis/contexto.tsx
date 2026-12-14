@@ -1,3 +1,4 @@
+import { Trans, useTranslation } from "react-i18next"
 /**
  * O lado dos documentos que usam as variáveis do projeto: a tabela gravada (avaliada aqui), os
  * vínculos de cada campo e o campo que aceita "=F_pino" com a lista de nomes ao digitar "=".
@@ -84,6 +85,7 @@ export function useCriarVariavel() {
  * variável no projeto antes. Devolve o número na unidade do campo e o vínculo (null sem variável).
  */
 export function useLeitorComVariaveis() {
+  const { t } = useTranslation()
   const { valores } = useVariaveisDoProjeto()
   const criar = useCriarVariavel()
   const ler = async (texto: string, unidade: string, rotulo: string, lerNumero: LerNumero): Promise<Leitura> => {
@@ -95,7 +97,7 @@ export function useLeitorComVariaveis() {
     }
     if (texto.trim().startsWith("=")) return lerComVariaveis(texto, valores, unidade, rotulo)
     const n = lerNumero(texto)
-    return n.erro !== undefined ? { erro: n.erro } : n.valor === null ? { erro: "Digite um número." } : { valor: n.valor, vinculo: null }
+    return n.erro !== undefined ? { erro: n.erro } : n.valor === null ? { erro: t("vars.numberRequired") } : { valor: n.valor, vinculo: null }
   }
   /** A conta de agora, sem criar nada (para a prévia enquanto se digita). */
   const lerJa = (texto: string, unidade: string, rotulo: string, lerNumero: LerNumero): Leitura | null => {
@@ -146,6 +148,7 @@ export function useEntradaComVariavel({ chave, valor, unidade, rotulo, aoMudar, 
   rotulo: string
   aoMudar: (v: number | null) => void; lerNumero: LerNumero; formatar?: (v: number) => string
 }) {
+  const { t } = useTranslation()
   const ctx = useContext(Contexto)
   const variaveis = useVariaveisDoProjeto()
   const ativo = !!(ctx && chave)
@@ -241,9 +244,9 @@ export function useEntradaComVariavel({ chave, valor, unidade, rotulo, aoMudar, 
     sugestoes: focado && definicao ? (
       <div role="status" data-testid="aviso-de-nova-variavel"
         className="absolute top-full right-0 z-50 mt-0.5 w-64 rounded border border-accent/50 bg-panel px-2 py-1 text-[11.5px] shadow-lg">
-        Enter cria a variável <b className="font-mono">{definicao.nome}</b> no projeto{ativo ? "" : " (este campo fica só com o número)"}
-        {variaveis.linhas.some((l) => l.nome.trim() === definicao.nome) ? " (já existe: troca a conta)" : ""}
-        {unidade.trim() ? <>; número sem unidade fica em <b>{unidade}</b>.</> : "."}
+        <Trans i18nKey="vars.enterCreates" values={{ name: definicao.nome }} components={[<b className="font-mono" />]} />{ativo ? "" : t("vars.numberOnly")}
+        {variaveis.linhas.some((l) => l.nome.trim() === definicao.nome) ? t("vars.replaces") : ""}
+        {unidade.trim() ? <Trans i18nKey="vars.bareResult" values={{ unit: unidade }} components={[<b />]} /> : "."}
       </div>
     ) : fragmento === null ? null : (
       <Sugestoes opcoes={opcoes} vazia={!variaveis.linhas.some((l) => l.valor)} inserir={inserir} />
@@ -255,9 +258,10 @@ function Sugestoes({ opcoes, vazia, inserir }: {
   opcoes: { nome: string; valor: import("@/lib/variaveis").Grandeza | null; unidade: string; descricao?: string }[]
   vazia: boolean; inserir: (nome: string) => void
 }) {
+  const { t } = useTranslation()
   const abrir = useAbrirVariaveis()
   return (
-    <div role="listbox" aria-label="Variáveis do projeto" data-testid="sugestoes-de-variaveis"
+    <div role="listbox" aria-label={t("vars.projectVariables")} data-testid="sugestoes-de-variaveis"
       className="absolute top-full right-0 z-50 mt-0.5 w-64 rounded border border-line bg-panel py-1 text-[11.5px] shadow-lg"
       onMouseDown={(e) => e.preventDefault()}>
       {opcoes.map((l) => (
@@ -269,11 +273,11 @@ function Sugestoes({ opcoes, vazia, inserir }: {
         </button>
       ))}
       {!opcoes.length && (
-        <p className="px-2 py-0.5 text-muted">{vazia ? "O projeto ainda não tem variáveis." : "Nenhuma variável começa assim."}</p>
+        <p className="px-2 py-0.5 text-muted">{vazia ? t("vars.noVariables") : t("vars.noMatchingVariables")}</p>
       )}
-      <p className="px-2 py-0.5 text-muted">Para criar uma aqui: <code className="text-text">nome = 22</code></p>
+      <p className="px-2 py-0.5 text-muted"><Trans i18nKey="vars.exampleCreate" components={[<code className="text-text" />]} /></p>
       <button type="button" className="mt-0.5 w-full border-t border-line px-2 pt-1 text-left text-accent hover:underline" onClick={abrir}>
-        {vazia ? "Criar as variáveis do projeto" : "Abrir as variáveis do projeto"}
+        {vazia ? t("vars.createProjectVariables") : t("vars.openProjectVariables")}
       </button>
     </div>
   )
@@ -284,6 +288,7 @@ function Sugestoes({ opcoes, vazia, inserir }: {
  * "aba_longa = 22 mm" e Enter grava no projeto. Número sem unidade fica na unidade de trabalho.
  */
 export function NovaVariavelNaHora({ unidades, className }: { unidades: readonly string[]; className?: string }) {
+  const { t } = useTranslation()
   const [aberta, definirAberta] = useState(false)
   const [texto, definirTexto] = useState("")
   const [unidade, definirUnidade] = useState(unidades[0] ?? "")
@@ -308,7 +313,7 @@ export function NovaVariavelNaHora({ unidades, className }: { unidades: readonly
   }, [aberta])
   const definicao = lerDefinicao(texto)
   const enviar = async () => {
-    if (!definicao) return definirErro("Escreva nome = valor, por exemplo aba_longa = 22.")
+    if (!definicao) return definirErro(t("vars.defineHelp"))
     definirGravando(true)
     const r = await criar(definicao.nome, definicao.expressao, unidade)
     definirGravando(false)
@@ -319,29 +324,29 @@ export function NovaVariavelNaHora({ unidades, className }: { unidades: readonly
   return (
     <div ref={caixa} className={cx("relative", className)}>
       <Botao onClick={() => definirAberta((a) => !a)} aria-pressed={aberta} data-testid="nova-variavel-na-hora"
-        title="Criar uma variável do projeto agora: nome = valor (Enter grava). Use nos campos com =nome.">
-        <Variable size={14} /> Variável
+        title={t("vars.quickCreate")}>
+        <Variable size={14} /> {t("vars.variable")}
       </Botao>
       {aberta && (
         <form className="fixed z-50 w-80 rounded border border-line bg-panel p-2 text-[12px] shadow-xl" style={lugar}
           onSubmit={(e) => { e.preventDefault(); void enviar() }} data-testid="caixa-de-nova-variavel">
-          <p className="mb-1 text-muted">Nova variável do projeto</p>
+          <p className="mb-1 text-muted">{t("vars.newProjectVariable")}</p>
           <div className="flex gap-1">
             <input autoFocus value={texto} onChange={(e) => { definirTexto(e.target.value); definirErro(null) }}
               onKeyDown={(e) => { if (e.key === "Escape") definirAberta(false) }}
-              placeholder="aba_longa = 22" aria-label="Nome = valor" data-testid="texto-da-nova-variavel"
+              placeholder="aba_longa = 22" aria-label={t("vars.nameEqualsValue")} data-testid="texto-da-nova-variavel"
               className="h-7 min-w-0 flex-1 rounded border border-line bg-surface px-1.5 font-mono" />
-            <select value={unidade} onChange={(e) => definirUnidade(e.target.value)} aria-label="Unidade do número sem unidade"
-              title="Unidade de um número digitado sem unidade" className="h-7 rounded border border-line bg-surface px-1"
+            <select value={unidade} onChange={(e) => definirUnidade(e.target.value)} aria-label={t("vars.bareNumberUnit")}
+              title={t("vars.bareNumberUnitHelp")} className="h-7 rounded border border-line bg-surface px-1"
               data-testid="unidade-da-nova-variavel">
-              {unidades.map((u) => <option key={u} value={u}>{u || "sem unidade"}</option>)}
+              {unidades.map((u) => <option key={u} value={u}>{u || t("vars.noUnit")}</option>)}
             </select>
-            <Botao variante="primario" type="submit" disabled={gravando || !texto.trim()}>{gravando ? "…" : "Criar"}</Botao>
+            <Botao variante="primario" type="submit" disabled={gravando || !texto.trim()}>{gravando ? "…" : t("vars.create")}</Botao>
           </div>
           {erro ? <p role="alert" className="mt-1 text-err">{erro}</p>
             : definicao && variaveis.linhas.some((l) => l.nome.trim() === definicao.nome)
-              ? <p className="mt-1 text-warn">{definicao.nome} já existe: Criar troca a conta dela.</p>
-              : <p className="mt-1 text-muted">Ex.: <code>aba_longa = 22</code> · <code>F = 10 kN</code> · <code>F_pino = 25% * F</code>. Depois, num campo: <code>=aba_longa</code>.</p>}
+              ? <p className="mt-1 text-warn">{t("vars.existingCreate", { name: definicao.nome })}</p>
+              : <p className="mt-1 text-muted"><Trans i18nKey="vars.examplesInline" components={[<code />, <code />, <code />, <code />]} /></p>}
           {variaveis.linhas.length > 0 && (
             <ul className="mt-1.5 max-h-32 overflow-y-auto border-t border-line pt-1" data-testid="lista-das-variaveis-na-hora">
               {variaveis.linhas.filter((l) => l.valor).map((l) => (
@@ -352,7 +357,7 @@ export function NovaVariavelNaHora({ unidades, className }: { unidades: readonly
               ))}
             </ul>
           )}
-          <button type="button" className="mt-1 text-accent hover:underline" onClick={abrir}>Abrir a tabela de variáveis</button>
+          <button type="button" className="mt-1 text-accent hover:underline" onClick={abrir}>{t("vars.openTable")}</button>
         </form>
       )}
     </div>
@@ -361,11 +366,12 @@ export function NovaVariavelNaHora({ unidades, className }: { unidades: readonly
 
 /** O selo ao lado do campo que veio de variável; o clique põe a conta no campo para editar. */
 export function SeloDaVariavel({ vinculo, editar }: { vinculo: VinculoDeVariavel | null; editar: () => void }) {
+  const { t } = useTranslation()
   if (!vinculo) return null
   return (
     <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={editar}
       className="shrink-0 rounded bg-accent-soft px-1 font-mono text-[10.5px] text-accent hover:underline"
-      title={`Vem das variáveis do projeto: =${vinculo.expressao}. Clique para editar a conta; digitar um número solta da variável.`}
+      title={t("vars.linkBadge", { expression: vinculo.expressao })}
       data-testid="selo-da-variavel">
       ={vinculo.expressao.length > 14 ? `${vinculo.expressao.slice(0, 13)}…` : vinculo.expressao}
     </button>
@@ -408,13 +414,14 @@ export function AvisoDeVariaveis({ conferidos, aoAtualizar, aoSoltar, className 
   aoSoltar: (itens: VinculoConferido[]) => void
   className?: string
 }) {
+  const { t } = useTranslation()
   const desatualizados = conferidos.filter((c) => c.situacao === "desatualizado")
   const quebrados = conferidos.filter((c) => c.situacao === "quebrado")
   const abrir = useAbrirVariaveis()
   if (!desatualizados.length && !quebrados.length) return null
   return (
     <div className={cx("rounded border border-warn/40 bg-warn/10 p-1.5 text-[11.5px]", className)} data-testid="aviso-de-variaveis">
-      {desatualizados.length > 0 && <p className="font-semibold">As variáveis do projeto mudaram:</p>}
+      {desatualizados.length > 0 && <p className="font-semibold">{t("vars.changedNotice")}</p>}
       <ul className="my-0.5 space-y-0.5">
         {desatualizados.map((c) => (
           <li key={c.chave}>
@@ -424,23 +431,22 @@ export function AvisoDeVariaveis({ conferidos, aoAtualizar, aoSoltar, className 
         ))}
         {quebrados.map((c) => (
           <li key={c.chave} className="text-err">
-            {c.vinculo.rotulo} <span className="font-mono">={c.vinculo.expressao}</span>: a variável saiu do projeto ou tem erro
-            (o campo continua com {textoDoValor(c.atual)} {c.vinculo.unidade}).
+            {c.vinculo.rotulo} <span className="font-mono">={c.vinculo.expressao}</span>{t("vars.linkBroken", { value: textoDoValor(c.atual), unit: c.vinculo.unidade })}
           </li>
         ))}
       </ul>
       <div className="flex flex-wrap gap-1">
         {desatualizados.length > 0 && (
           <Botao variante="primario" onClick={() => aoAtualizar(desatualizados)} data-testid="atualizar-variaveis">
-            <RefreshCw size={12} /> Atualizar {desatualizados.length > 1 ? `os ${desatualizados.length}` : ""}
+            <RefreshCw size={12} /> {t("vars.update", { count: desatualizados.length })}
           </Botao>
         )}
         {quebrados.length > 0 && (
-          <Botao onClick={() => aoSoltar(quebrados)} title="Fica o número que está no campo, sem a variável." data-testid="soltar-variaveis">
+          <Botao onClick={() => aoSoltar(quebrados)} title={t("vars.detachHelp")} data-testid="soltar-variaveis">
             <Unlink size={12} /> Soltar da variável
           </Botao>
         )}
-        <Botao onClick={abrir}>Abrir as variáveis</Botao>
+        <Botao onClick={abrir}>{t("vars.openVariables")}</Botao>
       </div>
     </div>
   )

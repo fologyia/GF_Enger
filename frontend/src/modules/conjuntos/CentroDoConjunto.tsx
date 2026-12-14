@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 /**
  * Estruturas (2D): vigas, eixos, barras inclinadas, pórticos e conjuntos de peças num desenho só.
  * Abre o documento `assembly` e também a viga antiga de Vigas e eixos (`beam`), que vira estrutura
@@ -30,7 +31,7 @@ import { proximaEscala, texto } from "./lib/diagramas"
 import { Prancheta, type Diagrama, type Ferramenta } from "./Prancheta"
 import { EnvoltoriaDaPeca, ResultadosDaPeca, ResultadosDoNo, ResumoDasForcas } from "./ResultadosDaPeca"
 import {
-  adicionarCaso, cargasDoCaso, casosDo, FORMATO_V2, NOME_DO_ESTADO as NOME_DO_ESTADO_V2, porticoVazio, removerCaso, renomearCaso,
+  adicionarCaso, cargasDoCaso, casosDo, FORMATO_V2, porticoVazio, removerCaso, renomearCaso,
   type Peca, type Portico, type ResultadoDoPortico,
 } from "./lib/portico"
 import { chaveDoRascunho } from "./lib/volta"
@@ -68,6 +69,7 @@ const NOME_DO_ESTADO: Record<string, string> = {
 }
 
 export function CentroDoConjunto() {
+  const { t } = useTranslation()
   const { abas, abaAtiva, projetoId, abrirAba, irPara } = useEstacao()
   const consultas = useQueryClient()
   const avisar = useMensagens((s) => s.avisar)
@@ -82,14 +84,13 @@ export function CentroDoConjunto() {
   })
   if (!aba) {
     return (
-      <Vazio titulo="Estruturas">
+      <Vazio titulo={t("structure.title")}>
         <p className="mb-2 max-w-md text-center text-[12px] text-muted">
-          Vigas, eixos, barras inclinadas, pórticos e peças ligadas, no plano: desenhe, ponha apoios e cargas e veja as
-          reações e os esforços no próprio desenho.
+          {t("structure.intro")}
         </p>
         <Botao variante="primario" disabled={criar.isPending} data-testid="novo-conjunto"
           onClick={() => (projetoId ? criar.mutate(projetoId) : irPara("overview"))}>
-          <FilePlus size={14} /> {projetoId ? "Nova estrutura" : "Abrir um projeto"}
+          <FilePlus size={14} /> {projetoId ? t("structure.new") : t("structure.openProject")}
         </Botao>
       </Vazio>
     )
@@ -98,6 +99,7 @@ export function CentroDoConjunto() {
 }
 
 function DocumentoDeConjunto({ documento, projetoId }: { documento: string; projetoId: string }) {
+  const { t } = useTranslation()
   const consultas = useQueryClient()
   const avisar = useMensagens((s) => s.avisar)
   const chave = useMemo(() => chaveDoRascunho(documento), [documento])
@@ -210,7 +212,7 @@ function DocumentoDeConjunto({ documento, projetoId }: { documento: string; proj
         })
     },
     onSuccess: () => {
-      avisar("ok", "Estrutura salva no projeto.")
+      avisar("ok", t("structure.savedProject"))
       void consultas.invalidateQueries({ queryKey: ["projeto"] })
     },
     onError: (erro) => avisar("erro", erro.message),
@@ -253,7 +255,7 @@ function DocumentoDeConjunto({ documento, projetoId }: { documento: string; proj
   })
 
   if (!rascunho.data || !portico) {
-    return <Vazio titulo={rascunho.isError ? "A estrutura não abriu" : "Abrindo a estrutura…"}>{rascunho.error?.message}</Vazio>
+    return <Vazio titulo={t(rascunho.isError ? "structure.openError" : "structure.opening")}>{rascunho.error?.message}</Vazio>
   }
   const res = resultado.data
   // Os casos e, depois deles, as combinações (a soma dos casos com os fatores).
@@ -276,12 +278,12 @@ function DocumentoDeConjunto({ documento, projetoId }: { documento: string; proj
   return (
     <div ref={raiz} className="flex h-full min-h-0 flex-col">
       <div className="flex h-9 shrink-0 items-center gap-1 overflow-x-auto border-b border-line bg-panel px-2">
-        <div role="tablist" aria-label="Modos do conjunto" className="flex items-center gap-0.5">
+        <div role="tablist" aria-label={t("structure.modes")} className="flex items-center gap-0.5">
           {MODOS_DO_CONJUNTO.map((m: ModoDoConjunto) => (
             <button key={m} type="button" role="tab" aria-selected={modo === m} onClick={() => trocarModo(documento, m)}
               data-testid={`modo-${m}`}
               className={cx("h-7 rounded px-2.5 text-[12px]", modo === m ? "bg-surface-2 font-semibold" : "text-muted hover:text-text")}>
-              {m}
+              {t("structure." + ({ Montar: "build", Forças: "forces", Avançado: "advanced" } as const)[m])}
             </button>
           ))}
         </div>
@@ -291,29 +293,29 @@ function DocumentoDeConjunto({ documento, projetoId }: { documento: string; proj
         )}
         {emForcas && (
           <div className="ml-2 flex items-center gap-1 text-[12px]">
-            <span className="text-muted">Desenho:</span>
+            <span className="text-muted">{t("structure.drawing")}</span>
             {(["M", "V", "N", "flecha"] as const).map((d) => (
               <button key={d} type="button" aria-pressed={diagrama === d} onClick={() => definirDiagrama(diagrama === d ? null : d)}
                 className={cx("h-6 rounded px-2", diagrama === d ? "bg-accent-soft text-accent" : "hover:bg-surface")}>{d === "flecha" ? "δ" : d}</button>
             ))}
             <label className="ml-1 flex items-center gap-1"><input type="checkbox" checked={deformada} disabled={naEnvoltoria}
-              onChange={(e) => definirDeformada(e.target.checked)} data-testid="mostrar-deformada" /> deformada</label>
-            <span className="ml-1 flex items-center gap-0.5" title="Tamanho do diagrama e da deformada no desenho">
+              onChange={(e) => definirDeformada(e.target.checked)} data-testid="mostrar-deformada" /> {t("structure.deformed")}</label>
+            <span className="ml-1 flex items-center gap-0.5" title={t("structure.diagramScale")}>
               <button type="button" className="h-6 w-6 rounded hover:bg-surface" onClick={() => definirEscala((e) => proximaEscala(e, -1))}
-                aria-label="Diagrama menor" data-testid="escala-menos">−</button>
+                aria-label={t("structure.smaller")} data-testid="escala-menos">−</button>
               <span className="w-9 text-center font-mono text-muted" data-testid="escala-do-desenho">{escala.toLocaleString("pt-BR")}×</span>
               <button type="button" className="h-6 w-6 rounded hover:bg-surface" onClick={() => definirEscala((e) => proximaEscala(e, 1))}
-                aria-label="Diagrama maior" data-testid="escala-mais">+</button>
+                aria-label={t("structure.larger")} data-testid="escala-mais">+</button>
             </span>
             {resultados.length > 1 && (
-              <label className="ml-1 flex items-center gap-1"><span className="text-muted">Caso</span>
+              <label className="ml-1 flex items-center gap-1"><span className="text-muted">{t("structure.case")}</span>
                 <select className="h-6 rounded border border-line bg-surface text-[12px]" value={naEnvoltoria ? ENVOLTORIA : casoMostrado?.caso ?? casoAtivo}
                   onChange={(e) => definirCaso(e.target.value)} data-testid="caso-mostrado">
                   {(res?.casos ?? []).map((k) => <option key={k.caso}>{k.caso}</option>)}
                   {(res?.combinacoes ?? []).length > 0 && (
-                    <optgroup label="Combinações">
+                    <optgroup label={t("structure.combinations")}>
                       {(res?.combinacoes ?? []).map((k) => <option key={`c-${k.caso}`} value={k.caso}>{k.caso}</option>)}
-                      {(res?.envoltoria ?? []).length > 0 && <option value={ENVOLTORIA}>Envoltória (maior e menor)</option>}
+                      {(res?.envoltoria ?? []).length > 0 && <option value={ENVOLTORIA}>{t("structure.envelopeOption")}</option>}
                     </optgroup>
                   )}
                 </select>
@@ -325,23 +327,23 @@ function DocumentoDeConjunto({ documento, projetoId }: { documento: string; proj
           <NovaVariavelNaHora unidades={UNIDADES_DA_VARIAVEL} />
           {modo !== "Avançado" && estreito && (
             <Botao onClick={() => definirPainelAberto((a) => !a)} aria-pressed={painelAberto} data-testid="alternar-painel"
-              title="Mostrar ou esconder o painel de detalhes">
-              {painelAberto ? <PanelRightClose size={14} /> : <PanelRightOpen size={14} />} Painel
+              title={t("structure.panelHelp")}>
+              {painelAberto ? <PanelRightClose size={14} /> : <PanelRightOpen size={14} />} {t("structure.panel")}
             </Botao>
           )}
           {modo !== "Avançado" && (
-            <Botao disabled={!historico.current.length} onClick={desfazer} title="Desfazer (Ctrl+Z)"><Undo2 size={14} /></Botao>
+            <Botao disabled={!historico.current.length} onClick={desfazer} title={t("structure.undo")}><Undo2 size={14} /></Botao>
           )}
           <Botao disabled={memorial.isPending} onClick={() => memorial.mutate()} data-testid="memorial-do-conjunto"
-            title="Word com premissas, esquema, resultados, versão, motor e limitações do conjunto.">
-            <FileText size={14} /> {memorial.isPending ? "Gerando…" : "Memorial"}
+            title={t("structure.reportHelp")}>
+            <FileText size={14} /> {memorial.isPending ? t("structure.generating") : t("structure.report")}
           </Botao>
           <RegistrarNoProjeto projetoId={projetoId} documentoId={documento} versao={rascunho.data.versao}
-            motivo={rascunho.data.alterado ? "Salve a estrutura no projeto antes de registrar."
+            motivo={rascunho.data.alterado ? t("structure.saveBeforeRecord")
               : !res?.casos.length && !rascunho.data.conjunto.instancias.length
-                ? "Resolva a estrutura para registrar." : undefined} />
+                ? t("structure.solveBeforeRecord") : undefined} />
           <Botao disabled={!rascunho.data.alterado || salvar.isPending} onClick={() => salvar.mutate()} data-testid="salvar-conjunto">
-            <Save size={14} /> {rascunho.data.alterado ? "Salvar estrutura" : "Salvo"}
+            <Save size={14} /> {rascunho.data.alterado ? t("structure.save") : t("structure.saved")}
           </Botao>
         </div>
       </div>
@@ -371,13 +373,13 @@ function DocumentoDeConjunto({ documento, projetoId }: { documento: string; proj
                 vinculos={Object.fromEntries(conferidos.map((c) => [c.chave, c.vinculo]))} vincular={vincular} />
             </div>
           </div>
-          <aside aria-label="Detalhes" data-testid="painel-do-conjunto"
+          <aside aria-label={t("structure.details")} data-testid="painel-do-conjunto"
             className={cx("min-h-0 overflow-y-auto border-l border-line bg-panel",
               estreito && "absolute top-0 right-0 bottom-0 z-10 w-[min(320px,85%)] shadow-xl",
               estreito && !painelAberto && "hidden")}>
             {estreito && (
               <button type="button" className="float-right m-1 rounded px-1.5 text-[12px] text-muted hover:bg-surface"
-                onClick={() => definirPainelAberto(false)} aria-label="Fechar painel">✕</button>
+                onClick={() => definirPainelAberto(false)} aria-label={t("structure.closePanel")}>✕</button>
             )}
             <AvisoDeVariaveis className="m-2" conferidos={conferidos}
               aoAtualizar={(itens) => {
@@ -392,7 +394,7 @@ function DocumentoDeConjunto({ documento, projetoId }: { documento: string; proj
                   <EnvoltoriaDaPeca peca={pecaSel} envoltoria={res.envoltoria.find((e) => e.peca === pecaSel.id)!} />
                 </>
               ) : naEnvoltoria ? (
-                <Secao titulo="Envoltória">
+                <Secao titulo={t("structure.envelope")}>
                   <p className="text-[12px] text-muted" data-testid="nota-da-envoltoria">
                     Em azul o maior e em vermelho o menor de cada esforço, ponto a ponto, entre as combinações. Os
                     valores de N, V e M da envoltória não acontecem juntos: cada um pode vir de uma combinação. Para
@@ -413,7 +415,7 @@ function DocumentoDeConjunto({ documento, projetoId }: { documento: string; proj
                   )}
                 </Secao>
               ) : !casoMostrado ? (
-                <Secao titulo="Sem resultado">
+                <Secao titulo={t("structure.noResult")}>
                   <p className="text-[12px] text-muted">{graves[0]?.mensagem ?? (res?.estado === "mecanismo" ? "O conjunto é um mecanismo: volte ao Montar e ponha apoio." : "Monte o conjunto no modo Montar.")}</p>
                 </Secao>
               ) : pecaSel && resPeca ? (
@@ -449,13 +451,14 @@ const COR_DO_ESTADO: Record<string, string> = {
 }
 
 function SeloDeEstado({ resultado, carregando }: { resultado?: ResultadoDoPortico; carregando: boolean }) {
-  if (!resultado) return <span className="ml-2 text-[11.5px] text-muted">{carregando ? "Resolvendo…" : ""}</span>
-  const titulo = resultado.estado === "hiperestatico" ? `Hiperestático (grau ${resultado.grau}): resolvido pela rigidez das peças`
-    : resultado.estado === "isostatico" ? "Isostático: as reações saem só do equilíbrio" : undefined
+  const { t } = useTranslation()
+  if (!resultado) return <span className="ml-2 text-[11.5px] text-muted">{carregando ? t("structure.solving") : ""}</span>
+  const titulo = resultado.estado === "hiperestatico" ? t("structure.indeterminateHint", { degree: resultado.grau })
+    : resultado.estado === "isostatico" ? t("structure.determinateHint") : undefined
   return (
     <span title={titulo} data-testid="estado-do-conjunto"
       className={cx("ml-2 rounded px-2 py-0.5 text-[11.5px] font-semibold", COR_DO_ESTADO[resultado.estado])}>
-      {NOME_DO_ESTADO_V2[resultado.estado]}{resultado.estado === "hiperestatico" ? ` (g = ${resultado.grau})` : ""}
+      {t(`structure.state.${resultado.estado}`)}{resultado.estado === "hiperestatico" ? ` (g = ${resultado.grau})` : ""}
     </span>
   )
 }
@@ -463,11 +466,12 @@ function SeloDeEstado({ resultado, carregando }: { resultado?: ResultadoDoPortic
 function GuiaDoQueFalta({ pendencias, avisos, selecionar }: {
   pendencias: ResultadoDoPortico["pendencias"]; avisos: string[]; selecionar: (id: string) => void
 }) {
+  const { t } = useTranslation()
   const itens = [...(pendencias ?? []).map((p) => ({ texto: p.mensagem, alvo: p.alvo, grave: p.grave })), ...avisos.map((a) => ({ texto: a, alvo: null, grave: false }))]
   if (!itens.length) return null
   return (
     <ul className="pointer-events-auto max-h-28 max-w-full space-y-0.5 overflow-y-auto rounded border border-line bg-panel/95 px-2 py-1 text-[12px] shadow"
-      data-testid="guia-do-que-falta" aria-label="O que falta">
+      data-testid="guia-do-que-falta" aria-label={t("structure.issues")}>
       {itens.map((i, k) => (
         <li key={k} className={i.grave ? "text-warn" : "text-muted"}>
           {i.grave ? "● " : "○ "}
@@ -480,6 +484,7 @@ function GuiaDoQueFalta({ pendencias, avisos, selecionar }: {
 
 /** As tabelas do Adendo A (v1), para quem quer digitar o modelo, usar λ e casos combinados. */
 function ModoAvancado({ conjunto, aoMudar }: { conjunto: Conjunto; aoMudar: (c: Conjunto) => void }) {
+  const { t } = useTranslation()
   const [subaba, definirSubaba] = useState<Subaba>("1. Peças")
   const [ver, definirVer] = useState<"Modelo" | "Resultados">("Modelo")
   const [selecionada, selecionar] = useState<string | null>(null)
@@ -560,7 +565,7 @@ function ModoAvancado({ conjunto, aoMudar }: { conjunto: Conjunto; aoMudar: (c: 
           <div className="min-h-0 overflow-auto p-2">
             {ver === "Modelo" ? (
               <>
-                <div role="tablist" aria-label="Passos do modelo" className="mb-1 flex flex-wrap items-center gap-0.5" data-testid="passos-do-avancado">
+                <div role="tablist" aria-label={t("structure.modelSteps")} className="mb-1 flex flex-wrap items-center gap-0.5" data-testid="passos-do-avancado">
                   {SUBABAS.map((s, k) => {
                     const n = quantos(conjunto, s)
                     return (
@@ -581,7 +586,7 @@ function ModoAvancado({ conjunto, aoMudar }: { conjunto: Conjunto; aoMudar: (c: 
                   unidadesDeForca={unidades.data?.forca ?? ["N", "kN"]}
                   unidadesDeLimite={[...(unidades.data?.forca ?? ["N", "kN"]), ...(unidades.data?.momento ?? ["N·mm", "kN·m"])]} />
                 {diagnosticos.length > 0 && (
-                  <Secao titulo="Conferência">
+                  <Secao titulo={t("structure.review")}>
                     <ul className="space-y-0.5 text-[12px]" data-testid="diagnosticos-do-conjunto">
                       {diagnosticos.map((d, k) => (
                         <li key={k} className={d.nivel === "erro" ? "text-err" : "text-warn"}>
@@ -609,8 +614,9 @@ function ModoAvancado({ conjunto, aoMudar }: { conjunto: Conjunto; aoMudar: (c: 
 }
 
 function Arvore({ conjunto, selecionada, aoSelecionar }: { conjunto: Conjunto; selecionada: string | null; aoSelecionar: (id: string) => void }) {
+  const { t } = useTranslation()
   return (
-    <nav aria-label="Árvore do conjunto" className="min-h-0 overflow-y-auto border-r border-line bg-panel py-1 text-[12px]">
+    <nav aria-label={t("structure.tree")} className="min-h-0 overflow-y-auto border-r border-line bg-panel py-1 text-[12px]">
       <div className="truncate px-2 py-1 font-semibold" title={conjunto.nome}>{conjunto.nome}</div>
       {conjunto.instancias.map((i) => (
         <div key={i.id}>
@@ -802,6 +808,7 @@ const GRAU = { ux: "Rx", uy: "Ry", rz: "Mz", uz: "Rz", rx: "Mx", ry: "My" } as c
 function Resultados({ conjunto, resultado, erro }: {
   conjunto: Conjunto; resultado: import("@/services/api").ResultadoDoConjunto | undefined; erro?: string
 }) {
+  const { t } = useTranslation()
   if (erro) return <p className="text-[12px] text-err">{erro}</p>
   if (!resultado) return <p className="text-[12px] text-muted">Monte o conjunto no modo Modelo.</p>
   const nomeDoCaso = Object.fromEntries(conjunto.casos.map((k) => [k.id, k.nome]))
@@ -820,7 +827,7 @@ function Resultados({ conjunto, resultado, erro }: {
       {resultado.deslocamentos.length > 0 && (
         <Secao titulo="Deslocamentos dos corpos (na origem global)">
           <table className="w-full border-collapse" aria-label="Deslocamentos">
-            <thead><tr className="text-left text-muted"><th>Corpo</th><th>Caso</th><th>Grau</th><th>Valor</th></tr></thead>
+            <thead><tr className="text-left text-muted"><th>Corpo</th><th>{t("structure.case")}</th><th>Grau</th><th>Valor</th></tr></thead>
             <tbody>
               {resultado.deslocamentos.map((d) => (
                 <tr key={`${d.instancia}-${d.caso}-${d.grau}`} data-testid={`deslocamento-${d.instancia}-${d.grau}`}>
@@ -835,7 +842,7 @@ function Resultados({ conjunto, resultado, erro }: {
       {resultado.reacoes.length > 0 && (
         <Secao titulo="Reações nas interfaces (esforço do lado b sobre o lado a)">
           <table className="w-full border-collapse" aria-label="Reações">
-            <thead><tr className="text-left text-muted"><th>Interface</th><th>Caso</th><th>Componente</th><th>Valor</th></tr></thead>
+            <thead><tr className="text-left text-muted"><th>Interface</th><th>{t("structure.case")}</th><th>Componente</th><th>Valor</th></tr></thead>
             <tbody>
               {resultado.reacoes.map((r) => (
                 <tr key={`${r.interface}-${r.caso}-${r.grau}`} data-testid={`reacao-${r.interface}-${r.grau}`}>
@@ -868,11 +875,12 @@ function Resultados({ conjunto, resultado, erro }: {
 function BarraDeCasos({ portico, ativo, definirAtivo, aoMudar }: {
   portico: Portico; ativo: string; definirAtivo: (c: string) => void; aoMudar: (p: Portico) => void
 }) {
+  const { t } = useTranslation()
   const [editando, definirEditando] = useState<string | null>(null)
   const casos = casosDo(portico)
   return (
-    <div className="ml-2 flex items-center gap-0.5 text-[12px]" role="tablist" aria-label="Casos de carga" data-testid="casos-do-conjunto">
-      <span className="mr-1 text-muted" title="As cargas que você põe entram no caso ativo. Cada caso é resolvido à parte.">Caso:</span>
+    <div className="ml-2 flex items-center gap-0.5 text-[12px]" role="tablist" aria-label={t("structure.loadCases")} data-testid="casos-do-conjunto">
+      <span className="mr-1 text-muted" title={t("structure.activeCaseHint")}>{t("structure.case")}:</span>
       {casos.map((c) => editando === c ? (
         <input key={c} autoFocus defaultValue={c} className="h-6 w-20 rounded border border-accent bg-surface px-1 text-[12px]" data-testid="nome-do-caso"
           onBlur={(e) => { const novo = e.target.value.trim(); if (novo && novo !== c) { aoMudar(renomearCaso(portico, c, novo)); if (ativo === c) definirAtivo(novo) } definirEditando(null) }}
@@ -880,15 +888,15 @@ function BarraDeCasos({ portico, ativo, definirAtivo, aoMudar }: {
       ) : (
         <span key={c} className={cx("group flex h-6 items-center rounded", c === ativo ? "bg-accent-soft text-accent" : "hover:bg-surface")}>
           <button type="button" role="tab" aria-selected={c === ativo} className="px-2" data-testid={`caso-${c}`}
-            title={`${cargasDoCaso(portico, c)} cargas. Duplo clique para renomear.`}
+            title={t("structure.renameCase", { count: cargasDoCaso(portico, c) })}
             onClick={() => definirAtivo(c)} onDoubleClick={() => definirEditando(c)}>
             {c} <span className="text-[10.5px] text-muted">({cargasDoCaso(portico, c)})</span>
           </button>
           {casos.length > 1 && (
-            <button type="button" aria-label={`Tirar o caso ${c}`} className="hidden pr-1 text-muted group-hover:inline hover:text-err"
+            <button type="button" aria-label={t("structure.removeCase", { name: c })} className="hidden pr-1 text-muted group-hover:inline hover:text-err"
               onClick={() => {
                 const n = cargasDoCaso(portico, c)
-                if (n && !window.confirm(`Tirar o caso ${c} e as ${n} cargas dele? (Ctrl+Z desfaz)`)) return
+                if (n && !window.confirm(t("structure.confirmCaseRemoval", { name: c, count: n }))) return
                 aoMudar(removerCaso(portico, c))
                 if (ativo === c) definirAtivo(casos.find((x) => x !== c)!)
               }}>×</button>
@@ -896,7 +904,7 @@ function BarraDeCasos({ portico, ativo, definirAtivo, aoMudar }: {
         </span>
       ))}
       <button type="button" className="h-6 rounded px-1.5 text-muted hover:bg-surface hover:text-text" data-testid="novo-caso"
-        title="Novo caso de carga (fica ativo)" onClick={() => { const [q, novo] = adicionarCaso(portico); aoMudar(q); definirAtivo(novo) }}>+ caso</button>
+        title={t("structure.addCaseHint")} onClick={() => { const [q, novo] = adicionarCaso(portico); aoMudar(q); definirAtivo(novo) }}>{t("structure.addCase")}</button>
     </div>
   )
 }

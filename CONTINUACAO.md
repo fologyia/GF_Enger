@@ -1158,8 +1158,9 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
 - As falhas HTTP da API incluem `codigo`, `mensagem` em pt-BR e `parametros` de interpolação. O campo
   `detail` conserva o formato anterior. A tela usa o código para traduzir mensagens conhecidas e
   exibe os diagnósticos livres do núcleo em português. Word e PDF usam os geradores em pt-BR.
-- **PL-007 parcial.** A plataforma tem os dois catálogos. A tradução das telas técnicas que já
-  existiam entra na frente L2. Rótulos e resultados do motor permanecem em português.
+- **PL-007 parcial.** Os dois catálogos atendem à plataforma e, na L2, aos controles principais de
+  Variáveis, Desenhar seção, Estruturas, Análise sobre desenho e Montador. Pranchetas, painéis
+  especializados e textos do motor ainda têm trechos em português.
 - Verificações finais passaram em Ruff, mypy, typecheck, build, matriz e manifesto do núcleo, com
   6.275 testes Python aprovados e 4 pulados, 247 unitários de frontend e 50 E2E com quatro
   workers. OpenAPI e tipos foram regerados para as respostas de erro. Os 74 caminhos e
@@ -1624,3 +1625,15 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
   tocador). Corrigido para "não", como na EM-001.
 - Referência: `gerar_referencias.py --tanques-e-linhas` (21 casos, ~2 MB); `test_tanques_e_linhas.py`.
   O `id` da cena sai do `hash()` do Python e não é comparado.
+
+### 11.27. Frente L2 — Primeira etapa da tradução das telas técnicas
+
+- Variáveis do projeto ganhou traduções para a tabela, as confirmações, a ajuda e os controles de
+  criação e uso em campo. Desenhar seção ganhou traduções para os modos, a importação, os
+  controles de geometria e a emissão do memorial.
+- Estruturas ganhou traduções para a navegação entre modos, a barra de casos de carga, os estados
+  da solução e os principais controles. Na Análise sobre desenho, foram localizados os controles
+  de abertura do fundo, gravação e marcação. No Montador, foi localizada a barra da montagem.
+- `frontend/tests/e2e/idioma-ferramentas.spec.ts` abre as cinco ferramentas em inglês e usa os
+  controles traduzidos. A PL-007 segue parcial. Mensagens das pranchetas, editores e painéis
+  especializados ainda têm trechos em português.
