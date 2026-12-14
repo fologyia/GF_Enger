@@ -5594,6 +5594,18 @@ export interface components {
             }[];
         };
         /**
+         * DesenhoDaVerificacao
+         * @description Um desenho vetorial do núcleo: a tela o desenha e deixa editar as cotas nele.
+         */
+        DesenhoDaVerificacao: {
+            /** Titulo */
+            titulo: string;
+            /** Desenho */
+            desenho: {
+                [key: string]: unknown;
+            };
+        };
+        /**
          * DesenhoDoCircuito
          * @description O desenho da prancheta do original (``components/prancheta_circuito``): pontos e trechos
          *     (tubos e peças) como ela os guarda. O motor lê o que precisa (``circuito_do_desenho``).
@@ -10953,6 +10965,8 @@ export interface components {
                 string,
                 string
             ][];
+            /** Desenhos */
+            desenhos?: components["schemas"]["DesenhoDaVerificacao"][];
             cena?: components["schemas"]["CenaParaVisualizar"] | null;
         };
         /**

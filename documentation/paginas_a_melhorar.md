@@ -36,7 +36,7 @@ de telas (`modulo.tsx`) a ferramenta pede `inspetor: LugarDoInspetor` e `inferio
 |---|---|---|
 | Vigas de piso | feito | feito |
 | Flambagem de colunas | feito | falta (o desenho vem como imagem do motor) |
-| Verificações de ligações, bases, fadiga e incêndio (`CentroDaVerificacao`, 9 ferramentas) | feito | falta (cena 3D e imagens) |
+| Verificações de ligações, bases, fadiga e incêndio (`CentroDaVerificacao`, 9 ferramentas) | feito | feito na emenda de pilar, ligação rígida, nós tubulares e contraventamento por chapa de nó; falta onde o desenho é só imagem (ligações estruturais, placa de base) e na cena 3D |
 | Fluidos: Rede de tubos | feito | os dados do nó e do tubo se editam no painel, ao clicar |
 | Fluidos: Tanques e linhas no tempo | feito | falta |
 | Térmica: Circuito fechado | feito | os dados do ponto e do tubo se editam no painel, ao clicar |

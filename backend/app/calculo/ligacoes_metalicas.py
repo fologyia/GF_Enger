@@ -8,7 +8,7 @@ from typing import Any, cast
 
 from pydantic import TypeAdapter
 
-from app.calculo import cargas, cenas
+from app.calculo import cenas
 from app.schemas import verificacoes_metalicas as s
 from app.schemas.cargas import Tabela
 from core import (
@@ -93,8 +93,8 @@ def imagem(imagem: Any) -> tuple[str, str]:
     return imagem.titulo, "data:image/png;base64," + b64encode(imagem.png).decode("ascii")
 
 
-def desenho(titulo: str, objeto: Any) -> tuple[str, str]:
-    return titulo, "data:image/svg+xml;base64," + b64encode(cargas._svg_desenho(objeto).encode()).decode("ascii")
+def desenho(titulo: str, objeto: Any) -> tuple[str, dict[str, Any]]:
+    return titulo, cena_3d.desenho_para_dicionario(objeto)
 
 
 @dataclass
@@ -103,6 +103,7 @@ class Calculo:
     linhas: Sequence[Any]
     tabelas: list[Tabela] = field(default_factory=list)
     imagens: list[tuple[str, str]] = field(default_factory=list)
+    desenhos: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
     cena: Any = None
 
 
@@ -248,7 +249,7 @@ def _emenda(entrada: Any) -> Calculo:
     ])
     registro = _com_cena(ep.registro(r, figuras=de.figuras_para_o_registro(r)), cena)
     return Calculo(registro, [*r.mesa, *r.alma, *r.disposicoes],
-                   imagens=[desenho(nome, vista) for nome, vista in vistas], cena=cena)
+                   desenhos=[desenho(nome, vista) for nome, vista in vistas], cena=cena)
 
 
 def _rigida(entrada: Any) -> Calculo:
@@ -257,7 +258,7 @@ def _rigida(entrada: Any) -> Calculo:
     registro = verificacao_modulo.com_desenhos(ligacao_rigida.registro(r), [vista])
     cena = _cena_rigida(entrada)
     return Calculo(_com_cena(registro, cena), verificacao_modulo.decisivas(r.grupos),
-                   imagens=[desenho("steel.chapa", vista)], cena=cena)
+                   desenhos=[desenho("steel.chapa", vista)], cena=cena)
 
 
 def _cena_rigida(entrada: Any) -> Any:
@@ -310,8 +311,8 @@ def _rigida_4es(pedido: Ligacao4ES) -> Calculo:
     )
     cena = _cena_rigida(e)
     return Calculo(_com_cena(verificacao_modulo.com_desenhos(registro, vistas), cena), linhas,
-                   imagens=[desenho(nome, vista) for nome, vista in zip(("steel.chapa", "steel.enrijecedor"), vistas,
-                                                                       strict=True)], cena=cena)
+                   desenhos=[desenho(nome, vista) for nome, vista in zip(("steel.chapa", "steel.enrijecedor"), vistas,
+                                                                        strict=True)], cena=cena)
 
 
 def _tubular(entrada: Any) -> Calculo:
@@ -320,7 +321,7 @@ def _tubular(entrada: Any) -> Calculo:
     registro = verificacao_modulo.com_desenhos(nos_tubulares.registro(r), [vista])
     cena = _cena_tubular(entrada)
     return Calculo(_com_cena(registro, cena), verificacao_modulo.decisivas(r.grupos),
-                   imagens=[desenho("steel.elevacao", vista)], cena=cena)
+                   desenhos=[desenho("steel.elevacao", vista)], cena=cena)
 
 
 def _cena_tubular(e: Any) -> Any:
@@ -357,7 +358,7 @@ def _contraventamento(entrada: Any, dimensionar: bool = False) -> Calculo:
                     linhas=[[linha] for linha in adotado.passos])] if adotado else []
     vista = desenho_ligacao_contraventamento.desenho(r)
     return Calculo(cr.registro_ligacao(r), r.verificacoes, tabelas=extras,
-                   imagens=[desenho("steel.chapa", vista)])
+                   desenhos=[desenho("steel.chapa", vista)])
 
 
 def _base(entrada: Any) -> Calculo:
@@ -523,7 +524,9 @@ def apresentar(calculo: Calculo) -> s.ResultadoDaVerificacaoMetalica:
         status=str(r.get("status", "")), resumo=str(r.get("resumo", "")),
         aproveitamento=serializar(verificacao_modulo.utilizacao_maxima(calculo.linhas)),
         tabelas=tabelas, avisos=[str(a) for a in r.get("alertas", [])],
-        imagens=calculo.imagens, cena=cenas.preparar(calculo.cena) if calculo.cena else None,
+        imagens=calculo.imagens,
+        desenhos=[s.DesenhoDaVerificacao(titulo=titulo, desenho=d) for titulo, d in calculo.desenhos],
+        cena=cenas.preparar(calculo.cena) if calculo.cena else None,
     )
 
 

@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Download } from "lucide-react"
-import { lazy, Suspense, useId, useState, type ReactNode } from "react"
+import { lazy, Suspense, useEffect, useId, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
+import { rotulosDoDesenho } from "@/components/Desenho2D"
+import { DesenhoEditavel } from "@/components/DesenhoEditavel"
 import { Botao, cx } from "@/components/ui"
 import { idiomaAtual } from "@/idioma"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
@@ -13,6 +15,7 @@ import { pedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
 import { useEstacao } from "@/stores/workspace"
 
 import { linhaQueGoverna, TabelaDeVerificacoes, useVeredito, type LinhaDeVerificacao } from "./comum"
+import { comValor, edicoesDoDesenho } from "./cotasDaVerificacao"
 
 const Cena3D = lazy(() => import("@/components/cena-3d/Cena3D").then(({ Cena3D }) => ({ default: Cena3D })))
 
@@ -172,9 +175,18 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
   const repasses = fontes.data?.repasses.filter((r) => !r.motivo) ?? []
   const componente = repasses.find((r) => r.chave === repasse)
   const parametros: Pedido = { modo, entrada: { ...entrada, ...componente?.campos } }
+  // Mudar uma cota no desenho refaz a conta sozinha, com o resultado anterior na tela até chegar o novo.
+  const [toques, tocar] = useState(0)
+  const [ultimo, guardarUltimo] = useState<Resultado>()
   const calcular = useMutation({
     mutationFn: (dados: Pedido) => pedido<Resultado>(rota + "/preview", "POST", dados),
+    onSuccess: guardarUltimo,
   })
+  useEffect(() => {
+    if (!toques) return
+    const espera = window.setTimeout(() => calcular.mutate(parametros), 500)
+    return () => window.clearTimeout(espera)
+  }, [toques])
   const salvar = useMutation({
     mutationFn: () => pedido<Documento>(registro ? rotaProjeto + "/" + registro.documento.id : rotaProjeto,
       registro ? "PUT" : "POST", {
@@ -199,7 +211,13 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
   })
   function alterar() {
     marcarAlterado(true)
+    tocar(0)
     calcular.reset()
+  }
+  function mudarNoDesenho(caminho: string, valor: number) {
+    editar((anterior) => comValor(anterior, caminho, valor))
+    marcarAlterado(true)
+    tocar((n) => n + 1)
   }
   function carregar(chave: string) {
     const salvo = documentos.data?.find((d) => d.documento.id === chave)
@@ -209,9 +227,10 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
     editar(salvo?.pedido.entrada ?? primeiro.entrada)
     selecionarRepasse(salvo?.repasse ?? "")
     marcarAlterado(false)
+    tocar(0)
     calcular.reset()
   }
-  const resultado = calcular.data
+  const resultado = calcular.data ?? (toques ? ultimo : undefined)
   const campos = raiz.properties ?? {}
   const grupos = gruposDaEntrada(ferramenta, parametros.entrada, campos)
   const verificacoes = linhasDaVerificacao(resultado)
@@ -228,7 +247,7 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
       </select>
       <input aria-label={t("steel.documentName")} placeholder={t("steel.documentName")} className={cx(campo, "!w-44")}
         value={nome} onChange={(e) => { nomear(e.currentTarget.value); marcarAlterado(true) }} />
-      <Botao disabled={!resultado || !nome.trim() || salvar.isPending} onClick={() => salvar.mutate()}>{t("steel.save")}</Botao>
+      <Botao disabled={!calcular.data || !nome.trim() || salvar.isPending} onClick={() => salvar.mutate()}>{t("steel.save")}</Botao>
       {registro && <RegistrarNoProjeto projetoId={id} documentoId={registro.documento.id}
         versao={registro.documento.versao} motivo={alterado || !registro.atual ? t("steel.refresh") : undefined} />}
     </>}
@@ -244,7 +263,7 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
     {t(calcular.isPending ? "steel.calculating" : "steel.calculate")}
   </Botao>
   const resposta = <>
-    {resultado && <Resposta rotulo={t("steel.results")} {...veredito(resultado.status)}
+    {resultado && <Resposta rotulo={t("steel.results")} {...veredito(resultado.status)} desatualizada={!calcular.data}
       aproveitamento={uso} percentual={uso == null ? undefined
         : `${(100 * uso).toLocaleString(idiomaAtual(), { maximumFractionDigits: 0 })} %`}
       governa={governa && t("screen.governsText", { nome: governa.nome })}>
@@ -314,6 +333,20 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
     <div className="flex h-full min-h-72 flex-col gap-3">
       <ErroProjeto erro={calcular.error || salvar.error || baixar.error || documentos.error || fontes.error} />
       {!resultado && <p className="m-auto max-w-md text-center text-muted">{t("screen.notCalculated")}</p>}
+      {!!resultado?.desenhos?.length && <div
+        className="grid shrink-0 gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(28rem,100%),1fr))]">
+        {resultado.desenhos.map(({ titulo, desenho }, i) => <figure key={titulo + i}
+          className={cx("flex min-w-0 flex-col rounded-lg border border-line bg-panel p-2", resultado.desenhos!.length > 1
+            ? "h-[max(26rem,calc(66vh-230px))]" : "h-[max(28rem,calc(66vh-140px))]")}>
+          <figcaption className="mb-1 font-medium">{t(titulo)}</figcaption>
+          <div className="min-h-0 flex-1">
+            <DesenhoEditavel caber dica={i === 0} dados={{ ...desenho, nome: t(titulo) }}
+              edicoes={edicoesDoDesenho({ chave: ferramenta + "/" + modo, rotulos: rotulosDoDesenho(desenho),
+                entrada: parametros.entrada, bloqueados: Object.keys(componente?.campos ?? {}), mudar: mudarNoDesenho,
+                nomeDoCampo: tituloDoCampo, t })} />
+          </div>
+        </figure>)}
+      </div>}
       {resultado?.cena && <div className="min-h-72 flex-1">
         <Suspense fallback={<p role="status">{t("scene.widgetLoading")}</p>}>
           <Cena3D dados={resultado.cena} />

@@ -167,8 +167,10 @@ function item(dado: unknown, chave: number, editavel?: (x: number, y: number, ro
     const comum = { x, y, conteudo: texto(dado[3]), cor: texto(dado[4], COR_TEXTO), tamanho: numero(dado[5]) ?? 10,
       peso: texto(dado[6], "normal"), ancora: ancoraDe(dado[8]) }
     const giro = numero(dado[9]) ?? 0
-    const acao = !giro ? editavel?.(x, y, comum.conteudo, comum.tamanho, comum.ancora) : null
-    if (acao) return <RotuloEditavel key={chave} {...comum} {...acao} />
+    const acao = editavel?.(x, y, comum.conteudo, comum.tamanho, comum.ancora)
+    if (acao) {
+      return <g key={chave} transform={giro ? `rotate(${giro} ${x} ${y})` : undefined}><RotuloEditavel {...comum} {...acao} /></g>
+    }
     if (dado[7] === true && !giro) return <Etiqueta key={chave} {...comum} />
     return <Texto key={chave} {...comum} giro={giro} />
   }
@@ -195,7 +197,8 @@ export function Desenho2D({ dados, className, ampliar = false, editar }: {
 }) {
   const largura = numero(dados.largura) ?? 640
   const altura = numero(dados.altura) ?? 360
-  const titulo = texto(dados.titulo) || "Modelo em 3D"
+  // Título vazio é desenho que já traz o seu escrito dentro: só o nome para o leitor de tela (`nome`).
+  const titulo = texto(dados.titulo) || texto(dados.nome) || "Modelo em 3D"
   const subtitulo = texto(dados.subtitulo)
   const itens = Array.isArray(dados.itens) ? dados.itens : []
   const cores = (Array.isArray(dados.legenda_das_cores) ? dados.legenda_das_cores : [])
@@ -210,7 +213,7 @@ export function Desenho2D({ dados, className, ampliar = false, editar }: {
     aria-label={titulo} className={className} style={{ width: "100%", maxWidth: ampliar ? undefined : largura, height: "auto" }}>
     <title>{titulo}</title>
     <rect x={0.5} y={0.5} width={largura - 1} height={altura - 1} rx={10} fill={COR_FUNDO} stroke={COR_BORDA} />
-    <Texto x={22} y={24} conteudo={titulo} tamanho={15} ancora="start" peso="bold" />
+    {dados.titulo !== "" && <Texto x={22} y={24} conteudo={titulo} tamanho={15} ancora="start" peso="bold" />}
     {subtitulo && <Texto x={22} y={44} conteudo={subtitulo} tamanho={11} ancora="start" cor={COR_SUAVE} />}
     {itens.map((dado, i) => item(dado, i, editavel))}
     {cores.length > 0 && <Legenda x={130} y={altura - 18} itens={cores} />}

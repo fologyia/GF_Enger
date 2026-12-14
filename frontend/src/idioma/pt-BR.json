@@ -3077,5 +3077,14 @@
   "model.source": "Fonte",
   "model.bars": "Barras",
   "model.cases": "Casos",
-  "model.noTables": "Esta consulta mostra o desenho; não há tabelas."
+  "model.noTables": "Esta consulta mostra o desenho; não há tabelas.",
+  "steel.dimension.outerRows": "Fileira externa",
+  "steel.dimension.endPlate": "Chapa de extremidade",
+  "steel.dimension.flangePlate": "Tala da mesa",
+  "steel.dimension.webPlate": "Tala da alma",
+  "steel.dimension.stiffener": "Enrijecedor",
+  "steel.dimension.angles": "Ângulos das diagonais",
+  "steel.dimension.load": "Força na diagonal",
+  "steel.dimension.weld": "Pernas de solda",
+  "steel.dimension.bolts": "Parafusos da diagonal"
 }

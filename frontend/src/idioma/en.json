@@ -3085,5 +3085,14 @@
   "model.source": "Source",
   "model.bars": "Members",
   "model.cases": "Cases",
-  "model.noTables": "This query shows the drawing; there are no tables."
+  "model.noTables": "This query shows the drawing; there are no tables.",
+  "steel.dimension.outerRows": "Outer bolt row",
+  "steel.dimension.endPlate": "End plate",
+  "steel.dimension.flangePlate": "Flange plate",
+  "steel.dimension.webPlate": "Web plate",
+  "steel.dimension.stiffener": "Stiffener",
+  "steel.dimension.angles": "Brace angles",
+  "steel.dimension.load": "Brace force",
+  "steel.dimension.weld": "Weld legs",
+  "steel.dimension.bolts": "Brace bolts"
 }

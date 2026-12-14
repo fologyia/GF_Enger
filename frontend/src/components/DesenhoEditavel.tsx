@@ -18,10 +18,12 @@ export type EdicaoNoDesenho = { titulo: string; casa: (rotulo: string) => boolea
 /** `x` e `y` em fração do quadro, para a caixa acompanhar o desenho em qualquer tamanho. */
 type Aberta = { indice: number; x: number; y: number }
 
-export function DesenhoEditavel({ dados, edicoes, caber = false }: {
+export function DesenhoEditavel({ dados, edicoes, caber = false, dica = true }: {
   dados: DadosDoDesenho2D; edicoes: EdicaoNoDesenho[]
   /** Ocupa a área inteira de quem o contém, na maior escala que couber em largura e altura. */
   caber?: boolean
+  /** A frase que diz que os rótulos azuis se clicam; some quando há vários desenhos juntos. */
+  dica?: boolean
 }) {
   const { t } = useTranslation()
   const [aberta, setAberta] = useState<Aberta | null>(null)
@@ -51,7 +53,7 @@ export function DesenhoEditavel({ dados, edicoes, caber = false }: {
   return <div className={caber ? "flex h-full min-h-72 flex-col gap-1.5" : "space-y-1.5"}>
     {caber ? <div className="flex min-h-0 flex-1 items-center justify-center [container-type:size]">{quadro}</div> : quadro}
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-muted">{t("drawing.hint")}</span>
+      {dica && <span className="text-muted">{t("drawing.hint")}</span>}
       {semRotulo.map(({ e, indice }) => <button key={indice} type="button"
         className="rounded border border-dashed border-line px-2 py-0.5 text-accent hover:bg-accent-soft"
         onClick={() => setAberta({ indice, x: 0.5, y: 0.35 })}>+ {e.titulo}</button>)}

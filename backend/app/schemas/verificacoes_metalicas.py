@@ -50,6 +50,13 @@ class PedidoDaVerificacaoMetalica(BaseModel):
     entrada: dict[str, Any]
 
 
+class DesenhoDaVerificacao(BaseModel):
+    """Um desenho vetorial do núcleo: a tela o desenha e deixa editar as cotas nele."""
+
+    titulo: str
+    desenho: dict[str, Any]
+
+
 class ResultadoDaVerificacaoMetalica(BaseModel):
     status: str
     resumo: str
@@ -57,6 +64,7 @@ class ResultadoDaVerificacaoMetalica(BaseModel):
     tabelas: list[Tabela] = Field(default_factory=list)
     avisos: list[str] = Field(default_factory=list)
     imagens: list[tuple[str, str]] = Field(default_factory=list)
+    desenhos: list[DesenhoDaVerificacao] = Field(default_factory=list)
     cena: CenaParaVisualizar | None = None
 
 
