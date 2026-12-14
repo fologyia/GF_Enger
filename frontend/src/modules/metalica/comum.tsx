@@ -1,9 +1,9 @@
 /**
  * Peças comuns das telas da Estrutura metálica: campos com o "?" das páginas originais, métricas
- * e a tabela de verificações de oito colunas (`components/verification_table.py` do original).
+ * e a tabela de verificações (`components/verification_table.py` do original).
  */
-import { CircleHelp } from "lucide-react"
-import { useId, useState, type ReactNode } from "react"
+import { ChevronDown, ChevronRight, CircleHelp } from "lucide-react"
+import { Fragment, useId, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import { TextoMarcado } from "@/components/Tex"
@@ -36,6 +36,18 @@ export function useStatus() {
 
 export function corDoStatus(status: string): string {
   return STATUS[status]?.texto ?? ""
+}
+
+/** O veredito do painel: o tom e a frase de cada status do núcleo. */
+export function useVeredito() {
+  const { t } = useTranslation()
+  const status = useStatus()
+  return (valor: string): { tom: "ok" | "erro" | "alerta" | "neutro"; veredito: string } => {
+    if (valor === "OK") return { tom: "ok", veredito: t("screen.verdict.ok") }
+    if (valor === "NÃO OK") return { tom: "erro", veredito: t("screen.verdict.notOk") }
+    if (valor === "ALERTA") return { tom: "alerta", veredito: t("screen.verdict.alert") }
+    return { tom: "neutro", veredito: status(valor) }
+  }
 }
 
 /** O "?" das páginas originais: o texto leva **negrito** e quebras de linha, como lá. */
@@ -90,7 +102,7 @@ export function CampoNumero({ rotulo, ajuda, valor, mudar, minimo, maximo, passo
   const fora = texto === "" || !Number.isFinite(numero) || (minimo != null && numero < minimo)
     || (maximo != null && numero > maximo)
   // Os campos de uma linha ficam alinhados embaixo mesmo quando um rótulo quebra em duas linhas.
-  return <div className="flex flex-col justify-end gap-1">
+  return <div data-campo className="flex flex-col justify-end gap-1">
     <Rotulo id={id} rotulo={rotulo} ajuda={ajuda} />
     <input id={id} className={cx(campo, fora && "border-err")} aria-invalid={fora || undefined} type="number"
       inputMode="decimal" min={minimo} max={maximo}
@@ -108,7 +120,7 @@ export function CampoEscolha({ rotulo, ajuda, valor, mudar, opcoes, grupos }: {
   opcoes?: [string, string][]; grupos?: [string, [string, string][]][]
 }) {
   const id = useId()
-  return <div className="grid content-start gap-1">
+  return <div data-campo className="grid content-start gap-1">
     <Rotulo id={id} rotulo={rotulo} ajuda={ajuda} />
     <select id={id} className={campo} value={valor} onChange={(e) => mudar(e.currentTarget.value)}>
       {opcoes?.map(([v, r]) => <option key={v} value={v}>{r}</option>)}
@@ -148,7 +160,7 @@ export function CampoTexto({ rotulo, ajuda, valor, mudar, maximo }: {
   rotulo: string; ajuda?: string; valor: string; mudar?: (v: string) => void; maximo?: number
 }) {
   const id = useId()
-  return <div className="flex flex-col justify-end gap-1">
+  return <div data-campo className="flex flex-col justify-end gap-1">
     <Rotulo id={id} rotulo={rotulo} ajuda={ajuda} />
     <input id={id} className={cx(campo, !mudar && "opacity-70")} value={valor} maxLength={maximo} disabled={!mudar}
       onChange={(e) => mudar?.(e.currentTarget.value)} />
@@ -161,7 +173,7 @@ export function Opcoes({ rotulo, ajuda, valor, mudar, opcoes, nomeDe, deLado = f
   nomeDe?: (opcao: string) => string; deLado?: boolean
 }) {
   const nome = useId()
-  return <fieldset className="grid content-start gap-1">
+  return <fieldset data-campo className="grid content-start gap-1">
     <legend className="contents"><Rotulo rotulo={rotulo} ajuda={ajuda} /></legend>
     <div className={cx("grid gap-1", deLado && "sm:flex sm:flex-wrap sm:gap-x-4")}>
       {opcoes.map((opcao) => <label key={opcao} className="flex items-center gap-2">
@@ -179,33 +191,84 @@ export function Metrica({ rotulo, ajuda, valor, className }: { rotulo: string; a
   </div>
 }
 
-const COLUNAS = ["nome", "solicitante", "resistente", "unidade", "aproveitamento", "status", "formula", "referencia"] as const
+const COLUNAS = ["nome", "aproveitamento", "solicitante", "resistente", "status", "referencia"] as const
 
-/** A tabela de oito colunas, com a coluna Status colorida; "—" sem valor e "∞" no infinito. */
+/** A fração de uso de uma linha: "∞" passa de tudo; sem valor, vai para o fim. */
+export function usoDaLinha(v: LinhaDeVerificacao): number {
+  if (typeof v.aproveitamento === "number") return v.aproveitamento
+  return v.aproveitamento == null ? -1 : Number.POSITIVE_INFINITY
+}
+
+/** A linha que governa: a de maior aproveitamento entre as que têm um. */
+export function linhaQueGoverna(linhas: LinhaDeVerificacao[]): LinhaDeVerificacao | undefined {
+  const comUso = linhas.filter((v) => usoDaLinha(v) >= 0)
+  return comUso.sort((a, b) => usoDaLinha(b) - usoDaLinha(a))[0]
+}
+
+/**
+ * As verificações da mais crítica para a menos, com o aproveitamento em barra. A fórmula aparece ao
+ * abrir a linha; "—" sem valor e "∞" no infinito, como na tabela do original.
+ */
 export function TabelaDeVerificacoes({ linhas }: { linhas: LinhaDeVerificacao[] }) {
   const { t } = useTranslation()
   const formato = useFormato()
   const status = useStatus()
+  const [abertas, setAbertas] = useState<ReadonlySet<number>>(new Set())
   const celula = (valor: number | string | null | undefined, casas: number, escala = 1) =>
     valor == null ? "—" : typeof valor === "string" ? valor : formato(valor * escala, casas)
+  const medida = (valor: number | string | null | undefined, unidade: string) =>
+    valor == null ? "—" : `${celula(valor, 2)}${unidade && unidade !== "-" ? ` ${unidade}` : ""}`
+  const ordenadas = linhas.map((v, i) => ({ v, i })).sort((a, b) => usoDaLinha(b.v) - usoDaLinha(a.v) || a.i - b.i)
+  const governa = linhaQueGoverna(linhas)
+  const alternar = (i: number) => setAbertas((antes) => {
+    const depois = new Set(antes)
+    if (!depois.delete(i)) depois.add(i)
+    return depois
+  })
   return <div className="overflow-x-auto rounded-lg border border-line bg-panel shadow-sm">
     <table className="w-full text-left text-[11.5px]">
-      <thead><tr>{COLUNAS.map((coluna) => <th key={coluna} scope="col" className="px-1.5 py-1.5 align-bottom font-medium text-muted">
+      <thead><tr>{COLUNAS.map((coluna) => <th key={coluna} scope="col" className="px-2 py-1.5 align-bottom font-medium text-muted">
         <span className="inline-flex items-center gap-1">
           {t(`steel.checks.column.${coluna}`)}
           {coluna !== "nome" && <Ajuda texto={t(`steel.checks.help.${coluna}`)} rotulo={t(`steel.checks.column.${coluna}`)} />}
         </span>
       </th>)}</tr></thead>
-      <tbody>{linhas.map((v, i) => <tr key={i} className="border-t border-line">
-        <td className="min-w-36 px-1.5 py-1.5 align-top">{v.nome}</td>
-        <td className="px-1.5 py-1.5 align-top tabular-nums">{celula(v.solicitante, 2)}</td>
-        <td className="px-1.5 py-1.5 align-top tabular-nums">{celula(v.resistente, 2)}</td>
-        <td className="px-1.5 py-1.5 align-top">{v.unidade}</td>
-        <td className="px-1.5 py-1.5 align-top tabular-nums">{celula(v.aproveitamento, 0, 100)}</td>
-        <td className="px-1.5 py-1.5 align-top whitespace-nowrap" style={{ backgroundColor: STATUS[v.status]?.fundo }}>{status(v.status)}</td>
-        <td className="min-w-32 px-1.5 py-1.5 align-top font-mono text-[10.5px] [overflow-wrap:anywhere]">{v.formula}</td>
-        <td className="min-w-24 px-1.5 py-1.5 align-top">{v.referencia}</td>
-      </tr>)}</tbody>
+      <tbody>{ordenadas.map(({ v, i }) => {
+        const uso = usoDaLinha(v)
+        const aberta = abertas.has(i)
+        return <Fragment key={i}>
+          <tr className={cx("border-t border-line", v === governa && "bg-warn/10")}>
+            <td className="min-w-48 px-2 py-1.5 align-top">
+              <button type="button" aria-expanded={aberta} className="flex items-start gap-1 text-left"
+                title={t("screen.showFormula")} onClick={() => alternar(i)}>
+                {aberta ? <ChevronDown size={13} aria-hidden /> : <ChevronRight size={13} aria-hidden />}
+                <span>{v.nome}</span>
+              </button>
+              {v === governa && <span className="ml-4 rounded-full bg-warn/20 px-1.5 text-[10.5px] font-semibold text-warn">
+                {t("screen.governs")}
+              </span>}
+            </td>
+            <td className="min-w-40 px-2 py-1.5 align-top tabular-nums">
+              {uso < 0 ? "—" : <span className="flex items-center gap-2">
+                <span aria-hidden className="h-2 w-24 overflow-hidden rounded-full bg-line/60">
+                  <span className={cx("block h-full rounded-full", uso > 1 ? "bg-err" : uso > 0.9 ? "bg-warn" : "bg-ok")}
+                    style={{ width: `${Math.min(100, 100 * uso)}%` }} />
+                </span>
+                <span>{celula(v.aproveitamento, 0, 100)}</span>
+              </span>}
+            </td>
+            <td className="px-2 py-1.5 align-top whitespace-nowrap tabular-nums">{medida(v.solicitante, v.unidade)}</td>
+            <td className="px-2 py-1.5 align-top whitespace-nowrap tabular-nums">{medida(v.resistente, v.unidade)}</td>
+            <td className="px-2 py-1.5 align-top whitespace-nowrap" style={{ backgroundColor: STATUS[v.status]?.fundo }}>{status(v.status)}</td>
+            <td className="min-w-24 px-2 py-1.5 align-top text-muted">{v.referencia}</td>
+          </tr>
+          {aberta && <tr className="bg-bg">
+            <td colSpan={COLUNAS.length} className="px-6 py-1.5 font-mono text-[11px] [overflow-wrap:anywhere]">
+              {v.formula || "—"}
+            </td>
+          </tr>}
+        </Fragment>
+      })}</tbody>
     </table>
   </div>
 }
