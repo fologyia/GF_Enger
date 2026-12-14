@@ -104,6 +104,8 @@ ENTRADAS: dict[str, list[str]] = {
     "circulo_mohr": ["app_pages/circulo_mohr.py", "core/failure_criteria.py"],
     "analise_fadiga": ["app_pages/analise_fadiga.py"],
     "analise_sensibilidade": ["app_pages/analise_sensibilidade.py"],
+    "viga_de_piso": ["app_pages/viga_de_piso.py"],
+    "flambagem_colunas": ["app_pages/flambagem_colunas.py", "components/column_ui.py"],
     "memorial_do_projeto": ["core/memorial_do_projeto.py"],
 }
 

@@ -1679,6 +1679,535 @@ def _referencias_de_analises(commit: str) -> None:
     print(f"Referências de Análises avançadas: {alvo}")
 
 
+# Casos de Vigas de piso: cada um passa por um ramo da página original (critério Anglo, mesa
+# travada, equipamento na mesa, apoio pela mesa, vibração, famílias U e HP, outra norma e um caso
+# que nenhum perfil da família atende).
+CASOS_DE_VIGA_DE_PISO: dict[str, dict[str, Any]] = {
+    "padrao": {},
+    "anglo_secundaria": {
+        "anglo": True, "tipo": "Viga de piso secundária", "vao_m": 6.0, "largura_influencia_m": 1.5,
+        "linear_extra_kN_m": 0.5, "perfil": "W 310 x 32,7",
+    },
+    "mesa_travada": {"vao_m": 5.0, "lb_m": 1.0, "perfil": "W 250 x 17,9", "aco": "ASTM A36"},
+    "equipamento_na_mesa": {
+        "anglo": True, "perfil": "W 310 x 38,7", "vao_m": 5.5, "concentrada_kN": 20.0,
+        "base_equipamento_mm": 200.0, "mesa_travada_contra_giro": True, "apoio_na_mesa": True,
+        "comprimento_apoio_mm": 120.0,
+    },
+    "vibracao_pular": {
+        "perfil": "W 360 x 44,6", "vao_m": 7.0, "largura_influencia_m": 2.0,
+        "uso_vibracao": "Pessoas pulam ou dançam (academia, salão)", "flecha_apoio_mm": 3.0,
+    },
+    "manutencao": {"uso_vibracao": "Só acesso eventual de manutenção", "sc_kN_m2": 2.5, "pe_kN_m2": 0.3},
+    "canal_u": {"perfil": 'U 6" x 12,20', "vao_m": 2.5, "largura_influencia_m": 0.6, "sc_kN_m2": 3.0},
+    "estaca_hp_2008": {"perfil": "HP 250 x 62,0", "vao_m": 8.0, "norma": "NBR8800_2008", "anglo": True},
+    "aisc": {"perfil": "W 200 x 22,5", "norma": "AISC360_16_LRFD", "vao_m": 4.5, "sc_kN_m2": 7.5},
+    "nao_atende": {"perfil": 'U 3" x 6,10', "vao_m": 12.0, "largura_influencia_m": 3.0, "sc_kN_m2": 10.0},
+}
+
+ENTRADAS_INVALIDAS_DE_VIGA_DE_PISO: dict[str, dict[str, Any]] = {
+    "vao_curto": {"vao_m": 0.1},
+    "perfil_desconhecido": {"perfil": "W 999 x 1,0"},
+    "trecho_maior_que_o_vao": {"vao_m": 3.0, "lb_m": 4.0},
+    "carga_negativa": {"sc_kN_m2": -1.0, "concentrada_kN": -2.0},
+    "flecha_do_apoio": {"flecha_apoio_mm": 600.0},
+}
+
+
+def _referencias_de_viga_de_piso(commit: str) -> None:
+    """Vigas de piso (EM-001): o motor, a figura, o registro e as listas da página original."""
+    from dataclasses import asdict
+
+    from core import column_buckling as cbk
+    from core import section_catalog as sc
+    from core import viga_de_piso as vp
+    from core.contraventamento_barras import ACOS
+    from core.verificacao import csv_verificacoes
+
+    # As mesmas listas que app_pages/viga_de_piso.py oferece.
+    familias = ("W (mesa larga)", "U (canal laminado)", "I duplamente simétrico", "HP (perfil de estaca)")
+    perfis = [n for n, p in sc.listar_perfis().items() if p.familia in familias]
+    volateis = {"id", "criado_em", "atualizado_em"}
+    casos = {}
+    for nome, mudancas in CASOS_DE_VIGA_DE_PISO.items():
+        entrada = vp.EntradaVigaDePiso(**mudancas)
+        assert not vp.validar(entrada), (nome, vp.validar(entrada))
+        r = vp.calcular(entrada)
+        mais_leve = vp.perfil_mais_leve(entrada)
+        registro = vp.registro_viga(r)
+        casos[nome] = {
+            "entrada": asdict(entrada),
+            "status": r.status,
+            "aproveitamento_maximo": r.aproveitamento_maximo,
+            "resultado": {
+                chave: valor for chave, valor in asdict(r).items() if chave not in ("entrada", "verificacoes")
+            },
+            "verificacoes": [asdict(v) for v in r.verificacoes],
+            "csv": csv_verificacoes(list(r.verificacoes)).decode("utf-8-sig"),
+            "mais_leve": None if mais_leve is None else {
+                "perfil": mais_leve[0], "massa_kg_m": sc.obter_perfil(mais_leve[0]).massa_kg_m,
+                "aproveitamento_maximo": mais_leve[1].aproveitamento_maximo, "status": mais_leve[1].status,
+            },
+            # O desenho da página é o mesmo do registro (resultados.figuras_2d), com a legenda.
+            "registro": {chave: valor for chave, valor in registro.items() if chave not in volateis},
+        }
+    invalidas = {
+        nome: {"mudancas": mudancas, "erros": vp.validar(vp.EntradaVigaDePiso(**mudancas))}
+        for nome, mudancas in ENTRADAS_INVALIDAS_DE_VIGA_DE_PISO.items()
+    }
+    referencia = {
+        "commit": commit,
+        "pagina": {
+            "perfis": perfis, "acos": list(ACOS), "aco_padrao": "ASTM A572 Gr 50", "tipos": list(vp.TIPOS),
+            "normas": list(cbk.NORMAS), "rotulos_das_normas": dict(cbk.NORMAS_ROTULOS),
+            "norma_padrao": "NBR8800_2024", "usos_de_vibracao": list(vp.USOS_VIBRACAO),
+            "padrao": asdict(vp.EntradaVigaDePiso()),
+        },
+        "casos": _json(casos),
+        "invalidas": invalidas,
+    }
+    alvo = DESTINO.parent / "metalica" / "viga_de_piso.json"
+    alvo.parent.mkdir(parents=True, exist_ok=True)
+    alvo.write_text(json.dumps(referencia, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Referências de Vigas de piso: {alvo}")
+
+
+def _casos_de_flambagem(ui: Any, cb: Any, pc: Any, material: str) -> dict[str, dict[str, Any]]:
+    """Flambagem de colunas: o estado da sessão da página original (as chaves ``col_*``), um caso
+    por ramo — cada tipo de seção, os travamentos, a barra composta, a mão-francesa, as duas formas
+    de informar a carga, a flexão com C_b, o M_Rd informado, as espessuras da Anglo e as três
+    normas. Os casos de aceite são os de ``tests/test_flambagem_pagina.py`` do original."""
+    polegada, ksi = 25.4, 6.894757
+    espessura = 0.465 * polegada
+    area, raio = 13.5 * polegada**2, 3.04 * polegada
+    mao_francesa = {
+        "col_tipo_secao": ui.SEC_I, "col_L": 3000.0, "col_modo_carga": ui.MODO_CALCULO, "col_nsd": 100.0,
+        "col_mf_incluir": True, "col_mf_gamma": "Já é de cálculo (γ = 1,00)", "col_mf_eixo": "x",
+        "col_mf_e_x": 0.0,
+    }
+    composta = {"col_tipo_secao": ui.SEC_COMPOSTA, "col_norma": "NBR8800_2024", "col_L": 3000.0}
+    balanco = {
+        "col_tipo_secao": ui.SEC_I, "col_L": 3000.0, "col_modo_carga": ui.MODO_CALCULO, "col_nsd": 100.0,
+        "col_apoio_x": "Engastada-livre (em balanço)",
+    }
+
+    def trava(altura: float | None, x: bool = True, y: bool = True, que: str = "") -> dict[str, Any]:
+        return {"Altura da base (mm)": altura, "Trava L_x": x, "Trava L_y": y, "O que trava": que}
+
+    return {
+        "padrao": {},
+        "hss_design_guide_29": {
+            "col_norma": "AISC360_16_LRFD", "col_tipo_secao": ui.SEC_GENERICA, "col_gen_A": area,
+            "col_gen_Ix": area * raio**2, "col_gen_Iy": area * raio**2, "col_gen_torcao": False,
+            "col_gen_npar": 1, "col_par_tipo_1": "AA · grupo 1 — parede de tubo retangular",
+            "col_par_b_1": 14.2 * espessura, "col_par_t_1": espessura, "col_par_n_1": 4,
+            "col_confirma": True, "col_fy_manual": 46 * ksi, "col_E": 29_000 * ksi,
+            "col_L": 24 * 12 * polegada, "col_modo_carga": ui.MODO_CALCULO, "col_nsd": 1000.0,
+        },
+        "u_idealizado_todos_os_modos": {
+            "col_tipo_secao": ui.SEC_U, "col_mesmo_L": False, "col_Lx": 3000.0, "col_Ly": 1500.0,
+            "col_kz_ativar": True, "col_Kz": 1.0, "col_Lz": 3000.0,
+        },
+        "interacao_biaxial": {
+            "col_tipo_secao": ui.SEC_GENERICA, "col_gen_A": 5_000.0, "col_gen_Ix": 1e8, "col_gen_Iy": 1e8,
+            "col_gen_torcao": False, "col_confirma": True, "col_L": 1000.0,
+            "col_modo_carga": ui.MODO_CALCULO, "col_nsd": 300.0, "col_Mx": 50.0, "col_My": 40.0,
+            "col_mrd_x_ativar": True, "col_mrd_x": 100.0, "col_mrd_y_ativar": True, "col_mrd_y": 100.0,
+        },
+        "esbeltez_201": {"col_circ_d": 20.0, "col_L": 1005.0, "col_ng": 0.1, "col_nq": 0.0},
+        "u_laminado_de_4_5_mm": {"col_tipo_secao": ui.SEC_U, "col_U_tw": 4.5},
+        "tubo_circular_fino": {"col_tipo_secao": ui.SEC_TUBO_C, "col_tc_D": 200.0, "col_tc_t": 0.5},
+        "area_e_raio_sem_confirmar": {"col_tipo_secao": ui.SEC_DIRETA},
+        "area_e_raio_confirmada": {
+            "col_tipo_secao": ui.SEC_DIRETA, "col_confirma": True, "col_direta_mesmo_raio": False,
+            "col_direta_ry": 9.0, "col_direta_cx": 20.0, "col_direta_cy": 12.0, "col_Mx": 0.5,
+        },
+        "tubo_retangular_sem_mrd": {
+            "col_tipo_secao": ui.SEC_TUBO_R, "col_tr_B": 200.0, "col_tr_H": 600.0, "col_tr_t": 3.0,
+            "col_Mx": 2.0,
+        },
+        "tubo_retangular_mrd_informado": {
+            "col_tipo_secao": ui.SEC_TUBO_R, "col_tr_B": 200.0, "col_tr_H": 600.0, "col_tr_t": 3.0,
+            "col_Mx": 2.0, "col_mrd_x_ativar": True, "col_mrd_x": 30.0,
+        },
+        "nsd_acima_de_ne": {"col_modo_carga": ui.MODO_CALCULO, "col_nsd": 200.0, "col_Mx": 1.0},
+        "formado_a_frio": {
+            "col_tipo_secao": ui.SEC_CATALOGO, "col_perfil": "C ideal 100×50×17×2.65",
+            "col_modo_carga": ui.MODO_CALCULO, "col_nsd": 5.0,
+        },
+        "catalogo_w_2025": {
+            "col_tipo_secao": ui.SEC_CATALOGO, "col_perfil": "W 310 x 44,5", "col_norma": "NBR8800_2024",
+            "col_L": 4000.0,
+        },
+        "catalogo_soldado_aisc": {
+            "col_tipo_secao": ui.SEC_CATALOGO, "col_perfil": "W 250 x 32,7", "col_soldado": True,
+            "col_norma": "AISC360_16_LRFD", "col_L": 3500.0, "col_Mx": 15.0,
+        },
+        "catalogo_padrao": {"col_tipo_secao": ui.SEC_CATALOGO},
+        "i_biengastada_aisc": {
+            "col_tipo_secao": ui.SEC_I, "col_apoio_x": "Biengastada", "col_apoio_y": "Biengastada",
+            "col_norma": "AISC360_16_LRFD",
+        },
+        "mao_francesa_em_balanco": {**mao_francesa, "col_apoio_x": "Engastada-livre (em balanço)"},
+        "mao_francesa_k_informado": {
+            **mao_francesa, "col_apoio_x": ui.APOIO_MANUAL, "col_kx_manual": 1.0,
+            "col_mf_vinculo": cb.VINCULOS_MAO_FRANCESA[2],
+        },
+        "mao_francesa_majorada": {
+            "col_tipo_secao": ui.SEC_I, "col_L": 3000.0, "col_mf_incluir": True, "col_mf_forca": 12.0,
+            "col_mf_angulo": 30.0, "col_mf_altura": 2500.0, "col_apoio_x": "Engastada-pino",
+        },
+        "mao_francesa_em_y_soma_v": {
+            "col_tipo_secao": ui.SEC_I, "col_L": 3000.0, "col_mf_incluir": True, "col_mf_eixo": "y",
+            "col_mf_e_y": 0.0, "col_mf_gamma": "Já é de cálculo (γ = 1,00)",
+            "col_apoio_y": "Engastada-livre (em balanço)", "col_mf_somar_v": True,
+        },
+        "mao_francesa_acima_da_coluna": {
+            "col_tipo_secao": ui.SEC_I, "col_L": 600.0, "col_mf_incluir": True, "col_mf_altura": 3000.0,
+        },
+        "balanco_com_desaprumo": balanco,
+        "balanco_segunda_ordem": {**balanco, "col_segunda_ordem": True},
+        "k_teorico_e_k_informado": {
+            "col_tipo_secao": ui.SEC_I, "col_L": 3000.0, "col_apoio_x": "Biengastada",
+            "col_k_recomendado": False, "col_apoio_y": ui.APOIO_MANUAL, "col_ky_manual": 2.0,
+        },
+        "flexao_cb_pelo_diagrama": {
+            "col_tipo_secao": ui.SEC_I, "col_Mx": 40.0, "col_Lb": 6000.0, "col_cb_modo": ui.CB_DIAGRAMA,
+            "col_cb_Mmax": 20.0, "col_cb_MA": 10.0, "col_cb_MB": 15.0, "col_cb_MC": 10.0,
+        },
+        "diagramas_e_excentricidades": {
+            "col_tipo_secao": ui.SEC_I, "col_L": 2500.0, "col_modo_carga": ui.MODO_CALCULO,
+            "col_nsd": 150.0, "col_Mx": 10.0, "col_diag_x": ui.DIAG_PONTAS, "col_razao_x": -0.5,
+            "col_My": 3.0, "col_diag_y": ui.DIAG_TRANSVERSAL, "col_ex": 12.0, "col_ey": 6.0,
+            "col_cb": 1.3,
+        },
+        "cargas_caracteristicas_outras_categorias": {
+            "col_tipo_secao": ui.SEC_TUBO_C, "col_ng": 45.0, "col_cat_g": list(cb.COEFICIENTES_PERMANENTE)[0],
+            "col_nq": 12.5, "col_cat_q": list(cb.COEFICIENTES_VARIAVEL)[0],
+        },
+        "retangular_macica": {"col_tipo_secao": ui.SEC_RET, "col_ret_b": 40.0, "col_ret_h": 90.0},
+        "tubo_retangular": {"col_tipo_secao": ui.SEC_TUBO_R},
+        "tubo_circular_2025": {"col_tipo_secao": ui.SEC_TUBO_C, "col_norma": "NBR8800_2024"},
+        "i_soldado": {"col_tipo_secao": ui.SEC_I, "col_soldado_I": True},
+        "u_soldado_2025": {"col_tipo_secao": ui.SEC_U, "col_soldado_U": True, "col_norma": "NBR8800_2024"},
+        "generica_com_mesa_soldada": {
+            "col_tipo_secao": ui.SEC_GENERICA, "col_gen_npar": 2,
+            "col_par_tipo_1": "AL · grupo 5 — mesa de perfil soldado", "col_par_kc_1": 0.45,
+            "col_par_tipo_2": "AA · grupo 2 — alma", "col_par_b_2": 280.0, "col_par_t_2": 6.3,
+            "col_gen_torcao": False,
+        },
+        "generica_completa": {
+            "col_tipo_secao": ui.SEC_GENERICA, "col_gen_nome": "Caixa soldada", "col_gen_A": 8000.0,
+            "col_gen_Ix": 2.4e8, "col_gen_Iy": 9e7, "col_gen_J": 1.2e8, "col_gen_Wx": 1.2e6,
+            "col_gen_Wy": 6e5, "col_gen_Zx": 1.4e6, "col_gen_Zy": 7e5, "col_gen_torcao": False,
+            "col_gen_npar": 2, "col_par_tipo_1": "AA · grupo 1 — parede de tubo retangular",
+            "col_par_b_1": 280.0, "col_par_t_1": 10.0, "col_par_n_1": 2,
+            "col_par_tipo_2": "AA · grupo 2 — alma", "col_par_b_2": 180.0, "col_par_t_2": 10.0,
+            "col_par_n_2": 2, "col_Mx": 30.0, "col_My": 8.0,
+        },
+        "generica_com_torcao": {
+            "col_tipo_secao": ui.SEC_GENERICA, "col_gen_A": 3000.0, "col_gen_Ix": 2e7, "col_gen_Iy": 4e6,
+            "col_gen_J": 6e4, "col_gen_Cw": 2e10, "col_gen_x0": 12.0, "col_gen_y0": -5.0,
+            "col_gen_npar": 1, "col_par_tipo_1": "AL · grupo 3 — aba de cantoneira", "col_par_b_1": 60.0,
+            "col_par_t_1": 6.0, "col_par_n_1": 2,
+        },
+        "composta_em_t": composta,
+        "composta_pontas_aperto_normal": {**composta, "col_cmp_pontas": pc.LIGACAO_APERTO_NORMAL},
+        "composta_espacadores_de_menos": {
+            **composta, "col_L": 9000.0, "col_cmp_auto": False, "col_cmp_n": 2, "col_mesmo_L": False,
+            "col_Lx": 2000.0, "col_Ly": 2000.0,
+        },
+        "composta_em_cruz": {**composta, "col_cmp_arranjo": pc.ARRANJO_2L_CRUZ},
+        "composta_abas_desiguais": {**composta, "col_cmp_cantoneira": ui.CANTONEIRA_INFORMADA},
+        "composta_2u_em_caixa": {**composta, "col_cmp_arranjo": pc.ARRANJO_2U_CAIXA},
+        "composta_2u_costas_aisc": {
+            **composta, "col_cmp_arranjo": pc.ARRANJO_2U_I, "col_cmp_u": 'U 6" x 12,20',
+            "col_norma": "AISC360_16_LRFD", "col_cmp_s": 10.0, "col_cmp_ligacao": pc.LIGACAO_RIGIDA,
+        },
+        "composta_nbr_2008": {**composta, "col_norma": "NBR8800_2008"},
+        "composta_quantidade_informada": {
+            **composta, "col_cmp_auto": False, "col_cmp_n": 5, "col_cmp_cantoneira": 'L 2" × 3/16"',
+        },
+        "travamentos_padrao": {"col_tipo_secao": ui.SEC_I, "col_L": 4000.0, "col_trav_ativar": True},
+        "travamentos_em_balanco": {
+            "col_tipo_secao": ui.SEC_I, "col_L": 6000.0, "col_trav_ativar": True,
+            "col_apoio_x": "Engastada-livre (em balanço)", "col_modo_carga": ui.MODO_CALCULO,
+            "col_nsd": 150.0, "col_trav_linhas": [
+                trava(1500.0, que="viga de piso"), trava(3000.0, y=False, que="escora"),
+                trava(7000.0, que="acima do topo"), trava(2500.0, x=False, y=False), trava(None),
+            ],
+        },
+        "travamentos_com_mao_francesa": {
+            "col_tipo_secao": ui.SEC_I, "col_L": 5000.0, "col_trav_ativar": True,
+            "col_trav_linhas": [trava(2000.0), trava(3500.0, x=False)], "col_mf_incluir": True,
+            "col_mf_altura": 3000.0, "col_k_recomendado": False, "col_apoio_y": "Engastada-pino",
+            "col_Lb": 1200.0,
+        },
+        "anglo_outras_partes": {
+            "col_tipo_secao": ui.SEC_I, "col_esp_chapa": 6.3, "col_esp_cantoneira": 4.0,
+            "col_esp_placa": 12.5,
+        },
+        "material_do_catalogo": {"col_material_escolha": f"catalogo::{material}", "col_tipo_secao": ui.SEC_I},
+        "desenhos_girados": {**composta, "col_ver_desenhos": True, "col_giro": 90, "col_mf_incluir": True},
+        "torcao_propria": {"col_tipo_secao": ui.SEC_U, "col_kz_ativar": True, "col_Kz": 0.7},
+    }
+
+
+def _erros_de_flambagem(ui: Any) -> dict[str, dict[str, Any]]:
+    """Os casos em que a página para com um erro (``st.error`` e ``st.stop``) antes da conta."""
+    return {
+        "tubo_impossivel": {"col_tipo_secao": ui.SEC_TUBO_C, "col_tc_D": 20.0, "col_tc_t": 12.0},
+        "composta_com_espessura_impossivel": {
+            "col_tipo_secao": ui.SEC_COMPOSTA, "col_cmp_cantoneira": ui.CANTONEIRA_INFORMADA,
+            "col_cmp_t": 60.0,
+        },
+        "i_com_mesas_maiores_que_a_altura": {"col_tipo_secao": ui.SEC_I, "col_I_d": 20.0},
+        "tubo_retangular_impossivel": {"col_tipo_secao": ui.SEC_TUBO_R, "col_tr_B": 8.0, "col_tr_t": 5.0},
+    }
+
+
+def _referencias_de_flambagem_colunas(origem: Path, commit: str) -> None:
+    """Flambagem de colunas (EM-002): a página original rodada de verdade (AppTest), caso a caso.
+
+    A página monta a entrada do motor a partir de muitos campos (seção, travamentos, K, mão-francesa,
+    espaçadores, cargas): a referência guarda o que cada formulário devolveu, a entrada, o resultado,
+    o registro técnico com o contexto, o CSV, o texto do Word, as figuras (sha256 do PNG) e o que a
+    tela mostrou (métricas, erros, avisos e tabelas).
+    """
+    import hashlib
+    from dataclasses import asdict, is_dataclass
+    from io import BytesIO
+    from zipfile import ZipFile
+
+    from streamlit.testing.v1 import AppTest
+
+    from components import column_ui as ui
+    from core import atualizacao_de_codigo
+    from core import cantoneiras as ct
+    from core import column_buckling as cb
+    from core import material_catalog as mat
+    from core import perfis_compostos as pc
+    from core import section_catalog as sc
+    from core.column_design import ESPESSURA_MIN_ANGLO
+    from core.coluna_word import gerar_word_coluna
+    from core.desenho_da_coluna import coluna_para_o_registro, figura_da_coluna
+    from core.desenho_da_secao import figura_da_secao
+    from core.record_charts import imagens_flambagem
+    from core.verificacao import csv_verificacoes
+
+    atualizacao_de_codigo.registrar_codigo_atual()
+
+    def sha(png: bytes) -> str:
+        return hashlib.sha256(png).hexdigest()
+
+    def dados(valor: Any) -> Any:
+        return _json(asdict(valor)) if is_dataclass(valor) else _json(valor)
+
+    def eixo_travado(eixo: Any) -> Any:
+        if eixo is None:
+            return None
+        return {
+            "eixo": eixo.eixo, "alturas_mm": list(eixo.alturas_mm),
+            "indice_que_governa": eixo.indice_que_governa, "maior_trecho_mm": eixo.maior_trecho_mm,
+            "trechos": [
+                {**asdict(t), "comprimento_mm": t.comprimento_mm, "kl_mm": t.kl_mm} for t in eixo.trechos
+            ],
+        }
+
+    capturado: dict[str, Any] = {}
+
+    def espiar(nome: str) -> None:
+        funcao = getattr(ui, nome)
+
+        def espia(*args: Any, **kwargs: Any) -> Any:
+            valor = funcao(*args, **kwargs)
+            capturado.setdefault(nome, valor)
+            return valor
+
+        setattr(ui, nome, espia)
+
+    for nome in (
+        "formulario_material", "formulario_secao", "formulario_comprimentos", "formulario_ligacoes",
+        "formulario_esforcos", "formulario_mao_francesa", "formulario_anglo", "montar_entrada",
+    ):
+        espiar(nome)
+    documento_word = ui._documento_word
+
+    def documento(entrada: Any, resultado: Any, contexto: Any, equacoes: Any, giro: float = 0.0,
+                  coluna_em_pe: Any = None) -> None:  # fmt: skip
+        capturado["documento"] = (entrada, resultado, contexto, equacoes, giro, coluna_em_pe)
+        documento_word(entrada, resultado, contexto, equacoes, giro, coluna_em_pe)
+
+    ui._documento_word = documento
+    registro_coluna = cb.registro_coluna
+
+    def registro(entrada: Any, resultado: Any, **kwargs: Any) -> Any:
+        valor = registro_coluna(entrada, resultado, **kwargs)
+        if kwargs.get("contexto") is not None and "registro" not in capturado:
+            capturado["registro"] = valor
+            capturado["registro_kwargs"] = kwargs
+        return valor
+
+    cb.registro_coluna = registro
+
+    def rodar(estado: Mapping[str, Any]) -> Any:
+        at = AppTest.from_file(str(origem / "app.py"), default_timeout=240)
+        at.run()
+        at.switch_page("app_pages/flambagem_colunas.py")
+        for chave, valor in estado.items():
+            at.session_state[chave] = valor
+        capturado.clear()
+        at.run()
+        if at.exception:
+            raise SystemExit(f"A página quebrou: {[str(e.value) for e in at.exception]}")
+        return at
+
+    def tela(at: Any) -> dict[str, Any]:
+        fora = "**Fora do escopo deste cálculo:**"
+        return {
+            "metricas": [[m.label, m.value] for m in at.metric],
+            "erros": [e.value for e in at.error],
+            "avisos": [w.value for w in at.warning if not w.value.startswith(fora)],
+            "infos": [i.value for i in at.info],
+            # A tabela de verificações já vai inteira em "verificacoes".
+            "tabelas": [{"colunas": [str(c) for c in d.value.columns], "linhas": _json(d.value)}
+                        for d in at.dataframe if "Verificação" not in d.value.columns],  # fmt: skip
+        }
+
+    def texto_do_word(conteudo: bytes) -> str:
+        with ZipFile(BytesIO(conteudo)) as zip_:
+            return re.sub(r"<[^>]+>", "", zip_.read("word/document.xml").decode("utf-8"))
+
+    # O CSV e o texto do Word vão inteiros nestes casos; nos outros, o sha256 do texto.
+    inteiros = {
+        "padrao", "hss_design_guide_29", "interacao_biaxial", "tubo_circular_fino", "generica_completa",
+        "composta_em_t", "mao_francesa_em_balanco", "travamentos_em_balanco", "material_do_catalogo",
+        "desenhos_girados",
+    }
+
+    def inteiro_ou_hash(nome: str, texto: str) -> str:
+        return texto if nome in inteiros else hashlib.sha256(texto.encode("utf-8")).hexdigest()
+
+    nomes_de_materiais = mat.listar_nomes()
+    material = next(n for n in nomes_de_materiais if (mat.obter_material(n).get("Sy_MPa") or 0) > 0)
+    volateis = {"id", "criado_em", "atualizado_em"}
+    casos: dict[str, Any] = {}
+    for nome, estado in _casos_de_flambagem(ui, cb, pc, material).items():
+        at = rodar(estado)
+        entrada, resultado, contexto, equacoes, giro, coluna = capturado["documento"]
+        assert capturado["montar_entrada"] is entrada, nome
+        comprimentos = capturado["formulario_comprimentos"]
+        ligacoes = capturado["formulario_ligacoes"]
+        cargas, flexao = capturado["formulario_esforcos"]
+        secao = capturado["formulario_secao"]
+        sem_contexto = cb.registro_coluna(entrada, resultado)
+        curvas = (
+            [] if resultado.compressao is None
+            else imagens_flambagem(sem_contexto["entradas"], sem_contexto["resultados"])
+        )
+        casos[nome] = {
+            "estado": _json(estado),
+            "material": dados(capturado["formulario_material"]),
+            "secao": {**dados(secao), "secao": dados(secao.secao)},
+            "comprimentos": {
+                **{k: _json(v) for k, v in asdict(comprimentos).items() if k not in ("trechos_x", "trechos_y")},
+                "trechos_x": eixo_travado(comprimentos.trechos_x),
+                "trechos_y": eixo_travado(comprimentos.trechos_y),
+                "k_pela_coluna_continua": list(comprimentos.k_pela_coluna_continua),
+            },
+            "ligacoes": None if ligacoes is None else {
+                "ligacoes": dados(ligacoes.ligacoes),
+                "avaliacao": {
+                    **dados(ligacoes.avaliacao),
+                    **{p: _json(getattr(ligacoes.avaliacao, p)) for p in (
+                        "atende_o_limite", "tem_quantidade_minima", "pede_pontas_rigidas", "posicoes_mm",
+                        "formula_da_reducao",
+                    )},
+                },
+            },
+            "cargas": dados(cargas),
+            "flexao": dados(flexao),
+            "mao_francesa": dados(capturado["formulario_mao_francesa"]),
+            "espessuras": _json(capturado["formulario_anglo"]),
+            "anglo": _json(cb.categoria_espessura_anglo(secao.secao, secao.soldado)),
+            "giro": giro,
+            "coluna_em_pe": _json(coluna_para_o_registro(coluna, giro_da_secao=giro)),
+            "entrada": dados(entrada),
+            "resultado": {
+                k: _json(v) for k, v in asdict(resultado).items() if k not in ("entrada", "verificacoes")
+            },
+            "verificacoes": [dados(v) for v in resultado.verificacoes],
+            "contexto": _json(contexto),
+            "equacoes": _json(equacoes),
+            "registro": {k: _json(v) for k, v in capturado["registro"].items() if k not in volateis},
+            "materiais_ids": _json(capturado["registro_kwargs"].get("materiais_ids", [])),
+            "csv": inteiro_ou_hash(nome, csv_verificacoes(resultado.verificacoes).decode("utf-8-sig")),
+            "word": inteiro_ou_hash(nome, texto_do_word(gerar_word_coluna(
+                entrada, resultado, contexto=contexto, equacoes_de_carga=equacoes, projeto=None,
+                giro_da_secao=giro, coluna_em_pe=coluna,
+            ))),
+            "comparacao": _json(cb.comparar_normas(entrada)),
+            "figuras": {
+                "secao": sha(figura_da_secao(entrada.secao, giro_graus=giro).png),
+                "coluna": sha(figura_da_coluna(coluna).png),
+                "curvas": [[f.titulo, f.legenda, sha(f.png)] for f in curvas],
+            },
+            "tela": tela(at),
+        }
+        print(f"  {nome}: {resultado.status_geral}")
+    erros = {}
+    for nome, estado in _erros_de_flambagem(ui).items():
+        at = rodar(estado)
+        assert "documento" not in capturado, nome
+        erros[nome] = {"estado": _json(estado), "erros": [e.value for e in at.error]}
+        print(f"  {nome}: {erros[nome]['erros']}")
+
+    perfis = sc.listar_perfis()
+    referencia = {
+        "commit": commit,
+        "pagina": {
+            "tipos_de_secao": list(ui.TIPOS_SECAO), "tipo_padrao": ui.SEC_CIRC,
+            "perfis": list(perfis), "perfis_u": cb.nomes_de_perfis_U(perfis),
+            "cantoneiras": [*ct.CATALOGO_CANTONEIRAS, ui.CANTONEIRA_INFORMADA],
+            "cantoneira_padrao": ui.CANTONEIRA_PADRAO, "arranjos": list(pc.ARRANJOS),
+            "arranjos_de_cantoneira": list(pc.ARRANJOS_DE_CANTONEIRA), "ligacoes": list(pc.LIGACOES),
+            "pontas": [pc.LIGACAO_RIGIDA, pc.LIGACAO_APERTO_NORMAL],
+            "espacadores_minimos": pc.ESPACADORES_MINIMOS,
+            "paredes": {rotulo: list(par) for rotulo, par in ui.PAREDES.items()},
+            "apoios": [*cb.CONDICOES_APOIO, ui.APOIO_MANUAL], "k_teorico": dict(cb.CONDICOES_APOIO),
+            "k_recomendado": dict(cb.CONDICOES_APOIO_RECOMENDADAS),
+            "apoios_deslocaveis": list(cb.APOIOS_DESLOCAVEIS),
+            "vinculos_mao_francesa": list(cb.VINCULOS_MAO_FRANCESA),
+            "vinculo_do_apoio": {a: cb.vinculo_do_apoio(a) for a in cb.CONDICOES_APOIO},
+            "majoracao_mao_francesa": {"Já é de cálculo (γ = 1,00)": 1.0, **cb.COEFICIENTES_VARIAVEL},
+            "coeficientes_permanente": dict(cb.COEFICIENTES_PERMANENTE),
+            "coeficientes_variavel": dict(cb.COEFICIENTES_VARIAVEL),
+            "modos_de_carga": [ui.MODO_CARACTERISTICO, ui.MODO_CALCULO],
+            "diagramas": list(ui.DIAGRAMAS), "modos_de_cb": [ui.CB_INFORMAR, ui.CB_DIAGRAMA],
+            "normas": list(cb.NORMAS), "rotulos_das_normas": dict(cb.NORMAS_ROTULOS),
+            "gamma_a1": cb.GAMMA_A1,
+            "materiais": {
+                n: {"Sy_MPa": mat.obter_material(n).get("Sy_MPa"),
+                    "observacao": mat.obter_material(n).get("observacao")}
+                for n in nomes_de_materiais
+            },  # fmt: skip
+            "fora_do_escopo": list(cb.FORA_DO_ESCOPO), "regras_b1": list(cb.REGRAS_B1),
+            "explicacao_flt": dict(cb.EXPLICACAO_FLT), "regras_composta": list(cb.REGRAS_COMPOSTA),
+            "espessuras_anglo": {
+                categoria: [rotulo, ESPESSURA_MIN_ANGLO[categoria]]
+                for categoria, rotulo in cb.ROTULOS_ESPESSURA_ANGLO.items()
+            },
+            "conferidos_nbr8800_2008": list(cb.CONFERIDOS_NBR8800_2008),
+        },
+        "casos": casos,
+        "erros": erros,
+    }
+    alvo = DESTINO.parent / "metalica" / "flambagem_colunas.json"
+    alvo.parent.mkdir(parents=True, exist_ok=True)
+    alvo.write_text(json.dumps(referencia, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"Referências de Flambagem de colunas: {alvo}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -1707,6 +2236,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fadiga-incendio", action="store_true", help="só Fadiga e incêndio")
     parser.add_argument("--maquinas", action="store_true", help="só Elementos de máquinas")
     parser.add_argument("--analises", action="store_true", help="só Análises avançadas")
+    parser.add_argument("--viga-de-piso", action="store_true", help="só Vigas de piso (Estrutura metálica)")
+    parser.add_argument("--flambagem-colunas", action="store_true", help="só Flambagem de colunas (página rodada)")
     args = parser.parse_args(argv)
     origem = args.origem.resolve()
 
@@ -1746,6 +2277,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.cargas_e_vento:
         commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
         _referencias_de_acoes(commit)
+        return 0
+
+    if args.flambagem_colunas:
+        commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+        _referencias_de_flambagem_colunas(origem, commit)
+        return 0
+
+    if args.viga_de_piso:
+        commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+        _referencias_de_viga_de_piso(commit)
         return 0
 
     if args.bibliotecas:

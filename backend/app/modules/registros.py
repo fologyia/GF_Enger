@@ -12,11 +12,12 @@ from sqlalchemy.orm import Session
 from app.calculo import memoriais, nucleo, registros_estruturais, secoes
 from app.calculo import projeto as motor_projeto
 from app.calculo.formulas import montador
+from app.calculo.metalica import flambagem_colunas, viga_de_piso
 from app.models import tabelas as t
 from app.modules import memorial, vigas
 from app.modules.conjuntos import memorial as conjuntos
 from app.modules.plataforma import documentos_projeto as dp
-from app.schemas import cargas
+from app.schemas import cargas, metalica
 from app.schemas.analises import NOMES as TIPOS_ANALISES
 from app.schemas.maquinas import NOMES as TIPOS_MAQUINAS
 from app.schemas.modelo import TIPOS_RESULTADO
@@ -33,6 +34,13 @@ def _avaliar(doc: t.Documento) -> list[tuple[str, dict[str, Any]]]:
     if doc.tipo in (cargas.NOMES.keys() | set(TIPOS_RESULTADO.values()) | TIPOS_VERIFICACAO_METALICA.keys() | TIPOS_MAQUINAS.keys() | TIPOS_ANALISES.keys()) \
             and (registro := conteudo.get("registro")):
         return [(doc.tipo, registro)]
+    if doc.tipo == metalica.VIGA_DE_PISO and (entrada := conteudo.get("entrada")):
+        return [("viga_de_piso", viga_de_piso.registrar(entrada))]
+    if doc.tipo == metalica.COLUNA and (entrada := conteudo.get("entrada")):
+        materiais = dp.do_tipo(doc.projeto, dp.MATERIAIS)
+        return [("flambagem_colunas", flambagem_colunas.registrar(
+            entrada, (materiais.conteudo or {}).get("materiais", []) if materiais else [],
+        ))]
     if doc.tipo == dp.EXTERNO and conteudo.get("capitulo", {}).get("preenchimento") == "Informado":
         return [("externo", motor_projeto.registro_externo(conteudo["tecnico"]))]
     if doc.tipo == dp.VERIFICACAO and (resultado := conteudo.get("resultado")):
