@@ -6,6 +6,10 @@
  *
  * Ponto sobre a peça fica exatamente na linha dela (sem arredondar x e y), senão a peça inclinada
  * não se liga: é o que faz uma peça nascer no meio de outra e ficar presa a ela (ligação em T).
+ *
+ * As cotas são paramétricas: clicar numa abre o campo da medida e a nova medida estica o desenho, com
+ * o resto andando junto (lib/esticar). Arrastar uma peça move a peça; o duplo clique escolhe a
+ * estrutura ligada a ela, para arrastar tudo; Espaço + arrastar move a vista.
  */
 import { Lightbulb } from "lucide-react"
 import { useEffect, useMemo, useRef, useState, type PointerEvent as PE, type WheelEvent } from "react"
@@ -23,23 +27,24 @@ import {
 import { COR_DA_FAIXA, NOME_DO_GOVERNANTE, dicaDoUso, faixaDaUtilizacao, textoDoUso, utilizacaoDasPecas, utilizacaoDosNos } from "./lib/utilizacao"
 import { SugestaoDeSecao } from "./SugestaoDeSecao"
 import { NOME, extremos, leitura as lerNaPeca, texto, valorEm as interpola, type Grandeza } from "./lib/diagramas"
-import { cotasDasPecas, cotasDosEixos } from "./lib/cotas"
+import { cotasDasPecas, cotasDosEixos, type Cota } from "./lib/cotas"
 import {
-  apoiosComTipo, cargasNoCaso, colidiria, contar, duplicarSelecao, espelharSelecao, moverSelecao, nosComLigacao, nosDaSelecao, pecasComModulo,
-  pecasComPontas, selecionarNaJanela, caixaDe, tudo,
+  apoiosComTipo, cargasNoCaso, colidiria, contar, duplicarSelecao, espelharSelecao, estruturaLigada, moverSelecao, nosComLigacao, nosDaSelecao,
+  pecasComModulo, pecasComPontas, selecionarNaJanela, caixaDe, tudo,
 } from "./lib/edicao"
+import { aplicarCota } from "./lib/esticar"
 import { encaixarPonto, type Encaixe } from "./lib/encaixe"
 import { campoDaChave } from "./lib/variaveis"
 import { contaComVariavel, passoNatural, repetirSelecao, soCargasNaPeca, vinculosDasCopias } from "./lib/parametrico"
 import {
-  BarraDaPrancheta, CartaoDeLeitura, EntradaNumerica, EXIBICAO_PADRAO, ListaDeVariaveis, PainelDeRepeticao, type AcoesDaSelecao, type DadosDaLeitura,
+  BarraDaPrancheta, CartaoDeLeitura, EditorDaCota, EntradaNumerica, EXIBICAO_PADRAO, ListaDeVariaveis, PainelDeRepeticao, type AcoesDaSelecao, type DadosDaLeitura,
   type Exibicao, type PontoExtremo, PainelDaSelecao, type PreviaDaRepeticao, type UsoDaVariavel, type ValoresDigitados,
 } from "./PranchetaPaineis"
-import { Cotas, EscalaDoTexto, JanelaDeSelecao, MarcaDoEncaixe, Medidas, useEscalaDoTexto, type AjusteDaCota, type EixosDaCota, type Medida } from "./PranchetaSvg"
+import { Cotas, EscalaDoTexto, JanelaDeSelecao, MarcaDoEncaixe, useEscalaDoTexto, type AjusteDaCota, type EixosDaCota } from "./PranchetaSvg"
 
 export type Ferramenta =
   | "selecionar" | "peca" | "apoio:engaste" | "apoio:pino" | "apoio:rolete" | "apoio:mola" | "apoio:deslizante"
-  | "ligacao:pino" | "forca" | "momento" | "distribuida" | "torque" | "medir"
+  | "ligacao:pino" | "forca" | "momento" | "distribuida" | "torque"
 export type Diagrama = Grandeza
 type Envoltoria = components["schemas"]["EnvoltoriaDaPeca"]
 
@@ -109,7 +114,7 @@ type Arraste =
   | { tipo: "no"; id: string }
   | { tipo: "pan"; x: number; y: number; cx: number; cy: number }
   | { tipo: "grupo"; ids: string[]; ref: { x: number; y: number }; m0: { x: number; y: number }; base: Portico; moveu: boolean; id: string }
-  | { tipo: "cota"; id: string; x0: number; y0: number; base: AjusteDaCota; eixos: EixosDaCota }
+  | { tipo: "cota"; cota: Cota; x0: number; y0: number; base: AjusteDaCota; eixos: EixosDaCota; moveu: boolean }
   | { tipo: "janela"; a: { x: number; y: number }; b: { x: number; y: number }; soma: boolean }
 
 export function Prancheta(props: Props) {
@@ -134,8 +139,13 @@ export function Prancheta(props: Props) {
   const [multi, definirMulti] = useState<string[]>(() => (props.selecao ? [props.selecao] : []))
   const [janela, definirJanela] = useState<{ a: { x: number; y: number }; b: { x: number; y: number } } | null>(null)
   const [ajustesDasCotas, definirAjustesDasCotas] = useState<Record<string, AjusteDaCota>>({})
-  const [medidas, definirMedidas] = useState<Medida[]>([])
-  const [medindoDe, definirMedindoDe] = useState<{ x: number; y: number } | null>(null)
+  /** A cota clicada, com o campo da medida aberto perto do texto (px na tela). */
+  const [editandoCota, definirEditandoCota] = useState<{ cota: Cota; sx: number; sy: number } | null>(null)
+  /** Espaço apertado com o mouse no desenho: arrastar move a vista. */
+  const espaco = useRef(false)
+  const mouseNoDesenho = useRef(false)
+  const [comEspaco, definirComEspaco] = useState(false)
+  const [deslizando, definirDeslizando] = useState(false)
   const [entrada, definirEntrada] = useState<{ modo: "peca" | "ponto"; inicial: string } | null>(null)
   const [numerico, definirNumerico] = useState<ValoresDigitados | null>(null)
   /** Repetir: o que se escolheu ao abrir e a prévia do padrão digitado (só vale ao confirmar). */
@@ -163,9 +173,22 @@ export function Prancheta(props: Props) {
     avisoDe.current = window.setTimeout(() => definirAviso(null), 3500)
   }
   useEffect(() => {
-    definirPendente(null); definirInicio(null); definirMedindoDe(null); definirEntrada(null); definirNumerico(null)
-    definirRepeticao(null); definirPreviaRep(null)
+    definirPendente(null); definirInicio(null); definirEntrada(null); definirNumerico(null)
+    definirRepeticao(null); definirPreviaRep(null); definirEditandoCota(null)
   }, [ferramenta])
+  useEffect(() => {
+    const solta = () => { espaco.current = false; definirComEspaco(false) }
+    const baixo = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || !mouseNoDesenho.current || (e.target instanceof Element && e.target.closest("input,select,textarea,button"))) return
+      e.preventDefault()  // sem rolar a página
+      if (!espaco.current) { espaco.current = true; definirComEspaco(true) }
+    }
+    const cima = (e: KeyboardEvent) => { if (e.code === "Space") solta() }
+    window.addEventListener("keydown", baixo)
+    window.addEventListener("keyup", cima)
+    window.addEventListener("blur", solta)
+    return () => { window.removeEventListener("keydown", baixo); window.removeEventListener("keyup", cima); window.removeEventListener("blur", solta) }
+  }, [])
   const arraste = useRef<Arraste | null>(null)
   const [fase, definirFase] = useState(0)
   const porticoInicial = useRef(portico)
@@ -316,7 +339,7 @@ export function Prancheta(props: Props) {
         // Esc desfaz o passo do meio; depois limpa a seleção; um outro Esc volta para Selecionar.
         if (sugerindo) definirSugerindo(null)
         else if (repeticao) { definirRepeticao(null); definirPreviaRep(null) }
-        else if (medindoDe) definirMedindoDe(null)
+        else if (editandoCota) definirEditandoCota(null)
         else if (pendente || inicio) { definirPendente(null); definirInicio(null) }
         else if (escolhidos.length && !travado) definirSelecao([])
         else props.definirFerramenta("selecionar")
@@ -361,7 +384,7 @@ export function Prancheta(props: Props) {
 
   /** Encaixe: nó > ponto médio > ponto da peça (de 10 em 10 mm) > alinhamento com outro ponto > grade. */
   function encaixar(x: number, y: number): Encaixe {
-    const partida = ferramenta === "peca" ? inicio : ferramenta === "medir" ? medindoDe : null
+    const partida = ferramenta === "peca" ? inicio : null
     return encaixarPonto(portico, x, y, {
       tol, grade: exibicao.grade, passoNaPeca: PASSO_NA_PECA, passoDaGrade: exibicao.passoDaGrade,
       referencias: partida ? [{ x: partida.x, y: partida.y, nome: "o início" }] : [],
@@ -454,21 +477,13 @@ export function Prancheta(props: Props) {
     const noFundo = ferramenta === "selecionar" && e.target === e.currentTarget && e.button === 0
     if (e.button === 1 || e.button === 2 || (noFundo && travado)) {
       if (noFundo) definirSelecao([])
-      arraste.current = { tipo: "pan", x: sx, y: sy, cx: v.cx, cy: v.cy }
-      e.currentTarget.setPointerCapture(e.pointerId)
+      deslizar(e)
       return
     }
     if (noFundo) {
       // Arrastar o fundo desenha a janela de seleção; o botão do meio ou o direito desliza a vista.
       arraste.current = { tipo: "janela", a: { x: sx, y: sy }, b: { x: sx, y: sy }, soma: e.shiftKey }
       e.currentTarget.setPointerCapture(e.pointerId)
-      return
-    }
-    if (ferramenta === "medir") {
-      const p = encaixar(m.x, m.y)
-      if (!medindoDe) { definirMedindoDe({ x: p.x, y: p.y }); return }
-      definirMedidas((ms) => [...ms.slice(-11), { a: medindoDe, b: { x: p.x, y: p.y } }])
-      definirMedindoDe(null)
       return
     }
     if (ferramenta === "peca") {
@@ -565,6 +580,7 @@ export function Prancheta(props: Props) {
   }
 
   function mover(e: PE<SVGSVGElement>) {
+    mouseNoDesenho.current = true
     const { sx, sy } = local(e)
     const m = mundo(sx, sy)
     definirCursor(encaixar(m.x, m.y))
@@ -592,8 +608,11 @@ export function Prancheta(props: Props) {
     if (a.tipo === "pan") {
       definirVista({ k: v.k, cx: a.cx - (sx - a.x) / v.k, cy: a.cy + (sy - a.y) / v.k })
     } else if (a.tipo === "cota") {
+      // Só um clique abre o campo da medida; andou mais que uns pixels, é arrastar a cota.
       const dx = sx - a.x0, dy = sy - a.y0, e = a.eixos
-      definirAjustesDasCotas((m) => ({ ...m, [a.id]: { n: a.base.n + dx * e.nx + dy * e.ny, t: a.base.t + dx * e.ux + dy * e.uy } }))
+      if (!a.moveu && Math.hypot(dx, dy) < 4) return
+      a.moveu = true
+      definirAjustesDasCotas((m) => ({ ...m, [a.cota.id]: { n: a.base.n + dx * e.nx + dy * e.ny, t: a.base.t + dx * e.ux + dy * e.uy } }))
     } else if (a.tipo === "janela") {
       a.b = { x: sx, y: sy }
       definirJanela({ a: a.a, b: a.b })
@@ -616,8 +635,12 @@ export function Prancheta(props: Props) {
   function soltar() {
     const a = arraste.current
     arraste.current = null
+    definirDeslizando(false)
     if (!a) return
-    if (a.tipo === "cota") return
+    if (a.tipo === "cota") {
+      if (!a.moveu && !travado) abrirCota(a.cota, a.eixos.meio)
+      return
+    }
     if (a.tipo === "janela") {
       definirJanela(null)
       const largo = Math.abs(a.b.x - a.a.x) > 4 || Math.abs(a.b.y - a.a.y) > 4
@@ -632,25 +655,60 @@ export function Prancheta(props: Props) {
     definirArrastando(null)
   }
 
-  const ultimoCliqueNaCota = useRef<{ id: string; t: number } | null>(null)
-  function pegarCota(id: string, eixos: EixosDaCota, e: PE) {
-    // Duplo clique (o ponteiro capturado não deixa o dblclick chegar à linha): a cota volta ao lugar.
-    const agora = Date.now(), ult = ultimoCliqueNaCota.current
-    ultimoCliqueNaCota.current = { id, t: agora }
-    if (ult && ult.id === id && agora - ult.t < 400) {
-      definirAjustesDasCotas((m) => { const { [id]: _, ...resto } = m; return resto })
-      return
-    }
+  /** Segura a cota: arrastar afasta ou desliza a linha; soltar sem andar abre o campo da medida. */
+  function pegarCota(cota: Cota, eixos: EixosDaCota, e: PE) {
     const { sx, sy } = local(e)
-    arraste.current = { tipo: "cota", id, x0: sx, y0: sy, base: ajustesDasCotas[id] ?? { n: 0, t: 0 }, eixos }
+    arraste.current = { tipo: "cota", cota, x0: sx, y0: sy, base: ajustesDasCotas[cota.id] ?? { n: 0, t: 0 }, eixos, moveu: false }
     ;(e.currentTarget as SVGElement).ownerSVGElement!.setPointerCapture(e.pointerId)
   }
 
+  function abrirCota(cota: Cota, meio: { x: number; y: number }) {
+    definirEditandoCota({ cota, sx: meio.x, sy: meio.y })
+  }
+
+  /** O texto digitado na cota: a medida nova (ou a variável) e o desenho esticado, com o resto junto. */
+  async function confirmarCota(texto: string) {
+    const aberta = editandoCota
+    definirEditandoCota(null)
+    if (!aberta) return
+    const { cota } = aberta
+    const pecaId = cota.edicao.tipo === "peca" ? cota.edicao.peca : null
+    const peca = pecaId ? pecas.find((x) => x.id === pecaId) : undefined
+    const chave = peca ? `${peca.id}:comprimento` : null
+    const lido = await leitor.ler(texto, "mm", cota.rotulo, lerMm)
+    if (lido.erro !== undefined) { avisar(lido.erro); return }
+    const r = aplicarCota(portico, cota.edicao, lido.valor)
+    if ("erro" in r) { avisar(r.erro); return }
+    aoMudar(r)
+    // O que andou para fora da tela volta a aparecer.
+    const fora = (r.nos ?? []).some((n) => {
+      const q = tela(n.x, n.y)
+      return q.x < 20 || q.y < 50 || q.x > tam.w - 20 || q.y > tam.h - 30
+    })
+    if (fora) definirVista(enquadrar(r, tam))
+    if (chave && props.vincular) {
+      // A cota da peça inteira é o comprimento: "=vao" liga; um número solta o que estava ligado.
+      if (lido.vinculo) props.vincular(chave, { ...lido.vinculo, rotulo: `Peça ${peca!.nome || peca!.id}: comprimento` })
+      else if (props.vinculos?.[chave]) props.vincular(chave, null)
+    } else if (lido.vinculo) {
+      avisar("A medida veio da variável, mas só a cota da peça inteira fica ligada a ela.")
+    }
+  }
+
   /** Segura um item da seleção (nó ou peça) para mover todos de uma vez. */
-  function iniciarGrupo(e: PE, id: string, ref: { x: number; y: number }) {
+  function iniciarGrupo(e: PE, id: string, ref: { x: number; y: number }, ids: string[] = escolhidos) {
     const { sx, sy } = local(e)
-    arraste.current = { tipo: "grupo", ids: escolhidos, ref, m0: mundo(sx, sy), base: portico, moveu: false, id }
+    arraste.current = { tipo: "grupo", ids, ref, m0: mundo(sx, sy), base: portico, moveu: false, id }
     ;(e.currentTarget as SVGElement).ownerSVGElement!.setPointerCapture(e.pointerId)
+  }
+  /** A peça do último clique na prancheta (null se foi em outra coisa): o duplo clique a usa. */
+  const ultimoCliqueNaPeca = useRef<string | null>(null)
+  /** Começa a deslizar a vista (botão do meio ou direito, ou Espaço + arrastar). */
+  function deslizar(e: PE<SVGSVGElement>) {
+    const { sx, sy } = local(e)
+    arraste.current = { tipo: "pan", x: sx, y: sy, cx: v.cx, cy: v.cy }
+    definirDeslizando(true)
+    e.currentTarget.setPointerCapture(e.pointerId)
   }
 
   // ---- entrada numérica: o ângulo do cursor e o fim da peça digitada
@@ -828,8 +886,10 @@ export function Prancheta(props: Props) {
   // O que a entrada numérica está desenhando (comprimento e ângulo digitados).
   const fimDaEntrada = entrada?.modo === "peca" ? fimDigitado(numerico) : null
   const pontoDaEntrada = entrada?.modo === "ponto" && numerico?.x != null && numerico.y != null ? { x: numerico.x, y: numerico.y } : null
-  const dicaDoEncaixe = cursor && ferramenta !== "selecionar" ? dicaDoCursor(ferramenta, pendente, cursor, !!inicio, !!medindoDe) : null
-  const rotuloDeFundo = ferramenta === "selecionar" && !travado ? "arrastar o fundo = janela de seleção (Shift soma) · botão do meio ou direito = mover" : "roda = zoom · botão do meio ou direito = mover"
+  const dicaDoEncaixe = cursor && ferramenta !== "selecionar" ? dicaDoCursor(ferramenta, pendente, cursor, !!inicio) : null
+  const rotuloDeFundo = ferramenta === "selecionar" && !travado
+    ? "arraste a peça para mover · duplo clique = a estrutura toda · fundo = janela de seleção · Espaço + arrastar = mover a vista"
+    : "roda = zoom · Espaço + arrastar, botão do meio ou direito = mover a vista"
   const posicaoDaEntrada = (() => {
     const ref = inicio ?? cursor ?? { x: v.cx, y: v.cy }
     const t = tela(ref.x, ref.y)
@@ -839,9 +899,21 @@ export function Prancheta(props: Props) {
   return (
     <EscalaDoTexto.Provider value={tx}>
     <div ref={caixa} className="relative h-full min-h-0 w-full overflow-hidden rounded border border-line bg-bg" data-testid="prancheta-do-conjunto">
-      <svg width={tam.w} height={tam.h} className={ferramenta === "selecionar" ? "cursor-default" : "cursor-crosshair"}
-        onPointerDownCapture={() => { if (sugerindo) definirSugerindo(null) }}
-        onPointerDown={clicar} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar} onPointerLeave={() => definirLendo(null)}
+      <svg width={tam.w} height={tam.h}
+        className={`select-none ${deslizando ? "cursor-grabbing" : comEspaco ? "cursor-grab" : ferramenta === "selecionar" ? "cursor-default" : "cursor-crosshair"}`}
+        onPointerEnter={() => { mouseNoDesenho.current = true }}
+        onPointerDownCapture={(e) => {
+          ultimoCliqueNaPeca.current = null
+          if (sugerindo) definirSugerindo(null)
+          // Espaço + arrastar: a vista anda, por cima de qualquer peça ou cota.
+          if (espaco.current && e.button === 0) { e.stopPropagation(); deslizar(e) }
+        }}
+        onPointerDown={clicar} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar} onPointerLeave={() => { definirLendo(null); mouseNoDesenho.current = false }}
+        onDoubleClick={() => {
+          // O ponteiro fica preso à prancheta no arraste, então o duplo clique chega aqui, não na peça.
+          const id = ultimoCliqueNaPeca.current
+          if (id && ferramenta === "selecionar" && !travado) definirSelecao(estruturaLigada(portico, id))
+        }}
         onWheel={zoom} onContextMenu={(e) => e.preventDefault()} role="application" aria-label="Prancheta do conjunto">
         <Grade v={v} tam={tam} tela={tela} passoDeEncaixe={exibicao.grade ? exibicao.passoDaGrade : null} />
         {/* diagrama sobre as peças, com o valor nos extremos (M do lado tracionado) */}
@@ -900,12 +972,17 @@ export function Prancheta(props: Props) {
           return (
             <g key={peca.id} data-testid={`peca-${peca.id}`} data-faixa={faixa ?? undefined}>
               <line x1={ta.x} y1={ta.y} x2={tb.x} y2={tb.y} stroke="transparent" strokeWidth={14}
+                className={ferramenta === "selecionar" && !travado ? "cursor-move" : undefined}
                 onPointerDown={(e) => {
-                  if (ferramenta !== "selecionar") return
+                  if (ferramenta !== "selecionar" || e.button !== 0) return
                   e.stopPropagation()
-                  if (e.shiftKey && !travado) { escolherItem(peca.id, true); return }
+                  if (travado) { escolherItem(peca.id, false); return }
+                  if (e.shiftKey) { escolherItem(peca.id, true); return }
+                  ultimoCliqueNaPeca.current = peca.id  // o duplo clique (na prancheta) pega a estrutura ligada
+                  // Arrastar a peça a move (com a seleção inteira, se ela faz parte de uma).
                   if (emGrupo && marcado.has(peca.id)) { iniciarGrupo(e, peca.id, { x: a.x, y: a.y }); return }
                   escolherItem(peca.id, false)
+                  iniciarGrupo(e, peca.id, { x: a.x, y: a.y }, [peca.id])
                 }} />
               {faixa && faixa !== "sem" && !marcada && (
                 <line x1={ta.x} y1={ta.y} x2={tb.x} y2={tb.y} stroke={corDaPeca} strokeWidth={11} strokeLinecap="round" opacity={0.22} pointerEvents="none" />
@@ -1096,14 +1173,10 @@ export function Prancheta(props: Props) {
           return <circle cx={q.x} cy={q.y} r={22} fill={COR.erro} fillOpacity={0.15} stroke={COR.erro} strokeWidth={2} strokeDasharray="4 3"
             pointerEvents="none" data-testid={`destaque-${destaque}`} />
         })()}
-        {/* cotas e medidas */}
+        {/* cotas (clicar muda a medida) */}
         {cotas.length > 0 && (
           <Cotas cotas={cotas} tela={tela} ajustes={ajustesDasCotas} aoPegar={ferramenta === "selecionar" ? pegarCota : undefined}
-            aoRestaurar={(id) => definirAjustesDasCotas((m) => { const { [id]: _, ...resto } = m; return resto })} />
-        )}
-        {(medidas.length > 0 || medindoDe) && (
-          <Medidas medidas={medidas} tela={tela}
-            curso={medindoDe && cursor && ferramenta === "medir" ? { a: medindoDe, b: { x: cursor.x, y: cursor.y } } : null} />
+            editando={editandoCota?.cota.id ?? null} />
         )}
         {/* peça sendo desenhada */}
         {ferramenta === "peca" && inicio && (() => {
@@ -1224,7 +1297,7 @@ export function Prancheta(props: Props) {
         })()}
       </svg>
       <div className="pointer-events-none absolute top-2 left-2 z-20 flex max-w-[calc(100%-1rem)] flex-col items-start gap-2">
-        <BarraDaPrancheta exibicao={exibicao} mudar={mudarExibicao} travado={!!travado} medidas={medidas.length} limparMedidas={() => { definirMedidas([]); definirMedindoDe(null) }} />
+        <BarraDaPrancheta exibicao={exibicao} mudar={mudarExibicao} travado={!!travado} />
         {exibicao.variaveis && <ListaDeVariaveis usos={usos} realce={realce} realcar={definirRealce} />}
       </div>
       {repeticao && !travado && (
@@ -1264,6 +1337,26 @@ export function Prancheta(props: Props) {
           lerTexto={(t, unidade) => { const r = leitor.lerJa(t, unidade, "Medida", (x) => lerValorDigitado(x, 0, unidade)); return r && r.erro === undefined ? r.valor : null }}
           aoDesistir={() => { definirEntrada(null); definirNumerico(null) }} />
       )}
+      {editandoCota && !travado && (() => {
+        const { cota } = editandoCota
+        const ed = cota.edicao
+        const pecaId = ed.tipo === "peca" || ed.tipo === "trecho" ? ed.peca : null
+        const peca = pecaId ? pecas.find((x) => x.id === pecaId) : undefined
+        const vinculo = ed.tipo === "peca" ? props.vinculos?.[`${ed.peca}:comprimento`] : undefined
+        const explicacao = ed.tipo === "peca"
+          ? `O início (nó ${peca?.no_i ?? "?"}) fica; o fim e o que está além dele andam junto. Cargas medidas de um lugar seguem a medida delas.`
+          : ed.tipo === "trecho" ? "O que vem depois deste trecho anda junto: a peça cresce ou encolhe o mesmo tanto."
+            : ed.total ? "Todas as distâncias desta linha crescem na mesma proporção."
+              : `A linha ${ed.eixo === "x" ? "da direita" : "de cima"} e tudo o que está além dela andam junto.`
+        return (
+          <EditorDaCota key={cota.id} rotulo={cota.rotulo} comVariavel={ed.tipo === "peca"} explicacao={explicacao}
+            inicial={vinculo ? `=${vinculo.expressao}` : String(Number(cota.valor.toFixed(3))).replace(".", ",")}
+            esquerda={Math.min(Math.max(8, editandoCota.sx - 120), Math.max(8, tam.w - 250))}
+            topo={Math.min(Math.max(8, editandoCota.sy + 14), Math.max(8, tam.h - 140))}
+            lerTexto={(t) => { const r = leitor.lerJa(t, "mm", cota.rotulo, lerMm); return r && r.erro === undefined ? r.valor : null }}
+            aoConfirmar={(t) => void confirmarCota(t)} aoDesistir={() => definirEditandoCota(null)} />
+        )
+      })()}
       {aviso && (
         <div className="pointer-events-none absolute top-2 left-1/2 z-30 -translate-x-1/2 rounded border border-warn/60 bg-panel px-3 py-1.5 text-[13px] text-warn shadow-lg" role="status" data-testid="aviso-da-prancheta">{aviso}</div>
       )}
@@ -1280,7 +1373,7 @@ export function Prancheta(props: Props) {
       <button type="button" className="absolute right-2 bottom-1 rounded border border-line bg-panel px-2 text-[12px] hover:bg-surface"
         onClick={() => definirVista(enquadrar(rep?.portico ?? portico, tam, travado && (caso || envoltoria) ? FAIXA_DA_LEITURA : 0))} data-testid="enquadrar">Enquadrar</button>
       <div className="pointer-events-none absolute bottom-1 left-2 text-[12px] text-muted">
-        {cursor ? `x ${Math.round(cursor.x)} · y ${Math.round(cursor.y)} mm` : ""} · {rotuloDeFundo}{pendente || inicio || medindoDe ? " · Esc desiste" : ""}
+        {cursor ? `x ${Math.round(cursor.x)} · y ${Math.round(cursor.y)} mm` : ""} · {rotuloDeFundo}{pendente || inicio ? " · Esc desiste" : ""}
         {ferramenta === "peca" && !entrada ? " · digite números para medir" : ""}
         {ferramenta === "selecionar" && !travado && escolhidos.length > 0 && !repeticao ? " · digite 3x para repetir" : ""}
       </div>
@@ -1471,7 +1564,7 @@ function CampoDoValor({ inicial, aoGravar, aoDesistir }: { inicial: number; aoGr
 }
 
 /** O texto ao lado do cursor: em que ele vai encaixar e qual é o próximo clique. */
-function dicaDoCursor(ferramenta: Ferramenta, pendente: Pendente | null, c: Encaixe, desenhando: boolean, medindo = false): string | null {
+function dicaDoCursor(ferramenta: Ferramenta, pendente: Pendente | null, c: Encaixe, desenhando: boolean): string | null {
   const alvo = c.no ? `nó ${c.no}` : c.peca ? `${c.peca.nome || c.peca.id} · ${Math.round(c.s ?? 0)} mm` : null
   if (pendente?.tipo === "forca") return "2º clique: para onde a força aponta (Shift: ângulo livre)"
   if (pendente?.tipo === "momento") return `2º clique: gire o mouse em volta para o sentido (${pendente.giro < 0 ? "horário" : "anti-horário"})`
@@ -1487,7 +1580,6 @@ function dicaDoCursor(ferramenta: Ferramenta, pendente: Pendente | null, c: Enca
   if (ferramenta === "forca" || ferramenta === "momento") return alvo ? `1º clique: ${alvo}` : "clique num nó ou sobre uma peça"
   if (ferramenta === "distribuida") return alvo ? `início da distribuída: ${alvo}` : "clique no início, sobre uma peça"
   if (ferramenta === "torque") return alvo ? `torque em ${alvo}` : "clique sobre a peça (eixo)"
-  if (ferramenta === "medir") return c.guias.length ? c.rotulo : alvo ? `${medindo ? "até" : "de"} ${alvo}` : medindo ? "segundo ponto da medida" : "primeiro ponto da medida"
   return null
 }
 

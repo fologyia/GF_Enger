@@ -7,7 +7,7 @@
  * da peça troca a componente perpendicular, porque a reflexão inverte o lado "esquerdo" da peça.
  */
 import {
-  casosDo, comprimento, novoId, pontoDaCarga, pontoNaPeca, type Apoio, type Carga, type No, type Peca, type Portico,
+  casosDo, comprimento, novoId, pecasDoNo, pontoDaCarga, pontoNaPeca, type Apoio, type Carga, type No, type Peca, type Portico,
 } from "./portico"
 
 export interface Caixa { x0: number; y0: number; x1: number; y1: number }
@@ -69,6 +69,37 @@ export function selecionarNaJanela(p: Portico, caixa: Caixa, cruzando: boolean):
 
 export function tudo(p: Portico): string[] {
   return [...(p.nos ?? []).map((n) => n.id), ...(p.pecas ?? []).map((x) => x.id), ...(p.apoios ?? []).map((a) => a.id), ...(p.cargas ?? []).map((c) => c.id)]
+}
+
+/**
+ * A estrutura ligada a uma peça (o duplo clique): as peças que se tocam por nós, nas pontas ou em T, com
+ * os nós, os apoios e as cargas delas. Com tudo escolhido, arrastar move a estrutura inteira.
+ */
+export function estruturaLigada(p: Portico, pecaId: string): string[] {
+  if (!(p.pecas ?? []).some((x) => x.id === pecaId)) return []
+  const porNo = new Map<string, string[]>()
+  const nosDaPeca = new Map<string, string[]>()
+  for (const n of p.nos ?? []) {
+    const ligadas = pecasDoNo(p, n.id).map((x) => x.peca.id)
+    porNo.set(n.id, ligadas)
+    for (const pc of ligadas) nosDaPeca.set(pc, [...(nosDaPeca.get(pc) ?? []), n.id])
+  }
+  const pecas = new Set([pecaId]), nos = new Set<string>()
+  const fila = [pecaId]
+  while (fila.length) {
+    for (const no of nosDaPeca.get(fila.pop()!) ?? []) {
+      if (nos.has(no)) continue
+      nos.add(no)
+      for (const outra of porNo.get(no) ?? []) if (!pecas.has(outra)) { pecas.add(outra); fila.push(outra) }
+    }
+  }
+  const ids = [...pecas, ...nos]
+  for (const a of p.apoios ?? []) if (nos.has(a.no)) ids.push(a.id)
+  for (const c of p.cargas ?? []) {
+    const no = c.tipo === "forca" || c.tipo === "momento" ? c.no : null
+    if ((c.peca && pecas.has(c.peca)) || (no && nos.has(no))) ids.push(c.id)
+  }
+  return ids
 }
 
 /** Quantos itens de cada tipo, para a barra da seleção. */

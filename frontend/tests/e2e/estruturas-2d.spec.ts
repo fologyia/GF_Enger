@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test"
 
 /**
- * Estruturas 2D: seleção por janela e edição em lote, cotas e medidas, encaixe visível, entrada
- * numérica ao desenhar e o cartão de leitura dos resultados (modo Forças).
+ * Estruturas 2D: seleção por janela e edição em lote, cotas que mudam a medida (paramétricas),
+ * encaixe visível, entrada numérica ao desenhar e o cartão de leitura dos resultados (modo Forças).
  */
 
 async function novoProjeto(page: Page, nome: string): Promise<string> {
@@ -19,7 +19,7 @@ async function novoProjeto(page: Page, nome: string): Promise<string> {
   return (await lerProjeto())!
 }
 
-test("janela de seleção, edição em lote, cotas, medidas, encaixe e entrada numérica", async ({ page }) => {
+test("janela de seleção, edição em lote, cotas paramétricas, encaixe e entrada numérica", async ({ page }) => {
   await novoProjeto(page, "Estruturas 2D")
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
   await page.getByTestId("modulo-estruturas").click()
@@ -65,18 +65,32 @@ test("janela de seleção, edição em lote, cotas, medidas, encaixe e entrada n
   await page.getByTestId("cotas-dos-eixos").click()
   await expect(page.getByTestId("cota-eixo-x-1")).toContainText("2.000 mm")
   await expect(page.getByTestId("cota-eixo-y-1")).toContainText("1.000 mm")
+
+  // Clicar no número da cota abre o campo ali mesmo: a viga passa a 1,5 m e o pilar da direita
+  // anda junto, em pé. A ferramenta Medir saiu: a cota é a medida.
+  await expect(page.getByTestId("ferramenta-medir")).toHaveCount(0)
+  await page.getByTestId("editar-cota-P2-1").click({ force: true })
+  const campo = page.getByTestId("editor-da-cota-campo")
+  await expect(campo).toHaveValue("2000")
+  await campo.fill("1,5 m")
+  await expect(page.getByTestId("editor-da-cota-previa")).toContainText("1.500")
+  await campo.press("Enter")
+  await expect(page.getByTestId("editor-da-cota")).toHaveCount(0)
+  await expect(page.getByTestId("cota-P2-1")).toContainText("1.500 mm")
+  await expect(page.getByTestId("cota-P3-1")).toContainText("1.000 mm")
+  await expect(page.getByTestId("cota-eixo-x-1")).toContainText("1.500 mm")
+  // A cota do eixo também muda: a linha de nós da direita e o que está além dela andam.
+  await page.getByTestId("editar-cota-eixo-x-1").click({ force: true })
+  await expect(campo).toHaveValue("1500")
+  await campo.fill("1800")
+  await campo.press("Enter")
+  await expect(page.getByTestId("cota-P2-1")).toContainText("1.800 mm")
+  await page.keyboard.press("Control+z")
+  await page.keyboard.press("Control+z")
+  await expect(page.getByTestId("cota-P2-1")).toContainText("2.000 mm")
   await page.getByTestId("cotas-das-pecas").click()
   await page.getByTestId("cotas-dos-eixos").click()
   await expect(page.getByTestId("cotas")).toHaveCount(0)
-
-  // Medir: do nó (0;0) ao nó (2000;1000).
-  await page.getByTestId("ferramenta-medir").click()
-  await clicar(0, 0)
-  await clicar(2000, 1000)
-  await expect(page.getByTestId("medida")).toContainText("2.236 mm")
-  await expect(page.getByTestId("medida")).toContainText("26,57°")
-  await page.getByTestId("limpar-medidas").click()
-  await expect(page.getByTestId("medida")).toHaveCount(0)
 
   // Janela da esquerda para a direita: só o pilar esquerdo (inteiro dentro) e os nós dele.
   await page.getByTestId("ferramenta-selecionar").click()
@@ -86,6 +100,10 @@ test("janela de seleção, edição em lote, cotas, medidas, encaixe e entrada n
   await page.mouse.up()
   await expect(page.getByTestId("resumo-da-selecao")).toContainText("1 peça")
   await expect(page.getByTestId("resumo-da-selecao")).toContainText("2 nós")
+
+  // Duplo clique numa peça escolhe a estrutura ligada a ela (aí é só arrastar).
+  await page.getByTestId("peca-P2").locator("line").first().dblclick({ force: true })
+  await expect(page.getByTestId("resumo-da-selecao")).toContainText("3 peças")
 
   // Ctrl+A pega tudo; mover por valor leva a seleção toda e é uma só entrada no desfazer.
   await page.keyboard.press("Control+a")
@@ -169,7 +187,7 @@ test("modo Forças: cartão de leitura com legenda, extremos e valor sob o curso
   await expect(page.getByTestId("extremos-do-diagrama")).toHaveCount(0)
 })
 
-test("cotas ficam translúcidas e podem ser arrastadas e restauradas", async ({ page }) => {
+test("cotas ficam translúcidas, arrastam e, clicadas, mudam a medida (com variável)", async ({ page }) => {
   await novoProjeto(page, "Cotas")
   await page.getByRole("button", { name: "Engenharia", exact: true }).click()
   await page.getByTestId("modulo-estruturas").click()
@@ -191,8 +209,25 @@ test("cotas ficam translúcidas e podem ser arrastadas e restauradas", async ({ 
   const x0 = alca.x + alca.width / 2, y0 = alca.y + alca.height / 2
   await page.mouse.move(x0, y0); await page.mouse.down(); await page.mouse.move(x0, y0 + 60, { steps: 5 }); await page.mouse.up()
   expect(Math.abs((await linha()).y - antes.y)).toBeGreaterThan(40)
-  await page.getByTestId("pegar-cota-P1-1").dblclick({ force: true })
-  await expect.poll(async () => Math.abs((await linha()).y - antes.y)).toBeLessThan(2)
+  // Arrastar não abre o campo; clicar abre. Esc desiste sem mudar nada.
+  const editor = page.getByTestId("editor-da-cota")
+  await expect(editor).toHaveCount(0)
+  await page.getByTestId("editar-cota-P1-1").click({ force: true })
+  const campo = page.getByTestId("editor-da-cota-campo")
+  await expect(campo).toHaveValue("2000")
+  await campo.fill("999")
+  await campo.press("Escape")
+  await expect(editor).toHaveCount(0)
+  await expect(cota).toContainText("2.000 mm")
+  // "vao = 2,5 m" cria a variável e liga a peça a ela; a cota abre de novo mostrando o vínculo.
+  await page.getByTestId("editar-cota-P1-1").click({ force: true })
+  await campo.fill("vao = 2,5 m")
+  await campo.press("Enter")
+  await expect(page.getByText("Variável criada: vao = 2500 mm").first()).toBeVisible()
+  await expect(cota).toContainText("2.500 mm")
+  await page.getByTestId("editar-cota-P1-1").click({ force: true })
+  await expect(campo).toHaveValue("=vao")
+  await campo.press("Escape")
 })
 
 test("modo Forças: peças pintadas pela utilização U = S/R, com resumo e legenda", async ({ page }) => {
