@@ -76,12 +76,18 @@ function rotulo(campo: string) {
     .replaceAll("_", " ").replace(/^\p{L}/u, (letra) => letra.toLocaleUpperCase(idiomaAtual()))
 }
 
-/** O nome do campo: o da ferramenta (tirado da página original), senão o geral, senão o próprio nome. */
+/**
+ * O nome do campo: o geral do Studio (escrito por extenso, "Altura da alma b_w (mm)"), senão o da
+ * ferramenta (tirado da página original, que às vezes é curto por estar ao lado de outro), senão o
+ * próprio nome. Só o `nome` de um perfil ou caso fica com o da ferramenta: o geral é só "Nome".
+ */
 function useNomeDoCampo(ferramenta: string) {
   const { t } = useTranslation()
   return (caminho: string) => {
     const nome = caminho.split(".").at(-1) ?? caminho
-    return t(["steel.f." + ferramenta + "." + caminho, "steel.field." + nome], { defaultValue: rotulo(nome) })
+    const proprio = "steel.f." + ferramenta + "." + caminho
+    const geral = "steel.field." + nome
+    return t(nome === "nome" ? [proprio, geral] : [geral, proprio], { defaultValue: rotulo(nome) })
   }
 }
 
@@ -498,7 +504,7 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
           return <figure key={nome + i} className="flex min-h-0 flex-col rounded-lg border border-line bg-panel p-2">
             <figcaption className="mb-1 font-medium">{t(nome)}</figcaption>
             {figura && edicoes.length ? <div className="min-h-0 flex-1"><DesenhoEditavel caber dados={figura} edicoes={edicoes} /></div>
-              : <img className="min-h-0 w-full flex-1 object-contain" src={url} alt={t(nome)} />}
+              : <img className="desenho-no-tema min-h-0 w-full flex-1 object-contain" src={url} alt={t(nome)} />}
           </figure>
         })}
       </div>}

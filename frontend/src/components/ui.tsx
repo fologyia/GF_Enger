@@ -1,6 +1,8 @@
 /** Peças pequenas e densas da interface, no estilo de software técnico. */
 import * as Tooltip from "@radix-ui/react-tooltip"
-import type { ButtonHTMLAttributes, ReactNode } from "react"
+import { Upload } from "lucide-react"
+import { useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react"
+import { useTranslation } from "react-i18next"
 
 export function cx(...classes: (string | false | null | undefined)[]): string {
   return classes.filter(Boolean).join(" ")
@@ -115,5 +117,26 @@ export function Linha({ rotulo, valor, mono = true }: { rotulo: ReactNode; valor
       <span className="text-muted">{rotulo}</span>
       <span className={cx("text-right", mono && "font-mono text-[11.5px]")}>{valor}</span>
     </div>
+  )
+}
+
+/**
+ * Escolher arquivo no idioma da tela: o campo nativo do navegador mostra "Choose File" no sistema em
+ * inglês e não segue o tema. O campo continua ali (escondido), com o nome em `rotulo`.
+ */
+export function EntradaDeArquivo({ rotulo, className, onChange, multiple, disabled, ...props }:
+  Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & { rotulo: string }) {
+  const { t } = useTranslation()
+  const [nomes, setNomes] = useState<string[]>([])
+  return (
+    <label className={cx("flex min-w-0 items-center gap-2 text-[12px] focus-within:[&>span:first-child]:ring-1 focus-within:[&>span:first-child]:ring-accent",
+      disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer", className)}>
+      <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded border border-line bg-surface px-2.5 font-medium text-text hover:bg-surface-2">
+        <Upload size={13} aria-hidden />{t(multiple ? "file.chooseMany" : "file.choose")}
+      </span>
+      <span className="min-w-0 truncate text-muted">{nomes.length ? nomes.join(", ") : t(multiple ? "file.noneMany" : "file.none")}</span>
+      <input {...props} type="file" className="sr-only" aria-label={rotulo} multiple={multiple} disabled={disabled}
+        onChange={(e) => { setNomes(Array.from(e.currentTarget.files ?? []).map((f) => f.name)); onChange?.(e) }} />
+    </label>
   )
 }

@@ -4,7 +4,7 @@ import { lazy, Suspense, useRef, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import type { Orientacao } from "@/components/cena-3d/Cena3D"
-import { Botao } from "@/components/ui"
+import { Botao, EntradaDeArquivo } from "@/components/ui"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
 import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
 import { Caixa, campo, ErroProjeto, Escolha, EsperaProjeto, grade, objeto, PaginaProjeto, TabelaProjeto, Texto, texto } from "@/modules/plataforma/ProjetoUI"
@@ -368,12 +368,12 @@ function Envio({ rota, versao, tipo, atualizar }: {
   })
   return <Caixa nome={"model.upload." + tipo}>
     <div className={grade}>
-      <label className="grid gap-1 text-muted">
+      <div className="grid gap-1 text-muted">
         {t("model.files")}
-        <input type="file" className={campo} multiple={robo || tipo === "solidworks"}
+        <EntradaDeArquivo rotulo={t("model.files")} multiple={robo || tipo === "solidworks"}
           accept={robo ? ".xlsx,.csv,.txt,.htm,.html,.rtf" : ".csv,.json,.txt"}
           key={versao} onChange={(e) => { setArquivos(Array.from(e.currentTarget.files ?? [])); conferida(undefined) }} />
-      </label>
+      </div>
       {tipo === "solidworks" && <Texto nome="model.caseOverride" valor={caso} mudar={setCaso} />}
       {tipo === "lista" && <Escolha nome="model.lengthUnit" valor={unidade}
         opcoes={["mm", "cm", "m", "in"].map((u) => [u, u])} mudar={setUnidade} />}

@@ -53,10 +53,10 @@ test("calcula vento aberto pela grade e combina um caso informado", async ({ pag
   await expect(page.getByRole("table")).toBeVisible()
 
   await abrir(page, "Casos e combinações de carga")
-  await page.getByRole("button", { name: "Adicionar a Casos de carga" }).click()
+  await page.getByRole("button", { name: "Adicionar caso de carga" }).click()
   await page.getByLabel("Nome", { exact: true }).fill("Peso da plataforma")
   await page.getByRole("spinbutton", { name: "Força Z (kN)", exact: true }).fill("-10")
-  await page.getByRole("button", { name: "Adicionar a Combinações" }).click()
+  await page.getByRole("button", { name: "Adicionar combinação" }).click()
   await page.getByRole("spinbutton", { name: "Fator de Peso da plataforma" }).fill("1.25")
   await page.getByRole("button", { name: "Calcular", exact: true }).click()
   await expect(page.getByRole("cell", { name: "-12,5", exact: true })).toBeVisible()

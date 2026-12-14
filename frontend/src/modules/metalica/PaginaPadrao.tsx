@@ -268,7 +268,7 @@ function Tela({ ferramenta, base, K, arquivo, Campos, figuraDoCaso, projetoId, c
         }) : []
         const desenho = f.dados && edicoes.length > 0
           ? <DesenhoEditavel dados={f.dados} edicoes={edicoes} />
-          : <img src={f.svg} alt={f.titulo} className="mx-auto w-full max-w-3xl rounded bg-white" />
+          : <img src={f.svg} alt={f.titulo} className="desenho-no-tema mx-auto w-full max-w-3xl rounded bg-white" />
         return figuraDoCaso ? <Bloco key={i} titulo={figuraDoCaso.titulo} ajuda={figuraDoCaso.ajuda}>
           {desenho}
         </Bloco> : <div key={i}>{desenho}</div>

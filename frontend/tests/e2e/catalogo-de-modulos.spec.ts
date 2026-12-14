@@ -17,8 +17,9 @@ test("navega pelo catálogo, distingue ferramentas planejadas e busca por apelid
   await entrada.fill("enrugamento da alma")
   await expect(busca.getByRole("listitem")).toHaveCount(1)
   await expect(busca.getByRole("listitem")).toContainText("Forças localizadas na alma")
-  await expect(busca.getByRole("listitem")).toContainText("Planejado")
-  await expect(busca.getByRole("listitem").getByRole("button")).toHaveCount(0)
+  // Não há mais ferramenta planejada no catálogo: a achada pelo apelido já abre.
+  await expect(busca.getByRole("listitem")).not.toContainText("Planejado")
+  await expect(busca.getByRole("listitem").getByRole("button")).toHaveCount(1)
   await page.keyboard.press("Escape")
   await expect(busca).not.toBeVisible()
 
@@ -29,8 +30,9 @@ test("navega pelo catálogo, distingue ferramentas planejadas e busca por apelid
   await expect(page.getByRole("main", { name: "Estruturas" })).toBeVisible()
   await expect(trilho.getByRole("button", { name: "Estruturas", exact: true })).toHaveAttribute("aria-pressed", "true")
 
+  // Nas bibliotecas o trilho dos módulos some; Desenhar seção abre o estudo de seção em Estruturas.
   await page.getByRole("button", { name: "Bibliotecas", exact: true }).click()
-  await page.getByRole("button", { name: "Desenhar seção", exact: true }).click()
-  await expect(page.getByRole("main", { name: "Desenhar seção" })).toBeVisible()
   await expect(trilho).not.toBeVisible()
+  await page.getByRole("button", { name: "Desenhar seção", exact: true }).click()
+  await expect(page.getByRole("main", { name: "Estudo de seção" })).toBeVisible()
 })

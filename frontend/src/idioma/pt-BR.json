@@ -4482,5 +4482,22 @@
   "builder.projectAssemblies": "Montagens do projeto",
   "builder.noProjectAssemblies": "O projeto ainda não tem montagens.",
   "builder.inspectorEmpty": "As propriedades do bloco escolhido aparecem aqui quando uma montagem estiver aberta.",
-  "builder.panelEmpty": "Resultados, memorial e casos da montagem aparecem aqui quando ela estiver aberta."
+  "builder.panelEmpty": "Resultados, memorial e casos da montagem aparecem aqui quando ela estiver aberta.",
+  "file.choose": "Escolher arquivo",
+  "file.chooseMany": "Escolher arquivos",
+  "file.none": "Nenhum arquivo escolhido",
+  "file.noneMany": "Nenhum arquivo escolhido",
+  "loads.addOne.niveis": "Adicionar nível de piso",
+  "loads.addOne.escadas": "Adicionar escada",
+  "loads.addOne.equipamentos": "Adicionar equipamento",
+  "loads.addOne.cargas_lineares": "Adicionar carga linear",
+  "loads.addOne.a_mao": "Adicionar trecho",
+  "loads.addOne.barras": "Adicionar barra",
+  "loads.addOne.elementos": "Adicionar elemento",
+  "loads.addOne.acoes": "Adicionar ação",
+  "loads.addOne.cargas": "Adicionar linha de carga",
+  "loads.addOne.casos_carga": "Adicionar caso de carga",
+  "loads.addOne.combinacoes_carga": "Adicionar combinação",
+  "project.allProjects": "Todos os projetos",
+  "loads.noCases": "Adicione ao menos um caso de carga para calcular as combinações."
 }

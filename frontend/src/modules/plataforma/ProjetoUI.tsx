@@ -32,7 +32,7 @@ export function Texto({ nome, valor, mudar, necessario, longo = false, tipo = "t
   longo?: boolean; tipo?: "text" | "date"
 }) {
   const { t } = useTranslation()
-  return <label data-campo={longo ? undefined : true} className={longo ? "grid gap-1 sm:col-span-2" : "grid gap-1"}>
+  return <label data-campo={longo ? undefined : true} className={longo ? "grid content-start gap-1 sm:col-span-2" : "grid content-start gap-1"}>
     <span className="text-muted">{t(nome)}</span>
     {longo
       ? <textarea className={campo} value={valor ?? ""} onChange={(e) => mudar(e.currentTarget.value)} rows={3} required={necessario} />
@@ -45,7 +45,7 @@ export function Numero({ nome, valor, mudar, minimo, maximo, passo = "any", nece
   minimo?: number; maximo?: number; passo?: string | number; necessario?: boolean
 }) {
   const { t } = useTranslation()
-  return <label data-campo className="grid gap-1">
+  return <label data-campo className="grid content-start gap-1">
     <span className="text-muted">{t(nome)}</span>
     <input className={campo} type="number" min={minimo} max={maximo} step={passo} required={necessario}
       value={valor ?? ""} onChange={(e) => mudar(e.currentTarget.value === "" ? null : e.currentTarget.valueAsNumber)} />
@@ -55,7 +55,7 @@ export function Numero({ nome, valor, mudar, minimo, maximo, passo = "any", nece
 export function Escolha({ nome, valor, mudar, opcoes, necessario }: Campo & { opcoes: [string, string][] }) {
   const { t } = useTranslation()
   const id = useId()
-  return <div data-campo className="grid gap-1">
+  return <div data-campo className="grid content-start gap-1">
     <label htmlFor={id} className="text-muted">{t(nome)}</label>
     <select id={id} className={campo} value={valor ?? ""} onChange={(e) => mudar(e.currentTarget.value)} required={necessario}>
       {opcoes.map(([id, rotulo]) => <option key={id} value={id}>{rotulo}</option>)}

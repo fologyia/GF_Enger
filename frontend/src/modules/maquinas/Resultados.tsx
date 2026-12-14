@@ -98,7 +98,7 @@ export function DesenhoDoResultado({ r }: { r: Resultado }) {
     {r.graficos.map((g, i) => <Curvas key={i} grafico={g} />)}
     {r.figuras.map(([titulo, png, legenda], i) => <Caixa nome={titulo} key={i}>
       <figure>
-        <img src={"data:image/png;base64," + png} alt={titulo} className="mx-auto max-h-[28rem] max-w-full rounded bg-white" loading="lazy" />
+        <img src={"data:image/png;base64," + png} alt={titulo} className="desenho-no-tema mx-auto max-h-[28rem] max-w-full rounded bg-white" loading="lazy" />
         {legenda && <figcaption className="mt-1 text-muted">{legenda}</figcaption>}
       </figure>
     </Caixa>)}

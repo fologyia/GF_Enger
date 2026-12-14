@@ -4490,5 +4490,22 @@
   "builder.projectAssemblies": "Project assemblies",
   "builder.noProjectAssemblies": "The project has no assemblies yet.",
   "builder.inspectorEmpty": "The selected block's properties appear here once an assembly is open.",
-  "builder.panelEmpty": "The assembly's results, report and cases appear here once it is open."
+  "builder.panelEmpty": "The assembly's results, report and cases appear here once it is open.",
+  "file.choose": "Choose file",
+  "file.chooseMany": "Choose files",
+  "file.none": "No file chosen",
+  "file.noneMany": "No files chosen",
+  "loads.addOne.niveis": "Add floor level",
+  "loads.addOne.escadas": "Add stair",
+  "loads.addOne.equipamentos": "Add equipment",
+  "loads.addOne.cargas_lineares": "Add line load",
+  "loads.addOne.a_mao": "Add segment",
+  "loads.addOne.barras": "Add member",
+  "loads.addOne.elementos": "Add element",
+  "loads.addOne.acoes": "Add action",
+  "loads.addOne.cargas": "Add load row",
+  "loads.addOne.casos_carga": "Add load case",
+  "loads.addOne.combinacoes_carga": "Add combination",
+  "project.allProjects": "All projects",
+  "loads.noCases": "Add at least one load case to compute the combinations."
 }

@@ -1,8 +1,9 @@
+import { Plus } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Botao } from "@/components/ui"
-import { campo, Escolha, linhas, Numero, objeto, Texto } from "@/modules/plataforma/ProjetoUI"
+import { Botao, EntradaDeArquivo } from "@/components/ui"
+import { Escolha, linhas, Numero, objeto, Texto } from "@/modules/plataforma/ProjetoUI"
 import { Grupo } from "@/modules/plataforma/TelaDeCalculo"
 
 export type Entrada = Record<string, unknown>
@@ -105,7 +106,7 @@ function Lista({ nome, dados, mudar, catalogo, chaves, extras, podeRemover }: Ed
         if (nome === "acoes" && !codigo) Object.assign(novo, { codigo: "", nome: "" })
         if ("id" in novo) novo.id = Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => n.toString(16)).join("-")
         set([...itens, novo])
-      }}>{t("loads.add", { nome: t(`loads.field.${nome}`) })}</Botao>
+      }}><Plus size={13} aria-hidden />{t([`loads.addOne.${nome}`, "loads.add"], { nome: t(`loads.field.${nome}`) })}</Botao>
     </div>
   </Grupo>
 }
@@ -257,13 +258,13 @@ export function CasosOpcoes(props: Editor) {
 
 function Importador({ arquivo, carregar }: { arquivo: unknown; carregar: (a: File) => void }) {
   const { t } = useTranslation()
-  return <label className="grid max-w-sm gap-1">
+  return <div className="grid max-w-sm gap-1">
     <span>{t("loads.importModel")}</span>
-    <input type="file" className={campo} accept=".csv,.xlsx,.txt,.tsv" onChange={(e) => {
+    <EntradaDeArquivo rotulo={t("loads.importModel")} accept=".csv,.xlsx,.txt,.tsv" onChange={(e) => {
       const a = e.currentTarget.files?.[0]
       if (a) carregar(a)
       e.currentTarget.value = ""
     }} />
     {Boolean(arquivo) && <span role="status" className="text-muted">{t("loads.modelLoaded")}</span>}
-  </label>
+  </div>
 }

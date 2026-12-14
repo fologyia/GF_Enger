@@ -65,6 +65,12 @@
   --font-mono: "JetBrains Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace;
 }
 
+/* Desenhos e figuras do núcleo vêm em papel branco (as mesmas do memorial). No tema escuro a
+   claridade de cada cor se inverte e o matiz fica: fundo escuro, traço claro, azul segue azul. */
+:root[data-theme="dark"] .desenho-no-tema {
+  filter: invert(0.9) hue-rotate(180deg);
+}
+
 html,
 body,
 #root {

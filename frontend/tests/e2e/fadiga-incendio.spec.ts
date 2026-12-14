@@ -16,7 +16,7 @@ test("confere o uso de ciclos informados e os gráficos de incêndio com exporta
   await expect(page.getByText("60.000", { exact: true }).first()).toBeVisible()
   await expect(page.locator('img[src^="data:image/png"]').first()).toBeVisible()
   await abrir(page, "Estrutura em incêndio")
-  await page.getByLabel("Proteção", { exact: true }).fill("Sem proteção")
+  await page.getByRole("combobox", { name: "Proteção", exact: true }).selectOption({ label: "Sem proteção" })
   await page.getByRole("button", { name: "Calcular", exact: true }).click()
   await expect(page.locator('img[src^="data:image/png"]')).toHaveCount(2)
   const download = page.waitForEvent("download")

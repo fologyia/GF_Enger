@@ -73,7 +73,9 @@ const Puxador = ({ vertical = false }: { vertical?: boolean }) => (
 
 function AbasDeDocumentos() {
   const { t } = useTranslation()
-  const { abas, abaAtiva, ativarAba, fecharAba } = useEstacao()
+  const { abas, abaAtiva: ultima, ativarAba, fecharAba, modulo } = useEstacao()
+  // A aba só fica marcada na tela do próprio documento: em outra ferramenta nenhuma está aberta ali.
+  const abaAtiva = abas.find((a) => a.documentoId === ultima && moduloDaAba(a.tipo) === modulo)?.documentoId ?? null
   const { abrir, menu } = useMenuDeContexto()
   const renomear = useRenomearDocumento()
   const [editando, definirEditando] = useState<string | null>(null)

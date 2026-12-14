@@ -488,10 +488,10 @@ function FiguraDaColuna({ figura, edicoes }: {
     <div className="flex min-h-0 flex-1 items-center justify-center [container-type:size]">
       <div ref={quadro} className="relative [container-type:inline-size]"
         style={{ width: `min(100cqw, calc(100cqh * ${razao}), ${figura.largura_px * 1.5}px)` }}>
-        <img src={figura.png} alt={figura.titulo} className="block h-auto w-full rounded bg-white" />
+        <img src={figura.png} alt={figura.titulo} className="desenho-no-tema block h-auto w-full rounded bg-white" />
         {/* A letra cresce com a imagem (cqw), para o botão cobrir o texto que ela já traz. */}
         {cotas.map((c) => <button key={c.chave} type="button" aria-label={t("drawing.edit", { nome: c.texto })}
-          className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-blue-600 bg-white px-1.5 py-px leading-tight whitespace-nowrap text-blue-700 hover:bg-blue-50"
+          className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent bg-panel px-1.5 py-px leading-tight whitespace-nowrap text-accent hover:bg-accent-soft"
           style={{ left: `${100 * c.x}%`, top: `${100 * c.y}%`, fontSize: `max(10px, ${1100 / figura.largura_px}cqw)` }}
           onClick={() => setAberta(c.chave)}>{c.texto}</button>)}
         {aqui && <Caixa key={aqui.chave} edicao={edicoes![aqui.chave]!} x={aqui.x} y={aqui.y} fechar={() => setAberta(null)} />}

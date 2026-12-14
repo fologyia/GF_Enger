@@ -27,7 +27,7 @@ export function Circulos({ circulos, marcadores, dados = [] }: Pick<Projetos["Re
     <div className="relative">
     {dados.length > 0 && <div className="absolute top-0 left-0 z-10 flex flex-col items-start gap-1">
       {dados.map((dado, i) => <button key={dado.titulo} type="button" aria-label={t("drawing.edit", { nome: dado.texto })}
-        className="rounded-full border border-blue-600 bg-white px-2 py-0.5 whitespace-nowrap text-blue-700 hover:bg-blue-50"
+        className="rounded-full border border-accent bg-panel px-2 py-0.5 whitespace-nowrap text-accent hover:bg-accent-soft"
         onClick={() => setAberto(aberto === i ? null : i)}>{dado.texto}</button>)}
     </div>}
     {aberto !== null && dados[aberto] && <CaixaDeValores key={aberto} edicao={dados[aberto]} x={0.2} y={0.05}

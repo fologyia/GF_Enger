@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 
 import { dadoDoCampo, DadosNoDesenho, type DadoNoDesenho } from "@/components/DadosNoDesenho"
-import { Botao } from "@/components/ui"
+import { Botao, EntradaDeArquivo } from "@/components/ui"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
 import { campo, ErroProjeto, EsperaProjeto, PaginaProjeto, TabelaProjeto } from "@/modules/plataforma/ProjetoUI"
 import { Resposta, TelaDeCalculo, type AbaDaTela } from "@/modules/plataforma/TelaDeCalculo"
@@ -180,9 +180,11 @@ function Editor({ ferramenta, catalogo, id, inicial, rota }: {
   const celula = (v: unknown) => typeof v === "number" ? formato.format(v)
     : typeof v === "boolean" ? t(v ? "loads.yes" : "loads.no")
     : Array.isArray(v) ? v.join(", ") : v == null ? "—" : String(v)
+  // Sem nenhum caso de carga não há o que combinar: a conta e os arquivos sairiam vazios.
+  const semCasos = ferramenta === "casos_carga" && !(Array.isArray(dados.casos_carga) && dados.casos_carga.length)
   const calcular = (e: React.FormEvent) => {
     e.preventDefault()
-    previo.mutate("")
+    if (!semCasos) previo.mutate("")
   }
   // Nestas duas as listas são o conteúdo da tela e ficam no centro; nas outras o centro é a cena.
   const noCentro = ferramenta === "plano_cargas" || ferramenta === "casos_carga"
@@ -225,7 +227,7 @@ function Editor({ ferramenta, catalogo, id, inicial, rota }: {
     </>}
     {resultado && <div className="ml-auto flex flex-wrap gap-2">
       {resultado.exportacoes.map((nome) => <Botao key={nome} onClick={() => baixar.mutate(nome)}
-        disabled={baixar.isPending}>{t("loads.download", { nome })}</Botao>)}
+        disabled={baixar.isPending || semCasos} title={semCasos ? t("loads.noCases") : undefined}>{t("loads.download", { nome })}</Botao>)}
     </div>}
   </div>
 
@@ -236,7 +238,8 @@ function Editor({ ferramenta, catalogo, id, inicial, rota }: {
         ({ rotulo: t(`loads.result.${k}`, { defaultValue: k }), valor: celula(v) }))} />}
     <div className="p-2">
       <Botao type="submit" form={formulario} variante="primario" className="w-full justify-center"
-        disabled={pendente}>{t("loads.calculate")}</Botao>
+        disabled={pendente || semCasos}>{t("loads.calculate")}</Botao>
+      {semCasos && <p className="mt-1.5 text-[11.5px] text-warn">{t("loads.noCases")}</p>}
     </div>
   </>
 
@@ -261,14 +264,14 @@ function Editor({ ferramenta, catalogo, id, inicial, rota }: {
         </div>}
       </div> },
       ...(ferramenta === "plano_cargas" ? [{ id: "gerenciador", titulo: t("loads.manager"), conteudo: <div className="space-y-2">
-        <label className="grid max-w-sm gap-1">
+        <div className="grid max-w-sm gap-1">
           {t("loads.fillManager")}
-          <input type="file" accept=".csv" onChange={(e) => {
+          <EntradaDeArquivo rotulo={t("loads.fillManager")} accept=".csv" onChange={(e) => {
             const arquivo = e.currentTarget.files?.[0]
             if (arquivo) solidworks.mutate(arquivo)
             e.currentTarget.value = ""
           }} disabled={solidworks.isPending} />
-        </label>
+        </div>
         <ErroProjeto erro={solidworks.error} />
         {solidworks.data && <>
           <TabelaProjeto colunas={["loads.studyLoad", "loads.planLoad", "loads.component", "loads.status"]}

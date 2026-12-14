@@ -12,7 +12,7 @@ import { FilePlus, Save, Shapes } from "lucide-react"
 import { useMemo, useState } from "react"
 
 import { useLarguraDoPainel } from "@/components/LarguraDoPainel"
-import { Botao, cx, Linha, Secao, Vazio } from "@/components/ui"
+import { Botao, cx, Linha, Secao, Vazio, EntradaDeArquivo } from "@/components/ui"
 import { CampoDeValor } from "@/modules/formula-studio/CampoDeValor"
 import {
   abrirDxfNaSecao, abrirSecaoSalva, avaliarSecao, camadasDoDxf, criarDocumento, esbocoDoModelo,
@@ -417,7 +417,7 @@ function DocumentoDeSecao({ documento, projetoId }: { documento: string; projeto
               ) : <p className="text-[12px] text-muted">{t("sketch.noSaved")}</p>}
             </Secao>
             <Secao titulo={t("sketch.importDxf")}>
-              <input type="file" accept=".dxf,.dwg" aria-label={t("sketch.dxfFile")} className="w-full text-[11.5px]"
+              <EntradaDeArquivo accept=".dxf,.dwg" rotulo={t("sketch.dxfFile")}
                 data-testid="arquivo-dxf"
                 onChange={(e) => { const f = e.currentTarget.files?.[0]; if (f) lerCamadas.mutate(f); e.currentTarget.value = "" }} />
               {dxf && (

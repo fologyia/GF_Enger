@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Botao } from "@/components/ui"
+import { Botao, EntradaDeArquivo } from "@/components/ui"
 import { idiomaAtual, tituloNoIdioma } from "@/idioma"
 import { useContaAtual } from "@/modules/contas/contexto"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
@@ -40,10 +40,11 @@ export function ConfiguracaoDaBiblioteca() {
       <p className="mb-2 text-muted">{t(local ? "library.localStore" : "library.onlineStore")}</p>
       <div className="flex flex-wrap items-end gap-2">
         <Botao disabled={exportar.isPending} onClick={() => exportar.mutate()}>{t("library.exportPortfolio")}</Botao>
-        <label className="grid gap-1">
+        <div className="grid gap-1">
           <span>{t("library.restoreFile")}</span>
-          <input type="file" accept=".json,application/json" onChange={(e) => setArquivo(e.currentTarget.files?.[0] ?? null)} />
-        </label>
+          <EntradaDeArquivo rotulo={t("library.restoreFile")} accept=".json,application/json"
+            onChange={(e) => setArquivo(e.currentTarget.files?.[0] ?? null)} />
+        </div>
         <Botao disabled={!arquivo || restaurar.isPending} onClick={() => { if (arquivo) restaurar.mutate(arquivo) }}>
           {t("library.restorePortfolio")}
         </Botao>
