@@ -1,6 +1,7 @@
+import { useTranslation } from "react-i18next"
 /**
  * Modo Memorial do Desenhar seção (DS-006): os downloads de ``_registro`` do original.
- * "Gerar o Word" (secao_desenhada.docx) e "Baixar o desenho" (secao_desenhada.png), ambos
+ * t("sketch.generateWord") (secao_desenhada.docx) e "Baixar o desenho" (secao_desenhada.png), ambos
  * gerados pelo núcleo (``secao_relatorio`` e ``elementos_word``) com densidade de 7850 kg/m³.
  */
 import { useMutation, useQuery } from "@tanstack/react-query"
@@ -22,6 +23,7 @@ function baixar(arquivo: Blob, nome: string) {
 export function MemorialDaSecao({ esboco, projetoId, documentoId, versao, alterado }: {
   esboco: Record<string, unknown> | null; projetoId: string; documentoId: string; versao: number; alterado: boolean
 }) {
+  const { t } = useTranslation()
   const imagem = useQuery({
     queryKey: ["memorial-da-secao", esboco],
     queryFn: () => baixarMemorialDaSecao(esboco!, "png"),
@@ -40,26 +42,26 @@ export function MemorialDaSecao({ esboco, projetoId, documentoId, versao, altera
     onSuccess: (blob) => baixar(blob, "secao_desenhada.docx"),
   })
 
-  if (!esboco) return <Vazio titulo="Sem seção">Desenhe ou abra uma seção no modo Geometria.</Vazio>
+  if (!esboco) return <Vazio titulo={t("sketch.noSection")}>{t("sketch.drawOrOpen")}</Vazio>
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-4" data-testid="memorial-da-secao">
       <div className="flex flex-wrap gap-2">
         <RegistrarNoProjeto projetoId={projetoId} documentoId={documentoId} versao={versao}
-          motivo={alterado ? "Salve a seção no projeto antes de registrar." : undefined} />
+          motivo={alterado ? t("sketch.saveForRecord") : undefined} />
         <Botao variante="primario" data-testid="gerar-word" disabled={word.isPending}
-          title="Word com o desenho e todas as propriedades." onClick={() => word.mutate()}>
-          {word.isPending ? "Gerando…" : "Gerar o Word"}
+          title={t("sketch.wordHelp")} onClick={() => word.mutate()}>
+          {word.isPending ? t("sketch.generating") : t("sketch.generateWord")}
         </Botao>
         <Botao data-testid="baixar-desenho" disabled={!imagem.data}
-          title="Imagem da seção em escala, com as medidas e o centro de gravidade."
+          title={t("sketch.imageHelp")}
           onClick={() => imagem.data && baixar(imagem.data, "secao_desenhada.png")}>
-          Baixar o desenho
+          {t("sketch.downloadDrawing")}
         </Botao>
       </div>
       {word.error && <p className="text-[12px] text-err">{word.error.message}</p>}
       {imagem.error && <p className="text-[12px] text-err">{imagem.error.message}</p>}
       {url && (
-        <img src={url} alt="Seção em escala, com as medidas e o centro de gravidade"
+        <img src={url} alt={t("sketch.reportDrawing")}
           data-testid="desenho-da-secao" className="max-h-[70vh] self-start rounded border border-line bg-white" />
       )}
     </div>
