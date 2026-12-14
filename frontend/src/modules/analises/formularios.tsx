@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next"
 
 import { Botao } from "@/components/ui"
 import { useBiblioteca } from "@/modules/plataforma/bibliotecas/consultas"
-import { Caixa, campo, Escolha, Numero, Texto, objeto, TabelaProjeto } from "@/modules/plataforma/ProjetoUI"
+import { Grupo } from "@/modules/plataforma/TelaDeCalculo"
+import { campo, Escolha, Numero, Texto, objeto, TabelaProjeto } from "@/modules/plataforma/ProjetoUI"
 import { pedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
 import { useMotivoDoModulo } from "@/services/liberacao"
 import { useQuery } from "@tanstack/react-query"
@@ -14,7 +15,7 @@ import type { Entrada, FerramentaAnalise } from "./repasse"
 export type Mudanca = (chave: string, valor: unknown) => void
 export const num = (v: unknown): number | null => typeof v === "number" ? v : null
 export const txt = (v: unknown): string => typeof v === "string" ? v : ""
-const grade = "grid gap-3 sm:grid-cols-2"
+const grade = "grid gap-2"
 const lista = (values: string[]): [string, string][] => values.map((v) => [v, v])
 
 export const padroes: Record<FerramentaAnalise, Entrada> = {
@@ -37,7 +38,7 @@ function Material({ entrada, mudar, fadiga = false }: { entrada: Entrada; mudar:
     queryKey: ["materiais-do-projeto", projeto], enabled: !!projeto,
     queryFn: () => pedido<Projetos["MateriaisDoProjeto"]>("/api/v1/projects/" + projeto + "/project-materials", "GET"),
   })
-  return <Caixa nome="analysis.material">
+  return <Grupo titulo={t("analysis.material")}>
     <div className={grade}>
       {biblioteca.data && <Escolha nome="analysis.materialCatalog" valor={txt(entrada[fadiga ? "nome_material" : "material"])}
         opcoes={[["", t("analysis.manual")], ...lista(biblioteca.data.itens.map((v) => v.nome))]} mudar={(nome) => {
@@ -66,7 +67,7 @@ function Material({ entrada, mudar, fadiga = false }: { entrada: Entrada; mudar:
       <Numero nome="Sy (MPa)" valor={num(entrada.Sy_MPa)} mudar={(v) => mudar("Sy_MPa", v)} minimo={.001} />
       <Numero nome="Sut (MPa)" valor={num(entrada.Sut_MPa)} mudar={(v) => mudar("Sut_MPa", v)} minimo={.001} />
     </div>
-  </Caixa>
+  </Grupo>
 }
 
 const estados: [string, string][] = [["plano", "analysis.plane"], ["espacial", "analysis.spatial"]]
@@ -78,9 +79,9 @@ export function Tensoes({ entrada, mudar, mohr }: { entrada: Entrada; mudar: Mud
     ...(espacial ? [["sigma_z_MPa", "σz"], ["tau_xz_MPa", "τxz"], ["tau_yz_MPa", "τyz"]] : [])]
   const normal = Array.isArray(entrada.normal) ? entrada.normal : [1, 0, 0]
   return <>
-    {mohr && <Escolha nome="analysis.stressState" valor={txt(entrada.estado)} mudar={(v) => mudar("estado", v)}
-      opcoes={estados.map(([k, n]) => [k, t(n)])} />}
-    <Caixa nome="analysis.stresses">
+    {mohr && <div className="border-b border-line px-3 py-2"><Escolha nome="analysis.stressState" valor={txt(entrada.estado)}
+      mudar={(v) => mudar("estado", v)} opcoes={estados.map(([k, n]) => [k, t(n)])} /></div>}
+    <Grupo titulo={t("analysis.stresses")}>
       <div className={grade}>
         {campos.map(([k, nome]) => <Numero key={k} nome={nome + " (MPa)"} valor={num(entrada[k!])} mudar={(v) => mudar(k!, v)} />)}
       </div>
@@ -89,18 +90,18 @@ export function Tensoes({ entrada, mudar, mohr }: { entrada: Entrada; mudar: Mud
         <input aria-label={t("analysis.rotate")} className="w-full" id={id} type="range" min={-180} max={180}
           value={num(entrada.theta) ?? 0} onChange={(e) => mudar("theta", e.currentTarget.valueAsNumber)} />
       </div>}
-    </Caixa>
+    </Grupo>
     {!mohr && <Material entrada={entrada} mudar={mudar} />}
-    {mohr && espacial && <Caixa nome="analysis.planeNormal">
+    {mohr && espacial && <Grupo titulo={t("analysis.planeNormal")}>
       <div className={grade}>
         {["nx", "ny", "nz"].map((n, i) => <Numero key={n} nome={n} valor={num(normal[i])}
           mudar={(v) => mudar("normal", normal.map((x, j) => j === i ? v : x))} />)}
       </div>
-    </Caixa>}
-    {mohr && <Caixa nome="analysis.optionalCriteria">
+    </Grupo>}
+    {mohr && <Grupo titulo={t("analysis.optionalCriteria")}>
       <div className={grade}>{["Sy_MPa", "Sut_MPa", "Suc_MPa"].map((c) => <Numero key={c} nome={c.split("_")[0] + " (MPa)"}
         valor={num(entrada[c])} mudar={(v) => mudar(c, v)} minimo={.001} />)}</div>
-    </Caixa>}
+    </Grupo>}
   </>
 }
 
@@ -120,9 +121,11 @@ export function Fadiga({ entrada, mudar }: { entrada: Entrada; mudar: Mudanca })
     mudar={(v) => mudar(k, v)} minimo={minimo} />
   const geometria = geometrias.find(([k]) => k === entrada.geometria)
   return <>
-    <Botao disabled={!!bloqueio} title={bloqueio ?? undefined} onClick={() => irPara("ferramenta:metalica/fadiga_estrutural")}>{t("analysis.structuralFatigue")}</Botao>
+    <div className="border-b border-line px-3 py-2">
+      <Botao disabled={!!bloqueio} title={bloqueio ?? undefined} onClick={() => irPara("ferramenta:metalica/fadiga_estrutural")}>{t("analysis.structuralFatigue")}</Botao>
+    </div>
     <Material entrada={entrada} mudar={mudar} fadiga />
-    <Caixa nome="analysis.marin">
+    <Grupo titulo={t("analysis.marin")}>
       <div className={grade}>
         {escolha("modelo", ["norton", "shigley"])}
         {escolha("carga", ["flexao", "axial", "torcao", "torcao_von_mises"])}
@@ -141,8 +144,8 @@ export function Fadiga({ entrada, mudar }: { entrada: Entrada; mudar: Mudanca })
         <Escolha nome="analysis.reliability" valor={String(entrada.confiabilidade)} mudar={(v) => mudar("confiabilidade", Number(v))}
           opcoes={lista(["50", "90", "95", "99", "99.9", "99.99", "99.999", "99.9999"])} />
       </div>
-    </Caixa>
-    <Caixa nome="analysis.notchAndLoading">
+    </Grupo>
+    <Grupo titulo={t("analysis.notchAndLoading")}>
       <div className={grade}>
         {escolha("entalhe", ["sem", "manual", "neuber"])}
         {entrada.entalhe !== "sem" && campoNumero("Kt", 1)}
@@ -153,7 +156,7 @@ export function Fadiga({ entrada, mudar }: { entrada: Entrada; mudar: Mudanca })
         <Texto nome="analysis.reportProject" valor={txt(entrada.projeto)} mudar={(v) => mudar("projeto", v)} />
         <Texto nome="analysis.reportAuthor" valor={txt(entrada.responsavel)} mudar={(v) => mudar("responsavel", v)} />
       </div>
-    </Caixa>
+    </Grupo>
   </>
 }
 
@@ -165,15 +168,16 @@ export function Sensibilidade({ entrada, mudar, modelos, origens, origem, seleci
   const irPara = useEstacao((s) => s.irPara)
   const bloqueio = useMotivoDoModulo("calculo")
   const modelo = modelos.find((m) => m.id === entrada.modelo_id)
-  const nominais = objeto(entrada.nominais), incertezas = objeto(entrada.incertezas)
   const maior = modelo?.melhor_quando === "maior"
   const criterio = { ativo: true, operador: maior ? ">=" : "<=", limite: maior ? 1.5 : 1, ...objeto(entrada.criterio) }
   const mudarCriterio = (k: string, v: unknown) => mudar("criterio", { ...criterio, [k]: v })
   return <>
-    <Botao disabled={!!bloqueio} title={bloqueio ?? undefined} onClick={() => { irPara("formula"); const e = useEstacao.getState(); if (e.abaAtiva) e.definirModo(e.abaAtiva, "Exploração") }}>
-      {t("analysis.exploreFormula")}
-    </Botao>
-    <Caixa nome="analysis.responseModel">
+    <div className="border-b border-line px-3 py-2">
+      <Botao disabled={!!bloqueio} title={bloqueio ?? undefined} onClick={() => { irPara("formula"); const e = useEstacao.getState(); if (e.abaAtiva) e.definirModo(e.abaAtiva, "Exploração") }}>
+        {t("analysis.exploreFormula")}
+      </Botao>
+    </div>
+    <Grupo titulo={t("analysis.responseModel")}>
       <div className={grade}>
         <Escolha nome="analysis.responseModel" valor={txt(entrada.modelo_id)} mudar={trocarModelo}
           opcoes={modelos.map((m) => [m.id, m.titulo])} />
@@ -181,9 +185,30 @@ export function Sensibilidade({ entrada, mudar, modelos, origens, origem, seleci
           opcoes={[["", t("analysis.manual")], ...origens.map((r): [string, string] => [r.id, r.titulo])]} />}
       </div>
       {modelo && <p className="mt-2 text-muted">{modelo.descricao} · {modelo.equacao}</p>}
-    </Caixa>
-    {modelo && <Caixa nome="analysis.uncertainties">
-      <TabelaProjeto colunas={["analysis.variable", "analysis.nominal", "analysis.unit", "analysis.uncertainty", "analysis.distribution"]}
+    </Grupo>
+    {modelo && <Grupo titulo={t("analysis.sampling")}>
+      <div className={grade}>
+        {["variacao", "amostras", "semente"].map((k) => <Numero key={k} nome={"analysis." + k} valor={num(entrada[k])}
+          mudar={(v) => mudar(k, v)} passo={k === "variacao" ? "any" : 1} />)}
+      </div>
+    </Grupo>}
+    <Grupo titulo={t("analysis.acceptance")}>
+      <label className="mb-2 flex gap-2"><input type="checkbox" checked={criterio.ativo === true}
+        onChange={(e) => mudarCriterio("ativo", e.currentTarget.checked)} />{t("analysis.assessFailure")}</label>
+      {criterio.ativo === true && <div className={grade}>
+        <Escolha nome="analysis.operator" valor={txt(criterio.operador)} mudar={(v) => mudarCriterio("operador", v)}
+          opcoes={[["<=", "≤"], [">=", "≥"]]} />
+        <Numero nome="analysis.limit" valor={num(criterio.limite)} mudar={(v) => mudarCriterio("limite", v)} />
+      </div>}
+    </Grupo>
+  </>
+}
+
+/** As variáveis do modelo com o valor nominal e a incerteza: larga demais para o painel, vai embaixo. */
+export function Incertezas({ entrada, mudar, modelo }: { entrada: Entrada; mudar: Mudanca; modelo: Projetos["ModeloSensibilidade"] }) {
+  const { t } = useTranslation()
+  const nominais = objeto(entrada.nominais), incertezas = objeto(entrada.incertezas)
+  return <TabelaProjeto colunas={["analysis.variable", "analysis.nominal", "analysis.unit", "analysis.uncertainty", "analysis.distribution"]}
         linhas={modelo.entradas.map((v) => {
           const config = { incerteza_percentual: 10, distribuicao: "Uniforme", ...objeto(incertezas[v.chave]) }
           const set = (c: string, valor: unknown) => mudar("incertezas", { ...incertezas, [v.chave]: { ...config, [c]: valor } })
@@ -204,19 +229,4 @@ export function Sensibilidade({ entrada, mudar, modelos, origens, origem, seleci
             </select>,
           ]
         })} />
-      <div className={grade + " mt-3"}>
-        {["variacao", "amostras", "semente"].map((k) => <Numero key={k} nome={"analysis." + k} valor={num(entrada[k])}
-          mudar={(v) => mudar(k, v)} passo={k === "variacao" ? "any" : 1} />)}
-      </div>
-    </Caixa>}
-    <Caixa nome="analysis.acceptance">
-      <label className="mb-2 flex gap-2"><input type="checkbox" checked={criterio.ativo === true}
-        onChange={(e) => mudarCriterio("ativo", e.currentTarget.checked)} />{t("analysis.assessFailure")}</label>
-      {criterio.ativo === true && <div className={grade}>
-        <Escolha nome="analysis.operator" valor={txt(criterio.operador)} mudar={(v) => mudarCriterio("operador", v)}
-          opcoes={[["<=", "≤"], [">=", "≥"]]} />
-        <Numero nome="analysis.limit" valor={num(criterio.limite)} mudar={(v) => mudarCriterio("limite", v)} />
-      </div>}
-    </Caixa>
-  </>
 }

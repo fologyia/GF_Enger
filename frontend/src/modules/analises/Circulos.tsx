@@ -15,7 +15,7 @@ export function Circulos({ circulos, marcadores }: Pick<Projetos["ResultadoAnali
   const x = (v: number) => 245 + (v - (xMax + xMin) / 2) * escala
   const y = (v: number) => 124 - v * escala
   return <Caixa nome="analysis.circlePlot">
-    <svg className="max-h-72 w-full text-muted" viewBox="0 0 490 248" role="img" aria-label={t("analysis.circlePlot")}>
+    <svg className="max-h-[calc(66vh-260px)] min-h-72 w-full text-muted" viewBox="0 0 490 248" role="img" aria-label={t("analysis.circlePlot")}>
       <line x1="26" x2="460" y1={y(0)} y2={y(0)} stroke="currentColor" />
       <line x1={x(0)} x2={x(0)} y1="20" y2="224" stroke="currentColor" />
       <text x="460" y="147" textAnchor="end" fontSize="12" fill="currentColor">σ (MPa)</text>

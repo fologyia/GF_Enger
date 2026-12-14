@@ -6,7 +6,8 @@ import { idiomaAtual, traduzir as t } from "@/idioma"
 import { Botao } from "@/components/ui"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
 import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
-import { Caixa, campo, ErroProjeto, TabelaProjeto, Texto, linhas, objeto } from "@/modules/plataforma/ProjetoUI"
+import { Grupo } from "@/modules/plataforma/TelaDeCalculo"
+import { campo, ErroProjeto, TabelaProjeto, linhas, objeto } from "@/modules/plataforma/ProjetoUI"
 import { pedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
 import { mensagemDoErro } from "@/services/api"
 import { useEstacao } from "@/stores/workspace"
@@ -94,31 +95,32 @@ export function EditarTabela({ colunas, valores, mudar, adicionar = t("machines.
   </div>
 }
 
-export function Campos({ campos, entrada, mudar }: { campos: Campo[]; entrada: Entrada; mudar: (chave: string, v: unknown) => void }) {
+/** Os campos do caso. Os simples vão para o painel, um por linha; os de tabela são largos e ficam no centro. */
+export function Campos({ campos, entrada, mudar, so }: {
+  campos: Campo[]; entrada: Entrada; mudar: (chave: string, v: unknown) => void; so: "simples" | "tabelas"
+}) {
   const valores = { ...padroes(campos), ...entrada }
-  const mostrar = campos.filter((c) => visivel(c, valores))
+  const mostrar = campos.filter((c) => visivel(c, valores) && (so === "tabelas") === !!c.colunas.length)
+  if (so === "tabelas") {
+    return <>{mostrar.map((c) => <div key={c.chave} className="space-y-1">
+      <p className="font-medium">{rotulo(c)}</p>
+      {c.ajuda && <p className="text-muted">{t(c.ajuda)}</p>}
+      <EditarTabela colunas={c.colunas} valores={linhas(valores[c.chave])} mudar={(v) => mudar(c.chave, v)} />
+    </div>)}</>
+  }
   const secoes = [...new Set(mostrar.map((c) => c.secao))]
-  return <div className="space-y-3">
-    {secoes.map((secao) => <fieldset className="grid gap-3 sm:grid-cols-2" key={secao}>
-      {secao && <legend className="mb-2 font-semibold">{secao}</legend>}
-      {mostrar.filter((c) => c.secao === secao).map((c) => c.colunas.length
-        ? <div key={c.chave} className="space-y-1 sm:col-span-2">
-          <p className="font-medium">{rotulo(c)}</p>
-          {c.ajuda && <p className="text-muted">{t(c.ajuda)}</p>}
-          <EditarTabela colunas={c.colunas} valores={linhas(valores[c.chave])} mudar={(v) => mudar(c.chave, v)} />
-        </div>
-        : <label key={c.chave} className="grid content-start gap-1">
-          <span className="text-muted">{rotulo(c)}</span>
-          <Controle c={c} valor={valores[c.chave]} mudar={(v) => mudar(c.chave, v)} />
-          {c.ajuda && <span className="text-[11px] text-muted">{t(c.ajuda)}</span>}
-        </label>)}
-    </fieldset>)}
-  </div>
+  return <>{secoes.map((secao) => <Grupo key={secao} titulo={secao || t("screen.inputs")}>
+    {mostrar.filter((c) => c.secao === secao).map((c) => <label data-campo key={c.chave} className="grid content-start gap-1">
+      <span className="text-muted">{rotulo(c)}</span>
+      <Controle c={c} valor={valores[c.chave]} mudar={(v) => mudar(c.chave, v)} />
+      {c.ajuda && <span className="text-[11px] text-muted">{t(c.ajuda)}</span>}
+    </label>)}
+  </Grupo>)}</>
 }
 
 export function Documentos({ ferramenta, dados, pronto, titulo, abrir, children }: {
   ferramenta: Ferramenta; dados: Pedido | null; pronto: boolean; titulo: string;
-  abrir: (p: Pedido) => void; children: ReactNode
+  abrir: (p: Pedido) => void; children: (barra: ReactNode) => ReactNode
 }) {
   const projetoId = useEstacao((s) => s.projetoId)
   const [selecao, selecionar] = useState<{ projeto: string | null; doc: Documento } | null>(null)
@@ -152,39 +154,36 @@ export function Documentos({ ferramenta, dados, pronto, titulo, abrir, children 
     },
   })
   const alterado = !!doc && (JSON.stringify(doc.pedido) !== JSON.stringify(dados) || !!nome.trim() && nome.trim() !== doc.documento.nome)
-  return <>
-    {projetoId && <Caixa nome="machines.projectDocuments">
-      <div className="flex flex-wrap items-end gap-2">
-        <label className="grid gap-1 text-muted">{t("machines.openDocument")}
-          <select className={campo} value={doc?.documento.id ?? ""} onChange={(e) => {
-            const escolhido = lista.data?.find((d) => d.documento.id === e.currentTarget.value)
-            selecionar(escolhido ? { projeto: projetoId, doc: escolhido } : null)
-            nomear(escolhido?.documento.nome ?? "")
-            if (escolhido) abrir(escolhido.pedido)
-          }}>
-            <option value="">{t("machines.newCalculation")}</option>
-            {lista.data?.map((d) => <option key={d.documento.id} value={d.documento.id}>{d.documento.nome}</option>)}
-          </select>
-        </label>
-        {dados && <>
-          <Texto nome="machines.calculationName" valor={nome} mudar={nomear} />
-          <Botao disabled={!pronto || salvar.isPending} onClick={() => salvar.mutate(false)}>{t("machines.saveNew")}</Botao>
-        </>}
-        {doc && <>
-          <Botao disabled={!pronto || salvar.isPending || !alterado} onClick={() => salvar.mutate(true)}>{t("machines.update")}</Botao>
-          <RegistrarNoProjeto projetoId={projetoId} documentoId={doc.documento.id} versao={doc.documento.versao}
-            motivo={alterado ? t("machines.saveForRecord") : undefined} />
-        </>}
-      </div>
-      <ErroProjeto erro={lista.error ?? salvar.error} />
-    </Caixa>}
-    {children}
-    {dados && <div className="flex flex-wrap gap-2">
+  return children(<div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+    {projetoId && <section aria-label={t("machines.projectDocuments")} className="contents">
+      <label htmlFor="calculo-aberto" className="sr-only">{t("machines.openDocument")}</label>
+      <select id="calculo-aberto" className={campo + " !w-56"} value={doc?.documento.id ?? ""} onChange={(e) => {
+        const escolhido = lista.data?.find((d) => d.documento.id === e.currentTarget.value)
+        selecionar(escolhido ? { projeto: projetoId, doc: escolhido } : null)
+        nomear(escolhido?.documento.nome ?? "")
+        if (escolhido) abrir(escolhido.pedido)
+      }}>
+        <option value="">{t("machines.newCalculation")}</option>
+        {lista.data?.map((d) => <option key={d.documento.id} value={d.documento.id}>{d.documento.nome}</option>)}
+      </select>
+      {dados && <>
+        <label htmlFor="calculo-nome" className="sr-only">{t("machines.calculationName")}</label>
+        <input id="calculo-nome" className={campo + " !w-44"} placeholder={t("machines.calculationName")} value={nome}
+          onChange={(e) => nomear(e.currentTarget.value)} />
+        <Botao disabled={!pronto || salvar.isPending} onClick={() => salvar.mutate(false)}>{t("machines.saveNew")}</Botao>
+      </>}
+      {doc && <>
+        <Botao disabled={!pronto || salvar.isPending || !alterado} onClick={() => salvar.mutate(true)}>{t("machines.update")}</Botao>
+        <RegistrarNoProjeto projetoId={projetoId} documentoId={doc.documento.id} versao={doc.documento.versao}
+          motivo={alterado ? t("machines.saveForRecord") : undefined} />
+      </>}
+    </section>}
+    {dados && <div className="ml-auto flex flex-wrap gap-2">
       <Botao disabled={!pronto || exportar.isPending} onClick={() => exportar.mutate("csv")}><Download size={14} /> CSV</Botao>
       <Botao disabled={!pronto || exportar.isPending} onClick={() => exportar.mutate("docx")}><Download size={14} /> Word</Botao>
-      <ErroProjeto erro={exportar.error} />
     </div>}
-  </>
+    <ErroProjeto erro={lista.error ?? salvar.error ?? exportar.error} />
+  </div>)
 }
 
 export function trocarCota(cota: Projetos["CotaMaquina"], entrada: Entrada, campos: Campo[], valor: number): Entrada {

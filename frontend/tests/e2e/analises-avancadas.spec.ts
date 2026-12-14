@@ -13,7 +13,7 @@ test("gira Mohr, verifica o tensor espacial e repassa o estado plano à análise
   await page.getByLabel("Ângulo de rotação (°)", { exact: true }).fill("30")
   await page.getByRole("button", { name: "Calcular análise", exact: true }).click()
   await expect(page.getByRole("img", { name: "Círculos de Mohr", exact: true })).toBeVisible()
-  await expect(page.getByText("σx′", { exact: true }).first()).toBeVisible()
+  await expect(page.getByTestId("lugar-inferior").getByText("σx′", { exact: true }).first()).toBeVisible()
   await page.getByRole("combobox", { name: "Estado de tensões" }).selectOption("espacial")
   await page.getByLabel("σz (MPa)", { exact: true }).fill("35")
   await page.getByRole("button", { name: "Calcular análise", exact: true }).click()
@@ -24,7 +24,7 @@ test("gira Mohr, verifica o tensor espacial e repassa o estado plano à análise
   await page.getByRole("button", { name: "Enviar para Análise estática" }).click()
   await expect(page.getByRole("heading", { name: "Análise estática", exact: true }).first()).toBeVisible()
   await expect(page.getByLabel("σx (MPa)", { exact: true })).toHaveValue("110")
-  await expect(page.getByText("Fator ao escoamento", { exact: true })).toBeVisible()
+  await expect(page.getByTestId("lugar-inferior").getByText("Fator ao escoamento", { exact: true })).toBeVisible()
 })
 
 test("registra estática, carrega as entradas na sensibilidade e executa Monte Carlo", async ({ page, request }) => {

@@ -3073,5 +3073,7 @@
   "steel.column.field.dadosUsados": "Inputs used",
   "screen.selectedItem": "Selected item",
   "fluids.network.builderShort": "Fluids builder",
-  "screen.overTime": "Over time"
+  "screen.overTime": "Over time",
+  "analysis.sampling": "Sampling",
+  "machines.chooseCase": "Choose a case in the catalogue to fill in the data."
 }

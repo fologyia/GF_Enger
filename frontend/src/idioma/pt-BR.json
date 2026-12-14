@@ -3065,5 +3065,7 @@
   "steel.column.field.dadosUsados": "Dados usados",
   "screen.selectedItem": "Item selecionado",
   "fluids.network.builderShort": "Montador de fluidos",
-  "screen.overTime": "Ao longo do tempo"
+  "screen.overTime": "Ao longo do tempo",
+  "analysis.sampling": "Amostragem",
+  "machines.chooseCase": "Escolha um caso no catálogo para preencher os dados."
 }

@@ -1,6 +1,8 @@
 import type { ReactNode } from "react"
 
 import { traduzir as t } from "@/idioma"
+import { useVeredito } from "@/modules/metalica/comum"
+import { Resposta } from "@/modules/plataforma/TelaDeCalculo"
 import { Caixa, TabelaProjeto } from "@/modules/plataforma/ProjetoUI"
 import type { Projetos } from "@/modules/plataforma/projeto-consultas"
 
@@ -30,7 +32,7 @@ function Curvas({ grafico: g }: { grafico: Grafico }) {
   const y = (a: number) => 174 - 146 * ((a - minY) / (maxY - minY || 1))
   const marcas = [0, 0.25, 0.5, 0.75, 1]
   return <Caixa nome={g.titulo}>
-    <svg viewBox="0 0 515 218" className="max-h-64 w-full text-muted" role="img" aria-label={g.titulo}>
+    <svg viewBox="0 0 515 218" className="max-h-80 w-full text-muted" role="img" aria-label={g.titulo}>
       {marcas.map((p) => {
         const a = escala === Math.log10 ? minX * (maxX / minX) ** p : minX + (maxX - minX) * p
         const b = minY + (maxY - minY) * p
@@ -86,45 +88,61 @@ function Zonas({ zonas }: { zonas: Resultado["zonas"] }) {
   </Caixa>
 }
 
-export function Resultados({ r, acoes, escolher, detalhes }: {
-  r: Resultado; acoes?: ReactNode; escolher?: (classe: string) => void; detalhes?: ReactNode
+const temDesenho = (r: Resultado) => !!(r.zonas.length || r.graficos.length || r.figuras.length)
+
+/** O que o resultado desenha, no centro da tela. */
+export function DesenhoDoResultado({ r }: { r: Resultado }) {
+  if (!temDesenho(r)) return null
+  return <div className="grid items-start gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(28rem,100%),1fr))]">
+    {r.zonas.length > 0 && <Zonas zonas={r.zonas} />}
+    {r.graficos.map((g, i) => <Curvas key={i} grafico={g} />)}
+    {r.figuras.map(([titulo, png, legenda], i) => <Caixa nome={titulo} key={i}>
+      <figure>
+        <img src={"data:image/png;base64," + png} alt={titulo} className="mx-auto max-h-[28rem] max-w-full rounded bg-white" loading="lazy" />
+        {legenda && <figcaption className="mt-1 text-muted">{legenda}</figcaption>}
+      </figure>
+    </Caixa>)}
+  </div>
+}
+
+/** A resposta no alto do painel da direita. */
+export function CartaoDoResultado({ r, desatualizado }: { r: Resultado; desatualizado?: boolean }) {
+  const veredito = useVeredito()
+  return <Resposta rotulo={t("screen.results")} desatualizada={desatualizado} {...veredito(r.status)} governa={r.resumo}
+    metricas={r.metricas.slice(0, 4).map((m) => ({ rotulo: m.rotulo, valor: `${texto(m.valor, m.casas)} ${m.unidade}`.trim() }))} />
+}
+
+/** Tudo o que a conta devolveu, na aba de baixo. */
+export function TabelasDoResultado({ r, escolher, detalhes }: {
+  r: Resultado; escolher?: (classe: string) => void; detalhes?: ReactNode
 }) {
   return <section aria-label={t("machines.resultAria")} className="min-w-0 space-y-3">
-    <Caixa nome={r.titulo}>
-      <p className="font-semibold" data-testid="status-maquinas">{r.status}</p>
-      <p className="mt-1 text-muted">{r.resumo}</p>
-      {r.alertas.map((a, i) => <p className="mt-2 text-warn" key={i}>{a}</p>)}
-      {r.metricas.length > 0 && <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {r.metricas.map((m, i) => <div key={i} className="rounded border border-line bg-bg p-2">
-          <dt className="text-[11px] text-muted">{m.rotulo}</dt>
-          <dd className="font-semibold tabular-nums">{texto(m.valor, m.casas)} {m.unidade}</dd>
-        </div>)}
-      </dl>}
-      {detalhes}
-    </Caixa>
-    {r.zonas.length > 0 && <Zonas zonas={r.zonas} />}
-    {r.tabelas.map((t, i) => {
-      const colunas = [...new Set(t.linhas.flatMap(Object.keys))]
-      return <Caixa nome={t.titulo} key={i}>
-        <TabelaProjeto colunas={colunas} linhas={t.linhas.map((l) => colunas.map((c) => {
+    <h2 className="font-semibold">{r.titulo}</h2>
+    <p><span className="font-semibold" data-testid="status-maquinas">{r.status}</span>
+      {r.resumo && <span className="text-muted"> · {r.resumo}</span>}</p>
+    {r.alertas.map((a, i) => <p className="text-warn" key={i}>{a}</p>)}
+    {r.metricas.length > 0 && <dl className="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))]">
+      {r.metricas.map((m, i) => <div key={i} className="rounded border border-line bg-bg p-2">
+        <dt className="text-[11px] text-muted">{m.rotulo}</dt>
+        <dd className="font-semibold tabular-nums">{texto(m.valor, m.casas)} {m.unidade}</dd>
+      </div>)}
+    </dl>}
+    {detalhes}
+    {r.tabelas.map((tabela, i) => {
+      const colunas = [...new Set(tabela.linhas.flatMap(Object.keys))]
+      return <Caixa nome={tabela.titulo} key={i}>
+        <TabelaProjeto colunas={colunas} linhas={tabela.linhas.map((l) => colunas.map((c) => {
           const valor = l[c]
           return c === "Ajuste" && typeof valor === "string" && escolher
             ? <button type="button" className="text-accent underline" onClick={() => escolher(valor)}>{valor}</button>
             : texto(valor)
         }))} />
-        {t.legenda && <p className="mt-1 text-muted">{t.legenda}</p>}
+        {tabela.legenda && <p className="mt-1 text-muted">{tabela.legenda}</p>}
       </Caixa>
     })}
-    {r.graficos.map((g, i) => <Curvas key={i} grafico={g} />)}
-    {r.figuras.map(([titulo, png, legenda], i) => <Caixa nome={titulo} key={i}>
-      <figure>
-        <img src={"data:image/png;base64," + png} alt={titulo} className="mx-auto max-h-96 max-w-full" loading="lazy" />
-        {legenda && <figcaption className="mt-1 text-muted">{legenda}</figcaption>}
-      </figure>
-    </Caixa>)}
-    {acoes}
-    {!!(r.hipoteses.length || r.referencias.length) && <Caixa nome="machines.hypotheses">
-      <ul className="list-disc space-y-1 pl-4">{[...r.hipoteses, ...r.referencias].map((l, i) => <li key={i}>{l}</li>)}</ul>
-    </Caixa>}
   </section>
+}
+
+export function Hipoteses({ r }: { r: Resultado }) {
+  return <ul className="max-w-4xl list-disc space-y-1 pl-5">{[...r.hipoteses, ...r.referencias].map((l, i) => <li key={i}>{l}</li>)}</ul>
 }
