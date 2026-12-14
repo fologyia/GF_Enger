@@ -185,6 +185,31 @@ class ForcaNaPeca(BaseModel):
     mz: float
 
 
+TipoDeVerificacao = Literal["cisalhamento", "flambagem", "normal_e_momento"]
+
+
+class VerificacaoDaPeca(BaseModel):
+    """Uma verificação da peça além da tensão e da flecha: U = S/R, 1 é o limite.
+
+    cisalhamento: τ e Sy/√3 (MPa). flambagem: a compressão e a carga crítica (N), com o plano que governa,
+    o comprimento efetivo e o fator de flambagem do conjunto. normal_e_momento: U = N/N_R + B·M/M_R, com as
+    duas parcelas e B (a amplificação do momento pela compressão)."""
+
+    tipo: TipoDeVerificacao
+    u: float
+    #: Onde governa, ao longo da peça (mm, de i para j).
+    s: float
+    solicitante: float | None = None
+    resistente: float | None = None
+    plano: Literal["no_plano", "fora_do_plano"] | None = None
+    comprimento_efetivo_mm: float | None = None
+    #: Quantas vezes as normais do caso cabem antes de o conjunto flambar no plano, no modo da peça.
+    fator_do_conjunto: float | None = None
+    parcela_normal: float | None = None
+    parcela_momento: float | None = None
+    amplificacao: float | None = None
+
+
 class ResultadoDaPeca(BaseModel):
     peca: str
     comprimento: float
@@ -198,6 +223,8 @@ class ResultadoDaPeca(BaseModel):
     flecha_max: float
     sigma_max_MPa: float | None = None
     secao_padrao: bool = False
+    #: Cisalhamento, flambagem e normal com momento (a tensão e a flecha a tela tira dos pontos).
+    verificacoes: list[VerificacaoDaPeca] = []
 
 
 class ReacaoDoApoio(BaseModel):
@@ -330,6 +357,41 @@ class PedidoDeVerificacao(BaseModel):
     caso: str = "C1"
     peca: str | None = None
     no: str | None = None
+
+
+# --- sugestão de seção -----------------------------------------------------------
+
+Governante = Literal["tensao", "flecha", "cisalhamento", "flambagem", "normal_e_momento"]
+
+
+class PedidoDeSugestao(BaseModel):
+    """Que seção faz a peça passar: o pórtico como está e a peça."""
+
+    portico: Portico
+    peca: str
+
+
+class OpcaoDeSecao(BaseModel):
+    """Uma seção que passa, conferida com o pórtico resolvido de novo com ela."""
+
+    forma: SecaoDaViga
+    nome: str
+    u: float
+    governa: Governante
+    massa_kg_m: float | None = None
+    area_mm2: float
+
+
+class SugestaoDeSecao(BaseModel):
+    peca: str
+    #: O U da peça hoje (o pior entre as combinações ou, sem elas, entre os casos) e o que governa.
+    u: float | None = None
+    governa: Governante | None = None
+    #: Da mais leve para a mais pesada; vazia quando nada da mesma família passa.
+    opcoes: list[OpcaoDeSecao] = []
+    #: De onde vieram as opções ("perfis W do catálogo", "a mesma forma, maior").
+    origem: str = ""
+    aviso: str = ""
 
 
 class VerificacaoNoMontador(BaseModel):

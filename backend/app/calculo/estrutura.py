@@ -21,10 +21,12 @@ from functools import lru_cache
 
 from app.calculo import nucleo, vigas
 from app.calculo.conjuntos import portico as fr
+from app.calculo.conjuntos import verificacoes as vf
 from app.schemas import barras as b
 from app.schemas import portico as p
 from app.schemas import vigas as v
 from core import beam_script as escrita
+from core.beam_sections import MaterialViga, SecaoViga
 
 GRAVIDADE = 9.80665
 CASO_PADRAO = "Permanente"
@@ -38,8 +40,8 @@ class ErroDaPeca(ValueError):
 # ----------------------------------------------------------------------------- seção pela forma
 
 
-@lru_cache(maxsize=256)
-def _propriedades(forma_json: str, material_json: str) -> tuple[p.SecaoDaPeca, float, float, b.PropriedadesDaSecaoDaViga, b.MaterialUsado]:
+@lru_cache(maxsize=512)
+def _do_nucleo(forma_json: str, material_json: str) -> tuple[SecaoViga, MaterialViga]:
     forma = b.SecaoDaViga.model_validate_json(forma_json)
     material = b.MaterialDaViga.model_validate_json(material_json)
     texto = f"viga 1\n{vigas.linha_da_secao(forma)}\n{vigas.linha_do_material(material)}\napoio 0 engaste\n"
@@ -49,7 +51,17 @@ def _propriedades(forma_json: str, material_json: str) -> tuple[p.SecaoDaPeca, f
             viga = escrita.interpretar(texto)
     except escrita.ErroDeScript as erro:
         raise ErroDaPeca(vigas._erro(str(erro))) from None
-    s, m = viga.secao, viga.material
+    return viga.secao, viga.material
+
+
+def do_nucleo(forma: b.SecaoDaViga, material: b.MaterialDaViga | None) -> tuple[SecaoViga, MaterialViga]:
+    """A seção e o material como o interpretador do original os lê (com Q, t, Av e a inércia do outro eixo)."""
+    return _do_nucleo(forma.model_dump_json(), (material or b.MaterialDaViga()).model_dump_json())
+
+
+@lru_cache(maxsize=256)
+def _propriedades(forma_json: str, material_json: str) -> tuple[p.SecaoDaPeca, float, float, b.PropriedadesDaSecaoDaViga, b.MaterialUsado]:
+    s, m = _do_nucleo(forma_json, material_json)
     c = max(s.c_superior_mm, s.c_inferior_mm)
     secao = p.SecaoDaPeca(
         nome=s.nome, origem="forma", area_mm2=s.area_mm2, inercia_mm4=s.inercia_mm4,
@@ -605,11 +617,28 @@ def resolver(portico: p.Portico) -> p.ResultadoDoPortico:
     resultado.reta, resultado.por_que_nao_reta = modelo is not None, motivo
     resultado.propriedades = usadas
     if resultado.casos:
-        combinados = [combinar(preparado, resultado, c) for c in _combinacoes(preparado)]
+        regras = _combinacoes(preparado)
+        combinados = [combinar(preparado, resultado, c) for c in regras]
         resultado.combinacoes = combinados
         if portico.combinacoes:
             resultado.envoltoria, resultado.governantes = envoltoria(combinados)
+        vf.aplicar(preparado, resultado, secoes_verificadas(preparado), [c.fatores for c in regras])
     return resultado
+
+
+def secoes_verificadas(preparado: p.Portico) -> dict[str, vf.SecaoVerificada]:
+    """O que o cisalhamento, a flambagem e a normal com momento pedem de cada peça com seção."""
+    saida: dict[str, vf.SecaoVerificada] = {}
+    for pc in preparado.pecas:
+        try:
+            if pc.forma is not None:
+                saida[pc.id] = vf.do_nucleo(*do_nucleo(pc.forma, pc.material))
+            elif pc.secao is not None:
+                sy = do_nucleo(b.SecaoDaViga(), pc.material)[1].escoamento_MPa if pc.material else None
+                saida[pc.id] = vf.simples(pc.secao, pc.modulo_elasticidade_MPa, sy)
+        except ErroDaPeca:
+            continue
+    return saida
 
 
 # ----------------------------------------------------------------------------- viga → estrutura

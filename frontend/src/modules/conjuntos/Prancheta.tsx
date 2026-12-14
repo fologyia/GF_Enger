@@ -7,6 +7,7 @@
  * Ponto sobre a peça fica exatamente na linha dela (sem arredondar x e y), senão a peça inclinada
  * não se liga: é o que faz uma peça nascer no meio de outra e ficar presa a ela (ligação em T).
  */
+import { Lightbulb } from "lucide-react"
 import { useEffect, useMemo, useRef, useState, type PointerEvent as PE, type WheelEvent } from "react"
 
 import { lerValorDigitado } from "@/lib/numero"
@@ -19,7 +20,8 @@ import {
   fmt, pecaPerto, pontoDaCarga, pontoNaPeca, projetar, remover, trocar, type Apoio, type Carga, type No, type Distribuida, type Peca,
   type Portico, type ResultadoDoCaso, type ResultadoDoPortico,
 } from "./lib/portico"
-import { COR_DA_FAIXA, NOME_DO_GOVERNANTE, faixaDaUtilizacao, textoDoUso, utilizacaoDasPecas, utilizacaoDosNos } from "./lib/utilizacao"
+import { COR_DA_FAIXA, NOME_DO_GOVERNANTE, dicaDoUso, faixaDaUtilizacao, textoDoUso, utilizacaoDasPecas, utilizacaoDosNos } from "./lib/utilizacao"
+import { SugestaoDeSecao } from "./SugestaoDeSecao"
 import { NOME, extremos, leitura as lerNaPeca, texto, valorEm as interpola, type Grandeza } from "./lib/diagramas"
 import { cotasDasPecas, cotasDosEixos } from "./lib/cotas"
 import {
@@ -141,6 +143,8 @@ export function Prancheta(props: Props) {
   const [previaRep, definirPreviaRep] = useState<PreviaDaRepeticao | null>(null)
   /** A variável com o mouse em cima (lista ou etiqueta): o que ela move fica destacado. */
   const [realce, definirRealce] = useState<string | null>(null)
+  /** A peça que não passa com o pop-up da sugestão de seção aberto, e onde (na tela). */
+  const [sugerindo, definirSugerindo] = useState<{ peca: string; x: number; y: number } | null>(null)
   const leitor = useLeitorComVariaveis()
   const criarVariavel = useCriarVariavel()
   /** O pórtico durante um arraste: só vira alteração (e uma entrada no desfazer) quando se solta. */
@@ -310,7 +314,8 @@ export function Prancheta(props: Props) {
       const ctrl = e.ctrlKey || e.metaKey
       if (e.key === "Escape") {
         // Esc desfaz o passo do meio; depois limpa a seleção; um outro Esc volta para Selecionar.
-        if (repeticao) { definirRepeticao(null); definirPreviaRep(null) }
+        if (sugerindo) definirSugerindo(null)
+        else if (repeticao) { definirRepeticao(null); definirPreviaRep(null) }
         else if (medindoDe) definirMedindoDe(null)
         else if (pendente || inicio) { definirPendente(null); definirInicio(null) }
         else if (escolhidos.length && !travado) definirSelecao([])
@@ -835,6 +840,7 @@ export function Prancheta(props: Props) {
     <EscalaDoTexto.Provider value={tx}>
     <div ref={caixa} className="relative h-full min-h-0 w-full overflow-hidden rounded border border-line bg-bg" data-testid="prancheta-do-conjunto">
       <svg width={tam.w} height={tam.h} className={ferramenta === "selecionar" ? "cursor-default" : "cursor-crosshair"}
+        onPointerDownCapture={() => { if (sugerindo) definirSugerindo(null) }}
         onPointerDown={clicar} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar} onPointerLeave={() => definirLendo(null)}
         onWheel={zoom} onContextMenu={(e) => e.preventDefault()} role="application" aria-label="Prancheta do conjunto">
         <Grade v={v} tam={tam} tela={tela} passoDeEncaixe={exibicao.grade ? exibicao.passoDaGrade : null} />
@@ -908,14 +914,27 @@ export function Prancheta(props: Props) {
                 strokeLinecap="round" opacity={desl ? 0.35 : 1} pointerEvents="none" />
               {uso && (
                 <text x={rUso.x} y={rUso.y} fontSize={12 * tx} fontWeight={700} textAnchor={rUso.anchor}
-                  fill={COR_DA_FAIXA[faixa!]} stroke="var(--color-bg)" strokeWidth={3} paintOrder="stroke" pointerEvents="none"
+                  fill={COR_DA_FAIXA[faixa!]} stroke="var(--color-bg)" strokeWidth={3} paintOrder="stroke"
                   data-testid={`uso-${peca.id}`}>
                   U {textoDoUso(uso.u)}
-                  <title>{`U = ${textoDoUso(uso.u)}, governa a ${NOME_DO_GOVERNANTE[uso.governa]} (caso ${uso.caso})`
-                    + (uso.tensao ? `\nTensão: σ ${fmt(uso.tensao.s)} / Sy ${fmt(uso.tensao.r)} MPa = ${textoDoUso(uso.tensao.u)}` : "\nTensão: sem Sy do material")
-                    + (uso.flecha ? `\nFlecha: δ ${fmt(uso.flecha.s)} / adm. ${fmt(uso.flecha.r)} mm = ${textoDoUso(uso.flecha.u)}` : "")}</title>
+                  <title>{dicaDoUso(uso)}</title>
                 </text>
               )}
+              {uso && faixa === "falha" && peca.forma && peca.forma.tipo !== "texto" && (() => {
+                // a lâmpada logo depois do "U 1,23" (antes, quando o texto cresce para a esquerda): o pop-up da sugestão
+                const largura = (2 + textoDoUso(uso.u).length) * 0.62 * 12 * tx
+                const cx = rUso.anchor === "start" ? rUso.x + largura + 10 : rUso.anchor === "end" ? rUso.x - largura - 10 : rUso.x + largura / 2 + 10
+                const cy = rUso.y - 4 * tx
+                return (
+                  <g role="button" aria-label={`Sugerir uma seção que faça ${peca.nome || peca.id} passar`} className="cursor-pointer"
+                    data-testid={`sugerir-${peca.id}`}
+                    onPointerDown={(e) => { e.stopPropagation(); definirSugerindo({ peca: peca.id, x: cx, y: cy }) }}>
+                    <circle cx={cx} cy={cy} r={8} fill="var(--color-panel)" stroke={COR_DA_FAIXA.falha} strokeWidth={1.4} />
+                    <Lightbulb x={cx - 5} y={cy - 5} width={10} height={10} color={COR_DA_FAIXA.falha} strokeWidth={2.4} />
+                    <title>Sugerir uma seção que passe</title>
+                  </g>
+                )
+              })()}
               <text x={rNome.x} y={rNome.y} fontSize={12 * tx} textAnchor={rNome.anchor} fill="var(--color-muted)" pointerEvents="none"
                 stroke="var(--color-bg)" strokeWidth={3} paintOrder="stroke">
                 {peca.nome}{peca.secao ? ` · ${peca.secao.nome}` : ""}
@@ -1223,6 +1242,17 @@ export function Prancheta(props: Props) {
           <CartaoDeLeitura dados={dadosDaLeitura} fmtS={(s) => fmt(s / 1000)} />
         </div>
       )}
+      {sugerindo && verUso && (() => {
+        const peca = pecas.find((x) => x.id === sugerindo.peca)
+        if (!peca) return null
+        return (
+          <SugestaoDeSecao portico={props.portico} peca={peca.id} nome={peca.nome || peca.id}
+            esquerda={Math.min(Math.max(4, sugerindo.x + 14), Math.max(4, tam.w - 290))}
+            topo={Math.min(Math.max(4, sugerindo.y + 10), Math.max(4, tam.h - 210))}
+            aoTrocar={(forma) => { aoMudar(trocar<Peca>(props.portico, "pecas", peca.id, { forma })); definirSugerindo(null) }}
+            aoFechar={() => definirSugerindo(null)} />
+        )
+      })()}
       {emGrupo && !travado && (
         <div className="pointer-events-none absolute bottom-9 left-1/2 z-20 flex w-full -translate-x-1/2 justify-center px-2">
           <PainelDaSelecao contagem={contar(portico, escolhidos)} casos={portico.casos ?? ["C1"]} acoes={acoes} />

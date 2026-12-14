@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, Response
 from sqlalchemy.orm import Session
 
 from app.calculo import estrutura
-from app.calculo.conjuntos import equilibrio, validacao, verificacao
+from app.calculo.conjuntos import equilibrio, sugestao, validacao, verificacao
 from app.calculo.conjuntos import unidades as un
 from app.modules.conjuntos import memorial as memorial_do_conjunto
 from app.repositories import banco
@@ -56,6 +56,13 @@ def resolver_portico(pedido: pt.Portico) -> pt.ResultadoDoPortico:
     """A estrutura desenhada (pórtico plano): reações, corpo livre e N, V, M e flecha por peça, por caso,
     por combinação e a envoltória. Diz também se é uma barra reta (o detalhe pelo núcleo de vigas)."""
     return estrutura.resolver(pedido)
+
+
+@router.post("/frame/suggest", response_model=pt.SugestaoDeSecao)
+def sugerir_secao(pedido: pt.PedidoDeSugestao) -> pt.SugestaoDeSecao:
+    """Que seção faz a peça passar (U ≤ 1): da mesma família da de hoje (perfis do catálogo ou a mesma forma
+    maior), da mais leve para a mais pesada, cada uma conferida com o pórtico resolvido de novo com ela."""
+    return sugestao.sugerir(pedido)
 
 
 @router.post("/frame/detail", response_model=v.ResultadoDaViga)

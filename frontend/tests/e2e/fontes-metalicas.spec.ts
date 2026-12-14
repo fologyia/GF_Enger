@@ -16,7 +16,7 @@ test("usa a base técnica ao calcular o contraventamento", async ({ page, reques
   await page.getByRole("button", { name: "Buscar ferramentas", exact: true }).click()
   const busca = page.getByRole("dialog", { name: "Buscar ferramentas" })
   await busca.getByRole("searchbox").fill("Contraventamento")
-  await busca.getByRole("button", { name: /^Contraventamento$/ }).click()
+  await busca.getByText("Contraventamento", { exact: true }).click()
   await page.getByRole("combobox", { name: "Trazer do modelo" }).selectOption("base")
   await expect(page.getByText("A base técnica fornece", { exact: false })).toBeVisible()
   const [resposta] = await Promise.all([

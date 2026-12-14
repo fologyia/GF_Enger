@@ -2049,6 +2049,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assemblies/frame/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sugerir Secao
+         * @description Que seção faz a peça passar (U ≤ 1): da mesma família da de hoje (perfis do catálogo ou a mesma forma
+         *     maior), da mais leve para a mais pesada, cada uma conferida com o pórtico resolvido de novo com ela.
+         */
+        post: operations["sugerir_secao_api_v1_assemblies_frame_suggest_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assemblies/frame/detail": {
         parameters: {
             query?: never;
@@ -9512,6 +9533,26 @@ export interface components {
             /** Valor */
             valor: number;
         };
+        /**
+         * OpcaoDeSecao
+         * @description Uma seção que passa, conferida com o pórtico resolvido de novo com ela.
+         */
+        OpcaoDeSecao: {
+            forma: components["schemas"]["SecaoDaViga"];
+            /** Nome */
+            nome: string;
+            /** U */
+            u: number;
+            /**
+             * Governa
+             * @enum {string}
+             */
+            governa: "tensao" | "flecha" | "cisalhamento" | "flambagem" | "normal_e_momento";
+            /** Massa Kg M */
+            massa_kg_m?: number | null;
+            /** Area Mm2 */
+            area_mm2: number;
+        };
         /** OpcaoEstudoMaquina */
         OpcaoEstudoMaquina: {
             /** Rotulo */
@@ -10390,6 +10431,15 @@ export interface components {
              * @default 1e-9
              */
             tolerancia: number;
+        };
+        /**
+         * PedidoDeSugestao
+         * @description Que seção faz a peça passar: o pórtico como está e a peça.
+         */
+        PedidoDeSugestao: {
+            portico: components["schemas"]["Portico"];
+            /** Peca */
+            peca: string;
         };
         /** PedidoDeTensoes */
         PedidoDeTensoes: {
@@ -11315,6 +11365,11 @@ export interface components {
              * @default false
              */
             secao_padrao: boolean;
+            /**
+             * Verificacoes
+             * @default []
+             */
+            verificacoes: components["schemas"]["VerificacaoDaPeca"][];
         };
         /** ResultadoDaRede */
         ResultadoDaRede: {
@@ -12396,6 +12451,30 @@ export interface components {
             /** Interface */
             interface?: string | null;
         };
+        /** SugestaoDeSecao */
+        SugestaoDeSecao: {
+            /** Peca */
+            peca: string;
+            /** U */
+            u?: number | null;
+            /** Governa */
+            governa?: ("tensao" | "flecha" | "cisalhamento" | "flambagem" | "normal_e_momento") | null;
+            /**
+             * Opcoes
+             * @default []
+             */
+            opcoes: components["schemas"]["OpcaoDeSecao"][];
+            /**
+             * Origem
+             * @default
+             */
+            origem: string;
+            /**
+             * Aviso
+             * @default
+             */
+            aviso: string;
+        };
         /**
          * TabelaDaColuna
          * @description Uma tabela do núcleo, com as colunas que a página mostra (os nomes do original).
@@ -12899,6 +12978,41 @@ export interface components {
             utilizacao: number;
             /** Atende */
             atende: boolean;
+        };
+        /**
+         * VerificacaoDaPeca
+         * @description Uma verificação da peça além da tensão e da flecha: U = S/R, 1 é o limite.
+         *
+         *     cisalhamento: τ e Sy/√3 (MPa). flambagem: a compressão e a carga crítica (N), com o plano que governa,
+         *     o comprimento efetivo e o fator de flambagem do conjunto. normal_e_momento: U = N/N_R + B·M/M_R, com as
+         *     duas parcelas e B (a amplificação do momento pela compressão).
+         */
+        VerificacaoDaPeca: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "cisalhamento" | "flambagem" | "normal_e_momento";
+            /** U */
+            u: number;
+            /** S */
+            s: number;
+            /** Solicitante */
+            solicitante?: number | null;
+            /** Resistente */
+            resistente?: number | null;
+            /** Plano */
+            plano?: ("no_plano" | "fora_do_plano") | null;
+            /** Comprimento Efetivo Mm */
+            comprimento_efetivo_mm?: number | null;
+            /** Fator Do Conjunto */
+            fator_do_conjunto?: number | null;
+            /** Parcela Normal */
+            parcela_normal?: number | null;
+            /** Parcela Momento */
+            parcela_momento?: number | null;
+            /** Amplificacao */
+            amplificacao?: number | null;
         };
         /** VerificacaoMetalicaGravada */
         VerificacaoMetalicaGravada: {
@@ -17756,6 +17870,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultadoDoPortico"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    sugerir_secao_api_v1_assemblies_frame_suggest_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeSugestao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SugestaoDeSecao"];
                 };
             };
             /** @description Módulo não liberado para esta conta. */
