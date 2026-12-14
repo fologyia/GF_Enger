@@ -9,37 +9,42 @@ Pedido do usuário em 14/12/2026, sobre o programa publicado na VPS.
 2. "Nova montagem" deve perguntar o tipo (mecânica, fluidos, térmica ou processos).
 3. Páginas migradas de forma pobre são refeitas aos poucos. Manter a lista abaixo.
 4. Onde há desenho, poder digitar os valores no próprio desenho, com o desenho ocupando bem a
-   página.
+   página. Os valores continuam editáveis também no painel.
 
-## O padrão
+## O padrão (aprovado em 14/12/2026)
 
-Página de cálculo (formulário com resultado):
+Pensado para telas FHD (1920×1080) e QHD (2560×1440), usando os três lugares da estação:
 
-- cabeçalho com o título, o texto de apresentação e a barra do item (escolher, nome, novo, gravar);
-- duas colunas quando há largura: à esquerda os dados, em cartões; à direita o resultado, com as
-  métricas, o desenho grande e as tabelas. Cada coluna rola sozinha, para o desenho não sair da
-  vista enquanto se muda um dado;
-- em tela estreita, uma coluna só;
+- **centro**: título, barra do item (escolher, nome, novo, apagar, registrar, Word, gravar) e o
+  desenho grande;
+- **painel da direita** (Inspetor): no alto, sempre à vista, a resposta (atende ou não,
+  aproveitamento, o que governa e os números principais); embaixo, os dados em grupos que fecham,
+  um campo por linha;
+- **painel de baixo**: todas as informações, em abas (verificações ou resultados primeiro, depois
+  tabelas, comparações, hipóteses e avisos);
+- na tabela de verificações, a mais crítica vem primeiro e a fórmula aparece ao abrir a linha;
 - no desenho, os valores que são dados de entrada são clicáveis e se editam ali mesmo.
 
-Componentes: `frontend/src/modules/plataforma/PaginaDeCalculo.tsx` (colunas) e
-`frontend/src/components/DesenhoEditavel.tsx` (valores no desenho).
+Componentes: `frontend/src/modules/plataforma/TelaDeCalculo.tsx` (`TelaDeCalculo`, `Resposta`,
+`Grupo`, `ListaDeValores`), `frontend/src/components/DesenhoEditavel.tsx` (valores no desenho) e
+`GrupoComAjuda` e `TabelaDeVerificacoes` em `frontend/src/modules/metalica/comum.tsx`. No registro
+de telas (`modulo.tsx`) a ferramenta pede `inspetor: LugarDoInspetor` e `inferior: LugarInferior`.
 
 ## Situação por página
 
-| Página | Duas colunas | Valores no desenho |
+| Página | No padrão | Valores no desenho |
 |---|---|---|
 | Vigas de piso | feito | feito |
-| Flambagem de colunas | falta | falta |
-| Verificações de ligações, bases, fadiga e incêndio (`CentroDaVerificacao`) | falta | sem desenho |
+| Flambagem de colunas | feito | falta (o desenho vem como imagem do motor) |
+| Verificações de ligações, bases, fadiga e incêndio (`CentroDaVerificacao`, 9 ferramentas) | feito | falta (cena 3D e imagens) |
+| Fluidos: Rede de tubos | feito | os dados do nó e do tubo se editam no painel, ao clicar |
+| Fluidos: Tanques e linhas no tempo | feito | falta |
+| Térmica: Circuito fechado | feito | os dados do ponto e do tubo se editam no painel, ao clicar |
+| Térmica: Calor no tempo | feito | falta |
 | Contenção lateral e demais do molde `PaginaPadrao` (branch `codex/completar-estrutura-metalica`, ainda fora do `main`) | falta | falta |
-| Fluidos: Rede de tubos; Tanques e linhas | falta | falta |
-| Térmica: Circuito fechado; Calor no tempo | falta | falta |
 | Elementos de máquinas; Análises avançadas | falta | falta |
-| Cargas e vento; Modelo estrutural; Base técnica | falta | falta |
-
-Os cartões brancos (`Bloco` e `Metrica` de `modules/metalica/comum.tsx`) já valem para as páginas
-da Estrutura metálica; as dos outros módulos ainda usam as próprias peças.
+| Cargas e vento; Modelo estrutural | falta | falta |
+| Base técnica e demais páginas de consulta | a avaliar: não têm resposta de cálculo | sem desenho |
 
 ## Páginas pobres, a refazer
 
@@ -54,6 +59,11 @@ Hoje é um formulário genérico (`frontend/src/modules/cargas`). A página do p
 - métricas: vento em X e em Y, momento na base em X e em Y, q no topo;
 - abas de resultado: desenhos, forças por nível, forças nos nós, cargas nas barras, coeficientes;
 - desenho 3D da estrutura com a força de cada pórtico (no Studio, em WebGL: ADR 0008).
+
+### Ideias dos esboços, ainda sem comportamento
+
+Apareceram nas imagens de discussão e não foram construídas: "ganhar folga", "até que vão atende?"
+e as vistas de momento e cortante na viga.
 
 ### A levantar
 
