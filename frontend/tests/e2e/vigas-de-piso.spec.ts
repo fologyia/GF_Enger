@@ -19,7 +19,24 @@ test("calcula como a página original, adota o perfil mais leve, grava, registra
 
   // Os valores iniciais da página: W 200 x 15,0 com 4 m de vão atende com 96 % (oráculo, caso "padrao").
   await expect(resultados.getByText("96 %", { exact: true })).toBeVisible()
-  await expect(resultados.getByRole("img", { name: "Viga de piso biapoiada" })).toBeVisible()
+  const desenho = resultados.getByRole("group", { name: "Viga de piso biapoiada" })
+  await expect(desenho).toBeVisible()
+
+  // O vão se muda no próprio desenho: clicar na cota, digitar e Enter.
+  await desenho.getByRole("button", { name: /: L = 4,00 m$/ }).click()
+  const caixa = resultados.getByRole("dialog", { name: "Vão (m)" })
+  await caixa.getByRole("spinbutton", { name: "Vão (m)" }).fill("3.5")
+  await caixa.getByRole("spinbutton", { name: "Vão (m)" }).press("Enter")
+  await expect(caixa).toHaveCount(0)
+  await expect(tela.getByRole("spinbutton", { name: "Vão (m)", exact: true })).toHaveValue("3.5")
+  await expect(desenho.getByRole("button", { name: /: L = 3,50 m$/ })).toBeVisible()
+  // A carga pontual ainda é zero: não tem rótulo no desenho, e entra pelo botão embaixo dele.
+  await resultados.getByRole("button", { name: "+ Equipamento no meio do vão (kN)" }).click()
+  await resultados.getByRole("dialog").getByRole("spinbutton").fill("5")
+  await expect(desenho.getByRole("button", { name: /: P = 5,0 kN$/ })).toBeVisible()
+  await resultados.getByRole("dialog").getByRole("spinbutton").fill("0")
+  await resultados.getByRole("button", { name: "Fechar a edição" }).click()
+  await tela.getByRole("spinbutton", { name: "Vão (m)", exact: true }).fill("4")
   await tela.getByRole("button", { name: "Ajuda: Vão (m)" }).hover()
   await expect(page.getByRole("tooltip")).toContainText("Distância entre os apoios da viga (m)")
 

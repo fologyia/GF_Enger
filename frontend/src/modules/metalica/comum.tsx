@@ -66,7 +66,7 @@ export function TituloComAjuda({ titulo, ajuda, nivel = 2 }: { titulo: string; a
 }
 
 export function Bloco({ titulo, ajuda, children }: { titulo: string; ajuda?: string; children: ReactNode }) {
-  return <section className="space-y-2.5 rounded border border-line p-3">
+  return <section className="space-y-2.5 rounded-lg border border-line bg-panel p-3 shadow-sm">
     <TituloComAjuda titulo={titulo} ajuda={ajuda} />
     {children}
   </section>
@@ -173,7 +173,7 @@ export function Opcoes({ rotulo, ajuda, valor, mudar, opcoes, nomeDe, deLado = f
 }
 
 export function Metrica({ rotulo, ajuda, valor, className }: { rotulo: string; ajuda?: string; valor: string; className?: string }) {
-  return <div className="min-w-32 flex-1 rounded border border-line bg-bg p-2">
+  return <div className="min-w-32 flex-1 rounded-lg border border-line bg-panel p-2.5 shadow-sm">
     <Rotulo rotulo={rotulo} ajuda={ajuda} />
     <div className={cx("text-lg font-semibold tabular-nums", className)}>{valor}</div>
   </div>
@@ -188,23 +188,23 @@ export function TabelaDeVerificacoes({ linhas }: { linhas: LinhaDeVerificacao[] 
   const status = useStatus()
   const celula = (valor: number | string | null | undefined, casas: number, escala = 1) =>
     valor == null ? "—" : typeof valor === "string" ? valor : formato(valor * escala, casas)
-  return <div className="overflow-x-auto">
-    <table className="w-full text-left">
-      <thead><tr>{COLUNAS.map((coluna) => <th key={coluna} scope="col" className="px-2 py-1 align-bottom font-medium text-muted">
+  return <div className="overflow-x-auto rounded-lg border border-line bg-panel shadow-sm">
+    <table className="w-full text-left text-[11.5px]">
+      <thead><tr>{COLUNAS.map((coluna) => <th key={coluna} scope="col" className="px-1.5 py-1.5 align-bottom font-medium text-muted">
         <span className="inline-flex items-center gap-1">
           {t(`steel.checks.column.${coluna}`)}
           {coluna !== "nome" && <Ajuda texto={t(`steel.checks.help.${coluna}`)} rotulo={t(`steel.checks.column.${coluna}`)} />}
         </span>
       </th>)}</tr></thead>
       <tbody>{linhas.map((v, i) => <tr key={i} className="border-t border-line">
-        <td className="min-w-48 px-2 py-1.5 align-top">{v.nome}</td>
-        <td className="px-2 py-1.5 align-top tabular-nums">{celula(v.solicitante, 2)}</td>
-        <td className="px-2 py-1.5 align-top tabular-nums">{celula(v.resistente, 2)}</td>
-        <td className="px-2 py-1.5 align-top">{v.unidade}</td>
-        <td className="px-2 py-1.5 align-top tabular-nums">{celula(v.aproveitamento, 0, 100)}</td>
-        <td className="px-2 py-1.5 align-top whitespace-nowrap" style={{ backgroundColor: STATUS[v.status]?.fundo }}>{status(v.status)}</td>
-        <td className="min-w-48 px-2 py-1.5 align-top font-mono text-[11px]">{v.formula}</td>
-        <td className="min-w-40 px-2 py-1.5 align-top">{v.referencia}</td>
+        <td className="min-w-36 px-1.5 py-1.5 align-top">{v.nome}</td>
+        <td className="px-1.5 py-1.5 align-top tabular-nums">{celula(v.solicitante, 2)}</td>
+        <td className="px-1.5 py-1.5 align-top tabular-nums">{celula(v.resistente, 2)}</td>
+        <td className="px-1.5 py-1.5 align-top">{v.unidade}</td>
+        <td className="px-1.5 py-1.5 align-top tabular-nums">{celula(v.aproveitamento, 0, 100)}</td>
+        <td className="px-1.5 py-1.5 align-top whitespace-nowrap" style={{ backgroundColor: STATUS[v.status]?.fundo }}>{status(v.status)}</td>
+        <td className="min-w-32 px-1.5 py-1.5 align-top font-mono text-[10.5px] [overflow-wrap:anywhere]">{v.formula}</td>
+        <td className="min-w-24 px-1.5 py-1.5 align-top">{v.referencia}</td>
       </tr>)}</tbody>
     </table>
   </div>

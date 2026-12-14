@@ -7,10 +7,11 @@ import { ArrowLeftRight, Download, FileText, Plus, Save, Trash2 } from "lucide-r
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Desenho2D } from "@/components/Desenho2D"
+import { DesenhoEditavel, type EdicaoNoDesenho } from "@/components/DesenhoEditavel"
 import { Botao, cx, Dica } from "@/components/ui"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
 import { campo, ErroProjeto, EsperaProjeto, PaginaProjeto } from "@/modules/plataforma/ProjetoUI"
+import { PaginaDeCalculo } from "@/modules/plataforma/PaginaDeCalculo"
 import { useDocumentoPedido } from "@/modules/plataforma/projeto-consultas"
 import { api, baixarEmissao, baixarTrecho, dados, mensagemDoErro, registrarDocumento } from "@/services/api"
 import { useEstacao } from "@/stores/workspace"
@@ -49,11 +50,10 @@ export function CentroDaVigaDePiso() {
     }), "project.readError"),
   })
   const pronto = catalogo.data && (!projetoId || vigas.data)
+  if (pronto) return <Tela key={projetoId ?? "sem-projeto"} projetoId={projetoId} catalogo={catalogo.data!} vigas={vigas.data} />
   return <PaginaProjeto titulo="steel.floorBeam.title">
     <p className="max-w-4xl text-muted">{t("steel.floorBeam.intro")}</p>
-    {pronto
-      ? <Tela key={projetoId ?? "sem-projeto"} projetoId={projetoId} catalogo={catalogo.data!} vigas={vigas.data} />
-      : <EsperaProjeto erro={catalogo.error ?? vigas.error} />}
+    <EsperaProjeto erro={catalogo.error ?? vigas.error} />
   </PaginaProjeto>
 }
 
@@ -152,10 +152,8 @@ function Tela({ projetoId, catalogo, vigas }: { projetoId: string | null; catalo
   })
   const ocupado = gravar.isPending || apagar.isPending || registrar.isPending
   const resultado = conta.isError ? undefined : conta.data
-  return <>
-    {projetoId ? <LegendaDaBase base={vigas?.base ?? null} /> : <p className="text-muted">{t("steel.floorBeam.noProject")}</p>}
-
-    {projetoId && <section aria-label={t("steel.floorBeam.beams")} className="flex flex-wrap items-end gap-2 rounded border border-line p-3">
+  const barra = <>
+    {projetoId && <section aria-label={t("steel.floorBeam.beams")} className="flex flex-wrap items-end gap-2">
       <div className="grid gap-1">
         <label htmlFor="viga-escolhida" className="text-muted">{t("steel.floorBeam.beam")}</label>
         <select id="viga-escolhida" className={cx(campo, "min-w-48")} value={atual.id ?? ""} disabled={ocupado}
@@ -186,21 +184,22 @@ function Tela({ projetoId, catalogo, vigas }: { projetoId: string | null; catalo
       {atual.id && <Botao disabled={ocupado} onClick={() => {
         if (window.confirm(t("steel.floorBeam.deleteConfirm", { nome: atual.nome }))) apagar.mutate()
       }}><Trash2 size={13} />{t("steel.floorBeam.delete")}</Botao>}
-      <p role="status" className="basis-full text-muted">
+      <p role="status" className="self-center text-muted">
         {mensagem || (atual.id
           ? t(sujo ? "steel.floorBeam.versionDirty" : "steel.floorBeam.version", { versao: atual.versao })
           : t("steel.floorBeam.notSaved"))}
       </p>
       <ErroProjeto erro={gravar.error ?? apagar.error} />
     </section>}
-
-    <Formulario entrada={atual.entrada} mudar={mudar} catalogo={catalogo} />
-
+    {projetoId ? <LegendaDaBase base={vigas?.base ?? null} /> : <p className="text-muted">{t("steel.floorBeam.noProject")}</p>}
+  </>
+  return <PaginaDeCalculo titulo="steel.floorBeam.title" intro="steel.floorBeam.intro" barra={barra}
+    dados={<Formulario entrada={atual.entrada} mudar={mudar} catalogo={catalogo} />}>
     {conta.isError && <div role="alert" className="space-y-1 rounded border border-err/50 p-3 whitespace-pre-line text-err">
       {mensagemDoErro(conta.error)}
     </div>}
-    {resultado && <Resultados resultado={resultado} entrada={calculada} desatualizado={conta.isPlaceholderData}
-      adotar={(perfil) => mudar({ perfil })} baixarCsv={() => csv.mutate()} baixandoCsv={csv.isPending} />}
+    {resultado && <Resultados resultado={resultado} entrada={calculada} atual={atual.entrada} mudar={mudar}
+      desatualizado={conta.isPlaceholderData} adotar={(perfil) => mudar({ perfil })} baixarCsv={() => csv.mutate()} baixandoCsv={csv.isPending} />}
     <ErroProjeto erro={csv.error} />
 
     {resultado && <Bloco titulo={t("steel.floorBeam.register")} ajuda={t("steel.floorBeam.help.reg_registrar")}>
@@ -220,7 +219,7 @@ function Tela({ projetoId, catalogo, vigas }: { projetoId: string | null; catalo
         <ErroProjeto erro={registrar.error ?? word.error} />
       </> : <p className="text-muted">{t("steel.floorBeam.noProject")}</p>}
     </Bloco>}
-  </>
+  </PaginaDeCalculo>
 }
 
 function LegendaDaBase({ base }: { base: Vigas["base"] }) {
@@ -246,16 +245,18 @@ function Formulario({ entrada: e, mudar, catalogo }: {
   const concentrada = e.concentrada_kN > 0
   return <div className="space-y-3">
     <Bloco titulo={t("steel.floorBeam.sec.perfil")} ajuda={ajuda("sec_perfil")}>
-      <div className="grid gap-3 md:grid-cols-[2fr_1fr_2fr]">
-        <CampoEscolha rotulo={rotulo("perfil")} ajuda={ajuda("perfil")} valor={e.perfil} mudar={(perfil) => mudar({ perfil })}
-          grupos={[...familias.entries()]} />
+      <div className="grid grid-cols-2 gap-3">
+        <div className="col-span-2">
+          <CampoEscolha rotulo={rotulo("perfil")} ajuda={ajuda("perfil")} valor={e.perfil} mudar={(perfil) => mudar({ perfil })}
+            grupos={[...familias.entries()]} />
+        </div>
         <CampoEscolha rotulo={rotulo("aco")} ajuda={ajuda("aco")} valor={e.aco} mudar={(aco) => mudar({ aco })}
           opcoes={catalogo.acos.map((a) => [a, a])} />
         <Opcoes rotulo={rotulo("tipo")} ajuda={ajuda("tipo")} valor={e.tipo} mudar={(tipo) => mudar({ tipo })} opcoes={catalogo.tipos} />
       </div>
     </Bloco>
     <Bloco titulo={t("steel.floorBeam.sec.geometria")} ajuda={ajuda("sec_geometria")}>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3">
         <CampoNumero rotulo={rotulo("vao")} ajuda={ajuda("vao")} valor={e.vao_m} minimo={0.3} maximo={30} passo={0.1}
           mudar={(vao_m) => mudar({ vao_m })} />
         <CampoNumero rotulo={rotulo("largura")} ajuda={ajuda("largura")} valor={e.largura_influencia_m} minimo={0.05} maximo={15}
@@ -263,13 +264,13 @@ function Formulario({ entrada: e, mudar, catalogo }: {
         <Interruptor rotulo={rotulo("travada")} ajuda={ajuda("travada")} ligado={e.travada}
           mudar={(travada) => mudar(travada ? { travada, lb_m: Math.min(e.lb_m, e.vao_m) } : { travada })} />
       </div>
-      {e.travada && <div className="grid gap-3 sm:grid-cols-3">
+      {e.travada && <div className="grid grid-cols-2 gap-3">
         <CampoNumero rotulo={rotulo("lb")} ajuda={ajuda("lb")} valor={e.lb_m} minimo={0.05} maximo={e.vao_m} passo={0.05}
           mudar={(lb_m) => mudar({ lb_m })} />
       </div>}
     </Bloco>
     <Bloco titulo={t("steel.floorBeam.sec.cargas")} ajuda={ajuda("sec_cargas")}>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3">
         <CampoNumero rotulo={rotulo("pe")} ajuda={ajuda("pe")} valor={e.pe_kN_m2} minimo={0} maximo={50} passo={0.05}
           mudar={(pe_kN_m2) => mudar({ pe_kN_m2 })} />
         <CampoNumero rotulo={rotulo("sc")} ajuda={ajuda("sc")} valor={e.sc_kN_m2} minimo={0} maximo={100} passo={0.5}
@@ -281,12 +282,12 @@ function Formulario({ entrada: e, mudar, catalogo }: {
       </div>
     </Bloco>
     <Bloco titulo={t("steel.floorBeam.sec.alma")} ajuda={ajuda("sec_alma")}>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3">
         <Interruptor rotulo={rotulo("apoio")} ajuda={ajuda("apoio_mesa")} ligado={e.apoio_na_mesa}
           mudar={(apoio_na_mesa) => mudar({ apoio_na_mesa })} />
         {e.apoio_na_mesa ? <CampoNumero rotulo={rotulo("comprimentoApoio")} ajuda={ajuda("comprimento_apoio")}
           valor={e.comprimento_apoio_mm} minimo={1} maximo={2000} passo={10}
-          mudar={(comprimento_apoio_mm) => mudar({ comprimento_apoio_mm })} /> : <span className="hidden lg:block" />}
+          mudar={(comprimento_apoio_mm) => mudar({ comprimento_apoio_mm })} /> : <span />}
         {concentrada && <CampoNumero rotulo={rotulo("baseEquipamento")} ajuda={ajuda("base_equipamento")}
           valor={e.base_equipamento_mm} minimo={1} maximo={5000} passo={10}
           mudar={(base_equipamento_mm) => mudar({ base_equipamento_mm })} />}
@@ -296,14 +297,14 @@ function Formulario({ entrada: e, mudar, catalogo }: {
       {!e.apoio_na_mesa && !concentrada && <p className="text-muted">{t("steel.floorBeam.noFlangeForce")}</p>}
     </Bloco>
     <Bloco titulo={t("steel.floorBeam.sec.criterio")} ajuda={ajuda("sec_criterio")}>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3">
         <Interruptor rotulo={rotulo("anglo")} ajuda={ajuda("anglo")} ligado={e.anglo} mudar={(anglo) => mudar({ anglo })} />
         <CampoEscolha rotulo={rotulo("norma")} ajuda={ajuda("norma")} valor={e.norma} mudar={(norma) => mudar({ norma })}
           opcoes={catalogo.normas.map((n) => [n.valor, n.rotulo])} />
       </div>
     </Bloco>
     <Bloco titulo={t("steel.floorBeam.sec.vibracao")} ajuda={ajuda("sec_vibracao")}>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3">
         <CampoEscolha rotulo={rotulo("uso")} ajuda={ajuda("uso_vibracao")} valor={e.uso_vibracao}
           mudar={(uso_vibracao) => mudar({ uso_vibracao })} opcoes={catalogo.usos.map((u) => [u.uso, u.uso])} />
         <CampoNumero rotulo={rotulo("flechaApoio")} ajuda={ajuda("flecha_apoio")} valor={e.flecha_apoio_mm} minimo={0}
@@ -313,8 +314,27 @@ function Formulario({ entrada: e, mudar, catalogo }: {
   </div>
 }
 
-function Resultados({ resultado: r, entrada, desatualizado, adotar, baixarCsv, baixandoCsv }: {
+/** Os dados que o desenho deixa mudar no próprio rótulo (os textos são os de `desenho_viga_de_piso`). */
+function useEdicoes(e: Entrada, mudar: (parte: Partial<Entrada>) => void): EdicaoNoDesenho[] {
+  const { t } = useTranslation()
+  const campo = (chave: string, nome: keyof Entrada, minimo: number, maximo: number, passo: number) => ({
+    rotulo: t(`steel.floorBeam.field.${chave}`), valor: e[nome] as number, minimo, maximo, passo,
+    mudar: (v: number) => mudar({ [nome]: v }),
+  })
+  return [
+    { titulo: t("steel.floorBeam.field.vao"), casa: (s) => s.startsWith("L = "), campos: [campo("vao", "vao_m", 0.3, 30, 0.1)] },
+    { titulo: t("steel.floorBeam.sec.distribuida"), casa: (s) => s.startsWith("q = "), campos: [
+      campo("pe", "pe_kN_m2", 0, 50, 0.05), campo("sc", "sc_kN_m2", 0, 100, 0.5),
+      campo("largura", "largura_influencia_m", 0.05, 15, 0.05), campo("linear", "linear_extra_kN_m", 0, 100, 0.1),
+    ] },
+    { titulo: t("steel.floorBeam.field.concentrada"), casa: (s) => s.startsWith("P = "),
+      campos: [campo("concentrada", "concentrada_kN", 0, 1000, 1)] },
+  ]
+}
+
+function Resultados({ resultado: r, entrada, atual, mudar, desatualizado, adotar, baixarCsv, baixandoCsv }: {
   resultado: S["ResultadoDaVigaDePiso"]; entrada: Entrada; desatualizado: boolean
+  atual: Entrada; mudar: (parte: Partial<Entrada>) => void
   adotar: (perfil: string) => void; baixarCsv: () => void; baixandoCsv: boolean
 }) {
   const { t } = useTranslation()
@@ -324,6 +344,7 @@ function Resultados({ resultado: r, entrada, desatualizado, adotar, baixarCsv, b
   const numero = (valor: number | string | null | undefined, casas: number) =>
     valor == null ? "—" : typeof valor === "string" ? valor : formato(valor, casas)
   const leve = r.mais_leve
+  const edicoes = useEdicoes(atual, mudar)
   return <section aria-label={t("steel.floorBeam.results")} aria-busy={desatualizado}
     className={cx("space-y-3 transition-opacity", desatualizado && "opacity-60")}>
     <h2 className="text-base font-semibold">{t("steel.floorBeam.results")}</h2>
@@ -341,7 +362,7 @@ function Resultados({ resultado: r, entrada, desatualizado, adotar, baixarCsv, b
     </div>
     <div className="space-y-1.5">
       <TituloComAjuda titulo={t("steel.floorBeam.drawing")} ajuda={ajuda("res_desenho")} nivel={3} />
-      <Desenho2D dados={r.desenho} />
+      <DesenhoEditavel dados={r.desenho} edicoes={edicoes} />
       <p className="text-muted">{t("steel.floorBeam.caption", {
         pp: formato(r.peso_proprio_kN_m, 3), combinacao: r.combinacao_momento, cb: formato(r.cb, 2), lb: formato(r.lb_m, 2),
       })}</p>

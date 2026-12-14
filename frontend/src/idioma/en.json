@@ -3036,5 +3036,9 @@
   "newAssembly.about.termico": "Conduction, convection, radiation and exchangers.",
   "newAssembly.about.processos": "Balances, gases, steam and process equipment.",
   "newAssembly.button": "New",
-  "newAssembly.current": "{{tipo}} assembly"
+  "newAssembly.current": "{{tipo}} assembly",
+  "drawing.edit": "Edit {{nome}}",
+  "drawing.close": "Close editing",
+  "drawing.hint": "Click a blue value to change it on the drawing.",
+  "steel.floorBeam.sec.distribuida": "Distributed load"
 }

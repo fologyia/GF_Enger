@@ -3028,5 +3028,9 @@
   "newAssembly.about.termico": "Condução, convecção, radiação e trocadores.",
   "newAssembly.about.processos": "Balanços, gases, vapor e equipamentos de processo.",
   "newAssembly.button": "Nova",
-  "newAssembly.current": "Montagem de {{tipo}}"
+  "newAssembly.current": "Montagem de {{tipo}}",
+  "drawing.edit": "Editar {{nome}}",
+  "drawing.close": "Fechar a edição",
+  "drawing.hint": "Clique num valor em azul para mudá-lo no desenho.",
+  "steel.floorBeam.sec.distribuida": "Carga distribuída"
 }
