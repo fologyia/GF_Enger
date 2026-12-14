@@ -9,6 +9,7 @@ import { baixarArquivo } from "@/modules/documentacao/emissao"
 import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
 import { Caixa, campo, ErroProjeto, Escolha, EsperaProjeto, grade, objeto, PaginaProjeto, TabelaProjeto, Texto, texto } from "@/modules/plataforma/ProjetoUI"
 import { pedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
+import { Grupo, Resposta, TelaDeCalculo, type AbaDaTela } from "@/modules/plataforma/TelaDeCalculo"
 import { idiomaAtual } from "@/idioma"
 import { baixarWordDaCena } from "@/services/api"
 import { useEstacao } from "@/stores/workspace"
@@ -51,12 +52,10 @@ export function CentroDoModelo({ ferramenta }: { ferramenta: FerramentaModelo })
       <div className="min-h-0 flex-1"><CentroDoModelo3D /></div>
     </div>
   }
-  return <PaginaProjeto titulo={"model." + ferramenta}>
-    {id && consulta.data
-      ? <Editor key={id + "/" + ferramenta} id={id} rota={rota} ferramenta={ferramenta}
-        vista={consulta.data} exemplo={() => mostrarExemplo(true)} />
-      : <EsperaProjeto id={id} erro={consulta.error} />}
-  </PaginaProjeto>
+  return id && consulta.data
+    ? <Editor key={id + "/" + ferramenta} id={id} rota={rota} ferramenta={ferramenta}
+      vista={consulta.data} exemplo={() => mostrarExemplo(true)} />
+    : <PaginaProjeto titulo={"model." + ferramenta}><EsperaProjeto id={id} erro={consulta.error} /></PaginaProjeto>
 }
 
 function AtalhoExemplo({ mudar }: { mudar: () => void }) {
@@ -120,22 +119,55 @@ function Editor({ id, rota, ferramenta, vista, exemplo }: {
   const alterarOpcao = <K extends keyof Opcoes,>(chave: K, valor: Opcoes[K]) =>
     editarOpcoes((antes) => ({ ...antes, [chave]: valor }))
 
-  return <>
-    <ErroProjeto erro={alterar.error || salvar.error || arquivo.error || resultado.error || word.error} />
-    {vista.avisos.length > 0 && <ul className="text-warn">{vista.avisos.map((aviso, i) => <li key={i}>{aviso}</li>)}</ul>}
-    {ferramenta === "origem_do_modelo" && <Origem vista={vista} alterar={alterar.mutate} />}
-    {ferramenta === "enviar_do_robot" && <Envio rota={rota} versao={versao} tipo="robot" atualizar={atualizar} />}
-    {mostrarRobot && <p className="font-medium">{vista.robot} · {vista.revisao_robot} ·
-      {" " + t("model.sourceCounts", { bars: vista.barras_robot, cases: vista.casos_robot })}</p>}
-    {(ferramenta === "esforcos_modelo" || ferramenta === "nomes_das_barras") &&
-      <Envio rota={rota} versao={versao} tipo="solidworks" atualizar={atualizar} />}
-    {ferramenta === "nomes_das_barras" && vista.geometria && <Envio rota={rota} versao={versao} tipo="renomeacao" atualizar={atualizar} />}
-    {ferramenta === "sensores_do_modelo" && <Envio rota={rota} versao={versao} tipo="sensores" atualizar={atualizar} />}
-    {ferramenta === "lista_de_material" && <Envio rota={rota} versao={versao} tipo="lista" atualizar={atualizar} />}
-    {ferramenta === "modelo_3d" && <Botao onClick={exemplo}>{t("model.openExample")}</Botao>}
-    {consulta && !["nomes_das_barras", "sensores_do_modelo", "lista_de_material"].includes(consulta) && vista.documento && (
-      <Caixa nome="model.options">
-        <div className={grade}>
+  const erros = <ErroProjeto erro={alterar.error || salvar.error || arquivo.error || resultado.error || word.error} />
+  const avisosDaFonte = vista.avisos.length > 0 &&
+    <ul className="text-warn">{vista.avisos.map((aviso, i) => <li key={i}>{aviso}</li>)}</ul>
+
+  // Origem do modelo e envio do Robot só importam e escolhem: não têm resposta nem tabelas de cálculo.
+  if (!consulta) {
+    return <PaginaProjeto titulo={"model." + ferramenta}>
+      {erros}
+      {avisosDaFonte}
+      {ferramenta === "origem_do_modelo" && <Origem vista={vista} alterar={alterar.mutate} />}
+      {ferramenta === "enviar_do_robot" && <Envio rota={rota} versao={versao} tipo="robot" atualizar={atualizar} />}
+      {mostrarRobot && <p className="font-medium">{vista.robot} · {vista.revisao_robot} ·
+        {" " + t("model.sourceCounts", { bars: vista.barras_robot, cases: vista.casos_robot })}</p>}
+      {dados && <Desenhos dados={dados} orientar={(v) => { orientacao.current = v }} />}
+      {dados?.tabelas?.filter((tab) => tab.linhas.length > 0).map((tab) =>
+        <Caixa key={tab.titulo} nome={tab.titulo}><Tabela tab={tab} /></Caixa>)}
+    </PaginaProjeto>
+  }
+
+  const robo = vista.origem === "Robot"
+  const tabelas = dados?.tabelas?.filter((tab) => tab.linhas.length > 0) ?? []
+  const temOpcoes = !["nomes_das_barras", "sensores_do_modelo", "lista_de_material"].includes(consulta) && !!vista.documento
+
+  const barra = <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+    {disponibilizar && <Botao onClick={() => salvar.mutate()} disabled={salvar.isPending || resultado.isFetching}>
+      {t("model.saveCalculation")}
+    </Botao>}
+    {registrado && <RegistrarNoProjeto projetoId={id} documentoId={registrado.id} versao={registrado.versao}
+      motivo={antigo ? t("model.outdated") : undefined} />}
+    {consulta === "modelo_3d" && dados?.cena &&
+      <Botao onClick={() => word.mutate()} disabled={word.isPending}>{t("scene.word")}</Botao>}
+    {consulta === "modelo_3d" && <Botao onClick={exemplo}>{t("model.openExample")}</Botao>}
+    <div className="ml-auto flex flex-wrap gap-2">{dados?.exportacoes?.map((nome) => (
+      <Botao key={nome} disabled={arquivo.isPending} onClick={() => arquivo.mutate(nome)}><Download size={14} /> {nome}</Botao>
+    ))}</div>
+  </div>
+
+  const resposta = dados && (tabelas.length > 0 || dados.cena) && <Resposta rotulo={t("screen.results")}
+    tom={antigo ? "alerta" : "neutro"} veredito={t(antigo ? "model.outdated" : "model.calculated")}
+    desatualizada={resultado.isFetching}
+    metricas={[
+      { rotulo: t("model.source"), valor: robo ? "Robot" : "SolidWorks" },
+      { rotulo: t("model.bars"), valor: String(robo ? vista.barras_robot : vista.barras_solidworks) },
+      { rotulo: t("model.cases"), valor: String(robo ? vista.casos_robot : vista.casos_solidworks.length) },
+    ].filter((m) => m.valor !== "0")} />
+
+  const dadosDaTela = <>
+    {temOpcoes && (
+      <Grupo titulo={t("model.options")}>
           {(consulta === "esforcos_modelo" || consulta === "colunas_do_modelo") && (
             <fieldset className="grid gap-1">
               <legend className="text-muted">{t("model.limitStates")}</legend>
@@ -200,45 +232,59 @@ function Editor({ id, rota, ferramenta, vista, exemplo }: {
                 mudar={(v) => alterarOpcao(chave, v)} />
             ))}
           </>}
-        </div>
-      </Caixa>
+      </Grupo>
     )}
-    {!!dados && consulta === "nomes_das_barras" && vista.geometria && <>
+    {!!dados && consulta === "nomes_das_barras" && vista.geometria && <Grupo titulo={t("model.options")}>
       <Escolha nome="model.level" valor={opcoes.nivel == null ? "" : String(opcoes.nivel)}
         opcoes={[["", t("model.allLevels")], ...lista(dados.edicao.niveis).map((n, i): [string, string] => [String(i), String(n)])]}
         mudar={(v) => alterarOpcao("nivel", v === "" ? null : Number(v))} />
-      <Nomes key={versao} dados={dados} salvar={alterar.mutate} pendente={alterar.isPending} />
-    </>}
-    {!!dados && consulta === "esforcos_modelo" && !!lista(dados.edicao.membros).length &&
-      <EdicaoDeLinhas key={versao} nome="model.adjustMembers" linhas={lista(dados.edicao.membros)}
-        campos={["barra", "perfil", "tipo", "eixo_forte", "aco", "lx_m", "ly_m", "lb_m", "base"]}
-        salvar={(membros) => alterar.mutate({ membros })} pendente={alterar.isPending} />}
-    {consulta === "esforcos_modelo" && !!dados?.edicao.robot &&
-      <CasosRobot key={"robot-" + versao} dados={objeto(dados.edicao.robot)} estados={vista.estados}
-        plano={vista.casos_plano} salvar={alterar.mutate} pendente={alterar.isPending} />}
-    {!!dados && consulta === "lista_de_material" && !!lista(dados.edicao.itens).length &&
-      <EdicaoDeLinhas key={versao} nome="model.editMaterials" linhas={lista(dados.edicao.itens)}
-        salvar={(itens) => alterar.mutate({ itens })} pendente={alterar.isPending} />}
-    {!!dados && consulta === "sensores_do_modelo" && !!dados.edicao.sensores &&
-      <EdicaoDeLinhas key={versao} nome="model.editSensors" linhas={lista(objeto(dados.edicao.sensores).sensores)}
-        campos={["nome", "grandeza", "unidade", "limite", "direcao"]}
-        salvar={(sensores) => alterar.mutate({ ajustes_sensores: { ...objeto(dados.edicao.sensores), sensores } })}
-        pendente={alterar.isPending} />}
-    {consulta && resultado.isFetching && <p role="status" className="text-muted">{t("model.calculating")}</p>}
-    {consulta && !resultado.isFetching && !resultado.error && (!dados || (!dados.tabelas.length && !dados.cena)) &&
-      <p className="text-muted">{t("model.noData")}</p>}
-    {dados && <Resultados dados={dados} baixar={arquivo.mutate} baixando={arquivo.isPending}
-      orientar={(vista) => { orientacao.current = vista }} />}
-    {consulta === "modelo_3d" && dados?.cena &&
-      <Botao onClick={() => word.mutate()} disabled={word.isPending}>{t("scene.word")}</Botao>}
-    {(disponibilizar || registrado) && <div className="flex flex-wrap items-center gap-2">
-      {disponibilizar && <Botao onClick={() => salvar.mutate()} disabled={salvar.isPending || resultado.isFetching}>
-        {t("model.saveCalculation")}
-      </Botao>}
-      {registrado && <RegistrarNoProjeto projetoId={id} documentoId={registrado.id} versao={registrado.versao}
-        motivo={antigo ? t("model.outdated") : undefined} />}
-      {antigo && <span className="text-warn">{t("model.outdated")}</span>}
-    </div>}
+    </Grupo>}
+  </>
+
+  const abas: AbaDaTela[] = tabelas.length
+    ? tabelas.map((tab) => ({ id: tab.titulo, titulo: t(tab.titulo), contagem: tab.linhas.length, conteudo: <Tabela tab={tab} /> }))
+    : [{ id: "vazio", titulo: t("screen.results"), conteudo:
+      <p className="text-muted">{t(dados?.cena ? "model.noTables" : "model.noData")}</p> }]
+
+  return <TelaDeCalculo titulo={<h1>{t("model." + ferramenta)}</h1>} barra={barra} resposta={resposta || undefined}
+    dados={dadosDaTela} abas={abas}>
+    <div className="space-y-3">
+      {erros}
+      {avisosDaFonte}
+      {antigo && <p className="text-warn">{t("model.outdated")}</p>}
+      {resultado.isFetching && <p role="status" className="text-muted">{t("model.calculating")}</p>}
+      {dados && <Desenhos dados={dados} orientar={(v) => { orientacao.current = v }} />}
+      {(consulta === "esforcos_modelo" || consulta === "nomes_das_barras") &&
+        <Envio rota={rota} versao={versao} tipo="solidworks" atualizar={atualizar} />}
+      {consulta === "nomes_das_barras" && vista.geometria && <Envio rota={rota} versao={versao} tipo="renomeacao" atualizar={atualizar} />}
+      {consulta === "sensores_do_modelo" && <Envio rota={rota} versao={versao} tipo="sensores" atualizar={atualizar} />}
+      {consulta === "lista_de_material" && <Envio rota={rota} versao={versao} tipo="lista" atualizar={atualizar} />}
+      {!!dados && consulta === "nomes_das_barras" && vista.geometria &&
+        <Nomes key={versao} dados={dados} salvar={alterar.mutate} pendente={alterar.isPending} />}
+      {!!dados && consulta === "esforcos_modelo" && !!lista(dados.edicao.membros).length &&
+        <EdicaoDeLinhas key={versao} nome="model.adjustMembers" linhas={lista(dados.edicao.membros)}
+          campos={["barra", "perfil", "tipo", "eixo_forte", "aco", "lx_m", "ly_m", "lb_m", "base"]}
+          salvar={(membros) => alterar.mutate({ membros })} pendente={alterar.isPending} />}
+      {consulta === "esforcos_modelo" && !!dados?.edicao.robot &&
+        <CasosRobot key={"robot-" + versao} dados={objeto(dados.edicao.robot)} estados={vista.estados}
+          plano={vista.casos_plano} salvar={alterar.mutate} pendente={alterar.isPending} />}
+      {!!dados && consulta === "lista_de_material" && !!lista(dados.edicao.itens).length &&
+        <EdicaoDeLinhas key={versao} nome="model.editMaterials" linhas={lista(dados.edicao.itens)}
+          salvar={(itens) => alterar.mutate({ itens })} pendente={alterar.isPending} />}
+      {!!dados && consulta === "sensores_do_modelo" && !!dados.edicao.sensores &&
+        <EdicaoDeLinhas key={versao} nome="model.editSensors" linhas={lista(objeto(dados.edicao.sensores).sensores)}
+          campos={["nome", "grandeza", "unidade", "limite", "direcao"]}
+          salvar={(sensores) => alterar.mutate({ ajustes_sensores: { ...objeto(dados.edicao.sensores), sensores } })}
+          pendente={alterar.isPending} />}
+    </div>
+  </TelaDeCalculo>
+}
+
+function Tabela({ tab }: { tab: Resultado["tabelas"][number] }) {
+  const { t } = useTranslation()
+  return <>
+    <TabelaProjeto colunas={tab.colunas} linhas={tab.linhas.slice(0, 300).map((linha) => linha.map(celula))} />
+    {tab.linhas.length > 300 && <p className="text-muted">{t("model.previewRows", { count: tab.linhas.length })}</p>}
   </>
 }
 
@@ -371,28 +417,17 @@ function Envio({ rota, versao, tipo, atualizar }: {
   </Caixa>
 }
 
-function Resultados({ dados, baixar, baixando, orientar }: {
-  dados: Resultado; baixar: (nome: string) => void; baixando: boolean; orientar: (vista: Orientacao) => void
-}) {
+function Desenhos({ dados, orientar }: { dados: Resultado; orientar: (vista: Orientacao) => void }) {
   const { t } = useTranslation()
   return <>
     {(dados.avisos?.length ?? 0) > 0 && <ul className="text-warn">{dados.avisos?.map((a, i) => <li key={i}>{a}</li>)}</ul>}
-    {dados.cena && <div className="h-[28rem] min-h-[20rem]">
+    {dados.cena && <div className="h-[max(20rem,calc(66vh-200px))]">
       <Suspense fallback={<p role="status">{t("scene.widgetLoading")}</p>}>
         <Cena3D dados={dados.cena} aoOrientar={orientar} />
       </Suspense>
     </div>}
     {Object.entries(dados.imagens_2d ?? {}).map(([titulo, url]) => (
-      <Caixa key={titulo} nome={titulo}><img className="max-h-[35rem] max-w-full" src={url} alt={t(titulo)} /></Caixa>
-    ))}
-    <div className="flex flex-wrap gap-2">{dados.exportacoes?.map((nome) => (
-      <Botao key={nome} disabled={baixando} onClick={() => baixar(nome)}><Download size={14} /> {nome}</Botao>
-    ))}</div>
-    {dados.tabelas?.filter((tab) => tab.linhas.length > 0).map((tab) => (
-      <Caixa key={tab.titulo} nome={tab.titulo}>
-        <TabelaProjeto colunas={tab.colunas} linhas={tab.linhas.slice(0, 300).map((linha) => linha.map(celula))} />
-        {tab.linhas.length > 300 && <p className="text-muted">{t("model.previewRows", { count: tab.linhas.length })}</p>}
-      </Caixa>
+      <Caixa key={titulo} nome={titulo}><img className="mx-auto max-h-[max(20rem,calc(66vh-200px))] max-w-full" src={url} alt={t(titulo)} /></Caixa>
     ))}
   </>
 }

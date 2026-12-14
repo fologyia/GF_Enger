@@ -3072,5 +3072,10 @@
   "loads.modelOptions": "Modelo",
   "loads.calculated": "Calculado",
   "loads.notesCount": "Observações do cálculo: {{total}}",
-  "loads.notCalculated": "Preencha os dados e clique em Calcular."
+  "loads.notCalculated": "Preencha os dados e clique em Calcular.",
+  "model.calculated": "Calculado",
+  "model.source": "Fonte",
+  "model.bars": "Barras",
+  "model.cases": "Casos",
+  "model.noTables": "Esta consulta mostra o desenho; não há tabelas."
 }

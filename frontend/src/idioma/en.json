@@ -3080,5 +3080,10 @@
   "loads.modelOptions": "Model",
   "loads.calculated": "Calculated",
   "loads.notesCount": "Calculation notes: {{total}}",
-  "loads.notCalculated": "Fill in the data and click Calculate."
+  "loads.notCalculated": "Fill in the data and click Calculate.",
+  "model.calculated": "Calculated",
+  "model.source": "Source",
+  "model.bars": "Members",
+  "model.cases": "Cases",
+  "model.noTables": "This query shows the drawing; there are no tables."
 }
