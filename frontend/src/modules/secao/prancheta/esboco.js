@@ -2494,7 +2494,7 @@ const ES_DICAS = {
   padrao_linear: "Clique nas curvas que se repetem e depois em Criar, na faixa de baixo.",
   padrao_circular: "Clique nas curvas que se repetem e depois no ponto do centro.",
   rasgo: "Clique o centro de uma ponta, o centro da outra e depois a largura.",
-  poligono: "Clique o centro e depois um vértice. O número de lados fica na faixa de baixo.",
+  poligono: "Clique o centro e depois um vértice: aparece o esboço. Acerte os lados na faixa de baixo e clique em Confirmar (ou Enter). Esc desiste.",
   poligono_livre: "Clique vértice a vértice. Para fechar: clique no primeiro vértice, dê duplo clique ou aperte Enter. Esc desiste do lado que falta.",
   transformar:
     "Clique nas curvas que vão andar (ou escolha antes), ponha quanto andam e giram na faixa de baixo e clique em Aplicar. Ctrl+C e Ctrl+V copiam e colam onde o mouse estiver.",
@@ -2557,7 +2557,7 @@ const ES_TITULOS = {
   padrao_linear: "Padrão em fila: escolha as curvas, ponha a quantidade e o passo (aceita letra) e clique em Criar.",
   padrao_circular: "Padrão em círculo: escolha as curvas e clique no ponto do centro.",
   rasgo: "Rasgo (oblongo): o centro de uma ponta, o da outra e a largura. Sai com as tangentes e os raios iguais.",
-  poligono: "Polígono regular (Shift+N): o centro e um vértice. Os lados ficam na faixa de baixo.",
+  poligono: "Polígono regular (Shift+N): o centro e um vértice; veja o esboço, acerte os lados e confirme.",
   poligono_livre: "Polígono livre (N): clique vértice a vértice; fecha no primeiro vértice, no duplo clique ou no Enter.",
   deslocar: "Deslocar, offset (O): escolha as curvas e clique do lado da cópia. A distância fica na faixa de baixo, e aceita letra (espessura t).",
   transformar: "Mover e girar: escolha as curvas, ponha o deslocamento e o giro na faixa de baixo e clique em Aplicar (com ou sem cópia).",
@@ -3147,6 +3147,23 @@ function esCriar(raiz) {
     return true
   }
 
+  function confirmarPoligono() {
+    const d = e.desenho
+    if (!d || d.tipo !== "poligono" || !d.vertice) return
+    const n = Math.round(Number(String(e.opcoes.lados).replace(",", ".")))
+    if (!(n >= 3 && n <= 24)) return avisar("O polígono regular vai de 3 a 24 lados.", "aviso")
+    e.desenho = null
+    aplicarEdicao(edPoligono(e.esboco, [d.centro.x, d.centro.y], [d.vertice.x, d.vertice.y], String(n)))
+    montarPainel()
+    desenhar()
+  }
+
+  function cancelarPoligono() {
+    e.desenho = null
+    montarPainel()
+    desenhar()
+  }
+
   function cliqueDeDesenho(u, v) {
     const f = e.ferramenta
     const d = e.desenho
@@ -3226,11 +3243,17 @@ function esCriar(raiz) {
         e.desenho = { tipo: "poligono", centro: encaixar(u, v) }
         return
       }
+      if (d.vertice) return
       const fim = encaixar(u, v)
       if (Math.hypot(fim.x - d.centro.x, fim.y - d.centro.y) * e.vista.esc < 3) return
-      e.desenho = null
-      const lados = String(e.opcoes.lados).replace(",", ".")
-      aplicarEdicao(edPoligono(e.esboco, [d.centro.x, d.centro.y], [fim.x, fim.y], lados))
+      // Não desenha ainda: mostra o esboço, e os lados se acertam na faixa de baixo antes de confirmar.
+      e.desenho = { ...d, vertice: fim }
+      montarPainel()
+      setTimeout(() => {
+        const campo = caixaOpcoes.querySelector('[data-opcao="lados"]')
+        campo?.focus()
+        campo?.select()
+      })
       return
     }
     if (f === "retangulo" || f === "retangulo_centro") {
@@ -4366,8 +4389,10 @@ function esCriar(raiz) {
       return
     }
     const foco = raiz.getRootNode().activeElement
-    if (foco && caixaOpcoes.contains(foco) && caixaOpcoes.dataset.f === f) return
-    caixaOpcoes.dataset.f = f
+    const pendente = f === "poligono" && e.desenho?.tipo === "poligono" && e.desenho.vertice
+    const chave = pendente ? `${f}:esboco` : f
+    if (foco && caixaOpcoes.contains(foco) && caixaOpcoes.dataset.f === chave) return
+    caixaOpcoes.dataset.f = chave
     caixaOpcoes.hidden = false
     let html = campos
       .map(([chave, rotulo, titulo]) => `<label title="${esc(titulo)}">${rotulo} <input data-opcao="${chave}" value="${esc(e.opcoes[chave])}"></label>`)
@@ -4375,6 +4400,11 @@ function esCriar(raiz) {
     if (f === "padrao_linear") {
       html += `<label>Direção <select data-opcao="direcao"><option value="h"${e.opcoes.direcao === "h" ? " selected" : ""}>Deitada (x)</option><option value="v"${e.opcoes.direcao === "v" ? " selected" : ""}>Em pé (y)</option></select></label>`
       html += `<button type="button" data-criar-padrao>Criar</button>`
+    }
+    if (f === "poligono") {
+      html += pendente
+        ? `<button type="button" data-confirmar-poligono>Confirmar</button><button type="button" data-cancelar-poligono>Cancelar</button><span class="es-ajuda">Veja o esboço, acerte os lados e confirme.</span>`
+        : `<span class="es-ajuda">${e.desenho?.tipo === "poligono" ? "Agora clique um vértice (dá o tamanho e o giro)." : "Clique onde fica o centro."}</span>`
     }
     if (f === "transformar") {
       html += `<label title="Gira em volta do meio das curvas escolhidas, ou da origem">Em volta de <select data-opcao="centroGiro"><option value="meio"${e.opcoes.centroGiro === "meio" ? " selected" : ""}>meio da escolha</option><option value="origem"${e.opcoes.centroGiro === "origem" ? " selected" : ""}>origem</option></select></label>`
@@ -4387,14 +4417,23 @@ function esCriar(raiz) {
     }
     caixaOpcoes.innerHTML = html
     caixaOpcoes.querySelectorAll("[data-opcao]").forEach((campo) => {
-      campo.addEventListener("keydown", (ev) => ev.stopPropagation())
+      campo.addEventListener("keydown", (ev) => {
+        ev.stopPropagation()
+        if (ev.key === "Enter" && pendente) {
+          e.opcoes[campo.dataset.opcao] = campo.value
+          confirmarPoligono()
+        } else if (ev.key === "Escape" && pendente) cancelarPoligono()
+      })
       campo.addEventListener("change", () => {
         e.opcoes[campo.dataset.opcao] = campo.value
       })
       campo.addEventListener("input", () => {
         e.opcoes[campo.dataset.opcao] = campo.value
+        if (f === "poligono") desenhar()
       })
     })
+    caixaOpcoes.querySelector("[data-confirmar-poligono]")?.addEventListener("click", confirmarPoligono)
+    caixaOpcoes.querySelector("[data-cancelar-poligono]")?.addEventListener("click", cancelarPoligono)
     caixaOpcoes.querySelector("[data-criar-padrao]")?.addEventListener("click", criarPadraoLinear)
     caixaOpcoes.querySelector("[data-aplicar-transformar]")?.addEventListener("click", aplicarTransformar)
     caixaOpcoes.querySelector("[data-copiar]")?.addEventListener("change", (ev) => {
@@ -4687,7 +4726,8 @@ function esCriar(raiz) {
   }
   function previa() {
     const d = e.desenho
-    const m = e.mouse
+    // O esboço do polígono regular fica na tela mesmo com o mouse na faixa de baixo.
+    const m = e.mouse ?? (d?.vertice ? [d.vertice.x, d.vertice.y] : null)
     if (!m) return ""
     const partes = []
     const enc = e.encaixe
@@ -4734,12 +4774,17 @@ function esCriar(raiz) {
     } else if (d.tipo === "poligono") {
       const n = Math.round(Number(String(e.opcoes.lados).replace(",", ".")))
       if (n >= 3 && n <= 24) {
-        const r = Math.hypot(alvo.x - d.centro.x, alvo.y - d.centro.y)
-        const a0 = Math.atan2(alvo.y - d.centro.y, alvo.x - d.centro.x)
+        const fim = d.vertice ?? alvo
+        const r = Math.hypot(fim.x - d.centro.x, fim.y - d.centro.y)
+        const a0 = Math.atan2(fim.y - d.centro.y, fim.x - d.centro.x)
         const vertices = Array.from({ length: n }, (_, k) =>
           px(d.centro.x + r * Math.cos(a0 + (2 * Math.PI * k) / n), d.centro.y + r * Math.sin(a0 + (2 * Math.PI * k) / n)),
         )
-        partes.push(`<path class="previa" d="M${vertices.map((p) => p.join(" ")).join("L")}Z"/>`)
+        partes.push(`<path class="previa${d.vertice ? " previa-fixa" : ""}" d="M${vertices.map((p) => p.join(" ")).join("L")}Z"/>`)
+        if (d.vertice) {
+          const [tx, ty] = px(d.centro.x, d.centro.y)
+          partes.push(`<text x="${tx + 8}" y="${ty - 8}" font-size="11" fill="currentColor">${n} lados · confirme embaixo (Enter)</text>`)
+        }
       }
     } else if (d.tipo === "circulo") {
       const [cx, cy] = px(d.centro.x, d.centro.y)
@@ -5427,6 +5472,8 @@ function esCriar(raiz) {
       avisar("")
       montarPainel()
       desenhar()
+    } else if (ev.key === "Enter" && e.desenho?.tipo === "poligono" && e.desenho.vertice) {
+      confirmarPoligono()
     } else if (ev.key === "Enter" && e.desenho && e.ferramenta === "poligono_livre") {
       fecharPoligono()
       montarPainel()

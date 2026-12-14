@@ -473,6 +473,10 @@
   stroke: var(--es-definido);
   stroke-width: 1.2;
 }
+.es svg .previa.previa-fixa {
+  stroke-dasharray: none;
+  fill: color-mix(in srgb, var(--es-sel) 12%, transparent);
+}
 .es svg .previa {
   stroke: var(--es-sel);
   stroke-dasharray: 5 4;
