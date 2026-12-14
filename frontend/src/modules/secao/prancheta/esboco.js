@@ -2622,6 +2622,8 @@ function esCriar(raiz) {
       quantosCirc: "6",
       angulo: "360",
       lados: "6",
+      canto: "vivo",
+      cantoValor: "5",
       dx: "0",
       dy: "0",
       giro: "90",
@@ -3128,32 +3130,79 @@ function esCriar(raiz) {
     return novaRestricao(novo, restricao, { curvas: [com, cid] })
   }
 
-  // Polígono livre: o último lado volta ao primeiro vértice.
+  // Os polígonos: primeiro o esboço; o desenho só muda ao confirmar (com os cantos escolhidos).
+  const poligonoPendente = () =>
+    (e.desenho?.tipo === "poligono" && !!e.desenho.vertice) || (e.desenho?.tipo === "poli" && !!e.desenho.fechado)
+
+  function focarOpcao(chave) {
+    setTimeout(() => {
+      const campo = caixaOpcoes.querySelector(`[data-opcao="${chave}"]`)
+      campo?.focus()
+      campo?.select?.()
+    })
+  }
+
+  // Polígono livre: fecha o esboço (o último lado volta ao primeiro vértice) e pede a confirmação.
   function fecharPoligono() {
     const d = e.desenho
-    if (!d || d.tipo !== "linha" || e.ferramenta !== "poligono_livre") return false
-    if ((d.lados ?? 0) < 2) {
+    if (!d || d.tipo !== "poli" || d.fechado) return false
+    if (d.verts.length < 3) {
       avisar("O polígono precisa de pelo menos 3 vértices.", "aviso")
       return true
     }
-    const novo = esCopiar(e.esboco)
-    novaCurva(novo, "linha", [d.de, d.primeiro])
-    const erro = tentar(novo)
-    if (erro) {
-      avisar(erro, "ruim")
-      return true
-    }
-    e.desenho = null
+    e.desenho = { ...d, fechado: true }
+    avisar("")
+    montarPainel()
+    desenhar()
+    focarOpcao("canto")
     return true
   }
 
   function confirmarPoligono() {
     const d = e.desenho
-    if (!d || d.tipo !== "poligono" || !d.vertice) return
-    const n = Math.round(Number(String(e.opcoes.lados).replace(",", ".")))
-    if (!(n >= 3 && n <= 24)) return avisar("O polígono regular vai de 3 a 24 lados.", "aviso")
+    if (!poligonoPendente()) return
+    const canto = e.opcoes.canto
+    let novo = esCopiar(e.esboco)
+    let expressao = ""
+    let valores = null
+    if (canto !== "vivo") {
+      const campo = comCampo(e.opcoes.cantoValor, 5)
+      if (campo.erro) return avisar(campo.erro, "ruim")
+      ;({ novo, expressao, valores } = campo)
+    }
+    let vertices = []
+    if (d.tipo === "poligono") {
+      const n = Math.round(Number(String(e.opcoes.lados).replace(",", ".")))
+      if (!(n >= 3 && n <= 24)) return avisar("O polígono regular vai de 3 a 24 lados.", "aviso")
+      const feito = edPoligono(novo, [d.centro.x, d.centro.y], [d.vertice.x, d.vertice.y], String(n))
+      if (feito.erro) return avisar(feito.erro, "ruim")
+      novo = feito.esboco
+      for (const cid of feito.novas) {
+        const c = novo.curvas.find((k) => k.id === cid)
+        if (c && !vertices.includes(c.pontos[0])) vertices.push(c.pontos[0])
+      }
+    } else {
+      vertices = d.verts.map((p) => edPontoEm(novo, p.x, p.y))
+      vertices.forEach((pid, k) => {
+        const prox = vertices[(k + 1) % vertices.length]
+        const cid = novaCurva(novo, "linha", [pid, prox])
+        const [a, b] = [d.verts[k], d.verts[(k + 1) % vertices.length]]
+        if (a.y === b.y) novaRestricao(novo, "horizontal", { curvas: [cid] })
+        else if (a.x === b.x) novaRestricao(novo, "vertical", { curvas: [cid] })
+      })
+    }
+    if (canto !== "vivo") {
+      const op = canto === "arredondar" ? edFilete : edChanfro
+      for (const pid of vertices) {
+        const feito = op(novo, pid, expressao, valores)
+        if (feito.erro) return avisar(`Cantos: ${feito.erro}`, "ruim")
+        novo = feito.esboco
+      }
+    }
+    const erro = tentar(novo)
+    if (erro) return avisar(erro, "ruim")
     e.desenho = null
-    aplicarEdicao(edPoligono(e.esboco, [d.centro.x, d.centro.y], [d.vertice.x, d.vertice.y], String(n)))
+    avisar("")
     montarPainel()
     desenhar()
   }
@@ -3175,7 +3224,25 @@ function esCriar(raiz) {
       tentarOuAvisar(novo)
       return
     }
-    if (f === "linha" || f === "poligono_livre") {
+    if (f === "poligono_livre") {
+      if (d?.fechado) return
+      const enc = encaixar(u, v)
+      if (!d) {
+        e.desenho = { tipo: "poli", verts: [{ x: enc.x, y: enc.y }] }
+        return
+      }
+      const ultimo = d.verts[d.verts.length - 1]
+      const [pu, pv] = px(d.verts[0].x, d.verts[0].y)
+      if (d.verts.length >= 3 && Math.hypot(pu - u, pv - v) <= ES_ENCAIXE_PX) return fecharPoligono()
+      const ponto = { x: enc.x, y: enc.y }
+      // Lado quase deitado ou quase em pé fica certinho (e ganha a restrição ao confirmar).
+      if (!enc.ponto && Math.abs(ponto.y - ultimo.y) * e.vista.esc < 6) ponto.y = ultimo.y
+      if (!enc.ponto && Math.abs(ponto.x - ultimo.x) * e.vista.esc < 6) ponto.x = ultimo.x
+      if (Math.hypot(ponto.x - ultimo.x, ponto.y - ultimo.y) * e.vista.esc < 3) return fecharPoligono()
+      e.desenho = { ...d, verts: [...d.verts, ponto] }
+      return
+    }
+    if (f === "linha") {
       if (!d) {
         const novo = esCopiar(e.esboco)
         const enc = encaixar(u, v)
@@ -3191,10 +3258,7 @@ function esCriar(raiz) {
       const bruto = encaixar(u, v, new Set([d.de]))
       const { enc, restricao, com } = inferirDirecao(d.de, bruto)
       const ate = pontoDoEncaixe(novo, enc)
-      if (ate === d.de) {
-        if (f === "poligono_livre") fecharPoligono()
-        return
-      }
+      if (ate === d.de) return
       const cid = novaCurva(novo, "linha", [d.de, ate])
       prenderInferida(novo, cid, restricao, com)
       const erro = tentar(novo)
@@ -3203,7 +3267,7 @@ function esCriar(raiz) {
         e.desenho = null
         return
       }
-      e.desenho = { ...d, de: ate, lados: (d.lados ?? 0) + 1 }
+      e.desenho = { ...d, de: ate }
       return
     }
     if (f === "circulo") {
@@ -3249,11 +3313,7 @@ function esCriar(raiz) {
       // Não desenha ainda: mostra o esboço, e os lados se acertam na faixa de baixo antes de confirmar.
       e.desenho = { ...d, vertice: fim }
       montarPainel()
-      setTimeout(() => {
-        const campo = caixaOpcoes.querySelector('[data-opcao="lados"]')
-        campo?.focus()
-        campo?.select()
-      })
+      focarOpcao("lados")
       return
     }
     if (f === "retangulo" || f === "retangulo_centro") {
@@ -4377,6 +4437,7 @@ function esCriar(raiz) {
         ["angulo", "Ângulo total (°)", "360 espalha numa volta inteira"],
       ],
       poligono: [["lados", "Lados", "De 3 a 24"]],
+      poligono_livre: [],
       transformar: [
         ["dx", "Anda em x", "Quanto anda na horizontal, em mm (negativo vai para a esquerda)"],
         ["dy", "Anda em y", "Quanto anda na vertical, em mm (negativo desce)"],
@@ -4389,8 +4450,8 @@ function esCriar(raiz) {
       return
     }
     const foco = raiz.getRootNode().activeElement
-    const pendente = f === "poligono" && e.desenho?.tipo === "poligono" && e.desenho.vertice
-    const chave = pendente ? `${f}:esboco` : f
+    const pendente = (f === "poligono" || f === "poligono_livre") && poligonoPendente()
+    const chave = pendente ? `${f}:esboco:${e.opcoes.canto}` : f
     if (foco && caixaOpcoes.contains(foco) && caixaOpcoes.dataset.f === chave) return
     caixaOpcoes.dataset.f = chave
     caixaOpcoes.hidden = false
@@ -4401,10 +4462,21 @@ function esCriar(raiz) {
       html += `<label>Direção <select data-opcao="direcao"><option value="h"${e.opcoes.direcao === "h" ? " selected" : ""}>Deitada (x)</option><option value="v"${e.opcoes.direcao === "v" ? " selected" : ""}>Em pé (y)</option></select></label>`
       html += `<button type="button" data-criar-padrao>Criar</button>`
     }
-    if (f === "poligono") {
-      html += pendente
-        ? `<button type="button" data-confirmar-poligono>Confirmar</button><button type="button" data-cancelar-poligono>Cancelar</button><span class="es-ajuda">Veja o esboço, acerte os lados e confirme.</span>`
-        : `<span class="es-ajuda">${e.desenho?.tipo === "poligono" ? "Agora clique um vértice (dá o tamanho e o giro)." : "Clique onde fica o centro."}</span>`
+    if (f === "poligono" || f === "poligono_livre") {
+      if (pendente) {
+        const opcao = (v, t) => `<option value="${v}"${e.opcoes.canto === v ? " selected" : ""}>${t}</option>`
+        html += `<label title="O que fazer em todos os cantos do polígono">Cantos <select data-opcao="canto">${opcao("vivo", "vivos")}${opcao("arredondar", "arredondar")}${opcao("chanfrar", "chanfrar")}</select></label>`
+        if (e.opcoes.canto !== "vivo") {
+          const rotulo = e.opcoes.canto === "arredondar" ? "Raio" : "Distância"
+          html += `<label title="Número, letra ou conta: 5, r, t/2">${rotulo} <input data-opcao="cantoValor" value="${esc(e.opcoes.cantoValor)}"></label>`
+        }
+        html += `<button type="button" data-confirmar-poligono>Confirmar</button><button type="button" data-cancelar-poligono>Cancelar</button><span class="es-ajuda">Veja o esboço, acerte e confirme (Enter).</span>`
+      } else if (f === "poligono") {
+        html += `<span class="es-ajuda">${e.desenho?.tipo === "poligono" ? "Agora clique um vértice (dá o tamanho e o giro)." : "Clique onde fica o centro."}</span>`
+      } else {
+        const n = e.desenho?.tipo === "poli" ? e.desenho.verts.length : 0
+        html += `<span class="es-ajuda">${n ? `${n} ${n === 1 ? "vértice" : "vértices"}. Feche no primeiro vértice, no duplo clique ou no Enter.` : "Clique o primeiro vértice."}</span>`
+      }
     }
     if (f === "transformar") {
       html += `<label title="Gira em volta do meio das curvas escolhidas, ou da origem">Em volta de <select data-opcao="centroGiro"><option value="meio"${e.opcoes.centroGiro === "meio" ? " selected" : ""}>meio da escolha</option><option value="origem"${e.opcoes.centroGiro === "origem" ? " selected" : ""}>origem</option></select></label>`
@@ -4426,10 +4498,15 @@ function esCriar(raiz) {
       })
       campo.addEventListener("change", () => {
         e.opcoes[campo.dataset.opcao] = campo.value
+        if (campo.dataset.opcao === "canto") {
+          montarOpcoes()
+          desenhar()
+          if (campo.value !== "vivo") focarOpcao("cantoValor")
+        }
       })
       campo.addEventListener("input", () => {
         e.opcoes[campo.dataset.opcao] = campo.value
-        if (f === "poligono") desenhar()
+        if (f === "poligono" || f === "poligono_livre") desenhar()
       })
     })
     caixaOpcoes.querySelector("[data-confirmar-poligono]")?.addEventListener("click", confirmarPoligono)
@@ -4724,10 +4801,43 @@ function esCriar(raiz) {
     }
     return saida.join("")
   }
+  // O contorno do esboço do polígono (em px), já com os cantos arredondados ou chanfrados.
+  function caminhoComCantos(pts) {
+    const reto = `M${pts.map((p) => p.join(" ")).join("L")}Z`
+    if (e.opcoes.canto === "vivo") return reto
+    const valor = Number(String(e.opcoes.cantoValor).replace(",", "."))
+    const letra = (e.esboco.variaveis ?? []).find((v) => v.nome === String(e.opcoes.cantoValor).trim())
+    const medida = (Number.isFinite(valor) ? valor : Number(letra?.valor)) * e.vista.esc
+    if (!(medida > 0)) return reto
+    const n = pts.length
+    const partes = []
+    for (let k = 0; k < n; k += 1) {
+      const P = pts[k]
+      const A = pts[(k + n - 1) % n]
+      const B = pts[(k + 1) % n]
+      const la = Math.hypot(A[0] - P[0], A[1] - P[1])
+      const lb = Math.hypot(B[0] - P[0], B[1] - P[1])
+      if (!la || !lb) return reto
+      const u1 = [(A[0] - P[0]) / la, (A[1] - P[1]) / la]
+      const u2 = [(B[0] - P[0]) / lb, (B[1] - P[1]) / lb]
+      const alfa = Math.acos(Math.max(-1, Math.min(1, u1[0] * u2[0] + u1[1] * u2[1])))
+      const dist = e.opcoes.canto === "arredondar" ? medida / Math.tan(alfa / 2) : medida
+      if (!(dist < Math.min(la, lb) / 1.999)) return reto
+      const T1 = [P[0] + dist * u1[0], P[1] + dist * u1[1]]
+      const T2 = [P[0] + dist * u2[0], P[1] + dist * u2[1]]
+      partes.push(`${k ? "L" : "M"}${T1.join(" ")}`)
+      if (e.opcoes.canto === "arredondar") {
+        const giro = u1[0] * u2[1] - u1[1] * u2[0] < 0 ? 1 : 0
+        partes.push(`A${medida} ${medida} 0 0 ${giro} ${T2.join(" ")}`)
+      } else partes.push(`L${T2.join(" ")}`)
+    }
+    return `${partes.join("")}Z`
+  }
+
   function previa() {
     const d = e.desenho
     // O esboço do polígono regular fica na tela mesmo com o mouse na faixa de baixo.
-    const m = e.mouse ?? (d?.vertice ? [d.vertice.x, d.vertice.y] : null)
+    const m = e.mouse ?? (d?.vertice ? [d.vertice.x, d.vertice.y] : d?.fechado ? [d.verts[0].x, d.verts[0].y] : null)
     if (!m) return ""
     const partes = []
     const enc = e.encaixe
@@ -4780,11 +4890,29 @@ function esCriar(raiz) {
         const vertices = Array.from({ length: n }, (_, k) =>
           px(d.centro.x + r * Math.cos(a0 + (2 * Math.PI * k) / n), d.centro.y + r * Math.sin(a0 + (2 * Math.PI * k) / n)),
         )
-        partes.push(`<path class="previa${d.vertice ? " previa-fixa" : ""}" d="M${vertices.map((p) => p.join(" ")).join("L")}Z"/>`)
+        partes.push(`<path class="previa${d.vertice ? " previa-fixa" : ""}" d="${d.vertice ? caminhoComCantos(vertices) : `M${vertices.map((p) => p.join(" ")).join("L")}Z`}"/>`)
         if (d.vertice) {
           const [tx, ty] = px(d.centro.x, d.centro.y)
           partes.push(`<text x="${tx + 8}" y="${ty - 8}" font-size="11" fill="currentColor">${n} lados · confirme embaixo (Enter)</text>`)
         }
+      }
+    } else if (d.tipo === "poli") {
+      const pts = d.verts.map((p) => px(p.x, p.y))
+      if (d.fechado) {
+        partes.push(`<path class="previa previa-fixa" d="${caminhoComCantos(pts)}"/>`)
+        const [tx, ty] = pts[0]
+        partes.push(`<text x="${tx + 8}" y="${ty - 8}" font-size="11" fill="currentColor">${pts.length} lados · confirme embaixo (Enter)</text>`)
+      } else {
+        const ultimo = d.verts[d.verts.length - 1]
+        const fim = { x: alvo.x, y: alvo.y }
+        if (!enc?.ponto && Math.abs(fim.y - ultimo.y) * e.vista.esc < 6) fim.y = ultimo.y
+        if (!enc?.ponto && Math.abs(fim.x - ultimo.x) * e.vista.esc < 6) fim.x = ultimo.x
+        const [u, v] = px(fim.x, fim.y)
+        partes.push(`<path class="previa" d="M${[...pts, [u, v]].map((p) => p.join(" ")).join("L")}"/>`)
+        if (pts.length >= 2) partes.push(`<line class="previa" stroke-opacity="0.45" x1="${u}" y1="${v}" x2="${pts[0][0]}" y2="${pts[0][1]}"/>`)
+        for (const [a, b] of pts) partes.push(`<circle class="encaixe" cx="${a}" cy="${b}" r="3"/>`)
+        const l = Math.hypot(fim.x - ultimo.x, fim.y - ultimo.y)
+        partes.push(`<text x="${u + 10}" y="${v - 10}" font-size="11" fill="currentColor">${esNum(l, 2)}</text>`)
       }
     } else if (d.tipo === "circulo") {
       const [cx, cy] = px(d.centro.x, d.centro.y)
@@ -5045,7 +5173,7 @@ function esCriar(raiz) {
     prenderInferida(novo, cid, inferida?.restricao, inferida?.com)
     novo.cotas.push({ id: idCota(novo), tipo: "distancia", curvas: [cid], pontos: [d.de, pid], modo: "d", sinal: 1, expressao: lido.expressao, lugar: null })
     const erro = tentar(novo)
-    if (!erro) e.desenho = { ...d, de: pid, lados: (d.lados ?? 0) + 1 }
+    if (!erro) e.desenho = { ...d, de: pid }
     return erro
   }
   function circuloDigitado(d, lido) {
@@ -5418,9 +5546,8 @@ function esCriar(raiz) {
     }
   })
   svg.addEventListener("dblclick", () => {
-    if (e.desenho && fecharPoligono()) {
-      montarPainel()
-      desenhar()
+    if (e.desenho?.tipo === "poli" || poligonoPendente()) {
+      fecharPoligono()
     } else if (e.desenho) {
       e.desenho = null
       desenhar()
@@ -5472,12 +5599,10 @@ function esCriar(raiz) {
       avisar("")
       montarPainel()
       desenhar()
-    } else if (ev.key === "Enter" && e.desenho?.tipo === "poligono" && e.desenho.vertice) {
+    } else if (ev.key === "Enter" && poligonoPendente()) {
       confirmarPoligono()
-    } else if (ev.key === "Enter" && e.desenho && e.ferramenta === "poligono_livre") {
+    } else if (ev.key === "Enter" && e.desenho?.tipo === "poli") {
       fecharPoligono()
-      montarPainel()
-      desenhar()
     } else if (ev.key === "Delete" || ev.key === "Backspace") apagar()
     else if (ev.key === "Enter" && e.sel.size === 1 && [...e.sel][0].startsWith("d:")) {
       editarCota([...e.sel][0].slice(2))

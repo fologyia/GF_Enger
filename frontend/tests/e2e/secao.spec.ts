@@ -204,6 +204,13 @@ test("Estudo de seção nas Estruturas: polígono livre fecha e vira seção", a
   const cy = caixa.y + caixa.height / 2
   for (const [dx, dy] of [[-120, 80], [120, 80], [60, -90], [-80, -60]]) await page.mouse.click(cx + dx, cy + dy)
   await page.keyboard.press("Enter")
+  // Fechou só o esboço: os cantos se escolhem antes de confirmar.
+  await expect(esboco.locator(".previa-fixa")).toHaveCount(1)
+  await prancheta.locator('[data-opcao="canto"]').selectOption("arredondar")
+  await prancheta.locator('[data-opcao="cantoValor"]').fill("8")
+  await expect(esboco.locator(".previa-fixa")).toHaveAttribute("d", /A/)
+  await prancheta.getByRole("button", { name: "Confirmar" }).click()
+  await expect(esboco.locator(".previa-fixa")).toHaveCount(0)
   await expect(page.getByTestId("cartoes-da-secao")).toContainText("malha")
 })
 
@@ -233,6 +240,8 @@ test("polígono regular: centro, vértice, esboço, lados e confirmação", asyn
   const lados = prancheta.locator('[data-opcao="lados"]')
   await lados.fill("8")
   await expect(esboco.locator("text", { hasText: "8 lados" })).toBeVisible()
+  await prancheta.locator('[data-opcao="canto"]').selectOption("chanfrar")
+  await prancheta.locator('[data-opcao="cantoValor"]').fill("6")
   await prancheta.getByRole("button", { name: "Confirmar" }).click()
   await expect(esboco.locator(".previa-fixa")).toHaveCount(0)
   await expect(page.getByTestId("cartoes-da-secao")).toContainText("malha")
