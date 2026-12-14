@@ -19,7 +19,7 @@ TipoDeDocumento = Literal[
     "steel_brace_joint", "steel_base_plate",
     "steel_fatigue", "steel_fire", "machine_part", "machine_fit",
     "static_check", "mohr_check", "fatigue_check", "sensitivity_check",
-    "floor_beam", "column_check",
+    "floor_beam", "column_check", "lateral_restraint",
     "pipe_network", "closed_circuit", "transient_heat", "tanks_and_lines",
 ]
 

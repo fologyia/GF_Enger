@@ -462,3 +462,17 @@ def test_coluna_gravada_registrada_no_memorial_e_no_pacote(cliente: TestClient) 
     assert _ok(cliente.delete(f"{colunas}/{doc['id']}?versao=2"))["colunas"] == []
     removido = _ok(cliente.get(f"{projeto}/records"))
     assert [r["motivo_codigo"] for r in removido if r["id"] == registros[0]["id"]] == ["documento_removido"]
+
+
+BOTAO = json.loads((RAIZ / "fixtures/referencias/metalica/botao_da_contencao.json").read_text(encoding="utf-8"))["casos"]
+
+
+@pytest.mark.parametrize("caso", CASOS)
+def test_botao_da_barra_de_travamento_leva_o_que_o_original_leva(cliente: TestClient, caso: str) -> None:
+    """"Verificar a barra de travamento": as chaves ``cl_*`` que o original deixa para a Contenção lateral
+    (o botão só aparece quando a coluna exige travamentos)."""
+    r = _ok(cliente.post(f"{PREFIXO}/calculate", json=_da_pagina(ORACULO["casos"][caso]["estado"])))
+    esperado = BOTAO.get(caso)
+    assert (r["contencao"] is not None) == (esperado is not None)
+    if esperado is not None:
+        assert r["contencao"] == {k.removeprefix("cl_"): v for k, v in esperado.items()}

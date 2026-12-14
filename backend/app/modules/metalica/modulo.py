@@ -1,5 +1,5 @@
 from app.modules.manifestos import ferramenta, manifesto
-from app.schemas.metalica import COLUNA, VIGA_DE_PISO
+from app.schemas.metalica import COLUNA, CONTENCAO, VIGA_DE_PISO
 from app.schemas.verificacoes_metalicas import TIPOS
 
 MANIFESTO = manifesto(
@@ -14,7 +14,7 @@ MANIFESTO = manifesto(
         ferramenta("forcas_localizadas", "Concentrated web forces"),
         ferramenta("monovia", "Monorail beams"),
         ferramenta("viga_mista", "Composite beams"),
-        ferramenta("contencao_lateral", "Lateral restraints"),
+        ferramenta("contencao_lateral", "Lateral restraints", tipos_documento=(CONTENCAO,), situacao="disponivel"),
         ferramenta("aberturas_alma", "Web openings"),
         ferramenta("tercas", "Purlins and girts"),
         ferramenta("ligacoes_estruturais", "Structural connections", situacao="disponivel",

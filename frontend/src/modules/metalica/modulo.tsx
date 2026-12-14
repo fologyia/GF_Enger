@@ -1,4 +1,5 @@
 import type { TelaDaFerramenta } from "@/modules/registro"
+import { CentroDaContencaoLateral } from "./CentroDaContencaoLateral"
 import { CentroDaFlambagemDeColunas } from "./CentroDaFlambagemDeColunas"
 import { CentroDaVigaDePiso } from "./CentroDaVigaDePiso"
 
@@ -11,6 +12,7 @@ function tela(ferramenta: FerramentaAco): TelaDaFerramenta {
 export const telas = {
   viga_de_piso: { centro: CentroDaVigaDePiso },
   flambagem_colunas: { centro: CentroDaFlambagemDeColunas },
+  contencao_lateral: { centro: CentroDaContencaoLateral },
   ligacoes_estruturais: tela("ligacoes_estruturais"),
   projeto_parafusos: tela("projeto_parafusos"),
   emenda_pilar: tela("emenda_pilar"),

@@ -13,7 +13,7 @@ from app.calculo import memoriais, nucleo, registros_estruturais, secoes
 from app.calculo import projeto as motor_projeto
 from app.calculo.fluidos import rede_de_tubos, tanques_e_linhas
 from app.calculo.formulas import montador
-from app.calculo.metalica import flambagem_colunas, viga_de_piso
+from app.calculo.metalica import flambagem_colunas, padrao, viga_de_piso
 from app.calculo.termica import calor_no_tempo, circuito_fechado
 from app.models import tabelas as t
 from app.modules import memorial, vigas
@@ -46,6 +46,8 @@ def _avaliar(doc: t.Documento) -> list[tuple[str, dict[str, Any]]]:
         return [("tanques_e_linhas", tanques_e_linhas.registrar(entrada))]
     if doc.tipo == fluidos.REDE and (entrada := conteudo.get("entrada")):
         return rede_de_tubos.registrar(entrada)
+    if (ferramenta := padrao.ferramentas().get(doc.tipo)) and (entrada := conteudo.get("entrada")):
+        return [(ferramenta.ferramenta, padrao.registrar(ferramenta, entrada))]
     if doc.tipo == metalica.COLUNA and (entrada := conteudo.get("entrada")):
         materiais = dp.do_tipo(doc.projeto, dp.MATERIAIS)
         return [("flambagem_colunas", flambagem_colunas.registrar(
