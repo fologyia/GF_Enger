@@ -10044,6 +10044,379 @@
         }
       }
     },
+    "/api/v1/fluids/tanks-and-lines/catalog": {
+      "get": {
+        "tags": [
+          "fluidos"
+        ],
+        "summary": "Catalogo",
+        "operationId": "catalogo_api_v1_fluids_tanks_and_lines_catalog_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogoDeTanques"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/fluids/tanks-and-lines/calculate": {
+      "post": {
+        "tags": [
+          "fluidos"
+        ],
+        "summary": "Calcular",
+        "operationId": "calcular_api_v1_fluids_tanks_and_lines_calculate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaDeTanques"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoDeTanques"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/fluids/tanks-and-lines/projects/{projeto_id}": {
+      "get": {
+        "tags": [
+          "fluidos"
+        ],
+        "summary": "Calores",
+        "operationId": "calores_api_v1_fluids_tanks_and_lines_projects__projeto_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TanquesDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "fluidos"
+        ],
+        "summary": "Criar",
+        "operationId": "criar_api_v1_fluids_tanks_and_lines_projects__projeto_id__post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GravacaoDeTanques"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TanquesGravado"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fluids/tanks-and-lines/projects/{projeto_id}/{documento_id}": {
+      "put": {
+        "tags": [
+          "fluidos"
+        ],
+        "summary": "Gravar",
+        "operationId": "gravar_api_v1_fluids_tanks_and_lines_projects__projeto_id___documento_id__put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "documento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Documento Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GravacaoDeTanques"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TanquesGravado"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "fluidos"
+        ],
+        "summary": "Apagar",
+        "operationId": "apagar_api_v1_fluids_tanks_and_lines_projects__projeto_id___documento_id__delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "documento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Documento Id"
+            }
+          },
+          {
+            "name": "versao",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Versao"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TanquesDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/thermal/closed-circuit/catalog": {
       "get": {
         "tags": [
@@ -11124,6 +11497,29 @@
           "chave"
         ],
         "title": "AchadoParaChecklist"
+      },
+      "AguaNaTemperatura": {
+        "properties": {
+          "rho": {
+            "type": "number",
+            "title": "Rho"
+          },
+          "cp": {
+            "type": "number",
+            "title": "Cp"
+          },
+          "t": {
+            "type": "number",
+            "title": "T"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rho",
+          "cp",
+          "t"
+        ],
+        "title": "AguaNaTemperatura"
       },
       "AlteracaoDeCasos": {
         "properties": {
@@ -13366,6 +13762,42 @@
           "padrao"
         ],
         "title": "CatalogoDaVigaDePiso"
+      },
+      "CatalogoDeTanques": {
+        "properties": {
+          "fluidos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fluidos"
+          },
+          "materiais_tubo": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Materiais Tubo"
+          },
+          "materiais_parede": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Materiais Parede"
+          },
+          "padrao": {
+            "$ref": "#/components/schemas/EntradaDeTanques"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fluidos",
+          "materiais_tubo",
+          "materiais_parede",
+          "padrao"
+        ],
+        "title": "CatalogoDeTanques"
       },
       "CatalogoDoCalor": {
         "properties": {
@@ -15962,7 +16394,8 @@
               "column_check",
               "pipe_network",
               "closed_circuit",
-              "transient_heat"
+              "transient_heat",
+              "tanks_and_lines"
             ],
             "title": "Tipo"
           },
@@ -16136,7 +16569,8 @@
               "column_check",
               "pipe_network",
               "closed_circuit",
-              "transient_heat"
+              "transient_heat",
+              "tanks_and_lines"
             ],
             "title": "Tipo"
           },
@@ -16201,7 +16635,8 @@
               "column_check",
               "pipe_network",
               "closed_circuit",
-              "transient_heat"
+              "transient_heat",
+              "tanks_and_lines"
             ],
             "title": "Tipo"
           },
@@ -17230,6 +17665,94 @@
         "title": "EntradaDaColuna",
         "description": "Os campos da página Flambagem de colunas, com os nomes das chaves dela (sem o ``col_``).\n\nOs interruptores (tipo de seção, travamentos, modo da carga, mão-francesa…) decidem quais campos\nvalem, como na página. ``None`` é o valor que a página põe sozinha: o ``f_y`` do material, os\ncomprimentos destravados iguais a ``L``, o ``r_y`` igual ao ``r_x``, ``L_z`` = maior K·L, a altura\nda mão-francesa (até 800 mm), a excentricidade dela (I/W) e os perfis do topo das listas."
       },
+      "EntradaDaPartida": {
+        "properties": {
+          "comprimento_m": {
+            "type": "number",
+            "minimum": 0.01,
+            "title": "Comprimento M",
+            "default": 500.0
+          },
+          "diametro_mm": {
+            "type": "number",
+            "minimum": 0.1,
+            "title": "Diametro Mm",
+            "default": 102.3
+          },
+          "material": {
+            "type": "string",
+            "title": "Material",
+            "default": "Aço comercial"
+          },
+          "k_local": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "K Local",
+            "default": 2.0
+          },
+          "desnivel_m": {
+            "type": "number",
+            "title": "Desnivel M",
+            "default": 20.0
+          },
+          "fluido": {
+            "type": "string",
+            "title": "Fluido",
+            "default": "Água a 20 °C"
+          },
+          "evento": {
+            "type": "string",
+            "enum": [
+              "valvula",
+              "bomba"
+            ],
+            "title": "Evento",
+            "default": "valvula"
+          },
+          "t_manobra": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "T Manobra",
+            "default": 10.0
+          },
+          "k_valvula": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "K Valvula",
+            "default": 0.17
+          },
+          "celeridade": {
+            "type": "number",
+            "minimum": 1.0,
+            "title": "Celeridade",
+            "default": 1000.0
+          },
+          "com_bomba": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object",
+            "title": "Com Bomba"
+          },
+          "h0_m": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "H0 M",
+            "default": 40.0
+          },
+          "qmax_L_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Qmax L S",
+            "default": 30.0
+          },
+          "tempo": {
+            "$ref": "#/components/schemas/TempoDoCalor"
+          }
+        },
+        "type": "object",
+        "title": "EntradaDaPartida"
+      },
       "EntradaDaPeca": {
         "properties": {
           "forma": {
@@ -17612,6 +18135,35 @@
         "title": "EntradaDaVigaDePiso",
         "description": "Os campos da página Vigas de piso, como a pessoa os deixou (inclusive os escondidos).\n\n``travada``, ``apoio_na_mesa`` e ``concentrada_kN`` decidem quais campos valem na conta, como\nos interruptores da página original."
       },
+      "EntradaDeTanques": {
+        "properties": {
+          "aba": {
+            "type": "string",
+            "enum": [
+              "nivel",
+              "termico",
+              "partida",
+              "tubo"
+            ],
+            "title": "Aba",
+            "default": "nivel"
+          },
+          "nivel": {
+            "$ref": "#/components/schemas/EntradaDoNivel"
+          },
+          "termico": {
+            "$ref": "#/components/schemas/EntradaTermica"
+          },
+          "partida": {
+            "$ref": "#/components/schemas/EntradaDaPartida"
+          },
+          "tubo": {
+            "$ref": "#/components/schemas/EntradaDoTubo"
+          }
+        },
+        "type": "object",
+        "title": "EntradaDeTanques"
+      },
       "EntradaDeVarredura": {
         "properties": {
           "chave": {
@@ -17741,6 +18293,338 @@
           "desenho"
         ],
         "title": "EntradaDoCircuito"
+      },
+      "EntradaDoNivel": {
+        "properties": {
+          "forma": {
+            "type": "string",
+            "enum": [
+              "vertical",
+              "retangular",
+              "horizontal"
+            ],
+            "title": "Forma",
+            "default": "vertical"
+          },
+          "altura_m": {
+            "type": "number",
+            "minimum": 0.01,
+            "title": "Altura M",
+            "default": 3.0
+          },
+          "diametro_m": {
+            "type": "number",
+            "minimum": 0.01,
+            "title": "Diametro M",
+            "default": 2.0
+          },
+          "comprimento_m": {
+            "type": "number",
+            "minimum": 0.01,
+            "title": "Comprimento M",
+            "default": 3.0
+          },
+          "largura_m": {
+            "type": "number",
+            "minimum": 0.01,
+            "title": "Largura M",
+            "default": 2.0
+          },
+          "nivel_m": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Nivel M",
+            "default": 2.5
+          },
+          "entrada_L_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Entrada L S",
+            "default": 0.0
+          },
+          "saida": {
+            "type": "string",
+            "enum": [
+              "orificio",
+              "tubo",
+              "bomba",
+              "nenhuma",
+              "vasos"
+            ],
+            "title": "Saida",
+            "default": "orificio"
+          },
+          "furo_mm": {
+            "type": "number",
+            "minimum": 0.1,
+            "title": "Furo Mm",
+            "default": 50.0
+          },
+          "cd": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.01,
+            "title": "Cd",
+            "default": 0.61
+          },
+          "tubo_mm": {
+            "type": "number",
+            "minimum": 0.1,
+            "title": "Tubo Mm",
+            "default": 50.0
+          },
+          "tubo_m": {
+            "type": "number",
+            "minimum": 0.01,
+            "title": "Tubo M",
+            "default": 10.0
+          },
+          "material": {
+            "type": "string",
+            "title": "Material",
+            "default": "Aço comercial"
+          },
+          "k_local": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "K Local",
+            "default": 0.5
+          },
+          "desnivel_m": {
+            "type": "number",
+            "title": "Desnivel M",
+            "default": 1.0
+          },
+          "fluido": {
+            "type": "string",
+            "title": "Fluido",
+            "default": "Água a 20 °C"
+          },
+          "vazao_bomba_L_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Vazao Bomba L S",
+            "default": 5.0
+          },
+          "diametro2_m": {
+            "type": "number",
+            "minimum": 0.01,
+            "title": "Diametro2 M",
+            "default": 1.5
+          },
+          "altura2_m": {
+            "type": "number",
+            "minimum": 0.01,
+            "title": "Altura2 M",
+            "default": 3.0
+          },
+          "nivel2_m": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Nivel2 M",
+            "default": 0.3
+          },
+          "cota2_m": {
+            "type": "number",
+            "title": "Cota2 M",
+            "default": 0.0
+          },
+          "tempo": {
+            "$ref": "#/components/schemas/TempoDoCalor"
+          }
+        },
+        "type": "object",
+        "title": "EntradaDoNivel"
+      },
+      "EntradaDoTubo": {
+        "properties": {
+          "comprimento_m": {
+            "type": "number",
+            "minimum": 0.01,
+            "title": "Comprimento M",
+            "default": 30.0
+          },
+          "diametro_mm": {
+            "type": "number",
+            "minimum": 0.1,
+            "title": "Diametro Mm",
+            "default": 26.6
+          },
+          "parede_mm": {
+            "type": "number",
+            "minimum": 0.01,
+            "title": "Parede Mm",
+            "default": 2.9
+          },
+          "material": {
+            "type": "string",
+            "title": "Material",
+            "default": "Aço carbono comum"
+          },
+          "vazao_L_s": {
+            "type": "number",
+            "minimum": 0.0001,
+            "title": "Vazao L S",
+            "default": 0.1
+          },
+          "isolamento_mm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Isolamento Mm",
+            "default": 0.0
+          },
+          "k_isolamento": {
+            "type": "number",
+            "minimum": 0.001,
+            "title": "K Isolamento",
+            "default": 0.04
+          },
+          "h_externo": {
+            "type": "number",
+            "minimum": 0.01,
+            "title": "H Externo",
+            "default": 10.0
+          },
+          "t_ar": {
+            "type": "number",
+            "title": "T Ar",
+            "default": 20.0
+          },
+          "t_inicial": {
+            "type": "number",
+            "title": "T Inicial",
+            "default": 20.0
+          },
+          "t_entrada": {
+            "type": "number",
+            "title": "T Entrada",
+            "default": 60.0
+          },
+          "tempo": {
+            "$ref": "#/components/schemas/TempoDoCalor"
+          },
+          "prazo": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prazo"
+          },
+          "prazo_unidade": {
+            "type": "string",
+            "enum": [
+              "s",
+              "min",
+              "h"
+            ],
+            "title": "Prazo Unidade",
+            "default": "min"
+          }
+        },
+        "type": "object",
+        "title": "EntradaDoTubo"
+      },
+      "EntradaTermica": {
+        "properties": {
+          "volume_m3": {
+            "type": "number",
+            "minimum": 0.0001,
+            "title": "Volume M3",
+            "default": 2.0
+          },
+          "agua": {
+            "type": "boolean",
+            "title": "Agua",
+            "default": true
+          },
+          "rho": {
+            "type": "number",
+            "minimum": 0.01,
+            "title": "Rho",
+            "default": 870.0
+          },
+          "cp": {
+            "type": "number",
+            "minimum": 0.01,
+            "title": "Cp",
+            "default": 2000.0
+          },
+          "t_inicial": {
+            "type": "number",
+            "title": "T Inicial",
+            "default": 20.0
+          },
+          "aquecimento": {
+            "type": "string",
+            "enum": [
+              "potencia",
+              "serpentina",
+              "nenhum"
+            ],
+            "title": "Aquecimento",
+            "default": "potencia"
+          },
+          "potencia_kW": {
+            "type": "number",
+            "title": "Potencia Kw",
+            "default": 30.0
+          },
+          "ua_serpentina": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Ua Serpentina",
+            "default": 800.0
+          },
+          "t_serpentina": {
+            "type": "number",
+            "title": "T Serpentina",
+            "default": 120.0
+          },
+          "termostato": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Termostato",
+            "default": 60.0
+          },
+          "ua_parede": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Ua Parede",
+            "default": 30.0
+          },
+          "t_ar": {
+            "type": "number",
+            "title": "T Ar",
+            "default": 20.0
+          },
+          "vazao_kg_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Vazao Kg S",
+            "default": 0.0
+          },
+          "t_entrada": {
+            "type": "number",
+            "title": "T Entrada",
+            "default": 20.0
+          },
+          "tempo": {
+            "$ref": "#/components/schemas/TempoDoCalor"
+          }
+        },
+        "type": "object",
+        "title": "EntradaTermica"
       },
       "EnvioAoPlano": {
         "properties": {
@@ -19698,6 +20582,30 @@
           "entrada"
         ],
         "title": "GravacaoDaVigaDePiso"
+      },
+      "GravacaoDeTanques": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "entrada": {
+            "$ref": "#/components/schemas/EntradaDeTanques"
+          },
+          "versao": {
+            "type": "integer",
+            "title": "Versao",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "entrada"
+        ],
+        "title": "GravacaoDeTanques"
       },
       "GravacaoDoCalor": {
         "properties": {
@@ -21781,6 +22689,24 @@
           "ultimo"
         ],
         "title": "NaoChega"
+      },
+      "NaoChegaNoTubo": {
+        "properties": {
+          "alvo": {
+            "type": "number",
+            "title": "Alvo"
+          },
+          "permanente": {
+            "type": "number",
+            "title": "Permanente"
+          }
+        },
+        "type": "object",
+        "required": [
+          "alvo",
+          "permanente"
+        ],
+        "title": "NaoChegaNoTubo"
       },
       "No": {
         "properties": {
@@ -26552,6 +27478,89 @@
         ],
         "title": "ResultadoDeFaixas"
       },
+      "ResultadoDeTanques": {
+        "properties": {
+          "erros": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Erros"
+          },
+          "calculado": {
+            "type": "boolean",
+            "title": "Calculado",
+            "default": false
+          },
+          "vasos": {
+            "type": "boolean",
+            "title": "Vasos",
+            "default": false
+          },
+          "metricas": {
+            "items": {
+              "$ref": "#/components/schemas/MetricaDoCalor"
+            },
+            "type": "array",
+            "title": "Metricas"
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos"
+          },
+          "agua": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AguaNaTemperatura"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nao_chega": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NaoChegaNoTubo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cena": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cena"
+          },
+          "verificacoes": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaDeVerificacao"
+            },
+            "type": "array",
+            "title": "Verificacoes"
+          },
+          "hipoteses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Hipoteses"
+          }
+        },
+        "type": "object",
+        "title": "ResultadoDeTanques"
+      },
       "ResultadoDoCalor": {
         "properties": {
           "erros": {
@@ -27387,7 +28396,8 @@
               "column_check",
               "pipe_network",
               "closed_circuit",
-              "transient_heat"
+              "transient_heat",
+              "tanks_and_lines"
             ],
             "title": "Tipo"
           },
@@ -27525,6 +28535,24 @@
           "criado_em"
         ],
         "title": "ResumoDeRegistro"
+      },
+      "ResumoDeTanques": {
+        "properties": {
+          "aba": {
+            "type": "string",
+            "title": "Aba"
+          },
+          "calculado": {
+            "type": "boolean",
+            "title": "Calculado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "aba",
+          "calculado"
+        ],
+        "title": "ResumoDeTanques"
       },
       "ResumoDoCalor": {
         "properties": {
@@ -28494,6 +29522,49 @@
         "title": "TanqueDoDia",
         "description": "Uma linha da tabela \"Tanques de nível variável\" (``rede_dia_tanques``)."
       },
+      "TanquesDoProjeto": {
+        "properties": {
+          "calculos": {
+            "items": {
+              "$ref": "#/components/schemas/TanquesGravado"
+            },
+            "type": "array",
+            "title": "Calculos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "calculos"
+        ],
+        "title": "TanquesDoProjeto"
+      },
+      "TanquesGravado": {
+        "properties": {
+          "documento": {
+            "$ref": "#/components/schemas/ResumoDeDocumento"
+          },
+          "entrada": {
+            "$ref": "#/components/schemas/EntradaDeTanques"
+          },
+          "resumo": {
+            "$ref": "#/components/schemas/ResumoDeTanques"
+          },
+          "registro_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Registro Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento",
+          "entrada",
+          "resumo"
+        ],
+        "title": "TanquesGravado"
+      },
       "Tarefa": {
         "properties": {
           "titulo": {
@@ -29190,7 +30261,8 @@
               "column_check",
               "pipe_network",
               "closed_circuit",
-              "transient_heat"
+              "transient_heat",
+              "tanks_and_lines"
             ],
             "title": "Tipo"
           },

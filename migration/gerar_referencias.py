@@ -2308,6 +2308,113 @@ def _referencias_de_calor_no_tempo(origem: Path, commit: str) -> None:
     print(f"Referências do Calor no tempo: {alvo}")
 
 
+def _referencias_de_tanques_e_linhas(origem: Path, commit: str) -> None:
+    """Tanques e linhas no tempo (FL-003): a página original rodada (AppTest), as quatro abas."""
+    from streamlit.testing.v1 import AppTest
+
+    from components import animacao_ui, project_tools
+    from core import atualizacao_de_codigo
+    from core import linha_no_tempo as ln
+    from core import tanque_no_tempo as tq
+
+    atualizacao_de_codigo.registrar_codigo_atual()
+    capturado: dict[str, Any] = {}
+    tocador = animacao_ui.tocador
+    registrar = project_tools.botao_registrar_calculo
+
+    def espia_tocador(cena: Any, *, key: str, **kwargs: Any) -> Any:
+        capturado[f"cena_{key}"] = cena
+        return tocador(cena, key=key, **kwargs)
+
+    def espia_registro(registro: Any, *, key: str, **kwargs: Any) -> Any:
+        capturado[f"registro_{key}"] = registro
+        return registrar(registro, key=key, **kwargs)
+
+    def espiar(modulo: Any, nome: str) -> None:
+        original = getattr(modulo, nome)
+
+        def espia(r: Any) -> Any:
+            capturado[nome] = original(r)
+            return capturado[nome]
+
+        setattr(modulo, nome, espia)
+
+    animacao_ui.tocador = espia_tocador
+    project_tools.botao_registrar_calculo = espia_registro
+    for modulo, nome in ((tq, "hipoteses_do_nivel"), (tq, "hipoteses_dos_vasos"), (tq, "hipoteses_termicas"),
+                         (ln, "hipoteses_da_partida"), (ln, "hipoteses_do_tubo")):
+        espiar(modulo, nome)
+    volateis = {"id", "criado_em", "atualizado_em"}
+    #: aba: índice da aba, tocador, botão de registro e as hipóteses.
+    abas = {
+        "nivel": (0, "tqn_tocador", "registrar_tanque_nivel", "hipoteses_do_nivel"),
+        "vasos": (0, "tqn_vasos_tocador", "registrar_vasos", "hipoteses_dos_vasos"),
+        "termico": (1, "tqt_tocador", "registrar_tanque_termico", "hipoteses_termicas"),
+        "partida": (2, "lnp_tocador", "registrar_partida_linha", "hipoteses_da_partida"),
+        "tubo": (3, "lnt_tocador", "registrar_tubo_aquecendo", "hipoteses_do_tubo"),
+    }
+
+    def aba(at: Any, qual: str) -> dict[str, Any]:
+        i, cena, botao, hipoteses = abas[qual]
+        t = at.tabs[i]
+        registro = capturado.get(f"registro_{botao}")
+        return {
+            "metricas": [[m.label, m.value] for m in t.metric],
+            "erros": [e.value for e in t.error],
+            "avisos": [w.value for w in t.warning],
+            "legendas": [c.value for c in t.caption],
+            "tabelas": [{"colunas": [str(c) for c in d.value.columns], "linhas": _json(d.value)} for d in t.dataframe],
+            "cena": _json(capturado.get(f"cena_{cena}")),
+            "hipoteses": capturado.get(hipoteses),
+            "registro": None if registro is None else {k: v for k, v in _json(registro).items() if k not in volateis},
+        }
+
+    vasos = "Tubo para outro tanque (vasos comunicantes)"
+    casos: dict[str, tuple[str, dict[str, Any]]] = {
+        "nivel_padrao": ("nivel", {}),
+        "retangular_com_entrada": ("nivel", {"tqn_forma": "Retangular", "tqn_qe": 2.0}),
+        "horizontal_com_tubo": ("nivel", {"tqn_forma": "Cilíndrico horizontal", "tqn_saida": "Tubo saindo do fundo",
+                                          "tqn_mat": "Aço galvanizado"}),
+        "bomba_com_alvo": ("nivel", {"tqn_saida": "Bomba de vazão fixa", "tqn_alvo": 1.0}),
+        "so_enche": ("nivel", {"tqn_saida": "Nenhuma (só enche)", "tqn_qe": 5.0}),
+        "alvo_que_nao_chega": ("nivel", {"tqn_qe": 3.0, "tqn_alvo": 0.2}),
+        "nivel_acima_da_altura": ("nivel", {"tqn_h0": 5.0}),
+        "vasos": ("vasos", {"tqn_saida": vasos}),
+        "vasos_com_cota": ("vasos", {"tqn_saida": vasos, "tqn_z2": 1.0, "tqn_n2": 0.5, "tqn_modo": "Informar o tempo",
+                                     "tqn_dur": 10.0}),
+        "termico_padrao": ("termico", {}),
+        "serpentina_com_alvo": ("termico", {"tqt_aq": "Serpentina ou camisa", "tqt_alvo": 80.0}),
+        "liquido_informado_e_vazao": ("termico", {"tqt_liq": "Informar", "tqt_aq": "Nenhum", "tqt_m": 0.1, "tqt_te": 50.0}),
+        "termico_duracao_informada": ("termico", {"tqt_modo": "Informar o tempo", "tqt_dur": 2.0, "tqt_dur_u": "h"}),
+        "partida_padrao": ("partida", {}),
+        "ligar_a_bomba": ("partida", {"lnp_evento": "Ligar a bomba"}),
+        "valvula_com_bomba": ("partida", {"lnp_bomba_valvula": True, "lnp_z": 5.0}),
+        "subida_sem_bomba": ("partida", {"lnp_z": -5.0, "lnp_l": 50.0}),
+        "tubo_padrao": ("tubo", {}),
+        "tubo_com_alvo_e_prazo": ("tubo", {"lnt_alvo": 50.0, "lnt_prazo": 5.0}),
+        "tubo_alvo_acima_do_regime": ("tubo", {"lnt_alvo": 59.5}),
+        "tubo_isolado": ("tubo", {"lnt_iso": 20.0, "lnt_mat": "Cobre puro"}),
+    }
+    saida: dict[str, Any] = {}
+    for nome, (qual, estado) in casos.items():
+        at = AppTest.from_file(str(origem / "app.py"), default_timeout=300)
+        at.run()
+        at.switch_page("app_pages/tanques_e_linhas.py")
+        for chave, valor in estado.items():
+            at.session_state[chave] = valor
+        capturado.clear()
+        at.run()
+        if at.exception:
+            raise SystemExit(f"A página quebrou em {nome}: {[str(e.value) for e in at.exception]}")
+        saida[nome] = {"aba": qual, "estado": _json(estado), "tela": aba(at, qual)}
+        print(f"Tanques e linhas · {nome}")
+    referencia = {"commit": commit, "casos": saida}
+    alvo = DESTINO.parent / "fluidos" / "tanques_e_linhas.json"
+    alvo.parent.mkdir(parents=True, exist_ok=True)
+    alvo.write_text(json.dumps(referencia, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"Referências de Tanques e linhas: {alvo}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -2333,6 +2440,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cargas-e-vento", action="store_true", help="só o módulo Cargas e vento")
     parser.add_argument("--viga-de-piso", action="store_true", help="só Vigas de piso (Estrutura metálica)")
     parser.add_argument("--rede-de-tubos", action="store_true", help="só Rede de tubos (página rodada)")
+    parser.add_argument("--tanques-e-linhas", action="store_true", help="só Tanques e linhas (página rodada)")
     parser.add_argument("--calor-no-tempo", action="store_true", help="só Calor no tempo (página rodada)")
     parser.add_argument("--circuito-fechado", action="store_true", help="só Circuito fechado (página rodada)")
     parser.add_argument("--flambagem-colunas", action="store_true", help="só Flambagem de colunas (página rodada)")
@@ -2359,6 +2467,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.rede_de_tubos:
         commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
         _referencias_de_rede_de_tubos(origem, commit)
+        return 0
+
+    if args.tanques_e_linhas:
+        commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+        _referencias_de_tanques_e_linhas(origem, commit)
         return 0
 
     if args.calor_no_tempo:

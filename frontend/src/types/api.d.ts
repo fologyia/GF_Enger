@@ -2861,6 +2861,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/fluids/tanks-and-lines/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Catalogo */
+        get: operations["catalogo_api_v1_fluids_tanks_and_lines_catalog_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fluids/tanks-and-lines/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calcular */
+        post: operations["calcular_api_v1_fluids_tanks_and_lines_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fluids/tanks-and-lines/projects/{projeto_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Calores */
+        get: operations["calores_api_v1_fluids_tanks_and_lines_projects__projeto_id__get"];
+        put?: never;
+        /** Criar */
+        post: operations["criar_api_v1_fluids_tanks_and_lines_projects__projeto_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fluids/tanks-and-lines/projects/{projeto_id}/{documento_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Gravar */
+        put: operations["gravar_api_v1_fluids_tanks_and_lines_projects__projeto_id___documento_id__put"];
+        post?: never;
+        /** Apagar */
+        delete: operations["apagar_api_v1_fluids_tanks_and_lines_projects__projeto_id___documento_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/thermal/closed-circuit/catalog": {
         parameters: {
             query?: never;
@@ -3105,6 +3175,15 @@ export interface components {
             versao: number;
             /** Chave */
             chave: string;
+        };
+        /** AguaNaTemperatura */
+        AguaNaTemperatura: {
+            /** Rho */
+            rho: number;
+            /** Cp */
+            cp: number;
+            /** T */
+            t: number;
         };
         /** AlteracaoDeCasos */
         AlteracaoDeCasos: {
@@ -3987,6 +4066,16 @@ export interface components {
             /** Usos */
             usos: components["schemas"]["UsoDoPiso"][];
             padrao: components["schemas"]["EntradaDaVigaDePiso"];
+        };
+        /** CatalogoDeTanques */
+        CatalogoDeTanques: {
+            /** Fluidos */
+            fluidos: string[];
+            /** Materiais Tubo */
+            materiais_tubo: string[];
+            /** Materiais Parede */
+            materiais_parede: string[];
+            padrao: components["schemas"]["EntradaDeTanques"];
         };
         /** CatalogoDoCalor */
         CatalogoDoCalor: {
@@ -4913,7 +5002,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check" | "pipe_network" | "closed_circuit" | "transient_heat";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
             /** Nome */
             nome: string;
             /** Versao */
@@ -4982,7 +5071,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check" | "pipe_network" | "closed_circuit" | "transient_heat";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
             /** Nome */
             nome: string;
             /**
@@ -5009,7 +5098,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check" | "pipe_network" | "closed_circuit" | "transient_heat";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
             /** Nome */
             nome: string;
             /**
@@ -5670,6 +5759,75 @@ export interface components {
              */
             esp_placa: number;
         };
+        /** EntradaDaPartida */
+        EntradaDaPartida: {
+            /**
+             * Comprimento M
+             * @default 500
+             */
+            comprimento_m: number;
+            /**
+             * Diametro Mm
+             * @default 102.3
+             */
+            diametro_mm: number;
+            /**
+             * Material
+             * @default Aço comercial
+             */
+            material: string;
+            /**
+             * K Local
+             * @default 2
+             */
+            k_local: number;
+            /**
+             * Desnivel M
+             * @default 20
+             */
+            desnivel_m: number;
+            /**
+             * Fluido
+             * @default Água a 20 °C
+             */
+            fluido: string;
+            /**
+             * Evento
+             * @default valvula
+             * @enum {string}
+             */
+            evento: "valvula" | "bomba";
+            /**
+             * T Manobra
+             * @default 10
+             */
+            t_manobra: number;
+            /**
+             * K Valvula
+             * @default 0.17
+             */
+            k_valvula: number;
+            /**
+             * Celeridade
+             * @default 1000
+             */
+            celeridade: number;
+            /** Com Bomba */
+            com_bomba?: {
+                [key: string]: boolean;
+            };
+            /**
+             * H0 M
+             * @default 40
+             */
+            h0_m: number;
+            /**
+             * Qmax L S
+             * @default 30
+             */
+            qmax_L_s: number;
+            tempo?: components["schemas"]["TempoDoCalor"];
+        };
         /** EntradaDaPeca */
         EntradaDaPeca: {
             /**
@@ -5898,6 +6056,19 @@ export interface components {
              */
             flecha_apoio_mm: number;
         };
+        /** EntradaDeTanques */
+        EntradaDeTanques: {
+            /**
+             * Aba
+             * @default nivel
+             * @enum {string}
+             */
+            aba: "nivel" | "termico" | "partida" | "tubo";
+            nivel?: components["schemas"]["EntradaDoNivel"];
+            termico?: components["schemas"]["EntradaTermica"];
+            partida?: components["schemas"]["EntradaDaPartida"];
+            tubo?: components["schemas"]["EntradaDoTubo"];
+        };
         /** EntradaDeVarredura */
         EntradaDeVarredura: {
             /** Chave */
@@ -5965,6 +6136,259 @@ export interface components {
             perfil_ar?: (number | null)[];
             /** Perfil Carga */
             perfil_carga?: (number | null)[];
+        };
+        /** EntradaDoNivel */
+        EntradaDoNivel: {
+            /**
+             * Forma
+             * @default vertical
+             * @enum {string}
+             */
+            forma: "vertical" | "retangular" | "horizontal";
+            /**
+             * Altura M
+             * @default 3
+             */
+            altura_m: number;
+            /**
+             * Diametro M
+             * @default 2
+             */
+            diametro_m: number;
+            /**
+             * Comprimento M
+             * @default 3
+             */
+            comprimento_m: number;
+            /**
+             * Largura M
+             * @default 2
+             */
+            largura_m: number;
+            /**
+             * Nivel M
+             * @default 2.5
+             */
+            nivel_m: number;
+            /**
+             * Entrada L S
+             * @default 0
+             */
+            entrada_L_s: number;
+            /**
+             * Saida
+             * @default orificio
+             * @enum {string}
+             */
+            saida: "orificio" | "tubo" | "bomba" | "nenhuma" | "vasos";
+            /**
+             * Furo Mm
+             * @default 50
+             */
+            furo_mm: number;
+            /**
+             * Cd
+             * @default 0.61
+             */
+            cd: number;
+            /**
+             * Tubo Mm
+             * @default 50
+             */
+            tubo_mm: number;
+            /**
+             * Tubo M
+             * @default 10
+             */
+            tubo_m: number;
+            /**
+             * Material
+             * @default Aço comercial
+             */
+            material: string;
+            /**
+             * K Local
+             * @default 0.5
+             */
+            k_local: number;
+            /**
+             * Desnivel M
+             * @default 1
+             */
+            desnivel_m: number;
+            /**
+             * Fluido
+             * @default Água a 20 °C
+             */
+            fluido: string;
+            /**
+             * Vazao Bomba L S
+             * @default 5
+             */
+            vazao_bomba_L_s: number;
+            /**
+             * Diametro2 M
+             * @default 1.5
+             */
+            diametro2_m: number;
+            /**
+             * Altura2 M
+             * @default 3
+             */
+            altura2_m: number;
+            /**
+             * Nivel2 M
+             * @default 0.3
+             */
+            nivel2_m: number;
+            /**
+             * Cota2 M
+             * @default 0
+             */
+            cota2_m: number;
+            tempo?: components["schemas"]["TempoDoCalor"];
+        };
+        /** EntradaDoTubo */
+        EntradaDoTubo: {
+            /**
+             * Comprimento M
+             * @default 30
+             */
+            comprimento_m: number;
+            /**
+             * Diametro Mm
+             * @default 26.6
+             */
+            diametro_mm: number;
+            /**
+             * Parede Mm
+             * @default 2.9
+             */
+            parede_mm: number;
+            /**
+             * Material
+             * @default Aço carbono comum
+             */
+            material: string;
+            /**
+             * Vazao L S
+             * @default 0.1
+             */
+            vazao_L_s: number;
+            /**
+             * Isolamento Mm
+             * @default 0
+             */
+            isolamento_mm: number;
+            /**
+             * K Isolamento
+             * @default 0.04
+             */
+            k_isolamento: number;
+            /**
+             * H Externo
+             * @default 10
+             */
+            h_externo: number;
+            /**
+             * T Ar
+             * @default 20
+             */
+            t_ar: number;
+            /**
+             * T Inicial
+             * @default 20
+             */
+            t_inicial: number;
+            /**
+             * T Entrada
+             * @default 60
+             */
+            t_entrada: number;
+            tempo?: components["schemas"]["TempoDoCalor"];
+            /** Prazo */
+            prazo?: number | null;
+            /**
+             * Prazo Unidade
+             * @default min
+             * @enum {string}
+             */
+            prazo_unidade: "s" | "min" | "h";
+        };
+        /** EntradaTermica */
+        EntradaTermica: {
+            /**
+             * Volume M3
+             * @default 2
+             */
+            volume_m3: number;
+            /**
+             * Agua
+             * @default true
+             */
+            agua: boolean;
+            /**
+             * Rho
+             * @default 870
+             */
+            rho: number;
+            /**
+             * Cp
+             * @default 2000
+             */
+            cp: number;
+            /**
+             * T Inicial
+             * @default 20
+             */
+            t_inicial: number;
+            /**
+             * Aquecimento
+             * @default potencia
+             * @enum {string}
+             */
+            aquecimento: "potencia" | "serpentina" | "nenhum";
+            /**
+             * Potencia Kw
+             * @default 30
+             */
+            potencia_kW: number;
+            /**
+             * Ua Serpentina
+             * @default 800
+             */
+            ua_serpentina: number;
+            /**
+             * T Serpentina
+             * @default 120
+             */
+            t_serpentina: number;
+            /**
+             * Termostato
+             * @default 60
+             */
+            termostato: number | null;
+            /**
+             * Ua Parede
+             * @default 30
+             */
+            ua_parede: number;
+            /**
+             * T Ar
+             * @default 20
+             */
+            t_ar: number;
+            /**
+             * Vazao Kg S
+             * @default 0
+             */
+            vazao_kg_s: number;
+            /**
+             * T Entrada
+             * @default 20
+             */
+            t_entrada: number;
+            tempo?: components["schemas"]["TempoDoCalor"];
         };
         /** EnvioAoPlano */
         EnvioAoPlano: {
@@ -6744,6 +7168,17 @@ export interface components {
             /** Nome */
             nome: string;
             entrada: components["schemas"]["EntradaDaVigaDePiso"];
+            /**
+             * Versao
+             * @default 0
+             */
+            versao: number;
+        };
+        /** GravacaoDeTanques */
+        GravacaoDeTanques: {
+            /** Nome */
+            nome: string;
+            entrada: components["schemas"]["EntradaDeTanques"];
             /**
              * Versao
              * @default 0
@@ -7617,6 +8052,13 @@ export interface components {
             ultimo: number;
             /** Final */
             final?: number | null;
+        };
+        /** NaoChegaNoTubo */
+        NaoChegaNoTubo: {
+            /** Alvo */
+            alvo: number;
+            /** Permanente */
+            permanente: number;
         };
         /** No */
         No: {
@@ -9472,6 +9914,35 @@ export interface components {
             alertas: string[];
             mapa: components["schemas"]["MapaDaBusca"] | null;
         };
+        /** ResultadoDeTanques */
+        ResultadoDeTanques: {
+            /** Erros */
+            erros?: string[];
+            /**
+             * Calculado
+             * @default false
+             */
+            calculado: boolean;
+            /**
+             * Vasos
+             * @default false
+             */
+            vasos: boolean;
+            /** Metricas */
+            metricas?: components["schemas"]["MetricaDoCalor"][];
+            /** Avisos */
+            avisos?: string[];
+            agua?: components["schemas"]["AguaNaTemperatura"] | null;
+            nao_chega?: components["schemas"]["NaoChegaNoTubo"] | null;
+            /** Cena */
+            cena?: {
+                [key: string]: unknown;
+            } | null;
+            /** Verificacoes */
+            verificacoes?: components["schemas"]["LinhaDeVerificacao"][];
+            /** Hipoteses */
+            hipoteses?: string[];
+        };
         /** ResultadoDoCalor */
         ResultadoDoCalor: {
             /** Erros */
@@ -9793,7 +10264,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check" | "pipe_network" | "closed_circuit" | "transient_heat";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
             /** Nome */
             nome: string;
             /** Versao */
@@ -9843,6 +10314,13 @@ export interface components {
              * Format: date-time
              */
             criado_em: string;
+        };
+        /** ResumoDeTanques */
+        ResumoDeTanques: {
+            /** Aba */
+            aba: string;
+            /** Calculado */
+            calculado: boolean;
         };
         /** ResumoDoCalor */
         ResumoDoCalor: {
@@ -10191,6 +10669,19 @@ export interface components {
             /** Maximo */
             maximo?: number | null;
         };
+        /** TanquesDoProjeto */
+        TanquesDoProjeto: {
+            /** Calculos */
+            calculos: components["schemas"]["TanquesGravado"][];
+        };
+        /** TanquesGravado */
+        TanquesGravado: {
+            documento: components["schemas"]["ResumoDeDocumento"];
+            entrada: components["schemas"]["EntradaDeTanques"];
+            resumo: components["schemas"]["ResumoDeTanques"];
+            /** Registro Ids */
+            registro_ids?: string[];
+        };
         /** Tarefa */
         Tarefa: {
             /** Titulo */
@@ -10518,7 +11009,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check" | "pipe_network" | "closed_circuit" | "transient_heat";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "floor_beam" | "column_check" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
             /** Chave */
             chave: string;
             /** Rotulo */
@@ -17559,6 +18050,258 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RedesDoProjeto"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    catalogo_api_v1_fluids_tanks_and_lines_catalog_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogoDeTanques"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    calcular_api_v1_fluids_tanks_and_lines_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntradaDeTanques"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoDeTanques"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    calores_api_v1_fluids_tanks_and_lines_projects__projeto_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TanquesDoProjeto"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    criar_api_v1_fluids_tanks_and_lines_projects__projeto_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GravacaoDeTanques"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TanquesGravado"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    gravar_api_v1_fluids_tanks_and_lines_projects__projeto_id___documento_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                documento_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GravacaoDeTanques"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TanquesGravado"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    apagar_api_v1_fluids_tanks_and_lines_projects__projeto_id___documento_id__delete: {
+        parameters: {
+            query: {
+                versao: number;
+            };
+            header?: never;
+            path: {
+                projeto_id: string;
+                documento_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TanquesDoProjeto"];
                 };
             };
             /** @description Módulo não liberado para esta conta. */

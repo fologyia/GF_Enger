@@ -9,7 +9,9 @@ from app.schemas.projetos import ResumoDeDocumento
 
 #: O tipo do documento de uma rede de tubos no projeto.
 REDE = "pipe_network"
-NOMES = {REDE: "Rede de tubos"}
+#: O tipo do documento de "Tanques e linhas no tempo" (as quatro abas no mesmo documento).
+TANQUES = "tanks_and_lines"
+NOMES = {REDE: "Rede de tubos", TANQUES: "Tanques e linhas no tempo"}
 
 
 class Tabela(BaseModel):

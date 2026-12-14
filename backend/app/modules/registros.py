@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.calculo import memoriais, nucleo, registros_estruturais, secoes
 from app.calculo import projeto as motor_projeto
-from app.calculo.fluidos import rede_de_tubos
+from app.calculo.fluidos import rede_de_tubos, tanques_e_linhas
 from app.calculo.formulas import montador
 from app.calculo.metalica import flambagem_colunas, viga_de_piso
 from app.calculo.termica import calor_no_tempo, circuito_fechado
@@ -37,6 +37,8 @@ def _avaliar(doc: t.Documento) -> list[tuple[str, dict[str, Any]]]:
         return [("calor_no_tempo", calor_no_tempo.registrar(entrada))]
     if doc.tipo == termica.CIRCUITO and (entrada := conteudo.get("entrada")):
         return [("circuito_fechado", circuito_fechado.registrar(entrada))]
+    if doc.tipo == fluidos.TANQUES and (entrada := conteudo.get("entrada")):
+        return [("tanques_e_linhas", tanques_e_linhas.registrar(entrada))]
     if doc.tipo == fluidos.REDE and (entrada := conteudo.get("entrada")):
         return rede_de_tubos.registrar(entrada)
     if doc.tipo == metalica.COLUNA and (entrada := conteudo.get("entrada")):

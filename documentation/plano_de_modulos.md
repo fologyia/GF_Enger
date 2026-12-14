@@ -60,12 +60,12 @@ fora do núcleo foi o próprio Studio: cerca de 8 mil linhas em `backend/app/mod
 - O original tem uma cena 3D própria em Python (`core/cena_3d.py`): barras com o perfil de verdade, chapas, setas, cargas, reações, apoios e rótulos.
 - A cena vira um `Desenho2D` projetado pelo algoritmo do pintor, que sai em SVG na tela e em PNG no Word (`cena_3d_png`).
 - O desenho em Python é lento, por isso há o limite `LIMITE_DE_FACES`.
-- O 3D aparece em 25 páginas:
+- O 3D aparece em 24 páginas:
   - Base técnica e Guia;
   - 4 das 5 de Cargas e vento;
   - 5 das 9 do Modelo estrutural;
-  - 13 das 21 da Estrutura metálica;
-  - Tanques e linhas.
+  - 13 das 21 da Estrutura metálica.
+  - (O plano contava também Tanques e linhas; a página não tem 3D, só as cenas do tocador.)
 - Os desenhos 2D do núcleo (`desenho_2d`, `desenho_*`) são a mesma figura na página e no memorial.
 
 **Memorial** (`docs/memorial_de_calculo.md` do original). São dois documentos, os dois a partir do
@@ -115,8 +115,8 @@ Navegação:
 | `metalica`: Estrutura metálica | Barras e vigas (12), Ligações e bases (7), Fadiga e incêndio (2) | 12 de 21 | em migração |
 | `maquinas`: Elementos de máquinas | Cálculo de peças (69 casos), Ajustes e tolerâncias | não | pendente |
 | `analises`: Análises avançadas | Análise estática, Círculo de Mohr, Análise de fadiga, Análise de sensibilidade | não | pendente |
-| `fluidos`: Fluidos | Montador de fluidos, Rede de tubos, Tanques e linhas no tempo | Tanques | pendente |
-| `termica`: Térmica | Montador térmico, Montador de processos, Circuito fechado, Calor no tempo | não | pendente |
+| `fluidos`: Fluidos | Montador de fluidos, Rede de tubos, Tanques e linhas no tempo | não | migrado |
+| `termica`: Térmica | Montador térmico, Montador de processos, Circuito fechado, Calor no tempo | não | migrado |
 
 Desenhar seção fica na plataforma (Bibliotecas), como no original, porque vários módulos usam a
 seção desenhada.
@@ -282,7 +282,7 @@ nenhuma frente de módulo reinvente essas peças.
 | **F3. Fadiga e incêndio** | 2 páginas da Estrutura metálica | EM-020, 021 |
 | **G. Elementos de máquinas** | Cálculo de peças (tela genérica, croqui editável) e Ajustes e tolerâncias | EL-001, 002 |
 | **H. Análises avançadas** | 4 páginas, reaproveitando capacidades | AA-001 a 004 |
-| **I. Fluidos** | Montador de fluidos (domínio do Montador), rede de tubos (prancheta da rede), tanques e linhas (3D pela frente V, animação) | FL-001 a 003 |
+| **I. Fluidos** | Montador de fluidos (domínio do Montador), rede de tubos (prancheta da rede), tanques e linhas (animação; sem 3D) | FL-001 a 003 |
 | **J. Térmica** | Montadores térmico e de processos (domínios), circuito fechado (prancheta do circuito), calor no tempo (esboço) | TE-001 a 004 |
 | **L2. Idioma das telas que já existem** | Montador, Análise sobre desenho, Desenhar seção, Estruturas, Variáveis | PL-007 |
 
@@ -415,7 +415,7 @@ Totais: 68 páginas. 4 estão migradas, 3 parciais e 61 pendentes.
 |---|---|---|---|---|---|---|---|
 | FL-001 | Montador de fluidos (`app_pages/montador_fluidos.py`) | Fluidos › Montador de fluidos | I | não | 0 | prancheta de blocos | migrado |
 | FL-002 | Rede de tubos (`app_pages/rede_de_tubos.py`) | Fluidos › Rede de tubos | I | não | 3: `animacao`, `rede_de_tubos`, `rede_no_tempo` | prancheta da rede, animação | migrado |
-| FL-003 | Tanques e linhas no tempo (`app_pages/tanques_e_linhas.py`) | Fluidos › Tanques e linhas no tempo | I | sim | 5: `animacao`, `calor_no_tempo`, `fluidos_cenas`, `linha_no_tempo`, `tanque_no_tempo` | animação | pendente |
+| FL-003 | Tanques e linhas no tempo (`app_pages/tanques_e_linhas.py`) | Fluidos › Tanques e linhas no tempo | I | não | 5: `animacao`, `calor_no_tempo`, `fluidos_cenas`, `linha_no_tempo`, `tanque_no_tempo` | animação | migrado |
 
 #### `termica`: Térmica (4)
 

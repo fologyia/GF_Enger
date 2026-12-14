@@ -1455,4 +1455,19 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
   cores da escala (de 20 a 20 °C) são ruído. O teste compara a seção com tolerância e, nesse caso
   degenerado, não compara o instante da maior diferença nem as cores; `hash_calculo` da seção
   também não se repete.
-- Referência: `gerar_referencias.py --calor-no-tempo` (15 casos, ~5 MB); `test_calor_no_tempo.py`.
+- Referência: `gerar_referencias.py --calor-no-tempo` (15 casos, ~5 MB); `test_calor_no_tempo_studio.py`.
+
+### 11.19. Frente I — Tanques e linhas no tempo (FL-003, 13/12/2026)
+
+- Servidor: `app/calculo/fluidos/tanques_e_linhas.py` com as quatro abas da página (nível com os
+  vasos comunicantes, temperatura do tanque, partida da linha, água quente chegando), rotas em
+  `/api/v1/fluids/tanks-and-lines` e o documento `tanks_and_lines` (as quatro abas no mesmo
+  documento; o registro é o da aba gravada, com a capacidade da conta feita: nível, vasos, térmico,
+  partida ou tubo). Com as três ferramentas, o módulo Fluidos fica "disponível".
+- As métricas seguem o molde do Calor no tempo (`rotulo`/`texto` da página e `chave`/`alvo`/`codigo`
+  para a tela em inglês). "Bomba na linha" guarda o valor por evento (`com_bomba`), como a chave
+  `lnp_bomba_<evento>` da página, que volta ao padrão quando o evento muda.
+- 3D: o plano e a matriz diziam "sim"; a página e os motores não têm 3D (as cenas são as do
+  tocador). Corrigido para "não", como na EM-001.
+- Referência: `gerar_referencias.py --tanques-e-linhas` (21 casos, ~2 MB); `test_tanques_e_linhas.py`.
+  O `id` da cena sai do `hash()` do Python e não é comparado.

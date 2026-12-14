@@ -15,6 +15,7 @@ from app.schemas import (
     montador,
     portico,
     secoes,
+    tanques,
     termica,
     vigas,
 )
@@ -83,6 +84,31 @@ REGISTRO = MappingProxyType({
             "Temperatura no tempo numa seção desenhada (duas dimensões, diferenças finitas)",
             (), (Campo("pedido", termica.EntradaDaSecaoNoTempo, "mm, °C, W/(m²·K), s"),),
             (Campo("resultado", termica.ResultadoDoCalor, "°C, s"),), ("termica",),
+        ),
+        Capacidade(
+            "fluidos.tanque_nivel", "1.0", "Nível de um tanque no tempo (enchendo ou esvaziando por orifício, tubo ou bomba)",
+            (), (Campo("pedido", tanques.EntradaDoNivel, "m, L/s, s"),),
+            (Campo("resultado", tanques.ResultadoDeTanques, "m, L/s, s"),), ("fluidos",),
+        ),
+        Capacidade(
+            "fluidos.vasos_comunicantes", "1.0", "Dois tanques ligados por um tubo até os níveis se igualarem",
+            (), (Campo("pedido", tanques.EntradaDoNivel, "m, L/s, s"),),
+            (Campo("resultado", tanques.ResultadoDeTanques, "m, L/s, s"),), ("fluidos",),
+        ),
+        Capacidade(
+            "fluidos.tanque_termico", "1.0", "Temperatura de um tanque no tempo (aquecimento, perda pela parede e vazão que passa)",
+            (), (Campo("pedido", tanques.EntradaTermica, "m³, kW, W/K, °C, s"),),
+            (Campo("resultado", tanques.ResultadoDeTanques, "m³, kW, W/K, °C, s"),), ("fluidos",),
+        ),
+        Capacidade(
+            "fluidos.partida_da_linha", "1.0", "Partida de uma linha: a água acelerando quando a válvula abre ou a bomba liga (coluna rígida)",
+            (), (Campo("pedido", tanques.EntradaDaPartida, "m, mm, L/s, s"),),
+            (Campo("resultado", tanques.ResultadoDeTanques, "m, mm, L/s, s"),), ("fluidos",),
+        ),
+        Capacidade(
+            "fluidos.tubo_aquecendo", "1.0", "Água quente chegando num tubo frio: a parede e a água no tempo",
+            (), (Campo("pedido", tanques.EntradaDoTubo, "m, mm, L/s, °C, s"),),
+            (Campo("resultado", tanques.ResultadoDeTanques, "m, mm, L/s, °C, s"),), ("fluidos",),
         ),
         Capacidade(
             "fluidos.rede_no_tempo", "1.0",
