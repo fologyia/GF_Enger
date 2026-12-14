@@ -184,3 +184,25 @@ test("três ferramentas em abas no mesmo projeto e a documentação reunida", as
   await expect(page.getByTestId("desenho-da-secao")).toBeVisible()
   await expect(page.getByTestId("gerar-word")).toBeEnabled()
 })
+
+test("Estudo de seção nas Estruturas: polígono livre fecha e vira seção", async ({ page }) => {
+  await page.goto("/")
+  await page.getByTestId("nome-do-projeto").fill(`Polígono E2E ${Date.now()}`)
+  await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByTestId("modulo-estruturas").click()
+  await page.getByRole("button", { name: "Estudo de seção", exact: true }).click()
+  await page.getByTestId("nova-secao").click()
+
+  const prancheta = page.getByTestId("prancheta-da-secao")
+  const esboco = prancheta.getByLabel("Esboço da seção")
+  await expect(esboco).toBeVisible()
+  await prancheta.locator('[data-f="poligono_livre"]').first().click()
+  const caixa = (await esboco.boundingBox())!
+  const cx = caixa.x + caixa.width / 2
+  const cy = caixa.y + caixa.height / 2
+  for (const [dx, dy] of [[-120, 80], [120, 80], [60, -90], [-80, -60]]) await page.mouse.click(cx + dx, cy + dy)
+  await page.keyboard.press("Enter")
+  await expect(page.getByTestId("cartoes-da-secao")).toContainText("malha")
+})

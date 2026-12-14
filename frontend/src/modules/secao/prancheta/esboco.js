@@ -2425,6 +2425,7 @@ const ES_ICONES = {
   padrao_linear: '<circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/><path d="M5 18h14" stroke-dasharray="1.5 2"/>',
   padrao_circular: '<circle cx="12" cy="12" r="7" stroke-dasharray="1.5 2"/><circle cx="12" cy="5" r="2"/><circle cx="18" cy="15.5" r="2"/><circle cx="6" cy="15.5" r="2"/>',
   rasgo: '<path d="M8 7h8a5 5 0 0 1 0 10H8A5 5 0 0 1 8 7z"/><path d="M8 12h8" stroke-dasharray="1.5 2"/><circle cx="8" cy="12" r="1.3"/><circle cx="16" cy="12" r="1.3"/>',
+  poligono_livre: '<path d="M4 18 6 6l8-2 6 7-5 8z"/><circle cx="4" cy="18" r="1.3"/><circle cx="6" cy="6" r="1.3"/><circle cx="14" cy="4" r="1.3"/><circle cx="20" cy="11" r="1.3"/><circle cx="15" cy="19" r="1.3"/>',
   poligono: '<path d="M12 3.5 19.4 7.8v8.4L12 20.5 4.6 16.2V7.8z"/><circle cx="12" cy="12" r="1.3"/><path d="M12 12l7.4-4.2" stroke-dasharray="1.5 2"/>',
   transformar: '<path d="M12 3v9M12 3 9.5 5.5M12 3l2.5 2.5M3 12h9M3 12l2.5-2.5M3 12l2.5 2.5"/><path d="M14.5 20.5a6.5 6.5 0 0 0 6-6"/><path d="m20.5 14.5-2.2 1.4M20.5 14.5l1.2 2.3"/>',
   medir: '<path d="M3 16 16 3l5 5L8 21z"/><path d="M7.5 11.5l2 2M10.5 8.5l2 2M13.5 5.5l2 2"/>',
@@ -2435,7 +2436,7 @@ const esIcone = (nome) => `<svg class="icone" viewBox="0 0 24 24" aria-hidden="t
 const ES_GRUPOS = {
   ret: ["retangulo", "retangulo_centro"],
   arco: ["arco", "arco_tangente"],
-  forma: ["rasgo", "poligono"],
+  poli: ["poligono_livre", "poligono"],
   aparar: ["aparar", "estender", "dividir"],
   canto: ["filete", "chanfro"],
   deslocar: ["deslocar", "transformar"],
@@ -2494,6 +2495,7 @@ const ES_DICAS = {
   padrao_circular: "Clique nas curvas que se repetem e depois no ponto do centro.",
   rasgo: "Clique o centro de uma ponta, o centro da outra e depois a largura.",
   poligono: "Clique o centro e depois um vértice. O número de lados fica na faixa de baixo.",
+  poligono_livre: "Clique vértice a vértice. Para fechar: clique no primeiro vértice, dê duplo clique ou aperte Enter. Esc desiste do lado que falta.",
   transformar:
     "Clique nas curvas que vão andar (ou escolha antes), ponha quanto andam e giram na faixa de baixo e clique em Aplicar. Ctrl+C e Ctrl+V copiam e colam onde o mouse estiver.",
   medir: "Clique uma curva, ou dois pontos ou curvas: a medida aparece sem virar cota.",
@@ -2555,7 +2557,8 @@ const ES_TITULOS = {
   padrao_linear: "Padrão em fila: escolha as curvas, ponha a quantidade e o passo (aceita letra) e clique em Criar.",
   padrao_circular: "Padrão em círculo: escolha as curvas e clique no ponto do centro.",
   rasgo: "Rasgo (oblongo): o centro de uma ponta, o da outra e a largura. Sai com as tangentes e os raios iguais.",
-  poligono: "Polígono regular: o centro e um vértice. Os lados ficam na faixa de baixo.",
+  poligono: "Polígono regular (Shift+N): o centro e um vértice. Os lados ficam na faixa de baixo.",
+  poligono_livre: "Polígono livre (N): clique vértice a vértice; fecha no primeiro vértice, no duplo clique ou no Enter.",
   deslocar: "Deslocar, offset (O): escolha as curvas e clique do lado da cópia. A distância fica na faixa de baixo, e aceita letra (espessura t).",
   transformar: "Mover e girar: escolha as curvas, ponha o deslocamento e o giro na faixa de baixo e clique em Aplicar (com ou sem cópia).",
   cota: "Cota (D): uma curva, ou dois pontos ou curvas, e depois onde a cota fica. A medida aceita número, letra ou conta: 25, d, 2*d, L/2-10.",
@@ -3125,6 +3128,25 @@ function esCriar(raiz) {
     return novaRestricao(novo, restricao, { curvas: [com, cid] })
   }
 
+  // Polígono livre: o último lado volta ao primeiro vértice.
+  function fecharPoligono() {
+    const d = e.desenho
+    if (!d || d.tipo !== "linha" || e.ferramenta !== "poligono_livre") return false
+    if ((d.lados ?? 0) < 2) {
+      avisar("O polígono precisa de pelo menos 3 vértices.", "aviso")
+      return true
+    }
+    const novo = esCopiar(e.esboco)
+    novaCurva(novo, "linha", [d.de, d.primeiro])
+    const erro = tentar(novo)
+    if (erro) {
+      avisar(erro, "ruim")
+      return true
+    }
+    e.desenho = null
+    return true
+  }
+
   function cliqueDeDesenho(u, v) {
     const f = e.ferramenta
     const d = e.desenho
@@ -3136,7 +3158,7 @@ function esCriar(raiz) {
       tentarOuAvisar(novo)
       return
     }
-    if (f === "linha") {
+    if (f === "linha" || f === "poligono_livre") {
       if (!d) {
         const novo = esCopiar(e.esboco)
         const enc = encaixar(u, v)
@@ -3152,7 +3174,10 @@ function esCriar(raiz) {
       const bruto = encaixar(u, v, new Set([d.de]))
       const { enc, restricao, com } = inferirDirecao(d.de, bruto)
       const ate = pontoDoEncaixe(novo, enc)
-      if (ate === d.de) return
+      if (ate === d.de) {
+        if (f === "poligono_livre") fecharPoligono()
+        return
+      }
       const cid = novaCurva(novo, "linha", [d.de, ate])
       prenderInferida(novo, cid, restricao, com)
       const erro = tentar(novo)
@@ -3161,7 +3186,7 @@ function esCriar(raiz) {
         e.desenho = null
         return
       }
-      e.desenho = { ...d, de: ate }
+      e.desenho = { ...d, de: ate, lados: (d.lados ?? 0) + 1 }
       return
     }
     if (f === "circulo") {
@@ -4975,7 +5000,7 @@ function esCriar(raiz) {
     prenderInferida(novo, cid, inferida?.restricao, inferida?.com)
     novo.cotas.push({ id: idCota(novo), tipo: "distancia", curvas: [cid], pontos: [d.de, pid], modo: "d", sinal: 1, expressao: lido.expressao, lugar: null })
     const erro = tentar(novo)
-    if (!erro) e.desenho = { ...d, de: pid }
+    if (!erro) e.desenho = { ...d, de: pid, lados: (d.lados ?? 0) + 1 }
     return erro
   }
   function circuloDigitado(d, lido) {
@@ -5348,7 +5373,10 @@ function esCriar(raiz) {
     }
   })
   svg.addEventListener("dblclick", () => {
-    if (e.desenho) {
+    if (e.desenho && fecharPoligono()) {
+      montarPainel()
+      desenhar()
+    } else if (e.desenho) {
       e.desenho = null
       desenhar()
     }
@@ -5399,6 +5427,10 @@ function esCriar(raiz) {
       avisar("")
       montarPainel()
       desenhar()
+    } else if (ev.key === "Enter" && e.desenho && e.ferramenta === "poligono_livre") {
+      fecharPoligono()
+      montarPainel()
+      desenhar()
     } else if (ev.key === "Delete" || ev.key === "Backspace") apagar()
     else if (ev.key === "Enter" && e.sel.size === 1 && [...e.sel][0].startsWith("d:")) {
       editarCota([...e.sel][0].slice(2))
@@ -5411,6 +5443,7 @@ function esCriar(raiz) {
       const ferramentas = { l: "linha", c: "circulo", a: "arco", t: "arco_tangente", p: "ponto", d: "cota", x: "aparar", w: "estender", g: "filete", o: "deslocar", s: "espelhar", k: "analise" }
       const restricoes = { h: "horizontal", v: "vertical", i: "coincidente", e: "igual", m: "ponto_medio" }
       if (tecla === "r") trocarFerramenta(ev.shiftKey ? "retangulo_centro" : "retangulo")
+      else if (tecla === "n") trocarFerramenta(ev.shiftKey ? "poligono" : "poligono_livre")
       else if (ferramentas[tecla]) trocarFerramenta(ferramentas[tecla])
       else if (restricoes[tecla]) botaoDeRestricao(restricoes[tecla])
       else if (tecla === "u") {
