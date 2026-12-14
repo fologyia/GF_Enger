@@ -21,6 +21,7 @@ import { nomeDoNo, noPeloCaminho, subfluxo } from "./lib/grafo"
 import { secaoDaOpcao, situacaoDaReferencia } from "./lib/referencias"
 import { type MarcaComValores, marcaComOsNumeros } from "./lib/volta"
 import { descreverPorta, portasDoNo } from "./lib/portas"
+import { useTranslation } from "react-i18next"
 
 const CLASSE_DA_RESPOSTA: Record<string, string> = {
   "": "border-ok/40 bg-ok/10",
@@ -41,6 +42,7 @@ function CaixaDaResposta({ resultado }: { resultado: Resultado }) {
 }
 
 export function InspetorDoMontador() {
+  const { t } = useTranslation()
   const { aba, doc } = useDocumentoAtivo()
   const { data: catalogo } = useCatalogoDaParte()
   const executar = useFormulas((s) => s.executar)
@@ -51,7 +53,7 @@ export function InspetorDoMontador() {
   const noId = doc?.selecao.length === 1 ? doc.selecao[0] : undefined
   const selecionado = estado && noId ? noPeloCaminho(estado.grafo, noId) : undefined
 
-  if (!aba || !doc) return <Vazio titulo="Nenhuma montagem aberta" />
+  if (!aba || !doc) return <p className="p-3 text-[12px] text-muted">{t("builder.inspectorEmpty")}</p>
   if (!estado || !resultado) return <Vazio titulo={doc.erro ? "Sem resposta" : "Fazendo a conta…"}>{doc.erro}</Vazio>
 
   const fazer = (acoes: Acao[]) => void executar(aba.documentoId, acoes)

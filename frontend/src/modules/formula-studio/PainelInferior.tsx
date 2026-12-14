@@ -22,6 +22,7 @@ import { TabelasDoEixo } from "./EditorDeEixo"
 import { Explorar } from "./Explorar"
 import { chaveDaConta } from "./lib/foto"
 import { ateOInicio } from "./lib/grafo"
+import { useTranslation } from "react-i18next"
 
 type Aba = "Condições" | "Resposta" | "Explorar" | "Comparar A/B" | "Equacionamento" | "De onde veio" | "Hipóteses" | "Mensagens" | "Eixos" | "Casos de carga" | "Resultados por caso"
 const ABAS: Record<ModoDaFormula, readonly Aba[]> = {
@@ -39,6 +40,7 @@ function copiar(texto: string) {
 }
 
 export function PainelInferiorDoMontador() {
+  const { t } = useTranslation()
   const { aba: documento, doc } = useDocumentoAtivo()
   const id = documento?.documentoId
   const vista = useEstacao((s) => id ? s.vistas[id] : undefined)
@@ -72,6 +74,8 @@ export function PainelInferiorDoMontador() {
     </div>
     {resultado && documento && <RespostaPrincipal resultado={resultado} documentoId={documento.documentoId} />}
   </section>
+
+  if (!documento || !doc) return <p className="h-full bg-panel p-3 text-[12px] text-muted">{t("builder.panelEmpty")}</p>
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-panel">
@@ -142,7 +146,7 @@ export function PainelInferiorDoMontador() {
           </div>
         )}
         {!documento || !doc ? (
-          <Vazio titulo="Nenhuma montagem aberta" />
+          <p className="p-3 text-[12px] text-muted">{t("builder.panelEmpty")}</p>
         ) : !resultado ? (
           <Vazio titulo={doc.erro ? "Sem resposta" : "Fazendo a conta…"}>{doc.erro}</Vazio>
         ) : visivel === "Eixos" || visivel === "Casos de carga" ? null : visivel === "Condições" ? (

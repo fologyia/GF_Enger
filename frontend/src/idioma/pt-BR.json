@@ -4477,5 +4477,10 @@
   "steel.tab.Deslocamentos nodais": "Deslocamentos nodais",
   "steel.tab.Reações nodais": "Reações nodais",
   "steel.tab.Esforços dos elementos": "Esforços dos elementos",
-  "steel.tab.Comparação com a placa deformável": "Comparação com a placa deformável"
+  "steel.tab.Comparação com a placa deformável": "Comparação com a placa deformável",
+  "builder.noProject": "Nenhum projeto aberto",
+  "builder.projectAssemblies": "Montagens do projeto",
+  "builder.noProjectAssemblies": "O projeto ainda não tem montagens.",
+  "builder.inspectorEmpty": "As propriedades do bloco escolhido aparecem aqui quando uma montagem estiver aberta.",
+  "builder.panelEmpty": "Resultados, memorial e casos da montagem aparecem aqui quando ela estiver aberta."
 }

@@ -4485,5 +4485,10 @@
   "steel.tab.Deslocamentos nodais": "Nodal displacements",
   "steel.tab.Reações nodais": "Nodal reactions",
   "steel.tab.Esforços dos elementos": "Member forces",
-  "steel.tab.Comparação com a placa deformável": "Comparison with the flexible plate"
+  "steel.tab.Comparação com a placa deformável": "Comparison with the flexible plate",
+  "builder.noProject": "No project is open",
+  "builder.projectAssemblies": "Project assemblies",
+  "builder.noProjectAssemblies": "The project has no assemblies yet.",
+  "builder.inspectorEmpty": "The selected block's properties appear here once an assembly is open.",
+  "builder.panelEmpty": "The assembly's results, report and cases appear here once it is open."
 }
