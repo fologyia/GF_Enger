@@ -6,6 +6,7 @@ from typing import Any
 
 from app.schemas import (
     analise_desenho,
+    analises,
     bibliotecas,
     buscas,
     cargas,
@@ -42,6 +43,11 @@ class Capacidade:
 REGISTRO = MappingProxyType({
     capacidade.id: capacidade
     for capacidade in (
+        *(Capacidade(
+            "analises." + chave, "1.0", analises.NOMES[tipo], (),
+            (Campo("entrada", analises.PedidoAnalise, None),),
+            (Campo("resultado", analises.ResultadoAnalise, None),), ("analises",),
+        ) for chave, tipo in analises.TIPOS.items()),
         *(Capacidade(
             f"maquinas.{chave}", "1.0", metodo, normas,
             (Campo("entrada", maquinas.PedidoMaquina, unidades),),

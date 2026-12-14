@@ -13,6 +13,7 @@ from app.modules import registros
 from app.modules.liberacao import RESPOSTA_DE_BLOQUEIO, Acesso
 from app.modules.plataforma import documentos_projeto as dp
 from app.repositories.banco import Banco
+from app.schemas.analises import NOMES as TIPOS_ANALISES
 from app.schemas.cargas import NOMES as TIPOS_DE_CARGAS
 from app.schemas.maquinas import NOMES as TIPOS_MAQUINAS
 from app.schemas.modelo import TIPOS_RESULTADO
@@ -38,7 +39,7 @@ def registrar(
     doc = _documento(banco, documento_id, conta)
     modulo = acesso.modulo_do_documento(doc.tipo)
     if (doc.tipo not in {"formula", "section", "assembly", "beam", dp.EXTERNO, dp.VERIFICACAO, *TIPOS_DE_CARGAS,
-                         *TIPOS_RESULTADO.values(), *TIPOS_VERIFICACAO_METALICA, *TIPOS_MAQUINAS}
+                         *TIPOS_RESULTADO.values(), *TIPOS_VERIFICACAO_METALICA, *TIPOS_MAQUINAS, *TIPOS_ANALISES}
             or modulo is None):
         raise FalhaDaApi(422, "tipo_sem_registro", "Este tipo de documento ainda não gera registro técnico.")
     acesso.exigir(modulo)

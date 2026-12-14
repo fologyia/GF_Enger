@@ -10223,6 +10223,522 @@
           }
         }
       }
+    },
+    "/api/v1/analysis/sensitivity/models": {
+      "get": {
+        "tags": [
+          "análises avançadas"
+        ],
+        "summary": "Modelos",
+        "operationId": "modelos_api_v1_analysis_sensitivity_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ModeloSensibilidade"
+                  },
+                  "type": "array",
+                  "title": "Response Modelos Api V1 Analysis Sensitivity Models Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/analysis/projects/{projeto_id}/sensitivity/sources": {
+      "get": {
+        "tags": [
+          "análises avançadas"
+        ],
+        "summary": "Origens",
+        "operationId": "origens_api_v1_analysis_projects__projeto_id__sensitivity_sources_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrigemSensibilidade"
+                  },
+                  "title": "Response Origens Api V1 Analysis Projects  Projeto Id  Sensitivity Sources Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analysis/{ferramenta}/preview": {
+      "post": {
+        "tags": [
+          "análises avançadas"
+        ],
+        "summary": "Calcular",
+        "operationId": "calcular_api_v1_analysis__ferramenta__preview_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ferramenta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "analise_estatica",
+                "circulo_mohr",
+                "analise_fadiga",
+                "analise_sensibilidade"
+              ],
+              "type": "string",
+              "title": "Ferramenta"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoAnalise"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoAnalise"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analysis/{ferramenta}/report/{formato}": {
+      "post": {
+        "tags": [
+          "análises avançadas"
+        ],
+        "summary": "Emitir",
+        "operationId": "emitir_api_v1_analysis__ferramenta__report__formato__post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ferramenta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "analise_estatica",
+                "circulo_mohr",
+                "analise_fadiga",
+                "analise_sensibilidade"
+              ],
+              "type": "string",
+              "title": "Ferramenta"
+            }
+          },
+          {
+            "name": "formato",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "csv",
+                "docx",
+                "pdf"
+              ],
+              "type": "string",
+              "title": "Formato"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoAnalise"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/csv": {},
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {},
+              "application/pdf": {}
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analysis/{ferramenta}/projects/{projeto_id}": {
+      "get": {
+        "tags": [
+          "análises avançadas"
+        ],
+        "summary": "Documentos",
+        "operationId": "documentos_api_v1_analysis__ferramenta__projects__projeto_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ferramenta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "analise_estatica",
+                "circulo_mohr",
+                "analise_fadiga",
+                "analise_sensibilidade"
+              ],
+              "type": "string",
+              "title": "Ferramenta"
+            }
+          },
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AnaliseGravada"
+                  },
+                  "title": "Response Documentos Api V1 Analysis  Ferramenta  Projects  Projeto Id  Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "análises avançadas"
+        ],
+        "summary": "Criar",
+        "operationId": "criar_api_v1_analysis__ferramenta__projects__projeto_id__post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ferramenta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "analise_estatica",
+                "circulo_mohr",
+                "analise_fadiga",
+                "analise_sensibilidade"
+              ],
+              "type": "string",
+              "title": "Ferramenta"
+            }
+          },
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuardarAnalise"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnaliseGravada"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analysis/{ferramenta}/projects/{projeto_id}/{doc_id}": {
+      "put": {
+        "tags": [
+          "análises avançadas"
+        ],
+        "summary": "Atualizar",
+        "operationId": "atualizar_api_v1_analysis__ferramenta__projects__projeto_id___doc_id__put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ferramenta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "analise_estatica",
+                "circulo_mohr",
+                "analise_fadiga",
+                "analise_sensibilidade"
+              ],
+              "type": "string",
+              "title": "Ferramenta"
+            }
+          },
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuardarAnalise"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnaliseGravada"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -10772,6 +11288,22 @@
           "texto"
         ],
         "title": "AlvoDaVariante"
+      },
+      "AnaliseGravada": {
+        "properties": {
+          "documento": {
+            "$ref": "#/components/schemas/ResumoDeDocumento"
+          },
+          "pedido": {
+            "$ref": "#/components/schemas/PedidoAnalise"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento",
+          "pedido"
+        ],
+        "title": "AnaliseGravada"
       },
       "Apoio": {
         "properties": {
@@ -13908,6 +14440,29 @@
         ],
         "title": "CenaParaVisualizar"
       },
+      "CirculoAnalise": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "centro": {
+            "type": "number",
+            "title": "Centro"
+          },
+          "raio": {
+            "type": "number",
+            "title": "Raio"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "centro",
+          "raio"
+        ],
+        "title": "CirculoAnalise"
+      },
       "CirculoDeFundo": {
         "properties": {
           "tipo": {
@@ -15247,7 +15802,11 @@
               "steel_fatigue",
               "steel_fire",
               "machine_part",
-              "machine_fit"
+              "machine_fit",
+              "static_check",
+              "mohr_check",
+              "fatigue_check",
+              "sensitivity_check"
             ],
             "title": "Tipo"
           },
@@ -15434,7 +15993,11 @@
               "steel_fatigue",
               "steel_fire",
               "machine_part",
-              "machine_fit"
+              "machine_fit",
+              "static_check",
+              "mohr_check",
+              "fatigue_check",
+              "sensitivity_check"
             ],
             "title": "Tipo"
           },
@@ -15512,7 +16075,11 @@
               "steel_fatigue",
               "steel_fire",
               "machine_part",
-              "machine_fit"
+              "machine_fit",
+              "static_check",
+              "mohr_check",
+              "fatigue_check",
+              "sensitivity_check"
             ],
             "title": "Tipo"
           },
@@ -17450,6 +18017,15 @@
             "title": "Area",
             "default": false
           },
+          "escala_x": {
+            "type": "string",
+            "enum": [
+              "linear",
+              "log"
+            ],
+            "title": "Escala X",
+            "default": "linear"
+          },
           "cor": {
             "type": "string",
             "title": "Cor",
@@ -17635,6 +18211,48 @@
           "nome"
         ],
         "title": "GravacaoDaVerificacaoMetalica"
+      },
+      "GuardarAnalise": {
+        "properties": {
+          "entrada": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "maxProperties": 80,
+            "title": "Entrada"
+          },
+          "origem": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origem"
+          },
+          "versao": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Versao",
+            "default": 0
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 180,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Nome"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome"
+        ],
+        "title": "GuardarAnalise"
       },
       "GuardarMaquina": {
         "properties": {
@@ -18549,6 +19167,29 @@
         "title": "MarcaNoMontador",
         "description": "O que ``abrir_com_valores`` recebe: valores na base do núcleo (N, mm, MPa)."
       },
+      "MarcadorTensao": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "normal": {
+            "type": "number",
+            "title": "Normal"
+          },
+          "cisalhamento": {
+            "type": "number",
+            "title": "Cisalhamento"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "normal",
+          "cisalhamento"
+        ],
+        "title": "MarcadorTensao"
+      },
       "MateriaisDoProjeto": {
         "properties": {
           "documento": {
@@ -19140,6 +19781,57 @@
           "campos"
         ],
         "title": "ModeloMaquina"
+      },
+      "ModeloSensibilidade": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "descricao": {
+            "type": "string",
+            "title": "Descricao"
+          },
+          "equacao": {
+            "type": "string",
+            "title": "Equacao"
+          },
+          "saida": {
+            "type": "string",
+            "title": "Saida"
+          },
+          "unidade_saida": {
+            "type": "string",
+            "title": "Unidade Saida"
+          },
+          "melhor_quando": {
+            "type": "string",
+            "title": "Melhor Quando"
+          },
+          "entradas": {
+            "items": {
+              "$ref": "#/components/schemas/VariavelSensibilidade"
+            },
+            "type": "array",
+            "title": "Entradas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "titulo",
+          "descricao",
+          "equacao",
+          "saida",
+          "unidade_saida",
+          "melhor_quando",
+          "entradas"
+        ],
+        "title": "ModeloSensibilidade"
       },
       "ModoDaVerificacao": {
         "properties": {
@@ -19897,6 +20589,37 @@
         ],
         "title": "OrigemDoVinculo"
       },
+      "OrigemSensibilidade": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "modelo_id": {
+            "type": "string",
+            "title": "Modelo Id"
+          },
+          "nominais": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Nominais"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "titulo",
+          "modelo_id",
+          "nominais"
+        ],
+        "title": "OrigemSensibilidade"
+      },
       "PacoteDeProjeto": {
         "properties": {
           "formato": {
@@ -20317,6 +21040,32 @@
           "no_j"
         ],
         "title": "Peca"
+      },
+      "PedidoAnalise": {
+        "properties": {
+          "entrada": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "maxProperties": 80,
+            "title": "Entrada"
+          },
+          "origem": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origem"
+          }
+        },
+        "type": "object",
+        "title": "PedidoAnalise"
       },
       "PedidoDaVerificacaoMetalica": {
         "properties": {
@@ -22958,6 +23707,120 @@
         "type": "object",
         "title": "Resultado"
       },
+      "ResultadoAnalise": {
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "resumo": {
+            "type": "string",
+            "title": "Resumo"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "metricas": {
+            "items": {
+              "$ref": "#/components/schemas/MetricaMaquina"
+            },
+            "type": "array",
+            "title": "Metricas",
+            "default": []
+          },
+          "tabelas": {
+            "items": {
+              "$ref": "#/components/schemas/TabelaMaquina"
+            },
+            "type": "array",
+            "title": "Tabelas",
+            "default": []
+          },
+          "graficos": {
+            "items": {
+              "$ref": "#/components/schemas/GraficoMaquina"
+            },
+            "type": "array",
+            "title": "Graficos",
+            "default": []
+          },
+          "figuras": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array",
+              "maxItems": 3,
+              "minItems": 3
+            },
+            "type": "array",
+            "title": "Figuras",
+            "default": []
+          },
+          "alertas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Alertas",
+            "default": []
+          },
+          "hipoteses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Hipoteses",
+            "default": []
+          },
+          "referencias": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Referencias",
+            "default": []
+          },
+          "dados": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Dados",
+            "default": {}
+          },
+          "circulos": {
+            "items": {
+              "$ref": "#/components/schemas/CirculoAnalise"
+            },
+            "type": "array",
+            "title": "Circulos",
+            "default": []
+          },
+          "marcadores": {
+            "items": {
+              "$ref": "#/components/schemas/MarcadorTensao"
+            },
+            "type": "array",
+            "title": "Marcadores",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "titulo",
+          "resumo",
+          "status"
+        ],
+        "title": "ResultadoAnalise"
+      },
       "ResultadoCatalogo": {
         "properties": {
           "cadastrados": {
@@ -24058,7 +24921,11 @@
               "steel_fatigue",
               "steel_fire",
               "machine_part",
-              "machine_fit"
+              "machine_fit",
+              "static_check",
+              "mohr_check",
+              "fatigue_check",
+              "sensitivity_check"
             ],
             "title": "Tipo"
           },
@@ -25434,7 +26301,11 @@
               "steel_fatigue",
               "steel_fire",
               "machine_part",
-              "machine_fit"
+              "machine_fit",
+              "static_check",
+              "mohr_check",
+              "fatigue_check",
+              "sensitivity_check"
             ],
             "title": "Tipo"
           },
@@ -25532,6 +26403,58 @@
           "alvos"
         ],
         "title": "VarianteDaPeca"
+      },
+      "VariavelSensibilidade": {
+        "properties": {
+          "chave": {
+            "type": "string",
+            "title": "Chave"
+          },
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade"
+          },
+          "padrao": {
+            "type": "number",
+            "title": "Padrao"
+          },
+          "minimo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimo"
+          },
+          "maximo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chave",
+          "rotulo",
+          "unidade",
+          "padrao",
+          "minimo",
+          "maximo"
+        ],
+        "title": "VariavelSensibilidade"
       },
       "Varredura": {
         "properties": {

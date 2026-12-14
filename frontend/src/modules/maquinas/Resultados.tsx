@@ -17,20 +17,23 @@ function Curvas({ grafico: g }: { grafico: Grafico }) {
     if (pontos) pontos.push(p)
     else series.set(p[2], [p])
   }
-  const xs = g.pontos.map((p) => p[0])
-  const ys = g.pontos.map((p) => p[1])
+  const coordenadas = [...g.pontos, ...g.destaques]
+  const xs = coordenadas.map((p) => p[0])
+  const ys = coordenadas.map((p) => p[1])
   const limites = (valores: number[], origem = false) => valores.reduce<[number, number]>(
     ([min, max], v) => [Math.min(min, v), Math.max(max, v)], origem ? [0, 0] : [valores[0] ?? 0, valores[0] ?? 0],
   )
   const [minX, maxX] = limites(xs)
   const [minY, maxY] = limites(ys, g.area)
-  const x = (a: number) => 62 + 435 * ((a - minX) / (maxX - minX || 1))
+  const escala = g.escala_x === "log" && minX > 0 ? Math.log10 : (v: number) => v
+  const x = (a: number) => 62 + 435 * ((escala(a) - escala(minX)) / (escala(maxX) - escala(minX) || 1))
   const y = (a: number) => 174 - 146 * ((a - minY) / (maxY - minY || 1))
   const marcas = [0, 0.25, 0.5, 0.75, 1]
   return <Caixa nome={g.titulo}>
     <svg viewBox="0 0 515 218" className="max-h-64 w-full text-muted" role="img" aria-label={g.titulo}>
       {marcas.map((p) => {
-        const a = minX + (maxX - minX) * p, b = minY + (maxY - minY) * p
+        const a = escala === Math.log10 ? minX * (maxX / minX) ** p : minX + (maxX - minX) * p
+        const b = minY + (maxY - minY) * p
         return <g key={p} fontSize="10" fill="currentColor">
           <line x1="62" x2="497" y1={y(b)} y2={y(b)} stroke="currentColor" opacity=".2" />
           <text x="56" y={y(b) + 3} textAnchor="end">{texto(b, 3)}</text>

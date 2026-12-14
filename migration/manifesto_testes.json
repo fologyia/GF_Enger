@@ -248,6 +248,11 @@
       "testes": 2
     },
     {
+      "arquivo": "test_materials_and_sensitivity.py",
+      "sha256": "45794832aedd7da496a87a57c127f6e9d18d87f9d0da4133d2d3b3dd340e6563",
+      "testes": 8
+    },
+    {
       "arquivo": "test_memorial_ligacao_parafusada.py",
       "sha256": "ee1bc0cdb60a47b613255b08ec75955b81dd528cc52b97f6e05a7f124d2b8b20",
       "testes": 21
@@ -1778,37 +1783,6 @@
         {
           "teste": "test_pagina_mostra_as_barras_com_o_esqueleto_pela_malha",
           "motivo": "usa AppTest, banco_com_projeto"
-        }
-      ]
-    },
-    {
-      "arquivo": "test_materials_and_sensitivity.py",
-      "sha256_original": "8952c2a899e18651a2603d09b9435c307f2c64094a86c0a780f1ad66654d3256",
-      "testes_mantidos": 2,
-      "testes_removidos": [
-        {
-          "teste": "test_oat_identifica_expoente_quatro_do_vao",
-          "motivo": "usa analisar_oat"
-        },
-        {
-          "teste": "test_monte_carlo_e_reproduzivel_e_calcula_probabilidade",
-          "motivo": "usa analisar_monte_carlo"
-        },
-        {
-          "teste": "test_importacao_de_registro_estatico_preserva_entradas",
-          "motivo": "usa sugerir_de_registro"
-        },
-        {
-          "teste": "test_sugestao_prefere_modulo_id_ao_texto_do_titulo",
-          "motivo": "usa sugerir_de_registro"
-        },
-        {
-          "teste": "test_mohr_2d_sugere_modelo_de_seguranca_sem_sy",
-          "motivo": "usa sugerir_de_registro"
-        },
-        {
-          "teste": "test_mohr_3d_nao_sugere_modelo_plano",
-          "motivo": "usa sugerir_de_registro"
         }
       ]
     },

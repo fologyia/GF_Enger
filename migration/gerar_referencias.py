@@ -1612,6 +1612,73 @@ def _referencias_de_maquinas(commit: str) -> None:
     print(f"Referências de Elementos de máquinas: {alvo}")
 
 
+def _referencias_de_analises(commit: str) -> None:
+    """Executa os motores diretamente no checkout original."""
+    from core import failure_criteria as fc
+    from core import fatigue as fa
+    from core import mohr_analysis as mo
+    from core import sensitivity as se
+    from core import size_effect as size
+    from core import static_analysis as es
+
+    estado = {"sigma_x_MPa": 110, "sigma_y_MPa": -30, "tau_xy_MPa": 45}
+    x, y, tau = estado.values()
+    vm = es.tensao_von_mises_plana(x, y, tau)
+    s1, s2 = es.tensoes_principais_planas(x, y, tau)
+    plano = mo.analisar_estado_plano(x, y, tau, 30)
+    espacial = mo.analisar_estado_tridimensional(x, y, 20, tau, 16, -15)
+    tracao = mo.tracao_em_plano(espacial.tensor, (1, 2, 3))
+    fadigas = []
+    for modelo, geo in (("norton", "nao_rotativo"), ("shigley", "perfil_i")):
+        d = size.diametro_equivalente_por_area_95(
+            size.area_95_circulo_nao_rotativo(25) if geo == "nao_rotativo"
+            else size.area_95_perfil_i(50, 25, 8, "eixo 1-1")
+        )
+        Se0, _ = fa.se_linha(550, "aco")
+        Se = fa.calcular_se(Se0, fa.fator_carregamento("flexao", modelo), fa.fator_tamanho(d, "flexao", modelo),
+                            fa.fator_superficie(550, "usinado_ou_estirado_a_frio", material="aco"),
+                            fa.fator_temperatura_na_unidade(20, "c", modelo), fa.fator_confiabilidade(99))
+        Kf = fa.fator_concentracao_fadiga(1.7, .6)
+        amplitude = fa.tensao_com_concentracao(120, Kf)
+        equivalente = fa.tensao_alternada_equivalente_goodman(amplitude, 50, 550)
+        a, b = fa.parametros_curva_sn(fa.resistencia_em_1e3_ciclos(550, "flexao", modelo), Se, 1e6, 1e3)
+        fadigas.append({"entrada": {"modelo": modelo, "geometria": geo, "entalhe": "manual",
+                                    "sigma_a_nominal_MPa": 120, "Kt": 1.7, "q": .6},
+                        "dados": {"diametro_mm": d, "Se": Se, "Kf": Kf, "sigma_a_eq": equivalente,
+                                  "n_goodman": fa.fator_seguranca_goodman(amplitude, 50, Se, 550),
+                                  "ciclos_estimados": fa.ciclos_para_S(equivalente, a, b)}})
+    sensibilidades = []
+    for modelo_id in ("seguranca_vm", "goodman"):
+        modelo = se.obter_modelo(modelo_id)
+        entrada = {c.chave: c.padrao for c in modelo.entradas}
+        incerteza = {c: {"incerteza_percentual": 10., "distribuicao": "Uniforme"} for c in entrada}
+        criterio = {"ativo": True, "operador": ">=", "limite": 1.5}
+        oat = se.analisar_oat(modelo_id, entrada, variacao_percentual=10)
+        mc = se.analisar_monte_carlo(modelo_id, entrada, incerteza, amostras=400, semente=246, criterio=criterio)
+        sensibilidades.append({"entrada": {"modelo_id": modelo_id, "amostras": 400, "semente": 246,
+                                           "criterio": criterio},
+                               "dados": {"nominal": oat["saida_nominal"], **{k: mc[k] for k in (
+                                   "media", "p05", "p50", "p95", "probabilidade_nao_atendimento_pct",
+                               )}}, "ranking": [r["variavel"] for r in oat["ranking"]]})
+    dados = {
+        "commit_original": commit,
+        "estatica": {"entrada": estado, "dados": {"von_mises_MPa": vm, "sigma_1_MPa": s1, "sigma_2_MPa": s2,
+                    "fator_escoamento": es.fator_seguranca_escoamento(vm, 250)}},
+        "mohr": {"entrada": {**estado, "theta": 30, "Sy_MPa": 250},
+                 "dados": {"centro": plano.centro, "raio": plano.raio, "von_mises_MPa": plano.von_mises},
+                 "fator": fc.fator_seguranca_tresca(plano.tensoes_principais_3d, 250),
+                 "sigma_x_linha": plano.transformacao.sigma_x_linha},
+        "mohr_3d": {"entrada": {**estado, "estado": "espacial", "sigma_z_MPa": 20, "tau_xz_MPa": 16,
+                                "tau_yz_MPa": -15, "normal": [1, 2, 3]},
+                    "dados": {"von_mises_MPa": espacial.von_mises, "I1": espacial.I1, "J2": espacial.J2,
+                              "sigma_normal": tracao.sigma_normal, "tau_resultante": tracao.tau_resultante}},
+        "fadiga": fadigas, "sensibilidade": sensibilidades,
+    }
+    alvo = DESTINO.parent / "analises.json"
+    alvo.write_text(json.dumps(dados, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    print(f"Referências de Análises avançadas: {alvo}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -1639,6 +1706,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ligacoes-metalicas", action="store_true", help="só Ligações e bases")
     parser.add_argument("--fadiga-incendio", action="store_true", help="só Fadiga e incêndio")
     parser.add_argument("--maquinas", action="store_true", help="só Elementos de máquinas")
+    parser.add_argument("--analises", action="store_true", help="só Análises avançadas")
     args = parser.parse_args(argv)
     origem = args.origem.resolve()
 
@@ -1649,6 +1717,11 @@ def main(argv: list[str] | None = None) -> int:
             del os.environ[variavel]
     os.chdir(origem)
     sys.path.insert(0, str(origem))
+
+    if args.analises:
+        commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+        _referencias_de_analises(commit)
+        return 0
 
     if args.maquinas:
         commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()

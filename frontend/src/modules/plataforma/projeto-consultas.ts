@@ -35,6 +35,10 @@ export const vistasProjeto: Partial<Record<ResumoDeDocumento["tipo"], Modulo>> =
   steel_fatigue: "ferramenta:metalica/fadiga_estrutural",
   steel_fire: "ferramenta:metalica/incendio",
   machine_part: "ferramenta:maquinas/assistente_cargas",
+  static_check: "ferramenta:analises/analise_estatica",
+  mohr_check: "ferramenta:analises/circulo_mohr",
+  fatigue_check: "ferramenta:analises/analise_fadiga",
+  sensitivity_check: "ferramenta:analises/analise_sensibilidade",
   machine_fit: "ferramenta:maquinas/ajustes_e_tolerancias",
 }
 

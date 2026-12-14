@@ -1427,3 +1427,28 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
   própria indicação de variável na ficha da Análise sobre desenho.
 - A rodada final do backend aprovou 6.597 testes, com 4 pulados. Ruff, mypy,
   matriz e verificação de integridade do Núcleo passaram.
+
+### 11.17. Frente H — Análises avançadas
+
+- **Análise estática** calcula o estado plano, tensões principais, von Mises e margens ao
+  escoamento e à ruptura. Usa valores informados, do catálogo ou dos materiais do projeto.
+- **Círculo de Mohr** apresenta estados planos e espaciais, rotação de eixos, tensões e direções
+  principais, invariantes, tração no plano e os critérios de von Mises, Tresca e Rankine.
+  Cálculo de peças repassa estados de tensão para Mohr e Estática. Mohr também repassa o
+  estado plano para Estática.
+- **Análise de fadiga** usa Norton ou Shigley, fatores de Marin, geometrias de tamanho,
+  entalhe manual ou por Neuber, Goodman, Soderberg, escoamento inicial e estimativa tensão–vida.
+  A análise da peça abre a ferramenta de fadiga estrutural da F3 quando se quer verificar o
+  Anexo H da NBR 8800. São cálculos de aplicações diferentes.
+- **Análise de sensibilidade** usa o catálogo original de modelos, variação OAT e simulação
+  de Monte Carlo reproduzível, com distribuições por variável e critério de aceitação.
+  Registros técnicos compatíveis do projeto podem preencher as entradas. A exploração do
+  Montador continua disponível pela mesma capacidade já utilizada na aba Exploração.
+- As quatro ferramentas gravam documentos versionados e emitem CSV e Word. Fadiga também
+  emite PDF direto. Os relatórios do projeto usam os registros gravados.
+- Os cinco motores novos foram copiados sem alterações de `7d2e5b2`. O oráculo
+  `migration/gerar_referencias.py --analises` compara tensões, tração no plano, fatores e vida
+  de fadiga, OAT e Monte Carlo. A matriz foi atualizada nos itens AA-001 a AA-004.
+- A versão final passou em 6.612 testes de backend, com 4 pulados. O frontend passou
+  em 306 unitários, 81 cenários de navegador e no reteste dos seis cenários de G e H
+  com o build final. Ruff, mypy, typecheck, matriz e manifesto do Núcleo passaram.

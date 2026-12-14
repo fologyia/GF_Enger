@@ -100,6 +100,10 @@ ENTRADAS: dict[str, list[str]] = {
     "incendio": ["app_pages/incendio.py"],
     "assistente_cargas": ["app_pages/assistente_cargas.py", "components/assistente_cargas_ui.py"],
     "ajustes_e_tolerancias": ["app_pages/ajustes_e_tolerancias.py"],
+    "analise_estatica": ["app_pages/analise_estatica.py"],
+    "circulo_mohr": ["app_pages/circulo_mohr.py", "core/failure_criteria.py"],
+    "analise_fadiga": ["app_pages/analise_fadiga.py"],
+    "analise_sensibilidade": ["app_pages/analise_sensibilidade.py"],
     "memorial_do_projeto": ["core/memorial_do_projeto.py"],
 }
 

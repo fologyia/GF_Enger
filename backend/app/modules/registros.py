@@ -17,6 +17,7 @@ from app.modules import memorial, vigas
 from app.modules.conjuntos import memorial as conjuntos
 from app.modules.plataforma import documentos_projeto as dp
 from app.schemas import cargas
+from app.schemas.analises import NOMES as TIPOS_ANALISES
 from app.schemas.maquinas import NOMES as TIPOS_MAQUINAS
 from app.schemas.modelo import TIPOS_RESULTADO
 from app.schemas.registros import ResumoDeRegistro
@@ -29,7 +30,7 @@ class RegistroInaplicavel(ValueError):
 
 def _avaliar(doc: t.Documento) -> list[tuple[str, dict[str, Any]]]:
     conteudo = doc.conteudo or {}
-    if doc.tipo in (cargas.NOMES.keys() | set(TIPOS_RESULTADO.values()) | TIPOS_VERIFICACAO_METALICA.keys() | TIPOS_MAQUINAS.keys()) \
+    if doc.tipo in (cargas.NOMES.keys() | set(TIPOS_RESULTADO.values()) | TIPOS_VERIFICACAO_METALICA.keys() | TIPOS_MAQUINAS.keys() | TIPOS_ANALISES.keys()) \
             and (registro := conteudo.get("registro")):
         return [(doc.tipo, registro)]
     if doc.tipo == dp.EXTERNO and conteudo.get("capitulo", {}).get("preenchimento") == "Informado":

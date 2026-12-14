@@ -154,6 +154,19 @@
     "ajustes_e_tolerancias": [
       "app_pages/ajustes_e_tolerancias.py"
     ],
+    "analise_estatica": [
+      "app_pages/analise_estatica.py"
+    ],
+    "circulo_mohr": [
+      "app_pages/circulo_mohr.py",
+      "core/failure_criteria.py"
+    ],
+    "analise_fadiga": [
+      "app_pages/analise_fadiga.py"
+    ],
+    "analise_sensibilidade": [
+      "app_pages/analise_sensibilidade.py"
+    ],
     "memorial_do_projeto": [
       "core/memorial_do_projeto.py"
     ]
@@ -203,10 +216,14 @@
     "incendio": 156,
     "assistente_cargas": 162,
     "ajustes_e_tolerancias": 164,
+    "analise_estatica": 159,
+    "circulo_mohr": 159,
+    "analise_fadiga": 158,
+    "analise_sensibilidade": 157,
     "memorial_do_projeto": 154
   },
-  "total_modulos": 277,
-  "total_linhas_core": 180628,
+  "total_modulos": 282,
+  "total_linhas_core": 181863,
   "dependencias_externas": [
     "CoolProp",
     "PIL",
@@ -839,9 +856,19 @@
       "linhas": 415
     },
     {
+      "arquivo": "core/failure_criteria.py",
+      "sha256": "f9ae442942b5bdf0f1d77e949baa3de1d8af91f2b4b7f252f00901591a69cf3f",
+      "linhas": 107
+    },
+    {
       "arquivo": "core/fatigue.py",
       "sha256": "7683aeafe374ff64bc9abc1fb9d48beb6abd148275b6caba8953a919e124cf3d",
       "linhas": 417
+    },
+    {
+      "arquivo": "core/fatigue_report.py",
+      "sha256": "b35a02804dfc3b621595b6a4447e9e2ba05b7c97f069ef37d8372ad4215c9b50",
+      "linhas": 407
     },
     {
       "arquivo": "core/figuras_do_modelo.py",
@@ -1434,6 +1461,11 @@
       "linhas": 220
     },
     {
+      "arquivo": "core/sensitivity.py",
+      "sha256": "7d4cfb3526703e149010c13e6a87de4e84cc144bd55a69e4ab53335ea196d012",
+      "linhas": 574
+    },
+    {
       "arquivo": "core/sensores_do_modelo.py",
       "sha256": "962e048e51ec0e6c7430ce10d6cfe6e1cc7869c89a9a5513aa69e7ee6cd183b4",
       "linhas": 1818
@@ -1449,6 +1481,11 @@
       "linhas": 145
     },
     {
+      "arquivo": "core/size_effect.py",
+      "sha256": "33f5e3f387898ef755a7e5df9bab417b85e1496beac1e4a9ca12e8936077c813",
+      "linhas": 88
+    },
+    {
       "arquivo": "core/soldas.py",
       "sha256": "f8c603733d005e0bc949048f07e31f855d095bac085a1cbbbb83256ab771a90d",
       "linhas": 573
@@ -1457,6 +1494,11 @@
       "arquivo": "core/standards_library.py",
       "sha256": "c1da21c127d371dc209f96b4f1d4eaacc64228c43b2e8667957fe10d97a397b9",
       "linhas": 354
+    },
+    {
+      "arquivo": "core/static_analysis.py",
+      "sha256": "7cd05a92fe330c6319086f2e5eefcd08094df5b3cf1dcb4adb338e8e2dca63c0",
+      "linhas": 59
     },
     {
       "arquivo": "core/steel_sections.py",

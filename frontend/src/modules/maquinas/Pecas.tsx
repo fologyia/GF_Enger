@@ -6,6 +6,7 @@ import { useId, useState } from "react"
 import { Tex } from "@/components/Tex"
 import { traduzir as t } from "@/idioma"
 import { Botao } from "@/components/ui"
+import { RepassesDaPeca } from "@/modules/analises/RepassesDaPeca"
 import { useBiblioteca } from "@/modules/plataforma/bibliotecas/consultas"
 import { Caixa, campo, ErroProjeto, Escolha, Numero, PaginaProjeto } from "@/modules/plataforma/ProjetoUI"
 import { pedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
@@ -213,14 +214,15 @@ export function Pecas() {
         <div className="min-w-0 space-y-2">
           {previa.pendente && <p role="status" className="text-muted">{t("machines.calculating")}</p>}
           <ErroProjeto erro={previa.erro} />
-          {!previa.erro && previa.resultado && <Resultados r={previa.resultado} acoes={
-            previa.resultado.envios.length > 0 && <Caixa nome="machines.useResult">
+          {!previa.erro && previa.resultado && <Resultados r={previa.resultado} acoes={<>
+            <RepassesDaPeca key={id} resultado={previa.resultado} pendente={previa.pendente} />
+            {previa.resultado.envios.length > 0 && <Caixa nome="machines.useResult">
               <div className="flex flex-wrap gap-2">
                 {previa.resultado.envios.map((e, i) => <Botao key={i} disabled={previa.pendente}
                   onClick={() => abrir({ modo: e.destino, entrada: e.valores })}>{e.rotulo}</Botao>)}
               </div>
-            </Caixa>
-          } />}
+            </Caixa>}
+          </>} />}
         </div>
       </div>}
     </Documentos>

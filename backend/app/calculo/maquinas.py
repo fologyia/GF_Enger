@@ -152,6 +152,7 @@ def _resultado(titulo: str, r: eb.Resultado) -> s.ResultadoMaquina:
         graficos=[s.GraficoMaquina.model_validate(asdict(g)) for g in r.graficos],
         figuras=[(f.titulo, b64encode(f.png).decode("ascii"), f.legenda) for f in r.figuras],
         alertas=list(r.alertas), hipoteses=list(r.hipoteses), referencias=list(r.referencias),
+        dados={"pontos": [_json(asdict(p)) for p in r.pontos], "fadiga": _json(r.fadiga)},
         envios=[s.EnvioMaquina.model_validate(asdict(e)) for e in r.envios],
     )
 

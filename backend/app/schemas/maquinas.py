@@ -154,6 +154,7 @@ class GraficoMaquina(BaseModel):
     rotulo_y: str
     pontos: list[tuple[float, float, str]]
     area: bool = False
+    escala_x: Literal["linear", "log"] = "linear"
     cor: str = ""
     destaques: list[tuple[float, float, str]] = []
 
