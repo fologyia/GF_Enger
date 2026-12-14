@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 
 from app.schemas.cargas import Tabela
 from app.schemas.cenas import CenaParaVisualizar
+from app.schemas.padrao_metalica import ResultadoPadrao
 from app.schemas.projetos import ResumoDeDocumento
 
 Ferramenta = Literal[
@@ -77,6 +78,15 @@ class PedidoDaVerificacaoMetalica(BaseModel):
     entrada: dict[str, Any]
 
 
+class ForcasParaChapaDeNo(BaseModel):
+    direcao: str
+    andar: int
+    P_tracao_kN: float
+    P_compressao_kN: float
+    theta_graus: float
+    criterio_anglo: bool
+
+
 class ResultadoDaVerificacaoMetalica(BaseModel):
     status: str
     resumo: str
@@ -85,7 +95,12 @@ class ResultadoDaVerificacaoMetalica(BaseModel):
     avisos: list[str] = Field(default_factory=list)
     imagens: list[tuple[str, str]] = Field(default_factory=list)
     cena: CenaParaVisualizar | None = None
+    desenhos: list[dict[str, Any]] = Field(default_factory=list)
     arquivos: list[str] = Field(default_factory=list)
+    resultado_padrao: ResultadoPadrao | None = None
+    indicadores: list[tuple[str, str]] = Field(default_factory=list)
+    forcas_para_chapa: ForcasParaChapaDeNo | None = None
+    cotas_do_esqueleto: list[float] = Field(default_factory=list)
 
 
 class Repasse(BaseModel):

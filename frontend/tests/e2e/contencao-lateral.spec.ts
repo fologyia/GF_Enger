@@ -21,7 +21,7 @@ test("calcula como a página original, troca de caso, grava, registra e reabre p
   await expect(resultado.getByText("28 %", { exact: true }).first()).toBeVisible()
   await expect(resultado.getByRole("cell", { name: "32,91 kN" })).toBeVisible()
   await expect(resultado.getByText("O elemento atende a todas as verificações aplicáveis", { exact: false })).toBeVisible()
-  await expect(tela.getByRole("img", { name: "Contenção lateral — conceito" })).toBeVisible()
+  await expect(tela.getByRole("group", { name: "Contenção lateral — conceito" })).toBeVisible()
   await tela.getByRole("button", { name: "Ajuda: Distância entre contenções (mm)" }).hover()
   await expect(page.getByRole("tooltip")).toContainText("Distância entre os pontos travados")
 

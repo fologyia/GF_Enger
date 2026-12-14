@@ -70,6 +70,9 @@ def test_contraventamento_usa_base_e_vento_barra_a_barra(cliente: TestClient) ->
     }
     previa = _ok(cliente.post(rota + "/source-preview", json=pedido))
     assert any("vento" in t["titulo"].lower() and "nível" in t["titulo"].lower() for t in previa["tabelas"])
+    assert previa["cotas_do_esqueleto"]
+    assert previa["forcas_para_chapa"]["criterio_anglo"]
+    assert previa["forcas_para_chapa"]["P_tracao_kN"] > 0
     assert "contraventamento_vento_barra_a_barra.csv" in previa["arquivos"]
     csv = cliente.post(rota + "/source-files/contraventamento_vento_barra_a_barra.csv", json=pedido)
     assert csv.is_success and csv.headers["content-type"].startswith("text/csv")
@@ -83,8 +86,18 @@ def test_exportacoes_originais_da_escada(cliente: TestClient) -> None:
     rota = f"{PREFIXO}/degrau_escada"
     pedido = {"modo": "verificar", "entrada": {}}
     resultado = _ok(cliente.post(rota + "/preview", json=pedido))
-    assert resultado["arquivos"] == ["degrau_escada_catalogo.csv", "degrau_escada.pdf"]
+    assert resultado["arquivos"] == ["degrau_escada_verificacoes.csv", "degrau_escada_catalogo.csv", "degrau_escada.pdf"]
+    assert any(url.startswith("data:image/png;base64,") for _, url in resultado["imagens"])
     pdf = cliente.post(rota + "/files/degrau_escada.pdf", json=pedido)
     assert pdf.is_success and pdf.content.startswith(b"%PDF")
     csv = cliente.post(rota + "/files/degrau_escada_catalogo.csv", json=pedido)
     assert csv.is_success and csv.headers["content-type"].startswith("text/csv")
+
+
+def test_longarina_mostra_diagramas_do_lance_governante(cliente: TestClient) -> None:
+    rota = f"{PREFIXO}/degrau_escada"
+    pedido = {"modo": "verificar", "entrada": {"verificar_longarina": True}}
+    calculo = _ok(cliente.post(rota + "/preview", json=pedido))
+    assert len(calculo["imagens"]) == 6
+    assert any("Reações de apoio" in titulo for titulo, _ in calculo["imagens"])
+    assert any("ELS" in titulo for titulo, _ in calculo["imagens"])

@@ -2708,7 +2708,7 @@ def _referencias_de_pagina_padrao(
     desenhos (os ``Desenho2D`` que vão ao ``svg_da_cena``), as barras do gráfico e o registro."""
     from streamlit.testing.v1 import AppTest
 
-    from components import cena_3d_svg, pagina_padrao
+    from components import cena_3d_svg, pagina_padrao, project_tools
     from core import atualizacao_de_codigo, graficos_memorial
     from core import cena_3d as c3
 
@@ -2731,6 +2731,8 @@ def _referencias_de_pagina_padrao(
         return grafico(itens, **kwargs)
 
     cena_3d_svg.svg_da_cena = espia_svg
+    if pagina == "escada_marinheiro":
+        project_tools.botao_registrar_calculo = espia_registro
     pagina_padrao.botao_registrar_calculo = espia_registro
     graficos_memorial.grafico_das_verificacoes = espia_grafico
     volateis = {"id", "criado_em", "atualizado_em"}
@@ -2928,6 +2930,12 @@ def main(argv: list[str] | None = None) -> int:
         }
         for pagina, variacao in variacoes.items():
             _referencias_de_pagina_padrao(origem, commit, pagina, pagina, {"padrao": {}, "variacao": variacao})
+        _referencias_de_pagina_padrao(origem, commit, "escada_marinheiro", "escada_marinheiro", {
+            "padrao": {},
+            "lances_e_arcos": {"em_altura": 12.0, "em_lances": 2,
+                "em_tipo_gaiola": "Arcos próximos com barra de sustentação (13.1 b)"},
+            "sem_gaiola": {"em_altura": 3.0, "em_gaiola": False},
+        })
         return 0
     if args.contencao_lateral:
         commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()

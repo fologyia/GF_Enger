@@ -12,7 +12,7 @@ from typing import Any, cast
 from pydantic import TypeAdapter
 
 from app.calculo import cargas, cenas
-from app.calculo.metalica import barras_vigas, estruturas_aco
+from app.calculo.metalica import barras_vigas, estruturas_aco, padrao
 from app.schemas import verificacoes_metalicas as s
 from app.schemas.cargas import Tabela
 from core import (
@@ -109,6 +109,12 @@ class Calculo:
     imagens: list[tuple[str, str]] = field(default_factory=list)
     cena: Any = None
     arquivos: dict[str, Callable[[], bytes]] = field(default_factory=dict)
+    apresentacao: padrao.Conta | None = None
+    indicadores: list[tuple[str, str]] = field(default_factory=list)
+    imagens_png: Callable[[], Sequence[Any]] = lambda: ()
+    forcas_para_chapa: s.ForcasParaChapaDeNo | None = None
+    desenhos: Sequence[Any] = ()
+    cotas_do_esqueleto: list[float] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -477,9 +483,17 @@ MODOS: dict[str, dict[str, Modo]] = {
 
 
 def _verificar_barras(ferramenta: str, entrada: Any) -> Calculo:
-    registro, linhas, desenhos, cena, arquivos = barras_vigas.executar(ferramenta, entrada)
-    return Calculo(registro, linhas, imagens=[desenho(objeto.titulo, objeto) for objeto in desenhos], cena=cena,
-                   arquivos=arquivos)
+    r = barras_vigas.executar(ferramenta, entrada)
+    calculo = Calculo(
+        r.registro, r.linhas, imagens=[desenho(objeto.titulo, objeto) for objeto in r.desenhos], cena=r.cena,
+        arquivos=r.arquivos, apresentacao=r.apresentacao, indicadores=r.indicadores, imagens_png=r.png,
+        forcas_para_chapa=r.forcas_para_chapa, desenhos=r.desenhos, cotas_do_esqueleto=r.cotas_do_esqueleto,
+    )
+    if nome_pdf := barras_vigas.MEMORIAIS_PDF.get(ferramenta):
+        calculo.arquivos[nome_pdf] = lambda: verificacao_modulo.memorial(
+            serializar(calculo.registro), formato="pdf", nome_padrao=calculo.registro["modulo"],
+        )
+    return calculo
 
 
 def _barra_isolada(entrada: estruturas_aco.Barra) -> Calculo:
@@ -492,12 +506,29 @@ def _estrutura_plana(entrada: estruturas_aco.Trelica | estruturas_aco.Portico) -
     tabelas = registro["resultados"]["tabelas_memorial"]
     nomes = ("deslocamentos", "reacoes", "esforcos")
     arquivos: dict[str, Callable[[], bytes]] = {
-        f"estrutura_aco_2d_{nome}.csv": partial(cargas._csv, Tabela(
-            titulo=tabela["legenda"], colunas=tabela["cabecalhos"], linhas=tabela["linhas"],
-        ))
+        f"estrutura_aco_2d_{nome}.csv": partial(_csv_estrutura_plana, tabela)
         for nome, tabela in zip(nomes, tabelas, strict=True)
     }
     return Calculo(registro, linhas, imagens=[desenho(figura.titulo, figura)], arquivos=arquivos)
+
+
+def _csv_estrutura_plana(tabela: Mapping[str, Any]) -> bytes:
+    def em_kilo(coluna: str) -> tuple[str, float]:
+        if coluna.endswith("_Nmm"):
+            return coluna.removesuffix("_Nmm") + "_kNm", 1e6
+        if coluna.endswith("_N"):
+            return coluna.removesuffix("_N") + "_kN", 1e3
+        return coluna, 1.0
+
+    colunas, fatores = zip(*(em_kilo(coluna) for coluna in tabela["cabecalhos"]), strict=True)
+    texto = StringIO(newline="")
+    saida = writer(texto, lineterminator="\n")
+    saida.writerow(colunas)
+    saida.writerows(
+        [valor / fator if fator != 1.0 else valor for valor, fator in zip(linha, fatores, strict=True)]
+        for linha in tabela["linhas"]
+    )
+    return texto.getvalue().encode("utf-8-sig")
 
 
 MODOS.update({
@@ -563,8 +594,12 @@ def apresentar(calculo: Calculo) -> s.ResultadoDaVerificacaoMetalica:
         status=str(r.get("status", "")), resumo=str(r.get("resumo", "")),
         aproveitamento=serializar(verificacao_modulo.utilizacao_maxima(calculo.linhas)),
         tabelas=tabelas, avisos=[str(a) for a in r.get("alertas", [])],
-        imagens=calculo.imagens, cena=cenas.preparar(calculo.cena) if calculo.cena else None,
-        arquivos=list(calculo.arquivos),
+        imagens=[*calculo.imagens, *(imagem(figura) for figura in calculo.imagens_png())],
+        cena=cenas.preparar(calculo.cena) if calculo.cena else None,
+        arquivos=list(calculo.arquivos), indicadores=calculo.indicadores, forcas_para_chapa=calculo.forcas_para_chapa,
+        desenhos=[cena_3d.desenho_para_dicionario(objeto) for objeto in calculo.desenhos],
+        cotas_do_esqueleto=calculo.cotas_do_esqueleto,
+        resultado_padrao=padrao.resultado(calculo.apresentacao) if calculo.apresentacao else None,
     )
 
 

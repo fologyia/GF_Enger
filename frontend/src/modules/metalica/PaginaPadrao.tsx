@@ -14,6 +14,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { create } from "zustand"
 
+import { DesenhoEditavel } from "@/components/DesenhoEditavel"
 import { TextoMarcado } from "@/components/Tex"
 import { Botao, cx } from "@/components/ui"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
@@ -23,6 +24,8 @@ import { useDocumentoPedido } from "@/modules/plataforma/projeto-consultas"
 import { api, baixarEmissao, baixarTrecho, dados, mensagemDoErro, registrarDocumento } from "@/services/api"
 import { useEstacao } from "@/stores/workspace"
 import type { components } from "@/types/api"
+
+import { edicoesDaFigura } from "./cotasEditaveis"
 
 type S = components["schemas"]
 export type Entrada = Record<string, unknown>
@@ -198,9 +201,9 @@ function Tela({ ferramenta, base, K, arquivo, Campos, figuraDoCaso, projetoId, c
     },
   })
   const word = useMutation({
-    mutationFn: async () => baixarArquivo(await baixarEmissao(`${base}/report/docx`, {
+    mutationFn: async (formato: "docx" | "pdf") => baixarArquivo(await baixarEmissao(`${base}/report/${formato}`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(e),
-    }), `${arquivo}.docx`),
+    }), `${arquivo}.${formato}`),
   })
   const wordDoRegistro = useMutation({
     mutationFn: async (registroId: string) => {
@@ -258,16 +261,26 @@ function Tela({ ferramenta, base, K, arquivo, Campos, figuraDoCaso, projetoId, c
       {r.erros.map((erro, i) => <p key={i} className="rounded border border-err/50 p-2 text-err">{erro}</p>)}
     </div>}
     {r?.calculado && <>
-      {r.figuras.map((f, i) => figuraDoCaso
-        ? <Bloco key={i} titulo={figuraDoCaso.titulo} ajuda={figuraDoCaso.ajuda}>
-          <img src={f.svg} alt={f.titulo} className="mx-auto w-full max-w-3xl rounded bg-white" />
-        </Bloco>
-        : <img key={i} src={f.svg} alt={f.titulo} className="mx-auto w-full max-w-3xl rounded bg-white" />)}
+      {r.figuras.map((f, i) => {
+        const edicoes = ferramenta === "contencao_lateral" ? edicoesDaFigura({
+          ferramenta, indice: i, entrada: e, rotular: (chave) => x.c("field." + chave),
+          mudar: (chave, valor) => mudar({ [chave]: valor }),
+        }) : []
+        const desenho = f.dados && edicoes.length > 0
+          ? <DesenhoEditavel dados={f.dados} edicoes={edicoes} />
+          : <img src={f.svg} alt={f.titulo} className="mx-auto w-full max-w-3xl rounded bg-white" />
+        return figuraDoCaso ? <Bloco key={i} titulo={figuraDoCaso.titulo} ajuda={figuraDoCaso.ajuda}>
+          {desenho}
+        </Bloco> : <div key={i}>{desenho}</div>
+      })}
       <ResultadoDaPagina r={r} carregando={conta.isFetching} />
       <Bloco titulo={t(`${P}.memorial`)} ajuda={t(`${P}.help.sec_memorial`)}>
         <div className="flex flex-wrap items-center gap-2">
-          <Botao disabled={word.isPending} title={t(`${P}.help.btn_word`)} onClick={() => word.mutate()}>
+          <Botao disabled={word.isPending} title={t(`${P}.help.btn_word`)} onClick={() => word.mutate("docx")}>
             <Download size={13} />{t(`${P}.word`)}
+          </Botao>
+          <Botao disabled={word.isPending} onClick={() => word.mutate("pdf")}>
+            <Download size={13} />{t("steel.reportPdf")}
           </Botao>
           {projetoId && <>
             <Botao disabled={!atual.id || sujo || ocupado} title={t(`${P}.help.sec_registrar`)} onClick={() => registrar.mutate()}>
@@ -290,7 +303,7 @@ function Tela({ ferramenta, base, K, arquivo, Campos, figuraDoCaso, projetoId, c
 }
 
 /** O `mostrar_resultado` do original. */
-function ResultadoDaPagina({ r, carregando }: { r: Resultado; carregando: boolean }) {
+export function ResultadoDaPagina({ r, carregando }: { r: S["ResultadoPadrao"]; carregando: boolean }) {
   const { t } = useTranslation()
   const P = "steel.page"
   const status = useStatus()
@@ -308,12 +321,12 @@ function ResultadoDaPagina({ r, carregando }: { r: Resultado; carregando: boolea
     <div className="flex flex-wrap gap-2">
       <Metrica rotulo={t(`${P}.situationLabel`)} ajuda={t(`${P}.help.res_situacao`)}
         valor={t(`${P}.situation.${SITUACAO[r.situacao] ?? "ok"}`)} />
-      <Metrica rotulo={t(`${P}.maxUtil`)} ajuda={t(`${P}.help.res_utilizacao`)} valor={`${Math.round(100 * r.aproveitamento)} %`} />
+      <Metrica rotulo={t(`${P}.maxUtil`)} ajuda={t(`${P}.help.res_utilizacao`)} valor={typeof r.aproveitamento === "number" ? `${Math.round(100 * r.aproveitamento)} %` : r.aproveitamento} />
       <Metrica rotulo={t(`${P}.governs`)} ajuda={t(`${P}.help.res_governa`)} valor={r.governa ?? "—"} className="text-[13px]" />
     </div>
     <p role="status" className={cx("rounded border p-2", COR_DA_FRASE[r.situacao])}>{r.frase}</p>
-    {r.avisos.length > 0 && <ul className="list-disc pl-5">{r.avisos.map((a, i) => <li key={i}><TextoMarcado texto={a} /></li>)}</ul>}
-    {r.grupos.map((g) => <div key={g.nome} className="space-y-1">
+    {(r.avisos?.length ?? 0) > 0 && <ul className="list-disc pl-5">{r.avisos?.map((a, i) => <li key={i}><TextoMarcado texto={a} /></li>)}</ul>}
+    {r.grupos?.map((g) => <div key={g.nome} className="space-y-1">
       <h3 className="font-semibold">{g.nome}</h3>
       <div className="overflow-x-auto">
         <table className="w-full text-left">
@@ -335,7 +348,7 @@ function ResultadoDaPagina({ r, carregando }: { r: Resultado; carregando: boolea
     </div>)}
     <details open={detalhes} onToggle={(ev) => setDetalhes(ev.currentTarget.open)} className="rounded border border-line">
       <summary className="cursor-pointer px-2 py-1.5">{t(`${P}.details`)}</summary>
-      {detalhes && <div className="space-y-3 p-2">{r.grupos.map((g) => <div key={g.nome} className="space-y-1.5">
+      {detalhes && <div className="space-y-3 p-2">{r.grupos?.map((g) => <div key={g.nome} className="space-y-1.5">
         <h4 className="font-semibold">{g.nome}</h4>
         {g.linhas.map((v, i) => <p key={i}>
           <strong>{v.verificacao}</strong> — {status(v.status)} ({v.solicitante} / {v.resistente})
@@ -344,7 +357,7 @@ function ResultadoDaPagina({ r, carregando }: { r: Resultado; carregando: boolea
         </p>)}
       </div>)}</div>}
     </details>
-    {r.grafico.length > 0 && <details open={grafico} onToggle={(ev) => setGrafico(ev.currentTarget.open)} className="rounded border border-line">
+    {r.grafico && r.grafico.length > 0 && <details open={grafico} onToggle={(ev) => setGrafico(ev.currentTarget.open)} className="rounded border border-line">
       <summary className="cursor-pointer px-2 py-1.5">{t(`${P}.chart`)}</summary>
       {grafico && <GraficoDoAproveitamento barras={r.grafico} />}
     </details>}
@@ -357,7 +370,7 @@ function GraficoDoAproveitamento({ barras }: { barras: Resultado["grafico"] }) {
   const maior = Math.max(110, ...barras.map((b) => Math.min(b.valor, 400)))
   return <figure className="space-y-1 p-2" aria-label={t("steel.page.chartTitle")}>
     <figcaption className="font-semibold">{t("steel.page.chartTitle")}</figcaption>
-    {barras.map((b) => <div key={b.nome} className="grid grid-cols-[minmax(10rem,18rem)_1fr_4rem] items-center gap-2">
+    {barras.map((b, i) => <div key={`${b.nome}-${i}`} className="grid grid-cols-[minmax(10rem,18rem)_1fr_4rem] items-center gap-2">
       <span className="truncate" title={b.nome}>{b.nome}</span>
       <div className="relative h-4 rounded bg-bg">
         <div className={cx("h-4 rounded", b.status === "NÃO OK" ? "bg-err/70" : "bg-muted/40")}

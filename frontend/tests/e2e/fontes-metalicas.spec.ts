@@ -25,4 +25,18 @@ test("usa a base técnica ao calcular o contraventamento", async ({ page, reques
   ])
   expect(resposta.ok()).toBe(true)
   await expect(page.getByRole("heading", { name: "Resultados", exact: true })).toBeVisible()
+  const resultado = await resposta.json()
+  await page.getByRole("button", { name: "Levar para a ligação de contraventamento" }).click()
+  const verificacao = page.getByRole("heading", { name: "Ligação de contraventamento", exact: true })
+  await expect(verificacao).toBeVisible()
+  const [ligacao] = await Promise.all([
+    page.waitForRequest((r) => r.url().endsWith("/ligacao_contraventamento/preview") && r.method() === "POST"),
+    page.getByRole("button", { name: "Calcular", exact: true }).click(),
+  ])
+  expect(ligacao.postDataJSON().entrada).toMatchObject({
+    P_tracao_kN: resultado.forcas_para_chapa.P_tracao_kN,
+    P_compressao_kN: resultado.forcas_para_chapa.P_compressao_kN,
+    theta_graus: resultado.forcas_para_chapa.theta_graus,
+    criterio_anglo: true, metodo: "LRFD",
+  })
 })

@@ -1,5 +1,6 @@
 """O fluxo do Studio conserva as verificações dos motores originais da F1."""
 
+import csv
 import json
 from base64 import b64decode
 from pathlib import Path
@@ -21,7 +22,7 @@ from core import (
     tercas,
     viga_mista,
 )
-from core.verificacao import linhas_para_registro
+from core.verificacao import csv_verificacoes, linhas_para_registro
 from core.verificacao_modulo import decisivas
 
 PREFIXO = "/api/v1/steel/checks"
@@ -52,6 +53,10 @@ def test_verifica_com_motor_do_original(
     resultado = _json(cliente.post(rota + "/preview", json={"modo": "verificar", "entrada": campos}))
     tabela = next(t for t in resultado["tabelas"] if t["titulo"] == "steel.verificacoes")
     assert tabela["linhas"]
+    if ferramenta in {"monovia", "aberturas_alma", "viga_mista", "tercas", "forcas_localizadas"}:
+        assert resultado["resultado_padrao"]["grupos"]
+        assert resultado["resultado_padrao"]["grafico"]
+        assert resultado["desenhos"][0]["itens"]
     if ferramenta == "degrau_escada":
         assert resultado["cena"]["cena"]["barras"]
         assert any("Degrau" in str(linha) for linha in tabela["linhas"])
@@ -71,15 +76,19 @@ def test_barra_trelica_e_portico(cliente: TestClient, modo: str) -> None:
     pedido = {"modo": modo, "entrada": entrada}
     r = _json(cliente.post(rota + "/preview", json=pedido))
     assert r["tabelas"]
-    csv = cliente.post(rota + "/csv", json=pedido)
-    assert csv.is_success
+    combinado = cliente.post(rota + "/csv", json=pedido)
+    assert combinado.is_success
     if modo != "barra":
         assert r["imagens"]
-        assert "Esforços dos elementos" in csv.text
+        assert "Esforços dos elementos" in combinado.text
     if modo == "trelica":
         reacoes = next(t for t in r["tabelas"] if t["titulo"] == "Reações nodais")
         componente_y = reacoes["colunas"].index("ry_N")
         assert sum(linha[componente_y] for linha in reacoes["linhas"]) == pytest.approx(100_000)
+        arquivo = cliente.post(rota + "/files/estrutura_aco_2d_reacoes.csv", json=pedido)
+        assert arquivo.is_success
+        linhas = csv.DictReader(arquivo.content.decode("utf-8-sig").splitlines())
+        assert sum(float(l["ry_kN"]) for l in linhas) == pytest.approx(100)
 
 
 def test_documento_reaberto_com_registro_e_word(cliente: TestClient) -> None:
@@ -115,9 +124,35 @@ def test_pagina_original_verificacoes_e_desenhos(ferramenta: str, campos: dict[s
     fixture = json.loads((ORACULOS / f"{ferramenta}.json").read_text(encoding="utf-8"))
     padrao = barras_vigas.VERIFICACOES[ferramenta].entrada
     for caso, entrada in (("padrao", padrao), ("variacao", replace(padrao, **campos))):
-        registro, _, desenhos, _, _ = barras_vigas.executar(ferramenta, entrada)
+        r = barras_vigas.executar(ferramenta, entrada)
+        registro, desenhos = r.registro, r.desenhos
         tela = fixture["casos"][caso]["tela"]
         assert tela["registro"] is not None
         assert registro["status"] == tela["registro"]["status"]
         assert serializar(registro["resultados"]["verificações"]) == tela["registro"]["resultados"]["verificações"]
         assert serializar([cena_3d.desenho_para_dicionario(d) for d in desenhos]) == tela["desenhos"]
+
+
+def test_pdf_da_verificacao_no_molde_original(cliente: TestClient) -> None:
+    resposta = cliente.post(f"{PREFIXO}/tercas/files/memorial_terca.pdf", json={"modo": "verificar", "entrada": {}})
+    assert resposta.is_success, resposta.text
+    assert resposta.content.startswith(b"%PDF")
+
+
+def test_escada_marinheiro_desenhos_e_verificacoes_da_pagina_original() -> None:
+    from dataclasses import replace
+
+    fixture = json.loads((ORACULOS / "escada_marinheiro.json").read_text(encoding="utf-8"))["casos"]
+    padrao = escada_marinheiro.EntradaMarinheiro()
+    for caso, e in (
+        ("padrao", padrao),
+        ("lances_e_arcos", replace(padrao, altura_m=12, lances=2,
+                                  tipo_gaiola=escada_marinheiro.GAIOLA_ARCOS, arcos_mm=300)),
+        ("sem_gaiola", replace(padrao, altura_m=3, gaiola=False)),
+    ):
+        r = barras_vigas.executar("escada_marinheiro", e)
+        tela = fixture[caso]["tela"]
+        assert r.registro["status"] == tela["registro"]["status"]
+        assert r.registro["resultados"]["verificações"] == tela["registro"]["resultados"]["verificações"]
+        assert serializar([cena_3d.desenho_para_dicionario(d) for d in r.desenhos]) == tela["desenhos"]
+        assert r.arquivos["escada_marinheiro_verificacoes.csv"]() == csv_verificacoes(r.linhas)

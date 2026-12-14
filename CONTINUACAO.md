@@ -1685,3 +1685,19 @@ do vento por barra. Treliças e pórticos exportam deslocamentos, reações e es
 separados. A página original rodou em dez cenários de Forças localizadas, Monovia, Viga mista,
 Aberturas na alma e Terças. As referências cobrem os resultados e os desenhos nesses cenários.
 A interface usa a bancada do Studio, de forma que a matriz ainda indica paridade parcial.
+
+### 11.31. Frente F1 — Resultados, desenhos editáveis e chapa de nó
+
+As cinco páginas do molde padrão exibem situação, verificação governante, grupos, fórmulas e gráfico
+de aproveitamento. O PDF individual usa o gerador original, também na contenção lateral. A monovia
+exibe os quatro indicadores do original. Os dados de entrada identificados nas cotas do desenho
+podem ser alterados ali e conferidos com uma nova execução do cálculo.
+
+O contraventamento mostra as forças da diagonal governante e preenche a ligação da chapa de nó,
+como no original. Com vento barra a barra, também permite adotar as cotas trazidas do esqueleto.
+A escada em grade mostra o esquema cotado e as reações, os diagramas e a deformada da longarina
+governante. O CSV por tabela da análise plana usa kN e kN·m com as mesmas unidades do original.
+
+A escada marinheiro tem três referências novas da página original, com e sem gaiola e com dois
+lances. As referências são geradas por `migration/gerar_referencias.py --barras-e-vigas`. A matriz
+mantém como parcial a equivalência das interfaces que ainda têm fluxos ou vistas complementares.

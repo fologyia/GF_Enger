@@ -46,6 +46,12 @@ def rotas(f: padrao.Ferramenta, prefixo: str, nome_do_modelo: str) -> APIRouter:
         return Response(_executar(padrao.word, f, entrada), media_type=WORD,
                         headers={"Content-Disposition": f'attachment; filename="{f.arquivo}.docx"'})
 
+    @router.post("/report/pdf", response_class=Response, responses={200: {"content": {"application/pdf": {}}}},
+                 name=f"pdf_{f.ferramenta}")
+    def pdf(entrada: Entrada) -> Response:
+        return Response(_executar(padrao.pdf, f, entrada), media_type="application/pdf",
+                        headers={"Content-Disposition": f'attachment; filename="{f.arquivo}.pdf"'})
+
     def _gravado(doc: t.Documento, registro_ids: list[str] | None = None) -> s.CalculoPadraoGravado:
         return s.CalculoPadraoGravado(
             documento=ResumoDeDocumento.model_validate(doc), entrada=doc.conteudo["entrada"],

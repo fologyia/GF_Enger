@@ -2916,6 +2916,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/steel/lateral-restraint/report/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pdf Contencao Lateral */
+        post: operations["pdf_contencao_lateral_api_v1_steel_lateral_restraint_report_pdf_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/steel/lateral-restraint/projects/{projeto_id}": {
         parameters: {
             query?: never;
@@ -7941,6 +7958,10 @@ export interface components {
             titulo: string;
             /** Svg */
             svg: string;
+            /** Dados */
+            dados?: {
+                [key: string]: unknown;
+            } | null;
         };
         /**
          * FlexaoDaColuna
@@ -8095,6 +8116,21 @@ export interface components {
             fy: number;
             /** Mz */
             mz: number;
+        };
+        /** ForcasParaChapaDeNo */
+        ForcasParaChapaDeNo: {
+            /** Direcao */
+            direcao: string;
+            /** Andar */
+            andar: number;
+            /** P Tracao Kn */
+            P_tracao_kN: number;
+            /** P Compressao Kn */
+            P_compressao_kN: number;
+            /** Theta Graus */
+            theta_graus: number;
+            /** Criterio Anglo */
+            criterio_anglo: boolean;
         };
         /** Forma */
         Forma: {
@@ -11433,8 +11469,21 @@ export interface components {
                 string
             ][];
             cena?: components["schemas"]["CenaParaVisualizar"] | null;
+            /** Desenhos */
+            desenhos?: {
+                [key: string]: unknown;
+            }[];
             /** Arquivos */
             arquivos?: string[];
+            resultado_padrao?: components["schemas"]["ResultadoPadrao"] | null;
+            /** Indicadores */
+            indicadores?: [
+                string,
+                string
+            ][];
+            forcas_para_chapa?: components["schemas"]["ForcasParaChapaDeNo"] | null;
+            /** Cotas Do Esqueleto */
+            cotas_do_esqueleto?: number[];
         };
         /**
          * ResultadoDaViga
@@ -11992,7 +12041,7 @@ export interface components {
              * Aproveitamento
              * @default 0
              */
-            aproveitamento: number;
+            aproveitamento: number | "∞";
             /** Governa */
             governa?: string | null;
             /**
@@ -12140,7 +12189,7 @@ export interface components {
             /** Situacao */
             situacao: string;
             /** Aproveitamento */
-            aproveitamento: number;
+            aproveitamento: number | "∞";
             /** Titulo */
             titulo: string;
         };
@@ -20191,6 +20240,48 @@ export interface operations {
                 };
                 content: {
                     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    pdf_contencao_lateral_api_v1_steel_lateral_restraint_report_pdf_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntradaContencao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
                 };
             };
             /** @description Módulo não liberado para esta conta. */

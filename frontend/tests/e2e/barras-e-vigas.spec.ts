@@ -33,3 +33,26 @@ test("calcula e guarda uma monovia com memorial próprio", async ({ page, reques
   await page.getByRole("button", { name: "Memorial separado", exact: true }).click()
   expect((await download).suggestedFilename()).toBe("memorial-do-componente.docx")
 })
+
+test("edita a altura da alma direto na seção da terça e baixa o PDF", async ({ page }) => {
+  await page.goto("/")
+  await page.getByRole("button", { name: "Buscar ferramentas", exact: true }).click()
+  const busca = page.getByRole("dialog", { name: "Buscar ferramentas" })
+  await busca.getByRole("searchbox").fill("Terças e travessas")
+  await busca.getByText("Terças e travessas", { exact: true }).click()
+  await page.getByRole("button", { name: "Calcular", exact: true }).click()
+  const cota = page.getByRole("button", { name: /Editar Altura da alma.*200 mm/ })
+  await cota.click()
+  const edicao = page.getByRole("dialog", { name: "Altura da alma b_w (mm)" })
+  await edicao.getByRole("spinbutton").fill("225")
+  await expect(page.getByText("Desenho do último cálculo.", { exact: false })).toBeVisible()
+  await edicao.getByRole("spinbutton").press("Enter")
+  await page.getByRole("button", { name: "Calcular", exact: true }).click()
+  await expect(page.getByRole("button", { name: /Editar Altura da alma.*225 mm/ })).toBeVisible()
+  const [pdf] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Memorial em PDF", exact: true }).click(),
+  ])
+  expect(pdf.suggestedFilename()).toBe("memorial_terca.pdf")
+  expect(await pdf.failure()).toBeNull()
+})

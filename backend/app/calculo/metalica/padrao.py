@@ -86,14 +86,18 @@ def resultado(conta: Conta) -> s.ResultadoPadrao:
     barras = [
         s.BarraDoAproveitamento(nome=v.nome, valor=100 * float(v.aproveitamento), status=v.status)
         for v in linhas
-        if v.aproveitamento is not None and v.aproveitamento == v.aproveitamento and v.status in ("OK", "NÃO OK", "ALERTA")
+        if v.aproveitamento is not None and math.isfinite(v.aproveitamento) and v.status in ("OK", "NÃO OK", "ALERTA")
     ]
+    utilizacao = float(vm.utilizacao_maxima(linhas))
     return s.ResultadoPadrao(
-        calculado=True, situacao=vm.situacao(linhas), aproveitamento=float(vm.utilizacao_maxima(linhas)),
+        calculado=True, situacao=vm.situacao(linhas), aproveitamento="∞" if math.isinf(utilizacao) else utilizacao,
         governa=g.nome if g else None, frase=vm.frase_do_resultado(linhas, conta.objeto), avisos=list(conta.avisos),
         grupos=[s.GrupoDeVerificacoes(nome=gr.nome, linhas=[linha_resumida(v, conta.nome) for v in gr.linhas])
                 for gr in conta.grupos if gr.linhas],
-        figuras=[s.FiguraDaPagina(titulo=d.titulo, svg=svg(d)) for d in conta.desenhos if d.itens and not d.vazio],
+        figuras=[
+            s.FiguraDaPagina(titulo=d.titulo, svg=svg(d), dados=c3.desenho_para_dicionario(d))
+            for d in conta.desenhos if d.itens and not d.vazio
+        ],
         grafico=sorted(barras, key=lambda b: -b.valor) if len(barras) >= 2 else [],
     )
 
@@ -117,6 +121,12 @@ def registrar(f: Ferramenta, dados: Mapping[str, Any]) -> dict[str, Any]:
 
 def word(f: Ferramenta, dados: Any) -> bytes:
     return nucleo.executar(memoriais.trecho, registrar(f, _dict(dados)))
+
+
+def pdf(f: Ferramenta, dados: Any) -> bytes:
+    return cast(bytes, nucleo.executar(
+        vm.memorial, registrar(f, _dict(dados)), formato="pdf", nome_padrao=f.nome,
+    ))
 
 
 def resumo(f: Ferramenta, dados: Mapping[str, Any]) -> s.ResumoPadrao | None:

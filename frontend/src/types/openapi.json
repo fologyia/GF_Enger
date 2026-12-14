@@ -10298,6 +10298,58 @@
         ]
       }
     },
+    "/api/v1/steel/lateral-restraint/report/pdf": {
+      "post": {
+        "tags": [
+          "estrutura metálica"
+        ],
+        "summary": "Pdf Contencao Lateral",
+        "operationId": "pdf_contencao_lateral_api_v1_steel_lateral_restraint_report_pdf_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaContencao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/pdf": {}
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/steel/lateral-restraint/projects/{projeto_id}": {
       "get": {
         "tags": [
@@ -24049,6 +24101,18 @@
           "svg": {
             "type": "string",
             "title": "Svg"
+          },
+          "dados": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dados"
           }
         },
         "type": "object",
@@ -24457,6 +24521,44 @@
         ],
         "title": "ForcaNaPeca",
         "description": "O que a ligação/apoio no nó faz sobre a peça (globais)."
+      },
+      "ForcasParaChapaDeNo": {
+        "properties": {
+          "direcao": {
+            "type": "string",
+            "title": "Direcao"
+          },
+          "andar": {
+            "type": "integer",
+            "title": "Andar"
+          },
+          "P_tracao_kN": {
+            "type": "number",
+            "title": "P Tracao Kn"
+          },
+          "P_compressao_kN": {
+            "type": "number",
+            "title": "P Compressao Kn"
+          },
+          "theta_graus": {
+            "type": "number",
+            "title": "Theta Graus"
+          },
+          "criterio_anglo": {
+            "type": "boolean",
+            "title": "Criterio Anglo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "direcao",
+          "andar",
+          "P_tracao_kN",
+          "P_compressao_kN",
+          "theta_graus",
+          "criterio_anglo"
+        ],
+        "title": "ForcasParaChapaDeNo"
       },
       "Forma": {
         "properties": {
@@ -32558,12 +32660,64 @@
               }
             ]
           },
+          "desenhos": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Desenhos"
+          },
           "arquivos": {
             "items": {
               "type": "string"
             },
             "type": "array",
             "title": "Arquivos"
+          },
+          "resultado_padrao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultadoPadrao"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "indicadores": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Indicadores"
+          },
+          "forcas_para_chapa": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ForcasParaChapaDeNo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cotas_do_esqueleto": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Cotas Do Esqueleto"
           }
         },
         "type": "object",
@@ -34006,7 +34160,15 @@
             "default": ""
           },
           "aproveitamento": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "const": "∞"
+              }
+            ],
             "title": "Aproveitamento",
             "default": 0.0
           },
@@ -34467,7 +34629,15 @@
             "title": "Situacao"
           },
           "aproveitamento": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "const": "∞"
+              }
+            ],
             "title": "Aproveitamento"
           },
           "titulo": {

@@ -2,7 +2,7 @@
 original (campos com ajuda, um esquema, grupos de verificações, memorial e registro): Contenção
 lateral, Forças localizadas, Monovia, Viga mista, Aberturas na alma e Terças."""
 
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -30,6 +30,7 @@ class GrupoDeVerificacoes(BaseModel):
 class FiguraDaPagina(BaseModel):
     titulo: str
     svg: str
+    dados: dict[str, Any] | None = None
 
 
 class BarraDoAproveitamento(BaseModel):
@@ -42,7 +43,7 @@ class ResultadoPadrao(BaseModel):
     erros: list[str] = Field(default_factory=list)
     calculado: bool = False
     situacao: str = ""
-    aproveitamento: float = 0.0
+    aproveitamento: float | Literal["∞"] = 0.0
     governa: str | None = None
     frase: str = ""
     avisos: list[str] = Field(default_factory=list)
@@ -61,7 +62,7 @@ class CatalogoPadrao(BaseModel):
 
 class ResumoPadrao(BaseModel):
     situacao: str
-    aproveitamento: float
+    aproveitamento: float | Literal["∞"]
     titulo: str
 
 

@@ -111,8 +111,36 @@ function Etiqueta({ x, y, conteudo, tamanho, cor, peso, ancora }: {
   </>
 }
 
+/** Os textos dos rótulos do desenho. */
+export function rotulosDoDesenho(dados: DadosDoDesenho2D): string[] {
+  const itens = Array.isArray(dados.itens) ? dados.itens : []
+  return itens.flatMap((dado) => Array.isArray(dado) && dado[0] === "e" && typeof dado[3] === "string" ? [dado[3]] : [])
+}
+
+/** O que um rótulo clicável faz; `x` e `y` chegam em fração do quadro. */
+export type EditarRotulo = (rotulo: string, x: number, y: number) => { dica: string; abrir: () => void } | null
+
+/** Rótulo de um dado de entrada: pílula azul, que se clica (ou Enter) para editar. */
+function RotuloEditavel({ x, y, conteudo, tamanho, cor, peso, ancora, dica, abrir, giro }: {
+  x: number; y: number; conteudo: string; tamanho: number; cor: string; peso: string; ancora: Ancora
+  dica: string; abrir: () => void; giro: number
+}) {
+  const largura = larguraDoTexto(conteudo, tamanho) + 16
+  const altura = tamanho + 10
+  const x0 = ancora === "start" ? x - 8 : ancora === "end" ? x - largura + 8 : x - largura / 2
+  return <g role="button" tabIndex={0} aria-label={`${dica}: ${conteudo}`} style={{ cursor: "pointer" }}
+    transform={giro ? `rotate(${giro} ${x} ${y})` : undefined}
+    className="outline-none [&:focus-visible>rect]:[stroke-width:2.5] [&:hover>rect]:[fill:#d8e8fc]"
+    onClick={abrir} onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); abrir() } }}>
+    <title>{dica}</title>
+    <rect x={x0} y={y - altura / 2} width={largura} height={altura} rx={altura / 2} fill="#eef5fe" stroke="#1d6fcc" strokeWidth={1} />
+    <Texto x={x} y={y + 0.5} conteudo={conteudo} tamanho={tamanho} cor={cor} peso={peso} ancora={ancora} />
+  </g>
+}
+
 /** Um item do dicionário; o item estragado fica de fora, como em `desenho_de_dicionario`. */
-function item(dado: unknown, chave: number): ReactNode {
+function item(dado: unknown, chave: number, editavel?: (x: number, y: number, rotulo: string, tamanho: number,
+  ancora: Ancora) => ReturnType<EditarRotulo>): ReactNode {
   if (!Array.isArray(dado)) return null
   const [tipo] = dado
   if (tipo === "p" && Array.isArray(dado[1])) {
@@ -140,6 +168,8 @@ function item(dado: unknown, chave: number): ReactNode {
     const comum = { x, y, conteudo: texto(dado[3]), cor: texto(dado[4], COR_TEXTO), tamanho: numero(dado[5]) ?? 10,
       peso: texto(dado[6], "normal"), ancora: ancoraDe(dado[8]) }
     const giro = numero(dado[9]) ?? 0
+    const acao = editavel?.(x, y, comum.conteudo, comum.tamanho, giro ? 'middle' : comum.ancora)
+    if (acao) return <RotuloEditavel key={chave} {...comum} {...acao} giro={giro} />
     if (dado[7] === true && !giro) return <Etiqueta key={chave} {...comum} />
     return <Texto key={chave} {...comum} giro={giro} />
   }
@@ -158,7 +188,12 @@ function Legenda({ x, y, itens }: { x: number; y: number; itens: [string, string
   })}</>
 }
 
-export function Desenho2D({ dados, className }: { dados: DadosDoDesenho2D; className?: string }) {
+export function Desenho2D({ dados, className, ampliar = false, editar }: {
+  dados: DadosDoDesenho2D; className?: string
+  /** Ocupa toda a largura de quem o contém, em vez de parar no tamanho do quadro. */
+  ampliar?: boolean
+  editar?: EditarRotulo
+}) {
   const largura = numero(dados.largura) ?? 640
   const altura = numero(dados.altura) ?? 360
   const titulo = texto(dados.titulo) || "Modelo em 3D"
@@ -166,13 +201,19 @@ export function Desenho2D({ dados, className }: { dados: DadosDoDesenho2D; class
   const itens = Array.isArray(dados.itens) ? dados.itens : []
   const cores = (Array.isArray(dados.legenda_das_cores) ? dados.legenda_das_cores : [])
     .filter((par): par is [string, string] => Array.isArray(par) && typeof par[0] === "string" && typeof par[1] === "string")
-  return <svg xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${largura} ${altura}`} role="img" aria-label={titulo}
-    className={className} style={{ width: "100%", maxWidth: largura, height: "auto" }}>
+  const editavel = editar && ((x: number, y: number, rotulo: string, tamanho: number, ancora: Ancora) => {
+    const meia = larguraDoTexto(rotulo, tamanho) / 2
+    const centro = ancora === "start" ? x + meia : ancora === "end" ? x - meia : x
+    return editar(rotulo, centro / largura, y / altura)
+  })
+  // Com rótulos clicáveis o quadro é um grupo: os filhos de uma imagem somem para o leitor de tela.
+  return <svg xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${largura} ${altura}`} role={editar ? "group" : "img"}
+    aria-label={titulo} className={className} style={{ width: "100%", maxWidth: ampliar ? undefined : largura, height: "auto" }}>
     <title>{titulo}</title>
     <rect x={0.5} y={0.5} width={largura - 1} height={altura - 1} rx={10} fill={COR_FUNDO} stroke={COR_BORDA} />
     <Texto x={22} y={24} conteudo={titulo} tamanho={15} ancora="start" peso="bold" />
     {subtitulo && <Texto x={22} y={44} conteudo={subtitulo} tamanho={11} ancora="start" cor={COR_SUAVE} />}
-    {itens.map(item)}
+    {itens.map((dado, i) => item(dado, i, editavel))}
     {cores.length > 0 && <Legenda x={130} y={altura - 18} itens={cores} />}
   </svg>
 }
