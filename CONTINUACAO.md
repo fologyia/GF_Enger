@@ -1660,3 +1660,15 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
   `--botao-da-contencao` (o botão clicado na página da coluna); `metalica/test_contencao_lateral.py` e o
   teste do botão em `test_flambagem_colunas.py`.
 - O original também oferece o PDF só deste cálculo; no Studio, o PDF sai pelo memorial geral.
+
+### 11.29. Frente F1 — Verificações de barras e vigas
+
+As nove ferramentas restantes da F1 têm cálculo, visualização, documento de projeto, registro técnico
+e exportação em Word e CSV no Studio. A verificação de barras usa o motor NBR 8800 do original.
+Treliças e pórticos usam o solver matricial original com resultados tabulados e esquema da deformada.
+Perfis, combinações, ligações e bases continuam disponíveis nas ferramentas correspondentes.
+
+Os testes da API comparam as tabelas com os motores copiados e conferem o registro e o Word. Os
+testes de navegador exercitam o pórtico e a monovia. A matriz mantém as nove linhas como parciais
+até a paridade de interface e dos fluxos complementares, em especial a seleção de esforços do Robot
+para aberturas e os vínculos do contraventamento com a base técnica e o vento do modelo.

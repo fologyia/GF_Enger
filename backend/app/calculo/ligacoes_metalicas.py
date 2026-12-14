@@ -2,13 +2,17 @@
 
 from base64 import b64encode
 from collections.abc import Callable, Mapping, Sequence
+from csv import writer
 from dataclasses import asdict, dataclass, field, is_dataclass
+from functools import partial
+from io import StringIO
 from math import cos, isfinite, radians, sin
 from typing import Any, cast
 
 from pydantic import TypeAdapter
 
 from app.calculo import cargas, cenas
+from app.calculo.metalica import barras_vigas, estruturas_aco
 from app.schemas import verificacoes_metalicas as s
 from app.schemas.cargas import Tabela
 from core import (
@@ -94,7 +98,7 @@ def imagem(imagem: Any) -> tuple[str, str]:
 
 
 def desenho(titulo: str, objeto: Any) -> tuple[str, str]:
-    return titulo, "data:image/svg+xml;base64," + b64encode(cargas._svg_desenho(objeto).encode()).decode("ascii")
+    return titulo, cargas._svg_desenho(objeto)
 
 
 @dataclass
@@ -471,6 +475,32 @@ MODOS: dict[str, dict[str, Modo]] = {
 }
 
 
+def _verificar_barras(ferramenta: str, entrada: Any) -> Calculo:
+    registro, linhas, desenhos, cena = barras_vigas.executar(ferramenta, entrada)
+    return Calculo(registro, linhas, imagens=[desenho(objeto.titulo, objeto) for objeto in desenhos], cena=cena)
+
+
+def _barra_isolada(entrada: estruturas_aco.Barra) -> Calculo:
+    registro, linhas = estruturas_aco.verificar_barra(entrada)
+    return Calculo(registro, linhas)
+
+
+def _estrutura_plana(entrada: estruturas_aco.Trelica | estruturas_aco.Portico) -> Calculo:
+    registro, linhas, figura = estruturas_aco.analisar(entrada)
+    return Calculo(registro, linhas, imagens=[desenho(figura.titulo, figura)])
+
+
+MODOS.update({
+    ferramenta: {"verificar": Modo("steel.verificar", spec.entrada, partial(_verificar_barras, ferramenta), spec.opcoes)}
+    for ferramenta, spec in barras_vigas.VERIFICACOES.items()
+})
+MODOS["estruturas_aco"] = {
+    "barra": Modo("steel.member", estruturas_aco.Barra(), _barra_isolada),
+    "trelica": Modo("steel.truss2d", estruturas_aco.Trelica(), _estrutura_plana),
+    "portico": Modo("steel.frame2d", estruturas_aco.Portico(), _estrutura_plana),
+}
+
+
 def _modo(ferramenta: str, modo: str) -> Modo:
     configuracao = MODOS.get(ferramenta, {}).get(modo)
     if configuracao is None:
@@ -528,7 +558,22 @@ def apresentar(calculo: Calculo) -> s.ResultadoDaVerificacaoMetalica:
 
 
 def csv(calculo: Calculo) -> bytes:
-    return cast(bytes, verificacao.csv_verificacoes(calculo.linhas))
+    dados = cast(bytes, verificacao.csv_verificacoes(calculo.linhas))
+    if calculo.registro.get("modulo_id") != "estruturas_aco":
+        return dados
+    tabelas = calculo.registro.get("resultados", {}).get("tabelas_memorial", [])
+    if not tabelas:
+        return dados
+    arquivo = StringIO(newline="")
+    if calculo.linhas:
+        arquivo.write(dados.decode("utf-8-sig"))
+    saida = writer(arquivo, delimiter=";")
+    for tabela in tabelas:
+        saida.writerow([])
+        saida.writerow([tabela["legenda"]])
+        saida.writerow(tabela["cabecalhos"])
+        saida.writerows(tabela["linhas"])
+    return arquivo.getvalue().encode("utf-8-sig")
 
 
 def repasses(ferramenta: str, projeto: Mapping[str, Any]) -> list[s.Repasse]:

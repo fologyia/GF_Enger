@@ -111,6 +111,15 @@ ENTRADAS: dict[str, list[str]] = {
     "circuito_fechado": ["app_pages/circuito_fechado.py", "components/circuito_help.py"],
     "calor_no_tempo": ["app_pages/calor_no_tempo.py", "components/calor_no_tempo_help.py"],
     "contencao_lateral": ["app_pages/contencao_lateral.py", "components/contencao_lateral_help.py"],
+    "contraventamento_estrutura": ["app_pages/contraventamento_estrutura.py"],
+    "degrau_escada": ["app_pages/degrau_escada.py"],
+    "escada_marinheiro": ["app_pages/escada_marinheiro.py"],
+    "estruturas_aco": ["app_pages/estruturas_aco.py"],
+    "forcas_localizadas": ["app_pages/forcas_localizadas.py"],
+    "monovia": ["app_pages/monovia.py"],
+    "viga_mista": ["app_pages/viga_mista.py"],
+    "aberturas_alma": ["app_pages/aberturas_alma.py"],
+    "tercas": ["app_pages/tercas.py"],
     "memorial_do_projeto": ["core/memorial_do_projeto.py"],
 }
 

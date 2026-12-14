@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Download } from "lucide-react"
-import { lazy, Suspense, useId, useState, type ReactNode } from "react"
+import { lazy, Suspense, useEffect, useId, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Botao } from "@/components/ui"
@@ -8,13 +8,22 @@ import { idiomaAtual } from "@/idioma"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
 import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
 import { Caixa, campo, ErroProjeto, Escolha, objeto, PaginaProjeto, TabelaProjeto, Texto } from "@/modules/plataforma/ProjetoUI"
-import { pedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
+import { pedido, useDocumentoPedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
 import { useEstacao } from "@/stores/workspace"
 
 const Cena3D = lazy(() => import("@/components/cena-3d/Cena3D").then(({ Cena3D }) => ({ default: Cena3D })))
 
 export type FerramentaAco = "ligacoes_estruturais" | "projeto_parafusos" | "emenda_pilar" | "ligacao_rigida"
   | "nos_tubulares" | "ligacao_contraventamento" | "placa_de_base" | "fadiga_estrutural" | "incendio"
+  | "contraventamento_estrutura"
+  | "degrau_escada"
+  | "escada_marinheiro"
+  | "estruturas_aco"
+  | "forcas_localizadas"
+  | "monovia"
+  | "viga_mista"
+  | "aberturas_alma"
+  | "tercas"
 type Configuracao = Projetos["ModoDaVerificacao"]
 type Resultado = Projetos["ResultadoDaVerificacaoMetalica"]
 type Pedido = Projetos["PedidoDaVerificacaoMetalica"]
@@ -132,10 +141,17 @@ function CampoDaEntrada({ nome, esquema, raiz, valor, escolha, mudar, bloqueado,
 export function CentroDaVerificacao({ ferramenta }: { ferramenta: FerramentaAco }) {
   const { t } = useTranslation()
   const id = useEstacao((s) => s.projetoId)
+  const irPara = useEstacao((s) => s.irPara)
   const rota = "/api/v1/steel/checks/" + ferramenta
   const opcoes = useQuery({ queryKey: ["metalica", ferramenta], queryFn: () => pedido<Configuracao[]>(rota + "/catalog", "GET") })
   const primeiro = opcoes.data?.[0]
   return <PaginaProjeto titulo={"steel." + ferramenta}>
+    {ferramenta === "estruturas_aco" && <div className="flex flex-wrap gap-2">
+      <Botao onClick={() => irPara("ferramenta:plataforma/catalogo_perfis")}>{t("steel.sectionCatalog")}</Botao>
+      <Botao onClick={() => irPara("ferramenta:cargas/casos_carga")}>{t("steel.loadCombinations")}</Botao>
+      <Botao onClick={() => irPara("ferramenta:metalica/ligacoes_estruturais")}>{t("steel.ligacoes_estruturais")}</Botao>
+      <Botao onClick={() => irPara("ferramenta:metalica/placa_de_base")}>{t("steel.placa_de_base")}</Botao>
+    </div>}
     <ErroProjeto erro={opcoes.error} />
     {opcoes.isPending && <p role="status" className="text-muted">{t("projects.loading")}</p>}
     {primeiro && <Bancada key={ferramenta + "/" + id} ferramenta={ferramenta} modos={opcoes.data ?? []}
@@ -148,6 +164,8 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
 }) {
   const { t } = useTranslation()
   const cliente = useQueryClient()
+  const documentoPedido = useDocumentoPedido((s) => s.id)
+  const pedirDocumento = useDocumentoPedido((s) => s.pedir)
   const [modo, trocarModo] = useState(primeiro.modo)
   const config = modos.find((m) => m.modo === modo) ?? primeiro
   const [entrada, editar] = useState(config.entrada)
@@ -196,8 +214,7 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
     marcarAlterado(true)
     calcular.reset()
   }
-  function carregar(chave: string) {
-    const salvo = documentos.data?.find((d) => d.documento.id === chave)
+  function carregar(salvo: Documento | undefined) {
     selecionar(salvo ?? null)
     nomear(salvo?.documento.nome ?? "")
     trocarModo(salvo?.pedido.modo ?? primeiro.modo)
@@ -206,14 +223,22 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
     marcarAlterado(false)
     calcular.reset()
   }
+  useEffect(() => {
+    const salvo = documentos.data?.find((d) => d.documento.id === documentoPedido)
+    if (!salvo) return
+    carregar(salvo)
+    pedirDocumento(null)
+  }, [documentos.data, documentoPedido, pedirDocumento])
   const resultado = calcular.data
   const campos = raiz.properties ?? {}
   const grupos = gruposDaEntrada(ferramenta, parametros.entrada, campos)
+  const perfis = config.opcoes["perfil:" + String(parametros.entrada.familia)]
+  const escolhas = perfis ? { ...config.opcoes, perfil: perfis } : config.opcoes
   return <>
     <ErroProjeto erro={calcular.error || salvar.error || baixar.error || documentos.error || fontes.error} />
     {id && <Caixa nome="steel.projectChecks">
       <div className="grid gap-2 sm:grid-cols-2">
-        <Escolha nome="steel.savedCheck" valor={registro?.documento.id ?? ""} mudar={carregar}
+        <Escolha nome="steel.savedCheck" valor={registro?.documento.id ?? ""} mudar={(chave) => carregar(documentos.data?.find((d) => d.documento.id === chave))}
           opcoes={[["", t("steel.newCheck")], ...(documentos.data ?? []).map((d): [string, string] =>
             [d.documento.id, d.documento.nome])]} />
         <Texto nome="steel.documentName" valor={nome} mudar={(v) => { nomear(v); marcarAlterado(true) }} />
@@ -243,11 +268,15 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
             const unidade = ferramenta === "incendio" && (chave === "G_k" || chave === "Q_k")
               ? parametros.entrada.elemento === "Viga (flexão)" ? "kN·m" : "kN" : undefined
             return <CampoDaEntrada key={modo + "/" + chave} nome={chave} esquema={esquema} raiz={raiz}
-              valor={parametros.entrada[chave]} escolha={config.opcoes} unidade={unidade}
+              valor={parametros.entrada[chave]} escolha={escolhas} unidade={unidade}
               bloqueado={componente && chave in componente.campos}
               mudar={(v) => {
                 const extras = typeof v === "string" ? config.predefinicoes?.[chave]?.[v] : undefined
-                editar((anterior) => ({ ...anterior, [chave]: v, ...extras }))
+                const lista = chave === "familia" ? config.opcoes["perfil:" + String(v)] : undefined
+                editar((anterior) => ({
+                  ...anterior, [chave]: v, ...extras,
+                  ...(lista?.length && !lista.includes(String(anterior.perfil)) ? { perfil: lista[0] } : {}),
+                }))
                 alterar()
               }} />
           })}
@@ -273,6 +302,23 @@ function gruposDaEntrada(ferramenta: FerramentaAco, entrada: Record<string, unkn
   if (ferramenta === "fadiga_estrutural") return [
     ["steel.ciclos", Object.keys(campos).filter((chave) => chave !== "detalhes")], ["", ["detalhes"]],
   ]
+  if (["forcas_localizadas", "monovia", "viga_mista", "aberturas_alma"].includes(ferramenta)) {
+    const soldado = entrada.familia === "Soldado (informar)"
+    const dimensoes = ["d", "bf", "tf", "tw", "filete"]
+    const ocultos = new Set(["esforcos", ...(soldado ? ["perfil"] : dimensoes)])
+    if (ferramenta === "forcas_localizadas" && !entrada.usar_enrijecedor) ocultos.add("enrijecedor")
+    const perfil = ["familia", ...(soldado ? dimensoes : ["perfil"]), "aco", "gama_a1", "gama_a2"]
+    return [
+      ["steel.section", perfil],
+      ["", Object.keys(campos).filter((chave) => !ocultos.has(chave) && !perfil.includes(chave))],
+    ]
+  }
+  if (ferramenta === "degrau_escada" && !entrada.verificar_longarina) {
+    return [["", Object.keys(campos).filter((chave) => chave !== "longarina")]]
+  }
+  if (ferramenta === "contraventamento_estrutura") {
+    return [["", Object.keys(campos).filter((chave) => chave !== "vento_do_esqueleto")]]
+  }
   if (ferramenta !== "incendio") return [["", Object.keys(campos)]]
   const geometria = entrada.familia === "Soldado (informar)" ? ["d", "bf", "tf", "tw"] : ["perfil"]
   const elemento = entrada.elemento === "Pilar (compressão)" ? ["K"]
