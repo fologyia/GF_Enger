@@ -3067,5 +3067,10 @@
   "fluids.network.builderShort": "Montador de fluidos",
   "screen.overTime": "Ao longo do tempo",
   "analysis.sampling": "Amostragem",
-  "machines.chooseCase": "Escolha um caso no catálogo para preencher os dados."
+  "machines.chooseCase": "Escolha um caso no catálogo para preencher os dados.",
+  "loads.general": "Dados gerais",
+  "loads.modelOptions": "Modelo",
+  "loads.calculated": "Calculado",
+  "loads.notesCount": "Observações do cálculo: {{total}}",
+  "loads.notCalculated": "Preencha os dados e clique em Calcular."
 }

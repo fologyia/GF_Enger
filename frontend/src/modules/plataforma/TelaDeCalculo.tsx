@@ -54,7 +54,7 @@ export function TelaDeCalculo({ titulo, barra, children, resposta, dados, abas }
 }
 
 function Abas({ abas }: { abas: AbaDaTela[] }) {
-  const [escolhida, escolher] = useState(abas[0]?.id)
+  const [escolhida, escolher] = useState<string>()
   const base = useId()
   const ativa = abas.find((a) => a.id === escolhida) ?? abas[0]
   if (!ativa) return null

@@ -3075,5 +3075,10 @@
   "fluids.network.builderShort": "Fluids builder",
   "screen.overTime": "Over time",
   "analysis.sampling": "Sampling",
-  "machines.chooseCase": "Choose a case in the catalogue to fill in the data."
+  "machines.chooseCase": "Choose a case in the catalogue to fill in the data.",
+  "loads.general": "General data",
+  "loads.modelOptions": "Model",
+  "loads.calculated": "Calculated",
+  "loads.notesCount": "Calculation notes: {{total}}",
+  "loads.notCalculated": "Fill in the data and click Calculate."
 }
