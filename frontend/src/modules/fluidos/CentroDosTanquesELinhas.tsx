@@ -9,6 +9,7 @@ import { Download, FileText, Plus, Save, Trash2 } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import { dadoDoCampo, DadosNoDesenho } from "@/components/DadosNoDesenho"
 import { ComponenteOriginal } from "@/components/original/ComponenteOriginal"
 import { TOCADOR } from "@/components/original/componentes"
 import { Botao, cx } from "@/components/ui"
@@ -71,7 +72,7 @@ export function CentroDosTanquesELinhas() {
 }
 
 function Tela({ projetoId, catalogo, calculos }: { projetoId: string | null; catalogo: Catalogo; calculos: Calculos | undefined }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const cliente = useQueryClient()
   const pedido = useDocumentoPedido((s) => s.id)
   const pedir = useDocumentoPedido((s) => s.pedir)
@@ -218,6 +219,42 @@ function Tela({ projetoId, catalogo, calculos }: { projetoId: string | null; cat
     governa={pior && uso >= 0 ? t("screen.governsText", { nome: String(pior.nome) }) : undefined}
     metricas={metricas.slice(0, 4)} />
 
+  // Sobre a animação: as medidas e condições que ela desenha, da aba aberta.
+  const doDesenho = (x: object, mudarAba: (x: object) => void, campos: Array<[string, string, number] | false>) =>
+    campos.flatMap((campo) => {
+      if (!campo) return []
+      const [chave, rotulo, padrao] = campo
+      const valor = (x as Record<string, number | undefined>)[chave] ?? padrao
+      return [dadoDoCampo(chave, t(`${K}.${rotulo}`), valor, (v) => mudarAba({ ...x, [chave]: v }), i18n.language)]
+    })
+  const noDesenho = () => {
+    if (aba === "nivel") {
+      const n = e.nivel ?? catalogo.padrao.nivel!
+      const forma = n.forma ?? "vertical"
+      const saida = n.saida ?? "orificio"
+      return doDesenho(n, (nivel) => mudar({ nivel: nivel as typeof n }), [
+        forma !== "horizontal" && ["altura_m", "height", 3], forma !== "retangular" && ["diametro_m", "diameter", 2],
+        forma !== "vertical" && ["comprimento_m", "length", 3], forma === "retangular" && ["largura_m", "width", 2],
+        ["nivel_m", "startLevel", 2.5], ["entrada_L_s", "inflow", 0], saida === "orificio" && ["furo_mm", "holeD", 50],
+        (saida === "tubo" || saida === "vasos") && ["tubo_mm", "innerDmm", 50],
+        saida === "bomba" && ["vazao_bomba_L_s", "pumpFlow", 5]])
+    }
+    if (aba === "termico") {
+      const x = e.termico ?? catalogo.padrao.termico!
+      return doDesenho(x, (termico) => mudar({ termico: termico as typeof x }), [
+        ["volume_m3", "volume", 2], ["t_inicial", "tStart", 20], ["t_ar", "tAir", 20]])
+    }
+    if (aba === "partida") {
+      const x = e.partida ?? catalogo.padrao.partida!
+      return doDesenho(x, (partida) => mudar({ partida: partida as typeof x }), [
+        ["comprimento_m", "length", 500], ["diametro_mm", "innerDmm", 102.3], ["desnivel_m", "drop", 20]])
+    }
+    const x = e.tubo ?? catalogo.padrao.tubo!
+    return doDesenho(x, (tubo) => mudar({ tubo: tubo as typeof x }), [
+      ["comprimento_m", "length", 30], ["diametro_mm", "innerDmm", 26.6], ["isolamento_mm", "insulation", 0],
+      ["vazao_L_s", "flowLs", 0.1], ["t_entrada", "tWaterIn", 60]])
+  }
+
   const dadosDaTela = <>
     {aba === "nivel" && <AbaDoNivel n={e.nivel ?? catalogo.padrao.nivel!} mudar={(nivel) => mudar({ nivel })} catalogo={catalogo} />}
     {aba === "termico" && <AbaTermica x={e.termico ?? catalogo.padrao.termico!} mudar={(termico) => mudar({ termico })} r={r} />}
@@ -243,6 +280,7 @@ function Tela({ projetoId, catalogo, calculos }: { projetoId: string | null; cat
       </div>
       {conta.isError && <p className="rounded border border-err/50 p-2 text-err">{mensagemDoErro(conta.error)}</p>}
       {r?.erros?.map((x) => <p key={x} className="rounded border border-err/50 p-2 text-err">{x}</p>)}
+      <DadosNoDesenho dados={noDesenho()} />
       {r?.cena && <div className={cx(conta.isFetching && "opacity-60")}>
         <ComponenteOriginal {...TOCADOR} rotulo="tocador-dos-tanques" dados={r.cena} />
       </div>}

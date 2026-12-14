@@ -9,6 +9,8 @@ import { Download, FileText, Plus, Save, Trash2 } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import { dadoDoCampo, DadosNoDesenho } from "@/components/DadosNoDesenho"
+import type { TFunction } from "i18next"
 import { ComponenteOriginal } from "@/components/original/ComponenteOriginal"
 import { TOCADOR } from "@/components/original/componentes"
 import { Botao, cx } from "@/components/ui"
@@ -70,7 +72,7 @@ export function CentroDoCalorNoTempo() {
 }
 
 function Tela({ projetoId, catalogo, calores }: { projetoId: string | null; catalogo: Catalogo; calores: Calores | undefined }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const cliente = useQueryClient()
   const pedido = useDocumentoPedido((s) => s.id)
   const pedir = useDocumentoPedido((s) => s.pedir)
@@ -246,11 +248,30 @@ function Tela({ projetoId, catalogo, calores }: { projetoId: string | null; cata
       </div>
       {conta.isError && <p className="rounded border border-err/50 p-2 text-err">{mensagemDoErro(conta.error)}</p>}
       {r?.erros?.map((x) => <p key={x} className="rounded border border-err/50 p-2 text-err">{x}</p>)}
+      <DadosNoDesenho dados={dadosDoDesenho(e, mudar, catalogo, t, i18n.language)} />
       {r?.cena && <div className={cx(conta.isFetching && "opacity-60")}>
         <ComponenteOriginal {...TOCADOR} rotulo="tocador-do-calor" dados={r.cena} />
       </div>}
     </div>
   </TelaDeCalculo>
+}
+
+/** Sobre a animação: as medidas da peça ou da seção e a temperatura de partida. */
+function dadosDoDesenho(e: Entrada, mudar: (parte: Partial<Entrada>) => void, catalogo: Catalogo, t: TFunction, idioma: string) {
+  if ((e.aba ?? "peca") === "peca") {
+    const p: Peca = e.peca ?? catalogo.padrao.peca!
+    const dado = (chave: "espessura_mm" | "diametro_mm" | "diametro_interno_mm" | "t_inicial", rotulo: string, padrao: number) =>
+      dadoDoCampo(chave, t(`${K}.${rotulo}`), p[chave] ?? padrao, (v) => mudar({ peca: { ...p, [chave]: v } }), idioma)
+    return [...((p.forma ?? "cilindro") === "parede" ? [dado("espessura_mm", "thickness", 50)]
+      : [dado("diametro_mm", "outerD", 100), dado("diametro_interno_mm", "innerD", 0)]), dado("t_inicial", "tStart", 20)]
+  }
+  const s: Secao = e.secao ?? catalogo.padrao.secao!
+  const modelo = s.documento_id ? undefined : catalogo.modelos.find((m) => m.id === s.modelo_id)
+  return [
+    ...(modelo?.medidas ?? []).map((m) => dadoDoCampo(m.chave, `${m.rotulo} (mm)`, s.medidas?.[m.chave] ?? m.padrao,
+      (v) => mudar({ secao: { ...s, medidas: { ...(s.medidas ?? {}), [m.chave]: v } } }), idioma)),
+    dadoDoCampo("t_inicial", t(`${K}.tStart`), s.t_inicial ?? 20, (v) => mudar({ secao: { ...s, t_inicial: v } }), idioma),
+  ]
 }
 
 function CampoMaterial({ m, mudar, catalogo }: { m: Material; mudar: (m: Material) => void; catalogo: Catalogo }) {
