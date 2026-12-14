@@ -42,15 +42,21 @@ de telas (`modulo.tsx`) a ferramenta pede `inspetor: LugarDoInspetor` e `inferio
 | Térmica: Circuito fechado | feito | os dados do ponto e do tubo se editam no painel, ao clicar |
 | Térmica: Calor no tempo | feito | falta |
 | Contenção lateral e demais do molde `PaginaPadrao` (branch `codex/completar-estrutura-metalica`, ainda fora do `main`) | falta | falta |
-| Elementos de máquinas; Análises avançadas | falta | falta |
-| Cargas e vento; Modelo estrutural | falta | falta |
+| Elementos de máquinas: Cálculo de peças | feito | feito (cotas do croqui) |
+| Elementos de máquinas: Ajustes e tolerâncias | feito | sem dados no desenho |
+| Análises avançadas (4 ferramentas) | feito | falta |
+| Cargas e vento (5 ferramentas) | feito | falta (cena 3D) |
+| Modelo estrutural: consultas (7 ferramentas) | feito | falta (cena 3D e plantas) |
+| Modelo estrutural: Origem do modelo e Enviar do Robot | só importam; seguem como página | sem desenho |
+| Vigas e eixos (conjunto), Análise sobre desenho, Desenhar seção, Variáveis | editores próprios; a avaliar | a avaliar |
 | Base técnica e demais páginas de consulta | a avaliar: não têm resposta de cálculo | sem desenho |
 
 ## Páginas pobres, a refazer
 
 ### Vento em estruturas abertas (CV-002), o exemplo do usuário
 
-Hoje é um formulário genérico (`frontend/src/modules/cargas`). A página do programa antigo
+Já está no padrão de tela (cena no centro, resposta e dados no painel, tabelas em abas), mas o
+conteúdo continua o do formulário genérico (`frontend/src/modules/cargas`). A página do programa antigo
 (`app_pages/vento_estrutura_aberta.py`) tem, e a do Studio precisa ter:
 
 - escolha entre "Pórticos regulares (grade)" e "Viga a viga, pilar a pilar";
