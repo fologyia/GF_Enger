@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 /**
  * Modo Memorial do Desenhar seção (DS-006): os downloads de ``_registro`` do original.
- * t("sketch.generateWord") (secao_desenhada.docx) e "Baixar o desenho" (secao_desenhada.png), ambos
+ * "Gerar Word" (secao_desenhada.docx) e "Baixar o desenho" (secao_desenhada.png), ambos
  * gerados pelo núcleo (``secao_relatorio`` e ``elementos_word``) com densidade de 7850 kg/m³.
  */
 import { useMutation, useQuery } from "@tanstack/react-query"

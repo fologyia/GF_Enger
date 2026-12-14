@@ -1158,8 +1158,9 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
 - As falhas HTTP da API incluem `codigo`, `mensagem` em pt-BR e `parametros` de interpolação. O campo
   `detail` conserva o formato anterior. A tela usa o código para traduzir mensagens conhecidas e
   exibe os diagnósticos livres do núcleo em português. Word e PDF usam os geradores em pt-BR.
-- **PL-007 parcial.** A plataforma tem os dois catálogos. A tradução das telas técnicas que já
-  existiam entra na frente L2. Rótulos e resultados do motor permanecem em português.
+- **PL-007 parcial.** Os dois catálogos atendem à plataforma e, na L2, aos controles principais de
+  Variáveis, Desenhar seção, Estruturas, Análise sobre desenho e Montador. Pranchetas, painéis
+  especializados e textos do motor ainda têm trechos em português.
 - Verificações finais passaram em Ruff, mypy, typecheck, build, matriz e manifesto do núcleo, com
   6.275 testes Python aprovados e 4 pulados, 247 unitários de frontend e 50 E2E com quatro
   workers. OpenAPI e tipos foram regerados para as respostas de erro. Os 74 caminhos e

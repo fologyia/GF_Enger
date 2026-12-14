@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react"
+import { useTranslation } from "react-i18next"
 
 import atualizar, { desmontar, type DadosDaPrancheta, type EventosDaPrancheta } from "./prancheta/analise.js"
 import estilos from "./prancheta/analise.css?raw"
@@ -17,6 +18,7 @@ export function PranchetaDeAnalise({ dados, aoEvento }: {
   dados: DadosDaPrancheta
   aoEvento: <K extends keyof EventosDaPrancheta>(evento: K, dados: EventosDaPrancheta[K]) => void
 }) {
+  const { t } = useTranslation()
   const elemento = useRef<HTMLDivElement>(null)
   const raiz = useRef<ShadowRoot | null>(null)
   const eventos = useRef(aoEvento)
@@ -30,6 +32,30 @@ export function PranchetaDeAnalise({ dados, aoEvento }: {
     raiz.current = sombra
     return () => { desmontar(sombra); raiz.current = null }
   }, [])
+
+  useEffect(() => {
+    const sombra = raiz.current
+    if (!sombra) return
+    const comandos = [
+      ["[data-f=mover]", "move"], ["[data-f=marcar]", "markTool"], ["[data-f=escala]", "scale"],
+      ["[data-f=medir]", "measure"], ["[data-a=enquadrar]", "fit"], ["[data-a=tela]", "fullscreen"],
+    ] as const
+    for (const [seletor, chave] of comandos) {
+      const botao = sombra.querySelector(seletor)
+      if (!botao) continue
+      botao.textContent = t(`drawing.board.${chave}`)
+      botao.setAttribute("title", t(`drawing.board.${chave}Hint`))
+    }
+    sombra.querySelector("[role=toolbar]")?.setAttribute("aria-label", t("drawing.board.toolbar"))
+    sombra.querySelector("svg")?.setAttribute("aria-label", t("drawing.board.canvas"))
+    sombra.querySelector("[data-pergunta-valor]")?.setAttribute("aria-label", t("drawing.board.value"))
+    const pergunta = sombra.querySelector("[data-pergunta-texto]")
+    const aplicar = sombra.querySelector("[data-pergunta-ok]")
+    const cancelar = sombra.querySelector("[data-pergunta-nao]")
+    if (pergunta) pergunta.textContent = t("drawing.board.question")
+    if (aplicar) aplicar.textContent = t("drawing.board.setScale")
+    if (cancelar) cancelar.textContent = t("drawing.board.cancel")
+  }, [t])
 
   useEffect(() => {
     if (!raiz.current) return

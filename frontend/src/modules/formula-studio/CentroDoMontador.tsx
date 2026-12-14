@@ -2,6 +2,7 @@
 import { ReactFlowProvider } from "@xyflow/react"
 import { ChevronRight, Group, LayoutGrid, Maximize, Redo2, RotateCcw, Undo2, X } from "lucide-react"
 import { useEffect } from "react"
+import { useTranslation } from "react-i18next"
 
 import { Botao, BotaoIcone, cx, Vazio } from "@/components/ui"
 import { useComandos } from "@/stores/comandos"
@@ -18,6 +19,7 @@ import { useCatalogoDaParte, useDocumentoAtivo, usePorChave, usePrancheta } from
 import { comSubfluxo, nomeDoNo, subfluxo } from "./lib/grafo"
 
 export function CentroDoMontador() {
+  const { t } = useTranslation()
   const { aba, doc } = useDocumentoAtivo()
   const { data: catalogo } = useCatalogoDaParte()
   const porChave = usePorChave()
@@ -52,13 +54,13 @@ export function CentroDoMontador() {
 
   if (!aba) {
     return (
-      <Vazio titulo="Nenhuma montagem aberta">
-        Abra ou crie uma montagem pela Visão geral (menu Projeto → Nova montagem).
+      <Vazio titulo={t("builder.noAssembly")}>
+        {t("builder.openHelp")}
       </Vazio>
     )
   }
   if (!doc?.estado || !catalogo) {
-    return <Vazio titulo={doc?.erro ? "A montagem não abriu" : "Abrindo a montagem…"}>{doc?.erro}</Vazio>
+    return <Vazio titulo={t(doc?.erro ? "builder.openFailed" : "builder.opening")}>{doc?.erro}</Vazio>
   }
 
   const estado = doc.estado
@@ -89,10 +91,10 @@ export function CentroDoMontador() {
           value={estado.modelo_atual ?? ""}
           onChange={(e) => e.target.value && void executar(aba.documentoId, [{ acao: "modelo", nome: e.target.value }])}
           className="h-7 max-w-[300px] rounded border border-line bg-surface px-1.5 text-[12px]"
-          aria-label="Modelo pronto"
+          aria-label={t("builder.model")}
           data-testid="modelo"
         >
-          <option value="">{estado.modelo_atual ? "" : "Montagem própria — escolher modelo…"}</option>
+          <option value="">{estado.modelo_atual ? "" : t("builder.chooseModel")}</option>
           {[...new Set(catalogo.modelos.map((m) => m.pergunta))].sort((a, b) => a.localeCompare(b, "pt-BR")).map((pergunta) => (
             <optgroup key={pergunta} label={pergunta}>
               {catalogo.modelos
@@ -106,25 +108,25 @@ export function CentroDoMontador() {
           ))}
         </select>
         <div className="mx-1 h-5 w-px bg-line" />
-        <BotaoIcone rotulo="Desfazer" atalho="Ctrl+Z" disabled={doc.calculando || !doc.passado.length} onClick={() => void desfazer(aba.documentoId)}>
+        <BotaoIcone rotulo={t("builder.undo")} atalho="Ctrl+Z" disabled={doc.calculando || !doc.passado.length} onClick={() => void desfazer(aba.documentoId)}>
           <Undo2 size={15} />
         </BotaoIcone>
-        <BotaoIcone rotulo="Refazer" atalho="Ctrl+Y" disabled={doc.calculando || !doc.futuro.length} onClick={() => void refazer(aba.documentoId)}>
+        <BotaoIcone rotulo={t("builder.redo")} atalho="Ctrl+Y" disabled={doc.calculando || !doc.futuro.length} onClick={() => void refazer(aba.documentoId)}>
           <Redo2 size={15} />
         </BotaoIcone>
-        <BotaoIcone rotulo="Organizar automaticamente" onClick={() => void api?.organizar()}>
+        <BotaoIcone rotulo={t("builder.arrange")} onClick={() => void api?.organizar()}>
           <LayoutGrid size={15} />
         </BotaoIcone>
-        <BotaoIcone rotulo="Ajustar à tela" atalho="F" onClick={() => api?.ajustar()}>
+        <BotaoIcone rotulo={t("builder.fit")} atalho="F" onClick={() => api?.ajustar()}>
           <Maximize size={15} />
         </BotaoIcone>
-        <BotaoIcone rotulo="Agrupar blocos selecionados" disabled={selecionados.length < 2 || doc.calculando} onClick={() => void agrupar()}>
+        <BotaoIcone rotulo={t("builder.group")} disabled={selecionados.length < 2 || doc.calculando} onClick={() => void agrupar()}>
           <Group size={15} />
         </BotaoIcone>
         <div className="mx-1 h-5 w-px bg-line" />
         <NovaVariavelNaHora unidades={UNIDADES_DA_VARIAVEL} />
         <div className="mx-1 h-5 w-px bg-line" />
-        <div className="flex items-center rounded border border-line" role="group" aria-label="Detalhe dos blocos">
+        <div className="flex items-center rounded border border-line" role="group" aria-label={t("builder.blockDetail")}>
           {(["compacto", "normal", "expandido"] as const).map((d) => (
             <button
               key={d}
@@ -132,7 +134,7 @@ export function CentroDoMontador() {
               onClick={() => definirDensidade(d)}
               className={cx("h-6 px-2 text-[11px] capitalize", densidade === d ? "bg-surface-2 text-text" : "text-muted")}
             >
-              {d}
+              {t(`builder.density.${d}`)}
             </button>
           ))}
         </div>
@@ -142,7 +144,7 @@ export function CentroDoMontador() {
             onClick={() => destacar(aba.documentoId, null)}
             className="ml-2 inline-flex h-6 items-center gap-1 rounded bg-ok/15 px-2 text-[11px] text-ok"
           >
-            Rastro aceso <X size={12} />
+            {t("builder.traceHighlighted")} <X size={12} />
           </button>
         )}
         <div className="ml-auto flex items-center gap-2 text-[11.5px]">
@@ -162,14 +164,14 @@ export function CentroDoMontador() {
               {situacao.detalhe && <span className="text-muted"> · {situacao.detalhe}</span>}
             </span>
           )}
-          <BotaoIcone rotulo="Limpar a prancheta" onClick={() => void executar(aba.documentoId, [{ acao: "limpar" }])}>
+          <BotaoIcone rotulo={t("builder.clear")} onClick={() => void executar(aba.documentoId, [{ acao: "limpar" }])}>
             <RotateCcw size={14} />
           </BotaoIcone>
         </div>
       </div>
       {caminho.length > 0 && (
-        <nav aria-label="Caminho do subfluxo" className="flex h-8 shrink-0 items-center gap-0.5 overflow-x-auto border-b border-line bg-panel px-2">
-          <Botao variante="fantasma" onClick={() => navegar(aba.documentoId, [])}>Montagem</Botao>
+        <nav aria-label={t("builder.path")} className="flex h-8 shrink-0 items-center gap-0.5 overflow-x-auto border-b border-line bg-panel px-2">
+          <Botao variante="fantasma" onClick={() => navegar(aba.documentoId, [])}>{t("builder.assembly")}</Botao>
           {conjuntos.map((n, i) => (
             <div className="flex shrink-0 items-center gap-0.5" key={n.id}>
               <ChevronRight size={12} className="text-muted" />
@@ -204,7 +206,7 @@ export function CentroDoMontador() {
         </ReactFlowProvider>
         {doc.calculando && (
           <div className="pointer-events-none absolute top-2 right-2 rounded bg-panel/90 px-2 py-1 text-[11px] text-muted shadow" role="status">
-            Fazendo a conta…
+            {t("builder.calculating")}
           </div>
         )}
       </div>

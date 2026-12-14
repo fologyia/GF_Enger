@@ -325,7 +325,7 @@ export function NovaVariavelNaHora({ unidades, className }: { unidades: readonly
     <div ref={caixa} className={cx("relative", className)}>
       <Botao onClick={() => definirAberta((a) => !a)} aria-pressed={aberta} data-testid="nova-variavel-na-hora"
         title={t("vars.quickCreate")}>
-        <Variable size={14} /> Variável
+        <Variable size={14} /> {t("vars.variable")}
       </Botao>
       {aberta && (
         <form className="fixed z-50 w-80 rounded border border-line bg-panel p-2 text-[12px] shadow-xl" style={lugar}
