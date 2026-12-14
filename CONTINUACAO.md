@@ -1437,3 +1437,22 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
 - Referência: `gerar_referencias.py --circuito-fechado` (11 casos, ~1,8 MB);
   `test_circuito_fechado.py` compara tudo. O catálogo de módulos passa Fluidos e Térmica a
   "em migração".
+
+### 11.18. Frente J — Calor no tempo (TE-004, 13/12/2026)
+
+- Servidor: `app/calculo/termica/calor_no_tempo.py` com as duas abas da página (a peça de uma
+  dimensão e a seção), rotas em `/api/v1/thermal/transient-heat` e o documento `transient_heat`
+  (as duas abas no mesmo documento; o registro é o da aba gravada). Com as quatro ferramentas, o
+  módulo Térmica fica "disponível".
+- As métricas saem com o texto da página (`rotulo`/`texto`, para o teste) e com o que as forma
+  (`chave`, `nome`, `alvo`, `codigo`), para a tela montar o mesmo em inglês.
+- As faces vazias valem o padrão da situação (parede, maciça, oca, seção), como o primeiro valor
+  do `number_input` do original; mudada, a face fica, como a chave `cnt_fa`/`cnt_fb` da página.
+- Diferença assumida: a "seção desenhada na página Desenhar seção" do original (o desenho da sessão)
+  é, no Studio, uma seção desenhada gravada no projeto (documento `section`), lida pelo esboço.
+- Ruído do original: a conta da seção muda nos últimos dígitos (~1e-13) de uma execução para outra
+  no próprio original, e numa seção que não muda de temperatura a "maior diferença" (nula) e as
+  cores da escala (de 20 a 20 °C) são ruído. O teste compara a seção com tolerância e, nesse caso
+  degenerado, não compara o instante da maior diferença nem as cores; `hash_calculo` da seção
+  também não se repete.
+- Referência: `gerar_referencias.py --calor-no-tempo` (15 casos, ~5 MB); `test_calor_no_tempo.py`.

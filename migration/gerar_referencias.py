@@ -2196,6 +2196,118 @@ def _referencias_de_circuito_fechado(origem: Path, commit: str) -> None:
     print(f"Referências do Circuito fechado: {alvo}")
 
 
+def _referencias_de_calor_no_tempo(origem: Path, commit: str) -> None:
+    """Calor no tempo (TE-004): a página original rodada (AppTest) caso a caso, as duas abas. A
+    seção desenhada vem do esboço de um modelo (as partes que a página Desenhar seção deixaria)."""
+    from streamlit.testing.v1 import AppTest
+
+    from components import animacao_ui, desenhar_secao_ui, project_tools
+    from core import atualizacao_de_codigo
+    from core import calor_na_secao as cs
+    from core import calor_no_tempo as ct
+    from core import esboco as eb
+    from core import esboco_regioes as er
+    from core import secao_desenhada as sd
+
+    atualizacao_de_codigo.registrar_codigo_atual()
+    capturado: dict[str, Any] = {}
+    tocador = animacao_ui.tocador
+    registrar = project_tools.botao_registrar_calculo
+    hipoteses_peca, hipoteses_secao = ct.hipoteses, cs.hipoteses
+
+    def espia_tocador(cena: Any, *, key: str, **kwargs: Any) -> Any:
+        capturado[f"cena_{key}"] = cena
+        return tocador(cena, key=key, **kwargs)
+
+    def espia_registro(registro: Any, *, key: str, **kwargs: Any) -> Any:
+        capturado[f"registro_{key}"] = registro
+        return registrar(registro, key=key, **kwargs)
+
+    def espia_hip_peca(r: Any) -> Any:
+        capturado["hipoteses_peca"] = hipoteses_peca(r)
+        return capturado["hipoteses_peca"]
+
+    def espia_hip_secao(r: Any) -> Any:
+        capturado["hipoteses_secao"] = hipoteses_secao(r)
+        return capturado["hipoteses_secao"]
+
+    animacao_ui.tocador = espia_tocador
+    project_tools.botao_registrar_calculo = espia_registro
+    ct.hipoteses = espia_hip_peca
+    cs.hipoteses = espia_hip_secao
+    volateis = {"id", "criado_em", "atualizado_em"}
+
+    def aba(at: Any, i: int, chave: str) -> dict[str, Any]:
+        t = at.tabs[i]
+        registro = capturado.get(f"registro_registrar_calor_{chave}")
+        return {
+            "metricas": [[m.label, m.value] for m in t.metric],
+            "erros": [e.value for e in t.error],
+            "avisos": [w.value for w in t.warning],
+            "infos": [x.value for x in t.info],
+            "legendas": [c.value for c in t.caption],
+            "tabelas": [{"colunas": [str(c) for c in d.value.columns], "linhas": _json(d.value)} for d in t.dataframe],
+            "selects": {s.key: {"opcoes": list(s.options), "valor": s.value} for s in t.selectbox if s.key},
+            "cena": _json(capturado.get("cena_cnt_tocador" if chave == "peca" else "cena_cns_tocador")),
+            "hipoteses": capturado.get(f"hipoteses_{chave}"),
+            "registro": None if registro is None else {k: v for k, v in _json(registro).items() if k not in volateis},
+        }
+
+    def esboco_do_modelo(modelo_id: str, medidas: dict[str, float]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+        esboco = dict(eb.esboco_das_partes(sd.partes_do_modelo(modelo_id, medidas)).como_dicionario())
+        regioes = er.Regioes(eb.Sistema(eb.esboco_de_dicionario(esboco)))
+        return esboco, [p.como_dicionario() for p in regioes.partes(regioes.q_base)]
+
+    esboco_i, partes_i = esboco_do_modelo("i", {"d": 200.0, "bf": 100.0, "tf": 10.0, "tw": 6.0})
+    casos: dict[str, tuple[str, dict[str, Any]]] = {
+        "padrao": ("peca", {}),
+        "parede": ("peca", {"cnt_forma": "Parede plana"}),
+        "tubo_oco": ("peca", {"cnt_di": 60.0}),
+        "esfera_com_alvo_e_prazo": ("peca", {"cnt_forma": "Esfera", "cnt_alvo": 100.0, "cnt_ponto": "Centro",
+                                             "cnt_prazo": 10.0}),
+        "alvo_que_nao_chega": ("peca", {"cnt_alvo": 400.0, "cnt_ponto": "Superfície"}),
+        "material_informado": ("peca", {"cnt_material": "Informar", "cnt_k": 1.2, "cnt_rho": 2300.0, "cnt_cp": 880.0}),
+        "temperatura_e_fluxo_na_parede": ("peca", {
+            "cnt_forma": "Parede plana", "cnt_fa_tipo": "Temperatura fixa na face",
+            "cnt_fb_tipo": "Fluxo de calor que entra",
+        }),
+        "duracao_informada": ("peca", {"cnt_modo": "Informar o tempo", "cnt_dur": 5.0, "cnt_dur_u": "h"}),
+        "peca_isolada": ("peca", {"cnt_fb_tipo": "Isolada"}),
+        "esquenta_por_igual": ("peca", {"cnt_d": 10.0, "cnt_fb_h": 10.0, "cnt_material": list(ct.MATERIAIS)[5]}),
+        "secao_padrao": ("secao", {}),
+        "secao_barra_sem_furo": ("secao", {"cns_origem": "Barra redonda"}),
+        "secao_com_alvo_e_ar": ("secao", {"cns_alvo": 100.0, "cns_furo_h": 500.0, "cns_fora_tipo": "Isolada"}),
+        "secao_desenhada": ("secao", {"cns_origem": "A seção desenhada na página Desenhar seção",
+                                      desenhar_secao_ui.PARTES_ESBOCO: partes_i}),
+        "secao_medida_invalida": ("secao", {"cns_m_tubo_circ_t": 90.0}),
+    }
+    saida: dict[str, Any] = {}
+    for nome, (qual, estado) in casos.items():
+        at = AppTest.from_file(str(origem / "app.py"), default_timeout=300)
+        at.run()
+        at.switch_page("app_pages/calor_no_tempo.py")
+        if desenhar_secao_ui.PARTES_ESBOCO in estado:
+            at.session_state[desenhar_secao_ui.PARTES_ESBOCO] = estado[desenhar_secao_ui.PARTES_ESBOCO]
+            at.run()
+        for chave, valor in estado.items():
+            at.session_state[chave] = valor
+        capturado.clear()
+        at.run()
+        if at.exception:
+            raise SystemExit(f"A página quebrou em {nome}: {[str(e.value) for e in at.exception]}")
+        guardado = {k: v for k, v in estado.items() if k != desenhar_secao_ui.PARTES_ESBOCO}
+        if nome == "secao_desenhada":
+            guardado["esboco"] = esboco_i
+        saida[nome] = {"aba": qual, "estado": _json(guardado),
+                       "tela": aba(at, 0 if qual == "peca" else 1, qual)}
+        print(f"Calor no tempo · {nome}")
+    referencia = {"commit": commit, "pagina": {"materiais": list(ct.MATERIAIS)}, "casos": saida}
+    alvo = DESTINO.parent / "termica" / "calor_no_tempo.json"
+    alvo.parent.mkdir(parents=True, exist_ok=True)
+    alvo.write_text(json.dumps(referencia, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"Referências do Calor no tempo: {alvo}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -2221,6 +2333,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cargas-e-vento", action="store_true", help="só o módulo Cargas e vento")
     parser.add_argument("--viga-de-piso", action="store_true", help="só Vigas de piso (Estrutura metálica)")
     parser.add_argument("--rede-de-tubos", action="store_true", help="só Rede de tubos (página rodada)")
+    parser.add_argument("--calor-no-tempo", action="store_true", help="só Calor no tempo (página rodada)")
     parser.add_argument("--circuito-fechado", action="store_true", help="só Circuito fechado (página rodada)")
     parser.add_argument("--flambagem-colunas", action="store_true", help="só Flambagem de colunas (página rodada)")
     parser.add_argument(
@@ -2246,6 +2359,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.rede_de_tubos:
         commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
         _referencias_de_rede_de_tubos(origem, commit)
+        return 0
+
+    if args.calor_no_tempo:
+        commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+        _referencias_de_calor_no_tempo(origem, commit)
         return 0
 
     if args.circuito_fechado:

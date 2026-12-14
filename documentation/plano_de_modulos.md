@@ -424,7 +424,7 @@ Totais: 68 páginas. 4 estão migradas, 3 parciais e 61 pendentes.
 | TE-001 | Montador térmico (`app_pages/montador_termico.py`) | Térmica › Montador térmico | J | não | 0 | prancheta de blocos | migrado |
 | TE-002 | Montador de processos (`app_pages/montador_processos.py`) | Térmica › Montador de processos | J | não | 0 | prancheta de blocos | migrado |
 | TE-003 | Circuito fechado (`app_pages/circuito_fechado.py`) | Térmica › Circuito fechado | J | não | 5: `animacao`, `calor_no_tempo`, `circuito`, `circuito_cenas`, `circuito_termico` | prancheta do circuito, animação | migrado |
-| TE-004 | Calor no tempo (`app_pages/calor_no_tempo.py`) | Térmica › Calor no tempo | J | não | 4: `animacao`, `calor_cenas`, `calor_na_secao`, `calor_no_tempo` | esboço, animação | pendente |
+| TE-004 | Calor no tempo (`app_pages/calor_no_tempo.py`) | Térmica › Calor no tempo | J | não | 4: `animacao`, `calor_cenas`, `calor_na_secao`, `calor_no_tempo` | esboço, animação | migrado |
 
 ## 7. Riscos e pontos a conferir
 
