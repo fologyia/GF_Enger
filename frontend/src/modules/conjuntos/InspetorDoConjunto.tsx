@@ -69,7 +69,7 @@ function Numero({ rotulo, valor, unidade, aoMudar, testId, chave, vazio, placeho
 
 export function InspetorDoConjunto({ portico, selecao, aoMudar, selecionar, aoDesenharSecao, resultado }: {
   portico: Portico; selecao: string | null; aoMudar: (p: Portico) => void; selecionar: (id: string | null) => void
-  aoDesenharSecao: (peca: Peca) => void; resultado?: ResultadoDoPortico
+  aoDesenharSecao: DesenharSecao; resultado?: ResultadoDoPortico
 }) {
   const no = (portico.nos ?? []).find((x) => x.id === selecao)
   const peca = (portico.pecas ?? []).find((x) => x.id === selecao)
@@ -85,7 +85,8 @@ export function InspetorDoConjunto({ portico, selecao, aoMudar, selecionar, aoDe
             <li><b>Apoios</b>: engaste, pino, rolete, deslizante ou mola num nó. No painel do apoio, "Resiste a" diz quanto ele aguenta.</li>
             <li><b>Cargas</b> com dois cliques: força (ponto e direção), momento (ponto e sentido), distribuída (início e fim); torque com um. O valor abre ao lado.</li>
             <li>As <b>reações</b> aparecem em verde no desenho enquanto você monta; o que impede a conta fica marcado em laranja.</li>
-            <li>Escolha a <b>seção</b> de cada peça (pela forma ou do catálogo) para ter flecha e tensão; abra <b>Forças</b> para os diagramas.</li>
+            <li>Escolha a <b>seção</b> de cada peça (pela forma, do catálogo ou <b>desenhada</b>: clique na peça e use "Desenhar a seção") para ter flecha e tensão; abra <b>Forças</b> para os diagramas.</li>
+            <li><b>Mudar medidas</b>: clique no número de uma cota (ligue "Cotas das peças" ou "Cotas dos eixos") e digite; o resto do desenho anda junto. Arraste uma peça para mover; duplo clique pega a estrutura toda.</li>
           </ol>
         </Secao>
         <OpcoesDaEstrutura portico={portico} aoMudar={aoMudar} />
@@ -310,8 +311,42 @@ function InspetorDaCarga({ portico, carga, aoMudar, apagar }: { portico: Portico
   )
 }
 
+/** Abre o desenho de seção da peça: um documento novo, ou o que já está ligado a ela. */
+type DesenharSecao = (peca: Peca, existente?: { id: string; nome: string }) => void
+
+/**
+ * O caminho para desenhar a seção, nos dois modos: o editor de seção abre numa aba e, ao salvar e
+ * voltar, a seção desenhada entra na peça. Com a seção já vinculada, reabre o mesmo desenho.
+ */
+function DesenhoDaSecao({ peca, aoDesenharSecao }: { peca: Peca; aoDesenharSecao: DesenharSecao }) {
+  const projeto = useProjeto(useEstacao((e) => e.projetoId))
+  const s = peca.secao
+  const doc = s?.documento && !peca.forma ? projeto.data?.documentos.find((d) => d.id === s.documento) : undefined
+  return (
+    <div className="mb-2 rounded border border-accent/40 bg-accent-soft/40 p-1.5 text-[12px]" data-testid="desenho-da-secao">
+      {doc ? (
+        <div className="flex gap-1">
+          <Botao className="flex-1 justify-center" onClick={() => aoDesenharSecao(peca, { id: doc.id, nome: doc.nome })} data-testid="abrir-secao-da-peca"
+            title={`Abre o documento ${doc.nome} para mudar o desenho; salve e volte para atualizar a peça.`}>
+            <PenTool size={13} /> Abrir o desenho
+          </Botao>
+          <Botao onClick={() => aoDesenharSecao(peca)} data-testid="desenhar-secao-da-peca" title="Começa outro desenho de seção para esta peça.">Outro</Botao>
+        </div>
+      ) : (
+        <Botao variante="primario" className="w-full justify-center" onClick={() => aoDesenharSecao(peca)} data-testid="desenhar-secao-da-peca">
+          <PenTool size={13} /> Desenhar a seção (e voltar)
+        </Botao>
+      )}
+      <p className="mt-1 text-[11px] text-muted">
+        Abre o editor de seção numa aba. Desenhe, dê um nome e clique em Salvar e voltar: a seção entra nesta peça. O editor
+        também fica em Bibliotecas › Desenhar seção.
+      </p>
+    </div>
+  )
+}
+
 function InspetorDaPeca({ portico, peca, aoMudar, apagar, aoDesenharSecao, usadas, erro }: {
-  portico: Portico; peca: Peca; aoMudar: (p: Portico) => void; apagar: React.ReactNode; aoDesenharSecao: (peca: Peca) => void
+  portico: Portico; peca: Peca; aoMudar: (p: Portico) => void; apagar: React.ReactNode; aoDesenharSecao: DesenharSecao
   usadas?: NonNullable<ResultadoDoPortico["propriedades"]>[number]; erro: string
 }) {
   const avisar = useMensagens((s) => s.avisar)
@@ -347,7 +382,7 @@ function InspetorDaPeca({ portico, peca, aoMudar, apagar, aoDesenharSecao, usada
       <Numero rotulo="Inclinação" valor={inclinacaoDa(portico, peca)} unidade="°" testId="inclinacao-da-peca"
         chave={chaveDoCampo(peca.id, "inclinacao")} nomeNoVinculo={`Peça ${peca.nome || peca.id}: inclinação`}
         aoMudar={(v) => v != null && aoMudar(gravarNaChave(portico, chaveDoCampo(peca.id, "inclinacao"), v))} />
-      <div className="mb-2 text-[11px] text-muted">Nós {peca.no_i} → {peca.no_j} · o início fica parado e o fim anda.</div>
+      <div className="mb-2 text-[11px] text-muted">Nós {peca.no_i} → {peca.no_j} · o início fica parado; o fim e o que está além dele andam junto.</div>
       <div className="mb-2 rounded border border-line p-1.5 text-[12px]">
         <div className="mb-0.5 font-semibold">Pontas</div>
         {(["i", "j"] as const).map((ponta) => {
@@ -374,6 +409,7 @@ function InspetorDaPeca({ portico, peca, aoMudar, apagar, aoDesenharSecao, usada
           </button>
         ))}
       </div>
+      <DesenhoDaSecao peca={peca} aoDesenharSecao={aoDesenharSecao} />
       {peca.forma ? (
         <>
           <p className="mb-1 text-[11px] text-muted">Retangular, circular, tubo, perfil I ou do catálogo: A, I, W saem da forma; E e o peso, do material.</p>
@@ -389,9 +425,6 @@ function InspetorDaPeca({ portico, peca, aoMudar, apagar, aoDesenharSecao, usada
         {nomes.map((n) => <option key={n} value={n}>{n}</option>)}
       </select>
       {s?.documento && <VinculoDaPeca secao={s} aoMudar={(secao) => mudar({ secao })} />}
-      <Botao className="mt-1.5 w-full justify-center" onClick={() => aoDesenharSecao(peca)} data-testid="desenhar-secao-da-peca">
-        <PenTool size={13} /> Desenhar a seção (e voltar)
-      </Botao>
       <div className="mt-2">
         <Numero rotulo="Área A" valor={s?.area_mm2 ?? 0} unidade="mm²" aoMudar={(v) => v && v > 0 && manual({ area_mm2: v })}
           chave={chaveDoCampo(peca.id, "area")} nomeNoVinculo={`Peça ${peca.nome || peca.id}: A`} />

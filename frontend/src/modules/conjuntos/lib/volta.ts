@@ -23,7 +23,8 @@ export async function levarSecaoAoConjunto(
   consultas.setQueryData<ComPortico>(chaveDoRascunho(documento), (r) => r && {
     ...r,
     alterado: true,
-    portico: { ...r.portico, pecas: (r.portico.pecas ?? []).map((p) => (p.id === peca ? { ...p, secao: { ...secao, origem: "secao", ...vinculo } } : p)) },
+    // A seção desenhada passa a valer: sai a forma (que mandaria na conta) e fica o material (E e peso).
+    portico: { ...r.portico, pecas: (r.portico.pecas ?? []).map((p) => (p.id === peca ? { ...p, forma: null, secao: { ...secao, origem: "secao", ...vinculo } } : p)) },
   })
   return true
 }

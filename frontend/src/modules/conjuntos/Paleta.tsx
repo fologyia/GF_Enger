@@ -3,7 +3,7 @@
  * Cada ícone é o símbolo do que ele põe (apoios e cargas como aparecem no desenho); passar o mouse
  * mostra o nome, a tecla e como usar.
  */
-import { MousePointer2, Ruler } from "lucide-react"
+import { MousePointer2 } from "lucide-react"
 import { useEffect, type ReactNode } from "react"
 
 import { cx } from "@/components/ui"
@@ -27,7 +27,6 @@ const Chao = ({ y = 16 }: { y?: number }) => (
 const ICONES: Record<string, ReactNode> = {
   selecionar: <MousePointer2 size={17} />,
   peca: <Simbolo><line x1={4} y1={15} x2={16} y2={5} strokeWidth={2.4} /><circle cx={4} cy={15} r={1.8} fill="currentColor" /><circle cx={16} cy={5} r={1.8} fill="currentColor" /></Simbolo>,
-  medir: <Ruler size={17} />,
   "ligacao:pino": <Simbolo><line x1={2} y1={10} x2={8} y2={10} strokeWidth={2.2} /><line x1={12} y1={10} x2={17} y2={4} strokeWidth={2.2} /><circle cx={10} cy={10} r={2.4} /></Simbolo>,
   "apoio:engaste": <Simbolo><line x1={10} y1={3} x2={10} y2={13} strokeWidth={2.4} /><line x1={4} y1={13} x2={16} y2={13} strokeWidth={2} />{[6, 10, 14, 18].map((x) => <line key={x} x1={x} y1={13} x2={x - 3} y2={17} strokeWidth={1} />)}</Simbolo>,
   "apoio:pino": <Simbolo><circle cx={10} cy={5} r={1.6} fill="currentColor" /><path d="M10 5 L5 14 L15 14 Z" /><Chao y={14.5} /></Simbolo>,
@@ -42,9 +41,8 @@ const ICONES: Record<string, ReactNode> = {
 
 const GRUPOS: { titulo: string; itens: { f: Ferramenta; rotulo: string; tecla: string; dica: string }[] }[] = [
   { titulo: "Desenho", itens: [
-    { f: "selecionar", rotulo: "Selecionar", tecla: "V", dica: "Clique para escolher; Shift soma ou tira. Arraste o fundo para uma janela (esquerda→direita pega o que está inteiro dentro; direita→esquerda, o que toca). Arraste um nó para mover; com vários escolhidos, move todos. Ctrl+A tudo, Ctrl+C/V/D copia, Delete apaga." },
+    { f: "selecionar", rotulo: "Selecionar", tecla: "V", dica: "Clique para escolher; Shift soma ou tira. Arraste uma peça ou um nó para mover; com vários escolhidos, move todos. Duplo clique numa peça escolhe a estrutura ligada a ela (aí é só arrastar). Arraste o fundo para uma janela (esquerda→direita pega o que está inteiro dentro; direita→esquerda, o que toca). Espaço + arrastar, botão do meio ou direito: move a vista. Clique numa cota para mudar a medida. Ctrl+A tudo, Ctrl+C/V/D copia, Delete apaga." },
     { f: "peca", rotulo: "Peça", tecla: "P", dica: "Clique no início e no fim. Ponta num nó ou no meio de outra peça liga as duas. Digite números para dar o comprimento e o ângulo (Tab troca de campo, Enter confirma). O: ortogonal. Continua da ponta; Esc para." },
-    { f: "medir", rotulo: "Medir", tecla: "C", dica: "Clique em dois pontos: distância, Δx, Δy e ângulo. Pega nó, ponto médio e alinhamentos. As medidas ficam até limpar (barra do desenho); Esc desiste." },
     { f: "ligacao:pino", rotulo: "Pino entre peças", tecla: "J", dica: "Clique num nó: alterna rígida ↔ pino (cada peça gira livre ali). Para soltar só uma peça (escora), use a ponta articulada no painel da peça." },
   ] },
   { titulo: "Apoios", itens: [

@@ -8,6 +8,7 @@
  */
 import { vinculoDoCampo, type VinculoDeVariavel } from "@/lib/variaveis"
 
+import { esticarPeca } from "./esticar"
 import { ancoraDoS, unidadeDaAncora } from "./parametrico"
 import { comprimento, noPorId, trocar, type Apoio, type Carga, type No, type Peca, type Portico, type SecaoDaPeca } from "./portico"
 
@@ -148,7 +149,8 @@ export const CAMPOS_COM_VARIAVEL: Record<string, CampoComVariavel> = {
   comprimento: {
     unidade: "mm",
     ler: (p, id) => { const pc = peca(p, id); return pc && no(p, pc.no_i) && no(p, pc.no_j) ? r6(comprimento(p, pc)) : null },
-    gravar: (p, id, v) => { const pc = peca(p, id); return pc && v > 0 ? pontaDaPeca(p, pc, v, inclinacao(p, pc)) : p },
+    // Paramétrico: o fim anda e leva junto o que está além dele (ver lib/esticar); o que não fecha não muda nada.
+    gravar: (p, id, v) => { const r = esticarPeca(p, id, v); return "erro" in r ? p : r },
   },
   inclinacao: {
     unidade: "°",

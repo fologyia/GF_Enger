@@ -240,10 +240,13 @@ function DocumentoDeConjunto({ documento, projetoId }: { documento: string; proj
     onError: (erro) => avisar("erro", erro.message),
   })
 
+  // Desenhar a seção da peça: um documento novo, ou o que já está ligado a ela (para mudar o desenho).
   const desenharSecao = useMutation({
-    mutationFn: async (peca: Peca) => {
+    mutationFn: async ({ peca, existente }: { peca: Peca; existente?: { id: string; nome: string } }) => {
       const aba = useEstacao.getState().abas.find((a) => a.documentoId === documento)!
-      const doc = await criarDocumento(aba.projetoId, "section", `Seção de ${peca.nome || peca.id}`)
+      const doc = existente
+        ? { id: existente.id, nome: existente.nome, projeto_id: aba.projetoId }
+        : await criarDocumento(aba.projetoId, "section", `Seção de ${peca.nome || peca.id}`)
       return { doc, peca, aba }
     },
     onSuccess: ({ doc, peca, aba }) => {
@@ -434,7 +437,7 @@ function DocumentoDeConjunto({ documento, projetoId }: { documento: string; proj
             ) : (
               <ProvedorDeVinculos vinculos={vinculos} vincular={vincular}>
                 <InspetorDoConjunto portico={portico} selecao={selecao} aoMudar={mudarPortico} selecionar={selecionar}
-                  aoDesenharSecao={(peca) => desenharSecao.mutate(peca)} resultado={res} />
+                  aoDesenharSecao={(peca, existente) => desenharSecao.mutate({ peca, existente })} resultado={res} />
               </ProvedorDeVinculos>
             )}
           </aside>

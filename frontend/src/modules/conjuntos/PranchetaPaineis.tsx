@@ -42,17 +42,17 @@ export const EXIBICAO_PADRAO: Exibicao = {
 export const PASSOS_DA_GRADE = [10, 25, 50, 100, 250, 500, 1000] as const
 export const TAMANHOS_DO_TEXTO = [1, 1.25, 1.5, 1.75] as const
 
-export function BarraDaPrancheta({ exibicao, mudar, travado, medidas, limparMedidas }: {
-  exibicao: Exibicao; mudar: (parcial: Partial<Exibicao>) => void; travado: boolean; medidas: number; limparMedidas: () => void
+export function BarraDaPrancheta({ exibicao, mudar, travado }: {
+  exibicao: Exibicao; mudar: (parcial: Partial<Exibicao>) => void; travado: boolean
 }) {
   const i = TAMANHOS_DO_TEXTO.findIndex((t) => t >= exibicao.texto - 1e-9)
   const passo = (d: 1 | -1) => TAMANHOS_DO_TEXTO[Math.min(TAMANHOS_DO_TEXTO.length - 1, Math.max(0, (i < 0 ? 0 : i) + d))]!
   return (
     <div className="pointer-events-auto flex flex-wrap items-center gap-1 rounded border border-line bg-panel/95 p-1 shadow" data-testid="barra-da-prancheta" role="toolbar" aria-label="Exibição da prancheta">
       <Alternar ligado={exibicao.cotasPecas} aoAlternar={() => mudar({ cotasPecas: !exibicao.cotasPecas })} testId="cotas-das-pecas"
-        titulo="Comprimento de cada peça (e o ângulo das inclinadas), partido onde há carga">Cotas das peças</Alternar>
+        titulo="Comprimento de cada peça (e o ângulo das inclinadas), partido onde há carga. Clique numa cota para mudar a medida: o resto do desenho anda junto">Cotas das peças</Alternar>
       <Alternar ligado={exibicao.cotasEixos} aoAlternar={() => mudar({ cotasEixos: !exibicao.cotasEixos })} testId="cotas-dos-eixos"
-        titulo="Distâncias entre os nós em x (embaixo) e em y (à esquerda), com o total">Cotas dos eixos</Alternar>
+        titulo="Distâncias entre os nós em x (embaixo) e em y (à esquerda), com o total. Clique numa cota para mudar a distância: o que está além anda junto">Cotas dos eixos</Alternar>
       <Alternar ligado={exibicao.variaveis} aoAlternar={() => mudar({ variaveis: !exibicao.variaveis })} testId="ver-variaveis"
         titulo="Mostra no desenho onde cada variável do projeto é usada; passe o mouse numa variável para destacar o que ela move">Variáveis</Alternar>
       {travado && (
@@ -86,11 +86,6 @@ export function BarraDaPrancheta({ exibicao, mudar, travado, medidas, limparMedi
         <button type="button" className={cx(BOTAO, "border-line bg-surface px-1.5 hover:bg-surface-2")} aria-label="Texto maior" data-testid="texto-maior"
           disabled={i >= TAMANHOS_DO_TEXTO.length - 1} onClick={() => mudar({ texto: passo(1) })}>A+</button>
       </span>
-      {medidas > 0 && (
-        <button type="button" className={cx(BOTAO, "border-line bg-surface hover:bg-surface-2")} onClick={limparMedidas} data-testid="limpar-medidas">
-          Limpar {medidas === 1 ? "a medida" : `${medidas} medidas`}
-        </button>
-      )}
     </div>
   )
 }
@@ -264,6 +259,57 @@ export function EntradaNumerica({ modo, inicial, anguloDoCursor, esquerda, topo,
       <div className="mt-1 text-[11.5px] text-muted">
         {modo === "peca" ? "Ângulo vazio = direção do cursor. 0° → direita, 90° ↑. =vao liga a peça à variável; vao = 3 m cria. " : ""}Tab troca de campo · Enter {pronto ? "confirma" : "(falta um número)"} · Esc desiste
       </div>
+    </form>
+  )
+}
+
+// ------------------------------------------------------------------ cota paramétrica
+
+/**
+ * O campo que abre ao clicar numa cota: digita-se a medida nova (conta e unidade valem: 6 m, 5000+250)
+ * e o desenho estica (o resto anda junto). Na cota de uma peça inteira, "=vao" liga o comprimento à
+ * variável do projeto e "vao = 6 m" cria. Enter (ou sair do campo) muda; Esc desiste.
+ */
+export function EditorDaCota({ rotulo, inicial, explicacao, comVariavel, esquerda, topo, lerTexto, aoConfirmar, aoDesistir }: {
+  rotulo: string; inicial: string; explicacao: string; comVariavel: boolean; esquerda: number; topo: number
+  /** A medida de agora do que se digitou (mm), para a prévia; null = ainda não fecha. */
+  lerTexto: (texto: string) => number | null
+  aoConfirmar: (texto: string) => void; aoDesistir: () => void
+}) {
+  const [texto, definirTexto] = useState(inicial)
+  const campo = useRef<HTMLInputElement>(null)
+  const pronto = useRef(false)
+  const feito = useRef(false)
+  useEffect(() => {
+    // O foco vem no tique seguinte: o clique que abriu ainda está terminando.
+    const id = window.setTimeout(() => { campo.current?.focus(); campo.current?.select(); pronto.current = true }, 0)
+    return () => window.clearTimeout(id)
+  }, [])
+  const valor = texto.trim() === "" ? null : lerTexto(texto)
+  const fechar = (confirmar: boolean) => {
+    if (feito.current) return
+    feito.current = true
+    if (confirmar && texto.trim() !== inicial.trim()) aoConfirmar(texto)
+    else aoDesistir()
+  }
+  return (
+    <form className="absolute z-30 w-[240px] rounded border border-accent bg-panel/97 px-2.5 py-2 text-[12.5px] shadow-xl" style={{ left: esquerda, top: topo }}
+      onSubmit={(e) => { e.preventDefault(); fechar(true) }} data-testid="editor-da-cota" aria-label="Mudar a medida">
+      <div className="mb-1 truncate font-semibold text-accent" title={rotulo}>{rotulo}</div>
+      <div className="flex items-center gap-1.5">
+        <input ref={campo} className="h-7 w-32 rounded border border-line bg-surface px-1.5 text-right font-mono text-[13px] outline-none focus:border-accent"
+          value={texto} onChange={(e) => definirTexto(e.target.value)} data-testid="editor-da-cota-campo" aria-label={`${rotulo}, mm`}
+          onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); fechar(false) } }}
+          onBlur={() => { if (pronto.current) fechar(true) }} />
+        <span className="text-muted">mm</span>
+        {valor !== null && texto.trim() !== inicial.trim() && (
+          <span className="truncate font-mono text-[11.5px] text-muted" data-testid="editor-da-cota-previa">= {Number(valor.toFixed(3)).toLocaleString("pt-BR")}</span>
+        )}
+      </div>
+      <p className="mt-1 text-[11.5px] text-muted">{explicacao}</p>
+      <p className="mt-0.5 text-[11.5px] text-muted">
+        Enter muda · Esc desiste{comVariavel ? " · =vao liga à variável; vao = 6 m cria" : ""}
+      </p>
     </form>
   )
 }
