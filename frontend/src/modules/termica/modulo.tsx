@@ -1,4 +1,5 @@
 import { PortaDoMontador } from "@/modules/formula-studio/PortaDoMontador"
+import { LugarDoInspetor, LugarInferior } from "@/modules/plataforma/TelaDeCalculo"
 import type { TelaDaFerramenta } from "@/modules/registro"
 
 import { CentroDoCalorNoTempo } from "./CentroDoCalorNoTempo"
@@ -8,5 +9,5 @@ export const telas = {
   montador_termico: { centro: () => <PortaDoMontador parte="termico" /> },
   montador_processos: { centro: () => <PortaDoMontador parte="processos" /> },
   circuito_fechado: { centro: CentroDoCircuitoFechado },
-  calor_no_tempo: { centro: CentroDoCalorNoTempo },
+  calor_no_tempo: { centro: CentroDoCalorNoTempo, inspetor: LugarDoInspetor, inferior: LugarInferior },
 } satisfies Record<string, TelaDaFerramenta>

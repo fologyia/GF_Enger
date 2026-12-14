@@ -94,7 +94,7 @@ export function Resposta({ rotulo, tom, veredito, aproveitamento, percentual, go
   return <section aria-label={rotulo} aria-busy={desatualizada}
     className={cx("m-2 space-y-2 rounded-lg border p-2.5 transition-opacity", cores.caixa, desatualizada && "opacity-60")}>
     <div className="flex items-center justify-between gap-2">
-      <span className={cx("text-xl leading-tight font-bold uppercase", cores.texto)}>{veredito}</span>
+      <span className={cx("leading-tight font-bold", tom === "neutro" ? "text-sm" : "text-xl uppercase", cores.texto)}>{veredito}</span>
       {percentual && <span className="text-2xl font-bold tabular-nums">{percentual}</span>}
     </div>
     {aproveitamento != null && <div aria-hidden className="h-2 overflow-hidden rounded-full bg-line/60">
