@@ -66,11 +66,15 @@ def test_contraventamento_usa_base_e_vento_barra_a_barra(cliente: TestClient) ->
     assert {r["chave"] for r in fonte["repasses"]} == {"base", "esqueleto", "base-esqueleto"}
     pedido = {
         "modo": "verificar", "repasse": "base-esqueleto", "fontes": fonte["fontes"],
-        "entrada": {"comprimento_x_m": 6, "largura_y_m": 3, "cotas_m": [3]},
+        "entrada": {
+            "comprimento_x_m": 6, "largura_y_m": 3, "cotas_m": [3],
+            # O arquivo contém só o piso. As vigas estão em y = -0,15 m no sistema local.
+            "opcoes_vento_modelo": {"cota_do_terreno_m": -3.15},
+        },
     }
     previa = _ok(cliente.post(rota + "/source-preview", json=pedido))
     assert any("vento" in t["titulo"].lower() and "nível" in t["titulo"].lower() for t in previa["tabelas"])
-    assert previa["cotas_do_esqueleto"]
+    assert previa["cotas_do_esqueleto"] == [3.0]
     assert previa["forcas_para_chapa"]["criterio_anglo"]
     assert previa["forcas_para_chapa"]["P_tracao_kN"] > 0
     assert "contraventamento_vento_barra_a_barra.csv" in previa["arquivos"]
