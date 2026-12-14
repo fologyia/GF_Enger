@@ -109,10 +109,13 @@ def atualizar(
     projeto = _projeto(banco, projeto_id, conta)
     return _salvar(banco, projeto, ferramenta, dp.encontrar(projeto, documento_id, s.TIPOS[ferramenta]), pedido)
 
+from app.calculo.metalica import contencao_lateral
 from app.modules.metalica import colunas_api, vigas_de_piso_api
+from app.modules.metalica.padrao_api import rotas as rotas_padrao
 
 rotas_verificacoes = router
 router = APIRouter()
 router.include_router(vigas_de_piso_api.router)
 router.include_router(colunas_api.router)
+router.include_router(rotas_padrao(contencao_lateral.FERRAMENTA, "/steel/lateral-restraint", "ContencaoLateral"))
 router.include_router(rotas_verificacoes)

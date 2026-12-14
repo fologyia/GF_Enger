@@ -5,7 +5,7 @@
  */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { TOptions } from "i18next"
-import { ArrowLeftRight, Download, Eraser, FileText, Info, Pin, Plus, Save, Trash2, X } from "lucide-react"
+import { ArrowLeftRight, Download, Eraser, Fence, FileText, Info, Pin, Plus, Save, Trash2, X } from "lucide-react"
 import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { create } from "zustand"
@@ -13,6 +13,7 @@ import { create } from "zustand"
 import { TextoMarcado } from "@/components/Tex"
 import { Botao, cx, Dica } from "@/components/ui"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
+import { usePreenchimento } from "@/modules/metalica/PaginaPadrao"
 import { AtalhoDeBiblioteca } from "@/modules/plataforma/bibliotecas/AtalhoDeBiblioteca"
 import { campo, ErroProjeto, EsperaProjeto, PaginaProjeto } from "@/modules/plataforma/ProjetoUI"
 import { useDocumentoPedido } from "@/modules/plataforma/projeto-consultas"
@@ -1091,6 +1092,7 @@ function Resultados({ r, e, catalogo, desatualizado, consulta, baixarCsv, baixan
         linhas={r.travamentos_exigidos.map((l) => [x.c("bracingAxis", { eixo: l.eixo }), l.travamentos, l.maior_trecho_mm,
           formato(l.forca_kN, 2), formato(l.rigidez_kN_mm, 3)])} />
       <p className="text-muted">{x.c("bracingCaption")}</p>
+      {r.contencao && <BotaoDaContencao contencao={r.contencao} />}
     </Bloco>}
     <div role="note" className="space-y-1 rounded border border-warn/50 p-3 text-warn">
       <p className="font-semibold">{x.c("outOfScope")}</p>
@@ -1234,4 +1236,15 @@ function Cenarios({ atual }: { atual: Cenario }) {
         c.ncrd == null ? "—" : formato(c.ncrd, 2), c.governa])} />
     </>}
   </div>
+}
+
+/** "Verificar a barra de travamento": abre a Contenção lateral já com N_Sd, o maior trecho e o
+ * número de travamentos (o que o original deixa na sessão antes do `switch_page`). */
+function BotaoDaContencao({ contencao }: { contencao: NonNullable<Resultado["contencao"]> }) {
+  const x = useTextos()
+  const irPara = useEstacao((s) => s.irPara)
+  return <Botao title={x.ajuda("btn_travamento")} onClick={() => {
+    usePreenchimento.getState().preencher("contencao_lateral", { ...contencao })
+    irPara("ferramenta:metalica/contencao_lateral")
+  }}><Fence size={13} />{x.c("bracingButton")}</Botao>
 }

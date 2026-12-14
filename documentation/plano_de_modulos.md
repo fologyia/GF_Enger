@@ -60,12 +60,13 @@ fora do núcleo foi o próprio Studio: cerca de 8 mil linhas em `backend/app/mod
 - O original tem uma cena 3D própria em Python (`core/cena_3d.py`): barras com o perfil de verdade, chapas, setas, cargas, reações, apoios e rótulos.
 - A cena vira um `Desenho2D` projetado pelo algoritmo do pintor, que sai em SVG na tela e em PNG no Word (`cena_3d_png`).
 - O desenho em Python é lento, por isso há o limite `LIMITE_DE_FACES`.
-- O 3D aparece em 24 páginas:
+- O 3D aparece em 23 páginas:
   - Base técnica e Guia;
   - 4 das 5 de Cargas e vento;
   - 5 das 9 do Modelo estrutural;
-  - 13 das 21 da Estrutura metálica.
-  - (O plano contava também Tanques e linhas; a página não tem 3D, só as cenas do tocador.)
+  - 12 das 21 da Estrutura metálica.
+  - (O plano contava também Tanques e linhas e Contenção lateral; elas não têm 3D: Tanques e linhas tem
+    as cenas do tocador, e o esquema da Contenção lateral é um `Desenho2D` desenhado à mão.)
 - Os desenhos 2D do núcleo (`desenho_2d`, `desenho_*`) são a mesma figura na página e no memorial.
 
 **Memorial** (`docs/memorial_de_calculo.md` do original). São dois documentos, os dois a partir do
@@ -380,7 +381,7 @@ Totais: 68 páginas. 4 estão migradas, 3 parciais e 61 pendentes.
 | EM-007 | Forças localizadas na alma (`app_pages/forcas_localizadas.py`) | Estrutura metálica › Forças localizadas na alma | F1 | sim | 3: `desenho_2d`, `desenho_forcas_localizadas`, `forcas_localizadas` | — | pendente |
 | EM-008 | Viga de monovia (`app_pages/monovia.py`) | Estrutura metálica › Viga de monovia | F1 | sim | 4: `desenho_2d`, `desenho_monovia`, `forcas_localizadas`, `monovia` | — | pendente |
 | EM-009 | Viga mista (`app_pages/viga_mista.py`) | Estrutura metálica › Viga mista | F1 | sim | 3: `desenho_2d`, `desenho_viga_mista`, `viga_mista` | — | pendente |
-| EM-010 | Contenção lateral (travamentos) (`app_pages/contencao_lateral.py`) | Estrutura metálica › Contenção lateral | F1 | sim | 3: `contencao_lateral`, `desenho_2d`, `desenho_contencao_lateral` | — | pendente |
+| EM-010 | Contenção lateral (travamentos) (`app_pages/contencao_lateral.py`) | Estrutura metálica › Contenção lateral | F1 | não | 3: `contencao_lateral`, `desenho_2d` (já estavam), `desenho_contencao_lateral` (copiado) | — | migrado |
 | EM-011 | Aberturas na alma (`app_pages/aberturas_alma.py`) | Estrutura metálica › Aberturas na alma | F1 | sim | 3: `aberturas_alma`, `desenho_2d`, `desenho_aberturas_alma` | — | pendente |
 | EM-012 | Terças e travessas (`app_pages/tercas.py`) | Estrutura metálica › Terças e travessas | F1 | sim | 3: `desenho_2d`, `desenho_tercas`, `tercas` | — | pendente |
 | EM-013 | Ligações estruturais (`app_pages/ligacoes_estruturais.py`) | Estrutura metálica › Ligações estruturais | F2 | não | 1: `aberturas_alma` | — | pendente |

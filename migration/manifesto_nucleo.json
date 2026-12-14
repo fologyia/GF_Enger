@@ -190,6 +190,10 @@
       "app_pages/calor_no_tempo.py",
       "components/calor_no_tempo_help.py"
     ],
+    "contencao_lateral": [
+      "app_pages/contencao_lateral.py",
+      "components/contencao_lateral_help.py"
+    ],
     "memorial_do_projeto": [
       "core/memorial_do_projeto.py"
     ]
@@ -249,10 +253,11 @@
     "tanques_e_linhas": 172,
     "circuito_fechado": 172,
     "calor_no_tempo": 171,
+    "contencao_lateral": 159,
     "memorial_do_projeto": 154
   },
-  "total_modulos": 295,
-  "total_linhas_core": 190907,
+  "total_modulos": 296,
+  "total_linhas_core": 190956,
   "dependencias_externas": [
     "CoolProp",
     "PIL",
@@ -598,6 +603,11 @@
       "arquivo": "core/desenho_4es.py",
       "sha256": "1f2965acf0b5f866d90af66382ca7a8493620308b4478cf9a902f991d57809d3",
       "linhas": 56
+    },
+    {
+      "arquivo": "core/desenho_contencao_lateral.py",
+      "sha256": "fc6d3c615a9697cf0c9717c353322b40946e0b455383e44460d5791f276b3e59",
+      "linhas": 49
     },
     {
       "arquivo": "core/desenho_contraventamento.py",

@@ -2844,6 +2844,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/steel/lateral-restraint/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Catalogo Contencao Lateral */
+        get: operations["catalogo_contencao_lateral_api_v1_steel_lateral_restraint_catalog_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steel/lateral-restraint/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calcular Contencao Lateral */
+        post: operations["calcular_contencao_lateral_api_v1_steel_lateral_restraint_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steel/lateral-restraint/report/docx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Word Contencao Lateral */
+        post: operations["word_contencao_lateral_api_v1_steel_lateral_restraint_report_docx_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steel/lateral-restraint/projects/{projeto_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Calculos Contencao Lateral */
+        get: operations["calculos_contencao_lateral_api_v1_steel_lateral_restraint_projects__projeto_id__get"];
+        put?: never;
+        /** Criar Contencao Lateral */
+        post: operations["criar_contencao_lateral_api_v1_steel_lateral_restraint_projects__projeto_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steel/lateral-restraint/projects/{projeto_id}/{documento_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Gravar Contencao Lateral */
+        put: operations["gravar_contencao_lateral_api_v1_steel_lateral_restraint_projects__projeto_id___documento_id__put"];
+        post?: never;
+        /** Apagar Contencao Lateral */
+        delete: operations["apagar_contencao_lateral_api_v1_steel_lateral_restraint_projects__projeto_id___documento_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/steel/checks/{ferramenta}/catalog": {
         parameters: {
             query?: never;
@@ -3856,6 +3943,15 @@ export interface components {
             /** Tamanho Bytes */
             tamanho_bytes: number;
         };
+        /** BarraDoAproveitamento */
+        BarraDoAproveitamento: {
+            /** Nome */
+            nome: string;
+            /** Valor */
+            valor: number;
+            /** Status */
+            status: string;
+        };
         /** BaseDoProjeto */
         BaseDoProjeto: {
             /**
@@ -4096,6 +4192,22 @@ export interface components {
             configuracao_memorial?: {
                 [key: string]: unknown;
             };
+        };
+        /** CalculoPadraoGravado */
+        CalculoPadraoGravado: {
+            documento: components["schemas"]["ResumoDeDocumento"];
+            /** Entrada */
+            entrada: {
+                [key: string]: unknown;
+            };
+            resumo: components["schemas"]["ResumoPadrao"] | null;
+            /** Registro Ids */
+            registro_ids?: string[];
+        };
+        /** CalculosPadraoDoProjeto */
+        CalculosPadraoDoProjeto: {
+            /** Calculos */
+            calculos: components["schemas"]["CalculoPadraoGravado"][];
         };
         /** CalorGravado */
         CalorGravado: {
@@ -4731,6 +4843,17 @@ export interface components {
             }[];
             /** Sentidos */
             sentidos: string[];
+        };
+        /** CatalogoPadrao */
+        CatalogoPadrao: {
+            /** Padrao */
+            padrao: {
+                [key: string]: unknown;
+            };
+            /** Opcoes */
+            opcoes: {
+                [key: string]: string[];
+            };
         };
         /** CatalogoPublico */
         CatalogoPublico: {
@@ -5393,6 +5516,22 @@ export interface components {
             papel: components["schemas"]["Papel"];
             idioma: components["schemas"]["Idioma"] | null;
         };
+        /**
+         * ContencaoDaColuna
+         * @description O que o botão "Verificar a barra de travamento" leva à Contenção lateral (as chaves ``cl_*``
+         *     que o original deixa na sessão): o caso pilar, N_Sd e o maior trecho e o número de
+         *     travamentos da linha que exige a maior rigidez.
+         */
+        ContencaoDaColuna: {
+            /** Caso */
+            caso: string;
+            /** N Sd */
+            N_Sd: number;
+            /** L B */
+            L_b: number;
+            /** N */
+            n: number;
+        };
         /** ConversaoDeUnidade */
         ConversaoDeUnidade: {
             /** Resultado */
@@ -5740,7 +5879,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "floor_beam" | "column_check" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
             /** Nome */
             nome: string;
             /** Versao */
@@ -5809,7 +5948,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "floor_beam" | "column_check" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
             /** Nome */
             nome: string;
             /**
@@ -5836,7 +5975,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "floor_beam" | "column_check" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
             /** Nome */
             nome: string;
             /**
@@ -5961,6 +6100,169 @@ export interface components {
              * @default
              */
             opcao: string;
+        };
+        /** EntradaContencao */
+        EntradaContencao: {
+            /**
+             * Caso
+             * @default Viga — contenção de translação (mesa comprimida)
+             */
+            caso: string;
+            /**
+             * Familia
+             * @default W e HP (Gerdau)
+             */
+            familia: string;
+            /**
+             * Perfil
+             * @default W 410 x 46,1
+             */
+            perfil: string;
+            /**
+             * D
+             * @default 400
+             */
+            d: number;
+            /**
+             * Bf
+             * @default 180
+             */
+            bf: number;
+            /**
+             * Tf
+             * @default 12.5
+             */
+            tf: number;
+            /**
+             * Tw
+             * @default 8
+             */
+            tw: number;
+            /**
+             * N Sd
+             * @default 800
+             */
+            N_Sd: number;
+            /**
+             * M Sd
+             * @default 180
+             */
+            M_Sd: number;
+            /**
+             * Barras
+             * @default 1
+             */
+            barras: number;
+            /**
+             * L B
+             * @default 2000
+             */
+            L_b: number;
+            /**
+             * L Q
+             * @default 0
+             */
+            L_q: number;
+            /**
+             * N
+             * @default 2
+             */
+            n: number;
+            /**
+             * Curvatura Reversa
+             * @default false
+             */
+            curvatura_reversa: boolean;
+            /**
+             * L Vao
+             * @default 6000
+             */
+            L_vao: number;
+            /**
+             * Cb
+             * @default 1
+             */
+            Cb: number;
+            /**
+             * T St
+             * @default 8
+             */
+            t_st: number;
+            /**
+             * B St
+             * @default 60
+             */
+            b_st: number;
+            /**
+             * Par De Enrijecedores
+             * @default true
+             */
+            par_de_enrijecedores: boolean;
+            /**
+             * Trabalho
+             * @default Tração e compressão (cantoneira, tubo, perfil)
+             */
+            trabalho: string;
+            /**
+             * A Br
+             * @default 480
+             */
+            A_br: number;
+            /**
+             * R Br
+             * @default 9.9
+             */
+            r_br: number;
+            /**
+             * L Br
+             * @default 1500
+             */
+            L_br: number;
+            /**
+             * Angulo
+             * @default 0
+             */
+            angulo: number;
+            /**
+             * Aco Br
+             * @default ASTM A36
+             */
+            aco_br: string;
+            /**
+             * K Ligacao
+             * @default 0
+             */
+            k_ligacao: number;
+            /**
+             * Beta Tipo
+             * @default Viga transversal em curvatura dupla (β = 6·E·I/S)
+             */
+            beta_tipo: string;
+            /**
+             * Beta
+             * @default 500
+             */
+            beta: number;
+            /**
+             * I Transversal
+             * @default 10000000
+             */
+            I_transversal: number;
+            /**
+             * S Transversal
+             * @default 2000
+             */
+            S_transversal: number;
+            /**
+             * M Rd Ligacao
+             * @default 10
+             */
+            M_Rd_ligacao: number;
+            /**
+             * Gama A1
+             * @default 1.1
+             */
+            gama_a1: number;
         };
         /**
          * EntradaDaColuna
@@ -7561,6 +7863,13 @@ export interface components {
             /** Altura Px */
             altura_px: number;
         };
+        /** FiguraDaPagina */
+        FiguraDaPagina: {
+            /** Titulo */
+            titulo: string;
+            /** Svg */
+            svg: string;
+        };
         /**
          * FlexaoDaColuna
          * @description Um eixo com momento: B₁, B₂, o momento amplificado e o M_Rd (da norma ou informado).
@@ -8004,6 +8313,17 @@ export interface components {
              */
             versao: number;
         };
+        /** GravacaoDeContencaoLateral */
+        GravacaoDeContencaoLateral: {
+            /** Nome */
+            nome: string;
+            entrada: components["schemas"]["EntradaContencao"];
+            /**
+             * Versao
+             * @default 0
+             */
+            versao: number;
+        };
         /** GravacaoDeTanques */
         GravacaoDeTanques: {
             /** Nome */
@@ -8036,6 +8356,13 @@ export interface components {
              * @default 0
              */
             versao: number;
+        };
+        /** GrupoDeVerificacoes */
+        GrupoDeVerificacoes: {
+            /** Nome */
+            nome: string;
+            /** Linhas */
+            linhas: components["schemas"]["LinhaResumida"][];
         };
         /** GuardarAnalise */
         GuardarAnalise: {
@@ -8366,6 +8693,33 @@ export interface components {
             manda: string;
             /** Passa */
             passa: boolean;
+        };
+        /**
+         * LinhaResumida
+         * @description Uma linha da tabela resumida do original: as cinco colunas já em texto e, para o expansor,
+         *     a fórmula e o item da norma.
+         */
+        LinhaResumida: {
+            /** Verificacao */
+            verificacao: string;
+            /** Solicitante */
+            solicitante: string;
+            /** Resistente */
+            resistente: string;
+            /** Aproveitamento */
+            aproveitamento: string;
+            /** Status */
+            status: string;
+            /**
+             * Formula
+             * @default
+             */
+            formula: string;
+            /**
+             * Referencia
+             * @default
+             */
+            referencia: string;
         };
         /** LoteCatalogo */
         LoteCatalogo: {
@@ -10842,6 +11196,7 @@ export interface components {
             opcoes_de_espacadores: components["schemas"]["TabelaDaColuna"] | null;
             /** Travamentos Exigidos */
             travamentos_exigidos: components["schemas"]["TravamentoExigido"][];
+            contencao?: components["schemas"]["ContencaoDaColuna"] | null;
         };
         /** ResultadoDaMarca */
         ResultadoDaMarca: {
@@ -11493,6 +11848,41 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** ResultadoPadrao */
+        ResultadoPadrao: {
+            /** Erros */
+            erros?: string[];
+            /**
+             * Calculado
+             * @default false
+             */
+            calculado: boolean;
+            /**
+             * Situacao
+             * @default
+             */
+            situacao: string;
+            /**
+             * Aproveitamento
+             * @default 0
+             */
+            aproveitamento: number;
+            /** Governa */
+            governa?: string | null;
+            /**
+             * Frase
+             * @default
+             */
+            frase: string;
+            /** Avisos */
+            avisos?: string[];
+            /** Grupos */
+            grupos?: components["schemas"]["GrupoDeVerificacoes"][];
+            /** Figuras */
+            figuras?: components["schemas"]["FiguraDaPagina"][];
+            /** Grafico */
+            grafico?: components["schemas"]["BarraDoAproveitamento"][];
+        };
         /** ResultadoRestauracao */
         ResultadoRestauracao: {
             /** Importados */
@@ -11543,7 +11933,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "floor_beam" | "column_check" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
             /** Nome */
             nome: string;
             /** Versao */
@@ -11618,6 +12008,15 @@ export interface components {
             trechos: number;
             /** Status */
             status: string | null;
+        };
+        /** ResumoPadrao */
+        ResumoPadrao: {
+            /** Situacao */
+            situacao: string;
+            /** Aproveitamento */
+            aproveitamento: number;
+            /** Titulo */
+            titulo: string;
         };
         /** Revisao */
         Revisao: {
@@ -12312,7 +12711,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "floor_beam" | "column_check" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
             /** Chave */
             chave: string;
             /** Rotulo */
@@ -19443,6 +19842,300 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ColunasDoProjeto"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    catalogo_contencao_lateral_api_v1_steel_lateral_restraint_catalog_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogoPadrao"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    calcular_contencao_lateral_api_v1_steel_lateral_restraint_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntradaContencao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoPadrao"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    word_contencao_lateral_api_v1_steel_lateral_restraint_report_docx_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntradaContencao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    calculos_contencao_lateral_api_v1_steel_lateral_restraint_projects__projeto_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalculosPadraoDoProjeto"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    criar_contencao_lateral_api_v1_steel_lateral_restraint_projects__projeto_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GravacaoDeContencaoLateral"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalculoPadraoGravado"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    gravar_contencao_lateral_api_v1_steel_lateral_restraint_projects__projeto_id___documento_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                documento_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GravacaoDeContencaoLateral"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalculoPadraoGravado"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    apagar_contencao_lateral_api_v1_steel_lateral_restraint_projects__projeto_id___documento_id__delete: {
+        parameters: {
+            query: {
+                versao: number;
+            };
+            header?: never;
+            path: {
+                projeto_id: string;
+                documento_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalculosPadraoDoProjeto"];
                 };
             };
             /** @description Módulo não liberado para esta conta. */

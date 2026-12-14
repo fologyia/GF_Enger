@@ -1637,3 +1637,26 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
 - `frontend/tests/e2e/idioma-ferramentas.spec.ts` abre as cinco ferramentas em inglês e usa os
   controles traduzidos. A PL-007 segue parcial. Mensagens das pranchetas, editores e painéis
   especializados ainda têm trechos em português.
+
+### 11.28. Frente F1 — Contenção lateral (EM-010, 14/12/2026)
+
+- Molde padrão: seis páginas da F1 (Contenção lateral, Forças localizadas, Monovia, Viga mista,
+  Aberturas na alma e Terças) seguem `components/pagina_padrao.py` do original. O molde virou
+  `app/calculo/metalica/padrao.py` (a `Ferramenta` com a entrada do motor, a `conta` da página,
+  as opções e a capacidade; resultado, registro, resumo e Word comuns), `app/modules/metalica/padrao_api.py`
+  (as rotas de catálogo, conta, Word e cálculos do projeto, uma vez por ferramenta) e
+  `frontend/src/modules/metalica/PaginaPadrao.tsx` (projeto, resultado, fórmulas, gráfico do
+  aproveitamento, memorial e registro; cada página só escreve os campos). Textos comuns em
+  `steel.page.*` (com as ajudas `AJUDA_PADRAO` do original).
+- Campos escondidos: como a página, a tela guarda o valor de todos os campos e o servidor usa o
+  padrão nos que o caso não mostra (`_normalizar` de cada ferramenta).
+- 3D: o plano e a matriz diziam "sim"; o esquema (`core/desenho_contencao_lateral.esquema`) é um
+  `Desenho2D` desenhado à mão, mostrado em SVG como no original. Corrigido para "não".
+- Flambagem de colunas → "Verificar a barra de travamento": o resultado da coluna traz
+  `contencao` (caso pilar, N_Sd, maior trecho e número de travamentos da linha de maior rigidez,
+  sem arredondar) e o botão abre a Contenção lateral preenchida (`usePreenchimento`).
+- Referências: `gerar_referencias.py --contencao-lateral` (14 casos; o gerador
+  `_referencias_de_pagina_padrao` serve às outras cinco páginas do molde) e
+  `--botao-da-contencao` (o botão clicado na página da coluna); `metalica/test_contencao_lateral.py` e o
+  teste do botão em `test_flambagem_colunas.py`.
+- O original também oferece o PDF só deste cálculo; no Studio, o PDF sai pelo memorial geral.

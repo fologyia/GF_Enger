@@ -1,0 +1,7002 @@
+{
+ "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+ "pagina": "contencao_lateral",
+ "casos": {
+  "padrao": {
+   "estado": {},
+   "tela": {
+    "metricas": [
+     [
+      "Situação",
+      "ATENDE"
+     ],
+     [
+      "Maior aproveitamento",
+      "28 %"
+     ]
+    ],
+    "erros": [],
+    "avisos": [],
+    "sucessos": [
+     "O elemento atende a todas as verificações aplicáveis; governa resistência da barra de contenção (28 %)."
+    ],
+    "markdown": [
+     ":gray-badge[:material/folder_off: Sem projeto ativo]",
+     ":gray-badge[:material/straighten: Unidades SI]",
+     "**Governa**  \nResistência da barra de contenção",
+     "**Exigência da norma**",
+     "**Barra de contenção**",
+     "#### Exigência da norma",
+     "**Força exigida F\\_br** — INFO (9,19 kN / —)  \nFórmula: 0,02·M\\_Sd·C\\_d/h\\_o, h\\_o = d − t\\_f = 391,8 mm, C\\_d = 1  \nReferência: ABNT NBR 8800:2025, 4.12.3.3",
+     "**Rigidez exigida S\\_br** — INFO (3,10 kN/mm / —)  \nFórmula: 10·γ\\_r·M\\_Sd·C\\_d/(L\\_bb·h\\_o), L\\_bb = 2000 mm  \nReferência: ABNT NBR 8800:2025, 4.12.3.3",
+     "#### Barra de contenção",
+     "**Resistência da barra de contenção** — OK (9,19 kN / 32,91 kN)  \nFórmula: força ao longo da barra F\\_br/cos θ (θ = 0°); N\\_Rd = χ·A·f\\_y/γ\\_a1 com K = 1, λ₀ = 1,705, χ = 0,302 (Q = 1)  \nReferência: ABNT NBR 8800:2025, 4.12.1.1, 5.2 e 5.3",
+     "**Rigidez da barra de contenção** — OK (3,10 kN/mm / 64,00 kN/mm)  \nFórmula: k = E·A·cos²θ/L = 64 kN/mm  \nReferência: ABNT NBR 8800:2025, 4.12.1.1",
+     "**Esbeltez da barra de contenção** — OK (151,52 / 200,00)  \nFórmula: K·L/r ≤ 200  \nReferência: ABNT NBR 8800:2025, 5.3.7",
+     "**Nenhum projeto ativo**  \n:small[Abra ou crie um projeto.]"
+    ],
+    "tabelas": [
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Força exigida F_br",
+        "Solicitante": "9,19 kN",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Rigidez exigida S_br",
+        "Solicitante": "3,10 kN/mm",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Resistência da barra de contenção",
+        "Solicitante": "9,19 kN",
+        "Resistente / limite": "32,91 kN",
+        "Aproveitamento": "28 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Rigidez da barra de contenção",
+        "Solicitante": "3,10 kN/mm",
+        "Resistente / limite": "64,00 kN/mm",
+        "Aproveitamento": "5 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Esbeltez da barra de contenção",
+        "Solicitante": "151,52",
+        "Resistente / limite": "200,00",
+        "Aproveitamento": "76 %",
+        "Status": "OK"
+       }
+      ]
+     }
+    ],
+    "desenhos": [
+     {
+      "largura": 600,
+      "altura": 405,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          100.0,
+          165.0
+         ],
+         [
+          500.0,
+          165.0
+         ],
+         [
+          500.0,
+          215.0
+         ],
+         [
+          100.0,
+          215.0
+         ]
+        ],
+        "#a8c8db",
+        "#345568",
+        1.5,
+        1.0
+       ],
+       [
+        "e",
+        300,
+        145,
+        "Viga",
+        "#1f2328",
+        13,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "l",
+        [
+         300.0,
+         165.0
+        ],
+        [
+         300.0,
+         85.0
+        ],
+        "#b45309",
+        4,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        425,
+        85,
+        "contenção lateral",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        343,
+        "Viga — contenção de translação (mesa comprimida)",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        364,
+        "Distância entre contenções L_b = 2000 mm",
+        "#1f2328",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        384,
+        "Esquema funcional: geometria e ligações reais não representadas.",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Contenção lateral — conceito",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     }
+    ],
+    "grafico": [
+     [
+      "Força exigida F_br",
+      null,
+      "INFO"
+     ],
+     [
+      "Rigidez exigida S_br",
+      null,
+      "INFO"
+     ],
+     [
+      "Resistência da barra de contenção",
+      27.92365807211915,
+      "OK"
+     ],
+     [
+      "Rigidez da barra de contenção",
+      4.845424961715161,
+      "OK"
+     ],
+     [
+      "Esbeltez da barra de contenção",
+      75.75757575757575,
+      "OK"
+     ]
+    ],
+    "registro": {
+     "modulo": "Contenção lateral (travamentos)",
+     "modulo_id": "contencao_lateral",
+     "titulo": "Contenção lateral — W 410 x 46,1",
+     "status": "Atende",
+     "resumo": "A contenção lateral atende a todas as verificações aplicáveis; governa resistência da barra de contenção (28 %).",
+     "entradas": {
+      "caso": "Viga — contenção de translação (mesa comprimida)",
+      "perfil": "W 410 x 46,1: d = 403, b_f = 140, t_f = 11,2, t_w = 7 mm, raio = 12 mm",
+      "esforco": "M_Sd = 180 kN·m",
+      "distancia_entre_contencoes_mm": 2000.0,
+      "barra_de_contencao": "A = 480 mm², r = 9,9 mm, L = 1500 mm, θ = 0°, ASTM A36, tração e compressão"
+     },
+     "resultados": {
+      "status_geral": "OK",
+      "verificações": [
+       {
+        "verificação": "Força exigida F_br",
+        "solicitante": 9.188,
+        "resistente": "—",
+        "unidade": "kN",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "0,02·M_Sd·C_d/h_o, h_o = d − t_f = 391,8 mm, C_d = 1",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.3"
+       },
+       {
+        "verificação": "Rigidez exigida S_br",
+        "solicitante": 3.101,
+        "resistente": "—",
+        "unidade": "kN/mm",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "10·γ_r·M_Sd·C_d/(L_bb·h_o), L_bb = 2000 mm",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.3"
+       },
+       {
+        "verificação": "Resistência da barra de contenção",
+        "solicitante": 9.188,
+        "resistente": 32.905,
+        "unidade": "kN",
+        "aproveitamento_pct": 27.9,
+        "status": "OK",
+        "fórmula": "força ao longo da barra F_br/cos θ (θ = 0°); N_Rd = χ·A·f_y/γ_a1 com K = 1, λ₀ = 1,705, χ = 0,302 (Q = 1)",
+        "referência": "ABNT NBR 8800:2025, 4.12.1.1, 5.2 e 5.3"
+       },
+       {
+        "verificação": "Rigidez da barra de contenção",
+        "solicitante": 3.101,
+        "resistente": 64.0,
+        "unidade": "kN/mm",
+        "aproveitamento_pct": 4.8,
+        "status": "OK",
+        "fórmula": "k = E·A·cos²θ/L = 64 kN/mm",
+        "referência": "ABNT NBR 8800:2025, 4.12.1.1"
+       },
+       {
+        "verificação": "Esbeltez da barra de contenção",
+        "solicitante": 151.515,
+        "resistente": 200.0,
+        "unidade": "",
+        "aproveitamento_pct": 75.8,
+        "status": "OK",
+        "fórmula": "K·L/r ≤ 200",
+        "referência": "ABNT NBR 8800:2025, 5.3.7"
+       }
+      ],
+      "grupos": [
+       {
+        "nome": "Exigência da norma",
+        "verificacoes": [
+         "Força exigida F_br",
+         "Rigidez exigida S_br"
+        ]
+       },
+       {
+        "nome": "Barra de contenção",
+        "verificacoes": [
+         "Resistência da barra de contenção",
+         "Rigidez da barra de contenção",
+         "Esbeltez da barra de contenção"
+        ]
+       }
+      ],
+      "utilizacao_maxima": 0.2792,
+      "destaque_memorial": "A contenção lateral atende a todas as verificações aplicáveis; governa resistência da barra de contenção (28 %).",
+      "figuras_2d": [
+       {
+        "largura": 600,
+        "altura": 405,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            100.0,
+            165.0
+           ],
+           [
+            500.0,
+            165.0
+           ],
+           [
+            500.0,
+            215.0
+           ],
+           [
+            100.0,
+            215.0
+           ]
+          ],
+          "#a8c8db",
+          "#345568",
+          1.5,
+          1.0
+         ],
+         [
+          "e",
+          300,
+          145,
+          "Viga",
+          "#1f2328",
+          13,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "l",
+          [
+           300.0,
+           165.0
+          ],
+          [
+           300.0,
+           85.0
+          ],
+          "#b45309",
+          4,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          425,
+          85,
+          "contenção lateral",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          343,
+          "Viga — contenção de translação (mesa comprimida)",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          364,
+          "Distância entre contenções L_b = 2000 mm",
+          "#1f2328",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          384,
+          "Esquema funcional: geometria e ligações reais não representadas.",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Contenção lateral — conceito",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       }
+      ]
+     },
+     "premissas": [
+      "A força exigida da contenção não se soma às outras ações (4.12.1.1).",
+      "Barra inclinada: força ao longo da barra = F_br/cos θ; rigidez útil = E·A·cos²θ/L.",
+      "Várias barras travadas pela mesma contenção somam N_Sd (ou M_Sd)."
+     ],
+     "metodo": "Resistência e rigidez mínimas das contenções laterais pela ABNT NBR 8800:2025, 4.12, comparadas com a barra de contenção (rigidez axial com a da ligação em série) ou com a rigidez à rotação da contenção de torção.",
+     "equacoes": [],
+     "criterios": [],
+     "incertezas": {},
+     "alertas": [],
+     "referencias": [
+      "ABNT NBR 8800:2025 — 4.12 Resistência e rigidez das contenções laterais (4.12.2 pilares; 4.12.3 vigas: translação e torção).",
+      "AISC 360-16 — Appendix 6, Member Stability Bracing (mesma origem das expressões) e comentário (rigidez de vigas transversais, 6·E·I/S e 2·E·I/S)."
+     ],
+     "conclusao": "A contenção lateral atende a todas as verificações aplicáveis; governa resistência da barra de contenção (28 %).",
+     "responsavel": "",
+     "casos_carga_ids": [],
+     "componentes_ids": [],
+     "materiais_ids": [],
+     "modulo_versao": "1.0",
+     "metodo_versao": "1.0",
+     "schema_registro": "mecanica-toolkit/registro-tecnico/v2",
+     "peca": "",
+     "hash_calculo": "bd16c997caee3252b1131aa7c9036828d5b9791ecc2709c830308ddba813fe66"
+    }
+   }
+  },
+  "pilar": {
+   "estado": {
+    "cl_caso": "Pilar ou barra comprimida (translação)"
+   },
+   "tela": {
+    "metricas": [
+     [
+      "Situação",
+      "ATENDE"
+     ],
+     [
+      "Maior aproveitamento",
+      "24 %"
+     ]
+    ],
+    "erros": [],
+    "avisos": [],
+    "sucessos": [
+     "O elemento atende a todas as verificações aplicáveis; governa resistência da barra de contenção (24 %)."
+    ],
+    "markdown": [
+     ":gray-badge[:material/folder_off: Sem projeto ativo]",
+     ":gray-badge[:material/straighten: Unidades SI]",
+     "**Governa**  \nResistência da barra de contenção",
+     "**Exigência da norma**",
+     "**Barra de contenção**",
+     "#### Exigência da norma",
+     "**Força exigida F\\_br** — INFO (8,00 kN / —)  \nFórmula: 0,01·N\\_Sd, N\\_Sd = 800 kN (1 barra(s))  \nReferência: ABNT NBR 8800:2025, 4.12.2.2",
+     "**Rigidez exigida S\\_br** — INFO (3,24 kN/mm / —)  \nFórmula: 2·(4 − 2/n)·γ\\_r·N\\_Sd/L\\_bc, n = 2, γ\\_r = 1,35, L\\_bc = 2000 mm  \nReferência: ABNT NBR 8800:2025, 4.12.2.2",
+     "#### Barra de contenção",
+     "**Resistência da barra de contenção** — OK (8,00 kN / 32,91 kN)  \nFórmula: força ao longo da barra F\\_br/cos θ (θ = 0°); N\\_Rd = χ·A·f\\_y/γ\\_a1 com K = 1, λ₀ = 1,705, χ = 0,302 (Q = 1)  \nReferência: ABNT NBR 8800:2025, 4.12.1.1, 5.2 e 5.3",
+     "**Rigidez da barra de contenção** — OK (3,24 kN/mm / 64,00 kN/mm)  \nFórmula: k = E·A·cos²θ/L = 64 kN/mm  \nReferência: ABNT NBR 8800:2025, 4.12.1.1",
+     "**Esbeltez da barra de contenção** — OK (151,52 / 200,00)  \nFórmula: K·L/r ≤ 200  \nReferência: ABNT NBR 8800:2025, 5.3.7",
+     "**Nenhum projeto ativo**  \n:small[Abra ou crie um projeto.]"
+    ],
+    "tabelas": [
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Força exigida F_br",
+        "Solicitante": "8,00 kN",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Rigidez exigida S_br",
+        "Solicitante": "3,24 kN/mm",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Resistência da barra de contenção",
+        "Solicitante": "8,00 kN",
+        "Resistente / limite": "32,91 kN",
+        "Aproveitamento": "24 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Rigidez da barra de contenção",
+        "Solicitante": "3,24 kN/mm",
+        "Resistente / limite": "64,00 kN/mm",
+        "Aproveitamento": "5 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Esbeltez da barra de contenção",
+        "Solicitante": "151,52",
+        "Resistente / limite": "200,00",
+        "Aproveitamento": "76 %",
+        "Status": "OK"
+       }
+      ]
+     }
+    ],
+    "desenhos": [
+     {
+      "largura": 600,
+      "altura": 405,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          275.0,
+          80.0
+         ],
+         [
+          325.0,
+          80.0
+         ],
+         [
+          325.0,
+          310.0
+         ],
+         [
+          275.0,
+          310.0
+         ]
+        ],
+        "#a8c8db",
+        "#345568",
+        1.5,
+        1.0
+       ],
+       [
+        "l",
+        [
+         325.0,
+         195.0
+        ],
+        [
+         445.0,
+         195.0
+        ],
+        "#b45309",
+        4,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        300,
+        63,
+        "Pilar",
+        "#1f2328",
+        13,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        440,
+        178,
+        "contenção lateral",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        343,
+        "Pilar ou barra comprimida (translação)",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        364,
+        "Distância entre contenções L_b = 2000 mm",
+        "#1f2328",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        384,
+        "Esquema funcional: geometria e ligações reais não representadas.",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Contenção lateral — conceito",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     }
+    ],
+    "grafico": [
+     [
+      "Força exigida F_br",
+      null,
+      "INFO"
+     ],
+     [
+      "Rigidez exigida S_br",
+      null,
+      "INFO"
+     ],
+     [
+      "Resistência da barra de contenção",
+      24.31219829479174,
+      "OK"
+     ],
+     [
+      "Rigidez da barra de contenção",
+      5.062500000000001,
+      "OK"
+     ],
+     [
+      "Esbeltez da barra de contenção",
+      75.75757575757575,
+      "OK"
+     ]
+    ],
+    "registro": {
+     "modulo": "Contenção lateral (travamentos)",
+     "modulo_id": "contencao_lateral",
+     "titulo": "Contenção lateral — W 410 x 46,1",
+     "status": "Atende",
+     "resumo": "A contenção lateral atende a todas as verificações aplicáveis; governa resistência da barra de contenção (24 %).",
+     "entradas": {
+      "caso": "Pilar ou barra comprimida (translação)",
+      "perfil": "W 410 x 46,1: d = 403, b_f = 140, t_f = 11,2, t_w = 7 mm, raio = 12 mm",
+      "esforco": "N_Sd = 800 kN",
+      "distancia_entre_contencoes_mm": 2000.0,
+      "barra_de_contencao": "A = 480 mm², r = 9,9 mm, L = 1500 mm, θ = 0°, ASTM A36, tração e compressão"
+     },
+     "resultados": {
+      "status_geral": "OK",
+      "verificações": [
+       {
+        "verificação": "Força exigida F_br",
+        "solicitante": 8.0,
+        "resistente": "—",
+        "unidade": "kN",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "0,01·N_Sd, N_Sd = 800 kN (1 barra(s))",
+        "referência": "ABNT NBR 8800:2025, 4.12.2.2"
+       },
+       {
+        "verificação": "Rigidez exigida S_br",
+        "solicitante": 3.24,
+        "resistente": "—",
+        "unidade": "kN/mm",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "2·(4 − 2/n)·γ_r·N_Sd/L_bc, n = 2, γ_r = 1,35, L_bc = 2000 mm",
+        "referência": "ABNT NBR 8800:2025, 4.12.2.2"
+       },
+       {
+        "verificação": "Resistência da barra de contenção",
+        "solicitante": 8.0,
+        "resistente": 32.905,
+        "unidade": "kN",
+        "aproveitamento_pct": 24.3,
+        "status": "OK",
+        "fórmula": "força ao longo da barra F_br/cos θ (θ = 0°); N_Rd = χ·A·f_y/γ_a1 com K = 1, λ₀ = 1,705, χ = 0,302 (Q = 1)",
+        "referência": "ABNT NBR 8800:2025, 4.12.1.1, 5.2 e 5.3"
+       },
+       {
+        "verificação": "Rigidez da barra de contenção",
+        "solicitante": 3.24,
+        "resistente": 64.0,
+        "unidade": "kN/mm",
+        "aproveitamento_pct": 5.1,
+        "status": "OK",
+        "fórmula": "k = E·A·cos²θ/L = 64 kN/mm",
+        "referência": "ABNT NBR 8800:2025, 4.12.1.1"
+       },
+       {
+        "verificação": "Esbeltez da barra de contenção",
+        "solicitante": 151.515,
+        "resistente": 200.0,
+        "unidade": "",
+        "aproveitamento_pct": 75.8,
+        "status": "OK",
+        "fórmula": "K·L/r ≤ 200",
+        "referência": "ABNT NBR 8800:2025, 5.3.7"
+       }
+      ],
+      "grupos": [
+       {
+        "nome": "Exigência da norma",
+        "verificacoes": [
+         "Força exigida F_br",
+         "Rigidez exigida S_br"
+        ]
+       },
+       {
+        "nome": "Barra de contenção",
+        "verificacoes": [
+         "Resistência da barra de contenção",
+         "Rigidez da barra de contenção",
+         "Esbeltez da barra de contenção"
+        ]
+       }
+      ],
+      "utilizacao_maxima": 0.2431,
+      "destaque_memorial": "A contenção lateral atende a todas as verificações aplicáveis; governa resistência da barra de contenção (24 %).",
+      "figuras_2d": [
+       {
+        "largura": 600,
+        "altura": 405,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            275.0,
+            80.0
+           ],
+           [
+            325.0,
+            80.0
+           ],
+           [
+            325.0,
+            310.0
+           ],
+           [
+            275.0,
+            310.0
+           ]
+          ],
+          "#a8c8db",
+          "#345568",
+          1.5,
+          1.0
+         ],
+         [
+          "l",
+          [
+           325.0,
+           195.0
+          ],
+          [
+           445.0,
+           195.0
+          ],
+          "#b45309",
+          4,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          300,
+          63,
+          "Pilar",
+          "#1f2328",
+          13,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          440,
+          178,
+          "contenção lateral",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          343,
+          "Pilar ou barra comprimida (translação)",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          364,
+          "Distância entre contenções L_b = 2000 mm",
+          "#1f2328",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          384,
+          "Esquema funcional: geometria e ligações reais não representadas.",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Contenção lateral — conceito",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       }
+      ]
+     },
+     "premissas": [
+      "A força exigida da contenção não se soma às outras ações (4.12.1.1).",
+      "Barra inclinada: força ao longo da barra = F_br/cos θ; rigidez útil = E·A·cos²θ/L.",
+      "Várias barras travadas pela mesma contenção somam N_Sd (ou M_Sd)."
+     ],
+     "metodo": "Resistência e rigidez mínimas das contenções laterais pela ABNT NBR 8800:2025, 4.12, comparadas com a barra de contenção (rigidez axial com a da ligação em série) ou com a rigidez à rotação da contenção de torção.",
+     "equacoes": [],
+     "criterios": [],
+     "incertezas": {},
+     "alertas": [],
+     "referencias": [
+      "ABNT NBR 8800:2025 — 4.12 Resistência e rigidez das contenções laterais (4.12.2 pilares; 4.12.3 vigas: translação e torção).",
+      "AISC 360-16 — Appendix 6, Member Stability Bracing (mesma origem das expressões) e comentário (rigidez de vigas transversais, 6·E·I/S e 2·E·I/S)."
+     ],
+     "conclusao": "A contenção lateral atende a todas as verificações aplicáveis; governa resistência da barra de contenção (24 %).",
+     "responsavel": "",
+     "casos_carga_ids": [],
+     "componentes_ids": [],
+     "materiais_ids": [],
+     "modulo_versao": "1.0",
+     "metodo_versao": "1.0",
+     "schema_registro": "mecanica-toolkit/registro-tecnico/v2",
+     "peca": "",
+     "hash_calculo": "943f5b3ef402cbf3449d74a965fb00e780f7febd367b9d67c88e7d664ababf2e"
+    }
+   }
+  },
+  "pilar_varias_barras_e_lq": {
+   "estado": {
+    "cl_caso": "Pilar ou barra comprimida (translação)",
+    "cl_barras": 3,
+    "cl_n": 4,
+    "cl_L_q": 3000.0,
+    "cl_N_Sd": 1500.0
+   },
+   "tela": {
+    "metricas": [
+     [
+      "Situação",
+      "NÃO ATENDE"
+     ],
+     [
+      "Maior aproveitamento",
+      "137 %"
+     ]
+    ],
+    "erros": [
+     "O elemento não atende: Resistência da barra de contenção."
+    ],
+    "avisos": [],
+    "sucessos": [],
+    "markdown": [
+     ":gray-badge[:material/folder_off: Sem projeto ativo]",
+     ":gray-badge[:material/straighten: Unidades SI]",
+     "**Governa**  \nResistência da barra de contenção",
+     "- L_b = 2000 mm < L_q = 3000 mm: usado L_q na rigidez exigida (4.12.2.3 e 4.12.3.4).",
+     "**Exigência da norma**",
+     "**Barra de contenção**",
+     "#### Exigência da norma",
+     "**Força exigida F\\_br** — INFO (45,00 kN / —)  \nFórmula: 0,01·N\\_Sd, N\\_Sd = 4500 kN (3 barra(s))  \nReferência: ABNT NBR 8800:2025, 4.12.2.2",
+     "**Rigidez exigida S\\_br** — INFO (14,18 kN/mm / —)  \nFórmula: 2·(4 − 2/n)·γ\\_r·N\\_Sd/L\\_bc, n = 4, γ\\_r = 1,35, L\\_bc = 3000 mm  \nReferência: ABNT NBR 8800:2025, 4.12.2.2",
+     "#### Barra de contenção",
+     "**Resistência da barra de contenção** — NÃO OK (45,00 kN / 32,91 kN)  \nFórmula: força ao longo da barra F\\_br/cos θ (θ = 0°); N\\_Rd = χ·A·f\\_y/γ\\_a1 com K = 1, λ₀ = 1,705, χ = 0,302 (Q = 1)  \nReferência: ABNT NBR 8800:2025, 4.12.1.1, 5.2 e 5.3",
+     "**Rigidez da barra de contenção** — OK (14,18 kN/mm / 64,00 kN/mm)  \nFórmula: k = E·A·cos²θ/L = 64 kN/mm  \nReferência: ABNT NBR 8800:2025, 4.12.1.1",
+     "**Esbeltez da barra de contenção** — OK (151,52 / 200,00)  \nFórmula: K·L/r ≤ 200  \nReferência: ABNT NBR 8800:2025, 5.3.7",
+     "**Nenhum projeto ativo**  \n:small[Abra ou crie um projeto.]"
+    ],
+    "tabelas": [
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Força exigida F_br",
+        "Solicitante": "45,00 kN",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Rigidez exigida S_br",
+        "Solicitante": "14,18 kN/mm",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Resistência da barra de contenção",
+        "Solicitante": "45,00 kN",
+        "Resistente / limite": "32,91 kN",
+        "Aproveitamento": "137 %",
+        "Status": "NÃO OK"
+       },
+       {
+        "Verificação": "Rigidez da barra de contenção",
+        "Solicitante": "14,18 kN/mm",
+        "Resistente / limite": "64,00 kN/mm",
+        "Aproveitamento": "22 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Esbeltez da barra de contenção",
+        "Solicitante": "151,52",
+        "Resistente / limite": "200,00",
+        "Aproveitamento": "76 %",
+        "Status": "OK"
+       }
+      ]
+     }
+    ],
+    "desenhos": [
+     {
+      "largura": 600,
+      "altura": 405,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          275.0,
+          80.0
+         ],
+         [
+          325.0,
+          80.0
+         ],
+         [
+          325.0,
+          310.0
+         ],
+         [
+          275.0,
+          310.0
+         ]
+        ],
+        "#a8c8db",
+        "#345568",
+        1.5,
+        1.0
+       ],
+       [
+        "l",
+        [
+         325.0,
+         195.0
+        ],
+        [
+         445.0,
+         195.0
+        ],
+        "#b45309",
+        4,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        300,
+        63,
+        "Pilar",
+        "#1f2328",
+        13,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        440,
+        178,
+        "contenção lateral",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        343,
+        "Pilar ou barra comprimida (translação)",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        364,
+        "Distância entre contenções L_b = 2000 mm",
+        "#1f2328",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        384,
+        "Esquema funcional: geometria e ligações reais não representadas.",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Contenção lateral — conceito",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     }
+    ],
+    "grafico": [
+     [
+      "Força exigida F_br",
+      null,
+      "INFO"
+     ],
+     [
+      "Rigidez exigida S_br",
+      null,
+      "INFO"
+     ],
+     [
+      "Resistência da barra de contenção",
+      136.75611540820353,
+      "NÃO OK"
+     ],
+     [
+      "Rigidez da barra de contenção",
+      22.148437500000004,
+      "OK"
+     ],
+     [
+      "Esbeltez da barra de contenção",
+      75.75757575757575,
+      "OK"
+     ]
+    ],
+    "registro": {
+     "modulo": "Contenção lateral (travamentos)",
+     "modulo_id": "contencao_lateral",
+     "titulo": "Contenção lateral — W 410 x 46,1",
+     "status": "Não atende",
+     "resumo": "A contenção lateral não atende: Resistência da barra de contenção.",
+     "entradas": {
+      "caso": "Pilar ou barra comprimida (translação)",
+      "perfil": "W 410 x 46,1: d = 403, b_f = 140, t_f = 11,2, t_w = 7 mm, raio = 12 mm",
+      "esforco": "N_Sd = 1500 kN × 3 barras",
+      "distancia_entre_contencoes_mm": 2000.0,
+      "barra_de_contencao": "A = 480 mm², r = 9,9 mm, L = 1500 mm, θ = 0°, ASTM A36, tração e compressão"
+     },
+     "resultados": {
+      "status_geral": "NÃO OK",
+      "verificações": [
+       {
+        "verificação": "Força exigida F_br",
+        "solicitante": 45.0,
+        "resistente": "—",
+        "unidade": "kN",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "0,01·N_Sd, N_Sd = 4500 kN (3 barra(s))",
+        "referência": "ABNT NBR 8800:2025, 4.12.2.2"
+       },
+       {
+        "verificação": "Rigidez exigida S_br",
+        "solicitante": 14.175,
+        "resistente": "—",
+        "unidade": "kN/mm",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "2·(4 − 2/n)·γ_r·N_Sd/L_bc, n = 4, γ_r = 1,35, L_bc = 3000 mm",
+        "referência": "ABNT NBR 8800:2025, 4.12.2.2"
+       },
+       {
+        "verificação": "Resistência da barra de contenção",
+        "solicitante": 45.0,
+        "resistente": 32.905,
+        "unidade": "kN",
+        "aproveitamento_pct": 136.8,
+        "status": "NÃO OK",
+        "fórmula": "força ao longo da barra F_br/cos θ (θ = 0°); N_Rd = χ·A·f_y/γ_a1 com K = 1, λ₀ = 1,705, χ = 0,302 (Q = 1)",
+        "referência": "ABNT NBR 8800:2025, 4.12.1.1, 5.2 e 5.3"
+       },
+       {
+        "verificação": "Rigidez da barra de contenção",
+        "solicitante": 14.175,
+        "resistente": 64.0,
+        "unidade": "kN/mm",
+        "aproveitamento_pct": 22.1,
+        "status": "OK",
+        "fórmula": "k = E·A·cos²θ/L = 64 kN/mm",
+        "referência": "ABNT NBR 8800:2025, 4.12.1.1"
+       },
+       {
+        "verificação": "Esbeltez da barra de contenção",
+        "solicitante": 151.515,
+        "resistente": 200.0,
+        "unidade": "",
+        "aproveitamento_pct": 75.8,
+        "status": "OK",
+        "fórmula": "K·L/r ≤ 200",
+        "referência": "ABNT NBR 8800:2025, 5.3.7"
+       }
+      ],
+      "grupos": [
+       {
+        "nome": "Exigência da norma",
+        "verificacoes": [
+         "Força exigida F_br",
+         "Rigidez exigida S_br"
+        ]
+       },
+       {
+        "nome": "Barra de contenção",
+        "verificacoes": [
+         "Resistência da barra de contenção",
+         "Rigidez da barra de contenção",
+         "Esbeltez da barra de contenção"
+        ]
+       }
+      ],
+      "utilizacao_maxima": 1.3676,
+      "destaque_memorial": "A contenção lateral não atende: Resistência da barra de contenção.",
+      "figuras_2d": [
+       {
+        "largura": 600,
+        "altura": 405,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            275.0,
+            80.0
+           ],
+           [
+            325.0,
+            80.0
+           ],
+           [
+            325.0,
+            310.0
+           ],
+           [
+            275.0,
+            310.0
+           ]
+          ],
+          "#a8c8db",
+          "#345568",
+          1.5,
+          1.0
+         ],
+         [
+          "l",
+          [
+           325.0,
+           195.0
+          ],
+          [
+           445.0,
+           195.0
+          ],
+          "#b45309",
+          4,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          300,
+          63,
+          "Pilar",
+          "#1f2328",
+          13,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          440,
+          178,
+          "contenção lateral",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          343,
+          "Pilar ou barra comprimida (translação)",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          364,
+          "Distância entre contenções L_b = 2000 mm",
+          "#1f2328",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          384,
+          "Esquema funcional: geometria e ligações reais não representadas.",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Contenção lateral — conceito",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       }
+      ]
+     },
+     "premissas": [
+      "A força exigida da contenção não se soma às outras ações (4.12.1.1).",
+      "Barra inclinada: força ao longo da barra = F_br/cos θ; rigidez útil = E·A·cos²θ/L.",
+      "Várias barras travadas pela mesma contenção somam N_Sd (ou M_Sd)."
+     ],
+     "metodo": "Resistência e rigidez mínimas das contenções laterais pela ABNT NBR 8800:2025, 4.12, comparadas com a barra de contenção (rigidez axial com a da ligação em série) ou com a rigidez à rotação da contenção de torção.",
+     "equacoes": [],
+     "criterios": [],
+     "incertezas": {},
+     "alertas": [
+      "Resistência da barra de contenção: força ao longo da barra F_br/cos θ (θ = 0°); N_Rd = χ·A·f_y/γ_a1 com K = 1, λ₀ = 1,705, χ = 0,302 (Q = 1)",
+      "L_b = 2000 mm < L_q = 3000 mm: usado L_q na rigidez exigida (4.12.2.3 e 4.12.3.4)."
+     ],
+     "referencias": [
+      "ABNT NBR 8800:2025 — 4.12 Resistência e rigidez das contenções laterais (4.12.2 pilares; 4.12.3 vigas: translação e torção).",
+      "AISC 360-16 — Appendix 6, Member Stability Bracing (mesma origem das expressões) e comentário (rigidez de vigas transversais, 6·E·I/S e 2·E·I/S)."
+     ],
+     "conclusao": "A contenção lateral não atende: Resistência da barra de contenção.",
+     "responsavel": "",
+     "casos_carga_ids": [],
+     "componentes_ids": [],
+     "materiais_ids": [],
+     "modulo_versao": "1.0",
+     "metodo_versao": "1.0",
+     "schema_registro": "mecanica-toolkit/registro-tecnico/v2",
+     "peca": "",
+     "hash_calculo": "58ee22f1afccdb5886cfb4adc81a4b9831aced51ae48877ff3d9b8d55ff1a533"
+    }
+   }
+  },
+  "translacao_inflexao_tirante": {
+   "estado": {
+    "cl_curvatura_reversa": true,
+    "cl_trabalho": "Só tração (tirante, barra redonda)",
+    "cl_angulo": 30.0,
+    "cl_k_ligacao": 5.0,
+    "cl_aco_br": "ASTM A572 Gr 50"
+   },
+   "tela": {
+    "metricas": [
+     [
+      "Situação",
+      "NÃO ATENDE"
+     ],
+     [
+      "Maior aproveitamento",
+      "178 %"
+     ]
+    ],
+    "erros": [
+     "O elemento não atende: Rigidez da barra de contenção."
+    ],
+    "avisos": [],
+    "sucessos": [],
+    "markdown": [
+     ":gray-badge[:material/folder_off: Sem projeto ativo]",
+     ":gray-badge[:material/straighten: Unidades SI]",
+     "**Governa**  \nRigidez da barra de contenção",
+     "- Junto ao ponto de inflexão, a contenção de translação deve ser fixada nas duas mesas (4.12.3.2).",
+     "**Exigência da norma**",
+     "**Barra de contenção**",
+     "#### Exigência da norma",
+     "**Força exigida F\\_br** — INFO (18,38 kN / —)  \nFórmula: 0,02·M\\_Sd·C\\_d/h\\_o, h\\_o = d − t\\_f = 391,8 mm, C\\_d = 2  \nReferência: ABNT NBR 8800:2025, 4.12.3.3",
+     "**Rigidez exigida S\\_br** — INFO (6,20 kN/mm / —)  \nFórmula: 10·γ\\_r·M\\_Sd·C\\_d/(L\\_bb·h\\_o), L\\_bb = 2000 mm  \nReferência: ABNT NBR 8800:2025, 4.12.3.3",
+     "#### Barra de contenção",
+     "**Resistência da barra de contenção** — OK (21,22 kN / 150,55 kN)  \nFórmula: força ao longo da barra F\\_br/cos θ (θ = 30°); N\\_Rd = A·f\\_y/γ\\_a1 (só tração: em cada sentido trabalha a barra do lado oposto)  \nReferência: ABNT NBR 8800:2025, 4.12.1.1, 5.2 e 5.3",
+     "**Rigidez da barra de contenção** — NÃO OK (6,20 kN/mm / 3,48 kN/mm)  \nFórmula: k = E·A·cos²θ/L = 48 kN/mm, em série com a ligação (5 kN/mm)  \nReferência: ABNT NBR 8800:2025, 4.12.1.1",
+     "**Nenhum projeto ativo**  \n:small[Abra ou crie um projeto.]"
+    ],
+    "tabelas": [
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Força exigida F_br",
+        "Solicitante": "18,38 kN",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Rigidez exigida S_br",
+        "Solicitante": "6,20 kN/mm",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Resistência da barra de contenção",
+        "Solicitante": "21,22 kN",
+        "Resistente / limite": "150,55 kN",
+        "Aproveitamento": "14 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Rigidez da barra de contenção",
+        "Solicitante": "6,20 kN/mm",
+        "Resistente / limite": "3,48 kN/mm",
+        "Aproveitamento": "178 %",
+        "Status": "NÃO OK"
+       }
+      ]
+     }
+    ],
+    "desenhos": [
+     {
+      "largura": 600,
+      "altura": 405,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          100.0,
+          165.0
+         ],
+         [
+          500.0,
+          165.0
+         ],
+         [
+          500.0,
+          215.0
+         ],
+         [
+          100.0,
+          215.0
+         ]
+        ],
+        "#a8c8db",
+        "#345568",
+        1.5,
+        1.0
+       ],
+       [
+        "e",
+        300,
+        145,
+        "Viga",
+        "#1f2328",
+        13,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "l",
+        [
+         300.0,
+         165.0
+        ],
+        [
+         300.0,
+         85.0
+        ],
+        "#b45309",
+        4,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        425,
+        85,
+        "contenção lateral",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        343,
+        "Viga — contenção de translação (mesa comprimida)",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        364,
+        "Distância entre contenções L_b = 2000 mm",
+        "#1f2328",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        384,
+        "Esquema funcional: geometria e ligações reais não representadas.",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Contenção lateral — conceito",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     }
+    ],
+    "grafico": [
+     [
+      "Força exigida F_br",
+      null,
+      "INFO"
+     ],
+     [
+      "Rigidez exigida S_br",
+      null,
+      "INFO"
+     ],
+     [
+      "Resistência da barra de contenção",
+      14.095152720078755,
+      "OK"
+     ],
+     [
+      "Rigidez da barra de contenção",
+      178.3116385911179,
+      "NÃO OK"
+     ]
+    ],
+    "registro": {
+     "modulo": "Contenção lateral (travamentos)",
+     "modulo_id": "contencao_lateral",
+     "titulo": "Contenção lateral — W 410 x 46,1",
+     "status": "Não atende",
+     "resumo": "A contenção lateral não atende: Rigidez da barra de contenção.",
+     "entradas": {
+      "caso": "Viga — contenção de translação (mesa comprimida)",
+      "perfil": "W 410 x 46,1: d = 403, b_f = 140, t_f = 11,2, t_w = 7 mm, raio = 12 mm",
+      "esforco": "M_Sd = 180 kN·m",
+      "distancia_entre_contencoes_mm": 2000.0,
+      "barra_de_contencao": "A = 480 mm², r = 9,9 mm, L = 1500 mm, θ = 30°, ASTM A572 Gr 50, só tração"
+     },
+     "resultados": {
+      "status_geral": "NÃO OK",
+      "verificações": [
+       {
+        "verificação": "Força exigida F_br",
+        "solicitante": 18.377,
+        "resistente": "—",
+        "unidade": "kN",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "0,02·M_Sd·C_d/h_o, h_o = d − t_f = 391,8 mm, C_d = 2",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.3"
+       },
+       {
+        "verificação": "Rigidez exigida S_br",
+        "solicitante": 6.202,
+        "resistente": "—",
+        "unidade": "kN/mm",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "10·γ_r·M_Sd·C_d/(L_bb·h_o), L_bb = 2000 mm",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.3"
+       },
+       {
+        "verificação": "Resistência da barra de contenção",
+        "solicitante": 21.22,
+        "resistente": 150.545,
+        "unidade": "kN",
+        "aproveitamento_pct": 14.1,
+        "status": "OK",
+        "fórmula": "força ao longo da barra F_br/cos θ (θ = 30°); N_Rd = A·f_y/γ_a1 (só tração: em cada sentido trabalha a barra do lado oposto)",
+        "referência": "ABNT NBR 8800:2025, 4.12.1.1, 5.2 e 5.3"
+       },
+       {
+        "verificação": "Rigidez da barra de contenção",
+        "solicitante": 6.202,
+        "resistente": 3.478,
+        "unidade": "kN/mm",
+        "aproveitamento_pct": 178.3,
+        "status": "NÃO OK",
+        "fórmula": "k = E·A·cos²θ/L = 48 kN/mm, em série com a ligação (5 kN/mm)",
+        "referência": "ABNT NBR 8800:2025, 4.12.1.1"
+       }
+      ],
+      "grupos": [
+       {
+        "nome": "Exigência da norma",
+        "verificacoes": [
+         "Força exigida F_br",
+         "Rigidez exigida S_br"
+        ]
+       },
+       {
+        "nome": "Barra de contenção",
+        "verificacoes": [
+         "Resistência da barra de contenção",
+         "Rigidez da barra de contenção"
+        ]
+       }
+      ],
+      "utilizacao_maxima": 1.7831,
+      "destaque_memorial": "A contenção lateral não atende: Rigidez da barra de contenção.",
+      "figuras_2d": [
+       {
+        "largura": 600,
+        "altura": 405,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            100.0,
+            165.0
+           ],
+           [
+            500.0,
+            165.0
+           ],
+           [
+            500.0,
+            215.0
+           ],
+           [
+            100.0,
+            215.0
+           ]
+          ],
+          "#a8c8db",
+          "#345568",
+          1.5,
+          1.0
+         ],
+         [
+          "e",
+          300,
+          145,
+          "Viga",
+          "#1f2328",
+          13,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "l",
+          [
+           300.0,
+           165.0
+          ],
+          [
+           300.0,
+           85.0
+          ],
+          "#b45309",
+          4,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          425,
+          85,
+          "contenção lateral",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          343,
+          "Viga — contenção de translação (mesa comprimida)",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          364,
+          "Distância entre contenções L_b = 2000 mm",
+          "#1f2328",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          384,
+          "Esquema funcional: geometria e ligações reais não representadas.",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Contenção lateral — conceito",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       }
+      ]
+     },
+     "premissas": [
+      "A força exigida da contenção não se soma às outras ações (4.12.1.1).",
+      "Barra inclinada: força ao longo da barra = F_br/cos θ; rigidez útil = E·A·cos²θ/L.",
+      "Várias barras travadas pela mesma contenção somam N_Sd (ou M_Sd)."
+     ],
+     "metodo": "Resistência e rigidez mínimas das contenções laterais pela ABNT NBR 8800:2025, 4.12, comparadas com a barra de contenção (rigidez axial com a da ligação em série) ou com a rigidez à rotação da contenção de torção.",
+     "equacoes": [],
+     "criterios": [],
+     "incertezas": {},
+     "alertas": [
+      "Rigidez da barra de contenção: k = E·A·cos²θ/L = 48 kN/mm, em série com a ligação (5 kN/mm)",
+      "Junto ao ponto de inflexão, a contenção de translação deve ser fixada nas duas mesas (4.12.3.2)."
+     ],
+     "referencias": [
+      "ABNT NBR 8800:2025 — 4.12 Resistência e rigidez das contenções laterais (4.12.2 pilares; 4.12.3 vigas: translação e torção).",
+      "AISC 360-16 — Appendix 6, Member Stability Bracing (mesma origem das expressões) e comentário (rigidez de vigas transversais, 6·E·I/S e 2·E·I/S)."
+     ],
+     "conclusao": "A contenção lateral não atende: Rigidez da barra de contenção.",
+     "responsavel": "",
+     "casos_carga_ids": [],
+     "componentes_ids": [],
+     "materiais_ids": [],
+     "modulo_versao": "1.0",
+     "metodo_versao": "1.0",
+     "schema_registro": "mecanica-toolkit/registro-tecnico/v2",
+     "peca": "",
+     "hash_calculo": "5fe4c9e7016cf2d89dfd40332ba5da1dfa2d7e950e88aca2c5a44ba69848c1da"
+    }
+   }
+  },
+  "translacao_barra_fraca": {
+   "estado": {
+    "cl_A_br": 60.0,
+    "cl_r_br": 2.0,
+    "cl_L_br": 4000.0,
+    "cl_M_Sd": 600.0
+   },
+   "tela": {
+    "metricas": [
+     [
+      "Situação",
+      "NÃO ATENDE"
+     ],
+     [
+      "Maior aproveitamento",
+      "129744 %"
+     ]
+    ],
+    "erros": [
+     "O elemento não atende: Resistência da barra de contenção; Rigidez da barra de contenção; Esbeltez da barra de contenção."
+    ],
+    "avisos": [],
+    "sucessos": [],
+    "markdown": [
+     ":gray-badge[:material/folder_off: Sem projeto ativo]",
+     ":gray-badge[:material/straighten: Unidades SI]",
+     "**Governa**  \nResistência da barra de contenção",
+     "**Exigência da norma**",
+     "**Barra de contenção**",
+     "#### Exigência da norma",
+     "**Força exigida F\\_br** — INFO (30,63 kN / —)  \nFórmula: 0,02·M\\_Sd·C\\_d/h\\_o, h\\_o = d − t\\_f = 391,8 mm, C\\_d = 1  \nReferência: ABNT NBR 8800:2025, 4.12.3.3",
+     "**Rigidez exigida S\\_br** — INFO (10,34 kN/mm / —)  \nFórmula: 10·γ\\_r·M\\_Sd·C\\_d/(L\\_bb·h\\_o), L\\_bb = 2000 mm  \nReferência: ABNT NBR 8800:2025, 4.12.3.3",
+     "#### Barra de contenção",
+     "**Resistência da barra de contenção** — NÃO OK (30,63 kN / 0,02 kN)  \nFórmula: força ao longo da barra F\\_br/cos θ (θ = 0°); N\\_Rd = χ·A·f\\_y/γ\\_a1 com K = 1, λ₀ = 22,508, χ = 0,002 (Q = 1)  \nReferência: ABNT NBR 8800:2025, 4.12.1.1, 5.2 e 5.3",
+     "**Rigidez da barra de contenção** — NÃO OK (10,34 kN/mm / 3,00 kN/mm)  \nFórmula: k = E·A·cos²θ/L = 3 kN/mm  \nReferência: ABNT NBR 8800:2025, 4.12.1.1",
+     "**Esbeltez da barra de contenção** — NÃO OK (2000,00 / 200,00)  \nFórmula: K·L/r ≤ 200  \nReferência: ABNT NBR 8800:2025, 5.3.7",
+     "**Nenhum projeto ativo**  \n:small[Abra ou crie um projeto.]"
+    ],
+    "tabelas": [
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Força exigida F_br",
+        "Solicitante": "30,63 kN",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Rigidez exigida S_br",
+        "Solicitante": "10,34 kN/mm",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Resistência da barra de contenção",
+        "Solicitante": "30,63 kN",
+        "Resistente / limite": "0,02 kN",
+        "Aproveitamento": "129744 %",
+        "Status": "NÃO OK"
+       },
+       {
+        "Verificação": "Rigidez da barra de contenção",
+        "Solicitante": "10,34 kN/mm",
+        "Resistente / limite": "3,00 kN/mm",
+        "Aproveitamento": "345 %",
+        "Status": "NÃO OK"
+       },
+       {
+        "Verificação": "Esbeltez da barra de contenção",
+        "Solicitante": "2000,00",
+        "Resistente / limite": "200,00",
+        "Aproveitamento": "1000 %",
+        "Status": "NÃO OK"
+       }
+      ]
+     }
+    ],
+    "desenhos": [
+     {
+      "largura": 600,
+      "altura": 405,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          100.0,
+          165.0
+         ],
+         [
+          500.0,
+          165.0
+         ],
+         [
+          500.0,
+          215.0
+         ],
+         [
+          100.0,
+          215.0
+         ]
+        ],
+        "#a8c8db",
+        "#345568",
+        1.5,
+        1.0
+       ],
+       [
+        "e",
+        300,
+        145,
+        "Viga",
+        "#1f2328",
+        13,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "l",
+        [
+         300.0,
+         165.0
+        ],
+        [
+         300.0,
+         85.0
+        ],
+        "#b45309",
+        4,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        425,
+        85,
+        "contenção lateral",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        343,
+        "Viga — contenção de translação (mesa comprimida)",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        364,
+        "Distância entre contenções L_b = 2000 mm",
+        "#1f2328",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        384,
+        "Esquema funcional: geometria e ligações reais não representadas.",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Contenção lateral — conceito",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     }
+    ],
+    "grafico": [
+     [
+      "Força exigida F_br",
+      null,
+      "INFO"
+     ],
+     [
+      "Rigidez exigida S_br",
+      null,
+      "INFO"
+     ],
+     [
+      "Resistência da barra de contenção",
+      129744.48486629444,
+      "NÃO OK"
+     ],
+     [
+      "Rigidez da barra de contenção",
+      344.5635528330781,
+      "NÃO OK"
+     ],
+     [
+      "Esbeltez da barra de contenção",
+      1000.0,
+      "NÃO OK"
+     ]
+    ],
+    "registro": {
+     "modulo": "Contenção lateral (travamentos)",
+     "modulo_id": "contencao_lateral",
+     "titulo": "Contenção lateral — W 410 x 46,1",
+     "status": "Não atende",
+     "resumo": "A contenção lateral não atende: Resistência da barra de contenção; Rigidez da barra de contenção; Esbeltez da barra de contenção.",
+     "entradas": {
+      "caso": "Viga — contenção de translação (mesa comprimida)",
+      "perfil": "W 410 x 46,1: d = 403, b_f = 140, t_f = 11,2, t_w = 7 mm, raio = 12 mm",
+      "esforco": "M_Sd = 600 kN·m",
+      "distancia_entre_contencoes_mm": 2000.0,
+      "barra_de_contencao": "A = 60 mm², r = 2 mm, L = 4000 mm, θ = 0°, ASTM A36, tração e compressão"
+     },
+     "resultados": {
+      "status_geral": "NÃO OK",
+      "verificações": [
+       {
+        "verificação": "Força exigida F_br",
+        "solicitante": 30.628,
+        "resistente": "—",
+        "unidade": "kN",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "0,02·M_Sd·C_d/h_o, h_o = d − t_f = 391,8 mm, C_d = 1",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.3"
+       },
+       {
+        "verificação": "Rigidez exigida S_br",
+        "solicitante": 10.337,
+        "resistente": "—",
+        "unidade": "kN/mm",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "10·γ_r·M_Sd·C_d/(L_bb·h_o), L_bb = 2000 mm",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.3"
+       },
+       {
+        "verificação": "Resistência da barra de contenção",
+        "solicitante": 30.628,
+        "resistente": 0.024,
+        "unidade": "kN",
+        "aproveitamento_pct": 129744.5,
+        "status": "NÃO OK",
+        "fórmula": "força ao longo da barra F_br/cos θ (θ = 0°); N_Rd = χ·A·f_y/γ_a1 com K = 1, λ₀ = 22,508, χ = 0,002 (Q = 1)",
+        "referência": "ABNT NBR 8800:2025, 4.12.1.1, 5.2 e 5.3"
+       },
+       {
+        "verificação": "Rigidez da barra de contenção",
+        "solicitante": 10.337,
+        "resistente": 3.0,
+        "unidade": "kN/mm",
+        "aproveitamento_pct": 344.6,
+        "status": "NÃO OK",
+        "fórmula": "k = E·A·cos²θ/L = 3 kN/mm",
+        "referência": "ABNT NBR 8800:2025, 4.12.1.1"
+       },
+       {
+        "verificação": "Esbeltez da barra de contenção",
+        "solicitante": 2000.0,
+        "resistente": 200.0,
+        "unidade": "",
+        "aproveitamento_pct": 1000.0,
+        "status": "NÃO OK",
+        "fórmula": "K·L/r ≤ 200",
+        "referência": "ABNT NBR 8800:2025, 5.3.7"
+       }
+      ],
+      "grupos": [
+       {
+        "nome": "Exigência da norma",
+        "verificacoes": [
+         "Força exigida F_br",
+         "Rigidez exigida S_br"
+        ]
+       },
+       {
+        "nome": "Barra de contenção",
+        "verificacoes": [
+         "Resistência da barra de contenção",
+         "Rigidez da barra de contenção",
+         "Esbeltez da barra de contenção"
+        ]
+       }
+      ],
+      "utilizacao_maxima": 1297.4448,
+      "destaque_memorial": "A contenção lateral não atende: Resistência da barra de contenção; Rigidez da barra de contenção; Esbeltez da barra de contenção.",
+      "figuras_2d": [
+       {
+        "largura": 600,
+        "altura": 405,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            100.0,
+            165.0
+           ],
+           [
+            500.0,
+            165.0
+           ],
+           [
+            500.0,
+            215.0
+           ],
+           [
+            100.0,
+            215.0
+           ]
+          ],
+          "#a8c8db",
+          "#345568",
+          1.5,
+          1.0
+         ],
+         [
+          "e",
+          300,
+          145,
+          "Viga",
+          "#1f2328",
+          13,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "l",
+          [
+           300.0,
+           165.0
+          ],
+          [
+           300.0,
+           85.0
+          ],
+          "#b45309",
+          4,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          425,
+          85,
+          "contenção lateral",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          343,
+          "Viga — contenção de translação (mesa comprimida)",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          364,
+          "Distância entre contenções L_b = 2000 mm",
+          "#1f2328",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          384,
+          "Esquema funcional: geometria e ligações reais não representadas.",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Contenção lateral — conceito",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       }
+      ]
+     },
+     "premissas": [
+      "A força exigida da contenção não se soma às outras ações (4.12.1.1).",
+      "Barra inclinada: força ao longo da barra = F_br/cos θ; rigidez útil = E·A·cos²θ/L.",
+      "Várias barras travadas pela mesma contenção somam N_Sd (ou M_Sd)."
+     ],
+     "metodo": "Resistência e rigidez mínimas das contenções laterais pela ABNT NBR 8800:2025, 4.12, comparadas com a barra de contenção (rigidez axial com a da ligação em série) ou com a rigidez à rotação da contenção de torção.",
+     "equacoes": [],
+     "criterios": [],
+     "incertezas": {},
+     "alertas": [
+      "Resistência da barra de contenção: força ao longo da barra F_br/cos θ (θ = 0°); N_Rd = χ·A·f_y/γ_a1 com K = 1, λ₀ = 22,508, χ = 0,002 (Q = 1)",
+      "Rigidez da barra de contenção: k = E·A·cos²θ/L = 3 kN/mm",
+      "Esbeltez da barra de contenção: K·L/r ≤ 200"
+     ],
+     "referencias": [
+      "ABNT NBR 8800:2025 — 4.12 Resistência e rigidez das contenções laterais (4.12.2 pilares; 4.12.3 vigas: translação e torção).",
+      "AISC 360-16 — Appendix 6, Member Stability Bracing (mesma origem das expressões) e comentário (rigidez de vigas transversais, 6·E·I/S e 2·E·I/S)."
+     ],
+     "conclusao": "A contenção lateral não atende: Resistência da barra de contenção; Rigidez da barra de contenção; Esbeltez da barra de contenção.",
+     "responsavel": "",
+     "casos_carga_ids": [],
+     "componentes_ids": [],
+     "materiais_ids": [],
+     "modulo_versao": "1.0",
+     "metodo_versao": "1.0",
+     "schema_registro": "mecanica-toolkit/registro-tecnico/v2",
+     "peca": "",
+     "hash_calculo": "f121385417361ef43fe4092873fb0939b02aa25d527447226aa528958d9f89a9"
+    }
+   }
+  },
+  "torcao_nodal": {
+   "estado": {
+    "cl_caso": "Viga — contenção de torção (nodal)"
+   },
+   "tela": {
+    "metricas": [
+     [
+      "Situação",
+      "ATENDE"
+     ],
+     [
+      "Maior aproveitamento",
+      "65 %"
+     ]
+    ],
+    "erros": [],
+    "avisos": [],
+    "sucessos": [
+     "O elemento atende a todas as verificações aplicáveis; governa momento resistente da ligação da contenção (65 %)."
+    ],
+    "markdown": [
+     ":gray-badge[:material/folder_off: Sem projeto ativo]",
+     ":gray-badge[:material/straighten: Unidades SI]",
+     "**Governa**  \nMomento resistente da ligação da contenção",
+     "- O enrijecedor deve ir até a altura total da viga e ser fixado à mesa ligada à contenção; pode parar a 4·t_w da mesa que não recebe a contenção (4.12.3.6).",
+     "**Contenção de torção**",
+     "#### Contenção de torção",
+     "**Momento exigido M\\_br** — INFO (6,48 kN·m / —)  \nFórmula: 0,024·M\\_Sd·L/(n·C\\_b·L\\_bb), n = 2, C\\_b = 1  \nReferência: ABNT NBR 8800:2025, 4.12.3.6",
+     "**Rigidez exigida sem a alma S\\_T** — INFO (306,35 kN·m/rad / —)  \nFórmula: 2,4·γ\\_r·L·M\\_Sd²/(n·E·I\\_y·C\\_b²), I\\_y = 5,14×10⁶ mm⁴  \nReferência: ABNT NBR 8800:2025, 4.12.3.6",
+     "**Rigidez à distorção da alma S\\_sec** — INFO (1968,88 kN·m/rad / —)  \nFórmula: 3,3·E/h\\_o·(1,5·h\\_o·t\\_w³/12 + t\\_st·b\\_st³/12), enrijecedor 8 × 120 mm  \nReferência: ABNT NBR 8800:2025, 4.12.3.6",
+     "**Rigidez da contenção de torção** — OK (362,80 kN·m/rad / 6000,00 kN·m/rad)  \nFórmula: β ≥ S\\_Tb = S\\_T/(1 − S\\_T/S\\_sec); β = 6·E·I/S, I = 10×10⁶ mm⁴, S = 2000 mm  \nReferência: ABNT NBR 8800:2025, 4.12.3.6",
+     "**Momento resistente da ligação da contenção** — OK (6,48 kN·m / 10,00 kN·m)  \nFórmula: a ligação da contenção com a viga deve resistir a M\\_br  \nReferência: ABNT NBR 8800:2025, 4.12.3.6",
+     "**Nenhum projeto ativo**  \n:small[Abra ou crie um projeto.]"
+    ],
+    "tabelas": [
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Momento exigido M_br",
+        "Solicitante": "6,48 kN·m",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Rigidez exigida sem a alma S_T",
+        "Solicitante": "306,35 kN·m/rad",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Rigidez à distorção da alma S_sec",
+        "Solicitante": "1968,88 kN·m/rad",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Rigidez da contenção de torção",
+        "Solicitante": "362,80 kN·m/rad",
+        "Resistente / limite": "6000,00 kN·m/rad",
+        "Aproveitamento": "6 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Momento resistente da ligação da contenção",
+        "Solicitante": "6,48 kN·m",
+        "Resistente / limite": "10,00 kN·m",
+        "Aproveitamento": "65 %",
+        "Status": "OK"
+       }
+      ]
+     }
+    ],
+    "desenhos": [
+     {
+      "largura": 600,
+      "altura": 405,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          100.0,
+          165.0
+         ],
+         [
+          500.0,
+          165.0
+         ],
+         [
+          500.0,
+          215.0
+         ],
+         [
+          100.0,
+          215.0
+         ]
+        ],
+        "#a8c8db",
+        "#345568",
+        1.5,
+        1.0
+       ],
+       [
+        "e",
+        300,
+        145,
+        "Viga",
+        "#1f2328",
+        13,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "p",
+        [
+         [
+          342.0,
+          190.0
+         ],
+         [
+          340.95,
+          199.35
+         ],
+         [
+          337.84,
+          208.22
+         ],
+         [
+          332.84,
+          216.19
+         ],
+         [
+          326.19,
+          222.84
+         ],
+         [
+          318.22,
+          227.84
+         ],
+         [
+          309.35,
+          230.95
+         ],
+         [
+          300.0,
+          232.0
+         ],
+         [
+          290.65,
+          230.95
+         ],
+         [
+          281.78,
+          227.84
+         ],
+         [
+          273.81,
+          222.84
+         ],
+         [
+          267.16,
+          216.19
+         ],
+         [
+          262.16,
+          208.22
+         ],
+         [
+          259.05,
+          199.35
+         ],
+         [
+          258.0,
+          190.0
+         ],
+         [
+          259.05,
+          180.65
+         ],
+         [
+          262.16,
+          171.78
+         ],
+         [
+          267.16,
+          163.81
+         ],
+         [
+          273.81,
+          157.16
+         ],
+         [
+          281.78,
+          152.16
+         ],
+         [
+          290.65,
+          149.05
+         ],
+         [
+          300.0,
+          148.0
+         ],
+         [
+          309.35,
+          149.05
+         ],
+         [
+          318.22,
+          152.16
+         ],
+         [
+          326.19,
+          157.16
+         ],
+         [
+          332.84,
+          163.81
+         ],
+         [
+          337.84,
+          171.78
+         ],
+         [
+          340.95,
+          180.65
+         ]
+        ],
+        "none",
+        "#b45309",
+        2,
+        1.0
+       ],
+       [
+        "e",
+        440,
+        110,
+        "restrição à torção",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        343,
+        "Viga — contenção de torção (nodal)",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        364,
+        "Distância entre contenções L_b = 2000 mm",
+        "#1f2328",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        384,
+        "Esquema funcional: geometria e ligações reais não representadas.",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Contenção lateral — conceito",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     }
+    ],
+    "grafico": [
+     [
+      "Momento exigido M_br",
+      null,
+      "INFO"
+     ],
+     [
+      "Rigidez exigida sem a alma S_T",
+      null,
+      "INFO"
+     ],
+     [
+      "Rigidez à distorção da alma S_sec",
+      null,
+      "INFO"
+     ],
+     [
+      "Rigidez da contenção de torção",
+      6.046676589657082,
+      "OK"
+     ],
+     [
+      "Momento resistente da ligação da contenção",
+      64.8,
+      "OK"
+     ]
+    ],
+    "registro": {
+     "modulo": "Contenção lateral (travamentos)",
+     "modulo_id": "contencao_lateral",
+     "titulo": "Contenção lateral — W 410 x 46,1",
+     "status": "Atende",
+     "resumo": "A contenção lateral atende a todas as verificações aplicáveis; governa momento resistente da ligação da contenção (65 %).",
+     "entradas": {
+      "caso": "Viga — contenção de torção (nodal)",
+      "perfil": "W 410 x 46,1: d = 403, b_f = 140, t_f = 11,2, t_w = 7 mm, raio = 12 mm",
+      "esforco": "M_Sd = 180 kN·m",
+      "distancia_entre_contencoes_mm": 2000.0,
+      "contencao_de_torcao": "Viga transversal em curvatura dupla (β = 6·E·I/S)"
+     },
+     "resultados": {
+      "status_geral": "OK",
+      "verificações": [
+       {
+        "verificação": "Momento exigido M_br",
+        "solicitante": 6.48,
+        "resistente": "—",
+        "unidade": "kN·m",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "0,024·M_Sd·L/(n·C_b·L_bb), n = 2, C_b = 1",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.6"
+       },
+       {
+        "verificação": "Rigidez exigida sem a alma S_T",
+        "solicitante": 306.35,
+        "resistente": "—",
+        "unidade": "kN·m/rad",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "2,4·γ_r·L·M_Sd²/(n·E·I_y·C_b²), I_y = 5,14×10⁶ mm⁴",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.6"
+       },
+       {
+        "verificação": "Rigidez à distorção da alma S_sec",
+        "solicitante": 1968.879,
+        "resistente": "—",
+        "unidade": "kN·m/rad",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "3,3·E/h_o·(1,5·h_o·t_w³/12 + t_st·b_st³/12), enrijecedor 8 × 120 mm",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.6"
+       },
+       {
+        "verificação": "Rigidez da contenção de torção",
+        "solicitante": 362.801,
+        "resistente": 6000.0,
+        "unidade": "kN·m/rad",
+        "aproveitamento_pct": 6.0,
+        "status": "OK",
+        "fórmula": "β ≥ S_Tb = S_T/(1 − S_T/S_sec); β = 6·E·I/S, I = 10×10⁶ mm⁴, S = 2000 mm",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.6"
+       },
+       {
+        "verificação": "Momento resistente da ligação da contenção",
+        "solicitante": 6.48,
+        "resistente": 10.0,
+        "unidade": "kN·m",
+        "aproveitamento_pct": 64.8,
+        "status": "OK",
+        "fórmula": "a ligação da contenção com a viga deve resistir a M_br",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.6"
+       }
+      ],
+      "grupos": [
+       {
+        "nome": "Contenção de torção",
+        "verificacoes": [
+         "Momento exigido M_br",
+         "Rigidez exigida sem a alma S_T",
+         "Rigidez à distorção da alma S_sec",
+         "Rigidez da contenção de torção",
+         "Momento resistente da ligação da contenção"
+        ]
+       }
+      ],
+      "utilizacao_maxima": 0.648,
+      "destaque_memorial": "A contenção lateral atende a todas as verificações aplicáveis; governa momento resistente da ligação da contenção (65 %).",
+      "figuras_2d": [
+       {
+        "largura": 600,
+        "altura": 405,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            100.0,
+            165.0
+           ],
+           [
+            500.0,
+            165.0
+           ],
+           [
+            500.0,
+            215.0
+           ],
+           [
+            100.0,
+            215.0
+           ]
+          ],
+          "#a8c8db",
+          "#345568",
+          1.5,
+          1.0
+         ],
+         [
+          "e",
+          300,
+          145,
+          "Viga",
+          "#1f2328",
+          13,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "p",
+          [
+           [
+            342.0,
+            190.0
+           ],
+           [
+            340.95,
+            199.35
+           ],
+           [
+            337.84,
+            208.22
+           ],
+           [
+            332.84,
+            216.19
+           ],
+           [
+            326.19,
+            222.84
+           ],
+           [
+            318.22,
+            227.84
+           ],
+           [
+            309.35,
+            230.95
+           ],
+           [
+            300.0,
+            232.0
+           ],
+           [
+            290.65,
+            230.95
+           ],
+           [
+            281.78,
+            227.84
+           ],
+           [
+            273.81,
+            222.84
+           ],
+           [
+            267.16,
+            216.19
+           ],
+           [
+            262.16,
+            208.22
+           ],
+           [
+            259.05,
+            199.35
+           ],
+           [
+            258.0,
+            190.0
+           ],
+           [
+            259.05,
+            180.65
+           ],
+           [
+            262.16,
+            171.78
+           ],
+           [
+            267.16,
+            163.81
+           ],
+           [
+            273.81,
+            157.16
+           ],
+           [
+            281.78,
+            152.16
+           ],
+           [
+            290.65,
+            149.05
+           ],
+           [
+            300.0,
+            148.0
+           ],
+           [
+            309.35,
+            149.05
+           ],
+           [
+            318.22,
+            152.16
+           ],
+           [
+            326.19,
+            157.16
+           ],
+           [
+            332.84,
+            163.81
+           ],
+           [
+            337.84,
+            171.78
+           ],
+           [
+            340.95,
+            180.65
+           ]
+          ],
+          "none",
+          "#b45309",
+          2,
+          1.0
+         ],
+         [
+          "e",
+          440,
+          110,
+          "restrição à torção",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          343,
+          "Viga — contenção de torção (nodal)",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          364,
+          "Distância entre contenções L_b = 2000 mm",
+          "#1f2328",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          384,
+          "Esquema funcional: geometria e ligações reais não representadas.",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Contenção lateral — conceito",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       }
+      ]
+     },
+     "premissas": [
+      "A força exigida da contenção não se soma às outras ações (4.12.1.1).",
+      "Barra inclinada: força ao longo da barra = F_br/cos θ; rigidez útil = E·A·cos²θ/L.",
+      "Várias barras travadas pela mesma contenção somam N_Sd (ou M_Sd)."
+     ],
+     "metodo": "Resistência e rigidez mínimas das contenções laterais pela ABNT NBR 8800:2025, 4.12, comparadas com a barra de contenção (rigidez axial com a da ligação em série) ou com a rigidez à rotação da contenção de torção.",
+     "equacoes": [],
+     "criterios": [],
+     "incertezas": {},
+     "alertas": [
+      "O enrijecedor deve ir até a altura total da viga e ser fixado à mesa ligada à contenção; pode parar a 4·t_w da mesa que não recebe a contenção (4.12.3.6)."
+     ],
+     "referencias": [
+      "ABNT NBR 8800:2025 — 4.12 Resistência e rigidez das contenções laterais (4.12.2 pilares; 4.12.3 vigas: translação e torção).",
+      "AISC 360-16 — Appendix 6, Member Stability Bracing (mesma origem das expressões) e comentário (rigidez de vigas transversais, 6·E·I/S e 2·E·I/S)."
+     ],
+     "conclusao": "A contenção lateral atende a todas as verificações aplicáveis; governa momento resistente da ligação da contenção (65 %).",
+     "responsavel": "",
+     "casos_carga_ids": [],
+     "componentes_ids": [],
+     "materiais_ids": [],
+     "modulo_versao": "1.0",
+     "metodo_versao": "1.0",
+     "schema_registro": "mecanica-toolkit/registro-tecnico/v2",
+     "peca": "",
+     "hash_calculo": "785cb58f094c0c94abc6f4cedbcaa48646161dd62d486079e376ccd4812de3f4"
+    }
+   }
+  },
+  "torcao_beta_informado_sem_enrijecedor": {
+   "estado": {
+    "cl_caso": "Viga — contenção de torção (nodal)",
+    "cl_beta_tipo": "Rigidez à rotação informada",
+    "cl_beta": 200.0,
+    "cl_t_st": 0.0,
+    "cl_par_de_enrijecedores": false
+   },
+   "tela": {
+    "metricas": [
+     [
+      "Situação",
+      "NÃO ATENDE"
+     ],
+     [
+      "Maior aproveitamento",
+      "1083 %"
+     ]
+    ],
+    "erros": [
+     "O elemento não atende: Distorção da alma."
+    ],
+    "avisos": [],
+    "sucessos": [],
+    "markdown": [
+     ":gray-badge[:material/folder_off: Sem projeto ativo]",
+     ":gray-badge[:material/straighten: Unidades SI]",
+     "**Governa**  \nDistorção da alma",
+     "**Contenção de torção**",
+     "#### Contenção de torção",
+     "**Momento exigido M\\_br** — INFO (6,48 kN·m / —)  \nFórmula: 0,024·M\\_Sd·L/(n·C\\_b·L\\_bb), n = 2, C\\_b = 1  \nReferência: ABNT NBR 8800:2025, 4.12.3.6",
+     "**Rigidez exigida sem a alma S\\_T** — INFO (306,35 kN·m/rad / —)  \nFórmula: 2,4·γ\\_r·L·M\\_Sd²/(n·E·I\\_y·C\\_b²), I\\_y = 5,14×10⁶ mm⁴  \nReferência: ABNT NBR 8800:2025, 4.12.3.6",
+     "**Rigidez à distorção da alma S\\_sec** — INFO (28,30 kN·m/rad / —)  \nFórmula: 3,3·E/h\\_o·(1,5·h\\_o·t\\_w³/12 + t\\_st·b\\_st³/12), sem enrijecedor  \nReferência: ABNT NBR 8800:2025, 4.12.3.6",
+     "**Distorção da alma** — NÃO OK (306,35 kN·m/rad / 28,30 kN·m/rad)  \nFórmula: S\\_sec ≤ S\\_T: a contenção de torção não é efetiva pela distorção da alma — coloque enrijecedor de alma no ponto travado  \nReferência: ABNT NBR 8800:2025, 4.12.3.6",
+     "**Momento resistente da ligação da contenção** — OK (6,48 kN·m / 10,00 kN·m)  \nFórmula: a ligação da contenção com a viga deve resistir a M\\_br  \nReferência: ABNT NBR 8800:2025, 4.12.3.6",
+     "**Nenhum projeto ativo**  \n:small[Abra ou crie um projeto.]"
+    ],
+    "tabelas": [
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Momento exigido M_br",
+        "Solicitante": "6,48 kN·m",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Rigidez exigida sem a alma S_T",
+        "Solicitante": "306,35 kN·m/rad",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Rigidez à distorção da alma S_sec",
+        "Solicitante": "28,30 kN·m/rad",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Distorção da alma",
+        "Solicitante": "306,35 kN·m/rad",
+        "Resistente / limite": "28,30 kN·m/rad",
+        "Aproveitamento": "1083 %",
+        "Status": "NÃO OK"
+       },
+       {
+        "Verificação": "Momento resistente da ligação da contenção",
+        "Solicitante": "6,48 kN·m",
+        "Resistente / limite": "10,00 kN·m",
+        "Aproveitamento": "65 %",
+        "Status": "OK"
+       }
+      ]
+     }
+    ],
+    "desenhos": [
+     {
+      "largura": 600,
+      "altura": 405,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          100.0,
+          165.0
+         ],
+         [
+          500.0,
+          165.0
+         ],
+         [
+          500.0,
+          215.0
+         ],
+         [
+          100.0,
+          215.0
+         ]
+        ],
+        "#a8c8db",
+        "#345568",
+        1.5,
+        1.0
+       ],
+       [
+        "e",
+        300,
+        145,
+        "Viga",
+        "#1f2328",
+        13,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "p",
+        [
+         [
+          342.0,
+          190.0
+         ],
+         [
+          340.95,
+          199.35
+         ],
+         [
+          337.84,
+          208.22
+         ],
+         [
+          332.84,
+          216.19
+         ],
+         [
+          326.19,
+          222.84
+         ],
+         [
+          318.22,
+          227.84
+         ],
+         [
+          309.35,
+          230.95
+         ],
+         [
+          300.0,
+          232.0
+         ],
+         [
+          290.65,
+          230.95
+         ],
+         [
+          281.78,
+          227.84
+         ],
+         [
+          273.81,
+          222.84
+         ],
+         [
+          267.16,
+          216.19
+         ],
+         [
+          262.16,
+          208.22
+         ],
+         [
+          259.05,
+          199.35
+         ],
+         [
+          258.0,
+          190.0
+         ],
+         [
+          259.05,
+          180.65
+         ],
+         [
+          262.16,
+          171.78
+         ],
+         [
+          267.16,
+          163.81
+         ],
+         [
+          273.81,
+          157.16
+         ],
+         [
+          281.78,
+          152.16
+         ],
+         [
+          290.65,
+          149.05
+         ],
+         [
+          300.0,
+          148.0
+         ],
+         [
+          309.35,
+          149.05
+         ],
+         [
+          318.22,
+          152.16
+         ],
+         [
+          326.19,
+          157.16
+         ],
+         [
+          332.84,
+          163.81
+         ],
+         [
+          337.84,
+          171.78
+         ],
+         [
+          340.95,
+          180.65
+         ]
+        ],
+        "none",
+        "#b45309",
+        2,
+        1.0
+       ],
+       [
+        "e",
+        440,
+        110,
+        "restrição à torção",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        343,
+        "Viga — contenção de torção (nodal)",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        364,
+        "Distância entre contenções L_b = 2000 mm",
+        "#1f2328",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        384,
+        "Esquema funcional: geometria e ligações reais não representadas.",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Contenção lateral — conceito",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     }
+    ],
+    "grafico": [
+     [
+      "Momento exigido M_br",
+      null,
+      "INFO"
+     ],
+     [
+      "Rigidez exigida sem a alma S_T",
+      null,
+      "INFO"
+     ],
+     [
+      "Rigidez à distorção da alma S_sec",
+      null,
+      "INFO"
+     ],
+     [
+      "Distorção da alma",
+      1082.6051578850754,
+      "NÃO OK"
+     ],
+     [
+      "Momento resistente da ligação da contenção",
+      64.8,
+      "OK"
+     ]
+    ],
+    "registro": {
+     "modulo": "Contenção lateral (travamentos)",
+     "modulo_id": "contencao_lateral",
+     "titulo": "Contenção lateral — W 410 x 46,1",
+     "status": "Não atende",
+     "resumo": "A contenção lateral não atende: Distorção da alma.",
+     "entradas": {
+      "caso": "Viga — contenção de torção (nodal)",
+      "perfil": "W 410 x 46,1: d = 403, b_f = 140, t_f = 11,2, t_w = 7 mm, raio = 12 mm",
+      "esforco": "M_Sd = 180 kN·m",
+      "distancia_entre_contencoes_mm": 2000.0,
+      "contencao_de_torcao": "Rigidez à rotação informada"
+     },
+     "resultados": {
+      "status_geral": "NÃO OK",
+      "verificações": [
+       {
+        "verificação": "Momento exigido M_br",
+        "solicitante": 6.48,
+        "resistente": "—",
+        "unidade": "kN·m",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "0,024·M_Sd·L/(n·C_b·L_bb), n = 2, C_b = 1",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.6"
+       },
+       {
+        "verificação": "Rigidez exigida sem a alma S_T",
+        "solicitante": 306.35,
+        "resistente": "—",
+        "unidade": "kN·m/rad",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "2,4·γ_r·L·M_Sd²/(n·E·I_y·C_b²), I_y = 5,14×10⁶ mm⁴",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.6"
+       },
+       {
+        "verificação": "Rigidez à distorção da alma S_sec",
+        "solicitante": 28.297,
+        "resistente": "—",
+        "unidade": "kN·m/rad",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "3,3·E/h_o·(1,5·h_o·t_w³/12 + t_st·b_st³/12), sem enrijecedor",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.6"
+       },
+       {
+        "verificação": "Distorção da alma",
+        "solicitante": 306.35,
+        "resistente": 28.297,
+        "unidade": "kN·m/rad",
+        "aproveitamento_pct": 1082.6,
+        "status": "NÃO OK",
+        "fórmula": "S_sec ≤ S_T: a contenção de torção não é efetiva pela distorção da alma — coloque enrijecedor de alma no ponto travado",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.6"
+       },
+       {
+        "verificação": "Momento resistente da ligação da contenção",
+        "solicitante": 6.48,
+        "resistente": 10.0,
+        "unidade": "kN·m",
+        "aproveitamento_pct": 64.8,
+        "status": "OK",
+        "fórmula": "a ligação da contenção com a viga deve resistir a M_br",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.6"
+       }
+      ],
+      "grupos": [
+       {
+        "nome": "Contenção de torção",
+        "verificacoes": [
+         "Momento exigido M_br",
+         "Rigidez exigida sem a alma S_T",
+         "Rigidez à distorção da alma S_sec",
+         "Distorção da alma",
+         "Momento resistente da ligação da contenção"
+        ]
+       }
+      ],
+      "utilizacao_maxima": 10.8261,
+      "destaque_memorial": "A contenção lateral não atende: Distorção da alma.",
+      "figuras_2d": [
+       {
+        "largura": 600,
+        "altura": 405,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            100.0,
+            165.0
+           ],
+           [
+            500.0,
+            165.0
+           ],
+           [
+            500.0,
+            215.0
+           ],
+           [
+            100.0,
+            215.0
+           ]
+          ],
+          "#a8c8db",
+          "#345568",
+          1.5,
+          1.0
+         ],
+         [
+          "e",
+          300,
+          145,
+          "Viga",
+          "#1f2328",
+          13,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "p",
+          [
+           [
+            342.0,
+            190.0
+           ],
+           [
+            340.95,
+            199.35
+           ],
+           [
+            337.84,
+            208.22
+           ],
+           [
+            332.84,
+            216.19
+           ],
+           [
+            326.19,
+            222.84
+           ],
+           [
+            318.22,
+            227.84
+           ],
+           [
+            309.35,
+            230.95
+           ],
+           [
+            300.0,
+            232.0
+           ],
+           [
+            290.65,
+            230.95
+           ],
+           [
+            281.78,
+            227.84
+           ],
+           [
+            273.81,
+            222.84
+           ],
+           [
+            267.16,
+            216.19
+           ],
+           [
+            262.16,
+            208.22
+           ],
+           [
+            259.05,
+            199.35
+           ],
+           [
+            258.0,
+            190.0
+           ],
+           [
+            259.05,
+            180.65
+           ],
+           [
+            262.16,
+            171.78
+           ],
+           [
+            267.16,
+            163.81
+           ],
+           [
+            273.81,
+            157.16
+           ],
+           [
+            281.78,
+            152.16
+           ],
+           [
+            290.65,
+            149.05
+           ],
+           [
+            300.0,
+            148.0
+           ],
+           [
+            309.35,
+            149.05
+           ],
+           [
+            318.22,
+            152.16
+           ],
+           [
+            326.19,
+            157.16
+           ],
+           [
+            332.84,
+            163.81
+           ],
+           [
+            337.84,
+            171.78
+           ],
+           [
+            340.95,
+            180.65
+           ]
+          ],
+          "none",
+          "#b45309",
+          2,
+          1.0
+         ],
+         [
+          "e",
+          440,
+          110,
+          "restrição à torção",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          343,
+          "Viga — contenção de torção (nodal)",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          364,
+          "Distância entre contenções L_b = 2000 mm",
+          "#1f2328",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          384,
+          "Esquema funcional: geometria e ligações reais não representadas.",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Contenção lateral — conceito",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       }
+      ]
+     },
+     "premissas": [
+      "A força exigida da contenção não se soma às outras ações (4.12.1.1).",
+      "Barra inclinada: força ao longo da barra = F_br/cos θ; rigidez útil = E·A·cos²θ/L.",
+      "Várias barras travadas pela mesma contenção somam N_Sd (ou M_Sd)."
+     ],
+     "metodo": "Resistência e rigidez mínimas das contenções laterais pela ABNT NBR 8800:2025, 4.12, comparadas com a barra de contenção (rigidez axial com a da ligação em série) ou com a rigidez à rotação da contenção de torção.",
+     "equacoes": [],
+     "criterios": [],
+     "incertezas": {},
+     "alertas": [
+      "Distorção da alma: S_sec ≤ S_T: a contenção de torção não é efetiva pela distorção da alma — coloque enrijecedor de alma no ponto travado"
+     ],
+     "referencias": [
+      "ABNT NBR 8800:2025 — 4.12 Resistência e rigidez das contenções laterais (4.12.2 pilares; 4.12.3 vigas: translação e torção).",
+      "AISC 360-16 — Appendix 6, Member Stability Bracing (mesma origem das expressões) e comentário (rigidez de vigas transversais, 6·E·I/S e 2·E·I/S)."
+     ],
+     "conclusao": "A contenção lateral não atende: Distorção da alma.",
+     "responsavel": "",
+     "casos_carga_ids": [],
+     "componentes_ids": [],
+     "materiais_ids": [],
+     "modulo_versao": "1.0",
+     "metodo_versao": "1.0",
+     "schema_registro": "mecanica-toolkit/registro-tecnico/v2",
+     "peca": "",
+     "hash_calculo": "6837c94053906188868a941ecf8ecd5059b14e519c0b5ae412810f30dc6a1b7f"
+    }
+   }
+  },
+  "torcao_curvatura_simples": {
+   "estado": {
+    "cl_caso": "Viga — contenção de torção (nodal)",
+    "cl_beta_tipo": "Viga transversal em curvatura simples (β = 2·E·I/S)",
+    "cl_Cb": 1.3
+   },
+   "tela": {
+    "metricas": [
+     [
+      "Situação",
+      "ATENDE"
+     ],
+     [
+      "Maior aproveitamento",
+      "50 %"
+     ]
+    ],
+    "erros": [],
+    "avisos": [],
+    "sucessos": [
+     "O elemento atende a todas as verificações aplicáveis; governa momento resistente da ligação da contenção (50 %)."
+    ],
+    "markdown": [
+     ":gray-badge[:material/folder_off: Sem projeto ativo]",
+     ":gray-badge[:material/straighten: Unidades SI]",
+     "**Governa**  \nMomento resistente da ligação da contenção",
+     "- O enrijecedor deve ir até a altura total da viga e ser fixado à mesa ligada à contenção; pode parar a 4·t_w da mesa que não recebe a contenção (4.12.3.6).",
+     "**Contenção de torção**",
+     "#### Contenção de torção",
+     "**Momento exigido M\\_br** — INFO (4,98 kN·m / —)  \nFórmula: 0,024·M\\_Sd·L/(n·C\\_b·L\\_bb), n = 2, C\\_b = 1,3  \nReferência: ABNT NBR 8800:2025, 4.12.3.6",
+     "**Rigidez exigida sem a alma S\\_T** — INFO (181,27 kN·m/rad / —)  \nFórmula: 2,4·γ\\_r·L·M\\_Sd²/(n·E·I\\_y·C\\_b²), I\\_y = 5,14×10⁶ mm⁴  \nReferência: ABNT NBR 8800:2025, 4.12.3.6",
+     "**Rigidez à distorção da alma S\\_sec** — INFO (1968,88 kN·m/rad / —)  \nFórmula: 3,3·E/h\\_o·(1,5·h\\_o·t\\_w³/12 + t\\_st·b\\_st³/12), enrijecedor 8 × 120 mm  \nReferência: ABNT NBR 8800:2025, 4.12.3.6",
+     "**Rigidez da contenção de torção** — OK (199,65 kN·m/rad / 2000,00 kN·m/rad)  \nFórmula: β ≥ S\\_Tb = S\\_T/(1 − S\\_T/S\\_sec); β = 2·E·I/S, I = 10×10⁶ mm⁴, S = 2000 mm  \nReferência: ABNT NBR 8800:2025, 4.12.3.6",
+     "**Momento resistente da ligação da contenção** — OK (4,98 kN·m / 10,00 kN·m)  \nFórmula: a ligação da contenção com a viga deve resistir a M\\_br  \nReferência: ABNT NBR 8800:2025, 4.12.3.6",
+     "**Nenhum projeto ativo**  \n:small[Abra ou crie um projeto.]"
+    ],
+    "tabelas": [
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Momento exigido M_br",
+        "Solicitante": "4,98 kN·m",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Rigidez exigida sem a alma S_T",
+        "Solicitante": "181,27 kN·m/rad",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Rigidez à distorção da alma S_sec",
+        "Solicitante": "1968,88 kN·m/rad",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Rigidez da contenção de torção",
+        "Solicitante": "199,65 kN·m/rad",
+        "Resistente / limite": "2000,00 kN·m/rad",
+        "Aproveitamento": "10 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Momento resistente da ligação da contenção",
+        "Solicitante": "4,98 kN·m",
+        "Resistente / limite": "10,00 kN·m",
+        "Aproveitamento": "50 %",
+        "Status": "OK"
+       }
+      ]
+     }
+    ],
+    "desenhos": [
+     {
+      "largura": 600,
+      "altura": 405,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          100.0,
+          165.0
+         ],
+         [
+          500.0,
+          165.0
+         ],
+         [
+          500.0,
+          215.0
+         ],
+         [
+          100.0,
+          215.0
+         ]
+        ],
+        "#a8c8db",
+        "#345568",
+        1.5,
+        1.0
+       ],
+       [
+        "e",
+        300,
+        145,
+        "Viga",
+        "#1f2328",
+        13,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "p",
+        [
+         [
+          342.0,
+          190.0
+         ],
+         [
+          340.95,
+          199.35
+         ],
+         [
+          337.84,
+          208.22
+         ],
+         [
+          332.84,
+          216.19
+         ],
+         [
+          326.19,
+          222.84
+         ],
+         [
+          318.22,
+          227.84
+         ],
+         [
+          309.35,
+          230.95
+         ],
+         [
+          300.0,
+          232.0
+         ],
+         [
+          290.65,
+          230.95
+         ],
+         [
+          281.78,
+          227.84
+         ],
+         [
+          273.81,
+          222.84
+         ],
+         [
+          267.16,
+          216.19
+         ],
+         [
+          262.16,
+          208.22
+         ],
+         [
+          259.05,
+          199.35
+         ],
+         [
+          258.0,
+          190.0
+         ],
+         [
+          259.05,
+          180.65
+         ],
+         [
+          262.16,
+          171.78
+         ],
+         [
+          267.16,
+          163.81
+         ],
+         [
+          273.81,
+          157.16
+         ],
+         [
+          281.78,
+          152.16
+         ],
+         [
+          290.65,
+          149.05
+         ],
+         [
+          300.0,
+          148.0
+         ],
+         [
+          309.35,
+          149.05
+         ],
+         [
+          318.22,
+          152.16
+         ],
+         [
+          326.19,
+          157.16
+         ],
+         [
+          332.84,
+          163.81
+         ],
+         [
+          337.84,
+          171.78
+         ],
+         [
+          340.95,
+          180.65
+         ]
+        ],
+        "none",
+        "#b45309",
+        2,
+        1.0
+       ],
+       [
+        "e",
+        440,
+        110,
+        "restrição à torção",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        343,
+        "Viga — contenção de torção (nodal)",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        364,
+        "Distância entre contenções L_b = 2000 mm",
+        "#1f2328",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        384,
+        "Esquema funcional: geometria e ligações reais não representadas.",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Contenção lateral — conceito",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     }
+    ],
+    "grafico": [
+     [
+      "Momento exigido M_br",
+      null,
+      "INFO"
+     ],
+     [
+      "Rigidez exigida sem a alma S_T",
+      null,
+      "INFO"
+     ],
+     [
+      "Rigidez à distorção da alma S_sec",
+      null,
+      "INFO"
+     ],
+     [
+      "Rigidez da contenção de torção",
+      9.982711145206318,
+      "OK"
+     ],
+     [
+      "Momento resistente da ligação da contenção",
+      49.84615384615385,
+      "OK"
+     ]
+    ],
+    "registro": {
+     "modulo": "Contenção lateral (travamentos)",
+     "modulo_id": "contencao_lateral",
+     "titulo": "Contenção lateral — W 410 x 46,1",
+     "status": "Atende",
+     "resumo": "A contenção lateral atende a todas as verificações aplicáveis; governa momento resistente da ligação da contenção (50 %).",
+     "entradas": {
+      "caso": "Viga — contenção de torção (nodal)",
+      "perfil": "W 410 x 46,1: d = 403, b_f = 140, t_f = 11,2, t_w = 7 mm, raio = 12 mm",
+      "esforco": "M_Sd = 180 kN·m",
+      "distancia_entre_contencoes_mm": 2000.0,
+      "contencao_de_torcao": "Viga transversal em curvatura simples (β = 2·E·I/S)"
+     },
+     "resultados": {
+      "status_geral": "OK",
+      "verificações": [
+       {
+        "verificação": "Momento exigido M_br",
+        "solicitante": 4.985,
+        "resistente": "—",
+        "unidade": "kN·m",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "0,024·M_Sd·L/(n·C_b·L_bb), n = 2, C_b = 1,3",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.6"
+       },
+       {
+        "verificação": "Rigidez exigida sem a alma S_T",
+        "solicitante": 181.272,
+        "resistente": "—",
+        "unidade": "kN·m/rad",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "2,4·γ_r·L·M_Sd²/(n·E·I_y·C_b²), I_y = 5,14×10⁶ mm⁴",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.6"
+       },
+       {
+        "verificação": "Rigidez à distorção da alma S_sec",
+        "solicitante": 1968.879,
+        "resistente": "—",
+        "unidade": "kN·m/rad",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "3,3·E/h_o·(1,5·h_o·t_w³/12 + t_st·b_st³/12), enrijecedor 8 × 120 mm",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.6"
+       },
+       {
+        "verificação": "Rigidez da contenção de torção",
+        "solicitante": 199.654,
+        "resistente": 2000.0,
+        "unidade": "kN·m/rad",
+        "aproveitamento_pct": 10.0,
+        "status": "OK",
+        "fórmula": "β ≥ S_Tb = S_T/(1 − S_T/S_sec); β = 2·E·I/S, I = 10×10⁶ mm⁴, S = 2000 mm",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.6"
+       },
+       {
+        "verificação": "Momento resistente da ligação da contenção",
+        "solicitante": 4.985,
+        "resistente": 10.0,
+        "unidade": "kN·m",
+        "aproveitamento_pct": 49.8,
+        "status": "OK",
+        "fórmula": "a ligação da contenção com a viga deve resistir a M_br",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.6"
+       }
+      ],
+      "grupos": [
+       {
+        "nome": "Contenção de torção",
+        "verificacoes": [
+         "Momento exigido M_br",
+         "Rigidez exigida sem a alma S_T",
+         "Rigidez à distorção da alma S_sec",
+         "Rigidez da contenção de torção",
+         "Momento resistente da ligação da contenção"
+        ]
+       }
+      ],
+      "utilizacao_maxima": 0.4985,
+      "destaque_memorial": "A contenção lateral atende a todas as verificações aplicáveis; governa momento resistente da ligação da contenção (50 %).",
+      "figuras_2d": [
+       {
+        "largura": 600,
+        "altura": 405,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            100.0,
+            165.0
+           ],
+           [
+            500.0,
+            165.0
+           ],
+           [
+            500.0,
+            215.0
+           ],
+           [
+            100.0,
+            215.0
+           ]
+          ],
+          "#a8c8db",
+          "#345568",
+          1.5,
+          1.0
+         ],
+         [
+          "e",
+          300,
+          145,
+          "Viga",
+          "#1f2328",
+          13,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "p",
+          [
+           [
+            342.0,
+            190.0
+           ],
+           [
+            340.95,
+            199.35
+           ],
+           [
+            337.84,
+            208.22
+           ],
+           [
+            332.84,
+            216.19
+           ],
+           [
+            326.19,
+            222.84
+           ],
+           [
+            318.22,
+            227.84
+           ],
+           [
+            309.35,
+            230.95
+           ],
+           [
+            300.0,
+            232.0
+           ],
+           [
+            290.65,
+            230.95
+           ],
+           [
+            281.78,
+            227.84
+           ],
+           [
+            273.81,
+            222.84
+           ],
+           [
+            267.16,
+            216.19
+           ],
+           [
+            262.16,
+            208.22
+           ],
+           [
+            259.05,
+            199.35
+           ],
+           [
+            258.0,
+            190.0
+           ],
+           [
+            259.05,
+            180.65
+           ],
+           [
+            262.16,
+            171.78
+           ],
+           [
+            267.16,
+            163.81
+           ],
+           [
+            273.81,
+            157.16
+           ],
+           [
+            281.78,
+            152.16
+           ],
+           [
+            290.65,
+            149.05
+           ],
+           [
+            300.0,
+            148.0
+           ],
+           [
+            309.35,
+            149.05
+           ],
+           [
+            318.22,
+            152.16
+           ],
+           [
+            326.19,
+            157.16
+           ],
+           [
+            332.84,
+            163.81
+           ],
+           [
+            337.84,
+            171.78
+           ],
+           [
+            340.95,
+            180.65
+           ]
+          ],
+          "none",
+          "#b45309",
+          2,
+          1.0
+         ],
+         [
+          "e",
+          440,
+          110,
+          "restrição à torção",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          343,
+          "Viga — contenção de torção (nodal)",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          364,
+          "Distância entre contenções L_b = 2000 mm",
+          "#1f2328",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          384,
+          "Esquema funcional: geometria e ligações reais não representadas.",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Contenção lateral — conceito",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       }
+      ]
+     },
+     "premissas": [
+      "A força exigida da contenção não se soma às outras ações (4.12.1.1).",
+      "Barra inclinada: força ao longo da barra = F_br/cos θ; rigidez útil = E·A·cos²θ/L.",
+      "Várias barras travadas pela mesma contenção somam N_Sd (ou M_Sd)."
+     ],
+     "metodo": "Resistência e rigidez mínimas das contenções laterais pela ABNT NBR 8800:2025, 4.12, comparadas com a barra de contenção (rigidez axial com a da ligação em série) ou com a rigidez à rotação da contenção de torção.",
+     "equacoes": [],
+     "criterios": [],
+     "incertezas": {},
+     "alertas": [
+      "O enrijecedor deve ir até a altura total da viga e ser fixado à mesa ligada à contenção; pode parar a 4·t_w da mesa que não recebe a contenção (4.12.3.6)."
+     ],
+     "referencias": [
+      "ABNT NBR 8800:2025 — 4.12 Resistência e rigidez das contenções laterais (4.12.2 pilares; 4.12.3 vigas: translação e torção).",
+      "AISC 360-16 — Appendix 6, Member Stability Bracing (mesma origem das expressões) e comentário (rigidez de vigas transversais, 6·E·I/S e 2·E·I/S)."
+     ],
+     "conclusao": "A contenção lateral atende a todas as verificações aplicáveis; governa momento resistente da ligação da contenção (50 %).",
+     "responsavel": "",
+     "casos_carga_ids": [],
+     "componentes_ids": [],
+     "materiais_ids": [],
+     "modulo_versao": "1.0",
+     "metodo_versao": "1.0",
+     "schema_registro": "mecanica-toolkit/registro-tecnico/v2",
+     "peca": "",
+     "hash_calculo": "e3731274adfc5cffccb8901a7a2388888929eafd9913a5b48836a4286baa15dc"
+    }
+   }
+  },
+  "torcao_continua": {
+   "estado": {
+    "cl_caso": "Viga — contenção de torção contínua",
+    "cl_beta": 2000.0
+   },
+   "tela": {
+    "metricas": [
+     [
+      "Situação",
+      "NÃO ATENDE"
+     ],
+     [
+      "Maior aproveitamento",
+      "212 %"
+     ]
+    ],
+    "erros": [
+     "O elemento não atende: Distorção da alma."
+    ],
+    "avisos": [],
+    "sucessos": [],
+    "markdown": [
+     ":gray-badge[:material/folder_off: Sem projeto ativo]",
+     ":gray-badge[:material/straighten: Unidades SI]",
+     "**Governa**  \nDistorção da alma",
+     "- O enrijecedor deve ir até a altura total da viga e ser fixado à mesa ligada à contenção; pode parar a 4·t_w da mesa que não recebe a contenção (4.12.3.6).",
+     "**Contenção de torção**",
+     "#### Contenção de torção",
+     "**Momento exigido M\\_br** — INFO (2,16 kN·m/m / —)  \nFórmula: 0,024·M\\_Sd·L/(n·C\\_b·L\\_bb), n = 1, C\\_b = 1 (por metro: L/n = 1)  \nReferência: ABNT NBR 8800:2025, 4.12.3.7",
+     "**Rigidez exigida sem a alma S\\_T** — INFO (102,12 kN·m/rad/m / —)  \nFórmula: 2,4·γ\\_r·L·M\\_Sd²/(n·E·I\\_y·C\\_b²), I\\_y = 5,14×10⁶ mm⁴  \nReferência: ABNT NBR 8800:2025, 4.12.3.6",
+     "**Rigidez à distorção da alma S\\_sec** — INFO (48,15 kN·m/rad/m / —)  \nFórmula: 3,3·E/h\\_o·(1,5·h\\_o·t\\_w³/12 + t\\_st·b\\_st³/12), enrijecedor 8 × 120 mm  \nReferência: ABNT NBR 8800:2025, 4.12.3.7",
+     "**Distorção da alma** — NÃO OK (102,12 kN·m/rad/m / 48,15 kN·m/rad/m)  \nFórmula: S\\_sec ≤ S\\_T: a contenção de torção não é efetiva pela distorção da alma — coloque enrijecedor de alma no ponto travado  \nReferência: ABNT NBR 8800:2025, 4.12.3.6",
+     "**Momento resistente da ligação da contenção** — OK (2,16 kN·m/m / 10,00 kN·m/m)  \nFórmula: a ligação da contenção com a viga deve resistir a M\\_br  \nReferência: ABNT NBR 8800:2025, 4.12.3.6",
+     "**Nenhum projeto ativo**  \n:small[Abra ou crie um projeto.]"
+    ],
+    "tabelas": [
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Momento exigido M_br",
+        "Solicitante": "2,16 kN·m/m",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Rigidez exigida sem a alma S_T",
+        "Solicitante": "102,12 kN·m/rad/m",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Rigidez à distorção da alma S_sec",
+        "Solicitante": "48,15 kN·m/rad/m",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Distorção da alma",
+        "Solicitante": "102,12 kN·m/rad/m",
+        "Resistente / limite": "48,15 kN·m/rad/m",
+        "Aproveitamento": "212 %",
+        "Status": "NÃO OK"
+       },
+       {
+        "Verificação": "Momento resistente da ligação da contenção",
+        "Solicitante": "2,16 kN·m/m",
+        "Resistente / limite": "10,00 kN·m/m",
+        "Aproveitamento": "22 %",
+        "Status": "OK"
+       }
+      ]
+     }
+    ],
+    "desenhos": [
+     {
+      "largura": 600,
+      "altura": 405,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          100.0,
+          165.0
+         ],
+         [
+          500.0,
+          165.0
+         ],
+         [
+          500.0,
+          215.0
+         ],
+         [
+          100.0,
+          215.0
+         ]
+        ],
+        "#a8c8db",
+        "#345568",
+        1.5,
+        1.0
+       ],
+       [
+        "e",
+        300,
+        145,
+        "Viga",
+        "#1f2328",
+        13,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "p",
+        [
+         [
+          342.0,
+          190.0
+         ],
+         [
+          340.95,
+          199.35
+         ],
+         [
+          337.84,
+          208.22
+         ],
+         [
+          332.84,
+          216.19
+         ],
+         [
+          326.19,
+          222.84
+         ],
+         [
+          318.22,
+          227.84
+         ],
+         [
+          309.35,
+          230.95
+         ],
+         [
+          300.0,
+          232.0
+         ],
+         [
+          290.65,
+          230.95
+         ],
+         [
+          281.78,
+          227.84
+         ],
+         [
+          273.81,
+          222.84
+         ],
+         [
+          267.16,
+          216.19
+         ],
+         [
+          262.16,
+          208.22
+         ],
+         [
+          259.05,
+          199.35
+         ],
+         [
+          258.0,
+          190.0
+         ],
+         [
+          259.05,
+          180.65
+         ],
+         [
+          262.16,
+          171.78
+         ],
+         [
+          267.16,
+          163.81
+         ],
+         [
+          273.81,
+          157.16
+         ],
+         [
+          281.78,
+          152.16
+         ],
+         [
+          290.65,
+          149.05
+         ],
+         [
+          300.0,
+          148.0
+         ],
+         [
+          309.35,
+          149.05
+         ],
+         [
+          318.22,
+          152.16
+         ],
+         [
+          326.19,
+          157.16
+         ],
+         [
+          332.84,
+          163.81
+         ],
+         [
+          337.84,
+          171.78
+         ],
+         [
+          340.95,
+          180.65
+         ]
+        ],
+        "none",
+        "#b45309",
+        2,
+        1.0
+       ],
+       [
+        "e",
+        440,
+        110,
+        "restrição à torção",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        343,
+        "Viga — contenção de torção contínua",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        364,
+        "Distância entre contenções L_b = 2000 mm",
+        "#1f2328",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        384,
+        "Esquema funcional: geometria e ligações reais não representadas.",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Contenção lateral — conceito",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     }
+    ],
+    "grafico": [
+     [
+      "Momento exigido M_br",
+      null,
+      "INFO"
+     ],
+     [
+      "Rigidez exigida sem a alma S_T",
+      null,
+      "INFO"
+     ],
+     [
+      "Rigidez à distorção da alma S_sec",
+      null,
+      "INFO"
+     ],
+     [
+      "Distorção da alma",
+      212.08235042968627,
+      "NÃO OK"
+     ],
+     [
+      "Momento resistente da ligação da contenção",
+      21.6,
+      "OK"
+     ]
+    ],
+    "registro": {
+     "modulo": "Contenção lateral (travamentos)",
+     "modulo_id": "contencao_lateral",
+     "titulo": "Contenção lateral — W 410 x 46,1",
+     "status": "Não atende",
+     "resumo": "A contenção lateral não atende: Distorção da alma.",
+     "entradas": {
+      "caso": "Viga — contenção de torção contínua",
+      "perfil": "W 410 x 46,1: d = 403, b_f = 140, t_f = 11,2, t_w = 7 mm, raio = 12 mm",
+      "esforco": "M_Sd = 180 kN·m",
+      "distancia_entre_contencoes_mm": 2000.0,
+      "contencao_de_torcao": "Viga transversal em curvatura dupla (β = 6·E·I/S)"
+     },
+     "resultados": {
+      "status_geral": "NÃO OK",
+      "verificações": [
+       {
+        "verificação": "Momento exigido M_br",
+        "solicitante": 2.16,
+        "resistente": "—",
+        "unidade": "kN·m/m",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "0,024·M_Sd·L/(n·C_b·L_bb), n = 1, C_b = 1 (por metro: L/n = 1)",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.7"
+       },
+       {
+        "verificação": "Rigidez exigida sem a alma S_T",
+        "solicitante": 102.117,
+        "resistente": "—",
+        "unidade": "kN·m/rad/m",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "2,4·γ_r·L·M_Sd²/(n·E·I_y·C_b²), I_y = 5,14×10⁶ mm⁴",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.6"
+       },
+       {
+        "verificação": "Rigidez à distorção da alma S_sec",
+        "solicitante": 48.15,
+        "resistente": "—",
+        "unidade": "kN·m/rad/m",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "3,3·E/h_o·(1,5·h_o·t_w³/12 + t_st·b_st³/12), enrijecedor 8 × 120 mm",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.7"
+       },
+       {
+        "verificação": "Distorção da alma",
+        "solicitante": 102.117,
+        "resistente": 48.15,
+        "unidade": "kN·m/rad/m",
+        "aproveitamento_pct": 212.1,
+        "status": "NÃO OK",
+        "fórmula": "S_sec ≤ S_T: a contenção de torção não é efetiva pela distorção da alma — coloque enrijecedor de alma no ponto travado",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.6"
+       },
+       {
+        "verificação": "Momento resistente da ligação da contenção",
+        "solicitante": 2.16,
+        "resistente": 10.0,
+        "unidade": "kN·m/m",
+        "aproveitamento_pct": 21.6,
+        "status": "OK",
+        "fórmula": "a ligação da contenção com a viga deve resistir a M_br",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.6"
+       }
+      ],
+      "grupos": [
+       {
+        "nome": "Contenção de torção",
+        "verificacoes": [
+         "Momento exigido M_br",
+         "Rigidez exigida sem a alma S_T",
+         "Rigidez à distorção da alma S_sec",
+         "Distorção da alma",
+         "Momento resistente da ligação da contenção"
+        ]
+       }
+      ],
+      "utilizacao_maxima": 2.1208,
+      "destaque_memorial": "A contenção lateral não atende: Distorção da alma.",
+      "figuras_2d": [
+       {
+        "largura": 600,
+        "altura": 405,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            100.0,
+            165.0
+           ],
+           [
+            500.0,
+            165.0
+           ],
+           [
+            500.0,
+            215.0
+           ],
+           [
+            100.0,
+            215.0
+           ]
+          ],
+          "#a8c8db",
+          "#345568",
+          1.5,
+          1.0
+         ],
+         [
+          "e",
+          300,
+          145,
+          "Viga",
+          "#1f2328",
+          13,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "p",
+          [
+           [
+            342.0,
+            190.0
+           ],
+           [
+            340.95,
+            199.35
+           ],
+           [
+            337.84,
+            208.22
+           ],
+           [
+            332.84,
+            216.19
+           ],
+           [
+            326.19,
+            222.84
+           ],
+           [
+            318.22,
+            227.84
+           ],
+           [
+            309.35,
+            230.95
+           ],
+           [
+            300.0,
+            232.0
+           ],
+           [
+            290.65,
+            230.95
+           ],
+           [
+            281.78,
+            227.84
+           ],
+           [
+            273.81,
+            222.84
+           ],
+           [
+            267.16,
+            216.19
+           ],
+           [
+            262.16,
+            208.22
+           ],
+           [
+            259.05,
+            199.35
+           ],
+           [
+            258.0,
+            190.0
+           ],
+           [
+            259.05,
+            180.65
+           ],
+           [
+            262.16,
+            171.78
+           ],
+           [
+            267.16,
+            163.81
+           ],
+           [
+            273.81,
+            157.16
+           ],
+           [
+            281.78,
+            152.16
+           ],
+           [
+            290.65,
+            149.05
+           ],
+           [
+            300.0,
+            148.0
+           ],
+           [
+            309.35,
+            149.05
+           ],
+           [
+            318.22,
+            152.16
+           ],
+           [
+            326.19,
+            157.16
+           ],
+           [
+            332.84,
+            163.81
+           ],
+           [
+            337.84,
+            171.78
+           ],
+           [
+            340.95,
+            180.65
+           ]
+          ],
+          "none",
+          "#b45309",
+          2,
+          1.0
+         ],
+         [
+          "e",
+          440,
+          110,
+          "restrição à torção",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          343,
+          "Viga — contenção de torção contínua",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          364,
+          "Distância entre contenções L_b = 2000 mm",
+          "#1f2328",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          384,
+          "Esquema funcional: geometria e ligações reais não representadas.",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Contenção lateral — conceito",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       }
+      ]
+     },
+     "premissas": [
+      "A força exigida da contenção não se soma às outras ações (4.12.1.1).",
+      "Barra inclinada: força ao longo da barra = F_br/cos θ; rigidez útil = E·A·cos²θ/L.",
+      "Várias barras travadas pela mesma contenção somam N_Sd (ou M_Sd)."
+     ],
+     "metodo": "Resistência e rigidez mínimas das contenções laterais pela ABNT NBR 8800:2025, 4.12, comparadas com a barra de contenção (rigidez axial com a da ligação em série) ou com a rigidez à rotação da contenção de torção.",
+     "equacoes": [],
+     "criterios": [],
+     "incertezas": {},
+     "alertas": [
+      "Distorção da alma: S_sec ≤ S_T: a contenção de torção não é efetiva pela distorção da alma — coloque enrijecedor de alma no ponto travado",
+      "O enrijecedor deve ir até a altura total da viga e ser fixado à mesa ligada à contenção; pode parar a 4·t_w da mesa que não recebe a contenção (4.12.3.6)."
+     ],
+     "referencias": [
+      "ABNT NBR 8800:2025 — 4.12 Resistência e rigidez das contenções laterais (4.12.2 pilares; 4.12.3 vigas: translação e torção).",
+      "AISC 360-16 — Appendix 6, Member Stability Bracing (mesma origem das expressões) e comentário (rigidez de vigas transversais, 6·E·I/S e 2·E·I/S)."
+     ],
+     "conclusao": "A contenção lateral não atende: Distorção da alma.",
+     "responsavel": "",
+     "casos_carga_ids": [],
+     "componentes_ids": [],
+     "materiais_ids": [],
+     "modulo_versao": "1.0",
+     "metodo_versao": "1.0",
+     "schema_registro": "mecanica-toolkit/registro-tecnico/v2",
+     "peca": "",
+     "hash_calculo": "5ed27dea1e49af6dc9030d026b71eb55667f65643af65df34fadd79ff03a94b3"
+    }
+   }
+  },
+  "perfil_i_laminado": {
+   "estado": {
+    "cl_familia": "I laminado"
+   },
+   "tela": {
+    "metricas": [
+     [
+      "Situação",
+      "NÃO ATENDE"
+     ],
+     [
+      "Maior aproveitamento",
+      "157 %"
+     ]
+    ],
+    "erros": [
+     "O elemento não atende: Resistência da barra de contenção."
+    ],
+    "avisos": [],
+    "sucessos": [],
+    "markdown": [
+     ":gray-badge[:material/folder_off: Sem projeto ativo]",
+     ":gray-badge[:material/straighten: Unidades SI]",
+     "**Governa**  \nResistência da barra de contenção",
+     "**Exigência da norma**",
+     "**Barra de contenção**",
+     "#### Exigência da norma",
+     "**Força exigida F\\_br** — INFO (51,72 kN / —)  \nFórmula: 0,02·M\\_Sd·C\\_d/h\\_o, h\\_o = d − t\\_f = 69,6 mm, C\\_d = 1  \nReferência: ABNT NBR 8800:2025, 4.12.3.3",
+     "**Rigidez exigida S\\_br** — INFO (17,46 kN/mm / —)  \nFórmula: 10·γ\\_r·M\\_Sd·C\\_d/(L\\_bb·h\\_o), L\\_bb = 2000 mm  \nReferência: ABNT NBR 8800:2025, 4.12.3.3",
+     "#### Barra de contenção",
+     "**Resistência da barra de contenção** — NÃO OK (51,72 kN / 32,91 kN)  \nFórmula: força ao longo da barra F\\_br/cos θ (θ = 0°); N\\_Rd = χ·A·f\\_y/γ\\_a1 com K = 1, λ₀ = 1,705, χ = 0,302 (Q = 1)  \nReferência: ABNT NBR 8800:2025, 4.12.1.1, 5.2 e 5.3",
+     "**Rigidez da barra de contenção** — OK (17,46 kN/mm / 64,00 kN/mm)  \nFórmula: k = E·A·cos²θ/L = 64 kN/mm  \nReferência: ABNT NBR 8800:2025, 4.12.1.1",
+     "**Esbeltez da barra de contenção** — OK (151,52 / 200,00)  \nFórmula: K·L/r ≤ 200  \nReferência: ABNT NBR 8800:2025, 5.3.7",
+     "**Nenhum projeto ativo**  \n:small[Abra ou crie um projeto.]"
+    ],
+    "tabelas": [
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Força exigida F_br",
+        "Solicitante": "51,72 kN",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Rigidez exigida S_br",
+        "Solicitante": "17,46 kN/mm",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Resistência da barra de contenção",
+        "Solicitante": "51,72 kN",
+        "Resistente / limite": "32,91 kN",
+        "Aproveitamento": "157 %",
+        "Status": "NÃO OK"
+       },
+       {
+        "Verificação": "Rigidez da barra de contenção",
+        "Solicitante": "17,46 kN/mm",
+        "Resistente / limite": "64,00 kN/mm",
+        "Aproveitamento": "27 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Esbeltez da barra de contenção",
+        "Solicitante": "151,52",
+        "Resistente / limite": "200,00",
+        "Aproveitamento": "76 %",
+        "Status": "OK"
+       }
+      ]
+     }
+    ],
+    "desenhos": [
+     {
+      "largura": 600,
+      "altura": 405,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          100.0,
+          165.0
+         ],
+         [
+          500.0,
+          165.0
+         ],
+         [
+          500.0,
+          215.0
+         ],
+         [
+          100.0,
+          215.0
+         ]
+        ],
+        "#a8c8db",
+        "#345568",
+        1.5,
+        1.0
+       ],
+       [
+        "e",
+        300,
+        145,
+        "Viga",
+        "#1f2328",
+        13,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "l",
+        [
+         300.0,
+         165.0
+        ],
+        [
+         300.0,
+         85.0
+        ],
+        "#b45309",
+        4,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        425,
+        85,
+        "contenção lateral",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        343,
+        "Viga — contenção de translação (mesa comprimida)",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        364,
+        "Distância entre contenções L_b = 2000 mm",
+        "#1f2328",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        384,
+        "Esquema funcional: geometria e ligações reais não representadas.",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Contenção lateral — conceito",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     }
+    ],
+    "grafico": [
+     [
+      "Força exigida F_br",
+      null,
+      "INFO"
+     ],
+     [
+      "Rigidez exigida S_br",
+      null,
+      "INFO"
+     ],
+     [
+      "Resistência da barra de contenção",
+      157.19093725080867,
+      "NÃO OK"
+     ],
+     [
+      "Rigidez da barra de contenção",
+      27.27640086206896,
+      "OK"
+     ],
+     [
+      "Esbeltez da barra de contenção",
+      75.75757575757575,
+      "OK"
+     ]
+    ],
+    "registro": {
+     "modulo": "Contenção lateral (travamentos)",
+     "modulo_id": "contencao_lateral",
+     "titulo": "Contenção lateral — I 3\" x 8,48",
+     "status": "Não atende",
+     "resumo": "A contenção lateral não atende: Resistência da barra de contenção.",
+     "entradas": {
+      "caso": "Viga — contenção de translação (mesa comprimida)",
+      "perfil": "I 3\" x 8,48: d = 76,2, b_f = 59,2, t_f = 6,6, t_w = 4,32 mm",
+      "esforco": "M_Sd = 180 kN·m",
+      "distancia_entre_contencoes_mm": 2000.0,
+      "barra_de_contencao": "A = 480 mm², r = 9,9 mm, L = 1500 mm, θ = 0°, ASTM A36, tração e compressão"
+     },
+     "resultados": {
+      "status_geral": "NÃO OK",
+      "verificações": [
+       {
+        "verificação": "Força exigida F_br",
+        "solicitante": 51.724,
+        "resistente": "—",
+        "unidade": "kN",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "0,02·M_Sd·C_d/h_o, h_o = d − t_f = 69,6 mm, C_d = 1",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.3"
+       },
+       {
+        "verificação": "Rigidez exigida S_br",
+        "solicitante": 17.457,
+        "resistente": "—",
+        "unidade": "kN/mm",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "10·γ_r·M_Sd·C_d/(L_bb·h_o), L_bb = 2000 mm",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.3"
+       },
+       {
+        "verificação": "Resistência da barra de contenção",
+        "solicitante": 51.724,
+        "resistente": 32.905,
+        "unidade": "kN",
+        "aproveitamento_pct": 157.2,
+        "status": "NÃO OK",
+        "fórmula": "força ao longo da barra F_br/cos θ (θ = 0°); N_Rd = χ·A·f_y/γ_a1 com K = 1, λ₀ = 1,705, χ = 0,302 (Q = 1)",
+        "referência": "ABNT NBR 8800:2025, 4.12.1.1, 5.2 e 5.3"
+       },
+       {
+        "verificação": "Rigidez da barra de contenção",
+        "solicitante": 17.457,
+        "resistente": 64.0,
+        "unidade": "kN/mm",
+        "aproveitamento_pct": 27.3,
+        "status": "OK",
+        "fórmula": "k = E·A·cos²θ/L = 64 kN/mm",
+        "referência": "ABNT NBR 8800:2025, 4.12.1.1"
+       },
+       {
+        "verificação": "Esbeltez da barra de contenção",
+        "solicitante": 151.515,
+        "resistente": 200.0,
+        "unidade": "",
+        "aproveitamento_pct": 75.8,
+        "status": "OK",
+        "fórmula": "K·L/r ≤ 200",
+        "referência": "ABNT NBR 8800:2025, 5.3.7"
+       }
+      ],
+      "grupos": [
+       {
+        "nome": "Exigência da norma",
+        "verificacoes": [
+         "Força exigida F_br",
+         "Rigidez exigida S_br"
+        ]
+       },
+       {
+        "nome": "Barra de contenção",
+        "verificacoes": [
+         "Resistência da barra de contenção",
+         "Rigidez da barra de contenção",
+         "Esbeltez da barra de contenção"
+        ]
+       }
+      ],
+      "utilizacao_maxima": 1.5719,
+      "destaque_memorial": "A contenção lateral não atende: Resistência da barra de contenção.",
+      "figuras_2d": [
+       {
+        "largura": 600,
+        "altura": 405,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            100.0,
+            165.0
+           ],
+           [
+            500.0,
+            165.0
+           ],
+           [
+            500.0,
+            215.0
+           ],
+           [
+            100.0,
+            215.0
+           ]
+          ],
+          "#a8c8db",
+          "#345568",
+          1.5,
+          1.0
+         ],
+         [
+          "e",
+          300,
+          145,
+          "Viga",
+          "#1f2328",
+          13,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "l",
+          [
+           300.0,
+           165.0
+          ],
+          [
+           300.0,
+           85.0
+          ],
+          "#b45309",
+          4,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          425,
+          85,
+          "contenção lateral",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          343,
+          "Viga — contenção de translação (mesa comprimida)",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          364,
+          "Distância entre contenções L_b = 2000 mm",
+          "#1f2328",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          384,
+          "Esquema funcional: geometria e ligações reais não representadas.",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Contenção lateral — conceito",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       }
+      ]
+     },
+     "premissas": [
+      "A força exigida da contenção não se soma às outras ações (4.12.1.1).",
+      "Barra inclinada: força ao longo da barra = F_br/cos θ; rigidez útil = E·A·cos²θ/L.",
+      "Várias barras travadas pela mesma contenção somam N_Sd (ou M_Sd)."
+     ],
+     "metodo": "Resistência e rigidez mínimas das contenções laterais pela ABNT NBR 8800:2025, 4.12, comparadas com a barra de contenção (rigidez axial com a da ligação em série) ou com a rigidez à rotação da contenção de torção.",
+     "equacoes": [],
+     "criterios": [],
+     "incertezas": {},
+     "alertas": [
+      "Resistência da barra de contenção: força ao longo da barra F_br/cos θ (θ = 0°); N_Rd = χ·A·f_y/γ_a1 com K = 1, λ₀ = 1,705, χ = 0,302 (Q = 1)"
+     ],
+     "referencias": [
+      "ABNT NBR 8800:2025 — 4.12 Resistência e rigidez das contenções laterais (4.12.2 pilares; 4.12.3 vigas: translação e torção).",
+      "AISC 360-16 — Appendix 6, Member Stability Bracing (mesma origem das expressões) e comentário (rigidez de vigas transversais, 6·E·I/S e 2·E·I/S)."
+     ],
+     "conclusao": "A contenção lateral não atende: Resistência da barra de contenção.",
+     "responsavel": "",
+     "casos_carga_ids": [],
+     "componentes_ids": [],
+     "materiais_ids": [],
+     "modulo_versao": "1.0",
+     "metodo_versao": "1.0",
+     "schema_registro": "mecanica-toolkit/registro-tecnico/v2",
+     "peca": "",
+     "hash_calculo": "3a54ba0d6ca3dde4a7ca3cbf50b20742e6f82e4714c59b42835420090ab26ffe"
+    }
+   }
+  },
+  "w_outra_bitola_e_campos_escondidos": {
+   "estado": {
+    "cl_perfil_W": "W 530 x 72,0",
+    "cl_n": 7,
+    "cl_beta": 1.0,
+    "cl_t_st": 0.0,
+    "cl_N_Sd": 5000.0,
+    "cl_Cb": 2.5
+   },
+   "tela": {
+    "metricas": [
+     [
+      "Situação",
+      "ATENDE"
+     ],
+     [
+      "Maior aproveitamento",
+      "21 %"
+     ]
+    ],
+    "erros": [],
+    "avisos": [],
+    "sucessos": [
+     "O elemento atende a todas as verificações aplicáveis; governa resistência da barra de contenção (21 %)."
+    ],
+    "markdown": [
+     ":gray-badge[:material/folder_off: Sem projeto ativo]",
+     ":gray-badge[:material/straighten: Unidades SI]",
+     "**Governa**  \nResistência da barra de contenção",
+     "**Exigência da norma**",
+     "**Barra de contenção**",
+     "#### Exigência da norma",
+     "**Força exigida F\\_br** — INFO (7,02 kN / —)  \nFórmula: 0,02·M\\_Sd·C\\_d/h\\_o, h\\_o = d − t\\_f = 513,1 mm, C\\_d = 1  \nReferência: ABNT NBR 8800:2025, 4.12.3.3",
+     "**Rigidez exigida S\\_br** — INFO (2,37 kN/mm / —)  \nFórmula: 10·γ\\_r·M\\_Sd·C\\_d/(L\\_bb·h\\_o), L\\_bb = 2000 mm  \nReferência: ABNT NBR 8800:2025, 4.12.3.3",
+     "#### Barra de contenção",
+     "**Resistência da barra de contenção** — OK (7,02 kN / 32,91 kN)  \nFórmula: força ao longo da barra F\\_br/cos θ (θ = 0°); N\\_Rd = χ·A·f\\_y/γ\\_a1 com K = 1, λ₀ = 1,705, χ = 0,302 (Q = 1)  \nReferência: ABNT NBR 8800:2025, 4.12.1.1, 5.2 e 5.3",
+     "**Rigidez da barra de contenção** — OK (2,37 kN/mm / 64,00 kN/mm)  \nFórmula: k = E·A·cos²θ/L = 64 kN/mm  \nReferência: ABNT NBR 8800:2025, 4.12.1.1",
+     "**Esbeltez da barra de contenção** — OK (151,52 / 200,00)  \nFórmula: K·L/r ≤ 200  \nReferência: ABNT NBR 8800:2025, 5.3.7",
+     "**Nenhum projeto ativo**  \n:small[Abra ou crie um projeto.]"
+    ],
+    "tabelas": [
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Força exigida F_br",
+        "Solicitante": "7,02 kN",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Rigidez exigida S_br",
+        "Solicitante": "2,37 kN/mm",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Resistência da barra de contenção",
+        "Solicitante": "7,02 kN",
+        "Resistente / limite": "32,91 kN",
+        "Aproveitamento": "21 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Rigidez da barra de contenção",
+        "Solicitante": "2,37 kN/mm",
+        "Resistente / limite": "64,00 kN/mm",
+        "Aproveitamento": "4 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Esbeltez da barra de contenção",
+        "Solicitante": "151,52",
+        "Resistente / limite": "200,00",
+        "Aproveitamento": "76 %",
+        "Status": "OK"
+       }
+      ]
+     }
+    ],
+    "desenhos": [
+     {
+      "largura": 600,
+      "altura": 405,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          100.0,
+          165.0
+         ],
+         [
+          500.0,
+          165.0
+         ],
+         [
+          500.0,
+          215.0
+         ],
+         [
+          100.0,
+          215.0
+         ]
+        ],
+        "#a8c8db",
+        "#345568",
+        1.5,
+        1.0
+       ],
+       [
+        "e",
+        300,
+        145,
+        "Viga",
+        "#1f2328",
+        13,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "l",
+        [
+         300.0,
+         165.0
+        ],
+        [
+         300.0,
+         85.0
+        ],
+        "#b45309",
+        4,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        425,
+        85,
+        "contenção lateral",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        343,
+        "Viga — contenção de translação (mesa comprimida)",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        364,
+        "Distância entre contenções L_b = 2000 mm",
+        "#1f2328",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        384,
+        "Esquema funcional: geometria e ligações reais não representadas.",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Contenção lateral — conceito",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     }
+    ],
+    "grafico": [
+     [
+      "Força exigida F_br",
+      null,
+      "INFO"
+     ],
+     [
+      "Rigidez exigida S_br",
+      null,
+      "INFO"
+     ],
+     [
+      "Resistência da barra de contenção",
+      21.322333332013805,
+      "OK"
+     ],
+     [
+      "Rigidez da barra de contenção",
+      3.6999366595205614,
+      "OK"
+     ],
+     [
+      "Esbeltez da barra de contenção",
+      75.75757575757575,
+      "OK"
+     ]
+    ],
+    "registro": {
+     "modulo": "Contenção lateral (travamentos)",
+     "modulo_id": "contencao_lateral",
+     "titulo": "Contenção lateral — W 530 x 72,0",
+     "status": "Atende",
+     "resumo": "A contenção lateral atende a todas as verificações aplicáveis; governa resistência da barra de contenção (21 %).",
+     "entradas": {
+      "caso": "Viga — contenção de translação (mesa comprimida)",
+      "perfil": "W 530 x 72,0: d = 524, b_f = 207, t_f = 10,9, t_w = 9 mm, raio = 12 mm",
+      "esforco": "M_Sd = 180 kN·m",
+      "distancia_entre_contencoes_mm": 2000.0,
+      "barra_de_contencao": "A = 480 mm², r = 9,9 mm, L = 1500 mm, θ = 0°, ASTM A36, tração e compressão"
+     },
+     "resultados": {
+      "status_geral": "OK",
+      "verificações": [
+       {
+        "verificação": "Força exigida F_br",
+        "solicitante": 7.016,
+        "resistente": "—",
+        "unidade": "kN",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "0,02·M_Sd·C_d/h_o, h_o = d − t_f = 513,1 mm, C_d = 1",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.3"
+       },
+       {
+        "verificação": "Rigidez exigida S_br",
+        "solicitante": 2.368,
+        "resistente": "—",
+        "unidade": "kN/mm",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "10·γ_r·M_Sd·C_d/(L_bb·h_o), L_bb = 2000 mm",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.3"
+       },
+       {
+        "verificação": "Resistência da barra de contenção",
+        "solicitante": 7.016,
+        "resistente": 32.905,
+        "unidade": "kN",
+        "aproveitamento_pct": 21.3,
+        "status": "OK",
+        "fórmula": "força ao longo da barra F_br/cos θ (θ = 0°); N_Rd = χ·A·f_y/γ_a1 com K = 1, λ₀ = 1,705, χ = 0,302 (Q = 1)",
+        "referência": "ABNT NBR 8800:2025, 4.12.1.1, 5.2 e 5.3"
+       },
+       {
+        "verificação": "Rigidez da barra de contenção",
+        "solicitante": 2.368,
+        "resistente": 64.0,
+        "unidade": "kN/mm",
+        "aproveitamento_pct": 3.7,
+        "status": "OK",
+        "fórmula": "k = E·A·cos²θ/L = 64 kN/mm",
+        "referência": "ABNT NBR 8800:2025, 4.12.1.1"
+       },
+       {
+        "verificação": "Esbeltez da barra de contenção",
+        "solicitante": 151.515,
+        "resistente": 200.0,
+        "unidade": "",
+        "aproveitamento_pct": 75.8,
+        "status": "OK",
+        "fórmula": "K·L/r ≤ 200",
+        "referência": "ABNT NBR 8800:2025, 5.3.7"
+       }
+      ],
+      "grupos": [
+       {
+        "nome": "Exigência da norma",
+        "verificacoes": [
+         "Força exigida F_br",
+         "Rigidez exigida S_br"
+        ]
+       },
+       {
+        "nome": "Barra de contenção",
+        "verificacoes": [
+         "Resistência da barra de contenção",
+         "Rigidez da barra de contenção",
+         "Esbeltez da barra de contenção"
+        ]
+       }
+      ],
+      "utilizacao_maxima": 0.2132,
+      "destaque_memorial": "A contenção lateral atende a todas as verificações aplicáveis; governa resistência da barra de contenção (21 %).",
+      "figuras_2d": [
+       {
+        "largura": 600,
+        "altura": 405,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            100.0,
+            165.0
+           ],
+           [
+            500.0,
+            165.0
+           ],
+           [
+            500.0,
+            215.0
+           ],
+           [
+            100.0,
+            215.0
+           ]
+          ],
+          "#a8c8db",
+          "#345568",
+          1.5,
+          1.0
+         ],
+         [
+          "e",
+          300,
+          145,
+          "Viga",
+          "#1f2328",
+          13,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "l",
+          [
+           300.0,
+           165.0
+          ],
+          [
+           300.0,
+           85.0
+          ],
+          "#b45309",
+          4,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          425,
+          85,
+          "contenção lateral",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          343,
+          "Viga — contenção de translação (mesa comprimida)",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          364,
+          "Distância entre contenções L_b = 2000 mm",
+          "#1f2328",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          384,
+          "Esquema funcional: geometria e ligações reais não representadas.",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Contenção lateral — conceito",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       }
+      ]
+     },
+     "premissas": [
+      "A força exigida da contenção não se soma às outras ações (4.12.1.1).",
+      "Barra inclinada: força ao longo da barra = F_br/cos θ; rigidez útil = E·A·cos²θ/L.",
+      "Várias barras travadas pela mesma contenção somam N_Sd (ou M_Sd)."
+     ],
+     "metodo": "Resistência e rigidez mínimas das contenções laterais pela ABNT NBR 8800:2025, 4.12, comparadas com a barra de contenção (rigidez axial com a da ligação em série) ou com a rigidez à rotação da contenção de torção.",
+     "equacoes": [],
+     "criterios": [],
+     "incertezas": {},
+     "alertas": [],
+     "referencias": [
+      "ABNT NBR 8800:2025 — 4.12 Resistência e rigidez das contenções laterais (4.12.2 pilares; 4.12.3 vigas: translação e torção).",
+      "AISC 360-16 — Appendix 6, Member Stability Bracing (mesma origem das expressões) e comentário (rigidez de vigas transversais, 6·E·I/S e 2·E·I/S)."
+     ],
+     "conclusao": "A contenção lateral atende a todas as verificações aplicáveis; governa resistência da barra de contenção (21 %).",
+     "responsavel": "",
+     "casos_carga_ids": [],
+     "componentes_ids": [],
+     "materiais_ids": [],
+     "modulo_versao": "1.0",
+     "metodo_versao": "1.0",
+     "schema_registro": "mecanica-toolkit/registro-tecnico/v2",
+     "peca": "",
+     "hash_calculo": "ae82674231c83c3d0f539780a573fd382e030c76fc16cfef5ba19a2c729e2e53"
+    }
+   }
+  },
+  "torcao_informada_com_transversal_escondida": {
+   "estado": {
+    "cl_caso": "Viga — contenção de torção (nodal)",
+    "cl_beta_tipo": "Rigidez à rotação informada",
+    "cl_I_transversal": 1.0,
+    "cl_A_br": 1.0,
+    "cl_M_Rd_ligacao": 3.0
+   },
+   "tela": {
+    "metricas": [
+     [
+      "Situação",
+      "NÃO ATENDE"
+     ],
+     [
+      "Maior aproveitamento",
+      "216 %"
+     ]
+    ],
+    "erros": [
+     "O elemento não atende: Momento resistente da ligação da contenção."
+    ],
+    "avisos": [],
+    "sucessos": [],
+    "markdown": [
+     ":gray-badge[:material/folder_off: Sem projeto ativo]",
+     ":gray-badge[:material/straighten: Unidades SI]",
+     "**Governa**  \nMomento resistente da ligação da contenção",
+     "- O enrijecedor deve ir até a altura total da viga e ser fixado à mesa ligada à contenção; pode parar a 4·t_w da mesa que não recebe a contenção (4.12.3.6).",
+     "**Contenção de torção**",
+     "#### Contenção de torção",
+     "**Momento exigido M\\_br** — INFO (6,48 kN·m / —)  \nFórmula: 0,024·M\\_Sd·L/(n·C\\_b·L\\_bb), n = 2, C\\_b = 1  \nReferência: ABNT NBR 8800:2025, 4.12.3.6",
+     "**Rigidez exigida sem a alma S\\_T** — INFO (306,35 kN·m/rad / —)  \nFórmula: 2,4·γ\\_r·L·M\\_Sd²/(n·E·I\\_y·C\\_b²), I\\_y = 5,14×10⁶ mm⁴  \nReferência: ABNT NBR 8800:2025, 4.12.3.6",
+     "**Rigidez à distorção da alma S\\_sec** — INFO (1968,88 kN·m/rad / —)  \nFórmula: 3,3·E/h\\_o·(1,5·h\\_o·t\\_w³/12 + t\\_st·b\\_st³/12), enrijecedor 8 × 120 mm  \nReferência: ABNT NBR 8800:2025, 4.12.3.6",
+     "**Rigidez da contenção de torção** — OK (362,80 kN·m/rad / 500,00 kN·m/rad)  \nFórmula: β ≥ S\\_Tb = S\\_T/(1 − S\\_T/S\\_sec); β = informada  \nReferência: ABNT NBR 8800:2025, 4.12.3.6",
+     "**Momento resistente da ligação da contenção** — NÃO OK (6,48 kN·m / 3,00 kN·m)  \nFórmula: a ligação da contenção com a viga deve resistir a M\\_br  \nReferência: ABNT NBR 8800:2025, 4.12.3.6",
+     "**Nenhum projeto ativo**  \n:small[Abra ou crie um projeto.]"
+    ],
+    "tabelas": [
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Momento exigido M_br",
+        "Solicitante": "6,48 kN·m",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Rigidez exigida sem a alma S_T",
+        "Solicitante": "306,35 kN·m/rad",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Rigidez à distorção da alma S_sec",
+        "Solicitante": "1968,88 kN·m/rad",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Rigidez da contenção de torção",
+        "Solicitante": "362,80 kN·m/rad",
+        "Resistente / limite": "500,00 kN·m/rad",
+        "Aproveitamento": "73 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Momento resistente da ligação da contenção",
+        "Solicitante": "6,48 kN·m",
+        "Resistente / limite": "3,00 kN·m",
+        "Aproveitamento": "216 %",
+        "Status": "NÃO OK"
+       }
+      ]
+     }
+    ],
+    "desenhos": [
+     {
+      "largura": 600,
+      "altura": 405,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          100.0,
+          165.0
+         ],
+         [
+          500.0,
+          165.0
+         ],
+         [
+          500.0,
+          215.0
+         ],
+         [
+          100.0,
+          215.0
+         ]
+        ],
+        "#a8c8db",
+        "#345568",
+        1.5,
+        1.0
+       ],
+       [
+        "e",
+        300,
+        145,
+        "Viga",
+        "#1f2328",
+        13,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "p",
+        [
+         [
+          342.0,
+          190.0
+         ],
+         [
+          340.95,
+          199.35
+         ],
+         [
+          337.84,
+          208.22
+         ],
+         [
+          332.84,
+          216.19
+         ],
+         [
+          326.19,
+          222.84
+         ],
+         [
+          318.22,
+          227.84
+         ],
+         [
+          309.35,
+          230.95
+         ],
+         [
+          300.0,
+          232.0
+         ],
+         [
+          290.65,
+          230.95
+         ],
+         [
+          281.78,
+          227.84
+         ],
+         [
+          273.81,
+          222.84
+         ],
+         [
+          267.16,
+          216.19
+         ],
+         [
+          262.16,
+          208.22
+         ],
+         [
+          259.05,
+          199.35
+         ],
+         [
+          258.0,
+          190.0
+         ],
+         [
+          259.05,
+          180.65
+         ],
+         [
+          262.16,
+          171.78
+         ],
+         [
+          267.16,
+          163.81
+         ],
+         [
+          273.81,
+          157.16
+         ],
+         [
+          281.78,
+          152.16
+         ],
+         [
+          290.65,
+          149.05
+         ],
+         [
+          300.0,
+          148.0
+         ],
+         [
+          309.35,
+          149.05
+         ],
+         [
+          318.22,
+          152.16
+         ],
+         [
+          326.19,
+          157.16
+         ],
+         [
+          332.84,
+          163.81
+         ],
+         [
+          337.84,
+          171.78
+         ],
+         [
+          340.95,
+          180.65
+         ]
+        ],
+        "none",
+        "#b45309",
+        2,
+        1.0
+       ],
+       [
+        "e",
+        440,
+        110,
+        "restrição à torção",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        343,
+        "Viga — contenção de torção (nodal)",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        364,
+        "Distância entre contenções L_b = 2000 mm",
+        "#1f2328",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        384,
+        "Esquema funcional: geometria e ligações reais não representadas.",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Contenção lateral — conceito",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     }
+    ],
+    "grafico": [
+     [
+      "Momento exigido M_br",
+      null,
+      "INFO"
+     ],
+     [
+      "Rigidez exigida sem a alma S_T",
+      null,
+      "INFO"
+     ],
+     [
+      "Rigidez à distorção da alma S_sec",
+      null,
+      "INFO"
+     ],
+     [
+      "Rigidez da contenção de torção",
+      72.56011907588498,
+      "OK"
+     ],
+     [
+      "Momento resistente da ligação da contenção",
+      216.0,
+      "NÃO OK"
+     ]
+    ],
+    "registro": {
+     "modulo": "Contenção lateral (travamentos)",
+     "modulo_id": "contencao_lateral",
+     "titulo": "Contenção lateral — W 410 x 46,1",
+     "status": "Não atende",
+     "resumo": "A contenção lateral não atende: Momento resistente da ligação da contenção.",
+     "entradas": {
+      "caso": "Viga — contenção de torção (nodal)",
+      "perfil": "W 410 x 46,1: d = 403, b_f = 140, t_f = 11,2, t_w = 7 mm, raio = 12 mm",
+      "esforco": "M_Sd = 180 kN·m",
+      "distancia_entre_contencoes_mm": 2000.0,
+      "contencao_de_torcao": "Rigidez à rotação informada"
+     },
+     "resultados": {
+      "status_geral": "NÃO OK",
+      "verificações": [
+       {
+        "verificação": "Momento exigido M_br",
+        "solicitante": 6.48,
+        "resistente": "—",
+        "unidade": "kN·m",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "0,024·M_Sd·L/(n·C_b·L_bb), n = 2, C_b = 1",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.6"
+       },
+       {
+        "verificação": "Rigidez exigida sem a alma S_T",
+        "solicitante": 306.35,
+        "resistente": "—",
+        "unidade": "kN·m/rad",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "2,4·γ_r·L·M_Sd²/(n·E·I_y·C_b²), I_y = 5,14×10⁶ mm⁴",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.6"
+       },
+       {
+        "verificação": "Rigidez à distorção da alma S_sec",
+        "solicitante": 1968.879,
+        "resistente": "—",
+        "unidade": "kN·m/rad",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "3,3·E/h_o·(1,5·h_o·t_w³/12 + t_st·b_st³/12), enrijecedor 8 × 120 mm",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.6"
+       },
+       {
+        "verificação": "Rigidez da contenção de torção",
+        "solicitante": 362.801,
+        "resistente": 500.0,
+        "unidade": "kN·m/rad",
+        "aproveitamento_pct": 72.6,
+        "status": "OK",
+        "fórmula": "β ≥ S_Tb = S_T/(1 − S_T/S_sec); β = informada",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.6"
+       },
+       {
+        "verificação": "Momento resistente da ligação da contenção",
+        "solicitante": 6.48,
+        "resistente": 3.0,
+        "unidade": "kN·m",
+        "aproveitamento_pct": 216.0,
+        "status": "NÃO OK",
+        "fórmula": "a ligação da contenção com a viga deve resistir a M_br",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.6"
+       }
+      ],
+      "grupos": [
+       {
+        "nome": "Contenção de torção",
+        "verificacoes": [
+         "Momento exigido M_br",
+         "Rigidez exigida sem a alma S_T",
+         "Rigidez à distorção da alma S_sec",
+         "Rigidez da contenção de torção",
+         "Momento resistente da ligação da contenção"
+        ]
+       }
+      ],
+      "utilizacao_maxima": 2.16,
+      "destaque_memorial": "A contenção lateral não atende: Momento resistente da ligação da contenção.",
+      "figuras_2d": [
+       {
+        "largura": 600,
+        "altura": 405,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            100.0,
+            165.0
+           ],
+           [
+            500.0,
+            165.0
+           ],
+           [
+            500.0,
+            215.0
+           ],
+           [
+            100.0,
+            215.0
+           ]
+          ],
+          "#a8c8db",
+          "#345568",
+          1.5,
+          1.0
+         ],
+         [
+          "e",
+          300,
+          145,
+          "Viga",
+          "#1f2328",
+          13,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "p",
+          [
+           [
+            342.0,
+            190.0
+           ],
+           [
+            340.95,
+            199.35
+           ],
+           [
+            337.84,
+            208.22
+           ],
+           [
+            332.84,
+            216.19
+           ],
+           [
+            326.19,
+            222.84
+           ],
+           [
+            318.22,
+            227.84
+           ],
+           [
+            309.35,
+            230.95
+           ],
+           [
+            300.0,
+            232.0
+           ],
+           [
+            290.65,
+            230.95
+           ],
+           [
+            281.78,
+            227.84
+           ],
+           [
+            273.81,
+            222.84
+           ],
+           [
+            267.16,
+            216.19
+           ],
+           [
+            262.16,
+            208.22
+           ],
+           [
+            259.05,
+            199.35
+           ],
+           [
+            258.0,
+            190.0
+           ],
+           [
+            259.05,
+            180.65
+           ],
+           [
+            262.16,
+            171.78
+           ],
+           [
+            267.16,
+            163.81
+           ],
+           [
+            273.81,
+            157.16
+           ],
+           [
+            281.78,
+            152.16
+           ],
+           [
+            290.65,
+            149.05
+           ],
+           [
+            300.0,
+            148.0
+           ],
+           [
+            309.35,
+            149.05
+           ],
+           [
+            318.22,
+            152.16
+           ],
+           [
+            326.19,
+            157.16
+           ],
+           [
+            332.84,
+            163.81
+           ],
+           [
+            337.84,
+            171.78
+           ],
+           [
+            340.95,
+            180.65
+           ]
+          ],
+          "none",
+          "#b45309",
+          2,
+          1.0
+         ],
+         [
+          "e",
+          440,
+          110,
+          "restrição à torção",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          343,
+          "Viga — contenção de torção (nodal)",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          364,
+          "Distância entre contenções L_b = 2000 mm",
+          "#1f2328",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          384,
+          "Esquema funcional: geometria e ligações reais não representadas.",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Contenção lateral — conceito",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       }
+      ]
+     },
+     "premissas": [
+      "A força exigida da contenção não se soma às outras ações (4.12.1.1).",
+      "Barra inclinada: força ao longo da barra = F_br/cos θ; rigidez útil = E·A·cos²θ/L.",
+      "Várias barras travadas pela mesma contenção somam N_Sd (ou M_Sd)."
+     ],
+     "metodo": "Resistência e rigidez mínimas das contenções laterais pela ABNT NBR 8800:2025, 4.12, comparadas com a barra de contenção (rigidez axial com a da ligação em série) ou com a rigidez à rotação da contenção de torção.",
+     "equacoes": [],
+     "criterios": [],
+     "incertezas": {},
+     "alertas": [
+      "Momento resistente da ligação da contenção: a ligação da contenção com a viga deve resistir a M_br",
+      "O enrijecedor deve ir até a altura total da viga e ser fixado à mesa ligada à contenção; pode parar a 4·t_w da mesa que não recebe a contenção (4.12.3.6)."
+     ],
+     "referencias": [
+      "ABNT NBR 8800:2025 — 4.12 Resistência e rigidez das contenções laterais (4.12.2 pilares; 4.12.3 vigas: translação e torção).",
+      "AISC 360-16 — Appendix 6, Member Stability Bracing (mesma origem das expressões) e comentário (rigidez de vigas transversais, 6·E·I/S e 2·E·I/S)."
+     ],
+     "conclusao": "A contenção lateral não atende: Momento resistente da ligação da contenção.",
+     "responsavel": "",
+     "casos_carga_ids": [],
+     "componentes_ids": [],
+     "materiais_ids": [],
+     "modulo_versao": "1.0",
+     "metodo_versao": "1.0",
+     "schema_registro": "mecanica-toolkit/registro-tecnico/v2",
+     "peca": "",
+     "hash_calculo": "c7a6bc6128d4a5992d8604d09ecedab2e6cfbc59562bcdd1a1a3ed9fe8a24395"
+    }
+   }
+  },
+  "soldado": {
+   "estado": {
+    "cl_familia": "Soldado (informar)",
+    "cl_d": 600.0,
+    "cl_bf": 250.0,
+    "cl_tf": 16.0,
+    "cl_tw": 8.0
+   },
+   "tela": {
+    "metricas": [
+     [
+      "Situação",
+      "ATENDE"
+     ],
+     [
+      "Maior aproveitamento",
+      "19 %"
+     ]
+    ],
+    "erros": [],
+    "avisos": [],
+    "sucessos": [
+     "O elemento atende a todas as verificações aplicáveis; governa resistência da barra de contenção (19 %)."
+    ],
+    "markdown": [
+     ":gray-badge[:material/folder_off: Sem projeto ativo]",
+     ":gray-badge[:material/straighten: Unidades SI]",
+     "**Governa**  \nResistência da barra de contenção",
+     "**Exigência da norma**",
+     "**Barra de contenção**",
+     "#### Exigência da norma",
+     "**Força exigida F\\_br** — INFO (6,16 kN / —)  \nFórmula: 0,02·M\\_Sd·C\\_d/h\\_o, h\\_o = d − t\\_f = 584 mm, C\\_d = 1  \nReferência: ABNT NBR 8800:2025, 4.12.3.3",
+     "**Rigidez exigida S\\_br** — INFO (2,08 kN/mm / —)  \nFórmula: 10·γ\\_r·M\\_Sd·C\\_d/(L\\_bb·h\\_o), L\\_bb = 2000 mm  \nReferência: ABNT NBR 8800:2025, 4.12.3.3",
+     "#### Barra de contenção",
+     "**Resistência da barra de contenção** — OK (6,16 kN / 32,91 kN)  \nFórmula: força ao longo da barra F\\_br/cos θ (θ = 0°); N\\_Rd = χ·A·f\\_y/γ\\_a1 com K = 1, λ₀ = 1,705, χ = 0,302 (Q = 1)  \nReferência: ABNT NBR 8800:2025, 4.12.1.1, 5.2 e 5.3",
+     "**Rigidez da barra de contenção** — OK (2,08 kN/mm / 64,00 kN/mm)  \nFórmula: k = E·A·cos²θ/L = 64 kN/mm  \nReferência: ABNT NBR 8800:2025, 4.12.1.1",
+     "**Esbeltez da barra de contenção** — OK (151,52 / 200,00)  \nFórmula: K·L/r ≤ 200  \nReferência: ABNT NBR 8800:2025, 5.3.7",
+     "**Nenhum projeto ativo**  \n:small[Abra ou crie um projeto.]"
+    ],
+    "tabelas": [
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Força exigida F_br",
+        "Solicitante": "6,16 kN",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       },
+       {
+        "Verificação": "Rigidez exigida S_br",
+        "Solicitante": "2,08 kN/mm",
+        "Resistente / limite": "—",
+        "Aproveitamento": "—",
+        "Status": "INFO"
+       }
+      ]
+     },
+     {
+      "colunas": [
+       "Verificação",
+       "Solicitante",
+       "Resistente / limite",
+       "Aproveitamento",
+       "Status"
+      ],
+      "linhas": [
+       {
+        "Verificação": "Resistência da barra de contenção",
+        "Solicitante": "6,16 kN",
+        "Resistente / limite": "32,91 kN",
+        "Aproveitamento": "19 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Rigidez da barra de contenção",
+        "Solicitante": "2,08 kN/mm",
+        "Resistente / limite": "64,00 kN/mm",
+        "Aproveitamento": "3 %",
+        "Status": "OK"
+       },
+       {
+        "Verificação": "Esbeltez da barra de contenção",
+        "Solicitante": "151,52",
+        "Resistente / limite": "200,00",
+        "Aproveitamento": "76 %",
+        "Status": "OK"
+       }
+      ]
+     }
+    ],
+    "desenhos": [
+     {
+      "largura": 600,
+      "altura": 405,
+      "itens": [
+       [
+        "p",
+        [
+         [
+          100.0,
+          165.0
+         ],
+         [
+          500.0,
+          165.0
+         ],
+         [
+          500.0,
+          215.0
+         ],
+         [
+          100.0,
+          215.0
+         ]
+        ],
+        "#a8c8db",
+        "#345568",
+        1.5,
+        1.0
+       ],
+       [
+        "e",
+        300,
+        145,
+        "Viga",
+        "#1f2328",
+        13,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "l",
+        [
+         300.0,
+         165.0
+        ],
+        [
+         300.0,
+         85.0
+        ],
+        "#b45309",
+        4,
+        "",
+        1.0
+       ],
+       [
+        "e",
+        425,
+        85,
+        "contenção lateral",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        343,
+        "Viga — contenção de translação (mesa comprimida)",
+        "#1f2328",
+        11,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        364,
+        "Distância entre contenções L_b = 2000 mm",
+        "#1f2328",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ],
+       [
+        "e",
+        300,
+        384,
+        "Esquema funcional: geometria e ligações reais não representadas.",
+        "#6b7280",
+        10,
+        "normal",
+        false,
+        "middle",
+        0.0
+       ]
+      ],
+      "titulo": "Contenção lateral — conceito",
+      "subtitulo": "",
+      "legenda_das_cores": [],
+      "legenda": ""
+     }
+    ],
+    "grafico": [
+     [
+      "Força exigida F_br",
+      null,
+      "INFO"
+     ],
+     [
+      "Rigidez exigida S_br",
+      null,
+      "INFO"
+     ],
+     [
+      "Resistência da barra de contenção",
+      18.733714439479936,
+      "OK"
+     ],
+     [
+      "Rigidez da barra de contenção",
+      3.250749143835616,
+      "OK"
+     ],
+     [
+      "Esbeltez da barra de contenção",
+      75.75757575757575,
+      "OK"
+     ]
+    ],
+    "registro": {
+     "modulo": "Contenção lateral (travamentos)",
+     "modulo_id": "contencao_lateral",
+     "titulo": "Contenção lateral — PS 600 × 250 × 16 × 8",
+     "status": "Atende",
+     "resumo": "A contenção lateral atende a todas as verificações aplicáveis; governa resistência da barra de contenção (19 %).",
+     "entradas": {
+      "caso": "Viga — contenção de translação (mesa comprimida)",
+      "perfil": "PS 600 × 250 × 16 × 8: d = 600, b_f = 250, t_f = 16, t_w = 8 mm",
+      "esforco": "M_Sd = 180 kN·m",
+      "distancia_entre_contencoes_mm": 2000.0,
+      "barra_de_contencao": "A = 480 mm², r = 9,9 mm, L = 1500 mm, θ = 0°, ASTM A36, tração e compressão"
+     },
+     "resultados": {
+      "status_geral": "OK",
+      "verificações": [
+       {
+        "verificação": "Força exigida F_br",
+        "solicitante": 6.164,
+        "resistente": "—",
+        "unidade": "kN",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "0,02·M_Sd·C_d/h_o, h_o = d − t_f = 584 mm, C_d = 1",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.3"
+       },
+       {
+        "verificação": "Rigidez exigida S_br",
+        "solicitante": 2.08,
+        "resistente": "—",
+        "unidade": "kN/mm",
+        "aproveitamento_pct": "—",
+        "status": "INFO",
+        "fórmula": "10·γ_r·M_Sd·C_d/(L_bb·h_o), L_bb = 2000 mm",
+        "referência": "ABNT NBR 8800:2025, 4.12.3.3"
+       },
+       {
+        "verificação": "Resistência da barra de contenção",
+        "solicitante": 6.164,
+        "resistente": 32.905,
+        "unidade": "kN",
+        "aproveitamento_pct": 18.7,
+        "status": "OK",
+        "fórmula": "força ao longo da barra F_br/cos θ (θ = 0°); N_Rd = χ·A·f_y/γ_a1 com K = 1, λ₀ = 1,705, χ = 0,302 (Q = 1)",
+        "referência": "ABNT NBR 8800:2025, 4.12.1.1, 5.2 e 5.3"
+       },
+       {
+        "verificação": "Rigidez da barra de contenção",
+        "solicitante": 2.08,
+        "resistente": 64.0,
+        "unidade": "kN/mm",
+        "aproveitamento_pct": 3.3,
+        "status": "OK",
+        "fórmula": "k = E·A·cos²θ/L = 64 kN/mm",
+        "referência": "ABNT NBR 8800:2025, 4.12.1.1"
+       },
+       {
+        "verificação": "Esbeltez da barra de contenção",
+        "solicitante": 151.515,
+        "resistente": 200.0,
+        "unidade": "",
+        "aproveitamento_pct": 75.8,
+        "status": "OK",
+        "fórmula": "K·L/r ≤ 200",
+        "referência": "ABNT NBR 8800:2025, 5.3.7"
+       }
+      ],
+      "grupos": [
+       {
+        "nome": "Exigência da norma",
+        "verificacoes": [
+         "Força exigida F_br",
+         "Rigidez exigida S_br"
+        ]
+       },
+       {
+        "nome": "Barra de contenção",
+        "verificacoes": [
+         "Resistência da barra de contenção",
+         "Rigidez da barra de contenção",
+         "Esbeltez da barra de contenção"
+        ]
+       }
+      ],
+      "utilizacao_maxima": 0.1873,
+      "destaque_memorial": "A contenção lateral atende a todas as verificações aplicáveis; governa resistência da barra de contenção (19 %).",
+      "figuras_2d": [
+       {
+        "largura": 600,
+        "altura": 405,
+        "itens": [
+         [
+          "p",
+          [
+           [
+            100.0,
+            165.0
+           ],
+           [
+            500.0,
+            165.0
+           ],
+           [
+            500.0,
+            215.0
+           ],
+           [
+            100.0,
+            215.0
+           ]
+          ],
+          "#a8c8db",
+          "#345568",
+          1.5,
+          1.0
+         ],
+         [
+          "e",
+          300,
+          145,
+          "Viga",
+          "#1f2328",
+          13,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "l",
+          [
+           300.0,
+           165.0
+          ],
+          [
+           300.0,
+           85.0
+          ],
+          "#b45309",
+          4,
+          "",
+          1.0
+         ],
+         [
+          "e",
+          425,
+          85,
+          "contenção lateral",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          343,
+          "Viga — contenção de translação (mesa comprimida)",
+          "#1f2328",
+          11,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          364,
+          "Distância entre contenções L_b = 2000 mm",
+          "#1f2328",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ],
+         [
+          "e",
+          300,
+          384,
+          "Esquema funcional: geometria e ligações reais não representadas.",
+          "#6b7280",
+          10,
+          "normal",
+          false,
+          "middle",
+          0.0
+         ]
+        ],
+        "titulo": "Contenção lateral — conceito",
+        "subtitulo": "",
+        "legenda_das_cores": [],
+        "legenda": ""
+       }
+      ]
+     },
+     "premissas": [
+      "A força exigida da contenção não se soma às outras ações (4.12.1.1).",
+      "Barra inclinada: força ao longo da barra = F_br/cos θ; rigidez útil = E·A·cos²θ/L.",
+      "Várias barras travadas pela mesma contenção somam N_Sd (ou M_Sd)."
+     ],
+     "metodo": "Resistência e rigidez mínimas das contenções laterais pela ABNT NBR 8800:2025, 4.12, comparadas com a barra de contenção (rigidez axial com a da ligação em série) ou com a rigidez à rotação da contenção de torção.",
+     "equacoes": [],
+     "criterios": [],
+     "incertezas": {},
+     "alertas": [],
+     "referencias": [
+      "ABNT NBR 8800:2025 — 4.12 Resistência e rigidez das contenções laterais (4.12.2 pilares; 4.12.3 vigas: translação e torção).",
+      "AISC 360-16 — Appendix 6, Member Stability Bracing (mesma origem das expressões) e comentário (rigidez de vigas transversais, 6·E·I/S e 2·E·I/S)."
+     ],
+     "conclusao": "A contenção lateral atende a todas as verificações aplicáveis; governa resistência da barra de contenção (19 %).",
+     "responsavel": "",
+     "casos_carga_ids": [],
+     "componentes_ids": [],
+     "materiais_ids": [],
+     "modulo_versao": "1.0",
+     "metodo_versao": "1.0",
+     "schema_registro": "mecanica-toolkit/registro-tecnico/v2",
+     "peca": "",
+     "hash_calculo": "7f0922ae4c65b46f563449ea9de0396b13cba723d960d18f6861b25b46feab6c"
+    }
+   }
+  },
+  "soldado_impossivel": {
+   "estado": {
+    "cl_familia": "Soldado (informar)",
+    "cl_d": 20.0,
+    "cl_tf": 12.5
+   },
+   "tela": {
+    "metricas": [],
+    "erros": [
+     "Perfil: As mesas ocupam toda a altura do perfil."
+    ],
+    "avisos": [],
+    "sucessos": [],
+    "markdown": [
+     ":gray-badge[:material/folder_off: Sem projeto ativo]",
+     ":gray-badge[:material/straighten: Unidades SI]",
+     "**Nenhum projeto ativo**  \n:small[Abra ou crie um projeto.]"
+    ],
+    "tabelas": [],
+    "desenhos": [],
+    "grafico": null,
+    "registro": null
+   }
+  }
+ }
+}

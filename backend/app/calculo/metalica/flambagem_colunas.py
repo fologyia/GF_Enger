@@ -930,6 +930,24 @@ def _trechos(comprimentos: DadosComprimentos) -> list[s.TrechoDaColuna] | None:
     return linhas
 
 
+def _contencao(entrada: cb.EntradaColuna, comprimentos: DadosComprimentos) -> s.ContencaoDaColuna | None:
+    """``_travamentos_exigidos`` do original, no botão: a linha de maior rigidez (a primeira, no
+    empate), com os valores sem arredondar a rigidez."""
+    if entrada.N_Sd_kN <= 0:
+        return None
+    maior: tuple[float, float, int] | None = None
+    for trechos in (comprimentos.trechos_x, comprimentos.trechos_y):
+        if trechos is None or not trechos.alturas_mm:
+            continue
+        n = len(trechos.alturas_mm)
+        _, rigidez = cl.exigencia_pilar(entrada.N_Sd_kN * 1000, trechos.maior_trecho_mm, n)
+        if maior is None or rigidez > maior[1]:
+            maior = (trechos.maior_trecho_mm, rigidez, n)
+    if maior is None:
+        return None
+    return s.ContencaoDaColuna(caso=cl.PILAR, N_Sd=float(entrada.N_Sd_kN), L_b=float(round(maior[0])), n=int(maior[2]))
+
+
 def _travamentos_exigidos(entrada: cb.EntradaColuna, comprimentos: DadosComprimentos) -> list[s.TravamentoExigido]:
     """NBR 8800:2025, 4.12.2: a força e a rigidez que cada linha de travamento precisa ter."""
     if entrada.N_Sd_kN <= 0:
@@ -1043,6 +1061,7 @@ def calcular(e: s.EntradaDaColuna, materiais: Sequence[Mapping[str, Any]] = ()) 
         paredes=paredes,
         opcoes_de_espacadores=_tabela(opcoes) if len(opcoes) >= 2 else None,
         travamentos_exigidos=_travamentos_exigidos(entrada, comprimentos),
+        contencao=_contencao(entrada, comprimentos),
     )
 
 

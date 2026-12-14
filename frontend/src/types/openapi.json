@@ -10087,6 +10087,431 @@
         }
       }
     },
+    "/api/v1/steel/lateral-restraint/catalog": {
+      "get": {
+        "tags": [
+          "estrutura metálica"
+        ],
+        "summary": "Catalogo Contencao Lateral",
+        "operationId": "catalogo_contencao_lateral_api_v1_steel_lateral_restraint_catalog_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogoPadrao"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/steel/lateral-restraint/calculate": {
+      "post": {
+        "tags": [
+          "estrutura metálica"
+        ],
+        "summary": "Calcular Contencao Lateral",
+        "operationId": "calcular_contencao_lateral_api_v1_steel_lateral_restraint_calculate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaContencao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoPadrao"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/steel/lateral-restraint/report/docx": {
+      "post": {
+        "tags": [
+          "estrutura metálica"
+        ],
+        "summary": "Word Contencao Lateral",
+        "operationId": "word_contencao_lateral_api_v1_steel_lateral_restraint_report_docx_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaContencao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/steel/lateral-restraint/projects/{projeto_id}": {
+      "get": {
+        "tags": [
+          "estrutura metálica"
+        ],
+        "summary": "Calculos Contencao Lateral",
+        "operationId": "calculos_contencao_lateral_api_v1_steel_lateral_restraint_projects__projeto_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculosPadraoDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "estrutura metálica"
+        ],
+        "summary": "Criar Contencao Lateral",
+        "operationId": "criar_contencao_lateral_api_v1_steel_lateral_restraint_projects__projeto_id__post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GravacaoDeContencaoLateral"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculoPadraoGravado"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/steel/lateral-restraint/projects/{projeto_id}/{documento_id}": {
+      "put": {
+        "tags": [
+          "estrutura metálica"
+        ],
+        "summary": "Gravar Contencao Lateral",
+        "operationId": "gravar_contencao_lateral_api_v1_steel_lateral_restraint_projects__projeto_id___documento_id__put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "documento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Documento Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GravacaoDeContencaoLateral"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculoPadraoGravado"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "estrutura metálica"
+        ],
+        "summary": "Apagar Contencao Lateral",
+        "operationId": "apagar_contencao_lateral_api_v1_steel_lateral_restraint_projects__projeto_id___documento_id__delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "documento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Documento Id"
+            }
+          },
+          {
+            "name": "versao",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Versao"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculosPadraoDoProjeto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/steel/checks/{ferramenta}/catalog": {
       "get": {
         "tags": [
@@ -14451,6 +14876,29 @@
         ],
         "title": "BackupLocal"
       },
+      "BarraDoAproveitamento": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "valor": {
+            "type": "number",
+            "title": "Valor"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "valor",
+          "status"
+        ],
+        "title": "BarraDoAproveitamento"
+      },
       "BaseDoProjeto": {
         "properties": {
           "cliente": {
@@ -14950,6 +15398,58 @@
         "additionalProperties": false,
         "type": "object",
         "title": "Cadastro"
+      },
+      "CalculoPadraoGravado": {
+        "properties": {
+          "documento": {
+            "$ref": "#/components/schemas/ResumoDeDocumento"
+          },
+          "entrada": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Entrada"
+          },
+          "resumo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResumoPadrao"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "registro_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Registro Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento",
+          "entrada",
+          "resumo"
+        ],
+        "title": "CalculoPadraoGravado"
+      },
+      "CalculosPadraoDoProjeto": {
+        "properties": {
+          "calculos": {
+            "items": {
+              "$ref": "#/components/schemas/CalculoPadraoGravado"
+            },
+            "type": "array",
+            "title": "Calculos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "calculos"
+        ],
+        "title": "CalculosPadraoDoProjeto"
       },
       "CalorGravado": {
         "properties": {
@@ -16659,6 +17159,31 @@
           "sentidos"
         ],
         "title": "CatalogoMaquinas"
+      },
+      "CatalogoPadrao": {
+        "properties": {
+          "padrao": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Padrao"
+          },
+          "opcoes": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Opcoes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "padrao",
+          "opcoes"
+        ],
+        "title": "CatalogoPadrao"
       },
       "CatalogoPublico": {
         "properties": {
@@ -18664,6 +19189,35 @@
         ],
         "title": "ContaPublica"
       },
+      "ContencaoDaColuna": {
+        "properties": {
+          "caso": {
+            "type": "string",
+            "title": "Caso"
+          },
+          "N_Sd": {
+            "type": "number",
+            "title": "N Sd"
+          },
+          "L_b": {
+            "type": "number",
+            "title": "L B"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N"
+          }
+        },
+        "type": "object",
+        "required": [
+          "caso",
+          "N_Sd",
+          "L_b",
+          "n"
+        ],
+        "title": "ContencaoDaColuna",
+        "description": "O que o botão \"Verificar a barra de travamento\" leva à Contenção lateral (as chaves ``cl_*``\nque o original deixa na sessão): o caso pilar, N_Sd e o maior trecho e o número de\ntravamentos da linha que exige a maior rigidez."
+      },
       "ConversaoDeUnidade": {
         "properties": {
           "resultado": {
@@ -19521,6 +20075,7 @@
               "sensitivity_check",
               "floor_beam",
               "column_check",
+              "lateral_restraint",
               "pipe_network",
               "closed_circuit",
               "transient_heat",
@@ -19718,6 +20273,7 @@
               "sensitivity_check",
               "floor_beam",
               "column_check",
+              "lateral_restraint",
               "pipe_network",
               "closed_circuit",
               "transient_heat",
@@ -19806,6 +20362,7 @@
               "sensitivity_check",
               "floor_beam",
               "column_check",
+              "lateral_restraint",
               "pipe_network",
               "closed_circuit",
               "transient_heat",
@@ -20176,6 +20733,172 @@
           "dados"
         ],
         "title": "Entrada"
+      },
+      "EntradaContencao": {
+        "properties": {
+          "caso": {
+            "type": "string",
+            "title": "Caso",
+            "default": "Viga — contenção de translação (mesa comprimida)"
+          },
+          "familia": {
+            "type": "string",
+            "title": "Familia",
+            "default": "W e HP (Gerdau)"
+          },
+          "perfil": {
+            "type": "string",
+            "title": "Perfil",
+            "default": "W 410 x 46,1"
+          },
+          "d": {
+            "type": "number",
+            "title": "D",
+            "default": 400.0
+          },
+          "bf": {
+            "type": "number",
+            "title": "Bf",
+            "default": 180.0
+          },
+          "tf": {
+            "type": "number",
+            "title": "Tf",
+            "default": 12.5
+          },
+          "tw": {
+            "type": "number",
+            "title": "Tw",
+            "default": 8.0
+          },
+          "N_Sd": {
+            "type": "number",
+            "title": "N Sd",
+            "default": 800.0
+          },
+          "M_Sd": {
+            "type": "number",
+            "title": "M Sd",
+            "default": 180.0
+          },
+          "barras": {
+            "type": "integer",
+            "title": "Barras",
+            "default": 1
+          },
+          "L_b": {
+            "type": "number",
+            "title": "L B",
+            "default": 2000.0
+          },
+          "L_q": {
+            "type": "number",
+            "title": "L Q",
+            "default": 0.0
+          },
+          "n": {
+            "type": "integer",
+            "title": "N",
+            "default": 2
+          },
+          "curvatura_reversa": {
+            "type": "boolean",
+            "title": "Curvatura Reversa",
+            "default": false
+          },
+          "L_vao": {
+            "type": "number",
+            "title": "L Vao",
+            "default": 6000.0
+          },
+          "Cb": {
+            "type": "number",
+            "title": "Cb",
+            "default": 1.0
+          },
+          "t_st": {
+            "type": "number",
+            "title": "T St",
+            "default": 8.0
+          },
+          "b_st": {
+            "type": "number",
+            "title": "B St",
+            "default": 60.0
+          },
+          "par_de_enrijecedores": {
+            "type": "boolean",
+            "title": "Par De Enrijecedores",
+            "default": true
+          },
+          "trabalho": {
+            "type": "string",
+            "title": "Trabalho",
+            "default": "Tração e compressão (cantoneira, tubo, perfil)"
+          },
+          "A_br": {
+            "type": "number",
+            "title": "A Br",
+            "default": 480.0
+          },
+          "r_br": {
+            "type": "number",
+            "title": "R Br",
+            "default": 9.9
+          },
+          "L_br": {
+            "type": "number",
+            "title": "L Br",
+            "default": 1500.0
+          },
+          "angulo": {
+            "type": "number",
+            "title": "Angulo",
+            "default": 0.0
+          },
+          "aco_br": {
+            "type": "string",
+            "title": "Aco Br",
+            "default": "ASTM A36"
+          },
+          "k_ligacao": {
+            "type": "number",
+            "title": "K Ligacao",
+            "default": 0.0
+          },
+          "beta_tipo": {
+            "type": "string",
+            "title": "Beta Tipo",
+            "default": "Viga transversal em curvatura dupla (β = 6·E·I/S)"
+          },
+          "beta": {
+            "type": "number",
+            "title": "Beta",
+            "default": 500.0
+          },
+          "I_transversal": {
+            "type": "number",
+            "title": "I Transversal",
+            "default": 10000000.0
+          },
+          "S_transversal": {
+            "type": "number",
+            "title": "S Transversal",
+            "default": 2000.0
+          },
+          "M_Rd_ligacao": {
+            "type": "number",
+            "title": "M Rd Ligacao",
+            "default": 10.0
+          },
+          "gama_a1": {
+            "type": "number",
+            "title": "Gama A1",
+            "default": 1.1
+          }
+        },
+        "type": "object",
+        "title": "EntradaContencao"
       },
       "EntradaDaColuna": {
         "properties": {
@@ -22878,6 +23601,24 @@
         "title": "FiguraDaColuna",
         "description": "Um PNG do núcleo (``ImagemDiagrama``), como a página o mostra: título, legenda e a imagem."
       },
+      "FiguraDaPagina": {
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "svg": {
+            "type": "string",
+            "title": "Svg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "titulo",
+          "svg"
+        ],
+        "title": "FiguraDaPagina"
+      },
       "FlexaoDaColuna": {
         "properties": {
           "eixo": {
@@ -23959,6 +24700,30 @@
         ],
         "title": "GravacaoDaVigaDePiso"
       },
+      "GravacaoDeContencaoLateral": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "entrada": {
+            "$ref": "#/components/schemas/EntradaContencao"
+          },
+          "versao": {
+            "type": "integer",
+            "title": "Versao",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "entrada"
+        ],
+        "title": "GravacaoDeContencaoLateral"
+      },
       "GravacaoDeTanques": {
         "properties": {
           "nome": {
@@ -24030,6 +24795,27 @@
           "entrada"
         ],
         "title": "GravacaoDoCircuito"
+      },
+      "GrupoDeVerificacoes": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "linhas": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaResumida"
+            },
+            "type": "array",
+            "title": "Linhas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "linhas"
+        ],
+        "title": "GrupoDeVerificacoes"
       },
       "GuardarAnalise": {
         "properties": {
@@ -24895,6 +25681,50 @@
           "passa"
         ],
         "title": "LinhaDoCatalogo"
+      },
+      "LinhaResumida": {
+        "properties": {
+          "verificacao": {
+            "type": "string",
+            "title": "Verificacao"
+          },
+          "solicitante": {
+            "type": "string",
+            "title": "Solicitante"
+          },
+          "resistente": {
+            "type": "string",
+            "title": "Resistente"
+          },
+          "aproveitamento": {
+            "type": "string",
+            "title": "Aproveitamento"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "formula": {
+            "type": "string",
+            "title": "Formula",
+            "default": ""
+          },
+          "referencia": {
+            "type": "string",
+            "title": "Referencia",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "verificacao",
+          "solicitante",
+          "resistente",
+          "aproveitamento",
+          "status"
+        ],
+        "title": "LinhaResumida",
+        "description": "Uma linha da tabela resumida do original: as cinco colunas já em texto e, para o expansor,\na fórmula e o item da norma."
       },
       "LoteCatalogo": {
         "properties": {
@@ -30772,6 +31602,16 @@
             },
             "type": "array",
             "title": "Travamentos Exigidos"
+          },
+          "contencao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContencaoDaColuna"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -32589,6 +33429,78 @@
         ],
         "title": "ResultadoMaquina"
       },
+      "ResultadoPadrao": {
+        "properties": {
+          "erros": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Erros"
+          },
+          "calculado": {
+            "type": "boolean",
+            "title": "Calculado",
+            "default": false
+          },
+          "situacao": {
+            "type": "string",
+            "title": "Situacao",
+            "default": ""
+          },
+          "aproveitamento": {
+            "type": "number",
+            "title": "Aproveitamento",
+            "default": 0.0
+          },
+          "governa": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Governa"
+          },
+          "frase": {
+            "type": "string",
+            "title": "Frase",
+            "default": ""
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos"
+          },
+          "grupos": {
+            "items": {
+              "$ref": "#/components/schemas/GrupoDeVerificacoes"
+            },
+            "type": "array",
+            "title": "Grupos"
+          },
+          "figuras": {
+            "items": {
+              "$ref": "#/components/schemas/FiguraDaPagina"
+            },
+            "type": "array",
+            "title": "Figuras"
+          },
+          "grafico": {
+            "items": {
+              "$ref": "#/components/schemas/BarraDoAproveitamento"
+            },
+            "type": "array",
+            "title": "Grafico"
+          }
+        },
+        "type": "object",
+        "title": "ResultadoPadrao"
+      },
       "ResultadoRestauracao": {
         "properties": {
           "importados": {
@@ -32768,6 +33680,7 @@
               "sensitivity_check",
               "floor_beam",
               "column_check",
+              "lateral_restraint",
               "pipe_network",
               "closed_circuit",
               "transient_heat",
@@ -32980,6 +33893,29 @@
           "status"
         ],
         "title": "ResumoDoCircuito"
+      },
+      "ResumoPadrao": {
+        "properties": {
+          "situacao": {
+            "type": "string",
+            "title": "Situacao"
+          },
+          "aproveitamento": {
+            "type": "number",
+            "title": "Aproveitamento"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "situacao",
+          "aproveitamento",
+          "titulo"
+        ],
+        "title": "ResumoPadrao"
       },
       "Revisao": {
         "properties": {
@@ -34710,6 +35646,7 @@
               "sensitivity_check",
               "floor_beam",
               "column_check",
+              "lateral_restraint",
               "pipe_network",
               "closed_circuit",
               "transient_heat",

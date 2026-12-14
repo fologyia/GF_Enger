@@ -2700,6 +2700,131 @@ def _referencias_de_tanques_e_linhas(origem: Path, commit: str) -> None:
     print(f"Referências de Tanques e linhas: {alvo}")
 
 
+def _referencias_de_pagina_padrao(
+    origem: Path, commit: str, pagina: str, destino: str, casos: dict[str, dict[str, Any]]
+) -> None:
+    """Uma página do molde ``components/pagina_padrao`` rodada no original (AppTest): os campos
+    pela ``session_state``; da tela, as métricas, a frase, os avisos, as tabelas, os erros, os
+    desenhos (os ``Desenho2D`` que vão ao ``svg_da_cena``), as barras do gráfico e o registro."""
+    from streamlit.testing.v1 import AppTest
+
+    from components import cena_3d_svg, pagina_padrao
+    from core import atualizacao_de_codigo, graficos_memorial
+    from core import cena_3d as c3
+
+    atualizacao_de_codigo.registrar_codigo_atual()
+    capturado: dict[str, Any] = {}
+    svg_original = cena_3d_svg.svg_da_cena
+    registrar = pagina_padrao.botao_registrar_calculo
+    grafico = graficos_memorial.grafico_das_verificacoes
+
+    def espia_svg(desenho: Any) -> Any:
+        capturado.setdefault("desenhos", []).append(c3.desenho_para_dicionario(desenho))
+        return svg_original(desenho)
+
+    def espia_registro(registro: Any, **kwargs: Any) -> Any:
+        capturado["registro"] = registro
+        return registrar(registro, **kwargs)
+
+    def espia_grafico(itens: Any, **kwargs: Any) -> Any:
+        capturado["grafico"] = [list(i) for i in itens]
+        return grafico(itens, **kwargs)
+
+    cena_3d_svg.svg_da_cena = espia_svg
+    pagina_padrao.botao_registrar_calculo = espia_registro
+    graficos_memorial.grafico_das_verificacoes = espia_grafico
+    volateis = {"id", "criado_em", "atualizado_em"}
+    saida: dict[str, Any] = {}
+    for nome, estado in casos.items():
+        at = AppTest.from_file(str(origem / "app.py"), default_timeout=300)
+        at.run()
+        at.switch_page(f"app_pages/{pagina}.py")
+        for chave, valor in estado.items():
+            at.session_state[chave] = valor
+        capturado.clear()
+        at.run()
+        if at.exception:
+            raise SystemExit(f"A página quebrou em {nome}: {[str(e.value) for e in at.exception]}")
+        registro = capturado.get("registro")
+        saida[nome] = {"estado": _json(estado), "tela": {
+            "metricas": [[m.label, m.value] for m in at.metric],
+            "erros": [e.value for e in at.error],
+            "avisos": [w.value for w in at.warning],
+            "sucessos": [s.value for s in at.success],
+            "markdown": [m.value for m in at.markdown],
+            "tabelas": [{"colunas": [str(c) for c in d.value.columns], "linhas": _json(d.value)} for d in at.dataframe],
+            "desenhos": _json(capturado.get("desenhos", [])),
+            "grafico": _json(capturado.get("grafico")),
+            "registro": None if registro is None else {k: v for k, v in _json(registro).items() if k not in volateis},
+        }}
+        print(f"{pagina} · {nome}")
+    alvo = DESTINO.parent / "metalica" / f"{destino}.json"
+    alvo.parent.mkdir(parents=True, exist_ok=True)
+    alvo.write_text(json.dumps({"commit": commit, "pagina": pagina, "casos": saida}, ensure_ascii=False, indent=1) + "\n",
+                    encoding="utf-8")
+    print(f"Referências de {pagina}: {alvo}")
+
+
+CASOS_DA_CONTENCAO: dict[str, dict[str, Any]] = {
+    "padrao": {},
+    "pilar": {"cl_caso": "Pilar ou barra comprimida (translação)"},
+    "pilar_varias_barras_e_lq": {"cl_caso": "Pilar ou barra comprimida (translação)", "cl_barras": 3, "cl_n": 4,
+                                 "cl_L_q": 3000.0, "cl_N_Sd": 1500.0},
+    "translacao_inflexao_tirante": {"cl_curvatura_reversa": True, "cl_trabalho": "Só tração (tirante, barra redonda)",
+                                    "cl_angulo": 30.0, "cl_k_ligacao": 5.0, "cl_aco_br": "ASTM A572 Gr 50"},
+    "translacao_barra_fraca": {"cl_A_br": 60.0, "cl_r_br": 2.0, "cl_L_br": 4000.0, "cl_M_Sd": 600.0},
+    "torcao_nodal": {"cl_caso": "Viga — contenção de torção (nodal)"},
+    "torcao_beta_informado_sem_enrijecedor": {"cl_caso": "Viga — contenção de torção (nodal)",
+                                              "cl_beta_tipo": "Rigidez à rotação informada", "cl_beta": 200.0,
+                                              "cl_t_st": 0.0, "cl_par_de_enrijecedores": False},
+    "torcao_curvatura_simples": {"cl_caso": "Viga — contenção de torção (nodal)",
+                                 "cl_beta_tipo": "Viga transversal em curvatura simples (β = 2·E·I/S)", "cl_Cb": 1.3},
+    "torcao_continua": {"cl_caso": "Viga — contenção de torção contínua", "cl_beta": 2000.0},
+    "perfil_i_laminado": {"cl_familia": "I laminado"},
+    "w_outra_bitola_e_campos_escondidos": {"cl_perfil_W": "W 530 x 72,0", "cl_n": 7, "cl_beta": 1.0, "cl_t_st": 0.0,
+                                           "cl_N_Sd": 5000.0, "cl_Cb": 2.5},
+    "torcao_informada_com_transversal_escondida": {"cl_caso": "Viga — contenção de torção (nodal)",
+                                                   "cl_beta_tipo": "Rigidez à rotação informada", "cl_I_transversal": 1.0,
+                                                   "cl_A_br": 1.0, "cl_M_Rd_ligacao": 3.0},
+    "soldado": {"cl_familia": "Soldado (informar)", "cl_d": 600.0, "cl_bf": 250.0, "cl_tf": 16.0, "cl_tw": 8.0},
+    "soldado_impossivel": {"cl_familia": "Soldado (informar)", "cl_d": 20.0, "cl_tf": 12.5},
+}
+
+
+def _referencias_do_botao_da_contencao(origem: Path, commit: str) -> None:
+    """Flambagem de colunas → "Verificar a barra de travamento": o que o botão deixa na sessão
+    (as chaves ``cl_*``) para a Contenção lateral, nos casos com travamentos da referência da coluna."""
+    from streamlit.testing.v1 import AppTest
+
+    from components import column_ui as ui
+    from core import atualizacao_de_codigo
+    from core import column_buckling as cb
+    from core import material_catalog as mat
+    from core import perfis_compostos as pc
+
+    atualizacao_de_codigo.registrar_codigo_atual()
+    material = next(n for n in mat.listar_nomes() if (mat.obter_material(n).get("Sy_MPa") or 0) > 0)
+    saida: dict[str, Any] = {}
+    for nome, estado in _casos_de_flambagem(ui, cb, pc, material).items():
+        at = AppTest.from_file(str(origem / "app.py"), default_timeout=240)
+        at.run()
+        at.switch_page("app_pages/flambagem_colunas.py")
+        for chave, valor in estado.items():
+            at.session_state[chave] = valor
+        at.run()
+        botoes = [b for b in at.button if b.key == "col_ir_contencao"]
+        if not botoes:
+            continue
+        botoes[0].click()
+        at.run()
+        saida[nome] = {k: at.session_state[k] for k in ("cl_caso", "cl_N_Sd", "cl_L_b", "cl_n")}
+        print(f"botão da contenção · {nome}")
+    alvo = DESTINO.parent / "metalica" / "botao_da_contencao.json"
+    alvo.write_text(json.dumps({"commit": commit, "casos": _json(saida)}, ensure_ascii=False, indent=1) + "\n",
+                    encoding="utf-8")
+    print(f"Referências do botão: {alvo}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True)
@@ -2730,6 +2855,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--analises", action="store_true", help="só Análises avançadas")
     parser.add_argument("--viga-de-piso", action="store_true", help="só Vigas de piso (Estrutura metálica)")
     parser.add_argument("--rede-de-tubos", action="store_true", help="só Rede de tubos (página rodada)")
+    parser.add_argument("--botao-da-contencao", action="store_true", help="só o botão da coluna para a Contenção lateral")
+    parser.add_argument("--contencao-lateral", action="store_true", help="só Contenção lateral (página rodada)")
     parser.add_argument("--tanques-e-linhas", action="store_true", help="só Tanques e linhas (página rodada)")
     parser.add_argument("--calor-no-tempo", action="store_true", help="só Calor no tempo (página rodada)")
     parser.add_argument("--circuito-fechado", action="store_true", help="só Circuito fechado (página rodada)")
@@ -2782,6 +2909,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.rede_de_tubos:
         commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
         _referencias_de_rede_de_tubos(origem, commit)
+        return 0
+
+    if args.botao_da_contencao:
+        commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+        _referencias_do_botao_da_contencao(origem, commit)
+        return 0
+
+    if args.contencao_lateral:
+        commit = os.popen(f'git -C "{origem}" rev-parse HEAD').read().strip()
+        _referencias_de_pagina_padrao(origem, commit, "contencao_lateral", "contencao_lateral", CASOS_DA_CONTENCAO)
         return 0
 
     if args.tanques_e_linhas:

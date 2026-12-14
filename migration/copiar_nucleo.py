@@ -110,6 +110,7 @@ ENTRADAS: dict[str, list[str]] = {
     "tanques_e_linhas": ["app_pages/tanques_e_linhas.py", "components/tanques_e_linhas_help.py"],
     "circuito_fechado": ["app_pages/circuito_fechado.py", "components/circuito_help.py"],
     "calor_no_tempo": ["app_pages/calor_no_tempo.py", "components/calor_no_tempo_help.py"],
+    "contencao_lateral": ["app_pages/contencao_lateral.py", "components/contencao_lateral_help.py"],
     "memorial_do_projeto": ["core/memorial_do_projeto.py"],
 }
 

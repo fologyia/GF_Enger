@@ -8,7 +8,9 @@ from app.schemas.projetos import ResumoDeDocumento
 
 VIGA_DE_PISO = "floor_beam"
 COLUNA = "column_check"
-NOMES = {VIGA_DE_PISO: "Viga de piso", COLUNA: "Coluna"}
+#: As páginas do molde padrão (``app/calculo/metalica/padrao.py``), uma por tipo de documento.
+CONTENCAO = "lateral_restraint"
+NOMES = {VIGA_DE_PISO: "Viga de piso", COLUNA: "Coluna", CONTENCAO: "Contenção lateral"}
 
 # Números sem valor finito viram texto ("∞"), como na tabela do original; o JSON não leva infinito.
 Numero = float | str | None
@@ -559,6 +561,17 @@ class TravamentoExigido(BaseModel):
     rigidez_kN_mm: float
 
 
+class ContencaoDaColuna(BaseModel):
+    """O que o botão "Verificar a barra de travamento" leva à Contenção lateral (as chaves ``cl_*``
+    que o original deixa na sessão): o caso pilar, N_Sd e o maior trecho e o número de
+    travamentos da linha que exige a maior rigidez."""
+
+    caso: str
+    N_Sd: float
+    L_b: float
+    n: int
+
+
 class ResultadoDaColuna(BaseModel):
     secao: SecaoDaColuna
     referencia_do_material: ReferenciaDoMaterial | None
@@ -585,6 +598,7 @@ class ResultadoDaColuna(BaseModel):
     paredes: TabelaDaColuna | None
     opcoes_de_espacadores: TabelaDaColuna | None
     travamentos_exigidos: list[TravamentoExigido]
+    contencao: ContencaoDaColuna | None = None
 
 
 class DesenhosDaColuna(BaseModel):

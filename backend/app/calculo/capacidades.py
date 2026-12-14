@@ -16,6 +16,7 @@ from app.schemas import (
     metalica,
     modelo,
     montador,
+    padrao_metalica,
     portico,
     secoes,
     tanques,
@@ -23,6 +24,7 @@ from app.schemas import (
     verificacoes_metalicas,
     vigas,
 )
+from core import contencao_lateral
 
 
 @dataclass(frozen=True)
@@ -86,6 +88,12 @@ REGISTRO = MappingProxyType({
             "(Anexo L) e forças localizadas na alma",
             ("ABNT NBR 8800",), (Campo("pedido", metalica.EntradaDaVigaDePiso, "m, kN/m², kN/m, kN, mm"),),
             (Campo("resultado", metalica.ResultadoDaVigaDePiso, "kN·m, kN, mm, Hz"),), ("metalica",),
+        ),
+        Capacidade(
+            "metalica.contencao_lateral", "1.0",
+            "Força e rigidez mínimas das contenções laterais de pilares e vigas (translação e torção)",
+            ("ABNT NBR 8800:2025",), (Campo("pedido", contencao_lateral.EntradaContencao, "mm, kN, kN·m"),),
+            (Campo("resultado", padrao_metalica.ResultadoPadrao, "kN, kN/mm, kN·m/rad"),), ("metalica",),
         ),
         Capacidade(
             "metalica.flambagem_colunas", "1.0",

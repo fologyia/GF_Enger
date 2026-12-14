@@ -1,0 +1,23 @@
+{
+ "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0",
+ "casos": {
+  "travamentos_padrao": {
+   "cl_caso": "Pilar ou barra comprimida (translação)",
+   "cl_N_Sd": 72.0,
+   "cl_L_b": 2000.0,
+   "cl_n": 1
+  },
+  "travamentos_em_balanco": {
+   "cl_caso": "Pilar ou barra comprimida (translação)",
+   "cl_N_Sd": 150.0,
+   "cl_L_b": 3000.0,
+   "cl_n": 2
+  },
+  "travamentos_com_mao_francesa": {
+   "cl_caso": "Pilar ou barra comprimida (translação)",
+   "cl_N_Sd": 72.0,
+   "cl_L_b": 2000.0,
+   "cl_n": 2
+  }
+ }
+}
