@@ -2080,7 +2080,7 @@
   "steel.column.scenarioCol.status": "Status",
   "steel.column.scenarioCol.aproveitamento": "Aprov. máx.",
   "steel.column.scenarioCol.governa": "Governa",
-  "steel.column.registerButton": "Registrar verificação da coluna no projeto ativo",
+  "steel.column.registerButton": "Registrar no projeto",
   "steel.column.saveFirst": "Grave a coluna no projeto antes de registrar.",
   "steel.column.registeredVersion": "Versão {{versao}} registrada no projeto: o memorial tem o capítulo desta coluna.",
   "steel.column.word": "Memorial separado (Word)",
@@ -2088,7 +2088,7 @@
   "steel.column.helpText": "O **Guia geral** mostra como escolher K, o que são χ, Q e N_ez, como ler a tabela de verificações e um exemplo completo de coluna.",
   "steel.column.finalCaption": "Verificação de barra isolada pela NBR 8800:2008, pela NBR 8800:2025 ou pelo AISC 360-16, com o critério da Anglo. Para a estrutura completa (pórtico, B₂, cargas nocionais, ligações e placa de base), use Barras, treliças e pórticos.",
   "steel.column.wordTitle": "Documento Word com todos os dados",
-  "steel.column.wordButton": "Gerar o Word desta coluna",
+  "steel.column.wordButton": "Word dos dados",
   "steel.column.help.sec_1": "Escolha a norma e o aço. Não sabe qual norma usar? Comece pela **NBR 8800:2008** e use **Comparar normas**, nos resultados, para ver a mesma coluna nas outras duas.",
   "steel.column.help.sec_2": "Descreva a seção transversal da coluna: um perfil de catálogo, uma forma simples (barra, tubo, I ou U por dimensões) ou, se não houver outro jeito, as propriedades diretamente.\n\n**Simplificação:** tubo retangular com cantos vivos (o raio de dobra é ignorado); os perfis de catálogo usam as propriedades da tabela, não a geometria idealizada.",
   "steel.column.help.sec_3": "A coluna pode se curvar de dois jeitos: em torno de **x** (o eixo forte) e em torno de **y** (o eixo fraco). Cada um tem o seu comprimento destravado e a sua condição de apoio — o programa verifica os dois de uma vez e o pior governa.\n\n**Simplificação:** o K da Tabela E.1 vale para pórticos de pré-projeto. Na análise direta (NBR 8800:2025 e AISC) o comprimento efetivo é o real (K = 1) e a estrutura é analisada com imperfeições.\n\n**Coluna deslocável** (em balanço ou com uma ponta que se desloca de lado): o programa soma ao momento o desaprumo da coluna e o amplia pelo B₂ (efeito P-Δ), que o B₁ não pega.\n\n**Travamentos no meio da coluna:** cada trecho entre eles tem o seu K e o pior governa; o travamento é tratado como pino, sem a ajuda da continuidade da coluna (a favor da segurança).",
@@ -3059,5 +3059,8 @@
   "steel.floorBeam.value.pesoProprio": "Peso próprio",
   "screen.notCalculated": "Preencha os dados no painel da direita e clique em Calcular.",
   "screen.tables": "Tabelas",
-  "screen.usedData": "Dados usados"
+  "screen.usedData": "Dados usados",
+  "screen.compare": "Comparar",
+  "screen.drawing": "Desenho",
+  "steel.column.field.dadosUsados": "Dados usados"
 }

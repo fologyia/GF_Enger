@@ -221,7 +221,7 @@ export function TabelaDeVerificacoes({ linhas, maximo }: { linhas: LinhaDeVerifi
   const celula = (valor: number | string | null | undefined, casas: number, escala = 1) =>
     valor == null ? "—" : typeof valor === "string" ? valor : formato(valor * escala, casas)
   const medida = (valor: number | string | null | undefined, unidade: string) =>
-    valor == null || valor === "—" ? "—" : `${celula(valor, 2)}${unidade && unidade !== "-" ? ` ${unidade}` : ""}`
+    valor == null || valor === "—" ? "—" : `${celula(valor, 2)}${unidade && unidade !== "-" && unidade !== "—" ? ` ${unidade}` : ""}`
   const ordenadas = linhas.map((v, i) => ({ v, i })).sort((a, b) => usoDaLinha(b.v) - usoDaLinha(a.v) || a.i - b.i)
   const governa = linhaQueGoverna(linhas, maximo)
   const alternar = (i: number) => setAbertas((antes) => {

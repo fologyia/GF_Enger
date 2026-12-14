@@ -2080,7 +2080,7 @@
   "steel.column.scenarioCol.status": "Status",
   "steel.column.scenarioCol.aproveitamento": "Max. util.",
   "steel.column.scenarioCol.governa": "Governs",
-  "steel.column.registerButton": "Register the column check in the active project",
+  "steel.column.registerButton": "Register in the project",
   "steel.column.saveFirst": "Save the column to the project before registering it.",
   "steel.column.registeredVersion": "Version {{versao}} registered in the project: the report has this column's chapter.",
   "steel.column.word": "Individual report (Word)",
@@ -2088,7 +2088,7 @@
   "steel.column.helpText": "The **General guide** shows how to choose K, what χ, Q and N_ez are, how to read the checks table and a complete column example.",
   "steel.column.finalCaption": "Check of an isolated member by NBR 8800:2008, NBR 8800:2025 or AISC 360-16, with the Anglo criterion. For the complete structure (frame, B₂, notional loads, connections and base plate), use Members, trusses and frames.",
   "steel.column.wordTitle": "Word document with all the data",
-  "steel.column.wordButton": "Generate this column's Word document",
+  "steel.column.wordButton": "Data as Word",
   "steel.column.help.sec_1": "Choose the standard and the steel. Not sure which standard to use? Start with **NBR 8800:2008** and use **Compare standards**, in the results, to see the same column in the other two.",
   "steel.column.help.sec_2": "Describe the column cross-section: a catalog shape, a simple form (bar, tube, I or U by dimensions) or, if there is no other way, the properties directly.\n\n**Simplification:** rectangular tube with sharp corners (the bend radius is ignored); catalog shapes use the table properties, not the idealized geometry.",
   "steel.column.help.sec_3": "The column can bend in two ways: about **x** (the strong axis) and about **y** (the weak axis). Each has its own unbraced length and support condition — the program checks both at once and the worse one governs.\n\n**Simplification:** the K of Table E.1 is meant for preliminary frame design. In the direct analysis method (NBR 8800:2025 and AISC) the effective length is the real one (K = 1) and the structure is analyzed with imperfections.\n\n**Sway column** (cantilever or with one end that moves sideways): the program adds the column out-of-plumbness to the moment and amplifies it by B₂ (P-Δ effect), which B₁ does not capture.\n\n**Bracing along the column:** each segment between braces has its own K and the worst governs; the brace is treated as a pin, without the help of the column continuity (on the safe side).",
@@ -3067,5 +3067,8 @@
   "steel.floorBeam.value.pesoProprio": "Self-weight",
   "screen.notCalculated": "Fill in the data on the right panel and click Calculate.",
   "screen.tables": "Tables",
-  "screen.usedData": "Inputs used"
+  "screen.usedData": "Inputs used",
+  "screen.compare": "Compare",
+  "screen.drawing": "Drawing",
+  "steel.column.field.dadosUsados": "Inputs used"
 }

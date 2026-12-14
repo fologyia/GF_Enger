@@ -11,7 +11,7 @@ function tela(ferramenta: FerramentaAco): TelaDaFerramenta {
 
 export const telas = {
   viga_de_piso: { centro: CentroDaVigaDePiso, inspetor: LugarDoInspetor, inferior: LugarInferior },
-  flambagem_colunas: { centro: CentroDaFlambagemDeColunas },
+  flambagem_colunas: { centro: CentroDaFlambagemDeColunas, inspetor: LugarDoInspetor, inferior: LugarInferior },
   ligacoes_estruturais: tela("ligacoes_estruturais"),
   projeto_parafusos: tela("projeto_parafusos"),
   emenda_pilar: tela("emenda_pilar"),
