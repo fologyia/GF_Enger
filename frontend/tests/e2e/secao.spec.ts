@@ -301,7 +301,9 @@ test("clicar numa curva e virar construção (e voltar)", async ({ page }) => {
   await expect(page.getByTestId("cartoes-da-secao")).toContainText("malha")
 
   await prancheta.locator('[data-f="selecionar"]').first().click()
-  const circulo = (await esboco.locator(".curva").first().boundingBox())!
+  const curva = esboco.locator("circle.curva").first()
+  await expect(curva).toBeVisible()
+  const circulo = (await curva.boundingBox())!
   await page.mouse.click(circulo.x + circulo.width / 2, circulo.y + 1)
   await prancheta.getByRole("button", { name: /Virar construção/ }).click()
   await expect(esboco.locator(".curva.construcao")).toHaveCount(1)
