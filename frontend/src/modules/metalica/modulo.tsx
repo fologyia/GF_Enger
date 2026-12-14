@@ -1,3 +1,4 @@
+import { LugarDoInspetor, LugarInferior } from "@/modules/plataforma/TelaDeCalculo"
 import type { TelaDaFerramenta } from "@/modules/registro"
 import { CentroDaContencaoLateral } from "./CentroDaContencaoLateral"
 import { CentroDaFlambagemDeColunas } from "./CentroDaFlambagemDeColunas"
@@ -6,7 +7,7 @@ import { CentroDaVigaDePiso } from "./CentroDaVigaDePiso"
 import { CentroDaVerificacao, type FerramentaAco } from "./CentroDaVerificacao"
 
 function tela(ferramenta: FerramentaAco): TelaDaFerramenta {
-  return { centro: () => <CentroDaVerificacao ferramenta={ferramenta} /> }
+  return { centro: () => <CentroDaVerificacao ferramenta={ferramenta} />, inspetor: LugarDoInspetor, inferior: LugarInferior }
 }
 
 export const telas = {
@@ -19,9 +20,9 @@ export const telas = {
   viga_mista: tela("viga_mista"),
   aberturas_alma: tela("aberturas_alma"),
   tercas: tela("tercas"),
-  viga_de_piso: { centro: CentroDaVigaDePiso },
-  flambagem_colunas: { centro: CentroDaFlambagemDeColunas },
   contencao_lateral: { centro: CentroDaContencaoLateral },
+  viga_de_piso: { centro: CentroDaVigaDePiso, inspetor: LugarDoInspetor, inferior: LugarInferior },
+  flambagem_colunas: { centro: CentroDaFlambagemDeColunas, inspetor: LugarDoInspetor, inferior: LugarInferior },
   ligacoes_estruturais: tela("ligacoes_estruturais"),
   projeto_parafusos: tela("projeto_parafusos"),
   emenda_pilar: tela("emenda_pilar"),

@@ -3,15 +3,20 @@ import { Download } from "lucide-react"
 import { lazy, Suspense, useEffect, useId, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
+import { rotulosDoDesenho } from "@/components/Desenho2D"
+import { dadoDoCampo, DadosNoDesenho } from "@/components/DadosNoDesenho"
 import { DesenhoEditavel } from "@/components/DesenhoEditavel"
-import { Botao } from "@/components/ui"
+import { Botao, cx } from "@/components/ui"
 import { idiomaAtual } from "@/idioma"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
 import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
-import { Caixa, campo, ErroProjeto, Escolha, objeto, PaginaProjeto, TabelaProjeto, Texto } from "@/modules/plataforma/ProjetoUI"
+import { Caixa, campo, ErroProjeto, Escolha, objeto, PaginaProjeto, TabelaProjeto } from "@/modules/plataforma/ProjetoUI"
+import { Grupo, ListaDeValores, Resposta, TelaDeCalculo, type AbaDaTela } from "@/modules/plataforma/TelaDeCalculo"
 import { pedido, useDocumentoPedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
 import { useEstacao } from "@/stores/workspace"
 
+import { linhaQueGoverna, TabelaDeVerificacoes, useVeredito, type LinhaDeVerificacao } from "./comum"
+import { comValor, edicoesDoDesenho, medidasDaImagem } from "./cotasDaVerificacao"
 import { edicoesDaFigura } from "./cotasEditaveis"
 import { ResultadoDaPagina, usePreenchimento } from "./PaginaPadrao"
 
@@ -123,7 +128,7 @@ function CampoDaEntrada({ nome, esquema, raiz, valor, escolha, mudar, bloqueado,
   if (e.enum || fechado || (e.type === "boolean" && esquema.anyOf)) {
     const valores = e.enum ?? (fechado ? opcoes : ["true", "false"])
     const atual = String(valor ?? "")
-    return <label className="grid gap-1">
+    return <label data-campo className="grid gap-1">
       <span className="text-muted">{titulo}</span>
       <select className={campo} value={String(valor ?? "")} disabled={bloqueado}
         onChange={(a) => mudar(e.type === "boolean" ? a.currentTarget.value === "" ? null
@@ -135,7 +140,7 @@ function CampoDaEntrada({ nome, esquema, raiz, valor, escolha, mudar, bloqueado,
     </label>
   }
   const numerico = e.type === "number" || e.type === "integer"
-  return <label className="grid gap-1">
+  return <label data-campo className="grid gap-1">
     <span className="text-muted">{titulo}</span>
     <input className={campo} type={numerico ? "number" : "text"} step={e.type === "integer" ? 1 : "any"}
       list={opcoes.length ? listId : undefined} value={typeof valor === "number" || typeof valor === "string" ? valor : ""}
@@ -144,35 +149,29 @@ function CampoDaEntrada({ nome, esquema, raiz, valor, escolha, mudar, bloqueado,
     {!!opcoes.length && <datalist id={listId}>{opcoes.map((o) => <option value={o} key={o} />)}</datalist>}
   </label>
 }
-
 export function CentroDaVerificacao({ ferramenta }: { ferramenta: FerramentaAco }) {
   const { t } = useTranslation()
   const id = useEstacao((s) => s.projetoId)
-  const irPara = useEstacao((s) => s.irPara)
   const rota = "/api/v1/steel/checks/" + ferramenta
   const opcoes = useQuery({ queryKey: ["metalica", ferramenta], queryFn: () => pedido<Configuracao[]>(rota + "/catalog", "GET") })
   const primeiro = opcoes.data?.[0]
+  if (primeiro) return <Bancada key={ferramenta + "/" + id} ferramenta={ferramenta} modos={opcoes.data ?? []}
+    primeiro={primeiro} rota={rota} id={id} />
   return <PaginaProjeto titulo={"steel." + ferramenta}>
-    {ferramenta === "estruturas_aco" && <div className="flex flex-wrap gap-2">
-      <Botao onClick={() => irPara("ferramenta:plataforma/catalogo_perfis")}>{t("steel.sectionCatalog")}</Botao>
-      <Botao onClick={() => irPara("ferramenta:cargas/casos_carga")}>{t("steel.loadCombinations")}</Botao>
-      <Botao onClick={() => irPara("ferramenta:metalica/ligacoes_estruturais")}>{t("steel.ligacoes_estruturais")}</Botao>
-      <Botao onClick={() => irPara("ferramenta:metalica/placa_de_base")}>{t("steel.placa_de_base")}</Botao>
-    </div>}
     <ErroProjeto erro={opcoes.error} />
     {opcoes.isPending && <p role="status" className="text-muted">{t("projects.loading")}</p>}
-    {primeiro && <Bancada key={ferramenta + "/" + id} ferramenta={ferramenta} modos={opcoes.data ?? []}
-      primeiro={primeiro} rota={rota} id={id} />}
   </PaginaProjeto>
 }
 
 function Bancada({ rota, id, modos, primeiro, ferramenta }: {
   rota: string; id: string | null; modos: Configuracao[]; primeiro: Configuracao; ferramenta: FerramentaAco
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const cliente = useQueryClient()
+  const irPara = useEstacao((s) => s.irPara)
   const documentoPedido = useDocumentoPedido((s) => s.id)
   const pedirDocumento = useDocumentoPedido((s) => s.pedir)
+  const preenchimento = usePreenchimento()
   const [modo, trocarModo] = useState(primeiro.modo)
   const config = modos.find((m) => m.modo === modo) ?? primeiro
   const [entrada, editar] = useState(config.entrada)
@@ -180,8 +179,8 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
   const [repasse, selecionarRepasse] = useState("")
   const [nome, nomear] = useState("")
   const [alterado, marcarAlterado] = useState(false)
-  const [desenhoAnterior, guardarDesenho] = useState<Resultado | null>(null)
-  const preenchimento = usePreenchimento()
+  const formulario = useId()
+  const veredito = useVeredito()
   const raiz = config.esquema as Esquema
   const listasFechadas = ferramenta in CAMPOS_DA_F1
   const rotaProjeto = rota + "/projects/" + id
@@ -200,15 +199,24 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
   const usaBase = ferramenta === "contraventamento_estrutura" && ["base", "base-esqueleto"].includes(repasse)
   const usaVento = ferramenta === "contraventamento_estrutura" && ["esqueleto", "base-esqueleto"].includes(repasse)
   const usaRobot = ferramenta === "aberturas_alma" && !!componente
+  // Mudar uma cota no desenho refaz a conta sozinha, com o resultado anterior na tela até chegar o novo.
+  const [toques, tocar] = useState(0)
+  const [ultimo, guardarUltimo] = useState<Resultado>()
   const calcular = useMutation({
     mutationFn: (dados: Pedido) => pedido<Resultado>(
       dados.repasse ? rotaProjeto + "/source-preview" : rota + "/preview", "POST", dados,
     ),
+    onSuccess: guardarUltimo,
   })
+  useEffect(() => {
+    if (!toques) return
+    const espera = window.setTimeout(() => calcular.mutate(parametros), 500)
+    return () => window.clearTimeout(espera)
+  }, [toques])
   const salvar = useMutation({
     mutationFn: () => pedido<Documento>(registro ? rotaProjeto + "/" + registro.documento.id : rotaProjeto,
       registro ? "PUT" : "POST", {
-        ...calcular.variables, nome, versao: registro?.documento.versao ?? 0,
+        ...(calcular.variables ?? parametros), nome, versao: registro?.documento.versao ?? 0,
       }),
     onSuccess: (doc) => {
       selecionar(doc)
@@ -219,10 +227,10 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
   })
   const baixar = useMutation({
     mutationFn: async (formato: string) => {
-      const dados = calcular.variables
+      const dados = calcular.variables ?? parametros
       const extra = formato !== "word" && formato !== "csv"
       const arquivo = encodeURIComponent(formato)
-      const url = dados?.repasse ? rotaProjeto + "/source-files/" + arquivo
+      const url = dados.repasse ? rotaProjeto + "/source-files/" + arquivo
         : rota + (extra ? "/files/" : "/") + arquivo
       const r = await fetch(url, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados),
@@ -233,29 +241,33 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
     },
   })
   function alterar() {
-    guardarDesenho(null)
     marcarAlterado(true)
+    tocar(0)
     calcular.reset()
   }
-
+  function mudarNoDesenho(caminho: string, valor: number) {
+    editar((anterior) => comValor(anterior, caminho, valor))
+    marcarAlterado(true)
+    tocar((n) => n + 1)
+  }
+  /** Uma medida mudada no desenho de uma página da F1 (a chave é o campo da entrada). */
   function mudarPeloDesenho(chave: string, valor: unknown) {
-    guardarDesenho(calcular.data ?? desenhoAnterior)
     editar((anterior) => ({ ...anterior, [chave]: valor }))
     marcarAlterado(true)
-    calcular.reset()
+    tocar((n) => n + 1)
   }
   function mudarEntrada(chave: string, valor: unknown) {
     editar((anterior) => ({ ...anterior, [chave]: valor }))
     alterar()
   }
   function carregar(salvo: Documento | undefined) {
-    guardarDesenho(null)
     selecionar(salvo ?? null)
     nomear(salvo?.documento.nome ?? "")
     trocarModo(salvo?.pedido.modo ?? primeiro.modo)
     editar(salvo?.pedido.entrada ?? primeiro.entrada)
     selecionarRepasse(salvo?.repasse ?? "")
     marcarAlterado(false)
+    tocar(0)
     calcular.reset()
   }
   useEffect(() => {
@@ -271,23 +283,70 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
     marcarAlterado(true)
     preenchimento.preencher(null)
   }, [ferramenta, preenchimento, primeiro])
-  const resultado = calcular.data
+  const resultado = calcular.data ?? (toques ? ultimo : undefined)
   const campos = raiz.properties ?? {}
   const grupos = gruposDaEntrada(ferramenta, parametros.entrada, campos)
   const perfis = config.opcoes["perfil:" + String(parametros.entrada.familia)]
   const escolhas = perfis ? { ...config.opcoes, perfil: perfis } : config.opcoes
-  return <>
-    <ErroProjeto erro={calcular.error || salvar.error || baixar.error || documentos.error || fontes.error} />
-    {id && <Caixa nome="steel.projectChecks">
-      <div className="grid gap-2 sm:grid-cols-2">
-        <Escolha nome="steel.savedCheck" valor={registro?.documento.id ?? ""} mudar={(chave) => carregar(documentos.data?.find((d) => d.documento.id === chave))}
-          opcoes={[["", t("steel.newCheck")], ...(documentos.data ?? []).map((d): [string, string] =>
-            [d.documento.id, d.documento.nome])]} />
-        <Texto nome="steel.documentName" valor={nome} mudar={(v) => { nomear(v); marcarAlterado(true) }} />
-      </div>
-    </Caixa>}
-    <Caixa nome="steel.inputs">
-      <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); calcular.mutate(parametros) }}>
+  const verificacoes = linhasDaVerificacao(resultado)
+  const uso = typeof resultado?.aproveitamento === "number" ? resultado.aproveitamento : undefined
+  const governa = linhaQueGoverna(verificacoes, uso)
+  const tituloDoCampo = (chave: string) => t("steel.field." + chave, { defaultValue: rotulo(chave) })
+
+  const barra = <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+    {ferramenta === "estruturas_aco" && <>
+      <Botao onClick={() => irPara("ferramenta:plataforma/catalogo_perfis")}>{t("steel.sectionCatalog")}</Botao>
+      <Botao onClick={() => irPara("ferramenta:cargas/casos_carga")}>{t("steel.loadCombinations")}</Botao>
+      <Botao onClick={() => irPara("ferramenta:metalica/ligacoes_estruturais")}>{t("steel.ligacoes_estruturais")}</Botao>
+      <Botao onClick={() => irPara("ferramenta:metalica/placa_de_base")}>{t("steel.placa_de_base")}</Botao>
+    </>}
+    {id && <>
+      <select aria-label={t("steel.savedCheck")} className={cx(campo, "!w-52")} value={registro?.documento.id ?? ""}
+        onChange={(e) => { const chave = e.currentTarget.value; carregar(documentos.data?.find((d) => d.documento.id === chave)) }}>
+        <option value="">{t("steel.newCheck")}</option>
+        {(documentos.data ?? []).map((d) => <option key={d.documento.id} value={d.documento.id}>{d.documento.nome}</option>)}
+      </select>
+      <input aria-label={t("steel.documentName")} placeholder={t("steel.documentName")} className={cx(campo, "!w-44")}
+        value={nome} onChange={(e) => { nomear(e.currentTarget.value); marcarAlterado(true) }} />
+      <Botao disabled={!calcular.data || !nome.trim() || salvar.isPending} onClick={() => salvar.mutate()}>{t("steel.save")}</Botao>
+      {registro && <RegistrarNoProjeto projetoId={id} documentoId={registro.documento.id}
+        versao={registro.documento.versao} motivo={alterado || !registro.atual ? t("steel.refresh") : undefined} />}
+    </>}
+    {resultado && <div className="ml-auto flex flex-wrap gap-2">
+      {!resultado.arquivos?.includes("escada_marinheiro_verificacoes.csv") &&
+        <Botao disabled={baixar.isPending} onClick={() => baixar.mutate("csv")}><Download size={14} />{t("steel.csv")}</Botao>}
+      <Botao disabled={baixar.isPending} onClick={() => baixar.mutate("word")}><Download size={14} />{t("steel.word")}</Botao>
+      {resultado.arquivos?.map((arquivo) => <Botao key={arquivo} disabled={baixar.isPending} onClick={() => baixar.mutate(arquivo)}>
+        <Download size={14} />{arquivo.startsWith("memorial_") && arquivo.endsWith(".pdf")
+          ? t("steel.reportPdf") : t("steel.file." + arquivo.replace(".", "_"), { defaultValue: arquivo })}
+      </Botao>)}
+    </div>}
+    {registro && !registro.atual && <p className="w-full text-warn">{t("steel.refresh")}</p>}
+  </div>
+
+  const calcularAgora = <Botao variante="primario" type="submit" form={formulario} className="w-full justify-center"
+    disabled={calcular.isPending || (!!repasse && !componente) || (usaRobot && entrada.confirmar_viga_robot !== true)}>
+    {t(calcular.isPending ? "steel.calculating" : "steel.calculate")}
+  </Botao>
+  const resposta = <>
+    {resultado && <Resposta rotulo={t("steel.results")} {...veredito(resultado.status)} desatualizada={!calcular.data}
+      aproveitamento={uso} percentual={uso == null ? undefined
+        : `${(100 * uso).toLocaleString(idiomaAtual(), { maximumFractionDigits: 0 })} %`}
+      governa={governa && t("screen.governsText", { nome: governa.nome })}>
+      {resultado.resumo && <p role="status">{resultado.resumo}</p>}
+    </Resposta>}
+    {!!resultado?.indicadores?.length && <div className="grid gap-1.5 px-2 py-1.5">
+      {resultado.indicadores.map(([chave, valor]) => <div key={chave} className="flex justify-between gap-2">
+        <span className="text-muted">{t(chave)}</span>
+        <strong className="tabular-nums">{valor}</strong>
+      </div>)}
+    </div>}
+    <div className="px-2 py-1.5">{calcularAgora}</div>
+  </>
+
+  const dados = <form id={formulario} onSubmit={(e) => { e.preventDefault(); calcular.mutate(parametros) }}>
+    {grupos.map(([grupo, chaves], indice) => <Grupo key={grupo || indice} titulo={t(grupo || "steel.inputs")}>
+      {indice === 0 && <>
         {modos.length > 1 && <Escolha nome="steel.mode" opcoes={modos.map((m) => [m.modo, t(m.titulo)])}
           valor={modo} mudar={(v) => {
             trocarModo(v)
@@ -310,59 +369,127 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
           {r.titulo} · {r.motivo}
         </p>)}
         {repasse && !componente && <p className="text-warn">{t("steel.sourceUnavailable")}</p>}
-        {grupos.map(([grupo, chaves]) => <fieldset key={grupo} className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {grupo && <legend className="mb-2 font-medium">{t(grupo)}</legend>}
-          {chaves.map((chave) => {
-            const esquema = campos[chave]
-            if (!esquema || (usaBase && ["vento", "criterio_anglo", "tipo_de_estrutura"].includes(chave))) return null
-            const esquemaVisivel = usaBase && chave === "cargas" ? objetoEsquema(esquema, raiz) : null
-            const subcampos = Object.entries(esquemaVisivel?.properties ?? {}).filter(([k]) => k !== "sobrecarga_kN_m2")
-            const visivel = esquemaVisivel ? { ...esquemaVisivel, properties: Object.fromEntries(subcampos) } : esquema
-            const unidade = ferramenta === "incendio" && (chave === "G_k" || chave === "Q_k")
-              ? parametros.entrada.elemento === "Viga (flexão)" ? "kN·m" : "kN" : undefined
-            return <CampoDaEntrada key={modo + "/" + chave} nome={chave} esquema={visivel} raiz={raiz}
-              valor={parametros.entrada[chave]} escolha={escolhas} listasFechadas={listasFechadas} unidade={unidade}
-              bloqueado={componente && chave in componente.campos}
-              mudar={(v) => {
-                const extras = typeof v === "string" ? config.predefinicoes?.[chave]?.[v] : undefined
-                const lista = chave === "familia" ? config.opcoes["perfil:" + String(v)] : undefined
-                editar((anterior) => ({
-                  ...anterior, [chave]: v, ...extras,
-                  ...(ferramenta === "escada_marinheiro" && chave === "tipo_gaiola"
-                    ? { arcos_mm: v === config.opcoes.tipo_gaiola?.[1] ? 300 : config.entrada.arcos_mm } : {}),
-                  ...(ferramenta === "viga_mista" && chave === "s_esquerda" && v === 0 && !anterior.balanco_esquerda
-                    ? { balanco_esquerda: 300 } : {}),
-                  ...(ferramenta === "viga_mista" && chave === "s_direita" && v === 0 && !anterior.balanco_direita
-                    ? { balanco_direita: 300 } : {}),
-                  ...(lista?.length && !lista.includes(String(anterior.perfil)) ? { perfil: lista[0] } : {}),
-                }))
-                alterar()
-              }} />
-          })}
-        </fieldset>)}
-        <div className="flex flex-wrap gap-2">
-          <Botao variante="primario" type="submit" disabled={calcular.isPending || (!!repasse && !componente) || (usaRobot && entrada.confirmar_viga_robot !== true)}>
-            {t(calcular.isPending ? "steel.calculating" : "steel.calculate")}
-          </Botao>
-          {id && <Botao type="button" disabled={!resultado || !nome.trim() || salvar.isPending}
-            onClick={() => salvar.mutate()}>{t("steel.save")}</Botao>}
-          {id && registro && <RegistrarNoProjeto projetoId={id} documentoId={registro.documento.id}
-            versao={registro.documento.versao} motivo={alterado || !registro.atual ? t("steel.refresh") : undefined} />}
-        </div>
-        {registro && !registro.atual && <p className="text-warn">{t("steel.refresh")}</p>}
-      </form>
-    </Caixa>
-    {(resultado ?? desenhoAnterior) && <DesenhosDaVerificacao
-      resultado={(resultado ?? desenhoAnterior)!} desatualizado={!resultado} ferramenta={ferramenta}
-      entrada={parametros.entrada} mudar={mudarPeloDesenho} />}
-    {resultado && usaVento && !!resultado.cotas_do_esqueleto?.length &&
-      JSON.stringify(resultado.cotas_do_esqueleto) !== JSON.stringify(entrada.cotas_m) &&
-      <Caixa nome="steel.modelFloorLevels">
-        <p>{resultado.cotas_do_esqueleto.map((z) => z.toLocaleString(idiomaAtual())).join(" · ")} m</p>
-        <Botao onClick={() => mudarEntrada("cotas_m", resultado.cotas_do_esqueleto)}>{t("steel.useModelFloorLevels")}</Botao>
-      </Caixa>}
-    {resultado && <Resultados resultado={resultado} baixar={baixar.mutate} ocupado={baixar.isPending} />}
-  </>
+      </>}
+      {chaves.map((chave) => {
+        const esquema = campos[chave]
+        if (!esquema || (usaBase && ["vento", "criterio_anglo", "tipo_de_estrutura"].includes(chave))) return null
+        const esquemaVisivel = usaBase && chave === "cargas" ? objetoEsquema(esquema, raiz) : null
+        const subcampos = Object.entries(esquemaVisivel?.properties ?? {}).filter(([k]) => k !== "sobrecarga_kN_m2")
+        const visivel = esquemaVisivel ? { ...esquemaVisivel, properties: Object.fromEntries(subcampos) } : esquema
+        const unidade = ferramenta === "incendio" && (chave === "G_k" || chave === "Q_k")
+          ? parametros.entrada.elemento === "Viga (flexão)" ? "kN·m" : "kN" : undefined
+        return <CampoDaEntrada key={modo + "/" + chave} nome={chave} esquema={visivel} raiz={raiz}
+          valor={parametros.entrada[chave]} escolha={escolhas} listasFechadas={listasFechadas} unidade={unidade}
+          bloqueado={componente && chave in componente.campos}
+          mudar={(v) => {
+            const extras = typeof v === "string" ? config.predefinicoes?.[chave]?.[v] : undefined
+            const lista = chave === "familia" ? config.opcoes["perfil:" + String(v)] : undefined
+            editar((anterior) => ({
+              ...anterior, [chave]: v, ...extras,
+              ...(ferramenta === "escada_marinheiro" && chave === "tipo_gaiola"
+                ? { arcos_mm: v === config.opcoes.tipo_gaiola?.[1] ? 300 : config.entrada.arcos_mm } : {}),
+              ...(ferramenta === "viga_mista" && chave === "s_esquerda" && v === 0 && !anterior.balanco_esquerda
+                ? { balanco_esquerda: 300 } : {}),
+              ...(ferramenta === "viga_mista" && chave === "s_direita" && v === 0 && !anterior.balanco_direita
+                ? { balanco_direita: 300 } : {}),
+              ...(lista?.length && !lista.includes(String(anterior.perfil)) ? { perfil: lista[0] } : {}),
+            }))
+            alterar()
+          }} />
+      })}
+    </Grupo>)}
+  </form>
+
+  const tabela = (tb: NonNullable<Resultado["tabelas"]>[number], i: number) => <section key={tb.titulo + i} aria-label={t(tb.titulo)}
+    className="space-y-1">
+    <h3 className="text-[10.5px] font-semibold tracking-[0.08em] text-muted uppercase">{t(tb.titulo)}</h3>
+    <TabelaProjeto colunas={tb.colunas} linhas={tb.linhas.map((linha) => linha.map((v) =>
+      typeof v === "string" && v.startsWith("steel.") ? t(v) : celula(v)))} />
+  </section>
+  const outras = (resultado?.tabelas ?? []).filter((tb) => tb.linhas.length && tb.titulo !== "steel.verificacoes")
+  const abas: AbaDaTela[] = !resultado
+    ? [{ id: "vazio", titulo: t("steel.results"), conteudo: <p className="text-muted">{t("screen.notCalculated")}</p> }]
+    : [
+      ...(resultado.resultado_padrao ? [{ id: "padrao", titulo: t("steel.results"),
+        conteudo: <ResultadoDaPagina r={resultado.resultado_padrao} carregando={false} /> }] : []),
+      ...(verificacoes.length && !resultado.resultado_padrao ? [{ id: "verificacoes", titulo: t("steel.verificacoes"), contagem: verificacoes.length,
+        conteudo: <TabelaDeVerificacoes linhas={verificacoes} maximo={uso} /> }] : []),
+      ...(outras.length ? [{ id: "tabelas", titulo: t("screen.tables"), contagem: outras.length,
+        conteudo: <div className="space-y-4">{outras.map(tabela)}</div> }] : []),
+      { id: "dados", titulo: t("screen.usedData"), conteudo: <ListaDeValores titulo={t("screen.inputs")}
+        itens={Object.keys(campos).map((chave): [string, ReactNode] => [tituloDoCampo(chave), celula(parametros.entrada[chave]) || "—"])} /> },
+      ...(!resultado.resultado_padrao && (resultado.avisos?.length ?? 0) > 0 ? [{ id: "avisos", titulo: t("steel.alertas"), contagem: resultado.avisos!.length,
+        conteudo: <ul className="max-w-4xl list-disc space-y-1 pl-5 text-muted">
+          {resultado.avisos!.map((aviso, i) => <li key={i}>{aviso}</li>)}
+        </ul> }] : []),
+    ]
+
+  return <TelaDeCalculo titulo={<h1>{t("steel." + ferramenta)}</h1>} barra={barra} resposta={resposta} dados={dados} abas={abas}>
+    <div className="flex h-full min-h-72 flex-col gap-3">
+      <ErroProjeto erro={calcular.error || salvar.error || baixar.error || documentos.error || fontes.error} />
+      {!resultado && <p className="m-auto max-w-md text-center text-muted">{t("screen.notCalculated")}</p>}
+      {!!resultado?.vistas?.length && <div
+        className="grid shrink-0 gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(28rem,100%),1fr))]">
+        {resultado.vistas.map(({ titulo, desenho }, i) => <figure key={titulo + i}
+          className={cx("flex min-w-0 flex-col rounded-lg border border-line bg-panel p-2", resultado.vistas!.length > 1
+            ? "h-[max(26rem,calc(66vh-230px))]" : "h-[max(28rem,calc(66vh-140px))]")}>
+          <figcaption className="mb-1 font-medium">{t(titulo)}</figcaption>
+          <div className="min-h-0 flex-1">
+            <DesenhoEditavel caber dica={i === 0} dados={{ ...desenho, nome: t(titulo) }}
+              edicoes={edicoesDoDesenho({ chave: ferramenta + "/" + modo, rotulos: rotulosDoDesenho(desenho),
+                entrada: parametros.entrada, bloqueados: Object.keys(componente?.campos ?? {}), mudar: mudarNoDesenho,
+                nomeDoCampo: tituloDoCampo, t })} />
+          </div>
+        </figure>)}
+      </div>}
+      {resultado?.cena && <div className="min-h-72 flex-1">
+        <Suspense fallback={<p role="status">{t("scene.widgetLoading")}</p>}>
+          <Cena3D dados={resultado.cena} />
+        </Suspense>
+      </div>}
+      {!!resultado?.imagens?.length && <DadosNoDesenho dados={medidasDaImagem(ferramenta, parametros.entrada)
+        .filter((k) => !(k in (componente?.campos ?? {})))
+        .map((k) => dadoDoCampo(k, tituloDoCampo(k), parametros.entrada[k] as number,
+          (v) => mudarNoDesenho(k, v), i18n.language))} />}
+      {!!resultado?.imagens?.length && <div
+        className="grid min-h-80 flex-1 auto-rows-fr gap-3 [grid-template-columns:repeat(auto-fit,minmax(28rem,1fr))]">
+        {resultado.imagens.map(([nome, url], i) => {
+          const figura = resultado.desenhos?.[i]
+          const edicoes = figura ? edicoesDaFigura({ ferramenta, indice: i, entrada: parametros.entrada, rotular: tituloDoCampo,
+            mudar: mudarPeloDesenho }) : []
+          return <figure key={nome + i} className="flex min-h-0 flex-col rounded-lg border border-line bg-panel p-2">
+            <figcaption className="mb-1 font-medium">{t(nome)}</figcaption>
+            {figura && edicoes.length ? <div className="min-h-0 flex-1"><DesenhoEditavel caber dados={figura} edicoes={edicoes} /></div>
+              : <img className="min-h-0 w-full flex-1 object-contain" src={url} alt={t(nome)} />}
+          </figure>
+        })}
+      </div>}
+      {resultado?.forcas_para_chapa && <ForcasParaLigacao forcas={resultado.forcas_para_chapa} />}
+      {resultado && usaVento && !!resultado.cotas_do_esqueleto?.length &&
+        JSON.stringify(resultado.cotas_do_esqueleto) !== JSON.stringify(entrada.cotas_m) &&
+        <Caixa nome="steel.modelFloorLevels">
+          <p>{resultado.cotas_do_esqueleto.map((z) => z.toLocaleString(idiomaAtual())).join(" · ")} m</p>
+          <Botao onClick={() => mudarEntrada("cotas_m", resultado.cotas_do_esqueleto)}>{t("steel.useModelFloorLevels")}</Botao>
+        </Caixa>}
+    </div>
+  </TelaDeCalculo>
+}
+
+/** A tabela de verificações do resultado, nas mesmas linhas que as outras telas mostram. */
+function linhasDaVerificacao(resultado: Resultado | undefined): LinhaDeVerificacao[] {
+  const tabela = resultado?.tabelas?.find((tb) => tb.titulo === "steel.verificacoes")
+  if (!tabela) return []
+  return tabela.linhas.map((linha) => {
+    const v = Object.fromEntries(tabela.colunas.map((coluna, i) => [coluna, linha[i]])) as Record<string, unknown>
+    const texto = (chave: string) => typeof v[chave] === "string" ? v[chave] : ""
+    const valor = (chave: string) => typeof v[chave] === "number" || typeof v[chave] === "string" ? v[chave] : null
+    const pct = valor("aproveitamento_pct")
+    return {
+      nome: texto("verificação"), solicitante: valor("solicitante"), resistente: valor("resistente"), unidade: texto("unidade"),
+      aproveitamento: typeof pct === "number" ? pct / 100 : pct, status: texto("status"), formula: texto("fórmula"),
+      referencia: texto("referência"), tipo: "", obrigatoria: true,
+    }
+  })
 }
 
 function OpcoesDoVento({ dados, mudar }: { dados: Record<string, unknown>; mudar: (dados: Record<string, unknown>) => void }) {
@@ -488,81 +615,11 @@ function gruposDaEntrada(ferramenta: FerramentaAco, entrada: Record<string, unkn
     ["steel.esforcos", ["G_k", "Q_k", "gama_g", "ocupacao"]],
   ]
 }
-
 function celula(valor: unknown): ReactNode {
   if (typeof valor === "number") return valor.toLocaleString(idiomaAtual(), { maximumFractionDigits: 6 })
   if (typeof valor === "boolean") return valor ? "✓" : "—"
   if (Array.isArray(valor)) return valor.map((v) => celula(v)).join(", ")
   return typeof valor === "string" ? valor : ""
-}
-
-function DesenhosDaVerificacao({ resultado, ferramenta, entrada, mudar, desatualizado }: {
-  resultado: Resultado; ferramenta: FerramentaAco; entrada: Record<string, unknown>
-  mudar: (chave: string, valor: unknown) => void; desatualizado: boolean
-}) {
-  const { t } = useTranslation()
-  const rotular = (chave: string) => t("steel.field." + chave, { defaultValue: rotulo(chave) })
-  return <>
-    {desatualizado && <p role="status" className="text-warn">{t("steel.drawingStale")}</p>}
-    {resultado.cena && <div className="h-[28rem]">
-      <Suspense fallback={<p role="status">{t("scene.widgetLoading")}</p>}>
-        <Cena3D dados={resultado.cena} />
-      </Suspense>
-    </div>}
-    {resultado.imagens?.map(([nome, url], i) => {
-      const figura = resultado.desenhos?.[i]
-      const edicoes = figura ? edicoesDaFigura({ ferramenta, indice: i, entrada, rotular, mudar }) : []
-      return <Caixa key={i} nome={nome}>
-        {figura && edicoes.length ? <DesenhoEditavel dados={figura} edicoes={edicoes} />
-          : <img className="max-h-[34rem] max-w-full" src={url} alt={t(nome)} />}
-      </Caixa>
-    })}
-  </>
-}
-
-function Resultados({ resultado, baixar, ocupado }: {
-  resultado: Resultado; baixar: (f: string) => void; ocupado: boolean
-}) {
-  const { t } = useTranslation()
-  return <>
-    <Caixa nome="steel.results">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div role="status">
-          <strong>{resultado.status}</strong> <span>{resultado.resumo}</span>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {!resultado.arquivos?.includes("escada_marinheiro_verificacoes.csv") &&
-            <Botao disabled={ocupado} onClick={() => baixar("csv")}><Download size={14} />{t("steel.csv")}</Botao>}
-          <Botao disabled={ocupado} onClick={() => baixar("word")}><Download size={14} />{t("steel.word")}</Botao>
-          {resultado.arquivos?.map((arquivo) => <Botao key={arquivo} disabled={ocupado} onClick={() => baixar(arquivo)}>
-            <Download size={14} />{arquivo.startsWith("memorial_") && arquivo.endsWith(".pdf")
-              ? t("steel.reportPdf") : t("steel.file." + arquivo.replace(".", "_"), { defaultValue: arquivo })}
-          </Botao>)}
-        </div>
-      </div>
-    </Caixa>
-    {!!resultado.indicadores?.length && <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-      {resultado.indicadores.map(([chave, valor]) => <div key={chave} className="rounded border border-line p-2">
-        <div className="text-muted">{t(chave)}</div>
-        <strong className="tabular-nums">{valor}</strong>
-      </div>)}
-    </div>}
-    {!resultado.resultado_padrao && (resultado.avisos?.length ?? 0) > 0 && <details className="rounded border border-line p-2">
-      <summary className="cursor-pointer font-medium">{t("steel.alertas")}</summary>
-      <ul className="mt-2 list-disc space-y-1 pl-5 text-muted">
-        {resultado.avisos?.map((aviso, i) => <li key={i}>{aviso}</li>)}
-      </ul>
-    </details>}
-    {resultado.forcas_para_chapa && <ForcasParaLigacao forcas={resultado.forcas_para_chapa} />}
-    {resultado.resultado_padrao && <ResultadoDaPagina r={resultado.resultado_padrao} carregando={false} />}
-    {resultado.tabelas?.filter((tb) => tb.linhas.length && (!resultado.resultado_padrao || tb.titulo !== "steel.verificacoes"))
-      .map((tb, i) => (
-      <Caixa key={tb.titulo + i} nome={tb.titulo}>
-        <TabelaProjeto colunas={tb.colunas} linhas={tb.linhas.map((linha) => linha.map((v) =>
-          typeof v === "string" && v.startsWith("steel.") ? t(v) : celula(v)))} />
-      </Caixa>
-    ))}
-  </>
 }
 
 function ForcasParaLigacao({ forcas }: { forcas: Projetos["ForcasParaChapaDeNo"] }) {

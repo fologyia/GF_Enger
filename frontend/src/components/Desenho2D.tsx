@@ -196,7 +196,8 @@ export function Desenho2D({ dados, className, ampliar = false, editar }: {
 }) {
   const largura = numero(dados.largura) ?? 640
   const altura = numero(dados.altura) ?? 360
-  const titulo = texto(dados.titulo) || "Modelo em 3D"
+  // Título vazio é desenho que já traz o seu escrito dentro: só o nome para o leitor de tela (`nome`).
+  const titulo = texto(dados.titulo) || texto(dados.nome) || "Modelo em 3D"
   const subtitulo = texto(dados.subtitulo)
   const itens = Array.isArray(dados.itens) ? dados.itens : []
   const cores = (Array.isArray(dados.legenda_das_cores) ? dados.legenda_das_cores : [])
@@ -211,7 +212,7 @@ export function Desenho2D({ dados, className, ampliar = false, editar }: {
     aria-label={titulo} className={className} style={{ width: "100%", maxWidth: ampliar ? undefined : largura, height: "auto" }}>
     <title>{titulo}</title>
     <rect x={0.5} y={0.5} width={largura - 1} height={altura - 1} rx={10} fill={COR_FUNDO} stroke={COR_BORDA} />
-    <Texto x={22} y={24} conteudo={titulo} tamanho={15} ancora="start" peso="bold" />
+    {dados.titulo !== "" && <Texto x={22} y={24} conteudo={titulo} tamanho={15} ancora="start" peso="bold" />}
     {subtitulo && <Texto x={22} y={44} conteudo={subtitulo} tamanho={11} ancora="start" cor={COR_SUAVE} />}
     {itens.map((dado, i) => item(dado, i, editavel))}
     {cores.length > 0 && <Legenda x={130} y={altura - 18} itens={cores} />}

@@ -16,6 +16,8 @@ import { baixarArquivo } from "@/modules/documentacao/emissao"
 import { usePreenchimento } from "@/modules/metalica/PaginaPadrao"
 import { AtalhoDeBiblioteca } from "@/modules/plataforma/bibliotecas/AtalhoDeBiblioteca"
 import { campo, ErroProjeto, EsperaProjeto, PaginaProjeto } from "@/modules/plataforma/ProjetoUI"
+import { Caixa, type EdicaoNoDesenho } from "@/components/DesenhoEditavel"
+import { ListaDeValores, Resposta, TelaDeCalculo, type AbaDaTela } from "@/modules/plataforma/TelaDeCalculo"
 import { useDocumentoPedido } from "@/modules/plataforma/projeto-consultas"
 import { api, baixarEmissao, baixarTrecho, dados, mensagemDoErro, registrarDocumento } from "@/services/api"
 import { useEstacao } from "@/stores/workspace"
@@ -23,7 +25,7 @@ import type { components } from "@/types/api"
 
 import {
   Ajuda, Bloco, CampoEscolha, CampoNumero, CampoTexto, corDoStatus, Interruptor, Marcador, Metrica, Opcoes,
-  TabelaDeVerificacoes, TituloComAjuda, useFormato, useStatus,
+  TabelaDeVerificacoes, TituloComAjuda, useFormato, useStatus, useVeredito, GrupoComAjuda,
 } from "./comum"
 
 type S = components["schemas"]
@@ -33,6 +35,7 @@ type Colunas = S["ColunasDoProjeto"]
 type Gravada = S["ColunaGravada"]
 type Resultado = S["ResultadoDaColuna"]
 type Figura = S["FiguraDaColuna"]
+type Cota = S["CotaNaFigura"]["chave"]
 type Travamento = S["TravamentoDaColuna"]
 type Parede = S["ParedeDaColuna"]
 type Material = S["MaterialDaColuna"]
@@ -72,16 +75,15 @@ const CASAS_ESPACADORES: Record<string, number> = { "ℓ (mm)": 0, "ℓ/r_mín":
 
 /**
  * O que a página guarda na sessão do navegador e não no projeto: os cenários fixados para comparar
- * e os painéis abertos (desenhos e comparação de normas). Some ao recarregar, como lá.
+ * e a comparação de normas aberta. Some ao recarregar, como lá.
  */
 const useSessao = create<{
-  cenarios: Cenario[]; desenhos: boolean; comparacao: boolean
-  fixar: (c: Cenario) => void; limpar: () => void; verDesenhos: (v: boolean) => void; verComparacao: (v: boolean) => void
+  cenarios: Cenario[]; comparacao: boolean
+  fixar: (c: Cenario) => void; limpar: () => void; verComparacao: (v: boolean) => void
 }>()((set) => ({
-  cenarios: [], desenhos: false, comparacao: false,
+  cenarios: [], comparacao: false,
   fixar: (c) => set((s) => ({ cenarios: [...s.cenarios, c].slice(-MAX_CENARIOS) })),
   limpar: () => set({ cenarios: [] }),
-  verDesenhos: (desenhos) => set({ desenhos }),
   verComparacao: (comparacao) => set({ comparacao }),
 }))
 
@@ -135,12 +137,10 @@ export function CentroDaFlambagemDeColunas() {
     }), "project.readError"),
   })
   const pronto = catalogo.data && (!projetoId || colunas.data)
+  if (pronto) return <Tela key={projetoId ?? "sem-projeto"} projetoId={projetoId} catalogo={catalogo.data!} colunas={colunas.data} />
   return <PaginaProjeto titulo="steel.column.title">
     <p className="text-muted">{t("steel.column.subtitle")}</p>
-    <p className="max-w-4xl text-muted"><TextoMarcado texto={t("steel.column.intro")} /></p>
-    {pronto
-      ? <Tela key={projetoId ?? "sem-projeto"} projetoId={projetoId} catalogo={catalogo.data!} colunas={colunas.data} />
-      : <EsperaProjeto erro={catalogo.error ?? colunas.error} />}
+    <EsperaProjeto erro={catalogo.error ?? colunas.error} />
   </PaginaProjeto>
 }
 
@@ -274,68 +274,107 @@ function Tela({ projetoId, catalogo, colunas }: { projetoId: string | null; cata
   const resultado = conta.isError ? undefined : conta.data
   const materiais = [...(colunas?.materiais ?? []), ...catalogo.materiais]
   const props = { e: atual.entrada, mudar, catalogo, r: resultado }
-  return <>
-    {projetoId
-      ? <section aria-label={t("steel.column.columns")} className="flex flex-wrap items-end gap-2 rounded border border-line p-3">
-        <div className="grid gap-1">
-          <label htmlFor="coluna-escolhida" className="text-muted">{t("steel.column.column")}</label>
-          <select id="coluna-escolhida" className={cx(campo, "min-w-48")} value={atual.id ?? ""} disabled={ocupado}
-            onChange={(e) => {
-              const coluna = lista.find((c) => c.documento.id === e.currentTarget.value)
-              if (coluna && podeSair()) trocar(daGravada(coluna))
-            }}>
-            {!atual.id && <option value="">{t("steel.column.unsavedOption", { nome: atual.nome })}</option>}
-            {lista.map((c) => <option key={c.documento.id} value={c.documento.id}>
-              {c.documento.nome} — {c.resumo.secao} · {status(c.resumo.status)}
-            </option>)}
-          </select>
-        </div>
-        <div className="grid gap-1">
-          <label htmlFor="coluna-nome" className="text-muted">{t("steel.column.name")}</label>
-          <input id="coluna-nome" className={cx(campo, "min-w-48")} value={atual.nome} maxLength={120} onChange={(e) => {
-            const nome = e.currentTarget.value
-            setAtual((a) => ({ ...a, nome }))
-            setSujo(true)
-          }} />
-        </div>
-        <Botao disabled={ocupado} onClick={() => { if (podeSair()) trocar(nova(lista.length)) }}>
-          <Plus size={13} />{t("steel.column.newColumn")}
-        </Botao>
-        <Botao variante="primario" disabled={ocupado || !atual.nome.trim() || (!sujo && !!atual.id)} onClick={() => gravar.mutate()}>
-          <Save size={13} />{t("steel.column.save")}
-        </Botao>
-        {atual.id && <Botao disabled={ocupado} onClick={() => {
-          if (window.confirm(t("steel.column.deleteConfirm", { nome: atual.nome }))) apagar.mutate()
-        }}><Trash2 size={13} />{t("steel.column.delete")}</Botao>}
-        <p role="status" className="basis-full text-muted">
-          {mensagem || (atual.id
-            ? t(sujo ? "steel.column.versionDirty" : "steel.column.version", { versao: atual.versao })
-            : t("steel.column.notSaved"))}
-        </p>
-        <ErroProjeto erro={gravar.error ?? apagar.error} />
-      </section>
-      : <p className="text-muted">{t("steel.column.noProject")}</p>}
-
-    <div className="space-y-3">
-      <SecaoMaterial {...props} materiais={materiais} />
-      <SecaoDaColuna {...props} />
-      <SecaoComprimentos {...props} />
-      {atual.entrada.tipo_secao === TIPO.composta && <SecaoEspacadores {...props} />}
-      <SecaoEsforcos {...props} />
-      <SecaoMaoFrancesa {...props} />
-      <SecaoDesenhos {...props} calculada={calculada} consulta={consulta} />
-      <SecaoAnglo {...props} />
+  const formato = useFormato()
+  const percentual = usePercentual()
+  const veredito = useVeredito()
+  const [vista, setVista] = useState<"coluna" | "curva">("coluna")
+  const barra = projetoId ? <section aria-label={t("steel.column.columns")} className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+    <label htmlFor="coluna-escolhida" className="sr-only">{t("steel.column.column")}</label>
+    <select id="coluna-escolhida" className={cx(campo, "!w-56")} value={atual.id ?? ""} disabled={ocupado}
+      onChange={(e) => {
+        const coluna = lista.find((c) => c.documento.id === e.currentTarget.value)
+        if (coluna && podeSair()) trocar(daGravada(coluna))
+      }}>
+      {!atual.id && <option value="">{t("steel.column.unsavedOption", { nome: atual.nome })}</option>}
+      {lista.map((c) => <option key={c.documento.id} value={c.documento.id}>
+        {c.documento.nome} — {c.resumo.secao} · {status(c.resumo.status)}
+      </option>)}
+    </select>
+    <label htmlFor="coluna-nome" className="sr-only">{t("steel.column.name")}</label>
+    <input id="coluna-nome" className={cx(campo, "!w-44")} value={atual.nome} maxLength={120} onChange={(e) => {
+      const nome = e.currentTarget.value
+      setAtual((a) => ({ ...a, nome }))
+      setSujo(true)
+    }} />
+    <Botao disabled={ocupado} onClick={() => { if (podeSair()) trocar(nova(lista.length)) }}>
+      <Plus size={13} />{t("steel.column.newColumn")}
+    </Botao>
+    {atual.id && <Botao disabled={ocupado} onClick={() => {
+      if (window.confirm(t("steel.column.deleteConfirm", { nome: atual.nome }))) apagar.mutate()
+    }}><Trash2 size={13} />{t("steel.column.delete")}</Botao>}
+    <p role="status" className="text-muted">
+      {mensagem || (atual.id
+        ? t(sujo ? "steel.column.versionDirty" : "steel.column.version", { versao: atual.versao })
+        : t("steel.column.notSaved"))}
+    </p>
+    <div className="ml-auto flex flex-wrap items-center gap-2">
+      <Botao disabled={!atual.id || sujo || ocupado} onClick={() => registrar.mutate()}
+        title={!atual.id || sujo ? t("steel.column.saveFirst") : undefined}>
+        {t("steel.column.registerButton")}
+      </Botao>
+      {atual.registroId && !sujo && <Botao disabled={memorial.isPending} onClick={() => memorial.mutate()}>
+        <FileText size={13} />{t("steel.column.word")}
+      </Botao>}
+      {resultado && <Dica texto={rico(t("steel.column.help.btn_word"))}>
+        <Botao disabled={word.isPending} onClick={() => word.mutate()}><FileText size={13} />{t("steel.column.wordButton")}</Botao>
+      </Dica>}
+      <Botao variante="primario" disabled={ocupado || !atual.nome.trim() || (!sujo && !!atual.id)} onClick={() => gravar.mutate()}>
+        <Save size={13} />{t("steel.column.save")}
+      </Botao>
     </div>
+    {atual.id && !sujo && atual.registroId && <p role="status" className="w-full text-ok">
+      {t("steel.column.registeredVersion", { versao: atual.versao })}
+    </p>}
+    <ErroProjeto erro={gravar.error ?? apagar.error ?? registrar.error ?? memorial.error ?? word.error} />
+  </section> : <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+    <p className="text-muted">{t("steel.column.noProject")}</p>
+    {resultado && <Botao className="ml-auto" disabled={word.isPending} onClick={() => word.mutate()}>
+      <FileText size={13} />{t("steel.column.wordButton")}
+    </Botao>}
+    <ErroProjeto erro={word.error} />
+  </div>
 
-    {conta.isError && <div role="alert" className="space-y-1 rounded border border-err/50 p-3 whitespace-pre-line text-err">
-      {mensagemDoErro(conta.error)}
-    </div>}
-    {resultado && <Resultados r={resultado} e={calculada} catalogo={catalogo} desatualizado={conta.isPlaceholderData}
-      consulta={consulta} baixarCsv={() => csv.mutate()} baixandoCsv={csv.isPending} />}
-    <ErroProjeto erro={csv.error} />
+  const comp = resultado?.compressao
+  const resposta = resultado && <Resposta rotulo={t("steel.column.results")} desatualizada={conta.isPlaceholderData}
+    {...veredito(resultado.status)}
+    aproveitamento={typeof resultado.aproveitamento_maximo === "number" ? resultado.aproveitamento_maximo : undefined}
+    percentual={percentual(resultado.aproveitamento_maximo)}
+    governa={<TextoMarcado texto={t("steel.column.governs", { governante: resultado.governante })} />}
+    metricas={[
+      ...(comp ? [{ rotulo: "N_c,Rd", valor: `${formato(comp.Nc_Rd, 2)} kN` }] : []),
+      { rotulo: "N_Sd", valor: `${formato(resultado.N_Sd_kN, 2)} kN` },
+      { rotulo: "λ máx", valor: formato(Math.max(resultado.lambda_x, resultado.lambda_y), 1) },
+      ...(resultado.espacadores && resultado.espacadores_adotados != null ? [{
+        rotulo: t("steel.column.metric.spacers"),
+        valor: t("steel.column.spacersValue", {
+          q: resultado.espacadores.quantidade, l: formato(resultado.espacadores.espacamento_mm, 0),
+        }),
+      }] : []),
+    ]} />
 
-    {resultado && <>
-      <Bloco titulo={t("steel.column.register")} ajuda={t("steel.column.help.reg_registrar")}>
+  const dadosDaTela = <>
+    <SecaoMaterial {...props} materiais={materiais} />
+    <SecaoDaColuna {...props} />
+    <SecaoComprimentos {...props} />
+    {atual.entrada.tipo_secao === TIPO.composta && <SecaoEspacadores {...props} />}
+    <SecaoEsforcos {...props} />
+    <SecaoMaoFrancesa {...props} />
+    <SecaoAnglo {...props} />
+  </>
+
+  const abas: AbaDaTela[] = !resultado ? [] : [
+    { id: "verificacoes", titulo: t("steel.column.checks"), contagem: resultado.verificacoes.length, conteudo: <div className="space-y-2">
+      <TabelaDeVerificacoes linhas={resultado.verificacoes}
+        maximo={typeof resultado.aproveitamento_maximo === "number" ? resultado.aproveitamento_maximo : undefined} />
+      <Dica texto={rico(t("steel.column.help.btn_csv"))}>
+        <Botao disabled={csv.isPending} onClick={() => csv.mutate()}><Download size={13} />{t("steel.column.csv")}</Botao>
+      </Dica>
+      <ErroProjeto erro={csv.error} />
+    </div> },
+    { id: "resultados", titulo: t("screen.allValues"), conteudo: <Resultados r={resultado} e={calculada} catalogo={catalogo} /> },
+    { id: "comparar", titulo: t("screen.compare"), conteudo: <div className="space-y-4">
+      <CompararNormas e={calculada} consulta={consulta} />
+      <div className="space-y-2">
         <TituloComAjuda titulo={t("steel.column.scenarios")} ajuda={t("steel.column.help.reg_comparar")} nivel={3} />
         <Cenarios atual={{
           secao: resultado.secao.nome.slice(0, 40),
@@ -344,38 +383,38 @@ function Tela({ projetoId, catalogo, colunas }: { projetoId: string | null; cata
           status: resultado.status, aproveitamento: resultado.aproveitamento_maximo,
           ncrd: resultado.compressao?.Nc_Rd ?? null, governa: resultado.governante.slice(0, 40),
         }} />
-        {projetoId ? <>
-          <div className="flex flex-wrap gap-2">
-            <Botao disabled={!atual.id || sujo || ocupado} onClick={() => registrar.mutate()}>
-              {t("steel.column.registerButton")}
-            </Botao>
-            {atual.registroId && !sujo && <Botao disabled={memorial.isPending} onClick={() => memorial.mutate()}>
-              <FileText size={13} />{t("steel.column.word")}
-            </Botao>}
-          </div>
-          {(!atual.id || sujo) && <p className="text-muted">{t("steel.column.saveFirst")}</p>}
-          {atual.id && !sujo && atual.registroId && <p role="status" className="text-ok">
-            {t("steel.column.registeredVersion", { versao: atual.versao })}
-          </p>}
-          <ErroProjeto erro={registrar.error ?? memorial.error} />
-        </> : <p className="text-muted">{t("steel.column.noProject")}</p>}
-      </Bloco>
-
-      <section className="space-y-2 rounded border border-line p-3">
-        <h2 className="text-[13px] font-semibold">{t("steel.column.helpTitle")}</h2>
-        <p><TextoMarcado texto={t("steel.column.helpText")} /></p>
-        <AtalhoDeBiblioteca pagina="app_pages/guia_geral.py" />
-      </section>
+      </div>
+    </div> },
+    { id: "regras", titulo: t("screen.assumptions"), conteudo: <div className="space-y-3">
+      <p className="max-w-4xl text-muted"><TextoMarcado texto={t("steel.column.intro")} /></p>
+      <Regras e={calculada} catalogo={catalogo} />
+      <div role="note" className="space-y-1 rounded border border-warn/50 p-3 text-warn">
+        <p className="font-semibold">{t("steel.column.outOfScope")}</p>
+        <ul className="list-disc pl-5">{catalogo.textos.fora_do_escopo.map((item, i) => <li key={i}><TextoMarcado texto={item} /></li>)}</ul>
+      </div>
+      <p><TextoMarcado texto={t("steel.column.helpText")} /></p>
+      <AtalhoDeBiblioteca pagina="app_pages/guia_geral.py" />
       <p className="text-muted">{t("steel.column.finalCaption")}</p>
+    </div> },
+  ]
 
-      <Bloco titulo={t("steel.column.wordTitle")} ajuda={t("steel.column.help.sec_word")}>
-        <div><Dica texto={rico(t("steel.column.help.btn_word"))}>
-          <Botao disabled={word.isPending} onClick={() => word.mutate()}><FileText size={13} />{t("steel.column.wordButton")}</Botao>
-        </Dica></div>
-        <ErroProjeto erro={word.error} />
-      </Bloco>
-    </>}
-  </>
+  return <TelaDeCalculo
+    titulo={<><h1>{t("steel.column.title")}</h1>
+      <Ajuda texto={t("steel.column.subtitle")} rotulo={t("steel.column.title")} /></>}
+    barra={barra} resposta={resposta} dados={dadosDaTela} abas={abas}>
+    <div className="flex h-full min-h-72 flex-col gap-2">
+      {conta.isError && <div role="alert" className="rounded border border-err/50 p-3 whitespace-pre-line text-err">
+        {mensagemDoErro(conta.error)}
+      </div>}
+      {resultado && resultado.bloqueios.length > 0 && <div role="note" className="space-y-1 rounded border border-err/50 p-2 text-err">
+        <p><TextoMarcado texto={t("steel.column.blocked")} /></p>
+        <ul className="list-disc pl-5">{resultado.bloqueios.map((motivo, i) => <li key={i}><TextoMarcado texto={motivo} /></li>)}</ul>
+      </div>}
+      {resultado?.avisos.map((aviso, i) => <Aviso key={i} texto={aviso} />)}
+      {resultado && <Desenhos e={atual.entrada} mudar={mudar} catalogo={catalogo} calculada={calculada} consulta={consulta}
+        curvas={resultado.curvas} vista={vista} setVista={setVista} />}
+    </div>
+  </TelaDeCalculo>
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -425,11 +464,38 @@ function TabelaDoMotor({ tabela, casas, rotulo }: { tabela: S["TabelaDaColuna"];
     linhas={tabela.linhas.map((linha) => linha.map((valor, j) => celula(valor, tabela.colunas[j] ?? "")))} />
 }
 
-function FiguraDaColuna({ figura }: { figura: Figura }) {
-  return <figure className="mx-auto w-fit max-w-full space-y-1">
-    <img src={figura.png} alt={figura.titulo} style={{ width: figura.largura_px }}
-      className="mx-auto h-auto max-w-full rounded bg-white" />
-    {figura.legenda && <figcaption className="max-w-2xl text-center text-muted">{figura.legenda}</figcaption>}
+function FiguraDaColuna({ figura, edicoes }: {
+  figura: Figura
+  /** O que cada cota da figura (`figura.cotas`) abre para editar. */
+  edicoes?: Partial<Record<Cota, EdicaoNoDesenho>>
+}) {
+  const { t } = useTranslation()
+  const [aberta, setAberta] = useState<Cota | null>(null)
+  const quadro = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!aberta) return
+    const fora = (ev: PointerEvent) => { if (!quadro.current?.contains(ev.target as Node)) setAberta(null) }
+    document.addEventListener("pointerdown", fora)
+    return () => document.removeEventListener("pointerdown", fora)
+  }, [aberta])
+  const cotas = edicoes ? (figura.cotas ?? []).filter((c) => edicoes[c.chave]) : []
+  const aqui = cotas.find((c) => c.chave === aberta)
+  const razao = figura.largura_px / figura.altura_px || 1
+  return <figure className="flex h-full min-h-0 min-w-0 flex-1 flex-col gap-1">
+    {/* O quadro tem exatamente o tamanho da imagem, para os botões caírem em cima das cotas. */}
+    <div className="flex min-h-0 flex-1 items-center justify-center [container-type:size]">
+      <div ref={quadro} className="relative [container-type:inline-size]"
+        style={{ width: `min(100cqw, calc(100cqh * ${razao}), ${figura.largura_px * 1.5}px)` }}>
+        <img src={figura.png} alt={figura.titulo} className="block h-auto w-full rounded bg-white" />
+        {/* A letra cresce com a imagem (cqw), para o botão cobrir o texto que ela já traz. */}
+        {cotas.map((c) => <button key={c.chave} type="button" aria-label={t("drawing.edit", { nome: c.texto })}
+          className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-blue-600 bg-white px-1.5 py-px leading-tight whitespace-nowrap text-blue-700 hover:bg-blue-50"
+          style={{ left: `${100 * c.x}%`, top: `${100 * c.y}%`, fontSize: `max(10px, ${1100 / figura.largura_px}cqw)` }}
+          onClick={() => setAberta(c.chave)}>{c.texto}</button>)}
+        {aqui && <Caixa key={aqui.chave} edicao={edicoes![aqui.chave]!} x={aqui.x} y={aqui.y} fechar={() => setAberta(null)} />}
+      </div>
+    </div>
+    {figura.legenda && <figcaption className="mx-auto max-w-2xl text-center text-muted">{figura.legenda}</figcaption>}
   </figure>
 }
 
@@ -447,8 +513,8 @@ function SecaoMaterial({ e, mudar, catalogo, r, materiais }: Props & { materiais
     ? x.rotulo("materialProject", { rotulo: m.rotulo.replace(/^Projeto · /, "") })
     : x.rotulo("materialCatalog", { nome: m.valor.slice("catalogo::".length) })
   const referencia = r?.referencia_do_material
-  return <Bloco titulo={x.c("sec.material")} ajuda={x.ajuda("sec_1")}>
-    <div className="grid gap-3 md:grid-cols-[3fr_3fr_2fr]">
+  return <GrupoComAjuda titulo={x.c("sec.material")} ajuda={x.ajuda("sec_1")}>
+    <div className="grid gap-3">
       <CampoEscolha rotulo={x.rotulo("norma")} ajuda={x.ajuda("norma")} valor={e.norma} mudar={(norma) => mudar({ norma })}
         opcoes={catalogo.normas.map((n) => [n.valor, n.rotulo])} />
       <CampoEscolha rotulo={x.rotulo("material")} ajuda={x.ajuda("material")} valor={escolhido ? escolhido.valor : "manual"}
@@ -458,7 +524,7 @@ function SecaoMaterial({ e, mudar, catalogo, r, materiais }: Props & { materiais
         ? <Metrica rotulo={x.c("factorPhi")} ajuda={x.ajuda("m_resistencia")} valor={formato(0.9, 2)} />
         : <Metrica rotulo={x.c("factorGamma")} ajuda={x.ajuda("m_resistencia")} valor={formato(1 / catalogo.gamma_a1, 3)} />}
     </div>
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid gap-3">
       <CampoNumero rotulo={x.rotulo("fy")} ajuda={x.ajuda("fy")} valor={e.fy ?? fyPadrao} minimo={0.001} passo={10}
         mudar={(fy) => mudar({ fy })} />
       <CampoNumero rotulo={x.rotulo("E")} ajuda={x.ajuda("E")} valor={e.E} minimo={0.001} passo={1000} mudar={(E) => mudar({ E })} />
@@ -467,7 +533,7 @@ function SecaoMaterial({ e, mudar, catalogo, r, materiais }: Props & { materiais
     {escolhido && referencia && <p className="text-muted">
       {x.c("fyReference", { fy: formato(referencia.fy_MPa, 0), observacao: referencia.observacao })}
     </p>}
-  </Bloco>
+  </GrupoComAjuda>
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -478,8 +544,8 @@ function SecaoDaColuna({ e, mudar, catalogo, r }: Props) {
   const x = useTextos()
   const formato = useFormato()
   const s = r?.secao
-  return <Bloco titulo={x.c("sec.secao")} ajuda={x.ajuda("sec_2")}>
-    <div className="grid gap-3 md:grid-cols-2">
+  return <GrupoComAjuda titulo={x.c("sec.secao")} ajuda={x.ajuda("sec_2")}>
+    <div className="grid gap-3">
       <CampoEscolha rotulo={x.rotulo("tipoSecao")} ajuda={x.ajuda("tipo_secao")} valor={e.tipo_secao}
         mudar={(tipo_secao) => mudar({ tipo_secao })} opcoes={catalogo.tipos_de_secao.map((v) => [v, x.opt(v)])} />
     </div>
@@ -507,7 +573,7 @@ function SecaoDaColuna({ e, mudar, catalogo, r }: Props) {
         mudar={(confirma) => mudar({ confirma })} />
       {!e.confirma && <p role="note" className="rounded border border-accent/40 p-2">{x.c("genericInfo")}</p>}
     </>}
-  </Bloco>
+  </GrupoComAjuda>
 }
 
 function CamposDaSecao({ e, mudar, catalogo }: Omit<Props, "r">) {
@@ -518,7 +584,7 @@ function CamposDaSecao({ e, mudar, catalogo }: Omit<Props, "r">) {
     case TIPO.composta: {
       const cantoneiras = catalogo.arranjos_de_cantoneira.includes(e.cmp_arranjo)
       return <>
-        <div className="grid gap-3 md:grid-cols-[3fr_3fr_2fr]">
+        <div className="grid gap-3">
           <CampoEscolha rotulo={x.rotulo("arranjo")} ajuda={x.ajuda("cmp_arranjo")} valor={e.cmp_arranjo}
             mudar={(cmp_arranjo) => mudar({ cmp_arranjo })} opcoes={catalogo.arranjos.map((v) => [v, x.opt(v)])} />
           {cantoneiras
@@ -529,7 +595,7 @@ function CamposDaSecao({ e, mudar, catalogo }: Omit<Props, "r">) {
               mudar={(cmp_u) => mudar({ cmp_u })} opcoes={catalogo.perfis_u.map((v) => [v, v])} />}
           {numero("afastamento", "cmp_s", e.cmp_s, (cmp_s) => mudar({ cmp_s }), 0.5, 0)}
         </div>
-        {cantoneiras && e.cmp_cantoneira === catalogo.cantoneira_informada && <div className="grid gap-3 sm:grid-cols-3">
+        {cantoneiras && e.cmp_cantoneira === catalogo.cantoneira_informada && <div className="grid gap-3">
           {numero("abaA", "cmp_a", e.cmp_a, (cmp_a) => mudar({ cmp_a }), 5)}
           {numero("abaB", "cmp_b", e.cmp_b, (cmp_b) => mudar({ cmp_b }), 5)}
           {numero("espessura", "cmp_t", e.cmp_t, (cmp_t) => mudar({ cmp_t }), 0.5)}
@@ -537,25 +603,25 @@ function CamposDaSecao({ e, mudar, catalogo }: Omit<Props, "r">) {
       </>
     }
     case TIPO.catalogo:
-      return <div className="grid gap-3 md:grid-cols-[3fr_1fr]">
+      return <div className="grid gap-3">
         <CampoEscolha rotulo={x.rotulo("perfil")} ajuda={x.ajuda("perfil")} valor={e.perfil ?? catalogo.perfis[0] ?? ""}
           mudar={(perfil) => mudar({ perfil })} opcoes={catalogo.perfis.map((v) => [v, v])} />
         <Interruptor rotulo={x.rotulo("soldado")} ajuda={x.ajuda("soldado")} ligado={e.soldado} mudar={(soldado) => mudar({ soldado })} />
       </div>
     case TIPO.circular:
-      return <div className="grid gap-3 sm:grid-cols-3">{numero("circD", "dim_d_circ", e.circ_d, (circ_d) => mudar({ circ_d }), 5)}</div>
+      return <div className="grid gap-3">{numero("circD", "dim_d_circ", e.circ_d, (circ_d) => mudar({ circ_d }), 5)}</div>
     case TIPO.retangular:
-      return <div className="grid gap-3 sm:grid-cols-2">
+      return <div className="grid gap-3">
         {numero("retB", "dim_b_ret", e.ret_b, (ret_b) => mudar({ ret_b }), 5)}
         {numero("retH", "dim_h_ret", e.ret_h, (ret_h) => mudar({ ret_h }), 5)}
       </div>
     case TIPO.tuboCircular:
-      return <div className="grid gap-3 sm:grid-cols-2">
+      return <div className="grid gap-3">
         {numero("tcD", "dim_D_tubo", e.tc_D, (tc_D) => mudar({ tc_D }), 5)}
         {numero("espessura", "dim_t_tubo", e.tc_t, (tc_t) => mudar({ tc_t }), 0.5)}
       </div>
     case TIPO.tuboRetangular:
-      return <div className="grid gap-3 sm:grid-cols-3">
+      return <div className="grid gap-3">
         {numero("trB", "dim_B_tr", e.tr_B, (tr_B) => mudar({ tr_B }), 5)}
         {numero("trH", "dim_H_tr", e.tr_H, (tr_H) => mudar({ tr_H }), 5)}
         {numero("espessura", "dim_t_tr", e.tr_t, (tr_t) => mudar({ tr_t }), 0.5)}
@@ -565,7 +631,7 @@ function CamposDaSecao({ e, mudar, catalogo }: Omit<Props, "r">) {
       const I = e.tipo_secao === TIPO.I
       const soldado = I ? e.soldado_I : e.soldado_U
       return <>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3">
           {numero("perfilD", "dim_d_perfil", I ? e.I_d : e.U_d, (d) => mudar(I ? { I_d: d } : { U_d: d }), 5)}
           {numero("perfilBf", "dim_bf", I ? e.I_bf : e.U_bf, (bf) => mudar(I ? { I_bf: bf } : { U_bf: bf }), 5)}
           {numero("perfilTf", "dim_tf", I ? e.I_tf : e.U_tf, (tf) => mudar(I ? { I_tf: tf } : { U_tf: tf }), 0.5)}
@@ -578,17 +644,17 @@ function CamposDaSecao({ e, mudar, catalogo }: Omit<Props, "r">) {
     }
     case TIPO.direta:
       return <>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3">
           {numero("area", "direta_A", e.direta_A, (direta_A) => mudar({ direta_A }), 50)}
           {numero("rx", "direta_rx", e.direta_rx, (direta_rx) => mudar({ direta_rx }), 1)}
           <Marcador rotulo={x.rotulo("mesmoRaio")} ajuda={x.ajuda("direta_mesmo_raio")} marcado={e.direta_mesmo_raio}
             mudar={(direta_mesmo_raio) => mudar(direta_mesmo_raio
               ? { direta_mesmo_raio } : { direta_mesmo_raio, direta_ry: e.direta_ry ?? e.direta_rx })} />
         </div>
-        {!e.direta_mesmo_raio && <div className="grid gap-3 sm:grid-cols-3">
+        {!e.direta_mesmo_raio && <div className="grid gap-3">
           {numero("ry", "direta_ry", e.direta_ry ?? e.direta_rx, (direta_ry) => mudar({ direta_ry }), 1)}
         </div>}
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3">
           {numero("cx", "direta_cx", e.direta_cx, (direta_cx) => mudar({ direta_cx }), 1, 0)}
           {numero("cy", "direta_cy", e.direta_cy, (direta_cy) => mudar({ direta_cy }), 1, 0)}
         </div>
@@ -605,22 +671,22 @@ function SecaoGenerica({ e, mudar, catalogo }: Omit<Props, "r">) {
     <CampoNumero rotulo={rotulo} ajuda={x.ajuda(ajuda)} valor={valor} minimo={minimo} mudar={mudarValor} />
   const paredes = e.paredes ?? []
   return <>
-    <div className="grid gap-3 md:grid-cols-2">
+    <div className="grid gap-3">
       <CampoTexto rotulo={x.rotulo("genNome")} ajuda={x.ajuda("gen_nome")} valor={e.gen_nome} maximo={120}
         mudar={(gen_nome) => mudar({ gen_nome })} />
     </div>
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid gap-3">
       {propriedade(x.rotulo("area"), "gen_A", e.gen_A, (gen_A) => mudar({ gen_A }), 0.001)}
       {propriedade("I_x (mm⁴)", "gen_Ix", e.gen_Ix, (gen_Ix) => mudar({ gen_Ix }), 0.001)}
       {propriedade("I_y (mm⁴)", "gen_Iy", e.gen_Iy, (gen_Iy) => mudar({ gen_Iy }), 0.001)}
     </div>
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-3">
       {propriedade("J (mm⁴)", "gen_J", e.gen_J, (gen_J) => mudar({ gen_J }), 0)}
       {propriedade("C_w (mm⁶)", "gen_Cw", e.gen_Cw, (gen_Cw) => mudar({ gen_Cw }), 0)}
       {propriedade("x₀ (mm)", "gen_x0", e.gen_x0, (gen_x0) => mudar({ gen_x0 }))}
       {propriedade("y₀ (mm)", "gen_y0", e.gen_y0, (gen_y0) => mudar({ gen_y0 }))}
     </div>
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-3">
       {propriedade("W_x (mm³)", "gen_Wx", e.gen_Wx, (gen_Wx) => mudar({ gen_Wx }), 0)}
       {propriedade("W_y (mm³)", "gen_Wy", e.gen_Wy, (gen_Wy) => mudar({ gen_Wy }), 0)}
       {propriedade("Z_x (mm³)", "gen_Zx", e.gen_Zx, (gen_Zx) => mudar({ gen_Zx }), 0)}
@@ -629,7 +695,7 @@ function SecaoGenerica({ e, mudar, catalogo }: Omit<Props, "r">) {
     <Interruptor rotulo={x.rotulo("genTorcao")} ajuda={x.ajuda("gen_torcao")} ligado={e.gen_torcao}
       mudar={(gen_torcao) => mudar({ gen_torcao })} />
     <TituloComAjuda titulo={x.rotulo("paredes")} ajuda={x.ajuda("paredes")} nivel={3} />
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid gap-3">
       <CampoNumero rotulo={x.rotulo("nParedes")} ajuda={x.ajuda("par_quantidade")} valor={paredes.length} minimo={0} maximo={6}
         passo={1} mudar={(n) => {
           const quantas = Math.max(0, Math.min(6, Math.trunc(n)))
@@ -640,7 +706,7 @@ function SecaoGenerica({ e, mudar, catalogo }: Omit<Props, "r">) {
       const i = indice + 1
       const trocar = (parte: Partial<Parede>) => mudar({ paredes: paredes.map((p, j) => j === indice ? { ...p, ...parte } : p) })
       const grupo = catalogo.paredes.find((p) => p.rotulo === parede.tipo)?.grupo
-      return <div key={indice} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[3fr_1fr_1fr_1fr_1fr]">
+      return <div key={indice} className="grid gap-3">
         <CampoEscolha rotulo={x.rotulo("paredeTipo", { i })} ajuda={x.ajuda("par_tipo")} valor={parede.tipo}
           mudar={(tipo) => trocar({ tipo })} opcoes={catalogo.paredes.map((p) => [p.rotulo, x.opt(p.rotulo)])} />
         <CampoNumero rotulo={x.rotulo("paredeB", { i })} ajuda={x.ajuda("par_b")} valor={parede.b} minimo={0.001}
@@ -670,10 +736,9 @@ function SecaoComprimentos({ e, mudar, catalogo, r }: Props) {
     || (apoioDe(eixo) === catalogo.apoio_manual && kDe(eixo) > 1)
   const planos = (["x", "y"] as const).filter(deslocavel)
   const c = r?.comprimentos
-  // A altura do nó da mão-francesa não passa do comprimento da coluna (como a página faz).
-  const mudarL = (L: number) => mudar({ L, ...(e.mf_incluir && e.mf_altura != null && e.mf_altura > L ? { mf_altura: L } : {}) })
-  return <Bloco titulo={x.c("sec.comprimentos")} ajuda={x.ajuda("sec_3")}>
-    <div className="grid gap-3 md:grid-cols-[2fr_3fr]">
+  const mudarL = (L: number) => mudar(comAltura(e, L))
+  return <GrupoComAjuda titulo={x.c("sec.comprimentos")} ajuda={x.ajuda("sec_3")}>
+    <div className="grid gap-3">
       <CampoNumero rotulo={x.rotulo("L")} ajuda={x.ajuda("L_total")} valor={e.L} minimo={0.001} passo={100} mudar={mudarL} />
       <div className="grid content-end">
         <Interruptor rotulo={x.rotulo("travAtivar")} ajuda={x.ajuda("trav_ativar")} ligado={e.trav_ativar}
@@ -684,7 +749,7 @@ function SecaoComprimentos({ e, mudar, catalogo, r }: Props) {
       </div>
     </div>
     {e.trav_ativar && <TabelaDeTravamentos linhas={e.travamentos ?? []} mudar={(travamentos) => mudar({ travamentos })} />}
-    {!e.trav_ativar && !e.mesmo_L && <div className="grid gap-3 sm:grid-cols-2">
+    {!e.trav_ativar && !e.mesmo_L && <div className="grid gap-3">
       <CampoNumero rotulo={x.rotulo("Lx")} ajuda={x.ajuda("Lx")} valor={e.Lx ?? e.L} minimo={0.001} passo={100}
         mudar={(Lx) => mudar({ Lx })} />
       <CampoNumero rotulo={x.rotulo("Ly")} ajuda={x.ajuda("Ly")} valor={e.Ly ?? e.L} minimo={0.001} passo={100}
@@ -692,7 +757,7 @@ function SecaoComprimentos({ e, mudar, catalogo, r }: Props) {
     </div>}
     <Interruptor rotulo={x.rotulo("kRecomendado")} ajuda={x.ajuda("k_recomendado")} ligado={e.k_recomendado}
       mudar={(k_recomendado) => mudar({ k_recomendado })} />
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-3">
       {(["x", "y"] as const).map((eixo) => <div key={eixo} className="grid content-start gap-3">
         <CampoEscolha rotulo={x.rotulo("apoio", { eixo })} ajuda={x.ajuda(`apoio_${eixo}`)} valor={apoioDe(eixo)}
           mudar={(apoio) => mudar(eixo === "x" ? { apoio_x: apoio } : { apoio_y: apoio })}
@@ -717,12 +782,12 @@ function SecaoComprimentos({ e, mudar, catalogo, r }: Props) {
       })}</p>
     </>}
     <Interruptor rotulo={x.rotulo("kzAtivar")} ajuda={x.ajuda("kz_ativar")} ligado={e.kz_ativar} mudar={(kz_ativar) => mudar({ kz_ativar })} />
-    {e.kz_ativar && <div className="grid gap-3 sm:grid-cols-2">
+    {e.kz_ativar && <div className="grid gap-3">
       <CampoNumero rotulo={x.rotulo("Kz")} ajuda={x.ajuda("Kz")} valor={e.Kz} minimo={0.01} passo={0.05} mudar={(Kz) => mudar({ Kz })} />
       <CampoNumero rotulo={x.rotulo("Lz")} ajuda={x.ajuda("Lz")} valor={e.Lz ?? r?.padroes.Lz ?? e.L} minimo={0.001} passo={100}
         mudar={(Lz) => mudar({ Lz })} />
     </div>}
-  </Bloco>
+  </GrupoComAjuda>
 }
 
 /** Altura que pode ficar vazia: a linha sem altura fica de fora da conta, como na tabela da página. */
@@ -806,15 +871,15 @@ function SecaoEspacadores({ e, mudar, catalogo, r }: Props) {
   const x = useTextos()
   const formato = useFormato()
   const esp = r?.espacadores
-  return <Bloco titulo={x.c("sec.composta")} ajuda={x.ajuda("sec_composta")}>
-    <div className="grid gap-3 sm:grid-cols-2">
+  return <GrupoComAjuda fechado titulo={x.c("sec.composta")} ajuda={x.ajuda("sec_composta")}>
+    <div className="grid gap-3">
       <CampoEscolha rotulo={x.rotulo("ligacao")} ajuda={x.ajuda("cmp_ligacao")} valor={e.cmp_ligacao}
         mudar={(cmp_ligacao) => mudar({ cmp_ligacao })} opcoes={catalogo.ligacoes.map((v) => [v, x.opt(v)])} />
       <CampoEscolha rotulo={x.rotulo("pontas")} ajuda={x.ajuda("cmp_pontas")} valor={e.cmp_pontas}
         mudar={(cmp_pontas) => mudar({ cmp_pontas })} opcoes={catalogo.pontas.map((v) => [v, x.opt(v)])} />
     </div>
     <Interruptor rotulo={x.rotulo("cmpAuto")} ajuda={x.ajuda("cmp_auto")} ligado={e.cmp_auto} mudar={(cmp_auto) => mudar({ cmp_auto })} />
-    {!e.cmp_auto && <div className="grid gap-3 sm:grid-cols-3">
+    {!e.cmp_auto && <div className="grid gap-3">
       <CampoNumero rotulo={x.rotulo("cmpN")} ajuda={x.ajuda("cmp_n")} valor={e.cmp_n} minimo={catalogo.espacadores_minimos}
         maximo={100} passo={1} mudar={(n) => mudar({ cmp_n: Math.trunc(n) })} />
     </div>}
@@ -836,7 +901,7 @@ function SecaoEspacadores({ e, mudar, catalogo, r }: Props) {
       })} />}
       {esp.pede_pontas_rigidas && !esp.pontas_rigidas && <Aviso erro texto={x.c("rigidEnds")} />}
     </>}
-  </Bloco>
+  </GrupoComAjuda>
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -848,16 +913,16 @@ function SecaoEsforcos({ e, mudar, catalogo, r }: Props) {
   const formato = useFormato()
   const carga = r?.carga
   const informarCb = e.cb_modo === catalogo.modos_de_cb[0]
-  return <Bloco titulo={x.c("sec.esforcos")} ajuda={x.ajuda("sec_4")}>
+  return <GrupoComAjuda titulo={x.c("sec.esforcos")} ajuda={x.ajuda("sec_4")}>
     <Opcoes rotulo={x.rotulo("modoCarga")} ajuda={x.ajuda("modo_carga")} valor={e.modo_carga} deLado
       mudar={(modo_carga) => mudar({ modo_carga })} opcoes={catalogo.modos_de_carga} nomeDe={x.opt} />
     {e.modo_carga === catalogo.modos_de_carga[0] ? <>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3">
         <CampoNumero rotulo={x.rotulo("ng")} ajuda={x.ajuda("ng")} valor={e.ng} minimo={0} passo={5} mudar={(ng) => mudar({ ng })} />
         <CampoEscolha rotulo={x.rotulo("catG")} ajuda={x.ajuda("cat_g")} valor={e.cat_g} mudar={(cat_g) => mudar({ cat_g })}
           opcoes={catalogo.categorias_permanente.map((o) => [o.rotulo, x.opt(o.rotulo)])} />
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3">
         <CampoNumero rotulo={x.rotulo("nq")} ajuda={x.ajuda("nq")} valor={e.nq} minimo={0} passo={5} mudar={(nq) => mudar({ nq })} />
         <CampoEscolha rotulo={x.rotulo("catQ")} ajuda={x.ajuda("cat_q")} valor={e.cat_q} mudar={(cat_q) => mudar({ cat_q })}
           opcoes={catalogo.categorias_variavel.map((o) => [o.rotulo, x.opt(o.rotulo)])} />
@@ -866,22 +931,22 @@ function SecaoEsforcos({ e, mudar, catalogo, r }: Props) {
         gg: formato(carga.gamma_g, 2), ng: formato(carga.permanente_kN ?? 0, 1), gq: formato(carga.gamma_q, 2),
         nq: formato(carga.variavel_kN ?? 0, 1), nsd: formato(carga.N_Sd_kN, 2),
       })} /></p>}
-    </> : <div className="grid gap-3 sm:grid-cols-2">
+    </> : <div className="grid gap-3">
       <CampoNumero rotulo={x.rotulo("nsd")} ajuda={x.ajuda("nsd")} valor={e.nsd} minimo={0} passo={5} mudar={(nsd) => mudar({ nsd })} />
     </div>}
     <p><TextoMarcado texto={x.c("bending")} /></p>
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-3">
       {(["x", "y"] as const).map((eixo) => <CamposDeFlexao key={eixo} eixo={eixo} e={e} mudar={mudar} catalogo={catalogo} />)}
     </div>
     <Expansor titulo={x.c("ltb")}>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3">
         <CampoNumero rotulo={x.rotulo("Lb")} ajuda={x.ajuda("Lb")} valor={e.Lb} minimo={0} passo={100} mudar={(Lb) => mudar({ Lb })} />
         <CampoEscolha rotulo={x.rotulo("cbModo")} ajuda={x.ajuda("cb_modo")} valor={e.cb_modo} mudar={(cb_modo) => mudar({ cb_modo })}
           opcoes={catalogo.modos_de_cb.map((v) => [v, x.opt(v)])} />
       </div>
-      {informarCb ? <div className="grid gap-3 sm:grid-cols-2">
+      {informarCb ? <div className="grid gap-3">
         <CampoNumero rotulo={x.rotulo("cb")} ajuda={x.ajuda("cb")} valor={e.cb} minimo={1} maximo={3} passo={0.05} mudar={(cb) => mudar({ cb })} />
-      </div> : <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      </div> : <div className="grid gap-3">
         <CampoNumero rotulo={x.rotulo("cbMmax")} ajuda={x.ajuda("cb_Mmax")} valor={e.cb_Mmax} minimo={0.001} passo={1}
           mudar={(cb_Mmax) => mudar({ cb_Mmax })} />
         <CampoNumero rotulo={x.rotulo("cbMA")} ajuda={x.ajuda("cb_MA")} valor={e.cb_MA} minimo={0} passo={1} mudar={(cb_MA) => mudar({ cb_MA })} />
@@ -890,7 +955,7 @@ function SecaoEsforcos({ e, mudar, catalogo, r }: Props) {
       </div>}
     </Expansor>
     <Expansor titulo={x.c("enteredMrd")}>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3">
         {(["x", "y"] as const).map((eixo) => {
           const ativo = eixo === "x" ? e.mrd_x_ativar : e.mrd_y_ativar
           return <div key={eixo} className="grid content-start gap-2">
@@ -902,7 +967,7 @@ function SecaoEsforcos({ e, mudar, catalogo, r }: Props) {
         })}
       </div>
     </Expansor>
-  </Bloco>
+  </GrupoComAjuda>
 }
 
 function CamposDeFlexao({ eixo, e, mudar, catalogo }: Omit<Props, "r"> & { eixo: "x" | "y" }) {
@@ -933,13 +998,13 @@ function SecaoMaoFrancesa({ e, mudar, catalogo, r }: Props) {
   const vinculoDoApoio = apoio?.vinculo_da_mao_francesa
   const mf = r?.mao_francesa
   const excentricidade = (e.mf_eixo === "x" ? e.mf_e_x : e.mf_e_y) ?? (e.mf_eixo === "x" ? r?.padroes.mf_e_x : r?.padroes.mf_e_y) ?? 0
-  return <Bloco titulo={x.c("sec.maoFrancesa")} ajuda={x.ajuda("sec_5")}>
+  return <GrupoComAjuda fechado titulo={x.c("sec.maoFrancesa")} ajuda={x.ajuda("sec_5")}>
     <p className="text-muted">{x.c("kneeBraceCaption")}</p>
     <Interruptor rotulo={x.rotulo("mfIncluir")} ajuda={x.ajuda("mf_incluir")} ligado={e.mf_incluir}
       mudar={(mf_incluir) => mudar(mf_incluir
         ? { mf_incluir, mf_altura: Math.min(e.mf_altura ?? Math.min(e.L, 800), e.L) } : { mf_incluir })} />
     {e.mf_incluir && <>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3">
         <CampoNumero rotulo={x.rotulo("mfForca")} ajuda={x.ajuda("mf_forca")} valor={e.mf_forca} minimo={0} passo={1}
           mudar={(mf_forca) => mudar({ mf_forca })} />
         <CampoEscolha rotulo={x.rotulo("mfGamma")} ajuda={x.ajuda("mf_gamma")} valor={e.mf_gamma} mudar={(mf_gamma) => mudar({ mf_gamma })}
@@ -949,7 +1014,7 @@ function SecaoMaoFrancesa({ e, mudar, catalogo, r }: Props) {
         <CampoNumero rotulo={x.rotulo("mfAltura")} ajuda={x.ajuda("mf_altura")} valor={Math.min(e.mf_altura ?? Math.min(e.L, 800), e.L)}
           minimo={Math.min(1, e.L)} maximo={e.L} passo={50} mudar={(mf_altura) => mudar({ mf_altura })} />
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_2fr_1fr_1fr]">
+      <div className="grid gap-3">
         <CampoEscolha rotulo={x.rotulo("mfEixo")} ajuda={x.ajuda("mf_eixo")} valor={e.mf_eixo} mudar={(mf_eixo) => mudar({ mf_eixo })}
           opcoes={[["x", "x"], ["y", "y"]]} />
         {vinculoDoApoio
@@ -979,50 +1044,101 @@ function SecaoMaoFrancesa({ e, mudar, catalogo, r }: Props) {
         })}</p>
       </>}
     </>}
-  </Bloco>
+  </GrupoComAjuda>
 }
 
 // ---------------------------------------------------------------------------------------------
 // Desenhos e 6. Critério Anglo
 // ---------------------------------------------------------------------------------------------
 
-function SecaoDesenhos({ e, mudar, calculada, consulta }: Props & { calculada: Entrada; consulta: Consulta }) {
+/** As cotas do desenho da coluna em pé que se editam ali: a altura e o destravado em cada plano. */
+function useCotasDaColuna(e: Entrada, mudar: Mudar, catalogo: Catalogo): Partial<Record<Cota, EdicaoNoDesenho>> {
   const x = useTextos()
+  const mm = { minimo: 0.001, passo: 100 }
+  const plano = (eixo: "x" | "y"): EdicaoNoDesenho => {
+    const apoio = eixo === "x" ? e.apoio_x : e.apoio_y
+    const campos: EdicaoNoDesenho["campos"] = []
+    // Com travamentos informados o destravado sai deles; só o apoio muda aqui.
+    if (!e.trav_ativar) campos.push({
+      rotulo: x.rotulo(eixo === "x" ? "Lx" : "Ly"), valor: (e.mesmo_L ? null : eixo === "x" ? e.Lx : e.Ly) ?? e.L, ...mm,
+      mudar: (v: number) => mudar({
+        // O outro plano fica com o comprimento que já tinha.
+        mesmo_L: false, ...(eixo === "x"
+          ? { Lx: v, Ly: e.mesmo_L ? e.L : (e.Ly ?? e.L) } : { Ly: v, Lx: e.mesmo_L ? e.L : (e.Lx ?? e.L) }),
+      }),
+    })
+    campos.push({
+      rotulo: x.rotulo("apoio", { eixo }), valor: apoio,
+      opcoes: [...catalogo.apoios.map((a) => a.rotulo), catalogo.apoio_manual].map((v): [string, string] => [v, x.opt(v)]),
+      mudar: (v: string) => mudar(eixo === "x" ? { apoio_x: v } : { apoio_y: v }),
+    })
+    if (apoio === catalogo.apoio_manual) campos.push({
+      rotulo: x.rotulo("kManual", { eixo }), valor: eixo === "x" ? e.kx_manual : e.ky_manual, minimo: 0.01, passo: 0.05,
+      mudar: (k: number) => mudar(eixo === "x" ? { kx_manual: k } : { ky_manual: k }),
+    })
+    return { titulo: x.c("swayAbout", { eixo }), casa: () => false, campos }
+  }
+  return {
+    L: {
+      titulo: x.rotulo("L"), casa: () => false,
+      campos: [{ rotulo: x.rotulo("L"), valor: e.L, ...mm, mudar: (L: number) => mudar(comAltura(e, L)) }],
+    },
+    x: plano("x"), y: plano("y"),
+  }
+}
+
+// A altura do nó da mão-francesa não passa do comprimento da coluna (como a página faz).
+const comAltura = (e: Entrada, L: number): Partial<Entrada> =>
+  ({ L, ...(e.mf_incluir && e.mf_altura != null && e.mf_altura > L ? { mf_altura: L } : {}) })
+
+function Desenhos({ e, mudar, catalogo, calculada, consulta, curvas, vista, setVista }: {
+  e: Entrada; mudar: Mudar; catalogo: Catalogo; calculada: Entrada; consulta: Consulta; curvas: Figura[]
+  vista: "coluna" | "curva"; setVista: (v: "coluna" | "curva") => void
+}) {
+  const x = useTextos()
+  const { t } = useTranslation()
   const id = useId()
-  const ver = useSessao((s) => s.desenhos)
-  const setVer = useSessao((s) => s.verDesenhos)
   const desenhos = useQuery({
-    queryKey: ["flambagem-de-colunas", "desenhos", consulta.projeto ?? null, calculada], enabled: ver,
+    queryKey: ["flambagem-de-colunas", "desenhos", consulta.projeto ?? null, calculada], 
     placeholderData: keepPreviousData, retry: false, staleTime: Infinity,
     queryFn: () => dados(api.POST("/api/v1/steel/column-buckling/drawings", {
       body: calculada, params: { query: consulta },
     }), "project.readError"),
   })
-  return <Bloco titulo={x.c("sec.desenhos")} ajuda={x.ajuda("sec_desenhos")}>
-    <Interruptor rotulo={x.rotulo("verDesenhos")} ajuda={x.ajuda("ver_desenhos")} ligado={ver} mudar={setVer} />
-    {ver && <>
-      <div className="grid max-w-md gap-1">
-        <div className="flex items-center gap-1">
-          <label htmlFor={id} className="text-muted">{x.rotulo("giro")}</label>
-          <Ajuda texto={x.ajuda("giro_secao")} rotulo={x.rotulo("giro")} />
-          <span className="ml-auto tabular-nums">{e.giro}°</span>
-        </div>
-        <input id={id} type="range" min={-180} max={180} step={5} value={e.giro} className="accent-accent"
-          onChange={(ev) => mudar({ giro: ev.currentTarget.valueAsNumber })} />
-      </div>
-      {desenhos.data && <div className={cx("space-y-3 transition-opacity", desenhos.isPlaceholderData && "opacity-60")}>
-        <FiguraDaColuna figura={desenhos.data.secao} />
-        <FiguraDaColuna figura={desenhos.data.coluna} />
+  const mostrar = curvas.length > 0 ? vista : "coluna"
+  const cotas = useCotasDaColuna(e, mudar, catalogo)
+  return <section aria-label={x.c("sec.desenhos")} className="flex min-h-72 flex-1 flex-col gap-2">
+    <div className="flex flex-wrap items-center gap-3">
+      {curvas.length > 0 && <div className="flex gap-1">
+        <Botao aria-pressed={mostrar === "coluna"} variante={mostrar === "coluna" ? "primario" : "normal"}
+          onClick={() => setVista("coluna")}>{t("screen.drawing")}</Botao>
+        <Botao aria-pressed={mostrar === "curva"} variante={mostrar === "curva" ? "primario" : "normal"}
+          onClick={() => setVista("curva")}>{x.c("curve")}</Botao>
       </div>}
-      <ErroProjeto erro={desenhos.error} />
-    </>}
-  </Bloco>
+      {mostrar === "coluna" && <div className="flex items-center gap-2">
+        <label htmlFor={id} className="text-muted">{x.rotulo("giro")}</label>
+        <Ajuda texto={x.ajuda("giro_secao")} rotulo={x.rotulo("giro")} />
+        <input id={id} type="range" min={-180} max={180} step={5} value={e.giro} className="w-40 accent-accent"
+          onChange={(ev) => mudar({ giro: ev.currentTarget.valueAsNumber })} />
+        <span className="tabular-nums">{e.giro}°</span>
+      </div>}
+    </div>
+    <div className={cx("flex min-h-72 flex-1 items-stretch justify-center gap-3 transition-opacity",
+      mostrar === "coluna" && desenhos.isPlaceholderData && "opacity-60")}>
+      {mostrar === "curva" ? curvas.map((figura, i) => <FiguraDaColuna key={i} figura={figura} />)
+        : desenhos.data && <>
+          <FiguraDaColuna figura={desenhos.data.secao} />
+          <FiguraDaColuna figura={desenhos.data.coluna} edicoes={cotas} />
+        </>}
+    </div>
+    <ErroProjeto erro={desenhos.error} />
+  </section>
 }
 
 function SecaoAnglo({ e, mudar, r }: Props) {
   const x = useTextos()
   const anglo = r?.anglo
-  return <Bloco titulo={x.c("sec.anglo")} ajuda={x.ajuda("sec_6")}>
+  return <GrupoComAjuda fechado titulo={x.c("sec.anglo")} ajuda={x.ajuda("sec_6")}>
     {r && (anglo ? <>
       <div className="flex flex-wrap gap-2">
         <Metrica rotulo={x.c("metric.anglo")} ajuda={x.ajuda("anglo_espessura_auto")} valor={`${x.g(anglo.espessura_mm)} mm`} />
@@ -1030,7 +1146,7 @@ function SecaoAnglo({ e, mudar, r }: Props) {
       <p className="text-muted">{x.c("angloCategory", { categoria: x.opt(anglo.rotulo), minimo: x.g(anglo.minimo_mm) })}</p>
     </> : <p className="text-muted">{x.c("angloNone")}</p>)}
     <Expansor titulo={x.c("angloOther")}>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3">
         <CampoNumero rotulo={x.rotulo("espChapa")} ajuda={x.ajuda("anglo_chapa")} valor={e.esp_chapa} minimo={0} passo={0.5}
           mudar={(esp_chapa) => mudar({ esp_chapa })} />
         <CampoNumero rotulo={x.rotulo("espCantoneira")} ajuda={x.ajuda("anglo_cantoneira")} valor={e.esp_cantoneira} minimo={0}
@@ -1039,44 +1155,25 @@ function SecaoAnglo({ e, mudar, r }: Props) {
           mudar={(esp_placa) => mudar({ esp_placa })} />
       </div>
     </Expansor>
-  </Bloco>
+  </GrupoComAjuda>
 }
 
 // ---------------------------------------------------------------------------------------------
 // Resultados
 // ---------------------------------------------------------------------------------------------
 
-function Resultados({ r, e, catalogo, desatualizado, consulta, baixarCsv, baixandoCsv }: {
-  r: Resultado; e: Entrada; catalogo: Catalogo; desatualizado: boolean; consulta: Consulta
-  baixarCsv: () => void; baixandoCsv: boolean
-}) {
+function Resultados({ r, e, catalogo }: { r: Resultado; e: Entrada; catalogo: Catalogo }) {
   const x = useTextos()
   const formato = useFormato()
-  const status = useStatus()
-  return <section aria-label={x.c("results")} aria-busy={desatualizado}
-    className={cx("space-y-3 transition-opacity", desatualizado && "opacity-60")}>
-    <h2 className="text-base font-semibold">{x.c("results")}</h2>
-    {r.bloqueios.length > 0 && <div role="note" className="space-y-1 rounded border border-err/50 p-3 text-err">
-      <p><TextoMarcado texto={x.c("blocked")} /></p>
-      <ul className="list-disc pl-5">{r.bloqueios.map((motivo, i) => <li key={i}><TextoMarcado texto={motivo} /></li>)}</ul>
-    </div>}
-    {r.avisos.map((aviso, i) => <Aviso key={i} texto={aviso} />)}
+  return <div className="space-y-3">
     <Resumo r={r} e={e} />
-    {r.curvas.length > 0 && <Bloco titulo={x.c("curve")} ajuda={x.ajuda("res_curva")}>
-      {r.curvas.map((figura, i) => <FiguraDaColuna key={i} figura={figura} />)}
-    </Bloco>}
-    <Bloco titulo={x.c("checks")} ajuda={x.ajuda("res_tabela")}>
-      <TabelaDeVerificacoes linhas={r.verificacoes} />
-      <div><Dica texto={rico(x.ajuda("btn_csv"))}>
-        <Botao disabled={baixandoCsv} onClick={baixarCsv}><Download size={13} />{x.c("csv")}</Botao>
-      </Dica></div>
-      <Expansor titulo={x.c("formulas")}>
-        {r.verificacoes.map((v, i) => <div key={i}>
-          <p><strong>{v.nome}</strong> — <code>{status(v.status)}</code> · {v.referencia}</p>
-          {v.formula && <p className="text-muted">{v.formula}</p>}
-        </div>)}
-      </Expansor>
-    </Bloco>
+    <ListaDeValores titulo={x.rotulo("dadosUsados")} itens={[
+      [x.rotulo("norma"), catalogo.normas.find((n) => n.valor === e.norma)?.rotulo ?? e.norma],
+      [x.rotulo("tipoSecao"), x.opt(e.tipo_secao)], [x.c("sec.secao"), r.secao.nome],
+      ["A (mm²)", formato(r.secao.A, 0)], ["rx (mm)", formato(r.secao.rx, 1)], ["ry (mm)", formato(r.secao.ry, 1)],
+      ["Lx (mm)", formato(r.comprimentos.Lx_mm, 0)], ["Ly (mm)", formato(r.comprimentos.Ly_mm, 0)],
+      [x.rotulo("E"), formato(e.E, 0)], ["N_Sd (kN)", formato(r.N_Sd_kN, 2)],
+    ]} />
     {r.paredes && <Bloco titulo={x.c("walls")} ajuda={x.ajuda("res_paredes")}>
       <TabelaDoMotor tabela={r.paredes} casas={CASAS_PAREDES} rotulo={x.c("walls")} />
       <p className="text-muted">{x.c("wallsCaption")}</p>
@@ -1085,8 +1182,6 @@ function Resultados({ r, e, catalogo, desatualizado, consulta, baixarCsv, baixan
       <TabelaDoMotor tabela={r.opcoes_de_espacadores} casas={CASAS_ESPACADORES} rotulo={x.c("spacersTable")} />
       <p className="text-muted">{x.c("spacersCaption")}</p>
     </Bloco>}
-    <CompararNormas e={e} consulta={consulta} />
-    <Regras e={e} catalogo={catalogo} />
     {r.travamentos_exigidos.length > 0 && <Bloco titulo={x.c("bracing")} ajuda={x.ajuda("res_travamentos")}>
       <Tabela rotulo={x.c("bracing")} colunas={["eixo", "n", "L", "F", "S"].map((c) => x.c(`bracingCol.${c}`))}
         linhas={r.travamentos_exigidos.map((l) => [x.c("bracingAxis", { eixo: l.eixo }), l.travamentos, l.maior_trecho_mm,
@@ -1094,11 +1189,7 @@ function Resultados({ r, e, catalogo, desatualizado, consulta, baixarCsv, baixan
       <p className="text-muted">{x.c("bracingCaption")}</p>
       {r.contencao && <BotaoDaContencao contencao={r.contencao} />}
     </Bloco>}
-    <div role="note" className="space-y-1 rounded border border-warn/50 p-3 text-warn">
-      <p className="font-semibold">{x.c("outOfScope")}</p>
-      <ul className="list-disc pl-5">{catalogo.textos.fora_do_escopo.map((item, i) => <li key={i}><TextoMarcado texto={item} /></li>)}</ul>
-    </div>
-  </section>
+  </div>
 }
 
 function Resumo({ r, e }: { r: Resultado; e: Entrada }) {

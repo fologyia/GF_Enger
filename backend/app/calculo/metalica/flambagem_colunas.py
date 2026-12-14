@@ -14,6 +14,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
 from typing import Any, cast
 
+from PIL import Image, ImageDraw
+
 from app.calculo.capacidades import REGISTRO
 from app.calculo.metalica.comum import linha_de_verificacao, numero
 from app.schemas import metalica as s
@@ -24,7 +26,7 @@ from core import material_catalog as mat
 from core import perfis_compostos as pc
 from core import section_catalog as sc
 from core import travamentos_da_coluna as tc
-from core.beam_charts import ImagemDiagrama
+from core.beam_charts import DENSIDADE, MARGEM_DA_FIGURA, ImagemDiagrama, _fonte
 from core.column_design import ESPESSURA_MIN_ANGLO, Secao
 from core.coluna_word import gerar_word_coluna
 from core.desenho_da_coluna import (
@@ -1068,10 +1070,55 @@ def calcular(e: s.EntradaDaColuna, materiais: Sequence[Mapping[str, Any]] = ()) 
 def desenhos(e: s.EntradaDaColuna, materiais: Sequence[Mapping[str, Any]] = ()) -> s.DesenhosDaColuna:
     """“Ver os desenhos”: a seção, girada, e a coluna em pé com os apoios e a mão-francesa."""
     m = montar(e, materiais)
+    coluna = _figura(figura_da_coluna(m.coluna_em_pe))
     return s.DesenhosDaColuna(
         secao=_figura(figura_da_secao(m.secao.secao, giro_graus=m.giro)),
-        coluna=_figura(figura_da_coluna(m.coluna_em_pe)),
+        coluna=coluna.model_copy(update={"cotas": _cotas_da_coluna(m.coluna_em_pe, coluna)}),
     )
+
+
+def _cotas_da_coluna(c: ColunaEmPe, figura: s.FiguraDaColuna) -> list[s.CotaNaFigura]:
+    """Onde o desenho da coluna escreveu L, L_x e L_y, para a tela deixar editá-los ali.
+
+    As posições são as de ``core/desenho_da_coluna.figura_da_coluna``. O núcleo apara o branco em
+    volta antes de gravar; o que fica mais à esquerda e mais acima é o título (18, 14) e a frase
+    embaixo dele, e é por eles que se acha o corte.
+    """
+    if not figura.largura_px or not figura.altura_px:
+        return []
+    esc = DENSIDADE
+    regua = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    titulo = regua.textbbox((18 * esc, 14 * esc), f"Coluna em pé — {c.secao.nome}", font=_fonte(16 * esc))
+    frase = regua.textbbox(
+        (18 * esc, 38 * esc),
+        "As duas vistas da coluna, com os apoios, os travamentos e a mão-francesa. Cotas em mm.",
+        font=_fonte(11 * esc),
+    )
+    corte_x, corte_y = min(titulo[0], frase[0]), titulo[1]
+
+    def cota(chave: str, texto: str, x: float, y: float) -> s.CotaNaFigura:
+        return s.CotaNaFigura(
+            chave=chave, texto=texto,
+            x=((x * esc - corte_x) / esc + MARGEM_DA_FIGURA) / figura.largura_px,
+            y=((y * esc - corte_y) / esc + MARGEM_DA_FIGURA) / figura.altura_px,
+        )  # fmt: skip
+
+    def mm(valor: float) -> str:
+        return f"{round(valor)}" if abs(valor - round(valor)) < 1e-6 else f"{valor:.0f}"
+
+    # A altura fica escrita à esquerda da linha de cota (x = 88), terminando 7 px antes dela; as
+    # linhas "K · L" de cada plano ficam centradas embaixo da sua vista.
+    altura = f"L = {mm(c.comprimento_mm)}"
+    meio = regua.textlength(altura, font=_fonte(11 * esc)) / esc / 2
+
+    def plano(eixo: str, k: float, destravado: float) -> str:
+        return f"K_{eixo} = {k:.2f}".replace(".", ",") + f" · L_{eixo} = {mm(destravado)} mm"
+
+    return [
+        cota("L", altura, 81 - meio, 366),
+        cota("y", plano("y", c.ky, c.ly_mm), 205, 606),
+        cota("x", plano("x", c.kx, c.lx_mm), 485, 606),
+    ]
 
 
 def comparar(e: s.EntradaDaColuna, materiais: Sequence[Mapping[str, Any]] = ()) -> list[s.NormaComparada]:

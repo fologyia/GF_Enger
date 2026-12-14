@@ -11,7 +11,7 @@ import { campo } from "@/modules/plataforma/ProjetoUI"
 export function NumeroOpcional({ rotulo, ajuda, valor, mudar }: {
   rotulo: string; ajuda?: string; valor: number | null; mudar: (v: number | null) => void
 }) {
-  return <div className="flex flex-col justify-end gap-1">
+  return <div data-campo className="flex flex-col justify-end gap-1">
     <span className="flex items-center gap-1 text-muted">{rotulo}{ajuda && <Ajuda texto={ajuda} rotulo={rotulo} />}</span>
     <Celula valor={valor} mudar={mudar} rotulo={rotulo} />
   </div>

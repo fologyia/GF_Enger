@@ -8,12 +8,13 @@ import { traduzir as t } from "@/idioma"
 import { Botao } from "@/components/ui"
 import { RepassesDaPeca } from "@/modules/analises/RepassesDaPeca"
 import { useBiblioteca } from "@/modules/plataforma/bibliotecas/consultas"
-import { Caixa, campo, ErroProjeto, Escolha, Numero, PaginaProjeto } from "@/modules/plataforma/ProjetoUI"
+import { Caixa, campo, ErroProjeto, Escolha, Numero } from "@/modules/plataforma/ProjetoUI"
 import { pedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
+import { TelaDeCalculo, type AbaDaTela } from "@/modules/plataforma/TelaDeCalculo"
 import { useEstacao } from "@/stores/workspace"
 
 import { Campos, Documentos, padroes, rota, texto, trocarCota, useCatalogo, usePrevia, type Campo, type Catalogo, type Entrada, type Pedido } from "./comum"
-import { Resultados } from "./Resultados"
+import { CartaoDoResultado, DesenhoDoResultado, Hipoteses, TabelasDoResultado } from "./Resultados"
 
 const normal = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase()
 const identidade = (c: Projetos["CotaMaquina"]) => [c.campo, c.linha, c.coluna].join("|")
@@ -66,7 +67,7 @@ function Material({ campos, entrada, mudar }: { campos: Campo[]; entrada: Entrad
   const consulta = useBiblioteca<Projetos["CatalogoPublico"]>("catalogs/materials", relevantes.length > 0)
   if (!consulta.data || !relevantes.length) return null
   const materiais = consulta.data.itens
-  return <div className="mb-3">
+  return <div className="border-b border-line px-3 py-2">
     <Escolha nome="machines.material" valor="" opcoes={[["", t("machines.select")], ...materiais.map((m): [string, string] => [m.nome, m.nome])]}
       mudar={(nome) => {
         const m = materiais.find((item) => item.nome === nome)
@@ -121,8 +122,8 @@ function Croqui({ id, entrada, modelo, mudar }: {
     avisar(false)
   }
   return <Caixa nome="machines.sketch">
-    {croqui.svg && <div data-testid="croqui-maquina" className="mx-auto max-w-xl rounded bg-[#f1f5f9] px-3 py-2
-      [&_svg]:max-h-64 [&_svg]:w-full [&_[data-cota]]:cursor-pointer [&_[data-cota]]:fill-[#075985] [&_[data-cota]]:underline"
+    {croqui.svg && <div data-testid="croqui-maquina" className="mx-auto max-w-4xl rounded bg-[#f1f5f9] px-12 py-2 [&_svg]:overflow-visible
+      [&_svg]:max-h-[calc(66vh-320px)] [&_svg]:min-h-56 [&_svg]:w-full [&_[data-cota]]:cursor-pointer [&_[data-cota]]:fill-[#075985] [&_[data-cota]]:underline"
       onClick={(e) => {
         const alvo = (e.target as Element).closest("[data-cota]")
         const medida = croqui.cotas.find((c) => String(c.indice) === alvo?.getAttribute("data-cota"))
@@ -191,40 +192,57 @@ export function Pecas() {
     listar((r) => [p.modo, ...r.filter((c) => c !== p.modo)].slice(0, 6))
   }
   const mudar = (v: Entrada) => { if (id) editar({ modo: id, entrada: v }) }
-  return <PaginaProjeto titulo="machines.parts">
-    <ErroProjeto erro={catalogo.error ?? modelo.error} />
-    {!catalogo.data && !catalogo.error && <p role="status" className="text-muted">{t("machines.partsLoading")}</p>}
-    <Documentos ferramenta="assistente_cargas" dados={edicao} titulo={modelo.data?.titulo ?? t("machines.parts")}
-      pronto={!!previa.resultado && !previa.pendente && !previa.erro} abrir={abrir}>
-      {!id && catalogo.data && <Painel catalogo={catalogo.data} recentes={recentes} abrir={(modo) => abrir({ modo, entrada: {} })} />}
-      {id && <Botao onClick={() => editar(null)}><ArrowLeft size={14} /> {t("machines.backToCases")}</Botao>}
-      {id && modelo.data && <div className="grid items-start gap-4 xl:grid-cols-2">
-        <div className="min-w-0 space-y-3">
-          <Caixa nome={modelo.data.titulo}>
-            <p className="mb-3 text-muted">{modelo.data.descricao}</p>
-            <Material campos={modelo.data.campos} entrada={entrada} mudar={mudar} />
-            <Campos campos={modelo.data.campos} entrada={entrada} mudar={(c, v) => mudar({ ...entrada, [c]: v })} />
-            <div className="mt-3"><Botao onClick={() => mudar(padroes(modelo.data.campos))}>{t("machines.resetExample")}</Botao></div>
-          </Caixa>
-          {modelo.data.campos.some((c) => c.chave === "desenho") &&
-            <Botao onClick={() => irPara("section")}>{t("machines.drawSection")}</Botao>}
-          <Croqui key={id} id={id} entrada={entrada} modelo={modelo.data} mudar={mudar} />
-          {modelo.data.formula && <Caixa nome="machines.equation"><div className="overflow-x-auto"><Tex latex={modelo.data.formula} /></div></Caixa>}
+  const r = id && !previa.erro ? previa.resultado : undefined
+  const temTabelas = !!modelo.data?.campos.some((c) => c.colunas.length)
+
+  const dadosDaTela = id && modelo.data ? <>
+    <Material campos={modelo.data.campos} entrada={entrada} mudar={mudar} />
+    <Campos so="simples" campos={modelo.data.campos} entrada={entrada} mudar={(c, v) => mudar({ ...entrada, [c]: v })} />
+    <div className="flex flex-wrap gap-2 px-3 py-2">
+      <Botao onClick={() => mudar(padroes(modelo.data.campos))}>{t("machines.resetExample")}</Botao>
+      {modelo.data.campos.some((c) => c.chave === "desenho") &&
+        <Botao onClick={() => irPara("section")}>{t("machines.drawSection")}</Botao>}
+    </div>
+  </> : <p className="p-3 text-muted">{t("machines.chooseCase")}</p>
+
+  const abas: AbaDaTela[] = !r ? [] : [
+    { id: "resultados", titulo: t("screen.results"), conteudo: <div className="space-y-3">
+      <RepassesDaPeca key={id} resultado={r} pendente={previa.pendente} />
+      {r.envios.length > 0 && <Caixa nome="machines.useResult">
+        <div className="flex flex-wrap gap-2">
+          {r.envios.map((e, i) => <Botao key={i} disabled={previa.pendente}
+            onClick={() => abrir({ modo: e.destino, entrada: e.valores })}>{e.rotulo}</Botao>)}
         </div>
-        <div className="min-w-0 space-y-2">
+      </Caixa>}
+      <TabelasDoResultado r={r} />
+    </div> },
+    ...(r.hipoteses.length || r.referencias.length
+      ? [{ id: "hipoteses", titulo: t("machines.hypotheses"), conteudo: <Hipoteses r={r} /> }] : []),
+  ]
+
+  return <Documentos ferramenta="assistente_cargas" dados={edicao} titulo={modelo.data?.titulo ?? t("machines.parts")}
+    pronto={!!previa.resultado && !previa.pendente && !previa.erro} abrir={abrir}>
+    {(barra) => <TelaDeCalculo titulo={<h1>{t("machines.parts")}</h1>} dados={dadosDaTela} abas={abas}
+      resposta={r && <CartaoDoResultado r={r} desatualizado={previa.pendente} />}
+      barra={<>{id && <Botao onClick={() => editar(null)}><ArrowLeft size={14} /> {t("machines.backToCases")}</Botao>}{barra}</>}>
+      <div className="space-y-3">
+        <ErroProjeto erro={catalogo.error ?? modelo.error} />
+        {!catalogo.data && !catalogo.error && <p role="status" className="text-muted">{t("machines.partsLoading")}</p>}
+        {!id && catalogo.data && <Painel catalogo={catalogo.data} recentes={recentes} abrir={(modo) => abrir({ modo, entrada: {} })} />}
+        {id && modelo.data && <>
+          <div>
+            <h2 className="font-semibold">{modelo.data.titulo}</h2>
+            <p className="text-muted">{modelo.data.descricao}</p>
+          </div>
           {previa.pendente && <p role="status" className="text-muted">{t("machines.calculating")}</p>}
           <ErroProjeto erro={previa.erro} />
-          {!previa.erro && previa.resultado && <Resultados r={previa.resultado} acoes={<>
-            <RepassesDaPeca key={id} resultado={previa.resultado} pendente={previa.pendente} />
-            {previa.resultado.envios.length > 0 && <Caixa nome="machines.useResult">
-              <div className="flex flex-wrap gap-2">
-                {previa.resultado.envios.map((e, i) => <Botao key={i} disabled={previa.pendente}
-                  onClick={() => abrir({ modo: e.destino, entrada: e.valores })}>{e.rotulo}</Botao>)}
-              </div>
-            </Caixa>}
-          </>} />}
-        </div>
-      </div>}
-    </Documentos>
-  </PaginaProjeto>
+          {r?.alertas.map((a, i) => <p key={i} className="rounded border border-warn/50 p-2 text-warn">{a}</p>)}
+          <Croqui key={id} id={id} entrada={entrada} modelo={modelo.data} mudar={mudar} />
+          {temTabelas && <Campos so="tabelas" campos={modelo.data.campos} entrada={entrada} mudar={(c, v) => mudar({ ...entrada, [c]: v })} />}
+          {r && <DesenhoDoResultado r={r} />}
+          {modelo.data.formula && <Caixa nome="machines.equation"><div className="overflow-x-auto"><Tex latex={modelo.data.formula} /></div></Caixa>}
+        </>}
+      </div>
+    </TelaDeCalculo>}
+  </Documentos>
 }

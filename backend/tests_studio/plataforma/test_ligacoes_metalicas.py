@@ -29,12 +29,12 @@ def test_verificacoes_paridade(cliente: TestClient, ferramenta: str, modo: str) 
             for l in tabela["linhas"]] == ORACULO[ferramenta][modo]
     if ferramenta in {"nos_tubulares", "ligacao_rigida", "emenda_pilar"}:
         assert r["cena"]["cena"]["barras"]
-        assert r["imagens"]
+        assert r["vistas"]  # os desenhos vêm editáveis
 
 
 def test_modos_4es_e_fadiga_axial(cliente: TestClient) -> None:
     r = _ok(cliente.post(f"{PREFIXO}/ligacao_rigida/preview", json={"modo": "enrijecida", "entrada": {}}))
-    assert any(i[0] == "steel.enrijecedor" for i in r["imagens"])
+    assert any(v["titulo"] == "steel.enrijecedor" for v in r["vistas"])
     junta = _ok(cliente.post(f"{PREFIXO}/projeto_parafusos/preview", json={
         "modo": "mecanico", "entrada": {"fadiga_axial": True},
     }))

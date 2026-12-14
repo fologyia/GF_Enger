@@ -20,7 +20,7 @@ def test_catalogo_preserva_paginas_e_apelidos_do_original(cliente: TestClient) -
     ]
     assert {m.id: m.situacao for m in catalogo} == {
         "plataforma": "disponivel", "calculo": "disponivel", "estruturas": "disponivel", "cargas": "disponivel",
-        "modelo": "disponivel", "metalica": "em_migracao", "maquinas": "disponivel", "analises": "disponivel",
+        "modelo": "disponivel", "metalica": "disponivel", "maquinas": "disponivel", "analises": "disponivel",
         "fluidos": "disponivel", "termica": "disponivel",
     }
     ferramentas = {f.id: f for m in catalogo for f in m.ferramentas}

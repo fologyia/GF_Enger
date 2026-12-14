@@ -1,15 +1,17 @@
-import { lazy, Suspense, useState } from "react"
+import { lazy, Suspense, useEffect, useId, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 
+import { dadoDoCampo, DadosNoDesenho, type DadoNoDesenho } from "@/components/DadosNoDesenho"
 import { Botao } from "@/components/ui"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
-import { Caixa, ErroProjeto, Escolha, EsperaProjeto, PaginaProjeto, TabelaProjeto } from "@/modules/plataforma/ProjetoUI"
+import { campo, ErroProjeto, EsperaProjeto, PaginaProjeto, TabelaProjeto } from "@/modules/plataforma/ProjetoUI"
+import { Resposta, TelaDeCalculo, type AbaDaTela } from "@/modules/plataforma/TelaDeCalculo"
 import { pedido } from "@/modules/plataforma/projeto-consultas"
 import { baixarEmissao, baixarTrecho, registrarDocumento, type ResumoDeDocumento } from "@/services/api"
 import { useEstacao } from "@/stores/workspace"
 
-import { Casos, Edificacao, Esqueleto, Plano, VentoAberto, type Catalogo, type Entrada } from "./Edicao"
+import { Casos, CasosOpcoes, Edificacao, Esqueleto, PlanoAcoes, PlanoOpcoes, VentoAberto, type Catalogo, type Entrada } from "./Edicao"
 
 const Cena3D = lazy(() => import("@/components/cena-3d/Cena3D").then(({ Cena3D }) => ({ default: Cena3D })))
 type Cena = Parameters<typeof Cena3D>[0]["dados"]
@@ -39,6 +41,9 @@ type Documento = {
 
 const url = "/api/v1/loads"
 
+// Os títulos das tabelas do núcleo são frases; a aba leva só o começo e o resto fica dentro dela.
+const curto = (titulo: string) => titulo.split(/\s*[:(,;—]|\.\s/)[0] || titulo
+
 export function CentroDeCargas({ ferramenta }: { ferramenta: Ferramenta }) {
   const id = useEstacao((s) => s.projetoId)
   const catalogo = useQuery({
@@ -52,17 +57,18 @@ export function CentroDeCargas({ ferramenta }: { ferramenta: Ferramenta }) {
     enabled: Boolean(id),
   })
   const pronto = catalogo.data && (!id || consulta.data)
-  return <PaginaProjeto titulo={`loads.${ferramenta}`}>
-    {pronto ? <Editor key={`${id}/${ferramenta}`} id={id} ferramenta={ferramenta} rota={rota}
-      catalogo={catalogo.data!} inicial={consulta.data} /> : <EsperaProjeto erro={catalogo.error ?? consulta.error} />}
-  </PaginaProjeto>
+  return pronto
+    ? <Editor key={`${id}/${ferramenta}`} id={id} ferramenta={ferramenta} rota={rota}
+      catalogo={catalogo.data!} inicial={consulta.data} />
+    : <PaginaProjeto titulo={`loads.${ferramenta}`}><EsperaProjeto erro={catalogo.error ?? consulta.error} /></PaginaProjeto>
 }
 
 function Editor({ ferramenta, catalogo, id, inicial, rota }: {
   ferramenta: Ferramenta; catalogo: Catalogo; id: string | null; inicial: Documento | undefined; rota: string
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const cliente = useQueryClient()
+  const formulario = useId()
   const [dados, setDados] = useState(inicial?.dados ?? catalogo.padrao)
   const [documento, setDocumento] = useState(inicial)
   const [resultado, setResultado] = useState(inicial?.resultado ?? null)
@@ -94,6 +100,13 @@ function Editor({ ferramenta, catalogo, id, inicial, rota }: {
       if (r.edicao) setDados((atual) => ({ ...atual, ...r.edicao }))
     },
   })
+  // Um valor mudado sobre o desenho refaz a conta sozinho, na mesma vista.
+  const [toques, setToques] = useState(0)
+  useEffect(() => {
+    if (!toques) return
+    const espera = window.setTimeout(() => previo.mutate(vista), 600)
+    return () => window.clearTimeout(espera)
+  }, [toques])
   const guardar = useMutation({
     mutationFn: () => pedido<Documento>(rota, "PUT", corpo("")),
     onSuccess: (r) => {
@@ -163,121 +176,183 @@ function Editor({ ferramenta, catalogo, id, inicial, rota }: {
     upload: (arquivo: File, chave: string) => file.mutate({ arquivo, chave }) }
   const pendente = previo.isPending || guardar.isPending || file.isPending
   const utilizavel = versao > 0 && !sujo && !documento?.base_desatualizada && !inicial?.base_desatualizada
-  return <>
-    <form className="space-y-3" onSubmit={(e) => {
-      e.preventDefault()
-      previo.mutate("")
-    }}>
-      <fieldset className="space-y-3" disabled={pendente}>
-        {ferramenta === "cargas_esqueleto" && <Esqueleto {...props} />}
-        {ferramenta === "vento_estrutura_aberta" && <VentoAberto {...props} />}
-        {ferramenta === "vento_nbr6123" && <Edificacao {...props} />}
-        {ferramenta === "plano_cargas" && <Plano {...props} />}
-        {ferramenta === "casos_carga" && <Casos {...props} />}
-      </fieldset>
-      {inicial?.base_disponivel && ferramenta !== "casos_carga" && <label className="flex items-center gap-2">
-        <input type="checkbox" checked={usarBase} onChange={(e) => {
-          setUsarBase(e.currentTarget.checked)
-          setSujo(true)
-        }} />{t("loads.useBasis")}
-      </label>}
-      <div className="flex flex-wrap gap-2">
-        <Botao type="submit" variante="primario" disabled={pendente}>{t("loads.calculate")}</Botao>
-        {id && <Botao disabled={pendente} onClick={() => guardar.mutate()}>{t("loads.save")}</Botao>}
-      </div>
-    </form>
-    {(inicial?.base_desatualizada || documento?.base_desatualizada) &&
-      <p role="status" className="text-warn">{t("loads.stale")}</p>}
-    {mensagem && <p role="status">{mensagem}</p>}
-    <ErroProjeto erro={previo.error ?? guardar.error ?? file.error ?? salvarRegistro.error ?? enviar.error ?? baixar.error ?? baixarWord.error} />
-    {resultado && <Resultados resultado={resultado} vista={vista} mudarVista={(v) => previo.mutate(v)}
-      pendente={pendente} />}
-    {resultado && <div className="flex flex-wrap items-end gap-2">
-      {resultado.exportacoes.map((nome) => <Botao key={nome} onClick={() => baixar.mutate(nome)}
-        disabled={baixar.isPending}>{t("loads.download", { nome })}</Botao>)}
-      {id && <Botao disabled={!utilizavel || salvarRegistro.isPending}
-        onClick={() => salvarRegistro.mutate()}>{t("loads.register")}</Botao>}
-      {registro && <Botao disabled={baixarWord.isPending} onClick={() => baixarWord.mutate()}>{t("docs.separate")}</Botao>}
-    </div>}
-    {resultado && ferramenta === "plano_cargas" && <Caixa nome="loads.manager">
-      <label className="grid max-w-sm gap-1">
-        {t("loads.fillManager")}
-        <input type="file" accept=".csv" onChange={(e) => {
-          const arquivo = e.currentTarget.files?.[0]
-          if (arquivo) solidworks.mutate(arquivo)
-          e.currentTarget.value = ""
-        }} disabled={solidworks.isPending} />
-      </label>
-      <ErroProjeto erro={solidworks.error} />
-      {solidworks.data && <>
-        <TabelaProjeto colunas={["loads.studyLoad", "loads.planLoad", "loads.component", "loads.status"]}
-          linhas={solidworks.data.ligacoes.map((l) => ["carga_sw", "carga_plano", "componente", "situacao"].map((k) =>
-            String(l[k] ?? ""),
-          ))} />
-        {solidworks.data.avisos.map((a, i) => <p key={i} className="text-warn">{a}</p>)}
-        <Botao onClick={() => {
-          if (!solidworks.data) return
-          const arquivo = Uint8Array.from(atob(solidworks.data.conteudo), (c) => c.charCodeAt(0))
-          baixarArquivo(new Blob([arquivo], { type: "text/csv" }), "solidworks-preenchido.csv")
-        }}>{t("loads.download", { nome: "solidworks-preenchido.csv" })}</Botao>
-      </>}
-    </Caixa>}
-    {id && resultado && ["cargas_esqueleto", "vento_estrutura_aberta"].includes(ferramenta) &&
-      <div className="flex flex-wrap items-end gap-2">
-        {ferramenta === "vento_estrutura_aberta" && <Escolha nome="loads.applyWind" valor={formaAtiva}
-          mudar={setForma} opcoes={formas.map((f) => [f, f])} />}
-        <Botao disabled={!utilizavel || enviar.isPending} onClick={() => enviar.mutate()}>{t("loads.send")}</Botao>
-      </div>}
-  </>
-}
-
-function Resultados({ resultado, vista, mudarVista, pendente }: {
-  resultado: Resultado; vista: string; mudarVista: (v: string) => void; pendente: boolean
-}) {
-  const { t, i18n } = useTranslation()
-  const [aba, selecionar] = useState("")
-  const tabela = resultado.tabelas.find((x) => x.titulo === aba) ?? resultado.tabelas[0]
   const formato = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 4, useGrouping: false })
   const celula = (v: unknown) => typeof v === "number" ? formato.format(v)
     : typeof v === "boolean" ? t(v ? "loads.yes" : "loads.no")
     : Array.isArray(v) ? v.join(", ") : v == null ? "—" : String(v)
-  return <>
-    <Caixa nome="loads.results">
-      <dl className="flex flex-wrap gap-3">
-        {Object.entries(resultado.valores).map(([k, v]) => <div key={k} className="min-w-28 rounded border border-line bg-bg p-2">
-          <dt className="text-muted">{t(`loads.result.${k}`, { defaultValue: k })}</dt>
-          <dd className="text-lg font-semibold tabular-nums">{celula(v)}</dd>
-        </div>)}
-      </dl>
-      {!!resultado.avisos.length && <details className="mt-2 text-warn">
-        <summary>{t("loads.notes")}</summary>
-        <ul className="list-disc pl-4">{resultado.avisos.map((aviso, i) => <li key={i}>{aviso}</li>)}</ul>
-      </details>}
-    </Caixa>
-    {!!resultado.vistas.length && <Caixa nome="loads.scene">
-      <fieldset disabled={pendente} className="max-w-sm">
-        <Escolha nome="loads.view" valor={vista || resultado.vistas[0]} mudar={mudarVista}
-          opcoes={resultado.vistas.map((v) => [v, v])} />
-        {!resultado.cena && <Botao className="mt-2" onClick={() => mudarVista(vista || resultado.vistas[0] || "")}>
-          {t("loads.showScene")}
-        </Botao>}
-      </fieldset>
-      {resultado.cena && <div className="mt-2 h-80">
-        <Suspense fallback={<p role="status">{t("scene.exampleLoading")}</p>}>
-          <Cena3D dados={resultado.cena} />
-        </Suspense>
-      </div>}
-      {Object.entries(resultado.imagens_2d).map(([titulo, fonte]) => <details key={titulo}>
-        <summary>{titulo}</summary><img alt={titulo} src={fonte} className="max-h-96 w-auto" />
-      </details>)}
-    </Caixa>}
-    {tabela && <Caixa nome="loads.tables">
-      <div className="flex flex-wrap gap-1 pb-2">
-        {resultado.tabelas.map((x) => <Botao key={x.titulo} aria-pressed={tabela.titulo === x.titulo}
-          onClick={() => selecionar(x.titulo)}>{x.titulo}</Botao>)}
-      </div>
-      <TabelaProjeto colunas={tabela.colunas} linhas={tabela.linhas.slice(0, 250).map((linha) => linha.map(celula))} />
-      {tabela.linhas.length > 250 && <p className="text-muted">{t("loads.firstRows", { total: tabela.linhas.length })}</p>}
-    </Caixa>}
+  const calcular = (e: React.FormEvent) => {
+    e.preventDefault()
+    previo.mutate("")
+  }
+  // Nestas duas as listas são o conteúdo da tela e ficam no centro; nas outras o centro é a cena.
+  const noCentro = ferramenta === "plano_cargas" || ferramenta === "casos_carga"
+
+  const noDesenho = dadosDoDesenho(ferramenta, dados, (proximos) => {
+    muda(proximos)
+    setToques((n) => n + 1)
+  }, (chave) => t(`loads.field.${chave}`, { defaultValue: chave }), i18n.language)
+
+  const usarDadosDeBase = inicial?.base_disponivel && ferramenta !== "casos_carga" &&
+    <label className="flex items-center gap-2 px-3 py-2">
+      <input type="checkbox" checked={usarBase} onChange={(e) => {
+        setUsarBase(e.currentTarget.checked)
+        setSujo(true)
+      }} />{t("loads.useBasis")}
+    </label>
+
+  const dadosDaTela = <form id={formulario} onSubmit={calcular}>
+    <fieldset disabled={pendente}>
+      {usarDadosDeBase}
+      {ferramenta === "cargas_esqueleto" && <Esqueleto {...props} />}
+      {ferramenta === "vento_estrutura_aberta" && <VentoAberto {...props} />}
+      {ferramenta === "vento_nbr6123" && <Edificacao {...props} />}
+      {ferramenta === "plano_cargas" && <PlanoOpcoes {...props} />}
+      {ferramenta === "casos_carga" && <CasosOpcoes {...props} />}
+    </fieldset>
+  </form>
+
+  const barra = <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+    {id && <Botao disabled={pendente} onClick={() => guardar.mutate()}>{t("loads.save")}</Botao>}
+    {id && resultado && <Botao disabled={!utilizavel || salvarRegistro.isPending}
+      onClick={() => salvarRegistro.mutate()}>{t("loads.register")}</Botao>}
+    {registro && <Botao disabled={baixarWord.isPending} onClick={() => baixarWord.mutate()}>{t("docs.separate")}</Botao>}
+    {id && resultado && ["cargas_esqueleto", "vento_estrutura_aberta"].includes(ferramenta) && <>
+      {ferramenta === "vento_estrutura_aberta" && <select aria-label={t("loads.applyWind")} title={t("loads.applyWind")}
+        className={campo + " !w-56"} value={formaAtiva} onChange={(e) => setForma(e.currentTarget.value)}>
+        {formas.map((f) => <option key={f} value={f}>{f}</option>)}
+      </select>}
+      <Botao disabled={!utilizavel || enviar.isPending} onClick={() => enviar.mutate()}>{t("loads.send")}</Botao>
+    </>}
+    {resultado && <div className="ml-auto flex flex-wrap gap-2">
+      {resultado.exportacoes.map((nome) => <Botao key={nome} onClick={() => baixar.mutate(nome)}
+        disabled={baixar.isPending}>{t("loads.download", { nome })}</Botao>)}
+    </div>}
+  </div>
+
+  const resposta = <>
+    {resultado && <Resposta rotulo={t("screen.results")} tom="neutro" veredito={t("loads.calculated")} desatualizada={sujo || pendente}
+      governa={resultado.avisos.length ? t("loads.notesCount", { total: resultado.avisos.length }) : undefined}
+      metricas={Object.entries(resultado.valores).slice(0, 6).map(([k, v]) =>
+        ({ rotulo: t(`loads.result.${k}`, { defaultValue: k }), valor: celula(v) }))} />}
+    <div className="p-2">
+      <Botao type="submit" form={formulario} variante="primario" className="w-full justify-center"
+        disabled={pendente}>{t("loads.calculate")}</Botao>
+    </div>
   </>
+
+  const abas: AbaDaTela[] = !resultado
+    ? [{ id: "valores", titulo: t("loads.results"), conteudo: <p className="text-muted">{t("loads.notCalculated")}</p> }]
+    : [
+      ...resultado.tabelas.map((tabela): AbaDaTela => ({ id: "tabela:" + tabela.titulo, titulo: curto(tabela.titulo), conteudo: <>
+        {curto(tabela.titulo) !== tabela.titulo && <p className="pb-2 text-muted">{tabela.titulo}</p>}
+        <TabelaProjeto colunas={tabela.colunas} linhas={tabela.linhas.slice(0, 250).map((linha) => linha.map(celula))} />
+        {tabela.linhas.length > 250 && <p className="text-muted">{t("loads.firstRows", { total: tabela.linhas.length })}</p>}
+      </> })),
+      { id: "valores", titulo: t("loads.results"), conteudo: <div className="space-y-3">
+        <dl className="grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(11rem,1fr))]">
+          {Object.entries(resultado.valores).map(([k, v]) => <div key={k} className="rounded border border-line bg-bg p-2">
+            <dt className="text-[11px] text-muted">{t(`loads.result.${k}`, { defaultValue: k })}</dt>
+            <dd className="font-semibold tabular-nums">{celula(v)}</dd>
+          </div>)}
+        </dl>
+        {!!resultado.avisos.length && <div className="text-warn">
+          <p className="font-medium">{t("loads.notes")}</p>
+          <ul className="list-disc pl-4">{resultado.avisos.map((aviso, i) => <li key={i}>{aviso}</li>)}</ul>
+        </div>}
+      </div> },
+      ...(ferramenta === "plano_cargas" ? [{ id: "gerenciador", titulo: t("loads.manager"), conteudo: <div className="space-y-2">
+        <label className="grid max-w-sm gap-1">
+          {t("loads.fillManager")}
+          <input type="file" accept=".csv" onChange={(e) => {
+            const arquivo = e.currentTarget.files?.[0]
+            if (arquivo) solidworks.mutate(arquivo)
+            e.currentTarget.value = ""
+          }} disabled={solidworks.isPending} />
+        </label>
+        <ErroProjeto erro={solidworks.error} />
+        {solidworks.data && <>
+          <TabelaProjeto colunas={["loads.studyLoad", "loads.planLoad", "loads.component", "loads.status"]}
+            linhas={solidworks.data.ligacoes.map((l) => ["carga_sw", "carga_plano", "componente", "situacao"].map((k) =>
+              String(l[k] ?? ""),
+            ))} />
+          {solidworks.data.avisos.map((a, i) => <p key={i} className="text-warn">{a}</p>)}
+          <Botao onClick={() => {
+            if (!solidworks.data) return
+            const arquivo = Uint8Array.from(atob(solidworks.data.conteudo), (c) => c.charCodeAt(0))
+            baixarArquivo(new Blob([arquivo], { type: "text/csv" }), "solidworks-preenchido.csv")
+          }}>{t("loads.download", { nome: "solidworks-preenchido.csv" })}</Botao>
+        </>}
+      </div> }] : []),
+    ]
+
+  return <TelaDeCalculo titulo={<h1>{t(`loads.${ferramenta}`)}</h1>} barra={barra} resposta={resposta}
+    dados={dadosDaTela} abas={abas}>
+    <div className="space-y-3">
+      {(inicial?.base_desatualizada || documento?.base_desatualizada) &&
+        <p role="status" className="text-warn">{t("loads.stale")}</p>}
+      {mensagem && <p role="status">{mensagem}</p>}
+      <ErroProjeto erro={previo.error ?? guardar.error ?? file.error ?? salvarRegistro.error ?? enviar.error ?? baixar.error ?? baixarWord.error} />
+      {resultado && !!resultado.vistas.length && <Vistas resultado={resultado} vista={vista} dados={noDesenho}
+        mudarVista={(v) => previo.mutate(v)} pendente={pendente} />}
+      {!resultado && !noCentro && <p className="text-muted">{t("loads.notCalculated")}</p>}
+      {noCentro && <form onSubmit={calcular}>
+        <fieldset disabled={pendente} className="rounded border border-line bg-panel">
+          {ferramenta === "plano_cargas" ? <PlanoAcoes {...props} /> : <Casos {...props} />}
+        </fieldset>
+      </form>}
+    </div>
+  </TelaDeCalculo>
+}
+
+/** Os valores que desenham a geometria de cada ferramenta: os números soltos dos grupos dela. */
+const NO_DESENHO: Partial<Record<Ferramenta, { grupo?: string; chaves?: string[] }[]>> = {
+  vento_nbr6123: [{ chaves: ["v0_m_s", "comprimento_a_m", "largura_b_m", "altura_h_m", "theta_graus",
+    "espacamento_porticos_m", "beiral_m"] }],
+  vento_estrutura_aberta: [{ grupo: "vento", chaves: ["v0_m_s"] }, { grupo: "geometria", chaves: ["comprimento_x_m",
+    "largura_y_m", "vaos_x", "vaos_y", "largura_pilar_m", "altura_viga_m", "altura_guarda_corpo_m"] }],
+  cargas_esqueleto: [{ chaves: ["guarda_corpo_kN_m", "acrescimo_ligacoes_pct"] }],
+}
+
+function dadosDoDesenho(ferramenta: Ferramenta, dados: Entrada, mudar: (d: Entrada) => void,
+  rotulo: (chave: string) => string, idioma: string): DadoNoDesenho[] {
+  return (NO_DESENHO[ferramenta] ?? []).flatMap(({ grupo, chaves }) => {
+    // Com o modelo importado a geometria vem do arquivo, não dos campos.
+    if (dados.metodo === "modelo" && grupo !== "vento" && ferramenta !== "vento_nbr6123") return []
+    const fonte = (grupo ? dados[grupo] ?? {} : dados) as Entrada
+    return (chaves ?? Object.keys(fonte)).flatMap((chave) => {
+      const valor = fonte[chave]
+      if (typeof valor !== "number") return []
+      return [dadoDoCampo(`${grupo ?? ""}.${chave}`, rotulo(chave), valor,
+        (v) => mudar(grupo ? { ...dados, [grupo]: { ...fonte, [chave]: v } } : { ...dados, [chave]: v }), idioma)]
+    })
+  })
+}
+
+function Vistas({ resultado, vista, mudarVista, pendente, dados }: {
+  dados: DadoNoDesenho[]
+  resultado: Resultado; vista: string; mudarVista: (v: string) => void; pendente: boolean
+}) {
+  const { t } = useTranslation()
+  return <section aria-label={t("loads.scene")} className="space-y-2">
+    <fieldset disabled={pendente} className="flex flex-wrap items-center gap-2">
+      <label className="flex items-center gap-2">
+        <span className="text-muted">{t("loads.view")}</span>
+        <select className={campo + " !w-56"} value={vista || resultado.vistas[0]} onChange={(e) => mudarVista(e.currentTarget.value)}>
+          {resultado.vistas.map((v) => <option key={v} value={v}>{v}</option>)}
+        </select>
+      </label>
+      {!resultado.cena && <Botao onClick={() => mudarVista(vista || resultado.vistas[0] || "")}>
+        {t("loads.showScene")}
+      </Botao>}
+    </fieldset>
+    <DadosNoDesenho dados={dados} />
+    {resultado.cena && <div className="h-[max(18rem,calc(66vh-260px))]">
+      <Suspense fallback={<p role="status">{t("scene.exampleLoading")}</p>}>
+        <Cena3D dados={resultado.cena} />
+      </Suspense>
+    </div>}
+    {Object.entries(resultado.imagens_2d).map(([titulo, fonte]) => <details key={titulo}>
+      <summary>{titulo}</summary><img alt={titulo} src={fonte} className="max-h-96 w-auto" />
+    </details>)}
+  </section>
 }
