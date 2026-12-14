@@ -46,7 +46,7 @@ de telas (`modulo.tsx`) a ferramenta pede `inspetor: LugarDoInspetor` e `inferio
 | Elementos de máquinas: Ajustes e tolerâncias | feito | sem dados no desenho |
 | Análises avançadas (4 ferramentas) | feito | feito no círculo de Mohr e na análise estática (tensões e θ); fadiga e sensibilidade só têm gráficos de resultado |
 | Cargas e vento (5 ferramentas) | feito | feito em vento (edificações e abertas) e cargas do esqueleto, como etiquetas sobre a cena 3D; plano e casos de carga não têm desenho |
-| Modelo estrutural: consultas (7 ferramentas) | feito | falta (cena 3D e plantas) |
+| Modelo estrutural: consultas (7 ferramentas) | feito | sem número para digitar: só consultam o modelo importado |
 | Modelo estrutural: Origem do modelo e Enviar do Robot | só importam; seguem como página | sem desenho |
 | Vigas e eixos (conjunto), Análise sobre desenho, Desenhar seção, Variáveis | editores próprios; a avaliar | a avaliar |
 | Base técnica e demais páginas de consulta | a avaliar: não têm resposta de cálculo | sem desenho |
