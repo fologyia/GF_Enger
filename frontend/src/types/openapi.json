@@ -18804,6 +18804,40 @@
         ],
         "title": "CotaMaquina"
       },
+      "CotaNaFigura": {
+        "properties": {
+          "chave": {
+            "type": "string",
+            "enum": [
+              "L",
+              "x",
+              "y"
+            ],
+            "title": "Chave"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "title": "Y"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chave",
+          "texto",
+          "x",
+          "y"
+        ],
+        "title": "CotaNaFigura",
+        "description": "Onde uma cota editável está na imagem: ``x`` e ``y`` em fração dela."
+      },
       "Credenciais": {
         "properties": {
           "email": {
@@ -22885,6 +22919,13 @@
           "altura_px": {
             "type": "integer",
             "title": "Altura Px"
+          },
+          "cotas": {
+            "items": {
+              "$ref": "#/components/schemas/CotaNaFigura"
+            },
+            "type": "array",
+            "title": "Cotas"
           }
         },
         "type": "object",

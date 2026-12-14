@@ -5432,6 +5432,23 @@ export interface components {
             /** Inteiro */
             inteiro: boolean;
         };
+        /**
+         * CotaNaFigura
+         * @description Onde uma cota editável está na imagem: ``x`` e ``y`` em fração dela.
+         */
+        CotaNaFigura: {
+            /**
+             * Chave
+             * @enum {string}
+             */
+            chave: "L" | "x" | "y";
+            /** Texto */
+            texto: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
         /** Credenciais */
         Credenciais: {
             email: components["schemas"]["Email"];
@@ -7572,6 +7589,8 @@ export interface components {
             largura_px: number;
             /** Altura Px */
             altura_px: number;
+            /** Cotas */
+            cotas?: components["schemas"]["CotaNaFigura"][];
         };
         /**
          * FlexaoDaColuna

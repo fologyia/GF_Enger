@@ -15,6 +15,7 @@ import { Botao, cx, Dica } from "@/components/ui"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
 import { AtalhoDeBiblioteca } from "@/modules/plataforma/bibliotecas/AtalhoDeBiblioteca"
 import { campo, ErroProjeto, EsperaProjeto, PaginaProjeto } from "@/modules/plataforma/ProjetoUI"
+import { Caixa, type EdicaoNoDesenho } from "@/components/DesenhoEditavel"
 import { ListaDeValores, Resposta, TelaDeCalculo, type AbaDaTela } from "@/modules/plataforma/TelaDeCalculo"
 import { useDocumentoPedido } from "@/modules/plataforma/projeto-consultas"
 import { api, baixarEmissao, baixarTrecho, dados, mensagemDoErro, registrarDocumento } from "@/services/api"
@@ -33,6 +34,7 @@ type Colunas = S["ColunasDoProjeto"]
 type Gravada = S["ColunaGravada"]
 type Resultado = S["ResultadoDaColuna"]
 type Figura = S["FiguraDaColuna"]
+type Cota = S["CotaNaFigura"]["chave"]
 type Travamento = S["TravamentoDaColuna"]
 type Parede = S["ParedeDaColuna"]
 type Material = S["MaterialDaColuna"]
@@ -408,7 +410,7 @@ function Tela({ projetoId, catalogo, colunas }: { projetoId: string | null; cata
         <ul className="list-disc pl-5">{resultado.bloqueios.map((motivo, i) => <li key={i}><TextoMarcado texto={motivo} /></li>)}</ul>
       </div>}
       {resultado?.avisos.map((aviso, i) => <Aviso key={i} texto={aviso} />)}
-      {resultado && <Desenhos e={atual.entrada} mudar={mudar} calculada={calculada} consulta={consulta}
+      {resultado && <Desenhos e={atual.entrada} mudar={mudar} catalogo={catalogo} calculada={calculada} consulta={consulta}
         curvas={resultado.curvas} vista={vista} setVista={setVista} />}
     </div>
   </TelaDeCalculo>
@@ -461,10 +463,37 @@ function TabelaDoMotor({ tabela, casas, rotulo }: { tabela: S["TabelaDaColuna"];
     linhas={tabela.linhas.map((linha) => linha.map((valor, j) => celula(valor, tabela.colunas[j] ?? "")))} />
 }
 
-function FiguraDaColuna({ figura }: { figura: Figura }) {
+function FiguraDaColuna({ figura, edicoes }: {
+  figura: Figura
+  /** O que cada cota da figura (`figura.cotas`) abre para editar. */
+  edicoes?: Partial<Record<Cota, EdicaoNoDesenho>>
+}) {
+  const { t } = useTranslation()
+  const [aberta, setAberta] = useState<Cota | null>(null)
+  const quadro = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!aberta) return
+    const fora = (ev: PointerEvent) => { if (!quadro.current?.contains(ev.target as Node)) setAberta(null) }
+    document.addEventListener("pointerdown", fora)
+    return () => document.removeEventListener("pointerdown", fora)
+  }, [aberta])
+  const cotas = edicoes ? (figura.cotas ?? []).filter((c) => edicoes[c.chave]) : []
+  const aqui = cotas.find((c) => c.chave === aberta)
+  const razao = figura.largura_px / figura.altura_px || 1
   return <figure className="flex h-full min-h-0 min-w-0 flex-1 flex-col gap-1">
-    <img src={figura.png} alt={figura.titulo} style={{ maxWidth: figura.largura_px * 1.5 }}
-      className="mx-auto min-h-0 w-full flex-1 rounded bg-white object-contain" />
+    {/* O quadro tem exatamente o tamanho da imagem, para os botões caírem em cima das cotas. */}
+    <div className="flex min-h-0 flex-1 items-center justify-center [container-type:size]">
+      <div ref={quadro} className="relative [container-type:inline-size]"
+        style={{ width: `min(100cqw, calc(100cqh * ${razao}), ${figura.largura_px * 1.5}px)` }}>
+        <img src={figura.png} alt={figura.titulo} className="block h-auto w-full rounded bg-white" />
+        {/* A letra cresce com a imagem (cqw), para o botão cobrir o texto que ela já traz. */}
+        {cotas.map((c) => <button key={c.chave} type="button" aria-label={t("drawing.edit", { nome: c.texto })}
+          className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-blue-600 bg-white px-1.5 py-px leading-tight whitespace-nowrap text-blue-700 hover:bg-blue-50"
+          style={{ left: `${100 * c.x}%`, top: `${100 * c.y}%`, fontSize: `max(10px, ${1100 / figura.largura_px}cqw)` }}
+          onClick={() => setAberta(c.chave)}>{c.texto}</button>)}
+        {aqui && <Caixa key={aqui.chave} edicao={edicoes![aqui.chave]!} x={aqui.x} y={aqui.y} fechar={() => setAberta(null)} />}
+      </div>
+    </div>
     {figura.legenda && <figcaption className="mx-auto max-w-2xl text-center text-muted">{figura.legenda}</figcaption>}
   </figure>
 }
@@ -706,8 +735,7 @@ function SecaoComprimentos({ e, mudar, catalogo, r }: Props) {
     || (apoioDe(eixo) === catalogo.apoio_manual && kDe(eixo) > 1)
   const planos = (["x", "y"] as const).filter(deslocavel)
   const c = r?.comprimentos
-  // A altura do nó da mão-francesa não passa do comprimento da coluna (como a página faz).
-  const mudarL = (L: number) => mudar({ L, ...(e.mf_incluir && e.mf_altura != null && e.mf_altura > L ? { mf_altura: L } : {}) })
+  const mudarL = (L: number) => mudar(comAltura(e, L))
   return <GrupoComAjuda titulo={x.c("sec.comprimentos")} ajuda={x.ajuda("sec_3")}>
     <div className="grid gap-3">
       <CampoNumero rotulo={x.rotulo("L")} ajuda={x.ajuda("L_total")} valor={e.L} minimo={0.001} passo={100} mudar={mudarL} />
@@ -1022,8 +1050,48 @@ function SecaoMaoFrancesa({ e, mudar, catalogo, r }: Props) {
 // Desenhos e 6. Critério Anglo
 // ---------------------------------------------------------------------------------------------
 
-function Desenhos({ e, mudar, calculada, consulta, curvas, vista, setVista }: {
-  e: Entrada; mudar: Mudar; calculada: Entrada; consulta: Consulta; curvas: Figura[]
+/** As cotas do desenho da coluna em pé que se editam ali: a altura e o destravado em cada plano. */
+function useCotasDaColuna(e: Entrada, mudar: Mudar, catalogo: Catalogo): Partial<Record<Cota, EdicaoNoDesenho>> {
+  const x = useTextos()
+  const mm = { minimo: 0.001, passo: 100 }
+  const plano = (eixo: "x" | "y"): EdicaoNoDesenho => {
+    const apoio = eixo === "x" ? e.apoio_x : e.apoio_y
+    const campos: EdicaoNoDesenho["campos"] = []
+    // Com travamentos informados o destravado sai deles; só o apoio muda aqui.
+    if (!e.trav_ativar) campos.push({
+      rotulo: x.rotulo(eixo === "x" ? "Lx" : "Ly"), valor: (e.mesmo_L ? null : eixo === "x" ? e.Lx : e.Ly) ?? e.L, ...mm,
+      mudar: (v: number) => mudar({
+        // O outro plano fica com o comprimento que já tinha.
+        mesmo_L: false, ...(eixo === "x"
+          ? { Lx: v, Ly: e.mesmo_L ? e.L : (e.Ly ?? e.L) } : { Ly: v, Lx: e.mesmo_L ? e.L : (e.Lx ?? e.L) }),
+      }),
+    })
+    campos.push({
+      rotulo: x.rotulo("apoio", { eixo }), valor: apoio,
+      opcoes: [...catalogo.apoios.map((a) => a.rotulo), catalogo.apoio_manual].map((v): [string, string] => [v, x.opt(v)]),
+      mudar: (v: string) => mudar(eixo === "x" ? { apoio_x: v } : { apoio_y: v }),
+    })
+    if (apoio === catalogo.apoio_manual) campos.push({
+      rotulo: x.rotulo("kManual", { eixo }), valor: eixo === "x" ? e.kx_manual : e.ky_manual, minimo: 0.01, passo: 0.05,
+      mudar: (k: number) => mudar(eixo === "x" ? { kx_manual: k } : { ky_manual: k }),
+    })
+    return { titulo: x.c("swayAbout", { eixo }), casa: () => false, campos }
+  }
+  return {
+    L: {
+      titulo: x.rotulo("L"), casa: () => false,
+      campos: [{ rotulo: x.rotulo("L"), valor: e.L, ...mm, mudar: (L: number) => mudar(comAltura(e, L)) }],
+    },
+    x: plano("x"), y: plano("y"),
+  }
+}
+
+// A altura do nó da mão-francesa não passa do comprimento da coluna (como a página faz).
+const comAltura = (e: Entrada, L: number): Partial<Entrada> =>
+  ({ L, ...(e.mf_incluir && e.mf_altura != null && e.mf_altura > L ? { mf_altura: L } : {}) })
+
+function Desenhos({ e, mudar, catalogo, calculada, consulta, curvas, vista, setVista }: {
+  e: Entrada; mudar: Mudar; catalogo: Catalogo; calculada: Entrada; consulta: Consulta; curvas: Figura[]
   vista: "coluna" | "curva"; setVista: (v: "coluna" | "curva") => void
 }) {
   const x = useTextos()
@@ -1037,6 +1105,7 @@ function Desenhos({ e, mudar, calculada, consulta, curvas, vista, setVista }: {
     }), "project.readError"),
   })
   const mostrar = curvas.length > 0 ? vista : "coluna"
+  const cotas = useCotasDaColuna(e, mudar, catalogo)
   return <section aria-label={x.c("sec.desenhos")} className="flex min-h-72 flex-1 flex-col gap-2">
     <div className="flex flex-wrap items-center gap-3">
       {curvas.length > 0 && <div className="flex gap-1">
@@ -1058,7 +1127,7 @@ function Desenhos({ e, mudar, calculada, consulta, curvas, vista, setVista }: {
       {mostrar === "curva" ? curvas.map((figura, i) => <FiguraDaColuna key={i} figura={figura} />)
         : desenhos.data && <>
           <FiguraDaColuna figura={desenhos.data.secao} />
-          <FiguraDaColuna figura={desenhos.data.coluna} />
+          <FiguraDaColuna figura={desenhos.data.coluna} edicoes={cotas} />
         </>}
     </div>
     <ErroProjeto erro={desenhos.error} />

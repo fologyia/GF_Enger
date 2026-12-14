@@ -1,6 +1,6 @@
 """Contratos da Estrutura metálica: Vigas de piso (EM-001) e Flambagem de colunas (EM-002)."""
 
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -534,6 +534,15 @@ class FlexaoDaColuna(BaseModel):
     da_norma: bool
 
 
+class CotaNaFigura(BaseModel):
+    """Onde uma cota editável está na imagem: ``x`` e ``y`` em fração dela."""
+
+    chave: Literal["L", "x", "y"]
+    texto: str
+    x: float
+    y: float
+
+
 class FiguraDaColuna(BaseModel):
     """Um PNG do núcleo (``ImagemDiagrama``), como a página o mostra: título, legenda e a imagem."""
 
@@ -542,6 +551,7 @@ class FiguraDaColuna(BaseModel):
     png: str
     largura_px: int
     altura_px: int
+    cotas: list[CotaNaFigura] = Field(default_factory=list)
 
 
 class TabelaDaColuna(BaseModel):
