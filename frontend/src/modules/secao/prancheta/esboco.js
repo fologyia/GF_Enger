@@ -2495,7 +2495,7 @@ const ES_DICAS = {
   padrao_circular: "Clique nas curvas que se repetem e depois no ponto do centro.",
   rasgo: "Clique o centro de uma ponta, o centro da outra e depois a largura.",
   poligono: "Clique o centro e depois um vértice: aparece o esboço. Acerte os lados na faixa de baixo e clique em Confirmar (ou Enter). Esc desiste.",
-  poligono_livre: "Clique vértice a vértice. Para fechar: clique no primeiro vértice, dê duplo clique ou aperte Enter. Esc desiste do lado que falta.",
+  poligono_livre: "Clique vértice a vértice, ou aponte a direção e digite o comprimento do lado. Para fechar: clique no primeiro vértice, dê duplo clique ou aperte Enter. Esc desiste do lado que falta.",
   transformar:
     "Clique nas curvas que vão andar (ou escolha antes), ponha quanto andam e giram na faixa de baixo e clique em Aplicar. Ctrl+C e Ctrl+V copiam e colam onde o mouse estiver.",
   medir: "Clique uma curva, ou dois pontos ou curvas: a medida aparece sem virar cota.",
@@ -3189,6 +3189,10 @@ function esCriar(raiz) {
         const [a, b] = [d.verts[k], d.verts[(k + 1) % vertices.length]]
         if (a.y === b.y) novaRestricao(novo, "horizontal", { curvas: [cid] })
         else if (a.x === b.x) novaRestricao(novo, "vertical", { curvas: [cid] })
+        if (k + 1 < vertices.length && b.lado) {
+          comLetrasNovas(novo, b.lado, b.lado.valor)
+          novo.cotas.push({ id: idCota(novo), tipo: "distancia", curvas: [cid], pontos: [pid, prox], modo: "d", sinal: 1, expressao: b.lado.expressao, lugar: null })
+        }
       })
     }
     if (canto !== "vivo") {
@@ -5114,22 +5118,24 @@ function esCriar(raiz) {
   function digitarMedida(tecla) {
     // Enquanto desenha a linha ou o círculo, o número digitado vira a cota.
     const d = e.desenho
-    if (!d || !(d.tipo === "linha" || d.tipo === "circulo") || !e.mouse) return false
+    const poli = d?.tipo === "poli" && !d.fechado
+    if (!d || !(d.tipo === "linha" || d.tipo === "circulo" || poli) || !e.mouse) return false
     const ancora = document.createElement("span")
     ancora.style.position = "absolute"
     const m = px(...e.mouse)
     ancora.style.left = `${m[0]}px`
     ancora.style.top = `${m[1]}px`
     area.append(ancora)
-    const linha = d.tipo === "linha"
+    const linha = d.tipo === "linha" || poli
     const mouse = [...e.mouse]
+    const de = poli ? [d.verts[d.verts.length - 1].x, d.verts[d.verts.length - 1].y] : linha ? P(d.de) : null
     const atual = linha
-      ? Math.hypot(mouse[0] - P(d.de)[0], mouse[1] - P(d.de)[1])
+      ? Math.hypot(mouse[0] - de[0], mouse[1] - de[1])
       : 2 * Math.hypot(mouse[0] - d.centro.x, mouse[1] - d.centro.y)
     editor.abrir(ancora, {
       valor: atual,
       unidade: "mm",
-      nome: linha ? "Comprimento da linha" : "Diâmetro do círculo",
+      nome: poli ? "Comprimento do lado" : linha ? "Comprimento da linha" : "Diâmetro do círculo",
       texto: tecla,
       dica: "Número, letra ou conta: 50, d, 2*d",
       ler: (texto) => {
@@ -5148,7 +5154,7 @@ function esCriar(raiz) {
         }
         return valor > 0 ? { valor: { ...r.valor, valor } } : { erro: "A conta precisa dar mais que zero." }
       },
-      aplicar: (lido) => (linha ? linhaDigitada(d, mouse, lido) : circuloDigitado(d, lido)),
+      aplicar: (lido) => (poli ? ladoDigitado(d, mouse, lido) : linha ? linhaDigitada(d, mouse, lido) : circuloDigitado(d, lido)),
     })
     setTimeout(() => ancora.remove(), 0)
     return true
@@ -5175,6 +5181,24 @@ function esCriar(raiz) {
     const erro = tentar(novo)
     if (!erro) e.desenho = { ...d, de: pid }
     return erro
+  }
+  // Polígono livre: o lado digitado vai na direção do mouse (deitado ou em pé, se estiver quase) e
+  // guarda a medida, que vira cota ao confirmar.
+  function ladoDigitado(d, mouse, lido) {
+    const ultimo = d.verts[d.verts.length - 1]
+    let dx = mouse[0] - ultimo.x
+    let dy = mouse[1] - ultimo.y
+    if (Math.abs(dy) * e.vista.esc < 6) dy = 0
+    if (Math.abs(dx) * e.vista.esc < 6) dx = 0
+    const l = Math.hypot(dx, dy)
+    if (!l) return "Afaste o mouse do último vértice para dar a direção do lado."
+    const ponto = { x: ultimo.x + (dx / l) * lido.valor, y: ultimo.y + (dy / l) * lido.valor }
+    if (dy === 0) ponto.y = ultimo.y
+    if (dx === 0) ponto.x = ultimo.x
+    e.desenho = { ...d, verts: [...d.verts, { ...ponto, lado: lido }] }
+    montarPainel()
+    desenhar()
+    return null
   }
   function circuloDigitado(d, lido) {
     const novo = esCopiar(e.esboco)

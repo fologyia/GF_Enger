@@ -246,3 +246,35 @@ test("polígono regular: centro, vértice, esboço, lados e confirmação", asyn
   await expect(esboco.locator(".previa-fixa")).toHaveCount(0)
   await expect(page.getByTestId("cartoes-da-secao")).toContainText("malha")
 })
+
+test("polígono livre: o comprimento do lado digitado vira cota", async ({ page }) => {
+  await page.goto("/")
+  await page.getByTestId("nome-do-projeto").fill(`Lado digitado E2E ${Date.now()}`)
+  await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByTestId("modulo-estruturas").click()
+  await page.getByRole("button", { name: "Estudo de seção", exact: true }).click()
+  await page.getByTestId("nova-secao").click()
+
+  const prancheta = page.getByTestId("prancheta-da-secao")
+  const esboco = prancheta.getByLabel("Esboço da seção")
+  await expect(esboco).toBeVisible()
+  await prancheta.locator('[data-f="poligono_livre"]').first().click()
+  const caixa = (await esboco.boundingBox())!
+  const cx = caixa.x + caixa.width / 2 - 100
+  const cy = caixa.y + caixa.height / 2 + 60
+  await page.mouse.click(cx, cy)
+  // Aponta a direção com o mouse e digita o lado: 100 deitado, 60 em pé, 100 de volta.
+  // Aponta a direção com o mouse, a partir do último vértice, e digita o lado.
+  for (const [dx, dy, medida] of [[150, 0, "100"], [0, -150, "60"], [-150, 0, "100"]] as const) {
+    const vertice = (await esboco.locator('circle.encaixe[r="3"]').last().boundingBox())!
+    await page.mouse.move(vertice.x + vertice.width / 2 + dx, vertice.y + vertice.height / 2 + dy)
+    await page.keyboard.type(medida)
+    await page.keyboard.press("Enter")
+  }
+  await page.keyboard.press("Enter")
+  await expect(esboco.locator(".previa-fixa")).toHaveCount(1)
+  await prancheta.getByRole("button", { name: "Confirmar" }).click()
+  await expect(page.getByTestId("cartoes-da-secao")).toContainText("60,00")
+})
