@@ -10,6 +10,7 @@ import { TextoMarcado } from "@/components/Tex"
 import { cx, Dica } from "@/components/ui"
 import { campo } from "@/modules/plataforma/ProjetoUI"
 import type { components } from "@/types/api"
+import { Grupo } from "@/modules/plataforma/TelaDeCalculo"
 
 export type LinhaDeVerificacao = components["schemas"]["LinhaDeVerificacao"]
 
@@ -275,4 +276,11 @@ export function TabelaDeVerificacoes({ linhas, maximo }: { linhas: LinhaDeVerifi
       })}</tbody>
     </table>
   </div>
+}
+
+/** Um grupo de dados no painel da direita, com o "?" da página original. */
+export function GrupoComAjuda({ titulo, ajuda, fechado, resumo, children }: {
+  titulo: string; ajuda: string; fechado?: boolean; resumo?: ReactNode; children: ReactNode
+}) {
+  return <Grupo titulo={titulo} ajuda={<Ajuda texto={ajuda} rotulo={titulo} />} fechado={fechado} resumo={resumo}>{children}</Grupo>
 }

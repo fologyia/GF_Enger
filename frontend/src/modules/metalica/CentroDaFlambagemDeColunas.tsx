@@ -15,7 +15,7 @@ import { Botao, cx, Dica } from "@/components/ui"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
 import { AtalhoDeBiblioteca } from "@/modules/plataforma/bibliotecas/AtalhoDeBiblioteca"
 import { campo, ErroProjeto, EsperaProjeto, PaginaProjeto } from "@/modules/plataforma/ProjetoUI"
-import { Grupo, ListaDeValores, Resposta, TelaDeCalculo, type AbaDaTela } from "@/modules/plataforma/TelaDeCalculo"
+import { ListaDeValores, Resposta, TelaDeCalculo, type AbaDaTela } from "@/modules/plataforma/TelaDeCalculo"
 import { useDocumentoPedido } from "@/modules/plataforma/projeto-consultas"
 import { api, baixarEmissao, baixarTrecho, dados, mensagemDoErro, registrarDocumento } from "@/services/api"
 import { useEstacao } from "@/stores/workspace"
@@ -23,7 +23,7 @@ import type { components } from "@/types/api"
 
 import {
   Ajuda, Bloco, CampoEscolha, CampoNumero, CampoTexto, corDoStatus, Interruptor, Marcador, Metrica, Opcoes,
-  TabelaDeVerificacoes, TituloComAjuda, useFormato, useStatus, useVeredito,
+  TabelaDeVerificacoes, TituloComAjuda, useFormato, useStatus, useVeredito, GrupoComAjuda,
 } from "./comum"
 
 type S = components["schemas"]
@@ -414,13 +414,6 @@ function Tela({ projetoId, catalogo, colunas }: { projetoId: string | null; cata
   </TelaDeCalculo>
 }
 
-/** Um grupo de dados no painel da direita, com o "?" da página original. */
-function BlocoDeDados({ titulo, ajuda, fechado, resumo, children }: {
-  titulo: string; ajuda: string; fechado?: boolean; resumo?: ReactNode; children: ReactNode
-}) {
-  return <Grupo titulo={titulo} ajuda={<Ajuda texto={ajuda} rotulo={titulo} />} fechado={fechado} resumo={resumo}>{children}</Grupo>
-}
-
 // ---------------------------------------------------------------------------------------------
 // Peças da tela
 // ---------------------------------------------------------------------------------------------
@@ -490,7 +483,7 @@ function SecaoMaterial({ e, mudar, catalogo, r, materiais }: Props & { materiais
     ? x.rotulo("materialProject", { rotulo: m.rotulo.replace(/^Projeto · /, "") })
     : x.rotulo("materialCatalog", { nome: m.valor.slice("catalogo::".length) })
   const referencia = r?.referencia_do_material
-  return <BlocoDeDados titulo={x.c("sec.material")} ajuda={x.ajuda("sec_1")}>
+  return <GrupoComAjuda titulo={x.c("sec.material")} ajuda={x.ajuda("sec_1")}>
     <div className="grid gap-3">
       <CampoEscolha rotulo={x.rotulo("norma")} ajuda={x.ajuda("norma")} valor={e.norma} mudar={(norma) => mudar({ norma })}
         opcoes={catalogo.normas.map((n) => [n.valor, n.rotulo])} />
@@ -510,7 +503,7 @@ function SecaoMaterial({ e, mudar, catalogo, r, materiais }: Props & { materiais
     {escolhido && referencia && <p className="text-muted">
       {x.c("fyReference", { fy: formato(referencia.fy_MPa, 0), observacao: referencia.observacao })}
     </p>}
-  </BlocoDeDados>
+  </GrupoComAjuda>
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -521,7 +514,7 @@ function SecaoDaColuna({ e, mudar, catalogo, r }: Props) {
   const x = useTextos()
   const formato = useFormato()
   const s = r?.secao
-  return <BlocoDeDados titulo={x.c("sec.secao")} ajuda={x.ajuda("sec_2")}>
+  return <GrupoComAjuda titulo={x.c("sec.secao")} ajuda={x.ajuda("sec_2")}>
     <div className="grid gap-3">
       <CampoEscolha rotulo={x.rotulo("tipoSecao")} ajuda={x.ajuda("tipo_secao")} valor={e.tipo_secao}
         mudar={(tipo_secao) => mudar({ tipo_secao })} opcoes={catalogo.tipos_de_secao.map((v) => [v, x.opt(v)])} />
@@ -550,7 +543,7 @@ function SecaoDaColuna({ e, mudar, catalogo, r }: Props) {
         mudar={(confirma) => mudar({ confirma })} />
       {!e.confirma && <p role="note" className="rounded border border-accent/40 p-2">{x.c("genericInfo")}</p>}
     </>}
-  </BlocoDeDados>
+  </GrupoComAjuda>
 }
 
 function CamposDaSecao({ e, mudar, catalogo }: Omit<Props, "r">) {
@@ -715,7 +708,7 @@ function SecaoComprimentos({ e, mudar, catalogo, r }: Props) {
   const c = r?.comprimentos
   // A altura do nó da mão-francesa não passa do comprimento da coluna (como a página faz).
   const mudarL = (L: number) => mudar({ L, ...(e.mf_incluir && e.mf_altura != null && e.mf_altura > L ? { mf_altura: L } : {}) })
-  return <BlocoDeDados titulo={x.c("sec.comprimentos")} ajuda={x.ajuda("sec_3")}>
+  return <GrupoComAjuda titulo={x.c("sec.comprimentos")} ajuda={x.ajuda("sec_3")}>
     <div className="grid gap-3">
       <CampoNumero rotulo={x.rotulo("L")} ajuda={x.ajuda("L_total")} valor={e.L} minimo={0.001} passo={100} mudar={mudarL} />
       <div className="grid content-end">
@@ -765,7 +758,7 @@ function SecaoComprimentos({ e, mudar, catalogo, r }: Props) {
       <CampoNumero rotulo={x.rotulo("Lz")} ajuda={x.ajuda("Lz")} valor={e.Lz ?? r?.padroes.Lz ?? e.L} minimo={0.001} passo={100}
         mudar={(Lz) => mudar({ Lz })} />
     </div>}
-  </BlocoDeDados>
+  </GrupoComAjuda>
 }
 
 /** Altura que pode ficar vazia: a linha sem altura fica de fora da conta, como na tabela da página. */
@@ -849,7 +842,7 @@ function SecaoEspacadores({ e, mudar, catalogo, r }: Props) {
   const x = useTextos()
   const formato = useFormato()
   const esp = r?.espacadores
-  return <BlocoDeDados fechado titulo={x.c("sec.composta")} ajuda={x.ajuda("sec_composta")}>
+  return <GrupoComAjuda fechado titulo={x.c("sec.composta")} ajuda={x.ajuda("sec_composta")}>
     <div className="grid gap-3">
       <CampoEscolha rotulo={x.rotulo("ligacao")} ajuda={x.ajuda("cmp_ligacao")} valor={e.cmp_ligacao}
         mudar={(cmp_ligacao) => mudar({ cmp_ligacao })} opcoes={catalogo.ligacoes.map((v) => [v, x.opt(v)])} />
@@ -879,7 +872,7 @@ function SecaoEspacadores({ e, mudar, catalogo, r }: Props) {
       })} />}
       {esp.pede_pontas_rigidas && !esp.pontas_rigidas && <Aviso erro texto={x.c("rigidEnds")} />}
     </>}
-  </BlocoDeDados>
+  </GrupoComAjuda>
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -891,7 +884,7 @@ function SecaoEsforcos({ e, mudar, catalogo, r }: Props) {
   const formato = useFormato()
   const carga = r?.carga
   const informarCb = e.cb_modo === catalogo.modos_de_cb[0]
-  return <BlocoDeDados titulo={x.c("sec.esforcos")} ajuda={x.ajuda("sec_4")}>
+  return <GrupoComAjuda titulo={x.c("sec.esforcos")} ajuda={x.ajuda("sec_4")}>
     <Opcoes rotulo={x.rotulo("modoCarga")} ajuda={x.ajuda("modo_carga")} valor={e.modo_carga} deLado
       mudar={(modo_carga) => mudar({ modo_carga })} opcoes={catalogo.modos_de_carga} nomeDe={x.opt} />
     {e.modo_carga === catalogo.modos_de_carga[0] ? <>
@@ -945,7 +938,7 @@ function SecaoEsforcos({ e, mudar, catalogo, r }: Props) {
         })}
       </div>
     </Expansor>
-  </BlocoDeDados>
+  </GrupoComAjuda>
 }
 
 function CamposDeFlexao({ eixo, e, mudar, catalogo }: Omit<Props, "r"> & { eixo: "x" | "y" }) {
@@ -976,7 +969,7 @@ function SecaoMaoFrancesa({ e, mudar, catalogo, r }: Props) {
   const vinculoDoApoio = apoio?.vinculo_da_mao_francesa
   const mf = r?.mao_francesa
   const excentricidade = (e.mf_eixo === "x" ? e.mf_e_x : e.mf_e_y) ?? (e.mf_eixo === "x" ? r?.padroes.mf_e_x : r?.padroes.mf_e_y) ?? 0
-  return <BlocoDeDados fechado titulo={x.c("sec.maoFrancesa")} ajuda={x.ajuda("sec_5")}>
+  return <GrupoComAjuda fechado titulo={x.c("sec.maoFrancesa")} ajuda={x.ajuda("sec_5")}>
     <p className="text-muted">{x.c("kneeBraceCaption")}</p>
     <Interruptor rotulo={x.rotulo("mfIncluir")} ajuda={x.ajuda("mf_incluir")} ligado={e.mf_incluir}
       mudar={(mf_incluir) => mudar(mf_incluir
@@ -1022,7 +1015,7 @@ function SecaoMaoFrancesa({ e, mudar, catalogo, r }: Props) {
         })}</p>
       </>}
     </>}
-  </BlocoDeDados>
+  </GrupoComAjuda>
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1075,7 +1068,7 @@ function Desenhos({ e, mudar, calculada, consulta, curvas, vista, setVista }: {
 function SecaoAnglo({ e, mudar, r }: Props) {
   const x = useTextos()
   const anglo = r?.anglo
-  return <BlocoDeDados fechado titulo={x.c("sec.anglo")} ajuda={x.ajuda("sec_6")}>
+  return <GrupoComAjuda fechado titulo={x.c("sec.anglo")} ajuda={x.ajuda("sec_6")}>
     {r && (anglo ? <>
       <div className="flex flex-wrap gap-2">
         <Metrica rotulo={x.c("metric.anglo")} ajuda={x.ajuda("anglo_espessura_auto")} valor={`${x.g(anglo.espessura_mm)} mm`} />
@@ -1092,7 +1085,7 @@ function SecaoAnglo({ e, mudar, r }: Props) {
           mudar={(esp_placa) => mudar({ esp_placa })} />
       </div>
     </Expansor>
-  </BlocoDeDados>
+  </GrupoComAjuda>
 }
 
 // ---------------------------------------------------------------------------------------------

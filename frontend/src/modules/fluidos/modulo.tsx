@@ -8,5 +8,5 @@ import { CentroDosTanquesELinhas } from "./CentroDosTanquesELinhas"
 export const telas = {
   montador_fluidos: { centro: () => <PortaDoMontador parte="fluidos" /> },
   rede_de_tubos: { centro: CentroDaRedeDeTubos, inspetor: LugarDoInspetor, inferior: LugarInferior },
-  tanques_e_linhas: { centro: CentroDosTanquesELinhas },
+  tanques_e_linhas: { centro: CentroDosTanquesELinhas, inspetor: LugarDoInspetor, inferior: LugarInferior },
 } satisfies Record<string, TelaDaFerramenta>

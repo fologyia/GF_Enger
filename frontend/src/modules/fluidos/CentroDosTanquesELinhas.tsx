@@ -15,10 +15,12 @@ import { Botao, cx } from "@/components/ui"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
 import { NumeroOpcional } from "@/modules/fluidos/pecas"
 import {
-  Bloco, CampoEscolha, CampoNumero, Interruptor, Metrica, Opcoes, TabelaDeVerificacoes, useFormato,
+  Ajuda, CampoEscolha, CampoNumero, GrupoComAjuda, Interruptor, linhaQueGoverna, Metrica, Opcoes, TabelaDeVerificacoes,
+  useFormato, usoDaLinha, useVeredito,
 } from "@/modules/metalica/comum"
 import { campo, ErroProjeto, EsperaProjeto, PaginaProjeto } from "@/modules/plataforma/ProjetoUI"
 import { useDocumentoPedido } from "@/modules/plataforma/projeto-consultas"
+import { Resposta, TelaDeCalculo, type AbaDaTela } from "@/modules/plataforma/TelaDeCalculo"
 import { api, baixarTrecho, dados, mensagemDoErro, registrarDocumento } from "@/services/api"
 import { useEstacao } from "@/stores/workspace"
 import type { components } from "@/types/api"
@@ -61,11 +63,10 @@ export function CentroDosTanquesELinhas() {
     }), "project.readError"),
   })
   const pronto = catalogo.data && (!projetoId || calculos.data)
+  if (pronto) return <Tela key={projetoId ?? "sem-projeto"} projetoId={projetoId} catalogo={catalogo.data!} calculos={calculos.data} />
   return <PaginaProjeto titulo={`${K}.title`}>
     <p className="max-w-4xl text-muted">{t(`${K}.subtitle`)}</p>
-    {pronto
-      ? <Tela key={projetoId ?? "sem-projeto"} projetoId={projetoId} catalogo={catalogo.data!} calculos={calculos.data} />
-      : <EsperaProjeto erro={catalogo.error ?? calculos.error} />}
+    <EsperaProjeto erro={catalogo.error ?? calculos.error} />
   </PaginaProjeto>
 }
 
@@ -158,79 +159,94 @@ function Tela({ projetoId, catalogo, calculos }: { projetoId: string | null; cat
     },
   })
   const ocupado = gravar.isPending || apagar.isPending || registrar.isPending
+  const veredito = useVeredito()
+  const metricas = useMetricas(r)
 
-  return <>
-    {projetoId
-      ? <section aria-label={t(`${K}.items`)} className="flex flex-wrap items-end gap-2 rounded border border-line p-3">
-        <div className="grid gap-1">
-          <label htmlFor="tanques-escolhido" className="text-muted">{t(`${K}.item`)}</label>
-          <select id="tanques-escolhido" className={cx(campo, "min-w-48")} value={atual.id ?? ""} disabled={ocupado}
-            onChange={(ev) => {
-              const c = lista.find((x) => x.documento.id === ev.currentTarget.value)
-              if (c && podeSair()) trocar(daGravado(c))
-            }}>
-            {!atual.id && <option value="">{t(`${K}.unsavedOption`, { nome: atual.nome })}</option>}
-            {lista.map((x) => <option key={x.documento.id} value={x.documento.id}>
-              {x.documento.nome} — {t(`${K}.tab.${x.resumo.aba}`)}
-            </option>)}
-          </select>
-        </div>
-        <div className="grid gap-1">
-          <label htmlFor="tanques-nome" className="text-muted">{t(`${K}.name`)}</label>
-          <input id="tanques-nome" className={cx(campo, "min-w-48")} value={atual.nome} maxLength={120} onChange={(ev) => {
-            const nome = ev.currentTarget.value
-            setAtual((a) => ({ ...a, nome }))
-            setSujo(true)
-          }} />
-        </div>
-        <Botao disabled={ocupado} onClick={() => { if (podeSair()) trocar(novo(lista.length)) }}>
-          <Plus size={13} />{t(`${K}.newItem`)}
-        </Botao>
-        <Botao variante="primario" disabled={ocupado || !atual.nome.trim() || (!sujo && !!atual.id)} onClick={() => gravar.mutate()}>
-          <Save size={13} />{t(`${K}.save`)}
-        </Botao>
-        {atual.id && <Botao disabled={ocupado} onClick={() => {
-          if (window.confirm(t(`${K}.deleteConfirm`, { nome: atual.nome }))) apagar.mutate()
-        }}><Trash2 size={13} />{t(`${K}.delete`)}</Botao>}
-        <p role="status" className="basis-full text-muted">
-          {mensagem || (atual.id
-            ? t(sujo ? `${K}.versionDirty` : `${K}.version`, { versao: atual.versao })
-            : t(`${K}.notSaved`))}
-        </p>
-        <ErroProjeto erro={gravar.error ?? apagar.error} />
-      </section>
-      : <p className="text-muted">{t(`${K}.noProject`)}</p>}
-
-    <div role="tablist" className="flex flex-wrap gap-1 border-b border-line">
-      {ABAS.map((a) => <button key={a} role="tab" aria-selected={aba === a} type="button"
-        className={cx("rounded-t px-3 py-1.5", aba === a ? "border border-b-0 border-line bg-panel font-semibold" : "text-muted")}
-        onClick={() => mudar({ aba: a })}>{t(`${K}.tab.${a}`)}</button>)}
+  const barra = projetoId ? <section aria-label={t(`${K}.items`)} className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+    <label htmlFor="tanques-escolhido" className="sr-only">{t(`${K}.item`)}</label>
+    <select id="tanques-escolhido" className={cx(campo, "!w-56")} value={atual.id ?? ""} disabled={ocupado}
+      onChange={(ev) => {
+        const c = lista.find((x) => x.documento.id === ev.currentTarget.value)
+        if (c && podeSair()) trocar(daGravado(c))
+      }}>
+      {!atual.id && <option value="">{t(`${K}.unsavedOption`, { nome: atual.nome })}</option>}
+      {lista.map((x) => <option key={x.documento.id} value={x.documento.id}>
+        {x.documento.nome} — {t(`${K}.tab.${x.resumo.aba}`)}
+      </option>)}
+    </select>
+    <label htmlFor="tanques-nome" className="sr-only">{t(`${K}.name`)}</label>
+    <input id="tanques-nome" className={cx(campo, "!w-44")} value={atual.nome} maxLength={120} onChange={(ev) => {
+      const nome = ev.currentTarget.value
+      setAtual((a) => ({ ...a, nome }))
+      setSujo(true)
+    }} />
+    <Botao disabled={ocupado} onClick={() => { if (podeSair()) trocar(novo(lista.length)) }}>
+      <Plus size={13} />{t(`${K}.newItem`)}
+    </Botao>
+    {atual.id && <Botao disabled={ocupado} onClick={() => {
+      if (window.confirm(t(`${K}.deleteConfirm`, { nome: atual.nome }))) apagar.mutate()
+    }}><Trash2 size={13} />{t(`${K}.delete`)}</Botao>}
+    <p role="status" className="text-muted">
+      {mensagem || (atual.id
+        ? t(sujo ? `${K}.versionDirty` : `${K}.version`, { versao: atual.versao })
+        : t(`${K}.notSaved`))}
+    </p>
+    <div className="ml-auto flex flex-wrap items-center gap-2">
+      {r?.calculado && <Botao disabled={!atual.id || sujo || ocupado} onClick={() => registrar.mutate()}
+        title={t(`${K}.help.registrar`)}>
+        <FileText size={13} />{t(`${K}.registerThis`)}
+      </Botao>}
+      {atual.registroIds.length > 0 && <Botao disabled={memorial.isPending} onClick={() => memorial.mutate(atual.registroIds[0]!)}>
+        <Download size={13} />{t(`${K}.word`)}
+      </Botao>}
+      <Botao variante="primario" disabled={ocupado || !atual.nome.trim() || (!sujo && !!atual.id)} onClick={() => gravar.mutate()}>
+        <Save size={13} />{t(`${K}.save`)}
+      </Botao>
     </div>
+    {atual.registroIds.length > 0 && <p className="w-full text-ok">{t(`${K}.registered`, { versao: atual.versao })}</p>}
+    <ErroProjeto erro={gravar.error ?? apagar.error ?? registrar.error ?? memorial.error} />
+  </section> : <p className="min-w-0 flex-1 text-muted">{t(`${K}.noProject`)}</p>
 
+  const linhas = r?.verificacoes ?? []
+  const pior = linhas.length ? linhaQueGoverna(linhas) : undefined
+  const situacao = linhas.find((l) => /^(não|nao|not)/i.test(String(l.status)))?.status
+    ?? linhas.find((l) => /^(alerta|aten|warn)/i.test(String(l.status)))?.status ?? linhas[0]?.status
+  const uso = pior ? usoDaLinha(pior) : -1
+  const resposta = r?.calculado && <Resposta rotulo={t("screen.results")} desatualizada={conta.isPlaceholderData}
+    {...(linhas.length ? veredito(String(situacao)) : { tom: "neutro" as const, veredito: t(`${K}.tab.${aba}`) })}
+    aproveitamento={uso >= 0 ? uso : undefined} governa={pior ? String(pior.nome) : undefined}
+    metricas={metricas.slice(0, 4)} />
+
+  const dadosDaTela = <>
     {aba === "nivel" && <AbaDoNivel n={e.nivel ?? catalogo.padrao.nivel!} mudar={(nivel) => mudar({ nivel })} catalogo={catalogo} />}
     {aba === "termico" && <AbaTermica x={e.termico ?? catalogo.padrao.termico!} mudar={(termico) => mudar({ termico })} r={r} />}
     {aba === "partida" && <AbaDaPartida x={e.partida ?? catalogo.padrao.partida!} mudar={(partida) => mudar({ partida })} catalogo={catalogo} />}
     {aba === "tubo" && <AbaDoTubo x={e.tubo ?? catalogo.padrao.tubo!} mudar={(tubo) => mudar({ tubo })} catalogo={catalogo} />}
-
-    <Resultado r={r} titulo={t(`${K}.${TITULOS[r?.vasos ? "vasos" : aba]}`)} erro={conta.isError ? conta.error : null}
-      carregando={conta.isFetching} />
-
-    {r?.calculado && <Bloco titulo={t(`${K}.register`)} ajuda={t(`${K}.help.registrar`)}>
-      {projetoId ? <div className="flex flex-wrap items-center gap-2">
-        <Botao disabled={!atual.id || sujo || ocupado} onClick={() => registrar.mutate()}>
-          <FileText size={13} />{t(`${K}.registerThis`)}
-        </Botao>
-        {atual.registroIds.length > 0 && <>
-          <span className="text-muted">{t(`${K}.registered`, { versao: atual.versao })}</span>
-          <Botao disabled={memorial.isPending} onClick={() => memorial.mutate(atual.registroIds[0]!)}>
-            <Download size={13} />{t(`${K}.word`)}
-          </Botao>
-        </>}
-        {(!atual.id || sujo) && <span className="text-muted">{t(`${K}.notSaved`)}</span>}
-        <ErroProjeto erro={registrar.error ?? memorial.error} />
-      </div> : <p className="text-muted">{t(`${K}.noProject`)}</p>}
-    </Bloco>}
   </>
+
+  const titulo = t(`${K}.${TITULOS[r?.vasos ? "vasos" : aba]}`)
+  const abas: AbaDaTela[] = [
+    { id: "resultados", titulo: t("screen.results"), conteudo:
+      <Resultado r={r} titulo={titulo} erro={conta.isError ? conta.error : null} carregando={conta.isFetching} /> },
+    ...(r?.calculado ? [{ id: "hipoteses", titulo: t(`${K}.assumptions`), conteudo:
+      <ul className="max-w-4xl list-disc space-y-1 pl-5">{r.hipoteses?.map((h) => <li key={h}>{h}</li>)}</ul> }] : []),
+  ]
+
+  return <TelaDeCalculo
+    titulo={<><h1>{t(`${K}.title`)}</h1><Ajuda texto={t(`${K}.subtitle`)} rotulo={t(`${K}.title`)} /></>}
+    barra={barra} resposta={resposta} dados={dadosDaTela} abas={abas}>
+    <div className="space-y-2">
+      <div role="tablist" aria-label={t(`${K}.title`)} className="flex flex-wrap gap-1">
+        {ABAS.map((a) => <Botao key={a} role="tab" aria-selected={aba === a} variante={aba === a ? "primario" : "normal"}
+          onClick={() => mudar({ aba: a })}>{t(`${K}.tab.${a}`)}</Botao>)}
+      </div>
+      {conta.isError && <p className="rounded border border-err/50 p-2 text-err">{mensagemDoErro(conta.error)}</p>}
+      {r?.erros?.map((x) => <p key={x} className="rounded border border-err/50 p-2 text-err">{x}</p>)}
+      {r?.cena && <div className={cx(conta.isFetching && "opacity-60")}>
+        <ComponenteOriginal {...TOCADOR} rotulo="tocador-dos-tanques" dados={r.cena} />
+      </div>}
+    </div>
+  </TelaDeCalculo>
 }
 
 /** Um campo de número preso a uma chave do objeto da aba. */
@@ -249,7 +265,7 @@ function lista(itens: readonly string[], nome?: (v: string) => string): [string,
 /** `_duracao` da página e a pergunta ao lado (o alvo), quando a aba tem pergunta. */
 function CampoTempo({ tempo, mudar, alvo }: { tempo: Tempo; mudar: (t: Tempo) => void; alvo?: [string, string] }) {
   const { t } = useTranslation()
-  return <div className="grid gap-3 sm:grid-cols-[1.3fr_1fr_0.7fr_1.1fr]">
+  return <div className="grid gap-3">
     <Opcoes rotulo={t(`${K}.duration`)} ajuda={t(`${K}.help.duracao_modo`)} valor={tempo.automatico === false ? "informar" : "auto"}
       mudar={(v) => mudar({ ...tempo, automatico: v === "auto" })} opcoes={["auto", "informar"]}
       nomeDe={(v) => t(v === "auto" ? `${K}.auto` : `${K}.enterTime`)} />
@@ -258,7 +274,7 @@ function CampoTempo({ tempo, mudar, alvo }: { tempo: Tempo; mudar: (t: Tempo) =>
         mudar={(duracao) => mudar({ ...tempo, duracao })} />
       <CampoEscolha rotulo={t(`${K}.unit`)} ajuda={t(`${K}.help.duracao_unidade`)} valor={tempo.unidade ?? "min"}
         mudar={(v) => mudar({ ...tempo, unidade: v as Tempo["unidade"] })} opcoes={lista(UNIDADES)} />
-    </> : <><span /><span /></>}
+    </> : null}
     {alvo && <NumeroOpcional rotulo={t(`${K}.${alvo[0]}`)} ajuda={t(`${K}.help.${alvo[1]}`)} valor={tempo.alvo ?? null}
       mudar={(v) => mudar({ ...tempo, alvo: v })} />}
   </div>
@@ -270,8 +286,8 @@ function AbaDoNivel({ n, mudar, catalogo }: { n: Nivel; mudar: (n: Nivel) => voi
   const forma = n.forma ?? "vertical"
   const saida = n.saida ?? "orificio"
   return <>
-    <Bloco titulo={t(`${K}.secTank`)} ajuda={t(`${K}.help.sec_tanque`)}>
-      <div className="grid gap-3 sm:grid-cols-5">
+    <GrupoComAjuda titulo={t(`${K}.secTank`)} ajuda={t(`${K}.help.sec_tanque`)}>
+      <div className="grid gap-3">
         <CampoEscolha rotulo={t(`${K}.shape`)} ajuda={t(`${K}.help.forma`)} valor={forma}
           mudar={(v) => mudar({ ...n, forma: v as Nivel["forma"] })}
           opcoes={lista(["vertical", "retangular", "horizontal"], (v) => t(`${K}.shape.${v}`))} />
@@ -282,9 +298,9 @@ function AbaDoNivel({ n, mudar, catalogo }: { n: Nivel; mudar: (n: Nivel) => voi
         {c("nivel_m", "startLevel", "nivel_inicial", 2.5, { minimo: 0, passo: 0.1 })}
         {c("entrada_L_s", "inflow", "entrada", 0, { minimo: 0, passo: 0.5 })}
       </div>
-    </Bloco>
-    <Bloco titulo={t(`${K}.secOutlet`)} ajuda={t(`${K}.help.sec_saida`)}>
-      <div className="grid gap-3 sm:grid-cols-5">
+    </GrupoComAjuda>
+    <GrupoComAjuda titulo={t(`${K}.secOutlet`)} ajuda={t(`${K}.help.sec_saida`)}>
+      <div className="grid gap-3">
         <CampoEscolha rotulo={t(`${K}.outlet`)} ajuda={t(`${K}.help.saida`)} valor={saida}
           mudar={(v) => mudar({ ...n, saida: v as Nivel["saida"] })}
           opcoes={lista(["orificio", "tubo", "bomba", "nenhuma", "vasos"], (v) => t(`${K}.outlet.${v}`))} />
@@ -304,19 +320,19 @@ function AbaDoNivel({ n, mudar, catalogo }: { n: Nivel; mudar: (n: Nivel) => voi
         </>}
         {saida === "bomba" && c("vazao_bomba_L_s", "pumpFlow", "q_bomba", 5, { minimo: 0, passo: 0.5 })}
       </div>
-    </Bloco>
-    {saida === "vasos" && <Bloco titulo={t(`${K}.secTank2`)} ajuda={t(`${K}.help.sec_tanque2`)}>
-      <div className="grid gap-3 sm:grid-cols-4">
+    </GrupoComAjuda>
+    {saida === "vasos" && <GrupoComAjuda titulo={t(`${K}.secTank2`)} ajuda={t(`${K}.help.sec_tanque2`)}>
+      <div className="grid gap-3">
         {c("diametro2_m", "diameter", "d2", 1.5, { minimo: 0.01, passo: 0.5 })}
         {c("altura2_m", "height", "h2", 3, { minimo: 0.01, passo: 0.5 })}
         {c("nivel2_m", "startLevel", "nivel2", 0.3, { minimo: 0, passo: 0.1 })}
         {c("cota2_m", "bottom2", "cota2", 0, { passo: 0.5 })}
       </div>
-    </Bloco>}
-    <Bloco titulo={t(`${K}.secTime`)} ajuda={t(`${K}.help.sec_tempo`)}>
+    </GrupoComAjuda>}
+    <GrupoComAjuda titulo={t(`${K}.secTime`)} ajuda={t(`${K}.help.sec_tempo`)}>
       <CampoTempo tempo={n.tempo ?? {}} mudar={(tempo) => mudar({ ...n, tempo: tempo as S["TempoDoCalor"] })}
         alvo={["targetLevel", "alvo_nivel"]} />
-    </Bloco>
+    </GrupoComAjuda>
   </>
 }
 
@@ -327,8 +343,8 @@ function AbaTermica({ x, mudar, r }: { x: Termico; mudar: (x: Termico) => void; 
   const agua = x.agua ?? true
   const aquecimento = x.aquecimento ?? "potencia"
   return <>
-    <Bloco titulo={t(`${K}.secLiquid`)} ajuda={t(`${K}.help.sec_termico`)}>
-      <div className="grid gap-3 sm:grid-cols-4">
+    <GrupoComAjuda titulo={t(`${K}.secLiquid`)} ajuda={t(`${K}.help.sec_termico`)}>
+      <div className="grid gap-3">
         {c("volume_m3", "volume", "volume", 2, { minimo: 0.0001, passo: 0.5 })}
         <CampoEscolha rotulo={t(`${K}.liquid`)} ajuda={t(`${K}.help.liquido`)} valor={agua ? "agua" : "informar"}
           mudar={(v) => mudar({ ...x, agua: v === "agua" })} opcoes={lista(["agua", "informar"], (v) => t(`${K}.liquid.${v}`))} />
@@ -340,9 +356,9 @@ function AbaTermica({ x, mudar, r }: { x: Termico; mudar: (x: Termico) => void; 
           </div>}
         {c("t_inicial", "tStart", "t_inicial", 20, { passo: 5 })}
       </div>
-    </Bloco>
-    <Bloco titulo={t(`${K}.secHeating`)} ajuda={t(`${K}.help.sec_termico`)}>
-      <div className="grid gap-3 sm:grid-cols-4">
+    </GrupoComAjuda>
+    <GrupoComAjuda titulo={t(`${K}.secHeating`)} ajuda={t(`${K}.help.sec_termico`)}>
+      <div className="grid gap-3">
         <div className="grid content-start gap-3">
           <CampoEscolha rotulo={t(`${K}.heating`)} ajuda={t(`${K}.help.aquecimento`)} valor={aquecimento}
             mudar={(v) => mudar({ ...x, aquecimento: v as Termico["aquecimento"] })}
@@ -364,11 +380,11 @@ function AbaTermica({ x, mudar, r }: { x: Termico; mudar: (x: Termico) => void; 
         {aquecimento !== "nenhum" && <NumeroOpcional rotulo={t(`${K}.thermostat`)} ajuda={t(`${K}.help.termostato`)}
           valor={x.termostato === undefined ? 60 : x.termostato} mudar={(termostato) => mudar({ ...x, termostato })} />}
       </div>
-    </Bloco>
-    <Bloco titulo={t(`${K}.secTime`)} ajuda={t(`${K}.help.sec_tempo`)}>
+    </GrupoComAjuda>
+    <GrupoComAjuda titulo={t(`${K}.secTime`)} ajuda={t(`${K}.help.sec_tempo`)}>
       <CampoTempo tempo={x.tempo ?? {}} mudar={(tempo) => mudar({ ...x, tempo: tempo as S["TempoDoCalor"] })}
         alvo={["targetTemp", "alvo_temperatura"]} />
-    </Bloco>
+    </GrupoComAjuda>
   </>
 }
 
@@ -378,8 +394,8 @@ function AbaDaPartida({ x, mudar, catalogo }: { x: Partida; mudar: (x: Partida) 
   const evento = x.evento ?? "valvula"
   const comBomba = x.com_bomba?.[evento] ?? evento === "bomba"
   return <>
-    <Bloco titulo={t(`${K}.secLine`)} ajuda={t(`${K}.help.sec_linha`)}>
-      <div className="grid gap-3 sm:grid-cols-5">
+    <GrupoComAjuda titulo={t(`${K}.secLine`)} ajuda={t(`${K}.help.sec_linha`)}>
+      <div className="grid gap-3">
         {c("comprimento_m", "length", "l_linha", 500, { minimo: 0.01, passo: 10 })}
         {c("diametro_mm", "innerDmm", "d_linha", 102.3, { minimo: 0.1, passo: 5 })}
         <CampoEscolha rotulo={t(`${K}.material`)} ajuda={t(`${K}.help.material_linha`)} valor={x.material ?? catalogo.materiais_tubo[0]!}
@@ -396,14 +412,14 @@ function AbaDaPartida({ x, mudar, catalogo }: { x: Partida; mudar: (x: Partida) 
       </div>
       <Interruptor rotulo={t(`${K}.pumpInLine`)} ajuda={t(`${K}.help.bomba`)} ligado={comBomba}
         mudar={(v) => mudar({ ...x, com_bomba: { ...(x.com_bomba ?? {}), [evento]: v } })} />
-      {comBomba && <div className="grid gap-3 sm:grid-cols-5">
+      {comBomba && <div className="grid gap-3">
         {c("h0_m", "h0", "h0", 40, { minimo: 0, passo: 5 })}
         {c("qmax_L_s", "qmax", "qmax", 30, { minimo: 0, passo: 5 })}
       </div>}
-    </Bloco>
-    <Bloco titulo={t(`${K}.secTimeOnly`)} ajuda={t(`${K}.help.sec_tempo`)}>
+    </GrupoComAjuda>
+    <GrupoComAjuda titulo={t(`${K}.secTimeOnly`)} ajuda={t(`${K}.help.sec_tempo`)}>
       <CampoTempo tempo={x.tempo ?? {}} mudar={(tempo) => mudar({ ...x, tempo: tempo as S["TempoDoCalor"] })} />
-    </Bloco>
+    </GrupoComAjuda>
   </>
 }
 
@@ -412,8 +428,8 @@ function AbaDoTubo({ x, mudar, catalogo }: { x: Tubo; mudar: (x: Tubo) => void; 
   const c = useCampo(x, mudar)
   const tempo: Tempo = x.tempo ?? {}
   return <>
-    <Bloco titulo={t(`${K}.secPipe`)} ajuda={t(`${K}.help.sec_tubo`)}>
-      <div className="grid gap-3 sm:grid-cols-5">
+    <GrupoComAjuda titulo={t(`${K}.secPipe`)} ajuda={t(`${K}.help.sec_tubo`)}>
+      <div className="grid gap-3">
         {c("comprimento_m", "length", "l_tubo_quente", 30, { minimo: 0.01, passo: 5 })}
         {c("diametro_mm", "innerDmm", "d_tubo_quente", 26.6, { minimo: 0.1, passo: 1 })}
         {c("parede_mm", "wall", "parede", 2.9, { minimo: 0.01, passo: 0.5 })}
@@ -425,21 +441,19 @@ function AbaDoTubo({ x, mudar, catalogo }: { x: Tubo; mudar: (x: Tubo) => void; 
         {c("k_isolamento", "kInsulation", "k_isolamento", 0.04, { minimo: 0.001, passo: 0.005 })}
         {c("h_externo", "hOut", "h_externo", 10, { minimo: 0.01, passo: 1 })}
         {c("t_ar", "tAir", "t_ambiente_tubo", 20, { passo: 5 })}
-        <span />
         {c("t_inicial", "tPipe", "t_inicial_tubo", 20, { passo: 5 })}
         {c("t_entrada", "tWaterIn", "t_entrada_tubo", 60, { passo: 5 })}
       </div>
-    </Bloco>
-    <Bloco titulo={t(`${K}.secTime`)} ajuda={t(`${K}.help.sec_tempo`)}>
+    </GrupoComAjuda>
+    <GrupoComAjuda titulo={t(`${K}.secTime`)} ajuda={t(`${K}.help.sec_tempo`)}>
       <CampoTempo tempo={tempo} mudar={(novo) => mudar({ ...x, tempo: novo as S["TempoDoCalor"] })} alvo={["targetOutlet", "alvo_tubo"]} />
-      {tempo.alvo != null && <div className="grid gap-3 sm:grid-cols-[1.3fr_1fr_0.7fr_1.1fr]">
-        <span />
+      {tempo.alvo != null && <div className="grid gap-3">
         <NumeroOpcional rotulo={t(`${K}.deadline`)} ajuda={t(`${K}.help.prazo_tubo`)} valor={x.prazo ?? null}
           mudar={(prazo) => mudar({ ...x, prazo })} />
         <CampoEscolha rotulo={t(`${K}.unit`)} ajuda={t(`${K}.help.duracao_unidade`)} valor={x.prazo_unidade ?? "min"}
           mudar={(v) => mudar({ ...x, prazo_unidade: v as Tubo["prazo_unidade"] })} opcoes={lista(UNIDADES)} />
       </div>}
-    </Bloco>
+    </GrupoComAjuda>
   </>
 }
 
@@ -454,31 +468,38 @@ const AJUDAS: Record<string, string> = {
   estabiliza_saida: "res_estabiliza_tubo",
 }
 
+/** Os números do resultado, já com o nome e o valor para mostrar. */
+function useMetricas(r: Resultado | undefined) {
+  const { t } = useTranslation()
+  const f = useFormato()
+  return (r?.calculado ? r.metricas ?? [] : []).map((m) => ({
+    chave: m.chave,
+    rotulo: t(`${K}.m.${m.chave}`, { alvo: m.alvo == null ? "" : f(m.alvo, m.chave === "alvo_nivel" ? 2 : 1) }),
+    valor: m.codigo ? t(`${K}.v.${m.codigo}`) : m.texto,
+  }))
+}
+
 function Resultado({ r, titulo, erro, carregando }: { r: Resultado | undefined; titulo: string; erro: unknown; carregando: boolean }) {
   const { t } = useTranslation()
   const f = useFormato()
-  return <Bloco titulo={titulo} ajuda={t(`${K}.help.sec_resultado`)}>
+  const metricas = useMetricas(r)
+  return <div className="space-y-2">
+    <h2 className="flex items-center gap-1 font-semibold">{titulo}<Ajuda texto={t(`${K}.help.sec_resultado`)} rotulo={titulo} /></h2>
     {erro ? <p role="alert" className="text-err">{mensagemDoErro(erro)}</p> : !r
       ? <p className="text-muted">{t(`${K}.calculating`)}</p>
       : <div className={cx("space-y-3", carregando && "opacity-60")} data-testid="resultado-dos-tanques">
         {r.erros?.map((e) => <p key={e} role="alert" className="rounded border border-err/50 p-2 text-err">{e}</p>)}
         {r.calculado && <>
-          <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
-            {r.metricas?.map((m) => <Metrica key={m.chave} ajuda={t(`${K}.help.${AJUDAS[m.chave] ?? "res_tempo"}`)}
-              rotulo={t(`${K}.m.${m.chave}`, { alvo: m.alvo == null ? "" : f(m.alvo, m.chave === "alvo_nivel" ? 2 : 1) })}
-              valor={m.codigo ? t(`${K}.v.${m.codigo}`) : m.texto} />)}
+          <div className="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))]">
+            {metricas.map((m) => <Metrica key={m.chave} ajuda={t(`${K}.help.${AJUDAS[m.chave] ?? "res_tempo"}`)}
+              rotulo={m.rotulo} valor={m.valor} />)}
           </div>
           {r.nao_chega && <p className="rounded border border-warn/50 p-2 text-warn">
             {t(`${K}.notReached`, { alvo: f(r.nao_chega.alvo, 1), permanente: f(r.nao_chega.permanente, 1) })}
           </p>}
           {r.avisos?.map((a) => <p key={a} className="rounded border border-warn/50 p-2 text-warn">{a}</p>)}
-          {r.cena && <ComponenteOriginal {...TOCADOR} rotulo="tocador-dos-tanques" dados={r.cena} />}
           {(r.verificacoes?.length ?? 0) > 0 && <TabelaDeVerificacoes linhas={r.verificacoes ?? []} />}
-          <details className="rounded border border-line p-2">
-            <summary className="cursor-pointer">{t(`${K}.assumptions`)}</summary>
-            <ul className="mt-2 list-disc space-y-1 pl-5">{r.hipoteses?.map((h) => <li key={h}>{h}</li>)}</ul>
-          </details>
         </>}
       </div>}
-  </Bloco>
+  </div>
 }
