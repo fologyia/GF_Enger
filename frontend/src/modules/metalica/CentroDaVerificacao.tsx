@@ -428,6 +428,7 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
     <div className="flex h-full min-h-72 flex-col gap-3">
       <ErroProjeto erro={calcular.error || salvar.error || baixar.error || documentos.error || fontes.error} />
       {!resultado && <p className="m-auto max-w-md text-center text-muted">{t("screen.notCalculated")}</p>}
+      {resultado && !calcular.data && <p role="status" className="text-warn">{t("steel.drawingStale")}</p>}
       {!!resultado?.vistas?.length && <div
         className="grid shrink-0 gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(28rem,100%),1fr))]">
         {resultado.vistas.map(({ titulo, desenho }, i) => <figure key={titulo + i}

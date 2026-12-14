@@ -350,7 +350,9 @@ function Tela({ projetoId, catalogo, colunas }: { projetoId: string | null; cata
           q: resultado.espacadores.quantidade, l: formato(resultado.espacadores.espacamento_mm, 0),
         }),
       }] : []),
-    ]} />
+    ]}>
+    {resultado.contencao && <BotaoDaContencao contencao={resultado.contencao} />}
+  </Resposta>
 
   const dadosDaTela = <>
     <SecaoMaterial {...props} materiais={materiais} />
@@ -1187,7 +1189,6 @@ function Resultados({ r, e, catalogo }: { r: Resultado; e: Entrada; catalogo: Ca
         linhas={r.travamentos_exigidos.map((l) => [x.c("bracingAxis", { eixo: l.eixo }), l.travamentos, l.maior_trecho_mm,
           formato(l.forca_kN, 2), formato(l.rigidez_kN_mm, 3)])} />
       <p className="text-muted">{x.c("bracingCaption")}</p>
-      {r.contencao && <BotaoDaContencao contencao={r.contencao} />}
     </Bloco>}
   </div>
 }
