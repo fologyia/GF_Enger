@@ -1,0 +1,545 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mfl",
+ "modelo": "Pressão numa profundidade",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "fluido",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "coluna",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n3",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "p_0": 0.0,
+    "h": 10.0,
+    "g": 9.81,
+    "rho": 998.2,
+    "mu": 0.0010016,
+    "p_v": 2339.0
+   },
+   "origens": {
+    "p_0": "Exemplo do modelo",
+    "h": "Exemplo do modelo",
+    "g": "Padrão do programa",
+    "rho": "Tabela: Água a 20 °C",
+    "mu": "Tabela: Água a 20 °C",
+    "p_v": "Tabela: Água a 20 °C"
+   },
+   "padroes": {
+    "rho": 998.2,
+    "mu": 0.0010016,
+    "p_v": 2339.0
+   },
+   "alvo": "p_h",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "fluido",
+     1,
+     [
+      "rho",
+      "mu",
+      "p_v",
+      "g"
+     ]
+    ],
+    "n2": [
+     "coluna",
+     1,
+     [
+      "p_0",
+      "h",
+      "p_h"
+     ]
+    ],
+    "n3": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "rho": "massa_especifica",
+    "g": "aceleracao",
+    "p_0": "pressao",
+    "h": "altura",
+    "p_h": "pressao"
+   },
+   "modelo_atual": "Pressão numa profundidade"
+  },
+  "sucesso": [
+   "**p_h = 97,92 kPa**. Quem manda: Pressão na profundidade."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Pressão na profundidade",
+     "Pede": "p_h = 97,92 kPa",
+     "Atua": "97.923",
+     "Limite": "97.923",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Letra": "ρ: Massa específica",
+     "Valor": "998,2 kg/m³",
+     "p_h com +10 %": "+10,0 %",
+     "p_h com −10 %": "−10,0 %"
+    },
+    {
+     "Letra": "g: Gravidade",
+     "Valor": "9,81 m/s²",
+     "p_h com +10 %": "+10,0 %",
+     "p_h com −10 %": "−10,0 %"
+    },
+    {
+     "Letra": "h: Profundidade",
+     "Valor": "10 m",
+     "p_h com +10 %": "+10,0 %",
+     "p_h com −10 %": "−10,0 %"
+    }
+   ],
+   [
+    {
+     "Letra": "ρ",
+     "Grandeza": "Massa específica",
+     "Valor": "998,2 kg/m³",
+     "De onde veio": "Tabela: Água a 20 °C",
+     "Blocos que usam": "Fluido"
+    },
+    {
+     "Letra": "g",
+     "Grandeza": "Gravidade",
+     "Valor": "9,81 m/s²",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Fluido"
+    },
+    {
+     "Letra": "p_0",
+     "Grandeza": "Pressão na superfície",
+     "Valor": "0 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Pressão na profundidade"
+    },
+    {
+     "Letra": "h",
+     "Grandeza": "Profundidade",
+     "Valor": "10 m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Pressão na profundidade"
+    },
+    {
+     "Letra": "p_h",
+     "Grandeza": "Pressão na profundidade",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Pressão na profundidade"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\np_{h} = g h \\rho\n$$",
+   "$$\np_{h} = g h \\rho = p_{h}\n$$",
+   "$$\np_{h} = g h \\rho\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">p_h = 97,92 kPa</div><div class=\"mi-sub\">Quem manda: Pressão na profundidade.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "p_h",
+  "falha": "",
+  "assinatura": "57b9b999d41e9c231a205700a6fc3f5cbb477180dc55e3456915b414464b3a57",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "fluidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "fluido",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "coluna",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n3",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "p_0": 0.0,
+    "h": 10.0,
+    "g": 9.81,
+    "rho": 998.2,
+    "mu": 0.0010016,
+    "p_v": 2339.0
+   },
+   "origens": {
+    "p_0": "Exemplo do modelo",
+    "h": "Exemplo do modelo",
+    "g": "Padrão do programa",
+    "rho": "Tabela: Água a 20 °C",
+    "mu": "Tabela: Água a 20 °C",
+    "p_v": "Tabela: Água a 20 °C"
+   },
+   "alvo": "p_h",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "Água a 20 °C · ρ = 998,2 kg/m³ · g = 9,81 m/s²",
+    "p": [
+     [
+      "Água a 20 °C",
+      ""
+     ],
+     [
+      "ρ = 998,2 kg/m³",
+      "rho"
+     ],
+     [
+      "g = 9,81 m/s²",
+      "g"
+     ]
+    ]
+   },
+   "n2": {
+    "a": "p_0 = 0 kPa · h = 10 m · p_h = ?",
+    "p": [
+     [
+      "p_0 = 0 kPa",
+      "p_0"
+     ],
+     [
+      "h = 10 m",
+      "h"
+     ],
+     [
+      "p_h = ?",
+      "p_h"
+     ]
+    ],
+    "b": "p_h = 97,92 kPa"
+   },
+   "n3": {
+    "a": "Pressão na profundidade manda",
+    "b": "p_h = 97,92 kPa"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "n2": "ok",
+   "n3": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · valor padrão em g · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n1",
+   "n2"
+  ],
+  "campos": {
+   "rho": {
+    "t": "ρ",
+    "n": "Massa específica",
+    "v": 998.2,
+    "u": "kg/m³",
+    "alvo": false,
+    "copia": ""
+   },
+   "g": {
+    "t": "g",
+    "n": "Gravidade",
+    "v": 9.81,
+    "u": "m/s²",
+    "alvo": false,
+    "copia": ""
+   },
+   "p_0": {
+    "t": "p_0",
+    "n": "Pressão na superfície",
+    "v": 0.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "h": {
+    "t": "h",
+    "n": "Profundidade",
+    "v": 10.0,
+    "u": "m",
+    "alvo": false,
+    "copia": ""
+   },
+   "p_h": {
+    "t": "p_h",
+    "n": "Pressão na profundidade",
+    "v": null,
+    "u": "kPa",
+    "alvo": true,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "rho",
+   "g",
+   "p_0",
+   "h",
+   "p_h"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">p_h = 97,92 kPa</div><div class=\"mi-sub\">Quem manda: Pressão na profundidade.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "ρ",
+       "Grandeza": "Massa específica",
+       "Valor": "998,2 kg/m³",
+       "De onde veio": "Tabela: Água a 20 °C",
+       "Blocos que usam": "Fluido"
+      },
+      {
+       "Letra": "g",
+       "Grandeza": "Gravidade",
+       "Valor": "9,81 m/s²",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Fluido"
+      },
+      {
+       "Letra": "p_0",
+       "Grandeza": "Pressão na superfície",
+       "Valor": "0 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Pressão na profundidade"
+      },
+      {
+       "Letra": "h",
+       "Grandeza": "Profundidade",
+       "Valor": "10 m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Pressão na profundidade"
+      },
+      {
+       "Letra": "p_h",
+       "Grandeza": "Pressão na profundidade",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Pressão na profundidade"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Pressão na profundidade é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "p_h = 97,92 kPa",
+  "resposta": {
+   "valor": 97923.42000000001,
+   "sentido": "igual",
+   "manda": "Pressão na profundidade",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Pressão na profundidade",
+     "esquerda": 97923.42000000001,
+     "direita": 97923.42000000001,
+     "uso": 1.0
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Pressão na profundidade",
+       "Pede": "p_h = 97,92 kPa",
+       "Atua": "97.923",
+       "Limite": "97.923",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: metros, segundos, quilogramas, pascals e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**p_h = 97,92 kPa**. Quem manda: Pressão na profundidade."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "p_{h} = g h \\rho"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Pressão na profundidade**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "p_{h} = g h \\rho = p_{h}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "p_{h} = g h \\rho"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "g*h*rho"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

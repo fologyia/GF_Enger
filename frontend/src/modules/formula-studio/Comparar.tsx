@@ -35,7 +35,7 @@ export function Comparar({ documentoId }: { documentoId: string }) {
     queryFn: ({ signal }) => {
       if (!a || !atual) throw new Error("Guarde uma montagem como A antes de comparar.")
       return compararMontagens({
-        parte: "solidos", a: paraApi(a.dados), b: paraApi(dadosDaFoto(atual)), unidades: atual.unidades,
+        parte: doc?.parte ?? "solidos", a: paraApi(a.dados), b: paraApi(dadosDaFoto(atual)), unidades: atual.unidades,
       }, signal)
     },
     enabled: !!a && !!atual,

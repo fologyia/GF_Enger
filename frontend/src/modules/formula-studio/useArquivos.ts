@@ -9,7 +9,7 @@ import { useEffect, useState } from "react"
 
 import { baixarRelatorio, exportarMontagem, importarMontagem } from "@/services/api"
 import { useComandos } from "@/stores/comandos"
-import { precisaGravar, useFormulas } from "@/stores/formulas"
+import { parteDe, precisaGravar, useFormulas } from "@/stores/formulas"
 import { useMensagens } from "@/stores/mensagens"
 
 import { useDocumentoAtivo } from "./contexto"
@@ -43,7 +43,7 @@ export function useArquivosDoMontador() {
       if (!atual?.estado || atual.calculando) return
       definirExportando(true)
       try {
-        const arquivo = await baixarRelatorio(atual.estado, formato)
+        const arquivo = await baixarRelatorio(atual.estado, formato, atual.parte)
         baixarArquivo(arquivo, `montagem.${formato}`)
       } catch (erro) {
         avisar("erro", erro instanceof Error ? erro.message : String(erro))
@@ -79,7 +79,7 @@ export function useArquivosDoMontador() {
           const arquivo = entrada.files?.[0]
           if (!arquivo) return
           try {
-            const avaliacao = await importarMontagem(arquivo)
+            const avaliacao = await importarMontagem(arquivo, parteDe(id))
             // Aberto do arquivo: entra no documento atual, que passa a ter alterações a gravar.
             receber(id, { ...avaliacao, assinatura_salva: null })
             useFormulas.getState().navegar(id, [])
@@ -98,7 +98,7 @@ export function useArquivosDoMontador() {
         const estado = useFormulas.getState().docs[id]?.estado
         if (!estado) return
         try {
-          const arquivo = await exportarMontagem(estado)
+          const arquivo = await exportarMontagem(estado, parteDe(id))
           baixarArquivo(arquivo, `${(aba?.nome ?? "montagem").replace(/[\\/:*?"<>|]+/g, "_")}.json`)
         } catch (erro) {
           avisar("erro", erro instanceof Error ? erro.message : String(erro))

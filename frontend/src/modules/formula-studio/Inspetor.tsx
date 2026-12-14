@@ -5,7 +5,7 @@ import { useCallback } from "react"
 
 import { Botao, cx, Linha, Secao, Vazio } from "@/components/ui"
 import { avaliarDesenho, criarDocumento, gravarDocumento, obterDocumento, salvarSecaoNoCatalogo } from "@/services/api"
-import { chaveDoCatalogo, useCatalogo, useProjeto } from "@/services/consultas"
+import { chaveDoCatalogo, useProjeto } from "@/services/consultas"
 import { useFormulas } from "@/stores/formulas"
 import { useMensagens } from "@/stores/mensagens"
 import { useEstacao } from "@/stores/workspace"
@@ -16,7 +16,7 @@ import { AvisoDeVariaveis, ProvedorDeVinculos, useVinculosConferidos } from "@/m
 import { CampoDeValor } from "./CampoDeValor"
 import { EditorDeFormula } from "./EditorDeFormula"
 import { InspetorDeConjunto } from "./InspetorDeConjunto"
-import { useDocumentoAtivo, usePorChave } from "./contexto"
+import { useCatalogoDaParte, useDocumentoAtivo, usePorChave } from "./contexto"
 import { nomeDoNo, noPeloCaminho, subfluxo } from "./lib/grafo"
 import { secaoDaOpcao, situacaoDaReferencia } from "./lib/referencias"
 import { type MarcaComValores, marcaComOsNumeros } from "./lib/volta"
@@ -42,7 +42,7 @@ function CaixaDaResposta({ resultado }: { resultado: Resultado }) {
 
 export function InspetorDoMontador() {
   const { aba, doc } = useDocumentoAtivo()
-  const { data: catalogo } = useCatalogo()
+  const { data: catalogo } = useCatalogoDaParte()
   const executar = useFormulas((s) => s.executar)
   const destacar = useFormulas((s) => s.destacar)
   const estado = doc?.estado ?? null

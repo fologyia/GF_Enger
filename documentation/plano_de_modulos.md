@@ -413,7 +413,7 @@ Totais: 68 páginas. 4 estão migradas, 3 parciais e 61 pendentes.
 
 | Id | Página do original | No Studio | Frente | 3D | Motores do núcleo que faltam | Editor JS | Situação |
 |---|---|---|---|---|---|---|---|
-| FL-001 | Montador de fluidos (`app_pages/montador_fluidos.py`) | Fluidos › Montador de fluidos | I | não | 0 | prancheta de blocos | pendente |
+| FL-001 | Montador de fluidos (`app_pages/montador_fluidos.py`) | Fluidos › Montador de fluidos | I | não | 0 | prancheta de blocos | migrado |
 | FL-002 | Rede de tubos (`app_pages/rede_de_tubos.py`) | Fluidos › Rede de tubos | I | não | 3: `animacao`, `rede_de_tubos`, `rede_no_tempo` | prancheta da rede, animação | pendente |
 | FL-003 | Tanques e linhas no tempo (`app_pages/tanques_e_linhas.py`) | Fluidos › Tanques e linhas no tempo | I | sim | 5: `animacao`, `calor_no_tempo`, `fluidos_cenas`, `linha_no_tempo`, `tanque_no_tempo` | animação | pendente |
 
@@ -421,8 +421,8 @@ Totais: 68 páginas. 4 estão migradas, 3 parciais e 61 pendentes.
 
 | Id | Página do original | No Studio | Frente | 3D | Motores do núcleo que faltam | Editor JS | Situação |
 |---|---|---|---|---|---|---|---|
-| TE-001 | Montador térmico (`app_pages/montador_termico.py`) | Térmica › Montador térmico | J | não | 0 | prancheta de blocos | pendente |
-| TE-002 | Montador de processos (`app_pages/montador_processos.py`) | Térmica › Montador de processos | J | não | 0 | prancheta de blocos | pendente |
+| TE-001 | Montador térmico (`app_pages/montador_termico.py`) | Térmica › Montador térmico | J | não | 0 | prancheta de blocos | migrado |
+| TE-002 | Montador de processos (`app_pages/montador_processos.py`) | Térmica › Montador de processos | J | não | 0 | prancheta de blocos | migrado |
 | TE-003 | Circuito fechado (`app_pages/circuito_fechado.py`) | Térmica › Circuito fechado | J | não | 5: `animacao`, `calor_no_tempo`, `circuito`, `circuito_cenas`, `circuito_termico` | prancheta do circuito, animação | pendente |
 | TE-004 | Calor no tempo (`app_pages/calor_no_tempo.py`) | Térmica › Calor no tempo | J | não | 4: `animacao`, `calor_cenas`, `calor_na_secao`, `calor_no_tempo` | esboço, animação | pendente |
 

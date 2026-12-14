@@ -1,0 +1,622 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mfl",
+ "modelo": "Velocidade no tubo",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "fluido",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "trecho",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "velocidade",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "n4",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "saida",
+      "para": "n3",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n3",
+      "saida": "condicao",
+      "para": "n4",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "Q": 0.01,
+    "L": 10.0,
+    "V_adm": 2.0,
+    "rho": 998.2,
+    "mu": 0.0010016,
+    "p_v": 2339.0,
+    "varepsilon": 4.5e-05
+   },
+   "origens": {
+    "Q": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "V_adm": "Exemplo do modelo",
+    "rho": "Tabela: Água a 20 °C",
+    "mu": "Tabela: Água a 20 °C",
+    "p_v": "Tabela: Água a 20 °C",
+    "varepsilon": "Tabela: Aço comercial"
+   },
+   "padroes": {
+    "rho": 998.2,
+    "mu": 0.0010016,
+    "p_v": 2339.0,
+    "varepsilon": 4.5e-05
+   },
+   "alvo": "D",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "fluido",
+     1,
+     [
+      "rho",
+      "mu",
+      "p_v",
+      "g"
+     ]
+    ],
+    "n2": [
+     "trecho",
+     1,
+     [
+      "D",
+      "L",
+      "varepsilon",
+      "Q"
+     ]
+    ],
+    "n3": [
+     "velocidade",
+     1,
+     [
+      "V_adm"
+     ]
+    ],
+    "n4": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "rho": "massa_especifica",
+    "mu": "viscosidade",
+    "D": "diametro",
+    "varepsilon": "rugosidade",
+    "Q": "vazao",
+    "V_adm": "velocidade"
+   },
+   "modelo_atual": "Velocidade no tubo"
+  },
+  "sucesso": [
+   "**D ≥ 79,79 mm**. Quem manda: Velocidade no trecho 1."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Velocidade no trecho 1",
+     "Pede": "D ≥ 79,79 mm",
+     "Atua": "2",
+     "Limite": "2",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Letra": "V_adm: Velocidade máxima",
+     "Valor": "2 m/s",
+     "D com +10 %": "−4,7 %",
+     "D com −10 %": "+5,4 %"
+    },
+    {
+     "Letra": "Q: Vazão",
+     "Valor": "36 m³/h",
+     "D com +10 %": "+4,9 %",
+     "D com −10 %": "−5,1 %"
+    }
+   ],
+   [
+    {
+     "Letra": "ρ",
+     "Grandeza": "Massa específica",
+     "Valor": "998,2 kg/m³",
+     "De onde veio": "Tabela: Água a 20 °C",
+     "Blocos que usam": "Fluido"
+    },
+    {
+     "Letra": "μ",
+     "Grandeza": "Viscosidade dinâmica",
+     "Valor": "1,002 mPa·s",
+     "De onde veio": "Tabela: Água a 20 °C",
+     "Blocos que usam": "Fluido"
+    },
+    {
+     "Letra": "D",
+     "Grandeza": "Diâmetro interno",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Trecho de tubo"
+    },
+    {
+     "Letra": "ε",
+     "Grandeza": "Rugosidade do tubo",
+     "Valor": "0,045 mm",
+     "De onde veio": "Tabela: Aço comercial",
+     "Blocos que usam": "Trecho de tubo"
+    },
+    {
+     "Letra": "Q",
+     "Grandeza": "Vazão",
+     "Valor": "36 m³/h",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Trecho de tubo"
+    },
+    {
+     "Letra": "V_adm",
+     "Grandeza": "Velocidade máxima",
+     "Valor": "2 m/s",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Velocidade máxima"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nD = \\sqrt{\\frac{4 Q}{\\pi V_{adm}}}\n$$",
+   "$$\nRe = \\frac{4 Q \\rho}{\\pi D \\mu}\n$$",
+   "$$\nV = \\frac{4 Q}{\\pi D^{2}} \\le V_{adm}\n$$",
+   "$$\nD = \\sqrt{\\frac{4 Q}{\\pi V_{adm}}}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">D ≥ 79,79 mm</div><div class=\"mi-sub\">Quem manda: Velocidade no trecho 1.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "D",
+  "falha": "",
+  "assinatura": "48aebaed467170ec735439a2383a50b46ca6dc94738d8b7319e0cbf936518327",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "fluidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "fluido",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "trecho",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "velocidade",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "n4",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "saida",
+      "para": "n3",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n3",
+      "saida": "condicao",
+      "para": "n4",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "Q": 0.01,
+    "L": 10.0,
+    "V_adm": 2.0,
+    "rho": 998.2,
+    "mu": 0.0010016,
+    "p_v": 2339.0,
+    "varepsilon": 4.5e-05
+   },
+   "origens": {
+    "Q": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "V_adm": "Exemplo do modelo",
+    "rho": "Tabela: Água a 20 °C",
+    "mu": "Tabela: Água a 20 °C",
+    "p_v": "Tabela: Água a 20 °C",
+    "varepsilon": "Tabela: Aço comercial"
+   },
+   "alvo": "D",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "Água a 20 °C · ρ = 998,2 kg/m³ · μ = 1,002 mPa·s",
+    "p": [
+     [
+      "Água a 20 °C",
+      ""
+     ],
+     [
+      "ρ = 998,2 kg/m³",
+      "rho"
+     ],
+     [
+      "μ = 1,002 mPa·s",
+      "mu"
+     ]
+    ]
+   },
+   "n2": {
+    "a": "D = ? · ε = 0,045 mm · Q = 36 m³/h",
+    "p": [
+     [
+      "D = ?",
+      "D"
+     ],
+     [
+      "ε = 0,045 mm",
+      "varepsilon"
+     ],
+     [
+      "Q = 36 m³/h",
+      "Q"
+     ]
+    ]
+   },
+   "n3": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "V_adm = 2 m/s",
+      "V_adm"
+     ]
+    ],
+    "b": "D ≥ 79,79 mm"
+   },
+   "n4": {
+    "a": "Velocidade no trecho 1 manda",
+    "b": "D ≥ 79,79 mm"
+   }
+  },
+  "luzes": {
+   "n1": "falta",
+   "n2": "ok",
+   "n3": "ok",
+   "n4": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n1",
+   "n2",
+   "n3"
+  ],
+  "campos": {
+   "rho": {
+    "t": "ρ",
+    "n": "Massa específica",
+    "v": 998.2,
+    "u": "kg/m³",
+    "alvo": false,
+    "copia": ""
+   },
+   "mu": {
+    "t": "μ",
+    "n": "Viscosidade dinâmica",
+    "v": 1.0016,
+    "u": "mPa·s",
+    "alvo": false,
+    "copia": ""
+   },
+   "D": {
+    "t": "D",
+    "n": "Diâmetro interno",
+    "v": null,
+    "u": "mm",
+    "alvo": true,
+    "copia": ""
+   },
+   "varepsilon": {
+    "t": "ε",
+    "n": "Rugosidade do tubo",
+    "v": 0.045,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "Q": {
+    "t": "Q",
+    "n": "Vazão",
+    "v": 36.0,
+    "u": "m³/h",
+    "alvo": false,
+    "copia": ""
+   },
+   "V_adm": {
+    "t": "V_adm",
+    "n": "Velocidade máxima",
+    "v": 2.0,
+    "u": "m/s",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "D",
+   "Q",
+   "V_adm"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">D ≥ 79,79 mm</div><div class=\"mi-sub\">Quem manda: Velocidade no trecho 1.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "ρ",
+       "Grandeza": "Massa específica",
+       "Valor": "998,2 kg/m³",
+       "De onde veio": "Tabela: Água a 20 °C",
+       "Blocos que usam": "Fluido"
+      },
+      {
+       "Letra": "μ",
+       "Grandeza": "Viscosidade dinâmica",
+       "Valor": "1,002 mPa·s",
+       "De onde veio": "Tabela: Água a 20 °C",
+       "Blocos que usam": "Fluido"
+      },
+      {
+       "Letra": "D",
+       "Grandeza": "Diâmetro interno",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Trecho de tubo"
+      },
+      {
+       "Letra": "ε",
+       "Grandeza": "Rugosidade do tubo",
+       "Valor": "0,045 mm",
+       "De onde veio": "Tabela: Aço comercial",
+       "Blocos que usam": "Trecho de tubo"
+      },
+      {
+       "Letra": "Q",
+       "Grandeza": "Vazão",
+       "Valor": "36 m³/h",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Trecho de tubo"
+      },
+      {
+       "Letra": "V_adm",
+       "Grandeza": "Velocidade máxima",
+       "Valor": "2 m/s",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Velocidade máxima"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Velocidade no trecho 1 é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "D ≥ 79,79 mm",
+  "resposta": {
+   "valor": 0.07978845608028655,
+   "sentido": "mínimo",
+   "manda": "Velocidade no trecho 1",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Velocidade no trecho 1",
+     "esquerda": 1.9999999999999993,
+     "direita": 2.0,
+     "uso": 0.9999999999999997
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Velocidade no trecho 1",
+       "Pede": "D ≥ 79,79 mm",
+       "Atua": "2",
+       "Limite": "2",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: metros, segundos, quilogramas, pascals e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**D ≥ 79,79 mm**. Quem manda: Velocidade no trecho 1."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "D = \\sqrt{\\frac{4 Q}{\\pi V_{adm}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Velocidade no trecho 1**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "Re = \\frac{4 Q \\rho}{\\pi D \\mu}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "V = \\frac{4 Q}{\\pi D^{2}} \\le V_{adm}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "D = \\sqrt{\\frac{4 Q}{\\pi V_{adm}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "2*sqrt(Q)/(sqrt(pi)*sqrt(V_adm))"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

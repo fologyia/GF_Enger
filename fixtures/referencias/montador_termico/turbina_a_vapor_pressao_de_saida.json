@@ -1,0 +1,598 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mte",
+ "modelo": "Turbina a vapor: pressão de saída",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "e1",
+      "tipo": "estado",
+      "opcoes": {
+       "fluido": "Água"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "t1",
+      "tipo": "turbina",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "x1",
+      "tipo": "titulo_minimo",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "r1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "e1",
+      "saida": "saida",
+      "para": "t1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "t1",
+      "saida": "saida",
+      "para": "x1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "x1",
+      "saida": "condicao",
+      "para": "r1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "T": 623.15,
+    "p": 3000000.0,
+    "mdot": 1.0,
+    "eta_tb": 0.85,
+    "x_min": 0.88
+   },
+   "origens": {
+    "T": "Exemplo do modelo",
+    "p": "Exemplo do modelo",
+    "mdot": "Exemplo do modelo",
+    "eta_tb": "Exemplo do modelo",
+    "x_min": "Exemplo do modelo"
+   },
+   "padroes": {},
+   "alvo": "p_tb",
+   "adotado": null,
+   "unidades": [
+    "°C",
+    "kPa",
+    "kJ/kg",
+    "kg/s",
+    "kW"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "e1": [
+     "estado",
+     1,
+     [
+      "T",
+      "p",
+      "mdot"
+     ]
+    ],
+    "t1": [
+     "turbina",
+     1,
+     [
+      "p_tb",
+      "eta_tb"
+     ]
+    ],
+    "x1": [
+     "titulo_minimo",
+     1,
+     [
+      "x_min"
+     ]
+    ],
+    "r1": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "T": "temperatura",
+    "p": "pressao",
+    "p_tb": "pressao",
+    "eta_tb": "puro",
+    "x_min": "puro"
+   },
+   "modelo_atual": "Turbina a vapor: pressão de saída"
+  },
+  "sucesso": [
+   "**p_tb ≥ 12,5 kPa**. Quem manda: Título mínimo."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Regime permanente, sem variação de energia cinética e potencial, e equipamentos adiabáticos, menos a troca de calor. Propriedades pela CoolProp, pela pressão e pela entalpia de cada ponto.\n- Propriedades de água pela CoolProp, pelo modelo de referência do fluido.\n- Turbina adiabática: a queda de entalpia é a isentrópica vezes o rendimento, h₂ = h₁ − η·(h₁ − h₂ₛ)."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Título mínimo",
+     "Pede": "p_tb ≥ 12,5 kPa",
+     "Atua": "0,88",
+     "Limite": "0,88",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Ponto": "1. Estado do fluido",
+     "Fluido": "Água",
+     "p (kPa)": 3000.0,
+     "T (°C)": 350.0,
+     "h (kJ/kg)": 3116.0634,
+     "s (kJ/(kg·K))": 6.7449,
+     "ṁ (kg/s)": 1.0,
+     "x": 1.1743
+    },
+    {
+     "Ponto": "2. Turbina",
+     "Fluido": "Água",
+     "p (kPa)": 12.5009,
+     "T (°C)": 50.2418,
+     "h (kJ/kg)": 2305.9525,
+     "s (kJ/(kg·K))": 7.187,
+     "ṁ (kg/s)": 1.0,
+     "x": 0.88
+    }
+   ],
+   [
+    {
+     "Letra": "x_mín: Título mínimo",
+     "Valor": "0,88",
+     "p_tb com +10 %": "+1427,7 %",
+     "p_tb com −10 %": "—"
+    },
+    {
+     "Letra": "T: Temperatura",
+     "Valor": "350 °C",
+     "p_tb com +10 %": "−73,1 %",
+     "p_tb com −10 %": "+363,2 %"
+    },
+    {
+     "Letra": "η_tb: Rendimento isentrópico da turbina",
+     "Valor": "0,85",
+     "p_tb com +10 %": "+190,1 %",
+     "p_tb com −10 %": "−81,1 %"
+    },
+    {
+     "Letra": "p: Pressão absoluta",
+     "Valor": "3000 kPa",
+     "p_tb com +10 %": "+28,2 %",
+     "p_tb com −10 %": "−23,3 %"
+    }
+   ],
+   [
+    {
+     "Letra": "T",
+     "Grandeza": "Temperatura",
+     "Valor": "350 °C",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "p",
+     "Grandeza": "Pressão absoluta",
+     "Valor": "3000 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "p_tb",
+     "Grandeza": "Pressão na saída da turbina",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Turbina"
+    },
+    {
+     "Letra": "η_tb",
+     "Grandeza": "Rendimento isentrópico da turbina",
+     "Valor": "0,85",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Turbina"
+    },
+    {
+     "Letra": "x_mín",
+     "Grandeza": "Título mínimo",
+     "Valor": "0,88",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Título mínimo"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nx_{min} = \\frac{- \\eta_{tb} \\left(h_{\\mathrm{água}}\\left(T,\\,p\\right) - h_{\\mathrm{água}}\\left(p_{tb},\\,s_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right)\\right) + h_{\\mathrm{água}}\\left(T,\\,p\\right) - h_{\\mathrm{água}}\\left(p_{tb}\\right)}{- h_{\\mathrm{água}}\\left(p_{tb}\\right) + h_{\\mathrm{água}}\\left(p_{tb},\\,1\\right)}\n$$",
+   "$$\nx_{mín} = x_{min} \\le \\frac{- \\eta_{tb} \\left(h_{\\mathrm{água}}\\left(T,\\,p\\right) - h_{\\mathrm{água}}\\left(p_{tb},\\,s_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right)\\right) + h_{\\mathrm{água}}\\left(T,\\,p\\right) - h_{\\mathrm{água}}\\left(p_{tb}\\right)}{- h_{\\mathrm{água}}\\left(p_{tb}\\right) + h_{\\mathrm{água}}\\left(p_{tb},\\,1\\right)}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">p_tb ≥ 12,5 kPa</div><div class=\"mi-sub\">Quem manda: Título mínimo.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "p_tb",
+  "falha": "",
+  "assinatura": "4551c59038126f48cff71cd3ba731411402365e8468c9c40f59be7268c143f1f",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "termico",
+   "grafo": {
+    "nos": [
+     {
+      "id": "e1",
+      "tipo": "estado",
+      "opcoes": {
+       "fluido": "Água"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "t1",
+      "tipo": "turbina",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "x1",
+      "tipo": "titulo_minimo",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "r1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "e1",
+      "saida": "saida",
+      "para": "t1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "t1",
+      "saida": "saida",
+      "para": "x1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "x1",
+      "saida": "condicao",
+      "para": "r1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "T": 623.15,
+    "p": 3000000.0,
+    "mdot": 1.0,
+    "eta_tb": 0.85,
+    "x_min": 0.88
+   },
+   "origens": {
+    "T": "Exemplo do modelo",
+    "p": "Exemplo do modelo",
+    "mdot": "Exemplo do modelo",
+    "eta_tb": "Exemplo do modelo",
+    "x_min": "Exemplo do modelo"
+   },
+   "alvo": "p_tb",
+   "adotado": null,
+   "unidades": [
+    "°C",
+    "kPa",
+    "kJ/kg",
+    "kg/s",
+    "kW"
+   ]
+  },
+  "faces": {
+   "e1": {
+    "a": "T = 350 °C · p = 3000 kPa",
+    "p": [
+     [
+      "T = 350 °C",
+      "T"
+     ],
+     [
+      "p = 3000 kPa",
+      "p"
+     ]
+    ]
+   },
+   "t1": {
+    "a": "p_tb = ? · η_tb = 0,85",
+    "p": [
+     [
+      "p_tb = ?",
+      "p_tb"
+     ],
+     [
+      "η_tb = 0,85",
+      "eta_tb"
+     ]
+    ],
+    "b": "Ẇ = 810,1 kW"
+   },
+   "x1": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "x_mín = 0,88",
+      "x_min"
+     ]
+    ],
+    "b": "p_tb ≥ 12,5 kPa"
+   },
+   "r1": {
+    "a": "Título mínimo manda",
+    "b": "p_tb ≥ 12,5 kPa"
+   }
+  },
+  "luzes": {
+   "e1": "ok",
+   "t1": "ok",
+   "x1": "ok",
+   "r1": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "e1",
+   "t1",
+   "x1"
+  ],
+  "campos": {
+   "T": {
+    "t": "T",
+    "n": "Temperatura",
+    "v": 350.0,
+    "u": "°C",
+    "alvo": false,
+    "copia": ""
+   },
+   "p": {
+    "t": "p",
+    "n": "Pressão absoluta",
+    "v": 3000.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "p_tb": {
+    "t": "p_tb",
+    "n": "Pressão na saída da turbina",
+    "v": null,
+    "u": "kPa",
+    "alvo": true,
+    "copia": ""
+   },
+   "eta_tb": {
+    "t": "η_tb",
+    "n": "Rendimento isentrópico da turbina",
+    "v": 0.85,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "x_min": {
+    "t": "x_mín",
+    "n": "Título mínimo",
+    "v": 0.88,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "T",
+   "p",
+   "p_tb",
+   "eta_tb",
+   "x_min"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Regime permanente, sem variação de energia cinética e potencial, e equipamentos adiabáticos, menos a troca de calor. Propriedades pela CoolProp, pela pressão e pela entalpia de cada ponto.",
+   "Propriedades de água pela CoolProp, pelo modelo de referência do fluido.",
+   "Turbina adiabática: a queda de entalpia é a isentrópica vezes o rendimento, h₂ = h₁ − η·(h₁ − h₂ₛ)."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">p_tb ≥ 12,5 kPa</div><div class=\"mi-sub\">Quem manda: Título mínimo.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "T",
+       "Grandeza": "Temperatura",
+       "Valor": "350 °C",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "p",
+       "Grandeza": "Pressão absoluta",
+       "Valor": "3000 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "p_tb",
+       "Grandeza": "Pressão na saída da turbina",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Turbina"
+      },
+      {
+       "Letra": "η_tb",
+       "Grandeza": "Rendimento isentrópico da turbina",
+       "Valor": "0,85",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Turbina"
+      },
+      {
+       "Letra": "x_mín",
+       "Grandeza": "Título mínimo",
+       "Valor": "0,88",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Título mínimo"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Título mínimo é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "p_tb ≥ 12,5 kPa",
+  "resposta": {
+   "valor": 12500.901977521215,
+   "sentido": "mínimo",
+   "manda": "Título mínimo",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Título mínimo",
+     "esquerda": 0.88,
+     "direita": 0.8800000000000092,
+     "uso": 0.9999999999999896
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Título mínimo",
+       "Pede": "p_tb ≥ 12,5 kPa",
+       "Atua": "0,88",
+       "Limite": "0,88",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: kelvin, pascal absoluto, J/kg, kg/s e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**p_tb ≥ 12,5 kPa**. Quem manda: Título mínimo."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Esta equação não tem forma fechada simples: o número veio da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "x_{min} = \\frac{- \\eta_{tb} \\left(h_{\\mathrm{água}}\\left(T,\\,p\\right) - h_{\\mathrm{água}}\\left(p_{tb},\\,s_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right)\\right) + h_{\\mathrm{água}}\\left(T,\\,p\\right) - h_{\\mathrm{água}}\\left(p_{tb}\\right)}{- h_{\\mathrm{água}}\\left(p_{tb}\\right) + h_{\\mathrm{água}}\\left(p_{tb},\\,1\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Título mínimo**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "x_{mín} = x_{min} \\le \\frac{- \\eta_{tb} \\left(h_{\\mathrm{água}}\\left(T,\\,p\\right) - h_{\\mathrm{água}}\\left(p_{tb},\\,s_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right)\\right) + h_{\\mathrm{água}}\\left(T,\\,p\\right) - h_{\\mathrm{água}}\\left(p_{tb}\\right)}{- h_{\\mathrm{água}}\\left(p_{tb}\\right) + h_{\\mathrm{água}}\\left(p_{tb},\\,1\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

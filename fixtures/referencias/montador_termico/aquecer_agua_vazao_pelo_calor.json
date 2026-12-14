@@ -1,0 +1,626 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mte",
+ "modelo": "Aquecer água: vazão pelo calor",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "e1",
+      "tipo": "estado",
+      "opcoes": {
+       "fluido": "Água"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "q1",
+      "tipo": "troca_de_calor",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "c1",
+      "tipo": "calor_pedido",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "r1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "e1",
+      "saida": "saida",
+      "para": "q1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "q1",
+      "saida": "calor",
+      "para": "c1",
+      "entrada": "calores"
+     },
+     {
+      "de": "c1",
+      "saida": "condicao",
+      "para": "r1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "T": 293.15,
+    "p": 300000.0,
+    "T_s": 333.15,
+    "Dp_tc": 0.0,
+    "Q_ped": 200000.0
+   },
+   "origens": {
+    "T": "Exemplo do modelo",
+    "p": "Exemplo do modelo",
+    "T_s": "Exemplo do modelo",
+    "Dp_tc": "Exemplo do modelo",
+    "Q_ped": "Exemplo do modelo"
+   },
+   "padroes": {},
+   "alvo": "mdot",
+   "adotado": null,
+   "unidades": [
+    "°C",
+    "kPa",
+    "kJ/kg",
+    "kg/s",
+    "kW"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "e1": [
+     "estado",
+     1,
+     [
+      "T",
+      "p",
+      "mdot"
+     ]
+    ],
+    "q1": [
+     "troca_de_calor",
+     1,
+     [
+      "Dp_tc",
+      "T_s"
+     ]
+    ],
+    "c1": [
+     "calor_pedido",
+     1,
+     [
+      "Q_ped"
+     ]
+    ],
+    "r1": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "T": "temperatura",
+    "p": "pressao",
+    "mdot": "vazao_massica",
+    "Dp_tc": "pressao",
+    "T_s": "temperatura",
+    "Q_ped": "potencia"
+   },
+   "modelo_atual": "Aquecer água: vazão pelo calor"
+  },
+  "sucesso": [
+   "**ṁ = 1,196 kg/s**. Quem manda: Calor pedido."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Regime permanente, sem variação de energia cinética e potencial, e equipamentos adiabáticos, menos a troca de calor. Propriedades pela CoolProp, pela pressão e pela entalpia de cada ponto.\n- Propriedades de água pela CoolProp, pelo modelo de referência do fluido.\n- Troca de calor em regime permanente: Q̇ = ṁ·(h₂ − h₁), positivo quando o fluido recebe calor, com a pressão caindo só a perda informada."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Calor pedido",
+     "Pede": "ṁ = 1,196 kg/s",
+     "Atua": "200.000",
+     "Limite": "200.000",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Ponto": "1. Estado do fluido",
+     "Fluido": "Água",
+     "p (kPa)": 300.0,
+     "T (°C)": 20.0,
+     "h (kJ/kg)": 84.1942,
+     "s (kJ/(kg·K))": 0.2964,
+     "ṁ (kg/s)": 1.196,
+     "x": -0.2206
+    },
+    {
+     "Ponto": "2. Troca de calor",
+     "Fluido": "Água",
+     "p (kPa)": 300.0,
+     "T (°C)": 60.0,
+     "h (kJ/kg)": 251.4155,
+     "s (kJ/(kg·K))": 0.8311,
+     "ṁ (kg/s)": 1.196,
+     "x": -0.1433
+    }
+   ],
+   [
+    {
+     "Letra": "T_s: Temperatura de saída",
+     "Valor": "60 °C",
+     "ṁ com +10 %": "−45,5 %",
+     "ṁ com −10 %": "+498,2 %"
+    },
+    {
+     "Letra": "T: Temperatura",
+     "Valor": "20 °C",
+     "ṁ com +10 %": "+274,2 %",
+     "ṁ com −10 %": "—"
+    },
+    {
+     "Letra": "Q_ped: Calor pedido",
+     "Valor": "200 kW",
+     "ṁ com +10 %": "+10,0 %",
+     "ṁ com −10 %": "−10,0 %"
+    }
+   ],
+   [
+    {
+     "Letra": "T",
+     "Grandeza": "Temperatura",
+     "Valor": "20 °C",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "p",
+     "Grandeza": "Pressão absoluta",
+     "Valor": "300 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "ṁ",
+     "Grandeza": "Vazão mássica",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "Δp_tc",
+     "Grandeza": "Perda de pressão na troca",
+     "Valor": "0 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Troca de calor"
+    },
+    {
+     "Letra": "T_s",
+     "Grandeza": "Temperatura de saída",
+     "Valor": "60 °C",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Troca de calor"
+    },
+    {
+     "Letra": "Q_ped",
+     "Grandeza": "Calor pedido",
+     "Valor": "200 kW",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Calor pedido"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\n\\dot{m} = \\frac{Q_{ped}}{\\left|{h_{\\mathrm{água}}\\left(T,\\,p\\right) - h_{\\mathrm{água}}\\left(T_{s},\\,p\\right)}\\right|}\n$$",
+   "$$\n\\dot{Q} = \\dot{m} \\left|{h_{\\mathrm{água}}\\left(T,\\,p\\right) - h_{\\mathrm{água}}\\left(T_{s},\\,p\\right)}\\right| = Q_{ped}\n$$",
+   "$$\n\\dot{m} = \\frac{Q_{ped}}{\\left|{h_{\\mathrm{água}}\\left(T,\\,p\\right) - h_{\\mathrm{água}}\\left(T_{s},\\,p\\right)}\\right|}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">ṁ = 1,196 kg/s</div><div class=\"mi-sub\">Quem manda: Calor pedido.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "mdot",
+  "falha": "",
+  "assinatura": "c75c9817f9b686632568b8b04f2c1a81fa4fd5670b7b99bb821fb73e0b405a50",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "termico",
+   "grafo": {
+    "nos": [
+     {
+      "id": "e1",
+      "tipo": "estado",
+      "opcoes": {
+       "fluido": "Água"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "q1",
+      "tipo": "troca_de_calor",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "c1",
+      "tipo": "calor_pedido",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "r1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "e1",
+      "saida": "saida",
+      "para": "q1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "q1",
+      "saida": "calor",
+      "para": "c1",
+      "entrada": "calores"
+     },
+     {
+      "de": "c1",
+      "saida": "condicao",
+      "para": "r1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "T": 293.15,
+    "p": 300000.0,
+    "T_s": 333.15,
+    "Dp_tc": 0.0,
+    "Q_ped": 200000.0
+   },
+   "origens": {
+    "T": "Exemplo do modelo",
+    "p": "Exemplo do modelo",
+    "T_s": "Exemplo do modelo",
+    "Dp_tc": "Exemplo do modelo",
+    "Q_ped": "Exemplo do modelo"
+   },
+   "alvo": "mdot",
+   "adotado": null,
+   "unidades": [
+    "°C",
+    "kPa",
+    "kJ/kg",
+    "kg/s",
+    "kW"
+   ]
+  },
+  "faces": {
+   "e1": {
+    "a": "T = 20 °C · p = 300 kPa · ṁ = ?",
+    "p": [
+     [
+      "T = 20 °C",
+      "T"
+     ],
+     [
+      "p = 300 kPa",
+      "p"
+     ],
+     [
+      "ṁ = ?",
+      "mdot"
+     ]
+    ]
+   },
+   "q1": {
+    "a": "Δp_tc = 0 kPa · T_s = 60 °C",
+    "p": [
+     [
+      "Δp_tc = 0 kPa",
+      "Dp_tc"
+     ],
+     [
+      "T_s = 60 °C",
+      "T_s"
+     ]
+    ],
+    "b": "Q̇ = 200 kW"
+   },
+   "c1": {
+    "a": "Q_ped = 200 kW",
+    "p": [
+     [
+      "Q_ped = 200 kW",
+      "Q_ped"
+     ]
+    ],
+    "b": "ṁ = 1,196 kg/s"
+   },
+   "r1": {
+    "a": "Calor pedido manda",
+    "b": "ṁ = 1,196 kg/s"
+   }
+  },
+  "luzes": {
+   "e1": "ok",
+   "q1": "ok",
+   "c1": "ok",
+   "r1": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "c1",
+   "e1",
+   "q1"
+  ],
+  "campos": {
+   "T": {
+    "t": "T",
+    "n": "Temperatura",
+    "v": 20.0,
+    "u": "°C",
+    "alvo": false,
+    "copia": ""
+   },
+   "p": {
+    "t": "p",
+    "n": "Pressão absoluta",
+    "v": 300.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "mdot": {
+    "t": "ṁ",
+    "n": "Vazão mássica",
+    "v": null,
+    "u": "kg/s",
+    "alvo": true,
+    "copia": ""
+   },
+   "Dp_tc": {
+    "t": "Δp_tc",
+    "n": "Perda de pressão na troca",
+    "v": 0.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "T_s": {
+    "t": "T_s",
+    "n": "Temperatura de saída",
+    "v": 60.0,
+    "u": "°C",
+    "alvo": false,
+    "copia": ""
+   },
+   "Q_ped": {
+    "t": "Q_ped",
+    "n": "Calor pedido",
+    "v": 200.0,
+    "u": "kW",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "T",
+   "p",
+   "mdot",
+   "Dp_tc",
+   "T_s",
+   "Q_ped"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Regime permanente, sem variação de energia cinética e potencial, e equipamentos adiabáticos, menos a troca de calor. Propriedades pela CoolProp, pela pressão e pela entalpia de cada ponto.",
+   "Propriedades de água pela CoolProp, pelo modelo de referência do fluido.",
+   "Troca de calor em regime permanente: Q̇ = ṁ·(h₂ − h₁), positivo quando o fluido recebe calor, com a pressão caindo só a perda informada."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">ṁ = 1,196 kg/s</div><div class=\"mi-sub\">Quem manda: Calor pedido.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "T",
+       "Grandeza": "Temperatura",
+       "Valor": "20 °C",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "p",
+       "Grandeza": "Pressão absoluta",
+       "Valor": "300 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "ṁ",
+       "Grandeza": "Vazão mássica",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "Δp_tc",
+       "Grandeza": "Perda de pressão na troca",
+       "Valor": "0 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Troca de calor"
+      },
+      {
+       "Letra": "T_s",
+       "Grandeza": "Temperatura de saída",
+       "Valor": "60 °C",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Troca de calor"
+      },
+      {
+       "Letra": "Q_ped",
+       "Grandeza": "Calor pedido",
+       "Valor": "200 kW",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Calor pedido"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Calor pedido é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "ṁ = 1,196 kg/s",
+  "resposta": {
+   "valor": 1.1960199879266724,
+   "sentido": "igual",
+   "manda": "Calor pedido",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Calor pedido",
+     "esquerda": 200000.0,
+     "direita": 200000.0,
+     "uso": 1.0
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Calor pedido",
+       "Pede": "ṁ = 1,196 kg/s",
+       "Atua": "200.000",
+       "Limite": "200.000",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: kelvin, pascal absoluto, J/kg, kg/s e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**ṁ = 1,196 kg/s**. Quem manda: Calor pedido."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\dot{m} = \\frac{Q_{ped}}{\\left|{h_{\\mathrm{água}}\\left(T,\\,p\\right) - h_{\\mathrm{água}}\\left(T_{s},\\,p\\right)}\\right|}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Calor pedido**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\dot{Q} = \\dot{m} \\left|{h_{\\mathrm{água}}\\left(T,\\,p\\right) - h_{\\mathrm{água}}\\left(T_{s},\\,p\\right)}\\right| = Q_{ped}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\dot{m} = \\frac{Q_{ped}}{\\left|{h_{\\mathrm{água}}\\left(T,\\,p\\right) - h_{\\mathrm{água}}\\left(T_{s},\\,p\\right)}\\right|}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "Q_ped/Abs(Propriedade(0, 5, 0, T, p) - Propriedade(0, 5, 0, T_s, p))"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

@@ -1,0 +1,926 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mpr",
+ "modelo": "Resfriar com água: vazão e diâmetro do tubo",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "e1",
+      "tipo": "estado",
+      "opcoes": {
+       "fluido": "Água"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "q1",
+      "tipo": "troca_de_calor",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "c1",
+      "tipo": "calor_pedido",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "l1",
+      "tipo": "linha_da_corrente",
+      "opcoes": {},
+      "x": 232,
+      "y": 154
+     },
+     {
+      "id": "t1",
+      "tipo": "trecho",
+      "opcoes": {},
+      "x": 434,
+      "y": 154
+     },
+     {
+      "id": "v1",
+      "tipo": "velocidade",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "r1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 838,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "e1",
+      "saida": "saida",
+      "para": "q1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "q1",
+      "saida": "calor",
+      "para": "c1",
+      "entrada": "calores"
+     },
+     {
+      "de": "e1",
+      "saida": "saida",
+      "para": "l1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "l1",
+      "saida": "saida",
+      "para": "t1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "t1",
+      "saida": "saida",
+      "para": "v1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "c1",
+      "saida": "condicao",
+      "para": "r1",
+      "entrada": "condicoes"
+     },
+     {
+      "de": "v1",
+      "saida": "condicao",
+      "para": "r1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "T": 303.15,
+    "p": 300000.0,
+    "T_s": 313.15,
+    "Dp_tc": 0.0,
+    "Q_ped": 200000.0,
+    "L": 150.0,
+    "V_adm": 2.0,
+    "varepsilon": 4.5e-05
+   },
+   "origens": {
+    "T": "Exemplo do modelo",
+    "p": "Exemplo do modelo",
+    "T_s": "Exemplo do modelo",
+    "Dp_tc": "Exemplo do modelo",
+    "Q_ped": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "V_adm": "Exemplo do modelo",
+    "varepsilon": "Tabela: Aço comercial"
+   },
+   "padroes": {
+    "varepsilon": 4.5e-05
+   },
+   "alvo": "D",
+   "adotado": null,
+   "unidades": [
+    "°C",
+    "kPa",
+    "kJ/kg",
+    "kg/s",
+    "kW",
+    "mm",
+    "m",
+    "m³/h"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "e1": [
+     "estado",
+     1,
+     [
+      "T",
+      "p",
+      "mdot"
+     ]
+    ],
+    "q1": [
+     "troca_de_calor",
+     1,
+     [
+      "Dp_tc",
+      "T_s"
+     ]
+    ],
+    "l1": [
+     "linha_da_corrente",
+     1,
+     [
+      "g"
+     ]
+    ],
+    "c1": [
+     "calor_pedido",
+     1,
+     [
+      "Q_ped"
+     ]
+    ],
+    "t1": [
+     "trecho",
+     1,
+     [
+      "D",
+      "L",
+      "varepsilon"
+     ]
+    ],
+    "v1": [
+     "velocidade",
+     1,
+     [
+      "V_adm"
+     ]
+    ],
+    "r1": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "T": "temperatura",
+    "p": "pressao",
+    "mdot": "vazao_massica",
+    "Dp_tc": "pressao",
+    "T_s": "temperatura",
+    "Q_ped": "potencia",
+    "D": "diametro",
+    "varepsilon": "rugosidade",
+    "V_adm": "velocidade"
+   },
+   "modelo_atual": "Resfriar com água: vazão e diâmetro do tubo"
+  },
+  "sucesso": [
+   "**D ≥ 55,32 mm**. Quem manda: Velocidade no trecho 1."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Regime permanente. Na parte térmica, equipamentos adiabáticos, menos a troca de calor; na tubulação, escoamento incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades pela CoolProp no estado onde a linha começa.\n- Propriedades de água pela CoolProp, pelo modelo de referência do fluido.\n- Troca de calor em regime permanente: Q̇ = ṁ·(h₂ − h₁), positivo quando o fluido recebe calor, com a pressão caindo só a perda informada.\n- Linha a partir da corrente: ρ e μ na pressão e na entalpia do ponto onde a linha começa, e a vazão em volume é ṁ/ρ. A linha continua incompressível e na mesma temperatura."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Calor pedido",
+     "Pede": "não depende",
+     "Atua": "200.000",
+     "Limite": "200.000",
+     "Uso (%)": 100.0,
+     "Manda": ""
+    },
+    {
+     "Condição": "Velocidade no trecho 1",
+     "Pede": "D ≥ 55,32 mm",
+     "Atua": "2",
+     "Limite": "2",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Ponto": "1. Estado do fluido",
+     "Fluido": "Água",
+     "p (kPa)": 300.0,
+     "T (°C)": 30.0,
+     "h (kJ/kg)": 126.0037,
+     "s (kJ/(kg·K))": 0.4367,
+     "ṁ (kg/s)": 4.786,
+     "x": -0.2013
+    },
+    {
+     "Ponto": "2. Troca de calor",
+     "Fluido": "Água",
+     "p (kPa)": 300.0,
+     "T (°C)": 40.0,
+     "h (kJ/kg)": 167.7923,
+     "s (kJ/(kg·K))": 0.5723,
+     "ṁ (kg/s)": 4.786,
+     "x": -0.1819
+    }
+   ],
+   [
+    {
+     "Letra": "T_s: Temperatura de saída",
+     "Valor": "40 °C",
+     "D com +10 %": "−50,8 %",
+     "D com −10 %": "−31,6 %"
+    },
+    {
+     "Letra": "T: Temperatura",
+     "Valor": "30 °C",
+     "D com +10 %": "−29,4 %",
+     "D com −10 %": "—"
+    },
+    {
+     "Letra": "V_adm: Velocidade máxima",
+     "Valor": "2 m/s",
+     "D com +10 %": "−4,7 %",
+     "D com −10 %": "+5,4 %"
+    },
+    {
+     "Letra": "Q_ped: Calor pedido",
+     "Valor": "200 kW",
+     "D com +10 %": "+4,9 %",
+     "D com −10 %": "−5,1 %"
+    }
+   ],
+   [
+    {
+     "Letra": "T",
+     "Grandeza": "Temperatura",
+     "Valor": "30 °C",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "p",
+     "Grandeza": "Pressão absoluta",
+     "Valor": "300 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "ṁ",
+     "Grandeza": "Vazão mássica",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "Δp_tc",
+     "Grandeza": "Perda de pressão na troca",
+     "Valor": "0 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Troca de calor"
+    },
+    {
+     "Letra": "T_s",
+     "Grandeza": "Temperatura de saída",
+     "Valor": "40 °C",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Troca de calor"
+    },
+    {
+     "Letra": "Q_ped",
+     "Grandeza": "Calor pedido",
+     "Valor": "200 kW",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Calor pedido"
+    },
+    {
+     "Letra": "D",
+     "Grandeza": "Diâmetro interno",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Trecho de tubo"
+    },
+    {
+     "Letra": "ε",
+     "Grandeza": "Rugosidade do tubo",
+     "Valor": "0,045 mm",
+     "De onde veio": "Tabela: Aço comercial",
+     "Blocos que usam": "Trecho de tubo"
+    },
+    {
+     "Letra": "V_adm",
+     "Grandeza": "Velocidade máxima",
+     "Valor": "2 m/s",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Velocidade máxima"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nD = \\sqrt{\\frac{4 \\dot{m}}{\\pi V_{adm} \\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)}}\n$$",
+   "$$\n\\dot{Q} = \\dot{m} \\left|{h_{\\mathrm{água}}\\left(T,\\,p\\right) - h_{\\mathrm{água}}\\left(T_{s},\\,p\\right)}\\right| = Q_{ped}\n$$",
+   "$$\nRe = \\frac{4 \\dot{m}}{\\pi D \\mu_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)}\n$$",
+   "$$\nV = \\frac{4 \\dot{m}}{\\pi D^{2} \\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)} \\le V_{adm}\n$$",
+   "$$\nD = \\sqrt{\\frac{4 \\dot{m}}{\\pi V_{adm} \\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)}}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">D ≥ 55,32 mm</div><div class=\"mi-sub\">Quem manda: Velocidade no trecho 1.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "D",
+  "falha": "",
+  "assinatura": "d5cda979743c313d1bc311e25718955ff01204ef320ac157aabfd5907bc2a11d",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "processos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "e1",
+      "tipo": "estado",
+      "opcoes": {
+       "fluido": "Água"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "q1",
+      "tipo": "troca_de_calor",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "c1",
+      "tipo": "calor_pedido",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "l1",
+      "tipo": "linha_da_corrente",
+      "opcoes": {},
+      "x": 232,
+      "y": 154
+     },
+     {
+      "id": "t1",
+      "tipo": "trecho",
+      "opcoes": {},
+      "x": 434,
+      "y": 154
+     },
+     {
+      "id": "v1",
+      "tipo": "velocidade",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "r1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 838,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "e1",
+      "saida": "saida",
+      "para": "q1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "q1",
+      "saida": "calor",
+      "para": "c1",
+      "entrada": "calores"
+     },
+     {
+      "de": "e1",
+      "saida": "saida",
+      "para": "l1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "l1",
+      "saida": "saida",
+      "para": "t1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "t1",
+      "saida": "saida",
+      "para": "v1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "c1",
+      "saida": "condicao",
+      "para": "r1",
+      "entrada": "condicoes"
+     },
+     {
+      "de": "v1",
+      "saida": "condicao",
+      "para": "r1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "T": 303.15,
+    "p": 300000.0,
+    "T_s": 313.15,
+    "Dp_tc": 0.0,
+    "Q_ped": 200000.0,
+    "L": 150.0,
+    "V_adm": 2.0,
+    "varepsilon": 4.5e-05
+   },
+   "origens": {
+    "T": "Exemplo do modelo",
+    "p": "Exemplo do modelo",
+    "T_s": "Exemplo do modelo",
+    "Dp_tc": "Exemplo do modelo",
+    "Q_ped": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "V_adm": "Exemplo do modelo",
+    "varepsilon": "Tabela: Aço comercial"
+   },
+   "alvo": "D",
+   "adotado": null,
+   "unidades": [
+    "°C",
+    "kPa",
+    "kJ/kg",
+    "kg/s",
+    "kW",
+    "mm",
+    "m",
+    "m³/h"
+   ]
+  },
+  "faces": {
+   "e1": {
+    "a": "T = 30 °C · p = 300 kPa · ṁ = ?",
+    "p": [
+     [
+      "T = 30 °C",
+      "T"
+     ],
+     [
+      "p = 300 kPa",
+      "p"
+     ],
+     [
+      "ṁ = ?",
+      "mdot"
+     ]
+    ]
+   },
+   "q1": {
+    "a": "Δp_tc = 0 kPa · T_s = 40 °C",
+    "p": [
+     [
+      "Δp_tc = 0 kPa",
+      "Dp_tc"
+     ],
+     [
+      "T_s = 40 °C",
+      "T_s"
+     ]
+    ],
+    "b": "Q̇ = 200 kW"
+   },
+   "c1": {
+    "a": "Q_ped = 200 kW",
+    "p": [
+     [
+      "Q_ped = 200 kW",
+      "Q_ped"
+     ]
+    ]
+   },
+   "t1": {
+    "a": "D = ? · ε = 0,045 mm",
+    "p": [
+     [
+      "D = ?",
+      "D"
+     ],
+     [
+      "ε = 0,045 mm",
+      "varepsilon"
+     ]
+    ]
+   },
+   "v1": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "V_adm = 2 m/s",
+      "V_adm"
+     ]
+    ],
+    "b": "D ≥ 55,32 mm"
+   },
+   "r1": {
+    "a": "Velocidade no trecho 1 manda",
+    "b": "D ≥ 55,32 mm"
+   }
+  },
+  "luzes": {
+   "e1": "ok",
+   "q1": "ok",
+   "c1": "ok",
+   "l1": "falta",
+   "t1": "ok",
+   "v1": "ok",
+   "r1": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "2 condições · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "e1",
+   "l1",
+   "t1",
+   "v1"
+  ],
+  "campos": {
+   "T": {
+    "t": "T",
+    "n": "Temperatura",
+    "v": 30.0,
+    "u": "°C",
+    "alvo": false,
+    "copia": ""
+   },
+   "p": {
+    "t": "p",
+    "n": "Pressão absoluta",
+    "v": 300.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "mdot": {
+    "t": "ṁ",
+    "n": "Vazão mássica",
+    "v": null,
+    "u": "kg/s",
+    "alvo": false,
+    "copia": ""
+   },
+   "Dp_tc": {
+    "t": "Δp_tc",
+    "n": "Perda de pressão na troca",
+    "v": 0.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "T_s": {
+    "t": "T_s",
+    "n": "Temperatura de saída",
+    "v": 40.0,
+    "u": "°C",
+    "alvo": false,
+    "copia": ""
+   },
+   "Q_ped": {
+    "t": "Q_ped",
+    "n": "Calor pedido",
+    "v": 200.0,
+    "u": "kW",
+    "alvo": false,
+    "copia": ""
+   },
+   "D": {
+    "t": "D",
+    "n": "Diâmetro interno",
+    "v": null,
+    "u": "mm",
+    "alvo": true,
+    "copia": ""
+   },
+   "varepsilon": {
+    "t": "ε",
+    "n": "Rugosidade do tubo",
+    "v": 0.045,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "V_adm": {
+    "t": "V_adm",
+    "n": "Velocidade máxima",
+    "v": 2.0,
+    "u": "m/s",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "T",
+   "p",
+   "mdot",
+   "Dp_tc",
+   "T_s",
+   "Q_ped",
+   "D",
+   "V_adm"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Regime permanente. Na parte térmica, equipamentos adiabáticos, menos a troca de calor; na tubulação, escoamento incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades pela CoolProp no estado onde a linha começa.",
+   "Propriedades de água pela CoolProp, pelo modelo de referência do fluido.",
+   "Troca de calor em regime permanente: Q̇ = ṁ·(h₂ − h₁), positivo quando o fluido recebe calor, com a pressão caindo só a perda informada.",
+   "Linha a partir da corrente: ρ e μ na pressão e na entalpia do ponto onde a linha começa, e a vazão em volume é ṁ/ρ. A linha continua incompressível e na mesma temperatura."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">D ≥ 55,32 mm</div><div class=\"mi-sub\">Quem manda: Velocidade no trecho 1.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "T",
+       "Grandeza": "Temperatura",
+       "Valor": "30 °C",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "p",
+       "Grandeza": "Pressão absoluta",
+       "Valor": "300 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "ṁ",
+       "Grandeza": "Vazão mássica",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "Δp_tc",
+       "Grandeza": "Perda de pressão na troca",
+       "Valor": "0 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Troca de calor"
+      },
+      {
+       "Letra": "T_s",
+       "Grandeza": "Temperatura de saída",
+       "Valor": "40 °C",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Troca de calor"
+      },
+      {
+       "Letra": "Q_ped",
+       "Grandeza": "Calor pedido",
+       "Valor": "200 kW",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Calor pedido"
+      },
+      {
+       "Letra": "D",
+       "Grandeza": "Diâmetro interno",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Trecho de tubo"
+      },
+      {
+       "Letra": "ε",
+       "Grandeza": "Rugosidade do tubo",
+       "Valor": "0,045 mm",
+       "De onde veio": "Tabela: Aço comercial",
+       "Blocos que usam": "Trecho de tubo"
+      },
+      {
+       "Letra": "V_adm",
+       "Grandeza": "Velocidade máxima",
+       "Valor": "2 m/s",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Velocidade máxima"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Velocidade no trecho 1 é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "D ≥ 55,32 mm",
+  "resposta": {
+   "valor": 0.055316329354692224,
+   "sentido": "mínimo",
+   "manda": "Velocidade no trecho 1",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Calor pedido",
+     "esquerda": 199999.99999999936,
+     "direita": 200000.0,
+     "uso": 0.9999999999999968
+    },
+    {
+     "nome": "Velocidade no trecho 1",
+     "esquerda": 2.0,
+     "direita": 2.0,
+     "uso": 1.0
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Calor pedido",
+       "Pede": "não depende",
+       "Atua": "200.000",
+       "Limite": "200.000",
+       "Uso (%)": 100.0,
+       "Manda": ""
+      },
+      {
+       "Condição": "Velocidade no trecho 1",
+       "Pede": "D ≥ 55,32 mm",
+       "Atua": "2",
+       "Limite": "2",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: metros, segundos, quilogramas, kelvin, pascals e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**D ≥ 55,32 mm**. Quem manda: Velocidade no trecho 1."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "D = \\sqrt{\\frac{4 \\dot{m}}{\\pi V_{adm} \\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Achadas pelas igualdades da montagem, sem ninguém digitar: ṁ = 4,786 kg/s."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Calor pedido**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\dot{Q} = \\dot{m} \\left|{h_{\\mathrm{água}}\\left(T,\\,p\\right) - h_{\\mathrm{água}}\\left(T_{s},\\,p\\right)}\\right| = Q_{ped}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Essa condição não tem D."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Velocidade no trecho 1**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "Re = \\frac{4 \\dot{m}}{\\pi D \\mu_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "V = \\frac{4 \\dot{m}}{\\pi D^{2} \\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)} \\le V_{adm}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "D = \\sqrt{\\frac{4 \\dot{m}}{\\pi V_{adm} \\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "2*sqrt(mdot)/(sqrt(pi)*sqrt(V_adm)*sqrt(Propriedade(0, 0, 3, p, Propriedade(0, 5, 0, T, p))))"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

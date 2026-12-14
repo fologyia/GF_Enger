@@ -1,0 +1,705 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mte",
+ "modelo": "Misturar água quente e fria",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "e1",
+      "tipo": "estado",
+      "opcoes": {
+       "fluido": "Água"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "e2",
+      "tipo": "estado",
+      "opcoes": {
+       "fluido": "Água"
+      },
+      "x": 30,
+      "y": 154
+     },
+     {
+      "id": "m1",
+      "tipo": "misturador",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "t1",
+      "tipo": "temperatura_maxima",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "r1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "e1",
+      "saida": "saida",
+      "para": "m1",
+      "entrada": "a"
+     },
+     {
+      "de": "e2",
+      "saida": "saida",
+      "para": "m1",
+      "entrada": "b"
+     },
+     {
+      "de": "m1",
+      "saida": "saida",
+      "para": "t1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "t1",
+      "saida": "condicao",
+      "para": "r1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "T": 353.15,
+    "p": 300000.0,
+    "mdot": 1.0,
+    "T_2": 288.15,
+    "p_2": 300000.0,
+    "T_max": 318.15
+   },
+   "origens": {
+    "T": "Exemplo do modelo",
+    "p": "Exemplo do modelo",
+    "mdot": "Exemplo do modelo",
+    "T_2": "Exemplo do modelo",
+    "p_2": "Exemplo do modelo",
+    "T_max": "Exemplo do modelo"
+   },
+   "padroes": {},
+   "alvo": "mdot_2",
+   "adotado": null,
+   "unidades": [
+    "°C",
+    "kPa",
+    "kJ/kg",
+    "kg/s",
+    "kW"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "e1": [
+     "estado",
+     1,
+     [
+      "T",
+      "p",
+      "mdot"
+     ]
+    ],
+    "e2": [
+     "estado",
+     2,
+     [
+      "T_2",
+      "p_2",
+      "mdot_2"
+     ]
+    ],
+    "m1": [
+     "misturador",
+     1,
+     []
+    ],
+    "t1": [
+     "temperatura_maxima",
+     1,
+     [
+      "T_max"
+     ]
+    ],
+    "r1": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "T": "temperatura",
+    "p": "pressao",
+    "mdot": "vazao_massica",
+    "T_2": "temperatura",
+    "p_2": "pressao",
+    "mdot_2": "vazao_massica",
+    "T_max": "temperatura"
+   },
+   "modelo_atual": "Misturar água quente e fria"
+  },
+  "sucesso": [
+   "**ṁ2 ≥ 1,168 kg/s**. Quem manda: Temperatura máxima."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Regime permanente, sem variação de energia cinética e potencial, e equipamentos adiabáticos, menos a troca de calor. Propriedades pela CoolProp, pela pressão e pela entalpia de cada ponto.\n- Propriedades de água pela CoolProp, pelo modelo de referência do fluido.\n- Mistura adiabática em pressão constante: h₃ = (ṁ_a·h_a + ṁ_b·h_b)/(ṁ_a + ṁ_b), com a pressão da entrada A."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Temperatura máxima",
+     "Pede": "ṁ2 ≥ 1,168 kg/s",
+     "Atua": "318,1",
+     "Limite": "318,1",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Ponto": "1. Estado do fluido",
+     "Fluido": "Água",
+     "p (kPa)": 300.0,
+     "T (°C)": 80.0,
+     "h (kJ/kg)": 335.2134,
+     "s (kJ/(kg·K))": 1.0754,
+     "ṁ (kg/s)": 1.0,
+     "x": -0.1046
+    },
+    {
+     "Ponto": "2. Estado do fluido 2",
+     "Fluido": "Água",
+     "p (kPa)": 300.0,
+     "T (°C)": 15.0,
+     "h (kJ/kg)": 63.267,
+     "s (kJ/(kg·K))": 0.2244,
+     "ṁ (kg/s)": 1.1683,
+     "x": -0.2303
+    },
+    {
+     "Ponto": "3. Misturador",
+     "Fluido": "Água",
+     "p (kPa)": 300.0,
+     "T (°C)": 45.0,
+     "h (kJ/kg)": 188.6886,
+     "s (kJ/(kg·K))": 0.6385,
+     "ṁ (kg/s)": 2.1683,
+     "x": -0.1723
+    }
+   ],
+   [
+    {
+     "Letra": "T2: Temperatura 2",
+     "Valor": "15 °C",
+     "ṁ2 com +10 %": "+2432,3 %",
+     "ṁ2 com −10 %": "—"
+    },
+    {
+     "Letra": "T: Temperatura",
+     "Valor": "80 °C",
+     "ṁ2 com +10 %": "+101,6 %",
+     "ṁ2 com −10 %": "—"
+    },
+    {
+     "Letra": "T_máx: Temperatura máxima",
+     "Valor": "45 °C",
+     "ṁ2 com +10 %": "−95,6 %",
+     "ṁ2 com −10 %": "—"
+    },
+    {
+     "Letra": "ṁ: Vazão mássica",
+     "Valor": "1 kg/s",
+     "ṁ2 com +10 %": "+10,0 %",
+     "ṁ2 com −10 %": "−10,0 %"
+    }
+   ],
+   [
+    {
+     "Letra": "T",
+     "Grandeza": "Temperatura",
+     "Valor": "80 °C",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "p",
+     "Grandeza": "Pressão absoluta",
+     "Valor": "300 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "ṁ",
+     "Grandeza": "Vazão mássica",
+     "Valor": "1 kg/s",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "T2",
+     "Grandeza": "Temperatura 2",
+     "Valor": "15 °C",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "p2",
+     "Grandeza": "Pressão absoluta 2",
+     "Valor": "300 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "ṁ2",
+     "Grandeza": "Vazão mássica 2",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "T_máx",
+     "Grandeza": "Temperatura máxima",
+     "Valor": "45 °C",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Temperatura máxima"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nT_{\\mathrm{água}}\\left(p,\\,\\frac{\\dot{m} h_{\\mathrm{água}}\\left(T,\\,p\\right) + \\dot{m}_{2} h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)}{\\dot{m} + \\dot{m}_{2}}\\right) = T_{max}\n$$",
+   "$$\nT = T_{\\mathrm{água}}\\left(p,\\,\\frac{\\dot{m} h_{\\mathrm{água}}\\left(T,\\,p\\right) + \\dot{m}_{2} h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)}{\\dot{m} + \\dot{m}_{2}}\\right) \\le T_{max}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">ṁ2 ≥ 1,168 kg/s</div><div class=\"mi-sub\">Quem manda: Temperatura máxima.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "mdot_2",
+  "falha": "",
+  "assinatura": "85f23b9b7dc93ea9c4d290839fd87788ca2ccd0a0e585f0442385628ec470b33",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "termico",
+   "grafo": {
+    "nos": [
+     {
+      "id": "e1",
+      "tipo": "estado",
+      "opcoes": {
+       "fluido": "Água"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "e2",
+      "tipo": "estado",
+      "opcoes": {
+       "fluido": "Água"
+      },
+      "x": 30,
+      "y": 154
+     },
+     {
+      "id": "m1",
+      "tipo": "misturador",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "t1",
+      "tipo": "temperatura_maxima",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "r1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "e1",
+      "saida": "saida",
+      "para": "m1",
+      "entrada": "a"
+     },
+     {
+      "de": "e2",
+      "saida": "saida",
+      "para": "m1",
+      "entrada": "b"
+     },
+     {
+      "de": "m1",
+      "saida": "saida",
+      "para": "t1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "t1",
+      "saida": "condicao",
+      "para": "r1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "T": 353.15,
+    "p": 300000.0,
+    "mdot": 1.0,
+    "T_2": 288.15,
+    "p_2": 300000.0,
+    "T_max": 318.15
+   },
+   "origens": {
+    "T": "Exemplo do modelo",
+    "p": "Exemplo do modelo",
+    "mdot": "Exemplo do modelo",
+    "T_2": "Exemplo do modelo",
+    "p_2": "Exemplo do modelo",
+    "T_max": "Exemplo do modelo"
+   },
+   "alvo": "mdot_2",
+   "adotado": null,
+   "unidades": [
+    "°C",
+    "kPa",
+    "kJ/kg",
+    "kg/s",
+    "kW"
+   ]
+  },
+  "faces": {
+   "e1": {
+    "a": "T = 80 °C · p = 300 kPa · ṁ = 1 kg/s",
+    "p": [
+     [
+      "T = 80 °C",
+      "T"
+     ],
+     [
+      "p = 300 kPa",
+      "p"
+     ],
+     [
+      "ṁ = 1 kg/s",
+      "mdot"
+     ]
+    ]
+   },
+   "e2": {
+    "a": "T2 = 15 °C · p2 = 300 kPa · ṁ2 = ?",
+    "p": [
+     [
+      "T2 = 15 °C",
+      "T_2"
+     ],
+     [
+      "p2 = 300 kPa",
+      "p_2"
+     ],
+     [
+      "ṁ2 = ?",
+      "mdot_2"
+     ]
+    ]
+   },
+   "t1": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "T_máx = 45 °C",
+      "T_max"
+     ]
+    ],
+    "b": "ṁ2 ≥ 1,168 kg/s"
+   },
+   "r1": {
+    "a": "Temperatura máxima manda",
+    "b": "ṁ2 ≥ 1,168 kg/s"
+   }
+  },
+  "luzes": {
+   "e1": "ok",
+   "e2": "ok",
+   "m1": "ok",
+   "t1": "ok",
+   "r1": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "e1",
+   "e2",
+   "m1",
+   "t1"
+  ],
+  "campos": {
+   "T": {
+    "t": "T",
+    "n": "Temperatura",
+    "v": 80.0,
+    "u": "°C",
+    "alvo": false,
+    "copia": ""
+   },
+   "p": {
+    "t": "p",
+    "n": "Pressão absoluta",
+    "v": 300.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "mdot": {
+    "t": "ṁ",
+    "n": "Vazão mássica",
+    "v": 1.0,
+    "u": "kg/s",
+    "alvo": false,
+    "copia": ""
+   },
+   "T_2": {
+    "t": "T2",
+    "n": "Temperatura 2",
+    "v": 15.0,
+    "u": "°C",
+    "alvo": false,
+    "copia": ""
+   },
+   "p_2": {
+    "t": "p2",
+    "n": "Pressão absoluta 2",
+    "v": 300.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "mdot_2": {
+    "t": "ṁ2",
+    "n": "Vazão mássica 2",
+    "v": null,
+    "u": "kg/s",
+    "alvo": true,
+    "copia": ""
+   },
+   "T_max": {
+    "t": "T_máx",
+    "n": "Temperatura máxima",
+    "v": 45.0,
+    "u": "°C",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "T",
+   "p",
+   "mdot",
+   "T_2",
+   "p_2",
+   "mdot_2",
+   "T_max"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Regime permanente, sem variação de energia cinética e potencial, e equipamentos adiabáticos, menos a troca de calor. Propriedades pela CoolProp, pela pressão e pela entalpia de cada ponto.",
+   "Propriedades de água pela CoolProp, pelo modelo de referência do fluido.",
+   "Mistura adiabática em pressão constante: h₃ = (ṁ_a·h_a + ṁ_b·h_b)/(ṁ_a + ṁ_b), com a pressão da entrada A."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">ṁ2 ≥ 1,168 kg/s</div><div class=\"mi-sub\">Quem manda: Temperatura máxima.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "T",
+       "Grandeza": "Temperatura",
+       "Valor": "80 °C",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "p",
+       "Grandeza": "Pressão absoluta",
+       "Valor": "300 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "ṁ",
+       "Grandeza": "Vazão mássica",
+       "Valor": "1 kg/s",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "T2",
+       "Grandeza": "Temperatura 2",
+       "Valor": "15 °C",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "p2",
+       "Grandeza": "Pressão absoluta 2",
+       "Valor": "300 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "ṁ2",
+       "Grandeza": "Vazão mássica 2",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "T_máx",
+       "Grandeza": "Temperatura máxima",
+       "Valor": "45 °C",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Temperatura máxima"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Temperatura máxima é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "ṁ2 ≥ 1,168 kg/s",
+  "resposta": {
+   "valor": 1.1682580282084836,
+   "sentido": "mínimo",
+   "manda": "Temperatura máxima",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Temperatura máxima",
+     "esquerda": 318.14999999995996,
+     "direita": 318.15,
+     "uso": 0.9999999999998742
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Temperatura máxima",
+       "Pede": "ṁ2 ≥ 1,168 kg/s",
+       "Atua": "318,1",
+       "Limite": "318,1",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: kelvin, pascal absoluto, J/kg, kg/s e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**ṁ2 ≥ 1,168 kg/s**. Quem manda: Temperatura máxima."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Esta equação não tem forma fechada simples: o número veio da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "T_{\\mathrm{água}}\\left(p,\\,\\frac{\\dot{m} h_{\\mathrm{água}}\\left(T,\\,p\\right) + \\dot{m}_{2} h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)}{\\dot{m} + \\dot{m}_{2}}\\right) = T_{max}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Temperatura máxima**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "T = T_{\\mathrm{água}}\\left(p,\\,\\frac{\\dot{m} h_{\\mathrm{água}}\\left(T,\\,p\\right) + \\dot{m}_{2} h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)}{\\dot{m} + \\dot{m}_{2}}\\right) \\le T_{max}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

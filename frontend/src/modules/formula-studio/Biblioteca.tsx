@@ -3,10 +3,9 @@ import { ChevronDown, ChevronRight, Search } from "lucide-react"
 import { useMemo, useState } from "react"
 
 import { cx, Dica } from "@/components/ui"
-import { useCatalogo } from "@/services/consultas"
 import type { BlocoDoCatalogo } from "@/types/montador"
 
-import { usePrancheta } from "./contexto"
+import { useCatalogoDaParte, usePrancheta } from "./contexto"
 import { TIPO_ARRASTADO } from "./lib/grafo"
 
 function normalizar(texto: string): string {
@@ -14,7 +13,7 @@ function normalizar(texto: string): string {
 }
 
 export function BibliotecaDeBlocos({ habilitada }: { habilitada: boolean }) {
-  const { data: catalogo, isLoading, error } = useCatalogo()
+  const { data: catalogo, isLoading, error } = useCatalogoDaParte()
   const api = usePrancheta((s) => s.api)
   const [busca, setBusca] = useState("")
   const [fechados, setFechados] = useState<Set<string>>(new Set())

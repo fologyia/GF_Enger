@@ -1,0 +1,993 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mpr",
+ "modelo": "Da bomba à caldeira: pressão que a bomba precisa",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "e1",
+      "tipo": "estado",
+      "opcoes": {
+       "fluido": "Água",
+       "como": "Líquido saturado, pela pressão"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "b1",
+      "tipo": "bomba_termica",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "l1",
+      "tipo": "linha_da_corrente",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "t1",
+      "tipo": "trecho",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "k1",
+      "tipo": "perda_local",
+      "opcoes": {},
+      "x": 838,
+      "y": 30
+     },
+     {
+      "id": "d1",
+      "tipo": "corrente_depois_da_linha",
+      "opcoes": {},
+      "x": 1040,
+      "y": 30
+     },
+     {
+      "id": "p1",
+      "tipo": "pressao_minima",
+      "opcoes": {},
+      "x": 1242,
+      "y": 30
+     },
+     {
+      "id": "r1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 1444,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "e1",
+      "saida": "saida",
+      "para": "b1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "b1",
+      "saida": "saida",
+      "para": "l1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "l1",
+      "saida": "saida",
+      "para": "t1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "t1",
+      "saida": "saida",
+      "para": "k1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "b1",
+      "saida": "saida",
+      "para": "d1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "k1",
+      "saida": "saida",
+      "para": "d1",
+      "entrada": "linha"
+     },
+     {
+      "de": "d1",
+      "saida": "saida",
+      "para": "p1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "p1",
+      "saida": "condicao",
+      "para": "r1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "p": 75000.0,
+    "mdot": 2.0,
+    "eta_b": 0.75,
+    "D": 0.04,
+    "L": 80.0,
+    "K_L": 6.0,
+    "Delta_z": 15.0,
+    "p_inf": 3000000.0,
+    "g": 9.81,
+    "varepsilon": 4.5e-05
+   },
+   "origens": {
+    "p": "Exemplo do modelo",
+    "mdot": "Exemplo do modelo",
+    "eta_b": "Exemplo do modelo",
+    "D": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "K_L": "Exemplo do modelo",
+    "Delta_z": "Exemplo do modelo",
+    "p_inf": "Exemplo do modelo",
+    "g": "Padrão do programa",
+    "varepsilon": "Tabela: Aço comercial"
+   },
+   "padroes": {
+    "varepsilon": 4.5e-05
+   },
+   "alvo": "p_b",
+   "adotado": null,
+   "unidades": [
+    "°C",
+    "kPa",
+    "kJ/kg",
+    "kg/s",
+    "kW",
+    "mm",
+    "m",
+    "m³/h"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "e1": [
+     "estado",
+     1,
+     [
+      "p",
+      "mdot"
+     ]
+    ],
+    "b1": [
+     "bomba_termica",
+     1,
+     [
+      "p_b",
+      "eta_b"
+     ]
+    ],
+    "l1": [
+     "linha_da_corrente",
+     1,
+     [
+      "g"
+     ]
+    ],
+    "t1": [
+     "trecho",
+     1,
+     [
+      "D",
+      "L",
+      "varepsilon"
+     ]
+    ],
+    "k1": [
+     "perda_local",
+     1,
+     [
+      "K_L"
+     ]
+    ],
+    "d1": [
+     "corrente_depois_da_linha",
+     1,
+     [
+      "Delta_z"
+     ]
+    ],
+    "p1": [
+     "pressao_minima",
+     1,
+     [
+      "p_inf"
+     ]
+    ],
+    "r1": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "p": "pressao",
+    "mdot": "vazao_massica",
+    "p_b": "pressao",
+    "eta_b": "puro",
+    "g": "aceleracao",
+    "D": "diametro",
+    "L": "comprimento",
+    "varepsilon": "rugosidade",
+    "K_L": "puro",
+    "Delta_z": "altura",
+    "p_inf": "pressao"
+   },
+   "modelo_atual": "Da bomba à caldeira: pressão que a bomba precisa"
+  },
+  "sucesso": [
+   "**p_b ≥ 3206 kPa**. Quem manda: Pressão mínima."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Regime permanente. Na parte térmica, equipamentos adiabáticos, menos a troca de calor; na tubulação, escoamento incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades pela CoolProp no estado onde a linha começa.\n- Propriedades de água pela CoolProp, pelo modelo de referência do fluido.\n- Bomba adiabática: a entalpia de saída vem da isentrópica dividida pelo rendimento, h₂ = h₁ + (h₂ₛ − h₁)/η.\n- Linha a partir da corrente: ρ e μ na pressão e na entalpia do ponto onde a linha começa, e a vazão em volume é ṁ/ρ. A linha continua incompressível e na mesma temperatura.\n- Tubo adiabático entre os dois pontos: a pressão cai ρ·g·(h_L + Δz), e a entalpia cai g·Δz. O atrito não muda a entalpia."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Pressão mínima",
+     "Pede": "p_b ≥ 3206 kPa",
+     "Atua": "3.000.000",
+     "Limite": "3.000.000",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Ponto": "1. Estado do fluido",
+     "Fluido": "Água",
+     "p (kPa)": 75.0,
+     "T (°C)": 91.758,
+     "h (kJ/kg)": 384.4374,
+     "s (kJ/(kg·K))": 1.2132,
+     "ṁ (kg/s)": 2.0,
+     "x": 0.0
+    },
+    {
+     "Ponto": "2. Bomba",
+     "Fluido": "Água",
+     "p (kPa)": 3206.242,
+     "T (°C)": 92.2141,
+     "h (kJ/kg)": 388.7649,
+     "s (kJ/(kg·K))": 1.2161,
+     "ṁ (kg/s)": 2.0,
+     "x": -0.3585
+    },
+    {
+     "Ponto": "3. Corrente depois da linha",
+     "Fluido": "Água",
+     "p (kPa)": 3000.0,
+     "T (°C)": 92.2168,
+     "h (kJ/kg)": 388.6178,
+     "s (kJ/(kg·K))": 1.2163,
+     "ṁ (kg/s)": 2.0,
+     "x": -0.3453
+    }
+   ],
+   [
+    {
+     "Letra": "p_mín: Pressão mínima",
+     "Valor": "3000 kPa",
+     "p_b com +10 %": "+9,4 %",
+     "p_b com −10 %": "−9,4 %"
+    },
+    {
+     "Letra": "D: Diâmetro interno",
+     "Valor": "40 mm",
+     "p_b com +10 %": "−0,8 %",
+     "p_b com −10 %": "+1,4 %"
+    },
+    {
+     "Letra": "g: Gravidade",
+     "Valor": "9,81 m/s²",
+     "p_b com +10 %": "+0,4 %",
+     "p_b com −10 %": "−0,4 %"
+    },
+    {
+     "Letra": "Δz: Desnível da linha",
+     "Valor": "15 m",
+     "p_b com +10 %": "+0,4 %",
+     "p_b com −10 %": "−0,4 %"
+    },
+    {
+     "Letra": "ṁ: Vazão mássica",
+     "Valor": "2 kg/s",
+     "p_b com +10 %": "+0,4 %",
+     "p_b com −10 %": "−0,4 %"
+    },
+    {
+     "Letra": "L: Comprimento do trecho",
+     "Valor": "80 m",
+     "p_b com +10 %": "+0,2 %",
+     "p_b com −10 %": "−0,2 %"
+    }
+   ],
+   [
+    {
+     "Letra": "p",
+     "Grandeza": "Pressão absoluta",
+     "Valor": "75 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "ṁ",
+     "Grandeza": "Vazão mássica",
+     "Valor": "2 kg/s",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "p_b",
+     "Grandeza": "Pressão na saída da bomba",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Bomba"
+    },
+    {
+     "Letra": "η_b",
+     "Grandeza": "Rendimento isentrópico da bomba",
+     "Valor": "0,75",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Bomba"
+    },
+    {
+     "Letra": "g",
+     "Grandeza": "Gravidade",
+     "Valor": "9,81 m/s²",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Linha da corrente"
+    },
+    {
+     "Letra": "D",
+     "Grandeza": "Diâmetro interno",
+     "Valor": "40 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Trecho de tubo"
+    },
+    {
+     "Letra": "L",
+     "Grandeza": "Comprimento do trecho",
+     "Valor": "80 m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Trecho de tubo"
+    },
+    {
+     "Letra": "ε",
+     "Grandeza": "Rugosidade do tubo",
+     "Valor": "0,045 mm",
+     "De onde veio": "Tabela: Aço comercial",
+     "Blocos que usam": "Trecho de tubo"
+    },
+    {
+     "Letra": "K_L",
+     "Grandeza": "Soma dos coeficientes K",
+     "Valor": "6",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Perdas localizadas"
+    },
+    {
+     "Letra": "Δz",
+     "Grandeza": "Desnível da linha",
+     "Valor": "15 m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Corrente depois da linha"
+    },
+    {
+     "Letra": "p_mín",
+     "Grandeza": "Pressão mínima",
+     "Valor": "3000 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Pressão mínima"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\np_{inf} = - g \\left(\\Delta_{z} + \\frac{8 K_{L} \\dot{m}^{2}}{\\pi^{2} D^{4} g \\left(\\rho_{\\mathrm{água}}\\left(p_{b},\\,h_{\\mathrm{água}}\\left(p\\right) + \\frac{- h_{\\mathrm{água}}\\left(p\\right) + h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(p\\right)\\right)\\right)}{\\eta_{b}}\\right)\\right)^{\\mathtt{\\text{2}}}} + \\frac{8 L \\dot{m}^{2} f\\left(\\frac{4 \\dot{m}}{\\pi D \\mu_{\\mathrm{água}}\\left(p_{b},\\,h_{\\mathrm{água}}\\left(p\\right) + \\frac{- h_{\\mathrm{água}}\\left(p\\right) + h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(p\\right)\\right)\\right)}{\\eta_{b}}\\right)},\\,\\frac{\\varepsilon}{D}\\right)}{\\pi^{2} D^{5} g \\left(\\rho_{\\mathrm{água}}\\left(p_{b},\\,h_{\\mathrm{água}}\\left(p\\right) + \\frac{- h_{\\mathrm{água}}\\left(p\\right) + h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(p\\right)\\right)\\right)}{\\eta_{b}}\\right)\\right)^{\\mathtt{\\text{2}}}}\\right) \\rho_{\\mathrm{água}}\\left(p_{b},\\,h_{\\mathrm{água}}\\left(p\\right) + \\frac{- h_{\\mathrm{água}}\\left(p\\right) + h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(p\\right)\\right)\\right)}{\\eta_{b}}\\right) + p_{b}\n$$",
+   "$$\np_{mín} = p_{inf} \\le - g \\left(\\Delta_{z} + \\frac{8 K_{L} \\dot{m}^{2}}{\\pi^{2} D^{4} g \\left(\\rho_{\\mathrm{água}}\\left(p_{b},\\,h_{\\mathrm{água}}\\left(p\\right) + \\frac{- h_{\\mathrm{água}}\\left(p\\right) + h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(p\\right)\\right)\\right)}{\\eta_{b}}\\right)\\right)^{\\mathtt{\\text{2}}}} + \\frac{8 L \\dot{m}^{2} f\\left(\\frac{4 \\dot{m}}{\\pi D \\mu_{\\mathrm{água}}\\left(p_{b},\\,h_{\\mathrm{água}}\\left(p\\right) + \\frac{- h_{\\mathrm{água}}\\left(p\\right) + h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(p\\right)\\right)\\right)}{\\eta_{b}}\\right)},\\,\\frac{\\varepsilon}{D}\\right)}{\\pi^{2} D^{5} g \\left(\\rho_{\\mathrm{água}}\\left(p_{b},\\,h_{\\mathrm{água}}\\left(p\\right) + \\frac{- h_{\\mathrm{água}}\\left(p\\right) + h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(p\\right)\\right)\\right)}{\\eta_{b}}\\right)\\right)^{\\mathtt{\\text{2}}}}\\right) \\rho_{\\mathrm{água}}\\left(p_{b},\\,h_{\\mathrm{água}}\\left(p\\right) + \\frac{- h_{\\mathrm{água}}\\left(p\\right) + h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(p\\right)\\right)\\right)}{\\eta_{b}}\\right) + p_{b}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">p_b ≥ 3206 kPa</div><div class=\"mi-sub\">Quem manda: Pressão mínima.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "p_b",
+  "falha": "",
+  "assinatura": "acdb614c6caef0278288124cef8697614474ec839157c58c5bc90016b9d97366",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "processos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "e1",
+      "tipo": "estado",
+      "opcoes": {
+       "fluido": "Água",
+       "como": "Líquido saturado, pela pressão"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "b1",
+      "tipo": "bomba_termica",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "l1",
+      "tipo": "linha_da_corrente",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "t1",
+      "tipo": "trecho",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "k1",
+      "tipo": "perda_local",
+      "opcoes": {},
+      "x": 838,
+      "y": 30
+     },
+     {
+      "id": "d1",
+      "tipo": "corrente_depois_da_linha",
+      "opcoes": {},
+      "x": 1040,
+      "y": 30
+     },
+     {
+      "id": "p1",
+      "tipo": "pressao_minima",
+      "opcoes": {},
+      "x": 1242,
+      "y": 30
+     },
+     {
+      "id": "r1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 1444,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "e1",
+      "saida": "saida",
+      "para": "b1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "b1",
+      "saida": "saida",
+      "para": "l1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "l1",
+      "saida": "saida",
+      "para": "t1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "t1",
+      "saida": "saida",
+      "para": "k1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "b1",
+      "saida": "saida",
+      "para": "d1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "k1",
+      "saida": "saida",
+      "para": "d1",
+      "entrada": "linha"
+     },
+     {
+      "de": "d1",
+      "saida": "saida",
+      "para": "p1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "p1",
+      "saida": "condicao",
+      "para": "r1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "p": 75000.0,
+    "mdot": 2.0,
+    "eta_b": 0.75,
+    "D": 0.04,
+    "L": 80.0,
+    "K_L": 6.0,
+    "Delta_z": 15.0,
+    "p_inf": 3000000.0,
+    "g": 9.81,
+    "varepsilon": 4.5e-05
+   },
+   "origens": {
+    "p": "Exemplo do modelo",
+    "mdot": "Exemplo do modelo",
+    "eta_b": "Exemplo do modelo",
+    "D": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "K_L": "Exemplo do modelo",
+    "Delta_z": "Exemplo do modelo",
+    "p_inf": "Exemplo do modelo",
+    "g": "Padrão do programa",
+    "varepsilon": "Tabela: Aço comercial"
+   },
+   "alvo": "p_b",
+   "adotado": null,
+   "unidades": [
+    "°C",
+    "kPa",
+    "kJ/kg",
+    "kg/s",
+    "kW",
+    "mm",
+    "m",
+    "m³/h"
+   ]
+  },
+  "faces": {
+   "e1": {
+    "a": "p = 75 kPa · ṁ = 2 kg/s",
+    "p": [
+     [
+      "p = 75 kPa",
+      "p"
+     ],
+     [
+      "ṁ = 2 kg/s",
+      "mdot"
+     ]
+    ]
+   },
+   "b1": {
+    "a": "p_b = ? · η_b = 0,75",
+    "p": [
+     [
+      "p_b = ?",
+      "p_b"
+     ],
+     [
+      "η_b = 0,75",
+      "eta_b"
+     ]
+    ],
+    "b": "Ẇ = 8,655 kW"
+   },
+   "l1": {
+    "a": "g = 9,81 m/s²",
+    "p": [
+     [
+      "g = 9,81 m/s²",
+      "g"
+     ]
+    ]
+   },
+   "t1": {
+    "a": "D = 40 mm · L = 80 m · ε = 0,045 mm",
+    "p": [
+     [
+      "D = 40 mm",
+      "D"
+     ],
+     [
+      "L = 80 m",
+      "L"
+     ],
+     [
+      "ε = 0,045 mm",
+      "varepsilon"
+     ]
+    ]
+   },
+   "k1": {
+    "a": "K_L = 6",
+    "p": [
+     [
+      "K_L = 6",
+      "K_L"
+     ]
+    ]
+   },
+   "d1": {
+    "a": "Δz = 15 m",
+    "p": [
+     [
+      "Δz = 15 m",
+      "Delta_z"
+     ]
+    ]
+   },
+   "p1": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "p_mín = 3000 kPa",
+      "p_inf"
+     ]
+    ],
+    "b": "p_b ≥ 3206 kPa"
+   },
+   "r1": {
+    "a": "Pressão mínima manda",
+    "b": "p_b ≥ 3206 kPa"
+   }
+  },
+  "luzes": {
+   "e1": "ok",
+   "b1": "ok",
+   "l1": "ok",
+   "t1": "ok",
+   "k1": "ok",
+   "d1": "ok",
+   "p1": "ok",
+   "r1": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · valor padrão em g · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "b1",
+   "d1",
+   "e1",
+   "k1",
+   "l1",
+   "p1",
+   "t1"
+  ],
+  "campos": {
+   "p": {
+    "t": "p",
+    "n": "Pressão absoluta",
+    "v": 75.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "mdot": {
+    "t": "ṁ",
+    "n": "Vazão mássica",
+    "v": 2.0,
+    "u": "kg/s",
+    "alvo": false,
+    "copia": ""
+   },
+   "p_b": {
+    "t": "p_b",
+    "n": "Pressão na saída da bomba",
+    "v": null,
+    "u": "kPa",
+    "alvo": true,
+    "copia": ""
+   },
+   "eta_b": {
+    "t": "η_b",
+    "n": "Rendimento isentrópico da bomba",
+    "v": 0.75,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "g": {
+    "t": "g",
+    "n": "Gravidade",
+    "v": 9.81,
+    "u": "m/s²",
+    "alvo": false,
+    "copia": ""
+   },
+   "D": {
+    "t": "D",
+    "n": "Diâmetro interno",
+    "v": 40.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "L": {
+    "t": "L",
+    "n": "Comprimento do trecho",
+    "v": 80.0,
+    "u": "m",
+    "alvo": false,
+    "copia": ""
+   },
+   "varepsilon": {
+    "t": "ε",
+    "n": "Rugosidade do tubo",
+    "v": 0.045,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "K_L": {
+    "t": "K_L",
+    "n": "Soma dos coeficientes K",
+    "v": 6.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "Delta_z": {
+    "t": "Δz",
+    "n": "Desnível da linha",
+    "v": 15.0,
+    "u": "m",
+    "alvo": false,
+    "copia": ""
+   },
+   "p_inf": {
+    "t": "p_mín",
+    "n": "Pressão mínima",
+    "v": 3000.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "p",
+   "mdot",
+   "p_b",
+   "eta_b",
+   "g",
+   "D",
+   "L",
+   "varepsilon",
+   "K_L",
+   "Delta_z",
+   "p_inf"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Regime permanente. Na parte térmica, equipamentos adiabáticos, menos a troca de calor; na tubulação, escoamento incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades pela CoolProp no estado onde a linha começa.",
+   "Propriedades de água pela CoolProp, pelo modelo de referência do fluido.",
+   "Bomba adiabática: a entalpia de saída vem da isentrópica dividida pelo rendimento, h₂ = h₁ + (h₂ₛ − h₁)/η.",
+   "Linha a partir da corrente: ρ e μ na pressão e na entalpia do ponto onde a linha começa, e a vazão em volume é ṁ/ρ. A linha continua incompressível e na mesma temperatura.",
+   "Tubo adiabático entre os dois pontos: a pressão cai ρ·g·(h_L + Δz), e a entalpia cai g·Δz. O atrito não muda a entalpia."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">p_b ≥ 3206 kPa</div><div class=\"mi-sub\">Quem manda: Pressão mínima.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "p",
+       "Grandeza": "Pressão absoluta",
+       "Valor": "75 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "ṁ",
+       "Grandeza": "Vazão mássica",
+       "Valor": "2 kg/s",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "p_b",
+       "Grandeza": "Pressão na saída da bomba",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Bomba"
+      },
+      {
+       "Letra": "η_b",
+       "Grandeza": "Rendimento isentrópico da bomba",
+       "Valor": "0,75",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Bomba"
+      },
+      {
+       "Letra": "g",
+       "Grandeza": "Gravidade",
+       "Valor": "9,81 m/s²",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Linha da corrente"
+      },
+      {
+       "Letra": "D",
+       "Grandeza": "Diâmetro interno",
+       "Valor": "40 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Trecho de tubo"
+      },
+      {
+       "Letra": "L",
+       "Grandeza": "Comprimento do trecho",
+       "Valor": "80 m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Trecho de tubo"
+      },
+      {
+       "Letra": "ε",
+       "Grandeza": "Rugosidade do tubo",
+       "Valor": "0,045 mm",
+       "De onde veio": "Tabela: Aço comercial",
+       "Blocos que usam": "Trecho de tubo"
+      },
+      {
+       "Letra": "K_L",
+       "Grandeza": "Soma dos coeficientes K",
+       "Valor": "6",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Perdas localizadas"
+      },
+      {
+       "Letra": "Δz",
+       "Grandeza": "Desnível da linha",
+       "Valor": "15 m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Corrente depois da linha"
+      },
+      {
+       "Letra": "p_mín",
+       "Grandeza": "Pressão mínima",
+       "Valor": "3000 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Pressão mínima"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Pressão mínima é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "p_b ≥ 3206 kPa",
+  "resposta": {
+   "valor": 3206241.9513591994,
+   "sentido": "mínimo",
+   "manda": "Pressão mínima",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Pressão mínima",
+     "esquerda": 3000000.0,
+     "direita": 3000000.0000007665,
+     "uso": 0.9999999999997445
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Pressão mínima",
+       "Pede": "p_b ≥ 3206 kPa",
+       "Atua": "3.000.000",
+       "Limite": "3.000.000",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: metros, segundos, quilogramas, kelvin, pascals e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**p_b ≥ 3206 kPa**. Quem manda: Pressão mínima."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Esta equação não tem forma fechada simples: o número veio da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "p_{inf} = - g \\left(\\Delta_{z} + \\frac{8 K_{L} \\dot{m}^{2}}{\\pi^{2} D^{4} g \\left(\\rho_{\\mathrm{água}}\\left(p_{b},\\,h_{\\mathrm{água}}\\left(p\\right) + \\frac{- h_{\\mathrm{água}}\\left(p\\right) + h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(p\\right)\\right)\\right)}{\\eta_{b}}\\right)\\right)^{\\mathtt{\\text{2}}}} + \\frac{8 L \\dot{m}^{2} f\\left(\\frac{4 \\dot{m}}{\\pi D \\mu_{\\mathrm{água}}\\left(p_{b},\\,h_{\\mathrm{água}}\\left(p\\right) + \\frac{- h_{\\mathrm{água}}\\left(p\\right) + h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(p\\right)\\right)\\right)}{\\eta_{b}}\\right)},\\,\\frac{\\varepsilon}{D}\\right)}{\\pi^{2} D^{5} g \\left(\\rho_{\\mathrm{água}}\\left(p_{b},\\,h_{\\mathrm{água}}\\left(p\\right) + \\frac{- h_{\\mathrm{água}}\\left(p\\right) + h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(p\\right)\\right)\\right)}{\\eta_{b}}\\right)\\right)^{\\mathtt{\\text{2}}}}\\right) \\rho_{\\mathrm{água}}\\left(p_{b},\\,h_{\\mathrm{água}}\\left(p\\right) + \\frac{- h_{\\mathrm{água}}\\left(p\\right) + h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(p\\right)\\right)\\right)}{\\eta_{b}}\\right) + p_{b}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Pressão mínima**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "p_{mín} = p_{inf} \\le - g \\left(\\Delta_{z} + \\frac{8 K_{L} \\dot{m}^{2}}{\\pi^{2} D^{4} g \\left(\\rho_{\\mathrm{água}}\\left(p_{b},\\,h_{\\mathrm{água}}\\left(p\\right) + \\frac{- h_{\\mathrm{água}}\\left(p\\right) + h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(p\\right)\\right)\\right)}{\\eta_{b}}\\right)\\right)^{\\mathtt{\\text{2}}}} + \\frac{8 L \\dot{m}^{2} f\\left(\\frac{4 \\dot{m}}{\\pi D \\mu_{\\mathrm{água}}\\left(p_{b},\\,h_{\\mathrm{água}}\\left(p\\right) + \\frac{- h_{\\mathrm{água}}\\left(p\\right) + h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(p\\right)\\right)\\right)}{\\eta_{b}}\\right)},\\,\\frac{\\varepsilon}{D}\\right)}{\\pi^{2} D^{5} g \\left(\\rho_{\\mathrm{água}}\\left(p_{b},\\,h_{\\mathrm{água}}\\left(p\\right) + \\frac{- h_{\\mathrm{água}}\\left(p\\right) + h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(p\\right)\\right)\\right)}{\\eta_{b}}\\right)\\right)^{\\mathtt{\\text{2}}}}\\right) \\rho_{\\mathrm{água}}\\left(p_{b},\\,h_{\\mathrm{água}}\\left(p\\right) + \\frac{- h_{\\mathrm{água}}\\left(p\\right) + h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(p\\right)\\right)\\right)}{\\eta_{b}}\\right) + p_{b}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "rea
 
 import { Botao } from "@/components/ui"
 import { cancelarBusca, consultarBusca, iniciarBusca, obterOpcoesDeBusca } from "@/services/api"
+import { parteDe } from "@/stores/formulas"
 import type { components } from "@/types/api"
 import type { Acao, EstadoDaMontagem } from "@/types/montador"
 
@@ -133,7 +134,7 @@ export function Buscas({ documento, assinatura, estado, visivel, ocupado, erroDo
 
   const opcoes = useQuery({
     queryKey: ["opcoes-de-busca", documento, assinatura, estado.unidades, selecao],
-    queryFn: ({ signal }) => obterOpcoesDeBusca(estado, selecao ?? [], signal),
+    queryFn: ({ signal }) => obterOpcoesDeBusca(estado, selecao ?? [], signal, parteDe(documento)),
     enabled: visivel && modo !== null,
     retry: false,
     staleTime: 60_000,
@@ -174,9 +175,9 @@ export function Buscas({ documento, assinatura, estado, visivel, ocupado, erroDo
           }
           return { chave, de: ler("de"), ate: ler("ate"), passo: ler("passo") }
         })
-        pedido = { tipo: "faixas", parte: "solidos", estado: snapshot, faixas: entradas, objetivo: objetivoAtual }
+        pedido = { tipo: "faixas", parte: parteDe(documento), estado: snapshot, faixas: entradas, objetivo: objetivoAtual }
       } else if (modo === "catalogo" && fonte) {
-        pedido = { tipo: "catalogo", parte: "solidos", estado: snapshot, no: fonte.no, familias: familiasAtuais }
+        pedido = { tipo: "catalogo", parte: parteDe(documento), estado: snapshot, no: fonte.no, familias: familiasAtuais }
       } else return
       const inicio = await iniciarBusca(pedido)
       if (!aberto.current) { await cancelarBusca(inicio.id); return }

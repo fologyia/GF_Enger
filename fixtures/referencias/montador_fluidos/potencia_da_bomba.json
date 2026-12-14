@@ -1,0 +1,912 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mfl",
+ "modelo": "Potência da bomba",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "fluido",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "trecho",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "perda_local",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "n4",
+      "tipo": "potencia_bomba",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "n5",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 838,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "saida",
+      "para": "n3",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n3",
+      "saida": "saida",
+      "para": "n4",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n4",
+      "saida": "condicao",
+      "para": "n5",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "Q": 0.01,
+    "D": 0.08,
+    "L": 120.0,
+    "K_L": 6.0,
+    "H_est": 25.0,
+    "Delta_p": 0.0,
+    "g": 9.81,
+    "eta": 0.7,
+    "rho": 998.2,
+    "mu": 0.0010016,
+    "p_v": 2339.0,
+    "varepsilon": 4.5e-05
+   },
+   "origens": {
+    "Q": "Exemplo do modelo",
+    "D": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "K_L": "Exemplo do modelo",
+    "H_est": "Exemplo do modelo",
+    "Delta_p": "Exemplo do modelo",
+    "g": "Padrão do programa",
+    "eta": "Padrão do programa",
+    "rho": "Tabela: Água a 20 °C",
+    "mu": "Tabela: Água a 20 °C",
+    "p_v": "Tabela: Água a 20 °C",
+    "varepsilon": "Tabela: Aço comercial"
+   },
+   "padroes": {
+    "rho": 998.2,
+    "mu": 0.0010016,
+    "p_v": 2339.0,
+    "varepsilon": 4.5e-05
+   },
+   "alvo": "P_m",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "fluido",
+     1,
+     [
+      "rho",
+      "mu",
+      "p_v",
+      "g"
+     ]
+    ],
+    "n2": [
+     "trecho",
+     1,
+     [
+      "D",
+      "L",
+      "varepsilon",
+      "Q"
+     ]
+    ],
+    "n3": [
+     "perda_local",
+     1,
+     [
+      "K_L"
+     ]
+    ],
+    "n4": [
+     "potencia_bomba",
+     1,
+     [
+      "H_est",
+      "Delta_p",
+      "eta",
+      "P_m"
+     ]
+    ],
+    "n5": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "rho": "massa_especifica",
+    "mu": "viscosidade",
+    "g": "aceleracao",
+    "D": "diametro",
+    "L": "comprimento",
+    "varepsilon": "rugosidade",
+    "Q": "vazao",
+    "K_L": "puro",
+    "H_est": "altura",
+    "Delta_p": "pressao",
+    "eta": "puro",
+    "P_m": "potencia"
+   },
+   "modelo_atual": "Potência da bomba"
+  },
+  "sucesso": [
+   "**P_m ≥ 4,494 kW**. Quem manda: Potência no eixo."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Potência no eixo",
+     "Pede": "P_m ≥ 4,494 kW",
+     "Atua": "4494",
+     "Limite": "4494",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Letra": "Q: Vazão",
+     "Valor": "36 m³/h",
+     "P_m com +10 %": "+14,9 %",
+     "P_m com −10 %": "−13,6 %"
+    },
+    {
+     "Letra": "D: Diâmetro interno",
+     "Valor": "80 mm",
+     "P_m com +10 %": "−8,2 %",
+     "P_m com −10 %": "+14,9 %"
+    },
+    {
+     "Letra": "η: Rendimento da bomba",
+     "Valor": "0,7",
+     "P_m com +10 %": "−9,1 %",
+     "P_m com −10 %": "+11,1 %"
+    },
+    {
+     "Letra": "ρ: Massa específica",
+     "Valor": "998,2 kg/m³",
+     "P_m com +10 %": "+9,8 %",
+     "P_m com −10 %": "−9,8 %"
+    },
+    {
+     "Letra": "g: Gravidade",
+     "Valor": "9,81 m/s²",
+     "P_m com +10 %": "+7,8 %",
+     "P_m com −10 %": "−7,8 %"
+    },
+    {
+     "Letra": "H_est: Altura estática",
+     "Valor": "25 m",
+     "P_m com +10 %": "+7,8 %",
+     "P_m com −10 %": "−7,8 %"
+    },
+    {
+     "Letra": "L: Comprimento do trecho",
+     "Valor": "120 m",
+     "P_m com +10 %": "+1,8 %",
+     "P_m com −10 %": "−1,8 %"
+    },
+    {
+     "Letra": "K_L: Soma dos coeficientes K",
+     "Valor": "6",
+     "P_m com +10 %": "+0,4 %",
+     "P_m com −10 %": "−0,4 %"
+    },
+    {
+     "Letra": "ε: Rugosidade do tubo",
+     "Valor": "0,045 mm",
+     "P_m com +10 %": "+0,2 %",
+     "P_m com −10 %": "−0,2 %"
+    },
+    {
+     "Letra": "μ: Viscosidade dinâmica",
+     "Valor": "1,002 mPa·s",
+     "P_m com +10 %": "+0,2 %",
+     "P_m com −10 %": "−0,2 %"
+    }
+   ],
+   [
+    {
+     "Letra": "ρ",
+     "Grandeza": "Massa específica",
+     "Valor": "998,2 kg/m³",
+     "De onde veio": "Tabela: Água a 20 °C",
+     "Blocos que usam": "Fluido"
+    },
+    {
+     "Letra": "μ",
+     "Grandeza": "Viscosidade dinâmica",
+     "Valor": "1,002 mPa·s",
+     "De onde veio": "Tabela: Água a 20 °C",
+     "Blocos que usam": "Fluido"
+    },
+    {
+     "Letra": "g",
+     "Grandeza": "Gravidade",
+     "Valor": "9,81 m/s²",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Fluido"
+    },
+    {
+     "Letra": "D",
+     "Grandeza": "Diâmetro interno",
+     "Valor": "80 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Trecho de tubo"
+    },
+    {
+     "Letra": "L",
+     "Grandeza": "Comprimento do trecho",
+     "Valor": "120 m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Trecho de tubo"
+    },
+    {
+     "Letra": "ε",
+     "Grandeza": "Rugosidade do tubo",
+     "Valor": "0,045 mm",
+     "De onde veio": "Tabela: Aço comercial",
+     "Blocos que usam": "Trecho de tubo"
+    },
+    {
+     "Letra": "Q",
+     "Grandeza": "Vazão",
+     "Valor": "36 m³/h",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Trecho de tubo"
+    },
+    {
+     "Letra": "K_L",
+     "Grandeza": "Soma dos coeficientes K",
+     "Valor": "6",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Perdas localizadas"
+    },
+    {
+     "Letra": "H_est",
+     "Grandeza": "Altura estática",
+     "Valor": "25 m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Potência da bomba"
+    },
+    {
+     "Letra": "Δp",
+     "Grandeza": "Diferença de pressão",
+     "Valor": "0 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Potência da bomba"
+    },
+    {
+     "Letra": "η",
+     "Grandeza": "Rendimento da bomba",
+     "Valor": "0,7",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Potência da bomba"
+    },
+    {
+     "Letra": "P_m",
+     "Grandeza": "Potência no eixo",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Potência da bomba"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nP_{m} = \\frac{Q \\rho \\left(\\pi^{2} D^{5} H_{est} g + 8 D K_{L} Q^{2} + 8 L Q^{2} f\\left(\\frac{4 Q \\rho}{\\pi D \\mu},\\,\\frac{\\varepsilon}{D}\\right)\\right)}{\\pi^{2} D^{5} \\eta}\n$$",
+   "$$\nV_{1} = \\frac{4 Q}{\\pi D^{2}}\n$$",
+   "$$\nRe_{1} = \\frac{4 Q \\rho}{\\pi D \\mu}\n$$",
+   "$$\nP_{eixo} = \\frac{Q g \\rho \\left(H_{est} + \\frac{8 K_{L} Q^{2}}{\\pi^{2} D^{4} g} + \\frac{8 L Q^{2} f\\left(\\frac{4 Q \\rho}{\\pi D \\mu},\\,\\frac{\\varepsilon}{D}\\right)}{\\pi^{2} D^{5} g}\\right)}{\\eta} \\le P_{m}\n$$",
+   "$$\nP_{m} = \\frac{Q \\rho \\left(\\pi^{2} D^{5} H_{est} g + 8 D K_{L} Q^{2} + 8 L Q^{2} f\\left(\\frac{4 Q \\rho}{\\pi D \\mu},\\,\\frac{\\varepsilon}{D}\\right)\\right)}{\\pi^{2} D^{5} \\eta}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">P_m ≥ 4,494 kW</div><div class=\"mi-sub\">Quem manda: Potência no eixo.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "P_m",
+  "falha": "",
+  "assinatura": "8420d6a65be4e49707b2d0edfab06e696eb0bd8e05ceb51e66fec0aa107e2de6",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "fluidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "fluido",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "trecho",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "perda_local",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "n4",
+      "tipo": "potencia_bomba",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "n5",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 838,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "saida",
+      "para": "n3",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n3",
+      "saida": "saida",
+      "para": "n4",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n4",
+      "saida": "condicao",
+      "para": "n5",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "Q": 0.01,
+    "D": 0.08,
+    "L": 120.0,
+    "K_L": 6.0,
+    "H_est": 25.0,
+    "Delta_p": 0.0,
+    "g": 9.81,
+    "eta": 0.7,
+    "rho": 998.2,
+    "mu": 0.0010016,
+    "p_v": 2339.0,
+    "varepsilon": 4.5e-05
+   },
+   "origens": {
+    "Q": "Exemplo do modelo",
+    "D": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "K_L": "Exemplo do modelo",
+    "H_est": "Exemplo do modelo",
+    "Delta_p": "Exemplo do modelo",
+    "g": "Padrão do programa",
+    "eta": "Padrão do programa",
+    "rho": "Tabela: Água a 20 °C",
+    "mu": "Tabela: Água a 20 °C",
+    "p_v": "Tabela: Água a 20 °C",
+    "varepsilon": "Tabela: Aço comercial"
+   },
+   "alvo": "P_m",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "Água a 20 °C · ρ = 998,2 kg/m³ · μ = 1,002 mPa·s · g = 9,81 m/s²",
+    "p": [
+     [
+      "Água a 20 °C",
+      ""
+     ],
+     [
+      "ρ = 998,2 kg/m³",
+      "rho"
+     ],
+     [
+      "μ = 1,002 mPa·s",
+      "mu"
+     ],
+     [
+      "g = 9,81 m/s²",
+      "g"
+     ]
+    ]
+   },
+   "n2": {
+    "a": "D = 80 mm · L = 120 m · ε = 0,045 mm · Q = 36 m³/h",
+    "p": [
+     [
+      "D = 80 mm",
+      "D"
+     ],
+     [
+      "L = 120 m",
+      "L"
+     ],
+     [
+      "ε = 0,045 mm",
+      "varepsilon"
+     ],
+     [
+      "Q = 36 m³/h",
+      "Q"
+     ]
+    ]
+   },
+   "n3": {
+    "a": "K_L = 6",
+    "p": [
+     [
+      "K_L = 6",
+      "K_L"
+     ]
+    ]
+   },
+   "n4": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "H_est = 25 m",
+      "H_est"
+     ],
+     [
+      "Δp = 0 kPa",
+      "Delta_p"
+     ],
+     [
+      "η = 0,7",
+      "eta"
+     ],
+     [
+      "P_m = ?",
+      "P_m"
+     ]
+    ],
+    "b": "P_m ≥ 4,494 kW"
+   },
+   "n5": {
+    "a": "Potência no eixo manda",
+    "b": "P_m ≥ 4,494 kW"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "n2": "ok",
+   "n3": "ok",
+   "n4": "ok",
+   "n5": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · valor padrão em g, η · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n1",
+   "n2",
+   "n3",
+   "n4"
+  ],
+  "campos": {
+   "rho": {
+    "t": "ρ",
+    "n": "Massa específica",
+    "v": 998.2,
+    "u": "kg/m³",
+    "alvo": false,
+    "copia": ""
+   },
+   "mu": {
+    "t": "μ",
+    "n": "Viscosidade dinâmica",
+    "v": 1.0016,
+    "u": "mPa·s",
+    "alvo": false,
+    "copia": ""
+   },
+   "g": {
+    "t": "g",
+    "n": "Gravidade",
+    "v": 9.81,
+    "u": "m/s²",
+    "alvo": false,
+    "copia": ""
+   },
+   "D": {
+    "t": "D",
+    "n": "Diâmetro interno",
+    "v": 80.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "L": {
+    "t": "L",
+    "n": "Comprimento do trecho",
+    "v": 120.0,
+    "u": "m",
+    "alvo": false,
+    "copia": ""
+   },
+   "varepsilon": {
+    "t": "ε",
+    "n": "Rugosidade do tubo",
+    "v": 0.045,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "Q": {
+    "t": "Q",
+    "n": "Vazão",
+    "v": 36.0,
+    "u": "m³/h",
+    "alvo": false,
+    "copia": ""
+   },
+   "K_L": {
+    "t": "K_L",
+    "n": "Soma dos coeficientes K",
+    "v": 6.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "H_est": {
+    "t": "H_est",
+    "n": "Altura estática",
+    "v": 25.0,
+    "u": "m",
+    "alvo": false,
+    "copia": ""
+   },
+   "Delta_p": {
+    "t": "Δp",
+    "n": "Diferença de pressão",
+    "v": 0.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "eta": {
+    "t": "η",
+    "n": "Rendimento da bomba",
+    "v": 0.7,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "P_m": {
+    "t": "P_m",
+    "n": "Potência no eixo",
+    "v": null,
+    "u": "kW",
+    "alvo": true,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "rho",
+   "mu",
+   "g",
+   "D",
+   "L",
+   "varepsilon",
+   "Q",
+   "K_L",
+   "H_est",
+   "Delta_p",
+   "eta",
+   "P_m"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">P_m ≥ 4,494 kW</div><div class=\"mi-sub\">Quem manda: Potência no eixo.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "ρ",
+       "Grandeza": "Massa específica",
+       "Valor": "998,2 kg/m³",
+       "De onde veio": "Tabela: Água a 20 °C",
+       "Blocos que usam": "Fluido"
+      },
+      {
+       "Letra": "μ",
+       "Grandeza": "Viscosidade dinâmica",
+       "Valor": "1,002 mPa·s",
+       "De onde veio": "Tabela: Água a 20 °C",
+       "Blocos que usam": "Fluido"
+      },
+      {
+       "Letra": "g",
+       "Grandeza": "Gravidade",
+       "Valor": "9,81 m/s²",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Fluido"
+      },
+      {
+       "Letra": "D",
+       "Grandeza": "Diâmetro interno",
+       "Valor": "80 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Trecho de tubo"
+      },
+      {
+       "Letra": "L",
+       "Grandeza": "Comprimento do trecho",
+       "Valor": "120 m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Trecho de tubo"
+      },
+      {
+       "Letra": "ε",
+       "Grandeza": "Rugosidade do tubo",
+       "Valor": "0,045 mm",
+       "De onde veio": "Tabela: Aço comercial",
+       "Blocos que usam": "Trecho de tubo"
+      },
+      {
+       "Letra": "Q",
+       "Grandeza": "Vazão",
+       "Valor": "36 m³/h",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Trecho de tubo"
+      },
+      {
+       "Letra": "K_L",
+       "Grandeza": "Soma dos coeficientes K",
+       "Valor": "6",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Perdas localizadas"
+      },
+      {
+       "Letra": "H_est",
+       "Grandeza": "Altura estática",
+       "Valor": "25 m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Potência da bomba"
+      },
+      {
+       "Letra": "Δp",
+       "Grandeza": "Diferença de pressão",
+       "Valor": "0 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Potência da bomba"
+      },
+      {
+       "Letra": "η",
+       "Grandeza": "Rendimento da bomba",
+       "Valor": "0,7",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Potência da bomba"
+      },
+      {
+       "Letra": "P_m",
+       "Grandeza": "Potência no eixo",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Potência da bomba"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Potência no eixo é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "P_m ≥ 4,494 kW",
+  "resposta": {
+   "valor": 4493.931826498237,
+   "sentido": "mínimo",
+   "manda": "Potência no eixo",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Potência no eixo",
+     "esquerda": 4493.931826498236,
+     "direita": 4493.931826498237,
+     "uso": 0.9999999999999998
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Potência no eixo",
+       "Pede": "P_m ≥ 4,494 kW",
+       "Atua": "4494",
+       "Limite": "4494",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: metros, segundos, quilogramas, pascals e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**P_m ≥ 4,494 kW**. Quem manda: Potência no eixo."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "P_{m} = \\frac{Q \\rho \\left(\\pi^{2} D^{5} H_{est} g + 8 D K_{L} Q^{2} + 8 L Q^{2} f\\left(\\frac{4 Q \\rho}{\\pi D \\mu},\\,\\frac{\\varepsilon}{D}\\right)\\right)}{\\pi^{2} D^{5} \\eta}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Potência no eixo**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "V_{1} = \\frac{4 Q}{\\pi D^{2}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "Re_{1} = \\frac{4 Q \\rho}{\\pi D \\mu}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "P_{eixo} = \\frac{Q g \\rho \\left(H_{est} + \\frac{8 K_{L} Q^{2}}{\\pi^{2} D^{4} g} + \\frac{8 L Q^{2} f\\left(\\frac{4 Q \\rho}{\\pi D \\mu},\\,\\frac{\\varepsilon}{D}\\right)}{\\pi^{2} D^{5} g}\\right)}{\\eta} \\le P_{m}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "P_{m} = \\frac{Q \\rho \\left(\\pi^{2} D^{5} H_{est} g + 8 D K_{L} Q^{2} + 8 L Q^{2} f\\left(\\frac{4 Q \\rho}{\\pi D \\mu},\\,\\frac{\\varepsilon}{D}\\right)\\right)}{\\pi^{2} D^{5} \\eta}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "Q*rho*(pi**2*D**5*H_est*g + 8*D*K_L*Q**2 + 8*L*Q**2*AtritoDarcy(4*Q*rho/(pi*D*mu), varepsilon/D))/(pi**2*D**5*eta)"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

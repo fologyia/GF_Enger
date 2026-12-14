@@ -236,9 +236,9 @@ export const obterCatalogo = (parte = "solidos") =>
     "Não foi possível ler a biblioteca.",
   ) as unknown as Promise<Catalogo>
 
-export const salvarConjunto = (grafo: Grafo, no: string) =>
+export const salvarConjunto = (grafo: Grafo, no: string, parte = "solidos") =>
   dados(api.POST("/api/v1/formulas/groups", {
-    body: { parte: "solidos", grafo: grafo as unknown as Record<string, unknown>, no },
+    body: { parte, grafo: grafo as unknown as Record<string, unknown>, no },
   }), "Não foi possível salvar o conjunto na biblioteca.")
 
 export function avaliar(
@@ -247,11 +247,12 @@ export function avaliar(
   assinaturaSalva: string | null,
   sinal?: AbortSignal,
   restauracao?: components["schemas"]["RestauracaoDoHistorico"],
+  parte = "solidos",
 ): Promise<Avaliacao> {
   return dados(
     api.POST("/api/v1/formulas/solve", {
       body: {
-        parte: "solidos",
+        parte,
         estado: estado as Record<string, unknown>,
         acoes: acoes as never,
         assinatura_salva: assinaturaSalva,
@@ -263,18 +264,18 @@ export function avaliar(
   ) as unknown as Promise<Avaliacao>
 }
 
-export async function importarMontagem(arquivo: File): Promise<Avaliacao> {
+export async function importarMontagem(arquivo: File, parte = "solidos"): Promise<Avaliacao> {
   const corpo = new FormData()
   corpo.append("arquivo", arquivo)
-  const resposta = await fetch("/api/v1/formulas/import?parte=solidos", { method: "POST", body: corpo })
+  const resposta = await fetch(`/api/v1/formulas/import?parte=${encodeURIComponent(parte)}`, { method: "POST", body: corpo })
   const json = await resposta.json()
   if (!resposta.ok) throw new ErroDaApi(json, resposta.status, "Arquivo não aberto.")
   return json as Avaliacao
 }
 
-export function explorarResposta(estado: EstadoDaMontagem, letra: string | null, signal?: AbortSignal) {
+export function explorarResposta(estado: EstadoDaMontagem, letra: string | null, signal?: AbortSignal, parte = "solidos") {
   return dados(api.POST("/api/v1/formulas/explore", {
-    body: { parte: "solidos", estado: estado as unknown as Record<string, unknown>, letra },
+    body: { parte, estado: estado as unknown as Record<string, unknown>, letra },
     signal,
   }), "Não foi possível explorar a resposta.") as Promise<components["schemas"]["Exploracao"]>
 }
@@ -282,9 +283,9 @@ export function explorarResposta(estado: EstadoDaMontagem, letra: string | null,
 export const compararMontagens = (pedido: components["schemas"]["PedidoDeComparacao"], signal?: AbortSignal) =>
   dados(api.POST("/api/v1/formulas/compare", { body: pedido, signal }), "Não foi possível comparar as montagens.")
 
-export const obterOpcoesDeBusca = (estado: EstadoDaMontagem, letras: string[], signal?: AbortSignal) =>
+export const obterOpcoesDeBusca = (estado: EstadoDaMontagem, letras: string[], signal?: AbortSignal, parte = "solidos") =>
   dados(api.POST("/api/v1/formulas/search/options", {
-    body: { parte: "solidos", estado: estado as unknown as Record<string, unknown>, letras },
+    body: { parte, estado: estado as unknown as Record<string, unknown>, letras },
     signal,
   }), "Não foi possível preparar a busca.")
 
@@ -301,21 +302,21 @@ export const cancelarBusca = (id: string) =>
   dados(api.DELETE("/api/v1/formulas/search/{busca_id}", { params: { path: { busca_id: id } } }),
     "Não foi possível cancelar a busca.")
 
-async function baixarMontagem(caminho: string, estado: EstadoDaMontagem): Promise<Blob> {
+async function baixarMontagem(caminho: string, estado: EstadoDaMontagem, parte = "solidos"): Promise<Blob> {
   const resposta = await fetch(caminho, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ parte: "solidos", estado }),
+    body: JSON.stringify({ parte, estado }),
   })
   if (!resposta.ok) throw new ErroDaApi(await resposta.json(), resposta.status, "Falha ao exportar.")
   return resposta.blob()
 }
 
-export const exportarMontagem = (estado: EstadoDaMontagem) =>
-  baixarMontagem("/api/v1/formulas/export", estado)
+export const exportarMontagem = (estado: EstadoDaMontagem, parte = "solidos") =>
+  baixarMontagem("/api/v1/formulas/export", estado, parte)
 
-export const baixarRelatorio = (estado: EstadoDaMontagem, formato: "docx" | "xlsx") =>
-  baixarMontagem(`/api/v1/formulas/report/${formato}`, estado)
+export const baixarRelatorio = (estado: EstadoDaMontagem, formato: "docx" | "xlsx", parte = "solidos") =>
+  baixarMontagem(`/api/v1/formulas/report/${formato}`, estado, parte)
 
 // ---------------------------------------------------------------- análise sobre desenho
 

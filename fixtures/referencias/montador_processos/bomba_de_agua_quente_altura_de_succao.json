@@ -1,0 +1,916 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mpr",
+ "modelo": "Bomba de água quente: altura de sucção",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "e1",
+      "tipo": "estado",
+      "opcoes": {
+       "fluido": "Água"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "l1",
+      "tipo": "linha_da_corrente",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "t1",
+      "tipo": "trecho",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "k1",
+      "tipo": "perda_local",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "n1",
+      "tipo": "npsh",
+      "opcoes": {},
+      "x": 838,
+      "y": 30
+     },
+     {
+      "id": "r1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 1040,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "e1",
+      "saida": "saida",
+      "para": "l1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "l1",
+      "saida": "saida",
+      "para": "t1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "t1",
+      "saida": "saida",
+      "para": "k1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "k1",
+      "saida": "saida",
+      "para": "n1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n1",
+      "saida": "condicao",
+      "para": "r1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "T": 353.15,
+    "p": 101325.0,
+    "mdot": 5.0,
+    "D": 0.08,
+    "L": 6.0,
+    "K_L": 3.0,
+    "NPSH_r": 3.0,
+    "g": 9.81,
+    "p_atm": 101325.0,
+    "varepsilon": 4.5e-05
+   },
+   "origens": {
+    "T": "Exemplo do modelo",
+    "p": "Exemplo do modelo",
+    "mdot": "Exemplo do modelo",
+    "D": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "K_L": "Exemplo do modelo",
+    "NPSH_r": "Exemplo do modelo",
+    "g": "Padrão do programa",
+    "p_atm": "Padrão do programa",
+    "varepsilon": "Tabela: Aço comercial"
+   },
+   "padroes": {
+    "varepsilon": 4.5e-05
+   },
+   "alvo": "z_s",
+   "adotado": null,
+   "unidades": [
+    "°C",
+    "kPa",
+    "kJ/kg",
+    "kg/s",
+    "kW",
+    "mm",
+    "m",
+    "m³/h"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "e1": [
+     "estado",
+     1,
+     [
+      "T",
+      "p",
+      "mdot"
+     ]
+    ],
+    "l1": [
+     "linha_da_corrente",
+     1,
+     [
+      "g"
+     ]
+    ],
+    "t1": [
+     "trecho",
+     1,
+     [
+      "D",
+      "L",
+      "varepsilon"
+     ]
+    ],
+    "k1": [
+     "perda_local",
+     1,
+     [
+      "K_L"
+     ]
+    ],
+    "n1": [
+     "npsh",
+     1,
+     [
+      "p_atm",
+      "NPSH_r",
+      "z_s"
+     ]
+    ],
+    "r1": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "T": "temperatura",
+    "p": "pressao",
+    "mdot": "vazao_massica",
+    "g": "aceleracao",
+    "D": "diametro",
+    "L": "comprimento",
+    "varepsilon": "rugosidade",
+    "K_L": "puro",
+    "p_atm": "pressao",
+    "NPSH_r": "altura",
+    "z_s": "altura"
+   },
+   "modelo_atual": "Bomba de água quente: altura de sucção"
+  },
+  "sucesso": [
+   "**z_s ≤ 2,419 m**. Quem manda: NPSH na sucção."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Regime permanente. Na parte térmica, equipamentos adiabáticos, menos a troca de calor; na tubulação, escoamento incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades pela CoolProp no estado onde a linha começa.\n- Propriedades de água pela CoolProp, pelo modelo de referência do fluido.\n- Linha a partir da corrente: ρ e μ na pressão e na entalpia do ponto onde a linha começa, e a vazão em volume é ṁ/ρ. A linha continua incompressível e na mesma temperatura."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "NPSH na sucção",
+     "Pede": "z_s ≤ 2,419 m",
+     "Atua": "5,655",
+     "Limite": "5,655",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Ponto": "1. Estado do fluido",
+     "Fluido": "Água",
+     "p (kPa)": 101.325,
+     "T (°C)": 80.0,
+     "h (kJ/kg)": 335.0553,
+     "s (kJ/(kg·K))": 1.0755,
+     "ṁ (kg/s)": 5.0,
+     "x": -0.0372
+    }
+   ],
+   [
+    {
+     "Letra": "T: Temperatura",
+     "Valor": "80 °C",
+     "z_s com +10 %": "—",
+     "z_s com −10 %": "+157,4 %"
+    },
+    {
+     "Letra": "p_atm: Pressão atmosférica",
+     "Valor": "101,3 kPa",
+     "z_s com +10 %": "+43,9 %",
+     "z_s com −10 %": "−43,9 %"
+    },
+    {
+     "Letra": "g: Gravidade",
+     "Valor": "9,81 m/s²",
+     "z_s com +10 %": "−20,4 %",
+     "z_s com −10 %": "+24,9 %"
+    },
+    {
+     "Letra": "NPSH_r: NPSH requerido",
+     "Valor": "3 m",
+     "z_s com +10 %": "−12,4 %",
+     "z_s com −10 %": "+12,4 %"
+    },
+    {
+     "Letra": "D: Diâmetro interno",
+     "Valor": "80 mm",
+     "z_s com +10 %": "+3,3 %",
+     "z_s com −10 %": "−5,7 %"
+    },
+    {
+     "Letra": "ṁ: Vazão mássica",
+     "Valor": "5 kg/s",
+     "z_s com +10 %": "−2,0 %",
+     "z_s com −10 %": "+1,8 %"
+    },
+    {
+     "Letra": "K_L: Soma dos coeficientes K",
+     "Valor": "3",
+     "z_s com +10 %": "−0,7 %",
+     "z_s com −10 %": "+0,7 %"
+    },
+    {
+     "Letra": "L: Comprimento do trecho",
+     "Valor": "6 m",
+     "z_s com +10 %": "−0,3 %",
+     "z_s com −10 %": "+0,3 %"
+    }
+   ],
+   [
+    {
+     "Letra": "T",
+     "Grandeza": "Temperatura",
+     "Valor": "80 °C",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "p",
+     "Grandeza": "Pressão absoluta",
+     "Valor": "101,3 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "ṁ",
+     "Grandeza": "Vazão mássica",
+     "Valor": "5 kg/s",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "g",
+     "Grandeza": "Gravidade",
+     "Valor": "9,81 m/s²",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Linha da corrente"
+    },
+    {
+     "Letra": "D",
+     "Grandeza": "Diâmetro interno",
+     "Valor": "80 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Trecho de tubo"
+    },
+    {
+     "Letra": "L",
+     "Grandeza": "Comprimento do trecho",
+     "Valor": "6 m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Trecho de tubo"
+    },
+    {
+     "Letra": "ε",
+     "Grandeza": "Rugosidade do tubo",
+     "Valor": "0,045 mm",
+     "De onde veio": "Tabela: Aço comercial",
+     "Blocos que usam": "Trecho de tubo"
+    },
+    {
+     "Letra": "K_L",
+     "Grandeza": "Soma dos coeficientes K",
+     "Valor": "3",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Perdas localizadas"
+    },
+    {
+     "Letra": "p_atm",
+     "Grandeza": "Pressão atmosférica",
+     "Valor": "101,3 kPa",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "NPSH"
+    },
+    {
+     "Letra": "NPSH_r",
+     "Grandeza": "NPSH requerido",
+     "Valor": "3 m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "NPSH"
+    },
+    {
+     "Letra": "z_s",
+     "Grandeza": "Altura de sucção",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "NPSH"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nz_{s} = - \\frac{\\pi^{2} D^{5} NPSH_{r} g \\left(\\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right)^{\\mathtt{\\text{2}}} - \\pi^{2} D^{5} p_{atm} \\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right) + \\pi^{2} D^{5} \\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right) p_{v,\\mathrm{água}}\\left(T_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right) + 8 D K_{L} \\dot{m}^{2} + 8 L \\dot{m}^{2} f\\left(\\frac{4 \\dot{m}}{\\pi D \\mu_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)},\\,\\frac{\\varepsilon}{D}\\right)}{\\pi^{2} D^{5} g \\left(\\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right)^{\\mathtt{\\text{2}}}}\n$$",
+   "$$\nV_{1} = \\frac{4 \\dot{m}}{\\pi D^{2} \\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)}\n$$",
+   "$$\nRe_{1} = \\frac{4 \\dot{m}}{\\pi D \\mu_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)}\n$$",
+   "$$\nNPSH_{r} + z_{s} + h_{L} = NPSH_{r} + z_{s} + \\frac{8 K_{L} \\dot{m}^{2}}{\\pi^{2} D^{4} g \\left(\\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right)^{\\mathtt{\\text{2}}}} + \\frac{8 L \\dot{m}^{2} f\\left(\\frac{4 \\dot{m}}{\\pi D \\mu_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)},\\,\\frac{\\varepsilon}{D}\\right)}{\\pi^{2} D^{5} g \\left(\\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right)^{\\mathtt{\\text{2}}}} \\le \\frac{p_{atm} - p_{v,\\mathrm{água}}\\left(T_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right)}{g \\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)}\n$$",
+   "$$\nz_{s} = - \\frac{\\pi^{2} D^{5} NPSH_{r} g \\left(\\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right)^{\\mathtt{\\text{2}}} - \\pi^{2} D^{5} p_{atm} \\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right) + \\pi^{2} D^{5} \\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right) p_{v,\\mathrm{água}}\\left(T_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right) + 8 D K_{L} \\dot{m}^{2} + 8 L \\dot{m}^{2} f\\left(\\frac{4 \\dot{m}}{\\pi D \\mu_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)},\\,\\frac{\\varepsilon}{D}\\right)}{\\pi^{2} D^{5} g \\left(\\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right)^{\\mathtt{\\text{2}}}}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">z_s ≤ 2,419 m</div><div class=\"mi-sub\">Quem manda: NPSH na sucção.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "z_s",
+  "falha": "",
+  "assinatura": "20da5cf76a4752822aeabe79d06fe31844c1704133801219eca817d1b420d06a",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "processos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "e1",
+      "tipo": "estado",
+      "opcoes": {
+       "fluido": "Água"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "l1",
+      "tipo": "linha_da_corrente",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "t1",
+      "tipo": "trecho",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "k1",
+      "tipo": "perda_local",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "n1",
+      "tipo": "npsh",
+      "opcoes": {},
+      "x": 838,
+      "y": 30
+     },
+     {
+      "id": "r1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 1040,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "e1",
+      "saida": "saida",
+      "para": "l1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "l1",
+      "saida": "saida",
+      "para": "t1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "t1",
+      "saida": "saida",
+      "para": "k1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "k1",
+      "saida": "saida",
+      "para": "n1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n1",
+      "saida": "condicao",
+      "para": "r1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "T": 353.15,
+    "p": 101325.0,
+    "mdot": 5.0,
+    "D": 0.08,
+    "L": 6.0,
+    "K_L": 3.0,
+    "NPSH_r": 3.0,
+    "g": 9.81,
+    "p_atm": 101325.0,
+    "varepsilon": 4.5e-05
+   },
+   "origens": {
+    "T": "Exemplo do modelo",
+    "p": "Exemplo do modelo",
+    "mdot": "Exemplo do modelo",
+    "D": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "K_L": "Exemplo do modelo",
+    "NPSH_r": "Exemplo do modelo",
+    "g": "Padrão do programa",
+    "p_atm": "Padrão do programa",
+    "varepsilon": "Tabela: Aço comercial"
+   },
+   "alvo": "z_s",
+   "adotado": null,
+   "unidades": [
+    "°C",
+    "kPa",
+    "kJ/kg",
+    "kg/s",
+    "kW",
+    "mm",
+    "m",
+    "m³/h"
+   ]
+  },
+  "faces": {
+   "e1": {
+    "a": "T = 80 °C · p = 101,3 kPa · ṁ = 5 kg/s",
+    "p": [
+     [
+      "T = 80 °C",
+      "T"
+     ],
+     [
+      "p = 101,3 kPa",
+      "p"
+     ],
+     [
+      "ṁ = 5 kg/s",
+      "mdot"
+     ]
+    ]
+   },
+   "l1": {
+    "a": "g = 9,81 m/s²",
+    "p": [
+     [
+      "g = 9,81 m/s²",
+      "g"
+     ]
+    ]
+   },
+   "t1": {
+    "a": "D = 80 mm · L = 6 m · ε = 0,045 mm",
+    "p": [
+     [
+      "D = 80 mm",
+      "D"
+     ],
+     [
+      "L = 6 m",
+      "L"
+     ],
+     [
+      "ε = 0,045 mm",
+      "varepsilon"
+     ]
+    ]
+   },
+   "k1": {
+    "a": "K_L = 3",
+    "p": [
+     [
+      "K_L = 3",
+      "K_L"
+     ]
+    ]
+   },
+   "n1": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "p_atm = 101,3 kPa",
+      "p_atm"
+     ],
+     [
+      "NPSH_r = 3 m",
+      "NPSH_r"
+     ],
+     [
+      "z_s = ?",
+      "z_s"
+     ]
+    ],
+    "b": "z_s ≤ 2,419 m"
+   },
+   "r1": {
+    "a": "NPSH na sucção manda",
+    "b": "z_s ≤ 2,419 m"
+   }
+  },
+  "luzes": {
+   "e1": "ok",
+   "l1": "ok",
+   "t1": "ok",
+   "k1": "ok",
+   "n1": "ok",
+   "r1": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · valor padrão em g, p_atm · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "e1",
+   "k1",
+   "l1",
+   "n1",
+   "t1"
+  ],
+  "campos": {
+   "T": {
+    "t": "T",
+    "n": "Temperatura",
+    "v": 80.0,
+    "u": "°C",
+    "alvo": false,
+    "copia": ""
+   },
+   "p": {
+    "t": "p",
+    "n": "Pressão absoluta",
+    "v": 101.325,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "mdot": {
+    "t": "ṁ",
+    "n": "Vazão mássica",
+    "v": 5.0,
+    "u": "kg/s",
+    "alvo": false,
+    "copia": ""
+   },
+   "g": {
+    "t": "g",
+    "n": "Gravidade",
+    "v": 9.81,
+    "u": "m/s²",
+    "alvo": false,
+    "copia": ""
+   },
+   "D": {
+    "t": "D",
+    "n": "Diâmetro interno",
+    "v": 80.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "L": {
+    "t": "L",
+    "n": "Comprimento do trecho",
+    "v": 6.0,
+    "u": "m",
+    "alvo": false,
+    "copia": ""
+   },
+   "varepsilon": {
+    "t": "ε",
+    "n": "Rugosidade do tubo",
+    "v": 0.045,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "K_L": {
+    "t": "K_L",
+    "n": "Soma dos coeficientes K",
+    "v": 3.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "p_atm": {
+    "t": "p_atm",
+    "n": "Pressão atmosférica",
+    "v": 101.325,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "NPSH_r": {
+    "t": "NPSH_r",
+    "n": "NPSH requerido",
+    "v": 3.0,
+    "u": "m",
+    "alvo": false,
+    "copia": ""
+   },
+   "z_s": {
+    "t": "z_s",
+    "n": "Altura de sucção",
+    "v": null,
+    "u": "m",
+    "alvo": true,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "T",
+   "p",
+   "mdot",
+   "g",
+   "D",
+   "L",
+   "varepsilon",
+   "K_L",
+   "p_atm",
+   "NPSH_r",
+   "z_s"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Regime permanente. Na parte térmica, equipamentos adiabáticos, menos a troca de calor; na tubulação, escoamento incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades pela CoolProp no estado onde a linha começa.",
+   "Propriedades de água pela CoolProp, pelo modelo de referência do fluido.",
+   "Linha a partir da corrente: ρ e μ na pressão e na entalpia do ponto onde a linha começa, e a vazão em volume é ṁ/ρ. A linha continua incompressível e na mesma temperatura."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">z_s ≤ 2,419 m</div><div class=\"mi-sub\">Quem manda: NPSH na sucção.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "T",
+       "Grandeza": "Temperatura",
+       "Valor": "80 °C",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "p",
+       "Grandeza": "Pressão absoluta",
+       "Valor": "101,3 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "ṁ",
+       "Grandeza": "Vazão mássica",
+       "Valor": "5 kg/s",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "g",
+       "Grandeza": "Gravidade",
+       "Valor": "9,81 m/s²",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Linha da corrente"
+      },
+      {
+       "Letra": "D",
+       "Grandeza": "Diâmetro interno",
+       "Valor": "80 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Trecho de tubo"
+      },
+      {
+       "Letra": "L",
+       "Grandeza": "Comprimento do trecho",
+       "Valor": "6 m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Trecho de tubo"
+      },
+      {
+       "Letra": "ε",
+       "Grandeza": "Rugosidade do tubo",
+       "Valor": "0,045 mm",
+       "De onde veio": "Tabela: Aço comercial",
+       "Blocos que usam": "Trecho de tubo"
+      },
+      {
+       "Letra": "K_L",
+       "Grandeza": "Soma dos coeficientes K",
+       "Valor": "3",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Perdas localizadas"
+      },
+      {
+       "Letra": "p_atm",
+       "Grandeza": "Pressão atmosférica",
+       "Valor": "101,3 kPa",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "NPSH"
+      },
+      {
+       "Letra": "NPSH_r",
+       "Grandeza": "NPSH requerido",
+       "Valor": "3 m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "NPSH"
+      },
+      {
+       "Letra": "z_s",
+       "Grandeza": "Altura de sucção",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "NPSH"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "NPSH na sucção é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "z_s ≤ 2,419 m",
+  "resposta": {
+   "valor": 2.4188967642366497,
+   "sentido": "máximo",
+   "manda": "NPSH na sucção",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "NPSH na sucção",
+     "esquerda": 5.654991519234691,
+     "direita": 5.654991519234692,
+     "uso": 0.9999999999999999
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "NPSH na sucção",
+       "Pede": "z_s ≤ 2,419 m",
+       "Atua": "5,655",
+       "Limite": "5,655",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: metros, segundos, quilogramas, kelvin, pascals e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**z_s ≤ 2,419 m**. Quem manda: NPSH na sucção."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "z_{s} = - \\frac{\\pi^{2} D^{5} NPSH_{r} g \\left(\\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right)^{\\mathtt{\\text{2}}} - \\pi^{2} D^{5} p_{atm} \\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right) + \\pi^{2} D^{5} \\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right) p_{v,\\mathrm{água}}\\left(T_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right) + 8 D K_{L} \\dot{m}^{2} + 8 L \\dot{m}^{2} f\\left(\\frac{4 \\dot{m}}{\\pi D \\mu_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)},\\,\\frac{\\varepsilon}{D}\\right)}{\\pi^{2} D^{5} g \\left(\\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right)^{\\mathtt{\\text{2}}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**NPSH na sucção**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "V_{1} = \\frac{4 \\dot{m}}{\\pi D^{2} \\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "Re_{1} = \\frac{4 \\dot{m}}{\\pi D \\mu_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "NPSH_{r} + z_{s} + h_{L} = NPSH_{r} + z_{s} + \\frac{8 K_{L} \\dot{m}^{2}}{\\pi^{2} D^{4} g \\left(\\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right)^{\\mathtt{\\text{2}}}} + \\frac{8 L \\dot{m}^{2} f\\left(\\frac{4 \\dot{m}}{\\pi D \\mu_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)},\\,\\frac{\\varepsilon}{D}\\right)}{\\pi^{2} D^{5} g \\left(\\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right)^{\\mathtt{\\text{2}}}} \\le \\frac{p_{atm} - p_{v,\\mathrm{água}}\\left(T_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right)}{g \\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "z_{s} = - \\frac{\\pi^{2} D^{5} NPSH_{r} g \\left(\\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right)^{\\mathtt{\\text{2}}} - \\pi^{2} D^{5} p_{atm} \\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right) + \\pi^{2} D^{5} \\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right) p_{v,\\mathrm{água}}\\left(T_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right) + 8 D K_{L} \\dot{m}^{2} + 8 L \\dot{m}^{2} f\\left(\\frac{4 \\dot{m}}{\\pi D \\mu_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)},\\,\\frac{\\varepsilon}{D}\\right)}{\\pi^{2} D^{5} g \\left(\\rho_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right)^{\\mathtt{\\text{2}}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "-(pi**2*D**5*NPSH_r*g*Propriedade(0, 0, 3, p, Propriedade(0, 5, 0, T, p))**2 - pi**2*D**5*p_atm*Propriedade(0, 0, 3, p, Propriedade(0, 5, 0, T, p)) + pi**2*D**5*Propriedade(0, 0, 3, p, Propriedade(0, 5, 0, T, p))*Propriedade(0, 2, 1, Propriedade(0, 7, 3, p, Propriedade(0, 5, 0, T, p)), 0) + 8*D*K_L*mdot**2 + 8*L*mdot**2*AtritoDarcy(4*mdot/(pi*D*Propriedade(0, 1, 3, p, Propriedade(0, 5, 0, T, p))), varepsilon/D))/(pi**2*D**5*g*Propriedade(0, 0, 3, p, Propriedade(0, 5, 0, T, p))**2)"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

@@ -523,7 +523,7 @@ function CamposDaSecao({ e, mudar, catalogo }: Omit<Props, "r">) {
           {cantoneiras
             ? <CampoEscolha rotulo={x.rotulo("cantoneira")} ajuda={x.ajuda("cmp_cantoneira")} valor={e.cmp_cantoneira}
               mudar={(cmp_cantoneira) => mudar({ cmp_cantoneira })}
-              opcoes={[...catalogo.cantoneiras, catalogo.cantoneira_informada].map((v) => [v, x.opt(v)])} />
+              opcoes={catalogo.cantoneiras.map((v) => [v, x.opt(v)])} />
             : <CampoEscolha rotulo={x.rotulo("perfilU")} ajuda={x.ajuda("cmp_u")} valor={e.cmp_u ?? catalogo.perfis_u[0] ?? ""}
               mudar={(cmp_u) => mudar({ cmp_u })} opcoes={catalogo.perfis_u.map((v) => [v, v])} />}
           {numero("afastamento", "cmp_s", e.cmp_s, (cmp_s) => mudar({ cmp_s }), 0.5, 0)}

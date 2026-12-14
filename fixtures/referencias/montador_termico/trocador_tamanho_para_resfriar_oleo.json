@@ -1,0 +1,761 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mte",
+ "modelo": "Trocador: tamanho para resfriar óleo",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "e1",
+      "tipo": "estado",
+      "opcoes": {
+       "fluido": "Óleo térmico Therminol 66"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "e2",
+      "tipo": "estado",
+      "opcoes": {
+       "fluido": "Água"
+      },
+      "x": 30,
+      "y": 154
+     },
+     {
+      "id": "x1",
+      "tipo": "trocador",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "t1",
+      "tipo": "temperatura_maxima",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "r1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "e1",
+      "saida": "saida",
+      "para": "x1",
+      "entrada": "quente"
+     },
+     {
+      "de": "e2",
+      "saida": "saida",
+      "para": "x1",
+      "entrada": "fria"
+     },
+     {
+      "de": "x1",
+      "saida": "quente",
+      "para": "t1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "t1",
+      "saida": "condicao",
+      "para": "r1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "T": 423.15,
+    "p": 300000.0,
+    "mdot": 1.0,
+    "T_2": 293.15,
+    "p_2": 300000.0,
+    "mdot_2": 1.5,
+    "T_max": 353.15
+   },
+   "origens": {
+    "T": "Exemplo do modelo",
+    "p": "Exemplo do modelo",
+    "mdot": "Exemplo do modelo",
+    "T_2": "Exemplo do modelo",
+    "p_2": "Exemplo do modelo",
+    "mdot_2": "Exemplo do modelo",
+    "T_max": "Exemplo do modelo"
+   },
+   "padroes": {},
+   "alvo": "UA",
+   "adotado": null,
+   "unidades": [
+    "°C",
+    "kPa",
+    "kJ/kg",
+    "kg/s",
+    "kW"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "e1": [
+     "estado",
+     1,
+     [
+      "T",
+      "p",
+      "mdot"
+     ]
+    ],
+    "e2": [
+     "estado",
+     2,
+     [
+      "T_2",
+      "p_2",
+      "mdot_2"
+     ]
+    ],
+    "x1": [
+     "trocador",
+     1,
+     [
+      "UA"
+     ]
+    ],
+    "t1": [
+     "temperatura_maxima",
+     1,
+     [
+      "T_max"
+     ]
+    ],
+    "r1": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "T": "temperatura",
+    "p": "pressao",
+    "mdot": "vazao_massica",
+    "T_2": "temperatura",
+    "p_2": "pressao",
+    "mdot_2": "vazao_massica",
+    "UA": "condutancia",
+    "T_max": "temperatura"
+   },
+   "modelo_atual": "Trocador: tamanho para resfriar óleo"
+  },
+  "sucesso": [
+   "**UA ≥ 1,563 kW/K**. Quem manda: Temperatura máxima."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Regime permanente, sem variação de energia cinética e potencial, e equipamentos adiabáticos, menos a troca de calor. Propriedades pela CoolProp, pela pressão e pela entalpia de cada ponto.\n- Propriedades de óleo térmico therminol 66 pela CoolProp, pelo modelo de referência do fluido.\n- Propriedades de água pela CoolProp, pelo modelo de referência do fluido.\n- Trocador pelo ε-NTU, com c_p de cada corrente na entrada e sem perda para fora. Em contracorrente com as duas capacidades iguais a fórmula fica 0/0: mude uma vazão um pouco."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Temperatura máxima",
+     "Pede": "UA ≥ 1,563 kW/K",
+     "Atua": "353,2",
+     "Limite": "353,1",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Ponto": "1. Estado do fluido",
+     "Fluido": "Óleo térmico Therminol 66",
+     "p (kPa)": 300.0,
+     "T (°C)": 150.0,
+     "h (kJ/kg)": 232.3534,
+     "s (kJ/(kg·K))": 0.6504,
+     "ṁ (kg/s)": 1.0,
+     "x": null
+    },
+    {
+     "Ponto": "2. Estado do fluido 2",
+     "Fluido": "Água",
+     "p (kPa)": 300.0,
+     "T (°C)": 20.0,
+     "h (kJ/kg)": 84.1942,
+     "s (kJ/(kg·K))": 0.2964,
+     "ṁ (kg/s)": 1.5,
+     "x": -0.2206
+    },
+    {
+     "Ponto": "3. Trocador de calor, saída quente",
+     "Fluido": "Óleo térmico Therminol 66",
+     "p (kPa)": 300.0,
+     "T (°C)": 80.0,
+     "h (kJ/kg)": 100.0336,
+     "s (kJ/(kg·K))": 0.3092,
+     "ṁ (kg/s)": 1.0,
+     "x": null
+    },
+    {
+     "Ponto": "4. Trocador de calor, saída fria",
+     "Fluido": "Água",
+     "p (kPa)": 300.0,
+     "T (°C)": 41.1044,
+     "h (kJ/kg)": 172.4074,
+     "s (kJ/(kg·K))": 0.587,
+     "ṁ (kg/s)": 1.5,
+     "x": -0.1798
+    }
+   ],
+   [
+    {
+     "Letra": "T_máx: Temperatura máxima",
+     "Valor": "80 °C",
+     "UA com +10 %": "−59,7 %",
+     "UA com −10 %": "+101,3 %"
+    },
+    {
+     "Letra": "T2: Temperatura 2",
+     "Valor": "20 °C",
+     "UA com +10 %": "+56,0 %",
+     "UA com −10 %": "—"
+    },
+    {
+     "Letra": "T: Temperatura",
+     "Valor": "150 °C",
+     "UA com +10 %": "+41,1 %",
+     "UA com −10 %": "−53,9 %"
+    },
+    {
+     "Letra": "ṁ: Vazão mássica",
+     "Valor": "1 kg/s",
+     "UA com +10 %": "+11,2 %",
+     "UA com −10 %": "−10,9 %"
+    },
+    {
+     "Letra": "ṁ2: Vazão mássica 2",
+     "Valor": "1,5 kg/s",
+     "UA com +10 %": "−0,9 %",
+     "UA com −10 %": "+1,2 %"
+    }
+   ],
+   [
+    {
+     "Letra": "T",
+     "Grandeza": "Temperatura",
+     "Valor": "150 °C",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "p",
+     "Grandeza": "Pressão absoluta",
+     "Valor": "300 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "ṁ",
+     "Grandeza": "Vazão mássica",
+     "Valor": "1 kg/s",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "T2",
+     "Grandeza": "Temperatura 2",
+     "Valor": "20 °C",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "p2",
+     "Grandeza": "Pressão absoluta 2",
+     "Valor": "300 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "ṁ2",
+     "Grandeza": "Vazão mássica 2",
+     "Valor": "1,5 kg/s",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "UA",
+     "Grandeza": "Condutância do trocador",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Trocador de calor"
+    },
+    {
+     "Letra": "T_máx",
+     "Grandeza": "Temperatura máxima",
+     "Valor": "80 °C",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Temperatura máxima"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nT_{\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right) - \\frac{\\left(1 - e^{- \\frac{UA \\left(1 - \\frac{\\min\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}{\\max\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}\\right)}{\\min\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}}\\right) \\left(- T_{\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right) + T_{\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right)\\right) \\min\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}{\\dot{m} \\left(1 - \\frac{e^{- \\frac{UA \\left(1 - \\frac{\\min\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}{\\max\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}\\right)}{\\min\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}} \\min\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}{\\max\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}\\right)}\\right) = T_{max}\n$$",
+   "$$\nT = T_{\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right) - \\frac{\\left(1 - e^{- \\frac{UA \\left(1 - \\frac{\\min\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}{\\max\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}\\right)}{\\min\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}}\\right) \\left(- T_{\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right) + T_{\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right)\\right) \\min\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}{\\dot{m} \\left(1 - \\frac{e^{- \\frac{UA \\left(1 - \\frac{\\min\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}{\\max\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}\\right)}{\\min\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}} \\min\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}{\\max\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}\\right)}\\right) \\le T_{max}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">UA ≥ 1,563 kW/K</div><div class=\"mi-sub\">Quem manda: Temperatura máxima.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "UA",
+  "falha": "",
+  "assinatura": "c29b90239e2b8e325fad380543551285f6ab8797e621c3c2694389fafcdc2e2c",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "termico",
+   "grafo": {
+    "nos": [
+     {
+      "id": "e1",
+      "tipo": "estado",
+      "opcoes": {
+       "fluido": "Óleo térmico Therminol 66"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "e2",
+      "tipo": "estado",
+      "opcoes": {
+       "fluido": "Água"
+      },
+      "x": 30,
+      "y": 154
+     },
+     {
+      "id": "x1",
+      "tipo": "trocador",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "t1",
+      "tipo": "temperatura_maxima",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "r1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "e1",
+      "saida": "saida",
+      "para": "x1",
+      "entrada": "quente"
+     },
+     {
+      "de": "e2",
+      "saida": "saida",
+      "para": "x1",
+      "entrada": "fria"
+     },
+     {
+      "de": "x1",
+      "saida": "quente",
+      "para": "t1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "t1",
+      "saida": "condicao",
+      "para": "r1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "T": 423.15,
+    "p": 300000.0,
+    "mdot": 1.0,
+    "T_2": 293.15,
+    "p_2": 300000.0,
+    "mdot_2": 1.5,
+    "T_max": 353.15
+   },
+   "origens": {
+    "T": "Exemplo do modelo",
+    "p": "Exemplo do modelo",
+    "mdot": "Exemplo do modelo",
+    "T_2": "Exemplo do modelo",
+    "p_2": "Exemplo do modelo",
+    "mdot_2": "Exemplo do modelo",
+    "T_max": "Exemplo do modelo"
+   },
+   "alvo": "UA",
+   "adotado": null,
+   "unidades": [
+    "°C",
+    "kPa",
+    "kJ/kg",
+    "kg/s",
+    "kW"
+   ]
+  },
+  "faces": {
+   "e1": {
+    "a": "T = 150 °C · p = 300 kPa · ṁ = 1 kg/s",
+    "p": [
+     [
+      "T = 150 °C",
+      "T"
+     ],
+     [
+      "p = 300 kPa",
+      "p"
+     ],
+     [
+      "ṁ = 1 kg/s",
+      "mdot"
+     ]
+    ]
+   },
+   "e2": {
+    "a": "T2 = 20 °C · p2 = 300 kPa · ṁ2 = 1,5 kg/s",
+    "p": [
+     [
+      "T2 = 20 °C",
+      "T_2"
+     ],
+     [
+      "p2 = 300 kPa",
+      "p_2"
+     ],
+     [
+      "ṁ2 = 1,5 kg/s",
+      "mdot_2"
+     ]
+    ]
+   },
+   "x1": {
+    "a": "UA = ?",
+    "p": [
+     [
+      "UA = ?",
+      "UA"
+     ]
+    ]
+   },
+   "t1": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "T_máx = 80 °C",
+      "T_max"
+     ]
+    ],
+    "b": "UA ≥ 1,563 kW/K"
+   },
+   "r1": {
+    "a": "Temperatura máxima manda",
+    "b": "UA ≥ 1,563 kW/K"
+   }
+  },
+  "luzes": {
+   "e1": "ok",
+   "e2": "ok",
+   "x1": "ok",
+   "t1": "ok",
+   "r1": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "e1",
+   "e2",
+   "t1",
+   "x1"
+  ],
+  "campos": {
+   "T": {
+    "t": "T",
+    "n": "Temperatura",
+    "v": 150.0,
+    "u": "°C",
+    "alvo": false,
+    "copia": ""
+   },
+   "p": {
+    "t": "p",
+    "n": "Pressão absoluta",
+    "v": 300.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "mdot": {
+    "t": "ṁ",
+    "n": "Vazão mássica",
+    "v": 1.0,
+    "u": "kg/s",
+    "alvo": false,
+    "copia": ""
+   },
+   "T_2": {
+    "t": "T2",
+    "n": "Temperatura 2",
+    "v": 20.0,
+    "u": "°C",
+    "alvo": false,
+    "copia": ""
+   },
+   "p_2": {
+    "t": "p2",
+    "n": "Pressão absoluta 2",
+    "v": 300.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "mdot_2": {
+    "t": "ṁ2",
+    "n": "Vazão mássica 2",
+    "v": 1.5,
+    "u": "kg/s",
+    "alvo": false,
+    "copia": ""
+   },
+   "UA": {
+    "t": "UA",
+    "n": "Condutância do trocador",
+    "v": null,
+    "u": "kW/K",
+    "alvo": true,
+    "copia": ""
+   },
+   "T_max": {
+    "t": "T_máx",
+    "n": "Temperatura máxima",
+    "v": 80.0,
+    "u": "°C",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "T",
+   "p",
+   "mdot",
+   "T_2",
+   "p_2",
+   "mdot_2",
+   "UA",
+   "T_max"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Regime permanente, sem variação de energia cinética e potencial, e equipamentos adiabáticos, menos a troca de calor. Propriedades pela CoolProp, pela pressão e pela entalpia de cada ponto.",
+   "Propriedades de óleo térmico therminol 66 pela CoolProp, pelo modelo de referência do fluido.",
+   "Propriedades de água pela CoolProp, pelo modelo de referência do fluido.",
+   "Trocador pelo ε-NTU, com c_p de cada corrente na entrada e sem perda para fora. Em contracorrente com as duas capacidades iguais a fórmula fica 0/0: mude uma vazão um pouco."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">UA ≥ 1,563 kW/K</div><div class=\"mi-sub\">Quem manda: Temperatura máxima.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "T",
+       "Grandeza": "Temperatura",
+       "Valor": "150 °C",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "p",
+       "Grandeza": "Pressão absoluta",
+       "Valor": "300 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "ṁ",
+       "Grandeza": "Vazão mássica",
+       "Valor": "1 kg/s",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "T2",
+       "Grandeza": "Temperatura 2",
+       "Valor": "20 °C",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "p2",
+       "Grandeza": "Pressão absoluta 2",
+       "Valor": "300 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "ṁ2",
+       "Grandeza": "Vazão mássica 2",
+       "Valor": "1,5 kg/s",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "UA",
+       "Grandeza": "Condutância do trocador",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Trocador de calor"
+      },
+      {
+       "Letra": "T_máx",
+       "Grandeza": "Temperatura máxima",
+       "Valor": "80 °C",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Temperatura máxima"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Temperatura máxima é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "UA ≥ 1,563 kW/K",
+  "resposta": {
+   "valor": 1562.9677617129842,
+   "sentido": "mínimo",
+   "manda": "Temperatura máxima",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Temperatura máxima",
+     "esquerda": 353.15000000000026,
+     "direita": 353.15,
+     "uso": 1.0000000000000009
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Temperatura máxima",
+       "Pede": "UA ≥ 1,563 kW/K",
+       "Atua": "353,2",
+       "Limite": "353,1",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: kelvin, pascal absoluto, J/kg, kg/s e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**UA ≥ 1,563 kW/K**. Quem manda: Temperatura máxima."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Esta equação não tem forma fechada simples: o número veio da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "T_{\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right) - \\frac{\\left(1 - e^{- \\frac{UA \\left(1 - \\frac{\\min\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}{\\max\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}\\right)}{\\min\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}}\\right) \\left(- T_{\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right) + T_{\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right)\\right) \\min\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}{\\dot{m} \\left(1 - \\frac{e^{- \\frac{UA \\left(1 - \\frac{\\min\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}{\\max\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}\\right)}{\\min\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}} \\min\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}{\\max\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}\\right)}\\right) = T_{max}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Temperatura máxima**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "T = T_{\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right) - \\frac{\\left(1 - e^{- \\frac{UA \\left(1 - \\frac{\\min\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}{\\max\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}\\right)}{\\min\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}}\\right) \\left(- T_{\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right) + T_{\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right)\\right) \\min\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}{\\dot{m} \\left(1 - \\frac{e^{- \\frac{UA \\left(1 - \\frac{\\min\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}{\\max\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}\\right)}{\\min\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}} \\min\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}{\\max\\left(\\dot{m} c_{p,\\mathrm{T66}}\\left(p,\\,h_{\\mathrm{T66}}\\left(T,\\,p\\right)\\right), \\dot{m}_{2} c_{p,\\mathrm{água}}\\left(p_{2},\\,h_{\\mathrm{água}}\\left(T_{2},\\,p_{2}\\right)\\right)\\right)}\\right)}\\right) \\le T_{max}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

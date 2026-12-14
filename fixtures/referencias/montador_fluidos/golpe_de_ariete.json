@@ -1,0 +1,514 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mfl",
+ "modelo": "Golpe de aríete",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "fluido",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "golpe",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n3",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "a_c": 1000.0,
+    "Delta_V": 2.0,
+    "rho": 998.2,
+    "mu": 0.0010016,
+    "p_v": 2339.0
+   },
+   "origens": {
+    "a_c": "Exemplo do modelo",
+    "Delta_V": "Exemplo do modelo",
+    "rho": "Tabela: Água a 20 °C",
+    "mu": "Tabela: Água a 20 °C",
+    "p_v": "Tabela: Água a 20 °C"
+   },
+   "padroes": {
+    "rho": 998.2,
+    "mu": 0.0010016,
+    "p_v": 2339.0
+   },
+   "alvo": "Delta_p_g",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "fluido",
+     1,
+     [
+      "rho",
+      "mu",
+      "p_v",
+      "g"
+     ]
+    ],
+    "n2": [
+     "golpe",
+     1,
+     [
+      "a_c",
+      "Delta_V",
+      "Delta_p_g"
+     ]
+    ],
+    "n3": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "rho": "massa_especifica",
+    "a_c": "velocidade",
+    "Delta_V": "velocidade",
+    "Delta_p_g": "pressao"
+   },
+   "modelo_atual": "Golpe de aríete"
+  },
+  "sucesso": [
+   "**Δp_g = 1996 kPa**. Quem manda: Golpe de aríete."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo.\n- Joukowsky vale para fechamento rápido: menor que o tempo de ida e volta da onda."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Golpe de aríete",
+     "Pede": "Δp_g = 1996 kPa",
+     "Atua": "1.996.400",
+     "Limite": "1.996.400",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Letra": "ρ: Massa específica",
+     "Valor": "998,2 kg/m³",
+     "Δp_g com +10 %": "+10,0 %",
+     "Δp_g com −10 %": "−10,0 %"
+    },
+    {
+     "Letra": "a_c: Celeridade da onda",
+     "Valor": "1000 m/s",
+     "Δp_g com +10 %": "+10,0 %",
+     "Δp_g com −10 %": "−10,0 %"
+    },
+    {
+     "Letra": "ΔV: Variação de velocidade",
+     "Valor": "2 m/s",
+     "Δp_g com +10 %": "+10,0 %",
+     "Δp_g com −10 %": "−10,0 %"
+    }
+   ],
+   [
+    {
+     "Letra": "ρ",
+     "Grandeza": "Massa específica",
+     "Valor": "998,2 kg/m³",
+     "De onde veio": "Tabela: Água a 20 °C",
+     "Blocos que usam": "Fluido"
+    },
+    {
+     "Letra": "a_c",
+     "Grandeza": "Celeridade da onda",
+     "Valor": "1000 m/s",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Golpe de aríete"
+    },
+    {
+     "Letra": "ΔV",
+     "Grandeza": "Variação de velocidade",
+     "Valor": "2 m/s",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Golpe de aríete"
+    },
+    {
+     "Letra": "Δp_g",
+     "Grandeza": "Sobrepressão do golpe",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Golpe de aríete"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\n\\Delta_{p g} = \\Delta_{V} a_{c} \\rho\n$$",
+   "$$\n\\Delta p_{g} = \\Delta_{V} a_{c} \\rho = \\Delta_{p g}\n$$",
+   "$$\n\\Delta_{p g} = \\Delta_{V} a_{c} \\rho\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">Δp_g = 1996 kPa</div><div class=\"mi-sub\">Quem manda: Golpe de aríete.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "Delta_p_g",
+  "falha": "",
+  "assinatura": "488ceaf9e8b7e6cd2aaf380210d24fec9eef7d31337b3491a44558d2d1f8075b",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "fluidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "fluido",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "golpe",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n3",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "a_c": 1000.0,
+    "Delta_V": 2.0,
+    "rho": 998.2,
+    "mu": 0.0010016,
+    "p_v": 2339.0
+   },
+   "origens": {
+    "a_c": "Exemplo do modelo",
+    "Delta_V": "Exemplo do modelo",
+    "rho": "Tabela: Água a 20 °C",
+    "mu": "Tabela: Água a 20 °C",
+    "p_v": "Tabela: Água a 20 °C"
+   },
+   "alvo": "Delta_p_g",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "Água a 20 °C · ρ = 998,2 kg/m³",
+    "p": [
+     [
+      "Água a 20 °C",
+      ""
+     ],
+     [
+      "ρ = 998,2 kg/m³",
+      "rho"
+     ]
+    ]
+   },
+   "n2": {
+    "a": "a_c = 1000 m/s · ΔV = 2 m/s · Δp_g = ?",
+    "p": [
+     [
+      "a_c = 1000 m/s",
+      "a_c"
+     ],
+     [
+      "ΔV = 2 m/s",
+      "Delta_V"
+     ],
+     [
+      "Δp_g = ?",
+      "Delta_p_g"
+     ]
+    ],
+    "b": "Δp_g = 1996 kPa"
+   },
+   "n3": {
+    "a": "Golpe de aríete manda",
+    "b": "Δp_g = 1996 kPa"
+   }
+  },
+  "luzes": {
+   "n1": "falta",
+   "n2": "ok",
+   "n3": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n1",
+   "n2"
+  ],
+  "campos": {
+   "rho": {
+    "t": "ρ",
+    "n": "Massa específica",
+    "v": 998.2,
+    "u": "kg/m³",
+    "alvo": false,
+    "copia": ""
+   },
+   "a_c": {
+    "t": "a_c",
+    "n": "Celeridade da onda",
+    "v": 1000.0,
+    "u": "m/s",
+    "alvo": false,
+    "copia": ""
+   },
+   "Delta_V": {
+    "t": "ΔV",
+    "n": "Variação de velocidade",
+    "v": 2.0,
+    "u": "m/s",
+    "alvo": false,
+    "copia": ""
+   },
+   "Delta_p_g": {
+    "t": "Δp_g",
+    "n": "Sobrepressão do golpe",
+    "v": null,
+    "u": "kPa",
+    "alvo": true,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "rho",
+   "a_c",
+   "Delta_V",
+   "Delta_p_g"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo.",
+   "Joukowsky vale para fechamento rápido: menor que o tempo de ida e volta da onda."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">Δp_g = 1996 kPa</div><div class=\"mi-sub\">Quem manda: Golpe de aríete.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "ρ",
+       "Grandeza": "Massa específica",
+       "Valor": "998,2 kg/m³",
+       "De onde veio": "Tabela: Água a 20 °C",
+       "Blocos que usam": "Fluido"
+      },
+      {
+       "Letra": "a_c",
+       "Grandeza": "Celeridade da onda",
+       "Valor": "1000 m/s",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Golpe de aríete"
+      },
+      {
+       "Letra": "ΔV",
+       "Grandeza": "Variação de velocidade",
+       "Valor": "2 m/s",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Golpe de aríete"
+      },
+      {
+       "Letra": "Δp_g",
+       "Grandeza": "Sobrepressão do golpe",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Golpe de aríete"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Golpe de aríete é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "Δp_g = 1996 kPa",
+  "resposta": {
+   "valor": 1996400.0,
+   "sentido": "igual",
+   "manda": "Golpe de aríete",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Golpe de aríete",
+     "esquerda": 1996400.0,
+     "direita": 1996400.0,
+     "uso": 1.0
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Golpe de aríete",
+       "Pede": "Δp_g = 1996 kPa",
+       "Atua": "1.996.400",
+       "Limite": "1.996.400",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: metros, segundos, quilogramas, pascals e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**Δp_g = 1996 kPa**. Quem manda: Golpe de aríete."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\Delta_{p g} = \\Delta_{V} a_{c} \\rho"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Golpe de aríete**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\Delta p_{g} = \\Delta_{V} a_{c} \\rho = \\Delta_{p g}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\Delta_{p g} = \\Delta_{V} a_{c} \\rho"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "Delta_V*a_c*rho"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

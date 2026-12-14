@@ -3,6 +3,7 @@ import { lazy, Suspense, useState } from "react"
 
 import { Botao } from "@/components/ui"
 import { explorarResposta } from "@/services/api"
+import { parteDe } from "@/stores/formulas"
 import type { EstadoDaMontagem } from "@/types/montador"
 
 const Grafico = lazy(() => import("./GraficoDeExploracao"))
@@ -24,7 +25,7 @@ export function Explorar({ documento, estado, assinatura }: {
   const chave = ["explorar", documento, assinatura, estado.unidades]
   const consulta = useQuery({
     queryKey: chave,
-    queryFn: ({ signal }) => explorarResposta(estado, null, signal),
+    queryFn: ({ signal }) => explorarResposta(estado, null, signal, parteDe(documento)),
     staleTime: Infinity,
     retry: false,
   })
@@ -32,7 +33,7 @@ export function Explorar({ documento, estado, assinatura }: {
   const escolhida = info?.letras?.some((i) => i.chave === letra) ? letra : ""
   const varredura = useQuery({
     queryKey: [...chave, escolhida],
-    queryFn: ({ signal }) => explorarResposta(estado, escolhida, signal),
+    queryFn: ({ signal }) => explorarResposta(estado, escolhida, signal, parteDe(documento)),
     enabled: !!escolhida,
     staleTime: Infinity,
     retry: false,

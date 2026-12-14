@@ -8,7 +8,7 @@ import { chaveDoCatalogo } from "@/services/consultas"
 import { useFormulas } from "@/stores/formulas"
 import type { Acao, EditorDeConjunto, Grafo, No, ReferenciaDePorta } from "@/types/montador"
 
-import { usePorChave } from "./contexto"
+import { useParte, usePorChave } from "./contexto"
 import { nomeDoNo } from "./lib/grafo"
 
 const LADOS = ["entradas", "saidas"] as const
@@ -25,11 +25,12 @@ export function InspetorDeConjunto({
   erroDoPedido: string | null
 }) {
   const porChave = usePorChave()
+  const parte = useParte()
   const executar = useFormulas((s) => s.executar)
   const navegar = useFormulas((s) => s.navegar)
   const consultas = useQueryClient()
   const salvar = useMutation({
-    mutationFn: () => salvarConjunto(grafo, noId),
+    mutationFn: () => salvarConjunto(grafo, noId, parte),
     onSuccess: () => consultas.invalidateQueries({ queryKey: chaveDoCatalogo }),
   })
   const partes = noId.split("/")

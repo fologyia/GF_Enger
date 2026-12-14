@@ -20,10 +20,18 @@ from typing import Any
 import pytest
 
 from app.calculo.formulas import sessao
-from core.montador_modelos import PARTE_SOLIDOS
+from core.montador_modelos import PARTE_FLUIDOS, PARTE_PROCESSOS, PARTE_SOLIDOS, PARTE_TERMICA
 
-PASTA = Path(__file__).resolve().parents[2] / "fixtures" / "referencias" / "montador"
-REFERENCIAS = sorted(PASTA.glob("*.json"))
+REFS = Path(__file__).resolve().parents[2] / "fixtures" / "referencias"
+PASTA = REFS / "montador"
+#: As partes do Montador e a pasta das referências de cada uma (sólidos em ``montador``).
+PARTES = {
+    PARTE_SOLIDOS.prefixo: (PARTE_SOLIDOS, PASTA),
+    PARTE_FLUIDOS.prefixo: (PARTE_FLUIDOS, REFS / "montador_fluidos"),
+    PARTE_TERMICA.prefixo: (PARTE_TERMICA, REFS / "montador_termico"),
+    PARTE_PROCESSOS.prefixo: (PARTE_PROCESSOS, REFS / "montador_processos"),
+}
+REFERENCIAS = sorted(c for _, pasta in PARTES.values() for c in pasta.glob("*.json"))
 
 
 def _ler(caminho: Path) -> dict[str, Any]:
@@ -35,10 +43,11 @@ def _em_json(valor: Any) -> Any:
     return json.loads(json.dumps(valor, ensure_ascii=False, default=str))
 
 
-def _avaliar(nome_do_modelo: str) -> tuple[dict[str, Any], dict[str, Any]]:
-    estado = sessao.iniciar(PARTE_SOLIDOS)
-    sessao.aplicar(estado, PARTE_SOLIDOS.por_nome[nome_do_modelo])
-    resultado = sessao.avaliar(PARTE_SOLIDOS, estado)
+def _avaliar(nome_do_modelo: str, prefixo: str = PARTE_SOLIDOS.prefixo) -> tuple[dict[str, Any], dict[str, Any]]:
+    parte = PARTES[prefixo][0]
+    estado = sessao.iniciar(parte)
+    sessao.aplicar(estado, parte.por_nome[nome_do_modelo])
+    resultado = sessao.avaliar(parte, estado)
     return estado, resultado
 
 
@@ -78,15 +87,17 @@ def _chamadas(
     return [(c["tipo"], c["args"][0]) for c in desenho if c["tipo"] not in ignorar]
 
 
-def test_ha_referencias_de_todos_os_modelos():
-    nomes = {_ler(c)["modelo"] for c in REFERENCIAS}
-    assert nomes == {m.nome for m in PARTE_SOLIDOS.modelos}
+@pytest.mark.parametrize("prefixo", PARTES)
+def test_ha_referencias_de_todos_os_modelos(prefixo: str):
+    parte, pasta = PARTES[prefixo]
+    nomes = {_ler(c)["modelo"] for c in pasta.glob("*.json")}
+    assert nomes == {m.nome for m in parte.modelos}
 
 
-@pytest.mark.parametrize("caminho", REFERENCIAS, ids=lambda c: c.stem)
+@pytest.mark.parametrize("caminho", REFERENCIAS, ids=lambda c: f"{c.parent.name}/{c.stem}")
 def test_estado_da_montagem_igual_ao_da_pagina(caminho: Path):
     ref = _ler(caminho)
-    estado, resultado = _avaliar(ref["modelo"])
+    estado, resultado = _avaliar(ref["modelo"], ref["parte"])
     pagina = ref["pagina"]["estado"]
     assert resultado["alvo"] == pagina["alvo"]
     assert _em_json(estado["valores"]) == pagina["valores"]
@@ -96,10 +107,10 @@ def test_estado_da_montagem_igual_ao_da_pagina(caminho: Path):
     assert _em_json(estado["letras_por_no"]) == pagina["letras_por_no"]
 
 
-@pytest.mark.parametrize("caminho", REFERENCIAS, ids=lambda c: c.stem)
+@pytest.mark.parametrize("caminho", REFERENCIAS, ids=lambda c: f"{c.parent.name}/{c.stem}")
 def test_cartoes_e_situacao_iguais_aos_da_tela(caminho: Path):
     ref = _ler(caminho)
-    _, resultado = _avaliar(ref["modelo"])
+    _, resultado = _avaliar(ref["modelo"], ref["parte"])
     funcoes = ref["funcoes"]
     marcas = _em_json(resultado["marcas"])
     assert marcas["faces"] == funcoes["faces"]
@@ -113,10 +124,10 @@ def test_cartoes_e_situacao_iguais_aos_da_tela(caminho: Path):
     assert _em_json(resultado["documento"]) == funcoes["documento"]
 
 
-@pytest.mark.parametrize("caminho", REFERENCIAS, ids=lambda c: c.stem)
+@pytest.mark.parametrize("caminho", REFERENCIAS, ids=lambda c: f"{c.parent.name}/{c.stem}")
 def test_resposta_igual_a_da_pagina(caminho: Path):
     ref = _ler(caminho)
-    _, resultado = _avaliar(ref["modelo"])
+    _, resultado = _avaliar(ref["modelo"], ref["parte"])
     pagina, funcoes = ref["pagina"], ref["funcoes"]
 
     caixa = resultado["resposta_no_inspetor"]
@@ -152,10 +163,10 @@ def test_resposta_igual_a_da_pagina(caminho: Path):
     assert _sem_ligacao(resposta["quadro"]["linhas"]) in pagina["tabelas"]
 
 
-@pytest.mark.parametrize("caminho", REFERENCIAS, ids=lambda c: c.stem)
+@pytest.mark.parametrize("caminho", REFERENCIAS, ids=lambda c: f"{c.parent.name}/{c.stem}")
 def test_quadro_resposta_e_passo_a_passo_desenham_o_mesmo(caminho: Path):
     ref = _ler(caminho)
-    _, resultado = _avaliar(ref["modelo"])
+    _, resultado = _avaliar(ref["modelo"], ref["parte"])
     funcoes = ref["funcoes"]
     resposta = resultado["resposta"]
     if resposta is None:
@@ -179,10 +190,10 @@ def test_quadro_resposta_e_passo_a_passo_desenham_o_mesmo(caminho: Path):
     )
 
 
-@pytest.mark.parametrize("caminho", REFERENCIAS, ids=lambda c: c.stem)
+@pytest.mark.parametrize("caminho", REFERENCIAS, ids=lambda c: f"{c.parent.name}/{c.stem}")
 def test_de_onde_veio_igual(caminho: Path):
     ref = _ler(caminho)
-    _, resultado = _avaliar(ref["modelo"])
+    _, resultado = _avaliar(ref["modelo"], ref["parte"])
     (chamada,) = ref["funcoes"]["desenho_de_onde_veio"]
     assert chamada["tipo"] == "dataframe"
     assert resultado["de_onde_veio"] == chamada["args"][0]

@@ -1,0 +1,551 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mfl",
+ "modelo": "Força numa comporta",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "fluido",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "forca_plana",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n3",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "h_c": 2.0,
+    "A": 3.0,
+    "g": 9.81,
+    "rho": 998.2,
+    "mu": 0.0010016,
+    "p_v": 2339.0
+   },
+   "origens": {
+    "h_c": "Exemplo do modelo",
+    "A": "Exemplo do modelo",
+    "g": "Padrão do programa",
+    "rho": "Tabela: Água a 20 °C",
+    "mu": "Tabela: Água a 20 °C",
+    "p_v": "Tabela: Água a 20 °C"
+   },
+   "padroes": {
+    "rho": 998.2,
+    "mu": 0.0010016,
+    "p_v": 2339.0
+   },
+   "alvo": "F_R",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "fluido",
+     1,
+     [
+      "rho",
+      "mu",
+      "p_v",
+      "g"
+     ]
+    ],
+    "n2": [
+     "forca_plana",
+     1,
+     [
+      "h_c",
+      "A",
+      "F_R"
+     ]
+    ],
+    "n3": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "rho": "massa_especifica",
+    "g": "aceleracao",
+    "h_c": "altura",
+    "A": "area",
+    "F_R": "forca"
+   },
+   "modelo_atual": "Força numa comporta"
+  },
+  "sucesso": [
+   "**F_R = 58.754 N**. Quem manda: Força na superfície plana."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Força na superfície plana",
+     "Pede": "F_R = 58.754 N",
+     "Atua": "58.754",
+     "Limite": "58.754",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Letra": "ρ: Massa específica",
+     "Valor": "998,2 kg/m³",
+     "F_R com +10 %": "+10,0 %",
+     "F_R com −10 %": "−10,0 %"
+    },
+    {
+     "Letra": "g: Gravidade",
+     "Valor": "9,81 m/s²",
+     "F_R com +10 %": "+10,0 %",
+     "F_R com −10 %": "−10,0 %"
+    },
+    {
+     "Letra": "h_c: Profundidade do centroide",
+     "Valor": "2 m",
+     "F_R com +10 %": "+10,0 %",
+     "F_R com −10 %": "−10,0 %"
+    },
+    {
+     "Letra": "A: Área da superfície",
+     "Valor": "3 m²",
+     "F_R com +10 %": "+10,0 %",
+     "F_R com −10 %": "−10,0 %"
+    }
+   ],
+   [
+    {
+     "Letra": "ρ",
+     "Grandeza": "Massa específica",
+     "Valor": "998,2 kg/m³",
+     "De onde veio": "Tabela: Água a 20 °C",
+     "Blocos que usam": "Fluido"
+    },
+    {
+     "Letra": "g",
+     "Grandeza": "Gravidade",
+     "Valor": "9,81 m/s²",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Fluido"
+    },
+    {
+     "Letra": "h_c",
+     "Grandeza": "Profundidade do centroide",
+     "Valor": "2 m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Força em superfície plana"
+    },
+    {
+     "Letra": "A",
+     "Grandeza": "Área da superfície",
+     "Valor": "3 m²",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Força em superfície plana"
+    },
+    {
+     "Letra": "F_R",
+     "Grandeza": "Força resultante",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Força em superfície plana"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nF_{R} = A g h_{c} \\rho\n$$",
+   "$$\nF_{R} = A g h_{c} \\rho = F_{R}\n$$",
+   "$$\nF_{R} = A g h_{c} \\rho\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">F_R = 58.754 N</div><div class=\"mi-sub\">Quem manda: Força na superfície plana.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "F_R",
+  "falha": "",
+  "assinatura": "4126ee838eb1d5b06ddb2a0071a267323e0c1944cf5007ed4a3dd73981a05f24",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "fluidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "fluido",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "forca_plana",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n3",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "h_c": 2.0,
+    "A": 3.0,
+    "g": 9.81,
+    "rho": 998.2,
+    "mu": 0.0010016,
+    "p_v": 2339.0
+   },
+   "origens": {
+    "h_c": "Exemplo do modelo",
+    "A": "Exemplo do modelo",
+    "g": "Padrão do programa",
+    "rho": "Tabela: Água a 20 °C",
+    "mu": "Tabela: Água a 20 °C",
+    "p_v": "Tabela: Água a 20 °C"
+   },
+   "alvo": "F_R",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "Água a 20 °C · ρ = 998,2 kg/m³ · g = 9,81 m/s²",
+    "p": [
+     [
+      "Água a 20 °C",
+      ""
+     ],
+     [
+      "ρ = 998,2 kg/m³",
+      "rho"
+     ],
+     [
+      "g = 9,81 m/s²",
+      "g"
+     ]
+    ]
+   },
+   "n2": {
+    "a": "h_c = 2 m · A = 3 m² · F_R = ?",
+    "p": [
+     [
+      "h_c = 2 m",
+      "h_c"
+     ],
+     [
+      "A = 3 m²",
+      "A"
+     ],
+     [
+      "F_R = ?",
+      "F_R"
+     ]
+    ],
+    "b": "F_R = 58.754 N"
+   },
+   "n3": {
+    "a": "Força na superfície plana manda",
+    "b": "F_R = 58.754 N"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "n2": "ok",
+   "n3": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · valor padrão em g · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n1",
+   "n2"
+  ],
+  "campos": {
+   "rho": {
+    "t": "ρ",
+    "n": "Massa específica",
+    "v": 998.2,
+    "u": "kg/m³",
+    "alvo": false,
+    "copia": ""
+   },
+   "g": {
+    "t": "g",
+    "n": "Gravidade",
+    "v": 9.81,
+    "u": "m/s²",
+    "alvo": false,
+    "copia": ""
+   },
+   "h_c": {
+    "t": "h_c",
+    "n": "Profundidade do centroide",
+    "v": 2.0,
+    "u": "m",
+    "alvo": false,
+    "copia": ""
+   },
+   "A": {
+    "t": "A",
+    "n": "Área da superfície",
+    "v": 3.0,
+    "u": "m²",
+    "alvo": false,
+    "copia": ""
+   },
+   "F_R": {
+    "t": "F_R",
+    "n": "Força resultante",
+    "v": null,
+    "u": "N",
+    "alvo": true,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "rho",
+   "g",
+   "h_c",
+   "A",
+   "F_R"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">F_R = 58.754 N</div><div class=\"mi-sub\">Quem manda: Força na superfície plana.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "ρ",
+       "Grandeza": "Massa específica",
+       "Valor": "998,2 kg/m³",
+       "De onde veio": "Tabela: Água a 20 °C",
+       "Blocos que usam": "Fluido"
+      },
+      {
+       "Letra": "g",
+       "Grandeza": "Gravidade",
+       "Valor": "9,81 m/s²",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Fluido"
+      },
+      {
+       "Letra": "h_c",
+       "Grandeza": "Profundidade do centroide",
+       "Valor": "2 m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Força em superfície plana"
+      },
+      {
+       "Letra": "A",
+       "Grandeza": "Área da superfície",
+       "Valor": "3 m²",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Força em superfície plana"
+      },
+      {
+       "Letra": "F_R",
+       "Grandeza": "Força resultante",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Força em superfície plana"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Força na superfície plana é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "F_R = 58.754 N",
+  "resposta": {
+   "valor": 58754.052,
+   "sentido": "igual",
+   "manda": "Força na superfície plana",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Força na superfície plana",
+     "esquerda": 58754.052,
+     "direita": 58754.052,
+     "uso": 1.0
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Força na superfície plana",
+       "Pede": "F_R = 58.754 N",
+       "Atua": "58.754",
+       "Limite": "58.754",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: metros, segundos, quilogramas, pascals e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**F_R = 58.754 N**. Quem manda: Força na superfície plana."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "F_{R} = A g h_{c} \\rho"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Força na superfície plana**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "F_{R} = A g h_{c} \\rho = F_{R}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "F_{R} = A g h_{c} \\rho"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "A*g*h_c*rho"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

@@ -1,0 +1,1073 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mte",
+ "modelo": "Ciclo Rankine simples",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "c1",
+      "tipo": "circuito",
+      "opcoes": {
+       "fluido": "Água"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "b1",
+      "tipo": "bomba_termica",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "q1",
+      "tipo": "troca_de_calor",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "t1",
+      "tipo": "turbina",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "q2",
+      "tipo": "troca_de_calor",
+      "opcoes": {
+       "saida": "Sai líquido saturado (condensador)"
+      },
+      "x": 838,
+      "y": 30
+     },
+     {
+      "id": "n1",
+      "tipo": "rendimento_ciclo",
+      "opcoes": {},
+      "x": 838,
+      "y": 154
+     },
+     {
+      "id": "r1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 1040,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "c1",
+      "saida": "saida",
+      "para": "b1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "b1",
+      "saida": "saida",
+      "para": "q1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "q1",
+      "saida": "saida",
+      "para": "t1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "t1",
+      "saida": "saida",
+      "para": "q2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "q2",
+      "saida": "saida",
+      "para": "c1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "t1",
+      "saida": "potencia",
+      "para": "n1",
+      "entrada": "produzidos"
+     },
+     {
+      "de": "b1",
+      "saida": "potencia",
+      "para": "n1",
+      "entrada": "consumidos"
+     },
+     {
+      "de": "q1",
+      "saida": "calor",
+      "para": "n1",
+      "entrada": "recebidos"
+     },
+     {
+      "de": "n1",
+      "saida": "condicao",
+      "para": "r1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "m_c": 1.0,
+    "p_b": 3000000.0,
+    "eta_b": 1.0,
+    "T_s": 623.15,
+    "Dp_tc": 0.0,
+    "p_tb": 75000.0,
+    "eta_tb": 1.0,
+    "Dp_tc_2": 0.0,
+    "p_lc1": 101325.0,
+    "h_lc1": 200000.0
+   },
+   "origens": {
+    "m_c": "Exemplo do modelo",
+    "p_b": "Exemplo do modelo",
+    "eta_b": "Exemplo do modelo",
+    "T_s": "Exemplo do modelo",
+    "Dp_tc": "Exemplo do modelo",
+    "p_tb": "Exemplo do modelo",
+    "eta_tb": "Exemplo do modelo",
+    "Dp_tc_2": "Exemplo do modelo",
+    "p_lc1": "Padrão do programa",
+    "h_lc1": "Padrão do programa"
+   },
+   "padroes": {},
+   "alvo": "eta_t",
+   "adotado": null,
+   "unidades": [
+    "°C",
+    "kPa",
+    "kJ/kg",
+    "kg/s",
+    "kW"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "c1": [
+     "circuito",
+     1,
+     [
+      "m_c"
+     ]
+    ],
+    "b1": [
+     "bomba_termica",
+     1,
+     [
+      "p_b",
+      "eta_b"
+     ]
+    ],
+    "q1": [
+     "troca_de_calor",
+     1,
+     [
+      "Dp_tc",
+      "T_s"
+     ]
+    ],
+    "t1": [
+     "turbina",
+     1,
+     [
+      "p_tb",
+      "eta_tb"
+     ]
+    ],
+    "q2": [
+     "troca_de_calor",
+     2,
+     [
+      "Dp_tc_2"
+     ]
+    ],
+    "n1": [
+     "rendimento_ciclo",
+     1,
+     [
+      "eta_t"
+     ]
+    ],
+    "r1": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "p_lc1": "pressao",
+    "h_lc1": "energia_especifica",
+    "m_c": "vazao_massica",
+    "p_b": "pressao",
+    "eta_b": "puro",
+    "Dp_tc": "pressao",
+    "T_s": "temperatura",
+    "p_tb": "pressao",
+    "eta_tb": "puro",
+    "Dp_tc_2": "pressao",
+    "eta_t": "puro"
+   },
+   "modelo_atual": "Ciclo Rankine simples"
+  },
+  "sucesso": [
+   "**η_t = 0,2602**. Quem manda: Rendimento térmico."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Regime permanente, sem variação de energia cinética e potencial, e equipamentos adiabáticos, menos a troca de calor. Propriedades pela CoolProp, pela pressão e pela entalpia de cada ponto.\n- Propriedades de água pela CoolProp, pelo modelo de referência do fluido.\n- Circuito fechado: o fluido que sai do último equipamento volta para o primeiro, e a vazão é a mesma em todo o laço.\n- Bomba adiabática: a entalpia de saída vem da isentrópica dividida pelo rendimento, h₂ = h₁ + (h₂ₛ − h₁)/η.\n- Troca de calor em regime permanente: Q̇ = ṁ·(h₂ − h₁), positivo quando o fluido recebe calor, com a pressão caindo só a perda informada.\n- Turbina adiabática: a queda de entalpia é a isentrópica vezes o rendimento, h₂ = h₁ − η·(h₁ − h₂ₛ)."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Rendimento térmico",
+     "Pede": "η_t = 0,2602",
+     "Atua": "0,2602",
+     "Limite": "0,2602",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    },
+    {
+     "Condição": "Fechamento do p laço 1",
+     "Pede": "não depende",
+     "Atua": "75.000",
+     "Limite": "75.000",
+     "Uso (%)": 100.0,
+     "Manda": ""
+    },
+    {
+     "Condição": "Fechamento do h laço 1",
+     "Pede": "não depende",
+     "Atua": "384.437",
+     "Limite": "384.437",
+     "Uso (%)": 100.0,
+     "Manda": ""
+    }
+   ],
+   [
+    {
+     "Ponto": "1. Circuito",
+     "Fluido": "Água",
+     "p (kPa)": 75.0,
+     "T (°C)": 91.758,
+     "h (kJ/kg)": 384.4374,
+     "s (kJ/(kg·K))": 1.2132,
+     "ṁ (kg/s)": 1.0,
+     "x": 0.0
+    },
+    {
+     "Ponto": "2. Bomba",
+     "Fluido": "Água",
+     "p (kPa)": 3000.0,
+     "T (°C)": 91.9435,
+     "h (kJ/kg)": 387.4694,
+     "s (kJ/(kg·K))": 1.2132,
+     "ṁ (kg/s)": 1.0,
+     "x": -0.3459
+    },
+    {
+     "Ponto": "3. Troca de calor",
+     "Fluido": "Água",
+     "p (kPa)": 3000.0,
+     "T (°C)": 350.0,
+     "h (kJ/kg)": 3116.0634,
+     "s (kJ/(kg·K))": 6.7449,
+     "ṁ (kg/s)": 1.0,
+     "x": 1.1743
+    },
+    {
+     "Ponto": "4. Turbina",
+     "Fluido": "Água",
+     "p (kPa)": 75.0,
+     "T (°C)": 91.758,
+     "h (kJ/kg)": 2403.0209,
+     "s (kJ/(kg·K))": 6.7449,
+     "ṁ (kg/s)": 1.0,
+     "x": 0.8861
+    },
+    {
+     "Ponto": "5. Troca de calor 2",
+     "Fluido": "Água",
+     "p (kPa)": 75.0,
+     "T (°C)": 91.758,
+     "h (kJ/kg)": 384.4374,
+     "s (kJ/(kg·K))": 1.2132,
+     "ṁ (kg/s)": 1.0,
+     "x": 0.0
+    }
+   ],
+   [
+    {
+     "Letra": "η_tb: Rendimento isentrópico da turbina",
+     "Valor": "1",
+     "η_t com +10 %": "—",
+     "η_t com −10 %": "−10,0 %"
+    },
+    {
+     "Letra": "T_s: Temperatura de saída",
+     "Valor": "350 °C",
+     "η_t com +10 %": "+3,5 %",
+     "η_t com −10 %": "−2,8 %"
+    },
+    {
+     "Letra": "p_b: Pressão na saída da bomba",
+     "Valor": "3000 kPa",
+     "η_t com +10 %": "+2,0 %",
+     "η_t com −10 %": "−2,2 %"
+    },
+    {
+     "Letra": "p_tb: Pressão na saída da turbina",
+     "Valor": "75 kPa",
+     "η_t com +10 %": "−1,6 %",
+     "η_t com −10 %": "+1,7 %"
+    }
+   ],
+   [
+    {
+     "Letra": "p laço 1",
+     "Grandeza": "Pressão que volta pelo laço 1",
+     "Valor": "101,3 kPa",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": ""
+    },
+    {
+     "Letra": "h laço 1",
+     "Grandeza": "Entalpia que volta pelo laço 1",
+     "Valor": "200 kJ/kg",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": ""
+    },
+    {
+     "Letra": "ṁ_c",
+     "Grandeza": "Vazão do circuito",
+     "Valor": "1 kg/s",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Circuito"
+    },
+    {
+     "Letra": "p_b",
+     "Grandeza": "Pressão na saída da bomba",
+     "Valor": "3000 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Bomba"
+    },
+    {
+     "Letra": "η_b",
+     "Grandeza": "Rendimento isentrópico da bomba",
+     "Valor": "1",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Bomba"
+    },
+    {
+     "Letra": "Δp_tc",
+     "Grandeza": "Perda de pressão na troca",
+     "Valor": "0 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Troca de calor"
+    },
+    {
+     "Letra": "T_s",
+     "Grandeza": "Temperatura de saída",
+     "Valor": "350 °C",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Troca de calor"
+    },
+    {
+     "Letra": "p_tb",
+     "Grandeza": "Pressão na saída da turbina",
+     "Valor": "75 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Turbina"
+    },
+    {
+     "Letra": "η_tb",
+     "Grandeza": "Rendimento isentrópico da turbina",
+     "Valor": "1",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Turbina"
+    },
+    {
+     "Letra": "Δp_tc2",
+     "Grandeza": "Perda de pressão na troca 2",
+     "Valor": "0 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Troca de calor"
+    },
+    {
+     "Letra": "η_t",
+     "Grandeza": "Rendimento térmico do ciclo",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Rendimento do ciclo"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\n\\eta_{t} = \\frac{\\eta_{b} \\eta_{tb} h_{\\mathrm{água}}\\left(T_{s},\\,p_{b}\\right) - \\eta_{b} \\eta_{tb} h_{\\mathrm{água}}\\left(p_{tb},\\,s_{\\mathrm{água}}\\left(p_{b},\\,h_{\\mathrm{água}}\\left(T_{s},\\,p_{b}\\right)\\right)\\right) + h_{lc1} - h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p_{lc1},\\,h_{lc1}\\right)\\right)}{- \\eta_{b} h_{lc1} + \\eta_{b} h_{\\mathrm{água}}\\left(T_{s},\\,p_{b}\\right) + h_{lc1} - h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p_{lc1},\\,h_{lc1}\\right)\\right)}\n$$",
+   "$$\n\\eta_{t} = \\frac{\\eta_{tb} m_{c} \\left(h_{\\mathrm{água}}\\left(T_{s},\\,p_{b}\\right) - h_{\\mathrm{água}}\\left(p_{tb},\\,s_{\\mathrm{água}}\\left(p_{b},\\,h_{\\mathrm{água}}\\left(T_{s},\\,p_{b}\\right)\\right)\\right)\\right) - \\frac{m_{c} \\left(- h_{lc1} + h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p_{lc1},\\,h_{lc1}\\right)\\right)\\right)}{\\eta_{b}}}{m_{c} \\left(- h_{lc1} + h_{\\mathrm{água}}\\left(T_{s},\\,p_{b}\\right) - \\frac{- h_{lc1} + h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p_{lc1},\\,h_{lc1}\\right)\\right)}{\\eta_{b}}\\right)} = \\eta_{t}\n$$",
+   "$$\n\\eta_{t} = \\frac{\\eta_{b} \\eta_{tb} h_{\\mathrm{água}}\\left(T_{s},\\,p_{b}\\right) - \\eta_{b} \\eta_{tb} h_{\\mathrm{água}}\\left(p_{tb},\\,s_{\\mathrm{água}}\\left(p_{b},\\,h_{\\mathrm{água}}\\left(T_{s},\\,p_{b}\\right)\\right)\\right) + h_{lc1} - h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p_{lc1},\\,h_{lc1}\\right)\\right)}{- \\eta_{b} h_{lc1} + \\eta_{b} h_{\\mathrm{água}}\\left(T_{s},\\,p_{b}\\right) + h_{lc1} - h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p_{lc1},\\,h_{lc1}\\right)\\right)}\n$$",
+   "$$\np_{lc1} = p_{lc1} = p_{tb}\n$$",
+   "$$\nh_{lc1} = h_{lc1} = h_{\\mathrm{água}}\\left(p_{tb}\\right)\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">η_t = 0,2602</div><div class=\"mi-sub\">Quem manda: Rendimento térmico.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "eta_t",
+  "falha": "",
+  "assinatura": "7ec496d46453d4c4824927296236b63583ca99bc7402374664d278b0ea2cd3bb",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "termico",
+   "grafo": {
+    "nos": [
+     {
+      "id": "c1",
+      "tipo": "circuito",
+      "opcoes": {
+       "fluido": "Água"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "b1",
+      "tipo": "bomba_termica",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "q1",
+      "tipo": "troca_de_calor",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "t1",
+      "tipo": "turbina",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "q2",
+      "tipo": "troca_de_calor",
+      "opcoes": {
+       "saida": "Sai líquido saturado (condensador)"
+      },
+      "x": 838,
+      "y": 30
+     },
+     {
+      "id": "n1",
+      "tipo": "rendimento_ciclo",
+      "opcoes": {},
+      "x": 838,
+      "y": 154
+     },
+     {
+      "id": "r1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 1040,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "c1",
+      "saida": "saida",
+      "para": "b1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "b1",
+      "saida": "saida",
+      "para": "q1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "q1",
+      "saida": "saida",
+      "para": "t1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "t1",
+      "saida": "saida",
+      "para": "q2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "q2",
+      "saida": "saida",
+      "para": "c1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "t1",
+      "saida": "potencia",
+      "para": "n1",
+      "entrada": "produzidos"
+     },
+     {
+      "de": "b1",
+      "saida": "potencia",
+      "para": "n1",
+      "entrada": "consumidos"
+     },
+     {
+      "de": "q1",
+      "saida": "calor",
+      "para": "n1",
+      "entrada": "recebidos"
+     },
+     {
+      "de": "n1",
+      "saida": "condicao",
+      "para": "r1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "m_c": 1.0,
+    "p_b": 3000000.0,
+    "eta_b": 1.0,
+    "T_s": 623.15,
+    "Dp_tc": 0.0,
+    "p_tb": 75000.0,
+    "eta_tb": 1.0,
+    "Dp_tc_2": 0.0,
+    "p_lc1": 101325.0,
+    "h_lc1": 200000.0
+   },
+   "origens": {
+    "m_c": "Exemplo do modelo",
+    "p_b": "Exemplo do modelo",
+    "eta_b": "Exemplo do modelo",
+    "T_s": "Exemplo do modelo",
+    "Dp_tc": "Exemplo do modelo",
+    "p_tb": "Exemplo do modelo",
+    "eta_tb": "Exemplo do modelo",
+    "Dp_tc_2": "Exemplo do modelo",
+    "p_lc1": "Padrão do programa",
+    "h_lc1": "Padrão do programa"
+   },
+   "alvo": "eta_t",
+   "adotado": null,
+   "unidades": [
+    "°C",
+    "kPa",
+    "kJ/kg",
+    "kg/s",
+    "kW"
+   ]
+  },
+  "faces": {
+   "c1": {
+    "a": "ṁ_c = 1 kg/s",
+    "p": [
+     [
+      "ṁ_c = 1 kg/s",
+      "m_c"
+     ]
+    ]
+   },
+   "b1": {
+    "a": "p_b = 3000 kPa · η_b = 1",
+    "p": [
+     [
+      "p_b = 3000 kPa",
+      "p_b"
+     ],
+     [
+      "η_b = 1",
+      "eta_b"
+     ]
+    ],
+    "b": "Ẇ = 3,032 kW"
+   },
+   "q1": {
+    "a": "Δp_tc = 0 kPa · T_s = 350 °C",
+    "p": [
+     [
+      "Δp_tc = 0 kPa",
+      "Dp_tc"
+     ],
+     [
+      "T_s = 350 °C",
+      "T_s"
+     ]
+    ],
+    "b": "Q̇ = 2729 kW"
+   },
+   "t1": {
+    "a": "p_tb = 75 kPa · η_tb = 1",
+    "p": [
+     [
+      "p_tb = 75 kPa",
+      "p_tb"
+     ],
+     [
+      "η_tb = 1",
+      "eta_tb"
+     ]
+    ],
+    "b": "Ẇ = 713 kW"
+   },
+   "q2": {
+    "a": "Δp_tc2 = 0 kPa",
+    "p": [
+     [
+      "Δp_tc2 = 0 kPa",
+      "Dp_tc_2"
+     ]
+    ],
+    "b": "Q̇ = -2019 kW"
+   },
+   "n1": {
+    "a": "η_t = ?",
+    "p": [
+     [
+      "η_t = ?",
+      "eta_t"
+     ]
+    ],
+    "b": "η_t = 0,2602"
+   },
+   "r1": {
+    "a": "Rendimento térmico manda",
+    "b": "η_t = 0,2602"
+   }
+  },
+  "luzes": {
+   "c1": "ok",
+   "b1": "ok",
+   "q1": "ok",
+   "t1": "ok",
+   "q2": "ok",
+   "n1": "ok",
+   "r1": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "3 condições · valor padrão em p laço 1, h laço 1 · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "b1",
+   "c1",
+   "n1",
+   "q1",
+   "q2",
+   "t1"
+  ],
+  "campos": {
+   "p_lc1": {
+    "t": "p laço 1",
+    "n": "Pressão que volta pelo laço 1",
+    "v": 101.325,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "h_lc1": {
+    "t": "h laço 1",
+    "n": "Entalpia que volta pelo laço 1",
+    "v": 200.0,
+    "u": "kJ/kg",
+    "alvo": false,
+    "copia": ""
+   },
+   "m_c": {
+    "t": "ṁ_c",
+    "n": "Vazão do circuito",
+    "v": 1.0,
+    "u": "kg/s",
+    "alvo": false,
+    "copia": ""
+   },
+   "p_b": {
+    "t": "p_b",
+    "n": "Pressão na saída da bomba",
+    "v": 3000.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "eta_b": {
+    "t": "η_b",
+    "n": "Rendimento isentrópico da bomba",
+    "v": 1.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "Dp_tc": {
+    "t": "Δp_tc",
+    "n": "Perda de pressão na troca",
+    "v": 0.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "T_s": {
+    "t": "T_s",
+    "n": "Temperatura de saída",
+    "v": 350.0,
+    "u": "°C",
+    "alvo": false,
+    "copia": ""
+   },
+   "p_tb": {
+    "t": "p_tb",
+    "n": "Pressão na saída da turbina",
+    "v": 75.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "eta_tb": {
+    "t": "η_tb",
+    "n": "Rendimento isentrópico da turbina",
+    "v": 1.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "Dp_tc_2": {
+    "t": "Δp_tc2",
+    "n": "Perda de pressão na troca 2",
+    "v": 0.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "eta_t": {
+    "t": "η_t",
+    "n": "Rendimento térmico do ciclo",
+    "v": null,
+    "u": "",
+    "alvo": true,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "m_c",
+   "p_b",
+   "eta_b",
+   "Dp_tc",
+   "T_s",
+   "p_tb",
+   "eta_tb",
+   "Dp_tc_2",
+   "eta_t"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Regime permanente, sem variação de energia cinética e potencial, e equipamentos adiabáticos, menos a troca de calor. Propriedades pela CoolProp, pela pressão e pela entalpia de cada ponto.",
+   "Propriedades de água pela CoolProp, pelo modelo de referência do fluido.",
+   "Circuito fechado: o fluido que sai do último equipamento volta para o primeiro, e a vazão é a mesma em todo o laço.",
+   "Bomba adiabática: a entalpia de saída vem da isentrópica dividida pelo rendimento, h₂ = h₁ + (h₂ₛ − h₁)/η.",
+   "Troca de calor em regime permanente: Q̇ = ṁ·(h₂ − h₁), positivo quando o fluido recebe calor, com a pressão caindo só a perda informada.",
+   "Turbina adiabática: a queda de entalpia é a isentrópica vezes o rendimento, h₂ = h₁ − η·(h₁ − h₂ₛ)."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">η_t = 0,2602</div><div class=\"mi-sub\">Quem manda: Rendimento térmico.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "p laço 1",
+       "Grandeza": "Pressão que volta pelo laço 1",
+       "Valor": "101,3 kPa",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": ""
+      },
+      {
+       "Letra": "h laço 1",
+       "Grandeza": "Entalpia que volta pelo laço 1",
+       "Valor": "200 kJ/kg",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": ""
+      },
+      {
+       "Letra": "ṁ_c",
+       "Grandeza": "Vazão do circuito",
+       "Valor": "1 kg/s",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Circuito"
+      },
+      {
+       "Letra": "p_b",
+       "Grandeza": "Pressão na saída da bomba",
+       "Valor": "3000 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Bomba"
+      },
+      {
+       "Letra": "η_b",
+       "Grandeza": "Rendimento isentrópico da bomba",
+       "Valor": "1",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Bomba"
+      },
+      {
+       "Letra": "Δp_tc",
+       "Grandeza": "Perda de pressão na troca",
+       "Valor": "0 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Troca de calor"
+      },
+      {
+       "Letra": "T_s",
+       "Grandeza": "Temperatura de saída",
+       "Valor": "350 °C",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Troca de calor"
+      },
+      {
+       "Letra": "p_tb",
+       "Grandeza": "Pressão na saída da turbina",
+       "Valor": "75 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Turbina"
+      },
+      {
+       "Letra": "η_tb",
+       "Grandeza": "Rendimento isentrópico da turbina",
+       "Valor": "1",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Turbina"
+      },
+      {
+       "Letra": "Δp_tc2",
+       "Grandeza": "Perda de pressão na troca 2",
+       "Valor": "0 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Troca de calor"
+      },
+      {
+       "Letra": "η_t",
+       "Grandeza": "Rendimento térmico do ciclo",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Rendimento do ciclo"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Rendimento térmico é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "η_t = 0,2602",
+  "resposta": {
+   "valor": 0.26021110670831626,
+   "sentido": "igual",
+   "manda": "Rendimento térmico",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Rendimento térmico",
+     "esquerda": 0.26021110670831626,
+     "direita": 0.26021110670831626,
+     "uso": 1.0
+    },
+    {
+     "nome": "Fechamento do p laço 1",
+     "esquerda": 74999.99999999952,
+     "direita": 75000.0,
+     "uso": 0.9999999999999936
+    },
+    {
+     "nome": "Fechamento do h laço 1",
+     "esquerda": 384437.43888018513,
+     "direita": 384437.43888018234,
+     "uso": 1.0000000000000073
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Rendimento térmico",
+       "Pede": "η_t = 0,2602",
+       "Atua": "0,2602",
+       "Limite": "0,2602",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      },
+      {
+       "Condição": "Fechamento do p laço 1",
+       "Pede": "não depende",
+       "Atua": "75.000",
+       "Limite": "75.000",
+       "Uso (%)": 100.0,
+       "Manda": ""
+      },
+      {
+       "Condição": "Fechamento do h laço 1",
+       "Pede": "não depende",
+       "Atua": "384.437",
+       "Limite": "384.437",
+       "Uso (%)": 100.0,
+       "Manda": ""
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: kelvin, pascal absoluto, J/kg, kg/s e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**η_t = 0,2602**. Quem manda: Rendimento térmico."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\eta_{t} = \\frac{\\eta_{b} \\eta_{tb} h_{\\mathrm{água}}\\left(T_{s},\\,p_{b}\\right) - \\eta_{b} \\eta_{tb} h_{\\mathrm{água}}\\left(p_{tb},\\,s_{\\mathrm{água}}\\left(p_{b},\\,h_{\\mathrm{água}}\\left(T_{s},\\,p_{b}\\right)\\right)\\right) + h_{lc1} - h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p_{lc1},\\,h_{lc1}\\right)\\right)}{- \\eta_{b} h_{lc1} + \\eta_{b} h_{\\mathrm{água}}\\left(T_{s},\\,p_{b}\\right) + h_{lc1} - h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p_{lc1},\\,h_{lc1}\\right)\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Achadas pelas igualdades da montagem, sem ninguém digitar: h laço 1 = 384,4 kJ/kg; p laço 1 = 75 kPa."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Rendimento térmico**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\eta_{t} = \\frac{\\eta_{tb} m_{c} \\left(h_{\\mathrm{água}}\\left(T_{s},\\,p_{b}\\right) - h_{\\mathrm{água}}\\left(p_{tb},\\,s_{\\mathrm{água}}\\left(p_{b},\\,h_{\\mathrm{água}}\\left(T_{s},\\,p_{b}\\right)\\right)\\right)\\right) - \\frac{m_{c} \\left(- h_{lc1} + h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p_{lc1},\\,h_{lc1}\\right)\\right)\\right)}{\\eta_{b}}}{m_{c} \\left(- h_{lc1} + h_{\\mathrm{água}}\\left(T_{s},\\,p_{b}\\right) - \\frac{- h_{lc1} + h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p_{lc1},\\,h_{lc1}\\right)\\right)}{\\eta_{b}}\\right)} = \\eta_{t}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\eta_{t} = \\frac{\\eta_{b} \\eta_{tb} h_{\\mathrm{água}}\\left(T_{s},\\,p_{b}\\right) - \\eta_{b} \\eta_{tb} h_{\\mathrm{água}}\\left(p_{tb},\\,s_{\\mathrm{água}}\\left(p_{b},\\,h_{\\mathrm{água}}\\left(T_{s},\\,p_{b}\\right)\\right)\\right) + h_{lc1} - h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p_{lc1},\\,h_{lc1}\\right)\\right)}{- \\eta_{b} h_{lc1} + \\eta_{b} h_{\\mathrm{água}}\\left(T_{s},\\,p_{b}\\right) + h_{lc1} - h_{\\mathrm{água}}\\left(p_{b},\\,s_{\\mathrm{água}}\\left(p_{lc1},\\,h_{lc1}\\right)\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "(eta_b*eta_tb*Propriedade(0, 5, 0, T_s, p_b) - eta_b*eta_tb*Propriedade(0, 5, 4, p_tb, Propriedade(0, 6, 3, p_b, Propriedade(0, 5, 0, T_s, p_b))) + h_lc1 - Propriedade(0, 5, 4, p_b, Propriedade(0, 6, 3, p_lc1, h_lc1)))/(-eta_b*h_lc1 + eta_b*Propriedade(0, 5, 0, T_s, p_b) + h_lc1 - Propriedade(0, 5, 4, p_b, Propriedade(0, 6, 3, p_lc1, h_lc1)))"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Fechamento do p laço 1**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "p_{lc1} = p_{lc1} = p_{tb}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Essa condição não tem η_t."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Fechamento do h laço 1**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "h_{lc1} = h_{lc1} = h_{\\mathrm{água}}\\left(p_{tb}\\right)"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Essa condição não tem η_t."
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

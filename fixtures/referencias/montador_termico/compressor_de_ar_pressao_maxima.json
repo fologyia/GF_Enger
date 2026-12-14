@@ -1,0 +1,596 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mte",
+ "modelo": "Compressor de ar: pressão máxima",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "e1",
+      "tipo": "estado",
+      "opcoes": {
+       "fluido": "Ar seco"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "k1",
+      "tipo": "compressor",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "t1",
+      "tipo": "temperatura_maxima",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "r1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "e1",
+      "saida": "saida",
+      "para": "k1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "k1",
+      "saida": "saida",
+      "para": "t1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "t1",
+      "saida": "condicao",
+      "para": "r1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "T": 298.15,
+    "p": 100000.0,
+    "mdot": 1.0,
+    "eta_c": 0.8,
+    "T_max": 473.15
+   },
+   "origens": {
+    "T": "Exemplo do modelo",
+    "p": "Exemplo do modelo",
+    "mdot": "Exemplo do modelo",
+    "eta_c": "Exemplo do modelo",
+    "T_max": "Exemplo do modelo"
+   },
+   "padroes": {},
+   "alvo": "p_c",
+   "adotado": null,
+   "unidades": [
+    "°C",
+    "kPa",
+    "kJ/kg",
+    "kg/s",
+    "kW"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "e1": [
+     "estado",
+     1,
+     [
+      "T",
+      "p",
+      "mdot"
+     ]
+    ],
+    "k1": [
+     "compressor",
+     1,
+     [
+      "p_c",
+      "eta_c"
+     ]
+    ],
+    "t1": [
+     "temperatura_maxima",
+     1,
+     [
+      "T_max"
+     ]
+    ],
+    "r1": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "T": "temperatura",
+    "p": "pressao",
+    "p_c": "pressao",
+    "eta_c": "puro",
+    "T_max": "temperatura"
+   },
+   "modelo_atual": "Compressor de ar: pressão máxima"
+  },
+  "sucesso": [
+   "**p_c ≤ 388,2 kPa**. Quem manda: Temperatura máxima."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Regime permanente, sem variação de energia cinética e potencial, e equipamentos adiabáticos, menos a troca de calor. Propriedades pela CoolProp, pela pressão e pela entalpia de cada ponto.\n- Propriedades de ar seco pela CoolProp, pelo modelo de referência do fluido.\n- Compressão adiabática: a entalpia de saída vem da isentrópica dividida pelo rendimento, h₂ = h₁ + (h₂ₛ − h₁)/η."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Temperatura máxima",
+     "Pede": "p_c ≤ 388,2 kPa",
+     "Atua": "473,1",
+     "Limite": "473,1",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Ponto": "1. Estado do fluido",
+     "Fluido": "Ar seco",
+     "p (kPa)": 100.0,
+     "T (°C)": 25.0,
+     "h (kJ/kg)": 424.4391,
+     "s (kJ/(kg·K))": 3.8843,
+     "ṁ (kg/s)": 1.0
+    },
+    {
+     "Ponto": "2. Compressor",
+     "Fluido": "Ar seco",
+     "p (kPa)": 388.1836,
+     "T (°C)": 200.0,
+     "h (kJ/kg)": 601.6233,
+     "s (kJ/(kg·K))": 3.9621,
+     "ṁ (kg/s)": 1.0
+    }
+   ],
+   [
+    {
+     "Letra": "T: Temperatura",
+     "Valor": "25 °C",
+     "p_c com +10 %": "−24,9 %",
+     "p_c com −10 %": "+37,7 %"
+    },
+    {
+     "Letra": "T_máx: Temperatura máxima",
+     "Valor": "200 °C",
+     "p_c com +10 %": "+34,5 %",
+     "p_c com −10 %": "−27,4 %"
+    },
+    {
+     "Letra": "η_c: Rendimento isentrópico do compressor",
+     "Valor": "0,8",
+     "p_c com +10 %": "+11,7 %",
+     "p_c com −10 %": "−10,8 %"
+    },
+    {
+     "Letra": "p: Pressão absoluta",
+     "Valor": "100 kPa",
+     "p_c com +10 %": "+10,0 %",
+     "p_c com −10 %": "−10,0 %"
+    }
+   ],
+   [
+    {
+     "Letra": "T",
+     "Grandeza": "Temperatura",
+     "Valor": "25 °C",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "p",
+     "Grandeza": "Pressão absoluta",
+     "Valor": "100 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "p_c",
+     "Grandeza": "Pressão na saída do compressor",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Compressor"
+    },
+    {
+     "Letra": "η_c",
+     "Grandeza": "Rendimento isentrópico do compressor",
+     "Valor": "0,8",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Compressor"
+    },
+    {
+     "Letra": "T_máx",
+     "Grandeza": "Temperatura máxima",
+     "Valor": "200 °C",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Temperatura máxima"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nT_{\\mathrm{ar}}\\left(p_{c},\\,h_{\\mathrm{ar}}\\left(T,\\,p\\right) + \\frac{- h_{\\mathrm{ar}}\\left(T,\\,p\\right) + h_{\\mathrm{ar}}\\left(p_{c},\\,s_{\\mathrm{ar}}\\left(p,\\,h_{\\mathrm{ar}}\\left(T,\\,p\\right)\\right)\\right)}{\\eta_{c}}\\right) = T_{max}\n$$",
+   "$$\nT = T_{\\mathrm{ar}}\\left(p_{c},\\,h_{\\mathrm{ar}}\\left(T,\\,p\\right) + \\frac{- h_{\\mathrm{ar}}\\left(T,\\,p\\right) + h_{\\mathrm{ar}}\\left(p_{c},\\,s_{\\mathrm{ar}}\\left(p,\\,h_{\\mathrm{ar}}\\left(T,\\,p\\right)\\right)\\right)}{\\eta_{c}}\\right) \\le T_{max}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">p_c ≤ 388,2 kPa</div><div class=\"mi-sub\">Quem manda: Temperatura máxima.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "p_c",
+  "falha": "",
+  "assinatura": "ff0a069e99e674d52944fec175729d0a9338c369edd4e47b730a099f171953d5",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "termico",
+   "grafo": {
+    "nos": [
+     {
+      "id": "e1",
+      "tipo": "estado",
+      "opcoes": {
+       "fluido": "Ar seco"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "k1",
+      "tipo": "compressor",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "t1",
+      "tipo": "temperatura_maxima",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "r1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "e1",
+      "saida": "saida",
+      "para": "k1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "k1",
+      "saida": "saida",
+      "para": "t1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "t1",
+      "saida": "condicao",
+      "para": "r1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "T": 298.15,
+    "p": 100000.0,
+    "mdot": 1.0,
+    "eta_c": 0.8,
+    "T_max": 473.15
+   },
+   "origens": {
+    "T": "Exemplo do modelo",
+    "p": "Exemplo do modelo",
+    "mdot": "Exemplo do modelo",
+    "eta_c": "Exemplo do modelo",
+    "T_max": "Exemplo do modelo"
+   },
+   "alvo": "p_c",
+   "adotado": null,
+   "unidades": [
+    "°C",
+    "kPa",
+    "kJ/kg",
+    "kg/s",
+    "kW"
+   ]
+  },
+  "faces": {
+   "e1": {
+    "a": "T = 25 °C · p = 100 kPa",
+    "p": [
+     [
+      "T = 25 °C",
+      "T"
+     ],
+     [
+      "p = 100 kPa",
+      "p"
+     ]
+    ]
+   },
+   "k1": {
+    "a": "p_c = ? · η_c = 0,8",
+    "p": [
+     [
+      "p_c = ?",
+      "p_c"
+     ],
+     [
+      "η_c = 0,8",
+      "eta_c"
+     ]
+    ],
+    "b": "Ẇ = 177,2 kW"
+   },
+   "t1": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "T_máx = 200 °C",
+      "T_max"
+     ]
+    ],
+    "b": "p_c ≤ 388,2 kPa"
+   },
+   "r1": {
+    "a": "Temperatura máxima manda",
+    "b": "p_c ≤ 388,2 kPa"
+   }
+  },
+  "luzes": {
+   "e1": "ok",
+   "k1": "ok",
+   "t1": "ok",
+   "r1": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "e1",
+   "k1",
+   "t1"
+  ],
+  "campos": {
+   "T": {
+    "t": "T",
+    "n": "Temperatura",
+    "v": 25.0,
+    "u": "°C",
+    "alvo": false,
+    "copia": ""
+   },
+   "p": {
+    "t": "p",
+    "n": "Pressão absoluta",
+    "v": 100.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "p_c": {
+    "t": "p_c",
+    "n": "Pressão na saída do compressor",
+    "v": null,
+    "u": "kPa",
+    "alvo": true,
+    "copia": ""
+   },
+   "eta_c": {
+    "t": "η_c",
+    "n": "Rendimento isentrópico do compressor",
+    "v": 0.8,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "T_max": {
+    "t": "T_máx",
+    "n": "Temperatura máxima",
+    "v": 200.0,
+    "u": "°C",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "T",
+   "p",
+   "p_c",
+   "eta_c",
+   "T_max"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Regime permanente, sem variação de energia cinética e potencial, e equipamentos adiabáticos, menos a troca de calor. Propriedades pela CoolProp, pela pressão e pela entalpia de cada ponto.",
+   "Propriedades de ar seco pela CoolProp, pelo modelo de referência do fluido.",
+   "Compressão adiabática: a entalpia de saída vem da isentrópica dividida pelo rendimento, h₂ = h₁ + (h₂ₛ − h₁)/η."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">p_c ≤ 388,2 kPa</div><div class=\"mi-sub\">Quem manda: Temperatura máxima.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "T",
+       "Grandeza": "Temperatura",
+       "Valor": "25 °C",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "p",
+       "Grandeza": "Pressão absoluta",
+       "Valor": "100 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "p_c",
+       "Grandeza": "Pressão na saída do compressor",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Compressor"
+      },
+      {
+       "Letra": "η_c",
+       "Grandeza": "Rendimento isentrópico do compressor",
+       "Valor": "0,8",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Compressor"
+      },
+      {
+       "Letra": "T_máx",
+       "Grandeza": "Temperatura máxima",
+       "Valor": "200 °C",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Temperatura máxima"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Temperatura máxima é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "p_c ≤ 388,2 kPa",
+  "resposta": {
+   "valor": 388183.5895560793,
+   "sentido": "máximo",
+   "manda": "Temperatura máxima",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Temperatura máxima",
+     "esquerda": 473.1499999999623,
+     "direita": 473.15,
+     "uso": 0.9999999999999204
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Temperatura máxima",
+       "Pede": "p_c ≤ 388,2 kPa",
+       "Atua": "473,1",
+       "Limite": "473,1",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: kelvin, pascal absoluto, J/kg, kg/s e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**p_c ≤ 388,2 kPa**. Quem manda: Temperatura máxima."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Esta equação não tem forma fechada simples: o número veio da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "T_{\\mathrm{ar}}\\left(p_{c},\\,h_{\\mathrm{ar}}\\left(T,\\,p\\right) + \\frac{- h_{\\mathrm{ar}}\\left(T,\\,p\\right) + h_{\\mathrm{ar}}\\left(p_{c},\\,s_{\\mathrm{ar}}\\left(p,\\,h_{\\mathrm{ar}}\\left(T,\\,p\\right)\\right)\\right)}{\\eta_{c}}\\right) = T_{max}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Temperatura máxima**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "T = T_{\\mathrm{ar}}\\left(p_{c},\\,h_{\\mathrm{ar}}\\left(T,\\,p\\right) + \\frac{- h_{\\mathrm{ar}}\\left(T,\\,p\\right) + h_{\\mathrm{ar}}\\left(p_{c},\\,s_{\\mathrm{ar}}\\left(p,\\,h_{\\mathrm{ar}}\\left(T,\\,p\\right)\\right)\\right)}{\\eta_{c}}\\right) \\le T_{max}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

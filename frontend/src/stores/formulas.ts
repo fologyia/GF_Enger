@@ -24,6 +24,8 @@ export const LIMITE_DO_HISTORICO = 60
 
 export interface DocumentoDeFormula {
   documentoId: string
+  /** A parte do Montador (sólidos, fluidos, térmico ou processos), guardada no documento. */
+  parte: string
   versao: number
   estado: EstadoDaMontagem | null
   avaliacao: Avaliacao | null
@@ -76,6 +78,7 @@ const pedidos = new Map<string, { numero: number; controle: AbortController }>()
 function vazio(documentoId: string): DocumentoDeFormula {
   return {
     documentoId,
+    parte: "solidos",
     versao: 0,
     estado: null,
     avaliacao: null,
@@ -108,6 +111,9 @@ function vinculosQueValem(doc: DocumentoDeFormula): Record<string, VinculoDeVari
   }))
 }
 
+/** A parte do documento aberto (sólidos quando ainda não carregou). */
+export const parteDe = (id: string): string => useFormulas.getState().docs[id]?.parte ?? "solidos"
+
 export const precisaGravar = (d: DocumentoDeFormula | undefined): boolean =>
   !!d?.avaliacao && (d.posicoesPendentes || d.avaliacao.resultado.assinatura !== d.assinaturaSalva)
 
@@ -127,7 +133,7 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
     mudar(id, { calculando: true, erro: null })
     try {
       const doc = get().docs[id]
-      const avaliacao = await avaliar(estado ?? {}, acoes, doc?.assinaturaSalva ?? null, controle.signal, restauracao)
+      const avaliacao = await avaliar(estado ?? {}, acoes, doc?.assinaturaSalva ?? null, controle.signal, restauracao, doc?.parte)
       if (pedidos.get(id)?.numero !== numero) return // chegou atrasado
       get().receber(id, avaliacao)
       return avaliacao
@@ -167,6 +173,7 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
         const doc = await obterDocumento(id)
         const conteudo = doc.conteudo as Partial<ConteudoDeFormula>
         mudar(id, {
+          parte: conteudo.parte ?? "solidos",
           versao: doc.versao, assinaturaSalva: conteudo.assinatura ?? null, referencias: conteudo.referencias ?? {},
           origem: conteudo.origem ?? null, variaveis: conteudo.variaveis ?? {},
         })
@@ -293,7 +300,7 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
       mudar(id, { gravando: true, erroAoGravar: null })
       const conteudo: ConteudoDeFormula = {
         formato: "gbenger-studio/documento-formula/v1",
-        parte: "solidos",
+        parte: doc.parte,
         estado: doc.estado,
         assinatura: doc.avaliacao.resultado.assinatura,
         referencias: doc.referencias,

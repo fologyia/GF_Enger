@@ -1,0 +1,529 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mte",
+ "modelo": "Fórmula própria",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "formula",
+      "opcoes": {
+       "texto": "Q_c = mdot*c_p*dT",
+       "sistema": "termico"
+      },
+      "portas": {
+       "entradas": [
+        {
+         "chave": "mdot",
+         "rotulo": "ṁ",
+         "tipo": "valor",
+         "dimensao": "vazao_massica",
+         "varias": false
+        },
+        {
+         "chave": "c_p",
+         "rotulo": "c_p",
+         "tipo": "valor",
+         "dimensao": "calor_especifico",
+         "varias": false
+        },
+        {
+         "chave": "dT",
+         "rotulo": "dT",
+         "tipo": "valor",
+         "dimensao": "dif_temperatura",
+         "varias": false
+        }
+       ],
+       "saidas": [
+        {
+         "chave": "saida",
+         "rotulo": "Q_c",
+         "tipo": "valor",
+         "dimensao": "potencia",
+         "varias": false
+        },
+        {
+         "chave": "condicao",
+         "rotulo": "Condição",
+         "tipo": "condicao",
+         "dimensao": null,
+         "varias": false
+        }
+       ]
+      },
+      "x": 30,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "mdot": 2.0,
+    "c_p": 4180.0,
+    "dT": 15.0
+   },
+   "origens": {
+    "mdot": "Exemplo do modelo",
+    "c_p": "Exemplo do modelo",
+    "dT": "Exemplo do modelo"
+   },
+   "padroes": {},
+   "alvo": "Q_c",
+   "adotado": null,
+   "unidades": [
+    "°C",
+    "kPa",
+    "kJ/kg",
+    "kg/s",
+    "kW"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n2": [
+     "formula",
+     1,
+     [
+      "mdot",
+      "c_p",
+      "dT",
+      "Q_c"
+     ]
+    ],
+    "n1": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "mdot": "vazao_massica",
+    "c_p": "calor_especifico",
+    "dT": "dif_temperatura",
+    "Q_c": "potencia"
+   },
+   "modelo_atual": "Fórmula própria"
+  },
+  "sucesso": [
+   "**Q_c = 125,4 kW**. Quem manda: Fórmula Q_c = mdot*c_p*dT."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Regime permanente, sem variação de energia cinética e potencial, e equipamentos adiabáticos, menos a troca de calor. Propriedades pela CoolProp, pela pressão e pela entalpia de cada ponto."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Fórmula Q_c = mdot*c_p*dT",
+     "Pede": "Q_c = 125,4 kW",
+     "Atua": "125.400",
+     "Limite": "125.400",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Letra": "ṁ: Vazão mássica",
+     "Valor": "2 kg/s",
+     "Q_c com +10 %": "+10,0 %",
+     "Q_c com −10 %": "−10,0 %"
+    },
+    {
+     "Letra": "c_p: Letra c_p da fórmula",
+     "Valor": "4,18 kJ/(kg·K)",
+     "Q_c com +10 %": "+10,0 %",
+     "Q_c com −10 %": "−10,0 %"
+    },
+    {
+     "Letra": "dT: Letra dT da fórmula",
+     "Valor": "15 °C",
+     "Q_c com +10 %": "+10,0 %",
+     "Q_c com −10 %": "−10,0 %"
+    }
+   ],
+   [
+    {
+     "Letra": "ṁ",
+     "Grandeza": "Vazão mássica",
+     "Valor": "2 kg/s",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fórmula própria"
+    },
+    {
+     "Letra": "c_p",
+     "Grandeza": "Letra c_p da fórmula",
+     "Valor": "4,18 kJ/(kg·K)",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fórmula própria"
+    },
+    {
+     "Letra": "dT",
+     "Grandeza": "Letra dT da fórmula",
+     "Valor": "15 °C",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fórmula própria"
+    },
+    {
+     "Letra": "Q_c",
+     "Grandeza": "Letra Q_c da fórmula",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Fórmula própria"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nQ_{c} = c_{p} dT \\dot{m}\n$$",
+   "$$\nc_{p} dT \\dot{m} = c_{p} dT \\dot{m} = Q_{c}\n$$",
+   "$$\nQ_{c} = c_{p} dT \\dot{m}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">Q_c = 125,4 kW</div><div class=\"mi-sub\">Quem manda: Fórmula Q_c = mdot*c_p*dT.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "Q_c",
+  "falha": "",
+  "assinatura": "b8192be000bc20d648ab5de1d09ed9266e200c921844511fda7c2e146702a627",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "termico",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "formula",
+      "opcoes": {
+       "texto": "Q_c = mdot*c_p*dT",
+       "sistema": "termico"
+      },
+      "portas": {
+       "entradas": [
+        {
+         "chave": "mdot",
+         "rotulo": "ṁ",
+         "tipo": "valor",
+         "dimensao": "vazao_massica",
+         "varias": false
+        },
+        {
+         "chave": "c_p",
+         "rotulo": "c_p",
+         "tipo": "valor",
+         "dimensao": "calor_especifico",
+         "varias": false
+        },
+        {
+         "chave": "dT",
+         "rotulo": "dT",
+         "tipo": "valor",
+         "dimensao": "dif_temperatura",
+         "varias": false
+        }
+       ],
+       "saidas": [
+        {
+         "chave": "saida",
+         "rotulo": "Q_c",
+         "tipo": "valor",
+         "dimensao": "potencia",
+         "varias": false
+        },
+        {
+         "chave": "condicao",
+         "rotulo": "Condição",
+         "tipo": "condicao",
+         "dimensao": null,
+         "varias": false
+        }
+       ]
+      },
+      "x": 30,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "mdot": 2.0,
+    "c_p": 4180.0,
+    "dT": 15.0
+   },
+   "origens": {
+    "mdot": "Exemplo do modelo",
+    "c_p": "Exemplo do modelo",
+    "dT": "Exemplo do modelo"
+   },
+   "alvo": "Q_c",
+   "adotado": null,
+   "unidades": [
+    "°C",
+    "kPa",
+    "kJ/kg",
+    "kg/s",
+    "kW"
+   ]
+  },
+  "faces": {
+   "n2": {
+    "a": "Q_c = mdot*c_p*dT",
+    "p": [
+     [
+      "Q_c = mdot*c_p*dT",
+      ""
+     ]
+    ],
+    "b": "Q_c = 125,4 kW"
+   },
+   "n1": {
+    "a": "Fórmula Q_c = mdot*c_p*dT manda",
+    "b": "Q_c = 125,4 kW"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "n2": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n2"
+  ],
+  "campos": {
+   "mdot": {
+    "t": "ṁ",
+    "n": "Vazão mássica",
+    "v": 2.0,
+    "u": "kg/s",
+    "alvo": false,
+    "copia": ""
+   },
+   "c_p": {
+    "t": "c_p",
+    "n": "Letra c_p da fórmula",
+    "v": 4.18,
+    "u": "kJ/(kg·K)",
+    "alvo": false,
+    "copia": ""
+   },
+   "dT": {
+    "t": "dT",
+    "n": "Letra dT da fórmula",
+    "v": 15.0,
+    "u": "°C",
+    "alvo": false,
+    "copia": ""
+   },
+   "Q_c": {
+    "t": "Q_c",
+    "n": "Letra Q_c da fórmula",
+    "v": null,
+    "u": "kW",
+    "alvo": true,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "mdot",
+   "c_p",
+   "dT",
+   "Q_c"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Regime permanente, sem variação de energia cinética e potencial, e equipamentos adiabáticos, menos a troca de calor. Propriedades pela CoolProp, pela pressão e pela entalpia de cada ponto."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">Q_c = 125,4 kW</div><div class=\"mi-sub\">Quem manda: Fórmula Q_c = mdot*c_p*dT.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "ṁ",
+       "Grandeza": "Vazão mássica",
+       "Valor": "2 kg/s",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fórmula própria"
+      },
+      {
+       "Letra": "c_p",
+       "Grandeza": "Letra c_p da fórmula",
+       "Valor": "4,18 kJ/(kg·K)",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fórmula própria"
+      },
+      {
+       "Letra": "dT",
+       "Grandeza": "Letra dT da fórmula",
+       "Valor": "15 °C",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fórmula própria"
+      },
+      {
+       "Letra": "Q_c",
+       "Grandeza": "Letra Q_c da fórmula",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Fórmula própria"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Fórmula Q_c = mdot*c_p*dT é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "Q_c = 125,4 kW",
+  "resposta": {
+   "valor": 125400.0,
+   "sentido": "igual",
+   "manda": "Fórmula Q_c = mdot*c_p*dT",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Fórmula Q_c = mdot*c_p*dT",
+     "esquerda": 125400.0,
+     "direita": 125400.0,
+     "uso": 1.0
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Fórmula Q_c = mdot*c_p*dT",
+       "Pede": "Q_c = 125,4 kW",
+       "Atua": "125.400",
+       "Limite": "125.400",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: kelvin, pascal absoluto, J/kg, kg/s e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**Q_c = 125,4 kW**. Quem manda: Fórmula Q_c = mdot*c_p*dT."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "Q_{c} = c_{p} dT \\dot{m}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Fórmula Q_c = mdot*c_p*dT**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "c_{p} dT \\dot{m} = c_{p} dT \\dot{m} = Q_{c}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "Q_{c} = c_{p} dT \\dot{m}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "c_p*dT*mdot"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

@@ -1,0 +1,644 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mfl",
+ "modelo": "Gás natural: diâmetro do tubo",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "fluido",
+      "opcoes": {
+       "fluido": "Metano pela temperatura (CoolProp)"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "gas_no_tubo",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n3",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "T_f": 293.15,
+    "p_f": 1000000.0,
+    "L": 5000.0,
+    "p_s": 700000.0,
+    "Q": 0.05,
+    "varepsilon": 4.5e-05
+   },
+   "origens": {
+    "T_f": "Exemplo do modelo",
+    "p_f": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "p_s": "Exemplo do modelo",
+    "Q": "Exemplo do modelo",
+    "varepsilon": "Tabela: Aço comercial"
+   },
+   "padroes": {
+    "varepsilon": 4.5e-05
+   },
+   "alvo": "D",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "fluido",
+     1,
+     [
+      "T_f",
+      "p_f",
+      "p_v",
+      "g"
+     ]
+    ],
+    "n2": [
+     "gas_no_tubo",
+     1,
+     [
+      "D",
+      "L",
+      "varepsilon",
+      "p_s",
+      "Q"
+     ]
+    ],
+    "n3": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "T_f": "temperatura",
+    "p_f": "pressao",
+    "D": "diametro",
+    "L": "comprimento",
+    "varepsilon": "rugosidade",
+    "p_s": "pressao",
+    "Q": "vazao"
+   },
+   "modelo_atual": "Gás natural: diâmetro do tubo"
+  },
+  "sucesso": [
+   "**D ≥ 86,24 mm**. Quem manda: Pressão na saída do gás."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo.\n- Propriedades de metano pela CoolProp, na temperatura T_f e na pressão absoluta p_f do fluido. A linha continua de escoamento incompressível e na mesma temperatura do começo ao fim.\n- Gás tratado como incompressível: vale enquanto a perda de pressão fica pequena perto da pressão absoluta, até uns 10 %.\n- Gás em tubo longo, em temperatura constante (isotérmico), com Q medida na entrada, na pressão p_f e na temperatura T_f do Fluido. Sem desnível."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Pressão na saída do gás",
+     "Pede": "D ≥ 86,24 mm",
+     "Atua": "1e+12",
+     "Limite": "1e+12",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Letra": "p_f: Pressão absoluta do fluido",
+     "Valor": "1000 kPa",
+     "D com +10 %": "−3,0 %",
+     "D com −10 %": "+5,2 %"
+    },
+    {
+     "Letra": "p_s: Pressão mínima na saída",
+     "Valor": "700 kPa",
+     "D com +10 %": "+4,5 %",
+     "D com −10 %": "−3,2 %"
+    },
+    {
+     "Letra": "Q: Vazão",
+     "Valor": "180 m³/h",
+     "D com +10 %": "+3,7 %",
+     "D com −10 %": "−3,9 %"
+    },
+    {
+     "Letra": "T_f: Temperatura do fluido",
+     "Valor": "20 °C",
+     "D com +10 %": "−1,8 %",
+     "D com −10 %": "+2,0 %"
+    },
+    {
+     "Letra": "L: Comprimento do trecho",
+     "Valor": "5000 m",
+     "D com +10 %": "+1,9 %",
+     "D com −10 %": "−2,0 %"
+    },
+    {
+     "Letra": "ε: Rugosidade do tubo",
+     "Valor": "0,045 mm",
+     "D com +10 %": "+0,3 %",
+     "D com −10 %": "−0,4 %"
+    }
+   ],
+   [
+    {
+     "Letra": "T_f",
+     "Grandeza": "Temperatura do fluido",
+     "Valor": "20 °C",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fluido"
+    },
+    {
+     "Letra": "p_f",
+     "Grandeza": "Pressão absoluta do fluido",
+     "Valor": "1000 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fluido"
+    },
+    {
+     "Letra": "D",
+     "Grandeza": "Diâmetro interno",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Gás no tubo"
+    },
+    {
+     "Letra": "L",
+     "Grandeza": "Comprimento do trecho",
+     "Valor": "5000 m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Gás no tubo"
+    },
+    {
+     "Letra": "ε",
+     "Grandeza": "Rugosidade do tubo",
+     "Valor": "0,045 mm",
+     "De onde veio": "Tabela: Aço comercial",
+     "Blocos que usam": "Gás no tubo"
+    },
+    {
+     "Letra": "p_s",
+     "Grandeza": "Pressão mínima na saída",
+     "Valor": "700 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Gás no tubo"
+    },
+    {
+     "Letra": "Q",
+     "Grandeza": "Vazão",
+     "Valor": "180 m³/h",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Gás no tubo"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\np_{s}^{2} + \\frac{16 Q^{2} p_{f} \\left(2 \\log{\\left(\\frac{p_{f}}{p_{s}} \\right)} + \\frac{L f\\left(\\frac{4 Q \\rho_{\\mathrm{CH_4}}\\left(T_{f},\\,p_{f}\\right)}{\\pi D \\mu_{\\mathrm{CH_4}}\\left(T_{f},\\,p_{f}\\right)},\\,\\frac{\\varepsilon}{D}\\right)}{D}\\right) \\rho_{\\mathrm{CH_4}}\\left(T_{f},\\,p_{f}\\right)}{\\pi^{2} D^{4}} = p_{f}^{2}\n$$",
+   "$$\nV_{1} = \\frac{4 Q}{\\pi D^{2}}\n$$",
+   "$$\nV_{s} = \\frac{4 Q p_{f}}{\\pi D^{2} p_{s}}\n$$",
+   "$$\nRe = \\frac{4 Q \\rho_{\\mathrm{CH_4}}\\left(T_{f},\\,p_{f}\\right)}{\\pi D \\mu_{\\mathrm{CH_4}}\\left(T_{f},\\,p_{f}\\right)}\n$$",
+   "$$\np_{s}^{2} + G^{2}\\,\\frac{p_{1}}{\\rho_{1}}\\left(f\\,\\frac{L}{D} + 2\\ln\\frac{p_{1}}{p_{s}}\\right) = p_{s}^{2} + \\frac{16 Q^{2} p_{f} \\left(2 \\log{\\left(\\frac{p_{f}}{p_{s}} \\right)} + \\frac{L f\\left(\\frac{4 Q \\rho_{\\mathrm{CH_4}}\\left(T_{f},\\,p_{f}\\right)}{\\pi D \\mu_{\\mathrm{CH_4}}\\left(T_{f},\\,p_{f}\\right)},\\,\\frac{\\varepsilon}{D}\\right)}{D}\\right) \\rho_{\\mathrm{CH_4}}\\left(T_{f},\\,p_{f}\\right)}{\\pi^{2} D^{4}} \\le p_{f}^{2}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">D ≥ 86,24 mm</div><div class=\"mi-sub\">Quem manda: Pressão na saída do gás.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "D",
+  "falha": "",
+  "assinatura": "1d396ab9e1cb68158b3948cb2d3eb19fe202f500c033f53237fd81ea2a4520bf",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "fluidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "fluido",
+      "opcoes": {
+       "fluido": "Metano pela temperatura (CoolProp)"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "gas_no_tubo",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n3",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "T_f": 293.15,
+    "p_f": 1000000.0,
+    "L": 5000.0,
+    "p_s": 700000.0,
+    "Q": 0.05,
+    "varepsilon": 4.5e-05
+   },
+   "origens": {
+    "T_f": "Exemplo do modelo",
+    "p_f": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "p_s": "Exemplo do modelo",
+    "Q": "Exemplo do modelo",
+    "varepsilon": "Tabela: Aço comercial"
+   },
+   "alvo": "D",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "Metano pela temperatura (CoolProp) · T_f = 20 °C · p_f = 1000 kPa",
+    "p": [
+     [
+      "Metano pela temperatura (CoolProp)",
+      ""
+     ],
+     [
+      "T_f = 20 °C",
+      "T_f"
+     ],
+     [
+      "p_f = 1000 kPa",
+      "p_f"
+     ]
+    ]
+   },
+   "n2": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "D = ?",
+      "D"
+     ],
+     [
+      "L = 5000 m",
+      "L"
+     ],
+     [
+      "ε = 0,045 mm",
+      "varepsilon"
+     ],
+     [
+      "p_s = 700 kPa",
+      "p_s"
+     ],
+     [
+      "Q = 180 m³/h",
+      "Q"
+     ]
+    ],
+    "b": "D ≥ 86,24 mm"
+   },
+   "n3": {
+    "a": "Pressão na saída do gás manda",
+    "b": "D ≥ 86,24 mm"
+   }
+  },
+  "luzes": {
+   "n1": "falta",
+   "n2": "ok",
+   "n3": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n1",
+   "n2"
+  ],
+  "campos": {
+   "T_f": {
+    "t": "T_f",
+    "n": "Temperatura do fluido",
+    "v": 20.0,
+    "u": "°C",
+    "alvo": false,
+    "copia": ""
+   },
+   "p_f": {
+    "t": "p_f",
+    "n": "Pressão absoluta do fluido",
+    "v": 1000.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "D": {
+    "t": "D",
+    "n": "Diâmetro interno",
+    "v": null,
+    "u": "mm",
+    "alvo": true,
+    "copia": ""
+   },
+   "L": {
+    "t": "L",
+    "n": "Comprimento do trecho",
+    "v": 5000.0,
+    "u": "m",
+    "alvo": false,
+    "copia": ""
+   },
+   "varepsilon": {
+    "t": "ε",
+    "n": "Rugosidade do tubo",
+    "v": 0.045,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "p_s": {
+    "t": "p_s",
+    "n": "Pressão mínima na saída",
+    "v": 700.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "Q": {
+    "t": "Q",
+    "n": "Vazão",
+    "v": 180.0,
+    "u": "m³/h",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "T_f",
+   "p_f",
+   "D",
+   "L",
+   "varepsilon",
+   "p_s",
+   "Q"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo.",
+   "Propriedades de metano pela CoolProp, na temperatura T_f e na pressão absoluta p_f do fluido. A linha continua de escoamento incompressível e na mesma temperatura do começo ao fim.",
+   "Gás tratado como incompressível: vale enquanto a perda de pressão fica pequena perto da pressão absoluta, até uns 10 %.",
+   "Gás em tubo longo, em temperatura constante (isotérmico), com Q medida na entrada, na pressão p_f e na temperatura T_f do Fluido. Sem desnível."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">D ≥ 86,24 mm</div><div class=\"mi-sub\">Quem manda: Pressão na saída do gás.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "T_f",
+       "Grandeza": "Temperatura do fluido",
+       "Valor": "20 °C",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fluido"
+      },
+      {
+       "Letra": "p_f",
+       "Grandeza": "Pressão absoluta do fluido",
+       "Valor": "1000 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fluido"
+      },
+      {
+       "Letra": "D",
+       "Grandeza": "Diâmetro interno",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Gás no tubo"
+      },
+      {
+       "Letra": "L",
+       "Grandeza": "Comprimento do trecho",
+       "Valor": "5000 m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Gás no tubo"
+      },
+      {
+       "Letra": "ε",
+       "Grandeza": "Rugosidade do tubo",
+       "Valor": "0,045 mm",
+       "De onde veio": "Tabela: Aço comercial",
+       "Blocos que usam": "Gás no tubo"
+      },
+      {
+       "Letra": "p_s",
+       "Grandeza": "Pressão mínima na saída",
+       "Valor": "700 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Gás no tubo"
+      },
+      {
+       "Letra": "Q",
+       "Grandeza": "Vazão",
+       "Valor": "180 m³/h",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Gás no tubo"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Pressão na saída do gás é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "D ≥ 86,24 mm",
+  "resposta": {
+   "valor": 0.08623985860691291,
+   "sentido": "mínimo",
+   "manda": "Pressão na saída do gás",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Pressão na saída do gás",
+     "esquerda": 1000000000000.7332,
+     "direita": 1000000000000.0,
+     "uso": 1.0000000000007332
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Pressão na saída do gás",
+       "Pede": "D ≥ 86,24 mm",
+       "Atua": "1e+12",
+       "Limite": "1e+12",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: metros, segundos, quilogramas, pascals e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**D ≥ 86,24 mm**. Quem manda: Pressão na saída do gás."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Esta equação não tem forma fechada simples: o número veio da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "p_{s}^{2} + \\frac{16 Q^{2} p_{f} \\left(2 \\log{\\left(\\frac{p_{f}}{p_{s}} \\right)} + \\frac{L f\\left(\\frac{4 Q \\rho_{\\mathrm{CH_4}}\\left(T_{f},\\,p_{f}\\right)}{\\pi D \\mu_{\\mathrm{CH_4}}\\left(T_{f},\\,p_{f}\\right)},\\,\\frac{\\varepsilon}{D}\\right)}{D}\\right) \\rho_{\\mathrm{CH_4}}\\left(T_{f},\\,p_{f}\\right)}{\\pi^{2} D^{4}} = p_{f}^{2}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Pressão na saída do gás**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "V_{1} = \\frac{4 Q}{\\pi D^{2}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "V_{s} = \\frac{4 Q p_{f}}{\\pi D^{2} p_{s}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "Re = \\frac{4 Q \\rho_{\\mathrm{CH_4}}\\left(T_{f},\\,p_{f}\\right)}{\\pi D \\mu_{\\mathrm{CH_4}}\\left(T_{f},\\,p_{f}\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "p_{s}^{2} + G^{2}\\,\\frac{p_{1}}{\\rho_{1}}\\left(f\\,\\frac{L}{D} + 2\\ln\\frac{p_{1}}{p_{s}}\\right) = p_{s}^{2} + \\frac{16 Q^{2} p_{f} \\left(2 \\log{\\left(\\frac{p_{f}}{p_{s}} \\right)} + \\frac{L f\\left(\\frac{4 Q \\rho_{\\mathrm{CH_4}}\\left(T_{f},\\,p_{f}\\right)}{\\pi D \\mu_{\\mathrm{CH_4}}\\left(T_{f},\\,p_{f}\\right)},\\,\\frac{\\varepsilon}{D}\\right)}{D}\\right) \\rho_{\\mathrm{CH_4}}\\left(T_{f},\\,p_{f}\\right)}{\\pi^{2} D^{4}} \\le p_{f}^{2}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

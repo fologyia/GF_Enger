@@ -1,0 +1,773 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mte",
+ "modelo": "Tubo de água quente: isolamento mínimo",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "e1",
+      "tipo": "estado",
+      "opcoes": {
+       "fluido": "Água"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "t1",
+      "tipo": "tubo_isolado",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "v1",
+      "tipo": "temperatura_minima",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "r1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "e1",
+      "saida": "saida",
+      "para": "t1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "t1",
+      "saida": "saida",
+      "para": "v1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "v1",
+      "saida": "condicao",
+      "para": "r1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "T": 353.15,
+    "p": 300000.0,
+    "mdot": 2.0,
+    "D_e": 0.0603,
+    "L_t": 300.0,
+    "k_iso": 0.04,
+    "h_ext": 10.0,
+    "T_amb": 293.15,
+    "T_min": 351.15,
+    "e_iso": 0.05
+   },
+   "origens": {
+    "T": "Exemplo do modelo",
+    "p": "Exemplo do modelo",
+    "mdot": "Exemplo do modelo",
+    "D_e": "Exemplo do modelo",
+    "L_t": "Exemplo do modelo",
+    "k_iso": "Exemplo do modelo",
+    "h_ext": "Exemplo do modelo",
+    "T_amb": "Exemplo do modelo",
+    "T_min": "Exemplo do modelo",
+    "e_iso": "Padrão do programa"
+   },
+   "padroes": {},
+   "alvo": "e_iso",
+   "adotado": null,
+   "unidades": [
+    "°C",
+    "kPa",
+    "kJ/kg",
+    "kg/s",
+    "kW"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "e1": [
+     "estado",
+     1,
+     [
+      "T",
+      "p",
+      "mdot"
+     ]
+    ],
+    "t1": [
+     "tubo_isolado",
+     1,
+     [
+      "D_e",
+      "L_t",
+      "e_iso",
+      "k_iso",
+      "h_ext",
+      "T_amb"
+     ]
+    ],
+    "v1": [
+     "temperatura_minima",
+     1,
+     [
+      "T_min"
+     ]
+    ],
+    "r1": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "T": "temperatura",
+    "p": "pressao",
+    "mdot": "vazao_massica",
+    "D_e": "diametro",
+    "L_t": "comprimento",
+    "e_iso": "medida",
+    "k_iso": "condutividade",
+    "h_ext": "coef_pelicula",
+    "T_amb": "temperatura",
+    "T_min": "temperatura"
+   },
+   "modelo_atual": "Tubo de água quente: isolamento mínimo"
+  },
+  "sucesso": [
+   "**e_iso ≥ 4,913 mm**. Quem manda: Temperatura mínima."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Regime permanente, sem variação de energia cinética e potencial, e equipamentos adiabáticos, menos a troca de calor. Propriedades pela CoolProp, pela pressão e pela entalpia de cada ponto.\n- Propriedades de água pela CoolProp, pelo modelo de referência do fluido.\n- Tubo isolado em regime permanente: resistência do isolamento e da película de fora, com o ar em temperatura fixa; a película de dentro e a parede do tubo ficam de fora. A temperatura da superfície é a da entrada do tubo, a mais quente."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Temperatura mínima",
+     "Pede": "e_iso ≥ 4,913 mm",
+     "Atua": "351,1",
+     "Limite": "351,2",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Ponto": "1. Estado do fluido",
+     "Fluido": "Água",
+     "p (kPa)": 300.0,
+     "T (°C)": 80.0,
+     "h (kJ/kg)": 335.2134,
+     "s (kJ/(kg·K))": 1.0754,
+     "ṁ (kg/s)": 2.0,
+     "x": -0.1046
+    },
+    {
+     "Ponto": "2. Tubo isolado",
+     "Fluido": "Água",
+     "p (kPa)": 300.0,
+     "T (°C)": 78.0,
+     "h (kJ/kg)": 326.8222,
+     "s (kJ/(kg·K))": 1.0516,
+     "ṁ (kg/s)": 2.0,
+     "x": -0.1084
+    }
+   ],
+   [
+    {
+     "Letra": "T_amb: Temperatura do ar",
+     "Valor": "20 °C",
+     "e_iso com +10 %": "−99,5 %",
+     "e_iso com −10 %": "+113,3 %"
+    },
+    {
+     "Letra": "ṁ: Vazão mássica",
+     "Valor": "2 kg/s",
+     "e_iso com +10 %": "−19,2 %",
+     "e_iso com −10 %": "+24,1 %"
+    },
+    {
+     "Letra": "L_t: Comprimento do tubo",
+     "Valor": "300 m",
+     "e_iso com +10 %": "+21,6 %",
+     "e_iso com −10 %": "−21,1 %"
+    },
+    {
+     "Letra": "D_e: Diâmetro externo do tubo",
+     "Valor": "60,3 mm",
+     "e_iso com +10 %": "+19,1 %",
+     "e_iso com −10 %": "−19,3 %"
+    },
+    {
+     "Letra": "k_iso: Condutividade do isolante",
+     "Valor": "0,04 W/(m·K)",
+     "e_iso com +10 %": "+12,4 %",
+     "e_iso com −10 %": "−11,9 %"
+    },
+    {
+     "Letra": "h_ext: Coeficiente de película externo",
+     "Valor": "10 W/(m²·K)",
+     "e_iso com +10 %": "+8,3 %",
+     "e_iso com −10 %": "−10,3 %"
+    }
+   ],
+   [
+    {
+     "Letra": "T",
+     "Grandeza": "Temperatura",
+     "Valor": "80 °C",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "p",
+     "Grandeza": "Pressão absoluta",
+     "Valor": "300 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "ṁ",
+     "Grandeza": "Vazão mássica",
+     "Valor": "2 kg/s",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Estado do fluido"
+    },
+    {
+     "Letra": "D_e",
+     "Grandeza": "Diâmetro externo do tubo",
+     "Valor": "60,3 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Tubo isolado"
+    },
+    {
+     "Letra": "L_t",
+     "Grandeza": "Comprimento do tubo",
+     "Valor": "300 m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Tubo isolado"
+    },
+    {
+     "Letra": "e_iso",
+     "Grandeza": "Espessura do isolamento",
+     "Valor": "50 mm",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Tubo isolado"
+    },
+    {
+     "Letra": "k_iso",
+     "Grandeza": "Condutividade do isolante",
+     "Valor": "0,04 W/(m·K)",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Tubo isolado"
+    },
+    {
+     "Letra": "h_ext",
+     "Grandeza": "Coeficiente de película externo",
+     "Valor": "10 W/(m²·K)",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Tubo isolado"
+    },
+    {
+     "Letra": "T_amb",
+     "Grandeza": "Temperatura do ar",
+     "Valor": "20 °C",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Tubo isolado"
+    },
+    {
+     "Letra": "T_mín",
+     "Grandeza": "Temperatura mínima",
+     "Valor": "78 °C",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Temperatura mínima"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nT_{min} = T_{\\mathrm{água}}\\left(p,\\,- \\left(1 - e^{- \\frac{L_{t}}{\\dot{m} \\left(\\frac{\\log{\\left(\\frac{2 \\left(\\frac{D_{e}}{2} + e_{iso}\\right)}{D_{e}} \\right)}}{2 \\pi k_{iso}} + \\frac{1}{2 \\pi h_{ext} \\left(\\frac{D_{e}}{2} + e_{iso}\\right)}\\right) c_{p,\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)}}\\right) \\left(- T_{amb} + T_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right) c_{p,\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right) + h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\n$$",
+   "$$\nT_{mín} = T_{min} \\le T_{\\mathrm{água}}\\left(p,\\,- \\left(1 - e^{- \\frac{L_{t}}{\\dot{m} \\left(\\frac{\\log{\\left(\\frac{2 \\left(\\frac{D_{e}}{2} + e_{iso}\\right)}{D_{e}} \\right)}}{2 \\pi k_{iso}} + \\frac{1}{2 \\pi h_{ext} \\left(\\frac{D_{e}}{2} + e_{iso}\\right)}\\right) c_{p,\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)}}\\right) \\left(- T_{amb} + T_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right) c_{p,\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right) + h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">e_iso ≥ 4,913 mm</div><div class=\"mi-sub\">Quem manda: Temperatura mínima.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "e_iso",
+  "falha": "",
+  "assinatura": "ad61f309ad274f496d6f3327f13136349999d3142fd12924e7ddab801002a2f9",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "termico",
+   "grafo": {
+    "nos": [
+     {
+      "id": "e1",
+      "tipo": "estado",
+      "opcoes": {
+       "fluido": "Água"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "t1",
+      "tipo": "tubo_isolado",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "v1",
+      "tipo": "temperatura_minima",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "r1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "e1",
+      "saida": "saida",
+      "para": "t1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "t1",
+      "saida": "saida",
+      "para": "v1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "v1",
+      "saida": "condicao",
+      "para": "r1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "T": 353.15,
+    "p": 300000.0,
+    "mdot": 2.0,
+    "D_e": 0.0603,
+    "L_t": 300.0,
+    "k_iso": 0.04,
+    "h_ext": 10.0,
+    "T_amb": 293.15,
+    "T_min": 351.15,
+    "e_iso": 0.05
+   },
+   "origens": {
+    "T": "Exemplo do modelo",
+    "p": "Exemplo do modelo",
+    "mdot": "Exemplo do modelo",
+    "D_e": "Exemplo do modelo",
+    "L_t": "Exemplo do modelo",
+    "k_iso": "Exemplo do modelo",
+    "h_ext": "Exemplo do modelo",
+    "T_amb": "Exemplo do modelo",
+    "T_min": "Exemplo do modelo",
+    "e_iso": "Padrão do programa"
+   },
+   "alvo": "e_iso",
+   "adotado": null,
+   "unidades": [
+    "°C",
+    "kPa",
+    "kJ/kg",
+    "kg/s",
+    "kW"
+   ]
+  },
+  "faces": {
+   "e1": {
+    "a": "T = 80 °C · p = 300 kPa · ṁ = 2 kg/s",
+    "p": [
+     [
+      "T = 80 °C",
+      "T"
+     ],
+     [
+      "p = 300 kPa",
+      "p"
+     ],
+     [
+      "ṁ = 2 kg/s",
+      "mdot"
+     ]
+    ]
+   },
+   "t1": {
+    "a": "D_e = 60,3 mm · L_t = 300 m · e_iso = ? · k_iso = 0,04 W/(m·K) · h_ext = 10 W/(m²·K) · T_amb = 20 °C",
+    "p": [
+     [
+      "D_e = 60,3 mm",
+      "D_e"
+     ],
+     [
+      "L_t = 300 m",
+      "L_t"
+     ],
+     [
+      "e_iso = ?",
+      "e_iso"
+     ],
+     [
+      "k_iso = 0,04 W/(m·K)",
+      "k_iso"
+     ],
+     [
+      "h_ext = 10 W/(m²·K)",
+      "h_ext"
+     ],
+     [
+      "T_amb = 20 °C",
+      "T_amb"
+     ]
+    ]
+   },
+   "v1": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "T_mín = 78 °C",
+      "T_min"
+     ]
+    ],
+    "b": "e_iso ≥ 4,913 mm"
+   },
+   "r1": {
+    "a": "Temperatura mínima manda",
+    "b": "e_iso ≥ 4,913 mm"
+   }
+  },
+  "luzes": {
+   "e1": "ok",
+   "t1": "ok",
+   "v1": "ok",
+   "r1": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "e1",
+   "t1",
+   "v1"
+  ],
+  "campos": {
+   "T": {
+    "t": "T",
+    "n": "Temperatura",
+    "v": 80.0,
+    "u": "°C",
+    "alvo": false,
+    "copia": ""
+   },
+   "p": {
+    "t": "p",
+    "n": "Pressão absoluta",
+    "v": 300.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "mdot": {
+    "t": "ṁ",
+    "n": "Vazão mássica",
+    "v": 2.0,
+    "u": "kg/s",
+    "alvo": false,
+    "copia": ""
+   },
+   "D_e": {
+    "t": "D_e",
+    "n": "Diâmetro externo do tubo",
+    "v": 60.3,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "L_t": {
+    "t": "L_t",
+    "n": "Comprimento do tubo",
+    "v": 300.0,
+    "u": "m",
+    "alvo": false,
+    "copia": ""
+   },
+   "e_iso": {
+    "t": "e_iso",
+    "n": "Espessura do isolamento",
+    "v": 50.0,
+    "u": "mm",
+    "alvo": true,
+    "copia": ""
+   },
+   "k_iso": {
+    "t": "k_iso",
+    "n": "Condutividade do isolante",
+    "v": 0.04,
+    "u": "W/(m·K)",
+    "alvo": false,
+    "copia": ""
+   },
+   "h_ext": {
+    "t": "h_ext",
+    "n": "Coeficiente de película externo",
+    "v": 10.0,
+    "u": "W/(m²·K)",
+    "alvo": false,
+    "copia": ""
+   },
+   "T_amb": {
+    "t": "T_amb",
+    "n": "Temperatura do ar",
+    "v": 20.0,
+    "u": "°C",
+    "alvo": false,
+    "copia": ""
+   },
+   "T_min": {
+    "t": "T_mín",
+    "n": "Temperatura mínima",
+    "v": 78.0,
+    "u": "°C",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "T",
+   "p",
+   "mdot",
+   "D_e",
+   "L_t",
+   "e_iso",
+   "k_iso",
+   "h_ext",
+   "T_amb",
+   "T_min"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Regime permanente, sem variação de energia cinética e potencial, e equipamentos adiabáticos, menos a troca de calor. Propriedades pela CoolProp, pela pressão e pela entalpia de cada ponto.",
+   "Propriedades de água pela CoolProp, pelo modelo de referência do fluido.",
+   "Tubo isolado em regime permanente: resistência do isolamento e da película de fora, com o ar em temperatura fixa; a película de dentro e a parede do tubo ficam de fora. A temperatura da superfície é a da entrada do tubo, a mais quente."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">e_iso ≥ 4,913 mm</div><div class=\"mi-sub\">Quem manda: Temperatura mínima.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "T",
+       "Grandeza": "Temperatura",
+       "Valor": "80 °C",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "p",
+       "Grandeza": "Pressão absoluta",
+       "Valor": "300 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "ṁ",
+       "Grandeza": "Vazão mássica",
+       "Valor": "2 kg/s",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Estado do fluido"
+      },
+      {
+       "Letra": "D_e",
+       "Grandeza": "Diâmetro externo do tubo",
+       "Valor": "60,3 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Tubo isolado"
+      },
+      {
+       "Letra": "L_t",
+       "Grandeza": "Comprimento do tubo",
+       "Valor": "300 m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Tubo isolado"
+      },
+      {
+       "Letra": "e_iso",
+       "Grandeza": "Espessura do isolamento",
+       "Valor": "50 mm",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Tubo isolado"
+      },
+      {
+       "Letra": "k_iso",
+       "Grandeza": "Condutividade do isolante",
+       "Valor": "0,04 W/(m·K)",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Tubo isolado"
+      },
+      {
+       "Letra": "h_ext",
+       "Grandeza": "Coeficiente de película externo",
+       "Valor": "10 W/(m²·K)",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Tubo isolado"
+      },
+      {
+       "Letra": "T_amb",
+       "Grandeza": "Temperatura do ar",
+       "Valor": "20 °C",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Tubo isolado"
+      },
+      {
+       "Letra": "T_mín",
+       "Grandeza": "Temperatura mínima",
+       "Valor": "78 °C",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Temperatura mínima"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Temperatura mínima é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "e_iso ≥ 4,913 mm",
+  "resposta": {
+   "valor": 0.004913159488245942,
+   "sentido": "mínimo",
+   "manda": "Temperatura mínima",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Temperatura mínima",
+     "esquerda": 351.15,
+     "direita": 351.15000000002397,
+     "uso": 0.9999999999999317
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Temperatura mínima",
+       "Pede": "e_iso ≥ 4,913 mm",
+       "Atua": "351,1",
+       "Limite": "351,2",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: kelvin, pascal absoluto, J/kg, kg/s e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**e_iso ≥ 4,913 mm**. Quem manda: Temperatura mínima."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Esta equação não tem forma fechada simples: o número veio da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "T_{min} = T_{\\mathrm{água}}\\left(p,\\,- \\left(1 - e^{- \\frac{L_{t}}{\\dot{m} \\left(\\frac{\\log{\\left(\\frac{2 \\left(\\frac{D_{e}}{2} + e_{iso}\\right)}{D_{e}} \\right)}}{2 \\pi k_{iso}} + \\frac{1}{2 \\pi h_{ext} \\left(\\frac{D_{e}}{2} + e_{iso}\\right)}\\right) c_{p,\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)}}\\right) \\left(- T_{amb} + T_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right) c_{p,\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right) + h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Temperatura mínima**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "T_{mín} = T_{min} \\le T_{\\mathrm{água}}\\left(p,\\,- \\left(1 - e^{- \\frac{L_{t}}{\\dot{m} \\left(\\frac{\\log{\\left(\\frac{2 \\left(\\frac{D_{e}}{2} + e_{iso}\\right)}{D_{e}} \\right)}}{2 \\pi k_{iso}} + \\frac{1}{2 \\pi h_{ext} \\left(\\frac{D_{e}}{2} + e_{iso}\\right)}\\right) c_{p,\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)}}\\right) \\left(- T_{amb} + T_{\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)\\right) c_{p,\\mathrm{água}}\\left(p,\\,h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right) + h_{\\mathrm{água}}\\left(T,\\,p\\right)\\right)"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

@@ -1,0 +1,791 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mfl",
+ "modelo": "Diâmetro mínimo do tubo",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "fluido",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "trecho",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "perda_local",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "n4",
+      "tipo": "carga",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "n5",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 838,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "saida",
+      "para": "n3",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n3",
+      "saida": "saida",
+      "para": "n4",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n4",
+      "saida": "condicao",
+      "para": "n5",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "Q": 0.01,
+    "L": 100.0,
+    "K_L": 2.5,
+    "H_d": 2.0,
+    "g": 9.81,
+    "rho": 998.2,
+    "mu": 0.0010016,
+    "p_v": 2339.0,
+    "varepsilon": 4.5e-05
+   },
+   "origens": {
+    "Q": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "K_L": "Exemplo do modelo",
+    "H_d": "Exemplo do modelo",
+    "g": "Padrão do programa",
+    "rho": "Tabela: Água a 20 °C",
+    "mu": "Tabela: Água a 20 °C",
+    "p_v": "Tabela: Água a 20 °C",
+    "varepsilon": "Tabela: Aço comercial"
+   },
+   "padroes": {
+    "rho": 998.2,
+    "mu": 0.0010016,
+    "p_v": 2339.0,
+    "varepsilon": 4.5e-05
+   },
+   "alvo": "D",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "fluido",
+     1,
+     [
+      "rho",
+      "mu",
+      "p_v",
+      "g"
+     ]
+    ],
+    "n2": [
+     "trecho",
+     1,
+     [
+      "D",
+      "L",
+      "varepsilon",
+      "Q"
+     ]
+    ],
+    "n3": [
+     "perda_local",
+     1,
+     [
+      "K_L"
+     ]
+    ],
+    "n4": [
+     "carga",
+     1,
+     [
+      "H_d"
+     ]
+    ],
+    "n5": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "rho": "massa_especifica",
+    "mu": "viscosidade",
+    "g": "aceleracao",
+    "D": "diametro",
+    "L": "comprimento",
+    "varepsilon": "rugosidade",
+    "Q": "vazao",
+    "K_L": "puro",
+    "H_d": "altura"
+   },
+   "modelo_atual": "Diâmetro mínimo do tubo"
+  },
+  "sucesso": [
+   "**D ≥ 98,07 mm**. Quem manda: Perda de carga."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Perda de carga",
+     "Pede": "D ≥ 98,07 mm",
+     "Atua": "2",
+     "Limite": "2",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Letra": "Q: Vazão",
+     "Valor": "36 m³/h",
+     "D com +10 %": "+3,8 %",
+     "D com −10 %": "−4,0 %"
+    },
+    {
+     "Letra": "g: Gravidade",
+     "Valor": "9,81 m/s²",
+     "D com +10 %": "−1,9 %",
+     "D com −10 %": "+2,2 %"
+    },
+    {
+     "Letra": "H_d: Carga disponível",
+     "Valor": "2 m",
+     "D com +10 %": "−1,9 %",
+     "D com −10 %": "+2,2 %"
+    },
+    {
+     "Letra": "L: Comprimento do trecho",
+     "Valor": "100 m",
+     "D com +10 %": "+1,8 %",
+     "D com −10 %": "−1,9 %"
+    },
+    {
+     "Letra": "ρ: Massa específica",
+     "Valor": "998,2 kg/m³",
+     "D com +10 %": "−0,2 %",
+     "D com −10 %": "+0,2 %"
+    },
+    {
+     "Letra": "K_L: Soma dos coeficientes K",
+     "Valor": "2,5",
+     "D com +10 %": "+0,2 %",
+     "D com −10 %": "−0,2 %"
+    },
+    {
+     "Letra": "μ: Viscosidade dinâmica",
+     "Valor": "1,002 mPa·s",
+     "D com +10 %": "+0,2 %",
+     "D com −10 %": "−0,2 %"
+    },
+    {
+     "Letra": "ε: Rugosidade do tubo",
+     "Valor": "0,045 mm",
+     "D com +10 %": "+0,2 %",
+     "D com −10 %": "−0,2 %"
+    }
+   ],
+   [
+    {
+     "Letra": "ρ",
+     "Grandeza": "Massa específica",
+     "Valor": "998,2 kg/m³",
+     "De onde veio": "Tabela: Água a 20 °C",
+     "Blocos que usam": "Fluido"
+    },
+    {
+     "Letra": "μ",
+     "Grandeza": "Viscosidade dinâmica",
+     "Valor": "1,002 mPa·s",
+     "De onde veio": "Tabela: Água a 20 °C",
+     "Blocos que usam": "Fluido"
+    },
+    {
+     "Letra": "g",
+     "Grandeza": "Gravidade",
+     "Valor": "9,81 m/s²",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Fluido"
+    },
+    {
+     "Letra": "D",
+     "Grandeza": "Diâmetro interno",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Trecho de tubo"
+    },
+    {
+     "Letra": "L",
+     "Grandeza": "Comprimento do trecho",
+     "Valor": "100 m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Trecho de tubo"
+    },
+    {
+     "Letra": "ε",
+     "Grandeza": "Rugosidade do tubo",
+     "Valor": "0,045 mm",
+     "De onde veio": "Tabela: Aço comercial",
+     "Blocos que usam": "Trecho de tubo"
+    },
+    {
+     "Letra": "Q",
+     "Grandeza": "Vazão",
+     "Valor": "36 m³/h",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Trecho de tubo"
+    },
+    {
+     "Letra": "K_L",
+     "Grandeza": "Soma dos coeficientes K",
+     "Valor": "2,5",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Perdas localizadas"
+    },
+    {
+     "Letra": "H_d",
+     "Grandeza": "Carga disponível",
+     "Valor": "2 m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Carga disponível"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\n\\frac{8 K_{L} Q^{2}}{\\pi^{2} D^{4} g} + \\frac{8 L Q^{2} f\\left(\\frac{4 Q \\rho}{\\pi D \\mu},\\,\\frac{\\varepsilon}{D}\\right)}{\\pi^{2} D^{5} g} = H_{d}\n$$",
+   "$$\nV_{1} = \\frac{4 Q}{\\pi D^{2}}\n$$",
+   "$$\nRe_{1} = \\frac{4 Q \\rho}{\\pi D \\mu}\n$$",
+   "$$\nh_{L} = \\frac{8 K_{L} Q^{2}}{\\pi^{2} D^{4} g} + \\frac{8 L Q^{2} f\\left(\\frac{4 Q \\rho}{\\pi D \\mu},\\,\\frac{\\varepsilon}{D}\\right)}{\\pi^{2} D^{5} g} \\le H_{d}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">D ≥ 98,07 mm</div><div class=\"mi-sub\">Quem manda: Perda de carga.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "D",
+  "falha": "",
+  "assinatura": "136e80457fb4f4d3de52487727ccf84e120e5ec02e905aff196642c61feb44a6",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "fluidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "fluido",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "trecho",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "perda_local",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "n4",
+      "tipo": "carga",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "n5",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 838,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "saida",
+      "para": "n3",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n3",
+      "saida": "saida",
+      "para": "n4",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n4",
+      "saida": "condicao",
+      "para": "n5",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "Q": 0.01,
+    "L": 100.0,
+    "K_L": 2.5,
+    "H_d": 2.0,
+    "g": 9.81,
+    "rho": 998.2,
+    "mu": 0.0010016,
+    "p_v": 2339.0,
+    "varepsilon": 4.5e-05
+   },
+   "origens": {
+    "Q": "Exemplo do modelo",
+    "L": "Exemplo do modelo",
+    "K_L": "Exemplo do modelo",
+    "H_d": "Exemplo do modelo",
+    "g": "Padrão do programa",
+    "rho": "Tabela: Água a 20 °C",
+    "mu": "Tabela: Água a 20 °C",
+    "p_v": "Tabela: Água a 20 °C",
+    "varepsilon": "Tabela: Aço comercial"
+   },
+   "alvo": "D",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "Água a 20 °C · ρ = 998,2 kg/m³ · μ = 1,002 mPa·s · g = 9,81 m/s²",
+    "p": [
+     [
+      "Água a 20 °C",
+      ""
+     ],
+     [
+      "ρ = 998,2 kg/m³",
+      "rho"
+     ],
+     [
+      "μ = 1,002 mPa·s",
+      "mu"
+     ],
+     [
+      "g = 9,81 m/s²",
+      "g"
+     ]
+    ]
+   },
+   "n2": {
+    "a": "D = ? · L = 100 m · ε = 0,045 mm · Q = 36 m³/h",
+    "p": [
+     [
+      "D = ?",
+      "D"
+     ],
+     [
+      "L = 100 m",
+      "L"
+     ],
+     [
+      "ε = 0,045 mm",
+      "varepsilon"
+     ],
+     [
+      "Q = 36 m³/h",
+      "Q"
+     ]
+    ]
+   },
+   "n3": {
+    "a": "K_L = 2,5",
+    "p": [
+     [
+      "K_L = 2,5",
+      "K_L"
+     ]
+    ]
+   },
+   "n4": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "H_d = 2 m",
+      "H_d"
+     ]
+    ],
+    "b": "D ≥ 98,07 mm"
+   },
+   "n5": {
+    "a": "Perda de carga manda",
+    "b": "D ≥ 98,07 mm"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "n2": "ok",
+   "n3": "ok",
+   "n4": "ok",
+   "n5": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · valor padrão em g · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n1",
+   "n2",
+   "n3",
+   "n4"
+  ],
+  "campos": {
+   "rho": {
+    "t": "ρ",
+    "n": "Massa específica",
+    "v": 998.2,
+    "u": "kg/m³",
+    "alvo": false,
+    "copia": ""
+   },
+   "mu": {
+    "t": "μ",
+    "n": "Viscosidade dinâmica",
+    "v": 1.0016,
+    "u": "mPa·s",
+    "alvo": false,
+    "copia": ""
+   },
+   "g": {
+    "t": "g",
+    "n": "Gravidade",
+    "v": 9.81,
+    "u": "m/s²",
+    "alvo": false,
+    "copia": ""
+   },
+   "D": {
+    "t": "D",
+    "n": "Diâmetro interno",
+    "v": null,
+    "u": "mm",
+    "alvo": true,
+    "copia": ""
+   },
+   "L": {
+    "t": "L",
+    "n": "Comprimento do trecho",
+    "v": 100.0,
+    "u": "m",
+    "alvo": false,
+    "copia": ""
+   },
+   "varepsilon": {
+    "t": "ε",
+    "n": "Rugosidade do tubo",
+    "v": 0.045,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "Q": {
+    "t": "Q",
+    "n": "Vazão",
+    "v": 36.0,
+    "u": "m³/h",
+    "alvo": false,
+    "copia": ""
+   },
+   "K_L": {
+    "t": "K_L",
+    "n": "Soma dos coeficientes K",
+    "v": 2.5,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "H_d": {
+    "t": "H_d",
+    "n": "Carga disponível",
+    "v": 2.0,
+    "u": "m",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "rho",
+   "mu",
+   "g",
+   "D",
+   "L",
+   "varepsilon",
+   "Q",
+   "K_L",
+   "H_d"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">D ≥ 98,07 mm</div><div class=\"mi-sub\">Quem manda: Perda de carga.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "ρ",
+       "Grandeza": "Massa específica",
+       "Valor": "998,2 kg/m³",
+       "De onde veio": "Tabela: Água a 20 °C",
+       "Blocos que usam": "Fluido"
+      },
+      {
+       "Letra": "μ",
+       "Grandeza": "Viscosidade dinâmica",
+       "Valor": "1,002 mPa·s",
+       "De onde veio": "Tabela: Água a 20 °C",
+       "Blocos que usam": "Fluido"
+      },
+      {
+       "Letra": "g",
+       "Grandeza": "Gravidade",
+       "Valor": "9,81 m/s²",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Fluido"
+      },
+      {
+       "Letra": "D",
+       "Grandeza": "Diâmetro interno",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Trecho de tubo"
+      },
+      {
+       "Letra": "L",
+       "Grandeza": "Comprimento do trecho",
+       "Valor": "100 m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Trecho de tubo"
+      },
+      {
+       "Letra": "ε",
+       "Grandeza": "Rugosidade do tubo",
+       "Valor": "0,045 mm",
+       "De onde veio": "Tabela: Aço comercial",
+       "Blocos que usam": "Trecho de tubo"
+      },
+      {
+       "Letra": "Q",
+       "Grandeza": "Vazão",
+       "Valor": "36 m³/h",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Trecho de tubo"
+      },
+      {
+       "Letra": "K_L",
+       "Grandeza": "Soma dos coeficientes K",
+       "Valor": "2,5",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Perdas localizadas"
+      },
+      {
+       "Letra": "H_d",
+       "Grandeza": "Carga disponível",
+       "Valor": "2 m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Carga disponível"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Perda de carga é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "D ≥ 98,07 mm",
+  "resposta": {
+   "valor": 0.09806835975812031,
+   "sentido": "mínimo",
+   "manda": "Perda de carga",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Perda de carga",
+     "esquerda": 1.999999999998564,
+     "direita": 2.0,
+     "uso": 0.999999999999282
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Perda de carga",
+       "Pede": "D ≥ 98,07 mm",
+       "Atua": "2",
+       "Limite": "2",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: metros, segundos, quilogramas, pascals e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**D ≥ 98,07 mm**. Quem manda: Perda de carga."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Esta equação não tem forma fechada simples: o número veio da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\frac{8 K_{L} Q^{2}}{\\pi^{2} D^{4} g} + \\frac{8 L Q^{2} f\\left(\\frac{4 Q \\rho}{\\pi D \\mu},\\,\\frac{\\varepsilon}{D}\\right)}{\\pi^{2} D^{5} g} = H_{d}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Perda de carga**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "V_{1} = \\frac{4 Q}{\\pi D^{2}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "Re_{1} = \\frac{4 Q \\rho}{\\pi D \\mu}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "h_{L} = \\frac{8 K_{L} Q^{2}}{\\pi^{2} D^{4} g} + \\frac{8 L Q^{2} f\\left(\\frac{4 Q \\rho}{\\pi D \\mu},\\,\\frac{\\varepsilon}{D}\\right)}{\\pi^{2} D^{5} g} \\le H_{d}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

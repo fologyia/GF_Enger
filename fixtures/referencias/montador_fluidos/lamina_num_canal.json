@@ -1,0 +1,485 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mfl",
+ "modelo": "Lâmina num canal",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "manning",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "condicao",
+      "para": "n2",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "Q": 3.0,
+    "n_m": 0.013,
+    "b_c": 2.0,
+    "S_0": 0.001
+   },
+   "origens": {
+    "Q": "Exemplo do modelo",
+    "n_m": "Exemplo do modelo",
+    "b_c": "Exemplo do modelo",
+    "S_0": "Exemplo do modelo"
+   },
+   "padroes": {},
+   "alvo": "y_c",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "manning",
+     1,
+     [
+      "b_c",
+      "y_c",
+      "S_0",
+      "n_m",
+      "Q"
+     ]
+    ],
+    "n2": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "b_c": "comprimento",
+    "y_c": "comprimento",
+    "S_0": "puro",
+    "n_m": "puro",
+    "Q": "vazao"
+   },
+   "modelo_atual": "Lâmina num canal"
+  },
+  "sucesso": [
+   "**y_c = 0,9841 m**. Quem manda: Vazão no canal (Manning)."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo.\n- Canal retangular em regime uniforme, com n de Manning em unidades do SI."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Vazão no canal (Manning)",
+     "Pede": "y_c = 0,9841 m",
+     "Atua": "3",
+     "Limite": "3",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Letra": "b_c: Largura do canal",
+     "Valor": "2 m",
+     "y_c com +10 %": "−8,9 %",
+     "y_c com −10 %": "+11,4 %"
+    },
+    {
+     "Letra": "n_m: Coeficiente de Manning",
+     "Valor": "0,013",
+     "y_c com +10 %": "+7,4 %",
+     "y_c com −10 %": "−7,5 %"
+    },
+    {
+     "Letra": "Q: Vazão",
+     "Valor": "10.800 m³/h",
+     "y_c com +10 %": "+7,4 %",
+     "y_c com −10 %": "−7,5 %"
+    },
+    {
+     "Letra": "S_0: Declividade",
+     "Valor": "0,001",
+     "y_c com +10 %": "−3,5 %",
+     "y_c com −10 %": "+4,0 %"
+    }
+   ],
+   [
+    {
+     "Letra": "b_c",
+     "Grandeza": "Largura do canal",
+     "Valor": "2 m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Canal (Manning)"
+    },
+    {
+     "Letra": "y_c",
+     "Grandeza": "Profundidade da lâmina",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Canal (Manning)"
+    },
+    {
+     "Letra": "S_0",
+     "Grandeza": "Declividade",
+     "Valor": "0,001",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Canal (Manning)"
+    },
+    {
+     "Letra": "n_m",
+     "Grandeza": "Coeficiente de Manning",
+     "Valor": "0,013",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Canal (Manning)"
+    },
+    {
+     "Letra": "Q",
+     "Grandeza": "Vazão",
+     "Valor": "10.800 m³/h",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Canal (Manning)"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\n\\frac{\\sqrt{S_{0}} b_{c}^{\\frac{5}{3}} y_{c}^{\\frac{5}{3}}}{n_{m} \\left(b_{c} + 2 y_{c}\\right)^{\\frac{2}{3}}} = Q\n$$",
+   "$$\nQ = \\frac{\\sqrt{S_{0}} b_{c}^{\\frac{5}{3}} y_{c}^{\\frac{5}{3}}}{n_{m} \\left(b_{c} + 2 y_{c}\\right)^{\\frac{2}{3}}} = Q\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">y_c = 0,9841 m</div><div class=\"mi-sub\">Quem manda: Vazão no canal (Manning).</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "y_c",
+  "falha": "",
+  "assinatura": "0be3a02552f288b8dfe2c5d6277e6124a730b132d14f03c8ac0242ddc17bb819",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "fluidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "manning",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "condicao",
+      "para": "n2",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "Q": 3.0,
+    "n_m": 0.013,
+    "b_c": 2.0,
+    "S_0": 0.001
+   },
+   "origens": {
+    "Q": "Exemplo do modelo",
+    "n_m": "Exemplo do modelo",
+    "b_c": "Exemplo do modelo",
+    "S_0": "Exemplo do modelo"
+   },
+   "alvo": "y_c",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "b_c = 2 m · y_c = ? · S_0 = 0,001 · n_m = 0,013 · Q = 10.800 m³/h",
+    "p": [
+     [
+      "b_c = 2 m",
+      "b_c"
+     ],
+     [
+      "y_c = ?",
+      "y_c"
+     ],
+     [
+      "S_0 = 0,001",
+      "S_0"
+     ],
+     [
+      "n_m = 0,013",
+      "n_m"
+     ],
+     [
+      "Q = 10.800 m³/h",
+      "Q"
+     ]
+    ],
+    "b": "y_c = 0,9841 m"
+   },
+   "n2": {
+    "a": "Vazão no canal (Manning) manda",
+    "b": "y_c = 0,9841 m"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "n2": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n1"
+  ],
+  "campos": {
+   "b_c": {
+    "t": "b_c",
+    "n": "Largura do canal",
+    "v": 2.0,
+    "u": "m",
+    "alvo": false,
+    "copia": ""
+   },
+   "y_c": {
+    "t": "y_c",
+    "n": "Profundidade da lâmina",
+    "v": null,
+    "u": "m",
+    "alvo": true,
+    "copia": ""
+   },
+   "S_0": {
+    "t": "S_0",
+    "n": "Declividade",
+    "v": 0.001,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "n_m": {
+    "t": "n_m",
+    "n": "Coeficiente de Manning",
+    "v": 0.013,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "Q": {
+    "t": "Q",
+    "n": "Vazão",
+    "v": 10800.0,
+    "u": "m³/h",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "b_c",
+   "y_c",
+   "S_0",
+   "n_m",
+   "Q"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo.",
+   "Canal retangular em regime uniforme, com n de Manning em unidades do SI."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">y_c = 0,9841 m</div><div class=\"mi-sub\">Quem manda: Vazão no canal (Manning).</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "b_c",
+       "Grandeza": "Largura do canal",
+       "Valor": "2 m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Canal (Manning)"
+      },
+      {
+       "Letra": "y_c",
+       "Grandeza": "Profundidade da lâmina",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Canal (Manning)"
+      },
+      {
+       "Letra": "S_0",
+       "Grandeza": "Declividade",
+       "Valor": "0,001",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Canal (Manning)"
+      },
+      {
+       "Letra": "n_m",
+       "Grandeza": "Coeficiente de Manning",
+       "Valor": "0,013",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Canal (Manning)"
+      },
+      {
+       "Letra": "Q",
+       "Grandeza": "Vazão",
+       "Valor": "10.800 m³/h",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Canal (Manning)"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Vazão no canal (Manning) é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "y_c = 0,9841 m",
+  "resposta": {
+   "valor": 0.9841196687126579,
+   "sentido": "igual",
+   "manda": "Vazão no canal (Manning)",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Vazão no canal (Manning)",
+     "esquerda": 2.999999999999056,
+     "direita": 3.0,
+     "uso": 0.9999999999996853
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Vazão no canal (Manning)",
+       "Pede": "y_c = 0,9841 m",
+       "Atua": "3",
+       "Limite": "3",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: metros, segundos, quilogramas, pascals e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**y_c = 0,9841 m**. Quem manda: Vazão no canal (Manning)."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Esta equação não tem forma fechada simples: o número veio da conta numérica."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\frac{\\sqrt{S_{0}} b_{c}^{\\frac{5}{3}} y_{c}^{\\frac{5}{3}}}{n_{m} \\left(b_{c} + 2 y_{c}\\right)^{\\frac{2}{3}}} = Q"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Vazão no canal (Manning)**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "Q = \\frac{\\sqrt{S_{0}} b_{c}^{\\frac{5}{3}} y_{c}^{\\frac{5}{3}}}{n_{m} \\left(b_{c} + 2 y_{c}\\right)^{\\frac{2}{3}}} = Q"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Sem forma fechada simples: a raiz vem da conta numérica."
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

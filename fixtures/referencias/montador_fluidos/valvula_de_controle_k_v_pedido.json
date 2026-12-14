@@ -1,0 +1,659 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mfl",
+ "modelo": "Válvula de controle: K_v pedido",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "fluido",
+      "opcoes": {
+       "fluido": "Água pela temperatura (CoolProp)"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "valvula_controle",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n3",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "T_f": 293.15,
+    "p_f": 600000.0,
+    "Q": 0.013888888888888888,
+    "p_1": 600000.0,
+    "Delta_p_v": 150000.0,
+    "F_L": 0.9,
+    "p_crit": 22063999.999997754
+   },
+   "origens": {
+    "T_f": "Exemplo do modelo",
+    "p_f": "Exemplo do modelo",
+    "Q": "Exemplo do modelo",
+    "p_1": "Exemplo do modelo",
+    "Delta_p_v": "Exemplo do modelo",
+    "F_L": "Padrão do programa",
+    "p_crit": "CoolProp: Água"
+   },
+   "padroes": {
+    "p_crit": 22063999.999997754
+   },
+   "alvo": "K_v",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "fluido",
+     1,
+     [
+      "T_f",
+      "p_f",
+      "g"
+     ]
+    ],
+    "n2": [
+     "valvula_controle",
+     1,
+     [
+      "Q",
+      "p_1",
+      "Delta_p_v",
+      "F_L",
+      "p_crit",
+      "K_v"
+     ]
+    ],
+    "n3": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "T_f": "temperatura",
+    "p_f": "pressao",
+    "Q": "vazao",
+    "p_1": "pressao",
+    "Delta_p_v": "pressao",
+    "F_L": "puro",
+    "p_crit": "pressao",
+    "K_v": "puro"
+   },
+   "modelo_atual": "Válvula de controle: K_v pedido"
+  },
+  "sucesso": [
+   "**K_v ≥ 40,81**. Quem manda: K_v da válvula de controle."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo.\n- Propriedades de água pela CoolProp, na temperatura T_f e na pressão absoluta p_f do fluido. A linha continua de escoamento incompressível e na mesma temperatura do começo ao fim.\n- Válvula de controle pela IEC 60534-2-1, líquido em escoamento turbulento, válvula do tamanho do tubo (sem redução, F_P = 1). K_v em m³/h com 1 bar de queda."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "K_v da válvula de controle",
+     "Pede": "K_v ≥ 40,81",
+     "Atua": "40,81",
+     "Limite": "40,81",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Letra": "Q: Vazão",
+     "Valor": "50 m³/h",
+     "K_v com +10 %": "+10,0 %",
+     "K_v com −10 %": "−10,0 %"
+    },
+    {
+     "Letra": "Δp_v: Queda de pressão na válvula",
+     "Valor": "150 kPa",
+     "K_v com +10 %": "−4,7 %",
+     "K_v com −10 %": "+5,4 %"
+    },
+    {
+     "Letra": "T_f: Temperatura do fluido",
+     "Valor": "20 °C",
+     "K_v com +10 %": "−0,5 %",
+     "K_v com −10 %": "—"
+    }
+   ],
+   [
+    {
+     "Letra": "T_f",
+     "Grandeza": "Temperatura do fluido",
+     "Valor": "20 °C",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fluido"
+    },
+    {
+     "Letra": "p_f",
+     "Grandeza": "Pressão absoluta do fluido",
+     "Valor": "600 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fluido"
+    },
+    {
+     "Letra": "Q",
+     "Grandeza": "Vazão",
+     "Valor": "50 m³/h",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Válvula de controle"
+    },
+    {
+     "Letra": "p_1",
+     "Grandeza": "Pressão antes da válvula",
+     "Valor": "600 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Válvula de controle"
+    },
+    {
+     "Letra": "Δp_v",
+     "Grandeza": "Queda de pressão na válvula",
+     "Valor": "150 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Válvula de controle"
+    },
+    {
+     "Letra": "F_L",
+     "Grandeza": "Fator de recuperação de pressão",
+     "Valor": "0,9",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Válvula de controle"
+    },
+    {
+     "Letra": "p_crit",
+     "Grandeza": "Pressão crítica do líquido",
+     "Valor": "22.064 kPa",
+     "De onde veio": "CoolProp: Água",
+     "Blocos que usam": "Válvula de controle"
+    },
+    {
+     "Letra": "K_v",
+     "Grandeza": "K_v da válvula",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Válvula de controle"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nK_{v} = 36016.2109432077 Q \\sqrt{\\frac{1}{\\min\\left(\\Delta_{p v}, F_{L}^{2} p_{1} - 0.96 F_{L}^{2} p_{v,\\mathrm{água}}\\left(T_{f}\\right) + \\frac{0.28 F_{L}^{2} \\left(p_{v,\\mathrm{água}}\\left(T_{f}\\right)\\right)^{\\mathtt{\\text{\\textbackslashfrac\\{3\\}\\{2\\}}}}}{\\sqrt{p_{crit}}}\\right)}} \\sqrt{\\rho_{\\mathrm{água}}\\left(T_{f},\\,p_{f}\\right)}\n$$",
+   "$$\n\\Delta p_{máx} = F_{L}^{2} \\left(p_{1} - \\left(0.96 - \\frac{0.28 \\sqrt{p_{v,\\mathrm{água}}\\left(T_{f}\\right)}}{\\sqrt{p_{crit}}}\\right) p_{v,\\mathrm{água}}\\left(T_{f}\\right)\\right)\n$$",
+   "$$\nF_{F} = 0.96 - \\frac{0.28 \\sqrt{p_{v,\\mathrm{água}}\\left(T_{f}\\right)}}{\\sqrt{p_{crit}}}\n$$",
+   "$$\nK_{v,ped} = 36016.2109432077 Q \\sqrt{\\frac{1}{\\min\\left(\\Delta_{p v}, F_{L}^{2} \\left(p_{1} - \\left(0.96 - \\frac{0.28 \\sqrt{p_{v,\\mathrm{água}}\\left(T_{f}\\right)}}{\\sqrt{p_{crit}}}\\right) p_{v,\\mathrm{água}}\\left(T_{f}\\right)\\right)\\right)}} \\sqrt{\\rho_{\\mathrm{água}}\\left(T_{f},\\,p_{f}\\right)} \\le K_{v}\n$$",
+   "$$\nK_{v} = 36016.2109432077 Q \\sqrt{\\frac{1}{\\min\\left(\\Delta_{p v}, F_{L}^{2} p_{1} - 0.96 F_{L}^{2} p_{v,\\mathrm{água}}\\left(T_{f}\\right) + \\frac{0.28 F_{L}^{2} \\left(p_{v,\\mathrm{água}}\\left(T_{f}\\right)\\right)^{\\mathtt{\\text{\\textbackslashfrac\\{3\\}\\{2\\}}}}}{\\sqrt{p_{crit}}}\\right)}} \\sqrt{\\rho_{\\mathrm{água}}\\left(T_{f},\\,p_{f}\\right)}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">K_v ≥ 40,81</div><div class=\"mi-sub\">Quem manda: K_v da válvula de controle.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "K_v",
+  "falha": "",
+  "assinatura": "fe2080c8239055c5d74190ee3d1b394de23c6133c07610513bff1ecc0e4ffde1",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "fluidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "fluido",
+      "opcoes": {
+       "fluido": "Água pela temperatura (CoolProp)"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "valvula_controle",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n3",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "T_f": 293.15,
+    "p_f": 600000.0,
+    "Q": 0.013888888888888888,
+    "p_1": 600000.0,
+    "Delta_p_v": 150000.0,
+    "F_L": 0.9,
+    "p_crit": 22063999.999997754
+   },
+   "origens": {
+    "T_f": "Exemplo do modelo",
+    "p_f": "Exemplo do modelo",
+    "Q": "Exemplo do modelo",
+    "p_1": "Exemplo do modelo",
+    "Delta_p_v": "Exemplo do modelo",
+    "F_L": "Padrão do programa",
+    "p_crit": "CoolProp: Água"
+   },
+   "alvo": "K_v",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "Água pela temperatura (CoolProp) · T_f = 20 °C · p_f = 600 kPa",
+    "p": [
+     [
+      "Água pela temperatura (CoolProp)",
+      ""
+     ],
+     [
+      "T_f = 20 °C",
+      "T_f"
+     ],
+     [
+      "p_f = 600 kPa",
+      "p_f"
+     ]
+    ]
+   },
+   "n2": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ],
+     [
+      "Q = 50 m³/h",
+      "Q"
+     ],
+     [
+      "p_1 = 600 kPa",
+      "p_1"
+     ],
+     [
+      "Δp_v = 150 kPa",
+      "Delta_p_v"
+     ],
+     [
+      "F_L = 0,9",
+      "F_L"
+     ],
+     [
+      "p_crit = 22.064 kPa",
+      "p_crit"
+     ],
+     [
+      "K_v = ?",
+      "K_v"
+     ]
+    ],
+    "b": "K_v ≥ 40,81"
+   },
+   "n3": {
+    "a": "K_v da válvula de controle manda",
+    "b": "K_v ≥ 40,81"
+   }
+  },
+  "luzes": {
+   "n1": "falta",
+   "n2": "ok",
+   "n3": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · valor padrão em F_L · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n1",
+   "n2"
+  ],
+  "campos": {
+   "T_f": {
+    "t": "T_f",
+    "n": "Temperatura do fluido",
+    "v": 20.0,
+    "u": "°C",
+    "alvo": false,
+    "copia": ""
+   },
+   "p_f": {
+    "t": "p_f",
+    "n": "Pressão absoluta do fluido",
+    "v": 600.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "Q": {
+    "t": "Q",
+    "n": "Vazão",
+    "v": 50.0,
+    "u": "m³/h",
+    "alvo": false,
+    "copia": ""
+   },
+   "p_1": {
+    "t": "p_1",
+    "n": "Pressão antes da válvula",
+    "v": 600.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "Delta_p_v": {
+    "t": "Δp_v",
+    "n": "Queda de pressão na válvula",
+    "v": 150.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "F_L": {
+    "t": "F_L",
+    "n": "Fator de recuperação de pressão",
+    "v": 0.9,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "p_crit": {
+    "t": "p_crit",
+    "n": "Pressão crítica do líquido",
+    "v": 22064.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "K_v": {
+    "t": "K_v",
+    "n": "K_v da válvula",
+    "v": null,
+    "u": "",
+    "alvo": true,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "T_f",
+   "p_f",
+   "Q",
+   "p_1",
+   "Delta_p_v",
+   "F_L",
+   "p_crit",
+   "K_v"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo.",
+   "Propriedades de água pela CoolProp, na temperatura T_f e na pressão absoluta p_f do fluido. A linha continua de escoamento incompressível e na mesma temperatura do começo ao fim.",
+   "Válvula de controle pela IEC 60534-2-1, líquido em escoamento turbulento, válvula do tamanho do tubo (sem redução, F_P = 1). K_v em m³/h com 1 bar de queda."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">K_v ≥ 40,81</div><div class=\"mi-sub\">Quem manda: K_v da válvula de controle.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "T_f",
+       "Grandeza": "Temperatura do fluido",
+       "Valor": "20 °C",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fluido"
+      },
+      {
+       "Letra": "p_f",
+       "Grandeza": "Pressão absoluta do fluido",
+       "Valor": "600 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fluido"
+      },
+      {
+       "Letra": "Q",
+       "Grandeza": "Vazão",
+       "Valor": "50 m³/h",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Válvula de controle"
+      },
+      {
+       "Letra": "p_1",
+       "Grandeza": "Pressão antes da válvula",
+       "Valor": "600 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Válvula de controle"
+      },
+      {
+       "Letra": "Δp_v",
+       "Grandeza": "Queda de pressão na válvula",
+       "Valor": "150 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Válvula de controle"
+      },
+      {
+       "Letra": "F_L",
+       "Grandeza": "Fator de recuperação de pressão",
+       "Valor": "0,9",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Válvula de controle"
+      },
+      {
+       "Letra": "p_crit",
+       "Grandeza": "Pressão crítica do líquido",
+       "Valor": "22.064 kPa",
+       "De onde veio": "CoolProp: Água",
+       "Blocos que usam": "Válvula de controle"
+      },
+      {
+       "Letra": "K_v",
+       "Grandeza": "K_v da válvula",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Válvula de controle"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "K_v da válvula de controle é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "K_v ≥ 40,81",
+  "resposta": {
+   "valor": 40.81124986299472,
+   "sentido": "mínimo",
+   "manda": "K_v da válvula de controle",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "K_v da válvula de controle",
+     "esquerda": 40.8112498629947,
+     "direita": 40.81124986299472,
+     "uso": 0.9999999999999994
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "K_v da válvula de controle",
+       "Pede": "K_v ≥ 40,81",
+       "Atua": "40,81",
+       "Limite": "40,81",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: metros, segundos, quilogramas, pascals e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**K_v ≥ 40,81**. Quem manda: K_v da válvula de controle."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "K_{v} = 36016.2109432077 Q \\sqrt{\\frac{1}{\\min\\left(\\Delta_{p v}, F_{L}^{2} p_{1} - 0.96 F_{L}^{2} p_{v,\\mathrm{água}}\\left(T_{f}\\right) + \\frac{0.28 F_{L}^{2} \\left(p_{v,\\mathrm{água}}\\left(T_{f}\\right)\\right)^{\\mathtt{\\text{\\textbackslashfrac\\{3\\}\\{2\\}}}}}{\\sqrt{p_{crit}}}\\right)}} \\sqrt{\\rho_{\\mathrm{água}}\\left(T_{f},\\,p_{f}\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**K_v da válvula de controle**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\Delta p_{máx} = F_{L}^{2} \\left(p_{1} - \\left(0.96 - \\frac{0.28 \\sqrt{p_{v,\\mathrm{água}}\\left(T_{f}\\right)}}{\\sqrt{p_{crit}}}\\right) p_{v,\\mathrm{água}}\\left(T_{f}\\right)\\right)"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "F_{F} = 0.96 - \\frac{0.28 \\sqrt{p_{v,\\mathrm{água}}\\left(T_{f}\\right)}}{\\sqrt{p_{crit}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "K_{v,ped} = 36016.2109432077 Q \\sqrt{\\frac{1}{\\min\\left(\\Delta_{p v}, F_{L}^{2} \\left(p_{1} - \\left(0.96 - \\frac{0.28 \\sqrt{p_{v,\\mathrm{água}}\\left(T_{f}\\right)}}{\\sqrt{p_{crit}}}\\right) p_{v,\\mathrm{água}}\\left(T_{f}\\right)\\right)\\right)}} \\sqrt{\\rho_{\\mathrm{água}}\\left(T_{f},\\,p_{f}\\right)} \\le K_{v}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "K_{v} = 36016.2109432077 Q \\sqrt{\\frac{1}{\\min\\left(\\Delta_{p v}, F_{L}^{2} p_{1} - 0.96 F_{L}^{2} p_{v,\\mathrm{água}}\\left(T_{f}\\right) + \\frac{0.28 F_{L}^{2} \\left(p_{v,\\mathrm{água}}\\left(T_{f}\\right)\\right)^{\\mathtt{\\text{\\textbackslashfrac\\{3\\}\\{2\\}}}}}{\\sqrt{p_{crit}}}\\right)}} \\sqrt{\\rho_{\\mathrm{água}}\\left(T_{f},\\,p_{f}\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "36016.2109432077*Q*sqrt(1/Min(Delta_p_v, F_L**2*p_1 - 0.96*F_L**2*Propriedade(0, 2, 1, T_f, 0) + 0.28*F_L**2*Propriedade(0, 2, 1, T_f, 0)**(3/2)/sqrt(p_crit)))*sqrt(Propriedade(0, 0, 0, T_f, p_f))"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

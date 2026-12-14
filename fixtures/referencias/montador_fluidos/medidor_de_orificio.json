@@ -1,0 +1,592 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mfl",
+ "modelo": "Medidor de orifício",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "fluido",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "medidor",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n3",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "C_d": 0.6,
+    "D_o": 0.05,
+    "D": 0.1,
+    "Delta_p": 20000.0,
+    "rho": 998.2,
+    "mu": 0.0010016,
+    "p_v": 2339.0
+   },
+   "origens": {
+    "C_d": "Exemplo do modelo",
+    "D_o": "Exemplo do modelo",
+    "D": "Exemplo do modelo",
+    "Delta_p": "Exemplo do modelo",
+    "rho": "Tabela: Água a 20 °C",
+    "mu": "Tabela: Água a 20 °C",
+    "p_v": "Tabela: Água a 20 °C"
+   },
+   "padroes": {
+    "rho": 998.2,
+    "mu": 0.0010016,
+    "p_v": 2339.0
+   },
+   "alvo": "Q",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "fluido",
+     1,
+     [
+      "rho",
+      "mu",
+      "p_v",
+      "g"
+     ]
+    ],
+    "n2": [
+     "medidor",
+     1,
+     [
+      "D",
+      "D_o",
+      "Delta_p",
+      "Q",
+      "C_d"
+     ]
+    ],
+    "n3": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "rho": "massa_especifica",
+    "D": "diametro",
+    "D_o": "diametro",
+    "Delta_p": "pressao",
+    "Q": "vazao",
+    "C_d": "puro"
+   },
+   "modelo_atual": "Medidor de orifício"
+  },
+  "sucesso": [
+   "**Q = 27,73 m³/h**. Quem manda: Vazão no medidor."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo.\n- No medidor, C_d já inclui as perdas: vale o da norma do medidor."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Vazão no medidor",
+     "Pede": "Q = 27,73 m³/h",
+     "Atua": "0,007702",
+     "Limite": "0,007702",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Letra": "D_o: Diâmetro do orifício",
+     "Valor": "50 mm",
+     "Q com +10 %": "+22,9 %",
+     "Q com −10 %": "−19,9 %"
+    },
+    {
+     "Letra": "C_d: Coeficiente de descarga",
+     "Valor": "0,6",
+     "Q com +10 %": "+10,0 %",
+     "Q com −10 %": "−10,0 %"
+    },
+    {
+     "Letra": "ρ: Massa específica",
+     "Valor": "998,2 kg/m³",
+     "Q com +10 %": "−4,7 %",
+     "Q com −10 %": "+5,4 %"
+    },
+    {
+     "Letra": "Δp: Diferença de pressão",
+     "Valor": "20 kPa",
+     "Q com +10 %": "+4,9 %",
+     "Q com −10 %": "−5,1 %"
+    },
+    {
+     "Letra": "D: Diâmetro interno",
+     "Valor": "100 mm",
+     "Q com +10 %": "−1,0 %",
+     "Q com −10 %": "+1,8 %"
+    }
+   ],
+   [
+    {
+     "Letra": "ρ",
+     "Grandeza": "Massa específica",
+     "Valor": "998,2 kg/m³",
+     "De onde veio": "Tabela: Água a 20 °C",
+     "Blocos que usam": "Fluido"
+    },
+    {
+     "Letra": "D",
+     "Grandeza": "Diâmetro interno",
+     "Valor": "100 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Orifício ou venturi"
+    },
+    {
+     "Letra": "D_o",
+     "Grandeza": "Diâmetro do orifício",
+     "Valor": "50 mm",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Orifício ou venturi"
+    },
+    {
+     "Letra": "Δp",
+     "Grandeza": "Diferença de pressão",
+     "Valor": "20 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Orifício ou venturi"
+    },
+    {
+     "Letra": "Q",
+     "Grandeza": "Vazão",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Orifício ou venturi"
+    },
+    {
+     "Letra": "C_d",
+     "Grandeza": "Coeficiente de descarga",
+     "Valor": "0,6",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Orifício ou venturi"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nQ = \\frac{\\sqrt{2} \\pi C_{d} D^{2} D_{o}^{2} \\sqrt{\\Delta_{p}}}{4 \\sqrt{\\rho} \\sqrt{D - D_{o}} \\sqrt{D + D_{o}} \\sqrt{D^{2} + D_{o}^{2}}}\n$$",
+   "$$\nQ = \\frac{\\sqrt{2} \\pi C_{d} D^{2} D_{o}^{2} \\sqrt{\\Delta_{p}}}{4 \\sqrt{\\rho} \\sqrt{D^{4} - D_{o}^{4}}} = Q\n$$",
+   "$$\nQ = \\frac{\\sqrt{2} \\pi C_{d} D^{2} D_{o}^{2} \\sqrt{\\Delta_{p}}}{4 \\sqrt{\\rho} \\sqrt{D - D_{o}} \\sqrt{D + D_{o}} \\sqrt{D^{2} + D_{o}^{2}}}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">Q = 27,73 m³/h</div><div class=\"mi-sub\">Quem manda: Vazão no medidor.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "Q",
+  "falha": "",
+  "assinatura": "c06ff4cc2bbe7b562686c9c99a4f3698e3508eba58b24d72e6f8a63698a647c7",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "fluidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "fluido",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "medidor",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n3",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "C_d": 0.6,
+    "D_o": 0.05,
+    "D": 0.1,
+    "Delta_p": 20000.0,
+    "rho": 998.2,
+    "mu": 0.0010016,
+    "p_v": 2339.0
+   },
+   "origens": {
+    "C_d": "Exemplo do modelo",
+    "D_o": "Exemplo do modelo",
+    "D": "Exemplo do modelo",
+    "Delta_p": "Exemplo do modelo",
+    "rho": "Tabela: Água a 20 °C",
+    "mu": "Tabela: Água a 20 °C",
+    "p_v": "Tabela: Água a 20 °C"
+   },
+   "alvo": "Q",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "Água a 20 °C · ρ = 998,2 kg/m³",
+    "p": [
+     [
+      "Água a 20 °C",
+      ""
+     ],
+     [
+      "ρ = 998,2 kg/m³",
+      "rho"
+     ]
+    ]
+   },
+   "n2": {
+    "a": "D = 100 mm · D_o = 50 mm · Δp = 20 kPa · Q = ? · C_d = 0,6",
+    "p": [
+     [
+      "D = 100 mm",
+      "D"
+     ],
+     [
+      "D_o = 50 mm",
+      "D_o"
+     ],
+     [
+      "Δp = 20 kPa",
+      "Delta_p"
+     ],
+     [
+      "Q = ?",
+      "Q"
+     ],
+     [
+      "C_d = 0,6",
+      "C_d"
+     ]
+    ],
+    "b": "Q = 27,73 m³/h"
+   },
+   "n3": {
+    "a": "Vazão no medidor manda",
+    "b": "Q = 27,73 m³/h"
+   }
+  },
+  "luzes": {
+   "n1": "falta",
+   "n2": "ok",
+   "n3": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n1",
+   "n2"
+  ],
+  "campos": {
+   "rho": {
+    "t": "ρ",
+    "n": "Massa específica",
+    "v": 998.2,
+    "u": "kg/m³",
+    "alvo": false,
+    "copia": ""
+   },
+   "D": {
+    "t": "D",
+    "n": "Diâmetro interno",
+    "v": 100.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "D_o": {
+    "t": "D_o",
+    "n": "Diâmetro do orifício",
+    "v": 50.0,
+    "u": "mm",
+    "alvo": false,
+    "copia": ""
+   },
+   "Delta_p": {
+    "t": "Δp",
+    "n": "Diferença de pressão",
+    "v": 20.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "Q": {
+    "t": "Q",
+    "n": "Vazão",
+    "v": null,
+    "u": "m³/h",
+    "alvo": true,
+    "copia": ""
+   },
+   "C_d": {
+    "t": "C_d",
+    "n": "Coeficiente de descarga",
+    "v": 0.6,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "rho",
+   "D",
+   "D_o",
+   "Delta_p",
+   "Q",
+   "C_d"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo.",
+   "No medidor, C_d já inclui as perdas: vale o da norma do medidor."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">Q = 27,73 m³/h</div><div class=\"mi-sub\">Quem manda: Vazão no medidor.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "ρ",
+       "Grandeza": "Massa específica",
+       "Valor": "998,2 kg/m³",
+       "De onde veio": "Tabela: Água a 20 °C",
+       "Blocos que usam": "Fluido"
+      },
+      {
+       "Letra": "D",
+       "Grandeza": "Diâmetro interno",
+       "Valor": "100 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Orifício ou venturi"
+      },
+      {
+       "Letra": "D_o",
+       "Grandeza": "Diâmetro do orifício",
+       "Valor": "50 mm",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Orifício ou venturi"
+      },
+      {
+       "Letra": "Δp",
+       "Grandeza": "Diferença de pressão",
+       "Valor": "20 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Orifício ou venturi"
+      },
+      {
+       "Letra": "Q",
+       "Grandeza": "Vazão",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Orifício ou venturi"
+      },
+      {
+       "Letra": "C_d",
+       "Grandeza": "Coeficiente de descarga",
+       "Valor": "0,6",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Orifício ou venturi"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Vazão no medidor é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "Q = 27,73 m³/h",
+  "resposta": {
+   "valor": 0.0077022341138891295,
+   "sentido": "igual",
+   "manda": "Vazão no medidor",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Vazão no medidor",
+     "esquerda": 0.007702234113889127,
+     "direita": 0.0077022341138891295,
+     "uso": 0.9999999999999997
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Vazão no medidor",
+       "Pede": "Q = 27,73 m³/h",
+       "Atua": "0,007702",
+       "Limite": "0,007702",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: metros, segundos, quilogramas, pascals e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**Q = 27,73 m³/h**. Quem manda: Vazão no medidor."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "Q = \\frac{\\sqrt{2} \\pi C_{d} D^{2} D_{o}^{2} \\sqrt{\\Delta_{p}}}{4 \\sqrt{\\rho} \\sqrt{D - D_{o}} \\sqrt{D + D_{o}} \\sqrt{D^{2} + D_{o}^{2}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Vazão no medidor**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "Q = \\frac{\\sqrt{2} \\pi C_{d} D^{2} D_{o}^{2} \\sqrt{\\Delta_{p}}}{4 \\sqrt{\\rho} \\sqrt{D^{4} - D_{o}^{4}}} = Q"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "Q = \\frac{\\sqrt{2} \\pi C_{d} D^{2} D_{o}^{2} \\sqrt{\\Delta_{p}}}{4 \\sqrt{\\rho} \\sqrt{D - D_{o}} \\sqrt{D + D_{o}} \\sqrt{D^{2} + D_{o}^{2}}}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "sqrt(2)*pi*C_d*D**2*D_o**2*sqrt(Delta_p)/(4*sqrt(rho)*sqrt(D - D_o)*sqrt(D + D_o)*sqrt(D**2 + D_o**2))"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

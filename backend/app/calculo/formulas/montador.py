@@ -34,14 +34,23 @@ from core import montador_grandezas as g
 from core import montador_planilha as mp
 from core import montador_registro as rg
 from core import montador_word as mw
-from core.montador_modelos import PARTE_SOLIDOS, Parte
+from core.montador_modelos import (
+    PARTE_FLUIDOS,
+    PARTE_PROCESSOS,
+    PARTE_SOLIDOS,
+    PARTE_TERMICA,
+    Parte,
+)
 from core.technical_records import normalizar_registro_tecnico
 
-#: As partes do Montador servidas pelo Studio. Fluidos, térmico e processos usam o mesmo motor e
-#: entram aqui quando forem migradas. Os sólidos levam também os modelos do Studio (parafuso, solda,
-#: barras), que ficam fora do núcleo copiado.
+#: As partes do Montador servidas pelo Studio: o mesmo motor, com os blocos, as unidades e os modelos
+#: de cada domínio. Os sólidos levam também os modelos do Studio (parafuso, solda, barras), que ficam
+#: fora do núcleo copiado.
 PARTES: dict[str, Parte] = {
     "solidos": replace(PARTE_SOLIDOS, modelos=pecas_do_studio.modelos_do_montador(PARTE_SOLIDOS.modelos)),
+    "fluidos": PARTE_FLUIDOS,
+    "termico": PARTE_TERMICA,
+    "processos": PARTE_PROCESSOS,
 }
 
 

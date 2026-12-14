@@ -4,7 +4,6 @@ import { ChevronRight, Group, LayoutGrid, Maximize, Redo2, RotateCcw, Undo2, X }
 import { useEffect } from "react"
 
 import { Botao, BotaoIcone, cx, Vazio } from "@/components/ui"
-import { useCatalogo } from "@/services/consultas"
 import { useComandos } from "@/stores/comandos"
 import { useFormulas } from "@/stores/formulas"
 import { useMensagens } from "@/stores/mensagens"
@@ -15,12 +14,12 @@ import type { Grafo } from "@/types/montador"
 const UNIDADES_DA_VARIAVEL = ["mm", "kN", "N", "kN·m", "N·mm", "MPa", "°", "%", ""] as const
 
 import { Prancheta } from "./Canvas"
-import { useDocumentoAtivo, usePorChave, usePrancheta } from "./contexto"
+import { useCatalogoDaParte, useDocumentoAtivo, usePorChave, usePrancheta } from "./contexto"
 import { comSubfluxo, nomeDoNo, subfluxo } from "./lib/grafo"
 
 export function CentroDoMontador() {
   const { aba, doc } = useDocumentoAtivo()
-  const { data: catalogo } = useCatalogo()
+  const { data: catalogo } = useCatalogoDaParte()
   const porChave = usePorChave()
   const { carregar, executar, moverBlocos, desfazer, refazer, selecionar, destacar, navegar } = useFormulas()
   const { api, definirApi, densidade, definirDensidade } = usePrancheta()

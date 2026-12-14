@@ -135,16 +135,17 @@ def _da_pagina(at: Any, prefixo: str) -> dict[str, Any]:
     }
 
 
-def _das_funcoes(mu: Any, estado_da_pagina: Mapping[str, Any]) -> dict[str, Any]:
-    """Roda as funções da tela original com o estado que a página deixou."""
+def _das_funcoes(mu: Any, estado_da_pagina: Mapping[str, Any], p: Any = None) -> dict[str, Any]:
+    """Roda as funções da tela original com o estado que a página deixou (``p``: a parte)."""
     from core import montador as mt
     from core import montador_blocos as mb
     from core import montador_casos as mcs
     from core import montador_historico as mh
     from core import montador_registro as rg
     from core.montador_grandezas import Unidades
-    from core.montador_modelos import PARTE_SOLIDOS as p
+    from core.montador_modelos import PARTE_SOLIDOS
 
+    p = p or PARTE_SOLIDOS
     gravador = Gravador()
     mu.st = gravador
     estado = gravador.session_state
@@ -1948,6 +1949,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cargas-e-vento", action="store_true", help="só o módulo Cargas e vento")
     parser.add_argument("--viga-de-piso", action="store_true", help="só Vigas de piso (Estrutura metálica)")
     parser.add_argument("--flambagem-colunas", action="store_true", help="só Flambagem de colunas (página rodada)")
+    parser.add_argument(
+        "--parte", choices=("solidos", "fluidos", "termico", "processos"), default="solidos",
+        help="a parte do Montador dos modelos (fluidos, térmico e processos vão para montador_<parte>)",
+    )
     args = parser.parse_args(argv)
     origem = args.origem.resolve()
 
@@ -2045,24 +2050,29 @@ def main(argv: list[str] | None = None) -> int:
     if args.secoes_entradas:
         _referencias_das_entradas_de_secao(commit)
         return 0
-    DESTINO.mkdir(parents=True, exist_ok=True)
+    from core import montador_modelos as mm
+
+    p = {"solidos": p, "fluidos": mm.PARTE_FLUIDOS, "termico": mm.PARTE_TERMICA,
+         "processos": mm.PARTE_PROCESSOS}[args.parte]
+    destino = DESTINO if args.parte == "solidos" else DESTINO.parent / f"montador_{args.parte}"
+    destino.mkdir(parents=True, exist_ok=True)
     EXEMPLOS.mkdir(parents=True, exist_ok=True)
     nomes = args.modelo or [m.nome for m in p.modelos]
 
     at = AppTest.from_file(str(origem / "app.py"), default_timeout=240)
     at.run()
-    at.switch_page("app_pages/montador_formulas.py").run()
+    at.switch_page(f"app_pages/{p.modulo_id}.py").run()
     if at.exception:
         raise SystemExit(f"A página do Montador não abriu: {[str(e.value) for e in at.exception]}")
     for nome in nomes:
-        if at.session_state["mf_modelo_atual"] != nome:
-            at.selectbox(key="mf_modelo").set_value(nome).run()
+        if at.session_state[p.k("modelo_atual")] != nome:
+            at.selectbox(key=p.k("modelo")).set_value(nome).run()
         if at.exception:
             raise SystemExit(f"{nome}: {[str(e.value) for e in at.exception]}")
         pagina = _da_pagina(at, p.prefixo)
         streamlit_original = mu.st
         try:
-            funcoes = _das_funcoes(mu, pagina["estado"])
+            funcoes = _das_funcoes(mu, pagina["estado"], p)
         finally:
             mu.st = streamlit_original
         referencia = {
@@ -2074,12 +2084,11 @@ def main(argv: list[str] | None = None) -> int:
             "funcoes": funcoes,
         }
         slug = _slug(nome)
-        (DESTINO / f"{slug}.json").write_text(
+        (destino / f"{slug}.json").write_text(
             json.dumps(referencia, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
         )
-        (EXEMPLOS / f"{slug}.montagem.json").write_bytes(
-            rg.em_json(funcoes["documento"])
-        )
+        if args.parte == "solidos":
+            (EXEMPLOS / f"{slug}.montagem.json").write_bytes(rg.em_json(funcoes["documento"]))
         resposta = funcoes.get("texto_da_resposta") or funcoes["situacao"]["titulo"]
         print(f"{nome}: {resposta}")
     return 0

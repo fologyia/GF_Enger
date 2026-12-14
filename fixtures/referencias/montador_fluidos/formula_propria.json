@@ -1,0 +1,482 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mfl",
+ "modelo": "Fórmula própria",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "formula",
+      "opcoes": {
+       "texto": "V^2/(2*g) <= H_d",
+       "sistema": "fluidos"
+      },
+      "portas": {
+       "entradas": [
+        {
+         "chave": "V",
+         "rotulo": "V",
+         "tipo": "valor",
+         "dimensao": "velocidade",
+         "varias": false
+        },
+        {
+         "chave": "g",
+         "rotulo": "g",
+         "tipo": "valor",
+         "dimensao": "aceleracao",
+         "varias": false
+        },
+        {
+         "chave": "H_d",
+         "rotulo": "H_d",
+         "tipo": "valor",
+         "dimensao": "altura",
+         "varias": false
+        }
+       ],
+       "saidas": [
+        {
+         "chave": "condicao",
+         "rotulo": "Condição",
+         "tipo": "condicao",
+         "dimensao": null,
+         "varias": false
+        }
+       ]
+      },
+      "x": 30,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "H_d": 5.0,
+    "g": 9.81
+   },
+   "origens": {
+    "H_d": "Exemplo do modelo",
+    "g": "Padrão do programa"
+   },
+   "padroes": {},
+   "alvo": "V",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n2": [
+     "formula",
+     1,
+     [
+      "V",
+      "g",
+      "H_d"
+     ]
+    ],
+    "n1": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "V": "velocidade",
+    "g": "aceleracao",
+    "H_d": "altura"
+   },
+   "modelo_atual": "Fórmula própria"
+  },
+  "sucesso": [
+   "**V ≤ 9,905 m/s**. Quem manda: Fórmula V^2/(2*g) <= H_d."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Fórmula V^2/(2*g) <= H_d",
+     "Pede": "V ≤ 9,905 m/s",
+     "Atua": "5",
+     "Limite": "5",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Letra": "H_d: Carga disponível",
+     "Valor": "5 m",
+     "V com +10 %": "+4,9 %",
+     "V com −10 %": "−5,1 %"
+    },
+    {
+     "Letra": "g: Gravidade",
+     "Valor": "9,81 m/s²",
+     "V com +10 %": "+4,9 %",
+     "V com −10 %": "−5,1 %"
+    }
+   ],
+   [
+    {
+     "Letra": "V",
+     "Grandeza": "Letra V da fórmula",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Fórmula própria"
+    },
+    {
+     "Letra": "g",
+     "Grandeza": "Gravidade",
+     "Valor": "9,81 m/s²",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Fórmula própria"
+    },
+    {
+     "Letra": "H_d",
+     "Grandeza": "Carga disponível",
+     "Valor": "5 m",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Fórmula própria"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nV = \\sqrt{2 H_{d} g}\n$$",
+   "$$\n\\frac{V^{2}}{2 g} = \\frac{V^{2}}{2 g} \\le H_{d}\n$$",
+   "$$\nV = \\sqrt{2 H_{d} g}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">V ≤ 9,905 m/s</div><div class=\"mi-sub\">Quem manda: Fórmula V^2/(2*g) &lt;= H_d.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "V",
+  "falha": "",
+  "assinatura": "667cf0ba19c7177b75a12af05ac982fa27d2cc1151ed6a2094e7acb8a829313c",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "fluidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "formula",
+      "opcoes": {
+       "texto": "V^2/(2*g) <= H_d",
+       "sistema": "fluidos"
+      },
+      "portas": {
+       "entradas": [
+        {
+         "chave": "V",
+         "rotulo": "V",
+         "tipo": "valor",
+         "dimensao": "velocidade",
+         "varias": false
+        },
+        {
+         "chave": "g",
+         "rotulo": "g",
+         "tipo": "valor",
+         "dimensao": "aceleracao",
+         "varias": false
+        },
+        {
+         "chave": "H_d",
+         "rotulo": "H_d",
+         "tipo": "valor",
+         "dimensao": "altura",
+         "varias": false
+        }
+       ],
+       "saidas": [
+        {
+         "chave": "condicao",
+         "rotulo": "Condição",
+         "tipo": "condicao",
+         "dimensao": null,
+         "varias": false
+        }
+       ]
+      },
+      "x": 30,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "H_d": 5.0,
+    "g": 9.81
+   },
+   "origens": {
+    "H_d": "Exemplo do modelo",
+    "g": "Padrão do programa"
+   },
+   "alvo": "V",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ]
+  },
+  "faces": {
+   "n2": {
+    "a": "Utilização = 100 %",
+    "p": [
+     [
+      "Utilização = 100 %",
+      ""
+     ]
+    ],
+    "b": "V ≤ 9,905 m/s"
+   },
+   "n1": {
+    "a": "Fórmula V^2/(2*g) <= H_d manda",
+    "b": "V ≤ 9,905 m/s"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "n2": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · valor padrão em g · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n2"
+  ],
+  "campos": {
+   "V": {
+    "t": "V",
+    "n": "Letra V da fórmula",
+    "v": null,
+    "u": "m/s",
+    "alvo": true,
+    "copia": ""
+   },
+   "g": {
+    "t": "g",
+    "n": "Gravidade",
+    "v": 9.81,
+    "u": "m/s²",
+    "alvo": false,
+    "copia": ""
+   },
+   "H_d": {
+    "t": "H_d",
+    "n": "Carga disponível",
+    "v": 5.0,
+    "u": "m",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "V",
+   "g",
+   "H_d"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">V ≤ 9,905 m/s</div><div class=\"mi-sub\">Quem manda: Fórmula V^2/(2*g) &lt;= H_d.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "V",
+       "Grandeza": "Letra V da fórmula",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Fórmula própria"
+      },
+      {
+       "Letra": "g",
+       "Grandeza": "Gravidade",
+       "Valor": "9,81 m/s²",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Fórmula própria"
+      },
+      {
+       "Letra": "H_d",
+       "Grandeza": "Carga disponível",
+       "Valor": "5 m",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Fórmula própria"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Fórmula V^2/(2*g) <= H_d é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "V ≤ 9,905 m/s",
+  "resposta": {
+   "valor": 9.904544411531507,
+   "sentido": "máximo",
+   "manda": "Fórmula V^2/(2*g) <= H_d",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Fórmula V^2/(2*g) <= H_d",
+     "esquerda": 5.0,
+     "direita": 5.0,
+     "uso": 1.0
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Fórmula V^2/(2*g) <= H_d",
+       "Pede": "V ≤ 9,905 m/s",
+       "Atua": "5",
+       "Limite": "5",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: metros, segundos, quilogramas, pascals e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**V ≤ 9,905 m/s**. Quem manda: Fórmula V^2/(2*g) <= H_d."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "V = \\sqrt{2 H_{d} g}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Fórmula V^2/(2*g) <= H_d**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "\\frac{V^{2}}{2 g} = \\frac{V^{2}}{2 g} \\le H_{d}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "V = \\sqrt{2 H_{d} g}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "sqrt(2)*sqrt(H_d)*sqrt(g)"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

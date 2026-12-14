@@ -1382,3 +1382,20 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
 - Ruff e mypy passaram; o backend aprovou 6.707 testes e pulou 4; o frontend passou no typecheck, no build, em 306 unitários e em 76 E2E.
 - O oráculo sai de `migration/gerar_referencias.py --flambagem-colunas` (53 casos e 4 erros);
   `tests_studio/metalica/test_flambagem_colunas.py` tem 277 testes.
+
+### 11.15. Frentes I e J — Montador de fluidos, térmico e de processos (13/12/2026)
+
+- **FL-001, TE-001 e TE-002** abrem o Montador do Studio com a parte `fluidos`, `termico` ou
+  `processos` (`PARTE_FLUIDOS`, `PARTE_TERMICA`, `PARTE_PROCESSOS` do núcleo). O servidor já
+  tratava a parte em todas as rotas; `app/calculo/formulas/montador.py` só passou a servi-las.
+- A parte fica no conteúdo do documento `formula` (`parte`), como o formato já previa. A store
+  `stores/formulas.ts` guarda a parte de cada documento e a manda em toda chamada (conta,
+  biblioteca, buscas, exploração, comparação, importar, exportar, Word e Excel). A biblioteca
+  da prancheta é a da parte do documento ativo (`useCatalogoDaParte`); `chaveDoCatalogo`
+  virou o prefixo `["catalogo"]`, e invalidá-lo refaz a biblioteca de todas as partes.
+- A ferramenta de cada parte (`modules/fluidos` e `modules/termica`) abre a
+  `PortaDoMontador.tsx`: as montagens da parte no projeto, o botão de montagem nova (abre no
+  primeiro modelo, como a página) e a lista dos modelos prontos.
+- O gerador de referências ganhou `--parte`; as 31 referências estão em
+  `fixtures/referencias/montador_{fluidos,termico,processos}` e
+  `test_regressao_montador.py` compara cada modelo com a página original, como nos sólidos.

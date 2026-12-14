@@ -1570,5 +1570,17 @@
   "steel.column.opt.Modo que governa": "Modo que governa",
   "steel.column.metric.V": "V = F·cos θ",
   "steel.column.opt.sim": "sim",
-  "steel.column.opt.não": "não"
+  "steel.column.opt.não": "não",
+  "formulaParts.title.fluidos": "Montador de fluidos",
+  "formulaParts.title.termico": "Montador térmico",
+  "formulaParts.title.processos": "Montador de processos",
+  "formulaParts.noProject": "Abra um projeto: cada montagem é um documento do projeto, aberto no Montador.",
+  "formulaParts.list": "Montagens deste projeto",
+  "formulaParts.loading": "Lendo as montagens do projeto…",
+  "formulaParts.empty": "Nenhuma montagem desta parte no projeto ainda.",
+  "formulaParts.version": "versão {{versao}}",
+  "formulaParts.new": "Nova montagem — {{titulo}}",
+  "formulaParts.newName": "{{titulo}} {{numero}}",
+  "formulaParts.models": "Modelos prontos",
+  "formulaParts.modelsHelp": "A montagem nova abre no primeiro modelo; os outros estão na biblioteca do Montador."
 }

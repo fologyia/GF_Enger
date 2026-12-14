@@ -1,0 +1,551 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mfl",
+ "modelo": "Arrasto numa peça",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "fluido",
+      "opcoes": {
+       "fluido": "Ar a 20 °C"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "arrasto",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n3",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "C_D": 1.2,
+    "A_f": 0.5,
+    "V_r": 10.0,
+    "rho": 1.204,
+    "mu": 1.825e-05
+   },
+   "origens": {
+    "C_D": "Exemplo do modelo",
+    "A_f": "Exemplo do modelo",
+    "V_r": "Exemplo do modelo",
+    "rho": "Tabela: Ar a 20 °C",
+    "mu": "Tabela: Ar a 20 °C"
+   },
+   "padroes": {
+    "rho": 1.204,
+    "mu": 1.825e-05
+   },
+   "alvo": "F_D",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "fluido",
+     1,
+     [
+      "rho",
+      "mu",
+      "p_v",
+      "g"
+     ]
+    ],
+    "n2": [
+     "arrasto",
+     1,
+     [
+      "C_D",
+      "V_r",
+      "A_f",
+      "F_D"
+     ]
+    ],
+    "n3": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "rho": "massa_especifica",
+    "C_D": "puro",
+    "V_r": "velocidade",
+    "A_f": "area",
+    "F_D": "forca"
+   },
+   "modelo_atual": "Arrasto numa peça"
+  },
+  "sucesso": [
+   "**F_D = 36,12 N**. Quem manda: Arrasto."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Arrasto",
+     "Pede": "F_D = 36,12 N",
+     "Atua": "36,12",
+     "Limite": "36,12",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Letra": "V_r: Velocidade relativa",
+     "Valor": "10 m/s",
+     "F_D com +10 %": "+21,0 %",
+     "F_D com −10 %": "−19,0 %"
+    },
+    {
+     "Letra": "ρ: Massa específica",
+     "Valor": "1,204 kg/m³",
+     "F_D com +10 %": "+10,0 %",
+     "F_D com −10 %": "−10,0 %"
+    },
+    {
+     "Letra": "C_D: Coeficiente de arrasto",
+     "Valor": "1,2",
+     "F_D com +10 %": "+10,0 %",
+     "F_D com −10 %": "−10,0 %"
+    },
+    {
+     "Letra": "A_f: Área frontal",
+     "Valor": "0,5 m²",
+     "F_D com +10 %": "+10,0 %",
+     "F_D com −10 %": "−10,0 %"
+    }
+   ],
+   [
+    {
+     "Letra": "ρ",
+     "Grandeza": "Massa específica",
+     "Valor": "1,204 kg/m³",
+     "De onde veio": "Tabela: Ar a 20 °C",
+     "Blocos que usam": "Fluido"
+    },
+    {
+     "Letra": "C_D",
+     "Grandeza": "Coeficiente de arrasto",
+     "Valor": "1,2",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Arrasto"
+    },
+    {
+     "Letra": "V_r",
+     "Grandeza": "Velocidade relativa",
+     "Valor": "10 m/s",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Arrasto"
+    },
+    {
+     "Letra": "A_f",
+     "Grandeza": "Área frontal",
+     "Valor": "0,5 m²",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Arrasto"
+    },
+    {
+     "Letra": "F_D",
+     "Grandeza": "Força de arrasto",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Arrasto"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nF_{D} = \\frac{A_{f} C_{D} V_{r}^{2} \\rho}{2}\n$$",
+   "$$\nF_{D} = \\frac{A_{f} C_{D} V_{r}^{2} \\rho}{2} = F_{D}\n$$",
+   "$$\nF_{D} = \\frac{A_{f} C_{D} V_{r}^{2} \\rho}{2}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">F_D = 36,12 N</div><div class=\"mi-sub\">Quem manda: Arrasto.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "F_D",
+  "falha": "",
+  "assinatura": "0adfb97e11fdd865c3b41b4c3beda4c2e9b26ffe8239819cfe85cbd0e18123bf",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "fluidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "fluido",
+      "opcoes": {
+       "fluido": "Ar a 20 °C"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "arrasto",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n3",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "C_D": 1.2,
+    "A_f": 0.5,
+    "V_r": 10.0,
+    "rho": 1.204,
+    "mu": 1.825e-05
+   },
+   "origens": {
+    "C_D": "Exemplo do modelo",
+    "A_f": "Exemplo do modelo",
+    "V_r": "Exemplo do modelo",
+    "rho": "Tabela: Ar a 20 °C",
+    "mu": "Tabela: Ar a 20 °C"
+   },
+   "alvo": "F_D",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "Ar a 20 °C · ρ = 1,204 kg/m³",
+    "p": [
+     [
+      "Ar a 20 °C",
+      ""
+     ],
+     [
+      "ρ = 1,204 kg/m³",
+      "rho"
+     ]
+    ]
+   },
+   "n2": {
+    "a": "C_D = 1,2 · V_r = 10 m/s · A_f = 0,5 m² · F_D = ?",
+    "p": [
+     [
+      "C_D = 1,2",
+      "C_D"
+     ],
+     [
+      "V_r = 10 m/s",
+      "V_r"
+     ],
+     [
+      "A_f = 0,5 m²",
+      "A_f"
+     ],
+     [
+      "F_D = ?",
+      "F_D"
+     ]
+    ],
+    "b": "F_D = 36,12 N"
+   },
+   "n3": {
+    "a": "Arrasto manda",
+    "b": "F_D = 36,12 N"
+   }
+  },
+  "luzes": {
+   "n1": "falta",
+   "n2": "ok",
+   "n3": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n1",
+   "n2"
+  ],
+  "campos": {
+   "rho": {
+    "t": "ρ",
+    "n": "Massa específica",
+    "v": 1.204,
+    "u": "kg/m³",
+    "alvo": false,
+    "copia": ""
+   },
+   "C_D": {
+    "t": "C_D",
+    "n": "Coeficiente de arrasto",
+    "v": 1.2,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "V_r": {
+    "t": "V_r",
+    "n": "Velocidade relativa",
+    "v": 10.0,
+    "u": "m/s",
+    "alvo": false,
+    "copia": ""
+   },
+   "A_f": {
+    "t": "A_f",
+    "n": "Área frontal",
+    "v": 0.5,
+    "u": "m²",
+    "alvo": false,
+    "copia": ""
+   },
+   "F_D": {
+    "t": "F_D",
+    "n": "Força de arrasto",
+    "v": null,
+    "u": "N",
+    "alvo": true,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "rho",
+   "C_D",
+   "V_r",
+   "A_f",
+   "F_D"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">F_D = 36,12 N</div><div class=\"mi-sub\">Quem manda: Arrasto.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "ρ",
+       "Grandeza": "Massa específica",
+       "Valor": "1,204 kg/m³",
+       "De onde veio": "Tabela: Ar a 20 °C",
+       "Blocos que usam": "Fluido"
+      },
+      {
+       "Letra": "C_D",
+       "Grandeza": "Coeficiente de arrasto",
+       "Valor": "1,2",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Arrasto"
+      },
+      {
+       "Letra": "V_r",
+       "Grandeza": "Velocidade relativa",
+       "Valor": "10 m/s",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Arrasto"
+      },
+      {
+       "Letra": "A_f",
+       "Grandeza": "Área frontal",
+       "Valor": "0,5 m²",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Arrasto"
+      },
+      {
+       "Letra": "F_D",
+       "Grandeza": "Força de arrasto",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Arrasto"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Arrasto é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "F_D = 36,12 N",
+  "resposta": {
+   "valor": 36.12,
+   "sentido": "igual",
+   "manda": "Arrasto",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Arrasto",
+     "esquerda": 36.12,
+     "direita": 36.12,
+     "uso": 1.0
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Arrasto",
+       "Pede": "F_D = 36,12 N",
+       "Atua": "36,12",
+       "Limite": "36,12",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: metros, segundos, quilogramas, pascals e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**F_D = 36,12 N**. Quem manda: Arrasto."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "F_{D} = \\frac{A_{f} C_{D} V_{r}^{2} \\rho}{2}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Arrasto**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "F_{D} = \\frac{A_{f} C_{D} V_{r}^{2} \\rho}{2} = F_{D}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "F_{D} = \\frac{A_{f} C_{D} V_{r}^{2} \\rho}{2}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "A_f*C_D*V_r**2*rho/2"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

@@ -32,7 +32,15 @@ export function useDocumentoAtivo() {
   return { aba, doc }
 }
 
+/** A parte do documento ativo; sem documento, os sólidos. */
+export function useParte(): string {
+  return useDocumentoAtivo().doc?.parte ?? "solidos"
+}
+
+/** A biblioteca da parte do documento ativo. */
+export const useCatalogoDaParte = () => useCatalogo(true, useParte())
+
 export function usePorChave(): Map<string, BlocoDoCatalogo> {
-  const { data } = useCatalogo()
+  const { data } = useCatalogoDaParte()
   return useMemo(() => new Map((data?.blocos ?? []).map((b) => [b.chave, b])), [data])
 }

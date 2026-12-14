@@ -1,0 +1,959 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mte",
+ "modelo": "Refrigeração por compressão (R134a)",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "c1",
+      "tipo": "circuito",
+      "opcoes": {
+       "fluido": "R134a"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "k1",
+      "tipo": "compressor",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "q1",
+      "tipo": "troca_de_calor",
+      "opcoes": {
+       "saida": "Sai líquido saturado (condensador)"
+      },
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "v1",
+      "tipo": "valvula",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "q2",
+      "tipo": "troca_de_calor",
+      "opcoes": {
+       "saida": "Sai vapor saturado (evaporador)"
+      },
+      "x": 838,
+      "y": 30
+     },
+     {
+      "id": "n1",
+      "tipo": "cop",
+      "opcoes": {},
+      "x": 1040,
+      "y": 30
+     },
+     {
+      "id": "r1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 1242,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "c1",
+      "saida": "saida",
+      "para": "k1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "k1",
+      "saida": "saida",
+      "para": "q1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "q1",
+      "saida": "saida",
+      "para": "v1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "v1",
+      "saida": "saida",
+      "para": "q2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "q2",
+      "saida": "saida",
+      "para": "c1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "q2",
+      "saida": "calor",
+      "para": "n1",
+      "entrada": "uteis"
+     },
+     {
+      "de": "k1",
+      "saida": "potencia",
+      "para": "n1",
+      "entrada": "consumidos"
+     },
+     {
+      "de": "n1",
+      "saida": "condicao",
+      "para": "r1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "m_c": 0.05,
+    "p_c": 800000.0,
+    "eta_c": 1.0,
+    "Dp_tc": 0.0,
+    "p_vl": 140000.0,
+    "Dp_tc_2": 0.0,
+    "p_lc1": 101325.0,
+    "h_lc1": 200000.0
+   },
+   "origens": {
+    "m_c": "Exemplo do modelo",
+    "p_c": "Exemplo do modelo",
+    "eta_c": "Exemplo do modelo",
+    "Dp_tc": "Exemplo do modelo",
+    "p_vl": "Exemplo do modelo",
+    "Dp_tc_2": "Exemplo do modelo",
+    "p_lc1": "Padrão do programa",
+    "h_lc1": "Padrão do programa"
+   },
+   "padroes": {},
+   "alvo": "COP",
+   "adotado": null,
+   "unidades": [
+    "°C",
+    "kPa",
+    "kJ/kg",
+    "kg/s",
+    "kW"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "c1": [
+     "circuito",
+     1,
+     [
+      "m_c"
+     ]
+    ],
+    "k1": [
+     "compressor",
+     1,
+     [
+      "p_c",
+      "eta_c"
+     ]
+    ],
+    "q1": [
+     "troca_de_calor",
+     1,
+     [
+      "Dp_tc"
+     ]
+    ],
+    "v1": [
+     "valvula",
+     1,
+     [
+      "p_vl"
+     ]
+    ],
+    "q2": [
+     "troca_de_calor",
+     2,
+     [
+      "Dp_tc_2"
+     ]
+    ],
+    "n1": [
+     "cop",
+     1,
+     [
+      "COP"
+     ]
+    ],
+    "r1": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "p_lc1": "pressao",
+    "h_lc1": "energia_especifica",
+    "p_c": "pressao",
+    "eta_c": "puro",
+    "Dp_tc": "pressao",
+    "p_vl": "pressao",
+    "Dp_tc_2": "pressao",
+    "COP": "puro"
+   },
+   "modelo_atual": "Refrigeração por compressão (R134a)"
+  },
+  "sucesso": [
+   "**COP = 3,968**. Quem manda: COP."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Regime permanente, sem variação de energia cinética e potencial, e equipamentos adiabáticos, menos a troca de calor. Propriedades pela CoolProp, pela pressão e pela entalpia de cada ponto.\n- Propriedades de r134a pela CoolProp, pelo modelo de referência do fluido.\n- Circuito fechado: o fluido que sai do último equipamento volta para o primeiro, e a vazão é a mesma em todo o laço.\n- Compressão adiabática: a entalpia de saída vem da isentrópica dividida pelo rendimento, h₂ = h₁ + (h₂ₛ − h₁)/η.\n- Troca de calor em regime permanente: Q̇ = ṁ·(h₂ − h₁), positivo quando o fluido recebe calor, com a pressão caindo só a perda informada.\n- Válvula de expansão adiabática: a entalpia não muda, h₂ = h₁."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "COP",
+     "Pede": "COP = 3,968",
+     "Atua": "3,968",
+     "Limite": "3,968",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    },
+    {
+     "Condição": "Fechamento do p laço 1",
+     "Pede": "não depende",
+     "Atua": "140.000",
+     "Limite": "140.000",
+     "Uso (%)": 100.0,
+     "Manda": ""
+    },
+    {
+     "Condição": "Fechamento do h laço 1",
+     "Pede": "não depende",
+     "Atua": "387.320",
+     "Limite": "387.320",
+     "Uso (%)": 100.0,
+     "Manda": ""
+    }
+   ],
+   [
+    {
+     "Ponto": "1. Circuito",
+     "Fluido": "R134a",
+     "p (kPa)": 140.0,
+     "T (°C)": -18.7596,
+     "h (kJ/kg)": 387.32,
+     "s (kJ/(kg·K))": 1.7402,
+     "ṁ (kg/s)": 0.05,
+     "x": 1.0
+    },
+    {
+     "Ponto": "2. Compressor",
+     "Fluido": "R134a",
+     "p (kPa)": 800.0,
+     "T (°C)": 38.977,
+     "h (kJ/kg)": 423.532,
+     "s (kJ/(kg·K))": 1.7402,
+     "ṁ (kg/s)": 0.05,
+     "x": 1.047
+    },
+    {
+     "Ponto": "3. Troca de calor",
+     "Fluido": "R134a",
+     "p (kPa)": 800.0,
+     "T (°C)": 31.3275,
+     "h (kJ/kg)": 243.6454,
+     "s (kJ/(kg·K))": 1.1497,
+     "ṁ (kg/s)": 0.05,
+     "x": 0.0
+    },
+    {
+     "Ponto": "4. Válvula de expansão",
+     "Fluido": "R134a",
+     "p (kPa)": 140.0,
+     "T (°C)": -18.7596,
+     "h (kJ/kg)": 243.6454,
+     "s (kJ/(kg·K))": 1.1754,
+     "ṁ (kg/s)": 0.05,
+     "x": 0.3225
+    },
+    {
+     "Ponto": "5. Troca de calor 2",
+     "Fluido": "R134a",
+     "p (kPa)": 140.0,
+     "T (°C)": -18.7596,
+     "h (kJ/kg)": 387.32,
+     "s (kJ/(kg·K))": 1.7402,
+     "ṁ (kg/s)": 0.05,
+     "x": 1.0
+    }
+   ],
+   [
+    {
+     "Letra": "p_c: Pressão na saída do compressor",
+     "Valor": "800 kPa",
+     "COP com +10 %": "−8,6 %",
+     "COP com −10 %": "+10,6 %"
+    },
+    {
+     "Letra": "η_c: Rendimento isentrópico do compressor",
+     "Valor": "1",
+     "COP com +10 %": "—",
+     "COP com −10 %": "−10,0 %"
+    },
+    {
+     "Letra": "p_vl: Pressão depois da válvula",
+     "Valor": "140 kPa",
+     "COP com +10 %": "+6,8 %",
+     "COP com −10 %": "−6,7 %"
+    }
+   ],
+   [
+    {
+     "Letra": "p laço 1",
+     "Grandeza": "Pressão que volta pelo laço 1",
+     "Valor": "101,3 kPa",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": ""
+    },
+    {
+     "Letra": "h laço 1",
+     "Grandeza": "Entalpia que volta pelo laço 1",
+     "Valor": "200 kJ/kg",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": ""
+    },
+    {
+     "Letra": "p_c",
+     "Grandeza": "Pressão na saída do compressor",
+     "Valor": "800 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Compressor"
+    },
+    {
+     "Letra": "η_c",
+     "Grandeza": "Rendimento isentrópico do compressor",
+     "Valor": "1",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Compressor"
+    },
+    {
+     "Letra": "Δp_tc",
+     "Grandeza": "Perda de pressão na troca",
+     "Valor": "0 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Troca de calor"
+    },
+    {
+     "Letra": "p_vl",
+     "Grandeza": "Pressão depois da válvula",
+     "Valor": "140 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Válvula de expansão"
+    },
+    {
+     "Letra": "Δp_tc2",
+     "Grandeza": "Perda de pressão na troca 2",
+     "Valor": "0 kPa",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Troca de calor"
+    },
+    {
+     "Letra": "COP",
+     "Grandeza": "Coeficiente de desempenho",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "COP"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nCOP = \\frac{\\eta_{c} \\left|{h_{\\mathrm{R134a}}\\left(p_{c}\\right) - h_{\\mathrm{R134a}}\\left(p_{vl},\\,1\\right)}\\right|}{- h_{lc1} + h_{\\mathrm{R134a}}\\left(p_{c},\\,s_{\\mathrm{R134a}}\\left(p_{lc1},\\,h_{lc1}\\right)\\right)}\n$$",
+   "$$\nCOP = \\frac{\\eta_{c} \\left|{h_{\\mathrm{R134a}}\\left(p_{c}\\right) - h_{\\mathrm{R134a}}\\left(p_{vl},\\,1\\right)}\\right|}{- h_{lc1} + h_{\\mathrm{R134a}}\\left(p_{c},\\,s_{\\mathrm{R134a}}\\left(p_{lc1},\\,h_{lc1}\\right)\\right)} = COP\n$$",
+   "$$\nCOP = \\frac{\\eta_{c} \\left|{h_{\\mathrm{R134a}}\\left(p_{c}\\right) - h_{\\mathrm{R134a}}\\left(p_{vl},\\,1\\right)}\\right|}{- h_{lc1} + h_{\\mathrm{R134a}}\\left(p_{c},\\,s_{\\mathrm{R134a}}\\left(p_{lc1},\\,h_{lc1}\\right)\\right)}\n$$",
+   "$$\np_{lc1} = p_{lc1} = p_{vl}\n$$",
+   "$$\nh_{lc1} = h_{lc1} = h_{\\mathrm{R134a}}\\left(p_{vl},\\,1\\right)\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">COP = 3,968</div><div class=\"mi-sub\">Quem manda: COP.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "COP",
+  "falha": "",
+  "assinatura": "6fc6c4bde96cc0c6069d5d92df864eb7519eeacd59974352719bd20dc94272d4",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "termico",
+   "grafo": {
+    "nos": [
+     {
+      "id": "c1",
+      "tipo": "circuito",
+      "opcoes": {
+       "fluido": "R134a"
+      },
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "k1",
+      "tipo": "compressor",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "q1",
+      "tipo": "troca_de_calor",
+      "opcoes": {
+       "saida": "Sai líquido saturado (condensador)"
+      },
+      "x": 434,
+      "y": 30
+     },
+     {
+      "id": "v1",
+      "tipo": "valvula",
+      "opcoes": {},
+      "x": 636,
+      "y": 30
+     },
+     {
+      "id": "q2",
+      "tipo": "troca_de_calor",
+      "opcoes": {
+       "saida": "Sai vapor saturado (evaporador)"
+      },
+      "x": 838,
+      "y": 30
+     },
+     {
+      "id": "n1",
+      "tipo": "cop",
+      "opcoes": {},
+      "x": 1040,
+      "y": 30
+     },
+     {
+      "id": "r1",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 1242,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "c1",
+      "saida": "saida",
+      "para": "k1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "k1",
+      "saida": "saida",
+      "para": "q1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "q1",
+      "saida": "saida",
+      "para": "v1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "v1",
+      "saida": "saida",
+      "para": "q2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "q2",
+      "saida": "saida",
+      "para": "c1",
+      "entrada": "entrada"
+     },
+     {
+      "de": "q2",
+      "saida": "calor",
+      "para": "n1",
+      "entrada": "uteis"
+     },
+     {
+      "de": "k1",
+      "saida": "potencia",
+      "para": "n1",
+      "entrada": "consumidos"
+     },
+     {
+      "de": "n1",
+      "saida": "condicao",
+      "para": "r1",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "m_c": 0.05,
+    "p_c": 800000.0,
+    "eta_c": 1.0,
+    "Dp_tc": 0.0,
+    "p_vl": 140000.0,
+    "Dp_tc_2": 0.0,
+    "p_lc1": 101325.0,
+    "h_lc1": 200000.0
+   },
+   "origens": {
+    "m_c": "Exemplo do modelo",
+    "p_c": "Exemplo do modelo",
+    "eta_c": "Exemplo do modelo",
+    "Dp_tc": "Exemplo do modelo",
+    "p_vl": "Exemplo do modelo",
+    "Dp_tc_2": "Exemplo do modelo",
+    "p_lc1": "Padrão do programa",
+    "h_lc1": "Padrão do programa"
+   },
+   "alvo": "COP",
+   "adotado": null,
+   "unidades": [
+    "°C",
+    "kPa",
+    "kJ/kg",
+    "kg/s",
+    "kW"
+   ]
+  },
+  "faces": {
+   "k1": {
+    "a": "p_c = 800 kPa · η_c = 1",
+    "p": [
+     [
+      "p_c = 800 kPa",
+      "p_c"
+     ],
+     [
+      "η_c = 1",
+      "eta_c"
+     ]
+    ],
+    "b": "Ẇ = 1,811 kW"
+   },
+   "q1": {
+    "a": "Δp_tc = 0 kPa",
+    "p": [
+     [
+      "Δp_tc = 0 kPa",
+      "Dp_tc"
+     ]
+    ],
+    "b": "Q̇ = -8,994 kW"
+   },
+   "v1": {
+    "a": "p_vl = 140 kPa",
+    "p": [
+     [
+      "p_vl = 140 kPa",
+      "p_vl"
+     ]
+    ]
+   },
+   "q2": {
+    "a": "Δp_tc2 = 0 kPa",
+    "p": [
+     [
+      "Δp_tc2 = 0 kPa",
+      "Dp_tc_2"
+     ]
+    ],
+    "b": "Q̇ = 7,184 kW"
+   },
+   "n1": {
+    "a": "COP = ?",
+    "p": [
+     [
+      "COP = ?",
+      "COP"
+     ]
+    ],
+    "b": "COP = 3,968"
+   },
+   "r1": {
+    "a": "COP manda",
+    "b": "COP = 3,968"
+   }
+  },
+  "luzes": {
+   "c1": "ok",
+   "k1": "ok",
+   "q1": "ok",
+   "v1": "ok",
+   "q2": "ok",
+   "n1": "ok",
+   "r1": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "3 condições · valor padrão em p laço 1, h laço 1 · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "c1",
+   "k1",
+   "n1",
+   "q1",
+   "q2",
+   "v1"
+  ],
+  "campos": {
+   "p_lc1": {
+    "t": "p laço 1",
+    "n": "Pressão que volta pelo laço 1",
+    "v": 101.325,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "h_lc1": {
+    "t": "h laço 1",
+    "n": "Entalpia que volta pelo laço 1",
+    "v": 200.0,
+    "u": "kJ/kg",
+    "alvo": false,
+    "copia": ""
+   },
+   "p_c": {
+    "t": "p_c",
+    "n": "Pressão na saída do compressor",
+    "v": 800.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "eta_c": {
+    "t": "η_c",
+    "n": "Rendimento isentrópico do compressor",
+    "v": 1.0,
+    "u": "",
+    "alvo": false,
+    "copia": ""
+   },
+   "Dp_tc": {
+    "t": "Δp_tc",
+    "n": "Perda de pressão na troca",
+    "v": 0.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "p_vl": {
+    "t": "p_vl",
+    "n": "Pressão depois da válvula",
+    "v": 140.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "Dp_tc_2": {
+    "t": "Δp_tc2",
+    "n": "Perda de pressão na troca 2",
+    "v": 0.0,
+    "u": "kPa",
+    "alvo": false,
+    "copia": ""
+   },
+   "COP": {
+    "t": "COP",
+    "n": "Coeficiente de desempenho",
+    "v": null,
+    "u": "",
+    "alvo": true,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "p_c",
+   "eta_c",
+   "Dp_tc",
+   "p_vl",
+   "Dp_tc_2",
+   "COP"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Regime permanente, sem variação de energia cinética e potencial, e equipamentos adiabáticos, menos a troca de calor. Propriedades pela CoolProp, pela pressão e pela entalpia de cada ponto.",
+   "Propriedades de r134a pela CoolProp, pelo modelo de referência do fluido.",
+   "Circuito fechado: o fluido que sai do último equipamento volta para o primeiro, e a vazão é a mesma em todo o laço.",
+   "Compressão adiabática: a entalpia de saída vem da isentrópica dividida pelo rendimento, h₂ = h₁ + (h₂ₛ − h₁)/η.",
+   "Troca de calor em regime permanente: Q̇ = ṁ·(h₂ − h₁), positivo quando o fluido recebe calor, com a pressão caindo só a perda informada.",
+   "Válvula de expansão adiabática: a entalpia não muda, h₂ = h₁."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">COP = 3,968</div><div class=\"mi-sub\">Quem manda: COP.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "p laço 1",
+       "Grandeza": "Pressão que volta pelo laço 1",
+       "Valor": "101,3 kPa",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": ""
+      },
+      {
+       "Letra": "h laço 1",
+       "Grandeza": "Entalpia que volta pelo laço 1",
+       "Valor": "200 kJ/kg",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": ""
+      },
+      {
+       "Letra": "p_c",
+       "Grandeza": "Pressão na saída do compressor",
+       "Valor": "800 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Compressor"
+      },
+      {
+       "Letra": "η_c",
+       "Grandeza": "Rendimento isentrópico do compressor",
+       "Valor": "1",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Compressor"
+      },
+      {
+       "Letra": "Δp_tc",
+       "Grandeza": "Perda de pressão na troca",
+       "Valor": "0 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Troca de calor"
+      },
+      {
+       "Letra": "p_vl",
+       "Grandeza": "Pressão depois da válvula",
+       "Valor": "140 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Válvula de expansão"
+      },
+      {
+       "Letra": "Δp_tc2",
+       "Grandeza": "Perda de pressão na troca 2",
+       "Valor": "0 kPa",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Troca de calor"
+      },
+      {
+       "Letra": "COP",
+       "Grandeza": "Coeficiente de desempenho",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "COP"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "COP é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "COP = 3,968",
+  "resposta": {
+   "valor": 3.967595493628942,
+   "sentido": "igual",
+   "manda": "COP",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "COP",
+     "esquerda": 3.967595493628942,
+     "direita": 3.967595493628942,
+     "uso": 1.0
+    },
+    {
+     "nome": "Fechamento do p laço 1",
+     "esquerda": 139999.9999999996,
+     "direita": 140000.0,
+     "uso": 0.9999999999999971
+    },
+    {
+     "nome": "Fechamento do h laço 1",
+     "esquerda": 387319.96904222865,
+     "direita": 387319.9690422322,
+     "uso": 0.9999999999999908
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "COP",
+       "Pede": "COP = 3,968",
+       "Atua": "3,968",
+       "Limite": "3,968",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      },
+      {
+       "Condição": "Fechamento do p laço 1",
+       "Pede": "não depende",
+       "Atua": "140.000",
+       "Limite": "140.000",
+       "Uso (%)": 100.0,
+       "Manda": ""
+      },
+      {
+       "Condição": "Fechamento do h laço 1",
+       "Pede": "não depende",
+       "Atua": "387.320",
+       "Limite": "387.320",
+       "Uso (%)": 100.0,
+       "Manda": ""
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: kelvin, pascal absoluto, J/kg, kg/s e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**COP = 3,968**. Quem manda: COP."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "COP = \\frac{\\eta_{c} \\left|{h_{\\mathrm{R134a}}\\left(p_{c}\\right) - h_{\\mathrm{R134a}}\\left(p_{vl},\\,1\\right)}\\right|}{- h_{lc1} + h_{\\mathrm{R134a}}\\left(p_{c},\\,s_{\\mathrm{R134a}}\\left(p_{lc1},\\,h_{lc1}\\right)\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Achadas pelas igualdades da montagem, sem ninguém digitar: h laço 1 = 387,3 kJ/kg; p laço 1 = 140 kPa."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**COP**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "COP = \\frac{\\eta_{c} \\left|{h_{\\mathrm{R134a}}\\left(p_{c}\\right) - h_{\\mathrm{R134a}}\\left(p_{vl},\\,1\\right)}\\right|}{- h_{lc1} + h_{\\mathrm{R134a}}\\left(p_{c},\\,s_{\\mathrm{R134a}}\\left(p_{lc1},\\,h_{lc1}\\right)\\right)} = COP"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "COP = \\frac{\\eta_{c} \\left|{h_{\\mathrm{R134a}}\\left(p_{c}\\right) - h_{\\mathrm{R134a}}\\left(p_{vl},\\,1\\right)}\\right|}{- h_{lc1} + h_{\\mathrm{R134a}}\\left(p_{c},\\,s_{\\mathrm{R134a}}\\left(p_{lc1},\\,h_{lc1}\\right)\\right)}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "eta_c*Abs(Propriedade(12, 5, 2, p_c, 0) - Propriedade(12, 5, 2, p_vl, 1))/(-h_lc1 + Propriedade(12, 5, 4, p_c, Propriedade(12, 6, 3, p_lc1, h_lc1)))"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Fechamento do p laço 1**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "p_{lc1} = p_{lc1} = p_{vl}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Essa condição não tem COP."
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Fechamento do h laço 1**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "h_{lc1} = h_{lc1} = h_{\\mathrm{R134a}}\\left(p_{vl},\\,1\\right)"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Essa condição não tem COP."
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}

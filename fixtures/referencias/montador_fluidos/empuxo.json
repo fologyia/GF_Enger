@@ -1,0 +1,512 @@
+{
+ "formato": "gbenger-studio/referencia-montador/v1",
+ "origem": {
+  "repositorio": "fologyia/engenering",
+  "commit": "7d2e5b2501085922a081d5362ef094468a81dfd0"
+ },
+ "parte": "mfl",
+ "modelo": "Empuxo",
+ "pagina": {
+  "estado": {
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "fluido",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "empuxo",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n3",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "F_e": 1000.0,
+    "g": 9.81,
+    "rho": 998.2,
+    "mu": 0.0010016,
+    "p_v": 2339.0
+   },
+   "origens": {
+    "F_e": "Exemplo do modelo",
+    "g": "Padrão do programa",
+    "rho": "Tabela: Água a 20 °C",
+    "mu": "Tabela: Água a 20 °C",
+    "p_v": "Tabela: Água a 20 °C"
+   },
+   "padroes": {
+    "rho": 998.2,
+    "mu": 0.0010016,
+    "p_v": 2339.0
+   },
+   "alvo": "V_d",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ],
+   "casos": null,
+   "letras_por_no": {
+    "n1": [
+     "fluido",
+     1,
+     [
+      "rho",
+      "mu",
+      "p_v",
+      "g"
+     ]
+    ],
+    "n2": [
+     "empuxo",
+     1,
+     [
+      "V_d",
+      "F_e"
+     ]
+    ],
+    "n3": [
+     "resultado",
+     1,
+     []
+    ]
+   },
+   "campos": {
+    "rho": "massa_especifica",
+    "g": "aceleracao",
+    "V_d": "volume",
+    "F_e": "forca"
+   },
+   "modelo_atual": "Empuxo"
+  },
+  "sucesso": [
+   "**V_d = 0,1021 m³**. Quem manda: Empuxo."
+  ],
+  "erros": [],
+  "alertas": [
+   "**Hipóteses desta conta:**\n\n- Pré-dimensionamento: não substitui a verificação por norma.\n- Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo."
+  ],
+  "tabelas": [
+   [
+    {
+     "Condição": "Empuxo",
+     "Pede": "V_d = 0,1021 m³",
+     "Atua": "1000",
+     "Limite": "1000",
+     "Uso (%)": 100.0,
+     "Manda": "●"
+    }
+   ],
+   [
+    {
+     "Letra": "ρ: Massa específica",
+     "Valor": "998,2 kg/m³",
+     "V_d com +10 %": "−9,1 %",
+     "V_d com −10 %": "+11,1 %"
+    },
+    {
+     "Letra": "g: Gravidade",
+     "Valor": "9,81 m/s²",
+     "V_d com +10 %": "−9,1 %",
+     "V_d com −10 %": "+11,1 %"
+    },
+    {
+     "Letra": "F_e: Empuxo",
+     "Valor": "1000 N",
+     "V_d com +10 %": "+10,0 %",
+     "V_d com −10 %": "−10,0 %"
+    }
+   ],
+   [
+    {
+     "Letra": "ρ",
+     "Grandeza": "Massa específica",
+     "Valor": "998,2 kg/m³",
+     "De onde veio": "Tabela: Água a 20 °C",
+     "Blocos que usam": "Fluido"
+    },
+    {
+     "Letra": "g",
+     "Grandeza": "Gravidade",
+     "Valor": "9,81 m/s²",
+     "De onde veio": "Padrão do programa",
+     "Blocos que usam": "Fluido"
+    },
+    {
+     "Letra": "V_d",
+     "Grandeza": "Volume deslocado",
+     "Valor": "—",
+     "De onde veio": "—",
+     "Blocos que usam": "Empuxo"
+    },
+    {
+     "Letra": "F_e",
+     "Grandeza": "Empuxo",
+     "Valor": "1000 N",
+     "De onde veio": "Exemplo do modelo",
+     "Blocos que usam": "Empuxo"
+    }
+   ]
+  ],
+  "latex": [
+   "$$\nV_{d} = \\frac{F_{e}}{g \\rho}\n$$",
+   "$$\nF_{e} = V_{d} g \\rho = F_{e}\n$$",
+   "$$\nV_{d} = \\frac{F_{e}}{g \\rho}\n$$"
+  ],
+  "html_resposta": [
+   "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">V_d = 0,1021 m³</div><div class=\"mi-sub\">Quem manda: Empuxo.</div></div>"
+  ]
+ },
+ "funcoes": {
+  "alvo": "V_d",
+  "falha": "",
+  "assinatura": "dcdfcbf727dd03a11b6f2a63612547bc195b311ca161987b1ec649f4c314b229",
+  "documento": {
+   "formato": "mecanica-toolkit/montagem/v1",
+   "dominio": "fluidos",
+   "grafo": {
+    "nos": [
+     {
+      "id": "n1",
+      "tipo": "fluido",
+      "opcoes": {},
+      "x": 30,
+      "y": 30
+     },
+     {
+      "id": "n2",
+      "tipo": "empuxo",
+      "opcoes": {},
+      "x": 232,
+      "y": 30
+     },
+     {
+      "id": "n3",
+      "tipo": "resultado",
+      "opcoes": {},
+      "x": 434,
+      "y": 30
+     }
+    ],
+    "fios": [
+     {
+      "de": "n1",
+      "saida": "saida",
+      "para": "n2",
+      "entrada": "entrada"
+     },
+     {
+      "de": "n2",
+      "saida": "condicao",
+      "para": "n3",
+      "entrada": "condicoes"
+     }
+    ]
+   },
+   "valores": {
+    "F_e": 1000.0,
+    "g": 9.81,
+    "rho": 998.2,
+    "mu": 0.0010016,
+    "p_v": 2339.0
+   },
+   "origens": {
+    "F_e": "Exemplo do modelo",
+    "g": "Padrão do programa",
+    "rho": "Tabela: Água a 20 °C",
+    "mu": "Tabela: Água a 20 °C",
+    "p_v": "Tabela: Água a 20 °C"
+   },
+   "alvo": "V_d",
+   "adotado": null,
+   "unidades": [
+    "mm",
+    "m",
+    "m³/h",
+    "kPa",
+    "kW",
+    "°C"
+   ]
+  },
+  "faces": {
+   "n1": {
+    "a": "Água a 20 °C · ρ = 998,2 kg/m³ · g = 9,81 m/s²",
+    "p": [
+     [
+      "Água a 20 °C",
+      ""
+     ],
+     [
+      "ρ = 998,2 kg/m³",
+      "rho"
+     ],
+     [
+      "g = 9,81 m/s²",
+      "g"
+     ]
+    ]
+   },
+   "n2": {
+    "a": "V_d = ? · F_e = 1000 N",
+    "p": [
+     [
+      "V_d = ?",
+      "V_d"
+     ],
+     [
+      "F_e = 1000 N",
+      "F_e"
+     ]
+    ],
+    "b": "V_d = 0,1021 m³"
+   },
+   "n3": {
+    "a": "Empuxo manda",
+    "b": "V_d = 0,1021 m³"
+   }
+  },
+  "luzes": {
+   "n1": "ok",
+   "n2": "ok",
+   "n3": "ok"
+  },
+  "situacao": {
+   "nivel": "ok",
+   "titulo": "Modelo completo",
+   "detalhe": "1 condição · valor padrão em g · alterações não salvas · pré-dimensionamento"
+  },
+  "rastro": [
+   "n1",
+   "n2"
+  ],
+  "campos": {
+   "rho": {
+    "t": "ρ",
+    "n": "Massa específica",
+    "v": 998.2,
+    "u": "kg/m³",
+    "alvo": false,
+    "copia": ""
+   },
+   "g": {
+    "t": "g",
+    "n": "Gravidade",
+    "v": 9.81,
+    "u": "m/s²",
+    "alvo": false,
+    "copia": ""
+   },
+   "V_d": {
+    "t": "V_d",
+    "n": "Volume deslocado",
+    "v": null,
+    "u": "m³",
+    "alvo": true,
+    "copia": ""
+   },
+   "F_e": {
+    "t": "F_e",
+    "n": "Empuxo",
+    "v": 1000.0,
+    "u": "N",
+    "alvo": false,
+    "copia": ""
+   }
+  },
+  "opcoes_de_alvo": [
+   "rho",
+   "g",
+   "V_d",
+   "F_e"
+  ],
+  "hipoteses": [
+   "Pré-dimensionamento: não substitui a verificação por norma.",
+   "Escoamento permanente e incompressível, com a linha em série e a mesma vazão em todos os trechos. Propriedades dos fluidos de tabela ou da CoolProp, e rugosidades típicas de tubo novo."
+  ],
+  "desenho_resposta_no_inspetor": [
+   {
+    "tipo": "html",
+    "args": [
+     "<div class=\"mi-resposta \"><span class=\"mi-rot\">Resposta</span><div class=\"mi-valor\">V_d = 0,1021 m³</div><div class=\"mi-sub\">Quem manda: Empuxo.</div></div>"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_de_onde_veio": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Letra": "ρ",
+       "Grandeza": "Massa específica",
+       "Valor": "998,2 kg/m³",
+       "De onde veio": "Tabela: Água a 20 °C",
+       "Blocos que usam": "Fluido"
+      },
+      {
+       "Letra": "g",
+       "Grandeza": "Gravidade",
+       "Valor": "9,81 m/s²",
+       "De onde veio": "Padrão do programa",
+       "Blocos que usam": "Fluido"
+      },
+      {
+       "Letra": "V_d",
+       "Grandeza": "Volume deslocado",
+       "Valor": "—",
+       "De onde veio": "—",
+       "Blocos que usam": "Empuxo"
+      },
+      {
+       "Letra": "F_e",
+       "Grandeza": "Empuxo",
+       "Valor": "1000 N",
+       "De onde veio": "Exemplo do modelo",
+       "Blocos que usam": "Empuxo"
+      }
+     ]
+    ],
+    "kwargs": {}
+   }
+  ],
+  "quem_manda": "Empuxo é quem decide: nessa medida ela chega ao limite.",
+  "texto_da_resposta": "V_d = 0,1021 m³",
+  "resposta": {
+   "valor": 0.1021206162938345,
+   "sentido": "igual",
+   "manda": "Empuxo",
+   "faltam": [],
+   "conferencia": [
+    {
+     "nome": "Empuxo",
+     "esquerda": 1000.0000000000001,
+     "direita": 1000.0,
+     "uso": 1.0000000000000002
+    }
+   ]
+  },
+  "desenho_quadro": [
+   {
+    "tipo": "dataframe",
+    "args": [
+     [
+      {
+       "Condição": "Empuxo",
+       "Pede": "V_d = 0,1021 m³",
+       "Atua": "1000",
+       "Limite": "1000",
+       "Uso (%)": 100.0,
+       "Manda": "●"
+      }
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "caption",
+    "args": [
+     "Atua e Limite são os dois lados de cada condição, com a resposta no lugar da letra pedida. Com números, a fórmula está no SI: metros, segundos, quilogramas, pascals e watts."
+    ],
+    "kwargs": {}
+   }
+  ],
+  "desenho_resposta": [
+   {
+    "tipo": "success",
+    "args": [
+     "**V_d = 0,1021 m³**. Quem manda: Empuxo."
+    ],
+    "kwargs": {
+     "icon": ":material/check_circle:"
+    }
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "V_{d} = \\frac{F_{e}}{g \\rho}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "button",
+    "args": [
+     "Rastrear este resultado"
+    ],
+    "kwargs": {
+     "icon": ":material/route:"
+    }
+   }
+  ],
+  "desenho_passo_a_passo": [
+   {
+    "tipo": "markdown",
+    "args": [
+     "**Empuxo**"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "F_{e} = V_{d} g \\rho = F_{e}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "latex",
+    "args": [
+     "V_{d} = \\frac{F_{e}}{g \\rho}"
+    ],
+    "kwargs": {}
+   },
+   {
+    "tipo": "popover",
+    "args": [
+     "Fórmula em texto"
+    ],
+    "kwargs": {
+     "icon": ":material/content_copy:"
+    }
+   },
+   {
+    "tipo": "code",
+    "args": [
+     "F_e/(g*rho)"
+    ],
+    "kwargs": {}
+   }
+  ]
+ }
+}
