@@ -26,16 +26,20 @@
     "casos_de_aceite": [
       "core/montador_aceite.py",
       "core/casos_de_aceite.py"
+    ],
+    "memorial_do_projeto": [
+      "core/memorial_do_projeto.py"
     ]
   },
   "modulos_por_pagina": {
     "montador_formulas": 189,
     "analise_sobre_desenho": 191,
     "desenhar_secao": 167,
-    "casos_de_aceite": 176
+    "casos_de_aceite": 176,
+    "memorial_do_projeto": 154
   },
-  "total_modulos": 199,
-  "total_linhas_core": 145600,
+  "total_modulos": 201,
+  "total_linhas_core": 146155,
   "dependencias_externas": [
     "CoolProp",
     "PIL",
@@ -597,6 +601,11 @@
       "linhas": 86
     },
     {
+      "arquivo": "core/memorial_do_projeto.py",
+      "sha256": "aa00bfbc42aa6d57ff8bade251df704af00285578be23afda5c2d6c0e6866206",
+      "linhas": 326
+    },
+    {
       "arquivo": "core/memorial_modelo.py",
       "sha256": "65819e03fbe145d53c0ffee00b625df89bf4c3cdc138a791e6e938218a7283ab",
       "linhas": 546
@@ -865,6 +874,11 @@
       "arquivo": "core/project_export.py",
       "sha256": "d703a7aaefef3be2d6a1587a2af2800c10fc2d74f77e8dc3a9d5e0a261fc58a0",
       "linhas": 124
+    },
+    {
+      "arquivo": "core/project_records.py",
+      "sha256": "4a98950451ac997aa943421a0529423b912fbbe78e271db0a73323923eb7b9d9",
+      "linhas": 229
     },
     {
       "arquivo": "core/project_registros.py",

@@ -13,12 +13,14 @@ import json
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from typing import Any
+from uuid import uuid4
 
 from sqlalchemy.orm import Session
 
-from app.calculo import nucleo, secoes
+from app.calculo import memoriais, nucleo, secoes
 from app.models import tabelas as t
 from app.schemas import projetos as s
+from app.schemas.registros import RegistroNoPacote
 
 
 def _secoes_citadas(documentos: Sequence[t.Documento]) -> list[s.SecaoNoPacote]:
@@ -31,7 +33,7 @@ def _secoes_citadas(documentos: Sequence[t.Documento]) -> list[s.SecaoNoPacote]:
     ]
 
 
-def exportar(projeto: t.Projeto) -> s.PacoteDeProjeto:
+def exportar(projeto: t.Projeto, registros: Sequence[t.Registro] = ()) -> s.PacoteDeProjeto:
     documentos = list(projeto.documentos)
     return s.PacoteDeProjeto(
         exportado_em=datetime.now(UTC),
@@ -47,6 +49,7 @@ def exportar(projeto: t.Projeto) -> s.PacoteDeProjeto:
             for d in documentos
         ],
         secoes=_secoes_citadas(documentos),
+        registros=[RegistroNoPacote.model_validate(r, from_attributes=True) for r in registros],
     )
 
 
@@ -71,11 +74,36 @@ def importar(banco: Session, pacote: s.PacoteDeProjeto) -> tuple[t.Projeto, list
         banco.add(doc)
     banco.flush()
     ids = {antigo: doc.id for antigo, doc in novos.items()}
+    ids_registros = {r.id: str(uuid4()) for r in pacote.registros}
+    if len(ids_registros) != len(pacote.registros):
+        raise ValueError("O pacote contém identificadores de registro repetidos.")
+    for r in pacote.registros:
+        if r.documento_id not in ids:
+            ids[r.documento_id] = uuid4().hex
+    referencias = ids | ids_registros
     for dados in pacote.documentos:
         doc = novos[dados.id]
-        doc.conteudo = _trocar_ids(dados.conteudo, ids)
-        for r in dados.revisoes:
-            doc.revisoes.append(t.RevisaoDeDocumento(numero=r.numero, motivo=r.motivo, conteudo=_trocar_ids(r.conteudo, ids)))
+        doc.conteudo = _trocar_ids(dados.conteudo, referencias)
+        for revisao in dados.revisoes:
+            doc.revisoes.append(t.RevisaoDeDocumento(
+                numero=revisao.numero, motivo=revisao.motivo, conteudo=_trocar_ids(revisao.conteudo, referencias),
+            ))
+    chaves: set[tuple[str, int, str, str]] = set()
+    for r in pacote.registros:
+        documento = ids[r.documento_id]
+        chave = (documento, r.versao_documento, r.capacidade, r.componente)
+        if chave in chaves:
+            raise ValueError("O pacote contém registros repetidos para a mesma versão e componente.")
+        chaves.add(chave)
+        id_ = ids_registros[r.id]
+        conteudo = memoriais.restaurar_registro(
+            _trocar_ids(r.conteudo, referencias), id_, f"{documento}/{r.componente}",
+        )
+        banco.add(t.Registro(
+            id=id_, projeto_id=projeto.id, documento_id=documento, versao_documento=r.versao_documento,
+            modulo=r.modulo, capacidade=r.capacidade, componente=r.componente, conteudo=conteudo,
+            criado_em=r.criado_em,
+        ))
     avisos += _devolver_secoes(pacote.secoes)
     banco.commit()
     banco.refresh(projeto)

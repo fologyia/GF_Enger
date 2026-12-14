@@ -53,11 +53,13 @@ def _referencias(doc: t.Documento) -> list[dict[str, Any]]:
     return []
 
 
-def pendencias(documentos: Sequence[t.Documento]) -> list[str]:
+def pendencias(documentos: Sequence[t.Documento], *, documento_id: str | None = None) -> list[str]:
     """Vínculos desatualizados ou quebrados das montagens e dos conjuntos com as seções do projeto."""
     versoes = {d.id: d for d in documentos}
     saida = []
     for doc in documentos:
+        if documento_id is not None and doc.id != documento_id:
+            continue
         for referencia in _referencias(doc):
             fonte = versoes.get(str(referencia.get("documento")))
             nome = referencia.get("nome")
@@ -68,7 +70,7 @@ def pendencias(documentos: Sequence[t.Documento]) -> list[str]:
                     f"{doc.nome}: a seção {nome} mudou depois de escolhida "
                     f"(versão {referencia.get('versao')} → {fonte.versao}). Atualize ou mantenha fixada."
                 )
-    return saida + variaveis.pendencias(documentos)
+    return saida + variaveis.pendencias(documentos, documento_id=documento_id)
 
 
 def _arquivo(nome: str) -> str:

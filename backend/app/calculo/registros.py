@@ -24,6 +24,8 @@ def criar_registro_tecnico(
     capacidade_id: str,
     *,
     modulo: str,
+    id_tecnico: str | None = None,
+    titulo_do_modulo: str | None = None,
     titulo: str,
     status: str,
     resumo: str,
@@ -37,8 +39,8 @@ def criar_registro_tecnico(
     if modulo not in capacidade.modulos:
         raise ValueError(f"A capacidade {capacidade_id} não pertence ao módulo {modulo}.")
     registro: dict[str, Any] = criar_registro_original(
-        modulo=modulo,
-        modulo_id=modulo,
+        modulo=titulo_do_modulo or modulo,
+        modulo_id=id_tecnico or modulo,
         titulo=titulo,
         status=status,
         resumo=resumo,

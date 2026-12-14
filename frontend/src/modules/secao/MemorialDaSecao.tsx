@@ -9,6 +9,8 @@ import { useEffect, useState } from "react"
 import { Botao, Vazio } from "@/components/ui"
 import { baixarMemorialDaSecao } from "@/services/api"
 
+import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
+
 function baixar(arquivo: Blob, nome: string) {
   const link = document.createElement("a")
   link.href = URL.createObjectURL(arquivo)
@@ -17,7 +19,9 @@ function baixar(arquivo: Blob, nome: string) {
   window.setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
 
-export function MemorialDaSecao({ esboco }: { esboco: Record<string, unknown> | null }) {
+export function MemorialDaSecao({ esboco, projetoId, documentoId, versao, alterado }: {
+  esboco: Record<string, unknown> | null; projetoId: string; documentoId: string; versao: number; alterado: boolean
+}) {
   const imagem = useQuery({
     queryKey: ["memorial-da-secao", esboco],
     queryFn: () => baixarMemorialDaSecao(esboco!, "png"),
@@ -40,6 +44,8 @@ export function MemorialDaSecao({ esboco }: { esboco: Record<string, unknown> | 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-4" data-testid="memorial-da-secao">
       <div className="flex flex-wrap gap-2">
+        <RegistrarNoProjeto projetoId={projetoId} documentoId={documentoId} versao={versao}
+          motivo={alterado ? "Salve a seção no projeto antes de registrar." : undefined} />
         <Botao variante="primario" data-testid="gerar-word" disabled={word.isPending}
           title="Word com o desenho e todas as propriedades." onClick={() => word.mutate()}>
           {word.isPending ? "Gerando…" : "Gerar o Word"}

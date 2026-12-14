@@ -60,6 +60,7 @@ ENTRADAS: dict[str, list[str]] = {
         "core/montador_aceite.py",
         "core/casos_de_aceite.py",
     ],
+    "memorial_do_projeto": ["core/memorial_do_projeto.py"],
 }
 
 _IMPORT_DINAMICO = re.compile(r"""import_module\(\s*["'](core(?:\.\w+)+)["']""")
@@ -121,8 +122,11 @@ def fecho(origem: Path, entradas: list[str]) -> tuple[list[str], set[str]]:
             continue
         arquivos_vistos.add(arquivo)
         internos, ext = _imports(arquivo)
-        if arquivo.relative_to(origem).parts[0] == "core":
+        relativo = arquivo.relative_to(origem)
+        if relativo.parts[0] == "core":
             externos |= ext
+            if arquivo.name != "__init__.py":
+                vistos.add(".".join(relativo.with_suffix("").parts))
         for modulo in internos:
             caminho = _caminho_do_modulo(origem, modulo)
             if caminho is None:
@@ -185,7 +189,9 @@ def _commit(origem: Path) -> str:
         return "desconhecido"
 
 
-def copiar(origem: Path, destino: Path, entradas: dict[str, list[str]]) -> dict:
+def copiar(
+    origem: Path, destino: Path, entradas: dict[str, list[str]], *, somente_novos: bool = False
+) -> dict:
     todas = [e for lista in entradas.values() for e in lista]
     faltando = [e for e in todas if not (origem / e).exists()]
     if faltando:
@@ -199,16 +205,30 @@ def copiar(origem: Path, destino: Path, entradas: dict[str, list[str]]) -> dict:
     dados = _dados_usados(origem, arquivos_core)
     recursos = _recursos_usados(origem, arquivos_core)
 
+    anteriores = {}
+    if somente_novos:
+        anterior = json.loads(MANIFESTO.read_text(encoding="utf-8"))
+        if anterior["origem"]["commit"] != _commit(origem) or RAIZ / anterior["destino"] != destino:
+            raise SystemExit("A cópia incremental exige o commit e o destino do manifesto.")
+        anteriores = {r["arquivo"]: r["sha256"] for r in anterior["arquivos"]}
+        encontrados = {(a.relative_to(origem)).as_posix(): _sha256(a) for a in arquivos_core + dados + recursos}
+        if any(encontrados.get(a) != sha for a, sha in anteriores.items()):
+            raise SystemExit("A cópia incremental precisa preservar todos os arquivos do manifesto anterior.")
     registros = []
     for arquivo in arquivos_core + dados + recursos:
         relativo = arquivo.relative_to(origem)
         alvo = destino / relativo
         alvo.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(arquivo, alvo)
+        sha_original = _sha256(arquivo)
+        if somente_novos and alvo.exists():
+            if anteriores.get(relativo.as_posix()) != sha_original and _sha256(alvo) != sha_original:
+                raise SystemExit(f"Arquivo existente com origem diferente: {relativo}")
+        else:
+            shutil.copy2(arquivo, alvo)
         registros.append(
             {
                 "arquivo": relativo.as_posix(),
-                "sha256": _sha256(arquivo),
+                "sha256": sha_original,
                 "linhas": _linhas(arquivo) if arquivo.suffix in (".py", ".json", ".csv") else None,
             }
         )
@@ -238,6 +258,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origem", type=Path, required=True, help="clone do fologyia/engenering")
     parser.add_argument("--destino", type=Path, default=DESTINO_PADRAO)
+    parser.add_argument("--somente-novos", action="store_true", help="preserva os arquivos já copiados")
     parser.add_argument(
         "--entrada",
         action="append",
@@ -250,7 +271,7 @@ def main(argv: list[str] | None = None) -> int:
     for item in args.entrada:
         pagina, _, arquivo = item.partition("=")
         entradas.setdefault(pagina, []).append(arquivo)
-    manifesto = copiar(args.origem.resolve(), args.destino.resolve(), entradas)
+    manifesto = copiar(args.origem.resolve(), args.destino.resolve(), entradas, somente_novos=args.somente_novos)
     print(
         f"{manifesto['total_modulos']} módulos do núcleo "
         f"({manifesto['total_linhas_core']} linhas) e "
