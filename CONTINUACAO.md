@@ -1838,3 +1838,20 @@ foi integrada em 14/12/2026.
 - Publicado na VPS: release `r1797352854839` (commit `d0e0276`), saúde ok, projetos protegidos
   (401). Backup em `/var/backups/gbenger/r1797352854839/dados.tar.gz`. O `main` foi avançado até
   este ponto.
+
+### 11.37. Excluir projeto e montagem, material por peça e rosca que empurra (15/12/2026)
+
+- Excluir pela tela (`65e5548`): Visão geral (lixeira na lista e na tabela, botão no projeto
+  aberto, botão direito), Explorador (botão direito e Del) e menu Projeto. Sempre pergunta; o
+  projeto lembra de exportar. Só os tipos criados pelo usuário (montagem, desenho, seção,
+  estrutura, viga) oferecem exclusão; os das ferramentas saem com o projeto.
+- Material do catálogo (`8cadc1b`): o seletor fica marcado com "Aplicado: ..." e solta quando o
+  valor é editado; um seletor por peça (`sy_chapa_MPa`, `sy_eixo_MPa`...), só dos campos visíveis.
+- Arrancamento de rosca na compressão (`f976256`): campo "Sentido da força". Filetes iguais nos
+  dois sentidos; corpo escoa (S_y·A_t) ou flamba (d₃, engaste na rosca, Euler/Johnson, K do
+  AISC 2,1/0,8/0,65); pressão da ponta plana no apoio; torque para girar sob carga (μ = 0,15);
+  engrenamento mínimo mira o escoamento. Croqui vivo com L_e, L_l e d_p.
+- Validação: 5.880 testes de backend (4 pulados), 322 unitários, e2e de projeto e de elementos.
+- Publicado na VPS: release `r1797354984489` (commit `f976256`), saúde ok, projetos protegidos
+  (401). Backup em `/var/backups/gbenger/r1797354984489/dados.tar.gz`. O `main` foi avançado até
+  este ponto.
