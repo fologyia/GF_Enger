@@ -1817,4 +1817,7 @@ foi integrada em 14/12/2026.
   foi corrigido e o Ruff passa no backend inteiro.
 - Fundações: Reações nas bases já leva a planta com as reações, a figura dos eixos e o quadro por
   caso, sem combinar; não faltou ligação do modelo para elas.
+- Publicado na VPS: release `r1797351477220` (commit `0281ead`), saúde ok, projetos protegidos
+  (401) e o mesmo pacote da tela do build local. Backup em
+  `/var/backups/gbenger/r1797351477220/dados.tar.gz`. O `main` foi avançado até este ponto.
 
