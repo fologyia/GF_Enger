@@ -3,7 +3,7 @@
 from base64 import b64encode
 from collections.abc import Callable, Mapping, Sequence
 from csv import writer
-from dataclasses import asdict, dataclass, field, is_dataclass
+from dataclasses import asdict, dataclass, field, fields, is_dataclass
 from functools import partial
 from io import StringIO
 from math import cos, isfinite, radians, sin
@@ -31,11 +31,10 @@ from core import (
     desenho_placa_base,
     desenho_placa_base_contas,
     emendas_do_modelo,
+    emendas_padronizadas,
     enrijecedor_4es,
-    esforcos_modelo,
     fadiga_estrutural,
     incendio,
-    leitura_do_modelo,
     ligacao_barra_parafusada,
     ligacao_chapa_de_cabeca,
     ligacao_contorno,
@@ -47,9 +46,7 @@ from core import (
     perfil_i,
     placa_base_pilares,
     placa_flexivel,
-    plano_de_cargas,
     record_charts,
-    robot,
     section_catalog,
     verificacao,
     verificacao_modulo,
@@ -257,7 +254,58 @@ def _parafusos_estruturais(entrada: Any) -> Calculo:
     return Calculo(bj.registro_ligacao(entrada, r, bj.menor_parafuso_que_atende(entrada)), r.verificacoes)
 
 
+#: A tabela da emenda padronizada: cada emenda do modelo com a tala da página.
+EMENDA_A_EMENDA = "Emenda a emenda: a mesma tala em cada emenda do modelo"
+COLUNAS_EMENDA_A_EMENDA = ["Emenda", "Combinações", "N máx. (kN)", "M_x máx. (kN·m)", "V máx. (kN)",
+                           "Aproveitamento (%)", "Situação", "Observação"]
+
+
+@dataclass(frozen=True)
+class EntradaDaEmenda(ep.EntradaEmenda):  # type: ignore[misc]
+    """A emenda do original e, do Studio, as emendas do modelo da emenda padronizada (o nome e os
+    perfis, o pilar e as combinações de cada uma), para conferir cada uma com a tala da página."""
+
+    emendas_do_grupo: tuple[dict[str, Any], ...] = ()
+
+
+def _so_a_emenda(entrada: Any) -> ep.EntradaEmenda:
+    return ep.EntradaEmenda(**{f.name: getattr(entrada, f.name) for f in fields(ep.EntradaEmenda)})
+
+
+def _uma_a_uma(pagina: ep.EntradaEmenda, emendas: Sequence[Mapping[str, Any]]) -> tuple[list[list[Any]], list[str]]:
+    """Cada emenda com a tala, o parafuso e o tipo de emenda da página e os próprios esforços,
+    como a seção Emenda a emenda do original (:func:`core.emendas_padronizadas.verificar_com`)."""
+    linhas: list[list[Any]] = []
+    alertas: list[str] = []
+    adaptador = TypeAdapter(ep.EntradaEmenda)
+    for dados in emendas:
+        nome = str(dados.get("nome", ""))
+        campos = {k: v for k, v in dados.items() if k in emendas_padronizadas.CAMPOS_DO_MODELO}
+        entrada = adaptador.validate_python({**serializar(pagina), **campos})
+        casos = entrada.casos
+        esforcos = [len(casos), max((c.N for c in casos), default=None),
+                    max((abs(c.Mx) for c in casos), default=None), max((abs(c.V) for c in casos), default=None)]
+        erros = ep.validar(entrada)
+        if erros:
+            alertas.append(f"{nome}: {' '.join(erros)}")
+            linhas.append([nome, *esforcos, None, emendas_do_modelo.NOMES_DO_STATUS[emendas_do_modelo.STATUS_PENDENTE],
+                           " ".join(erros)])
+            continue
+        r = ep.calcular(entrada)
+        status = "NÃO OK" if r.situacao != "ATENDE" else "ALERTA" if r.itens_a_verificar else "OK"
+        if r.situacao != "ATENDE":
+            observacao = r.governante.nome if r.governante else ""
+            alertas.append(f"{nome}: não atende com esta tala")
+        else:
+            observacao = "; ".join(x.nome for x in r.itens_a_verificar)
+        linhas.append([nome, *esforcos, round(100 * r.utilizacao_maxima, 1),
+                       emendas_do_modelo.NOMES_DO_STATUS[status], observacao])
+    return linhas, alertas
+
+
 def _emenda(entrada: Any) -> Calculo:
+    grupo = tuple(getattr(entrada, "emendas_do_grupo", ()))
+    entrada = _so_a_emenda(entrada)
     r = ep.calcular(entrada)
     vistas = [("steel.secao", de.secao_da_emenda(r)), ("steel.mesas", de.vista_da_mesa(r)),
               ("steel.alma", de.vista_da_alma(r))]
@@ -268,7 +316,23 @@ def _emenda(entrada: Any) -> Calculo:
         cena_3d.BarraCena(entrada.perfil_inferior, (0., 0., -meia_altura - gap), (0., 0., -gap), _secao_i(r.inferior)),
     ])
     registro = _com_cena(ep.registro(r, figuras=de.figuras_para_o_registro(r)), cena)
-    return Calculo(registro, [*r.mesa, *r.alma, *r.disposicoes],
+    tabelas: list[Tabela] = []
+    if grupo:
+        linhas, alertas = _uma_a_uma(entrada, grupo)
+        nomes = [str(e.get("nome", "")) for e in grupo]
+        registro["titulo"] = f"{registro.get('titulo', 'Emenda de pilar')} — padronizada ({len(nomes)} emendas)"
+        registro["entradas"] = {**registro.get("entradas", {}), "emendas_com_esta_tala": "; ".join(nomes)}
+        resultados = dict(registro.get("resultados", {}))
+        resultados["tabelas_memorial"] = [*resultados.get("tabelas_memorial", []), {
+            "legenda": EMENDA_A_EMENDA, "cabecalhos": COLUNAS_EMENDA_A_EMENDA,
+            "linhas": [["" if v is None else _mm(v) if isinstance(v, float) else str(v) for v in linha]
+                       for linha in linhas],
+        }]
+        registro["resultados"] = resultados
+        if alertas:
+            registro["alertas"] = [*registro.get("alertas", []), *alertas]
+        tabelas.append(Tabela(titulo=EMENDA_A_EMENDA, colunas=COLUNAS_EMENDA_A_EMENDA, linhas=serializar(linhas)))
+    return Calculo(registro, [*r.mesa, *r.alma, *r.disposicoes], tabelas=tabelas,
                    vistas=[editavel(nome, vista) for nome, vista in vistas], cena=cena)
 
 
@@ -565,7 +629,7 @@ MODOS: dict[str, dict[str, Modo]] = {
                          {"rosca": list(bd.ROSCAS_METRICAS), "classe": list(bd.CLASSES_PARAFUSO)}),
         "estrutural": Modo("steel.estrutural", bj.EntradaLigacao(), _parafusos_estruturais),
     },
-    "emenda_pilar": {"verificar": Modo("steel.verificar", ep.EntradaEmenda(), _emenda)},
+    "emenda_pilar": {"verificar": Modo("steel.verificar", EntradaDaEmenda(), _emenda)},
     "ligacao_rigida": {
         "verificar": Modo("4E", ligacao_rigida.EntradaRigida(), _rigida),
         "enrijecida": Modo("4ES", Ligacao4ES(), _rigida_4es),
@@ -754,24 +818,56 @@ def csv(calculo: Calculo) -> bytes:
 def repasses(ferramenta: str, projeto: Mapping[str, Any]) -> list[s.Repasse]:
     if ferramenta == "placa_de_base":
         return repasses_da_base(projeto)
-    if ferramenta != "emenda_pilar" or robot.ativo(projeto):
-        return []
-    dados = esforcos_modelo.esforcos_do_projeto(projeto)
-    plano = plano_de_cargas.plano_do_projeto(projeto)
-    g = leitura_do_modelo.geometria_do_projeto(projeto)
-    leituras = leitura_do_modelo.ler_barras(dados, g, plano)
-    emendas = emendas_do_modelo.achar_emendas(dados, leituras)
-    preparo = emendas_do_modelo.preparar(dados, plano, ["ELU normal"]) if emendas else None
-    if preparo is None:
-        return []
-    resultado = []
-    for e in emendas_do_modelo.ler_esforcos(dados, leituras, preparo, emendas):
-        montada = emendas_do_modelo.montar_entrada(e, dados, g, leituras, ep.EntradaEmenda())
-        if montada.entrada:
-            campos = {k: v for k, v in serializar(montada.entrada).items()
-                      if k in {"perfil_superior", "perfil_inferior", "casos", "Lx", "Ly", "Kx", "Ky", "Nc_Rd_informado"}}
-            resultado.append(s.Repasse(chave=e.emenda.chave, titulo=e.emenda.nome, campos=campos))
-    return resultado
+    if ferramenta == "emenda_pilar":
+        return repasses_da_emenda(projeto)
+    return []
+
+
+def _campos_da_emenda(entrada: ep.EntradaEmenda) -> dict[str, Any]:
+    dados = serializar(entrada)
+    return {k: dados[k] for k in emendas_padronizadas.CAMPOS_DO_MODELO}
+
+
+def repasses_da_emenda(projeto: Mapping[str, Any]) -> list[s.Repasse]:
+    """As emendas do modelo (Robot ou SolidWorks) para a Emenda de pilar, em cada família de
+    combinações últimas que o modelo tem: uma emenda de cada vez ou a emenda padronizada (a mesma
+    tala em todas as emendas com o mesmo par de perfis, como no original). A chave do ELU normal é
+    a da emenda, como antes."""
+    padrao = ep.EntradaEmenda()
+    saida: list[s.Repasse] = []
+    for estado in load_combinations.COMBINACOES_ULTIMAS:
+        normal = estado == load_combinations.ELU_NORMAL
+        emendas = emendas_padronizadas.emendas_do_projeto(projeto, [estado], padrao)
+        if not normal and not emendas.com_entrada:
+            continue  # o modelo não tem esta família de combinações
+        sufixo = "" if normal else f"|{estado}"
+        rotulo = "" if normal else f" · {estado}"
+        for m in emendas.montadas:
+            saida.append(s.Repasse(
+                chave=m.emenda.chave + sufixo, titulo=m.emenda.nome + rotulo,
+                motivo="" if m.entrada is not None else m.motivo or "A emenda não tem perfis e esforços.",
+                campos=_campos_da_emenda(m.entrada) if m.entrada is not None else {},
+                detalhes={"tipo": "emenda", "estado": estado, "origem": emendas.origem},
+            ))
+        for grupo in emendas_padronizadas.agrupar(emendas.montadas):
+            envoltoria = emendas_padronizadas.entrada_do_grupo(grupo, padrao)
+            try:
+                sugestao: ep.Sugestao | None = ep.sugerir_talas(envoltoria)
+            except ValueError:
+                sugestao = None
+            talas = serializar(emendas_padronizadas.talas(sugestao.entrada)) if sugestao and sugestao.cabe else {}
+            saida.append(s.Repasse(
+                chave=PADRONIZADA + grupo.chave + sufixo,
+                titulo=f"Padronizada: {grupo.perfis} — {len(grupo.montadas)} emendas{rotulo}",
+                campos={**_campos_da_emenda(envoltoria), "emendas_do_grupo": [
+                    {"nome": m.emenda.nome, **_campos_da_emenda(m.entrada)}
+                    for m in grupo.montadas if m.entrada is not None]},
+                detalhes={"tipo": "padronizada", "estado": estado, "origem": emendas.origem,
+                          "perfis": grupo.perfis, "perfil_superior": grupo.perfil_superior,
+                          "perfil_inferior": grupo.perfil_inferior, "emendas": [m.emenda.nome for m in grupo.montadas],
+                          "talas_sugeridas": talas},
+            ))
+    return saida
 
 
 #: A placa padronizada: a chave do repasse com o perfil dos pilares.

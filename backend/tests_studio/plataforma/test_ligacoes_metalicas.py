@@ -206,3 +206,74 @@ def test_listas_fechadas_das_ligacoes_contem_o_valor_padrao() -> None:
                 if campo in entrada and isinstance(entrada[campo], str) and entrada[campo]:
                     assert entrada[campo] in valores, (ferramenta, modo, campo)
                     assert catalogo[modo].opcoes[campo] == valores
+
+
+def _portico_de_dois_andares() -> list[tuple[str, tuple[str, bytes, str]]]:
+    """O pórtico do original (tests/test_emendas_padronizadas.py): pilares 1 e 3 embaixo, 4 e 5 em
+    cima, vigas 2 e 6; as emendas ficam nos nós 2 e 3."""
+    nos = {1: (0, 0, 0), 2: (0, 0, 3), 3: (4, 0, 3), 4: (4, 0, 0), 5: (0, 0, 6), 6: (4, 0, 6)}
+    barras = {1: (1, 2), 2: (2, 3), 3: (4, 3), 4: (2, 5), 5: (3, 6), 6: (5, 6)}
+    pp = {1: (60.0, 4.0, 6.0), 2: (3.0, 12.0, 9.0), 3: (55.0, 3.5, 5.0),
+          4: (30.0, 2.5, 4.0), 5: (28.0, 2.0, 3.5), 6: (2.0, 10.0, 8.0)}  # fmt: skip
+
+    def num(x: float) -> str:
+        return f"{x:.2f}".replace(".", ",")
+
+    fatores = {"1": 1.0, "2": 2.0, "3 (C)": 1.25 + 3.0, "4 (C)": 3.0}
+    tabelas = {
+        "nos.txt": ["Nó;X (m);Y (m);Z (m);Norma de apoio;Apoio"] + [
+            f" {n};{num(x)};{num(y)};{num(z)}" + (";xxxxxx;QA fixed" if z == 0 else ";;")
+            for n, (x, y, z) in nos.items()],
+        "barras.txt": ["Barra;Nó 1;Nó 2;Seção;Material;Comprimento (m);Gama (Deg);Tipo;Objeto estrutural"] + [
+            f" {b};{a};{c};IPE 200;ASTM A36;"
+            f"{num(sum((p - q) ** 2 for p, q in zip(nos[a], nos[c], strict=True)) ** 0.5)};0,0;Barra simples;Barra"
+            for b, (a, c) in barras.items()],
+        "casos.txt": ["Caso;Legenda;Nome do caso;Natureza;Tipo de análise", "1;PP;PP;permanente;Estático - Linear",
+                      "2;SC;SC;variável;Estático - Linear", "3;;ELU normal;variável;Combinação linear",
+                      "4;;ELS rara;variável;Combinação linear"],
+        "combinacoes.txt": ["Combinações;Nome;Tipo de análise;Tipo de combinação;Natureza do caso;Definição",
+                            " 3 (C);ELU normal;Combinação linear;ELU;variável;1*1.25+2*1.50",
+                            " 4 (C);ELS rara;Combinação linear;ELS;variável;(1+2)*1.00"],
+        "esforcos_5p.txt": ["Barra/Ponto/Caso;FX (kN);FY (kN);FZ (kN);MX (kNm);MY (kNm);MZ (kNm)"] + [
+            f" {b}/ {ponto}/ {caso};{num(f * n)};0,0;{num(f * v)};0,0;{num(f * m * (1 - 2 * x))};0,0"
+            for b, (n, v, m) in pp.items()
+            for ponto, x in ((str(barras[b][0]), 0.0), ("2/5", 0.25), ("3/5", 0.5), ("4/5", 0.75),
+                             (str(barras[b][1]), 1.0))
+            for caso, f in fatores.items()],
+        "reacoes.txt": ["Nó/Caso;FX (kN);FY (kN);FZ (kN);MX (kNm);MY (kNm);MZ (kNm)"] + [
+            f" {no}/ {caso};{num(-f * pp[b][1])};0,0;{num(f * pp[b][0])};0,0;{num(-f * pp[b][2])};0,0"
+            for no, b in ((1, 1), (4, 3)) for caso, f in fatores.items()],
+    }
+    return [("arquivos", (nome, "\n".join(linhas).encode("utf-8"), "text/plain")) for nome, linhas in tabelas.items()]
+
+
+def test_emenda_padronizada_do_robot_emenda_a_emenda_e_memorial(cliente: TestClient) -> None:
+    p = _ok(cliente.post("/api/v1/projects", json={"nome": "Emendas padronizadas"}))["id"]
+    _ok(cliente.post(f"/api/v1/modelo/projects/{p}/import/robot", files=_portico_de_dois_andares(), data={"versao": 0}))
+    perfis = {"1": "W 250 x 44,8", "3": "W 250 x 44,8", "4": "W 250 x 32,7", "5": "W 250 x 32,7"}
+    _ok(cliente.put(f"/api/v1/modelo/projects/{p}", json={
+        "versao": 1, "membros": [{"barra": b, "eixo_forte": "Momento 1", "perfil": perfis.get(b, "W 250 x 32,7")}
+                                  for b in "123456"],
+    }))
+    rota = f"{PREFIXO}/emenda_pilar/projects/{p}"
+    dados = _ok(cliente.get(rota + "/sources"))
+    emendas = [r for r in dados["repasses"] if r["detalhes"]["tipo"] == "emenda"]
+    assert [r["chave"] for r in emendas] == ["robot:2:4", "robot:3:5"] and not any(r["motivo"] for r in emendas)
+    assert emendas[0]["titulo"] == "Nó 2 · barra 1 → 4, cota 3,00 m"
+    (grupo,) = [r for r in dados["repasses"] if r["detalhes"]["tipo"] == "padronizada"]
+    assert grupo["titulo"] == "Padronizada: W 250 x 32,7 sobre W 250 x 44,8 — 2 emendas"
+    assert len(grupo["campos"]["casos"]) == sum(len(r["campos"]["casos"]) for r in emendas)
+    assert [e["nome"] for e in grupo["campos"]["emendas_do_grupo"]] == [r["titulo"] for r in emendas]
+    talas = grupo["detalhes"]["talas_sugeridas"]
+    assert talas["bp"] > 0 and talas["tp"] > 0
+
+    pedido = {"modo": "verificar", "entrada": talas, "repasse": grupo["chave"], "fontes": dados["fontes"]}
+    r = _ok(cliente.post(rota + "/source-preview", json=pedido))
+    quadro = next(t for t in r["tabelas"] if t["titulo"].startswith("Emenda a emenda"))
+    assert [linha[0] for linha in quadro["linhas"]] == [x["titulo"] for x in emendas]
+    assert all(linha[6].startswith("Atende") for linha in quadro["linhas"])
+    uma = _ok(cliente.post(rota + "/source-preview", json={**pedido, "repasse": "robot:2:4"}))
+    assert not any(t["titulo"].startswith("Emenda a emenda") for t in uma["tabelas"])
+    doc = _ok(cliente.post(rota, json={**pedido, "nome": "EP-1", "versao": 0}))["documento"]
+    registro = _ok(cliente.post(f"/api/v1/documents/{doc['id']}/records", json={"versao_documento": 1}))[0]
+    assert "padronizada (2 emendas)" in registro["titulo"]

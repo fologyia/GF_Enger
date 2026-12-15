@@ -5832,5 +5832,15 @@
   "model.flow.basesWithoutData_one": "{{count}} pé sem pilar ou combinações",
   "model.flow.basesWithoutData_other": "{{count}} pés sem pilar ou combinações",
   "steel.lightestFound": "Ø {{chumbador}} com placa {{comprimento}} × {{largura}} × {{espessura}} mm — {{massa}} kg (a atual: {{atual}} kg), aproveitamento {{aproveitamento}} %",
-  "docs.section.placas_de_base_por_pe": "Placas de base por pé"
+  "docs.section.placas_de_base_por_pe": "Placas de base por pé",
+  "steel.spliceStandard": "Emenda padronizada",
+  "steel.spliceStandardHelp_one": "A mesma tala na emenda {{perfis}} do modelo ({{emendas}}). O resultado é o da envoltória (todas as combinações, o maior K·L e o maior N_c,Rd); a tabela Emenda a emenda, em Tabelas, confere cada uma com os próprios esforços.",
+  "steel.spliceStandardHelp_other": "A mesma tala nas {{count}} emendas {{perfis}} do modelo ({{emendas}}). O resultado é o da envoltória (todas as combinações, o maior K·L e o maior N_c,Rd); a tabela Emenda a emenda, em Tabelas, confere cada uma com os próprios esforços.",
+  "steel.spliceSuggested": "Talas sugeridas para a envoltória: mesa {{bp}} × {{tp}} mm, {{nl}} × {{nr}} parafusos por lado; alma 2 × {{bw}} × {{twp}} mm, {{nc}} × {{m}} parafusos por lado.",
+  "steel.spliceUseSuggested": "Usar as talas sugeridas e calcular",
+  "steel.spliceSuggestedInUse": "A página está com as talas sugeridas.",
+  "steel.spliceNoSuggestion": "Nenhuma tala sugerida coube nos perfis com o parafuso da página: informe as talas à mão.",
+  "steel.spliceProfiles": "{{superior}} sobre {{inferior}}",
+  "steel.spliceGroup_one": "Padronizada: {{perfis}} — {{count}} emenda",
+  "steel.spliceGroup_other": "Padronizada: {{perfis}} — {{count}} emendas"
 }

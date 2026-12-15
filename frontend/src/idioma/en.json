@@ -5840,5 +5840,15 @@
   "model.flow.basesWithoutData_one": "{{count}} base without a column or combinations",
   "model.flow.basesWithoutData_other": "{{count}} bases without a column or combinations",
   "steel.lightestFound": "Ø {{chumbador}} with a {{comprimento}} × {{largura}} × {{espessura}} mm plate — {{massa}} kg (current: {{atual}} kg), utilization {{aproveitamento}} %",
-  "docs.section.placas_de_base_por_pe": "Base plates by column base"
+  "docs.section.placas_de_base_por_pe": "Base plates by column base",
+  "steel.spliceStandard": "Standard splice",
+  "steel.spliceStandardHelp_one": "The same splice plates on the model's {{perfis}} splice ({{emendas}}). The result is the envelope's (all combinations, the largest K·L and the largest N_c,Rd); the Splice by splice table, under Tables, checks each one with its own forces.",
+  "steel.spliceStandardHelp_other": "The same splice plates on the model's {{count}} {{perfis}} splices ({{emendas}}). The result is the envelope's (all combinations, the largest K·L and the largest N_c,Rd); the Splice by splice table, under Tables, checks each one with its own forces.",
+  "steel.spliceSuggested": "Suggested plates for the envelope: flange {{bp}} × {{tp}} mm, {{nl}} × {{nr}} bolts per side; web 2 × {{bw}} × {{twp}} mm, {{nc}} × {{m}} bolts per side.",
+  "steel.spliceUseSuggested": "Use the suggested plates and calculate",
+  "steel.spliceSuggestedInUse": "The page uses the suggested plates.",
+  "steel.spliceNoSuggestion": "No suggested plate fits the sections with this page's bolt: enter the plates by hand.",
+  "steel.spliceProfiles": "{{superior}} over {{inferior}}",
+  "steel.spliceGroup_one": "Standard: {{perfis}} — {{count}} splice",
+  "steel.spliceGroup_other": "Standard: {{perfis}} — {{count}} splices"
 }

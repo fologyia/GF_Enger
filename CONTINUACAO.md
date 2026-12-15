@@ -1801,3 +1801,20 @@ foi integrada em 14/12/2026.
   `/var/backups/gbenger/r1797333598790/dados.tar.gz`.
 - A VPS está à frente do `origin/main`: publicar de novo a partir do main antes de juntar a
   `codex/frente-m` nele tiraria do ar as placas de base dos pés e o quadro do memorial.
+
+### 11.35. Emenda padronizada do modelo (15/12/2026)
+
+- A Emenda de pilar traz do modelo as emendas do Robot (antes só as do SolidWorks), uma a uma ou
+  padronizadas: as emendas com o mesmo par de perfis (de cima / de baixo) formam um grupo, como em
+  `core/emendas_padronizadas.py`. O grupo leva a envoltória (todas as combinações com o nome da
+  emenda, o maior K·L e o maior N_c,Rd) e, em `emendas_do_grupo`, cada emenda com os próprios
+  perfis, pilar e combinações. As famílias de ELU além do normal entram quando o modelo as tem.
+- A caixa Emenda padronizada mostra as talas que o original sugere para a envoltória; o botão as
+  leva para os campos e calcula (as talas continuam editáveis). A tabela "Emenda a emenda", em
+  Tabelas e no memorial, confere cada emenda com a tala da página; o registro fica "padronizada
+  (n emendas)" com as emendas que usam a tala.
+- O idioma `idioma.spec.ts` não falha mais (o main ajustou o teste); o I001 do `alembic/env.py`
+  foi corrigido e o Ruff passa no backend inteiro.
+- Fundações: Reações nas bases já leva a planta com as reações, a figura dos eixos e o quadro por
+  caso, sem combinar; não faltou ligação do modelo para elas.
+

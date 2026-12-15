@@ -20,6 +20,7 @@ import { comValor, edicoesDoDesenho, medidasDaImagem } from "./cotasDaVerificaca
 import { edicoesDaFigura } from "./cotasEditaveis"
 import { GRUPOS_DAS_LIGACOES } from "./gruposDasLigacoes"
 import { ResultadoDaPagina, usePreenchimento } from "./PaginaPadrao"
+import { TalasSugeridas, tituloDoRepasse } from "./EmendaPadronizada"
 import { BuscaDaBaseMaisLeve, DispensasDaBase, lerDispensas, OrigemDaBase, padronizadaInicial, QuadroDosPes } from "./PlacaDeBase"
 
 const Cena3D = lazy(() => import("@/components/cena-3d/Cena3D").then(({ Cena3D }) => ({ default: Cena3D })))
@@ -426,7 +427,7 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
         {base && <OrigemDaBase repasses={fontes.data?.repasses ?? []} repasse={repasse}
           selecionar={(v) => { origemEscolhida.current = true; selecionarRepasse(v); alterar() }} />}
         {!base && !!repasses.length && <Escolha nome="steel.modelSource" valor={repasse}
-          opcoes={[["", t("steel.manual")], ...repasses.map((r): [string, string] => [r.chave, t(r.titulo)])]}
+          opcoes={[["", t("steel.manual")], ...repasses.map((r): [string, string] => [r.chave, tituloDoRepasse(r, t)])]}
           mudar={(v) => { selecionarRepasse(v); mudarEntrada("confirmar_viga_robot", false) }} />}
         {usaBase && <p className="text-muted">{t("steel.baseLinkedValues")}</p>}
         {usaRobot && <label className="flex items-start gap-2">
@@ -444,7 +445,7 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
       {chaves.map((chave) => {
         const esquema = campos[chave]
         if (!esquema || (usaBase && ["vento", "criterio_anglo", "tipo_de_estrutura"].includes(chave))
-          || (base && ["pes", "dispensas"].includes(chave))) return null
+          || (base && ["pes", "dispensas"].includes(chave)) || OCULTOS_DA_ENTRADA.has(chave)) return null
         const esquemaVisivel = usaBase && chave === "cargas" ? objetoEsquema(esquema, raiz) : null
         const subcampos = Object.entries(esquemaVisivel?.properties ?? {}).filter(([k]) => k !== "sobrecarga_kN_m2")
         const visivel = esquemaVisivel ? { ...esquemaVisivel, properties: Object.fromEntries(subcampos) } : esquema
@@ -497,7 +498,7 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
       ...(outras.length ? [{ id: "tabelas", titulo: t("screen.tables"), contagem: outras.length,
         conteudo: <div className="space-y-4">{outras.map(tabela)}</div> }] : []),
       { id: "dados", titulo: t("screen.usedData"), conteudo: <ListaDeValores titulo={t("screen.inputs")}
-        itens={Object.keys(campos).map((chave): [string, ReactNode] => [tituloDoCampo(chave), celula(parametros.entrada[chave]) || "—"])} /> },
+        itens={Object.keys(campos).filter((chave) => !OCULTOS_DA_ENTRADA.has(chave)).map((chave): [string, ReactNode] => [tituloDoCampo(chave), celula(parametros.entrada[chave]) || "—"])} /> },
       ...(!resultado.resultado_padrao && (resultado.avisos?.length ?? 0) > 0 ? [{ id: "avisos", titulo: t("steel.alertas"), contagem: resultado.avisos!.length,
         conteudo: <ul className="max-w-4xl list-disc space-y-1 pl-5 text-muted">
           {resultado.avisos!.map((aviso, i) => <li key={i}>{aviso}</li>)}
@@ -508,6 +509,7 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
     <div className="flex h-full min-h-72 flex-col gap-3">
       <ErroProjeto erro={calcular.error || salvar.error || baixar.error || documentos.error || fontes.error} />
       {base && <QuadroDosPes repasses={fontes.data?.repasses ?? []} repasse={repasse} />}
+      {componente && <TalasSugeridas repasse={componente} entrada={entrada} adotar={adotar} />}
       {!resultado && <p className="m-auto max-w-md text-center text-muted">{t("screen.notCalculated")}</p>}
       {resultado && !calcular.data && <p role="status" className="text-warn">{t("steel.drawingStale")}</p>}
       {!!resultado?.vistas?.length && <div
@@ -653,6 +655,8 @@ const CAMPOS_DA_F1: Partial<Record<FerramentaAco, Grupos>> = {
 }
 
 /** Chaves do resumo que são do memorial (formatação), não resultado. */
+/** Campos que vêm do modelo para a conta e não são digitados (as emendas da emenda padronizada). */
+const OCULTOS_DA_ENTRADA = new Set(["emendas_do_grupo"])
 const OCULTOS_DO_RESUMO = new Set(["casas_decimais_da_tabela", "destaque_memorial"])
 
 /** Campos que só valem quando outro está ligado, ou tem o valor depois do "=" (como na página original, que os esconde). */
