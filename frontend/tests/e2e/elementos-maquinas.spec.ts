@@ -51,3 +51,31 @@ test("compara ajustes, calcula aperto e exporta cadeia de cotas", async ({ page 
   await page.getByRole("button", { name: "CSV", exact: true }).click()
   expect((await download).suggestedFilename()).toBe("ajustes_e_tolerancias.csv")
 })
+
+/** O material do catálogo preenche a peça certa, o seletor mostra o escolhido e solta quando o valor muda. */
+test("o material do catálogo vai para cada peça e fica marcado", async ({ page }) => {
+  await page.goto("/")
+  await abrir(page, "Cálculo de peças")
+  await page.getByRole("searchbox", { name: "Buscar caso de cálculo" }).fill("pino cisalhamento")
+  await page.getByRole("button", { name: /Pino sob cisalhamento/ }).first().click()
+  const pino = page.getByTestId("material-principal").getByRole("combobox")
+  const chapas = page.getByTestId("material-chapa").getByRole("combobox")
+  const syPino = page.getByRole("spinbutton", { name: "Escoamento do pino S_y (MPa)" })
+  const syChapas = page.getByRole("spinbutton", { name: "Escoamento das chapas (MPa)" })
+  await expect(syPino).toHaveValue("640")
+
+  await chapas.selectOption("ASTM A572 Gr. 50")
+  await expect(chapas).toHaveValue("ASTM A572 Gr. 50")
+  await expect(syChapas).toHaveValue("345")
+  await expect(syPino).toHaveValue("640")  // o pino não muda
+  await expect(page.getByTestId("material-chapa")).toContainText("Aplicado")
+
+  await pino.selectOption("AISI 4140 temperado e revenido")
+  await expect(pino).toHaveValue("AISI 4140 temperado e revenido")
+  await expect(syPino).not.toHaveValue("640")
+  await expect(syChapas).toHaveValue("345")
+
+  // Mudar o valor à mão desfaz a marcação: o campo já não é o do material.
+  await syChapas.fill("300")
+  await expect(chapas).toHaveValue("")
+})

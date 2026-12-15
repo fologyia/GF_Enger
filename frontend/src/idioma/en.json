@@ -643,6 +643,7 @@
   "machines.search": "Search calculation cases",
   "machines.searchHint": "Search by part, load or alias",
   "machines.searchResults": "Search results",
+  "machines.materialApplied": "Applied: {{valores}}.",
   "machines.select": "Select…",
   "machines.shaftGrade": "Shaft tolerance grade",
   "machines.shaftLetter": "Shaft letter",

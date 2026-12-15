@@ -8,12 +8,12 @@ import { traduzir as t } from "@/idioma"
 import { Botao } from "@/components/ui"
 import { RepassesDaPeca } from "@/modules/analises/RepassesDaPeca"
 import { useBiblioteca } from "@/modules/plataforma/bibliotecas/consultas"
-import { Caixa, campo, ErroProjeto, Escolha, Numero } from "@/modules/plataforma/ProjetoUI"
+import { Caixa, campo, ErroProjeto, Numero } from "@/modules/plataforma/ProjetoUI"
 import { pedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
 import { TelaDeCalculo, type AbaDaTela } from "@/modules/plataforma/TelaDeCalculo"
 import { useEstacao } from "@/stores/workspace"
 
-import { Campos, Documentos, padroes, rota, texto, trocarCota, useCatalogo, usePrevia, type Campo, type Catalogo, type Entrada, type Pedido } from "./comum"
+import { Campos, Documentos, padroes, rota, rotulo, texto, trocarCota, useCatalogo, usePrevia, type Campo, type Catalogo, type Entrada, type Pedido } from "./comum"
 import { CartaoDoResultado, DesenhoDoResultado, Hipoteses, TabelasDoResultado } from "./Resultados"
 
 const normal = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase()
@@ -58,27 +58,73 @@ function Painel({ catalogo, recentes, abrir }: { catalogo: Catalogo; recentes: s
   </div>
 }
 
-const propriedades: Record<string, string> = {
-  sy_MPa: "Sy_MPa", fy_MPa: "Sy_MPa", sut_MPa: "Sut_MPa", fu_MPa: "Sut_MPa", sigma_r_MPa: "Sut_MPa",
+/**
+ * Qual propriedade do catálogo vai em cada campo. ``sy_MPa`` e ``sut_MPa`` são a peça principal; com
+ * sufixo (``sy_chapa_MPa``, ``sy_eixo_MPa``...) é outra peça do mesmo caso, com material próprio.
+ */
+const PROPRIEDADE = /^(sy|fy|sut|fu|sigma_r)(?:_([a-z]+))?_MPa$/
+const DO_CATALOGO: Record<string, string> = { sy: "Sy_MPa", fy: "Sy_MPa", sut: "Sut_MPa", fu: "Sut_MPa", sigma_r: "Sut_MPa" }
+type Material = Projetos["CatalogoPublico"]["itens"][number]
+
+/** Os campos de material do caso, agrupados por peça, na ordem em que aparecem. */
+export function pecasComMaterial(campos: Campo[]) {
+  const pecas = new Map<string, { campo: Campo; propriedade: string }[]>()
+  for (const c of campos) {
+    const achado = PROPRIEDADE.exec(c.chave)
+    if (!achado) continue
+    const peca = achado[2] ?? ""
+    pecas.set(peca, [...(pecas.get(peca) ?? []), { campo: c, propriedade: DO_CATALOGO[achado[1] ?? ""] ?? "" }])
+  }
+  return [...pecas.entries()].map(([peca, itens]) => ({ peca, itens }))
 }
 
+const valorDoCatalogo = (m: Material, propriedade: string) => {
+  const v = Number(m.dados[propriedade])
+  return Number.isFinite(v) && v > 0 ? v : null
+}
+
+/** O material ainda vale se cada campo que ele preencheu continua com o valor dele. */
+const aindaVale = (m: Material, itens: { campo: Campo; propriedade: string }[], valores: Entrada) =>
+  itens.every(({ campo, propriedade }) => {
+    const v = valorDoCatalogo(m, propriedade)
+    return v === null || valores[campo.chave] === v
+  })
+
 function Material({ campos, entrada, mudar }: { campos: Campo[]; entrada: Entrada; mudar: (v: Entrada) => void }) {
-  const relevantes = campos.filter((c) => propriedades[c.chave])
-  const consulta = useBiblioteca<Projetos["CatalogoPublico"]>("catalogs/materials", relevantes.length > 0)
-  if (!consulta.data || !relevantes.length) return null
+  const pecas = pecasComMaterial(campos)
+  const consulta = useBiblioteca<Projetos["CatalogoPublico"]>("catalogs/materials", pecas.length > 0)
+  const [escolhidos, escolher] = useState<Record<string, string>>({})
+  if (!consulta.data || !pecas.length) return null
   const materiais = consulta.data.itens
-  return <div className="border-b border-line px-3 py-2">
-    <Escolha nome="machines.material" valor="" opcoes={[["", t("machines.select")], ...materiais.map((m): [string, string] => [m.nome, m.nome])]}
-      mudar={(nome) => {
-        const m = materiais.find((item) => item.nome === nome)
-        if (!m) return
-        const valores = { ...entrada }
-        for (const c of relevantes) {
-          const valor = Number(m.dados[propriedades[c.chave] ?? ""])
-          if (Number.isFinite(valor) && valor > 0) valores[c.chave] = valor
-        }
-        mudar(valores)
-      }} />
+  const valores = { ...padroes(campos), ...entrada }
+  return <div className="space-y-2 border-b border-line px-3 py-2">
+    <p className="text-muted">{t("machines.material")}</p>
+    {pecas.map(({ peca, itens }) => {
+      const m = materiais.find((item) => item.nome === escolhidos[peca])
+      const vale = !!m && aindaVale(m, itens, valores)
+      const nomes = itens.map(({ campo }) => rotulo(campo)).join(" · ")
+      return <label key={peca} className="grid gap-1" data-testid={`material-${peca || "principal"}`}>
+        {pecas.length > 1 && <span className="text-[11px] text-muted">{nomes}</span>}
+        <select className={campo} value={vale ? m.nome : ""} aria-label={`${t("machines.material")}: ${nomes}`}
+          onChange={(e) => {
+            const novo = materiais.find((item) => item.nome === e.currentTarget.value)
+            escolher({ ...escolhidos, [peca]: novo?.nome ?? "" })
+            if (!novo) return
+            const proximos = { ...entrada }
+            for (const { campo: c, propriedade } of itens) {
+              const v = valorDoCatalogo(novo, propriedade)
+              if (v !== null) proximos[c.chave] = v
+            }
+            mudar(proximos)
+          }}>
+          <option value="">{t("machines.select")}</option>
+          {materiais.map((item) => <option key={item.nome} value={item.nome}>{item.nome}</option>)}
+        </select>
+        {vale && <span className="text-[11px] text-ok">{t("machines.materialApplied", {
+          valores: itens.map(({ campo: c }) => `${t(c.rotulo)} = ${String(valores[c.chave])} MPa`).join("; "),
+        })}</span>}
+      </label>
+    })}
   </div>
 }
 
@@ -196,7 +242,7 @@ export function Pecas() {
   const temTabelas = !!modelo.data?.campos.some((c) => c.colunas.length)
 
   const dadosDaTela = id && modelo.data ? <>
-    <Material campos={modelo.data.campos} entrada={entrada} mudar={mudar} />
+    <Material key={id} campos={modelo.data.campos} entrada={entrada} mudar={mudar} />
     <Campos so="simples" campos={modelo.data.campos} entrada={entrada} mudar={(c, v) => mudar({ ...entrada, [c]: v })} />
     <div className="flex flex-wrap gap-2 px-3 py-2">
       <Botao onClick={() => mudar(padroes(modelo.data.campos))}>{t("machines.resetExample")}</Botao>

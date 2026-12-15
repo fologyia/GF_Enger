@@ -643,6 +643,7 @@
   "machines.search": "Buscar caso de cálculo",
   "machines.searchHint": "Buscar por peça, esforço ou outro nome",
   "machines.searchResults": "Resultados da busca",
+  "machines.materialApplied": "Aplicado: {{valores}}.",
   "machines.select": "Escolher…",
   "machines.shaftGrade": "Grau do eixo",
   "machines.shaftLetter": "Letra do eixo",
