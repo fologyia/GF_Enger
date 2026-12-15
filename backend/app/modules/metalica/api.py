@@ -74,6 +74,19 @@ def _calcular_vinculado(
 ) -> tuple[motor.Calculo, dict[str, Any], list[dict[str, Any]]]:
     if not pedido.repasse:
         return _executar(motor.executar, ferramenta, pedido), pedido.entrada, []
+    dados, entrada, origem, fontes_gravadas, repasse = _entrada_vinculada(projeto, ferramenta, pedido)
+    calculo = _executar(motor.executar, ferramenta, s.PedidoDaVerificacaoMetalica(modo=pedido.modo, entrada=dados))
+    if origem:
+        calculo.registro = fontes_do_projeto.registrar(calculo.registro, origem)
+    if ferramenta == fontes_do_projeto.CONTRAVENTAMENTO:
+        calculo.registro["entradas"]["fonte_do_projeto"] = repasse.chave
+    return calculo, entrada, fontes_gravadas
+
+
+def _entrada_vinculada(
+    projeto: t.Projeto, ferramenta: s.Ferramenta, pedido: s.PedidoComFonte,
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], list[dict[str, Any]], s.Repasse]:
+    """A entrada com os campos do repasse, depois de conferir que as fontes não mudaram."""
     consulta_esqueleto = ferramenta == fontes_do_projeto.CONTRAVENTAMENTO
     fontes = dp.fontes_do_modelo(projeto, incluir_esqueleto=consulta_esqueleto)
     if pedido.fontes != {d.tipo: d.versao for d in fontes} or any(
@@ -91,16 +104,11 @@ def _calcular_vinculado(
         dados, origem = _executar(fontes_do_projeto.aplicar, ferramenta, modelo, repasse.chave, entrada)
     else:
         dados, origem = entrada, {}
-    calculo = _executar(motor.executar, ferramenta, s.PedidoDaVerificacaoMetalica(modo=pedido.modo, entrada=dados))
-    if origem:
-        calculo.registro = fontes_do_projeto.registrar(calculo.registro, origem)
     ler_esqueleto = consulta_esqueleto and pedido.repasse in {"esqueleto", "base-esqueleto"}
     fontes_gravadas = [
         {"documento": d.id, "versao": d.versao} for d in fontes if ler_esqueleto or d.tipo != "frame_loads"
     ]
-    if ferramenta == fontes_do_projeto.CONTRAVENTAMENTO:
-        calculo.registro["entradas"]["fonte_do_projeto"] = repasse.chave
-    return calculo, entrada, fontes_gravadas
+    return dados, entrada, origem, fontes_gravadas, repasse
 
 
 @router.post("/{ferramenta}/projects/{projeto_id}/source-preview")
@@ -125,6 +133,24 @@ def arquivo_vinculado(
         dados = nucleo.executar(memoriais.trecho, motor.serializar(calculo.registro))
         mime, ext = _MIME_WORD, "docx"
     return Response(dados, media_type=mime, headers={"Content-Disposition": f'attachment; filename="{ferramenta}.{ext}"'})
+
+
+@router.post("/placa_de_base/lightest")
+def base_mais_leve(pedido: s.PedidoDaVerificacaoMetalica) -> s.BaseMaisLeve:
+    """A base mais leve que atende todas as combinações informadas."""
+    return _executar(lambda: motor.base_mais_leve(motor.entrada_validada("placa_de_base", pedido)))
+
+
+@router.post("/placa_de_base/projects/{projeto_id}/source-lightest")
+def base_mais_leve_vinculada(
+    projeto_id: str, pedido: s.PedidoComFonte, banco: Banco, conta: UsuarioAtual,
+) -> s.BaseMaisLeve:
+    """A base mais leve com as combinações do pé (ou de todos os pés da placa padronizada)."""
+    if not pedido.repasse:
+        return base_mais_leve(pedido)
+    dados, *_ = _entrada_vinculada(_projeto(banco, projeto_id, conta), "placa_de_base", pedido)
+    validado = s.PedidoDaVerificacaoMetalica(modo=pedido.modo, entrada=dados)
+    return _executar(lambda: motor.base_mais_leve(motor.entrada_validada("placa_de_base", validado)))
 
 
 def _arquivo_extra(calculo: motor.Calculo, nome: str) -> Response:

@@ -101,6 +101,8 @@ class ResultadoDaVerificacaoMetalica(BaseModel):
     indicadores: list[tuple[str, str]] = Field(default_factory=list)
     forcas_para_chapa: ForcasParaChapaDeNo | None = None
     cotas_do_esqueleto: list[float] = Field(default_factory=list)
+    #: As linhas que o responsável técnico pode dispensar com justificativa (placa de base).
+    dispensaveis: list[str] = Field(default_factory=list)
 
 
 class Repasse(BaseModel):
@@ -108,6 +110,8 @@ class Repasse(BaseModel):
     titulo: str
     campos: dict[str, Any]
     motivo: str = ""
+    #: O que a tela mostra do repasse (os pés de uma placa padronizada, a família de combinações).
+    detalhes: dict[str, Any] = Field(default_factory=dict)
 
 
 class FontesDaVerificacaoMetalica(BaseModel):
@@ -130,3 +134,29 @@ class VerificacaoMetalicaGravada(BaseModel):
     pedido: PedidoDaVerificacaoMetalica
     atual: bool
     repasse: str = ""
+
+
+class TentativaDaBase(BaseModel):
+    chumbador: str
+    espessura_mm: float
+    status: str
+    aproveitamento: float | None = None
+    pendencias: list[str] = Field(default_factory=list)
+
+
+class BaseMaisLeve(BaseModel):
+    """A busca da base mais leve que atende todas as combinações (e todos os pés da placa)."""
+
+    encontrada: bool
+    #: A base achada, em pt-BR (a tela compõe a frase dela com os campos abaixo).
+    descricao: str = ""
+    chumbador: str = ""
+    comprimento_mm: float | None = None
+    largura_mm: float | None = None
+    espessura_mm: float | None = None
+    #: Os campos da entrada para adotar a base achada (vazio quando é a atual ou não há).
+    adotar: dict[str, Any] = Field(default_factory=dict)
+    massa_kg: float | None = None
+    massa_atual_kg: float | None = None
+    aproveitamento: float | None = None
+    tentativas: list[TentativaDaBase] = Field(default_factory=list)

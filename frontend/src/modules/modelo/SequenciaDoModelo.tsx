@@ -3,8 +3,9 @@ import { useTranslation } from "react-i18next"
 
 import { Botao, cx } from "@/components/ui"
 import { useFormato } from "@/modules/metalica/comum"
+import { pesDoRepasse } from "@/modules/metalica/PlacaDeBase"
 import { Caixa, objeto, texto } from "@/modules/plataforma/ProjetoUI"
-import type { Projetos } from "@/modules/plataforma/projeto-consultas"
+import { pedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
 import { listarRegistros } from "@/services/api"
 import { useEstacao, type Modulo } from "@/stores/workspace"
 
@@ -28,6 +29,7 @@ const SINAL: Record<Estado, string> = { ok: "✓", atencao: "!", erro: "✕", pe
 const COR: Record<Estado, string> = { ok: "text-ok", atencao: "text-warn", erro: "text-err", pendente: "text-muted" }
 
 const pagina = (nome: string): Modulo => `ferramenta:modelo/${nome}`
+const PLACAS = "/api/v1/steel/checks/placa_de_base/projects/"
 
 /** A sequência de trabalho do modelo ao memorial, com o estado de cada passo e o caminho até ele.
  *  ``verificacao`` e ``diagnostico`` chegam quando a página de esforços está aberta. */
@@ -39,6 +41,16 @@ export function SequenciaDoModelo({ projetoId, vista, ferramenta, verificacao, d
   const formato = useFormato()
   const irPara = useEstacao((s) => s.irPara)
   const registros = useQuery({ queryKey: ["registros", projetoId], queryFn: () => listarRegistros(projetoId) })
+  // As mesmas consultas da página da placa de base: a tela dela atualiza este passo ao gravar.
+  const rotaPlacas = PLACAS + projetoId
+  const pes = useQuery({
+    queryKey: ["steel-sources", rotaPlacas, vista.documento?.versao],
+    queryFn: () => pedido<Projetos["FontesDaVerificacaoMetalica"]>(rotaPlacas + "/sources", "GET"),
+  })
+  const placas = useQuery({
+    queryKey: ["steel-docs", rotaPlacas, vista.documento?.versao],
+    queryFn: () => pedido<Projetos["VerificacaoMetalicaGravada"][]>(rotaPlacas, "GET"),
+  })
   const robot = vista.origem === "Robot"
   const recebido = !!vista.documento && (robot ? !!vista.robot : vista.barras_solidworks > 0)
   const naPagina = ferramenta === "esforcos_modelo"
@@ -94,6 +106,36 @@ export function SequenciaDoModelo({ projetoId, vista, ferramenta, verificacao, d
       ? gravados.map(([tipo]) => `${t(`model.flow.calc.${tipo}`)}: ${registrado(tipo) ? t("model.flow.recorded") : t("model.flow.notRecorded")}`)
       : [t("model.flow.saveFirst")],
   }
+  // As placas de base dos pés do modelo: cada pé coberto por uma placa gravada e atual (a do pé
+  // ou a padronizada que o inclui), registrada na versão gravada.
+  const bases: Passo = (() => {
+    const passo = { id: "bases", destino: "ferramenta:metalica/placa_de_base" as Modulo }
+    const repasses = pes.data?.repasses ?? []
+    const doNormal = repasses.filter((r) => objeto(r.detalhes).tipo === "pe" && objeto(r.detalhes).estado === "ELU normal")
+    const comDados = doNormal.filter((r) => !r.motivo)
+    const semDados = doNormal.length - comDados.length
+    if (!recebido || !comDados.length) {
+      return { ...passo, estado: "pendente", detalhe: [t("model.flow.basesNoFeet"),
+        ...(semDados ? [t("model.flow.basesWithoutData", { count: semDados })] : [])] }
+    }
+    const pesDaPlaca = (chave: string) => {
+      const r = repasses.find((x) => x.chave === chave)
+      return r ? pesDoRepasse(r).map((p) => p.pe) : []
+    }
+    const gravadas = placas.data ?? []
+    const cobre = (pe: string) => gravadas.filter((d) => d.repasse && pesDaPlaca(d.repasse).includes(pe))
+    const feitos = comDados.filter((r) => cobre(texto(objeto(r.detalhes).pe)).some((d) => d.atual))
+    const usadas = gravadas.filter((d) => comDados.some((r) => pesDaPlaca(d.repasse).includes(texto(objeto(r.detalhes).pe))))
+    const antigas = usadas.filter((d) => !d.atual)
+    const semRegistro = usadas.filter((d) => d.atual && !atuais.some((r) =>
+      r.documento_id === d.documento.id && r.versao_documento === d.documento.versao))
+    const detalhe = [t("model.flow.basesCovered", { feitos: feitos.length, total: comDados.length }),
+      ...(antigas.length ? [t("model.flow.basesOutdated", { count: antigas.length })] : []),
+      ...(semRegistro.length ? [t("model.flow.basesNotRecorded", { count: semRegistro.length })] : []),
+      ...(semDados ? [t("model.flow.basesWithoutData", { count: semDados })] : [])]
+    const completo = feitos.length === comDados.length && !antigas.length && !semRegistro.length
+    return { ...passo, detalhe, estado: completo ? "ok" : feitos.length || usadas.length ? "atencao" : "pendente" }
+  })()
   // Emitir é a ação final: o painel não sabe se o memorial já saiu, então nunca o dá por concluído.
   const emitir: Passo = {
     id: "report", destino: "documentation", estado: "pendente",
@@ -111,11 +153,11 @@ export function SequenciaDoModelo({ projetoId, vista, ferramenta, verificacao, d
         : t("model.sourceCounts", { bars: vista.barras_solidworks, cases: vista.casos_solidworks.length })]
       : [t("model.flow.receiveHint")],
   }
-  const passos = [receber, conferir, verificar, gravar, registrar, emitir]
+  const passos = [receber, conferir, verificar, gravar, registrar, bases, emitir]
   const proximo = passos.find((p) => p.estado !== "ok")
 
   return <Caixa nome="model.flow.title">
-    <ol className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6" data-testid="sequencia-do-modelo">
+    <ol className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-7" data-testid="sequencia-do-modelo">
       {passos.map((passo, i) => <li key={passo.id}
         className={cx("flex min-w-0 flex-col gap-1 rounded border px-2.5 py-2 text-[12px]",
           passo === proximo ? "border-accent" : "border-line", passo.atual && "bg-surface-2")}>
@@ -125,7 +167,7 @@ export function SequenciaDoModelo({ projetoId, vista, ferramenta, verificacao, d
           <span className="sr-only">{t(`model.flow.state.${passo.estado}`)}</span>
         </div>
         <ul className="grow space-y-0.5 text-muted">
-          {passo.detalhe.map((linha, j) => <li key={j} className="truncate" title={linha}>{linha}</li>)}
+          {passo.detalhe.map((linha, j) => <li key={j} className="break-words">{linha}</li>)}
         </ul>
         {passo.destino && !passo.atual && <Botao variante={passo === proximo ? "primario" : "fantasma"}
           className="self-start" onClick={() => irPara(passo.destino!)}>

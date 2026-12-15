@@ -1735,3 +1735,42 @@ Corrigidos no núcleo com autorização em 15/12/2026 (defeitos 11 e 12 de
 perfil da verificação. Agora cada seção tem uma família e as propriedades do perfil que ela é; a barra
 verificada com outro perfil ganha a coluna Perfil, a linha desse perfil e uma nota (os esforços vêm do
 modelo, as resistências do perfil verificado).
+
+### 11.33. Placas de base dos pés do modelo (15/12/2026)
+
+A página **Placas de base** (`frontend/src/modules/metalica/PlacaDeBase.tsx`, ligada em
+`CentroDaVerificacao.tsx`) traz o que o original faz com várias bases de uma vez. A origem do perfil
+e das combinações é "Preenchimento manual", "Um pé do modelo" ou "Placa padronizada (vários pés)",
+com a família das combinações ELU (normal, especial ou de construção, excepcional) e o quadro dos pés
+(pé, pilar, perfil, combinações, N máx., N mín.) e dos que ficaram de fora. A placa padronizada é a
+mesma placa em todos os pés com o mesmo perfil de pilar: as combinações de todos entram juntas, cada
+uma com o nome do pé (`placa_base_pilares.bases_do_projeto` e `casos_com_o_pe`). A página abre na
+padronizada do ELU normal com mais pés.
+
+Os repasses (`repasses_da_base` em `app/calculo/ligacoes_metalicas.py`) mantêm a chave antiga de um
+pé no ELU normal (`Nó 1`) e somam `Nó 1|ELU especial ou de construção`, `padronizada:W 250 x 32,7`
+e `padronizada:W 250 x 32,7|…`, com `detalhes` para a tela. A entrada da base ganha `pes` e
+`combinacoes_completas` (`EntradaDaBase`, subclasse da do núcleo). O resultado mostra o pé a pé
+(`resumo_por_pe`, com "não passa em …"), que também abre as tabelas do memorial; o registro leva o
+contexto `pés_com_esta_placa` e o título "— 2 pés (Nó 1, Nó 4)", como no original. Indicadores:
+situação, caso, aproveitamento, t_p,min e o que governa; o PDF do memorial da base sai pelos
+arquivos da verificação.
+
+**Base mais leve que atende**: `POST /api/v1/steel/checks/placa_de_base/lightest` e
+`.../projects/{id}/source-lightest` (`bp.buscar_base_mais_leve`, todas as combinações e todos os pés)
+dão a base, a massa contra a atual, os campos para adotar e as tentativas; "Adotar e calcular"
+aplica e recalcula. **Dispensas do responsável técnico**: o resultado lista `dispensaveis`
+(`bp.dispensavel` das linhas que reprovam) e a tela pede a justificativa escrita de cada uma
+(`dispensas` da entrada; a linha passa a ALERTA com o texto). **Memorial com todas as combinações**:
+`combinacoes_completas` põe o Anexo A.
+
+No painel "Do modelo ao memorial" entrou o passo **Placas de base**: os pés com pilar e combinações
+no ELU normal, cobertos por uma placa gravada e atual (do pé ou padronizada) e registrada na versão
+gravada; placas desatualizadas pela mudança do modelo e pés sem dados aparecem no passo. Testes:
+`test_placa_padronizada_com_os_pes_do_modelo_pe_a_pe_e_memorial`,
+`test_base_mais_leve_e_dispensas_do_responsavel` e `frontend/tests/e2e/placas-de-base.spec.ts`.
+
+Observado e não mexido: no Word, as tabelas do memorial da base saem no corpo e de novo em
+"Resultados registrados" (comportamento do núcleo, igual para todas as tabelas da base). E
+`frontend/tests/e2e/idioma.spec.ts` ainda espera "Planned" em Forças localizadas na alma, que já
+foi integrada em 14/12/2026.

@@ -40,6 +40,7 @@ from core import (
     ligacao_rigida,
     ligacoes,
     ligacoes_soldadas,
+    load_combinations,
     nos_tubulares,
     perfil_i,
     placa_base_pilares,
@@ -115,6 +116,7 @@ class Calculo:
     forcas_para_chapa: s.ForcasParaChapaDeNo | None = None
     desenhos: Sequence[Any] = ()
     cotas_do_esqueleto: list[float] = field(default_factory=list)
+    dispensaveis: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -371,11 +373,124 @@ def _contraventamento(entrada: Any, dimensionar: bool = False) -> Calculo:
                    imagens=[desenho("steel.chapa", vista)])
 
 
+@dataclass(frozen=True)
+class EntradaDaBase(bp.EntradaBase):  # type: ignore[misc]
+    """A base do original e, do Studio, os pés do modelo que usam esta placa (o nome de Reações nas
+    bases: um pé ou os da placa padronizada) e o memorial com a tabela de todas as combinações."""
+
+    pes: tuple[str, ...] = ()
+    combinacoes_completas: bool = False
+
+
+def _rotulo_do_pe(nome: str) -> str:
+    return nome.split(placa_base_pilares.SEPARADOR_DO_PE, 1)[0]
+
+
+def _pct(valor: float | None) -> str:
+    return f"{100 * valor:.0f} %" if valor is not None and isfinite(valor) else "—"
+
+
+def _mm(valor: float | None, casas: int = 1) -> str:
+    return "—" if valor is None else f"{valor:.{casas}f}".replace(".", ",")
+
+
+PE_A_PE = "Pé a pé: a mesma placa em cada pé da estrutura"
+
+
+def _registro_da_base(r: Any, e: EntradaDaBase) -> dict[str, Any]:
+    """O registro do original, com o pé (ou os pés da placa padronizada) no título e nas entradas
+    e, na padronizada, o quadro pé a pé no memorial (a mesma placa em cada pé)."""
+    pes = list(e.pes)
+    contexto: dict[str, Any] = {}
+    if len(pes) > 1:
+        contexto = {"pés_com_esta_placa": "; ".join(pes)}
+    elif pes:
+        contexto = {"pé": pes[0]}
+    registro: dict[str, Any] = bp.registro_base(r, contexto=contexto, combinacoes_completas=e.combinacoes_completas)
+    if len(pes) > 1:
+        rotulos = [_rotulo_do_pe(n) for n in pes]
+        registro["titulo"] = f"{registro.get('titulo', '')} — {len(pes)} pés ({', '.join(rotulos)})"
+    elif pes:
+        registro["titulo"] = f"{registro.get('titulo', '')} — {pes[0]}"
+    if len(pes) > 1 and r.envoltoria:
+        pilares = {_rotulo_do_pe(n): n.split(placa_base_pilares.SEPARADOR_DO_PE, 1)[-1].removeprefix("pilar ")
+                   for n in pes}
+        resumo = placa_base_pilares.resumo_por_pe(r)
+        linhas = [[p.pe, pilares.get(p.pe, "—") if p.pe in pilares and pilares[p.pe] != p.pe else "—",
+                   p.situacao, _pct(p.aproveitamento), p.combinacao, p.governa or "—", _mm(p.t_p_min_mm)]
+                  for p in resumo]
+        reprovados = [p.pe for p in resumo if p.status == "NÃO OK"]
+        quadro = {
+            "legenda": PE_A_PE
+            + (f" (não passa em {', '.join(reprovados)})" if reprovados else ""),
+            "cabecalhos": ["Pé", "Pilar", "Situação", "Aproveitamento", "Combinação que manda", "Governa",
+                           "t_p,min (mm)"],
+            "linhas": linhas,
+        }
+        registro.setdefault("resultados", {}).setdefault("tabelas_memorial", []).insert(0, quadro)
+    return registro
+
+
+def _indicadores_da_base(r: Any) -> list[tuple[str, str]]:
+    e = r.entrada
+    caso = r.caso + (f" — «{r.combinacao_governante}»" if r.envoltoria else "")
+    espessura = (f"{_mm(r.t_p_min, 2)} mm (adotada {_mm(e.t_placa_mm)} mm)" if r.equilibrio_valido
+                 else "indeterminada (sem equilíbrio)")
+    saida = [("steel.baseStatus", r.situacao), ("steel.baseCase", caso),
+             ("steel.baseUtilization", _pct(r.aproveitamento_maximo)), ("steel.baseMinThickness", espessura)]
+    if r.governante is not None:
+        saida.append(("steel.baseGoverns", r.governante.nome))
+    return saida
+
+
+def _dispensaveis(r: Any) -> list[str]:
+    return list(dict.fromkeys(v.nome for v in r.verificacoes if bp.dispensavel(v) or bp.dispensada(v)))
+
+
 def _base(entrada: Any) -> Calculo:
     r = bp.calcular(entrada)
+    registro = _registro_da_base(r, entrada)
+    # Na tela, o pé a pé vem logo depois do resumo, como no original (no memorial, abre as tabelas).
+    pe_a_pe = [Tabela(titulo=q["legenda"], colunas=q["cabecalhos"], linhas=serializar(q["linhas"]))
+               for q in registro["resultados"].get("tabelas_memorial", [])[:1] if q["legenda"].startswith(PE_A_PE)]
     contas = desenho_placa_base_contas.figuras_das_contas(r)
     visuais = [desenho_placa_base.figura_da_base(r), *(i for grupo in contas.values() for i in grupo)]
-    return Calculo(bp.registro_base(r), r.verificacoes, imagens=[imagem(i) for i in visuais])
+    return Calculo(
+        registro, r.verificacoes, tabelas=pe_a_pe, imagens=[imagem(i) for i in visuais],
+        arquivos={"memorial_placa_de_base.pdf": lambda: bp.memorial_da_base(
+            r, formato="pdf", registro_preparado=registro)},
+        indicadores=_indicadores_da_base(r), dispensaveis=_dispensaveis(r),
+    )
+
+
+def base_mais_leve(entrada: EntradaDaBase) -> s.BaseMaisLeve:
+    """A busca do original (todas as combinações, e todos os pés da placa padronizada): para cada
+    chumbador, a primeira espessura comercial que passa; vale a placa de menor massa."""
+    atual = bp.calcular(entrada)
+    leve, historico = bp.buscar_base_mais_leve(entrada)
+    tentativas = [s.TentativaDaBase(chumbador=c.chumbador, espessura_mm=c.espessura_mm, status=c.status,
+                                    aproveitamento=c.aproveitamento if c.aproveitamento is None
+                                    or isfinite(c.aproveitamento) else None, pendencias=list(c.motivos))
+                  for c in historico]
+    if leve is None:
+        return s.BaseMaisLeve(encontrada=False, massa_atual_kg=round(atual.massa_da_placa_kg, 2), tentativas=tentativas)
+    g, e = leve.geometria, leve.entrada
+    adotar: dict[str, Any] = {}
+    if e.chumbador != entrada.chumbador:
+        adotar["chumbador"] = e.chumbador
+        if entrada.por_formula:
+            adotar["d_f_mm"] = 0.0  # o furo informado era do outro diâmetro
+    if e.t_placa_mm != entrada.t_placa_mm:
+        adotar["t_placa_mm"] = e.t_placa_mm
+    descricao = (f"Ø {bp.nome_do_chumbador(e)} com placa {g.lx:.0f} × {g.ly:.0f} × {_mm(e.t_placa_mm)} mm — "
+                 f"{_mm(leve.massa_da_placa_kg)} kg (a atual: {_mm(atual.massa_da_placa_kg)} kg), aproveitamento "
+                 f"{_pct(leve.aproveitamento_maximo)}.")
+    return s.BaseMaisLeve(
+        encontrada=True, descricao=descricao, chumbador=bp.nome_do_chumbador(e), comprimento_mm=round(g.lx, 1),
+        largura_mm=round(g.ly, 1), espessura_mm=e.t_placa_mm, adotar=adotar, massa_kg=round(leve.massa_da_placa_kg, 2),
+        massa_atual_kg=round(atual.massa_da_placa_kg, 2), aproveitamento=leve.aproveitamento_maximo,
+        tentativas=tentativas,
+    )
 
 
 def _base_flexivel(entrada: Any) -> Calculo:
@@ -383,7 +498,7 @@ def _base_flexivel(entrada: Any) -> Calculo:
     if not r.equilibrio_valido:
         raise ValueError("A combinação precisa ter equilíbrio para comparar as placas.")
     flexivel = placa_flexivel.placa_flexivel(r)
-    r0 = bp.registro_base(r)
+    r0 = _registro_da_base(r, entrada)
     tabela = _quadro("steel.flexCompare", placa_flexivel.comparacao_com_a_rigida(r, flexivel))
     r0["resultados"].setdefault("tabelas_memorial", []).append({
         "legenda": "Comparação com a placa deformável", "cabecalhos": tabela.colunas, "linhas": tabela.linhas,
@@ -460,10 +575,10 @@ MODOS: dict[str, dict[str, Modo]] = {
                              lambda entrada: _contraventamento(entrada, dimensionar=True)),
     },
     "placa_de_base": {
-        "verificar": Modo("steel.verificar", bp.EntradaBase(), _base, {
+        "verificar": Modo("steel.verificar", EntradaDaBase(), _base, {
             "tipo": list(bp.TIPOS), "cortante": list(bp.CORTANTES), "ancoragem": list(bp.ANCORAGENS),
         }),
-        "flexivel": Modo("steel.flexCompare", bp.EntradaBase(), _base_flexivel, {
+        "flexivel": Modo("steel.flexCompare", EntradaDaBase(), _base_flexivel, {
             "tipo": list(bp.TIPOS), "cortante": list(bp.CORTANTES), "ancoragem": list(bp.ANCORAGENS),
         }),
     },
@@ -566,9 +681,14 @@ def catalogo(ferramenta: str) -> list[s.ModoDaVerificacao]:
     ) for chave, modo in MODOS[ferramenta].items()]
 
 
+def entrada_validada(ferramenta: str, pedido: s.PedidoDaVerificacaoMetalica) -> Any:
+    modo = _modo(ferramenta, pedido.modo)
+    return TypeAdapter(type(modo.padrao)).validate_python({**serializar(modo.padrao), **pedido.entrada})
+
+
 def executar(ferramenta: str, pedido: s.PedidoDaVerificacaoMetalica) -> Calculo:
     modo = _modo(ferramenta, pedido.modo)
-    entrada = TypeAdapter(type(modo.padrao)).validate_python({**serializar(modo.padrao), **pedido.entrada})
+    entrada = entrada_validada(ferramenta, pedido)
     calculo = modo.calcular(entrada)
     calculo.registro["capacidade_id"] = f"metalica.{ferramenta}"
     return calculo
@@ -583,9 +703,11 @@ def apresentar(calculo: Calculo) -> s.ResultadoDaVerificacaoMetalica:
         colunas = list(dict.fromkeys(k for linha in linhas for k in linha))
         tabelas.append(Tabela(titulo="steel.verificacoes", colunas=colunas,
                               linhas=[[linha.get(c) for c in colunas] for linha in linhas]))
+    na_tela = {tabela.titulo for tabela in tabelas}
     tabelas += [
         Tabela(titulo=tabela["legenda"], colunas=tabela["cabecalhos"], linhas=serializar(tabela["linhas"]))
-        for tabela in dados.get("tabelas_memorial", []) if {"legenda", "cabecalhos", "linhas"} <= tabela.keys()
+        for tabela in dados.get("tabelas_memorial", [])
+        if {"legenda", "cabecalhos", "linhas"} <= tabela.keys() and tabela["legenda"] not in na_tela
     ]
     valores = [[chave, serializar(v)] for chave, v in dados.items() if isinstance(v, (int, float, str))]
     if valores:
@@ -598,7 +720,7 @@ def apresentar(calculo: Calculo) -> s.ResultadoDaVerificacaoMetalica:
         cena=cenas.preparar(calculo.cena) if calculo.cena else None,
         arquivos=list(calculo.arquivos), indicadores=calculo.indicadores, forcas_para_chapa=calculo.forcas_para_chapa,
         desenhos=[cena_3d.desenho_para_dicionario(objeto) for objeto in calculo.desenhos],
-        cotas_do_esqueleto=calculo.cotas_do_esqueleto,
+        cotas_do_esqueleto=calculo.cotas_do_esqueleto, dispensaveis=calculo.dispensaveis,
         resultado_padrao=padrao.resultado(calculo.apresentacao) if calculo.apresentacao else None,
     )
 
@@ -624,13 +746,7 @@ def csv(calculo: Calculo) -> bytes:
 
 def repasses(ferramenta: str, projeto: Mapping[str, Any]) -> list[s.Repasse]:
     if ferramenta == "placa_de_base":
-        return [
-            s.Repasse(chave=b.pe, titulo=b.nome, campos={"perfil": b.perfil,
-                      "casos": [serializar(bp.caso_de_dicionario(c)) for c in b.casos]}, motivo=b.motivo or (
-                          "" if b.perfil and b.casos else "O pé precisa de perfil e combinações de cálculo."
-                      ))
-            for b in placa_base_pilares.bases_do_projeto(projeto)
-        ]
+        return repasses_da_base(projeto)
     if ferramenta != "emenda_pilar" or robot.ativo(projeto):
         return []
     dados = esforcos_modelo.esforcos_do_projeto(projeto)
@@ -649,3 +765,54 @@ def repasses(ferramenta: str, projeto: Mapping[str, Any]) -> list[s.Repasse]:
                       if k in {"perfil_superior", "perfil_inferior", "casos", "Lx", "Ly", "Kx", "Ky", "Nc_Rd_informado"}}
             resultado.append(s.Repasse(chave=e.emenda.chave, titulo=e.emenda.nome, campos=campos))
     return resultado
+
+
+#: A placa padronizada: a chave do repasse com o perfil dos pilares.
+PADRONIZADA = "padronizada:"
+
+
+def _casos(base: Any, com_o_pe: bool = False) -> list[dict[str, Any]]:
+    linhas = base.casos_com_o_pe() if com_o_pe else base.casos
+    return [serializar(bp.caso_de_dicionario(c)) for c in linhas]
+
+
+def _do_pe(base: Any) -> dict[str, Any]:
+    normais = [float(c["n_sd_kN"]) for c in base.casos]
+    return {"pe": base.pe, "nome": base.nome, "pilar": base.pilar, "perfil": base.perfil, "combinacoes": len(base.casos),
+            "n_max_kN": round(max(normais), 2) if normais else None,
+            "n_min_kN": round(min(normais), 2) if normais else None, "motivo": base.motivo}
+
+
+def repasses_da_base(projeto: Mapping[str, Any]) -> list[s.Repasse]:
+    """Os pés do modelo para a placa de base, em cada família de combinações últimas que o modelo
+    tem: um pé de cada vez ou a placa padronizada (a mesma placa em todos os pés com o mesmo perfil
+    de pilar, como no original). A chave do ELU normal é o nome do pé, como antes."""
+    catalogo = set(bp.perfis_do_pilar())
+    saida: list[s.Repasse] = []
+    for estado in load_combinations.COMBINACOES_ULTIMAS:
+        bases = placa_base_pilares.bases_do_projeto(projeto, estado)
+        normal = estado == load_combinations.ELU_NORMAL
+        if not normal and not any(b.casos for b in bases):
+            continue  # o modelo não tem esta família de combinações
+        sufixo = "" if normal else f"|{estado}"
+        for b in bases:
+            motivo = b.motivo or ("" if b.perfil and b.casos else "O pé precisa de perfil e combinações de cálculo.")
+            saida.append(s.Repasse(
+                chave=b.pe + sufixo, titulo=b.nome, motivo=motivo,
+                campos={"perfil": b.perfil, "casos": _casos(b), "pes": [b.nome]},
+                detalhes={"tipo": "pe", "estado": estado, **_do_pe(b)},
+            ))
+        com_casos = [b for b in bases if b.casos and b.perfil in catalogo]
+        fora = [_do_pe(b) | {"motivo": b.motivo or (f"perfil {b.perfil} fora do catálogo" if b.perfil
+                                                    else "perfil não informado")}
+                for b in bases if b not in com_casos]
+        for perfil in sorted({b.perfil for b in com_casos}):
+            pes = [b for b in com_casos if b.perfil == perfil]
+            saida.append(s.Repasse(
+                chave=PADRONIZADA + perfil + sufixo, titulo=f"{perfil} — {len(pes)} pés",
+                campos={"perfil": perfil, "casos": [c for b in pes for c in _casos(b, com_o_pe=True)],
+                        "pes": [b.nome for b in pes]},
+                detalhes={"tipo": "padronizada", "estado": estado, "perfil": perfil,
+                          "pes": [_do_pe(b) for b in pes], "fora": fora},
+            ))
+    return saida

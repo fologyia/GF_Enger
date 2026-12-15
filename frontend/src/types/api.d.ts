@@ -3112,6 +3112,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/steel/checks/placa_de_base/lightest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Base Mais Leve
+         * @description A base mais leve que atende todas as combinações informadas.
+         */
+        post: operations["base_mais_leve_api_v1_steel_checks_placa_de_base_lightest_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steel/checks/placa_de_base/projects/{projeto_id}/source-lightest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Base Mais Leve Vinculada
+         * @description A base mais leve com as combinações do pé (ou de todos os pés da placa padronizada).
+         */
+        post: operations["base_mais_leve_vinculada_api_v1_steel_checks_placa_de_base_projects__projeto_id__source_lightest_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/steel/checks/{ferramenta}/files/{nome}": {
         parameters: {
             query?: never;
@@ -4109,6 +4149,42 @@ export interface components {
              * @default
              */
             atualizado_em: string;
+        };
+        /**
+         * BaseMaisLeve
+         * @description A busca da base mais leve que atende todas as combinações (e todos os pés da placa).
+         */
+        BaseMaisLeve: {
+            /** Encontrada */
+            encontrada: boolean;
+            /**
+             * Descricao
+             * @default
+             */
+            descricao: string;
+            /**
+             * Chumbador
+             * @default
+             */
+            chumbador: string;
+            /** Comprimento Mm */
+            comprimento_mm?: number | null;
+            /** Largura Mm */
+            largura_mm?: number | null;
+            /** Espessura Mm */
+            espessura_mm?: number | null;
+            /** Adotar */
+            adotar?: {
+                [key: string]: unknown;
+            };
+            /** Massa Kg */
+            massa_kg?: number | null;
+            /** Massa Atual Kg */
+            massa_atual_kg?: number | null;
+            /** Aproveitamento */
+            aproveitamento?: number | null;
+            /** Tentativas */
+            tentativas?: components["schemas"]["TentativaDaBase"][];
         };
         /** BibliotecaNormativa */
         BibliotecaNormativa: {
@@ -11367,6 +11443,10 @@ export interface components {
              * @default
              */
             motivo: string;
+            /** Detalhes */
+            detalhes?: {
+                [key: string]: unknown;
+            };
         };
         /**
          * Resistencia
@@ -11676,6 +11756,8 @@ export interface components {
             forcas_para_chapa?: components["schemas"]["ForcasParaChapaDeNo"] | null;
             /** Cotas Do Esqueleto */
             cotas_do_esqueleto?: number[];
+            /** Dispensaveis */
+            dispensaveis?: string[];
         };
         /**
          * ResultadoDaViga
@@ -12882,6 +12964,19 @@ export interface components {
                 [key: string]: number;
             } | null;
             motor: components["schemas"]["Motor"];
+        };
+        /** TentativaDaBase */
+        TentativaDaBase: {
+            /** Chumbador */
+            chumbador: string;
+            /** Espessura Mm */
+            espessura_mm: number;
+            /** Status */
+            status: string;
+            /** Aproveitamento */
+            aproveitamento?: number | null;
+            /** Pendencias */
+            pendencias?: string[];
         };
         /**
          * TextoDaEstrutura
@@ -21017,6 +21112,92 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    base_mais_leve_api_v1_steel_checks_placa_de_base_lightest_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDaVerificacaoMetalica"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BaseMaisLeve"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    base_mais_leve_vinculada_api_v1_steel_checks_placa_de_base_projects__projeto_id__source_lightest_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoComFonte"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BaseMaisLeve"];
+                };
             };
             /** @description Módulo não liberado para esta conta. */
             403: {

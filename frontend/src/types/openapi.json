@@ -11349,6 +11349,131 @@
         }
       }
     },
+    "/api/v1/steel/checks/placa_de_base/lightest": {
+      "post": {
+        "tags": [
+          "verificações da estrutura metálica"
+        ],
+        "summary": "Base Mais Leve",
+        "description": "A base mais leve que atende todas as combinações informadas.",
+        "operationId": "base_mais_leve_api_v1_steel_checks_placa_de_base_lightest_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDaVerificacaoMetalica"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseMaisLeve"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/steel/checks/placa_de_base/projects/{projeto_id}/source-lightest": {
+      "post": {
+        "tags": [
+          "verificações da estrutura metálica"
+        ],
+        "summary": "Base Mais Leve Vinculada",
+        "description": "A base mais leve com as combinações do pé (ou de todos os pés da placa padronizada).",
+        "operationId": "base_mais_leve_vinculada_api_v1_steel_checks_placa_de_base_projects__projeto_id__source_lightest_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoComFonte"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseMaisLeve"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/steel/checks/{ferramenta}/files/{nome}": {
       "post": {
         "tags": [
@@ -15602,6 +15727,108 @@
           "classe_de_agressividade"
         ],
         "title": "BaseDoProjeto"
+      },
+      "BaseMaisLeve": {
+        "properties": {
+          "encontrada": {
+            "type": "boolean",
+            "title": "Encontrada"
+          },
+          "descricao": {
+            "type": "string",
+            "title": "Descricao",
+            "default": ""
+          },
+          "chumbador": {
+            "type": "string",
+            "title": "Chumbador",
+            "default": ""
+          },
+          "comprimento_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comprimento Mm"
+          },
+          "largura_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Largura Mm"
+          },
+          "espessura_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Espessura Mm"
+          },
+          "adotar": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Adotar"
+          },
+          "massa_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Massa Kg"
+          },
+          "massa_atual_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Massa Atual Kg"
+          },
+          "aproveitamento": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aproveitamento"
+          },
+          "tentativas": {
+            "items": {
+              "$ref": "#/components/schemas/TentativaDaBase"
+            },
+            "type": "array",
+            "title": "Tentativas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "encontrada"
+        ],
+        "title": "BaseMaisLeve",
+        "description": "A busca da base mais leve que atende todas as combinações (e todos os pés da placa)."
       },
       "BibliotecaNormativa": {
         "properties": {
@@ -32215,6 +32442,11 @@
             "type": "string",
             "title": "Motivo",
             "default": ""
+          },
+          "detalhes": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Detalhes"
           }
         },
         "type": "object",
@@ -33191,6 +33423,13 @@
             },
             "type": "array",
             "title": "Cotas Do Esqueleto"
+          },
+          "dispensaveis": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Dispensaveis"
           }
         },
         "type": "object",
@@ -36413,6 +36652,47 @@
           "motor"
         ],
         "title": "TensoesDaSecao"
+      },
+      "TentativaDaBase": {
+        "properties": {
+          "chumbador": {
+            "type": "string",
+            "title": "Chumbador"
+          },
+          "espessura_mm": {
+            "type": "number",
+            "title": "Espessura Mm"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "aproveitamento": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aproveitamento"
+          },
+          "pendencias": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pendencias"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chumbador",
+          "espessura_mm",
+          "status"
+        ],
+        "title": "TentativaDaBase"
       },
       "TextoDaEstrutura": {
         "properties": {

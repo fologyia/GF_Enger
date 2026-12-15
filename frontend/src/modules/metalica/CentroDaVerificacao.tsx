@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Download } from "lucide-react"
-import { lazy, Suspense, useEffect, useId, useState, type ReactNode } from "react"
+import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import { DesenhoEditavel } from "@/components/DesenhoEditavel"
@@ -14,6 +14,7 @@ import { useEstacao } from "@/stores/workspace"
 
 import { edicoesDaFigura } from "./cotasEditaveis"
 import { ResultadoDaPagina, usePreenchimento } from "./PaginaPadrao"
+import { BuscaDaBaseMaisLeve, DispensasDaBase, lerDispensas, padronizadaInicial, PesDoModelo } from "./PlacaDeBase"
 
 const Cena3D = lazy(() => import("@/components/cena-3d/Cena3D").then(({ Cena3D }) => ({ default: Cena3D })))
 
@@ -181,7 +182,11 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
   const [nome, nomear] = useState("")
   const [alterado, marcarAlterado] = useState(false)
   const [desenhoAnterior, guardarDesenho] = useState<Resultado | null>(null)
+  const [candidatas, guardarCandidatas] = useState<string[]>([])
+  const [revisao, revisar] = useState(0)
+  const origemEscolhida = useRef(false)
   const preenchimento = usePreenchimento()
+  const base = ferramenta === "placa_de_base"
   const raiz = config.esquema as Esquema
   const listasFechadas = ferramenta in CAMPOS_DA_F1
   const rotaProjeto = rota + "/projects/" + id
@@ -235,7 +240,15 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
   function alterar() {
     guardarDesenho(null)
     marcarAlterado(true)
+    revisar((r) => r + 1)
     calcular.reset()
+  }
+  function adotar(campos: Record<string, unknown>) {
+    const nova = { ...entrada, ...campos }
+    editar(nova)
+    marcarAlterado(true)
+    revisar((r) => r + 1)
+    calcular.mutate({ ...parametros, entrada: { ...nova, ...componente?.campos } })
   }
 
   function mudarPeloDesenho(chave: string, valor: unknown) {
@@ -255,9 +268,21 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
     trocarModo(salvo?.pedido.modo ?? primeiro.modo)
     editar(salvo?.pedido.entrada ?? primeiro.entrada)
     selecionarRepasse(salvo?.repasse ?? "")
+    guardarCandidatas([])
     marcarAlterado(false)
     calcular.reset()
   }
+  // A placa de base abre com a placa padronizada dos pés do modelo, quando houver (a origem
+  // escolhida depois, à mão ou por um documento gravado, fica).
+  useEffect(() => {
+    if (!base || origemEscolhida.current || !fontes.data) return
+    origemEscolhida.current = true
+    const inicial = padronizadaInicial(fontes.data.repasses)
+    if (inicial && !repasse && !registro && !alterado) selecionarRepasse(inicial)
+  }, [base, fontes.data, repasse, registro, alterado])
+  useEffect(() => {
+    if (base && calcular.data) guardarCandidatas(calcular.data.dispensaveis ?? [])
+  }, [base, calcular.data])
   useEffect(() => {
     const salvo = documentos.data?.find((d) => d.documento.id === documentoPedido)
     if (!salvo) return
@@ -295,7 +320,9 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
             selecionarRepasse("")
             alterar()
           }} />}
-        {!!repasses.length && <Escolha nome="steel.modelSource" valor={repasse}
+        {base && <PesDoModelo repasses={fontes.data?.repasses ?? []} repasse={repasse}
+          selecionar={(v) => { origemEscolhida.current = true; selecionarRepasse(v); alterar() }} />}
+        {!base && !!repasses.length && <Escolha nome="steel.modelSource" valor={repasse}
           opcoes={[["", t("steel.manual")], ...repasses.map((r): [string, string] => [r.chave, t(r.titulo)])]}
           mudar={(v) => { selecionarRepasse(v); mudarEntrada("confirmar_viga_robot", false) }} />}
         {usaBase && <p className="text-muted">{t("steel.baseLinkedValues")}</p>}
@@ -306,7 +333,7 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
         </label>}
         {usaVento && <OpcoesDoVento dados={objeto(entrada.opcoes_vento_modelo)}
           mudar={(v) => mudarEntrada("opcoes_vento_modelo", v)} />}
-        {fontes.data?.repasses.filter((r) => r.motivo).map((r) => <p key={r.chave} className="text-warn">
+        {!base && fontes.data?.repasses.filter((r) => r.motivo).map((r) => <p key={r.chave} className="text-warn">
           {r.titulo} · {r.motivo}
         </p>)}
         {repasse && !componente && <p className="text-warn">{t("steel.sourceUnavailable")}</p>}
@@ -314,7 +341,8 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
           {grupo && <legend className="mb-2 font-medium">{t(grupo)}</legend>}
           {chaves.map((chave) => {
             const esquema = campos[chave]
-            if (!esquema || (usaBase && ["vento", "criterio_anglo", "tipo_de_estrutura"].includes(chave))) return null
+            if (!esquema || (usaBase && ["vento", "criterio_anglo", "tipo_de_estrutura"].includes(chave))
+              || (base && ["pes", "dispensas"].includes(chave))) return null
             const esquemaVisivel = usaBase && chave === "cargas" ? objetoEsquema(esquema, raiz) : null
             const subcampos = Object.entries(esquemaVisivel?.properties ?? {}).filter(([k]) => k !== "sobrecarga_kN_m2")
             const visivel = esquemaVisivel ? { ...esquemaVisivel, properties: Object.fromEntries(subcampos) } : esquema
@@ -340,6 +368,8 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
               }} />
           })}
         </fieldset>)}
+        {base && <DispensasDaBase candidatas={candidatas} dispensas={lerDispensas(entrada.dispensas)}
+          mudar={(dispensas) => mudarEntrada("dispensas", dispensas)} />}
         <div className="flex flex-wrap gap-2">
           <Botao variante="primario" type="submit" disabled={calcular.isPending || (!!repasse && !componente) || (usaRobot && entrada.confirmar_viga_robot !== true)}>
             {t(calcular.isPending ? "steel.calculating" : "steel.calculate")}
@@ -362,6 +392,8 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
         <Botao onClick={() => mudarEntrada("cotas_m", resultado.cotas_do_esqueleto)}>{t("steel.useModelFloorLevels")}</Botao>
       </Caixa>}
     {resultado && <Resultados resultado={resultado} baixar={baixar.mutate} ocupado={baixar.isPending} />}
+    {base && resultado && <BuscaDaBaseMaisLeve key={revisao} adotar={adotar}
+      buscar={() => pedido(repasse ? rotaProjeto + "/source-lightest" : rota + "/lightest", "POST", parametros)} />}
   </>
 }
 

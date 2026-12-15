@@ -88,3 +88,68 @@ def test_base_consulta_modelo_robot_e_grava_revisao_da_fonte(cliente: TestClient
     _ok(cliente.put(f"/api/v1/modelo/projects/{p}", json={"versao": 2, "eixo": "Z"}))
     assert not _ok(cliente.get(rota))[0]["atual"]
     assert _ok(cliente.get(f"/api/v1/projects/{p}/records"))[0]["situacao"] == "superado"
+
+
+def _bases_do_portico(cliente: TestClient) -> tuple[str, str, dict[str, Any]]:
+    p = _ok(cliente.post("/api/v1/projects", json={"nome": "Bases padronizadas"}))["id"]
+    arquivo = json.loads((PASTA / "modelo_estrutural.json").read_text(encoding="utf-8"))
+    tabelas = [("arquivos", (nome, conteudo.encode("utf-8"), "text/plain"))
+               for nome, conteudo in arquivo["robot"]["arquivos"].items()]
+    _ok(cliente.post(f"/api/v1/modelo/projects/{p}/import/robot", files=tabelas, data={"versao": 0}))
+    _ok(cliente.put(f"/api/v1/modelo/projects/{p}", json={
+        "versao": 1, "membros": [{"barra": b, "eixo_forte": "Momento 2", "perfil": "W 250 x 32,7"}
+                                  for b in ("1", "3")],
+    }))
+    rota = f"{PREFIXO}/placa_de_base/projects/{p}"
+    return p, rota, _ok(cliente.get(rota + "/sources"))
+
+
+def test_placa_padronizada_com_os_pes_do_modelo_pe_a_pe_e_memorial(cliente: TestClient) -> None:
+    p, rota, dados = _bases_do_portico(cliente)
+    pes = [r for r in dados["repasses"] if r["detalhes"]["tipo"] == "pe" and not r["motivo"]]
+    assert len(pes) == 2 and all(r["detalhes"]["estado"] == "ELU normal" for r in pes)
+    assert pes[0]["campos"]["pes"] == [pes[0]["titulo"]]
+    padronizada = next(r for r in dados["repasses"] if r["detalhes"]["tipo"] == "padronizada")
+    assert padronizada["chave"] == "padronizada:W 250 x 32,7"
+    assert [p["pe"] for p in padronizada["detalhes"]["pes"]] == [r["chave"] for r in pes]
+    assert len(padronizada["campos"]["casos"]) == sum(len(r["campos"]["casos"]) for r in pes)
+    assert all(" · " in c["nome"] for c in padronizada["campos"]["casos"])
+    pedido = {"modo": "verificar", "entrada": {}, "repasse": padronizada["chave"], "fontes": dados["fontes"]}
+    r = _ok(cliente.post(rota + "/source-preview", json=pedido))
+    quadro = next(t for t in r["tabelas"] if t["titulo"].startswith("Pé a pé"))
+    assert [linha[0] for linha in quadro["linhas"]] == [x["chave"] for x in pes]
+    assert dict(r["indicadores"])["steel.baseStatus"] and "memorial_placa_de_base.pdf" in r["arquivos"]
+    pdf = cliente.post(rota + "/source-files/memorial_placa_de_base.pdf", json=pedido)
+    assert pdf.content.startswith(b"%PDF")
+    doc = _ok(cliente.post(rota, json={**pedido, "nome": "PB-1", "versao": 0}))["documento"]
+    registro = _ok(cliente.post(f"/api/v1/documents/{doc['id']}/records", json={"versao_documento": 1}))[0]
+    assert "2 pés" in registro["titulo"]
+    from io import BytesIO
+
+    from docx import Document
+    word = Document(BytesIO(cliente.get(f"/api/v1/projects/{p}/records/{registro['id']}/report/docx").content))
+    texto = "\n".join([x.text for x in word.paragraphs] + [c.text for t in word.tables for l in t.rows for c in l.cells])
+    assert "Pé a pé: a mesma placa em cada pé da estrutura" in texto and pes[1]["chave"] in texto
+
+
+def test_base_mais_leve_e_dispensas_do_responsavel(cliente: TestClient) -> None:
+    _, rota, dados = _bases_do_portico(cliente)
+    padronizada = next(r for r in dados["repasses"] if r["detalhes"]["tipo"] == "padronizada")
+    pedido = {"modo": "verificar", "entrada": {"t_placa_mm": 50.0}, "repasse": padronizada["chave"],
+              "fontes": dados["fontes"]}
+    leve = _ok(cliente.post(rota + "/source-lightest", json=pedido))
+    assert leve["encontrada"] and leve["tentativas"] and leve["massa_kg"] < leve["massa_atual_kg"]
+    assert leve["adotar"]["t_placa_mm"] < 50
+    sem_modelo = _ok(cliente.post(f"{PREFIXO}/placa_de_base/lightest", json={"modo": "verificar", "entrada": {}}))
+    assert sem_modelo["tentativas"]
+    # Uma regra de detalhamento que reprova pode ser dispensada, com justificativa, como no original.
+    curta = {"modo": "verificar", "entrada": {"a1_mm": 20.0}}
+    r = _ok(cliente.post(f"{PREFIXO}/placa_de_base/preview", json=curta))
+    assert r["dispensaveis"]
+    nome = r["dispensaveis"][0]
+    dispensada = _ok(cliente.post(f"{PREFIXO}/placa_de_base/preview", json={
+        "modo": "verificar", "entrada": {"a1_mm": 20.0, "dispensas": [[nome, "Chumbador com chapa de reforço."]]}}))
+    linhas = next(t for t in dispensada["tabelas"] if t["titulo"] == "steel.verificacoes")
+    i = linhas["colunas"].index("nome") if "nome" in linhas["colunas"] else 0
+    linha = next(l for l in linhas["linhas"] if l[i] == nome)
+    assert "ALERTA" in linha and nome in dispensada["dispensaveis"]
