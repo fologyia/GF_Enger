@@ -363,3 +363,68 @@ def test_resultado_e_deterministico_e_serializavel() -> None:
     b = analisar(_junta_8_7(cargas=[{"Fy_N": -16000, "ponto_x_mm": 425}]))
     assert a.model_dump_json() == b.model_dump_json() and a.hash_entrada
     assert rigidez.constante_da_junta(1, 3) == 0.25
+
+
+# ------------------------------------------------------------------ P1: adaptador, capacidade, sensibilidade, inverso
+from app.calculo.juntas import explorar  # noqa: E402
+
+
+def test_adaptador_de_esforcos_transforma_forca_e_momento() -> None:
+    # Rotação de 90° em torno de Z: x_local = y_global, y_local = −x_global.
+    R = [[0, 1, 0], [-1, 0, 0], [0, 0, 1]]
+    out = explorar.transformar_esforcos(s.PedidoEsforcos(R=R, F_global_N=[0, -16000, 0], M_global_Nmm=[0, 0, 0],
+                                                         r_mm=[425, 0, 0]))
+    assert out.F_local_N == pytest.approx([-16000, 0, 0])
+    assert out.M_local_Nmm == pytest.approx([0, 0, -6.8e6])  # M = R (M + r × F), r × F = (0, 0, −6,8e6)
+    with pytest.raises(ValueError):
+        explorar.transformar_esforcos(s.PedidoEsforcos(R=[[1, 1, 0], [0, 1, 0], [0, 0, 1]], F_global_N=[0, 0, 0],
+                                                       M_global_Nmm=[0, 0, 0]))
+
+
+def test_capacidade_maxima_acha_o_primeiro_limite_por_modo() -> None:
+    r = explorar.capacidade_maxima(_junta_8_6("sim", 1.0))
+    assert r.primeiro is not None and r.primeiro.verificacao_id == "cisalhamento_fixador"
+    assert r.primeiro.lambda_limite == pytest.approx(45.9, rel=0.01)  # kip por kip aplicado
+    limites = {m.verificacao_id: m.lambda_limite for m in r.modos}
+    assert limites["esmagamento_membro__1"] == pytest.approx(54.0, rel=0.01)
+    vazio = explorar.capacidade_maxima(_junta())
+    assert vazio.primeiro is None and "não tem carga" in vazio.aviso
+
+
+def test_capacidade_axial_respeita_a_mudanca_de_regime() -> None:
+    j = _junta(fixador={"rosca": {"designacao": "M24x3"}, "classe": "ISO 10.9"},
+               pretensao={"metodo": "direta", "Fi_N": 50000},
+               rigidez={"metodo": "fornecido", "kb_fornecido_N_mm": 1e5, "km_fornecido_N_mm": 3e5,
+                        "fonte_fornecida": "teste"},
+               grupo={"tipo": "retangular", "nx": 1, "ny": 1}, cargas=[{"Fz_N": 1000}], fs_requerido=1.0)
+    r = explorar.capacidade_maxima(j)
+    limites = {m.verificacao_id: m.lambda_limite for m in r.modos}
+    assert limites["separacao"] == pytest.approx(66.667, rel=0.01)  # Psep = 66,667 kN para 1 kN aplicado
+
+
+def test_sensibilidade_pre_carga_e_atrito() -> None:
+    j = _junta_8_7(cargas=[{"Fy_N": -16000, "ponto_x_mm": 425}], atrito={"considerar": True, "mu": 0.3})
+    r = explorar.sensibilidade(j, 10)
+    por = {linha.parametro: linha for linha in r.linhas}
+    assert por["atrito.mu"].util_alto is not None and por["atrito.mu"].util_baixo is not None
+    assert por["atrito.mu"].util_baixo >= por["atrito.mu"].util_alto or por["atrito.mu"].util_base is not None
+    assert "carga" in por and por["carga"].valor_alto == pytest.approx(1.1)
+
+
+def test_dimensionamento_inverso_so_aprova_com_tudo_calculado() -> None:
+    j = _junta_8_7(cargas=[{"Fy_N": -16000, "ponto_x_mm": 425}])
+    r = explorar.dimensionar(s.PedidoDimensionamento(
+        junta=j, designacoes=["M12x1.75", "M16x2", "M20x2.5"], classes=["ISO 8.8", "ISO 10.9"], quantidades=[4]))
+    assert r.avaliadas == 6 and r.alternativas
+    viaveis = [a for a in r.alternativas if a.viavel]
+    assert viaveis and all(a.conclusao == "APROVADO" for a in viaveis)
+    assert all(not a.viavel for a in r.alternativas if a.conclusao != "APROVADO")
+    # M12 8.8 fica fora da faixa da tabela (M16–M36): nunca entra como viável
+    m12 = next(a for a in r.alternativas if a.designacao == "M12x1.75" and a.classe == "ISO 8.8")
+    assert not m12.viavel and m12.conclusao == "BLOQUEADO"
+    # ordenadas: viáveis primeiro, pela massa
+    massas = [a.massa_kg for a in viaveis]
+    assert massas == sorted(massas)
+    with pytest.raises(ValueError):
+        explorar.dimensionar(s.PedidoDimensionamento(junta=j, designacoes=["M16x2"] * 50, classes=["ISO 8.8"] * 5,
+                                                     quantidades=[2, 3, 4]))
