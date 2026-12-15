@@ -75,7 +75,7 @@ class Alteracao(BaseModel):
     dados_robot: dict[str, Any] | None = None
     parametros: list[ParametroDoTipo] | None = Field(default=None, max_length=10)
     norma: str | None = Field(default=None, max_length=40)
-    aplicar_sugestoes: bool = False
+    aplicar_sugestoes: bool | None = None
     acao_diagnostico: Literal["trocar_nomes", "bases_automaticas"] | None = None
     geometria_de: Literal["frame_loads", "open_wind", "load_plan"] | None = None
 

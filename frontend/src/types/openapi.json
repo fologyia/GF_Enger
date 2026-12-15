@@ -14838,9 +14838,15 @@
             "title": "Norma"
           },
           "aplicar_sugestoes": {
-            "type": "boolean",
-            "title": "Aplicar Sugestoes",
-            "default": false
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aplicar Sugestoes"
           },
           "acao_diagnostico": {
             "anyOf": [

@@ -14,6 +14,7 @@ import { baixarWordDaCena } from "@/services/api"
 import { useEstacao } from "@/stores/workspace"
 
 import { CentroDoModelo3D } from "./CentroDoModelo3D"
+import { Diagnostico, ParametrosDaVerificacao, SinteseDaVerificacao, TabelaDasBarras } from "./VerificacaoDasBarras"
 
 const Cena3D = lazy(() => import("@/components/cena-3d/Cena3D").then(({ Cena3D }) => ({ default: Cena3D })))
 
@@ -127,7 +128,7 @@ function Editor({ id, rota, ferramenta, vista, exemplo }: {
     {ferramenta === "enviar_do_robot" && <Envio rota={rota} versao={versao} tipo="robot" atualizar={atualizar} />}
     {mostrarRobot && <p className="font-medium">{vista.robot} · {vista.revisao_robot} ·
       {" " + t("model.sourceCounts", { bars: vista.barras_robot, cases: vista.casos_robot })}</p>}
-    {(ferramenta === "esforcos_modelo" || ferramenta === "nomes_das_barras") &&
+    {((ferramenta === "esforcos_modelo" && vista.origem !== "Robot") || ferramenta === "nomes_das_barras") &&
       <Envio rota={rota} versao={versao} tipo="solidworks" atualizar={atualizar} />}
     {ferramenta === "nomes_das_barras" && vista.geometria && <Envio rota={rota} versao={versao} tipo="renomeacao" atualizar={atualizar} />}
     {ferramenta === "sensores_do_modelo" && <Envio rota={rota} versao={versao} tipo="sensores" atualizar={atualizar} />}
@@ -209,10 +210,18 @@ function Editor({ id, rota, ferramenta, vista, exemplo }: {
         mudar={(v) => alterarOpcao("nivel", v === "" ? null : Number(v))} />
       <Nomes key={versao} dados={dados} salvar={alterar.mutate} pendente={alterar.isPending} />
     </>}
-    {!!dados && consulta === "esforcos_modelo" && !!lista(dados.edicao.membros).length &&
-      <EdicaoDeLinhas key={versao} nome="model.adjustMembers" linhas={lista(dados.edicao.membros)}
-        campos={["barra", "perfil", "tipo", "eixo_forte", "aco", "lx_m", "ly_m", "lb_m", "base"]}
-        salvar={(membros) => alterar.mutate({ membros })} pendente={alterar.isPending} />}
+    {!!dados && consulta === "esforcos_modelo" && !!dados.edicao.diagnostico &&
+      <Diagnostico dados={objeto(dados.edicao.diagnostico)} pendente={alterar.isPending}
+        corrigir={(acao) => alterar.mutate({ acao_diagnostico: acao })} />}
+    {!!dados && consulta === "esforcos_modelo" && !!lista(dados.edicao.membros).length && <>
+      <TabelaDasBarras key={"barras-" + versao} edicao={dados.edicao} pendente={alterar.isPending}
+        situacao={objeto(objeto(dados.edicao.verificacao).situacao)}
+        salvar={(membros) => alterar.mutate({ membros })}
+        sugerir={"sugestoes" in dados.edicao ? () => alterar.mutate({ aplicar_sugestoes: true }) : undefined} />
+      <ParametrosDaVerificacao key={"parametros-" + versao} edicao={dados.edicao} pendente={alterar.isPending}
+        salvar={alterar.mutate} />
+      {!!dados.edicao.verificacao && <SinteseDaVerificacao key={"sintese-" + versao} dados={objeto(dados.edicao.verificacao)} />}
+    </>}
     {consulta === "esforcos_modelo" && !!dados?.edicao.robot &&
       <CasosRobot key={"robot-" + versao} dados={objeto(dados.edicao.robot)} estados={vista.estados}
         plano={vista.casos_plano} salvar={alterar.mutate} pendente={alterar.isPending} />}
@@ -228,6 +237,7 @@ function Editor({ id, rota, ferramenta, vista, exemplo }: {
     {consulta && !resultado.isFetching && !resultado.error && (!dados || (!dados.tabelas.length && !dados.cena)) &&
       <p className="text-muted">{t("model.noData")}</p>}
     {dados && <Resultados dados={dados} baixar={arquivo.mutate} baixando={arquivo.isPending}
+      ocultar={dados.edicao.diagnostico ? ["model.diagnostics"] : []}
       orientar={(vista) => { orientacao.current = vista }} />}
     {consulta === "modelo_3d" && dados?.cena &&
       <Botao onClick={() => word.mutate()} disabled={word.isPending}>{t("scene.word")}</Botao>}
@@ -371,8 +381,9 @@ function Envio({ rota, versao, tipo, atualizar }: {
   </Caixa>
 }
 
-function Resultados({ dados, baixar, baixando, orientar }: {
+function Resultados({ dados, baixar, baixando, orientar, ocultar = [] }: {
   dados: Resultado; baixar: (nome: string) => void; baixando: boolean; orientar: (vista: Orientacao) => void
+  ocultar?: string[]
 }) {
   const { t } = useTranslation()
   return <>
@@ -388,7 +399,7 @@ function Resultados({ dados, baixar, baixando, orientar }: {
     <div className="flex flex-wrap gap-2">{dados.exportacoes?.map((nome) => (
       <Botao key={nome} disabled={baixando} onClick={() => baixar(nome)}><Download size={14} /> {nome}</Botao>
     ))}</div>
-    {dados.tabelas?.filter((tab) => tab.linhas.length > 0).map((tab) => (
+    {dados.tabelas?.filter((tab) => tab.linhas.length > 0 && !ocultar.includes(tab.titulo)).map((tab) => (
       <Caixa key={tab.titulo} nome={tab.titulo}>
         <TabelaProjeto colunas={tab.colunas} linhas={tab.linhas.slice(0, 300).map((linha) => linha.map(celula))} />
         {tab.linhas.length > 300 && <p className="text-muted">{t("model.previewRows", { count: tab.linhas.length })}</p>}

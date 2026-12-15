@@ -7,6 +7,7 @@ from dataclasses import asdict, dataclass, field, replace
 from typing import Any, cast
 
 from app.calculo import cargas, cenas
+from app.calculo.metalica.comum import linha_de_verificacao, numero
 from app.calculo.registros import criar_registro_tecnico
 from app.schemas.cargas import Tabela
 from app.schemas.modelo import Consulta, ConsultaModelo, Opcoes
@@ -81,7 +82,6 @@ from core import (
     verificacao_barras as vb,
 )
 from core.technical_records import criar_registro_tecnico as registro_do_nucleo
-from core.verificacao import tabela_verificacoes
 
 
 @dataclass
@@ -231,13 +231,12 @@ class Modelo:
             linha: dict[str, Any] = {"barra": nome, **asdict(cfg)}
             if self.robot:
                 ficha = self.robot["barras"].get(nome, {})
-                pontas = [self.robot.get("nos", {}).get(str(n)) for n in ficha.get("nos", ())]
                 linha.pop("base")
                 linha.update(aco=cfg.aco if cfg.aco in vb.ACOS else "", secao_robot=ficha.get("secao", ""),
-                             material_robot=ficha.get("material", ""),
-                             l_m=math.dist(*pontas) if len(pontas) == 2 and all(pontas) else None)
+                             material_robot=ficha.get("material", ""), l_m=comprimento_no_robot(self.robot, nome))
             membros.append(linha)
-        return {
+        extras = {"sugestoes": comprimentos_do_robot(self.dados, self.robot)[1]} if self.robot else {}
+        return {**extras,
             "membros": membros,
             "parametros": [{"tipo": t, **asdict(self.dados.parametros_do_tipo(t))} for t in em.TIPOS_DE_BARRA],
             "norma": self.dados.norma,
@@ -678,28 +677,24 @@ def diagnosticar(projeto: Mapping[str, Any], tratado: Any, plano: Any, geometria
 
 
 def _sintese_da_verificacao(barras: Sequence[Any], escolhida: str) -> dict[str, Any]:
-    """Os números da seção 7 do original (atendem, não atendem, sem dados, maior aproveitamento) e o
-    cálculo de cada barra ("Ver o cálculo da barra")."""
+    """Os números da seção 7 do original (atendem, não atendem, sem dados, maior aproveitamento), a
+    situação de cada barra para a tabela das barras e o cálculo de cada uma ("Ver o cálculo da barra")."""
     sintese = vb.resumo(barras)
     pior = sintese["pior"]
     verificadas = sorted((r for r in barras if r.linhas), key=lambda r: -(r.aproveitamento or 0.0))
     detalhadas = verificadas[:DETALHES] + [r for r in verificadas[DETALHES:] if r.membro == escolhida]
     return {
         **{k: sintese[k] for k in ("total", "atendem", "nao_atendem", "atencao", "pendentes")},
-        "pior": pior.membro if pior else "", "maior": pior.aproveitamento if pior else None,
+        "pior": pior.membro if pior else "", "maior": numero(pior.aproveitamento) if pior else None,
         "verificadas": len(verificadas),
+        "situacao": {r.membro: [r.status, numero(r.aproveitamento), r.motivo] for r in barras},
         "detalhes": [{
             "barra": r.membro, "perfil": r.perfil, "tipo": r.tipo, "status": r.status,
-            "aproveitamento": r.aproveitamento, "combinacao": r.combinacao, "ponto": r.ponto, "n": r.n,
-            "m_forte": r.m_forte, "m_fraco": r.m_fraco, "metodo": r.metodo,
-            "colunas": list(COLUNAS_DO_DETALHE),
-            "linhas": [list(linha.values()) for linha in tabela_verificacoes(r.linhas)],
+            "aproveitamento": numero(r.aproveitamento), "combinacao": r.combinacao, "ponto": r.ponto,
+            "n": r.n, "m_forte": r.m_forte, "m_fraco": r.m_fraco, "metodo": r.metodo,
+            "linhas": [linha_de_verificacao(v).model_dump() for v in r.linhas],
         } for r in detalhadas],
     }
-
-
-COLUNAS_DO_DETALHE = ("model.check", "model.demand", "model.capacity", "model.unit", "model.utilization",
-                      "model.status", "model.formula", "model.reference")
 
 
 def _limites(limites: Sequence[Any]) -> dict[str, Any]:
@@ -762,7 +757,15 @@ def _com_os_membros(dados: em.EsforcosDoModelo, linhas: Sequence[Mapping[str, An
         membros[chave].update(mudancas)
         if robot_atual and not membros[chave].get("aco"):
             membros[chave]["aco"] = robot.aco_do_robot(robot_atual["barras"][chave].get("material", ""))
-    return em.de_dicionario(serializado)
+    editado = em.de_dicionario(serializado)
+    if not robot_atual:
+        return editado
+    # No Robot, eixo forte vazio é "a confirmar" (``eixos_pendentes``): a leitura do dicionário o trocaria
+    # pelo Momento 2 sem ninguém escolher.
+    return replace(editado, membros={
+        barra: replace(cfg, eixo_forte="") if not membros[barra].get("eixo_forte") else cfg
+        for barra, cfg in editado.membros.items()
+    })
 
 
 def _com_os_parametros(dados: em.EsforcosDoModelo, linhas: Sequence[Any], norma: str | None,
@@ -783,10 +786,28 @@ def _com_os_parametros(dados: em.EsforcosDoModelo, linhas: Sequence[Any], norma:
     return em.com_parametros(dados, parametros, norma)
 
 
+def comprimento_no_robot(modelo: Mapping[str, Any], barra: str) -> float | None:
+    """A distância entre os nós da barra no modelo do Robot (m)."""
+    pontas = [modelo.get("nos", {}).get(str(n)) for n in modelo["barras"].get(barra, {}).get("nos", ())]
+    return round(math.dist(*pontas), 4) if len(pontas) == 2 and all(pontas) else None
+
+
+def comprimentos_do_robot(dados: em.EsforcosDoModelo, modelo: Mapping[str, Any]) -> tuple[em.EsforcosDoModelo, int]:
+    """A sugestão no Robot: o comprimento da barra (K = 1) nos L_x, L_y e L_b vazios — a mesma regra da
+    leitura do SolidWorks quando não há travamentos (``leitura_do_modelo.aplicar_sugestoes``)."""
+    novos = {}
+    for barra, cfg in dados.membros.items():
+        comprimento = comprimento_no_robot(modelo, barra)
+        if comprimento:
+            novo = replace(cfg, lx_m=cfg.lx_m or comprimento, ly_m=cfg.ly_m or comprimento,
+                           lb_m=cfg.lb_m or comprimento)
+            if novo != cfg:
+                novos[barra] = novo
+    return (em.com_membros(dados, novos) if novos else dados), len(novos)
+
+
 def _com_as_sugestoes(projeto: Mapping[str, Any], dados: em.EsforcosDoModelo) -> em.EsforcosDoModelo:
     """"Aplicar as sugestões": tipo, perfil, eixo forte e comprimentos só onde a tabela está vazia."""
-    if robot.ativo(projeto):
-        raise ValueError("As sugestões vêm da leitura do modelo do SolidWorks.")
     tratado = tratamento_do_modelo.do_projeto(projeto)
     leituras = ld.ler_barras(tratado.dados, ld.geometria_do_projeto(projeto), pc.plano_do_projeto(projeto))
     sugerido, mudaram = ld.aplicar_sugestoes(tratado.dados, leituras)
@@ -833,11 +854,15 @@ def alterar(projeto: Mapping[str, Any], edicao: Any) -> dict[str, Any]:
         dados, apoios = _corrigir_pelo_diagnostico(projeto, dados, edicao.acao_diagnostico)
         if apoios is not None:
             novos["apoios_do_modelo"] = am.para_dicionario(apoios)
-    if edicao.aplicar_sugestoes:
+    if edicao.aplicar_sugestoes and not robot.ativo(projeto):
         dados = _com_as_sugestoes(projeto, dados)
-    if edicao.membros is not None or edicao.parametros is not None or edicao.norma:
+    if edicao.membros is not None or edicao.parametros is not None or edicao.norma or edicao.aplicar_sugestoes:
         atual = robot.modelo_do_projeto(projeto) if robot.ativo(projeto) else {}
         editado = robot.dados_do_modelo(atual) if atual else dados
+        if atual and edicao.aplicar_sugestoes:
+            editado, mudaram = comprimentos_do_robot(editado, atual)
+            if not mudaram:
+                raise ValueError("Nada a preencher: todas as barras já têm os comprimentos de flambagem.")
         if edicao.membros is not None:
             editado = _com_os_membros(editado, edicao.membros, atual)
         if edicao.parametros is not None or edicao.norma:

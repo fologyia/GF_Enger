@@ -3842,11 +3842,8 @@ export interface components {
             parametros?: components["schemas"]["ParametroDoTipo"][] | null;
             /** Norma */
             norma?: string | null;
-            /**
-             * Aplicar Sugestoes
-             * @default false
-             */
-            aplicar_sugestoes: boolean;
+            /** Aplicar Sugestoes */
+            aplicar_sugestoes?: boolean | null;
             /** Acao Diagnostico */
             acao_diagnostico?: ("trocar_nomes" | "bases_automaticas") | null;
             /** Geometria De */

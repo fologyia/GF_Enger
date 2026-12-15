@@ -127,7 +127,9 @@ def test_robot_registra_com_a_origem_do_modelo(cliente: TestClient) -> None:
     projeto, rota = _projeto(cliente)
     vista = _ok(cliente.post(f"{rota}/import/robot", files=_arquivos(ORACULO["robot"]["arquivos"], "utf-8"),
                              data={"versao": 0, "nome": "Pórtico"}))
-    membros = [{"barra": b, "perfil": "W 150 x 13,0", "lx_m": 3.0, "ly_m": 3.0} for b in ("1", "2", "3")]
+    # Eixo forte confirmado: no Robot, barra com o eixo a confirmar fica sem verificação.
+    membros = [{"barra": b, "perfil": "W 150 x 13,0", "eixo_forte": "Momento 1", "lx_m": 3.0, "ly_m": 3.0}
+               for b in ("1", "2", "3")]
     _ok(cliente.put(rota, json={"versao": vista["documento"]["versao"], "membros": membros}))
     registros = _registrar_consulta(cliente, rota, "esforcos_modelo", "model_forces")
     assert {r["capacidade"] for r in registros} == {"modelo.esforcos"}
@@ -217,7 +219,8 @@ def test_solidworks_sugestoes_parametros_diagnostico_e_calculo_da_barra(cliente:
     assert verificacao["total"] == len(membros)
     assert verificacao["atendem"] + verificacao["nao_atendem"] + verificacao["pendentes"] == verificacao["total"]
     detalhe = next(d for d in verificacao["detalhes"] if d["barra"] == verificacao["pior"])
-    assert detalhe["linhas"] and len(detalhe["colunas"]) == len(detalhe["linhas"][0]) == 8
+    assert detalhe["linhas"] and {"nome", "solicitante", "resistente", "status", "formula"} <= set(detalhe["linhas"][0])
+    assert set(verificacao["situacao"]) == {m["barra"] for m in membros}
     assert detalhe["aproveitamento"] == verificacao["maior"]
 
 
@@ -228,11 +231,14 @@ def test_robot_barras_com_a_secao_do_robot_e_o_aco_do_material(cliente: TestClie
     edicao = _consulta(cliente, rota, "esforcos_modelo")["edicao"]
     linha = edicao["membros"][0]
     assert {"secao_robot", "material_robot", "l_m"} <= set(linha) and "base" not in linha
-    assert linha["l_m"] > 0 and not edicao["bases"] and "sugestoes" not in edicao
+    assert linha["l_m"] > 0 and not edicao["bases"] and edicao["sugestoes"] == len(edicao["membros"])
     versao = _ok(cliente.put(rota, json={"versao": vista["documento"]["versao"], "membros": [
         {"barra": linha["barra"], "aco": "", "perfil": "W 150 x 13,0"}]}))["documento"]["versao"]
-    salvo = next(m for m in _consulta(cliente, rota, "esforcos_modelo")["edicao"]["membros"]
-                 if m["barra"] == linha["barra"])
+    membros = _consulta(cliente, rota, "esforcos_modelo")["edicao"]["membros"]
+    salvo = next(m for m in membros if m["barra"] == linha["barra"])
+    # O eixo forte a confirmar das outras barras continua a confirmar (não vira Momento 2 sozinho).
+    pendentes = [m["barra"] for m in edicao["membros"] if not m["eixo_forte"] and m["barra"] != linha["barra"]]
+    assert pendentes and all(not m["eixo_forte"] for m in membros if m["barra"] in pendentes)
     from core import robot
     assert salvo["aco"] == (robot.aco_do_robot(linha["material_robot"]) if robot.aco_do_robot(
         linha["material_robot"]) in edicao["acos"] else "")
@@ -241,7 +247,14 @@ def test_robot_barras_com_a_secao_do_robot_e_o_aco_do_material(cliente: TestClie
     edicao = _consulta(cliente, rota, "esforcos_modelo")["edicao"]
     assert edicao["norma"] == "NBR8800_2008"
     assert next(p for p in edicao["parametros"] if p["tipo"] == "Viga")["b2"] == 1.05
-    assert cliente.put(rota, json={"versao": versao + 1, "aplicar_sugestoes": True}).status_code == 422
+    # A sugestão do Robot: o L da barra (K = 1) só nos comprimentos vazios.
+    _ok(cliente.put(rota, json={"versao": versao + 1, "membros": [{"barra": linha["barra"], "lx_m": 1.5}]}))
+    _ok(cliente.put(rota, json={"versao": versao + 2, "aplicar_sugestoes": True}))
+    edicao = _consulta(cliente, rota, "esforcos_modelo")["edicao"]
+    primeira = next(m for m in edicao["membros"] if m["barra"] == linha["barra"])
+    assert (primeira["lx_m"], primeira["ly_m"], primeira["lb_m"]) == (1.5, linha["l_m"], linha["l_m"])
+    assert edicao["sugestoes"] == 0
+    assert cliente.put(rota, json={"versao": versao + 3, "aplicar_sugestoes": True}).status_code == 422
 
 
 def test_sensores_materiais_e_memorial_com_fontes_versionadas(cliente: TestClient) -> None:
