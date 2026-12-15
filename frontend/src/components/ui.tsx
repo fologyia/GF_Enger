@@ -1,6 +1,6 @@
 /** Peças pequenas e densas da interface, no estilo de software técnico. */
 import * as Tooltip from "@radix-ui/react-tooltip"
-import { Upload } from "lucide-react"
+import { CircleHelp, Upload } from "lucide-react"
 import { useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
@@ -142,4 +142,26 @@ export function EntradaDeArquivo({ rotulo, className, onChange, multiple, disabl
         onChange={(e) => { setNomes(Array.from(e.currentTarget.files ?? []).map((f) => f.name)); onChange?.(e) }} />
     </label>
   )
+}
+
+/** O texto da ajuda: **negrito** e um item por linha, como nas páginas originais. */
+export function TextoDaAjuda({ texto }: { texto: string }) {
+  return <span className="grid gap-1 leading-snug">
+    {texto.split(/\s+-\s+(?=\*\*)/).map((linha, i) => <span key={i}>
+      {linha.split("**").map((parte, j) => j % 2 ? <strong key={j}>{parte}</strong> : parte)}
+    </span>)}
+  </span>
+}
+
+/** O nome do campo com o "?" da ajuda. O ícone fica fora do nome acessível: a ajuda vai no aria-description do campo. */
+export function NomeComAjuda({ titulo, ajuda }: { titulo: string; ajuda?: string }) {
+  if (!ajuda) return <>{titulo}</>
+  return <span className="inline-flex items-center gap-1">
+    {titulo}
+    <Dica lado="left" texto={<TextoDaAjuda texto={ajuda} />}>
+      <span aria-hidden data-ajuda className="inline-flex cursor-help text-muted hover:text-accent">
+        <CircleHelp size={12} />
+      </span>
+    </Dica>
+  </span>
 }

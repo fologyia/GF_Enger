@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { CircleHelp, Download } from "lucide-react"
+import { Download } from "lucide-react"
 import { lazy, Suspense, useEffect, useId, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import { rotulosDoDesenho } from "@/components/Desenho2D"
 import { dadoDoCampo, DadosNoDesenho } from "@/components/DadosNoDesenho"
 import { DesenhoEditavel } from "@/components/DesenhoEditavel"
-import { Botao, cx, Dica } from "@/components/ui"
+import { Botao, cx, NomeComAjuda } from "@/components/ui"
 import { idiomaAtual } from "@/idioma"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
 import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
@@ -101,26 +101,6 @@ function listaDoCampo(escolha: Record<string, string[]>, nome: string, irmaos: R
 }
 
 /** O texto de ajuda da página original: **negrito** e itens " - " viram linhas. */
-function TextoDaAjuda({ texto }: { texto: string }) {
-  return <span className="grid gap-1 leading-snug">
-    {texto.split(/\s+-\s+(?=\*\*)/).map((linha, i) => <span key={i}>
-      {linha.split("**").map((parte, j) => j % 2 ? <strong key={j}>{parte}</strong> : parte)}
-    </span>)}
-  </span>
-}
-
-/** O nome do campo com o ícone que mostra a ajuda ao passar o mouse. */
-function NomeComAjuda({ titulo, ajuda }: { titulo: string; ajuda?: string }) {
-  if (!ajuda) return <>{titulo}</>
-  return <span className="inline-flex items-center gap-1">
-    {titulo}
-    <Dica lado="left" texto={<TextoDaAjuda texto={ajuda} />}>
-      <span aria-hidden data-ajuda className="inline-flex cursor-help text-muted hover:text-accent">
-        <CircleHelp size={12} />
-      </span>
-    </Dica>
-  </span>
-}
 
 function CampoDaEntrada({ ferramenta, caminho, titulo: tituloFixo, nome, esquema, raiz, valor, irmaos = {}, escolha, mudar, bloqueado,
   unidade, listasFechadas = false }: {

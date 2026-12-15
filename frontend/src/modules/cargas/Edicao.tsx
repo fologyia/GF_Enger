@@ -2,7 +2,8 @@ import { Plus } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Botao, EntradaDeArquivo } from "@/components/ui"
+import { Botao, EntradaDeArquivo, NomeComAjuda } from "@/components/ui"
+import { Ajuda } from "@/modules/metalica/comum"
 import { Escolha, linhas, Numero, objeto, Texto } from "@/modules/plataforma/ProjetoUI"
 import { Grupo } from "@/modules/plataforma/TelaDeCalculo"
 
@@ -19,9 +20,21 @@ const tecnicos = ["id", "atualizado_em", "registro_id", "modelo", "geometria", "
 const numericosNulos = new Set(["s3", "ca", "phi", "periodo_fundamental_s", "afastamento_vizinha_m",
   "razao_aberturas", "ce_da_zona", "cota_do_terreno_m", "de_m", "ate_m"])
 
-function ListaNumerica({ nome, valores, mudar }: { nome: string; valores: number[]; mudar: (v: number[]) => void }) {
+/** A ajuda do campo de cargas, se houver: `loads.h.<chave>`. */
+function useAjuda(chave: string): string | undefined {
+  const { t, i18n } = useTranslation()
+  return i18n.exists(`loads.h.${chave}`) ? t(`loads.h.${chave}`) : undefined
+}
+
+/** O "?" ao lado do título de um grupo de cargas. */
+function AjudaDoGrupo({ chave, titulo }: { chave: string; titulo: string }) {
+  const ajuda = useAjuda(chave)
+  return ajuda ? <Ajuda texto={ajuda} rotulo={titulo} /> : null
+}
+
+function ListaNumerica({ nome, valores, mudar, ajuda }: { nome: string; valores: number[]; mudar: (v: number[]) => void; ajuda?: string }) {
   const [entrada, setEntrada] = useState(valores.join("; "))
-  return <Texto nome={nome} valor={entrada} mudar={(texto) => {
+  return <Texto nome={nome} ajuda={ajuda} valor={entrada} mudar={(texto) => {
     setEntrada(texto)
     const itens = texto.trim() ? texto.split(/[;\s]+/).filter(Boolean).map((v) => Number(v.replace(",", "."))) : []
     mudar(itens)
@@ -33,17 +46,19 @@ function Campo({ chave, valor, catalogo, set }: {
 }) {
   const { t } = useTranslation()
   const nome = t(`loads.field.${chave}`, { defaultValue: cap(chave.replaceAll("_", " ")) })
+  const ajuda = useAjuda(chave)
   const opcoes = catalogo.opcoes[chave]
   if (typeof valor === "boolean") {
     return <label className="flex items-center gap-2 self-center">
-      <input type="checkbox" checked={valor} onChange={(e) => set(e.currentTarget.checked)} />{nome}
+      <input type="checkbox" checked={valor} onChange={(e) => set(e.currentTarget.checked)}
+        aria-description={ajuda?.replaceAll("**", "")} /><NomeComAjuda titulo={nome} ajuda={ajuda} />
     </label>
   }
   if ((Array.isArray(valor) && opcoes) || chave === "direcoes") {
     const valores = textos(valor)
     const lista = opcoes ?? ["0", "45", "90", "135", "180", "225", "270", "315"]
     return <fieldset className="flex flex-wrap gap-2">
-      <legend className="text-muted">{nome}</legend>
+      <legend className="text-muted"><NomeComAjuda titulo={nome} ajuda={ajuda} /></legend>
       {lista.map((o) => <label key={o} className="flex items-center gap-1">
         <input type="checkbox" checked={valores.includes(o)} onChange={(e) => {
           const proximos = e.currentTarget.checked ? [...valores, o] : valores.filter((v) => v !== o)
@@ -53,17 +68,17 @@ function Campo({ chave, valor, catalogo, set }: {
     </fieldset>
   }
   if (opcoes && chave !== "codigo") {
-    return <Escolha nome={nome} valor={String(valor ?? "")} mudar={set} opcoes={opcoes.map((o) => [
+    return <Escolha nome={nome} ajuda={ajuda} valor={String(valor ?? "")} mudar={set} opcoes={opcoes.map((o) => [
       o, t(`loads.option.${o}`, { defaultValue: o || t("loads.auto") }),
     ])} />
   }
   if (Array.isArray(valor) || ["cpis_informados", "ponto_2", "direcao_maior"].includes(chave)) {
-    return <ListaNumerica nome={nome} valores={numeros(valor)} mudar={(v) => set(v.length ? v : null)} />
+    return <ListaNumerica nome={nome} ajuda={ajuda} valores={numeros(valor)} mudar={(v) => set(v.length ? v : null)} />
   }
   if (typeof valor === "number" || numericosNulos.has(chave)) {
-    return <Numero nome={nome} valor={typeof valor === "number" ? valor : null} mudar={set} />
+    return <Numero nome={nome} ajuda={ajuda} valor={typeof valor === "number" ? valor : null} mudar={set} />
   }
-  return <Texto nome={nome} valor={String(valor ?? "")} mudar={set} />
+  return <Texto nome={nome} ajuda={ajuda} valor={String(valor ?? "")} mudar={set} />
 }
 
 function Campos({ dados, mudar, catalogo, chaves }: Editor & { chaves?: string[] }) {
@@ -83,7 +98,7 @@ function Lista({ nome, dados, mudar, catalogo, chaves, extras, podeRemover }: Ed
   const padrao = catalogo.linhas[nome] ?? {}
   const [codigo, setCodigo] = useState("PE")
   const campos = chaves ?? Object.keys(padrao).filter((k) => !tecnicos.includes(k))
-  return <Grupo titulo={t(`loads.field.${nome}`)}>
+  return <Grupo titulo={t(`loads.field.${nome}`)} ajuda={<AjudaDoGrupo chave={nome} titulo={t(`loads.field.${nome}`)} />}>
     <div className="space-y-2">
       {itens.map((item, i) => {
         const editar = (novo: Entrada) => set(itens.map((x, j) => i === j ? novo : x))
@@ -97,7 +112,7 @@ function Lista({ nome, dados, mudar, catalogo, chaves, extras, podeRemover }: Ed
           </div>
         </details>
       })}
-      {nome === "acoes" && <Escolha nome="loads.actionToAdd" valor={codigo} mudar={setCodigo}
+      {nome === "acoes" && <Escolha nome="loads.actionToAdd" ajuda={t("loads.actionToAddHelp")} valor={codigo} mudar={setCodigo}
         opcoes={[...(catalogo.opcoes.codigo ?? []), ""].map((c) => [c, c || t("loads.customAction")])} />}
       <Botao disabled={nome === "acoes" && Boolean(codigo) && itens.some((item) => item.codigo === codigo)}
         onClick={() => {
@@ -116,7 +131,7 @@ function Subgrupo({ nome, dados, mudar, catalogo, children }: Editor & {
 }) {
   const { t } = useTranslation()
   const sub = { dados: objeto(dados[nome]), mudar: (d: Entrada) => mudar({ ...dados, [nome]: d }), catalogo }
-  return <Grupo titulo={t(`loads.field.${nome}`)}>{children ? children(sub) : <Campos {...sub} />}</Grupo>
+  return <Grupo titulo={t(`loads.field.${nome}`)} ajuda={<AjudaDoGrupo chave={nome} titulo={t(`loads.field.${nome}`)} />}>{children ? children(sub) : <Campos {...sub} />}</Grupo>
 }
 
 function Bloco({ nome, children }: { nome: string; children: React.ReactNode }) {
