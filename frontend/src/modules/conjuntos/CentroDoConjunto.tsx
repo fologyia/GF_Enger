@@ -9,11 +9,12 @@ import { useTranslation } from "react-i18next"
  * escolhida) e **Avançado** (as tabelas do Adendo A, com λ e casos combinados).
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { FilePlus, FileText, PanelRightClose, PanelRightOpen, Plus, Save, Trash2, Undo2, Upload } from "lucide-react"
+import { FileText, Network, PanelRightClose, PanelRightOpen, Plus, Save, Trash2, Undo2, Upload } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 
 import { useLarguraDoPainel } from "@/components/LarguraDoPainel"
 import { Botao, BotaoIcone, cx, Secao, Vazio } from "@/components/ui"
+import { SemDocumento } from "@/modules/plataforma/SemDocumento"
 import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
 import {
   baixarMemorialDoConjunto, conferirConjunto, criarDocumento, estruturaDaViga, exemplosDeConjunto, gravarDocumento, obterDocumento,
@@ -70,7 +71,7 @@ const NOME_DO_ESTADO: Record<string, string> = {
 
 export function CentroDoConjunto() {
   const { t } = useTranslation()
-  const { abas, abaAtiva, projetoId, abrirAba, irPara } = useEstacao()
+  const { abas, abaAtiva, projetoId, abrirAba } = useEstacao()
   const consultas = useQueryClient()
   const avisar = useMensagens((s) => s.avisar)
   const aba = abas.find((a) => a.documentoId === abaAtiva && (a.tipo === "assembly" || a.tipo === "beam"))
@@ -83,17 +84,9 @@ export function CentroDoConjunto() {
     onError: (erro) => avisar("erro", erro.message),
   })
   if (!aba) {
-    return (
-      <Vazio titulo={t("structure.title")}>
-        <p className="mb-2 max-w-md text-center text-[12px] text-muted">
-          {t("structure.intro")}
-        </p>
-        <Botao variante="primario" disabled={criar.isPending} data-testid="novo-conjunto"
-          onClick={() => (projetoId ? criar.mutate(projetoId) : irPara("overview"))}>
-          <FilePlus size={14} /> {projetoId ? t("structure.new") : t("structure.openProject")}
-        </Botao>
-      </Vazio>
-    )
+    return <SemDocumento titulo={t("structure.noneOpen")} descricao={t("structure.intro")} tipos={["assembly", "beam"]}
+      icone={Network} rotuloDaLista={t("structure.projectList")} listaVazia={t("structure.noneInProject")}
+      novo={{ rotulo: t("structure.new"), criar: () => projetoId && criar.mutate(projetoId), pendente: criar.isPending, testId: "novo-conjunto" }} />
   }
   return <DocumentoDeConjunto key={aba.documentoId} documento={aba.documentoId} projetoId={aba.projetoId} />
 }

@@ -1324,7 +1324,7 @@
   "library.profileDrawing": "Desenho do perfil {{nome}}",
   "library.profiles": "Catálogo de perfis",
   "library.projectMaterials": "Materiais do projeto",
-  "library.provenance": "Equações, hipóteses e limites de validade de cada bloco vêm do núcleo do GBEnger e aparecem no passo a passo e nas hipóteses da conta. A documentação completa por bloco (referências, versão, exemplos) está pendente na matriz de equivalência.",
+  "library.provenance": "Equações, hipóteses e limites de validade de cada bloco vêm do núcleo do GBEnger e aparecem no passo a passo e nas hipóteses da conta.",
   "library.quantity": "Grandeza",
   "library.reference": "Referência",
   "library.referenceLinked": "Referência vinculada",
@@ -5600,5 +5600,16 @@
   "help.machines.holeLetter": "A letra do afastamento do furo (ISO 286): H é o furo-base.",
   "help.machines.shaftLetter": "A letra do afastamento do eixo (ISO 286): de a a h dá folga; de p em diante, interferência.",
   "help.machines.holeGrade": "O grau de tolerância IT do furo: quanto maior, mais larga a tolerância.",
-  "help.machines.shaftGrade": "O grau de tolerância IT do eixo: quanto maior, mais larga a tolerância."
+  "help.machines.shaftGrade": "O grau de tolerância IT do eixo: quanto maior, mais larga a tolerância.",
+  "structure.noneOpen": "Nenhuma estrutura aberta",
+  "structure.projectList": "Estruturas do projeto",
+  "structure.noneInProject": "O projeto ainda não tem estrutura.",
+  "sketch.noneOpen": "Nenhuma seção aberta",
+  "sketch.intro": "Desenhe a seção com as medidas, ou traga um DXF: o programa calcula a área, as inércias e o centro de gravidade, e a seção pode ir para as estruturas.",
+  "sketch.projectList": "Seções do projeto",
+  "sketch.noneInProject": "O projeto ainda não tem seção desenhada.",
+  "drawing.noneOpen": "Nenhuma análise sobre desenho aberta",
+  "drawing.intro": "Abra um desenho (imagem, PDF ou DXF) como fundo, marque as peças nele e calcule cada uma com as medidas tiradas do próprio desenho.",
+  "drawing.projectList": "Análises do projeto",
+  "drawing.noneInProject": "O projeto ainda não tem análise sobre desenho."
 }

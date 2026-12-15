@@ -79,8 +79,11 @@ export function InspetorDoConjunto({ portico, selecao, aoMudar, selecionar, aoDe
     const vazio = !(portico.pecas ?? []).length
     return (
       <>
-        <Secao titulo="Como montar">
-          <ol className="list-decimal space-y-1 pl-4 text-[12px] text-muted">
+        {/* Aberto na estrutura vazia; depois do primeiro desenho fecha, para as opções subirem. */}
+        <section className="border-b border-line px-3 py-2.5">
+          <details key={String(vazio)} open={vazio}>
+            <summary className="cursor-pointer text-[10.5px] font-semibold tracking-[0.08em] text-muted uppercase">Como montar</summary>
+          <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-[12px] text-muted">
             <li><b>Peça (P)</b>: clique no início e no fim de cada barra (viga, eixo, coluna, escora). Terminar num nó ou <b>no meio de outra peça</b> liga as duas (o anel tracejado marca a ligação no meio).</li>
             <li><b>Apoios</b>: engaste, pino, rolete, deslizante ou mola num nó. No painel do apoio, "Resiste a" diz quanto ele aguenta.</li>
             <li><b>Cargas</b> com dois cliques: força (ponto e direção), momento (ponto e sentido), distribuída (início e fim); torque com um. O valor abre ao lado.</li>
@@ -88,7 +91,8 @@ export function InspetorDoConjunto({ portico, selecao, aoMudar, selecionar, aoDe
             <li>Escolha a <b>seção</b> de cada peça (pela forma, do catálogo ou <b>desenhada</b>: clique na peça e use "Desenhar a seção") para ter flecha e tensão; abra <b>Forças</b> para os diagramas.</li>
             <li><b>Mudar medidas</b>: clique no número de uma cota (ligue "Cotas das peças" ou "Cotas dos eixos") e digite; o resto do desenho anda junto. Arraste uma peça para mover; duplo clique pega a estrutura toda.</li>
           </ol>
-        </Secao>
+          </details>
+        </section>
         <OpcoesDaEstrutura portico={portico} aoMudar={aoMudar} />
         <EditorDasCombinacoes casos={casosDo(portico)} combinacoes={portico.combinacoes ?? []}
           aoMudar={(combinacoes) => aoMudar({ ...portico, combinacoes })} />

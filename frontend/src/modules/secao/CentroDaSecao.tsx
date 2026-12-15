@@ -8,11 +8,12 @@ import { useTranslation } from "react-i18next"
  * (contornos, teorema de Green) ou "malha" (elementos finitos), como na tela original.
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { FilePlus, Save, Shapes } from "lucide-react"
+import { Save, Shapes } from "lucide-react"
 import { useMemo, useState } from "react"
 
 import { useLarguraDoPainel } from "@/components/LarguraDoPainel"
 import { Botao, cx, Linha, Secao, Vazio, EntradaDeArquivo } from "@/components/ui"
+import { SemDocumento } from "@/modules/plataforma/SemDocumento"
 import { CampoDeValor } from "@/modules/formula-studio/CampoDeValor"
 import {
   abrirDxfNaSecao, abrirSecaoSalva, avaliarSecao, camadasDoDxf, criarDocumento, esbocoDoModelo,
@@ -53,7 +54,7 @@ const CAMPO = "h-7 w-full rounded border border-line bg-surface px-1.5 text-[12p
 
 export function CentroDaSecao() {
   const { t } = useTranslation()
-  const { abas, abaAtiva, projetoId, abrirAba, irPara } = useEstacao()
+  const { abas, abaAtiva, projetoId, abrirAba } = useEstacao()
   const consultas = useQueryClient()
   const avisar = useMensagens((s) => s.avisar)
   const aba = abas.find((a) => a.documentoId === abaAtiva && a.tipo === "section")
@@ -66,18 +67,9 @@ export function CentroDaSecao() {
     onError: (erro) => avisar("erro", erro.message),
   })
   if (!aba) {
-    return (
-      <Vazio titulo={t("sketch.draw")}>
-        <Botao
-          variante="primario"
-          disabled={criar.isPending}
-          onClick={() => (projetoId ? criar.mutate(projetoId) : irPara("overview"))}
-          data-testid="nova-secao"
-        >
-          <FilePlus size={14} /> {projetoId ? t("sketch.new") : t("sketch.openProject")}
-        </Botao>
-      </Vazio>
-    )
+    return <SemDocumento titulo={t("sketch.noneOpen")} descricao={t("sketch.intro")} tipos={["section"]}
+      icone={Shapes} rotuloDaLista={t("sketch.projectList")} listaVazia={t("sketch.noneInProject")}
+      novo={{ rotulo: t("sketch.new"), criar: () => projetoId && criar.mutate(projetoId), pendente: criar.isPending, testId: "nova-secao" }} />
   }
   return <DocumentoDeSecao key={aba.documentoId} documento={aba.documentoId} projetoId={aba.projetoId} />
 }
