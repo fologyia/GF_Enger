@@ -898,6 +898,9 @@ def calcular_fuso(v: Valores) -> Resultado:
     flexao_filete = 6.0 * carga_filete / (math.pi * d_r * passo)
     corte_filete = 3.0 * forca / (2.0 * math.pi * d_r * filetes * passo)
     corte_porca = 3.0 * forca / (2.0 * math.pi * d * filetes * passo)
+    # Raiz do primeiro filete (Shigley, exemplo 8-1 f): flexão do filete, compressão axial do
+    # corpo e torção, todas no mesmo ponto. σ_x é a flexão e vira a tensão principal maior.
+    raiz = Ponto("Raiz do primeiro filete", sigma, 0.0, tau, flexao_filete)
 
     verificacoes = [
         limite(
@@ -923,6 +926,22 @@ def calcular_fuso(v: Valores) -> Resultado:
             "MPa",
             "σ_b = 6(0,38F)/(π·d_r·p): o primeiro filete leva 38 % da carga",
             SHIGLEY_8,
+        ),
+        limite(
+            "von Mises na raiz do primeiro filete",
+            raiz.von_mises,
+            sy / fs,
+            "MPa",
+            f"flexão {flexao_filete:.1f}, axial {sigma:.1f} e torção {tau:.1f} MPa, juntas",
+            f"{SHIGLEY_8}, exemplo 8-1",
+        ),
+        limite(
+            "Cisalhamento máximo na raiz do primeiro filete",
+            raiz.tresca / 2.0,
+            sy / (2.0 * fs),
+            "MPa",
+            "τ_max = (σ₁ − σ₃)/2",
+            f"{SHIGLEY_8}, exemplo 8-1",
         ),
         limite(
             "Corte nos filetes do fuso",
@@ -992,12 +1011,14 @@ def calcular_fuso(v: Valores) -> Resultado:
             Metrica("Pressão nos filetes", pressao, "MPa", 1),
         ),
         verificacoes=tuple(verificacoes),
-        pontos=(corpo,),
+        pontos=(corpo, raiz),
         alertas=tuple(alertas),
         hipoteses=(
             "Diâmetro médio d − p/2 e diâmetro da raiz d − p: valores aproximados das roscas "
             "trapezoidais. Em rosca normalizada, use a tabela para a verificação final.",
             "Altura de contato do filete igual a p/2.",
+            "O primeiro filete engajado leva cerca de 38 % da carga (experimentos citados por "
+            "Shigley): a flexão e o von Mises da raiz usam 0,38·F num filete só.",
             "Sem carga lateral no fuso: a guia deve absorver o momento.",
             "A torção do corpo usa o torque com o colar, o caso mais carregado do trecho.",
         ),
@@ -1077,7 +1098,9 @@ CAMPOS_FUSO = (
     Campo(
         "atrito",
         "Atrito na rosca μ",
-        "Aço com bronze lubrificado: de 0,10 a 0,15. Aço com aço: de 0,15 a 0,20.",
+        "Tabela 8-5 do Shigley: aço seco com aço, de 0,15 a 0,25; aço com óleo sobre aço, de 0,11 "
+        "a 0,17; aço com bronze, de 0,10 a 0,16 com óleo (de 0,15 a 0,23 seco); bronze sobre aço "
+        "ou ferro fundido, de 0,04 a 0,12. Em parafusos de potência, cerca de 0,10 a 0,15.",
         0.15,
         minimo=0.01,
         maximo=0.5,
@@ -1087,8 +1110,9 @@ CAMPOS_FUSO = (
     Campo(
         "atrito_colar",
         "Atrito no colar μ_c",
-        "Atrito no apoio axial. Com rolamento axial: cerca de 0,01. Com colar deslizante: 0,10 a "
-        "0,15.",
+        "Atrito no apoio axial. Com rolamento axial: cerca de 0,01. Colar deslizante (Tabela 8-6 do "
+        "Shigley, em funcionamento): aço mole sobre ferro fundido 0,12, aço duro sobre ferro fundido "
+        "0,09, aço mole sobre bronze 0,08, aço duro sobre bronze 0,06. Na partida, de 0,08 a 0,17.",
         0.01,
         minimo=0.0,
         maximo=0.5,
@@ -1128,7 +1152,9 @@ CAMPOS_FUSO = (
     Campo(
         "p_adm_MPa",
         "Pressão admissível nos filetes",
-        "Aço com bronze: de 11 a 17 MPa até 3 m/min na rosca, e menos em velocidade maior.",
+        "Tabela 8-4 do Shigley, aço com bronze: de 17,2 a 24,1 MPa em baixa velocidade, de 11 a 17,2 "
+        "a 50 mm/s, de 5,5 a 9,7 de 100 a 200 mm/s e de 1 a 1,7 a 250 mm/s. Aço com ferro fundido: "
+        "de 6,9 a 17,2 a 40 mm/s e de 4,1 a 6,9 de 100 a 200 mm/s.",
         11.0,
         "MPa",
         minimo=0.1,

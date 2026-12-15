@@ -46,3 +46,26 @@ planos de cisalhamento não equivalentes; arrancamento de rosca só para métric
 Textos de verificação, hipóteses e avisos vêm do motor em português; a moldura da tela está em pt-BR e inglês.
 A leitura automática de reações do modelo estrutural não foi ligada: os esforços entram à mão, ou pela
 transformação `F_local = R·F_global`, `M_local = R·(M_global + r × F_global)`, com a origem anotada em cada caso.
+
+## Relação com o "Grupo de parafusos sob carga excêntrica" (Cálculo de peças)
+
+O caso rápido continua em Elementos de máquinas > Parafusos e roscas, com outro contrato (`Caso` do
+original, sem pré-carga). Ele foi corrigido em dois pontos e aponta para esta ferramenta:
+
+- A distribuição de tração agora vale para qualquer arranjo: com Σxy ≠ 0 (grupo sem simetria) os
+  momentos Mx e My se acoplam. Antes só valia com eixos de simetria.
+- O desenho deixou de ser um croqui fixo de 8 parafusos em círculo. Ele usa as coordenadas reais
+  (círculo, filas e colunas ou coordenadas livres), numera os parafusos como a tabela de resultados
+  e deixa editar `d_c`, `n`, `s_x`, `s_y` e as cargas no próprio desenho.
+
+Diferenças que justificam manter os dois: o caso rápido compara a tração com a carga de prova sem
+pré-carga e sem separação; esta ferramenta faz a junta completa (rigidez, pré-carga, separação,
+esmagamento, fadiga, memorial e gravação no projeto).
+
+## Parafuso de potência
+
+Já existe em Elementos de máquinas > Freios, embreagens e fusos (`parafuso_potencia`). Reproduz o
+exemplo 8-1 do Shigley (T_R = 26,18 N·m; T_L = 9,77 N·m; e = 0,311; σ_corpo = −10,39 e
+τ = 6,07 MPa; flexão do filete 41,5 MPa; von Mises 48,7 MPa na raiz; τ_max = 27,3 MPa). Acrescentou-se o
+estado de tensão combinado na raiz do primeiro filete (0,38·F) e as faixas das tabelas 8-4, 8-5 e 8-6
+nas ajudas de campo.

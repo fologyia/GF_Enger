@@ -1557,7 +1557,8 @@ def forcas_no_grupo(
 ) -> list[tuple[float, float]]:
     """(Tração, cortante) de cada parafuso, em kN: distribuição linear a partir do centroide.
 
-    Mx positivo traciona o lado +y e My positivo traciona o lado +x.
+    Mx positivo traciona o lado +y e My positivo traciona o lado +x. Vale para qualquer arranjo,
+    simétrico ou não: o produto de inércia Σxy do grupo entra na conta.
     """
     n = len(pontos)
     soma_x2 = sum(x * x for x, _ in pontos)
@@ -1575,13 +1576,30 @@ def forcas_no_grupo(
         abs(t_kNm) < 1e-12 or soma_r2 > 1e-9,
         "Um parafuso só, no centro, não resiste ao torque no plano da junta.",
     )
+    # Plano de tração P(x, y) = N/n + a·x + b·y que equilibra Mx = ΣP·y e My = ΣP·x. Com o grupo
+    # sem simetria, Σxy ≠ 0 acopla os dois momentos e os eixos principais não são x e y.
+    soma_xy = sum(x * y for x, y in pontos)
+    det = soma_x2 * soma_y2 - soma_xy**2
+    simetrico = abs(soma_xy) <= 1e-9 * max(soma_x2, soma_y2, 1e-12)
+    coef_x = coef_y = 0.0
+    if not simetrico and (abs(mx_kNm) > 1e-12 or abs(my_kNm) > 1e-12):
+        exigir(
+            det > 1e-9 * soma_x2 * soma_y2,
+            "Com os parafusos alinhados numa reta inclinada, o grupo não resiste ao momento "
+            "na outra direção.",
+        )
+        coef_x = (my_kNm * soma_y2 - mx_kNm * soma_xy) * 1000.0 / det
+        coef_y = (mx_kNm * soma_x2 - my_kNm * soma_xy) * 1000.0 / det
     forcas: list[tuple[float, float]] = []
     for x, y in pontos:
         tracao = n_kN / n
-        if soma_y2 > 1e-9:
-            tracao += mx_kNm * 1000.0 * y / soma_y2
-        if soma_x2 > 1e-9:
-            tracao += my_kNm * 1000.0 * x / soma_x2
+        if simetrico:
+            if soma_y2 > 1e-9:
+                tracao += mx_kNm * 1000.0 * y / soma_y2
+            if soma_x2 > 1e-9:
+                tracao += my_kNm * 1000.0 * x / soma_x2
+        else:
+            tracao += coef_x * x + coef_y * y
         cortante_x = vx_kN / n
         cortante_y = vy_kN / n
         if soma_r2 > 1e-9:
@@ -1664,7 +1682,7 @@ def calcular_grupo(v: Valores) -> Resultado:
         alertas.append(
             "Há parafusos com tração negativa: esse lado da junta está comprimido. A conta só "
             "vale se a pré-carga mantiver a junta fechada. Sem pré-carga, a linha que gira sai do "
-            "centro do grupo, e o caso certo é a página Placas de base ou Projeto de parafusos."
+            "centro do grupo, e o caso certo é Juntas aparafusadas, em Elementos de máquinas."
         )
     figura = figura_do_grupo_de_parafusos(pontos, [t for t, _ in forcas], rosca.designacao)
     return Resultado(
@@ -1913,8 +1931,9 @@ CASOS: tuple[Caso, ...] = (
         "Grupo de parafusos sob carga excêntrica",
         GRUPO,
         "Força axial, momento, cortante e torque divididos entre os parafusos.",
-        "Flange, base ou placa com vários parafusos. Mostra a força em cada um e confere o mais "
-        "carregado.",
+        "Conta rápida para flange, base ou placa com vários parafusos: a força em cada um e a "
+        "conferência do mais carregado. Para a junta completa, com pré-carga, separação, "
+        "esmagamento, fadiga e memorial, use Juntas aparafusadas.",
         CAMPOS_GRUPO,
         calcular_grupo,
         r"F_i=\frac{N}{n}+\frac{M_x\,y_i}{\sum y^2}+\frac{M_y\,x_i}{\sum x^2},\quad "

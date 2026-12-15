@@ -28,6 +28,7 @@ from app.calculo.croquis_maquinas.load_models import (
     _seta,
     _texto,
 )
+from core import elementos_parafusos as ep
 from core import elementos_soldas as es
 from core import elementos_vigas as ev
 from core import geometria_da_secao as gs
@@ -771,27 +772,128 @@ def _torque_de_aperto() -> str:
     )
 
 
-def _grupo_de_parafusos() -> str:
-    furos = "".join(
-        _circulo(
-            120 + 46 * math.cos(2 * math.pi * i / 8 + 0.39),
-            66 + 46 * math.sin(2 * math.pi * i / 8 + 0.39),
-            6,
-            cheio=False,
+def croqui_do_grupo(valores: Mapping[str, Any]) -> str:
+    """O grupo na posição real dos furos, em escala, com os eixos no centro e as cargas ao lado.
+
+    Cada parafuso leva o número da linha da tabela de resultados. As letras ``d_c``, ``s_x``,
+    ``s_y``, ``n`` e as cargas são as dos campos e aceitam edição ali mesmo.
+    """
+    padrao = {
+        "arranjo": ep.CIRCULO,
+        "n_circulo": 8,
+        "dc_mm": 300.0,
+        "filas": 2,
+        "colunas": 3,
+        "sx_mm": 100.0,
+        "sy_mm": 150.0,
+    }
+    v = {**padrao, **{k: x for k, x in valores.items() if x is not None}}
+    pontos = ep.coordenadas_do_grupo(v)
+    arranjo = v["arranjo"]
+    centro_x, centro_y = 97.0, 61.0
+    zona_l, zona_a, folga = 106.0, 98.0, 14.0
+    largura = max(x for x, _ in pontos) - min(x for x, _ in pontos)
+    altura = max(y for _, y in pontos) - min(y for _, y in pontos)
+    if arranjo == ep.CIRCULO:
+        largura = altura = max(largura, altura)
+    razoes = [
+        (zona - 2 * folga) / dim
+        for zona, dim in ((zona_l, largura), (zona_a, altura))
+        if dim > 1e-9
+    ]
+    escala = min(razoes) if razoes else 1.0
+
+    def px(x: float, y: float) -> tuple[float, float]:
+        return centro_x + x * escala, centro_y - y * escala
+
+    xs = [px(x, y)[0] for x, y in pontos]
+    ys = [px(x, y)[1] for x, y in pontos]
+    raio = 6.5
+    if 1 < len(pontos) <= 400:
+        vizinho = min(
+            math.hypot(xs[i] - xs[j], ys[i] - ys[j])
+            for i in range(len(pontos))
+            for j in range(i + 1, len(pontos))
         )
-        for i in range(8)
+        raio = max(2.5, min(6.5, 0.36 * vizinho))
+    elif len(pontos) > 400:
+        raio = 2.5
+    if arranjo == ep.CIRCULO:
+        raio_do_grupo = max(max(xs) - centro_x, centro_x - min(xs))
+        placa = (
+            f'<circle cx="{centro_x}" cy="{centro_y}" r="{raio_do_grupo + folga:.1f}" '
+            f'fill="{_CORPO}" fill-opacity="0.45" stroke="{_CONTORNO}" stroke-width="1.5"/>'
+        )
+        base_da_placa = centro_y + raio_do_grupo + folga
+    else:
+        esquerda, direita = min(xs) - folga, max(xs) + folga
+        topo, base_da_placa = min(ys) - folga, max(ys) + folga
+        placa = (
+            f'<rect x="{esquerda:.1f}" y="{topo:.1f}" width="{direita - esquerda:.1f}" '
+            f'height="{base_da_placa - topo:.1f}" rx="3" fill="{_CORPO}" fill-opacity="0.45" '
+            f'stroke="{_CONTORNO}" stroke-width="1.5"/>'
+        )
+    furos = []
+    for i, (cx, cy) in enumerate(zip(xs, ys, strict=True), start=1):
+        furos.append(_circulo(round(cx, 1), round(cy, 1), round(raio, 1), cheio=False))
+        if raio >= 5.5:
+            furos.append(_texto(cx, cy + 2.6, str(i), cor=_CONTORNO, tamanho=7.5, peso="600"))
+    meio = max(abs(min(xs) - centro_x), abs(max(xs) - centro_x)) + folga + 8
+    alto = max(abs(min(ys) - centro_y), abs(max(ys) - centro_y)) + folga + 8
+    alto = min(alto, 54.0)
+    eixos = (
+        _linha_eixo(centro_x - meio, centro_y, centro_x + meio, centro_y),
+        _linha_eixo(centro_x, centro_y - alto, centro_x, centro_y + alto),
+        _texto(centro_x + meio + 4, centro_y + 4, "x", cor=_COTA, italico=True, ancora="start"),
+        _texto(centro_x + 7, centro_y - alto - 1, "y", cor=_COTA, italico=True, ancora="start"),
+        f'<circle cx="{centro_x}" cy="{centro_y}" r="2.2" fill="{_CARGA}"/>',
     )
-    return _pecas(
-        _circulo(120, 66, 60),
-        furos,
-        _linha_eixo(44, 66, 196, 66),
-        _linha_eixo(120, 2, 120, 130),
-        _texto(202, 70, "x", cor=_COTA, italico=True, ancora="start"),
-        _texto(128, 12, "y", cor=_COTA, italico=True, ancora="start"),
-        _forca(246, 50, "N, M"),
-        _forca(246, 70, "V, T"),
-        _cota_horizontal(132, 70, 170, "d_c"),
+    cotas: list[str] = []
+    linha_da_cota = min(max(base_da_placa + 12, 120.0), 124.0)
+    if arranjo == ep.CIRCULO:
+        cotas.append(_cota_horizontal(linha_da_cota, min(xs), max(xs), "d_c"))
+        cotas.append(_texto(centro_x, centro_y + 17, "n", cor=_COTA, italico=True))
+    else:
+        colunas, filas = int(v["colunas"]), int(v["filas"])
+        if arranjo == ep.FILAS:
+            cotas.append(_texto(34, 152, "n_x, n_y", cor=_COTA, italico=True, ancora="start"))
+            if colunas > 1:
+                coluna = sorted(set(round(x, 1) for x in xs))[:2]
+                cotas.append(_cota_horizontal(linha_da_cota, coluna[0], coluna[1], "s_x"))
+            if filas > 1:
+                fila = sorted(set(round(y, 1) for y in ys))[:2]
+                x_cota = min(xs) - folga - 8
+                cotas.append(
+                    f'<line x1="{x_cota}" y1="{fila[0]}" x2="{x_cota}" y2="{fila[1]}" '
+                    f'stroke="{_COTA}" stroke-width="1"/>'
+                    f'<line x1="{x_cota - 4}" y1="{fila[0]}" x2="{x_cota + 4}" y2="{fila[0]}" '
+                    f'stroke="{_COTA}" stroke-width="1"/>'
+                    f'<line x1="{x_cota - 4}" y1="{fila[1]}" x2="{x_cota + 4}" y2="{fila[1]}" '
+                    f'stroke="{_COTA}" stroke-width="1"/>'
+                    + _texto(
+                        x_cota - 6, (fila[0] + fila[1]) / 2 + 4, "s_y", italico=True, ancora="end"
+                    )
+                )
+    cargas = (
+        f'<circle cx="174" cy="22" r="5" fill="none" stroke="{_CARGA}" stroke-width="1.6"/>'
+        f'<circle cx="174" cy="22" r="1.6" fill="{_CARGA}"/>'
+        + _texto(188, 26, "N", cor=_CARGA, tamanho=11, ancora="start", peso="700"),
+        _arco_torque(174, 46, 6, "", inicio=-2.6, fim=0.6)
+        + _texto(188, 50, "Mx", cor=_CARGA, tamanho=11, ancora="start", peso="700"),
+        _arco_torque(174, 70, 6, "", inicio=-2.6, fim=0.6)
+        + _texto(188, 74, "My", cor=_CARGA, tamanho=11, ancora="start", peso="700"),
+        _seta(166, 92, 182, 92, cabeca=5.0)
+        + _texto(188, 96, "Vx", cor=_CARGA, tamanho=11, ancora="start", peso="700"),
+        _seta(174, 122, 174, 108, cabeca=5.0)
+        + _texto(188, 118, "Vy", cor=_CARGA, tamanho=11, ancora="start", peso="700"),
+        _arco_torque(174, 142, 6, "", inicio=-2.6, fim=0.6)
+        + _texto(188, 146, "T", cor=_CARGA, tamanho=11, ancora="start", peso="700"),
     )
+    return _pecas(placa, *eixos, *furos, *cotas, *cargas)
+
+
+def _grupo_de_parafusos() -> str:
+    return croqui_do_grupo({})
 
 
 def _viga_reacoes() -> str:
@@ -1171,6 +1273,7 @@ CROQUIS_VIVOS: dict[str, Callable[[Mapping[str, Any]], str]] = {
     "rosca_arrancamento": croqui_da_rosca,
     "flexao_secao": croqui_da_flexao,
     "solda_filete": croqui_da_solda,
+    "grupo_parafusos": croqui_do_grupo,
 }
 
 
