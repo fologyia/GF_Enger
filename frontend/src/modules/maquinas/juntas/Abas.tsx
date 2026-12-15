@@ -40,10 +40,13 @@ export function CartaoDaJunta({ r, desatualizado }: { r: Resultado; desatualizad
 
 export function Avisos({ r }: { r: Resultado }) {
   const { t } = useTranslation()
+  const pendencias = [...r.ausentes.map((b) => t("joints.notComputed", { item: b })), ...r.avisos]
   return <div className="space-y-1">
     {r.bloqueios.map((b) => <p key={b} role="alert" className="rounded border border-err/50 bg-err/10 p-2 text-err">{b}</p>)}
-    {r.ausentes.map((b) => <p key={b} className="rounded border border-warn/50 p-2 text-warn">{t("joints.notComputed", { item: b })}</p>)}
-    {r.avisos.map((b) => <p key={b} className="rounded border border-warn/50 p-2 text-warn">{b}</p>)}
+    {pendencias.length > 0 && <details open={pendencias.length <= 2} className="rounded border border-warn/50 p-2 text-warn">
+      <summary className="cursor-pointer">{t("joints.pendingCount", { count: pendencias.length })}</summary>
+      <ul className="mt-1 list-disc space-y-0.5 pl-5">{pendencias.map((b) => <li key={b}>{b}</li>)}</ul>
+    </details>}
   </div>
 }
 

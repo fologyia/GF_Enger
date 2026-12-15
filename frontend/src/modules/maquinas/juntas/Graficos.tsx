@@ -22,7 +22,7 @@ function Grafico({ titulo, x, y, series, marcas = [], ponto, maxX, maxY }: {
 }) {
   const px = (v: number) => E + (L - E - D) * v / maxX
   const py = (v: number) => A - B - (A - B - T) * v / maxY
-  return <svg role="img" aria-label={titulo} viewBox={`0 0 ${L} ${A}`} className="w-full max-w-3xl rounded border border-line bg-panel">
+  return <svg role="img" aria-label={titulo} viewBox={`0 0 ${L} ${A}`} className="max-h-72 w-full max-w-3xl rounded border border-line bg-panel">
     <g fontSize={10} fill="currentColor" className="text-muted">
       {ticks(maxX).map((v) => <g key={"x" + v}>
         <line x1={px(v)} x2={px(v)} y1={T} y2={A - B} stroke="currentColor" opacity={0.12} />

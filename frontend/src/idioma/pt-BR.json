@@ -6123,5 +6123,6 @@
   "help.joints.scatter": "A pré-carga real varia em torno da nominal; a mínima governa a separação, o deslizamento e a fadiga, e a máxima governa a prova e a montagem.",
   "help.joints.requiredFs": "Aplicado uma única vez, em cada mecanismo: utilização = FS requerido ÷ FS calculado.",
   "help.joints.loadFraction": "Parcela da carga axial que passa pelo membro; 1 = toda a carga.",
-  "help.joints.sectionWidth": "Necessária para o escoamento e a ruptura da seção líquida; sem ela essas verificações ficam não avaliadas."
+  "help.joints.sectionWidth": "Necessária para o escoamento e a ruptura da seção líquida; sem ela essas verificações ficam não avaliadas.",
+  "joints.pendingCount": "{{count}} pendência(s): dados que faltam ou avisos do cálculo"
 }

@@ -6131,5 +6131,6 @@
   "help.joints.scatter": "The actual preload scatters around the nominal; the minimum governs separation, slip and fatigue, the maximum governs proof and assembly.",
   "help.joints.requiredFs": "Applied once, per mechanism: utilization = required FS ÷ computed FS.",
   "help.joints.loadFraction": "Share of the axial load carried through the member; 1 = all of it.",
-  "help.joints.sectionWidth": "Required for gross/net section yielding and rupture; without it those checks stay not evaluated."
+  "help.joints.sectionWidth": "Required for gross/net section yielding and rupture; without it those checks stay not evaluated.",
+  "joints.pendingCount": "{{count}} pending item(s): missing data or calculation warnings"
 }

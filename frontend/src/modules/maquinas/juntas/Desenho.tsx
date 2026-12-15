@@ -35,7 +35,8 @@ export function VistaXY({ resultado, caso, selecionado, selecionar }: {
       </g>
       {parafusos.map((p) => {
         const l = linhas.get(p.id)
-        const cor = COR_UTIL(l?.utilizacao, l?.estado === "separada")
+        // A análise agrega por mecanismo: só o parafuso crítico tem a utilização do que governa.
+        const cor = COR_UTIL(p.id === resultado?.parafuso_critico ? resultado.governante?.utilizacao : null, l?.estado === "separada")
         const ativo = p.id === selecionado
         const ux = l ? l.Vx_dir_N + l.Vx_sec_N : 0, uy = l ? l.Vy_dir_N + l.Vy_sec_N : 0
         const norma = Math.hypot(ux, uy)
