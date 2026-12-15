@@ -122,7 +122,7 @@ function Editor({ tipo, catalogo }: { tipo: Tipo; catalogo: Projetos["CatalogoPu
             <dd>{valorNaTabela(salvo.dados[campo.id])} {campo.unidade}</dd>
           </div>)}
         </dl>
-        {perfil && <img key={salvo.nome} className="w-full rounded bg-white" alt={t("library.profileDrawing", { nome: salvo.nome })}
+        {perfil && <img key={salvo.nome} className="desenho-no-tema w-full rounded bg-white" alt={t("library.profileDrawing", { nome: salvo.nome })}
           src={`${caminhoBiblioteca("profile-drawing")}?nome=${encodeURIComponent(salvo.nome)}&v=${encodeURIComponent(texto(salvo.dados.atualizado_em))}`} />}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">

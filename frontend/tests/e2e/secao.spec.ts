@@ -155,6 +155,7 @@ test("três ferramentas em abas no mesmo projeto e a documentação reunida", as
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
   await page.getByTestId("nova-montagem").click()
+  await page.getByTestId("nova-montagem-solidos").click()
   await page.getByTestId("modelo").selectOption({ label: "Fórmula própria" })
   await expect(page.getByTestId("quadro-de-condicoes")).toContainText("34,41 mm")
 
@@ -182,4 +183,130 @@ test("três ferramentas em abas no mesmo projeto e a documentação reunida", as
   await page.getByRole("list", { name: "Desenhar seção" }).getByRole("button", { name: /^Abrir / }).click()
   await expect(page.getByTestId("desenho-da-secao")).toBeVisible()
   await expect(page.getByTestId("gerar-word")).toBeEnabled()
+})
+
+test("Estudo de seção nas Estruturas: polígono livre fecha e vira seção", async ({ page }) => {
+  await page.goto("/")
+  await page.getByTestId("nome-do-projeto").fill(`Polígono E2E ${Date.now()}`)
+  await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByTestId("modulo-estruturas").click()
+  await page.getByRole("button", { name: "Estudo de seção", exact: true }).click()
+  await page.getByTestId("nova-secao").click()
+
+  const prancheta = page.getByTestId("prancheta-da-secao")
+  const esboco = prancheta.getByLabel("Esboço da seção")
+  await expect(esboco).toBeVisible()
+  await prancheta.locator('[data-f="poligono_livre"]').first().click()
+  const caixa = (await esboco.boundingBox())!
+  const cx = caixa.x + caixa.width / 2
+  const cy = caixa.y + caixa.height / 2
+  for (const [dx, dy] of [[-120, 80], [120, 80], [60, -90], [-80, -60]]) await page.mouse.click(cx + dx, cy + dy)
+  await page.keyboard.press("Enter")
+  // Fechou só o esboço: os cantos se escolhem antes de confirmar.
+  await expect(esboco.locator(".previa-fixa")).toHaveCount(1)
+  await prancheta.locator('[data-opcao="canto"]').selectOption("arredondar")
+  await prancheta.locator('[data-opcao="cantoValor"]').fill("8")
+  await expect(esboco.locator(".previa-fixa")).toHaveAttribute("d", /A/)
+  await prancheta.getByRole("button", { name: "Confirmar" }).click()
+  await expect(esboco.locator(".previa-fixa")).toHaveCount(0)
+  await expect(page.getByTestId("cartoes-da-secao")).toContainText("malha")
+})
+
+test("polígono regular: centro, vértice, esboço, lados e confirmação", async ({ page }) => {
+  await page.goto("/")
+  await page.getByTestId("nome-do-projeto").fill(`Polígono regular E2E ${Date.now()}`)
+  await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByTestId("modulo-estruturas").click()
+  await page.getByRole("button", { name: "Estudo de seção", exact: true }).click()
+  await page.getByTestId("nova-secao").click()
+
+  const prancheta = page.getByTestId("prancheta-da-secao")
+  const esboco = prancheta.getByLabel("Esboço da seção")
+  await expect(esboco).toBeVisible()
+  await prancheta.locator('[data-abre="poli"]').click()
+  await prancheta.locator('[data-menu="poli"] [data-f="poligono"]').click()
+  const caixa = (await esboco.boundingBox())!
+  const cx = caixa.x + caixa.width / 2
+  const cy = caixa.y + caixa.height / 2
+  await page.mouse.click(cx, cy)
+  await page.mouse.click(cx + 100, cy)
+  // Ainda é só o esboço: nada entrou no desenho.
+  await expect(esboco.locator(".previa-fixa")).toHaveCount(1)
+  await expect(prancheta.getByRole("button", { name: "Confirmar" })).toBeVisible()
+  const lados = prancheta.locator('[data-opcao="lados"]')
+  await lados.fill("8")
+  await expect(esboco.locator("text", { hasText: "8 lados" })).toBeVisible()
+  await prancheta.locator('[data-opcao="canto"]').selectOption("chanfrar")
+  await prancheta.locator('[data-opcao="cantoValor"]').fill("6")
+  await prancheta.getByRole("button", { name: "Confirmar" }).click()
+  await expect(esboco.locator(".previa-fixa")).toHaveCount(0)
+  await expect(page.getByTestId("cartoes-da-secao")).toContainText("malha")
+})
+
+test("polígono livre: o comprimento do lado digitado vira cota", async ({ page }) => {
+  await page.goto("/")
+  await page.getByTestId("nome-do-projeto").fill(`Lado digitado E2E ${Date.now()}`)
+  await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByTestId("modulo-estruturas").click()
+  await page.getByRole("button", { name: "Estudo de seção", exact: true }).click()
+  await page.getByTestId("nova-secao").click()
+
+  const prancheta = page.getByTestId("prancheta-da-secao")
+  const esboco = prancheta.getByLabel("Esboço da seção")
+  await expect(esboco).toBeVisible()
+  await prancheta.locator('[data-f="poligono_livre"]').first().click()
+  const caixa = (await esboco.boundingBox())!
+  const cx = caixa.x + caixa.width / 2 - 100
+  const cy = caixa.y + caixa.height / 2 + 60
+  await page.mouse.click(cx, cy)
+  // Aponta a direção com o mouse e digita o lado: 100 deitado, 60 em pé, 100 de volta.
+  // Aponta a direção com o mouse, a partir do último vértice, e digita o lado.
+  for (const [dx, dy, medida] of [[150, 0, "100"], [0, -150, "60"], [-150, 0, "100"]] as const) {
+    const vertice = (await esboco.locator('circle.encaixe[r="3"]').last().boundingBox())!
+    await page.mouse.move(vertice.x + vertice.width / 2 + dx, vertice.y + vertice.height / 2 + dy)
+    await page.keyboard.type(medida)
+    await page.keyboard.press("Enter")
+  }
+  await page.keyboard.press("Enter")
+  await expect(esboco.locator(".previa-fixa")).toHaveCount(1)
+  await prancheta.getByRole("button", { name: "Confirmar" }).click()
+  await expect(page.getByTestId("cartoes-da-secao")).toContainText("60,00")
+})
+
+test("clicar numa curva e virar construção (e voltar)", async ({ page }) => {
+  await page.goto("/")
+  await page.getByTestId("nome-do-projeto").fill(`Construção E2E ${Date.now()}`)
+  await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await page.getByTestId("modulo-estruturas").click()
+  await page.getByRole("button", { name: "Estudo de seção", exact: true }).click()
+  await page.getByTestId("nova-secao").click()
+
+  const prancheta = page.getByTestId("prancheta-da-secao")
+  const esboco = prancheta.getByLabel("Esboço da seção")
+  await expect(esboco).toBeVisible()
+  await prancheta.locator('[data-f="circulo"]').first().click()
+  const caixa = (await esboco.boundingBox())!
+  const cx = caixa.x + caixa.width / 2
+  const cy = caixa.y + caixa.height / 2
+  await page.mouse.click(cx, cy)
+  await page.mouse.click(cx + 80, cy)
+  await expect(page.getByTestId("cartoes-da-secao")).toContainText("malha")
+
+  await prancheta.locator('[data-f="selecionar"]').first().click()
+  const curva = esboco.locator("circle.curva").first()
+  await expect(curva).toBeVisible()
+  const circulo = (await curva.boundingBox())!
+  await page.mouse.click(circulo.x + circulo.width / 2, circulo.y + 1)
+  await prancheta.getByRole("button", { name: /Virar construção/ }).click()
+  await expect(esboco.locator(".curva.construcao")).toHaveCount(1)
+  await prancheta.getByRole("button", { name: /Voltar a ser contorno/ }).click()
+  await expect(esboco.locator(".curva.construcao")).toHaveCount(0)
 })

@@ -4,9 +4,13 @@ import { useMemo, useState } from "react"
 
 import { cx, Linha, Vazio } from "@/components/ui"
 import { descreverPorta } from "@/modules/formula-studio/lib/portas"
+import type { Porta } from "@/types/montador"
 import { mensagemDoErro } from "@/services/api"
 import { useCatalogo } from "@/services/consultas"
 import { useMotivoDoModulo } from "@/services/liberacao"
+
+/** O tipo e a grandeza da porta, sem repetir o nome dela, que já está no rótulo da linha. */
+const tipoDaPorta = (p: Porta) => descreverPorta({ ...p, rotulo: "" }).replace(/^\s*\((.*?)\)/, "$1")
 
 export function CentroDaBiblioteca() {
   const { t } = useTranslation()
@@ -40,11 +44,11 @@ export function CentroDaBiblioteca() {
           </div>
         ))}
       </aside>
-      <div className="min-h-0 overflow-y-auto p-5">
+      <div className="min-h-0 overflow-y-auto p-5 min-[1800px]:grid min-[1800px]:grid-cols-2 min-[1800px]:items-start min-[1800px]:gap-8">
         {bloco && (
           <article className="max-w-3xl">
             <p className="text-[11px] tracking-[0.08em] text-muted uppercase">
-              {bloco.grupo} · {bloco.categoria}
+              {bloco.grupo}{bloco.categoria && bloco.categoria.toLowerCase() !== bloco.grupo.toLowerCase() ? " · " + bloco.categoria : ""}
             </p>
             <h2 className="mt-0.5 text-[18px] font-semibold">{bloco.nome}</h2>
             <p className="mt-2 text-[13px] leading-relaxed">{bloco.dica}</p>
@@ -56,14 +60,14 @@ export function CentroDaBiblioteca() {
                 <h3 className="mb-1 text-[11px] font-semibold text-muted uppercase">{t("library.inputs")}</h3>
                 {bloco.entradas.length === 0 && <p className="text-[12px] text-muted">{t("library.none")}</p>}
                 {bloco.entradas.map((p) => (
-                  <Linha key={p.chave} rotulo={p.chave} valor={descreverPorta(p)} mono={false} />
+                  <Linha key={p.chave} rotulo={p.rotulo} valor={tipoDaPorta(p)} mono={false} />
                 ))}
               </section>
               <section className="rounded border border-line bg-panel p-3">
                 <h3 className="mb-1 text-[11px] font-semibold text-muted uppercase">{t("library.outputs")}</h3>
                 {bloco.saidas.length === 0 && <p className="text-[12px] text-muted">{t("library.none")}</p>}
                 {bloco.saidas.map((p) => (
-                  <Linha key={p.chave} rotulo={p.chave} valor={descreverPorta(p)} mono={false} />
+                  <Linha key={p.chave} rotulo={p.rotulo} valor={tipoDaPorta(p)} mono={false} />
                 ))}
               </section>
             </div>
@@ -82,7 +86,7 @@ export function CentroDaBiblioteca() {
             </p>
           </article>
         )}
-        <section className="mt-8 max-w-3xl">
+        <section className="mt-8 max-w-3xl min-[1800px]:mt-0">
           <h3 className="mb-2 text-[13px] font-semibold">{t("library.models", { count: catalogo.modelos.length })}</h3>
           <table className="w-full text-[12px]">
             <tbody>

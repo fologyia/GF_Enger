@@ -91,7 +91,9 @@ export function CentroDoRoteiro() {
           </summary>
           <div className="mt-2 space-y-1">
             <p>{texto(p.fase)} · {texto(p.onde)}</p>
-            <p>{t("project.inputs")} {texto(p.entra)} → {t("project.outputs")} {texto(p.sai)}</p>
+            {([["project.inputs", p.entra], ["project.outputs", p.sai]] as const).map(([rotulo, valor]) =>
+              texto(valor).trim() && texto(valor).trim() !== "—"
+                ? <p key={rotulo}><span className="text-muted">{t(rotulo)}:</span> {texto(valor)}</p> : null)}
             <ul className="list-disc pl-5">{Array.isArray(p.fazer) && p.fazer.map((x, i) => <li key={i}>{texto(x)}</li>)}</ul>
             <p>{texto(p.conferir)}</p><Atalho pagina={p.pagina} />
           </div>

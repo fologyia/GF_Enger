@@ -5809,6 +5809,23 @@ export interface components {
             /** Inteiro */
             inteiro: boolean;
         };
+        /**
+         * CotaNaFigura
+         * @description Onde uma cota editável está na imagem: ``x`` e ``y`` em fração dela.
+         */
+        CotaNaFigura: {
+            /**
+             * Chave
+             * @enum {string}
+             */
+            chave: "L" | "x" | "y";
+            /** Texto */
+            texto: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
         /** Credenciais */
         Credenciais: {
             email: components["schemas"]["Email"];
@@ -5969,6 +5986,18 @@ export interface components {
             trechos?: {
                 [key: string]: unknown;
             }[];
+        };
+        /**
+         * DesenhoDaVerificacao
+         * @description Um desenho vetorial do núcleo: a tela o desenha e deixa editar as cotas nele.
+         */
+        DesenhoDaVerificacao: {
+            /** Titulo */
+            titulo: string;
+            /** Desenho */
+            desenho: {
+                [key: string]: unknown;
+            };
         };
         /**
          * DesenhoDoCircuito
@@ -8100,6 +8129,8 @@ export interface components {
             largura_px: number;
             /** Altura Px */
             altura_px: number;
+            /** Cotas */
+            cotas?: components["schemas"]["CotaNaFigura"][];
         };
         /** FiguraDaPagina */
         FiguraDaPagina: {
@@ -11740,6 +11771,8 @@ export interface components {
                 string,
                 string
             ][];
+            /** Vistas */
+            vistas?: components["schemas"]["DesenhoDaVerificacao"][];
             cena?: components["schemas"]["CenaParaVisualizar"] | null;
             /** Desenhos */
             desenhos?: {

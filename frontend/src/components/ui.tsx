@@ -1,6 +1,8 @@
 /** Peças pequenas e densas da interface, no estilo de software técnico. */
 import * as Tooltip from "@radix-ui/react-tooltip"
-import type { ButtonHTMLAttributes, ReactNode } from "react"
+import { CircleHelp, Upload } from "lucide-react"
+import { useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react"
+import { useTranslation } from "react-i18next"
 
 export function cx(...classes: (string | false | null | undefined)[]): string {
   return classes.filter(Boolean).join(" ")
@@ -54,13 +56,16 @@ export function BotaoIcone({
   )
 }
 
-export function Dica({ texto, children }: { texto: ReactNode; children: ReactNode }) {
+export function Dica({ texto, children, lado = "bottom" }: {
+  texto: ReactNode; children: ReactNode; lado?: "top" | "right" | "bottom" | "left"
+}) {
   return (
     <Tooltip.Root delayDuration={350}>
       <Tooltip.Trigger asChild>{children}</Tooltip.Trigger>
       <Tooltip.Portal>
         <Tooltip.Content
-          side="bottom"
+          side={lado}
+          collisionPadding={8}
           sideOffset={4}
           className="z-50 max-w-80 rounded border border-line bg-panel px-2 py-1 text-[11px] text-text shadow-lg"
         >
@@ -116,4 +121,47 @@ export function Linha({ rotulo, valor, mono = true }: { rotulo: ReactNode; valor
       <span className={cx("text-right", mono && "font-mono text-[11.5px]")}>{valor}</span>
     </div>
   )
+}
+
+/**
+ * Escolher arquivo no idioma da tela: o campo nativo do navegador mostra "Choose File" no sistema em
+ * inglês e não segue o tema. O campo continua ali (escondido), com o nome em `rotulo`.
+ */
+export function EntradaDeArquivo({ rotulo, className, onChange, multiple, disabled, ...props }:
+  Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & { rotulo: string }) {
+  const { t } = useTranslation()
+  const [nomes, setNomes] = useState<string[]>([])
+  return (
+    <label className={cx("flex min-w-0 items-center gap-2 text-[12px] focus-within:[&>span:first-child]:ring-1 focus-within:[&>span:first-child]:ring-accent",
+      disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer", className)}>
+      <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded border border-line bg-surface px-2.5 font-medium text-text hover:bg-surface-2">
+        <Upload size={13} aria-hidden />{t(multiple ? "file.chooseMany" : "file.choose")}
+      </span>
+      <span className="min-w-0 truncate text-muted">{nomes.length ? nomes.join(", ") : t(multiple ? "file.noneMany" : "file.none")}</span>
+      <input {...props} type="file" className="sr-only" aria-label={rotulo} multiple={multiple} disabled={disabled}
+        onChange={(e) => { setNomes(Array.from(e.currentTarget.files ?? []).map((f) => f.name)); onChange?.(e) }} />
+    </label>
+  )
+}
+
+/** O texto da ajuda: **negrito** e um item por linha, como nas páginas originais. */
+export function TextoDaAjuda({ texto }: { texto: string }) {
+  return <span className="grid gap-1 leading-snug">
+    {texto.split(/\s+-\s+(?=\*\*)/).map((linha, i) => <span key={i}>
+      {linha.split("**").map((parte, j) => j % 2 ? <strong key={j}>{parte}</strong> : parte)}
+    </span>)}
+  </span>
+}
+
+/** O nome do campo com o "?" da ajuda. O ícone fica fora do nome acessível: a ajuda vai no aria-description do campo. */
+export function NomeComAjuda({ titulo, ajuda }: { titulo: string; ajuda?: string }) {
+  if (!ajuda) return <>{titulo}</>
+  return <span className="inline-flex items-center gap-1">
+    {titulo}
+    <Dica lado="left" texto={<TextoDaAjuda texto={ajuda} />}>
+      <span aria-hidden data-ajuda className="inline-flex cursor-help text-muted hover:text-accent">
+        <CircleHelp size={12} />
+      </span>
+    </Dica>
+  </span>
 }

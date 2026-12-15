@@ -27,7 +27,7 @@ export function ListaDaCarteira({ resumida = false }: { resumida?: boolean }) {
   }
   const linhas = consulta.data.projetos.filter((p) =>
     [p.nome, p.codigo, p.cliente, p.responsavel, p.status].some((x) => texto(x).toLocaleLowerCase().includes(filtro.toLocaleLowerCase())))
-  return <Caixa nome={resumida ? "project.priorities" : "project.portfolio"}>
+  return <Caixa nome={resumida ? "project.priorities" : "project.allProjects"}>
     {!resumida && <Texto nome="project.filter" valor={filtro} mudar={setFiltro} />}
     <TabelaProjeto colunas={["project.name", "project.priority", "project.deadline", "project.status", "project.progress"]}
       linhas={linhas.slice(0, resumida ? 5 : undefined).map((p) => [

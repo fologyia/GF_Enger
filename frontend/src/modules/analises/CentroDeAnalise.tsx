@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query"
 import { Download, Plus } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -6,14 +6,15 @@ import { useTranslation } from "react-i18next"
 import { Botao } from "@/components/ui"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
 import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
-import { Resultados } from "@/modules/maquinas/Resultados"
-import { Caixa, ErroProjeto, Escolha, PaginaProjeto, TabelaProjeto, Texto } from "@/modules/plataforma/ProjetoUI"
+import { CartaoDoResultado, DesenhoDoResultado, Hipoteses, TabelasDoResultado } from "@/modules/maquinas/Resultados"
+import { campo, ErroProjeto, TabelaProjeto } from "@/modules/plataforma/ProjetoUI"
 import { pedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
+import { TelaDeCalculo, type AbaDaTela } from "@/modules/plataforma/TelaDeCalculo"
 import { listarRegistros, mensagemDoErro } from "@/services/api"
 import { useEstacao } from "@/stores/workspace"
 
 import { Circulos } from "./Circulos"
-import { Fadiga, Sensibilidade, Tensoes, padroes } from "./formularios"
+import { Fadiga, Incertezas, Sensibilidade, Tensoes, padroes } from "./formularios"
 import { abrirAnalise, useRepasseAnalise, type Entrada, type FerramentaAnalise } from "./repasse"
 
 const rota = "/api/v1/analysis"
@@ -56,8 +57,16 @@ export function CentroDeAnalise({ ferramenta }: { ferramenta: FerramentaAnalise 
     useRepasseAnalise.setState({ atual: null })
   }, [atual, ferramenta])
 
+  // Mudar um dado sobre o desenho refaz a conta sozinha, sem tirar o desenho anterior da tela.
+  const [doDesenho, marcarDoDesenho] = useState(0)
+  useEffect(() => {
+    if (!doDesenho) return
+    const espera = window.setTimeout(() => enviar({ origem, entrada }), 500)
+    return () => window.clearTimeout(espera)
+  }, [doDesenho])
   const previa = useQuery({
     queryKey: ["previa-analise", ferramenta, enviado],
+    placeholderData: doDesenho ? keepPreviousData : undefined,
     queryFn: () => pedido<Resultado>(caminho + "/preview", "POST", enviado),
     enabled: !!enviado, retry: false,
   })
@@ -102,6 +111,22 @@ export function CentroDeAnalise({ ferramenta }: { ferramenta: FerramentaAnalise 
     editar((e) => ({ ...e, [chave]: valor }))
     if (mohr && chave === "theta" && valor !== null && pronto) enviar({ origem, entrada: { ...entrada, theta: valor } })
   }
+  const noDesenho = sens || fadiga ? [] : ([["sigma_x_MPa", "σx", "MPa"], ["sigma_y_MPa", "σy", "MPa"], ["tau_xy_MPa", "τxy", "MPa"],
+    ...(entrada.estado === "espacial"
+      ? [["sigma_z_MPa", "σz", "MPa"], ["tau_xz_MPa", "τxz", "MPa"], ["tau_yz_MPa", "τyz", "MPa"]]
+      : [["theta", "θ", "°"]])] as const).flatMap(([chave, nome, unidade]) => {
+    const valor = entrada[chave]
+    if (typeof valor !== "number") return []
+    const titulo = unidade === "°" ? t("analysis.angle") : `${nome} (${unidade})`
+    return [{
+      titulo, texto: `${nome} = ${valor}${unidade === "°" ? "°" : " " + unidade}`, casa: () => false,
+      campos: [{ rotulo: titulo, valor, ...(unidade === "°" ? { minimo: -180, maximo: 180 } : {}),
+        mudar: (v: number) => {
+          editar((e) => ({ ...e, [chave]: v }))
+          marcarDoDesenho((n) => n + 1)
+        } }],
+    }]
+  })
   function trocarModelo(id: string) {
     editar((e) => ({ ...e, modelo_id: id, nominais: {}, incertezas: {}, criterio: undefined }))
     setOrigem(undefined)
@@ -127,67 +152,92 @@ export function CentroDeAnalise({ ferramenta }: { ferramenta: FerramentaAnalise 
   const sujo = documento && (JSON.stringify(documento.pedido.entrada) !== JSON.stringify(entrada)
     || (documento.pedido.origem ?? undefined) !== origem || nome.trim() !== documento.documento.nome)
 
-  return <PaginaProjeto titulo={titulos[ferramenta]}>
-    {projeto && <Caixa nome="analysis.projectDocuments">
-      <div className="flex flex-wrap items-end gap-2">
-        <Escolha nome="analysis.openDocument" valor={documento?.documento.id ?? ""} mudar={abrir}
-          opcoes={[["", t("analysis.newAnalysis")], ...(lista.data ?? []).map((d): [string, string] => [d.documento.id, d.documento.nome])]} />
-        <Texto nome="analysis.documentName" valor={nome} mudar={nomear} />
-        <Botao disabled={!podeSalvar || salvar.isPending} onClick={() => salvar.mutate(false)}>{t("analysis.saveNew")}</Botao>
-        {documento && <>
-          <Botao disabled={!podeSalvar || !sujo || salvar.isPending} onClick={() => salvar.mutate(true)}>{t("analysis.update")}</Botao>
-          <RegistrarNoProjeto projetoId={projeto} documentoId={documento.documento.id} versao={documento.documento.versao}
-            motivo={sujo ? t("analysis.saveBeforeRecord") : undefined} />
-        </>}
-      </div>
-      <ErroProjeto erro={lista.error ?? salvar.error} />
-    </Caixa>}
-    <div className="grid items-start gap-4 xl:grid-cols-2">
-      <div className="min-w-0 space-y-3">
-        {sens ? <Sensibilidade entrada={entrada} mudar={mudar} modelos={modelos.data ?? []}
-          origens={origens.data ?? []} origem={origem} selecionar={selecionar} trocarModelo={trocarModelo} />
-          : fadiga ? <Fadiga entrada={entrada} mudar={mudar} /> : <Tensoes entrada={entrada} mudar={mudar} mohr={mohr} />}
-        <ErroProjeto erro={modelos.error ?? origens.error} />
-        <Botao variante="primario" disabled={previa.isFetching || sens && !modelos.data}
-          onClick={() => { if (pronto) void previa.refetch(); else enviar(dados) }}>
-          {t(sens ? "analysis.runSensitivity" : "analysis.calculate")}
-        </Botao>
-      </div>
-      <div className="min-w-0 space-y-3">
-        {previa.isFetching && <p role="status" className="text-muted">{t("analysis.calculating")}</p>}
-        <ErroProjeto erro={previa.error} />
-        {r && !previa.error && <>
-          {!pronto && <p role="status" className="text-muted">{t("analysis.previousResult")}</p>}
-          <Circulos circulos={r.circulos} marcadores={r.marcadores} />
-          <Resultados r={{ ...r, zonas: [], envios: [] }} />
-          <div className="flex flex-wrap gap-2">
-            <Botao disabled={!podeSalvar || exportar.isPending} onClick={() => exportar.mutate("docx")}>
-              <Download size={14} /> Word
-            </Botao>
-            <Botao disabled={!podeSalvar || exportar.isPending} onClick={() => exportar.mutate("csv")}>
-              <Download size={14} /> CSV
-            </Botao>
-            {fadiga && <Botao disabled={!podeSalvar || exportar.isPending} onClick={() => exportar.mutate("pdf")}>
-              <Download size={14} /> PDF
-            </Botao>}
-            {mohr && entrada.estado === "plano" && <Botao disabled={!podeSalvar} onClick={() => abrirAnalise(
-              "analise_estatica", Object.fromEntries(["sigma_x_MPa", "sigma_y_MPa", "tau_xy_MPa", "Sy_MPa", "Sut_MPa"]
-                .filter((k) => entrada[k] != null).map((k) => [k, entrada[k]])), origem ?? (sujo ? undefined : registro?.id),
-            )}>{t("analysis.sendStatic")}</Botao>}
-            {(fadiga || ferramenta === "analise_estatica") && <Botao disabled={!podeSalvar} onClick={() => comparar((v) =>
-              [...v, { nome: nome.trim() || t("analysis.scenario", { number: v.length + 1 }), resultado: r }])}>
-              <Plus size={14} /> {t("analysis.compareScenario")}
-            </Botao>}
-          </div>
-          <ErroProjeto erro={exportar.error} />
-        </>}
-        {!!cenarios.length && <Caixa nome="analysis.scenarios">
-          <TabelaProjeto colunas={["analysis.scenarioTitle", "analysis.status", "analysis.comparison"]}
-            linhas={cenarios.map(({ nome: n, resultado }) => [n, resultado.status,
-              resultado.metricas.slice(0, 5).map((m) => m.rotulo + " " + (m.valor ?? "—") + " " + m.unidade).join(" · ")])} />
-          <Botao className="mt-2" onClick={() => comparar([])}>{t("analysis.clearComparison")}</Botao>
-        </Caixa>}
-      </div>
+  const barra = <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+    {projeto && <section aria-label={t("analysis.projectDocuments")} className="contents">
+      <label htmlFor="analise-aberta" className="sr-only">{t("analysis.openDocument")}</label>
+      <select id="analise-aberta" className={campo + " !w-56"} value={documento?.documento.id ?? ""} onChange={(e) => abrir(e.currentTarget.value)}>
+        <option value="">{t("analysis.newAnalysis")}</option>
+        {lista.data?.map((d) => <option key={d.documento.id} value={d.documento.id}>{d.documento.nome}</option>)}
+      </select>
+      <label htmlFor="analise-nome" className="sr-only">{t("analysis.documentName")}</label>
+      <input id="analise-nome" className={campo + " !w-44"} placeholder={t("analysis.documentName")} value={nome}
+        onChange={(e) => nomear(e.currentTarget.value)} />
+      <Botao disabled={!podeSalvar || salvar.isPending} onClick={() => salvar.mutate(false)}>{t("analysis.saveNew")}</Botao>
+      {documento && <>
+        <Botao disabled={!podeSalvar || !sujo || salvar.isPending} onClick={() => salvar.mutate(true)}>{t("analysis.update")}</Botao>
+        <RegistrarNoProjeto projetoId={projeto} documentoId={documento.documento.id} versao={documento.documento.versao}
+          motivo={sujo ? t("analysis.saveBeforeRecord") : undefined} />
+      </>}
+    </section>}
+    {r && !previa.error && <div className="ml-auto flex flex-wrap gap-2">
+      <Botao disabled={!podeSalvar || exportar.isPending} onClick={() => exportar.mutate("docx")}>
+        <Download size={14} /> Word
+      </Botao>
+      <Botao disabled={!podeSalvar || exportar.isPending} onClick={() => exportar.mutate("csv")}>
+        <Download size={14} /> CSV
+      </Botao>
+      {fadiga && <Botao disabled={!podeSalvar || exportar.isPending} onClick={() => exportar.mutate("pdf")}>
+        <Download size={14} /> PDF
+      </Botao>}
+      {mohr && entrada.estado === "plano" && <Botao disabled={!podeSalvar} onClick={() => abrirAnalise(
+        "analise_estatica", Object.fromEntries(["sigma_x_MPa", "sigma_y_MPa", "tau_xy_MPa", "Sy_MPa", "Sut_MPa"]
+          .filter((k) => entrada[k] != null).map((k) => [k, entrada[k]])), origem ?? (sujo ? undefined : registro?.id),
+      )}>{t("analysis.sendStatic")}</Botao>}
+      {(fadiga || ferramenta === "analise_estatica") && <Botao disabled={!podeSalvar} onClick={() => comparar((v) =>
+        [...v, { nome: nome.trim() || t("analysis.scenario", { number: v.length + 1 }), resultado: r }])}>
+        <Plus size={14} /> {t("analysis.compareScenario")}
+      </Botao>}
+    </div>}
+    <ErroProjeto erro={lista.error ?? salvar.error ?? exportar.error} />
+  </div>
+
+  const completo = r && !previa.error ? { ...r, zonas: [], envios: [] } : null
+  const modelo = sens ? modelos.data?.find((m) => m.id === entrada.modelo_id) : undefined
+
+  const resposta = <>
+    {completo && <CartaoDoResultado r={completo} desatualizado={!pronto} />}
+    <div className="p-2">
+      <Botao variante="primario" className="w-full justify-center" disabled={previa.isFetching || sens && !modelos.data}
+        onClick={() => { if (pronto) void previa.refetch(); else enviar(dados) }}>
+        {t(sens ? "analysis.runSensitivity" : "analysis.calculate")}
+      </Botao>
     </div>
-  </PaginaProjeto>
+  </>
+
+  const dadosDaTela = <>
+    {sens ? <Sensibilidade entrada={entrada} mudar={mudar} modelos={modelos.data ?? []}
+      origens={origens.data ?? []} origem={origem} selecionar={selecionar} trocarModelo={trocarModelo} />
+      : fadiga ? <Fadiga entrada={entrada} mudar={mudar} /> : <Tensoes entrada={entrada} mudar={mudar} mohr={mohr} />}
+    <ErroProjeto erro={modelos.error ?? origens.error} />
+  </>
+
+  const abas: AbaDaTela[] = [
+    { id: "resultados", titulo: t("screen.results"), conteudo: completo
+      ? <TabelasDoResultado r={completo} /> : <p className="text-muted">{t("screen.notCalculated")}</p> },
+    ...(modelo ? [{ id: "incertezas", titulo: t("analysis.uncertainties"), conteudo:
+      <Incertezas entrada={entrada} mudar={mudar} modelo={modelo} /> }] : []),
+    ...(cenarios.length ? [{ id: "cenarios", titulo: t("analysis.scenarios"), contagem: cenarios.length, conteudo: <div className="space-y-2">
+      <TabelaProjeto colunas={["analysis.scenarioTitle", "analysis.status", "analysis.comparison"]}
+        linhas={cenarios.map(({ nome: n, resultado }) => [n, resultado.status,
+          resultado.metricas.slice(0, 5).map((m) => m.rotulo + " " + (m.valor ?? "—") + " " + m.unidade).join(" · ")])} />
+      <Botao onClick={() => comparar([])}>{t("analysis.clearComparison")}</Botao>
+    </div> }] : []),
+    ...(completo && (completo.hipoteses.length || completo.referencias.length)
+      ? [{ id: "hipoteses", titulo: t("machines.hypotheses"), conteudo: <Hipoteses r={completo} /> }] : []),
+  ]
+
+  return <TelaDeCalculo titulo={<h1>{t(titulos[ferramenta])}</h1>} barra={barra} resposta={resposta}
+    dados={dadosDaTela} abas={abas}>
+    <div className="space-y-3">
+      {previa.isFetching && <p role="status" className="text-muted">{t("analysis.calculating")}</p>}
+      <ErroProjeto erro={previa.error} />
+      {!completo && !previa.isFetching && !previa.error && <p className="text-muted">{t("screen.notCalculated")}</p>}
+      {completo && <>
+        {!pronto && <p role="status" className="text-muted">{t("analysis.previousResult")}</p>}
+        {completo.alertas.map((a, i) => <p key={i} className="rounded border border-warn/50 p-2 text-warn">{a}</p>)}
+        <Circulos circulos={completo.circulos} marcadores={completo.marcadores} dados={noDesenho} />
+        <DesenhoDoResultado r={completo} />
+      </>}
+    </div>
+  </TelaDeCalculo>
 }

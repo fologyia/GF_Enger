@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Download, FilePlus, FolderOpen, Ruler, Save, Shapes, Trash2 } from "lucide-react"
+import { Download, FilePlus, FolderOpen, PencilRuler, Ruler, Save, Shapes, Trash2 } from "lucide-react"
 import { useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { useLarguraDoPainel } from "@/components/LarguraDoPainel"
 import { Botao, Linha, Secao, Vazio } from "@/components/ui"
+import { SemDocumento } from "@/modules/plataforma/SemDocumento"
 import { CampoDeValor } from "@/modules/formula-studio/CampoDeValor"
 import {
   abrirFundoDeEsboco, avaliarDesenho, baixarRelatorioDoDesenho, colarFundo, criarDocumento,
@@ -48,7 +49,7 @@ function letrasDoFundo(fundo: Pedido["fundo"]) {
 
 export function CentroDaAnalise() {
   const { t } = useTranslation()
-  const { abas, abaAtiva, projetoId, abrirAba, irPara } = useEstacao()
+  const { abas, abaAtiva, projetoId, abrirAba } = useEstacao()
   const consultas = useQueryClient()
   const avisar = useMensagens((s) => s.avisar)
   const aba = abas.find((a) => a.documentoId === abaAtiva && a.tipo === "drawing")
@@ -61,11 +62,9 @@ export function CentroDaAnalise() {
     onError: (erro) => avisar("erro", erro.message),
   })
   if (!aba) {
-    return <Vazio titulo={t("type.drawing")}>
-      <Botao variante="primario" disabled={criar.isPending} onClick={() => projetoId ? criar.mutate(projetoId) : irPara("overview")}>
-        <FilePlus size={14} /> {t(projetoId ? "drawing.newDocument" : "sketch.openProject")}
-      </Botao>
-    </Vazio>
+    return <SemDocumento titulo={t("drawing.noneOpen")} descricao={t("drawing.intro")} tipos={["drawing"]}
+      icone={PencilRuler} rotuloDaLista={t("drawing.projectList")} listaVazia={t("drawing.noneInProject")}
+      novo={{ rotulo: t("drawing.newDocument"), criar: () => projetoId && criar.mutate(projetoId), pendente: criar.isPending }} />
   }
   return <Analise key={aba.documentoId} documento={aba.documentoId} criando={criar.isPending} aoCriar={() => criar.mutate(aba.projetoId)} />
 }

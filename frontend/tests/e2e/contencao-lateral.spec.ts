@@ -58,7 +58,7 @@ test("calcula como a página original, troca de caso, grava, registra e reabre p
 test("a Flambagem de colunas abre a contenção com N_Sd, o maior trecho e os travamentos", async ({ page }) => {
   await page.goto("/")
   await abrir(page, "Flambagem de colunas")
-  const coluna = page.getByRole("main", { name: "Flambagem de colunas" })
+  const coluna = page  // os dados ficam no painel da direita, a resposta no centro
   // Caso "travamentos_padrao" da referência do botão: perfil I, 4 m, um travamento no meio.
   await coluna.getByRole("combobox", { name: "Tipo de seção" }).selectOption("Perfil I (por dimensões)")
   await coluna.getByRole("spinbutton", { name: "Comprimento total da coluna L (mm)" }).fill("4000")

@@ -1,23 +1,40 @@
+import { Plus } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Botao } from "@/components/ui"
-import { Caixa, campo, Escolha, grade, linhas, Numero, objeto, Texto } from "@/modules/plataforma/ProjetoUI"
+import { Botao, EntradaDeArquivo, NomeComAjuda } from "@/components/ui"
+import { Ajuda } from "@/modules/metalica/comum"
+import { Escolha, linhas, Numero, objeto, Texto } from "@/modules/plataforma/ProjetoUI"
+import { Grupo } from "@/modules/plataforma/TelaDeCalculo"
 
 export type Entrada = Record<string, unknown>
 export type Catalogo = { padrao: Entrada; opcoes: Record<string, string[]>; linhas: Record<string, Entrada> }
 
 type Editor = { dados: Entrada; mudar: (dados: Entrada) => void; catalogo: Catalogo }
 const numeros = (valor: unknown) => Array.isArray(valor) ? valor.map(Number) : []
+// Uma coluna no painel da direita, várias no centro: quem decide é a largura do lugar.
+const colunas = "grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(min(18rem,100%),1fr))]"
 const textos = (valor: unknown) => Array.isArray(valor) ? valor.map(String) : []
 const cap = (valor: string) => valor.slice(0, 1).toUpperCase() + valor.slice(1)
 const tecnicos = ["id", "atualizado_em", "registro_id", "modelo", "geometria", "escolha", "chapas"]
 const numericosNulos = new Set(["s3", "ca", "phi", "periodo_fundamental_s", "afastamento_vizinha_m",
   "razao_aberturas", "ce_da_zona", "cota_do_terreno_m", "de_m", "ate_m"])
 
-function ListaNumerica({ nome, valores, mudar }: { nome: string; valores: number[]; mudar: (v: number[]) => void }) {
+/** A ajuda do campo de cargas, se houver: `loads.h.<chave>`. */
+function useAjuda(chave: string): string | undefined {
+  const { t, i18n } = useTranslation()
+  return i18n.exists(`loads.h.${chave}`) ? t(`loads.h.${chave}`) : undefined
+}
+
+/** O "?" ao lado do título de um grupo de cargas. */
+function AjudaDoGrupo({ chave, titulo }: { chave: string; titulo: string }) {
+  const ajuda = useAjuda(chave)
+  return ajuda ? <Ajuda texto={ajuda} rotulo={titulo} /> : null
+}
+
+function ListaNumerica({ nome, valores, mudar, ajuda }: { nome: string; valores: number[]; mudar: (v: number[]) => void; ajuda?: string }) {
   const [entrada, setEntrada] = useState(valores.join("; "))
-  return <Texto nome={nome} valor={entrada} mudar={(texto) => {
+  return <Texto nome={nome} ajuda={ajuda} valor={entrada} mudar={(texto) => {
     setEntrada(texto)
     const itens = texto.trim() ? texto.split(/[;\s]+/).filter(Boolean).map((v) => Number(v.replace(",", "."))) : []
     mudar(itens)
@@ -29,17 +46,19 @@ function Campo({ chave, valor, catalogo, set }: {
 }) {
   const { t } = useTranslation()
   const nome = t(`loads.field.${chave}`, { defaultValue: cap(chave.replaceAll("_", " ")) })
+  const ajuda = useAjuda(chave)
   const opcoes = catalogo.opcoes[chave]
   if (typeof valor === "boolean") {
     return <label className="flex items-center gap-2 self-center">
-      <input type="checkbox" checked={valor} onChange={(e) => set(e.currentTarget.checked)} />{nome}
+      <input type="checkbox" checked={valor} onChange={(e) => set(e.currentTarget.checked)}
+        aria-description={ajuda?.replaceAll("**", "")} /><NomeComAjuda titulo={nome} ajuda={ajuda} />
     </label>
   }
   if ((Array.isArray(valor) && opcoes) || chave === "direcoes") {
     const valores = textos(valor)
     const lista = opcoes ?? ["0", "45", "90", "135", "180", "225", "270", "315"]
     return <fieldset className="flex flex-wrap gap-2">
-      <legend className="text-muted">{nome}</legend>
+      <legend className="text-muted"><NomeComAjuda titulo={nome} ajuda={ajuda} /></legend>
       {lista.map((o) => <label key={o} className="flex items-center gap-1">
         <input type="checkbox" checked={valores.includes(o)} onChange={(e) => {
           const proximos = e.currentTarget.checked ? [...valores, o] : valores.filter((v) => v !== o)
@@ -49,21 +68,21 @@ function Campo({ chave, valor, catalogo, set }: {
     </fieldset>
   }
   if (opcoes && chave !== "codigo") {
-    return <Escolha nome={nome} valor={String(valor ?? "")} mudar={set} opcoes={opcoes.map((o) => [
+    return <Escolha nome={nome} ajuda={ajuda} valor={String(valor ?? "")} mudar={set} opcoes={opcoes.map((o) => [
       o, t(`loads.option.${o}`, { defaultValue: o || t("loads.auto") }),
     ])} />
   }
   if (Array.isArray(valor) || ["cpis_informados", "ponto_2", "direcao_maior"].includes(chave)) {
-    return <ListaNumerica nome={nome} valores={numeros(valor)} mudar={(v) => set(v.length ? v : null)} />
+    return <ListaNumerica nome={nome} ajuda={ajuda} valores={numeros(valor)} mudar={(v) => set(v.length ? v : null)} />
   }
   if (typeof valor === "number" || numericosNulos.has(chave)) {
-    return <Numero nome={nome} valor={typeof valor === "number" ? valor : null} mudar={set} />
+    return <Numero nome={nome} ajuda={ajuda} valor={typeof valor === "number" ? valor : null} mudar={set} />
   }
-  return <Texto nome={nome} valor={String(valor ?? "")} mudar={set} />
+  return <Texto nome={nome} ajuda={ajuda} valor={String(valor ?? "")} mudar={set} />
 }
 
 function Campos({ dados, mudar, catalogo, chaves }: Editor & { chaves?: string[] }) {
-  return <div className={grade}>
+  return <div className={colunas}>
     {(chaves ?? Object.keys(dados)).map((chave) => <Campo key={chave} chave={chave} valor={dados[chave]}
       catalogo={catalogo} set={(valor) => mudar({ ...dados, [chave]: valor })} />)}
   </div>
@@ -79,7 +98,7 @@ function Lista({ nome, dados, mudar, catalogo, chaves, extras, podeRemover }: Ed
   const padrao = catalogo.linhas[nome] ?? {}
   const [codigo, setCodigo] = useState("PE")
   const campos = chaves ?? Object.keys(padrao).filter((k) => !tecnicos.includes(k))
-  return <Caixa nome={`loads.field.${nome}`}>
+  return <Grupo titulo={t(`loads.field.${nome}`)} ajuda={<AjudaDoGrupo chave={nome} titulo={t(`loads.field.${nome}`)} />}>
     <div className="space-y-2">
       {itens.map((item, i) => {
         const editar = (novo: Entrada) => set(itens.map((x, j) => i === j ? novo : x))
@@ -93,7 +112,7 @@ function Lista({ nome, dados, mudar, catalogo, chaves, extras, podeRemover }: Ed
           </div>
         </details>
       })}
-      {nome === "acoes" && <Escolha nome="loads.actionToAdd" valor={codigo} mudar={setCodigo}
+      {nome === "acoes" && <Escolha nome="loads.actionToAdd" ajuda={t("loads.actionToAddHelp")} valor={codigo} mudar={setCodigo}
         opcoes={[...(catalogo.opcoes.codigo ?? []), ""].map((c) => [c, c || t("loads.customAction")])} />}
       <Botao disabled={nome === "acoes" && Boolean(codigo) && itens.some((item) => item.codigo === codigo)}
         onClick={() => {
@@ -102,16 +121,22 @@ function Lista({ nome, dados, mudar, catalogo, chaves, extras, podeRemover }: Ed
         if (nome === "acoes" && !codigo) Object.assign(novo, { codigo: "", nome: "" })
         if ("id" in novo) novo.id = Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => n.toString(16)).join("-")
         set([...itens, novo])
-      }}>{t("loads.add", { nome: t(`loads.field.${nome}`) })}</Botao>
+      }}><Plus size={13} aria-hidden />{t([`loads.addOne.${nome}`, "loads.add"], { nome: t(`loads.field.${nome}`) })}</Botao>
     </div>
-  </Caixa>
+  </Grupo>
 }
 
 function Subgrupo({ nome, dados, mudar, catalogo, children }: Editor & {
   nome: string; children?: (e: Editor) => React.ReactNode
 }) {
+  const { t } = useTranslation()
   const sub = { dados: objeto(dados[nome]), mudar: (d: Entrada) => mudar({ ...dados, [nome]: d }), catalogo }
-  return <Caixa nome={`loads.field.${nome}`}>{children ? children(sub) : <Campos {...sub} />}</Caixa>
+  return <Grupo titulo={t(`loads.field.${nome}`)} ajuda={<AjudaDoGrupo chave={nome} titulo={t(`loads.field.${nome}`)} />}>{children ? children(sub) : <Campos {...sub} />}</Grupo>
+}
+
+function Bloco({ nome, children }: { nome: string; children: React.ReactNode }) {
+  const { t } = useTranslation()
+  return <Grupo titulo={t(nome)}>{children}</Grupo>
 }
 
 export function Esqueleto({ upload, ...props }: Editor & { upload: (arquivo: File, chave: string) => void }) {
@@ -119,10 +144,16 @@ export function Esqueleto({ upload, ...props }: Editor & { upload: (arquivo: Fil
   const escolha = objeto(dados.escolha)
   const chapas = objeto(escolha.chapas)
   return <>
-    <Campos {...props} chaves={["metodo"]} />
+    <Bloco nome="loads.general">
+      <Campos {...props} chaves={["metodo"]} />
+      {dados.metodo === "modelo" && <>
+        <Importador arquivo={dados.modelo} carregar={(a) => upload(a, "modelo")} />
+        <Campos {...props} chaves={["eixo_vertical"]} />
+      </>}
+      {dados.metodo !== "modelo" &&
+        <Campos {...props} chaves={["eixos_x_m", "eixos_y_m", "guarda_corpo_kN_m", "acrescimo_ligacoes_pct", "temperatura"]} />}
+    </Bloco>
     {dados.metodo === "modelo" ? <>
-      <Importador arquivo={dados.modelo} carregar={(a) => upload(a, "modelo")} />
-      <Campos {...props} chaves={["eixo_vertical"]} />
       <Subgrupo {...props} nome="escolha">{(sub) => <div className="space-y-2">
         <Campos {...sub} dados={{ peso: catalogo.opcoes.peso?.[0], so_no_trecho: true, tirar_a_grade: true,
           acrescimo_ligacoes_pct: 7, temperatura: false, ...sub.dados }}
@@ -149,7 +180,6 @@ export function Esqueleto({ upload, ...props }: Editor & { upload: (arquivo: Fil
         </div>
       </>}</Subgrupo>
     </> : <>
-      <Campos {...props} chaves={["eixos_x_m", "eixos_y_m", "guarda_corpo_kN_m", "acrescimo_ligacoes_pct", "temperatura"]} />
       {["niveis", "escadas", "equipamentos", "cargas_lineares"].map((nome) => <Lista key={nome} {...props} nome={nome} />)}
     </>}
   </>
@@ -158,14 +188,16 @@ export function Esqueleto({ upload, ...props }: Editor & { upload: (arquivo: Fil
 export function VentoAberto({ upload, ...props }: Editor & { upload: (arquivo: File, chave: string) => void }) {
   const { dados } = props
   return <>
-    <Campos {...props} chaves={["metodo"]} />
+    <Bloco nome="loads.general"><Campos {...props} chaves={["metodo"]} /></Bloco>
     <Subgrupo {...props} nome="vento" />
     {dados.metodo === "grade" ? <Subgrupo {...props} nome="geometria">{(sub) => <>
       <Campos {...sub} chaves={Object.keys(sub.dados).filter((k) => k !== "equipamentos")} />
       <Lista {...sub} nome="equipamentos" />
     </>}</Subgrupo> : <>
-      <Importador arquivo={dados.modelo} carregar={(a) => upload(a, "modelo")} />
-      <Campos {...props} chaves={["eixo_vertical", "direcoes", "cota_do_terreno_m", "protecao", "incluir_guarda_modelo"]} />
+      <Bloco nome="loads.modelOptions">
+        <Importador arquivo={dados.modelo} carregar={(a) => upload(a, "modelo")} />
+        <Campos {...props} chaves={["eixo_vertical", "direcoes", "cota_do_terreno_m", "protecao", "incluir_guarda_modelo"]} />
+      </Bloco>
       <Lista {...props} nome="barras" />
       <Lista {...props} nome="elementos" />
     </>}
@@ -175,18 +207,18 @@ export function VentoAberto({ upload, ...props }: Editor & { upload: (arquivo: F
 export function Edificacao(props: Editor) {
   const casos = textos(props.dados.opcoes_portico)
   return <>
-    <Caixa nome="loads.site">
+    <Bloco nome="loads.site">
       <Campos {...props} chaves={["v0_m_s", "s1", "categoria", "grupo_s3", "s3", "classe", "referencia_altura", "vedacoes_com_092"]} />
-    </Caixa>
-    <Caixa nome="loads.building">
+    </Bloco>
+    <Bloco nome="loads.building">
       <Campos {...props} chaves={["comprimento_a_m", "largura_b_m", "altura_h_m", "cobertura", "theta_graus",
         "espacamento_porticos_m", "beiral_m", "periodo_fundamental_s"]} />
-    </Caixa>
-    <Caixa nome="loads.environment">
+    </Bloco>
+    <Bloco nome="loads.environment">
       <Campos {...props} chaves={["cenario_permeabilidade", "cpis_informados", "alta_turbulencia",
         "altura_media_vizinhanca_m", "extensao_vizinhanca_m", "com_vizinhanca", "afastamento_vizinha_m", "ct_atrito"]} />
       <Subgrupo {...props} nome="abertura" />
-    </Caixa>
+    </Bloco>
     <Subgrupo {...props} nome="portico">{(sub) => <>
       {!!casos.length && <Campos {...props} chaves={["caso_portico"]}
         catalogo={{ ...props.catalogo, opcoes: { ...props.catalogo.opcoes, caso_portico: ["", ...casos] } }} />}
@@ -197,17 +229,22 @@ export function Edificacao(props: Editor) {
   </>
 }
 
-export function Plano({ upload, ...props }: Editor & { upload: (arquivo: File, chave: string) => void }) {
-  return <>
+export function PlanoOpcoes({ upload, ...props }: Editor & { upload: (arquivo: File, chave: string) => void }) {
+  return <Bloco nome="loads.general">
     <Campos {...props} chaves={["estados", "sistema", "eixos", "temperatura_referencia", "anglo",
       "incluir_sobrecarga_base", "incluir_temperatura_anglo"]} />
+    <Importador arquivo={props.dados.geometria} carregar={(a) => upload(a, "geometria")} />
+    <Campos {...props} chaves={["eixo_vertical"]} />
+  </Bloco>
+}
+
+export function PlanoAcoes(props: Editor) {
+  return <>
     <Subgrupo {...props} nome="plano">{(sub) => <>
       <Campos {...sub} chaves={["fator_peso_proprio"]} />
       <Lista {...sub} nome="acoes"
         extras={(item, set) => <Lista dados={item} mudar={set} catalogo={props.catalogo} nome="cargas" />} />
     </>}</Subgrupo>
-    <Importador arquivo={props.dados.geometria} carregar={(a) => upload(a, "geometria")} />
-    <Campos {...props} chaves={["eixo_vertical"]} />
   </>
 }
 
@@ -223,23 +260,26 @@ export function Casos(props: Editor) {
       extras={(item, set) => <Campos dados={objeto(item.cargas)} catalogo={props.catalogo}
         mudar={(cargas) => set({ ...item, cargas })} />} />
     <Lista {...props} nome="combinacoes_carga" chaves={["nome", "tipo", "descricao", "ativo"]} extras={(item, set) =>
-      <div className={grade}>{casos.map((c) => <Numero key={String(c.id)}
+      <div className={colunas}>{casos.map((c) => <Numero key={String(c.id)}
         nome={t("loads.factor", { caso: String(c.nome) })} valor={Number(objeto(item.fatores)[String(c.id)] ?? 0)}
         mudar={(valor) => set({ ...item, fatores: { ...objeto(item.fatores), [String(c.id)]: valor ?? 0 } })} />)}</div>
     } />
-    <Campos {...props} chaves={["com_casos_isolados"]} />
   </>
+}
+
+export function CasosOpcoes(props: Editor) {
+  return <Bloco nome="loads.general"><Campos {...props} chaves={["com_casos_isolados"]} /></Bloco>
 }
 
 function Importador({ arquivo, carregar }: { arquivo: unknown; carregar: (a: File) => void }) {
   const { t } = useTranslation()
-  return <label className="grid max-w-sm gap-1">
+  return <div className="grid max-w-sm gap-1">
     <span>{t("loads.importModel")}</span>
-    <input type="file" className={campo} accept=".csv,.xlsx,.txt,.tsv" onChange={(e) => {
+    <EntradaDeArquivo rotulo={t("loads.importModel")} accept=".csv,.xlsx,.txt,.tsv" onChange={(e) => {
       const a = e.currentTarget.files?.[0]
       if (a) carregar(a)
       e.currentTarget.value = ""
     }} />
     {Boolean(arquivo) && <span role="status" className="text-muted">{t("loads.modelLoaded")}</span>}
-  </label>
+  </div>
 }

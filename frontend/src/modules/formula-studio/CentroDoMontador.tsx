@@ -1,13 +1,16 @@
 /** A área central do Montador: a barra da montagem e a prancheta. */
 import { ReactFlowProvider } from "@xyflow/react"
-import { ChevronRight, Group, LayoutGrid, Maximize, Redo2, RotateCcw, Undo2, X } from "lucide-react"
+import { ChevronRight, FolderOpen, Group, LayoutGrid, Maximize, Redo2, Plus, RotateCcw, Undo2, Workflow, X } from "lucide-react"
 import { useEffect } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Botao, BotaoIcone, cx, Vazio } from "@/components/ui"
+import { useProjeto } from "@/services/consultas"
 import { useComandos } from "@/stores/comandos"
 import { useFormulas } from "@/stores/formulas"
 import { useMensagens } from "@/stores/mensagens"
+import { useNovaMontagem } from "@/stores/novaMontagem"
+import { useEstacao } from "@/stores/workspace"
 import { NovaVariavelNaHora } from "@/modules/variaveis/contexto"
 import type { Grafo } from "@/types/montador"
 
@@ -52,13 +55,7 @@ export function CentroDoMontador() {
     })
   }, [id, api, registrar, desfazer, refazer, executar, destacar])
 
-  if (!aba) {
-    return (
-      <Vazio titulo={t("builder.noAssembly")}>
-        {t("builder.openHelp")}
-      </Vazio>
-    )
-  }
+  if (!aba) return <SemMontagem />
   if (!doc?.estado || !catalogo) {
     return <Vazio titulo={t(doc?.erro ? "builder.openFailed" : "builder.opening")}>{doc?.erro}</Vazio>
   }
@@ -87,6 +84,13 @@ export function CentroDoMontador() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex h-9 shrink-0 items-center gap-1 border-b border-line bg-panel px-2">
+        <Botao onClick={() => useNovaMontagem.getState().abrir()}>
+          <Plus size={13} />{t("newAssembly.button")}
+        </Botao>
+        <span className="rounded bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent" data-testid="parte-da-montagem">
+          {t(`newAssembly.kind.${doc.parte ?? "solidos"}`)}
+        </span>
+        <div className="mx-1 h-5 w-px bg-line" />
         <select
           value={estado.modelo_atual ?? ""}
           onChange={(e) => e.target.value && void executar(aba.documentoId, [{ acao: "modelo", nome: e.target.value }])}
@@ -210,6 +214,56 @@ export function CentroDoMontador() {
           </div>
         )}
       </div>
+    </div>
+  )
+}
+
+/**
+ * O centro sem montagem aberta: as montagens do projeto para abrir com um clique e o botão de criar
+ * uma nova, ali mesmo. Sem projeto aberto, diz isso e leva à lista de projetos.
+ */
+function SemMontagem() {
+  const { t } = useTranslation()
+  const projetoId = useEstacao((s) => s.projetoId)
+  const abrirAba = useEstacao((s) => s.abrirAba)
+  const irPara = useEstacao((s) => s.irPara)
+  const projeto = useProjeto(projetoId)
+  if (!projetoId) {
+    return (
+      <Vazio titulo={t("builder.noProject")}>
+        <p>{t("formulaParts.noProject")}</p>
+        <Botao variante="primario" className="mt-2" onClick={() => irPara("overview")}>
+          <FolderOpen size={13} />{t("docs.openProject")}
+        </Botao>
+      </Vazio>
+    )
+  }
+  const montagens = (projeto.data?.documentos ?? []).filter((d) => d.tipo === "formula")
+    .sort((a, b) => a.nome.localeCompare(b.nome))
+  return (
+    <div className="flex h-full items-center justify-center p-6">
+      <section aria-label={t("builder.projectAssemblies")} className="w-full max-w-lg space-y-3 rounded-lg border border-line bg-panel p-4">
+        <div>
+          <h2 className="text-[13px] font-semibold">{t("builder.noAssembly")}</h2>
+          <p className="text-[12px] text-muted">{t("builder.openHelp")}</p>
+        </div>
+        <Botao variante="primario" onClick={() => useNovaMontagem.getState().abrir()}>
+          <Plus size={13} />{t("shell.newAssembly")}
+        </Botao>
+        <div className="space-y-1">
+          <h3 className="text-[10.5px] font-semibold tracking-[0.08em] text-muted uppercase">{t("builder.projectAssemblies")}</h3>
+          {projeto.isPending ? <p className="text-muted">{t("formulaParts.loading")}</p>
+            : montagens.length === 0 ? <p className="text-muted">{t("builder.noProjectAssemblies")}</p>
+              : <ul className="max-h-[50vh] overflow-y-auto">{montagens.map((d) => <li key={d.id}>
+                <button type="button" className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-accent-soft"
+                  onClick={() => abrirAba({ documentoId: d.id, projetoId, tipo: "formula", nome: d.nome })}>
+                  <Workflow size={13} className="shrink-0 text-accent" aria-hidden />
+                  <span className="min-w-0 flex-1 truncate">{d.nome}</span>
+                  <span className="shrink-0 text-muted">{t("formulaParts.version", { versao: d.versao })}</span>
+                </button>
+              </li>)}</ul>}
+        </div>
+      </section>
     </div>
   )
 }

@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Botao, Secao, Vazio } from "@/components/ui"
+import { Botao, NomeComAjuda, Secao, Vazio } from "@/components/ui"
 import { mensagemDoErro } from "@/services/api"
 
 export const campo = "w-full rounded border border-line bg-bg px-2 py-1.5 text-[12px] outline-none focus:border-accent"
@@ -26,38 +26,54 @@ export function ErroProjeto({ erro }: { erro: unknown }) {
   return erro ? <p role="alert" className="text-err">{mensagemDoErro(erro)}</p> : null
 }
 
-type Campo = { nome: string; valor?: string; mudar: (v: string) => void; necessario?: boolean }
+/** `ajuda`: o texto do "?" ao lado do nome; vai também como descrição do campo para o leitor de tela. */
+type Campo = { nome: string; valor?: string; mudar: (v: string) => void; necessario?: boolean; ajuda?: string }
 
-export function Texto({ nome, valor, mudar, necessario, longo = false, tipo = "text" }: Campo & {
+const descricao = (ajuda?: string) => ajuda?.replaceAll("**", "")
+
+/** A ajuda do campo: a que veio, ou a de `help.<nome>` quando o nome é uma chave de tradução. */
+function useAjuda(nome: string, ajuda?: string): string | undefined {
+  const { t, i18n } = useTranslation()
+  return ajuda ?? (i18n.exists(`help.${nome}`) ? t(`help.${nome}`) : undefined)
+}
+
+export function Texto({ nome, valor, mudar, necessario, ajuda, longo = false, tipo = "text" }: Campo & {
   longo?: boolean; tipo?: "text" | "date"
 }) {
   const { t } = useTranslation()
-  return <label className={longo ? "grid gap-1 sm:col-span-2" : "grid gap-1"}>
-    <span className="text-muted">{t(nome)}</span>
+  const texto = useAjuda(nome, ajuda)
+  return <label data-campo={longo ? undefined : true} className={longo ? "grid content-start gap-1 sm:col-span-2" : "grid content-start gap-1"}>
+    <span className="text-muted"><NomeComAjuda titulo={t(nome)} ajuda={texto} /></span>
     {longo
-      ? <textarea className={campo} value={valor ?? ""} onChange={(e) => mudar(e.currentTarget.value)} rows={3} required={necessario} />
-      : <input className={campo} type={tipo} value={valor ?? ""} onChange={(e) => mudar(e.currentTarget.value)} required={necessario} />}
+      ? <textarea className={campo} value={valor ?? ""} onChange={(e) => mudar(e.currentTarget.value)} rows={3} required={necessario}
+        aria-description={descricao(texto)} />
+      : <input className={campo} type={tipo} value={valor ?? ""} onChange={(e) => mudar(e.currentTarget.value)} required={necessario}
+        aria-description={descricao(texto)} />}
   </label>
 }
 
-export function Numero({ nome, valor, mudar, minimo, maximo, passo = "any", necessario }: {
+export function Numero({ nome, valor, mudar, minimo, maximo, passo = "any", necessario, ajuda }: {
   nome: string; valor: number | null | undefined; mudar: (v: number | null) => void
-  minimo?: number; maximo?: number; passo?: string | number; necessario?: boolean
+  minimo?: number; maximo?: number; passo?: string | number; necessario?: boolean; ajuda?: string
 }) {
   const { t } = useTranslation()
-  return <label className="grid gap-1">
-    <span className="text-muted">{t(nome)}</span>
+  const texto = useAjuda(nome, ajuda)
+  return <label data-campo className="grid content-start gap-1">
+    <span className="text-muted"><NomeComAjuda titulo={t(nome)} ajuda={texto} /></span>
     <input className={campo} type="number" min={minimo} max={maximo} step={passo} required={necessario}
+      aria-description={descricao(texto)}
       value={valor ?? ""} onChange={(e) => mudar(e.currentTarget.value === "" ? null : e.currentTarget.valueAsNumber)} />
   </label>
 }
 
-export function Escolha({ nome, valor, mudar, opcoes, necessario }: Campo & { opcoes: [string, string][] }) {
+export function Escolha({ nome, valor, mudar, opcoes, necessario, ajuda }: Campo & { opcoes: [string, string][] }) {
   const { t } = useTranslation()
+  const texto = useAjuda(nome, ajuda)
   const id = useId()
-  return <div className="grid gap-1">
-    <label htmlFor={id} className="text-muted">{t(nome)}</label>
-    <select id={id} className={campo} value={valor ?? ""} onChange={(e) => mudar(e.currentTarget.value)} required={necessario}>
+  return <div data-campo className="grid content-start gap-1">
+    <label htmlFor={id} className="text-muted"><NomeComAjuda titulo={t(nome)} ajuda={texto} /></label>
+    <select id={id} className={campo} value={valor ?? ""} onChange={(e) => mudar(e.currentTarget.value)} required={necessario}
+      aria-description={descricao(texto)}>
       {opcoes.map(([id, rotulo]) => <option key={id} value={id}>{rotulo}</option>)}
     </select>
   </div>

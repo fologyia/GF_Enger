@@ -44,6 +44,7 @@ test("padroniza a placa nos pés do modelo, busca a mais leve e cobre o passo da
     page.getByRole("button", { name: "Calcular", exact: true }).click(),
   ])
   expect(calculo.postDataJSON().repasse).toBe("padronizada:W 250 x 32,7")
+  await page.getByRole("tab", { name: /Tabelas/ }).click()
   await expect(page.getByRole("heading", { name: "Pé a pé: a mesma placa em cada pé da estrutura" })).toBeVisible()
 
   const [busca] = await Promise.all([

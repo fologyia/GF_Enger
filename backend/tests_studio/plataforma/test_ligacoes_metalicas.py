@@ -29,12 +29,12 @@ def test_verificacoes_paridade(cliente: TestClient, ferramenta: str, modo: str) 
             for l in tabela["linhas"]] == ORACULO[ferramenta][modo]
     if ferramenta in {"nos_tubulares", "ligacao_rigida", "emenda_pilar"}:
         assert r["cena"]["cena"]["barras"]
-        assert r["imagens"]
+        assert r["vistas"]  # os desenhos vêm editáveis
 
 
 def test_modos_4es_e_fadiga_axial(cliente: TestClient) -> None:
     r = _ok(cliente.post(f"{PREFIXO}/ligacao_rigida/preview", json={"modo": "enrijecida", "entrada": {}}))
-    assert any(i[0] == "steel.enrijecedor" for i in r["imagens"])
+    assert any(v["titulo"] == "steel.enrijecedor" for v in r["vistas"])
     junta = _ok(cliente.post(f"{PREFIXO}/projeto_parafusos/preview", json={
         "modo": "mecanico", "entrada": {"fadiga_axial": True},
     }))
@@ -191,3 +191,18 @@ def test_memorial_geral_diz_qual_placa_atende_cada_pe(cliente: TestClient) -> No
     assert ["Nó 4", "barra 3", "Placa 2"] == next(linha[:3] for linha in linhas if linha[0] == "Nó 4")
     assert "Com mais de uma placa registrada (o quadro mostra cada uma): Nó 1." in texto
     assert "sem placa registrada" not in "\n".join(" ".join(linha) for linha in linhas)
+
+
+def test_listas_fechadas_das_ligacoes_contem_o_valor_padrao() -> None:
+    """Cada lista vinda do núcleo precisa aceitar o valor de partida do próprio modo."""
+    from app.calculo import ligacoes_metalicas
+    from app.calculo.metalica.opcoes_das_ligacoes import opcoes_das_ligacoes
+
+    for ferramenta, modos in opcoes_das_ligacoes().items():
+        catalogo = {m.modo: m for m in ligacoes_metalicas.catalogo(ferramenta)}
+        for modo, listas in modos.items():
+            entrada = catalogo[modo].entrada
+            for campo, valores in listas.items():
+                if campo in entrada and isinstance(entrada[campo], str) and entrada[campo]:
+                    assert entrada[campo] in valores, (ferramenta, modo, campo)
+                    assert catalogo[modo].opcoes[campo] == valores

@@ -83,7 +83,7 @@ export function Explorador({ aoNovaMontagem, motivoNovaMontagem, navegacao, chil
       </div>
       {navegacao}
       {children && (
-        <div className="flex min-h-0 flex-1 flex-col border-t border-line">
+        <div className="flex min-h-[40%] flex-1 flex-col border-t border-line">
           <TituloDePainel titulo={t("shell.blockLibrary")} />
           {children}
         </div>

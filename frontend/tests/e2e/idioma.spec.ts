@@ -18,7 +18,7 @@ test("usa o navegador, muda a plataforma inteira e guarda a preferência sem rec
   const busca = page.getByRole("dialog", { name: "Find tools" })
   await busca.getByRole("searchbox").fill("enrugamento da alma")
   await expect(busca.getByRole("listitem")).toHaveCount(1)
-  await expect(busca.getByRole("listitem")).toContainText("Planned")
+  await expect(busca.getByRole("listitem")).toContainText("Concentrated web forces")
   await expect(busca.getByRole("listitem")).toContainText("Steel structures")
   await page.keyboard.press("Escape")
 

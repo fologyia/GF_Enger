@@ -66,6 +66,7 @@ test("variáveis do projeto: conjunto e montagem recebem a variável, avisam qua
 
   // Montagem: o momento vem de =M_braco.
   await page.getByRole("button", { name: "Nova montagem", exact: true }).first().click()
+  await page.getByRole("dialog", { name: "Nova montagem" }).getByRole("button", { name: /^Mecânica/ }).click()
   await page.getByTestId("modelo").selectOption({ label: "Fórmula própria" })
   const momento = page.getByTestId("valor-M_x")
   await momento.fill("=M_braco")

@@ -6,7 +6,6 @@
  * módulo entrega o conteúdo dos painéis pelo registro de telas.
  */
 import { useTranslation } from "react-i18next"
-import { useQueryClient } from "@tanstack/react-query"
 import {
   FileBox,
   PanelBottom,
@@ -23,7 +22,8 @@ import { Panel, PanelGroup, PanelResizeHandle, type ImperativePanelHandle } from
 
 import { NomeEditavel, useMenuDeContexto } from "@/components/MenuDeContexto"
 import { BotaoIcone, cx, TituloDePainel, Vazio } from "@/components/ui"
-import { criarMontagem } from "@/modules/overview/VisaoGeral"
+import { DialogoNovaMontagem } from "@/modules/formula-studio/NovaMontagem"
+import { useNovaMontagem } from "@/stores/novaMontagem"
 import { comandosDosModulos, telaDaVista } from "@/modules/registro"
 import { tituloNoIdioma } from "@/idioma"
 import type { ModuloDoCatalogo } from "@/services/api"
@@ -73,7 +73,9 @@ const Puxador = ({ vertical = false }: { vertical?: boolean }) => (
 
 function AbasDeDocumentos() {
   const { t } = useTranslation()
-  const { abas, abaAtiva, ativarAba, fecharAba } = useEstacao()
+  const { abas, abaAtiva: ultima, ativarAba, fecharAba, modulo } = useEstacao()
+  // A aba só fica marcada na tela do próprio documento: em outra ferramenta nenhuma está aberta ali.
+  const abaAtiva = abas.find((a) => a.documentoId === ultima && moduloDaAba(a.tipo) === modulo)?.documentoId ?? null
   const { abrir, menu } = useMenuDeContexto()
   const renomear = useRenomearDocumento()
   const [editando, definirEditando] = useState<string | null>(null)
@@ -174,8 +176,6 @@ export function Estacao() {
   const explorador = useRef<ImperativePanelHandle>(null)
   const inspetor = useRef<ImperativePanelHandle>(null)
   const inferior = useRef<ImperativePanelHandle>(null)
-  const cliente = useQueryClient()
-  const avisar = useMensagens((s) => s.avisar)
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = tema
@@ -196,8 +196,7 @@ export function Estacao() {
   }, [paineis, maximizado, tela, podeAbrir])
 
   const novaMontagem = () => {
-    if (motivoNovaMontagem) return
-    void criarMontagem(estacao, cliente).catch((e: Error) => avisar("erro", e.message))
+    if (!motivoNovaMontagem) useNovaMontagem.getState().abrir()
   }
 
   /** Clicar de novo no que já está aberto recolhe ou reabre o painel da esquerda: mais espaço para o desenho. */
@@ -209,7 +208,12 @@ export function Estacao() {
   }
 
   function selecionarModulo(manifesto: ModuloDoCatalogo) {
-    if (manifesto.id === idDoModulo) return alternarExplorador()
+    if (manifesto.id === idDoModulo) {
+      // No Montador sem montagem aberta a lista do módulo é o único caminho: o clique de novo não a esconde.
+      const montagemAberta = estacao.abas.some((a) => a.documentoId === estacao.abaAtiva && a.tipo === "formula")
+      if (modulo === "formula" && !montagemAberta) return alternarPainel("explorador", true)
+      return alternarExplorador()
+    }
     const disponivel = manifesto.ferramentas.map((f) => vistaDaFerramenta(manifesto, f))
     const vista = disponivel.includes(modulo) ? modulo : disponivel.find(Boolean)
     irPara(vista ?? `modulo:${manifesto.id}`)
@@ -404,6 +408,7 @@ export function Estacao() {
       </div>
       <BuscaDeFerramentas dialogo={busca} modulos={modulos} carregando={catalogo.isPending} erro={catalogo.isError} abrir={irPara} />
       <BarraDeStatus montadorLiberado={!motivoNovaMontagem} />
+      <DialogoNovaMontagem />
       <Avisos />
     </div>
   )

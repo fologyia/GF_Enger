@@ -91,7 +91,7 @@ export function Paleta({ ferramenta, definir, children }: { ferramenta: Ferramen
       ))}
       {/* O nome da ferramenta em uso: os ícones dizem o quê, aqui diz como. */}
       {atual && (
-        <span className="ml-2 min-w-0 flex-1 truncate text-muted" data-testid="ferramenta-em-uso" title={atual.dica}>
+        <span className="ml-2 min-w-0 flex-1 line-clamp-2 leading-snug text-muted" data-testid="ferramenta-em-uso" title={atual.dica}>
           <b className="text-text">{atual.rotulo}</b> · {atual.dica}
         </span>
       )}

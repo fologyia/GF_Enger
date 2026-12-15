@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Botao } from "@/components/ui"
+import { Botao, EntradaDeArquivo } from "@/components/ui"
 import { ErroDaApi } from "@/services/api"
 import { useEstacao } from "@/stores/workspace"
 
@@ -97,11 +97,11 @@ function Normas({ biblioteca }: { biblioteca: Biblioteca }) {
           e.preventDefault()
           if (escolhidos.length) carregar.mutate(escolhidos)
         }}>
-          <label className="grid gap-1">
+          <div className="grid gap-1">
             <span>{t("library.choosePdf")}</span>
-            <input type="file" accept=".pdf,application/pdf" multiple
+            <EntradaDeArquivo rotulo={t("library.choosePdf")} accept=".pdf,application/pdf" multiple
               onChange={(e) => setEscolhidos([...e.currentTarget.files ?? []])} />
-          </label>
+          </div>
           <Botao type="submit" disabled={!escolhidos.length || carregar.isPending}>{t("library.uploadPdf")}</Botao>
         </form>
         <TabelaProjeto colunas={["project.name", "library.reference", "library.pages", "library.textCoverage"]}

@@ -24,7 +24,7 @@ test("usa a base técnica ao calcular o contraventamento", async ({ page, reques
     page.getByRole("button", { name: "Calcular", exact: true }).click(),
   ])
   expect(resposta.ok()).toBe(true)
-  await expect(page.getByRole("heading", { name: "Resultados", exact: true })).toBeVisible()
+  await expect(page.getByRole("region", { name: "Resultados", exact: true })).toBeVisible()
   const resultado = await resposta.json()
   await page.getByRole("button", { name: "Levar para a ligação de contraventamento" }).click()
   const verificacao = page.getByRole("heading", { name: "Ligação de contraventamento", exact: true })

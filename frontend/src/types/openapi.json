@@ -20265,6 +20265,40 @@
         ],
         "title": "CotaMaquina"
       },
+      "CotaNaFigura": {
+        "properties": {
+          "chave": {
+            "type": "string",
+            "enum": [
+              "L",
+              "x",
+              "y"
+            ],
+            "title": "Chave"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "title": "Y"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chave",
+          "texto",
+          "x",
+          "y"
+        ],
+        "title": "CotaNaFigura",
+        "description": "Onde uma cota editável está na imagem: ``x`` e ``y`` em fração dela."
+      },
       "Credenciais": {
         "properties": {
           "email": {
@@ -20611,6 +20645,26 @@
         "type": "object",
         "title": "DesenhoDaRede",
         "description": "O desenho da prancheta do original (``components/prancheta_rede``): nós e tubos como ela os\nguarda. Os campos passam sem mudança; o motor lê o que precisa (``rede_do_desenho``)."
+      },
+      "DesenhoDaVerificacao": {
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "desenho": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Desenho"
+          }
+        },
+        "type": "object",
+        "required": [
+          "titulo",
+          "desenho"
+        ],
+        "title": "DesenhoDaVerificacao",
+        "description": "Um desenho vetorial do núcleo: a tela o desenha e deixa editar as cotas nele."
       },
       "DesenhoDoCircuito": {
         "properties": {
@@ -24522,6 +24576,13 @@
           "altura_px": {
             "type": "integer",
             "title": "Altura Px"
+          },
+          "cotas": {
+            "items": {
+              "$ref": "#/components/schemas/CotaNaFigura"
+            },
+            "type": "array",
+            "title": "Cotas"
           }
         },
         "type": "object",
@@ -33354,6 +33415,13 @@
             },
             "type": "array",
             "title": "Imagens"
+          },
+          "vistas": {
+            "items": {
+              "$ref": "#/components/schemas/DesenhoDaVerificacao"
+            },
+            "type": "array",
+            "title": "Vistas"
           },
           "cena": {
             "anyOf": [
