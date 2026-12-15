@@ -3838,6 +3838,17 @@ export interface components {
             dados_robot?: {
                 [key: string]: unknown;
             } | null;
+            /** Parametros */
+            parametros?: components["schemas"]["ParametroDoTipo"][] | null;
+            /** Norma */
+            norma?: string | null;
+            /**
+             * Aplicar Sugestoes
+             * @default false
+             */
+            aplicar_sugestoes: boolean;
+            /** Acao Diagnostico */
+            acao_diagnostico?: ("trocar_nomes" | "bases_automaticas") | null;
             /** Geometria De */
             geometria_de?: ("frame_loads" | "open_wind" | "load_plan") | null;
         };
@@ -9939,6 +9950,35 @@ export interface components {
             referencia?: components["schemas"]["Referencia"] | null;
             /** De */
             de?: string | null;
+        };
+        /**
+         * ParametroDoTipo
+         * @description O que vale para todas as barras de um tipo, salvo o que a barra informar.
+         */
+        ParametroDoTipo: {
+            /** Tipo */
+            tipo: string;
+            /**
+             * Aco
+             * @default
+             */
+            aco: string;
+            /** Lx M */
+            lx_m?: number | null;
+            /** Ly M */
+            ly_m?: number | null;
+            /** Lb M */
+            lb_m?: number | null;
+            /**
+             * Cb
+             * @default 1
+             */
+            cb: number;
+            /**
+             * B2
+             * @default 1
+             */
+            b2: number;
         };
         /** ParcelaDoCaso */
         ParcelaDoCaso: {

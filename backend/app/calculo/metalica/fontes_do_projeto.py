@@ -3,7 +3,7 @@
 from collections.abc import Mapping
 from dataclasses import asdict, replace
 from math import dist, isclose
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 from pydantic import BaseModel, TypeAdapter
 
@@ -160,6 +160,11 @@ def _contraventamento(projeto: Mapping[str, Any], chave: str, dados: dict[str, A
         vento = cvb.vento_nos_niveis(vpb.calcular(pedido), entrada.cotas_m, eixo_vertical=eixo, arquivo=g.arquivo)
         entrada = replace(entrada, vento_do_esqueleto=vento)
     return asdict(entrada)
+
+
+def registrar(registro: Mapping[str, Any], origem: Mapping[str, Any]) -> dict[str, Any]:
+    """O registro com a remessa do Robot de onde vieram os esforços (``robot_integracao``)."""
+    return cast(dict[str, Any], ri.registrar(registro, origem))
 
 
 def aplicar(

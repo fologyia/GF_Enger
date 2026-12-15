@@ -154,7 +154,7 @@ def salvar_consulta(
     if calculo.registro is None:
         raise FalhaDaApi(422, "tipo_sem_registro", "O modelo ainda não contém os dados deste registro.")
     conteudo = jsonable_encoder({
-        "registro": calculo.registro, "opcoes": pedido.opcoes.model_dump(),
+        "registro": calculo.registro, "registros_extras": calculo.extras, "opcoes": pedido.opcoes.model_dump(),
         "fontes_modelo": [{"documento": d.id, "versao": d.versao, "tipo": d.tipo} for d in fontes],
     })
     dp.salvar(banco, projeto, tipo, anterior, pedido.versao, conteudo, motivo="Consulta do modelo")

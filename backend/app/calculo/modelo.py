@@ -1,5 +1,6 @@
 """Consultas da frente E sobre as revisões importadas e as fontes do projeto."""
 
+import math
 from base64 import b64encode
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field, replace
@@ -9,6 +10,7 @@ from app.calculo import cargas, cenas
 from app.calculo.registros import criar_registro_tecnico
 from app.schemas.cargas import Tabela
 from app.schemas.modelo import Consulta, ConsultaModelo, Opcoes
+from core import apoios_do_modelo as am
 from core import (
     base_tecnica,
     cargas_aplicadas,
@@ -34,10 +36,12 @@ from core import (
 from core import (
     cena_do_modelo as cm,
 )
+from core import column_buckling as cbk
 from core import (
     colunas_do_modelo as cdm,
 )
 from core import criterio_anglo as ca
+from core import direcoes_da_secao as ds
 from core import (
     emendas_do_modelo as edm,
 )
@@ -56,6 +60,7 @@ from core import (
 from core import (
     load_combinations as comb,
 )
+from core import memorial_modelo as mmod
 from core import (
     nomes_das_barras as nb,
 )
@@ -68,18 +73,24 @@ from core import (
 from core import (
     reacoes_nas_bases as rb,
 )
+from core import robot_integracao as ri
 from core import (
     sensores_do_modelo as sm,
 )
 from core import (
     verificacao_barras as vb,
 )
+from core.technical_records import criar_registro_tecnico as registro_do_nucleo
+from core.verificacao import tabela_verificacoes
 
 
 @dataclass
 class CalculoModelo:
     resultado: ConsultaModelo = field(default_factory=ConsultaModelo)
     registro: dict[str, Any] | None = None
+    #: Registros que o original grava em seções próprias da mesma página (o quadro das fundações e os
+    #: deslocamentos em serviço). Vão com o principal, cada um com a sua chave.
+    extras: dict[str, dict[str, Any]] = field(default_factory=dict)
     arquivos: dict[str, Callable[[], bytes]] = field(default_factory=dict)
 
     def tabela(self, titulo: str, colunas: Sequence[str], linhas: list[list[Any]]) -> None:
@@ -109,6 +120,30 @@ class Modelo:
     def _guardar_registro(self, capacidade: str, registro: Mapping[str, Any]) -> None:
         self.saida.registro = {**registro, "capacidade_id": capacidade}
 
+    def _guardar_extra(self, chave: str, capacidade: str, registro: Mapping[str, Any]) -> None:
+        self.saida.extras[chave] = {**registro, "capacidade_id": capacidade}
+
+    def _com_origem(self, registro: Mapping[str, Any], *, elemento: str, origem: Mapping[str, Any] | None = None,
+                    ) -> dict[str, Any]:
+        """O bloco "Origem dos esforços" do memorial, como as páginas do original gravam: a remessa do
+        Robot (``robot_integracao``) ou os estudos do SolidWorks (``memorial_modelo``)."""
+        if self.robot:
+            return cast(dict[str, Any], ri.registrar(registro, origem if origem is not None else ri.fonte(self.projeto)))
+        return cast(dict[str, Any], mmod.com_origem_solidworks(registro, self.projeto, elemento=elemento))
+
+    def _governantes(self, barras: Sequence[Any], preparo: Any) -> list[dict[str, Any]]:
+        """Os esforços simultâneos que governam cada barra, com o B₂ aplicado (robot_ui._verificacoes)."""
+        saida = []
+        for barra in barras:
+            for nome, ponto, vetor in (preparo.resultados or {}).get(barra.membro, ()):
+                if (nome, ponto) == (barra.combinacao, barra.ponto):
+                    b2 = 1.0 if nome in preparo.segunda_ordem else self.dados.parametros_do_tipo(
+                        self.dados.membros[barra.membro].tipo).b2
+                    saida.append({"combinacao": nome, "posicao": f"Barra {barra.membro} · {ponto}", "b2": b2,
+                                  "vetor": [b2 * v for v in vetor]})
+                    break
+        return saida
+
     def _cena(self, cena: Any) -> None:
         self.saida.resultado.cena = cenas.preparar(cena)
 
@@ -123,9 +158,7 @@ class Modelo:
         self.saida.tabela("model.importedCases", ["model.case", "model.file", "model.members", "model.elements"], [
             [c.codigo, c.arquivo, len(c.membros), c.elementos] for c in self.dados.casos.values()
         ])
-        self.saida.resultado.edicao["membros"] = [
-            {"barra": nome, **asdict(cfg)} for nome, cfg in self.dados.membros.items()
-        ]
+        self.saida.resultado.edicao.update(self._edicao_das_barras())
         if self.robot:
             self.saida.resultado.edicao["robot"] = {
                 "casos": [{"codigo": codigo, **caso} for codigo, caso in self.robot["casos"].items()],
@@ -154,12 +187,8 @@ class Modelo:
         leituras = ld.ler_barras(self.dados, self.geometria, self.plano)
         self.saida.tabela("model.modelReading", ld.COLUNAS_LEITURA, ld.linhas_da_leitura(leituras))
         if self.tratado:
-            diagnostico = diagnostico_do_modelo.diagnosticar(
-                self.dados, self.plano, self.tratado.apoios, geometria=self.geometria, leituras=leituras,
-            )
-            self.saida.tabela("model.diagnostics", ["model.status", "model.item", "model.details"], [
-                [a.nivel, a.titulo, a.problema] for a in diagnostico.achados
-            ])
+            self._diagnostico(leituras, lm.peso_da_estrutura_kN(lista))
+            self.saida.resultado.edicao["sugestoes"] = ld.aplicar_sugestoes(self.dados, leituras)[1]
         try:
             preparo = self._preparo(self.estados)
         except robot.ImportacaoRobotInvalida as erro:
@@ -175,16 +204,66 @@ class Modelo:
             barras, avisos = vb.verificar_barras(self.dados, self.plano, ultimos, preparo=preparo_elu)
             self.saida.resultado.avisos.extend(avisos)
             self.saida.tabela("model.memberChecks", vb.COLUNAS, vb.linhas_da_tabela(barras))
+            self.saida.tabela("model.pendingMembers", ["model.member", "model.field.tipo", "model.field.perfil",
+                              "model.reason"], [[r.membro, r.tipo, r.perfil, r.motivo]
+                                                for r in barras if r.status == vb.STATUS_PENDENTE])
+            self.saida.resultado.edicao["verificacao"] = _sintese_da_verificacao(barras, self.opcoes.barra)
             self.saida.arquivos["verificacao-barras.csv"] = lambda: vb.csv_das_barras(barras)
             if barras:
-                self._guardar_registro("modelo.esforcos", vb.registro_das_barras(
-                    barras, self.dados, ultimos, contexto={"origem": "Robot" if self.robot else "SolidWorks"},
-                    responsavel=self.responsavel, preparo=preparo_elu,
-                ))
+                origem = None
+                if self.robot:
+                    origem = ri.fonte(self.projeto)
+                    if origem:
+                        origem["esforcos"] = self._governantes(barras, preparo_elu)
+                self._guardar_registro("modelo.esforcos", self._com_origem(vb.registro_das_barras(
+                    barras, self.dados, ultimos, responsavel=self.responsavel, preparo=preparo_elu,
+                ), elemento="Modelo inteiro", origem=origem))
         if self.robot:
             self._deslocamentos()
         else:
             self._fundacoes_e_emendas(leituras)
+
+    def _edicao_das_barras(self) -> dict[str, Any]:
+        """A tabela das barras e os parâmetros da verificação, com as escolhas que cada coluna aceita
+        (seções 4 e 6 da página do original; no Robot, "Perfis e parâmetros de verificação")."""
+        membros = []
+        for nome, cfg in self.dados.membros.items():
+            linha: dict[str, Any] = {"barra": nome, **asdict(cfg)}
+            if self.robot:
+                ficha = self.robot["barras"].get(nome, {})
+                pontas = [self.robot.get("nos", {}).get(str(n)) for n in ficha.get("nos", ())]
+                linha.pop("base")
+                linha.update(aco=cfg.aco if cfg.aco in vb.ACOS else "", secao_robot=ficha.get("secao", ""),
+                             material_robot=ficha.get("material", ""),
+                             l_m=math.dist(*pontas) if len(pontas) == 2 and all(pontas) else None)
+            membros.append(linha)
+        return {
+            "membros": membros,
+            "parametros": [{"tipo": t, **asdict(self.dados.parametros_do_tipo(t))} for t in em.TIPOS_DE_BARRA],
+            "norma": self.dados.norma,
+            "normas": [{"id": n, "rotulo": cbk.NORMAS_ROTULOS.get(n, n)} for n in cbk.NORMAS],
+            "acos": list(vb.ACOS), "tipos": list(em.TIPOS_DE_BARRA), "eixos": [em.EIXO_M1, em.EIXO_M2],
+            "bases": [] if self.robot else list(em.BASES), "perfis": sorted(em._catalogo()),
+        }
+
+    def _diagnostico(self, leituras: Any, peso_kN: float | None) -> None:
+        """"Antes de verificar: o que conferir" — os achados com os passos e as correções de um clique,
+        e o que o programa tratou sozinho na leitura."""
+        assert self.tratado is not None
+        diagnostico = diagnosticar(self.projeto, self.tratado, self.plano, self.geometria, leituras, peso_kN)
+        self.saida.tabela("model.diagnostics", ["model.status", "model.item", "model.details"], [
+            [a.nivel, a.titulo, a.problema] for a in diagnostico.achados
+        ])
+        self.saida.resultado.edicao["diagnostico"] = {
+            "achados": [{
+                "nivel": a.nivel, "titulo": a.titulo, "problema": a.problema, "passos": list(a.passos),
+                "acao": a.acao if a.acao in ACOES_DO_DIAGNOSTICO else "",
+                "mapa": dict(a.detalhe.get("mapa", {})), "pilares": list(a.detalhe.get("pilares", [])),
+            } for a in diagnostico.achados],
+            "certos": list(diagnostico.certos), "erros": diagnostico.erros, "atencoes": diagnostico.atencoes,
+            "tudo_certo": diagnostico.tudo_certo,
+            "tratados": [{"titulo": t.titulo, "texto": t.texto} for t in self.tratado.certos],
+        }
 
     def _deslocamentos(self) -> None:
         familias = robot_deslocamentos.familias_de_servico(self.robot)
@@ -195,8 +274,13 @@ class Modelo:
                   for no, vetor in deslocamentos.items()]
         self.saida.tabela("model.displacements", ["model.case", "model.node", "UX", "UY", "UZ"], linhas)
         if not familias:
+            self.saida.resultado.avisos.append(
+                "Envie a tabela de Deslocamentos dos nós (aba Valores) e, para a flecha das vigas, a de Deflexões "
+                "das barras, com os casos simples e a definição das combinações.")
             return
-        familia = self.opcoes.familia_servico if self.opcoes.familia_servico in familias else next(iter(familias))
+        # Como o original: a família ELS (ou SLS) é a padrão; a primeira poderia ser uma ELU.
+        padrao = next((f for f, n in familias.items() if n.casefold().startswith(("els", "sls"))), next(iter(familias)))
+        familia = self.opcoes.familia_servico if self.opcoes.familia_servico in familias else padrao
         horizontal = self.opcoes.limite_horizontal or "Colunas ao nível das plataformas de equipamentos"
         vertical = self.opcoes.limite_vertical or "Vigas de piso principais"
         opcoes_h = _limites(ca.DESLOCAMENTOS_HORIZONTAIS)
@@ -204,20 +288,107 @@ class Modelo:
         if horizontal not in opcoes_h or vertical not in opcoes_v:
             raise ValueError("Escolha limites de deslocamento do catálogo.")
         self.saida.resultado.edicao["servico"] = {
-            "familias": familias, "horizontais": list(opcoes_h), "verticais": list(opcoes_v),
+            "familias": familias, "horizontais": list(opcoes_h), "verticais": list(opcoes_v), "padrao": padrao,
         }
         vigas = [nome for nome, barra in self.dados.membros.items() if barra.tipo == "Viga"]
-        for titulo, resultados in (
-            ("model.horizontalDrift", robot_deslocamentos.horizontais(self.robot, familia, opcoes_h[horizontal])),
-            ("model.verticalDeflection", robot_deslocamentos.flechas(self.robot, familia, opcoes_v[vertical], vigas)),
-        ):
+        lim_h, lim_v = opcoes_h[horizontal], opcoes_v[vertical]
+        horizontais = robot_deslocamentos.horizontais(self.robot, familia, lim_h)
+        verticais = robot_deslocamentos.flechas(self.robot, familia, lim_v, vigas)
+        for titulo, resultados in (("model.horizontalDrift", horizontais), ("model.verticalDeflection", verticais)):
             self.saida.tabela(titulo, robot_deslocamentos.CABECALHOS, robot_deslocamentos.linhas_da_tabela(resultados))
+        if not verticais and vigas:
+            self.saida.resultado.avisos.append(
+                "Para a flecha das vigas, envie a tabela Deflexões do Robot (Resultados → Deflexões, aba Valores, "
+                "com as envoltórias ELS+ e ELS−): os deslocamentos dos nós não mostram o meio do vão.")
+        tabelas = []
+        if horizontais:
+            tabelas.append({
+                "legenda": f"Deslocamento horizontal dos nós ({familias[familia]}), limite "
+                           f"{lim_h.texto} — {lim_h.descricao}.",
+                "cabecalhos": robot_deslocamentos.CABECALHOS,
+                "linhas": robot_deslocamentos.linhas_da_tabela(horizontais[:15]),
+            })
+        if verticais:
+            tabelas.append({
+                "legenda": f"Flecha das vigas ({familias[familia]}), limite {lim_v.texto} — "
+                           f"{lim_v.descricao}. L é o comprimento da barra no modelo.",
+                "cabecalhos": robot_deslocamentos.CABECALHOS,
+                "linhas": robot_deslocamentos.linhas_da_tabela(verticais[:15]),
+            })
+        if not tabelas:
+            return
+        todas = [*horizontais, *verticais]
+        reprovadas = [r for r in todas if r.status != robot_deslocamentos.OK]
+        registro = registro_do_nucleo(
+            modulo="Deslocamentos em serviço", modulo_id="deslocamentos_robot",
+            titulo="Deslocamentos em serviço do modelo do Robot",
+            status="Não atende" if reprovadas else "Atende",
+            resumo=f"{len(todas)} elemento(s) verificados, {len(reprovadas)} acima do limite.",
+            entradas={
+                "combinacoes_servico": familias[familia],
+                "limite_horizontal": f"{lim_h.descricao} · {lim_h.texto}",
+                "limite_vertical": f"{lim_v.descricao} · {lim_v.texto}",
+            },
+            resultados={"tabelas_memorial": tabelas},
+            metodo="Maior deslocamento entre as combinações de serviço do Robot; flecha relativa à "
+                   "corda da barra; limites do critério Anglo (Tabelas 3 e 4).",
+            responsavel=self.responsavel,
+        )
+        self._guardar_extra("deslocamentos", "modelo.deslocamentos",
+                            ri.registrar(registro, ri.fonte(self.projeto, finalidade="deslocamentos")))
+
+    def _direcoes_dos_pilares(self, quadro: Any, leituras: Any) -> dict[Any, Any]:
+        """A força de cada pilar nos eixos do modelo (esforcos_modelo.py, seção 8): pela direção da
+        seção no esqueleto e, com os apoios da macro, pela reação horizontal de cada pé."""
+        no_modelo: dict[Any, Any] = {}
+        direcoes = None
+        g = self.geometria
+        if quadro.pilares and g.corpos:
+            try:
+                direcoes = cm.direcoes_do_projeto(g, self.eixo, self.dados, cm.Nomes.do_projeto(g, self.dados),
+                                                  quadro, self.plano)
+                no_modelo = ds.na_fundacao_no_modelo(direcoes, quadro, self.eixo)
+            except (ArithmeticError, ValueError, KeyError):
+                direcoes = None
+        apoios = self.tratado.apoios if self.tratado is not None else None
+        if quadro.pilares and apoios is not None and apoios.casos:
+            try:
+                pela_macro = rb.montar(self.dados, apoios, plano=self.plano, geometria=g, leituras=leituras,
+                                       direcoes=direcoes).direcoes
+                direcoes = ds.com_as_direcoes(direcoes, pela_macro)
+                no_modelo = ds.na_fundacao_no_modelo(direcoes, quadro, self.eixo)
+            except (ArithmeticError, ValueError, KeyError):
+                pass
+        if direcoes is not None and direcoes.sabidas < len(direcoes.pilares):
+            eixos = ds.eixos_horizontais(self.eixo)
+            self.saida.resultado.avisos.append(
+                f"{direcoes.sabidas} de {len(direcoes.pilares)} pilar(es) com a força nos eixos do modelo "
+                f"({eixos[0]} e {eixos[1]}). " + " ".join(direcoes.avisos))
+        return no_modelo
 
     def _fundacoes_e_emendas(self, leituras: Any) -> None:
         quadro = qf.montar_quadro(self.dados)
         if quadro.pilares:
-            self.saida.tabela("model.foundationLoads", qf.colunas(), qf.linhas_do_quadro(quadro, self.plano))
-            self.saida.arquivos["quadro-fundacoes.xlsx"] = lambda: qf.xlsx_do_quadro(quadro, self.plano)
+            if quadro.conferencia:
+                self.saida.tabela("model.foundationCheck", ["model.status", "model.details"],
+                                  [[item.nivel, item.texto] for item in quadro.conferencia])
+            no_modelo = self._direcoes_dos_pilares(quadro, leituras)
+            eixos = ds.eixos_horizontais(self.eixo)
+            self.saida.tabela("model.columnBases", qf.COLUNAS_DAS_BASES, qf.linhas_das_bases(quadro))
+            if any(p.cargas for p in quadro.pilares):
+                cabecalho, matriz = qf.matriz_de_compressao(quadro)
+                self.saida.tabela("model.compressionByColumn", cabecalho, matriz)
+            self.saida.tabela("model.foundationLoads", qf.colunas(no_modelo, eixos),
+                              qf.linhas_do_quadro(quadro, self.plano, no_modelo))
+            titulo = f"{self.projeto.get('nome', '')} ({self.projeto.get('codigo', '')})"
+            self.saida.arquivos["quadro-fundacoes.xlsx"] = lambda: qf.xlsx_do_quadro(
+                quadro, self.plano, titulo=titulo, no_modelo=no_modelo, eixos=eixos)
+            self.saida.arquivos["quadro-fundacoes.csv"] = lambda: qf.csv_do_quadro(
+                quadro, self.plano, no_modelo, eixos)
+            if any(p.cargas for p in quadro.pilares):
+                self._guardar_extra("fundacoes", "modelo.fundacoes", self._com_origem(qf.registro_do_quadro(
+                    quadro, self.plano, no_modelo=no_modelo, eixos=eixos, responsavel=self.responsavel,
+                ), elemento="Bases dos pilares do modelo"))
         if edm.achar_emendas(self.dados, leituras):
             verificadas, avisos = edm.verificar_emendas(
                 self.dados, self.geometria, self.plano, self.estados, emenda_pilar.EntradaEmenda(),
@@ -231,6 +402,11 @@ class Modelo:
         if not reacoes.pes:
             return
         eixos = self.opcoes.eixos
+        pendentes = self._pendencias_das_reacoes(reacoes)
+        if pendentes:
+            self.saida.resultado.avisos.append(
+                "PRELIMINAR: corrija antes de mandar ao engenheiro civil (o Excel e o registro saem marcados) — "
+                + "; ".join(a.titulo for a in pendentes) + ".")
         self.saida.resultado.avisos.extend([*reacoes.faltam, *reacoes.avisos, rb.convencao(reacoes, eixos)])
         self.saida.tabela("model.foundationSummary", rb.COLUNAS_RESUMO, rb.linhas_do_resumo(reacoes))
         self.saida.tabela("model.supportLocation", rb.COLUNAS_LOCACAO, rb.linhas_da_locacao(reacoes, eixos))
@@ -245,14 +421,42 @@ class Modelo:
         ))
         self.saida.arquivos["reacoes-nas-bases.xlsx"] = lambda: rb.xlsx(
             reacoes, self.plano, eixos=eixos, projeto=str(self.projeto.get("nome", "")),
-            responsavel=self.responsavel, figuras=[(figura.legenda, figura.png)] if figura else [],
+            responsavel=self.responsavel, pendentes=pendentes,
+            figuras=[(figura.legenda, figura.png)] if figura else [],
         )
         cena = self._geometria(caso=caso, reacoes=reacoes)
-        self._guardar_registro("modelo.reacoes", rb.registro_das_reacoes(
-            reacoes, self.plano, eixos=eixos,
-            cena=c3.cena_para_dicionario(cena) if cena else None,
-            legenda_da_cena="Reações nas bases do modelo.",
-        ))
+        # O memorial leva a cena do original: o modelo com o rótulo de cada pé nos eixos da fundação.
+        try:
+            do_memorial = (desenho_eixos_fundacao.cena_do_projeto_robot(self.robot, reacoes) if self.robot
+                           else desenho_eixos_fundacao.cena_do_projeto(self.geometria, reacoes, tipos=self._tipos())
+                           if self.geometria.corpos else None)
+        except (ArithmeticError, ValueError, KeyError, TypeError):
+            do_memorial = None
+        origem = (ri.fonte(self.projeto, finalidade="apoios", origem="Casos simples do Robot", tipos=("Reações",))
+                  if self.robot else None)
+        self._guardar_registro("modelo.reacoes", self._com_origem(rb.registro_das_reacoes(
+            reacoes, self.plano, eixos=eixos, pendentes=pendentes,
+            cena=c3.cena_para_dicionario(do_memorial or cena) if (do_memorial or cena) else None,
+            legenda_da_cena=desenho_eixos_fundacao.legenda_do_projeto(reacoes),
+        ), elemento="Apoios do modelo", origem=origem))
+
+    def _tipos(self) -> dict[str, str]:
+        corpos = cm._corpos(self.geometria)
+        nomes = cm.Nomes.do_projeto(self.geometria, self.dados)
+        return {nomes.corpo_do_elemento(membro, corpos): cfg.tipo
+                for membro, cfg in self.dados.membros.items() if cfg.tipo and cfg.tipo != "—"}
+
+    def _pendencias_das_reacoes(self, reacoes: Any) -> list[Any]:
+        """Os erros do diagnóstico que mudam as reações exportadas (reacoes_nas_bases.py)."""
+        if self.tratado is None:
+            return []
+        lista = lm.resumir(lm.lista_do_projeto(self.projeto))
+        diagnostico = diagnostico_do_modelo.diagnosticar(
+            self.dados, self.plano, self.tratado.apoios, geometria=self.geometria,
+            leituras=ld.ler_barras(self.dados, self.geometria, self.plano), ler_o_modelo=True,
+            peso_da_estrutura_kN=lm.peso_da_estrutura_kN(lista),
+        )
+        return list(rb.pendencias(diagnostico, reacoes))
 
     def nomes(self) -> None:
         g = self.geometria
@@ -438,11 +642,64 @@ class Modelo:
         if (cena := self._geometria(caso, reacoes)) is None:
             return
         azimute, elevacao = c3.VISTAS[c3.VISTA_ISOMETRICA]
-        self._guardar_registro("modelo.vista", cm.registro_da_vista(
+        registro = cm.registro_da_vista(
             cena, azimute=self.opcoes.azimute if self.opcoes.azimute is not None else azimute,
             elevacao=self.opcoes.elevacao if self.opcoes.elevacao is not None else elevacao,
             perfil_real=self.opcoes.perfis, descricao=cena.titulo,
-        ))
+        )
+        if self.robot:
+            # O registro da vista é do Studio (o original não registra o Modelo em 3D); o texto do núcleo
+            # descreve o esqueleto do SolidWorks, então a vista do Robot diz de onde veio.
+            registro = {**registro, "metodo": (
+                "Cada barra do modelo do Autodesk Robot desenhada com a seção do perfil (catálogo) ao longo "
+                "da linha que liga os nós dela; vista paralela.")}
+        origem = None
+        if self.robot and (origem := ri.fonte(self.projeto, finalidade="vista", tipos=("Nós", "Barras"))):
+            # A vista não tem esforços: o bloco de origem diz só o modelo, a revisão e as tabelas da geometria.
+            origem = {**origem, "contexto": {k: v for k, v in origem["contexto"].items() if k != "origem_combinacoes"}}
+        self._guardar_registro("modelo.vista", self._com_origem(registro, elemento="Modelo inteiro", origem=origem))
+
+
+#: Correções de um clique do diagnóstico que mexem só no modelo (tirar as cargas da grade mexe no
+#: plano de cargas, que tem a sua própria página).
+ACOES_DO_DIAGNOSTICO = (diagnostico_do_modelo.ACAO_TROCAR_NOMES, diagnostico_do_modelo.ACAO_BASES_AUTOMATICAS)
+#: Barras com o cálculo detalhado na resposta: as de maior aproveitamento, mais a escolhida.
+DETALHES = 200
+
+
+def diagnosticar(projeto: Mapping[str, Any], tratado: Any, plano: Any, geometria: Any, leituras: Any,
+                 peso_kN: float | None) -> Any:
+    """O diagnóstico como a página do original: lendo o modelo, com o peso da lista de material e os
+    tratamentos a conferir."""
+    return diagnostico_do_modelo.diagnosticar(
+        tratado.dados, plano, tratado.apoios, geometria=geometria, leituras=leituras, ler_o_modelo=True,
+        peso_da_estrutura_kN=peso_kN, extras=tratamento_do_modelo.achados(tratado),
+    )
+
+
+def _sintese_da_verificacao(barras: Sequence[Any], escolhida: str) -> dict[str, Any]:
+    """Os números da seção 7 do original (atendem, não atendem, sem dados, maior aproveitamento) e o
+    cálculo de cada barra ("Ver o cálculo da barra")."""
+    sintese = vb.resumo(barras)
+    pior = sintese["pior"]
+    verificadas = sorted((r for r in barras if r.linhas), key=lambda r: -(r.aproveitamento or 0.0))
+    detalhadas = verificadas[:DETALHES] + [r for r in verificadas[DETALHES:] if r.membro == escolhida]
+    return {
+        **{k: sintese[k] for k in ("total", "atendem", "nao_atendem", "atencao", "pendentes")},
+        "pior": pior.membro if pior else "", "maior": pior.aproveitamento if pior else None,
+        "verificadas": len(verificadas),
+        "detalhes": [{
+            "barra": r.membro, "perfil": r.perfil, "tipo": r.tipo, "status": r.status,
+            "aproveitamento": r.aproveitamento, "combinacao": r.combinacao, "ponto": r.ponto, "n": r.n,
+            "m_forte": r.m_forte, "m_fraco": r.m_fraco, "metodo": r.metodo,
+            "colunas": list(COLUNAS_DO_DETALHE),
+            "linhas": [list(linha.values()) for linha in tabela_verificacoes(r.linhas)],
+        } for r in detalhadas],
+    }
+
+
+COLUNAS_DO_DETALHE = ("model.check", "model.demand", "model.capacity", "model.unit", "model.utilization",
+                      "model.status", "model.formula", "model.reference")
 
 
 def _limites(limites: Sequence[Any]) -> dict[str, Any]:
@@ -486,6 +743,80 @@ def resumo(projeto: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+def _com_os_membros(dados: em.EsforcosDoModelo, linhas: Sequence[Mapping[str, Any]],
+                    robot_atual: Mapping[str, Any]) -> em.EsforcosDoModelo:
+    """A tabela das barras gravada. No Robot, o aço vazio é o do material da barra no Robot."""
+    serializado = em.para_dicionario(dados, preservar_precisao=True)
+    membros = serializado["membros"]
+    escolhas = {"tipo": em.TIPOS_DE_BARRA, "eixo_forte": ("", em.EIXO_M1, em.EIXO_M2), "base": em.BASES}
+    for linha in linhas:
+        chave = linha.get("barra")
+        if chave not in membros:
+            raise ValueError("A barra escolhida não existe no modelo.")
+        mudancas = {k: v for k, v in linha.items() if k != "barra" and k in membros[chave]}
+        for campo, validos in escolhas.items():
+            if campo in mudancas and mudancas[campo] not in validos and mudancas[campo] != membros[chave][campo]:
+                raise ValueError(f"Valor fora das opções da tabela das barras: {mudancas[campo]!r}.")
+        if mudancas.get("aco") and mudancas["aco"] not in vb.ACOS and mudancas["aco"] != membros[chave]["aco"]:
+            raise ValueError(f"Aço fora do catálogo: {mudancas['aco']!r}.")
+        membros[chave].update(mudancas)
+        if robot_atual and not membros[chave].get("aco"):
+            membros[chave]["aco"] = robot.aco_do_robot(robot_atual["barras"][chave].get("material", ""))
+    return em.de_dicionario(serializado)
+
+
+def _com_os_parametros(dados: em.EsforcosDoModelo, linhas: Sequence[Any], norma: str | None,
+                       ) -> em.EsforcosDoModelo:
+    """Os parâmetros por tipo e a norma (seção 6 do original)."""
+    if norma and norma not in cbk.NORMAS:
+        raise ValueError("Escolha uma norma do catálogo.")
+    parametros = {}
+    for linha in linhas:
+        if linha.tipo not in em.TIPOS_DE_BARRA:
+            raise ValueError(f"Tipo de barra fora do catálogo: {linha.tipo!r}.")
+        if linha.aco and linha.aco not in vb.ACOS:
+            raise ValueError(f"Aço fora do catálogo: {linha.aco!r}.")
+        parametros[linha.tipo] = em.ParametrosDoTipo(
+            aco=linha.aco or em.ACO_PADRAO, lx_m=linha.lx_m, ly_m=linha.ly_m, lb_m=linha.lb_m,
+            cb=linha.cb, b2=linha.b2,
+        )
+    return em.com_parametros(dados, parametros, norma)
+
+
+def _com_as_sugestoes(projeto: Mapping[str, Any], dados: em.EsforcosDoModelo) -> em.EsforcosDoModelo:
+    """"Aplicar as sugestões": tipo, perfil, eixo forte e comprimentos só onde a tabela está vazia."""
+    if robot.ativo(projeto):
+        raise ValueError("As sugestões vêm da leitura do modelo do SolidWorks.")
+    tratado = tratamento_do_modelo.do_projeto(projeto)
+    leituras = ld.ler_barras(tratado.dados, ld.geometria_do_projeto(projeto), pc.plano_do_projeto(projeto))
+    sugerido, mudaram = ld.aplicar_sugestoes(tratado.dados, leituras)
+    if not mudaram:
+        raise ValueError("Nada a preencher: a tabela das barras já está completa.")
+    return em.com_membros(dados, {
+        barra: cfg for barra, cfg in sugerido.membros.items() if tratado.dados.membros.get(barra) != cfg
+    })
+
+
+def _corrigir_pelo_diagnostico(projeto: Mapping[str, Any], dados: em.EsforcosDoModelo, acao: str,
+                               ) -> tuple[em.EsforcosDoModelo, Any]:
+    """A correção de um clique do achado do diagnóstico, refeito aqui (o pedido diz só qual)."""
+    if robot.ativo(projeto):
+        raise ValueError("O diagnóstico confere o modelo do SolidWorks.")
+    tratado = tratamento_do_modelo.do_projeto(projeto)
+    plano = pc.plano_do_projeto(projeto)
+    geometria = ld.geometria_do_projeto(projeto)
+    peso = lm.peso_da_estrutura_kN(lm.resumir(lm.lista_do_projeto(projeto)))
+    leituras = ld.ler_barras(tratado.dados, geometria, plano)
+    achado = next((a for a in diagnosticar(projeto, tratado, plano, geometria, leituras, peso).achados
+                   if a.acao == acao), None)
+    if achado is None:
+        raise ValueError("O diagnóstico atual não pede essa correção.")
+    if acao == diagnostico_do_modelo.ACAO_TROCAR_NOMES:
+        mapa = dict(achado.detalhe.get("mapa", {}))
+        return cast(tuple[em.EsforcosDoModelo, Any], diagnostico_do_modelo.corrigir_nomes(tratado.dados, tratado.apoios, mapa))
+    return diagnostico_do_modelo.bases_automaticas(dados, list(achado.detalhe.get("pilares", []))), None
+
+
 def alterar(projeto: Mapping[str, Any], edicao: Any) -> dict[str, Any]:
     dados = em.esforcos_do_projeto(projeto)
     novos: dict[str, Any] = {}
@@ -498,17 +829,19 @@ def alterar(projeto: Mapping[str, Any], edicao: Any) -> dict[str, Any]:
         dados = em.de_dicionario({**em.para_dicionario(dados, preservar_precisao=True), "eixo_vertical": edicao.eixo})
     if edicao.remover_caso:
         dados = em.sem_caso(dados, edicao.remover_caso)
-    if edicao.membros is not None:
+    if edicao.acao_diagnostico:
+        dados, apoios = _corrigir_pelo_diagnostico(projeto, dados, edicao.acao_diagnostico)
+        if apoios is not None:
+            novos["apoios_do_modelo"] = am.para_dicionario(apoios)
+    if edicao.aplicar_sugestoes:
+        dados = _com_as_sugestoes(projeto, dados)
+    if edicao.membros is not None or edicao.parametros is not None or edicao.norma:
         atual = robot.modelo_do_projeto(projeto) if robot.ativo(projeto) else {}
-        base = robot.dados_do_modelo(atual) if atual else dados
-        serializado = em.para_dicionario(base, preservar_precisao=True)
-        membros = serializado["membros"]
-        for linha in edicao.membros:
-            chave = linha.get("barra")
-            if chave not in membros:
-                raise ValueError("A barra escolhida não existe no modelo.")
-            membros[chave].update({k: v for k, v in linha.items() if k != "barra" and k in membros[chave]})
-        editado = em.de_dicionario(serializado)
+        editado = robot.dados_do_modelo(atual) if atual else dados
+        if edicao.membros is not None:
+            editado = _com_os_membros(editado, edicao.membros, atual)
+        if edicao.parametros is not None or edicao.norma:
+            editado = _com_os_parametros(editado, edicao.parametros or [], edicao.norma)
         if atual:
             novos[robot.CAMPO] = robot.com_configuracao(atual, editado)
         else:

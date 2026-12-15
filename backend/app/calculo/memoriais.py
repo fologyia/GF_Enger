@@ -63,6 +63,16 @@ def _registrar_provedores() -> None:
         project_report.SECOES_RELATORIO[provedor.id] = provedor.titulo
 
 
+#: Item do escopo que reúne os cálculos do modelo inteiro (capacidades ``modelo.*``).
+ESTRUTURA_DO_MODELO = "estrutura-do-modelo"
+
+
+def componente_do_registro(capacidade: str, documento_id: str, chave: str) -> str:
+    """Os cálculos do modelo inteiro (esforços, reações, pilares, fundações…) ficam sob um item só do
+    escopo, a estrutura do modelo; os demais, um item por cálculo."""
+    return ESTRUTURA_DO_MODELO if capacidade.startswith("modelo.") else f"{documento_id}/{chave}"
+
+
 def fechar_registro(conteudo: dict[str, Any], versao: int, titulo: str, componente_id: str) -> dict[str, Any]:
     return cast(dict[str, Any], normalizar_registro_tecnico({
         **conteudo,

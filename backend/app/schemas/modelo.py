@@ -51,6 +51,18 @@ class VistaModelo(BaseModel):
     avisos: list[str] = Field(default_factory=list)
 
 
+class ParametroDoTipo(BaseModel):
+    """O que vale para todas as barras de um tipo, salvo o que a barra informar."""
+
+    tipo: str = Field(max_length=40)
+    aco: str = Field(default="", max_length=60)
+    lx_m: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+    ly_m: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+    lb_m: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+    cb: float = Field(default=1.0, ge=1.0, le=3.0, allow_inf_nan=False)
+    b2: float = Field(default=1.0, ge=1.0, le=2.0, allow_inf_nan=False)
+
+
 class Alteracao(BaseModel):
     versao: int = Field(ge=0)
     origem: Origem | None = None
@@ -61,6 +73,10 @@ class Alteracao(BaseModel):
     membros: list[dict[str, Any]] | None = None
     ajustes_sensores: dict[str, Any] | None = None
     dados_robot: dict[str, Any] | None = None
+    parametros: list[ParametroDoTipo] | None = Field(default=None, max_length=10)
+    norma: str | None = Field(default=None, max_length=40)
+    aplicar_sugestoes: bool = False
+    acao_diagnostico: Literal["trocar_nomes", "bases_automaticas"] | None = None
     geometria_de: Literal["frame_loads", "open_wind", "load_plan"] | None = None
 
 

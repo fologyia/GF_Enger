@@ -18,7 +18,6 @@ from app.modules.plataforma.projeto_api import _executar
 from app.repositories.banco import Banco
 from app.schemas import verificacoes_metalicas as s
 from app.schemas.projetos import ResumoDeDocumento
-from core import robot_integracao
 
 router = APIRouter(prefix="/steel/checks", tags=["verificações da estrutura metálica"])
 _MIME_WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -94,7 +93,7 @@ def _calcular_vinculado(
         dados, origem = entrada, {}
     calculo = _executar(motor.executar, ferramenta, s.PedidoDaVerificacaoMetalica(modo=pedido.modo, entrada=dados))
     if origem:
-        calculo.registro = robot_integracao.registrar(calculo.registro, origem)
+        calculo.registro = fontes_do_projeto.registrar(calculo.registro, origem)
     ler_esqueleto = consulta_esqueleto and pedido.repasse in {"esqueleto", "base-esqueleto"}
     fontes_gravadas = [
         {"documento": d.id, "versao": d.versao} for d in fontes if ler_esqueleto or d.tipo != "frame_loads"

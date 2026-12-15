@@ -14810,6 +14810,53 @@
             ],
             "title": "Dados Robot"
           },
+          "parametros": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ParametroDoTipo"
+                },
+                "type": "array",
+                "maxItems": 10
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parametros"
+          },
+          "norma": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Norma"
+          },
+          "aplicar_sugestoes": {
+            "type": "boolean",
+            "title": "Aplicar Sugestoes",
+            "default": false
+          },
+          "acao_diagnostico": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "trocar_nomes",
+                  "bases_automaticas"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acao Diagnostico"
+          },
           "geometria_de": {
             "anyOf": [
               {
@@ -28858,6 +28905,77 @@
         ],
         "title": "Parametro",
         "description": "Valor ou incógnita, com escopo (global ou de uma instância) e limites."
+      },
+      "ParametroDoTipo": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Tipo"
+          },
+          "aco": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Aco",
+            "default": ""
+          },
+          "lx_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lx M"
+          },
+          "ly_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ly M"
+          },
+          "lb_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lb M"
+          },
+          "cb": {
+            "type": "number",
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Cb",
+            "default": 1.0
+          },
+          "b2": {
+            "type": "number",
+            "maximum": 2.0,
+            "minimum": 1.0,
+            "title": "B2",
+            "default": 1.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo"
+        ],
+        "title": "ParametroDoTipo",
+        "description": "O que vale para todas as barras de um tipo, salvo o que a barra informar."
       },
       "ParcelaDoCaso": {
         "properties": {

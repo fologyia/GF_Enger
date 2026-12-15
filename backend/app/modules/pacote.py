@@ -106,7 +106,8 @@ def preparar_importacao(
         chaves.add(chave)
         id_ = ids_registros[r.id]
         conteudo = memoriais.restaurar_registro(
-            _trocar_ids(r.conteudo, referencias), id_, f"{documento}/{r.componente}",
+            _trocar_ids(r.conteudo, referencias), id_,
+            memoriais.componente_do_registro(r.capacidade, documento, r.componente),
         )
         banco.add(t.Registro(
             id=id_, projeto_id=projeto.id, documento_id=documento, versao_documento=r.versao_documento,

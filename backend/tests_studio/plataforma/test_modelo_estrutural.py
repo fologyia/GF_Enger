@@ -105,6 +105,145 @@ def test_robot_reconhecimento_validacao_origem_e_reacoes(cliente: TestClient) ->
     assert cliente.put(rota, json={"versao": vista["documento"]["versao"], "origem": "Robot"}).status_code == 409
 
 
+def _registrar_consulta(cliente: TestClient, rota: str, consulta: str, tipo: str, **opcoes: Any) -> list[dict[str, Any]]:
+    vista = _ok(cliente.get(rota))
+    anterior = vista["resultados"].get(tipo)
+    salvo = _ok(cliente.put(f"{rota}/consult/{consulta}", json={
+        "versao": anterior["versao"] if anterior else 0, "fontes": vista["fontes"], "opcoes": opcoes,
+    }))
+    doc = salvo["resultados"][tipo]
+    return _ok(cliente.post(f"/api/v1/documents/{doc['id']}/records", json={"versao_documento": doc["versao"]}))
+
+
+def _texto_do_word(dados: bytes) -> str:
+    from docx import Document
+
+    doc = Document(BytesIO(dados))
+    return "\n".join([p.text for p in doc.paragraphs]
+                     + [c.text for tab in doc.tables for linha in tab.rows for c in linha.cells])
+
+
+def test_robot_registra_com_a_origem_do_modelo(cliente: TestClient) -> None:
+    projeto, rota = _projeto(cliente)
+    vista = _ok(cliente.post(f"{rota}/import/robot", files=_arquivos(ORACULO["robot"]["arquivos"], "utf-8"),
+                             data={"versao": 0, "nome": "Pórtico"}))
+    membros = [{"barra": b, "perfil": "W 150 x 13,0", "lx_m": 3.0, "ly_m": 3.0} for b in ("1", "2", "3")]
+    _ok(cliente.put(rota, json={"versao": vista["documento"]["versao"], "membros": membros}))
+    registros = _registrar_consulta(cliente, rota, "esforcos_modelo", "model_forces")
+    assert {r["capacidade"] for r in registros} == {"modelo.esforcos"}
+    registros += _registrar_consulta(cliente, rota, "reacoes_nas_bases", "model_reactions")
+    word = _texto_do_word(cliente.get(f"{projeto}/report/docx").content)
+    # O bloco de origem de cada cálculo, as remessas usadas e o item único do escopo.
+    assert "Origem dos esforços." in word and "Autodesk Robot Structural Analysis" in word
+    assert "Remessas do Autodesk Robot usadas neste memorial." in word
+    assert "Casos simples do Robot" in word
+    assert "Estrutura do modelo do Autodesk Robot: Pórtico, revisão A" in word
+    assert "Esforços simultâneos transferidos do Robot" in word
+
+
+def test_deslocamentos_de_servico_do_robot_pela_familia_els_e_registrados() -> None:
+    from app.calculo import modelo as calculo
+    from app.schemas.modelo import Opcoes
+    from core import robot
+    from tests.test_robot_automaticas import _com_definicao_e_deslocamentos
+
+    remessa = _com_definicao_e_deslocamentos()
+    projeto = {"id": "p1", "nome": "Plataforma", robot.CAMPO: remessa, robot.CAMPO_ORIGEM: robot.ROBOT}
+    saida = calculo.consultar(projeto, "esforcos_modelo", Opcoes())
+    servico = saida.resultado.edicao["servico"]
+    # Como o original: a família de serviço é a padrão, mesmo quando não é a primeira.
+    assert servico["familias"][servico["padrao"]].casefold().startswith("els")
+    deslocamentos = saida.extras["deslocamentos"]
+    assert deslocamentos["capacidade_id"] == "modelo.deslocamentos"
+    assert deslocamentos["entradas"]["modelo_robot"] == "Pórtico"
+    assert deslocamentos["resultados"]["tabelas_memorial"]
+
+
+def test_solidworks_registra_com_a_origem_e_o_quadro_das_fundacoes(cliente: TestClient) -> None:
+    projeto, rota = _projeto(cliente)
+    id_ = projeto.rsplit("/", 1)[1]
+    _ok(cliente.put(f"/api/v1/loads/projects/{id_}/plano_cargas",
+                    json={"versao": 0, "dados": {"plano": ORACULO["solidworks"]["plano"]}}))
+    _ok(cliente.post(f"{rota}/import/solidworks", files=_arquivos(ORACULO["solidworks"]["arquivos"]),
+                     data={"versao": 0}))
+    esforcos = _consulta(cliente, rota, "esforcos_modelo")
+    assert _tabela(esforcos, "model.columnBases") and "quadro-fundacoes.csv" in esforcos["exportacoes"]
+    registros = _registrar_consulta(cliente, rota, "esforcos_modelo", "model_forces")
+    assert {r["capacidade"] for r in registros} == {"modelo.esforcos", "modelo.fundacoes"}
+    _registrar_consulta(cliente, rota, "reacoes_nas_bases", "model_reactions")
+    word = _texto_do_word(cliente.get(f"{projeto}/report/docx").content)
+    assert "SolidWorks Simulation" in word and "Apoios do modelo" in word
+    assert "Quadro de cargas para as fundações" in word
+    # Os cálculos do modelo inteiro ficam sob um item do escopo, não um por cálculo.
+    assert word.count("Estrutura do modelo do SolidWorks") >= 2
+    assert "[a preencher] | Verificação das barras" not in word
+
+
+def test_solidworks_sugestoes_parametros_diagnostico_e_calculo_da_barra(cliente: TestClient) -> None:
+    projeto, rota = _projeto(cliente)
+    id_ = projeto.rsplit("/", 1)[1]
+    _ok(cliente.put(f"/api/v1/loads/projects/{id_}/plano_cargas",
+                    json={"versao": 0, "dados": {"plano": ORACULO["solidworks"]["plano"]}}))
+    vista = _ok(cliente.post(f"{rota}/import/solidworks", files=_arquivos(ORACULO["solidworks"]["arquivos"]),
+                             data={"versao": 0}))
+    edicao = _consulta(cliente, rota, "esforcos_modelo")["edicao"]
+    assert [p["tipo"] for p in edicao["parametros"]] == ["—", "Pilar", "Viga", "Diagonal", "Contraventamento", "Outro"]
+    assert {n["id"] for n in edicao["normas"]} >= {"NBR8800_2024"} and "ASTM A572 Gr 50" in edicao["acos"]
+    assert edicao["bases"] and "W 150 x 13,0" in edicao["perfis"]
+    assert {"achados", "certos", "tratados", "tudo_certo"} <= set(edicao["diagnostico"])
+    versao = vista["documento"]["versao"]
+    # As sugestões só preenchem o vazio; sem nada a preencher, o pedido explica.
+    if edicao["sugestoes"]:
+        versao = _ok(cliente.put(rota, json={"versao": versao, "aplicar_sugestoes": True}))["documento"]["versao"]
+        assert _consulta(cliente, rota, "esforcos_modelo")["edicao"]["sugestoes"] == 0
+    assert cliente.put(rota, json={"versao": versao, "aplicar_sugestoes": True}).status_code == 422
+    assert cliente.put(rota, json={"versao": versao, "acao_diagnostico": "bases_automaticas"}).status_code == 422
+    # Parâmetros por tipo e a norma (seção 6 do original), com as faixas da tabela.
+    parametros = [{"tipo": "Pilar", "aco": "ASTM A36", "lx_m": 3.0, "ly_m": 1.5, "cb": 1.2, "b2": 1.1}]
+    assert cliente.put(rota, json={"versao": versao, "parametros": [{**parametros[0], "b2": 2.5}]}).status_code == 422
+    assert cliente.put(rota, json={"versao": versao, "norma": "EUROCODE"}).status_code == 422
+    assert cliente.put(rota, json={"versao": versao, "membros": [
+        {"barra": edicao["membros"][0]["barra"], "tipo": "Ponte"}]}).status_code == 422
+    versao = _ok(cliente.put(rota, json={"versao": versao, "parametros": parametros,
+                                         "norma": "AISC360_16_LRFD"}))["documento"]["versao"]
+    membros = [{"barra": m["barra"], "perfil": "W 150 x 13,0"} for m in edicao["membros"]]
+    _ok(cliente.put(rota, json={"versao": versao, "membros": membros}))
+    esforcos = _consulta(cliente, rota, "esforcos_modelo")
+    edicao = esforcos["edicao"]
+    pilar = next(p for p in edicao["parametros"] if p["tipo"] == "Pilar")
+    assert edicao["norma"] == "AISC360_16_LRFD"
+    assert (pilar["aco"], pilar["lx_m"], pilar["cb"], pilar["b2"]) == ("ASTM A36", 3.0, 1.2, 1.1)
+    verificacao = edicao["verificacao"]
+    assert verificacao["total"] == len(membros)
+    assert verificacao["atendem"] + verificacao["nao_atendem"] + verificacao["pendentes"] == verificacao["total"]
+    detalhe = next(d for d in verificacao["detalhes"] if d["barra"] == verificacao["pior"])
+    assert detalhe["linhas"] and len(detalhe["colunas"]) == len(detalhe["linhas"][0]) == 8
+    assert detalhe["aproveitamento"] == verificacao["maior"]
+
+
+def test_robot_barras_com_a_secao_do_robot_e_o_aco_do_material(cliente: TestClient) -> None:
+    _, rota = _projeto(cliente)
+    vista = _ok(cliente.post(f"{rota}/import/robot", files=_arquivos(ORACULO["robot"]["arquivos"], "utf-8"),
+                             data={"versao": 0, "nome": "Pórtico"}))
+    edicao = _consulta(cliente, rota, "esforcos_modelo")["edicao"]
+    linha = edicao["membros"][0]
+    assert {"secao_robot", "material_robot", "l_m"} <= set(linha) and "base" not in linha
+    assert linha["l_m"] > 0 and not edicao["bases"] and "sugestoes" not in edicao
+    versao = _ok(cliente.put(rota, json={"versao": vista["documento"]["versao"], "membros": [
+        {"barra": linha["barra"], "aco": "", "perfil": "W 150 x 13,0"}]}))["documento"]["versao"]
+    salvo = next(m for m in _consulta(cliente, rota, "esforcos_modelo")["edicao"]["membros"]
+                 if m["barra"] == linha["barra"])
+    from core import robot
+    assert salvo["aco"] == (robot.aco_do_robot(linha["material_robot"]) if robot.aco_do_robot(
+        linha["material_robot"]) in edicao["acos"] else "")
+    _ok(cliente.put(rota, json={"versao": versao, "norma": "NBR8800_2008",
+                                "parametros": [{"tipo": "Viga", "lx_m": 2.0, "b2": 1.05}]}))
+    edicao = _consulta(cliente, rota, "esforcos_modelo")["edicao"]
+    assert edicao["norma"] == "NBR8800_2008"
+    assert next(p for p in edicao["parametros"] if p["tipo"] == "Viga")["b2"] == 1.05
+    assert cliente.put(rota, json={"versao": versao + 1, "aplicar_sugestoes": True}).status_code == 422
+
+
 def test_sensores_materiais_e_memorial_com_fontes_versionadas(cliente: TestClient) -> None:
     projeto, rota = _projeto(cliente)
     for versao, (tipo, chave, ferramenta, tabela) in enumerate((

@@ -35,7 +35,10 @@ def _avaliar(doc: t.Documento) -> list[tuple[str, dict[str, Any]]]:
     conteudo = doc.conteudo or {}
     if doc.tipo in (cargas.NOMES.keys() | set(TIPOS_RESULTADO.values()) | TIPOS_VERIFICACAO_METALICA.keys() | TIPOS_MAQUINAS.keys() | TIPOS_ANALISES.keys()) \
             and (registro := conteudo.get("registro")):
-        return [(doc.tipo, registro)]
+        # As consultas do modelo podem gravar mais de um registro (o quadro das fundações, os
+        # deslocamentos em serviço): cada um entra com a sua chave.
+        extras = conteudo.get("registros_extras") or {}
+        return [(doc.tipo, registro), *((f"{doc.tipo}:{chave}", r) for chave, r in extras.items())]
     if doc.tipo == metalica.VIGA_DE_PISO and (entrada := conteudo.get("entrada")):
         return [("viga_de_piso", viga_de_piso.registrar(entrada))]
     if doc.tipo == termica.CALOR and (entrada := conteudo.get("entrada")):
@@ -106,7 +109,7 @@ def salvar(banco: Session, doc: t.Documento, versao: int, modulo: str) -> list[t
         raise RegistroInaplicavel("O documento mudou durante a conta. Confira a versão atual antes de registrar.")
     novos = []
     for chave, avaliado in avaliados:
-        conteudo = memoriais.fechar_registro(avaliado, versao, doc.nome, f"{doc.id}/{chave}")
+        conteudo = memoriais.fechar_registro(avaliado, versao, doc.nome, memoriais.componente_do_registro(str(avaliado.get("capacidade_id", "")), doc.id, chave))
         novos.append(t.Registro(
             id=conteudo["id"], projeto_id=doc.projeto_id, documento_id=doc.id, versao_documento=versao,
             modulo=modulo, capacidade=conteudo["capacidade_id"], componente=chave, conteudo=conteudo,
@@ -178,20 +181,40 @@ def resumir(registros: Sequence[t.Registro], documentos: Sequence[t.Documento]) 
     return saida
 
 
+def _componentes(vigentes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    saida: list[dict[str, Any]] = []
+    do_modelo = [r for r in vigentes if (r.get("componentes_ids") or [None])[0] == memoriais.ESTRUTURA_DO_MODELO]
+    if do_modelo:
+        entradas = next((r.get("entradas") or {} for r in do_modelo
+                         if (r.get("entradas") or {}).get("modelo_robot")
+                         or (r.get("entradas") or {}).get("origem_solidworks")), {})
+        if entradas.get("modelo_robot"):
+            descricao = (f"Estrutura do modelo do Autodesk Robot: {entradas['modelo_robot']}, "
+                         f"revisão {entradas.get('revisao_modelo_robot') or '—'}")
+        elif entradas.get("origem_solidworks"):
+            descricao = f"Estrutura do modelo do SolidWorks: {str(entradas['origem_solidworks']).split(' · ')[0]}"
+        else:
+            descricao = "Estrutura do modelo estrutural"
+        saida.append({"id": memoriais.ESTRUTURA_DO_MODELO, "tag": "Modelo", "descricao": descricao,
+                      "servico": "Estrutura analisada no modelo estrutural (barras e apoios)"})
+    return saida + [{"id": r["componentes_ids"][0], "descricao": r["titulo"]}
+                    for r in vigentes if r not in do_modelo]
+
+
 def compor(projeto: t.Projeto, registros: Sequence[t.Registro]) -> dict[str, Any]:
     vigentes = []
     ultimos: dict[tuple[str, str, str], ResumoDeRegistro] = {}
     for item, resumo in zip(registros, resumir(registros, projeto.documentos), strict=True):
         ultimos[item.documento_id, item.capacidade, item.componente] = resumo
         if resumo.situacao == "atual":
-            vigentes.append(item.conteudo)
+            # O Studio confere a atualidade das fontes antes de compor (o superado sai do memorial);
+            # o quadro de rastreio do memorial mostra esse estado, fora da assinatura do cálculo.
+            vigentes.append({"estado_dependencias": {"status": "Atual", "motivos": []}, **item.conteudo})
     if not vigentes:
         raise RegistroInaplicavel("Registre ao menos um cálculo atual para emitir o memorial geral.")
     return {
         **dp.mapa(projeto, incluir_modelo=True), "revisao": projeto.revisao,
-        "componentes": dp.mapa(projeto).get("componentes", []) + [
-            {"id": item["componentes_ids"][0], "descricao": item["titulo"]} for item in vigentes
-        ],
+        "componentes": dp.mapa(projeto).get("componentes", []) + _componentes(vigentes),
         "registros_tecnicos": vigentes,
         "avisos_de_registros": [
             f"{r.titulo} (versão {r.versao_documento}). Registro e figuras omitidos. {r.motivo}"
