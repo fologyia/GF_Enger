@@ -49,7 +49,7 @@ def _trecho(linha: int, coluna: str) -> Celula:
 COTAS: dict[str, dict[str, Alvo | tuple[Alvo, ...]]] = {
     # Parafusos e roscas
     "parafuso_axial": {"P": "forca_kN", "aperto": "aperto_mm"},
-    "rosca_arrancamento": {"F": "forca_kN", "L_e": "le_mm"},
+    "rosca_arrancamento": {"F": "forca_kN", "L_e": "le_mm", "L_l": "livre_mm", "d_p": "dp_mm"},
     "torque_aperto": {"T": "torque_Nm"},
     "grupo_parafusos": {"N, M": ("n_kN", "mx_kNm"), "V, T": ("vy_kN", "t_kNm"), "d_c": "dc_mm"},
     "solda_filete": {

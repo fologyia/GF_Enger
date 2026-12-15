@@ -124,6 +124,73 @@ def test_inserto_corta_a_peca_na_rosca_sti_maior():
     assert len(linhas) == len(ep.INSERTOS_EM_DIAMETROS)
 
 
+def _empurra(**extra):
+    return calcular_caso(CASOS["rosca_arrancamento"], {"sentido": ep.COMPRESSAO, **extra})
+
+
+def test_compressao_cisalha_os_filetes_igual_a_tracao():
+    puxa = calcular_caso(CASOS["rosca_arrancamento"], {"sut_MPa": 250.0})
+    empurra = _empurra(sut_MPa=250.0, livre_mm=0.0, dp_mm=10.0, forca_kN=10.0)
+    for nome in ("Rosca da peça arranca com", "Rosca do parafuso arranca com"):
+        assert _metrica(empurra, nome) == pytest.approx(_metrica(puxa, nome))
+
+
+def test_compressao_sem_trecho_livre_escoa_com_sy_vezes_at():
+    m12 = bd.obter_rosca("M12")
+    r = _empurra(livre_mm=0.0, dp_mm=10.0, forca_kN=10.0)
+    assert _metrica(r, "Corpo escoa com") == pytest.approx(640.0 * m12.area_tracao_mm2 / 1000.0)
+    assert "o corpo do parafuso escoa primeiro" in r.resumo
+    assert not any(m.rotulo == "Flamba com" for m in r.metricas)
+    assert not any(m.rotulo == "Parafuso rompe com" for m in r.metricas)
+
+
+def test_compressao_flamba_por_johnson_e_por_euler():
+    d3 = ep.dimensoes_da_rosca(bd.obter_rosca("M12")).d3
+    area = math.pi * d3**2 / 4.0
+    # Trecho curto: Johnson, abaixo do escoamento de 640 MPa.
+    curto = ep.flambagem_do_parafuso(d3, 30.0, 2.1, 640.0)
+    esbeltez = 2.1 * 30.0 / (d3 / 4.0)
+    assert curto == pytest.approx(area * (640.0 - (640.0 * esbeltez / (2 * math.pi)) ** 2 / 205e3))
+    # Trecho longo: Euler.
+    longo = ep.flambagem_do_parafuso(d3, 150.0, 2.1, 640.0)
+    assert longo == pytest.approx(math.pi**2 * 205e3 * area / (2.1 * 150.0 / (d3 / 4.0)) ** 2)
+    r = _empurra(livre_mm=150.0)
+    assert "o parafuso flamba primeiro" in r.resumo
+    assert "súbita" in r.resumo
+    assert _linha(r, "Flambagem do trecho livre").status == "NÃO OK"
+    assert any("esbelto" in a for a in r.alertas)
+    guiada = _empurra(livre_mm=150.0, ponta=list(ep.PONTAS)[1])
+    assert _metrica(guiada, "Flamba com") > 4 * _metrica(
+        r, "Flamba com"
+    )  # sai de Euler, entra em Johnson
+
+
+def test_compressao_verifica_a_ponta_e_da_o_torque():
+    r = _empurra(livre_mm=0.0, dp_mm=8.0, forca_kN=20.0, fs=1.5, sy_apoio_MPa=250.0)
+    pressao = _linha(r, "Pressão da ponta no apoio")
+    assert pressao.solicitante == pytest.approx(1.5 * 20e3 / (math.pi * 8.0**2 / 4.0))
+    assert pressao.status == "NÃO OK"
+    assert _metrica(r, "Torque para girar sob a carga") > 0.0
+    assert any("contraporca" in a for a in r.alertas)
+    with pytest.raises(ValueError):
+        _empurra(dp_mm=20.0)  # ponta maior que a rosca M12
+
+
+def test_engrenamento_na_compressao_mira_o_escoamento():
+    m12 = bd.obter_rosca("M12")
+    r = ep.dimensoes_da_rosca(m12)
+    esperado = ep.engrenamento_para_carga(
+        640.0 * m12.area_tracao_mm2,
+        800.0,
+        ep.area_de_arrancamento_do_parafuso(r),
+        200.0,
+        ep.area_de_arrancamento_da_peca(r),
+    )
+    resultado = _empurra(sut_MPa=200.0, livre_mm=150.0, dp_mm=10.0, forca_kN=5.0)
+    assert _metrica(resultado, "Engrenamento mínimo") == pytest.approx(esperado)
+    assert "Corpo escoa com (kN)" in _tabela(resultado, "Engrenamento mínimo por classe")[0]
+
+
 @pytest.mark.parametrize(("s_sobre_d", "c1"), [(1.4, 0.75), (1.5, 0.84), (1.9, 1.0), (2.5, 1.0)])
 def test_fator_de_dilatacao_de_alexander(s_sobre_d, c1):
     assert ep.fator_de_dilatacao(s_sobre_d) == pytest.approx(c1, abs=1e-9)

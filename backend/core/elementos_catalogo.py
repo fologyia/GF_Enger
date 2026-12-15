@@ -167,7 +167,15 @@ GRUPOS: dict[str, dict[str, list[str]]] = {
 #: Outros nomes que a pessoa digita na busca do painel: caso → palavras.
 APELIDOS: dict[str, tuple[str, ...]] = {
     "parafuso_axial": ("pré-carga", "tração no parafuso"),
-    "rosca_arrancamento": ("espanar", "comprimento de rosca", "furo roscado"),
+    "rosca_arrancamento": (
+        "espanar",
+        "comprimento de rosca",
+        "furo roscado",
+        "compressão na rosca",
+        "parafuso de encosto",
+        "parafuso nivelador",
+        "sacador",
+    ),
     "torque_aperto": ("torquímetro", "aperto"),
     "grupo_parafusos": ("flange", "padrão de furos", "excêntrico"),
     "Pinos ou parafusos sob cisalhamento": ("corte simples", "corte duplo", "rebite"),

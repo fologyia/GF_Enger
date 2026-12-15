@@ -13,7 +13,7 @@ import { pedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
 import { TelaDeCalculo, type AbaDaTela } from "@/modules/plataforma/TelaDeCalculo"
 import { useEstacao } from "@/stores/workspace"
 
-import { Campos, Documentos, padroes, rota, rotulo, texto, trocarCota, useCatalogo, usePrevia, type Campo, type Catalogo, type Entrada, type Pedido } from "./comum"
+import { Campos, Documentos, padroes, rota, rotulo, texto, visivel, trocarCota, useCatalogo, usePrevia, type Campo, type Catalogo, type Entrada, type Pedido } from "./comum"
 import { CartaoDoResultado, DesenhoDoResultado, Hipoteses, TabelasDoResultado } from "./Resultados"
 
 const normal = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase()
@@ -91,7 +91,7 @@ const aindaVale = (m: Material, itens: { campo: Campo; propriedade: string }[], 
   })
 
 function Material({ campos, entrada, mudar }: { campos: Campo[]; entrada: Entrada; mudar: (v: Entrada) => void }) {
-  const pecas = pecasComMaterial(campos)
+  const pecas = pecasComMaterial(campos.filter((c) => visivel(c, { ...padroes(campos), ...entrada })))
   const consulta = useBiblioteca<Projetos["CatalogoPublico"]>("catalogs/materials", pecas.length > 0)
   const [escolhidos, escolher] = useState<Record<string, string>>({})
   if (!consulta.data || !pecas.length) return null

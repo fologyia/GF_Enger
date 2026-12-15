@@ -55,7 +55,7 @@ export const texto = (valor: unknown, casas = 4): string => {
 
 export const rotulo = (c: Coluna) => t(c.rotulo) + (c.unidade ? " (" + c.unidade + ")" : "")
 export const padroes = (campos: Campo[]) => Object.fromEntries(campos.map((c) => [c.chave, c.padrao]))
-const visivel = (c: Campo, entrada: Entrada) => !c.quando || c.quando[1].includes(entrada[c.quando[0]])
+export const visivel = (c: Campo, entrada: Entrada) => !c.quando || c.quando[1].includes(entrada[c.quando[0]])
 
 export function Controle({ c, valor, mudar, nome = rotulo(c), descricao }: {
   c: Coluna & { passo?: number | null }; valor: unknown; mudar: (valor: unknown) => void; nome?: string; descricao?: string

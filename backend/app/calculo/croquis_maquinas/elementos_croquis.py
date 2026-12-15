@@ -720,6 +720,28 @@ def _parafuso_axial() -> str:
     )
 
 
+def croqui_da_rosca(valores: Mapping[str, Any]) -> str:
+    """Puxando, o parafuso sai do furo; empurrando, ele atravessa a peça e encosta no apoio."""
+    if not str(valores.get("sentido", "")).startswith("Compress"):
+        return _rosca_na_peca()
+    filetes = "".join(_linha(132, 44 + 6 * i, 148, 41 + 6 * i, largura=1.4) for i in range(4))
+    return _pecas(
+        _retangulo(64, 40, 152, 26),
+        _retangulo(64, 120, 152, 16),
+        _retangulo(122, 20, 36, 14),
+        _retangulo(132, 34, 16, 86),
+        filetes,
+        _linha_eixo(140, 14, 140, 144),
+        _seta(140, 2, 140, 19),
+        _forca(150, 12, "F", ancora="start"),
+        _cota_vertical(236, 40, 66, "L_e"),
+        _cota_vertical(236, 66, 120, "L_l"),
+        _texto(140, 148, "d_p", italico=True),
+        _texto(90, 57, "peça", cor=_CONTORNO, tamanho=11),
+        _texto(90, 132, "apoio", cor=_CONTORNO, tamanho=11),
+    )
+
+
 def _rosca_na_peca() -> str:
     filetes = "".join(_linha(128, 66 + 8 * i, 152, 62 + 8 * i, largura=1.4) for i in range(6))
     return _pecas(
@@ -1085,7 +1107,7 @@ def _linga() -> str:
 
 CROQUIS: dict[str, str] = {
     "parafuso_axial": _parafuso_axial(),
-    "rosca_arrancamento": _rosca_na_peca(),
+    "rosca_arrancamento": croqui_da_rosca({}),
     "torque_aperto": _torque_de_aperto(),
     "grupo_parafusos": _grupo_de_parafusos(),
     "viga_reacoes": _viga_reacoes(),
@@ -1146,6 +1168,7 @@ CROQUIS: dict[str, str] = {
 #: Casos em que o desenho muda com os dados, e não só o número das medidas.
 CROQUIS_VIVOS: dict[str, Callable[[Mapping[str, Any]], str]] = {
     "Pinos ou parafusos sob cisalhamento": croqui_do_pino,
+    "rosca_arrancamento": croqui_da_rosca,
     "flexao_secao": croqui_da_flexao,
     "solda_filete": croqui_da_solda,
 }

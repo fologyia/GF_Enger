@@ -183,9 +183,21 @@ def engrenamento_para_romper(
     É a mesma conta da Eq. 34 e 38, escrita para qualquer área da peça: a do inserto, ou a já
     reduzida pela dilatação da parede fina.
     """
-    rompe = sut_parafuso * area_tracao
-    pelo_parafuso = rompe / (0.5 * sut_parafuso * por_mm_parafuso)
-    pela_peca = rompe / (0.5 * sut_peca * por_mm_peca)
+    return engrenamento_para_carga(
+        sut_parafuso * area_tracao, sut_parafuso, por_mm_parafuso, sut_peca, por_mm_peca
+    )
+
+
+def engrenamento_para_carga(
+    carga: float,
+    sut_parafuso: float,
+    por_mm_parafuso: float,
+    sut_peca: float,
+    por_mm_peca: float,
+) -> float:
+    """Menor L_e em que as duas roscas aguentam a ``carga`` (N) antes de cisalhar."""
+    pelo_parafuso = carga / (0.5 * sut_parafuso * por_mm_parafuso)
+    pela_peca = carga / (0.5 * sut_peca * por_mm_peca)
     return max(pelo_parafuso, pela_peca)
 
 
@@ -689,6 +701,58 @@ FILETES_DO_CHANFRO = 1.0
 FILETES_DA_PONTA = 2.0
 
 VDI_2230 = "VDI 2230 parte 1 (2015), fator C_1 de Alexander"
+SHIGLEY_4 = "Shigley, Elementos de Máquinas, cap. 4 (Euler e Johnson)"
+SHIGLEY_8_FUSO = "Shigley, Elementos de Máquinas, Eq. 8-1 e 8-6 (torque com carga)"
+
+TRACAO = "Tração (puxa)"
+COMPRESSAO = "Compressão (empurra)"
+SENTIDOS = (TRACAO, COMPRESSAO)
+
+#: K de flambagem com a rosca como engaste: valores recomendados do AISC, que já contam a folga.
+PONTAS = {
+    "Ponta livre para desviar (K = 2,1)": 2.1,
+    "Ponta guiada de lado (K = 0,8)": 0.8,
+    "Ponta guiada e sem girar (K = 0,65)": 0.65,
+}
+#: Módulo de elasticidade do aço dos parafusos das classes ISO 898-1.
+E_PARAFUSO_MPa = 205_000.0
+#: Atrito dos filetes e da ponta plana usados no torque para girar sob carga (aço seco).
+ATRITO_ROSCA = 0.15
+ATRITO_PONTA = 0.15
+
+
+def flambagem_do_parafuso(d3: float, livre: float, k: float, sy: float) -> float:
+    """Carga crítica do trecho livre no fundo da rosca, Euler ou Johnson (Shigley 4-43 e 4-48).
+
+    Seção cheia de diâmetro d₃: A = π·d₃²/4 e r = d₃/4. Sem trecho livre, não flamba.
+    """
+    area = math.pi * d3**2 / 4.0
+    if livre <= 0.0:
+        return math.inf
+    esbeltez = k * livre / (d3 / 4.0)
+    transicao = math.sqrt(2.0 * math.pi**2 * E_PARAFUSO_MPa / sy)
+    if esbeltez >= transicao:
+        return math.pi**2 * E_PARAFUSO_MPa * area / esbeltez**2
+    return area * (sy - (sy * esbeltez / (2.0 * math.pi)) ** 2 / E_PARAFUSO_MPa)
+
+
+def torque_sob_carga(forca: float, d2: float, passo: float, d_ponta: float) -> float:
+    """Torque (N·mm) para girar o parafuso que empurra: filetes de 60° mais a ponta plana.
+
+    Rosca: T = F·d₂/2·(l + π·μ·d₂·sec α)/(π·d₂ − μ·l·sec α), com α = 30°. Ponta plana com
+    pressão uniforme: raio médio de atrito d_p/3.
+    """
+    sec = 1.0 / math.cos(math.radians(30.0))
+    rosca = (
+        forca
+        * d2
+        / 2.0
+        * (passo + math.pi * ATRITO_ROSCA * d2 * sec)
+        / (math.pi * d2 - ATRITO_ROSCA * passo * sec)
+    )
+    return rosca + ATRITO_PONTA * forca * d_ponta / 3.0
+
+
 DIN_8140 = "DIN 8140, insertos de rosca helicoidal"
 
 
@@ -714,6 +778,7 @@ def calcular_rosca(v: Valores) -> Resultado:
     forca = float(v["forca_kN"]) * 1000.0
     fs = float(v["fs"])
     tipo = str(v["peca"])
+    empurra = v.get("sentido", TRACAO) == COMPRESSAO
     com_inserto = v["rosca_na_peca"] == ROSCA_INSERTO
     parede_fina = v["parede"] == PAREDE_FINA
     r = dimensoes_da_rosca(rosca)
@@ -743,8 +808,23 @@ def calcular_rosca(v: Valores) -> Resultado:
     a_peca = area_de_arrancamento_da_peca(r_peca) * c1
     arranca_parafuso = 0.5 * sut * a_parafuso * le
     arranca_peca = 0.5 * sut_peca * a_peca * le
-    rompe = sut * area
-    le_minimo = engrenamento_para_romper(area, sut, a_parafuso, sut_peca, a_peca)
+    sy = classe.escoamento_min_MPa
+    k_ponta = PONTAS.get(str(v.get("ponta", "")), 2.1)
+    livre = float(v.get("livre_mm", 0.0))
+    d_ponta = float(v.get("dp_mm", 0.0))
+
+    def corpo_cede(sy_classe: float, sut_classe: float) -> float:
+        """Alvo do engrenamento: a ruptura na tração, o escoamento na compressão.
+
+        Na compressão a rosca é medida contra o escoamento, e não contra a flambagem: se a
+        flambagem for corrigida (trecho mais curto, ponta guiada), a rosca continua valendo.
+        """
+        return (sy_classe if empurra else sut_classe) * area
+
+    escoa = sy * area
+    flamba = flambagem_do_parafuso(r.d3, livre, k_ponta, sy) if empurra else math.inf
+    rompe = corpo_cede(sy, sut)
+    le_minimo = engrenamento_para_carga(rompe, sut, a_parafuso, sut_peca, a_peca)
     le_regra = REGRA_DE_ENGRENAMENTO[tipo] * d
     filetes = le / rosca.passo_mm
 
@@ -753,11 +833,20 @@ def calcular_rosca(v: Valores) -> Resultado:
         if com_inserto
         else ("a rosca da peça arranca")
     )
-    modos = {
-        "o parafuso rompe": rompe,
-        nome_peca: arranca_peca,
-        "a rosca do parafuso arranca": arranca_parafuso,
-    }
+    if empurra:
+        modos = {"o corpo do parafuso escoa": escoa, nome_peca: arranca_peca}
+        if math.isfinite(flamba):
+            modos["o parafuso flamba"] = flamba
+        modos["a rosca do parafuso espana"] = arranca_parafuso
+        nome_peca_tabela = nome_peca.replace("arranca", "espana")
+        modos[nome_peca_tabela] = modos.pop(nome_peca)
+        nome_peca = nome_peca_tabela
+    else:
+        modos = {
+            "o parafuso rompe": rompe,
+            nome_peca: arranca_peca,
+            "a rosca do parafuso arranca": arranca_parafuso,
+        }
     primeiro = min(modos, key=lambda nome: modos[nome])
     capacidade = modos[primeiro]
 
@@ -784,20 +873,39 @@ def calcular_rosca(v: Valores) -> Resultado:
             f"0.5·S_u·A_s·L_e = 0.5·{sut:.0f}·{a_parafuso:.1f}·{le:.1f}",
             f"{MACHINERY}, Eq. 39",
         ),
-        limite(
-            "Ruptura do parafuso",
-            fs * forca / 1000.0,
-            rompe / 1000.0,
-            "kN",
-            f"S_u·A_t = {sut:.0f}·{area:.1f}",
-            ISO_898,
+        *(
+            [
+                limite(
+                    "Escoamento do corpo à compressão",
+                    fs * forca / 1000.0,
+                    escoa / 1000.0,
+                    "kN",
+                    f"S_y·A_t = {sy:.0f}·{area:.1f}",
+                    ISO_898,
+                ),
+            ]
+            if empurra
+            else [
+                limite(
+                    "Ruptura do parafuso",
+                    fs * forca / 1000.0,
+                    rompe / 1000.0,
+                    "kN",
+                    f"S_u·A_t = {sut:.0f}·{area:.1f}",
+                    ISO_898,
+                ),
+            ]
         ),
         recomendacao_minima(
-            "Engrenamento para o parafuso romper antes da rosca",
+            "Engrenamento para a rosca não ser o ponto fraco"
+            if empurra
+            else "Engrenamento para o parafuso romper antes da rosca",
             le,
             le_minimo,
             "mm",
-            "L_e,min = S_u·A_t / (0.5·S_u,menor·a_menor)",
+            "L_e,min = S_y·A_t / (0.5·S_u,menor·a_menor)"
+            if empurra
+            else "L_e,min = S_u·A_t / (0.5·S_u,menor·a_menor)",
             f"{MACHINERY}, Eq. 34 e 38",
         ),
         recomendacao_minima(
@@ -820,7 +928,61 @@ def calcular_rosca(v: Valores) -> Resultado:
             )
         )
 
+    esbeltez = k_ponta * livre / (r.d3 / 4.0)
+    torque = torque_sob_carga(forca, r.d2, rosca.passo_mm, d_ponta) if empurra else 0.0
+    if empurra:
+        if math.isfinite(flamba):
+            verificacoes.append(
+                limite(
+                    "Flambagem do trecho livre",
+                    fs * forca / 1000.0,
+                    flamba / 1000.0,
+                    "kN",
+                    f"P_cr no fundo da rosca d₃ = {r.d3:.2f} mm, K·L/r = "
+                    f"{k_ponta:.2f}·{livre:.0f}/{r.d3 / 4:.2f} = {esbeltez:.0f}",
+                    f"{SHIGLEY_4}, Eq. 4-43 e 4-48",
+                )
+            )
+        exigir(
+            0.0 < d_ponta <= d,
+            f"O diâmetro da ponta de contato precisa ficar entre 0 e o da rosca ({d:.0f} mm).",
+        )
+        sy_apoio = float(v.get("sy_apoio_MPa", 250.0))
+        area_ponta = math.pi * d_ponta**2 / 4.0
+        verificacoes += [
+            limite(
+                "Pressão da ponta no apoio",
+                fs * forca / area_ponta,
+                sy_apoio,
+                "MPa",
+                f"FS·F/(π·d_p²/4) = {fs:.2f}·{forca:.0f}/{area_ponta:.1f}; limite S_y do apoio",
+                "Contato plano, pressão média; ponta esférica pede Hertz",
+            ),
+            informativo(
+                "Torque para girar sob a carga",
+                torque / 1000.0,
+                "N·m",
+                f"filetes (μ = {ATRITO_ROSCA}) + ponta plana (μ = {ATRITO_PONTA}, raio d_p/3)",
+                SHIGLEY_8_FUSO,
+            ),
+        ]
+
     alertas: list[str] = []
+    if empurra:
+        alertas.append(
+            "Parafuso que empurra não tem pré-carga que o segure: com vibração ele gira e "
+            "recua. Trave com contraporca, adesivo de rosca ou pino."
+        )
+        if esbeltez > 100.0:
+            alertas.append(
+                f"Trecho livre esbelto (K·L/r = {esbeltez:.0f}): a flambagem governa cedo. "
+                "Encurte o trecho livre, guie a ponta ou use rosca maior."
+            )
+        if le < d:
+            alertas.append(
+                "Menos de um diâmetro engrenado segura mal o parafuso de lado: a folga da rosca "
+                "deixa ele inclinar, e a flambagem fica pior que a conta."
+            )
     if le > 3.0 * d:
         alertas.append(
             "A carga se concentra nos primeiros filetes. Engrenar mais de três diâmetros quase "
@@ -852,7 +1014,19 @@ def calcular_rosca(v: Valores) -> Resultado:
             "Confira se a peça é cara de recuperar e se o parafuso é fácil de trocar."
         )
 
-    if arranca_peca < rompe or arranca_parafuso < rompe:
+    if empurra and primeiro == "o parafuso flamba":
+        resumo_extra = (
+            "A flambagem do trecho livre governa, e ela é súbita: encurte o trecho livre, guie "
+            "a ponta ou use rosca maior até o escoamento ou a rosca governarem."
+        )
+    elif empurra and (arranca_peca < rompe or arranca_parafuso < rompe):
+        resumo_extra = (
+            f"Para o corpo do parafuso escoar antes de a rosca espanar, engrene {le_minimo:.1f} mm "
+            f"({le_minimo / d:.1f}·d)."
+        )
+    elif empurra:
+        resumo_extra = "O corpo do parafuso escoa antes de a rosca espanar, que é o modo desejado."
+    elif arranca_peca < rompe or arranca_parafuso < rompe:
         resumo_extra = (
             f"Para o parafuso romper antes de a rosca arrancar, engrene {le_minimo:.1f} mm "
             f"({le_minimo / d:.1f}·d)."
@@ -872,7 +1046,9 @@ def calcular_rosca(v: Valores) -> Resultado:
             }
             for nome in sorted(modos, key=lambda nome: modos[nome])
         ),
-        "O de cima governa. O ideal é o parafuso romper primeiro: ele avisa e se troca.",
+        "O de cima governa. O ideal é o corpo do parafuso ceder primeiro: ele avisa e se troca."
+        if empurra
+        else "O de cima governa. O ideal é o parafuso romper primeiro: ele avisa e se troca.",
     )
 
     linhas = []
@@ -881,13 +1057,14 @@ def calcular_rosca(v: Valores) -> Resultado:
             outra = bd.obter_classe(nome_classe, d)
         except ValueError:
             continue
-        minimo_mm = engrenamento_para_romper(
-            area, outra.ruptura_min_MPa, a_parafuso, sut_peca, a_peca
+        cede = corpo_cede(outra.escoamento_min_MPa, outra.ruptura_min_MPa)
+        minimo_mm = engrenamento_para_carga(
+            cede, outra.ruptura_min_MPa, a_parafuso, sut_peca, a_peca
         )
         linhas.append(
             {
                 "Classe": nome_classe,
-                "Ruptura do parafuso (kN)": outra.ruptura_min_MPa * area / 1000.0,
+                ("Corpo escoa com (kN)" if empurra else "Ruptura do parafuso (kN)"): cede / 1000.0,
                 "Engrenamento mínimo (mm)": minimo_mm,
                 "Em diâmetros": minimo_mm / d,
                 "Atende com L_e atual": "Sim" if le >= minimo_mm else "Não",
@@ -898,7 +1075,9 @@ def calcular_rosca(v: Valores) -> Resultado:
         Tabela(
             "Engrenamento mínimo por classe, nesta rosca e neste material",
             tuple(linhas),
-            "Comprimento para o parafuso romper antes de qualquer das duas roscas.",
+            "Comprimento para o corpo do parafuso escoar antes de qualquer das duas roscas."
+            if empurra
+            else "Comprimento para o parafuso romper antes de qualquer das duas roscas.",
         ),
     ]
     if com_inserto:
@@ -909,8 +1088,12 @@ def calcular_rosca(v: Valores) -> Resultado:
                     {
                         "Inserto": f"{n:.1f}·d = {n * d:.1f} mm",
                         "Peça arranca com (kN)": round(0.5 * sut_peca * a_peca * n * d / 1e3, 1),
-                        "Parafuso rompe com (kN)": round(rompe / 1000.0, 1),
-                        "Parafuso rompe antes": "Sim" if n * d >= le_minimo else "Não",
+                        ("Corpo escoa com (kN)" if empurra else "Parafuso rompe com (kN)"): round(
+                            rompe / 1000.0, 1
+                        ),
+                        ("Corpo escoa antes" if empurra else "Parafuso rompe antes"): "Sim"
+                        if n * d >= le_minimo
+                        else "Não",
                     }
                     for n in INSERTOS_EM_DIAMETROS
                 ),
@@ -923,7 +1106,15 @@ def calcular_rosca(v: Valores) -> Resultado:
     curvas = (
         [(x, 0.5 * sut_peca * a_peca * x / 1000.0, "Rosca da peça") for x in comprimentos]
         + [(x, 0.5 * sut * a_parafuso * x / 1000.0, "Rosca do parafuso") for x in comprimentos]
-        + [(x, rompe / 1000.0, "Ruptura do parafuso") for x in comprimentos]
+        + [
+            (x, rompe / 1000.0, "Escoamento do corpo" if empurra else "Ruptura do parafuso")
+            for x in comprimentos
+        ]
+        + (
+            [(x, flamba / 1000.0, "Flambagem do trecho livre") for x in comprimentos]
+            if math.isfinite(flamba)
+            else []
+        )
         + [(x, carga / 1000.0, "Força × FS") for x in comprimentos]
     )
 
@@ -931,7 +1122,19 @@ def calcular_rosca(v: Valores) -> Resultado:
         Metrica("Força resistente com FS", capacidade / fs / 1000.0, "kN", 1),
         Metrica("Rosca da peça arranca com", arranca_peca / 1000.0, "kN", 1),
         Metrica("Rosca do parafuso arranca com", arranca_parafuso / 1000.0, "kN", 1),
-        Metrica("Parafuso rompe com", rompe / 1000.0, "kN", 1),
+        *(
+            [
+                Metrica("Corpo escoa com", escoa / 1000.0, "kN", 1),
+                *(
+                    [Metrica("Flamba com", flamba / 1000.0, "kN", 1)]
+                    if math.isfinite(flamba)
+                    else []
+                ),
+                Metrica("Torque para girar sob a carga", torque / 1000.0, "N·m", 1),
+            ]
+            if empurra
+            else [Metrica("Parafuso rompe com", rompe / 1000.0, "kN", 1)]
+        ),
         Metrica("Comprimento engrenado útil", le, "mm", 1),
         Metrica("Engrenamento mínimo", le_minimo, "mm", 1),
         Metrica("Filetes engrenados", filetes, "", 1),
@@ -945,9 +1148,21 @@ def calcular_rosca(v: Valores) -> Resultado:
         "Dimensões de mínimo material das tolerâncias 6g no parafuso e 6H na peça.",
         "Comprimento engrenado efetivo: sem o chanfro de entrada e sem o fim da rosca, onde o "
         "filete não está completo.",
-        "Porca padronizada de classe igual ou maior que a do parafuso não precisa desta "
-        "conta: ela já é feita para o parafuso romper antes.",
     ]
+    if empurra:
+        hipoteses += [
+            "Os filetes cisalham igual nos dois sentidos: o perfil métrico é simétrico (60°), "
+            "só muda o flanco que encosta. Por isso as contas de arrancamento valem na compressão.",
+            "Corpo à compressão: escoa com S_y·A_t; o trecho livre flamba como coluna de seção "
+            "cheia d₃, engastada na rosca, por Euler ou Johnson, com E = 205 GPa.",
+            f"Torque para girar sob carga com μ = {ATRITO_ROSCA} nos filetes e na ponta plana; "
+            "com graxa cai quase pela metade.",
+        ]
+    else:
+        hipoteses.append(
+            "Porca padronizada de classe igual ou maior que a do parafuso não precisa desta "
+            "conta: ela já é feita para o parafuso romper antes."
+        )
     if v["engrenamento"] == LE_PELA_PECA:
         hipoteses.append(
             "Comprimento útil = menor entre a rosca completa do furo e a entrada do parafuso "
@@ -993,12 +1208,14 @@ def calcular_rosca(v: Valores) -> Resultado:
         alertas=tuple(alertas),
         hipoteses=tuple(hipoteses),
         referencias=(MACHINERY, SANDIA, ISO_965, ISO_898)
+        + ((SHIGLEY_4, SHIGLEY_8_FUSO) if empurra else ())
         + ((VDI_2230,) if parede_fina else ())
         + ((DIN_8140,) if com_inserto else ()),
     )
 
 
 _SO_LE_DIRETO = ("engrenamento", (LE_DIRETO,))
+_SO_COMPRESSAO = ("sentido", (COMPRESSAO,))
 _SO_LE_PELA_PECA = ("engrenamento", (LE_PELA_PECA,))
 
 CAMPOS_ROSCA: tuple[Campo, ...] = (
@@ -1099,6 +1316,16 @@ CAMPOS_ROSCA: tuple[Campo, ...] = (
         secao="Rosca na peça",
     ),
     Campo(
+        "sentido",
+        "Sentido da força",
+        "Tração: o parafuso puxa e tenta sair do furo (fixação, olhal, prisioneiro). Compressão: "
+        "o parafuso empurra (parafuso de encosto, nivelador, sacador, macaco de rosca). Os "
+        "filetes cisalham do mesmo jeito; muda o que acontece com o corpo do parafuso.",
+        TRACAO,
+        opcoes=SENTIDOS,
+        secao="Cargas",
+    ),
+    Campo(
         "forca_kN",
         "Força no parafuso",
         "Maior força axial em um parafuso, já com a pré-carga se houver.",
@@ -1107,6 +1334,52 @@ CAMPOS_ROSCA: tuple[Campo, ...] = (
         minimo=0.0,
         passo=1.0,
         secao="Cargas",
+    ),
+    Campo(
+        "livre_mm",
+        "Trecho livre L_l",
+        "Da face da peça roscada até onde a força entra (a ponta que empurra ou a cabeça). É o "
+        "trecho que pode flambar. Zero: não há trecho livre.",
+        30.0,
+        "mm",
+        minimo=0.0,
+        passo=5.0,
+        secao="Compressão",
+        quando=_SO_COMPRESSAO,
+    ),
+    Campo(
+        "ponta",
+        "Como a ponta se apoia",
+        "Livre: a ponta pode escorregar de lado (encosto em face plana lisa). Guiada: entra em "
+        "furo, rebaixo ou bucha. Sem girar: guiada e presa contra a rotação.",
+        next(iter(PONTAS)),
+        opcoes=tuple(PONTAS),
+        secao="Compressão",
+        quando=_SO_COMPRESSAO,
+    ),
+    Campo(
+        "dp_mm",
+        "Diâmetro da ponta de contato d_p",
+        "Diâmetro da face plana que encosta. Ponta plana ISO 4026: cerca de 0,6 a 0,7·d. Para "
+        "um pé de nivelamento, o diâmetro da sapata.",
+        8.0,
+        "mm",
+        minimo=0.5,
+        passo=0.5,
+        secao="Compressão",
+        quando=_SO_COMPRESSAO,
+    ),
+    Campo(
+        "sy_apoio_MPa",
+        "Escoamento da peça apoiada",
+        "Material onde a ponta encosta. Acima dele a ponta marca a superfície. ASTM A36: "
+        "250 MPa; alumínio 6061-T6: 240 MPa; ferro fundido: cerca de 150 MPa.",
+        250.0,
+        "MPa",
+        minimo=20.0,
+        passo=10.0,
+        secao="Compressão",
+        quando=_SO_COMPRESSAO,
     ),
     _campo_fs(),
 )
@@ -1618,7 +1891,7 @@ CASOS: tuple[Caso, ...] = (
         GRUPO,
         "Cisalhamento dos filetes do parafuso e da peça e o comprimento de rosca engajado mínimo.",
         "Rosca aberta em chapa, bloco ou fundido, com ou sem inserto helicoidal e com parede "
-        "grossa ou fina. Mostra quem cede primeiro e o comprimento engrenado mínimo para cada "
+        "grossa ou fina, puxando ou empurrando. Mostra quem cede primeiro e o comprimento engrenado mínimo para cada "
         "classe de parafuso.",
         CAMPOS_ROSCA,
         calcular_rosca,
