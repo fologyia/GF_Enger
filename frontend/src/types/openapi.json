@@ -11852,6 +11852,679 @@
         }
       }
     },
+    "/api/v1/machines/bolted-joints/catalog": {
+      "get": {
+        "tags": [
+          "elementos de máquinas",
+          "juntas aparafusadas"
+        ],
+        "summary": "Catalogo De Fixadores",
+        "operationId": "catalogo_de_fixadores_api_v1_machines_bolted_joints_catalog_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogoDeFixadores"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/machines/bolted-joints/preview": {
+      "post": {
+        "tags": [
+          "elementos de máquinas",
+          "juntas aparafusadas"
+        ],
+        "summary": "Analisar Junta",
+        "operationId": "analisar_junta_api_v1_machines_bolted_joints_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoJunta"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoDaJunta"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/machines/bolted-joints/loads/transform": {
+      "post": {
+        "tags": [
+          "elementos de máquinas",
+          "juntas aparafusadas"
+        ],
+        "summary": "Transformar",
+        "operationId": "transformar_api_v1_machines_bolted_joints_loads_transform_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoEsforcos"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EsforcosLocais"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/machines/bolted-joints/capacity": {
+      "post": {
+        "tags": [
+          "elementos de máquinas",
+          "juntas aparafusadas"
+        ],
+        "summary": "Capacidade",
+        "operationId": "capacidade_api_v1_machines_bolted_joints_capacity_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoCapacidade"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoDeCapacidade"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/machines/bolted-joints/sensitivity": {
+      "post": {
+        "tags": [
+          "elementos de máquinas",
+          "juntas aparafusadas"
+        ],
+        "summary": "Sensibilidade",
+        "operationId": "sensibilidade_api_v1_machines_bolted_joints_sensitivity_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoSensibilidade"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoDeSensibilidade"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/machines/bolted-joints/sizing": {
+      "post": {
+        "tags": [
+          "elementos de máquinas",
+          "juntas aparafusadas"
+        ],
+        "summary": "Dimensionar",
+        "operationId": "dimensionar_api_v1_machines_bolted_joints_sizing_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDimensionamento"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoDoDimensionamento"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/machines/bolted-joints/report/{formato}": {
+      "post": {
+        "tags": [
+          "elementos de máquinas",
+          "juntas aparafusadas"
+        ],
+        "summary": "Emitir",
+        "operationId": "emitir_api_v1_machines_bolted_joints_report__formato__post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "formato",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "csv",
+                "docx"
+              ],
+              "type": "string",
+              "title": "Formato"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoJunta"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/csv": {},
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/bolted-joints/projects/{projeto_id}": {
+      "get": {
+        "tags": [
+          "elementos de máquinas",
+          "juntas aparafusadas"
+        ],
+        "summary": "Documentos",
+        "operationId": "documentos_api_v1_machines_bolted_joints_projects__projeto_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/JuntaGravada"
+                  },
+                  "title": "Response Documentos Api V1 Machines Bolted Joints Projects  Projeto Id  Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "elementos de máquinas",
+          "juntas aparafusadas"
+        ],
+        "summary": "Criar",
+        "operationId": "criar_api_v1_machines_bolted_joints_projects__projeto_id__post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuardarJunta"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JuntaGravada"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/bolted-joints/projects/{projeto_id}/{doc_id}": {
+      "put": {
+        "tags": [
+          "elementos de máquinas",
+          "juntas aparafusadas"
+        ],
+        "summary": "Atualizar",
+        "operationId": "atualizar_api_v1_machines_bolted_joints_projects__projeto_id___doc_id__put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuardarJunta"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JuntaGravada"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "elementos de máquinas",
+          "juntas aparafusadas"
+        ],
+        "summary": "Apagar",
+        "operationId": "apagar_api_v1_machines_bolted_joints_projects__projeto_id___doc_id__delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          },
+          {
+            "name": "versao",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Versao"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/machines/catalog": {
       "get": {
         "tags": [
@@ -15183,6 +15856,106 @@
         "type": "object",
         "title": "AlteracaoDeCasos"
       },
+      "Alternativa": {
+        "properties": {
+          "designacao": {
+            "type": "string",
+            "title": "Designacao"
+          },
+          "classe": {
+            "type": "string",
+            "title": "Classe"
+          },
+          "quantidade": {
+            "type": "integer",
+            "title": "Quantidade"
+          },
+          "comprimento_mm": {
+            "type": "number",
+            "title": "Comprimento Mm"
+          },
+          "fracao_prova": {
+            "type": "number",
+            "title": "Fracao Prova"
+          },
+          "conclusao": {
+            "type": "string",
+            "enum": [
+              "APROVADO",
+              "REPROVADO",
+              "INCOMPLETO",
+              "BLOQUEADO"
+            ],
+            "title": "Conclusao"
+          },
+          "viavel": {
+            "type": "boolean",
+            "title": "Viavel"
+          },
+          "util_max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Util Max"
+          },
+          "fs_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fs Min"
+          },
+          "massa_kg": {
+            "type": "number",
+            "title": "Massa Kg"
+          },
+          "custo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custo"
+          },
+          "governante": {
+            "type": "string",
+            "title": "Governante"
+          },
+          "nota": {
+            "type": "string",
+            "title": "Nota",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "designacao",
+          "classe",
+          "quantidade",
+          "comprimento_mm",
+          "fracao_prova",
+          "conclusao",
+          "viavel",
+          "util_max",
+          "fs_min",
+          "massa_kg",
+          "custo",
+          "governante"
+        ],
+        "title": "Alternativa"
+      },
       "AlvoDaVariante": {
         "properties": {
           "chave": {
@@ -15532,6 +16305,30 @@
           "conteudo"
         ],
         "title": "ArquivoSolidWorks"
+      },
+      "Atrito": {
+        "properties": {
+          "considerar": {
+            "type": "boolean",
+            "title": "Considerar",
+            "default": false
+          },
+          "mu": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Mu",
+            "default": 0.2
+          },
+          "n_interfaces": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "N Interfaces",
+            "default": 1
+          }
+        },
+        "type": "object",
+        "title": "Atrito"
       },
       "Avaliacao": {
         "properties": {
@@ -17335,46 +18132,6 @@
         ],
         "title": "Carteira"
       },
-      "CasoDeCarga": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-            "title": "Id"
-          },
-          "nome": {
-            "type": "string",
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Nome"
-          },
-          "parcelas": {
-            "items": {
-              "$ref": "#/components/schemas/ParcelaDoCaso"
-            },
-            "type": "array",
-            "title": "Parcelas"
-          },
-          "regime": {
-            "type": "string",
-            "title": "Regime",
-            "default": ""
-          },
-          "fase": {
-            "type": "string",
-            "title": "Fase",
-            "default": ""
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "id",
-          "nome",
-          "parcelas"
-        ],
-        "title": "CasoDeCarga"
-      },
       "CasoMaquina": {
         "properties": {
           "id": {
@@ -17765,6 +18522,56 @@
           "padrao"
         ],
         "title": "CatalogoDaVigaDePiso"
+      },
+      "CatalogoDeFixadores": {
+        "properties": {
+          "roscas": {
+            "items": {
+              "$ref": "#/components/schemas/ItemDoCatalogoDeRoscas"
+            },
+            "type": "array",
+            "title": "Roscas"
+          },
+          "classes": {
+            "items": {
+              "$ref": "#/components/schemas/ClasseDoCatalogo"
+            },
+            "type": "array",
+            "title": "Classes"
+          },
+          "fonte": {
+            "type": "string",
+            "title": "Fonte"
+          },
+          "edicao": {
+            "type": "string",
+            "title": "Edicao"
+          },
+          "aviso": {
+            "type": "string",
+            "title": "Aviso"
+          },
+          "materiais_empiricos": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Materiais Empiricos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "roscas",
+          "classes",
+          "fonte",
+          "edicao",
+          "aviso",
+          "materiais_empiricos"
+        ],
+        "title": "CatalogoDeFixadores"
       },
       "CatalogoDeTanques": {
         "properties": {
@@ -19323,6 +20130,129 @@
         ],
         "title": "CirculoDeFundo"
       },
+      "Cisalhamento": {
+        "properties": {
+          "planos": {
+            "type": "integer",
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Planos",
+            "default": 1
+          },
+          "rosca_no_plano": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "sim",
+              "nao"
+            ],
+            "title": "Rosca No Plano",
+            "default": "auto"
+          },
+          "plano_apos_membro": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Plano Apos Membro",
+            "default": 1
+          },
+          "base_resistencia": {
+            "type": "string",
+            "enum": [
+              "Sp",
+              "Sy"
+            ],
+            "title": "Base Resistencia",
+            "default": "Sp"
+          },
+          "fator_cisalhamento": {
+            "type": "number",
+            "maximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Fator Cisalhamento",
+            "default": 0.577
+          }
+        },
+        "type": "object",
+        "title": "Cisalhamento"
+      },
+      "ClasseDoCatalogo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "norma": {
+            "type": "string",
+            "title": "Norma"
+          },
+          "faixa": {
+            "type": "string",
+            "title": "Faixa"
+          },
+          "d_min_mm": {
+            "type": "number",
+            "title": "D Min Mm"
+          },
+          "d_max_mm": {
+            "type": "number",
+            "title": "D Max Mm"
+          },
+          "Sp_MPa": {
+            "type": "number",
+            "title": "Sp Mpa"
+          },
+          "Sy_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sy Mpa"
+          },
+          "Sut_MPa": {
+            "type": "number",
+            "title": "Sut Mpa"
+          },
+          "Se_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Se Mpa"
+          },
+          "material": {
+            "type": "string",
+            "title": "Material"
+          },
+          "fonte": {
+            "type": "string",
+            "title": "Fonte"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "norma",
+          "faixa",
+          "d_min_mm",
+          "d_max_mm",
+          "Sp_MPa",
+          "Sy_MPa",
+          "Sut_MPa",
+          "Se_MPa",
+          "material",
+          "fonte"
+        ],
+        "title": "ClasseDoCatalogo"
+      },
       "ColunaGravada": {
         "properties": {
           "documento": {
@@ -19836,7 +20766,7 @@
           },
           "casos": {
             "items": {
-              "$ref": "#/components/schemas/CasoDeCarga"
+              "$ref": "#/components/schemas/app__schemas__conjuntos__CasoDeCarga"
             },
             "type": "array",
             "title": "Casos",
@@ -20501,6 +21431,130 @@
         ],
         "title": "CurvaDeVento"
       },
+      "Curvas": {
+        "properties": {
+          "P_N": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "P N"
+          },
+          "Fb_N": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Fb N"
+          },
+          "Fclamp_N": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Fclamp N"
+          },
+          "Fi_N": {
+            "type": "number",
+            "title": "Fi N"
+          },
+          "P_separacao_N": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Separacao N"
+          },
+          "P_prova_N": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Prova N"
+          },
+          "P_escoamento_N": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Escoamento N"
+          },
+          "P_ruptura_N": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Ruptura N"
+          },
+          "P_operacional_N": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Operacional N"
+          },
+          "Fb_operacional_N": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fb Operacional N"
+          },
+          "Fclamp_operacional_N": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fclamp Operacional N"
+          },
+          "parafuso": {
+            "type": "string",
+            "title": "Parafuso",
+            "default": ""
+          },
+          "caso": {
+            "type": "string",
+            "title": "Caso",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "P_N",
+          "Fb_N",
+          "Fclamp_N",
+          "Fi_N"
+        ],
+        "title": "Curvas"
+      },
       "DadosDeMaterial": {
         "properties": {
           "nome": {
@@ -20797,6 +21851,179 @@
         ],
         "title": "Diagnostico"
       },
+      "DiagramaDeFadiga": {
+        "properties": {
+          "sigma_i_MPa": {
+            "type": "number",
+            "title": "Sigma I Mpa"
+          },
+          "sigma_a_MPa": {
+            "type": "number",
+            "title": "Sigma A Mpa"
+          },
+          "sigma_m_MPa": {
+            "type": "number",
+            "title": "Sigma M Mpa"
+          },
+          "Se_MPa": {
+            "type": "number",
+            "title": "Se Mpa"
+          },
+          "Sut_MPa": {
+            "type": "number",
+            "title": "Sut Mpa"
+          },
+          "Sp_MPa": {
+            "type": "number",
+            "title": "Sp Mpa"
+          },
+          "Sy_MPa": {
+            "type": "number",
+            "title": "Sy Mpa"
+          },
+          "criterio": {
+            "type": "string",
+            "title": "Criterio"
+          },
+          "curva_criterio": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Curva Criterio"
+          },
+          "reta_de_prova": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Reta De Prova"
+          },
+          "reta_de_carga": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Reta De Carga"
+          },
+          "interseccao": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interseccao"
+          },
+          "fs_carga": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fs Carga"
+          },
+          "fs_proporcional": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fs Proporcional"
+          },
+          "fs_prova": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fs Prova"
+          },
+          "parafuso": {
+            "type": "string",
+            "title": "Parafuso",
+            "default": ""
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "sigma_i_MPa",
+          "sigma_a_MPa",
+          "sigma_m_MPa",
+          "Se_MPa",
+          "Sut_MPa",
+          "Sp_MPa",
+          "Sy_MPa",
+          "criterio",
+          "curva_criterio",
+          "reta_de_prova",
+          "reta_de_carga",
+          "interseccao",
+          "fs_carga",
+          "fs_proporcional",
+          "fs_prova"
+        ],
+        "title": "DiagramaDeFadiga"
+      },
       "DiagramasDaViga": {
         "properties": {
           "x_m": {
@@ -21030,6 +22257,7 @@
               "steel_fire",
               "machine_part",
               "machine_fit",
+              "bolted_joint",
               "static_check",
               "mohr_check",
               "fatigue_check",
@@ -21237,6 +22465,7 @@
               "steel_fire",
               "machine_part",
               "machine_fit",
+              "bolted_joint",
               "static_check",
               "mohr_check",
               "fatigue_check",
@@ -21335,6 +22564,7 @@
               "steel_fire",
               "machine_part",
               "machine_fit",
+              "bolted_joint",
               "static_check",
               "mohr_check",
               "fatigue_check",
@@ -23736,6 +24966,59 @@
         ],
         "title": "EnvoltoriaDaViga"
       },
+      "Equilibrio": {
+        "properties": {
+          "caso": {
+            "type": "string",
+            "title": "Caso"
+          },
+          "residuo_Fx_N": {
+            "type": "number",
+            "title": "Residuo Fx N"
+          },
+          "residuo_Fy_N": {
+            "type": "number",
+            "title": "Residuo Fy N"
+          },
+          "residuo_Mz_Nmm": {
+            "type": "number",
+            "title": "Residuo Mz Nmm"
+          },
+          "residuo_Fz_N": {
+            "type": "number",
+            "title": "Residuo Fz N"
+          },
+          "residuo_Mx_Nmm": {
+            "type": "number",
+            "title": "Residuo Mx Nmm"
+          },
+          "residuo_My_Nmm": {
+            "type": "number",
+            "title": "Residuo My Nmm"
+          },
+          "tolerancia": {
+            "type": "number",
+            "title": "Tolerancia"
+          },
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          }
+        },
+        "type": "object",
+        "required": [
+          "caso",
+          "residuo_Fx_N",
+          "residuo_Fy_N",
+          "residuo_Mz_Nmm",
+          "residuo_Fz_N",
+          "residuo_Mx_Nmm",
+          "residuo_My_Nmm",
+          "tolerancia",
+          "ok"
+        ],
+        "title": "Equilibrio"
+      },
       "ErroDaApi": {
         "properties": {
           "codigo": {
@@ -23991,6 +25274,30 @@
           "esforcos"
         ],
         "title": "EsforcosDaEstrutura"
+      },
+      "EsforcosLocais": {
+        "properties": {
+          "F_local_N": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "F Local N"
+          },
+          "M_local_Nmm": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "M Local Nmm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "F_local_N",
+          "M_local_Nmm"
+        ],
+        "title": "EsforcosLocais"
       },
       "EspacadoresDaColuna": {
         "properties": {
@@ -24424,6 +25731,58 @@
         "title": "FaceDoCalor",
         "description": "``_face`` da página: o que encosta na face e os valores de cada tipo."
       },
+      "Fadiga": {
+        "properties": {
+          "ativa": {
+            "type": "boolean",
+            "title": "Ativa",
+            "default": false
+          },
+          "criterio": {
+            "type": "string",
+            "enum": [
+              "goodman",
+              "gerber",
+              "asme"
+            ],
+            "title": "Criterio",
+            "default": "goodman"
+          },
+          "asme_resistencia": {
+            "type": "string",
+            "enum": [
+              "Sy",
+              "Sp"
+            ],
+            "title": "Asme Resistencia",
+            "default": "Sy"
+          },
+          "P_min_N": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Min N"
+          },
+          "P_max_N": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Max N"
+          }
+        },
+        "type": "object",
+        "title": "Fadiga"
+      },
       "FaixaNaTela": {
         "properties": {
           "chave": {
@@ -24625,6 +25984,139 @@
           "svg"
         ],
         "title": "FiguraDaPagina"
+      },
+      "Fixador": {
+        "properties": {
+          "rosca": {
+            "$ref": "#/components/schemas/Rosca",
+            "default": {
+              "familia": "iso_grossa",
+              "designacao": "M16x2"
+            }
+          },
+          "classe": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Classe",
+            "default": "ISO 8.8"
+          },
+          "Sp_MPa": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sp Mpa"
+          },
+          "Sy_MPa": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sy Mpa"
+          },
+          "Sut_MPa": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sut Mpa"
+          },
+          "Se_MPa": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Se Mpa"
+          },
+          "E_MPa": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "E Mpa",
+            "default": 207000
+          },
+          "comprimento_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comprimento Mm"
+          },
+          "comprimento_roscado_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comprimento Roscado Mm"
+          },
+          "apoio_cabeca_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apoio Cabeca Mm"
+          },
+          "apoio_porca_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apoio Porca Mm"
+          },
+          "furo_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Furo Mm"
+          }
+        },
+        "type": "object",
+        "title": "Fixador"
       },
       "FlexaoDaColuna": {
         "properties": {
@@ -25305,6 +26797,221 @@
         ],
         "title": "FundoImportado"
       },
+      "Geometria": {
+        "properties": {
+          "familia": {
+            "type": "string",
+            "title": "Familia"
+          },
+          "designacao": {
+            "type": "string",
+            "title": "Designacao"
+          },
+          "d_mm": {
+            "type": "number",
+            "title": "D Mm"
+          },
+          "p_mm": {
+            "type": "number",
+            "title": "P Mm"
+          },
+          "d2_mm": {
+            "type": "number",
+            "title": "D2 Mm"
+          },
+          "d3_mm": {
+            "type": "number",
+            "title": "D3 Mm"
+          },
+          "Ad_mm2": {
+            "type": "number",
+            "title": "Ad Mm2"
+          },
+          "At_mm2": {
+            "type": "number",
+            "title": "At Mm2"
+          },
+          "Ar_mm2": {
+            "type": "number",
+            "title": "Ar Mm2"
+          },
+          "Sp_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sp Mpa"
+          },
+          "Sy_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sy Mpa"
+          },
+          "Sut_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sut Mpa"
+          },
+          "Se_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Se Mpa"
+          },
+          "E_MPa": {
+            "type": "number",
+            "title": "E Mpa"
+          },
+          "classe": {
+            "type": "string",
+            "title": "Classe"
+          },
+          "fonte": {
+            "type": "string",
+            "title": "Fonte"
+          },
+          "edicao": {
+            "type": "string",
+            "title": "Edicao"
+          },
+          "L_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "L Mm"
+          },
+          "LT_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lt Mm"
+          },
+          "L_grip_mm": {
+            "type": "number",
+            "title": "L Grip Mm"
+          },
+          "furo_mm": {
+            "type": "number",
+            "title": "Furo Mm"
+          },
+          "origem_das_propriedades": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Origem Das Propriedades",
+            "default": {}
+          }
+        },
+        "type": "object",
+        "required": [
+          "familia",
+          "designacao",
+          "d_mm",
+          "p_mm",
+          "d2_mm",
+          "d3_mm",
+          "Ad_mm2",
+          "At_mm2",
+          "Ar_mm2",
+          "Sp_MPa",
+          "Sy_MPa",
+          "Sut_MPa",
+          "Se_MPa",
+          "E_MPa",
+          "classe",
+          "fonte",
+          "edicao",
+          "L_mm",
+          "LT_mm",
+          "L_grip_mm",
+          "furo_mm"
+        ],
+        "title": "Geometria"
+      },
+      "Governante": {
+        "properties": {
+          "verificacao_id": {
+            "type": "string",
+            "title": "Verificacao Id"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "parafuso": {
+            "type": "string",
+            "title": "Parafuso"
+          },
+          "caso": {
+            "type": "string",
+            "title": "Caso"
+          },
+          "utilizacao": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utilizacao"
+          },
+          "fs": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "verificacao_id",
+          "titulo",
+          "parafuso",
+          "caso",
+          "utilizacao",
+          "fs"
+        ],
+        "title": "Governante"
+      },
       "GovernanteDaEnvoltoria": {
         "properties": {
           "grandeza": {
@@ -25841,6 +27548,57 @@
         ],
         "title": "GravacaoDoCircuito"
       },
+      "Grupo": {
+        "properties": {
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "xc_mm": {
+            "type": "number",
+            "title": "Xc Mm"
+          },
+          "yc_mm": {
+            "type": "number",
+            "title": "Yc Mm"
+          },
+          "J_mm2": {
+            "type": "number",
+            "title": "J Mm2"
+          },
+          "Ix_mm2": {
+            "type": "number",
+            "title": "Ix Mm2"
+          },
+          "Iy_mm2": {
+            "type": "number",
+            "title": "Iy Mm2"
+          },
+          "Ixy_mm2": {
+            "type": "number",
+            "title": "Ixy Mm2"
+          },
+          "parafusos": {
+            "items": {
+              "$ref": "#/components/schemas/ParafusoNormalizado"
+            },
+            "type": "array",
+            "title": "Parafusos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "n",
+          "xc_mm",
+          "yc_mm",
+          "J_mm2",
+          "Ix_mm2",
+          "Iy_mm2",
+          "Ixy_mm2",
+          "parafusos"
+        ],
+        "title": "Grupo"
+      },
       "GrupoDeVerificacoes": {
         "properties": {
           "nome": {
@@ -25903,6 +27661,32 @@
           "nome"
         ],
         "title": "GuardarAnalise"
+      },
+      "GuardarJunta": {
+        "properties": {
+          "junta": {
+            "$ref": "#/components/schemas/Junta"
+          },
+          "versao": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Versao"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 180,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Nome"
+          }
+        },
+        "type": "object",
+        "required": [
+          "junta",
+          "versao",
+          "nome"
+        ],
+        "title": "GuardarJunta"
       },
       "GuardarMaquina": {
         "properties": {
@@ -26299,7 +28083,213 @@
         ],
         "title": "ItemDeCarteira"
       },
+      "ItemDoCatalogoDeRoscas": {
+        "properties": {
+          "familia": {
+            "type": "string",
+            "enum": [
+              "iso_grossa",
+              "iso_fina",
+              "unc",
+              "unf",
+              "personalizada"
+            ],
+            "title": "Familia"
+          },
+          "designacao": {
+            "type": "string",
+            "title": "Designacao"
+          },
+          "d_mm": {
+            "type": "number",
+            "title": "D Mm"
+          },
+          "p_mm": {
+            "type": "number",
+            "title": "P Mm"
+          },
+          "At_mm2": {
+            "type": "number",
+            "title": "At Mm2"
+          },
+          "Ar_mm2": {
+            "type": "number",
+            "title": "Ar Mm2"
+          }
+        },
+        "type": "object",
+        "required": [
+          "familia",
+          "designacao",
+          "d_mm",
+          "p_mm",
+          "At_mm2",
+          "Ar_mm2"
+        ],
+        "title": "ItemDoCatalogoDeRoscas"
+      },
       "JsonValue": {},
+      "Junta": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nome",
+            "default": "Junta aparafusada"
+          },
+          "fixador": {
+            "$ref": "#/components/schemas/Fixador",
+            "default": {
+              "rosca": {
+                "designacao": "M16x2",
+                "familia": "iso_grossa"
+              },
+              "classe": "ISO 8.8",
+              "E_MPa": 207000.0
+            }
+          },
+          "membros": {
+            "items": {
+              "$ref": "#/components/schemas/Membro"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Membros"
+          },
+          "fixacao": {
+            "type": "string",
+            "enum": [
+              "passante",
+              "furo_roscado"
+            ],
+            "title": "Fixacao",
+            "default": "passante"
+          },
+          "pretensao": {
+            "$ref": "#/components/schemas/Pretensao",
+            "default": {
+              "metodo": "percentual_prova",
+              "fracao_prova": 0.75,
+              "K": 0.2,
+              "modelo_torque": "simplificado",
+              "mu_rosca": 0.15,
+              "mu_apoio": 0.15,
+              "semiangulo_perfil_deg": 30.0,
+              "dispersao_pct": 0.0,
+              "perda_pct": 0.0,
+              "origem_dos_dados": ""
+            }
+          },
+          "rigidez": {
+            "$ref": "#/components/schemas/Rigidez",
+            "default": {
+              "metodo": "cones",
+              "semiangulo_deg": 30.0,
+              "material_empirico": "aco",
+              "fonte_fornecida": ""
+            }
+          },
+          "grupo": {
+            "$ref": "#/components/schemas/Padrao",
+            "default": {
+              "tipo": "retangular",
+              "nx": 2,
+              "ny": 2,
+              "sx_mm": 150.0,
+              "sy_mm": 120.0,
+              "n": 6,
+              "raio_mm": 100.0,
+              "angulo_inicial_deg": 0.0,
+              "passo_mm": 80.0,
+              "angulo_da_linha_deg": 0.0,
+              "centro_x_mm": 0.0,
+              "centro_y_mm": 0.0,
+              "parafusos": []
+            }
+          },
+          "cargas": {
+            "items": {
+              "$ref": "#/components/schemas/app__schemas__juntas__CasoDeCarga"
+            },
+            "type": "array",
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Cargas"
+          },
+          "atrito": {
+            "$ref": "#/components/schemas/Atrito",
+            "default": {
+              "considerar": false,
+              "mu": 0.2,
+              "n_interfaces": 1
+            }
+          },
+          "cisalhamento": {
+            "$ref": "#/components/schemas/Cisalhamento",
+            "default": {
+              "planos": 1,
+              "rosca_no_plano": "auto",
+              "plano_apos_membro": 1,
+              "base_resistencia": "Sp",
+              "fator_cisalhamento": 0.577
+            }
+          },
+          "fadiga": {
+            "$ref": "#/components/schemas/Fadiga",
+            "default": {
+              "ativa": false,
+              "criterio": "goodman",
+              "asme_resistencia": "Sy"
+            }
+          },
+          "fs_requerido": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Fs Requerido",
+            "default": 1.5
+          },
+          "membros_rigidos": {
+            "type": "boolean",
+            "title": "Membros Rigidos",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "Junta"
+      },
+      "JuntaGravada": {
+        "properties": {
+          "documento": {
+            "$ref": "#/components/schemas/ResumoDeDocumento"
+          },
+          "junta": {
+            "$ref": "#/components/schemas/Junta"
+          },
+          "conclusao": {
+            "type": "string",
+            "title": "Conclusao",
+            "default": ""
+          },
+          "resumo": {
+            "type": "string",
+            "title": "Resumo",
+            "default": ""
+          },
+          "desatualizada": {
+            "type": "boolean",
+            "title": "Desatualizada",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento",
+          "junta"
+        ],
+        "title": "JuntaGravada"
+      },
       "LadoDaInterface": {
         "properties": {
           "instancia": {
@@ -26787,6 +28777,100 @@
           "passa"
         ],
         "title": "LinhaDoCatalogo"
+      },
+      "LinhaPorParafuso": {
+        "properties": {
+          "caso": {
+            "type": "string",
+            "title": "Caso"
+          },
+          "parafuso": {
+            "type": "string",
+            "title": "Parafuso"
+          },
+          "x_mm": {
+            "type": "number",
+            "title": "X Mm"
+          },
+          "y_mm": {
+            "type": "number",
+            "title": "Y Mm"
+          },
+          "Vx_dir_N": {
+            "type": "number",
+            "title": "Vx Dir N"
+          },
+          "Vy_dir_N": {
+            "type": "number",
+            "title": "Vy Dir N"
+          },
+          "Vx_sec_N": {
+            "type": "number",
+            "title": "Vx Sec N"
+          },
+          "Vy_sec_N": {
+            "type": "number",
+            "title": "Vy Sec N"
+          },
+          "V_N": {
+            "type": "number",
+            "title": "V N"
+          },
+          "angulo_V_deg": {
+            "type": "number",
+            "title": "Angulo V Deg"
+          },
+          "P_N": {
+            "type": "number",
+            "title": "P N"
+          },
+          "Fb_N": {
+            "type": "number",
+            "title": "Fb N"
+          },
+          "Fclamp_N": {
+            "type": "number",
+            "title": "Fclamp N"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "fechada",
+              "separada",
+              "compressao"
+            ],
+            "title": "Estado"
+          },
+          "utilizacao": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utilizacao"
+          }
+        },
+        "type": "object",
+        "required": [
+          "caso",
+          "parafuso",
+          "x_mm",
+          "y_mm",
+          "Vx_dir_N",
+          "Vy_dir_N",
+          "Vx_sec_N",
+          "Vy_sec_N",
+          "V_N",
+          "angulo_V_deg",
+          "P_N",
+          "Fb_N",
+          "Fclamp_N",
+          "estado"
+        ],
+        "title": "LinhaPorParafuso"
       },
       "LinhaResumida": {
         "properties": {
@@ -27642,6 +29726,109 @@
         ],
         "title": "MedidaDoModelo"
       },
+      "Membro": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Nome",
+            "default": "Chapa"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "chapa",
+              "arruela"
+            ],
+            "title": "Tipo",
+            "default": "chapa"
+          },
+          "espessura_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Espessura Mm",
+            "default": 10
+          },
+          "E_MPa": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "E Mpa",
+            "default": 207000
+          },
+          "Sy_MPa": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sy Mpa",
+            "default": 250
+          },
+          "Sut_MPa": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sut Mpa",
+            "default": 400
+          },
+          "material": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Material",
+            "default": ""
+          },
+          "largura_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Largura Mm"
+          },
+          "borda_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Borda Mm"
+          },
+          "n_furos_na_secao": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "N Furos Na Secao",
+            "default": 1
+          },
+          "fracao_da_carga": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Fracao Da Carga",
+            "default": 1
+          }
+        },
+        "type": "object",
+        "title": "Membro"
+      },
       "MetricaDoCalor": {
         "properties": {
           "chave": {
@@ -28061,6 +30248,46 @@
           "opcoes"
         ],
         "title": "ModoDaVerificacao"
+      },
+      "ModoLimite": {
+        "properties": {
+          "verificacao_id": {
+            "type": "string",
+            "title": "Verificacao Id"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "parafuso": {
+            "type": "string",
+            "title": "Parafuso"
+          },
+          "lambda_limite": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lambda Limite"
+          },
+          "situacao": {
+            "type": "string",
+            "title": "Situacao"
+          }
+        },
+        "type": "object",
+        "required": [
+          "verificacao_id",
+          "titulo",
+          "parafuso",
+          "lambda_limite",
+          "situacao"
+        ],
+        "title": "ModoLimite"
       },
       "ModuloDoCatalogo": {
         "properties": {
@@ -29061,6 +31288,66 @@
         ],
         "title": "OpcoesDoMemorial"
       },
+      "OrigemDaCarga": {
+        "properties": {
+          "modulo": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Modulo",
+            "default": ""
+          },
+          "documento_id": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Documento Id",
+            "default": ""
+          },
+          "versao": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versao"
+          },
+          "elemento": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Elemento",
+            "default": ""
+          },
+          "combinacao": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Combinacao",
+            "default": ""
+          },
+          "sistema_de_eixos": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Sistema De Eixos",
+            "default": ""
+          },
+          "sinal": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Sinal",
+            "default": ""
+          },
+          "ponto_de_referencia": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Ponto De Referencia",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "OrigemDaCarga",
+        "description": "De onde veio o esforço: sem isso a carga importada não é rastreável."
+      },
       "OrigemDoValor": {
         "properties": {
           "documento": {
@@ -29218,6 +31505,96 @@
         ],
         "title": "PacoteDeProjeto",
         "description": "O projeto inteiro num arquivo: dados, documentos com versão e revisões, e as seções salvas que usam."
+      },
+      "Padrao": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "retangular",
+              "circular",
+              "linha",
+              "livre"
+            ],
+            "title": "Tipo",
+            "default": "retangular"
+          },
+          "nx": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Nx",
+            "default": 2
+          },
+          "ny": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Ny",
+            "default": 2
+          },
+          "sx_mm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Sx Mm",
+            "default": 150
+          },
+          "sy_mm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Sy Mm",
+            "default": 120
+          },
+          "n": {
+            "type": "integer",
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "N",
+            "default": 6
+          },
+          "raio_mm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Raio Mm",
+            "default": 100
+          },
+          "angulo_inicial_deg": {
+            "type": "number",
+            "title": "Angulo Inicial Deg",
+            "default": 0
+          },
+          "passo_mm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Passo Mm",
+            "default": 80
+          },
+          "angulo_da_linha_deg": {
+            "type": "number",
+            "title": "Angulo Da Linha Deg",
+            "default": 0
+          },
+          "centro_x_mm": {
+            "type": "number",
+            "title": "Centro X Mm",
+            "default": 0
+          },
+          "centro_y_mm": {
+            "type": "number",
+            "title": "Centro Y Mm",
+            "default": 0
+          },
+          "parafusos": {
+            "items": {
+              "$ref": "#/components/schemas/ParafusoLivre"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Parafusos"
+          }
+        },
+        "type": "object",
+        "title": "Padrao"
       },
       "PadroesDaColuna": {
         "properties": {
@@ -29409,6 +31786,54 @@
           "admin",
           "usuario"
         ]
+      },
+      "ParafusoLivre": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Id"
+          },
+          "x_mm": {
+            "type": "number",
+            "title": "X Mm"
+          },
+          "y_mm": {
+            "type": "number",
+            "title": "Y Mm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "x_mm",
+          "y_mm"
+        ],
+        "title": "ParafusoLivre"
+      },
+      "ParafusoNormalizado": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "x_mm": {
+            "type": "number",
+            "title": "X Mm"
+          },
+          "y_mm": {
+            "type": "number",
+            "title": "Y Mm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "x_mm",
+          "y_mm"
+        ],
+        "title": "ParafusoNormalizado"
       },
       "Parametro": {
         "properties": {
@@ -29793,6 +32218,23 @@
         },
         "type": "object",
         "title": "PedidoAnalise"
+      },
+      "PedidoCapacidade": {
+        "properties": {
+          "junta": {
+            "$ref": "#/components/schemas/Junta"
+          },
+          "caso": {
+            "type": "integer",
+            "title": "Caso",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "junta"
+        ],
+        "title": "PedidoCapacidade"
       },
       "PedidoComFonte": {
         "properties": {
@@ -30897,6 +33339,62 @@
         ],
         "title": "PedidoDeVinculo"
       },
+      "PedidoDimensionamento": {
+        "properties": {
+          "junta": {
+            "$ref": "#/components/schemas/Junta"
+          },
+          "designacoes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 60,
+            "title": "Designacoes"
+          },
+          "classes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Classes"
+          },
+          "quantidades": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Quantidades"
+          },
+          "pre_carga_prova": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Pre Carga Prova"
+          },
+          "custo_por_parafuso": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custo Por Parafuso"
+          }
+        },
+        "type": "object",
+        "required": [
+          "junta"
+        ],
+        "title": "PedidoDimensionamento"
+      },
       "PedidoDoMemorial": {
         "properties": {
           "perfil": {
@@ -30946,6 +33444,62 @@
         },
         "type": "object",
         "title": "PedidoDoMemorial"
+      },
+      "PedidoEsforcos": {
+        "properties": {
+          "R": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "R"
+          },
+          "F_global_N": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "F Global N"
+          },
+          "M_global_Nmm": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "M Global Nmm"
+          },
+          "r_mm": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "R Mm",
+            "default": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "R",
+          "F_global_N",
+          "M_global_Nmm"
+        ],
+        "title": "PedidoEsforcos",
+        "description": "Transforma esforços de um sistema global para o sistema local da junta (spec §11)."
       },
       "PedidoEstudoMaquina": {
         "properties": {
@@ -31000,6 +33554,18 @@
           "campo"
         ],
         "title": "PedidoEstudoMaquina"
+      },
+      "PedidoJunta": {
+        "properties": {
+          "junta": {
+            "$ref": "#/components/schemas/Junta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "junta"
+        ],
+        "title": "PedidoJunta"
       },
       "PedidoMaquina": {
         "properties": {
@@ -31065,6 +33631,25 @@
           "marca"
         ],
         "title": "PedidoParaOMontador"
+      },
+      "PedidoSensibilidade": {
+        "properties": {
+          "junta": {
+            "$ref": "#/components/schemas/Junta"
+          },
+          "variacao_pct": {
+            "type": "number",
+            "maximum": 50.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Variacao Pct",
+            "default": 10
+          }
+        },
+        "type": "object",
+        "required": [
+          "junta"
+        ],
+        "title": "PedidoSensibilidade"
       },
       "Pendencia": {
         "properties": {
@@ -31533,6 +34118,269 @@
           "idioma"
         ],
         "title": "PreferenciaDeIdioma"
+      },
+      "Preparo": {
+        "properties": {
+          "Fi_nominal_N": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fi Nominal N"
+          },
+          "Fi_min_N": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fi Min N"
+          },
+          "Fi_max_N": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fi Max N"
+          },
+          "Fi_servico_min_N": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fi Servico Min N"
+          },
+          "Fi_servico_nominal_N": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fi Servico Nominal N"
+          },
+          "Fp_N": {
+            "type": "number",
+            "title": "Fp N"
+          },
+          "torque_simplificado_Nmm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Torque Simplificado Nmm"
+          },
+          "torque_detalhado_Nmm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Torque Detalhado Nmm"
+          },
+          "K_equivalente": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "K Equivalente"
+          },
+          "sigma_i_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sigma I Mpa"
+          },
+          "sigma_eq_montagem_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sigma Eq Montagem Mpa"
+          },
+          "tau_torcao_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tau Torcao Mpa"
+          },
+          "fracao_da_prova": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fracao Da Prova"
+          }
+        },
+        "type": "object",
+        "required": [
+          "Fi_nominal_N",
+          "Fi_min_N",
+          "Fi_max_N",
+          "Fi_servico_min_N",
+          "Fi_servico_nominal_N",
+          "Fp_N"
+        ],
+        "title": "Preparo"
+      },
+      "Pretensao": {
+        "properties": {
+          "metodo": {
+            "type": "string",
+            "enum": [
+              "direta",
+              "percentual_prova",
+              "torque"
+            ],
+            "title": "Metodo",
+            "default": "percentual_prova"
+          },
+          "Fi_N": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fi N"
+          },
+          "fracao_prova": {
+            "type": "number",
+            "maximum": 1.5,
+            "minimum": 0.0,
+            "title": "Fracao Prova",
+            "default": 0.75
+          },
+          "torque_Nmm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Torque Nmm"
+          },
+          "K": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "K",
+            "default": 0.2
+          },
+          "modelo_torque": {
+            "type": "string",
+            "enum": [
+              "simplificado",
+              "detalhado"
+            ],
+            "title": "Modelo Torque",
+            "default": "simplificado"
+          },
+          "mu_rosca": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Mu Rosca",
+            "default": 0.15
+          },
+          "mu_apoio": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Mu Apoio",
+            "default": 0.15
+          },
+          "Db_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Db Mm"
+          },
+          "semiangulo_perfil_deg": {
+            "type": "number",
+            "exclusiveMaximum": 89.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Semiangulo Perfil Deg",
+            "default": 30
+          },
+          "dispersao_pct": {
+            "type": "number",
+            "exclusiveMaximum": 100.0,
+            "minimum": 0.0,
+            "title": "Dispersao Pct",
+            "default": 0
+          },
+          "perda_pct": {
+            "type": "number",
+            "exclusiveMaximum": 100.0,
+            "minimum": 0.0,
+            "title": "Perda Pct",
+            "default": 0
+          },
+          "origem_dos_dados": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Origem Dos Dados",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "Pretensao"
       },
       "PrintColado": {
         "properties": {
@@ -33054,6 +35902,187 @@
         ],
         "title": "ResultadoDaColuna"
       },
+      "ResultadoDaJunta": {
+        "properties": {
+          "conclusao": {
+            "type": "string",
+            "enum": [
+              "APROVADO",
+              "REPROVADO",
+              "INCOMPLETO",
+              "BLOQUEADO"
+            ],
+            "title": "Conclusao"
+          },
+          "resumo": {
+            "type": "string",
+            "title": "Resumo"
+          },
+          "bloqueios": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Bloqueios",
+            "default": []
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos",
+            "default": []
+          },
+          "ausentes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Ausentes",
+            "default": []
+          },
+          "geometria": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Geometria"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rigidez": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Rigidezes"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pretensao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Preparo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "grupo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Grupo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "equilibrio": {
+            "items": {
+              "$ref": "#/components/schemas/Equilibrio"
+            },
+            "type": "array",
+            "title": "Equilibrio",
+            "default": []
+          },
+          "por_parafuso": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaPorParafuso"
+            },
+            "type": "array",
+            "title": "Por Parafuso",
+            "default": []
+          },
+          "verificacoes": {
+            "items": {
+              "$ref": "#/components/schemas/Verificacao"
+            },
+            "type": "array",
+            "title": "Verificacoes",
+            "default": []
+          },
+          "curvas": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Curvas"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fadiga": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DiagramaDeFadiga"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "governante": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Governante"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parafuso_critico": {
+            "type": "string",
+            "title": "Parafuso Critico",
+            "default": ""
+          },
+          "membro_critico": {
+            "type": "string",
+            "title": "Membro Critico",
+            "default": ""
+          },
+          "hipoteses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Hipoteses",
+            "default": []
+          },
+          "referencias": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Referencias",
+            "default": []
+          },
+          "motor": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Motor",
+            "default": {}
+          },
+          "hash_entrada": {
+            "type": "string",
+            "title": "Hash Entrada",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "conclusao",
+          "resumo"
+        ],
+        "title": "ResultadoDaJunta"
+      },
       "ResultadoDaMarca": {
         "properties": {
           "situacao": {
@@ -33918,6 +36947,43 @@
         ],
         "title": "ResultadoDeBusca"
       },
+      "ResultadoDeCapacidade": {
+        "properties": {
+          "caso": {
+            "type": "string",
+            "title": "Caso"
+          },
+          "modos": {
+            "items": {
+              "$ref": "#/components/schemas/ModoLimite"
+            },
+            "type": "array",
+            "title": "Modos"
+          },
+          "primeiro": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModoLimite"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "aviso": {
+            "type": "string",
+            "title": "Aviso",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "caso",
+          "modos",
+          "primeiro"
+        ],
+        "title": "ResultadoDeCapacidade"
+      },
       "ResultadoDeCatalogo": {
         "properties": {
           "tipo": {
@@ -34046,6 +37112,27 @@
           "mapa"
         ],
         "title": "ResultadoDeFaixas"
+      },
+      "ResultadoDeSensibilidade": {
+        "properties": {
+          "linhas": {
+            "items": {
+              "$ref": "#/components/schemas/Sensibilidade"
+            },
+            "type": "array",
+            "title": "Linhas"
+          },
+          "variacao_pct": {
+            "type": "number",
+            "title": "Variacao Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "linhas",
+          "variacao_pct"
+        ],
+        "title": "ResultadoDeSensibilidade"
       },
       "ResultadoDeTanques": {
         "properties": {
@@ -34698,6 +37785,32 @@
         ],
         "title": "ResultadoDoDia"
       },
+      "ResultadoDoDimensionamento": {
+        "properties": {
+          "alternativas": {
+            "items": {
+              "$ref": "#/components/schemas/Alternativa"
+            },
+            "type": "array",
+            "title": "Alternativas"
+          },
+          "avaliadas": {
+            "type": "integer",
+            "title": "Avaliadas"
+          },
+          "aviso": {
+            "type": "string",
+            "title": "Aviso",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "alternativas",
+          "avaliadas"
+        ],
+        "title": "ResultadoDoDimensionamento"
+      },
       "ResultadoDoPortico": {
         "properties": {
           "estado": {
@@ -35173,6 +38286,7 @@
               "steel_fire",
               "machine_part",
               "machine_fit",
+              "bolted_joint",
               "static_check",
               "mohr_check",
               "fatigue_check",
@@ -35520,6 +38634,152 @@
         ],
         "title": "RevisaoNoPacote"
       },
+      "Rigidez": {
+        "properties": {
+          "metodo": {
+            "type": "string",
+            "enum": [
+              "cones",
+              "cones_dh",
+              "empirico",
+              "fornecido"
+            ],
+            "title": "Metodo",
+            "default": "cones"
+          },
+          "semiangulo_deg": {
+            "type": "number",
+            "exclusiveMaximum": 60.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Semiangulo Deg",
+            "default": 30
+          },
+          "material_empirico": {
+            "type": "string",
+            "enum": [
+              "aco",
+              "aluminio",
+              "cobre",
+              "ferro_fundido",
+              "geral"
+            ],
+            "title": "Material Empirico",
+            "default": "aco"
+          },
+          "km_fornecido_N_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Km Fornecido N Mm"
+          },
+          "kb_fornecido_N_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kb Fornecido N Mm"
+          },
+          "fonte_fornecida": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Fonte Fornecida",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "Rigidez"
+      },
+      "Rigidezes": {
+        "properties": {
+          "metodo": {
+            "type": "string",
+            "title": "Metodo"
+          },
+          "kb_N_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kb N Mm"
+          },
+          "km_N_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Km N Mm"
+          },
+          "C": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "C"
+          },
+          "l_efetivo_mm": {
+            "type": "number",
+            "title": "L Efetivo Mm"
+          },
+          "Ld_mm": {
+            "type": "number",
+            "title": "Ld Mm"
+          },
+          "Lt_mm": {
+            "type": "number",
+            "title": "Lt Mm"
+          },
+          "segmentos": {
+            "items": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/JsonValue"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Segmentos",
+            "default": []
+          },
+          "fonte": {
+            "type": "string",
+            "title": "Fonte",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "metodo",
+          "kb_N_mm",
+          "km_N_mm",
+          "C",
+          "l_efetivo_mm",
+          "Ld_mm",
+          "Lt_mm"
+        ],
+        "title": "Rigidezes"
+      },
       "RodadaDaBusca": {
         "properties": {
           "numero": {
@@ -35561,6 +38821,54 @@
           "area"
         ],
         "title": "RodadaDaBusca"
+      },
+      "Rosca": {
+        "properties": {
+          "familia": {
+            "type": "string",
+            "enum": [
+              "iso_grossa",
+              "iso_fina",
+              "unc",
+              "unf",
+              "personalizada"
+            ],
+            "title": "Familia",
+            "default": "iso_grossa"
+          },
+          "designacao": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Designacao",
+            "default": "M16x2"
+          },
+          "d_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "D Mm"
+          },
+          "p_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Mm"
+          }
+        },
+        "type": "object",
+        "title": "Rosca"
       },
       "RotaDoAssistente": {
         "properties": {
@@ -36194,6 +39502,85 @@
         ],
         "title": "SecaoNoPacote",
         "description": "Seção salva do catálogo que algum documento cita pelo nome (o esboço como o catálogo guarda)."
+      },
+      "Sensibilidade": {
+        "properties": {
+          "parametro": {
+            "type": "string",
+            "title": "Parametro"
+          },
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          },
+          "valor_base": {
+            "type": "number",
+            "title": "Valor Base"
+          },
+          "valor_baixo": {
+            "type": "number",
+            "title": "Valor Baixo"
+          },
+          "valor_alto": {
+            "type": "number",
+            "title": "Valor Alto"
+          },
+          "util_baixo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Util Baixo"
+          },
+          "util_alto": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Util Alto"
+          },
+          "util_base": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Util Base"
+          },
+          "status_baixo": {
+            "type": "string",
+            "title": "Status Baixo"
+          },
+          "status_alto": {
+            "type": "string",
+            "title": "Status Alto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "parametro",
+          "rotulo",
+          "valor_base",
+          "valor_baixo",
+          "valor_alto",
+          "util_baixo",
+          "util_alto",
+          "util_base",
+          "status_baixo",
+          "status_alto"
+        ],
+        "title": "Sensibilidade"
       },
       "SerieDeExploracao": {
         "properties": {
@@ -37257,6 +40644,7 @@
               "steel_fire",
               "machine_part",
               "machine_fit",
+              "bolted_joint",
               "static_check",
               "mohr_check",
               "fatigue_check",
@@ -37548,6 +40936,147 @@
         "additionalProperties": false,
         "type": "object",
         "title": "VentoDoProjeto"
+      },
+      "Verificacao": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "grupo": {
+            "type": "string",
+            "title": "Grupo"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "FAIL",
+              "NOT_APPLICABLE",
+              "NOT_EVALUATED",
+              "OUT_OF_DOMAIN"
+            ],
+            "title": "Status"
+          },
+          "obrigatoria": {
+            "type": "boolean",
+            "title": "Obrigatoria",
+            "default": true
+          },
+          "parafuso": {
+            "type": "string",
+            "title": "Parafuso",
+            "default": ""
+          },
+          "caso": {
+            "type": "string",
+            "title": "Caso",
+            "default": ""
+          },
+          "demanda": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demanda"
+          },
+          "capacidade": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacidade"
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade",
+            "default": ""
+          },
+          "utilizacao": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utilizacao"
+          },
+          "fs": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fs"
+          },
+          "fs_requerido": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fs Requerido"
+          },
+          "equacao": {
+            "type": "string",
+            "title": "Equacao",
+            "default": ""
+          },
+          "referencia": {
+            "type": "string",
+            "title": "Referencia",
+            "default": ""
+          },
+          "hipoteses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Hipoteses",
+            "default": []
+          },
+          "aviso": {
+            "type": "string",
+            "title": "Aviso",
+            "default": ""
+          },
+          "detalhes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Detalhes",
+            "default": {}
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "grupo",
+          "titulo",
+          "status"
+        ],
+        "title": "Verificacao"
       },
       "VerificacaoDaFlecha": {
         "properties": {
@@ -38304,6 +41833,46 @@
         ],
         "title": "Tabela"
       },
+      "app__schemas__conjuntos__CasoDeCarga": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "parcelas": {
+            "items": {
+              "$ref": "#/components/schemas/ParcelaDoCaso"
+            },
+            "type": "array",
+            "title": "Parcelas"
+          },
+          "regime": {
+            "type": "string",
+            "title": "Regime",
+            "default": ""
+          },
+          "fase": {
+            "type": "string",
+            "title": "Fase",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "nome",
+          "parcelas"
+        ],
+        "title": "CasoDeCarga"
+      },
       "app__schemas__conjuntos__Grandeza": {
         "properties": {
           "valor": {
@@ -38421,6 +41990,75 @@
         ],
         "title": "Tabela",
         "description": "Uma tabela do motor, com as colunas do original (os números já nas casas de lá)."
+      },
+      "app__schemas__juntas__CasoDeCarga": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Nome",
+            "default": "Caso 1"
+          },
+          "Fx_N": {
+            "type": "number",
+            "title": "Fx N",
+            "default": 0
+          },
+          "Fy_N": {
+            "type": "number",
+            "title": "Fy N",
+            "default": 0
+          },
+          "Fz_N": {
+            "type": "number",
+            "title": "Fz N",
+            "default": 0
+          },
+          "Mx_Nmm": {
+            "type": "number",
+            "title": "Mx Nmm",
+            "default": 0
+          },
+          "My_Nmm": {
+            "type": "number",
+            "title": "My Nmm",
+            "default": 0
+          },
+          "Mz_Nmm": {
+            "type": "number",
+            "title": "Mz Nmm",
+            "default": 0
+          },
+          "ponto_x_mm": {
+            "type": "number",
+            "title": "Ponto X Mm",
+            "default": 0
+          },
+          "ponto_y_mm": {
+            "type": "number",
+            "title": "Ponto Y Mm",
+            "default": 0
+          },
+          "ponto_z_mm": {
+            "type": "number",
+            "title": "Ponto Z Mm",
+            "default": 0
+          },
+          "origem": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrigemDaCarga"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "CasoDeCarga",
+        "description": "Esforços sobre a junta no sistema local: Z normal ao plano das chapas (tração positiva)."
       }
     },
     "securitySchemes": {

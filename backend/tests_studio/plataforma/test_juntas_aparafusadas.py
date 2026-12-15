@@ -428,3 +428,76 @@ def test_dimensionamento_inverso_so_aprova_com_tudo_calculado() -> None:
     with pytest.raises(ValueError):
         explorar.dimensionar(s.PedidoDimensionamento(junta=j, designacoes=["M16x2"] * 50, classes=["ISO 8.8"] * 5,
                                                      quantidades=[2, 3, 4]))
+
+
+# ------------------------------------------------------------------------------------ API, projeto e memorial
+PREFIXO = "/api/v1/machines/bolted-joints"
+
+
+def _junta_api() -> s.Junta:
+    # Passante e métrica ISO: dentro do domínio de todas as verificações obrigatórias
+    return _junta(
+        fixador={"rosca": {"designacao": "M16x2"}, "classe": "ISO 8.8", "comprimento_mm": 46, "furo_mm": 17.5},
+        membros=[{"nome": "Chapa A", "espessura_mm": 15, "E_MPa": 207000, "Sy_MPa": 250, "Sut_MPa": 400, "borda_mm": 40, "largura_mm": 120},
+                 {"nome": "Chapa B", "espessura_mm": 15, "E_MPa": 207000, "Sy_MPa": 250, "Sut_MPa": 400, "borda_mm": 40, "largura_mm": 120}],
+        pretensao={"metodo": "percentual_prova", "fracao_prova": 0.75}, cargas=[{"Fz_N": 5000, "Fx_N": 4000}],
+    )
+
+
+def _pedido_api() -> dict:
+    return {"junta": _junta_api().model_dump(mode="json")}
+
+
+def test_api_catalogo_e_analise(cliente) -> None:
+    cat = cliente.get(PREFIXO + "/catalog")
+    assert cat.is_success, cat.text
+    dados = cat.json()
+    assert any(r["designacao"] == "M16x2" for r in dados["roscas"]) and dados["classes"] and dados["aviso"]
+    r = cliente.post(PREFIXO + "/preview", json=_pedido_api())
+    assert r.is_success, r.text
+    assert r.json()["conclusao"] == "APROVADO" and r.json()["curvas"]["P_separacao_N"] > 0
+    esforcos = cliente.post(PREFIXO + "/loads/transform", json={
+        "R": [[0, 1, 0], [-1, 0, 0], [0, 0, 1]], "F_global_N": [100, 0, 0], "M_global_Nmm": [0, 0, 0], "r_mm": [0, 0, 0],
+    })
+    assert esforcos.is_success and esforcos.json()["F_local_N"] == pytest.approx([0, -100, 0])
+    # Dado inválido nunca vira 500 nem aprovação
+    ruim = _junta_8_5().model_dump(mode="json")
+    ruim["membros"] = []
+    resposta = cliente.post(PREFIXO + "/preview", json={"junta": ruim})
+    assert resposta.status_code == 422 or resposta.json()["conclusao"] == "BLOQUEADO"
+
+
+def test_api_exploracao(cliente) -> None:
+    assert cliente.post(PREFIXO + "/capacity", json=_pedido_api()).is_success
+    sens = cliente.post(PREFIXO + "/sensitivity", json=_pedido_api())
+    assert sens.is_success and sens.json()["linhas"]
+    dim = cliente.post(PREFIXO + "/sizing", json={**_pedido_api(), "designacoes": ["5/8-11 UNC"], "classes": ["SAE 5"]})
+    assert dim.is_success, dim.text
+
+
+def test_api_projeto_memorial_e_revisoes(cliente) -> None:
+    from io import BytesIO
+    from zipfile import ZipFile
+
+    projeto = cliente.post("/api/v1/projects", json={"nome": "Juntas"}).json()["id"]
+    caminho = f"{PREFIXO}/projects/{projeto}"
+    novo = {**_pedido_api(), "nome": "Junta A", "versao": 0}
+    salvo = cliente.post(caminho, json=novo)
+    assert salvo.status_code == 201, salvo.text
+    doc = salvo.json()["documento"]
+    assert salvo.json()["conclusao"] == "APROVADO" and not salvo.json()["desatualizada"]
+    (listada,) = cliente.get(caminho).json()
+    assert listada["junta"]["nome"] == "Junta A"
+    revisao = f"{caminho}/{doc['id']}"
+    assert cliente.put(revisao, json=novo).status_code == 409
+    assert cliente.put(revisao, json={**novo, "versao": 1, "nome": "Junta B"}).json()["documento"]["versao"] == 2
+    registro = cliente.post(f"/api/v1/documents/{doc['id']}/records", json={"versao_documento": 2})
+    assert registro.is_success, registro.text
+    assert registro.json()[0]["modulo"] == "maquinas"
+    for formato in ("docx", "csv"):
+        r = cliente.post(f"{PREFIXO}/report/{formato}", json=_pedido_api())
+        assert r.is_success, r.text
+    with ZipFile(BytesIO(cliente.post(f"{PREFIXO}/report/docx", json=_pedido_api()).content)) as z:
+        assert "word/document.xml" in z.namelist()
+    assert cliente.delete(f"{revisao}?versao=2").status_code == 204
+    assert cliente.get(caminho).json() == []

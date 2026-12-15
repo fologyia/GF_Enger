@@ -21,6 +21,7 @@ from app.modules.conjuntos import memorial as conjuntos
 from app.modules.plataforma import documentos_projeto as dp
 from app.schemas import cargas, fluidos, metalica, termica
 from app.schemas.analises import NOMES as TIPOS_ANALISES
+from app.schemas.juntas import NOMES as TIPOS_JUNTAS
 from app.schemas.maquinas import NOMES as TIPOS_MAQUINAS
 from app.schemas.modelo import TIPOS_RESULTADO
 from app.schemas.registros import ResumoDeRegistro
@@ -33,7 +34,7 @@ class RegistroInaplicavel(ValueError):
 
 def _avaliar(doc: t.Documento) -> list[tuple[str, dict[str, Any]]]:
     conteudo = doc.conteudo or {}
-    if doc.tipo in (cargas.NOMES.keys() | set(TIPOS_RESULTADO.values()) | TIPOS_VERIFICACAO_METALICA.keys() | TIPOS_MAQUINAS.keys() | TIPOS_ANALISES.keys()) \
+    if doc.tipo in (cargas.NOMES.keys() | set(TIPOS_RESULTADO.values()) | TIPOS_VERIFICACAO_METALICA.keys() | TIPOS_MAQUINAS.keys() | TIPOS_JUNTAS.keys() | TIPOS_ANALISES.keys()) \
             and (registro := conteudo.get("registro")):
         # As consultas do modelo podem gravar mais de um registro (o quadro das fundações, os
         # deslocamentos em serviço): cada um entra com a sua chave.

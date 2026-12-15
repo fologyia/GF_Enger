@@ -12,6 +12,7 @@ from app.schemas import (
     cargas,
     conjuntos,
     fluidos,
+    juntas,
     maquinas,
     metalica,
     modelo,
@@ -102,6 +103,15 @@ REGISTRO = MappingProxyType({
             ("ABNT NBR 8800:2008", "ABNT NBR 8800:2025", "AISC 360-16"),
             (Campo("pedido", metalica.EntradaDaColuna, "mm, MPa, kN, kN·m"),),
             (Campo("resultado", metalica.ResultadoDaColuna, "kN, kN·m, mm"),), ("metalica",),
+        ),
+        Capacidade(
+            "maquinas.juntas_aparafusadas", "1.0",
+            "Junta aparafusada (Shigley, cap. 8): rigidez dos membros por troncos de cone, pré-carga e torque, "
+            "tração com separação, grupo excêntrico no plano, cisalhamento e esmagamento, fadiga e "
+            "dimensionamento inverso; nada incompleto ou fora do domínio é aprovado",
+            ("Shigley, Mechanical Engineering Design, cap. 8",),
+            (Campo("pedido", juntas.PedidoJunta, "N, mm, MPa, N·mm"),),
+            (Campo("resultado", juntas.ResultadoDaJunta, "N, mm, MPa, N·mm"),), ("maquinas",),
         ),
         Capacidade(
             "fluidos.rede_de_tubos", "1.0",

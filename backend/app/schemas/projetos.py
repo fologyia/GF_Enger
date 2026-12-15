@@ -17,7 +17,7 @@ TipoDeDocumento = Literal[
     "model_view", "model_bom",
     "steel_connection", "steel_bolts", "steel_splice", "steel_moment_joint", "steel_tubular_joint",
     "steel_brace_joint", "steel_base_plate",
-    "steel_fatigue", "steel_fire", "machine_part", "machine_fit",
+    "steel_fatigue", "steel_fire", "machine_part", "machine_fit", "bolted_joint",
     "static_check", "mohr_check", "fatigue_check", "sensitivity_check",
     "steel_frame_bracing",
     "steel_grating_stair",

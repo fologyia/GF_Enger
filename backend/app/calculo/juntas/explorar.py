@@ -232,3 +232,22 @@ def dimensionar(p: s.PedidoDimensionamento) -> s.ResultadoDoDimensionamento:
         aviso="Viável = APROVADO (todas as verificações obrigatórias calculadas e atendidas). "
               "Comprimento do parafuso sugerido por alternativa; massa aproximada só do parafuso.",
     )
+
+
+def catalogo_para_api() -> s.CatalogoDeFixadores:
+    """As roscas e classes de resistência que a tela oferece, com a fonte e o aviso de edição."""
+    return s.CatalogoDeFixadores(
+        roscas=[
+            s.ItemDoCatalogoDeRoscas(familia=r.familia, designacao=r.designacao, d_mm=r.d_mm, p_mm=r.p_mm,  # type: ignore[arg-type]
+                                     At_mm2=r.At_mm2, Ar_mm2=r.Ar_mm2)
+            for r in catalogo.roscas_do_catalogo()
+        ],
+        classes=[
+            s.ClasseDoCatalogo(id=c.id, norma=c.norma, faixa=c.faixa, d_min_mm=c.d_min, d_max_mm=c.d_max,
+                               Sp_MPa=c.Sp, Sy_MPa=c.Sy, Sut_MPa=c.Sut, Se_MPa=c.Se, material=c.material, fonte=c.fonte)
+            for c in catalogo.CLASSES
+        ],
+        fonte=catalogo.FONTE, edicao=catalogo.EDICAO,
+        aviso="Tabelas do Shigley (valores históricos): confira a norma vigente e o certificado do lote antes de usar em projeto.",
+        materiais_empiricos=catalogo.MATERIAIS_EMPIRICOS,
+    )

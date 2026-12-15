@@ -8,6 +8,7 @@ from app.api.v1.projetos import _projeto
 from app.calculo import maquinas as motor
 from app.dependencias_de_conta import UsuarioAtual
 from app.models import tabelas as t
+from app.modules.maquinas import juntas_api
 from app.modules.plataforma import documentos_projeto as dp
 from app.modules.plataforma.projeto_api import _executar
 from app.repositories.banco import Banco
@@ -15,6 +16,8 @@ from app.schemas import maquinas as s
 from app.schemas.projetos import ResumoDeDocumento
 
 router = APIRouter(prefix="/machines", tags=["elementos de máquinas"])
+# As rotas fixas das juntas vêm antes das genéricas "/{ferramenta}/...", que as engoliriam.
+router.include_router(juntas_api.router)
 _MIME = {"csv": "text/csv", "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
 
 
