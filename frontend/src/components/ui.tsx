@@ -56,13 +56,16 @@ export function BotaoIcone({
   )
 }
 
-export function Dica({ texto, children }: { texto: ReactNode; children: ReactNode }) {
+export function Dica({ texto, children, lado = "bottom" }: {
+  texto: ReactNode; children: ReactNode; lado?: "top" | "right" | "bottom" | "left"
+}) {
   return (
     <Tooltip.Root delayDuration={350}>
       <Tooltip.Trigger asChild>{children}</Tooltip.Trigger>
       <Tooltip.Portal>
         <Tooltip.Content
-          side="bottom"
+          side={lado}
+          collisionPadding={8}
           sideOffset={4}
           className="z-50 max-w-80 rounded border border-line bg-panel px-2 py-1 text-[11px] text-text shadow-lg"
         >

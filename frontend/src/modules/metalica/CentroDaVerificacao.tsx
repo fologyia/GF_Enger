@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Download } from "lucide-react"
+import { CircleHelp, Download } from "lucide-react"
 import { lazy, Suspense, useEffect, useId, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import { rotulosDoDesenho } from "@/components/Desenho2D"
 import { dadoDoCampo, DadosNoDesenho } from "@/components/DadosNoDesenho"
 import { DesenhoEditavel } from "@/components/DesenhoEditavel"
-import { Botao, cx } from "@/components/ui"
+import { Botao, cx, Dica } from "@/components/ui"
 import { idiomaAtual } from "@/idioma"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
 import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
@@ -100,17 +100,43 @@ function listaDoCampo(escolha: Record<string, string[]>, nome: string, irmaos: R
   return escolha[nome] ?? []
 }
 
+/** O texto de ajuda da página original: **negrito** e itens " - " viram linhas. */
+function TextoDaAjuda({ texto }: { texto: string }) {
+  return <span className="grid gap-1 leading-snug">
+    {texto.split(/\s+-\s+(?=\*\*)/).map((linha, i) => <span key={i}>
+      {linha.split("**").map((parte, j) => j % 2 ? <strong key={j}>{parte}</strong> : parte)}
+    </span>)}
+  </span>
+}
+
+/** O nome do campo com o ícone que mostra a ajuda ao passar o mouse. */
+function NomeComAjuda({ titulo, ajuda }: { titulo: string; ajuda?: string }) {
+  if (!ajuda) return <>{titulo}</>
+  return <span className="inline-flex items-center gap-1">
+    {titulo}
+    <Dica lado="left" texto={<TextoDaAjuda texto={ajuda} />}>
+      <span aria-hidden data-ajuda className="inline-flex cursor-help text-muted hover:text-accent">
+        <CircleHelp size={12} />
+      </span>
+    </Dica>
+  </span>
+}
+
 function CampoDaEntrada({ ferramenta, caminho, titulo: tituloFixo, nome, esquema, raiz, valor, irmaos = {}, escolha, mudar, bloqueado,
   unidade, listasFechadas = false }: {
   ferramenta: string; caminho: string; titulo?: string; nome: string; esquema: Esquema; raiz: Esquema; valor: unknown
   irmaos?: Record<string, unknown>
   escolha: Record<string, string[]>; mudar: (v: unknown) => void; bloqueado?: boolean; unidade?: string; listasFechadas?: boolean
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const nomeDoCampo = useNomeDoCampo(ferramenta)
   const listId = useId()
   const e = objetoEsquema(esquema, raiz)
   const titulo = (tituloFixo ?? nomeDoCampo(caminho)) + (unidade ? " (" + unidade + ")" : "")
+  const chaveDaAjuda = "steel.h." + ferramenta + "." + caminho
+  const ajuda = !tituloFixo && i18n.exists(chaveDaAjuda) ? t(chaveDaAjuda) : undefined
+  // Para o leitor de tela, a ajuda é a descrição do campo (o ícone fica fora do nome).
+  const descricao = ajuda?.replaceAll("**", "")
   const nomeDaOpcao = (v: string) => v === "true" ? t("steel.yes") : v === "false" ? t("steel.no")
     : t(["steel.o." + nome + "." + v, "steel.o.*." + v], { defaultValue: v })
   if (e.type === "object") {
@@ -156,8 +182,8 @@ function CampoDaEntrada({ ferramenta, caminho, titulo: tituloFixo, nome, esquema
   }
   if (e.type === "boolean" && !esquema.anyOf) {
     return <label className="flex items-center gap-2">
-      <input type="checkbox" checked={Boolean(valor)} disabled={bloqueado} onChange={(a) => mudar(a.currentTarget.checked)} />
-      {titulo}
+      <input type="checkbox" checked={Boolean(valor)} disabled={bloqueado} aria-description={descricao} onChange={(a) => mudar(a.currentTarget.checked)} />
+      <NomeComAjuda titulo={titulo} ajuda={ajuda} />
     </label>
   }
   const opcoes = listaDoCampo(escolha, nome, irmaos)
@@ -166,8 +192,8 @@ function CampoDaEntrada({ ferramenta, caminho, titulo: tituloFixo, nome, esquema
     const valores = e.enum ?? (fechado ? opcoes : ["true", "false"])
     const atual = String(valor ?? "")
     return <label data-campo className="grid gap-1">
-      <span className="text-muted">{titulo}</span>
-      <select className={campo} value={String(valor ?? "")} disabled={bloqueado}
+      <span className="text-muted"><NomeComAjuda titulo={titulo} ajuda={ajuda} /></span>
+      <select className={campo} value={String(valor ?? "")} disabled={bloqueado} aria-description={descricao}
         onChange={(a) => mudar(e.type === "boolean" ? a.currentTarget.value === "" ? null
           : a.currentTarget.value === "true" : a.currentTarget.value)}>
         {esquema.anyOf && <option value="">—</option>}
@@ -178,8 +204,8 @@ function CampoDaEntrada({ ferramenta, caminho, titulo: tituloFixo, nome, esquema
   }
   const numerico = e.type === "number" || e.type === "integer"
   return <label data-campo className="grid gap-1">
-    <span className="text-muted">{titulo}</span>
-    <input className={campo} type={numerico ? "number" : "text"} step={e.type === "integer" ? 1 : "any"}
+    <span className="text-muted"><NomeComAjuda titulo={titulo} ajuda={ajuda} /></span>
+    <input className={campo} type={numerico ? "number" : "text"} step={e.type === "integer" ? 1 : "any"} aria-description={descricao}
       list={opcoes.length ? listId : undefined} value={typeof valor === "number" || typeof valor === "string" ? valor : ""}
       disabled={bloqueado} onChange={(a) => mudar(numerico ? a.currentTarget.value === "" ? null
         : a.currentTarget.valueAsNumber : a.currentTarget.value)} />
