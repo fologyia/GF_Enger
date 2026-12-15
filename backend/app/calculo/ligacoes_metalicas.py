@@ -12,6 +12,7 @@ from typing import Any, cast
 from pydantic import TypeAdapter
 
 from app.calculo import cargas, cenas
+from app.calculo.memoriais import PE_A_PE
 from app.calculo.metalica import barras_vigas, estruturas_aco, padrao
 from app.schemas import verificacoes_metalicas as s
 from app.schemas.cargas import Tabela
@@ -392,9 +393,6 @@ def _pct(valor: float | None) -> str:
 
 def _mm(valor: float | None, casas: int = 1) -> str:
     return "—" if valor is None else f"{valor:.{casas}f}".replace(".", ",")
-
-
-PE_A_PE = "Pé a pé: a mesma placa em cada pé da estrutura"
 
 
 def _registro_da_base(r: Any, e: EntradaDaBase) -> dict[str, Any]:

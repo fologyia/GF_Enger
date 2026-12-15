@@ -1770,6 +1770,14 @@ gravada; placas desatualizadas pela mudança do modelo e pés sem dados aparecem
 `test_placa_padronizada_com_os_pes_do_modelo_pe_a_pe_e_memorial`,
 `test_base_mais_leve_e_dispensas_do_responsavel` e `frontend/tests/e2e/placas-de-base.spec.ts`.
 
+No memorial geral, a seção **Placas de base por pé** (`placas_de_base_por_pe` em
+`app/calculo/memoriais.py`, depois de "Plano de bases e forças nos pés") diz qual placa registrada
+atende cada pé: os tipos de placa (perfil, dimensões, chumbadores, tipo de base, pés, situação) e a
+placa de cada pé com a situação, o aproveitamento e a combinação que manda (do pé a pé na
+padronizada), com notas dos pés sem placa e dos que têm mais de uma. Só sai com placa registrada;
+entra nos perfis completo, estrutural, cálculos e outro documento. Teste:
+`test_memorial_geral_diz_qual_placa_atende_cada_pe`.
+
 Observado e não mexido: no Word, as tabelas do memorial da base saem no corpo e de novo em
 "Resultados registrados" (comportamento do núcleo, igual para todas as tabelas da base). E
 `frontend/tests/e2e/idioma.spec.ts` ainda espera "Planned" em Forças localizadas na alma, que já

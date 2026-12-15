@@ -153,3 +153,41 @@ def test_base_mais_leve_e_dispensas_do_responsavel(cliente: TestClient) -> None:
     i = linhas["colunas"].index("nome") if "nome" in linhas["colunas"] else 0
     linha = next(l for l in linhas["linhas"] if l[i] == nome)
     assert "ALERTA" in linha and nome in dispensada["dispensaveis"]
+
+
+def _quadros_do_word(conteudo: bytes) -> tuple[str, list[list[str]]]:
+    from io import BytesIO
+
+    from docx import Document
+
+    word = Document(BytesIO(conteudo))
+    linhas = [[c.text for c in linha.cells] for t in word.tables for linha in t.rows]
+    # As linhas do quadro "Placa de base de cada pé" (pé, pilar, placa, situação, aproveitamento, combinação).
+    por_pe = [linha for linha in linhas if len(linha) == 6 and linha[1].startswith("barra ")]
+    return "\n".join(x.text for x in word.paragraphs), por_pe + [linha for linha in linhas if len(linha) == 7]
+
+
+def test_memorial_geral_diz_qual_placa_atende_cada_pe(cliente: TestClient) -> None:
+    p, rota, dados = _bases_do_portico(cliente)
+    um_pe = next(r for r in dados["repasses"] if r["chave"] == "Nó 1")
+    pedido = {"modo": "verificar", "entrada": {}, "repasse": um_pe["chave"], "fontes": dados["fontes"]}
+    doc = _ok(cliente.post(rota, json={**pedido, "nome": "PB-N1", "versao": 0}))["documento"]
+    _ok(cliente.post(f"/api/v1/documents/{doc['id']}/records", json={"versao_documento": 1}))
+    texto, linhas = _quadros_do_word(cliente.get(f"/api/v1/projects/{p}/report/docx").content)
+    assert "Placas de base por pé" in texto
+    assert "2 pés no modelo, 1 com placa de base registrada, em 1 tipo de placa" in texto
+    assert ["Nó 4", "barra 3", "-", "sem placa registrada", "-", "-"] in linhas  # o Word troca o travessão
+    no_1 = next(linha for linha in linhas if linha[:3] == ["Nó 1", "barra 1", "Placa 1"])
+    assert no_1[4].endswith("%") and "ELU normal" in no_1[5]
+    assert "Nó 4" in texto.split("Pés do modelo sem placa de base registrada:")[1].splitlines()[0]
+    # A placa padronizada cobre os dois pés; o Nó 1 fica com duas placas, e o memorial avisa.
+    padronizada = {**pedido, "repasse": "padronizada:W 250 x 32,7"}
+    doc = _ok(cliente.post(rota, json={**padronizada, "nome": "PB-tipo", "versao": 0}))["documento"]
+    _ok(cliente.post(f"/api/v1/documents/{doc['id']}/records", json={"versao_documento": 1}))
+    texto, linhas = _quadros_do_word(cliente.get(f"/api/v1/projects/{p}/report/docx").content)
+    assert "2 pés no modelo, 2 com placa de base registrada, em 2 tipos de placa" in texto
+    tipos = [linha for linha in linhas if linha[0] in ("Placa 1", "Placa 2") and len(linha) == 7]
+    assert [linha[5] for linha in tipos] == ["Nó 1", "Nó 1, Nó 4"]
+    assert ["Nó 4", "barra 3", "Placa 2"] == next(linha[:3] for linha in linhas if linha[0] == "Nó 4")
+    assert "Com mais de uma placa registrada (o quadro mostra cada uma): Nó 1." in texto
+    assert "sem placa registrada" not in "\n".join(" ".join(linha) for linha in linhas)

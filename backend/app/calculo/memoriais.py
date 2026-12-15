@@ -15,6 +15,7 @@ from core import (
     memorial_modelo,
     memorial_trecho,
     memorial_verificacoes,
+    placa_base_pilares,
     project_report,
     report_plugins,
 )
@@ -59,7 +60,7 @@ CAPITULOS_DO_MODELO = (
     ("modelo_cargas", "Carregamentos do modelo", "contexto_estrutural", 12, "cargas"),
     ("modelo_grupos", "Grupos de barras e aproveitamento", "registros", 15, "grupos"),
     ("modelo_fundacoes", "Plano de bases e forças nos pés", "registros", 16, "fundacoes"),
-    ("modelo_deslocamentos", "Deslocamentos do modelo", "registros", 17, "deslocamentos"),
+    ("modelo_deslocamentos", "Deslocamentos do modelo", "registros", 18, "deslocamentos"),
 )
 #: Quadros dos cálculos do modelo que a base de projeto já mostra (as legendas do perfil Anglo).
 LEGENDAS_NA_BASE = ("Casos e combinações do modelo", "Combinações do Autodesk Robot e seus fatores")
@@ -114,11 +115,109 @@ def _capitulo_do_modelo(chave: str, titulo: str) -> Any:
     return construir
 
 
+#: A legenda do quadro "pé a pé" da placa padronizada, no registro e na tela da placa de base.
+PE_A_PE = "Pé a pé: a mesma placa em cada pé da estrutura"
+PLACAS_POR_PE = "placas_de_base_por_pe"
+
+
+def _pes_da_placa(registro: Mapping[str, Any]) -> list[str]:
+    """Os nomes dos pés (como em Reações nas bases) que o registro da placa de base atende."""
+    entradas = registro.get("entradas")
+    entradas = entradas if isinstance(entradas, Mapping) else {}
+    nomes = str(entradas.get("pés_com_esta_placa") or entradas.get("pé") or "")
+    return [nome.strip() for nome in nomes.split(";") if nome.strip()]
+
+
+def _rotulo(nome: str) -> str:
+    return nome.split(placa_base_pilares.SEPARADOR_DO_PE, 1)[0].strip()
+
+
+def _pilar(nome: str) -> str:
+    partes = nome.split(placa_base_pilares.SEPARADOR_DO_PE, 1)
+    return partes[1].strip().removeprefix("pilar ") if len(partes) > 1 else "—"
+
+
+def _porcentagem(valor: Any) -> str:
+    return f"{100 * valor:.0f} %" if isinstance(valor, (int, float)) and not isinstance(valor, bool) else "—"
+
+
+def _situacao_por_pe(registro: Mapping[str, Any]) -> dict[str, list[str]]:
+    """Situação, aproveitamento e combinação que manda em cada pé: do quadro pé a pé da placa
+    padronizada ou, com um pé só, do registro inteiro."""
+    resultados = registro.get("resultados")
+    resultados = resultados if isinstance(resultados, Mapping) else {}
+    for tabela in resultados.get("tabelas_memorial") or ():
+        if isinstance(tabela, Mapping) and str(tabela.get("legenda") or "").startswith(PE_A_PE):
+            return {str(linha[0]): [str(linha[2]), str(linha[3]), str(linha[4])]
+                    for linha in tabela.get("linhas") or () if len(linha) >= 5}
+    entradas = registro.get("entradas")
+    entradas = entradas if isinstance(entradas, Mapping) else {}
+    linha = [str(registro.get("status") or "—"), _porcentagem(resultados.get("utilizacao_maxima")),
+             str(entradas.get("combinacao_governante") or "—")]
+    return {_rotulo(nome): linha for nome in _pes_da_placa(registro)}
+
+
+def _placas_por_pe(projeto: Mapping[str, Any], contexto: Mapping[str, Any]) -> dict[str, Any]:
+    """Qual placa de base registrada atende cada pé do modelo: o resumo que o original não tem e
+    que o memorial de uma estrutura com placa padronizada pede (os tipos de placa e os pés de cada um)."""
+    placas = [r for r in contexto.get("registros", ()) if isinstance(r, Mapping)
+              and str(r.get("modulo_id") or "").strip().casefold() == "placa_de_base"]
+    if not placas:
+        return {}
+    modelo = {b.pe: b.nome for b in placa_base_pilares.bases_do_projeto(projeto)}
+    pes: dict[str, str] = dict(modelo)
+    tipos: list[list[str]] = []
+    linhas: list[list[str]] = []
+    por_pe: dict[str, list[list[str]]] = {}
+    for numero, registro in enumerate(placas, start=1):
+        rotulo = f"Placa {numero}"
+        nomes = _pes_da_placa(registro)
+        entradas = registro.get("entradas")
+        entradas = entradas if isinstance(entradas, Mapping) else {}
+        tipos.append([rotulo, str(entradas.get("perfil") or "—"), str(entradas.get("placa") or "—"),
+                      str(entradas.get("chumbadores") or "—"), str(entradas.get("tipo_de_base") or "—"),
+                      ", ".join(_rotulo(n) for n in nomes) or "sem pé indicado", str(registro.get("status") or "—")])
+        situacoes = _situacao_por_pe(registro)
+        for nome in nomes:
+            pes.setdefault(_rotulo(nome), nome)
+            por_pe.setdefault(_rotulo(nome), []).append([rotulo, *situacoes.get(_rotulo(nome), ["—", "—", "—"])])
+    for pe, nome in pes.items():
+        for placa in por_pe.get(pe) or [["—", "sem placa registrada", "—", "—"]]:
+            linhas.append([pe, _pilar(nome), *placa])
+    sem_placa = [pe for pe in modelo if pe not in por_pe]
+    repetidos = [pe for pe, lista in por_pe.items() if len(lista) > 1]
+    cobertos = sum(1 for pe in modelo if pe in por_pe)
+    blocos: list[dict[str, Any]] = [
+        {"tipo": "paragrafo", "texto": (
+            f"{len(modelo)} pés no modelo, {cobertos} com placa de base registrada, em {len(placas)} "
+            f"{'tipo' if len(placas) == 1 else 'tipos'} de placa. A placa padronizada vale para todos os pés do "
+            "mesmo perfil de pilar; a situação, o aproveitamento e a combinação que manda são os de cada pé."
+            if modelo else
+            f"{len(placas)} {'placa registrada' if len(placas) == 1 else 'placas registradas'}, com os pés de cada uma.")},
+    ]
+    cabecalhos = ["Placa", "Perfil do pilar", "Dimensões", "Chumbadores", "Tipo de base", "Pés", "Situação"]
+    blocos.append({"tipo": "tabela", "legenda": "Tipos de placa de base registrados", "cabecalhos": cabecalhos,
+                   "linhas": tipos, "larguras": project_report._larguras_por_conteudo(cabecalhos, tipos)})
+    cabecalhos = ["Pé", "Pilar", "Placa", "Situação", "Aproveitamento", "Combinação que manda"]
+    blocos.append({"tipo": "tabela", "legenda": "Placa de base de cada pé", "cabecalhos": cabecalhos,
+                   "linhas": linhas, "larguras": project_report._larguras_por_conteudo(cabecalhos, linhas)})
+    if sem_placa:
+        blocos.append({"tipo": "nota", "texto": "Pés do modelo sem placa de base registrada: "
+                       + ", ".join(sem_placa) + "."})
+    if repetidos:
+        blocos.append({"tipo": "nota", "texto": "Com mais de uma placa registrada (o quadro mostra cada uma): "
+                       + ", ".join(repetidos) + "."})
+    return {"blocos": blocos}
+
+
 @lru_cache
 def _registrar_provedores() -> None:
     provedores = (
         *(report_plugins.ProvedorSecaoRelatorio(id_, titulo, apos, ordem, _capitulo_do_modelo(chave, titulo))
           for id_, titulo, apos, ordem, chave in CAPITULOS_DO_MODELO),
+        report_plugins.ProvedorSecaoRelatorio(
+            PLACAS_POR_PE, "Placas de base por pé", "registros", 17, _placas_por_pe,
+        ),
         report_plugins.ProvedorSecaoRelatorio(
             "esquemas_estruturas_studio", "Esquemas das estruturas registradas", "registros", 20, _esquemas_do_estudio,
         ),
@@ -197,7 +296,7 @@ PERFIL_PADRAO = "completo"
 PERFIS_SOMENTE_CAPITULOS = frozenset({"outro_documento"})
 #: Os campos da "Concepção e análise estrutural" que o memorial escreve.
 CONTEXTO = ("sistema", "vinculos", "acoes", "combinacoes", "modelo", "servico", "validacao")
-_DOS_REGISTROS = ("esquemas_estruturas_studio", "avisos_registros_studio")
+_DOS_REGISTROS = (PLACAS_POR_PE, "esquemas_estruturas_studio", "avisos_registros_studio")
 
 
 def catalogo() -> dict[str, str]:

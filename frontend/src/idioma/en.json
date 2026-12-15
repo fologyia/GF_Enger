@@ -3460,5 +3460,6 @@
   "model.flow.basesNotRecorded_other": "{{count}} plates without a current record",
   "model.flow.basesWithoutData_one": "{{count}} base without a column or combinations",
   "model.flow.basesWithoutData_other": "{{count}} bases without a column or combinations",
-  "steel.lightestFound": "Ø {{chumbador}} with a {{comprimento}} × {{largura}} × {{espessura}} mm plate — {{massa}} kg (current: {{atual}} kg), utilization {{aproveitamento}} %"
+  "steel.lightestFound": "Ø {{chumbador}} with a {{comprimento}} × {{largura}} × {{espessura}} mm plate — {{massa}} kg (current: {{atual}} kg), utilization {{aproveitamento}} %",
+  "docs.section.placas_de_base_por_pe": "Base plates by column base"
 }

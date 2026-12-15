@@ -3452,5 +3452,6 @@
   "model.flow.basesNotRecorded_other": "{{count}} placas sem registro atual",
   "model.flow.basesWithoutData_one": "{{count}} pé sem pilar ou combinações",
   "model.flow.basesWithoutData_other": "{{count}} pés sem pilar ou combinações",
-  "steel.lightestFound": "Ø {{chumbador}} com placa {{comprimento}} × {{largura}} × {{espessura}} mm — {{massa}} kg (a atual: {{atual}} kg), aproveitamento {{aproveitamento}} %"
+  "steel.lightestFound": "Ø {{chumbador}} com placa {{comprimento}} × {{largura}} × {{espessura}} mm — {{massa}} kg (a atual: {{atual}} kg), aproveitamento {{aproveitamento}} %",
+  "docs.section.placas_de_base_por_pe": "Placas de base por pé"
 }
