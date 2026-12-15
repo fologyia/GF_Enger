@@ -141,6 +141,17 @@ def test_robot_registra_com_a_origem_do_modelo(cliente: TestClient) -> None:
     assert "Casos simples do Robot" in word
     assert "Estrutura do modelo do Autodesk Robot: Pórtico, revisão A" in word
     assert "Esforços simultâneos transferidos do Robot" in word
+    # Os capítulos do modelo (com as figuras) entram no memorial completo, também para o Robot.
+    for capitulo in ("Materiais do modelo estrutural", "Geometria da estrutura", "Carregamentos do modelo",
+                     "Plano de bases e forças nos pés"):
+        assert capitulo in word, capitulo
+    # Casos e combinações uma vez só: na base de projeto, não de novo no cálculo das barras.
+    assert word.count("Combinações do Autodesk Robot e seus fatores") == 1
+    assert "Casos e combinações do modelo Pórtico" not in word
+    opcoes = _ok(cliente.get(f"{projeto}/report-options"))
+    assert opcoes["tem_modelo"] and "Autodesk Robot" in opcoes["sugestoes"]["modelo"]
+    assert "Casos de carga do modelo" in opcoes["sugestoes"]["acoes"]
+    assert "combinações de ELU" in opcoes["sugestoes"]["combinacoes"]
 
 
 def test_deslocamentos_de_servico_do_robot_pela_familia_els_e_registrados() -> None:
@@ -255,6 +266,51 @@ def test_robot_barras_com_a_secao_do_robot_e_o_aco_do_material(cliente: TestClie
     assert (primeira["lx_m"], primeira["ly_m"], primeira["lb_m"]) == (1.5, linha["l_m"], linha["l_m"])
     assert edicao["sugestoes"] == 0
     assert cliente.put(rota, json={"versao": versao + 3, "aplicar_sugestoes": True}).status_code == 422
+
+
+def test_memorial_do_modelo_com_perfis_identificacao_concepcao_e_selecao(cliente: TestClient) -> None:
+    projeto, rota = _projeto(cliente)
+    id_ = projeto.rsplit("/", 1)[1]
+    _ok(cliente.put(f"/api/v1/loads/projects/{id_}/plano_cargas",
+                    json={"versao": 0, "dados": {"plano": ORACULO["solidworks"]["plano"]}}))
+    _ok(cliente.post(f"{rota}/import/solidworks", files=_arquivos(ORACULO["solidworks"]["arquivos"]),
+                     data={"versao": 0}))
+    registros = _registrar_consulta(cliente, rota, "esforcos_modelo", "model_forces")
+    opcoes = _ok(cliente.get(f"{projeto}/report-options"))
+    assert set(opcoes["perfis"]) == {"completo", "estrutural", "calculos", "resumo", "outro_documento"}
+    assert opcoes["perfil"] == "completo" and opcoes["tem_modelo"]
+    assert "modelo_geometria" in opcoes["perfis"]["completo"] and "contexto_estrutural" not in opcoes["perfis"]["completo"]
+    assert "contexto_estrutural" in opcoes["perfis"]["estrutural"]
+    # As sugestões da concepção vêm do cadastro, dos cálculos e do modelo estrutural.
+    assert "pilares" in opcoes["sugestoes"]["sistema"] and "SolidWorks Simulation" in opcoes["sugestoes"]["modelo"]
+
+    pedido = {"perfil": "estrutural", "gravar": True,
+              "identificacao": {"codigo": "MC-001", "verificador": "Verificadora Teste", "situacao": "Para aprovação"},
+              "contexto": {"sistema": "Pórtico espacial de conferência", "servico": "L/250 nas vigas"}}
+    word = _texto_do_word(_conteudo(cliente.post(f"{projeto}/report/docx", json=pedido)))
+    for trecho in ("Materiais do modelo estrutural", "Geometria da estrutura", "Carregamentos do modelo",
+                   "Concepção e análise estrutural", "Pórtico espacial de conferência", "L/250 nas vigas",
+                   "MC-001", "Verificadora Teste", "Para aprovação", "Verificação das barras"):
+        assert trecho in word, trecho
+    salvo = _ok(cliente.get(f"{projeto}/report-options"))
+    assert salvo["perfil"] == "estrutural" and salvo["identificacao"]["codigo"] == "MC-001"
+    assert salvo["contexto"]["sistema"] == "Pórtico espacial de conferência"
+    pdf = _conteudo(cliente.post(f"{projeto}/report/pdf", json={**pedido, "gravar": False}))
+    assert pdf.startswith(b"%PDF")
+
+    # Resumo executivo: sem os capítulos do modelo; seleção vazia: sem os cálculos.
+    resumo = _texto_do_word(_conteudo(cliente.post(f"{projeto}/report/docx", json={"perfil": "resumo"})))
+    assert "Geometria da estrutura" not in resumo and "Concepção e análise estrutural" not in resumo
+    sem = _texto_do_word(_conteudo(cliente.post(f"{projeto}/report/docx", json={"perfil": "calculos", "registros": []})))
+    assert "Verificação das barras do modelo - 8 barras" not in sem
+    com = _texto_do_word(_conteudo(cliente.post(f"{projeto}/report/docx", json={
+        "perfil": "calculos", "registros": [registros[0]["id"]]})))
+    assert "Verificação das barras do modelo - 8 barras" in com and "Geometria da estrutura" not in com
+
+
+def _conteudo(resposta: Any) -> bytes:
+    assert resposta.is_success, resposta.text
+    return bytes(resposta.content)
 
 
 def test_sensores_materiais_e_memorial_com_fontes_versionadas(cliente: TestClient) -> None:

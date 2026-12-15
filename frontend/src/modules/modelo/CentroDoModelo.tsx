@@ -14,6 +14,7 @@ import { baixarWordDaCena } from "@/services/api"
 import { useEstacao } from "@/stores/workspace"
 
 import { CentroDoModelo3D } from "./CentroDoModelo3D"
+import { SequenciaDoModelo } from "./SequenciaDoModelo"
 import { Diagnostico, ParametrosDaVerificacao, SinteseDaVerificacao, TabelaDasBarras } from "./VerificacaoDasBarras"
 
 const Cena3D = lazy(() => import("@/components/cena-3d/Cena3D").then(({ Cena3D }) => ({ default: Cena3D })))
@@ -122,6 +123,9 @@ function Editor({ id, rota, ferramenta, vista, exemplo }: {
     editarOpcoes((antes) => ({ ...antes, [chave]: valor }))
 
   return <>
+    <SequenciaDoModelo projetoId={id} vista={vista} ferramenta={ferramenta}
+      verificacao={consulta === "esforcos_modelo" && dados?.edicao.verificacao ? objeto(dados.edicao.verificacao) : undefined}
+      diagnostico={consulta === "esforcos_modelo" && dados?.edicao.diagnostico ? objeto(dados.edicao.diagnostico) : undefined} />
     <ErroProjeto erro={alterar.error || salvar.error || arquivo.error || resultado.error || word.error} />
     {vista.avisos.length > 0 && <ul className="text-warn">{vista.avisos.map((aviso, i) => <li key={i}>{aviso}</li>)}</ul>}
     {ferramenta === "origem_do_modelo" && <Origem vista={vista} alterar={alterar.mutate} />}

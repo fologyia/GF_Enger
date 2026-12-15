@@ -108,9 +108,10 @@ function Cadastro({ id, painel, projeto }: Contexto & { projeto: Projeto }) {
       mudar={(documentos_entrada) => setCadastro({ ...cadastro, documentos_entrada })}
       campos={["codigo", "titulo", "tipo", "revisao", "data", "emitente", "situacao", "observacao"]} />
     <Caixa nome="project.configuracao_memorial"><div className={grade}>
-      {["geometria", "acoes", "vinculos", "materiais"].map((chave) =>
+      {["sistema", "vinculos", "acoes", "combinacoes", "modelo", "servico", "validacao"].map((chave) =>
         <Texto key={chave} nome={`project.report.${chave}`} longo
-          valor={texto(objeto(cadastro.configuracao_memorial?.contexto_estrutural)[chave])}
+          valor={texto(objeto(cadastro.configuracao_memorial?.contexto_estrutural)[chave]
+            || (chave === "sistema" ? objeto(cadastro.configuracao_memorial?.contexto_estrutural).geometria : ""))}
           mudar={(valor) => setCadastro({ ...cadastro, configuracao_memorial: {
             ...cadastro.configuracao_memorial,
             contexto_estrutural: { ...objeto(cadastro.configuracao_memorial?.contexto_estrutural), [chave]: valor },

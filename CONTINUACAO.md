@@ -1701,3 +1701,29 @@ governante. O CSV por tabela da análise plana usa kN e kN·m com as mesmas unid
 A escada marinheiro tem três referências novas da página original, com e sem gaiola e com dois
 lances. As referências são geradas por `migration/gerar_referencias.py --barras-e-vigas`. A matriz
 mantém como parcial a equivalência das interfaces que ainda têm fluxos ou vistas complementares.
+
+### 11.32. Modelo do Robot e do SolidWorks até o memorial (15/12/2026)
+
+A cadeia recebimento → tratamento → verificação → registro → memorial foi revista nas duas origens.
+Os registros do modelo saem com a origem do original (`robot_integracao.registrar` no Robot e
+`memorial_modelo.com_origem_solidworks` no SolidWorks), sob um item só do escopo, com os registros
+extras de deslocamentos e fundações. A página **Esforços do modelo** mostra o diagnóstico do
+SolidWorks com o que corrigir e as correções de um clique (nomes e bases), a tabela das barras
+(filtro, busca, sugestões de comprimentos, seção e material do Robot, aviso quando o perfil da
+verificação difere da seção do Robot), os parâmetros por tipo e a norma, e a síntese da verificação
+com o detalhe da barra. Um painel "Do modelo ao memorial" (`SequenciaDoModelo.tsx`) mostra os seis
+passos com o estado de cada um e leva ao próximo.
+
+O memorial geral (`POST /api/v1/projects/{id}/report/{docx,pdf}`, opções em `GET .../report-options`)
+tem os perfis da Central de relatórios do original (menos o Anglo, que pede o molde Word da Anglo),
+a identificação do documento, a concepção e análise estrutural com "Sugerir a partir do projeto e do
+modelo" (`core/rascunho_memorial.py`, copiado pelo copiador, mais as premissas e casos do modelo) e
+a escolha dos cálculos. As escolhas ficam em `configuracao_memorial` do cadastro. Os capítulos do
+modelo do original (`memorial_estrutura.capitulos`, antes só no perfil Anglo) entram como provedores
+do Studio em `app/calculo/memoriais.py`: materiais, geometria com figuras, carregamentos, grupos de
+barras, plano de bases e deslocamentos. Os casos e as combinações saem uma vez, na base de projeto;
+as tabelas repetidas dos cálculos são omitidas como no perfil Anglo (`LEGENDAS_NA_BASE`).
+
+Visto e não corrigido (núcleo): na tabela "Materiais dos perfis" do capítulo de materiais, um IPE
+aparece em "Perfis W laminados" e em "Perfis I laminados"; na tabela de propriedades, o nome vem da
+seção do Robot e as propriedades do perfil escolhido para a verificação.

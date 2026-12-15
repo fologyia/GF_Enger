@@ -221,3 +221,19 @@ def compor(projeto: t.Projeto, registros: Sequence[t.Registro]) -> dict[str, Any
             for r in ultimos.values() if r.motivo
         ],
     }
+
+
+def configuracao_do_memorial(projeto: t.Projeto) -> dict[str, Any]:
+    cadastro = dp.do_tipo(projeto, dp.CADASTRO)
+    return dict((cadastro.conteudo if cadastro else {}).get("configuracao_memorial") or {})
+
+
+def gravar_configuracao_do_memorial(banco: Session, projeto: t.Projeto, configuracao: dict[str, Any]) -> None:
+    """As escolhas da emissão no cadastro do projeto (o rascunho da Central de relatórios do original)."""
+    doc = dp.do_tipo(projeto, dp.CADASTRO)
+    atual = dict(doc.conteudo) if doc else {}
+    nova = {**(atual.get("configuracao_memorial") or {}), **configuracao}
+    if nova == atual.get("configuracao_memorial"):
+        return
+    dp.salvar(banco, projeto, dp.CADASTRO, doc, doc.versao if doc else 0, {**atual, "configuracao_memorial": nova})
+    banco.commit()

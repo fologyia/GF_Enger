@@ -3881,6 +3881,120 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "registros técnicos"
+        ],
+        "summary": "Emitir Memorial",
+        "description": "O memorial geral no perfil escolhido, com a identificação, a concepção e os cálculos escolhidos.",
+        "operationId": "emitir_memorial_api_v1_projects__projeto_id__report__formato__post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "formato",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "docx",
+                "pdf"
+              ],
+              "type": "string",
+              "title": "Formato"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDoMemorial"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {},
+              "application/pdf": {}
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projeto_id}/report-options": {
+      "get": {
+        "tags": [
+          "registros técnicos"
+        ],
+        "summary": "Opcoes Do Memorial",
+        "description": "Perfis, seções, identificação, concepção (a gravada e a sugerida) e a seleção dos cálculos.",
+        "operationId": "opcoes_do_memorial_api_v1_projects__projeto_id__report_options_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpcoesDoMemorial"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/platform/library/catalogs/{tipo}": {
@@ -19735,6 +19849,55 @@
         "title": "ContencaoDaColuna",
         "description": "O que o botão \"Verificar a barra de travamento\" leva à Contenção lateral (as chaves ``cl_*``\nque o original deixa na sessão): o caso pilar, N_Sd e o maior trecho e o número de\ntravamentos da linha que exige a maior rigidez."
       },
+      "ContextoEstrutural": {
+        "properties": {
+          "sistema": {
+            "type": "string",
+            "maxLength": 6000,
+            "title": "Sistema",
+            "default": ""
+          },
+          "vinculos": {
+            "type": "string",
+            "maxLength": 6000,
+            "title": "Vinculos",
+            "default": ""
+          },
+          "acoes": {
+            "type": "string",
+            "maxLength": 6000,
+            "title": "Acoes",
+            "default": ""
+          },
+          "combinacoes": {
+            "type": "string",
+            "maxLength": 6000,
+            "title": "Combinacoes",
+            "default": ""
+          },
+          "modelo": {
+            "type": "string",
+            "maxLength": 6000,
+            "title": "Modelo",
+            "default": ""
+          },
+          "servico": {
+            "type": "string",
+            "maxLength": 6000,
+            "title": "Servico",
+            "default": ""
+          },
+          "validacao": {
+            "type": "string",
+            "maxLength": 6000,
+            "title": "Validacao",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "ContextoEstrutural",
+        "description": "A \"Concepção e análise estrutural\" do memorial, em texto livre."
+      },
       "ConversaoDeUnidade": {
         "properties": {
           "resultado": {
@@ -25490,6 +25653,67 @@
         ],
         "title": "GuardarMaquina"
       },
+      "IdentificacaoDoMemorial": {
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Titulo",
+            "default": ""
+          },
+          "subtitulo": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Subtitulo",
+            "default": ""
+          },
+          "codigo": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Codigo",
+            "default": ""
+          },
+          "revisao": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Revisao",
+            "default": ""
+          },
+          "responsavel": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Responsavel",
+            "default": ""
+          },
+          "verificador": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Verificador",
+            "default": ""
+          },
+          "aprovador": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Aprovador",
+            "default": ""
+          },
+          "situacao": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Situacao",
+            "default": ""
+          },
+          "emissao": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Emissao",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "IdentificacaoDoMemorial",
+        "description": "A capa e o controle do documento (vazio = o do projeto)."
+      },
       "Idioma": {
         "type": "string",
         "enum": [
@@ -28474,6 +28698,81 @@
         ],
         "title": "OpcoesDoAssistente"
       },
+      "OpcoesDoMemorial": {
+        "properties": {
+          "perfis": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Perfis"
+          },
+          "secoes": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Secoes"
+          },
+          "perfil": {
+            "type": "string",
+            "enum": [
+              "completo",
+              "estrutural",
+              "calculos",
+              "resumo",
+              "outro_documento"
+            ],
+            "title": "Perfil"
+          },
+          "identificacao": {
+            "$ref": "#/components/schemas/IdentificacaoDoMemorial"
+          },
+          "identificacao_do_projeto": {
+            "$ref": "#/components/schemas/IdentificacaoDoMemorial"
+          },
+          "contexto": {
+            "$ref": "#/components/schemas/ContextoEstrutural"
+          },
+          "sugestoes": {
+            "$ref": "#/components/schemas/ContextoEstrutural"
+          },
+          "registros": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registros"
+          },
+          "tem_modelo": {
+            "type": "boolean",
+            "title": "Tem Modelo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "perfis",
+          "secoes",
+          "perfil",
+          "identificacao",
+          "identificacao_do_projeto",
+          "contexto",
+          "sugestoes",
+          "registros",
+          "tem_modelo"
+        ],
+        "title": "OpcoesDoMemorial"
+      },
       "OrigemDoValor": {
         "properties": {
           "documento": {
@@ -30309,6 +30608,56 @@
           "revisao"
         ],
         "title": "PedidoDeVinculo"
+      },
+      "PedidoDoMemorial": {
+        "properties": {
+          "perfil": {
+            "type": "string",
+            "enum": [
+              "completo",
+              "estrutural",
+              "calculos",
+              "resumo",
+              "outro_documento"
+            ],
+            "title": "Perfil",
+            "default": "completo"
+          },
+          "identificacao": {
+            "$ref": "#/components/schemas/IdentificacaoDoMemorial"
+          },
+          "contexto": {
+            "$ref": "#/components/schemas/ContextoEstrutural"
+          },
+          "registros": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registros"
+          },
+          "gravar": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gravar"
+          }
+        },
+        "type": "object",
+        "title": "PedidoDoMemorial"
       },
       "PedidoEstudoMaquina": {
         "properties": {

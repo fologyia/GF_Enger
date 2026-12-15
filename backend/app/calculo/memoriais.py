@@ -1,7 +1,7 @@
 """Composição dos registros pelos geradores originais do memorial."""
 
 from base64 import b64decode
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from functools import lru_cache
 from io import BytesIO
 from typing import Any, Literal, cast
@@ -11,6 +11,8 @@ from PIL import Image
 from app.calculo import nucleo
 from core import (
     memorial_do_projeto,
+    memorial_estrutura,
+    memorial_modelo,
     memorial_trecho,
     memorial_verificacoes,
     project_report,
@@ -47,9 +49,76 @@ def _avisos_de_registros(projeto: Mapping[str, Any], _contexto: Mapping[str, Any
     return {"paragrafos": avisos} if avisos else {}
 
 
+#: Os capítulos que saem do modelo estrutural (Robot ou SolidWorks): o que a estrutura é antes das
+#: verificações, com as figuras. O original só os põe no memorial do perfil Anglo; aqui entram no
+#: memorial industrial, iguais para as duas origens, e somem quando o projeto não tem modelo. Os
+#: casos e as combinações não têm capítulo: a base de projeto do original já os traz (com o modelo).
+CAPITULOS_DO_MODELO = (
+    ("modelo_materiais", "Materiais do modelo estrutural", "contexto_estrutural", 10, "materiais"),
+    ("modelo_geometria", "Geometria da estrutura", "contexto_estrutural", 11, "estrutura"),
+    ("modelo_cargas", "Carregamentos do modelo", "contexto_estrutural", 12, "cargas"),
+    ("modelo_grupos", "Grupos de barras e aproveitamento", "registros", 15, "grupos"),
+    ("modelo_fundacoes", "Plano de bases e forças nos pés", "registros", 16, "fundacoes"),
+    ("modelo_deslocamentos", "Deslocamentos do modelo", "registros", 17, "deslocamentos"),
+)
+#: Quadros dos cálculos do modelo que a base de projeto já mostra (as legendas do perfil Anglo).
+LEGENDAS_NA_BASE = ("Casos e combinações do modelo", "Combinações do Autodesk Robot e seus fatores")
+#: Os capítulos do último projeto pedido: as sete seções saem de uma conta só (com as figuras).
+_CAPITULOS: list[Any] = [None, {}]
+
+
+def _capitulos(projeto: Mapping[str, Any]) -> dict[str, list[dict[str, Any]]]:
+    if _CAPITULOS[0] is not projeto:
+        try:
+            capitulos = memorial_estrutura.capitulos(projeto)
+        except (ArithmeticError, KeyError, TypeError, ValueError):  # como o memorial Anglo do original
+            capitulos = {}
+        _CAPITULOS[:] = [projeto, capitulos]
+    return cast(dict[str, list[dict[str, Any]]], _CAPITULOS[1])
+
+
+def _figura(png: bytes, legenda: str, largura_cm: float, altura_max_cm: float) -> dict[str, Any]:
+    """A figura nos dois geradores: o Word usa a largura em polegadas; o PDF, em mm e a proporção."""
+    with Image.open(BytesIO(png)) as imagem:
+        largura_px, altura_px = imagem.size
+    largura = min(largura_cm, 16.0, altura_max_cm * largura_px / altura_px if altura_px else largura_cm)
+    return {"tipo": "imagem", "png": png, "legenda": legenda, "largura_px": largura_px, "altura_px": altura_px,
+            "largura_pol": largura / 2.54, "largura_mm": largura * 10}
+
+
+def _blocos(bloco: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Os blocos de ``memorial_estrutura`` nos tipos do memorial industrial (a galeria vira figuras)."""
+    tipo = bloco.get("tipo")
+    if tipo == "tabela":
+        return [{**bloco, "larguras": bloco.get("larguras")
+                 or project_report._larguras_por_conteudo(bloco["cabecalhos"], bloco["linhas"])}]
+    if tipo == "imagem":
+        return [_figura(bloco["png"], str(bloco.get("legenda") or ""), float(bloco.get("largura_cm", 15.0)),
+                        float(bloco.get("altura_max_cm", 17.0)))] if bloco.get("png") else []
+    if tipo == "galeria":
+        return [_figura(f["png"], str(f.get("legenda") or ""), 12.0, 11.0) for f in bloco.get("figuras", ())
+                if f.get("png")]
+    return [dict(bloco)]
+
+
+def _capitulo_do_modelo(chave: str, titulo: str) -> Any:
+    def construir(projeto: Mapping[str, Any], _contexto: Mapping[str, Any]) -> dict[str, Any]:
+        blocos: list[dict[str, Any]] = []
+        for secao in _capitulos(projeto).get(chave, ()):
+            # A seção com o nome do capítulo não repete o título logo abaixo dele.
+            if secao.get("titulo") and str(secao["titulo"]).strip().casefold() != titulo.casefold():
+                blocos.append({"tipo": "subtitulo", "texto": secao["titulo"]})
+            for bloco in secao.get("blocos", ()):
+                blocos.extend(_blocos(bloco))
+        return {"blocos": blocos} if any(b["tipo"] != "subtitulo" for b in blocos) else {}
+    return construir
+
+
 @lru_cache
 def _registrar_provedores() -> None:
     provedores = (
+        *(report_plugins.ProvedorSecaoRelatorio(id_, titulo, apos, ordem, _capitulo_do_modelo(chave, titulo))
+          for id_, titulo, apos, ordem, chave in CAPITULOS_DO_MODELO),
         report_plugins.ProvedorSecaoRelatorio(
             "esquemas_estruturas_studio", "Esquemas das estruturas registradas", "registros", 20, _esquemas_do_estudio,
         ),
@@ -121,15 +190,126 @@ def trecho(registro: Mapping[str, Any], *, motivo: str | None = None) -> bytes:
         return cast(bytes, doc.bytes())
 
 
-def geral(projeto: Mapping[str, Any], formato: Literal["docx", "pdf"], somente_capitulos: bool) -> bytes:
+#: Os perfis da Central de relatórios do original (o Anglo pede o molde Word da Anglo, que não veio).
+PERFIS = ("completo", "estrutural", "calculos", "resumo", "outro_documento")
+PERFIL_PADRAO = "completo"
+#: Sem capa, resumo, controle de revisões nem aprovações; a numeração começa em 1.
+PERFIS_SOMENTE_CAPITULOS = frozenset({"outro_documento"})
+#: Os campos da "Concepção e análise estrutural" que o memorial escreve.
+CONTEXTO = ("sistema", "vinculos", "acoes", "combinacoes", "modelo", "servico", "validacao")
+_DOS_REGISTROS = ("esquemas_estruturas_studio", "avisos_registros_studio")
+
+
+def catalogo() -> dict[str, str]:
+    """As seções do memorial (as do original e as do Studio), na ordem em que saem."""
+    _registrar_provedores()
+    titulos = project_report.SECOES_RELATORIO
+    extensoes = {p.id for p in report_plugins.listar_provedores()}
+    ordem: list[str] = []
+    for chave in (c for c in titulos if c not in extensoes):
+        ordem.append(chave)
+        ordem.extend(p.id for p in report_plugins.listar_provedores(apos=chave) if p.id in titulos)
+    ordem.extend(c for c in titulos if c not in ordem)
+    return {c: titulos[c] for c in ordem}
+
+
+def secoes_do_perfil(perfil: str) -> list[str]:
+    todas = list(catalogo())
+    escolha = {
+        "completo": [c for c in todas if c != "contexto_estrutural"],
+        "estrutural": todas,
+        "calculos": ["escopo", "base", "plano_calculo", "registros", "vigas_eixos", "sensibilidade", "conclusao",
+                     *_DOS_REGISTROS],
+        "resumo": ["escopo", "componentes", "materiais", "plano_calculo", "conclusao"],
+        "outro_documento": ["plano_calculo", "registros", "vigas_eixos", "sensibilidade", "conclusao", *_DOS_REGISTROS],
+    }[perfil]
+    return [c for c in todas if c in escolha]
+
+
+def sugestoes_de_contexto(projeto: Mapping[str, Any], registros: Sequence[Mapping[str, Any]]) -> dict[str, str]:
+    """"Sugerir texto a partir do projeto": as propostas do original (cadastro e cálculos) e, com o modelo
+    estrutural, o sistema, os vínculos e o programa que ele descreve."""
+    from core import rascunho_memorial
+
+    with nucleo.TRAVA:
+        sugestoes = {k: v for k, v in rascunho_memorial.sugerir_contexto(projeto, registros).items() if k in CONTEXTO}
+        try:
+            premissas = memorial_estrutura.premissas_do_modelo(projeto)
+            fonte = memorial_estrutura.fonte_do_projeto(projeto)
+        except (ArithmeticError, KeyError, TypeError, ValueError):
+            premissas, fonte = {}, None
+    if fonte is not None:
+        casos = [f"{legenda or codigo} ({natureza.casefold()})" if natureza else str(legenda or codigo)
+                 for codigo, legenda, _carregamento, natureza in fonte.casos]
+        if casos and not sugestoes.get("acoes"):
+            sugestoes["acoes"] = f"Casos de carga do modelo ({fonte.programa}): {', '.join(casos)}."
+        if fonte.combinacoes and not sugestoes.get("combinacoes"):
+            servico = sum(1 for nome, estado, _f in fonte.combinacoes
+                          if "ELS" in (estado or nome).upper() or "SERV" in (estado or nome).upper())
+            contagem = f"{len(fonte.combinacoes) - servico} combinações de ELU e {servico} de ELS."
+            sugestoes["combinacoes"] = " ".join(filter(None, (fonte.texto_das_combinacoes.strip(), contagem)))
+    if premissas.get("sistema"):
+        sugestoes["sistema"] = "; ".join(filter(None, (sugestoes.get("sistema"), _frase(premissas["sistema"]))))
+    estabilidade = [f"direção {d.upper()}: {premissas[f'estabilidade_{d}']}" for d in "xy"
+                    if premissas.get(f"estabilidade_{d}")]
+    vinculos = [f"Bases {premissas['bases']}" if premissas.get("bases") else "",
+                "Estabilidade por " + "; ".join(estabilidade) if estabilidade else ""]
+    if any(vinculos):
+        sugestoes.setdefault("vinculos", ". ".join(filter(None, vinculos)) + ".")
+    if premissas.get("programa"):
+        modelo = f"{premissas['programa']}: {premissas.get('modelo') or 'modelo'}, análise {premissas.get('analise') or ''}"
+        sugestoes["modelo"] = "; ".join(filter(None, (_frase(modelo.strip(", ")), sugestoes.get("modelo"))))
+    return sugestoes
+
+
+def _sem_quadros_da_base(registro: Mapping[str, Any]) -> dict[str, Any]:
+    """O cálculo sem os quadros de casos e combinações que a base de projeto já traz uma vez."""
+    resultados = registro.get("resultados")
+    if not isinstance(resultados, Mapping) or not resultados.get("tabelas_memorial"):
+        return dict(registro)
+    tabelas = [t for t in resultados["tabelas_memorial"]
+               if not str((t or {}).get("legenda") or "").startswith(LEGENDAS_NA_BASE)]
+    return {**registro, "resultados": {**resultados, "tabelas_memorial": tabelas}}
+
+
+def tem_modelo(projeto: Mapping[str, Any]) -> bool:
+    with nucleo.TRAVA:
+        return bool(memorial_estrutura.tem_modelo(projeto))
+
+
+def _frase(texto: str) -> str:
+    return texto[:1].upper() + texto[1:]
+
+
+def geral(projeto: Mapping[str, Any], formato: Literal["docx", "pdf"], somente_capitulos: bool = False, *,
+          perfil: str | None = None, identificacao: Mapping[str, Any] | None = None,
+          contexto: Mapping[str, Any] | None = None, registros: Sequence[str] | None = None) -> bytes:
+    """O memorial geral pelo gerador do original, no perfil escolhido (sem perfil: todas as seções menos a
+    concepção, como o original faz sem escolha). ``registros``: os ids dos cálculos a incluir."""
+    perfil = perfil or ("outro_documento" if somente_capitulos else None)
     with nucleo.TRAVA:
         _registrar_provedores()
-        documento, _superados, ordem = memorial_do_projeto.juntar(projeto)
-        gerar = (
-            project_report.gerar_relatorio_industrial_word if formato == "docx"
-            else project_report.gerar_relatorio_industrial_pdf
-        )
-        return cast(bytes, gerar(
-            documento, registros_ids=ordem, somente_capitulos=somente_capitulos,
-            metadata_extra={"revisao": documento.get("revisao") or "0"},
-        ))
+        try:
+            documento, _superados, ordem = memorial_do_projeto.juntar(projeto)
+            secoes = secoes_do_perfil(perfil) if perfil else None
+            if ("base" in secoes if secoes is not None else True) and memorial_modelo.tabelas_do_modelo(documento):
+                documento["registros_tecnicos"] = [
+                    _sem_quadros_da_base(r) for r in documento.get("registros_tecnicos") or [] if isinstance(r, Mapping)]
+            if registros is not None:
+                escolhidos = set(registros)
+                ordem = [i for i in ordem if i in escolhidos]
+            extras: dict[str, Any] = {"revisao": documento.get("revisao") or "0"}
+            extras.update({k: v for k, v in (identificacao or {}).items() if str(v or "").strip()})
+            if contexto is not None:
+                extras["contexto_estrutural"] = {k: v for k, v in contexto.items() if k in CONTEXTO}
+            gerar = (
+                project_report.gerar_relatorio_industrial_word if formato == "docx"
+                else project_report.gerar_relatorio_industrial_pdf
+            )
+            return cast(bytes, gerar(
+                documento, registros_ids=ordem, metadata_extra=extras,
+                secoes_incluidas=secoes,
+                somente_capitulos=perfil in PERFIS_SOMENTE_CAPITULOS if perfil else somente_capitulos,
+            ))
+        finally:
+            _CAPITULOS[:] = [None, {}]

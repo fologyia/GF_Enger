@@ -194,9 +194,6 @@
       "app_pages/contencao_lateral.py",
       "components/contencao_lateral_help.py"
     ],
-    "memorial_do_projeto": [
-      "core/memorial_do_projeto.py"
-    ],
     "contraventamento_estrutura": [
       "app_pages/contraventamento_estrutura.py"
     ],
@@ -223,6 +220,12 @@
     ],
     "tercas": [
       "app_pages/tercas.py"
+    ],
+    "memorial_do_projeto": [
+      "core/memorial_do_projeto.py"
+    ],
+    "central_relatorios": [
+      "core/rascunho_memorial.py"
     ]
   },
   "modulos_por_pagina": {
@@ -281,7 +284,6 @@
     "circuito_fechado": 172,
     "calor_no_tempo": 171,
     "contencao_lateral": 159,
-    "memorial_do_projeto": 154,
     "contraventamento_estrutura": 169,
     "degrau_escada": 160,
     "escada_marinheiro": 159,
@@ -290,10 +292,12 @@
     "monovia": 160,
     "viga_mista": 159,
     "aberturas_alma": 159,
-    "tercas": 159
+    "tercas": 159,
+    "memorial_do_projeto": 154,
+    "central_relatorios": 1
   },
-  "total_modulos": 310,
-  "total_linhas_core": 194757,
+  "total_modulos": 311,
+  "total_linhas_core": 194807,
   "dependencias_externas": [
     "CoolProp",
     "PIL",
@@ -1569,6 +1573,11 @@
       "arquivo": "core/quadro_fundacoes.py",
       "sha256": "779fb4aa76256fb556a25bd8f0ab17207fc45aee4920bd54f3e91f42bf828bcb",
       "linhas": 687
+    },
+    {
+      "arquivo": "core/rascunho_memorial.py",
+      "sha256": "43b7099be188ae87e4afabdfd9dff4d57f7fda220c8ae9a0b367254a655b0c18",
+      "linhas": 50
     },
     {
       "arquivo": "core/reacoes_nas_bases.py",

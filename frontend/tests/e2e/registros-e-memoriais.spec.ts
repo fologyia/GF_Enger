@@ -75,6 +75,8 @@ test("registra Montador, Estruturas e Seção e emite os memoriais dos component
 
   await baixar("Memorial separado de Seção do memorial", "memorial-do-componente.docx")
   await baixar("Memorial geral em Word", "memorial-geral.docx")
-  await page.getByRole("checkbox", { name: "Para incluir em outro documento" }).check()
+  // Os perfis da Central de relatórios do original; a escolha dos cálculos e o perfil ficam no projeto.
+  await page.getByRole("combobox", { name: "Perfil do memorial" }).selectOption("outro_documento")
+  await expect(page.getByText("4 de 4 cálculos atuais no memorial")).toBeVisible()
   await baixar("Memorial geral em PDF", "memorial-geral.pdf")
 })

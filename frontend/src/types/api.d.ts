@@ -1149,6 +1149,30 @@ export interface paths {
         /** Memorial Geral */
         get: operations["memorial_geral_api_v1_projects__projeto_id__report__formato__get"];
         put?: never;
+        /**
+         * Emitir Memorial
+         * @description O memorial geral no perfil escolhido, com a identificação, a concepção e os cálculos escolhidos.
+         */
+        post: operations["emitir_memorial_api_v1_projects__projeto_id__report__formato__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projeto_id}/report-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Opcoes Do Memorial
+         * @description Perfis, seções, identificação, concepção (a gravada e a sugerida) e a seleção dos cálculos.
+         */
+        get: operations["opcoes_do_memorial_api_v1_projects__projeto_id__report_options_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -5629,6 +5653,47 @@ export interface components {
             /** N */
             n: number;
         };
+        /**
+         * ContextoEstrutural
+         * @description A "Concepção e análise estrutural" do memorial, em texto livre.
+         */
+        ContextoEstrutural: {
+            /**
+             * Sistema
+             * @default
+             */
+            sistema: string;
+            /**
+             * Vinculos
+             * @default
+             */
+            vinculos: string;
+            /**
+             * Acoes
+             * @default
+             */
+            acoes: string;
+            /**
+             * Combinacoes
+             * @default
+             */
+            combinacoes: string;
+            /**
+             * Modelo
+             * @default
+             */
+            modelo: string;
+            /**
+             * Servico
+             * @default
+             */
+            servico: string;
+            /**
+             * Validacao
+             * @default
+             */
+            validacao: string;
+        };
         /** ConversaoDeUnidade */
         ConversaoDeUnidade: {
             /** Resultado */
@@ -8509,6 +8574,57 @@ export interface components {
             /** Nome */
             nome: string;
         };
+        /**
+         * IdentificacaoDoMemorial
+         * @description A capa e o controle do documento (vazio = o do projeto).
+         */
+        IdentificacaoDoMemorial: {
+            /**
+             * Titulo
+             * @default
+             */
+            titulo: string;
+            /**
+             * Subtitulo
+             * @default
+             */
+            subtitulo: string;
+            /**
+             * Codigo
+             * @default
+             */
+            codigo: string;
+            /**
+             * Revisao
+             * @default
+             */
+            revisao: string;
+            /**
+             * Responsavel
+             * @default
+             */
+            responsavel: string;
+            /**
+             * Verificador
+             * @default
+             */
+            verificador: string;
+            /**
+             * Aprovador
+             * @default
+             */
+            aprovador: string;
+            /**
+             * Situacao
+             * @default
+             */
+            situacao: string;
+            /**
+             * Emissao
+             * @default
+             */
+            emissao: string;
+        };
         /** @enum {string} */
         Idioma: "pt-BR" | "en";
         /** Instancia */
@@ -9751,6 +9867,30 @@ export interface components {
             /** Checklist */
             checklist: string[];
         };
+        /** OpcoesDoMemorial */
+        OpcoesDoMemorial: {
+            /** Perfis */
+            perfis: {
+                [key: string]: string[];
+            };
+            /** Secoes */
+            secoes: {
+                [key: string]: string;
+            };
+            /**
+             * Perfil
+             * @enum {string}
+             */
+            perfil: "completo" | "estrutural" | "calculos" | "resumo" | "outro_documento";
+            identificacao: components["schemas"]["IdentificacaoDoMemorial"];
+            identificacao_do_projeto: components["schemas"]["IdentificacaoDoMemorial"];
+            contexto: components["schemas"]["ContextoEstrutural"];
+            sugestoes: components["schemas"]["ContextoEstrutural"];
+            /** Registros */
+            registros: string[] | null;
+            /** Tem Modelo */
+            tem_modelo: boolean;
+        };
         /**
          * OrigemDoValor
          * @description O valor do campo veio de uma estrutura do projeto (Estruturas): de onde, para atualizar.
@@ -10579,6 +10719,21 @@ export interface components {
             origem: components["schemas"]["OrigemDoVinculo"];
             /** Revisao */
             revisao: number;
+        };
+        /** PedidoDoMemorial */
+        PedidoDoMemorial: {
+            /**
+             * Perfil
+             * @default completo
+             * @enum {string}
+             */
+            perfil: "completo" | "estrutural" | "calculos" | "resumo" | "outro_documento";
+            identificacao?: components["schemas"]["IdentificacaoDoMemorial"];
+            contexto?: components["schemas"]["ContextoEstrutural"];
+            /** Registros */
+            registros?: string[] | null;
+            /** Gravar */
+            gravar?: boolean | null;
         };
         /** PedidoEstudoMaquina */
         PedidoEstudoMaquina: {
@@ -15925,6 +16080,74 @@ export interface operations {
                 content: {
                     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
                     "application/pdf": unknown;
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    emitir_memorial_api_v1_projects__projeto_id__report__formato__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                formato: "docx" | "pdf";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDoMemorial"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    opcoes_do_memorial_api_v1_projects__projeto_id__report_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpcoesDoMemorial"];
                 };
             };
             /** @description Falha da API com código e mensagem em português. */

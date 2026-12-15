@@ -85,6 +85,12 @@ export function Diagnostico({ dados, corrigir, pendente }: {
   </Caixa>
 }
 
+/** O perfil da verificação é outro que a seção com que o Robot calculou (a rigidez da análise muda). */
+function outraSecao(robot: unknown, perfil: unknown): boolean {
+  const nome = (v: unknown) => texto(v).toUpperCase().replace(/[.,]0+\b/g, "").replace(/[^A-Z0-9]/g, "")
+  return !!nome(robot) && !!nome(perfil) && nome(robot) !== nome(perfil)
+}
+
 /** A tabela das barras (perfil, tipo, eixo forte, aço e comprimentos) com a situação de cada uma. */
 export function TabelaDasBarras({ edicao, situacao, salvar, sugerir, pendente }: {
   edicao: Linha; situacao: Record<string, unknown>
@@ -159,7 +165,9 @@ export function TabelaDasBarras({ edicao, situacao, salvar, sugerir, pendente }:
               {estado ? situacaoDaBarra.rotulo(texto(estado)) : "—"}
               {typeof aproveitamento === "number" ? ` · ${formato(100 * aproveitamento, 0)} %` : ""}
             </span>,
-            <input className={campo + " min-w-36"} list={idPerfis} aria-label={t("model.field.perfil") + " " + barra}
+            <input className={campo + " min-w-36" + (outraSecao(m.secao_robot, valor(m, "perfil")) ? " border-warn text-warn" : "")}
+              list={idPerfis} aria-label={t("model.field.perfil") + " " + barra}
+              title={outraSecao(m.secao_robot, valor(m, "perfil")) ? t("model.otherThanRobot", { secao: texto(m.secao_robot) }) : undefined}
               value={texto(valor(m, "perfil"))} onChange={(e) => mudar(barra, "perfil", e.currentTarget.value)} />,
             escolha(m, "tipo", opcoes(edicao.tipos)),
             escolha(m, "eixo_forte", opcoes(edicao.eixos, robot ? "—" : undefined)),

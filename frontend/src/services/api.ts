@@ -157,8 +157,19 @@ export async function baixarEmissao(caminho: string, opcoes?: RequestInit): Prom
   return resposta.blob()
 }
 
-export const baixarMemorialGeral = (projetoId: string, formato: "docx" | "pdf", somenteCapitulos: boolean) =>
-  baixarEmissao(`/api/v1/projects/${projetoId}/report/${formato}?somente_capitulos=${somenteCapitulos}`)
+export type PedidoDoMemorial = components["schemas"]["PedidoDoMemorial"]
+export type OpcoesDoMemorial = components["schemas"]["OpcoesDoMemorial"]
+
+export const opcoesDoMemorial = (projetoId: string) =>
+  dados(
+    api.GET("/api/v1/projects/{projeto_id}/report-options", { params: { path: { projeto_id: projetoId } } }),
+    "O memorial não pôde ser gerado.",
+  )
+
+export const emitirMemorialGeral = (projetoId: string, formato: "docx" | "pdf", pedido: PedidoDoMemorial) =>
+  baixarEmissao(`/api/v1/projects/${projetoId}/report/${formato}`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pedido),
+  })
 
 export const baixarTrecho = (projetoId: string, registroId: string) =>
   baixarEmissao(`/api/v1/projects/${projetoId}/records/${registroId}/report/docx`)

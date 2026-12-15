@@ -1,6 +1,6 @@
 """Registros técnicos, memorial separado e emissão geral do projeto."""
 
-from typing import Literal
+from typing import Literal, cast
 
 from fastapi import APIRouter, HTTPException, Response
 
@@ -19,7 +19,15 @@ from app.schemas.fluidos import NOMES as TIPOS_DE_FLUIDOS
 from app.schemas.maquinas import NOMES as TIPOS_MAQUINAS
 from app.schemas.metalica import NOMES as TIPOS_DA_METALICA
 from app.schemas.modelo import TIPOS_RESULTADO
-from app.schemas.registros import PedidoDeRegistro, ResumoDeRegistro
+from app.schemas.registros import (
+    ContextoEstrutural,
+    IdentificacaoDoMemorial,
+    OpcoesDoMemorial,
+    PedidoDeRegistro,
+    PedidoDoMemorial,
+    PerfilDoMemorial,
+    ResumoDeRegistro,
+)
 from app.schemas.termica import NOMES as TIPOS_DA_TERMICA
 from app.schemas.verificacoes_metalicas import NOMES as TIPOS_VERIFICACAO_METALICA
 
@@ -85,4 +93,68 @@ def memorial_geral(
     except registros.RegistroInaplicavel as erro:
         raise FalhaDaApi(409, "memorial_sem_registros", str(erro)) from erro
     dados = memoriais.geral(documento, formato, somente_capitulos)
+    return _arquivo(dados, "memorial-geral", formato)
+
+
+def _documento_do_memorial(projeto: t.Projeto, banco: Banco) -> dict[str, object]:
+    try:
+        return registros.compor(projeto, registros.listar(banco, projeto.id))
+    except registros.RegistroInaplicavel as erro:
+        raise FalhaDaApi(409, "memorial_sem_registros", str(erro)) from erro
+
+
+def _contexto(salvo: object) -> ContextoEstrutural:
+    dados = dict(salvo) if isinstance(salvo, dict) else {}
+    # A Carteira gravava a geometria no lugar do sistema estrutural.
+    if not dados.get("sistema") and dados.get("geometria"):
+        dados["sistema"] = dados["geometria"]
+    return ContextoEstrutural.model_validate({k: str(dados.get(k) or "") for k in memoriais.CONTEXTO})
+
+
+@router.get("/projects/{projeto_id}/report-options", response_model=OpcoesDoMemorial)
+def opcoes_do_memorial(projeto_id: str, banco: Banco, conta: UsuarioAtual) -> OpcoesDoMemorial:
+    """Perfis, seções, identificação, concepção (a gravada e a sugerida) e a seleção dos cálculos."""
+    projeto = _projeto(banco, projeto_id, conta)
+    try:
+        documento = registros.compor(projeto, registros.listar(banco, projeto_id))
+    except registros.RegistroInaplicavel:
+        documento = {**dp.mapa(projeto, incluir_modelo=True), "registros_tecnicos": []}
+    salvo = registros.configuracao_do_memorial(projeto)
+    do_projeto = IdentificacaoDoMemorial(
+        codigo=str(documento.get("codigo") or ""), revisao=projeto.revisao or "",
+        responsavel=projeto.responsavel or "", verificador=str(documento.get("verificador") or ""),
+        aprovador=str(documento.get("aprovador") or ""),
+    )
+    identificacao = salvo.get("identificacao") if isinstance(salvo.get("identificacao"), dict) else {}
+    perfil = cast(PerfilDoMemorial, salvo["perfil"] if salvo.get("perfil") in memoriais.PERFIS
+                  else memoriais.PERFIL_PADRAO)
+    escolhidos = salvo.get("registros")
+    return OpcoesDoMemorial(
+        perfis={p: memoriais.secoes_do_perfil(p) for p in memoriais.PERFIS}, secoes=memoriais.catalogo(),
+        perfil=perfil, identificacao=IdentificacaoDoMemorial.model_validate(identificacao),
+        identificacao_do_projeto=do_projeto, contexto=_contexto(salvo.get("contexto_estrutural")),
+        sugestoes=ContextoEstrutural.model_validate(
+            memoriais.sugestoes_de_contexto(documento, documento.get("registros_tecnicos") or [])),
+        registros=[str(i) for i in escolhidos] if isinstance(escolhidos, list) else None,
+        tem_modelo=memoriais.tem_modelo(documento),
+    )
+
+
+@router.post("/projects/{projeto_id}/report/{formato}", response_class=Response,
+             responses={200: {"content": {MIME["docx"]: {}, MIME["pdf"]: {}}}})
+def emitir_memorial(
+    projeto_id: str, formato: Literal["docx", "pdf"], pedido: PedidoDoMemorial, banco: Banco, conta: UsuarioAtual,
+) -> Response:
+    """O memorial geral no perfil escolhido, com a identificação, a concepção e os cálculos escolhidos."""
+    projeto = _projeto(banco, projeto_id, conta)
+    documento = _documento_do_memorial(projeto, banco)
+    dados = memoriais.geral(
+        documento, formato, perfil=pedido.perfil, identificacao=pedido.identificacao.model_dump(),
+        contexto=pedido.contexto.model_dump(), registros=pedido.registros,
+    )
+    if pedido.gravar:
+        registros.gravar_configuracao_do_memorial(banco, projeto, {
+            "perfil": pedido.perfil, "identificacao": pedido.identificacao.model_dump(),
+            "contexto_estrutural": pedido.contexto.model_dump(), "registros": pedido.registros,
+        })
     return _arquivo(dados, "memorial-geral", formato)
