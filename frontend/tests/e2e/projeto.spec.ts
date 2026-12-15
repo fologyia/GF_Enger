@@ -61,3 +61,40 @@ test("exporta o projeto num arquivo e importa como projeto novo", async ({ page 
   await page.getByTestId("arquivo-de-projeto").setInputFiles({ name: "x.json", mimeType: "application/json", buffer: Buffer.from("não é json") })
   await expect(page.getByText("O arquivo não é um projeto do GBEnger Studio.").first()).toBeVisible()
 })
+
+/** Exclui a montagem pelo explorador (com confirmação, e Cancelar não apaga) e depois o projeto inteiro. */
+test("exclui a montagem e o projeto, sempre perguntando antes", async ({ page }) => {
+  await page.goto("/")
+  const nome = `Excluir ${Date.now()}`
+  await page.getByTestId("nome-do-projeto").fill(nome)
+  await page.getByTestId("criar-projeto").click()
+  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")
+  await page.getByTestId("nova-montagem").click()
+  await page.getByTestId("nova-montagem-solidos").click()
+  const aba = page.getByRole("tablist", { name: "Documentos abertos" })
+  await expect(aba.getByRole("tab", { name: "Montagem" })).toBeVisible()
+  const explorador = page.locator("[data-testid^='documento-']", { hasText: "Montagem" })
+
+  // Cancelar a pergunta não apaga nada.
+  page.once("dialog", (d) => { expect(d.message()).toContain("Excluir a montagem"); void d.dismiss() })
+  await explorador.click({ button: "right" })
+  await page.getByTestId("menu-de-contexto").getByRole("menuitem", { name: "Excluir montagem" }).click()
+  await expect(explorador).toBeVisible()
+
+  page.once("dialog", (d) => void d.accept())
+  await explorador.click({ button: "right" })
+  await page.getByTestId("menu-de-contexto").getByRole("menuitem", { name: "Excluir montagem" }).click()
+  await expect(page.getByText('"Montagem" foi excluído.').first()).toBeVisible()
+  await expect(explorador).toHaveCount(0)
+  await expect(aba.getByRole("tab", { name: "Montagem" })).toHaveCount(0)
+
+  await page.getByRole("button", { name: "Projetos", exact: true }).click()
+  await expect(page.getByRole("button", { name: new RegExp(`^${nome}`) })).toHaveCount(1)
+  page.once("dialog", (d) => { expect(d.message()).toContain("Exportar antes"); void d.accept() })
+  await page.getByTestId("excluir-projeto").click()
+  await expect(page.getByText(`Projeto "${nome}" excluído.`).first()).toBeVisible()
+  await expect(page.getByRole("button", { name: new RegExp(`^${nome}`) })).toHaveCount(0)
+
+  await page.reload()
+  await expect(page.getByRole("button", { name: new RegExp(`^${nome}`) })).toHaveCount(0)
+})

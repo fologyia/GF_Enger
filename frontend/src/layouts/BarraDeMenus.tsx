@@ -5,6 +5,8 @@ import { Loader2, Moon, Save, Sun } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { BotaoIcone, cx } from "@/components/ui"
+import { podeExcluir, useApagarDocumento, useApagarProjeto } from "@/services/apagar"
+import { useProjeto } from "@/services/consultas"
 import { useComandos, type NomeDoComando } from "@/stores/comandos"
 import { precisaGravar, useFormulas } from "@/stores/formulas"
 import { useEstacao } from "@/stores/workspace"
@@ -65,7 +67,10 @@ export function BarraDeMenus({ aoNovaMontagem, motivoNovaMontagem }: {
   motivoNovaMontagem: string | null
 }) {
   const { t } = useTranslation()
-  const { tema, definirTema, irPara, alternarPainel, alternarMaximizado, abaAtiva, abas } = useEstacao()
+  const { tema, definirTema, irPara, alternarPainel, alternarMaximizado, abaAtiva, abas, projetoId } = useEstacao()
+  const { data: projeto } = useProjeto(projetoId)
+  const excluirProjeto = useApagarProjeto()
+  const excluirDocumento = useApagarDocumento()
   const doc = useFormulas((s) => (abaAtiva && !motivoNovaMontagem ? s.docs[abaAtiva] : undefined))
   const salvar = useComandos((s) => s.comandos.salvar)
   const aba = abas.find((a) => a.documentoId === abaAtiva)
@@ -97,6 +102,14 @@ export function BarraDeMenus({ aoNovaMontagem, motivoNovaMontagem }: {
           <Item comando="exportar">{t("shell.exportAssembly")}</Item>
           <Item comando="baixarWord" desabilitado={processando}>{t("shell.downloadWord")}</Item>
           <Item comando="baixarExcel" desabilitado={processando}>{t("shell.downloadExcel")}</Item>
+          <Separador />
+          <Item desabilitado={!aba || !podeExcluir(aba.tipo) || excluirDocumento.pendente || processando}
+            aoEscolher={() => aba && excluirDocumento.apagar({ id: aba.documentoId, nome: aba.nome, tipo: aba.tipo, projeto_id: aba.projetoId })}>
+            {t(aba && aba.tipo !== "formula" && podeExcluir(aba.tipo) ? "delete.document" : "delete.assembly")}
+          </Item>
+          <Item desabilitado={!projeto || excluirProjeto.pendente} aoEscolher={() => projeto && excluirProjeto.apagar(projeto)}>
+            {t("delete.project")}
+          </Item>
         </MenuDoTopo>
         <MenuDoTopo titulo={t("shell.edit")}>
           <Item comando="desfazer" atalho="Ctrl+Z">

@@ -232,6 +232,22 @@ export const gravarDocumento = (
     "Nada foi gravado.",
   )
 
+/** Pedido que responde 204: só confere se deu certo. */
+async function semConteudo(pedido: Promise<{ error?: unknown; response: Response }>, padrao: string): Promise<void> {
+  const { error, response } = await pedido
+  if (error !== undefined || !response.ok) throw new ErroDaApi(error, response.status, padrao)
+}
+
+/** Exclui o projeto com todos os documentos, registros e vínculos dele. Não tem volta. */
+export const apagarProjeto = (id: string) =>
+  semConteudo(api.DELETE("/api/v1/projects/{projeto_id}", { params: { path: { projeto_id: id } } }),
+    "O projeto não foi excluído.")
+
+/** Exclui um documento do projeto (montagem, desenho, seção...). Não tem volta. */
+export const apagarDocumento = (id: string) =>
+  semConteudo(api.DELETE("/api/v1/documents/{documento_id}", { params: { path: { documento_id: id } } }),
+    "O documento não foi excluído.")
+
 /** Troca só o nome do documento; a versão não muda (o editor aberto continua gravando). */
 export const renomearDocumento = (id: string, nome: string) =>
   dados(

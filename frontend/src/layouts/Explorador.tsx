@@ -1,10 +1,11 @@
 /** O explorador lateral: o projeto aberto com os documentos dele e o conteúdo do módulo ativo. */
 import { useTranslation } from "react-i18next"
-import { FilePlus, FileText, FolderOpen, Pencil, SquareArrowOutUpRight } from "lucide-react"
+import { FilePlus, FileText, FolderOpen, Pencil, SquareArrowOutUpRight, Trash2 } from "lucide-react"
 import { useState, type ReactNode } from "react"
 
 import { NomeEditavel, useMenuDeContexto } from "@/components/MenuDeContexto"
 import { BotaoIcone, cx, TituloDePainel } from "@/components/ui"
+import { podeExcluir, useApagarDocumento } from "@/services/apagar"
 import { useProjeto } from "@/services/consultas"
 import { useRenomearDocumento } from "@/services/renomear"
 import { useEstacao } from "@/stores/workspace"
@@ -21,6 +22,7 @@ export function Explorador({ aoNovaMontagem, motivoNovaMontagem, navegacao, chil
   const { data: projeto } = useProjeto(projetoId)
   const { abrir, menu } = useMenuDeContexto()
   const renomear = useRenomearDocumento()
+  const excluir = useApagarDocumento()
   const [editando, definirEditando] = useState<string | null>(null)
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -61,10 +63,22 @@ export function Explorador({ aoNovaMontagem, motivoNovaMontagem, navegacao, chil
                   type="button"
                   data-testid={`documento-${d.id}`}
                   onClick={abrirDoc}
-                  onKeyDown={(e) => { if (!gerenciado && e.key === "F2") { e.preventDefault(); definirEditando(d.id) } }}
+                  onKeyDown={(e) => {
+                    if (gerenciado) return
+                    if (e.key === "F2") { e.preventDefault(); definirEditando(d.id) }
+                    if (e.key === "Delete" && podeExcluir(d.tipo)) { e.preventDefault(); excluir.apagar(d) }
+                  }}
                   onContextMenu={(e) => abrir(e, [
                     { rotulo: t("shell.open"), icone: <SquareArrowOutUpRight size={13} />, aoEscolher: abrirDoc },
-                    ...(gerenciado ? [] : [{ rotulo: t("shell.rename"), icone: <Pencil size={13} />, atalho: "F2", aoEscolher: () => definirEditando(d.id) }]),
+                    ...(gerenciado ? [] : [
+                      { rotulo: t("shell.rename"), icone: <Pencil size={13} />, atalho: "F2", aoEscolher: () => definirEditando(d.id) },
+                    ]),
+                    ...(!podeExcluir(d.tipo) ? [] : [
+                      {
+                        rotulo: t(d.tipo === "formula" ? "delete.assembly" : "delete.document"), icone: <Trash2 size={13} />,
+                        atalho: "Del", perigo: true, desligado: excluir.pendente, aoEscolher: () => excluir.apagar(d),
+                      },
+                    ]),
                   ])}
                   className={cx(
                     "flex w-full items-center gap-1.5 py-1 pr-2 pl-5 text-left text-[12px] hover:bg-surface",

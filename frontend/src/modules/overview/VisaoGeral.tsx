@@ -5,11 +5,13 @@
  */
 import { useTranslation } from "react-i18next"
 import { useQueryClient, type QueryClient } from "@tanstack/react-query"
-import { Download, FilePlus, FolderPlus, Upload } from "lucide-react"
+import { Download, FilePlus, FolderPlus, Trash2, Upload } from "lucide-react"
 import { useRef, useState } from "react"
 
 import { idiomaAtual, traduzir } from "@/idioma"
-import { Botao, cx, Vazio } from "@/components/ui"
+import { useMenuDeContexto } from "@/components/MenuDeContexto"
+import { Botao, BotaoIcone, cx, Vazio } from "@/components/ui"
+import { podeExcluir, useApagarDocumento, useApagarProjeto } from "@/services/apagar"
 import { criarDocumento, criarProjeto, exportarProjeto, importarProjeto, mensagemDoErro } from "@/services/api"
 import { useProjeto, useProjetos } from "@/services/consultas"
 import { useMotivoDoModulo } from "@/services/liberacao"
@@ -47,6 +49,9 @@ export function CentroDaVisaoGeral() {
   const motivoNovaMontagem = useMotivoDoModulo("calculo")
   const [nome, setNome] = useState("")
   const arquivo = useRef<HTMLInputElement>(null)
+  const excluirProjeto = useApagarProjeto()
+  const excluirDocumento = useApagarDocumento()
+  const { abrir: abrirMenu, menu } = useMenuDeContexto()
 
   const exportar = async (id: string, nomeDoProjeto: string) => {
     try {
@@ -94,6 +99,7 @@ export function CentroDaVisaoGeral() {
 
   return (
     <div className="h-full overflow-y-auto p-5">
+      {menu}
       <div className="mx-auto grid max-w-6xl gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <section className="rounded-md border border-line bg-panel">
           <header className="flex items-center justify-between border-b border-line px-3 py-2">
@@ -132,20 +138,29 @@ export function CentroDaVisaoGeral() {
           {error && <p className="p-3 text-err">{t("projects.apiUnavailable", { erro: mensagemDoErro(error) })}</p>}
           <ul>
             {(projetos ?? []).map((p) => (
-              <li key={p.id}>
+              <li key={p.id}
+                className={cx("group flex items-center border-b border-line hover:bg-surface", p.id === estacao.projetoId && "bg-accent-soft")}
+                onContextMenu={(e) => abrirMenu(e, [
+                  { rotulo: t("shell.open"), aoEscolher: () => estacao.abrirProjeto(p.id) },
+                  { rotulo: t("projects.export"), icone: <Download size={13} />, aoEscolher: () => void exportar(p.id, p.nome) },
+                  { rotulo: t("delete.project"), icone: <Trash2 size={13} />, perigo: true,
+                    desligado: excluirProjeto.pendente, aoEscolher: () => excluirProjeto.apagar(p) },
+                ])}>
                 <button
                   type="button"
                   onClick={() => estacao.abrirProjeto(p.id)}
-                  className={cx(
-                    "flex w-full items-center justify-between border-b border-line px-3 py-2 text-left hover:bg-surface",
-                    p.id === estacao.projetoId && "bg-accent-soft",
-                  )}
+                  className="flex min-w-0 flex-1 items-center justify-between gap-2 px-3 py-2 text-left"
                 >
                   <span className="truncate text-[12.5px] font-medium">{p.nome}</span>
                   <span className="shrink-0 text-[11px] text-muted">
                     {t("projects.count", { count: p.documentos.length, data: new Date(p.atualizado_em).toLocaleDateString(idiomaAtual()) })}
                   </span>
                 </button>
+                <BotaoIcone rotulo={t("delete.project")} data-testid={`excluir-projeto-${p.id}`}
+                  disabled={excluirProjeto.pendente} onClick={() => excluirProjeto.apagar(p)}
+                  className="mr-1 opacity-0 hover:text-err focus-visible:opacity-100 group-hover:opacity-100">
+                  <Trash2 size={13} />
+                </BotaoIcone>
               </li>
             ))}
           </ul>
@@ -166,6 +181,10 @@ export function CentroDaVisaoGeral() {
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-1.5">
+                  <Botao onClick={() => excluirProjeto.apagar(projeto)} data-testid="excluir-projeto"
+                    disabled={excluirProjeto.pendente} className="hover:text-err">
+                    <Trash2 size={14} /> {t("delete.project")}
+                  </Botao>
                   <Botao onClick={() => void exportar(projeto.id, projeto.nome)} data-testid="exportar-projeto"
                     title={t("projects.backupHint")}>
                     <Download size={14} /> {t("projects.export")}
@@ -191,19 +210,35 @@ export function CentroDaVisaoGeral() {
                       <th className="px-3 py-1.5 font-medium">{t("projects.type")}</th>
                       <th className="px-3 py-1.5 font-medium">{t("projects.version")}</th>
                       <th className="px-3 py-1.5 font-medium">{t("projects.updated")}</th>
+                      <th className="w-8" aria-hidden="true" />
                     </tr>
                   </thead>
                   <tbody>
                     {projeto.documentos.map((d) => (
                       <tr
                         key={d.id}
-                        className="cursor-pointer border-t border-line hover:bg-surface"
+                        className="group cursor-pointer border-t border-line hover:bg-surface"
                         onClick={() => abrirDocumentoDoProjeto(d)}
+                        onContextMenu={podeExcluir(d.tipo) ? (e) => abrirMenu(e, [
+                          { rotulo: t("shell.open"), aoEscolher: () => abrirDocumentoDoProjeto(d) },
+                          { rotulo: t(d.tipo === "formula" ? "delete.assembly" : "delete.document"), icone: <Trash2 size={13} />,
+                            perigo: true, desligado: excluirDocumento.pendente, aoEscolher: () => excluirDocumento.apagar(d) },
+                        ]) : undefined}
                       >
                         <td className="px-3 py-1.5 font-medium">{d.nome}</td>
                         <td className="px-3 py-1.5 text-muted">{t(`type.${d.tipo}`)}</td>
                         <td className="px-3 py-1.5 font-mono">{d.versao}</td>
                         <td className="px-3 py-1.5 text-muted">{new Date(d.atualizado_em).toLocaleString(idiomaAtual())}</td>
+                        <td className="pr-1 text-right">
+                          {podeExcluir(d.tipo) && (
+                            <BotaoIcone rotulo={t(d.tipo === "formula" ? "delete.assembly" : "delete.document")}
+                              data-testid={`excluir-documento-${d.id}`} disabled={excluirDocumento.pendente}
+                              onClick={(e) => { e.stopPropagation(); excluirDocumento.apagar(d) }}
+                              className="opacity-0 hover:text-err focus-visible:opacity-100 group-hover:opacity-100">
+                              <Trash2 size={13} />
+                            </BotaoIcone>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
