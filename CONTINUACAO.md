@@ -1821,3 +1821,20 @@ foi integrada em 14/12/2026.
   (401) e o mesmo pacote da tela do build local. Backup em
   `/var/backups/gbenger/r1797351477220/dados.tar.gz`. O `main` foi avançado até este ponto.
 
+
+### 11.36. Arrancamento de rosca e rasgamento do pino (15/12/2026)
+
+- Arrancamento de rosca (`core/elementos_parafusos.py`): inserto helicoidal pela rosca STI
+  (d + 1,299·P, DIN 8140) com tabela dos insertos comerciais; parede fina pelo C₁ de Alexander
+  (VDI 2230), recusada abaixo de 1,4·d; comprimento engrenado "Pelo furo" (menos 1 passo do
+  chanfro e 2 da ponta); tabela "Quem cede primeiro", força resistente com FS e linha Força × FS.
+- Pino ou parafuso ao corte (`core/elementos_pinos.py`): furo com folga d₀ no rasgamento e na
+  seção líquida (esmagamento no pino), pinos em fila com rasgamento entre furos e espaçamento
+  mínimo, bordas mínimas da EN 1993-1-8 (Tab. 3.9 pino, Tab. 3.3 parafuso). Furo e fila são
+  opcionais para o Montador, que chama a conta direto.
+- Pendente: com a tela em inglês, as mensagens de `exigir` aparecem só como "Check the project
+  data"; o croqui não mostra inserto, parede, folga nem fila.
+- Validação: 5.875 testes de backend (4 pulados), Ruff e mypy nos arquivos; telas conferidas em 1920.
+- Publicado na VPS: release `r1797352854839` (commit `d0e0276`), saúde ok, projetos protegidos
+  (401). Backup em `/var/backups/gbenger/r1797352854839/dados.tar.gz`. O `main` foi avançado até
+  este ponto.
