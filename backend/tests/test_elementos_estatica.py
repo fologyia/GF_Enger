@@ -91,6 +91,97 @@ def test_forca_de_arrancamento_e_metade_da_ruptura_vezes_a_area():
     assert _metrica(resultado, "Rosca da peça arranca com") == pytest.approx(esperado)
 
 
+def test_engrenamento_geral_repete_a_conta_da_sandia():
+    m12 = bd.obter_rosca("M12")
+    r = ep.dimensoes_da_rosca(m12)
+    geral = ep.engrenamento_para_romper(
+        m12.area_tracao_mm2,
+        800.0,
+        ep.area_de_arrancamento_do_parafuso(r),
+        300.0,
+        ep.area_de_arrancamento_da_peca(r),
+    )
+    assert geral == pytest.approx(ep.engrenamento_minimo(m12, 800.0, 300.0), rel=1e-12)
+
+
+def test_inserto_corta_a_peca_na_rosca_sti_maior():
+    direta = calcular_caso(CASOS["rosca_arrancamento"], {"sut_MPa": 290.0})
+    inserto = calcular_caso(
+        CASOS["rosca_arrancamento"],
+        {"sut_MPa": 290.0, "rosca_na_peca": ep.ROSCA_INSERTO},
+    )
+    m12 = bd.obter_rosca("M12")
+    assert _metrica(inserto, "Rosca STI na peça") == pytest.approx(12.0 + 1.299038 * 1.75)
+    ganho = _metrica(inserto, "Rosca da peça arranca com") / _metrica(
+        direta, "Rosca da peça arranca com"
+    )
+    assert 1.1 < ganho < 1.3  # perto da razão dos diâmetros, 14,27/12
+    assert _metrica(inserto, "Engrenamento mínimo") < _metrica(direta, "Engrenamento mínimo")
+    assert _metrica(inserto, "Parafuso rompe com") == pytest.approx(
+        800.0 * m12.area_tracao_mm2 / 1000.0
+    )
+    linhas = _tabela(inserto, "Insertos de comprimento comercial")
+    assert len(linhas) == len(ep.INSERTOS_EM_DIAMETROS)
+
+
+@pytest.mark.parametrize(("s_sobre_d", "c1"), [(1.4, 0.75), (1.5, 0.84), (1.9, 1.0), (2.5, 1.0)])
+def test_fator_de_dilatacao_de_alexander(s_sobre_d, c1):
+    assert ep.fator_de_dilatacao(s_sobre_d) == pytest.approx(c1, abs=1e-9)
+
+
+def test_parede_fina_tira_resistencia_da_rosca_da_peca():
+    grossa = calcular_caso(CASOS["rosca_arrancamento"], {})
+    fina = calcular_caso(CASOS["rosca_arrancamento"], {"parede": ep.PAREDE_FINA, "s_mm": 18.0})
+    razao = _metrica(fina, "Rosca da peça arranca com") / _metrica(
+        grossa, "Rosca da peça arranca com"
+    )
+    assert razao == pytest.approx(ep.fator_de_dilatacao(1.5))
+    # A rosca do parafuso não muda com a parede.
+    assert _metrica(fina, "Rosca do parafuso arranca com") == pytest.approx(
+        _metrica(grossa, "Rosca do parafuso arranca com")
+    )
+    assert any("parede fina" in a for a in fina.alertas)
+
+
+def test_parede_fina_demais_e_recusada():
+    with pytest.raises(ValueError, match="Parede fina demais"):
+        calcular_caso(CASOS["rosca_arrancamento"], {"parede": ep.PAREDE_FINA, "s_mm": 15.0})
+
+
+def test_engrenamento_pela_peca_tira_chanfro_e_ponta():
+    pela_peca = {"engrenamento": ep.LE_PELA_PECA}
+    # Furo cego fundo: manda a ponta do parafuso (24 − 2·1,75) − 1,75.
+    curto = calcular_caso(CASOS["rosca_arrancamento"], {**pela_peca, "prof_mm": 30.0})
+    assert _metrica(curto, "Comprimento engrenado útil") == pytest.approx(24 - 3 * 1.75)
+    # Chapa fina com o parafuso passando: manda a espessura menos o chanfro.
+    chapa = calcular_caso(
+        CASOS["rosca_arrancamento"], {**pela_peca, "prof_mm": 10.0, "entra_mm": 30.0}
+    )
+    assert _metrica(chapa, "Comprimento engrenado útil") == pytest.approx(10 - 1.75)
+    with pytest.raises(ValueError, match="Não sobra rosca"):
+        calcular_caso(CASOS["rosca_arrancamento"], {**pela_peca, "prof_mm": 1.5})
+
+
+def test_quem_cede_primeiro_vem_em_ordem_e_bate_com_o_resumo():
+    resultado = calcular_caso(
+        CASOS["rosca_arrancamento"], {"le_mm": 6.0, "sut_MPa": 200.0, "forca_kN": 10.0}
+    )
+    linhas = _tabela(resultado, "Quem cede primeiro")
+    forcas = [lin["Força de falha (kN)"] for lin in linhas]
+    assert forcas == sorted(forcas)
+    assert linhas[0]["Modo"].lower() in resultado.resumo
+    assert _metrica(resultado, "Força resistente com FS") == pytest.approx(forcas[0] / 1.5, 0.01)
+
+
+def test_rosca_fina_em_peca_fraca_avisa():
+    resultado = calcular_caso(
+        CASOS["rosca_arrancamento"],
+        {"rosca": "M12 × 1,25", "sut_MPa": 200.0, "peca": "Alumínio, latão ou bronze"},
+    )
+    assert any("Rosca fina" in a for a in resultado.alertas)
+    assert any("inserto helicoidal ou prisioneiro" in a for a in resultado.alertas)
+
+
 # ---------------------------------------------------------------------------
 # Parafuso sob força axial
 # ---------------------------------------------------------------------------

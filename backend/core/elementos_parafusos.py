@@ -10,7 +10,8 @@ classes são as mesmas de :mod:`core.bolt_design`.
 * Rigidez da junta: ajuste de Wileman, Choudury e Green, conferido contra o tronco de cone de
   Shigley; se os dois se afastam, o caso avisa.
 * Arrancamento da rosca: áreas de cisalhamento do Machinery's Handbook (SAND2008-0371, item 8), nas
-  dimensões de mínimo material das tolerâncias 6g e 6H, pelas fórmulas da ISO 965-1.
+  dimensões de mínimo material das tolerâncias 6g e 6H, pelas fórmulas da ISO 965-1. Inserto
+  helicoidal pela rosca STI maior (DIN 8140) e parede fina pelo fator C_1 de Alexander (VDI 2230).
 """
 
 from __future__ import annotations
@@ -118,7 +119,11 @@ def dimensoes_da_rosca(rosca: bd.RoscaMetrica) -> DimensoesRosca:
     A norma usa a média geométrica da faixa de diâmetros em ``d^0,1``; com o diâmetro nominal a
     tolerância sai até 2 % maior, a favor da segurança.
     """
-    d, p = rosca.diametro_mm, rosca.passo_mm
+    return dimensoes_por_diametro(rosca.diametro_mm, rosca.passo_mm)
+
+
+def dimensoes_por_diametro(d: float, p: float) -> DimensoesRosca:
+    """As mesmas dimensões para um diâmetro qualquer, como a rosca STI que recebe um inserto."""
     d2 = d - 0.649519 * p
     d3 = d - 1.226869 * p
     d1_interno = d - 1.082532 * p
@@ -157,11 +162,50 @@ def engrenamento_minimo(rosca: bd.RoscaMetrica, sut_parafuso: float, sut_peca: f
     cisalhamento se toma como a metade da de tração. Com a peça mais fraca, cresce na razão J.
     """
     r = dimensoes_da_rosca(rosca)
-    por_mm_parafuso = area_de_arrancamento_do_parafuso(r)
-    por_mm_peca = area_de_arrancamento_da_peca(r)
-    base = 2.0 * rosca.area_tracao_mm2 / por_mm_parafuso
-    razao_j = por_mm_parafuso * sut_parafuso / (por_mm_peca * sut_peca)
-    return base * max(1.0, razao_j)
+    return engrenamento_para_romper(
+        rosca.area_tracao_mm2,
+        sut_parafuso,
+        area_de_arrancamento_do_parafuso(r),
+        sut_peca,
+        area_de_arrancamento_da_peca(r),
+    )
+
+
+def engrenamento_para_romper(
+    area_tracao: float,
+    sut_parafuso: float,
+    por_mm_parafuso: float,
+    sut_peca: float,
+    por_mm_peca: float,
+) -> float:
+    """Menor L_e em que as duas roscas aguentam a ruptura do parafuso, S_u·A_t.
+
+    É a mesma conta da Eq. 34 e 38, escrita para qualquer área da peça: a do inserto, ou a já
+    reduzida pela dilatação da parede fina.
+    """
+    rompe = sut_parafuso * area_tracao
+    pelo_parafuso = rompe / (0.5 * sut_parafuso * por_mm_parafuso)
+    pela_peca = rompe / (0.5 * sut_peca * por_mm_peca)
+    return max(pelo_parafuso, pela_peca)
+
+
+#: Na rosca STI que recebe o inserto, o diâmetro maior cresce 2·0,6495·P (perfil do arame).
+FATOR_STI = 2.0 * 0.649519
+
+
+def diametro_sti(rosca: bd.RoscaMetrica) -> float:
+    """Diâmetro nominal da rosca aberta na peça para o inserto helicoidal (DIN 8140)."""
+    return rosca.diametro_mm + FATOR_STI * rosca.passo_mm
+
+
+def fator_de_dilatacao(s_sobre_d: float) -> float:
+    """C_1 de Alexander (VDI 2230): parede fina em volta da rosca abre e perde filete.
+
+    Vale de 1,4 a 1,9 vezes o diâmetro; acima disso a parede não dilata (C_1 = 1).
+    """
+    if s_sobre_d >= 1.9:
+        return 1.0
+    return 3.8 * s_sobre_d - s_sobre_d**2 - 2.61
 
 
 # ---------------------------------------------------------------------------
@@ -627,49 +671,117 @@ CAMPOS_PARAFUSO_AXIAL: tuple[Campo, ...] = (
 # ---------------------------------------------------------------------------
 
 
+ROSCA_DIRETA = "Direto na peça"
+ROSCA_INSERTO = "Inserto helicoidal"
+ROSCAS_NA_PECA = (ROSCA_DIRETA, ROSCA_INSERTO)
+
+PAREDE_GROSSA = "Grossa"
+PAREDE_FINA = "Fina"
+
+LE_DIRETO = "Informar L_e"
+LE_PELA_PECA = "Pelo furo"
+
+#: Comprimentos comerciais do inserto, em diâmetros nominais (DIN 8140).
+INSERTOS_EM_DIAMETROS = (1.0, 1.5, 2.0, 2.5, 3.0)
+
+#: Filetes perdidos: o chanfro da boca do furo e a ponta do parafuso (ISO 4753, u ≤ 2P).
+FILETES_DO_CHANFRO = 1.0
+FILETES_DA_PONTA = 2.0
+
+VDI_2230 = "VDI 2230 parte 1 (2015), fator C_1 de Alexander"
+DIN_8140 = "DIN 8140, insertos de rosca helicoidal"
+
+
+def engrenamento_util(v: Valores, passo: float) -> float:
+    """L_e informado, ou o trecho em que a rosca da peça e a do parafuso estão completas."""
+    if v["engrenamento"] != LE_PELA_PECA:
+        return float(v["le_mm"])
+    profundidade = float(v["prof_mm"])
+    entra = float(v["entra_mm"])
+    le = min(profundidade, entra - FILETES_DA_PONTA * passo) - FILETES_DO_CHANFRO * passo
+    exigir(
+        le > 0.0,
+        "Não sobra rosca completa engrenada: tirando o chanfro do furo (1 passo) e a ponta do "
+        "parafuso (2 passos), o comprimento fica nulo. Aumente a profundidade ou o parafuso.",
+    )
+    return le
+
+
 def calcular_rosca(v: Valores) -> Resultado:
     rosca, classe = _rosca_e_classe(v)
-    le = float(v["le_mm"])
+    le = engrenamento_util(v, rosca.passo_mm)
     sut_peca = float(v["sut_MPa"])
     forca = float(v["forca_kN"]) * 1000.0
     fs = float(v["fs"])
     tipo = str(v["peca"])
+    com_inserto = v["rosca_na_peca"] == ROSCA_INSERTO
+    parede_fina = v["parede"] == PAREDE_FINA
     r = dimensoes_da_rosca(rosca)
     area = rosca.area_tracao_mm2
     sut = classe.ruptura_min_MPa
+    d = rosca.diametro_mm
+
+    # Diâmetro da rosca que corta a peça: a do parafuso, ou a STI maior que recebe o inserto.
+    d_na_peca = diametro_sti(rosca) if com_inserto else d
+    r_peca = dimensoes_por_diametro(d_na_peca, rosca.passo_mm) if com_inserto else r
+
+    c1 = 1.0
+    if parede_fina:
+        s_parede = float(v["s_mm"])
+        exigir(
+            s_parede > d_na_peca,
+            f"A parede em volta precisa ser maior que a rosca da peça ({d_na_peca:.1f} mm).",
+        )
+        exigir(
+            s_parede >= 1.4 * d_na_peca,
+            f"Parede fina demais: abaixo de 1,4 vezes a rosca da peça ({1.4 * d_na_peca:.1f} mm) "
+            "ela abre antes de os filetes cisalharem, e a conta de arrancamento não vale.",
+        )
+        c1 = fator_de_dilatacao(s_parede / d_na_peca)
 
     a_parafuso = area_de_arrancamento_do_parafuso(r)
-    a_peca = area_de_arrancamento_da_peca(r)
+    a_peca = area_de_arrancamento_da_peca(r_peca) * c1
     arranca_parafuso = 0.5 * sut * a_parafuso * le
     arranca_peca = 0.5 * sut_peca * a_peca * le
     rompe = sut * area
-    le_minimo = engrenamento_minimo(rosca, sut, sut_peca)
-    le_regra = REGRA_DE_ENGRENAMENTO[tipo] * rosca.diametro_mm
+    le_minimo = engrenamento_para_romper(area, sut, a_parafuso, sut_peca, a_peca)
+    le_regra = REGRA_DE_ENGRENAMENTO[tipo] * d
     filetes = le / rosca.passo_mm
 
+    nome_peca = (
+        "a rosca da peça em volta do inserto arranca"
+        if com_inserto
+        else ("a rosca da peça arranca")
+    )
     modos = {
         "o parafuso rompe": rompe,
-        "a rosca da peça arranca": arranca_peca,
+        nome_peca: arranca_peca,
         "a rosca do parafuso arranca": arranca_parafuso,
     }
     primeiro = min(modos, key=lambda nome: modos[nome])
     capacidade = modos[primeiro]
 
+    if parede_fina:
+        conta_peca = (
+            f"0.5·S_u,peça·C₁·A_n·L_e = 0.5·{sut_peca:.0f}·{c1:.3f}·{a_peca / c1:.1f}·{le:.1f}"
+        )
+    else:
+        conta_peca = f"0.5·S_u,peça·A_n·L_e = 0.5·{sut_peca:.0f}·{a_peca:.1f}·{le:.1f}"
     verificacoes = [
         limite(
             "Arrancamento da rosca da peça",
             fs * forca / 1000.0,
             arranca_peca / 1000.0,
             "kN",
-            f"0.5·S_u,peça·A_n = 0.5·{sut_peca:.0f}·{a_peca:.1f}·{le:.1f}",
-            f"{MACHINERY}, Eq. 40",
+            conta_peca + (f", na rosca STI de {d_na_peca:.2f} mm" if com_inserto else ""),
+            f"{MACHINERY}, Eq. 40" + (f"; {VDI_2230}" if parede_fina else ""),
         ),
         limite(
             "Arrancamento da rosca do parafuso",
             fs * forca / 1000.0,
             arranca_parafuso / 1000.0,
             "kN",
-            f"0.5·S_u·A_s = 0.5·{sut:.0f}·{a_parafuso:.1f}·{le:.1f}",
+            f"0.5·S_u·A_s·L_e = 0.5·{sut:.0f}·{a_parafuso:.1f}·{le:.1f}",
             f"{MACHINERY}, Eq. 39",
         ),
         limite(
@@ -685,7 +797,7 @@ def calcular_rosca(v: Valores) -> Resultado:
             le,
             le_minimo,
             "mm",
-            "L_e,min = 2·A_t/a_s·max(1; J)",
+            "L_e,min = S_u·A_t / (0.5·S_u,menor·a_menor)",
             f"{MACHINERY}, Eq. 34 e 38",
         ),
         recomendacao_minima(
@@ -697,8 +809,19 @@ def calcular_rosca(v: Valores) -> Resultado:
             "Prática usual de projeto",
         ),
     ]
+    if parede_fina:
+        verificacoes.append(
+            informativo(
+                "Perda pela dilatação da parede",
+                (1.0 - c1) * 100.0,
+                "%",
+                f"C₁ = 3,8·(s/d) − (s/d)² − 2,61 = {c1:.3f}, s/d = {float(v['s_mm']) / d_na_peca:.2f}",
+                VDI_2230,
+            )
+        )
+
     alertas: list[str] = []
-    if le > 3.0 * rosca.diametro_mm:
+    if le > 3.0 * d:
         alertas.append(
             "A carga se concentra nos primeiros filetes. Engrenar mais de três diâmetros quase "
             "não aumenta a resistência real: a conta acima fica otimista."
@@ -708,91 +831,253 @@ def calcular_rosca(v: Valores) -> Resultado:
             f"Só {filetes:.1f} filetes engrenados. Com tão poucos, a conta de cisalhamento deixa "
             "de representar a rosca: engrene mais."
         )
-    if arranca_peca < rompe:
+    if "×" in rosca.designacao and sut_peca < 0.6 * sut and not com_inserto:
+        alertas.append(
+            "Rosca fina em peça bem mais fraca que o parafuso: o filete é raso e a rosca da peça "
+            "espana com facilidade. Prefira a rosca grossa ou um inserto helicoidal."
+        )
+    if not com_inserto and tipo != "Aço":
+        alertas.append(
+            "Em alumínio, latão ou ferro fundido, montar e desmontar várias vezes gasta a rosca "
+            "da peça. Para manutenção frequente, use inserto helicoidal ou prisioneiro."
+        )
+    if parede_fina and c1 < 1.0:
+        alertas.append(
+            f"A parede fina abre sob a carga e a rosca da peça perde {(1 - c1) * 100:.0f} % da "
+            "resistência. Engrossar a parede até 1,9 vezes a rosca elimina a perda."
+        )
+    if sut_peca > sut:
+        alertas.append(
+            "A peça é mais resistente que o parafuso: se algo espanar, será a rosca do parafuso. "
+            "Confira se a peça é cara de recuperar e se o parafuso é fácil de trocar."
+        )
+
+    if arranca_peca < rompe or arranca_parafuso < rompe:
         resumo_extra = (
-            f"Para o parafuso romper antes de a rosca arrancar, engrene {le_minimo:.1f} mm."
+            f"Para o parafuso romper antes de a rosca arrancar, engrene {le_minimo:.1f} mm "
+            f"({le_minimo / d:.1f}·d)."
         )
     else:
         resumo_extra = "O parafuso rompe antes de a rosca arrancar, que é o modo desejado."
 
+    carga = fs * forca
+    quem_cede = Tabela(
+        "Quem cede primeiro",
+        tuple(
+            {
+                "Modo": nome[0].upper() + nome[1:],
+                "Força de falha (kN)": round(modos[nome] / 1000.0, 2),
+                "Resistente com FS (kN)": round(modos[nome] / fs / 1000.0, 2),
+                "Aproveitamento (%)": round(carga / modos[nome] * 100.0, 0),
+            }
+            for nome in sorted(modos, key=lambda nome: modos[nome])
+        ),
+        "O de cima governa. O ideal é o parafuso romper primeiro: ele avisa e se troca.",
+    )
+
     linhas = []
     for nome_classe in CLASSES:
         try:
-            outra = bd.obter_classe(nome_classe, rosca.diametro_mm)
+            outra = bd.obter_classe(nome_classe, d)
         except ValueError:
             continue
-        minimo_mm = engrenamento_minimo(rosca, outra.ruptura_min_MPa, sut_peca)
+        minimo_mm = engrenamento_para_romper(
+            area, outra.ruptura_min_MPa, a_parafuso, sut_peca, a_peca
+        )
         linhas.append(
             {
                 "Classe": nome_classe,
                 "Ruptura do parafuso (kN)": outra.ruptura_min_MPa * area / 1000.0,
                 "Engrenamento mínimo (mm)": minimo_mm,
-                "Em diâmetros": minimo_mm / rosca.diametro_mm,
+                "Em diâmetros": minimo_mm / d,
+                "Atende com L_e atual": "Sim" if le >= minimo_mm else "Não",
             }
         )
+    tabelas = [
+        quem_cede,
+        Tabela(
+            "Engrenamento mínimo por classe, nesta rosca e neste material",
+            tuple(linhas),
+            "Comprimento para o parafuso romper antes de qualquer das duas roscas.",
+        ),
+    ]
+    if com_inserto:
+        tabelas.append(
+            Tabela(
+                "Insertos de comprimento comercial",
+                tuple(
+                    {
+                        "Inserto": f"{n:.1f}·d = {n * d:.1f} mm",
+                        "Peça arranca com (kN)": round(0.5 * sut_peca * a_peca * n * d / 1e3, 1),
+                        "Parafuso rompe com (kN)": round(rompe / 1000.0, 1),
+                        "Parafuso rompe antes": "Sim" if n * d >= le_minimo else "Não",
+                    }
+                    for n in INSERTOS_EM_DIAMETROS
+                ),
+                "O inserto engrena por inteiro: o comprimento útil é o do próprio inserto.",
+            )
+        )
+
     ate = max(1.5 * le_minimo, 1.2 * le)
     comprimentos = [ate * i / 40.0 for i in range(41)]
     curvas = (
         [(x, 0.5 * sut_peca * a_peca * x / 1000.0, "Rosca da peça") for x in comprimentos]
         + [(x, 0.5 * sut * a_parafuso * x / 1000.0, "Rosca do parafuso") for x in comprimentos]
         + [(x, rompe / 1000.0, "Ruptura do parafuso") for x in comprimentos]
+        + [(x, carga / 1000.0, "Força × FS") for x in comprimentos]
     )
+
+    metricas = [
+        Metrica("Força resistente com FS", capacidade / fs / 1000.0, "kN", 1),
+        Metrica("Rosca da peça arranca com", arranca_peca / 1000.0, "kN", 1),
+        Metrica("Rosca do parafuso arranca com", arranca_parafuso / 1000.0, "kN", 1),
+        Metrica("Parafuso rompe com", rompe / 1000.0, "kN", 1),
+        Metrica("Comprimento engrenado útil", le, "mm", 1),
+        Metrica("Engrenamento mínimo", le_minimo, "mm", 1),
+        Metrica("Filetes engrenados", filetes, "", 1),
+    ]
+    if com_inserto:
+        metricas.append(Metrica("Rosca STI na peça", d_na_peca, "mm", 2))
+
+    hipoteses = [
+        "Ruptura ao cisalhamento tomada como a metade da ruptura à tração, a favor da "
+        "segurança em aço e em ferro fundido.",
+        "Dimensões de mínimo material das tolerâncias 6g no parafuso e 6H na peça.",
+        "Comprimento engrenado efetivo: sem o chanfro de entrada e sem o fim da rosca, onde o "
+        "filete não está completo.",
+        "Porca padronizada de classe igual ou maior que a do parafuso não precisa desta "
+        "conta: ela já é feita para o parafuso romper antes.",
+    ]
+    if v["engrenamento"] == LE_PELA_PECA:
+        hipoteses.append(
+            "Comprimento útil = menor entre a rosca completa do furo e a entrada do parafuso "
+            "menos 2 passos da ponta, tirando 1 passo do chanfro da boca do furo."
+        )
+    if parede_fina:
+        hipoteses.append(
+            "Parede fina pelo fator C₁ de Alexander, medido em porcas sextavadas: s é a "
+            "abertura da porca ou o menor diâmetro externo em volta da rosca."
+        )
+    else:
+        hipoteses.append(
+            "Peça com parede grossa em volta da rosca (pelo menos 1,9 vezes o diâmetro): não "
+            "há dilatação. Porca fina ou ressalto estreito pedem a opção de parede fina."
+        )
+    if com_inserto:
+        hipoteses += [
+            "O inserto de aço inox (arame com mais de 1 400 MPa) não governa: ele leva a carga do "
+            "parafuso até a rosca STI da peça, maior que a do parafuso.",
+            "Rosca STI com o mesmo passo e diâmetro d + 1,299·P, em tolerância 6H.",
+        ]
 
     return Resultado(
         resumo=(
-            f"Com {le:.1f} mm engrenados, {primeiro} primeiro, com {capacidade / 1000:.1f} kN. "
-            f"{resumo_extra}"
+            f"Com {le:.1f} mm engrenados, {primeiro} primeiro, com {capacidade / 1000:.1f} kN "
+            f"({capacidade / fs / 1000:.1f} kN com FS = {fs:.2f}). {resumo_extra}"
         ),
-        metricas=(
-            Metrica("Rosca da peça arranca com", arranca_peca / 1000.0, "kN", 1),
-            Metrica("Parafuso rompe com", rompe / 1000.0, "kN", 1),
-            Metrica("Engrenamento mínimo", le_minimo, "mm", 1),
-            Metrica("Filetes engrenados", filetes, "", 1),
-        ),
+        metricas=tuple(metricas),
         verificacoes=tuple(verificacoes),
-        tabelas=(
-            Tabela(
-                "Engrenamento mínimo por classe, nesta rosca e neste material",
-                tuple(linhas),
-                "Comprimento para o parafuso romper antes da rosca da peça.",
-            ),
-        ),
+        tabelas=tuple(tabelas),
         graficos=(
             Grafico(
                 "Resistência conforme o comprimento engrenado",
                 "Comprimento engrenado (mm)",
                 "Força (kN)",
                 tuple(curvas),
+                destaques=(
+                    (le, capacidade / 1000.0, f"L_e = {le:.1f} mm"),
+                    (le_minimo, rompe / 1000.0, f"mínimo {le_minimo:.1f} mm"),
+                ),
             ),
         ),
         alertas=tuple(alertas),
-        hipoteses=(
-            "Ruptura ao cisalhamento tomada como a metade da ruptura à tração, a favor da "
-            "segurança em aço e em ferro fundido.",
-            "Dimensões de mínimo material das tolerâncias 6g no parafuso e 6H na peça.",
-            "Comprimento engrenado efetivo: sem o chanfro de entrada e sem o fim da rosca, onde o "
-            "filete não está completo.",
-            "Peça com parede grossa em volta da rosca. Porca fina dilata e perde resistência, e "
-            "esta conta não vê isso.",
-            "Porca padronizada de classe igual ou maior que a do parafuso não precisa desta "
-            "conta: ela já é feita para o parafuso romper antes.",
-        ),
-        referencias=(MACHINERY, SANDIA, ISO_965, ISO_898),
+        hipoteses=tuple(hipoteses),
+        referencias=(MACHINERY, SANDIA, ISO_965, ISO_898)
+        + ((VDI_2230,) if parede_fina else ())
+        + ((DIN_8140,) if com_inserto else ()),
     )
 
+
+_SO_LE_DIRETO = ("engrenamento", (LE_DIRETO,))
+_SO_LE_PELA_PECA = ("engrenamento", (LE_PELA_PECA,))
 
 CAMPOS_ROSCA: tuple[Campo, ...] = (
     *_campos_da_rosca(),
     Campo(
-        "le_mm",
+        "rosca_na_peca",
+        "Como a rosca está na peça",
+        "Rosca aberta direto no material, ou inserto helicoidal de arame (tipo Helicoil), usado para "
+        "reforçar alumínio e ferro fundido ou recuperar rosca espanada. O inserto pede um furo "
+        "roscado maior, e é ele que cisalha na peça.",
+        ROSCA_DIRETA,
+        opcoes=ROSCAS_NA_PECA,
+        secao="Rosca na peça",
+    ),
+    Campo(
+        "engrenamento",
         "Comprimento engrenado",
+        "Informe o trecho útil direto, ou dê a rosca do furo e quanto o parafuso entra: o "
+        "programa tira o chanfro do furo e a ponta do parafuso.",
+        LE_DIRETO,
+        opcoes=(LE_DIRETO, LE_PELA_PECA),
+        secao="Rosca na peça",
+    ),
+    Campo(
+        "le_mm",
+        "Comprimento engrenado útil L_e",
         "Trecho em que os dois filetes estão completos. Tire o chanfro do furo e o fim da rosca "
-        "do parafuso.",
+        "do parafuso. Com inserto, é o comprimento do inserto.",
         18.0,
         "mm",
         minimo=0.5,
         passo=1.0,
         secao="Rosca na peça",
+        quando=_SO_LE_DIRETO,
+    ),
+    Campo(
+        "prof_mm",
+        "Rosca completa no furo",
+        "Furo cego: profundidade com rosca completa, sem o fim do macho. Furo passante: a "
+        "espessura da chapa roscada.",
+        20.0,
+        "mm",
+        minimo=0.5,
+        passo=1.0,
+        secao="Rosca na peça",
+        quando=_SO_LE_PELA_PECA,
+    ),
+    Campo(
+        "entra_mm",
+        "Quanto o parafuso entra",
+        "Da face da peça até a ponta do parafuso. Os 2 últimos passos da ponta não têm filete "
+        "completo e não contam.",
+        24.0,
+        "mm",
+        minimo=0.5,
+        passo=1.0,
+        secao="Rosca na peça",
+        quando=_SO_LE_PELA_PECA,
+    ),
+    Campo(
+        "parede",
+        "Parede em volta da rosca",
+        "Grossa: bloco ou chapa larga. Fina: porca especial, bucha roscada, ressalto estreito ou "
+        "furo perto da borda, que abrem sob a carga e fazem os filetes da peça perderem contato.",
+        PAREDE_GROSSA,
+        opcoes=(PAREDE_GROSSA, PAREDE_FINA),
+        secao="Rosca na peça",
+    ),
+    Campo(
+        "s_mm",
+        "Largura da parede s",
+        "Abertura da porca (entre faces) ou o menor diâmetro externo em volta da rosca. Acima de "
+        "1,9 vezes o diâmetro, a parede já conta como grossa.",
+        18.0,
+        "mm",
+        minimo=1.0,
+        passo=1.0,
+        secao="Rosca na peça",
+        quando=("parede", (PAREDE_FINA,)),
     ),
     Campo(
         "peca",
@@ -1332,8 +1617,9 @@ CASOS: tuple[Caso, ...] = (
         "Arrancamento de rosca",
         GRUPO,
         "Cisalhamento dos filetes do parafuso e da peça e o comprimento de rosca engajado mínimo.",
-        "Rosca aberta em chapa, bloco ou fundido. Mostra quem cede primeiro e o comprimento "
-        "engrenado mínimo para cada classe de parafuso.",
+        "Rosca aberta em chapa, bloco ou fundido, com ou sem inserto helicoidal e com parede "
+        "grossa ou fina. Mostra quem cede primeiro e o comprimento engrenado mínimo para cada "
+        "classe de parafuso.",
         CAMPOS_ROSCA,
         calcular_rosca,
         r"A_s=\pi D_1 L_e\left[\frac12+\frac{(d_2-D_1)\tan30^\circ}{P}\right],\quad "

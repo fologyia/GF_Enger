@@ -170,6 +170,74 @@ def test_rasgamento_e_secao_liquida_a_mao():
     )
 
 
+def test_furo_com_folga_tira_chapa_do_rasgamento_mas_nao_do_esmagamento():
+    justo = rodar(forca_kN=20.0, planos=1, d_mm=16.0, a_mm=8.0, w_mm=60.0, e_mm=30.0)
+    folga = rodar(
+        forca_kN=20.0, planos=1, d_mm=16.0, a_mm=8.0, w_mm=60.0, e_mm=30.0,
+        furo=pn.FURO_FOLGA, d_furo_mm=18.0,
+    )  # fmt: skip
+    assert linha(folga, "Rasgamento até a borda").solicitante == pytest.approx(
+        20000.0 / (2 * 8 * (30 - 9))
+    )
+    assert linha(folga, "Seção líquida da chapa").solicitante == pytest.approx(
+        20000.0 / ((60 - 18) * 8)
+    )
+    assert linha(folga, "Esmagamento na chapa da ponta").solicitante == pytest.approx(
+        linha(justo, "Esmagamento na chapa da ponta").solicitante
+    )
+
+
+def test_furo_menor_que_o_pino_e_recusado():
+    with pytest.raises(ValueError, match="não pode ser menor"):
+        rodar(furo=pn.FURO_FOLGA, d_furo_mm=15.0)
+
+
+def test_fila_confere_o_rasgamento_entre_furos():
+    r = rodar(forca_kN=30.0, pinos=3, planos=1, a_mm=8.0, d_mm=16.0, fila=3, s_mm=40.0)
+    assert linha(r, "Rasgamento entre furos").solicitante == pytest.approx(
+        10000.0 / (2 * 8 * (40 - 16))
+    )
+    assert "Rasgamento entre furos" in [
+        lin["Critério"] for lin in tabela(r, "Até onde cada critério vai").linhas
+    ]
+    assert not any(v.nome == "Rasgamento entre furos" for v in rodar().verificacoes)
+
+
+@pytest.mark.parametrize(
+    ("valores", "mensagem"),
+    [
+        ({"fila": 3, "pinos": 2}, "mais pinos"),
+        ({"fila": 2, "pinos": 2, "s_mm": 16.0}, "se encostam"),
+    ],
+)
+def test_fila_impossivel_e_recusada(valores, mensagem):
+    with pytest.raises(ValueError, match=mensagem):
+        rodar(**valores)
+
+
+def test_borda_minima_do_pino_pela_en_1993_tabela_3_9():
+    r = rodar(forca_kN=20.0, planos=1, d_mm=16.0, a_mm=8.0, sy_chapa_MPa=250.0, fs=1.5)
+    parcela = 20000.0 * 1.5 / (2 * 8 * 250.0)
+    assert linha(r, "Borda mínima à frente do furo").solicitante == pytest.approx(
+        parcela + 2 * 16 / 3 + 8
+    )
+    assert linha(r, "Largura mínima ao lado do furo").solicitante == pytest.approx(
+        16 + 2 * (parcela + 16 / 3)
+    )
+
+
+def test_parafuso_usa_as_distancias_da_tabela_3_3_e_avisa_borda_curta():
+    r = rodar(elemento=pn.PARAFUSO_FUSTE, furo=pn.FURO_FOLGA, d_furo_mm=17.5, e_mm=18.0)
+    assert linha(r, "Borda mínima na direção da força").solicitante == pytest.approx(1.2 * 17.5)
+    assert linha(r, "Borda mínima na direção da força").status == "ALERTA"
+    assert any("Borda curta" in a for a in r.alertas)
+
+
+def test_folga_grande_no_pino_avisa():
+    assert any("Folga de" in a for a in rodar(furo=pn.FURO_FOLGA, d_furo_mm=20.0).alertas)
+    assert not any("Folga de" in a for a in rodar(furo=pn.FURO_FOLGA, d_furo_mm=16.5).alertas)
+
+
 def test_quem_manda_muda_com_a_folga():
     """Com folga grande, a flexão passa o corte: é por isso que a tensão média sozinha engana."""
     justa = rodar(c_mm=0.0, forca_kN=30.0, planos=2)

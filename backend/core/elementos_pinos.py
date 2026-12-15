@@ -22,9 +22,11 @@ from core.elementos_base import (
     Resultado,
     Tabela,
     Valores,
+    Verificacao,
     exigir,
     limite,
     recomendacao,
+    recomendacao_minima,
 )
 from core.elementos_mancais import EN_1993
 from core.elementos_secoes import GRUPO_LIGACOES
@@ -47,6 +49,13 @@ ROSCAS = tuple(nome for nome in bd.ROSCAS_METRICAS if "×" not in nome)
 
 #: Estudo do número de planos: até quantos a tabela compara.
 PLANOS_DO_ESTUDO = 6
+
+FURO_JUSTO = "Justo"
+FURO_FOLGA = "Com folga"
+FILA_MAXIMA = 10
+
+EN_1993_TAB_39 = "EN 1993-1-8, Tabela 3.9 (chapa de ligação por pino, tipo A)"
+EN_1993_TAB_33 = "EN 1993-1-8, Tabela 3.3 (distâncias mínimas de parafusos)"
 
 
 @dataclass(frozen=True)
@@ -87,6 +96,12 @@ class Chapas:
     c: float
     largura: float
     borda: float
+    furo: float = 0.0  # diâmetro do furo d_0; 0 é furo justo, igual ao pino
+    fila: int = 1  # pinos em fila na direção da força
+    espacamento: float = 0.0  # entre furos da fila, de centro a centro
+
+    def d0(self, d: float) -> float:
+        return self.furo if self.furo > 0.0 else d
 
 
 @dataclass(frozen=True)
@@ -103,6 +118,7 @@ class Tensoes:
     p_dentro: float
     rasgo: float
     liquida: float
+    rasgo_entre: float = 0.0  # entre dois furos da fila, 0 sem fila
 
 
 def tensoes_do_pino(forca: float, planos: int, s: SecaoDoPino, c: Chapas) -> Tensoes:
@@ -111,6 +127,7 @@ def tensoes_do_pino(forca: float, planos: int, s: SecaoDoPino, c: Chapas) -> Ten
     diagrama = ep.diagrama_das_chapas(chapas)
     v = forca / planos
     forcas = [(v, c.a)] + ([(2.0 * v, c.b)] if planos > 1 else [])
+    d0 = c.d0(s.d)
     return Tensoes(
         planos,
         v,
@@ -120,8 +137,9 @@ def tensoes_do_pino(forca: float, planos: int, s: SecaoDoPino, c: Chapas) -> Ten
         diagrama.momento_max / s.modulo,
         v / (s.d * c.a),
         2.0 * v / (s.d * c.b) if planos > 1 else 0.0,
-        max(f / (2.0 * t * (c.borda - s.d / 2.0)) for f, t in forcas),
-        max(f / ((c.largura - s.d) * t) for f, t in forcas),
+        max(f / (2.0 * t * (c.borda - d0 / 2.0)) for f, t in forcas),
+        max(f / ((c.largura - d0) * t) for f, t in forcas),
+        max(f / (2.0 * t * (c.espacamento - d0)) for f, t in forcas) if c.fila > 1 else 0.0,
     )
 
 
@@ -151,6 +169,8 @@ def _razoes(t: Tensoes, lim: Limites) -> dict[str, float]:
         "Rasgamento até a borda": t.rasgo / lim.corte_na_chapa,
         "Seção líquida da chapa": t.liquida / lim.tracao_na_chapa,
     }
+    if t.rasgo_entre > 0.0:
+        razoes["Rasgamento entre furos"] = t.rasgo_entre / lim.corte_na_chapa
     if t.planos > 1:
         razoes["Esmagamento na chapa de dentro"] = t.p_dentro / lim.contato
     return razoes
@@ -177,17 +197,30 @@ def calcular_pinos(v: Valores) -> Resultado:
     planos = int(v["planos"])
     elemento = str(v["elemento"])
     secao = secao_do_pino(v)
+    # Os campos de furo e fila são opcionais para quem chama a conta direto, como o Montador.
+    com_folga = v.get("furo", FURO_JUSTO) == FURO_FOLGA
+    fila = int(v.get("fila", 1))
     chapas = Chapas(
         float(v["a_mm"]),
         float(v["b_mm"]),
         float(v["c_mm"]),
         float(v["w_mm"]),
         float(v["e_mm"]),
+        float(v["d_furo_mm"]) if com_folga else 0.0,
+        fila,
+        float(v["s_mm"]) if fila > 1 else 0.0,
     )
-    exigir(chapas.largura > secao.d, "A largura da chapa deve ser maior que o diâmetro do furo.")
+    d0 = chapas.d0(secao.d)
+    exigir(d0 >= secao.d, f"O furo ({d0:.1f} mm) não pode ser menor que o pino ({secao.d:.1f} mm).")
+    exigir(chapas.largura > d0, "A largura da chapa deve ser maior que o diâmetro do furo.")
     exigir(
-        chapas.borda > secao.d / 2.0,
-        "O furo precisa ficar dentro da chapa: a distância à borda deve passar de d/2.",
+        chapas.borda > d0 / 2.0,
+        "O furo precisa ficar dentro da chapa: a distância à borda deve passar de d_0/2.",
+    )
+    exigir(fila <= pinos, "A fila na direção da força não pode ter mais pinos que a ligação.")
+    exigir(
+        fila == 1 or chapas.espacamento > d0,
+        "Os furos da fila se encostam: o espaçamento deve passar do diâmetro do furo.",
     )
     forca = forca_total / pinos
     t = tensoes_do_pino(forca, planos, secao, chapas)
@@ -241,24 +274,40 @@ def calcular_pinos(v: Valores) -> Resultado:
                 CONTATO,
             )
         )
-    verificacoes += [
+    verificacoes.append(
         limite(
             "Rasgamento até a borda",
             t.rasgo,
             lim.corte_na_chapa,
             "MPa",
-            "τ = f/(2·t·(e − d/2)), na chapa mais carregada",
+            f"τ = f/(2·t·(e − d_0/2)), com e − d_0/2 = {chapas.borda - d0 / 2:.1f} mm, na chapa "
+            "mais carregada",
             CHAPA_FURADA,
-        ),
+        )
+    )
+    if fila > 1:
+        verificacoes.append(
+            limite(
+                "Rasgamento entre furos",
+                t.rasgo_entre,
+                lim.corte_na_chapa,
+                "MPa",
+                f"τ = f/(2·t·(s − d_0)), com s − d_0 = {chapas.espacamento - d0:.1f} mm, do "
+                "pino de trás até o furo da frente",
+                CHAPA_FURADA,
+            )
+        )
+    verificacoes.append(
         limite(
             "Seção líquida da chapa",
             t.liquida,
             lim.tracao_na_chapa,
             "MPa",
-            "σ = f/((w − d)·t), na chapa mais carregada",
+            "σ = f/((w − d_0)·t), na chapa mais carregada",
             CHAPA_FURADA,
-        ),
-    ]
+        )
+    )
+    verificacoes += _geometria_minima(v, elemento, forca, planos, secao.d, chapas)
 
     alertas: list[str] = []
     if planos % 2 == 1 and elemento not in PARAFUSOS:
@@ -279,6 +328,22 @@ def calcular_pinos(v: Valores) -> Resultado:
         alertas.append(
             "Este caso olha o parafuso como um pino, sem aperto. Em ligação de estrutura, use "
             "Projeto de parafusos, com os coeficientes da norma."
+        )
+    if elemento not in PARAFUSOS and d0 - secao.d > 0.1 * secao.d:
+        alertas.append(
+            f"Folga de {d0 - secao.d:.1f} mm entre pino e furo: o contato fica numa faixa estreita "
+            "e a pressão real passa da média. Com carga alternada o furo ovaliza; use bucha ou "
+            "furo ajustado (H8/f7, H9/d9)."
+        )
+    if chapas.borda < 1.5 * d0:
+        alertas.append(
+            f"Borda curta: e = {chapas.borda:.1f} mm, menos de 1,5·d_0. Aí o rasgamento costuma "
+            "abrir em leque, e a conta de dois planos retos fica no limite da validade."
+        )
+    if fila > 1:
+        alertas.append(
+            f"{fila} pinos em fila: a conta supõe a força igual em todos, o que pede furos "
+            "justos. Com folga, o primeiro pino a encostar leva mais que a parte dele."
         )
 
     limites = {nome: _forca_limite(forca_total, nome, razao) for nome, razao in razoes.items()}
@@ -363,12 +428,88 @@ def calcular_pinos(v: Valores) -> Resultado:
             "Cada chapa empurra o pino por igual na própria espessura.",
             "Com número ímpar de planos, o binário fica metade em cada ponta do pino: na cabeça e "
             "na porca do parafuso.",
-            "Furo com o diâmetro do pino. Chapas iguais ao longo do pino: a nas pontas e b dentro.",
+            "Chapas iguais ao longo do pino: a nas pontas e b dentro, com a mesma borda e largura.",
+            "O esmagamento usa o diâmetro do pino; o rasgamento e a seção líquida, o do furo d_0.",
+            "Rasgamento por dois planos de corte retos, da borda do furo até a ponta da chapa "
+            "(ou até o furo da frente, numa fila), sem a parte curva que a borda arredondada ganha.",
             "Parafuso sem atrito entre as chapas: quem leva a força é o corte, não o aperto.",
             "Carga estática. Limites por escoamento, com o corte a 0,577·S_y.",
         ),
-        referencias=(CORTE_CIRCULAR, EN_1993, CONTATO, CHAPA_FURADA),
+        referencias=(
+            CORTE_CIRCULAR,
+            EN_1993,
+            CONTATO,
+            CHAPA_FURADA,
+            EN_1993_TAB_33 if elemento in PARAFUSOS else EN_1993_TAB_39,
+        ),
     )
+
+
+def _geometria_minima(
+    v: Valores, elemento: str, forca: float, planos: int, d: float, c: Chapas
+) -> list[Verificacao]:
+    """Bordas e espaçamentos mínimos: Tab. 3.9 para pino e Tab. 3.3 para parafuso."""
+    d0 = c.d0(d)
+    verificacoes = []
+    if elemento in PARAFUSOS:
+        verificacoes += [
+            recomendacao_minima(
+                "Borda mínima na direção da força",
+                c.borda,
+                1.2 * d0,
+                "mm",
+                f"e_1 ≥ 1,2·d_0 = 1,2·{d0:.1f}",
+                EN_1993_TAB_33,
+            ),
+            recomendacao_minima(
+                "Largura mínima por parafuso",
+                c.largura,
+                2.4 * d0,
+                "mm",
+                f"w = 2·e_2 ≥ 2,4·d_0 = 2,4·{d0:.1f}",
+                EN_1993_TAB_33,
+            ),
+        ]
+    else:
+        # Tab. 3.9, tipo A: a e c contam da borda do furo; aqui viram e (centro) e w (total).
+        v_plano = forca / planos
+        forcas = [(v_plano, c.a)] + ([(2.0 * v_plano, c.b)] if planos > 1 else [])
+        fs = float(v["fs"])
+        fy = float(v["sy_chapa_MPa"])
+        parcela = max(f * fs / (2.0 * t * fy) for f, t in forcas)
+        a_min = parcela + 2.0 * d0 / 3.0
+        c_min = parcela + d0 / 3.0
+        verificacoes += [
+            recomendacao_minima(
+                "Borda mínima à frente do furo",
+                c.borda,
+                a_min + d0 / 2.0,
+                "mm",
+                f"e ≥ F·FS/(2·t·f_y) + 2·d_0/3 + d_0/2 = {parcela:.1f} + {2 * d0 / 3:.1f} + "
+                f"{d0 / 2:.1f}",
+                EN_1993_TAB_39,
+            ),
+            recomendacao_minima(
+                "Largura mínima ao lado do furo",
+                c.largura,
+                d0 + 2.0 * c_min,
+                "mm",
+                f"w ≥ d_0 + 2·(F·FS/(2·t·f_y) + d_0/3) = {d0:.1f} + 2·{c_min:.1f}",
+                EN_1993_TAB_39,
+            ),
+        ]
+    if c.fila > 1:
+        verificacoes.append(
+            recomendacao_minima(
+                "Espaçamento mínimo na fila",
+                c.espacamento,
+                2.2 * d0,
+                "mm",
+                f"s ≥ 2,2·d_0 = 2,2·{d0:.1f}",
+                EN_1993_TAB_33,
+            )
+        )
+    return verificacoes
 
 
 def _planos_do_estudo(atual: int) -> list[int]:
@@ -557,6 +698,50 @@ CAMPOS_PINOS = (
         minimo=0.5,
         passo=1.0,
         secao="Chapas",
+    ),
+    Campo(
+        "furo",
+        "Furo nas chapas",
+        "Justo: igual ao pino. Com folga: informe o furo. A folga tira chapa do rasgamento e da "
+        "seção líquida, mas o esmagamento continua "
+        "no diâmetro do pino. Parafuso em furo normal (ISO 273, série média): M12 → 13,5; "
+        "M16 → 17,5; M20 → 22; M24 → 26 mm.",
+        FURO_JUSTO,
+        opcoes=(FURO_JUSTO, FURO_FOLGA),
+        secao="Chapas",
+    ),
+    Campo(
+        "d_furo_mm",
+        "Diâmetro do furo d_0",
+        "Diâmetro real do furo nas chapas.",
+        17.5,
+        "mm",
+        minimo=0.5,
+        passo=0.5,
+        secao="Chapas",
+        quando=("furo", (FURO_FOLGA,)),
+    ),
+    Campo(
+        "fila",
+        "Pinos em fila na direção da força",
+        "Quantos pinos ficam um atrás do outro, alinhados com a força. Com mais de um, o pino de "
+        "trás pode rasgar a chapa até o furo da frente.",
+        1,
+        minimo=1,
+        maximo=FILA_MAXIMA,
+        passo=1,
+        secao="Chapas",
+    ),
+    Campo(
+        "s_mm",
+        "Espaçamento na fila s",
+        "Distância entre os centros de dois furos vizinhos da fila, na direção da força.",
+        50.0,
+        "mm",
+        minimo=0.5,
+        passo=1.0,
+        secao="Chapas",
+        quando=("fila", tuple(range(2, FILA_MAXIMA + 1))),
     ),
     *_campos_do_material(
         640.0,
@@ -940,7 +1125,8 @@ CASOS: tuple[Caso, ...] = (
         GRUPO_LIGACOES,
         "Pino ou parafuso com um ou mais planos de corte, com as chapas.",
         "Escolha quantos planos de corte o pino tem: o desenho muda e sai a força em cada chapa, o "
-        "corte, a flexão do pino, o esmagamento, o rasgamento e até onde a ligação vai.",
+        "corte, a flexão do pino, o esmagamento, o rasgamento até a borda e entre furos, as "
+        "bordas mínimas e até onde a ligação vai.",
         CAMPOS_PINOS,
         calcular_pinos,
         r"V=\frac{F}{n_p\,n_c},\quad \tau_{max}=\frac{4}{3}\frac{V}{A},\quad "
