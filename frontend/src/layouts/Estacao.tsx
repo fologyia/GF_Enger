@@ -208,7 +208,12 @@ export function Estacao() {
   }
 
   function selecionarModulo(manifesto: ModuloDoCatalogo) {
-    if (manifesto.id === idDoModulo) return alternarExplorador()
+    if (manifesto.id === idDoModulo) {
+      // No Montador sem montagem aberta a lista do módulo é o único caminho: o clique de novo não a esconde.
+      const montagemAberta = estacao.abas.some((a) => a.documentoId === estacao.abaAtiva && a.tipo === "formula")
+      if (modulo === "formula" && !montagemAberta) return alternarPainel("explorador", true)
+      return alternarExplorador()
+    }
     const disponivel = manifesto.ferramentas.map((f) => vistaDaFerramenta(manifesto, f))
     const vista = disponivel.includes(modulo) ? modulo : disponivel.find(Boolean)
     irPara(vista ?? `modulo:${manifesto.id}`)
