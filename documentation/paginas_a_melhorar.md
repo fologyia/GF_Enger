@@ -82,3 +82,37 @@ e as vistas de momento e cortante na viga.
 
 As demais páginas de `frontend/src/modules/cargas` e `modelo` ainda precisam ser comparadas com as
 do programa antigo, uma a uma.
+
+## Revisão de UX, rodada 2 (Estruturas, Análise sobre desenho, Seção, Bibliotecas, Documentação)
+
+Conferida em 1920×1080 (pt-BR) e 2560×1440 (inglês).
+
+### Tela em inglês ainda em português
+
+- Estruturas (`modules/conjuntos`): os modelos prontos (Viga biapoiada, Pórtico simples…), os
+  nomes das peças deles, o quadro "Como montar", os botões da prancheta ("Cotas das peças",
+  "Cotas dos eixos", "Ortogonal", "Grade") e as dicas estão escritos direto no código, em português.
+- Montador, Análise sobre desenho e Seção (`formula-studio`, `analise-desenho`, `secao`): têm o mesmo
+  problema, em menor escala.
+- Biblioteca de blocos: os nomes dos blocos, os grupos e os 47 modelos prontos vêm em português.
+- Elementos de máquinas: os 514 nomes de campo e as 640 ajudas vêm do núcleo em português e não
+  têm tradução.
+- Base técnica: as opções "Plataforma de equipamentos" e "Informada pelo projeto" ficam em português.
+
+### Telas vazias
+
+- Estruturas, Estudo de seção e Análise sobre desenho, sem documento aberto, mostram só o botão de
+  criar, mesmo quando o projeto já tem documentos desse tipo (o Montador já lista as montagens do
+  projeto: dá para fazer igual).
+- Estudo de seção, vazio, tem o título "Desenhar seção" e nenhuma frase do que a ferramenta faz.
+
+### Outros
+
+- Documentação do projeto: o resumo conta "Desenhar seção: 0", com o nome antigo da ferramenta.
+- Biblioteca de blocos: o cabeçalho repete "SEÇÃO · SEÇÃO"; a saída aparece como "saida", o nome
+  interno; e o texto avisa que a documentação "está pendente na matriz de equivalência", uma nota de
+  desenvolvimento.
+- Biblioteca de blocos em 2560×1440: o conteúdo para em ~770 px e metade da tela fica vazia.
+- Estruturas: o quadro "Como montar" ocupa o alto do inspetor o tempo todo e empurra as opções da
+  estrutura para baixo; poderia recolher. A dica da ferramenta, no alto da prancheta, é cortada em
+  1920×1080.
