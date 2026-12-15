@@ -12,7 +12,7 @@ import math
 from base64 import b64encode
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
-from typing import Any, cast
+from typing import Any, Literal, cast
 
 from PIL import Image, ImageDraw
 
@@ -1096,7 +1096,7 @@ def _cotas_da_coluna(c: ColunaEmPe, figura: s.FiguraDaColuna) -> list[s.CotaNaFi
     )
     corte_x, corte_y = min(titulo[0], frase[0]), titulo[1]
 
-    def cota(chave: str, texto: str, x: float, y: float) -> s.CotaNaFigura:
+    def cota(chave: Literal["L", "x", "y"], texto: str, x: float, y: float) -> s.CotaNaFigura:
         return s.CotaNaFigura(
             chave=chave, texto=texto,
             x=((x * esc - corte_x) / esc + MARGEM_DA_FIGURA) / figura.largura_px,
