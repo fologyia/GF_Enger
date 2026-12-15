@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from alembic import context
-
 from app.config import settings
 from app.models.tabelas import Base
 from app.repositories.banco import motor
