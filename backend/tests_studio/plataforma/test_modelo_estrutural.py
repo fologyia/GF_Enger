@@ -145,6 +145,9 @@ def test_robot_registra_com_a_origem_do_modelo(cliente: TestClient) -> None:
     for capitulo in ("Materiais do modelo estrutural", "Geometria da estrutura", "Carregamentos do modelo",
                      "Plano de bases e forças nos pés"):
         assert capitulo in word, capitulo
+    # O IPE 200 do Robot verificado como W 150 x 13,0: uma família só e a nota das barras.
+    assert 'Perfis "I" laminados' in word and 'Perfis "W" laminados' not in word
+    assert "1 a 3 (IPE 200 no modelo, W 150 x 13,0 na verificação)" in word
     # Casos e combinações uma vez só: na base de projeto, não de novo no cálculo das barras.
     assert word.count("Combinações do Autodesk Robot e seus fatores") == 1
     assert "Casos e combinações do modelo Pórtico" not in word

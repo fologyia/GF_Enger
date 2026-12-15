@@ -3396,5 +3396,5 @@
   "model.flow.open": "Abrir",
   "model.flow.fixBelow": "O diagnóstico abaixo diz o que corrigir e corrige o que dá com um clique.",
   "model.flow.readyToIssue": "Pronto para emitir em Documentação",
-  "model.otherThanRobot": "Perfil diferente da seção do Robot ({{secao}}): os esforços vieram da análise com a seção do Robot. Confira se é o perfil que vale."
+  "model.otherThanRobot": "Perfil diferente da seção do Robot ({{secao}}): os esforços vieram da análise com a seção do Robot. Confira se é o perfil que vale; o memorial anota a diferença nas propriedades das seções."
 }

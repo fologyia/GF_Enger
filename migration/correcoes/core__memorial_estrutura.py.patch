@@ -1,0 +1,252 @@
+--- a/core/memorial_estrutura.py
++++ b/core/memorial_estrutura.py
+@@ -105,6 +105,50 @@
+         return None
+     modelo = robot.modelo_do_projeto(projeto)
+     return modelo if modelo.get("nos") and modelo.get("barras") else None
++
++
++def _chave_do_perfil(nome: str) -> str:
++    """ "W 150 x 13,0" e "W150X13" → "W150X13" (o mesmo perfil com outra grafia)."""
++    texto = re.sub(r"[,.]0+$", "", nome.strip().upper())
++    return re.sub(r"[^0-9A-Z]", "", texto)
++
++
++def _mesmo_perfil(secao: str, perfil: str) -> bool:
++    """O perfil da verificação é a própria seção do modelo (ou não foi escolhido)."""
++    if not perfil or not secao:
++        return True
++    from core import robot
++
++    return _chave_do_perfil(secao) == _chave_do_perfil(perfil) or perfil == robot.perfil_do_robot(
++        secao
++    )
++
++
++def _perfil_da_secao(est: fm.Estrutura) -> dict[str, str]:
++    """O perfil do catálogo que é a seção do modelo ("" quando não reconhecido).
++
++    Correção autorizada em 15/12/2026 (defeitos 11 e 12): o perfil escolhido para a verificação
++    de uma barra só vale como a seção do modelo quando é o mesmo perfil; senão a família e as
++    propriedades da seção do modelo saíam as do perfil da verificação."""
++    from core import robot
++
++    saida: dict[str, str] = {}
++    for secao in est.secoes:
++        barras = [b for b in est.barras if b.secao == secao]
++        iguais = (b.perfil for b in barras if b.perfil and _mesmo_perfil(secao, b.perfil))
++        saida[secao] = next(iguais, "") or robot.perfil_do_robot(secao)
++    return saida
++
++
++def _familia_da_secao(secao: str, proprio: str, barras: Sequence[fm.Barra]) -> str:
++    """A família de uma seção do modelo, uma só para todas as barras dela. Sem família pelo nome
++    (seção com nome do usuário), vale o perfil que as barras verificam."""
++    familia = _familia(proprio, secao)
++    if familia == "Outros perfis":
++        perfis = Counter(b.perfil for b in barras if b.perfil)
++        if perfis:
++            familia = _familia(perfis.most_common(1)[0][0], "")
++    return familia
+ 
+ 
+ def _familia(perfil: str, secao: str) -> str:
+@@ -476,8 +520,13 @@
+ # ---------------------------------------------------------------------------------------------
+ def materiais(est: fm.Estrutura) -> list[dict[str, Any]]:
+     grupos: dict[tuple[str, str], list[str]] = {}
++    proprios = _perfil_da_secao(est)
++    familias = {
++        secao: _familia_da_secao(secao, proprio, [b for b in est.barras if b.secao == secao])
++        for secao, proprio in proprios.items()
++    }
+     for b in est.barras:
+-        grupos.setdefault((_familia(b.perfil, b.secao), b.material), []).append(b.secao)
++        grupos.setdefault((familias[b.secao], b.material), []).append(b.secao)
+     linhas = []
+     for (familia, material), secoes in grupos.items():
+         nome, fy, fu = _aco(material)
+@@ -504,57 +553,109 @@
+     ]
+ 
+ 
+-def _propriedades(est: fm.Estrutura) -> list[list[str]]:
++def _valores_do_perfil(perfil: str) -> list[str]:
++    """A, d, b_f, I_x, I_y, J, Z_x e peso do perfil do catálogo (traços quando não há)."""
+     from core import cantoneiras as ct
+     from core import section_catalog as sc
+ 
++    try:
++        p = sc.obter_perfil(perfil) if perfil else None
++    except (KeyError, ValueError):
++        p = None
++    if p is not None:
++        return [
++            _n(p.area_mm2 / 100, 2),
++            _n(p.altura_mm, 1),
++            _n(p.largura_mm, 1),
++            _n(p.ix_mm4 / 1e4, 1),
++            _n(p.iy_mm4 / 1e4, 1),
++            _n(p.j_mm4 / 1e4, 2),
++            _n(p.zx_mm3 / 1e3, 1),
++            _n(p.massa_kg_m, 1),
++        ]
++    try:
++        c = ct.obter_cantoneira(perfil) if perfil else None
++    except (KeyError, ValueError):
++        c = None
++    if c is not None:
++        return [
++            _n(c.area_mm2 / 100, 2),
++            _n(c.b_mm, 1),
++            _n(c.b_mm, 1),
++            _n(c.i_x_mm4 / 1e4, 1),
++            _n(c.i_x_mm4 / 1e4, 1),
++            _n(c.j_mm4 / 1e4, 2),
++            "—",
++            _n(c.massa_tabelada_kg_m, 1),
++        ]
++    return ["—"] * 8
++
++
++def _verificadas_com_outro_perfil(est: fm.Estrutura) -> dict[str, dict[str, list[str]]]:
++    """Seção do modelo → {perfil da verificação diferente dela: barras}."""
++    saida: dict[str, dict[str, list[str]]] = {}
++    for b in est.barras:
++        if not _mesmo_perfil(b.secao, b.perfil):
++            saida.setdefault(b.secao, {}).setdefault(b.perfil, []).append(b.numero)
++    return saida
++
++
++def _propriedades(est: fm.Estrutura) -> list[dict[str, Any]]:
++    """O quadro das propriedades das seções do modelo.
++
++    Cada linha leva as propriedades do perfil que é a seção do modelo. Com barra verificada com
++    outro perfil (correção autorizada em 15/12/2026, defeito 12), o quadro ganha a coluna do
++    perfil de cada linha, uma linha para o perfil da verificação e a nota das barras."""
++    proprios = _perfil_da_secao(est)
++    outros = _verificadas_com_outro_perfil(est)
+     linhas = []
+     for secao in est.secoes:
+-        barra = next(b for b in est.barras if b.secao == secao)
+-        material = _aco(barra.material)[0]
+-        perfil = barra.perfil
+-        try:
+-            p = sc.obter_perfil(perfil) if perfil else None
+-        except (KeyError, ValueError):
+-            p = None
+-        if p is not None:
+-            linhas.append(
+-                [
+-                    secao,
+-                    material,
+-                    _n(p.area_mm2 / 100, 2),
+-                    _n(p.altura_mm, 1),
+-                    _n(p.largura_mm, 1),
+-                    _n(p.ix_mm4 / 1e4, 1),
+-                    _n(p.iy_mm4 / 1e4, 1),
+-                    _n(p.j_mm4 / 1e4, 2),
+-                    _n(p.zx_mm3 / 1e3, 1),
+-                    _n(p.massa_kg_m, 1),
+-                ]
+-            )
+-            continue
+-        try:
+-            c = ct.obter_cantoneira(perfil) if perfil else None
+-        except (KeyError, ValueError):
+-            c = None
+-        if c is not None:
+-            linhas.append(
+-                [
+-                    secao,
+-                    material,
+-                    _n(c.area_mm2 / 100, 2),
+-                    _n(c.b_mm, 1),
+-                    _n(c.b_mm, 1),
+-                    _n(c.i_x_mm4 / 1e4, 1),
+-                    _n(c.i_x_mm4 / 1e4, 1),
+-                    _n(c.j_mm4 / 1e4, 2),
+-                    "—",
+-                    _n(c.massa_tabelada_kg_m, 1),
+-                ]
+-            )
+-        else:
+-            linhas.append([secao, material, *["—"] * 8])
+-    return linhas
++        barras = [b for b in est.barras if b.secao == secao]
++        diferentes = outros.get(secao, {})
++        iguais = [b for b in barras if not any(b.numero in v for v in diferentes.values())]
++        proprio = proprios[secao]
++        if iguais or proprio:
++            material = _aco((iguais or barras)[0].material)[0]
++            perfil = [proprio or "—"] if outros else []
++            linhas.append([secao, *perfil, material, *_valores_do_perfil(proprio)])
++        for outro, numeros in diferentes.items():
++            barra = next(b for b in barras if b.numero == numeros[0])
++            linhas.append([secao, outro, _aco(barra.material)[0], *_valores_do_perfil(outro)])
++    valores = ["A (cm²)", "d (mm)", "b_f (mm)", "I_x (cm⁴)", "I_y (cm⁴)", "J (cm⁴)", "Z_x (cm³)"]
++    if not outros:
++        return [
++            _tabela(
++                "Propriedades das seções (x = eixo de maior inércia).",
++                ["Seção", "Material", *valores, "Peso (kg/m)"],
++                linhas,
++                [1300, 1500, 800, 800, 800, 900, 900, 800, 800, 760],
++                7.5,
++            )
++        ]
++    casos = [
++        f"{_lista(numeros)} ({secao} no modelo, {outro} na verificação)"
++        for secao, perfis in outros.items()
++        for outro, numeros in perfis.items()
++    ]
++    return [
++        _tabela(
++            "Propriedades das seções (x = eixo de maior inércia).",
++            ["Seção", "Perfil", "Material", *valores, "Peso (kg/m)"],
++            linhas,
++            [1150, 1250, 1100, 750, 700, 700, 850, 800, 700, 750, 610],
++            7.5,
++        ),
++        {
++            "tipo": "nota",
++            "texto": (
++                "Barras verificadas com perfil diferente da seção do modelo: "
++                + "; ".join(casos)
++                + ". Os esforços vêm do modelo, calculado com a seção dele; as resistências, do "
++                "perfil verificado. Cada linha do quadro traz as propriedades do perfil da "
++                "coluna Perfil."
++            ),
++        },
++    ]
+ 
+ 
+ def _membros(est: fm.Estrutura, modelo: Mapping[str, Any]) -> dict[str, Any]:
+@@ -654,26 +755,7 @@
+     secoes.append(
+         _secao(
+             "Propriedades das seções",
+-            [
+-                _tabela(
+-                    "Propriedades das seções (x = eixo de maior inércia).",
+-                    [
+-                        "Seção",
+-                        "Material",
+-                        "A (cm²)",
+-                        "d (mm)",
+-                        "b_f (mm)",
+-                        "I_x (cm⁴)",
+-                        "I_y (cm⁴)",
+-                        "J (cm⁴)",
+-                        "Z_x (cm³)",
+-                        "Peso (kg/m)",
+-                    ],
+-                    _propriedades(est),
+-                    [1300, 1500, 800, 800, 800, 900, 900, 800, 800, 760],
+-                    7.5,
+-                )
+-            ],
++            _propriedades(est),
+         )
+     )
+     figuras = []

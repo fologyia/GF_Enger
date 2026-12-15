@@ -1,4 +1,4 @@
-"""As correções autorizadas em 06/12/2026 dos defeitos 1 a 9 do original.
+"""As correções autorizadas dos defeitos do original (1 a 9 em 06/12/2026, 11 e 12 em 15/12/2026).
 
 Cada teste mostra o defeito corrigido (``documentation/defeitos_encontrados.md``). Os arquivos
 corrigidos de ``backend/core`` estão em ``migration/correcoes.json``, com o patch contra o original.
@@ -154,6 +154,49 @@ def test_defeito_9_medida_do_desenho_sozinha_nao_quebra() -> None:
         nucleo.preparar()
         montagem = mt.montar(grafo)  # antes: KeyError 'saida'
     assert "n1" in montagem.saidas or "n1" in dict(montagem.erros)
+
+
+def _estrutura(*barras: tuple[str, str, str]):
+    from core import figuras_do_modelo as fm
+
+    return fm._estrutura(
+        [fm.Barra(n, (0.0, 0.0, 0.0), (0.0, 0.0, 3.0), secao, perfil, "ASTM A36", "Pilar")
+         for n, secao, perfil in barras], [], "Pórtico")
+
+
+def test_defeito_11_cada_secao_do_modelo_numa_familia_so() -> None:
+    """O IPE 200 do Robot ia para "W" (a barra verificada como W 150) e para "I" (as outras)."""
+    from core import memorial_estrutura as me
+
+    def linhas(est) -> list[list[str]]:
+        return me.materiais(est)[0]["blocos"][1]["linhas"]
+
+    ipe = _estrutura(("1", "IPE 200", "W 150 x 13,0"), ("2", "IPE 200", ""), ("3", "IPE 200", ""))
+    assert [(l[0], l[1]) for l in linhas(ipe)] == [('Perfis "I" laminados', "IPE 200")]
+    # A seção com nome do usuário, sem família pelo nome, fica com a do perfil verificado.
+    usuario = _estrutura(("1", "PILAR", "W 200 x 22,5"), ("2", "W 200x22.5", "W 200 x 22,5"))
+    assert [(l[0], l[1]) for l in linhas(usuario)] == [('Perfis "W" laminados', "PILAR, W 200x22.5")]
+
+
+def test_defeito_12_propriedades_do_perfil_que_e_a_secao_e_nota_do_verificado() -> None:
+    """A linha do IPE 200 trazia A = 16,6 cm² e 13 kg/m, que são do W 150 x 13,0."""
+    from core import memorial_estrutura as me
+
+    tabela, nota = me._propriedades(_estrutura(("1", "IPE 200", "W 150 x 13,0"), ("2", "IPE 200", "")))
+    assert tabela["cabecalhos"][:3] == ["Seção", "Perfil", "Material"]
+    assert len(tabela["larguras"]) == len(tabela["cabecalhos"])
+    assert tabela["linhas"][0] == ["IPE 200", "—", "ASTM A36", *["—"] * 8]
+    assert tabela["linhas"][1][:4] == ["IPE 200", "W 150 x 13,0", "ASTM A36", "16,60"]
+    assert nota["tipo"] == "nota" and "1 (IPE 200 no modelo, W 150 x 13,0 na verificação)" in nota["texto"]
+    # A seção do Robot reconhecida no catálogo mostra as dela, mesmo com a barra verificada noutro.
+    tabela, _ = me._propriedades(_estrutura(("1", "W 150x13", "W 250 x 32,7")))
+    assert tabela["linhas"][0][:4] == ["W 150x13", "W 150 x 13,0", "ASTM A36", "16,60"]
+    assert tabela["linhas"][1][:4] == ["W 150x13", "W 250 x 32,7", "ASTM A36", "42,10"]
+    # Sem diferença, o quadro é o do original.
+    (igual,) = me._propriedades(_estrutura(("1", "W 150x13", "W 150 x 13,0"), ("2", "W 150x13", "")))
+    assert igual["cabecalhos"][:2] == ["Seção", "Material"]
+    assert igual["linhas"] == [["W 150x13", "ASTM A36", "16,60", "148,0", "100,0", "635,0", "82,0",
+                                "1,72", "96,4", "13,0"]]
 
 
 @pytest.mark.parametrize("arquivo", json.loads((RAIZ / "migration/correcoes.json").read_text(encoding="utf-8"))["correcoes"],

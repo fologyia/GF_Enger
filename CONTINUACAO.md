@@ -172,9 +172,9 @@ VIRTUAL_ENV=../legacy-venv uv pip install -r ../engenering/requirements.txt -r .
 - Gravar só posições não muda a assinatura (`rg.assinatura` ignora x e y). Então não refaça conta
   depois de salvar.
 
-## 7. Defeitos achados no original (corrigidos com autorização: 1 a 9 em 06/12/2026, 10 em 10/12/2026)
+## 7. Defeitos achados no original (corrigidos com autorização: 1 a 9 em 06/12/2026, 10 em 10/12/2026, 11 e 12 em 15/12/2026)
 
-Os 10 defeitos e onde cada correção está ficam em `documentation/defeitos_encontrados.md`. Os
+Os 12 defeitos e onde cada correção está ficam em `documentation/defeitos_encontrados.md`. Os
 testes estão em `backend/tests_studio/test_correcoes_do_nucleo.py`. Resumo:
 
 1. "O que mais pesa" ignorava os casos de carga: o Studio recalcula sem o cache da tela.
@@ -190,6 +190,11 @@ testes estão em `backend/tests_studio/test_correcoes_do_nucleo.py`. Resumo:
 9. O bloco Medida do desenho sozinho quebrava a conta (`KeyError: 'saida'`).
 10. Análise da seção: junções falsas na ponta das formas redondas (só saltos de largura de verdade),
     mapa em escada (canvas interpolado nos nós da malha, geometria exata) e VPS sem fonte TrueType.
+11. "Materiais dos perfis" punha a mesma seção do modelo em duas famílias (a do perfil verificado de
+    cada barra): cada seção tem uma família só (`core/memorial_estrutura.py`).
+12. "Propriedades das seções" com o nome da seção do Robot e os valores do perfil da verificação:
+    cada linha traz as do perfil que é a seção; com barra verificada noutro perfil, coluna Perfil,
+    linha do perfil verificado e nota com as barras.
 
 Defeitos novos voltam à regra 3: registrar e esperar autorização.
 
@@ -1520,8 +1525,8 @@ Mudança feita junto com o plano: `scripts/conferir_matriz.py` aceita os novos p
   última mudança. Os 10 tipos de seção, a tabela de travamentos, a barra composta com
   espaçadores, a flexocompressão, a mão-francesa e o critério Anglo seguem `column_ui.py`.
 - O motor `coluna_word` entrou no núcleo pelo `copiar_nucleo.py`. O copiador também reescreve os
-  5 arquivos com correção autorizada; depois de rodá-lo é preciso devolvê-los com
-  `git checkout -- backend/core/{analise_desenho,montador,montador_casos,montador_registro,montador_sensibilidade}.py`.
+  arquivos com correção autorizada (6 desde 15/12/2026); depois de rodá-lo é preciso devolvê-los com
+  `git checkout -- backend/core/{analise_desenho,memorial_estrutura,montador,montador_casos,montador_registro,montador_sensibilidade}.py`.
 - `app/modules/metalica/api.py` passou a só juntar as rotas; Vigas de piso foi para
   `vigas_de_piso_api.py` e a coluna está em `colunas_api.py`.
 - A curva e os desenhos são os PNG do núcleo (matplotlib), no tamanho em que a página mostra.
@@ -1724,6 +1729,9 @@ do Studio em `app/calculo/memoriais.py`: materiais, geometria com figuras, carre
 barras, plano de bases e deslocamentos. Os casos e as combinações saem uma vez, na base de projeto;
 as tabelas repetidas dos cálculos são omitidas como no perfil Anglo (`LEGENDAS_NA_BASE`).
 
-Visto e não corrigido (núcleo): na tabela "Materiais dos perfis" do capítulo de materiais, um IPE
-aparece em "Perfis W laminados" e em "Perfis I laminados"; na tabela de propriedades, o nome vem da
-seção do Robot e as propriedades do perfil escolhido para a verificação.
+Corrigidos no núcleo com autorização em 15/12/2026 (defeitos 11 e 12 de
+`documentation/defeitos_encontrados.md`): a mesma seção do modelo saía em duas famílias de
+"Materiais dos perfis", e "Propriedades das seções" punha o nome da seção do Robot com os valores do
+perfil da verificação. Agora cada seção tem uma família e as propriedades do perfil que ela é; a barra
+verificada com outro perfil ganha a coluna Perfil, a linha desse perfil e uma nota (os esforços vêm do
+modelo, as resistências do perfil verificado).

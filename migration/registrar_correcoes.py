@@ -29,6 +29,12 @@ DEFEITOS = {
     "core/montador_casos.py": [5],
     "core/montador_sensibilidade.py": [4],
     "core/analise_desenho.py": [7],
+    "core/memorial_estrutura.py": [11, 12],
+}
+
+#: Quando o usuário autorizou cada correção (as que não estão aqui: 06/12/2026).
+AUTORIZADO_EM = {
+    "core/memorial_estrutura.py": "2026-12-15",
 }
 
 
@@ -60,12 +66,13 @@ def main(argv: list[str] | None = None) -> int:
         registros.append({
             "arquivo": relativo,
             "defeitos": defeitos,
+            "autorizado_em": AUTORIZADO_EM.get(relativo, "2026-12-06"),
             "sha256_original": originais[relativo],
             "sha256_corrigido": _sha256(corrigido),
             "patch": patch.relative_to(RAIZ).as_posix(),
         })
     REGISTRO.write_text(
-        json.dumps({"autorizado_em": "2026-12-06", "correcoes": registros}, ensure_ascii=False, indent=2)
+        json.dumps({"correcoes": registros}, ensure_ascii=False, indent=2)
         + "\n",
         encoding="utf-8",
     )

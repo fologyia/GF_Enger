@@ -3404,5 +3404,5 @@
   "model.flow.open": "Open",
   "model.flow.fixBelow": "The diagnosis below says what to fix and fixes what it can in one click.",
   "model.flow.readyToIssue": "Ready to generate in Documentation",
-  "model.otherThanRobot": "Section differs from the Robot section ({{secao}}): the forces came from the analysis with the Robot section. Check which one applies."
+  "model.otherThanRobot": "Section differs from the Robot section ({{secao}}): the forces came from the analysis with the Robot section. Check which one applies; the report notes the difference under the section properties."
 }

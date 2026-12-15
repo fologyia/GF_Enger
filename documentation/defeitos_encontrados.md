@@ -1,8 +1,8 @@
 # Defeitos encontrados no original
 
 Defeitos achados durante a migração, no programa original (fologyia/engenering@7d2e5b2). O usuário
-autorizou corrigir todos em **06/12/2026**. Os arquivos de `backend/core` que mudaram estão em
-`migration/correcoes.json`, com o patch contra o original em `migration/correcoes/`
+autorizou corrigir os defeitos 1 a 9 em **06/12/2026**, o 10 em **10/12/2026** e o 11 e o 12 em
+**15/12/2026**. Os arquivos de `backend/core` que mudaram estão em `migration/correcoes.json`, com o patch contra o original em `migration/correcoes/`
 (`migration/registrar_correcoes.py` gera os dois; `migration/verificar_nucleo.py` só aceita esses
 arquivos com o sha corrigido). Os testes estão em `backend/tests_studio/test_correcoes_do_nucleo.py`.
 
@@ -61,3 +61,18 @@ original: as correções só mudam os casos descritos abaixo.
       continua igual à do original ("Figura do memorial").
     - na VPS não havia fonte TrueType e os textos das figuras saíam sem acento. **Corrigido**
       (`scripts/vps_ativar.sh` instala `fonts-dejavu-core` se faltar).
+11. **Seção do modelo em duas famílias no quadro "Materiais dos perfis".** A família vinha do perfil
+    escolhido para a verificação de cada barra, mas a coluna lista a seção do modelo: num pórtico do
+    Robot com IPE 200, a barra verificada como W 150 x 13,0 punha o IPE 200 em "Perfis "W"
+    laminados" e as outras barras punham o mesmo IPE 200 em "Perfis "I" laminados". **Corrigido no
+    núcleo** (`core/memorial_estrutura.py`): cada seção do modelo tem uma família só, a do perfil que
+    é a própria seção (pelo nome ou pelo catálogo); só a seção com nome do usuário, sem família pelo
+    nome, fica com a família do perfil que as barras verificam.
+12. **"Propriedades das seções" com o nome do Robot e os valores de outro perfil.** A linha levava o
+    nome da seção do modelo e as propriedades do perfil da verificação da primeira barra: o IPE 200
+    aparecia com A = 16,6 cm² e 13 kg/m, que são do W 150 x 13,0. **Corrigido no núcleo**
+    (`core/memorial_estrutura.py`): cada linha traz as propriedades do perfil que é a seção do
+    modelo; com barra verificada com outro perfil, o quadro ganha a coluna Perfil, uma linha para o
+    perfil da verificação e uma nota com as barras ("1 a 3 (IPE 200 no modelo, W 150 x 13,0 na
+    verificação)"), porque os esforços vêm do modelo e as resistências do perfil verificado. Sem
+    diferença, o quadro sai como no original.
