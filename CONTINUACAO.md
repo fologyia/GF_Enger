@@ -1782,3 +1782,22 @@ Observado e não mexido: no Word, as tabelas do memorial da base saem no corpo e
 "Resultados registrados" (comportamento do núcleo, igual para todas as tabelas da base). E
 `frontend/tests/e2e/idioma.spec.ts` ainda espera "Planned" em Forças localizadas na alma, que já
 foi integrada em 14/12/2026.
+
+### 11.34. Publicação da frente M com o main na VPS (15/12/2026)
+
+- O main (47 publicações, entre elas a tela de cálculo com inspetor e painel inferior) foi
+  juntado à `codex/frente-m` em `f443b21`. O modelo volta a ter na nova tela a sequência do
+  modelo ao memorial, o diagnóstico com correções, a tabela das barras, os parâmetros e a
+  síntese. Na placa de base, a origem (à mão, um pé ou a placa padronizada) fica nos dados da
+  tela, o quadro dos pés no centro, as dispensas num grupo do inspetor e o Pé a pé na aba Tabelas.
+- `7578720` tipa a chave da cota em `flambagem_colunas.py`: o erro de mypy veio do main.
+  `alembic/env.py` tem um I001 do Ruff desde o primeiro commit; a conferência roda o Ruff em
+  `app` e `tests_studio`.
+- Validação: 7.381 testes de backend (4 pulados), 322 unitários de frontend, build, Ruff, mypy,
+  matriz, Núcleo (321 idênticos e 6 autorizados) e os E2E de placas de base, modelo estrutural,
+  ligações metálicas, fontes metálicas e registros e memoriais. Telas conferidas em 1920 e 2560.
+- Release `r1797333598790` (commit `7578720`) ativo com saúde ok, projetos protegidos (401)
+  e o mesmo pacote da tela do build local. Backup em
+  `/var/backups/gbenger/r1797333598790/dados.tar.gz`.
+- A VPS está à frente do `origin/main`: publicar de novo a partir do main antes de juntar a
+  `codex/frente-m` nele tiraria do ar as placas de base dos pés e o quadro do memorial.
