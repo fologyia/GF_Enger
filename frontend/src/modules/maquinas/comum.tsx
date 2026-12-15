@@ -3,7 +3,7 @@ import { Download, Plus, Trash2 } from "lucide-react"
 import { useEffect, useState, type ReactNode } from "react"
 
 import { idiomaAtual, traduzir as t } from "@/idioma"
-import { Botao } from "@/components/ui"
+import { Botao, NomeComAjuda } from "@/components/ui"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
 import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
 import { Grupo } from "@/modules/plataforma/TelaDeCalculo"
@@ -57,22 +57,22 @@ export const rotulo = (c: Coluna) => t(c.rotulo) + (c.unidade ? " (" + c.unidade
 export const padroes = (campos: Campo[]) => Object.fromEntries(campos.map((c) => [c.chave, c.padrao]))
 const visivel = (c: Campo, entrada: Entrada) => !c.quando || c.quando[1].includes(entrada[c.quando[0]])
 
-export function Controle({ c, valor, mudar, nome = rotulo(c) }: {
-  c: Coluna & { passo?: number | null }; valor: unknown; mudar: (valor: unknown) => void; nome?: string
+export function Controle({ c, valor, mudar, nome = rotulo(c), descricao }: {
+  c: Coluna & { passo?: number | null }; valor: unknown; mudar: (valor: unknown) => void; nome?: string; descricao?: string
 }) {
-  if (typeof c.padrao === "boolean") return <input type="checkbox" aria-label={nome} checked={valor === true}
+  if (typeof c.padrao === "boolean") return <input type="checkbox" aria-label={nome} aria-description={descricao} checked={valor === true}
     onChange={(e) => mudar(e.currentTarget.checked)} />
-  if (c.opcoes.length) return <select className={campo} aria-label={nome} value={String(valor ?? "")}
+  if (c.opcoes.length) return <select className={campo} aria-label={nome} aria-description={descricao} value={String(valor ?? "")}
     onChange={(e) => mudar(e.currentTarget.value)}>
     {c.opcional && <option value="">—</option>}
     {c.opcoes.map((o) => <option key={o}>{o}</option>)}
   </select>
   if (typeof c.padrao === "number" || (c.padrao === null && c.opcional)) {
-    return <input type="number" aria-label={nome} className={campo} min={c.minimo ?? undefined}
+    return <input type="number" aria-label={nome} aria-description={descricao} className={campo} min={c.minimo ?? undefined}
       max={c.maximo ?? undefined} step={c.passo ?? "any"} value={typeof valor === "number" ? valor : ""}
       onChange={(e) => mudar(Number.isFinite(e.currentTarget.valueAsNumber) ? e.currentTarget.valueAsNumber : null)} />
   }
-  return <input aria-label={nome} className={campo} value={typeof valor === "string" ? valor : ""}
+  return <input aria-label={nome} aria-description={descricao} className={campo} value={typeof valor === "string" ? valor : ""}
     onChange={(e) => mudar(e.currentTarget.value)} />
 }
 
@@ -111,9 +111,8 @@ export function Campos({ campos, entrada, mudar, so }: {
   const secoes = [...new Set(mostrar.map((c) => c.secao))]
   return <>{secoes.map((secao) => <Grupo key={secao} titulo={secao || t("screen.inputs")}>
     {mostrar.filter((c) => c.secao === secao).map((c) => <label data-campo key={c.chave} className="grid content-start gap-1">
-      <span className="text-muted">{rotulo(c)}</span>
-      <Controle c={c} valor={valores[c.chave]} mudar={(v) => mudar(c.chave, v)} />
-      {c.ajuda && <span className="text-[11px] text-muted">{t(c.ajuda)}</span>}
+      <span className="text-muted"><NomeComAjuda titulo={rotulo(c)} ajuda={c.ajuda ? t(c.ajuda) : undefined} /></span>
+      <Controle c={c} valor={valores[c.chave]} mudar={(v) => mudar(c.chave, v)} descricao={c.ajuda ? t(c.ajuda) : undefined} />
     </label>)}
   </Grupo>)}</>
 }

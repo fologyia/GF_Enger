@@ -7,6 +7,7 @@ import pt from "@/idioma/pt-BR.json"
 const FAMILIAS = [
   { ajuda: "steel.h.", campo: "steel.f.", minimo: 850 },
   { ajuda: "loads.h.", campo: "loads.field.", minimo: 130 },
+  { ajuda: "help.", campo: "", minimo: 60 },
 ]
 
 const ajudas = (dic: Record<string, string>, prefixo: string) => Object.keys(dic).filter((k) => k.startsWith(prefixo))
