@@ -1014,6 +1014,26 @@ def calcular_fuso(v: Valores) -> Resultado:
     verificacoes.append(
         informativo("Rendimento", rendimento * 100.0, "%", "e = F·ℓ/(2π·T)", SHIGLEY_8)
     )
+    if v.get("fadiga"):
+        forca_min = float(v["forca_min_kN"]) * 1000.0
+        exigir(forca_min <= forca, "A força mínima do ciclo não pode passar da força axial F.")
+        # Todas as tensões da raiz são proporcionais à força, então o ciclo de Fmin a F escala o
+        # von Mises da raiz (Goodman, com Kf já embutido no S_e informado).
+        razao = forca_min / forca
+        alternada = raiz.von_mises * (1.0 - razao) / 2.0
+        media = raiz.von_mises * (1.0 + razao) / 2.0
+        uso = alternada / float(v["se_MPa"]) + media / float(v["sut_MPa"])
+        verificacoes.append(
+            minimo(
+                "Fadiga na raiz do primeiro filete",
+                1.0 / uso,
+                fs,
+                "—",
+                f"Goodman: 1/n = σ_a/S_e + σ_m/S_ut, com σ_a = {alternada:.1f} e "
+                f"σ_m = {media:.1f} MPa",
+                f"{SHIGLEY_8} (critério de Goodman)",
+            )
+        )
     alertas = []
     if autotravante:
         alertas.append(
@@ -1082,6 +1102,47 @@ CAMPOS_FUSO = (
         minimo=0.0,
         passo=5.0,
         secao="Carga",
+    ),
+    Campo(
+        "fadiga",
+        "Verificar fadiga",
+        "Para carga que se repete muitas vezes entre uma força mínima e a força F.",
+        False,
+        secao="Fadiga",
+    ),
+    Campo(
+        "forca_min_kN",
+        "Força mínima do ciclo",
+        "A menor força do ciclo. Zero quando o fuso descarrega por completo.",
+        0.0,
+        "kN",
+        minimo=0.0,
+        passo=1.0,
+        secao="Fadiga",
+        quando=("fadiga", (True,)),
+    ),
+    Campo(
+        "se_MPa",
+        "Resistência à fadiga corrigida S_e",
+        "Limite de fadiga do fuso já corrigido por acabamento, tamanho, confiabilidade e pela "
+        "concentração de tensão na raiz do filete (K_f).",
+        130.0,
+        "MPa",
+        minimo=1.0,
+        passo=5.0,
+        secao="Fadiga",
+        quando=("fadiga", (True,)),
+    ),
+    Campo(
+        "sut_MPa",
+        "Ruptura do fuso S_ut",
+        "Limite de resistência à tração do aço do fuso.",
+        630.0,
+        "MPa",
+        minimo=10.0,
+        passo=10.0,
+        secao="Fadiga",
+        quando=("fadiga", (True,)),
     ),
     Campo(
         "rosca",

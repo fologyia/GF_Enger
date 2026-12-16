@@ -1054,6 +1054,18 @@ def test_exemplo_de_fuso_de_shigley():
     assert metrica(r, "Rendimento") == pytest.approx(31.1, abs=0.1)
 
 
+def test_fadiga_do_fuso_por_goodman_na_raiz_do_filete():
+    r = rodar("parafuso_potencia", fadiga=True, forca_min_kN=0.0, se_MPa=130.0, sut_MPa=630.0)
+    vm = r.pontos[1].von_mises
+    esperado = 1.0 / (vm / 2.0 / 130.0 + vm / 2.0 / 630.0)
+    achada = next(v for v in r.verificacoes if v.nome == "Fadiga na raiz do primeiro filete")
+    assert achada.solicitante == pytest.approx(esperado) or achada.resistente == pytest.approx(
+        esperado
+    )
+    sem = rodar("parafuso_potencia")
+    assert all(v.nome != "Fadiga na raiz do primeiro filete" for v in sem.verificacoes)
+
+
 def test_fuso_de_muitas_entradas_nao_trava():
     r = rodar("parafuso_potencia", entradas=4, atrito=0.08, passo_mm=8.0)
     assert any("NÃO é autotravante" in texto for texto in r.alertas)
