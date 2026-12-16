@@ -82,6 +82,18 @@ function TabelaDeParafusos({ r, bolt, selecionar }: { r: Resultado; bolt: string
     })} />
 }
 
+function TabelaDoContato({ r }: { r: Resultado }) {
+  const { t } = useTranslation()
+  if (!r.contato?.length) return null
+  return <div className="mt-3 space-y-1">
+    <p className="font-medium">{t("joints.contact")}</p>
+    <TabelaProjeto colunas={[t("joints.case"), t("joints.preloadCase"), t("joints.contactArea"), "p máx (MPa)", "p0 (MPa)", t("joints.openBolts"), "Fb mín (N)", "Fb máx (N)"]}
+      linhas={r.contato.map((c) => [c.caso, c.pre_carga, percentual(c.fracao_em_contato), numero(c.p_max_MPa, 2), numero(c.p0_MPa, 2),
+        <span key="a" className={c.parafusos_na_zona_aberta > 0 ? "text-err" : undefined}>{c.parafusos_na_zona_aberta}</span>,
+        numero(Math.min(...c.Fb_N), 0), numero(Math.max(...c.Fb_N), 0)])} />
+  </div>
+}
+
 function Sensibilidade({ junta }: { junta: Junta }) {
   const { t } = useTranslation()
   const [variacao, setVariacao] = useState<number | null>(10)
@@ -193,7 +205,7 @@ export function abasDaJunta({ r, junta, bolt, selecionar, aplicar, t }: {
 }): AbaDaTela[] {
   return [
     { id: "verificacoes", titulo: t("joints.checks"), contagem: r.verificacoes.length, conteudo: <TabelaDeVerificacoes r={r} bolt={bolt} /> },
-    { id: "parafusos", titulo: t("joints.bolts"), contagem: r.grupo?.n, conteudo: <TabelaDeParafusos r={r} bolt={bolt} selecionar={selecionar} /> },
+    { id: "parafusos", titulo: t("joints.bolts"), contagem: r.grupo?.n, conteudo: <><TabelaDeParafusos r={r} bolt={bolt} selecionar={selecionar} /><TabelaDoContato r={r} /></> },
     { id: "curvas", titulo: t("joints.curves"), conteudo: <CurvasDaJunta r={r} /> },
     { id: "fadiga", titulo: t("joints.fatigue"), conteudo: <DiagramaDeFadiga r={r} /> },
     { id: "sensibilidade", titulo: t("joints.sensitivity"), conteudo: <Sensibilidade junta={junta} /> },

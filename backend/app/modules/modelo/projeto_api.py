@@ -4,18 +4,21 @@ import json
 from pathlib import PurePath
 from typing import Annotated, Any
 
-from fastapi import APIRouter, File, Form, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
 from fastapi.encoders import jsonable_encoder
 
 from app.api.v1.projetos import _projeto
 from app.calculo import modelo, modelo_importacao
+from app.calculo.conjuntos import esqueleto
 from app.dependencias_de_conta import UsuarioAtual
 from app.erros import FalhaDaApi
 from app.models import tabelas as t
+from app.modules.liberacao import exigir_modulo
 from app.modules.plataforma import documentos_projeto as dp
 from app.modules.plataforma.projeto_api import _executar
 from app.repositories.banco import Banco
 from app.schemas import modelo as s
+from app.schemas import portico as pt
 from app.schemas.projetos import ResumoDeDocumento
 
 router = APIRouter(prefix="/modelo/projects/{projeto_id}", tags=["modelo estrutural"])
@@ -77,6 +80,20 @@ def _objeto(texto: str) -> dict[str, Any]:
 @router.get("")
 def ler(projeto_id: str, banco: Banco, conta: UsuarioAtual) -> s.VistaModelo:
     return _vista(_projeto(banco, projeto_id, conta))
+
+
+@router.get("/frame-skeleton", dependencies=[Depends(exigir_modulo("estruturas"))])
+def esqueleto_para_portico(
+    projeto_id: str, banco: Banco, conta: UsuarioAtual,
+    plano: pt.EixosDoEsqueleto | None = None, cota_mm: float | None = None, versao: int | None = None,
+) -> pt.EsqueletoParaPortico:
+    projeto = _projeto(banco, projeto_id, conta)
+    doc = dp.do_tipo(projeto, s.TIPO_MODELO)
+    if doc is None:
+        raise FalhaDaApi(422, "geometria_ausente", "Importe primeiro um esqueleto em Modelo estrutural.")
+    if versao is not None:
+        dp.conferir_versao(doc, versao)
+    return _executar(esqueleto.extrair, dp.mapa(projeto, incluir_modelo=True), doc.id, doc.versao, plano, cota_mm)
 
 
 @router.put("")

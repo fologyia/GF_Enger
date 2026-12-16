@@ -111,6 +111,22 @@ function Membros({ junta, mudar }: { junta: Junta; mudar: Mudar }) {
   </Grupo>
 }
 
+function Contato({ junta, mudar }: { junta: Junta; mudar: Mudar }) {
+  const { t } = useTranslation()
+  const c = junta.contato
+  const mc = (x: Partial<typeof c>) => mudar({ ...junta, contato: { ...c, ...x } })
+  return <Grupo titulo={t("joints.contact")} resumo={c.ativo ? t("joints.contactOn") : t("joints.contactOff")}>
+    <p className="text-muted">{t("joints.contactHelp")}</p>
+    <Caixa rotulo="joints.contactActive" valor={c.ativo} mudar={(v) => mc({ ativo: v })} />
+    {c.ativo && <>
+      <Numero nome="joints.contactWidth" valor={n(c.largura_x_mm)} mudar={(v) => mc({ largura_x_mm: v })} minimo={0} />
+      <Numero nome="joints.contactHeight" valor={n(c.altura_y_mm)} mudar={(v) => mc({ altura_y_mm: v })} minimo={0} />
+      <Numero nome="joints.contactCx" valor={c.centro_x_mm ?? 0} mudar={(v) => mc({ centro_x_mm: v ?? 0 })} />
+      <Numero nome="joints.contactCy" valor={c.centro_y_mm ?? 0} mudar={(v) => mc({ centro_y_mm: v ?? 0 })} />
+    </>}
+  </Grupo>
+}
+
 function PreCarga({ junta, mudar }: { junta: Junta; mudar: Mudar }) {
   const { t } = useTranslation()
   const p = junta.pretensao
@@ -322,6 +338,7 @@ export function Formulario({ junta, catalogo, mudar }: { junta: Junta; catalogo:
     <PreCarga junta={junta} mudar={mudar} />
     <Rigidez junta={junta} catalogo={catalogo} mudar={mudar} />
     <Padrao junta={junta} mudar={mudar} />
+    <Contato junta={junta} mudar={mudar} />
     <Cargas junta={junta} mudar={mudar} />
     <Verificacoes junta={junta} mudar={mudar} />
   </>

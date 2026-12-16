@@ -501,3 +501,58 @@ def test_api_projeto_memorial_e_revisoes(cliente) -> None:
         assert "word/document.xml" in z.namelist()
     assert cliente.delete(f"{revisao}?versao=2").status_code == 204
     assert cliente.get(caminho).json() == []
+
+
+# ---------------------------------------------------------------- contato unilateral (momento fora do plano)
+def _com_momento(Mx: float, ativo: bool, largura: float | None = 300, altura: float | None = 250) -> s.ResultadoDaJunta:
+    d = _junta_api().model_dump()
+    d["cargas"] = [{"nome": "Caso 1", "Fz_N": 8000, "Mx_Nmm": Mx}]
+    d["contato"] = {"ativo": ativo, "largura_x_mm": largura, "altura_y_mm": altura}
+    return analisar(s.Junta.model_validate(d))
+
+
+def test_contato_solver_em_regime_linear_bate_com_a_solucao_fechada() -> None:
+    from app.calculo.juntas import contato
+
+    xy = [(-75.0, -60.0), (75.0, -60.0), (-75.0, 60.0), (75.0, 60.0)]
+    kb, km, Fi, a, b, M = 3e5, 9e5, 4e4, 300.0, 250.0, 2e6
+    r = contato.resolver(xy, kb, km, Fi, a, b, (0, 0), 0.0, M, 0.0, malha=200)
+    assert r.convergiu and r.fracao_em_contato == pytest.approx(1.0)
+    # contato todo fechado: δ = θ·y com (kb·Σy² + kc·∫y²dA)·θ = M
+    area = a * b
+    kc = 4 * km / area
+    Iy_apoio = a * b**3 / 12
+    theta = M / (kb * sum(y * y for _, y in xy) + kc * Iy_apoio)
+    assert r.delta_Fb_N == pytest.approx([kb * theta * y for _, y in xy], rel=1e-3)
+    assert r.residuo_N < 1e-3 and r.residuo_Nmm < 1e-1
+
+
+def test_contato_sem_momento_nao_muda_a_forca_dos_parafusos() -> None:
+    from app.calculo.juntas import contato
+
+    r = contato.resolver([(-50.0, 0.0), (50.0, 0.0)], 2e5, 6e5, 3e4, 200, 100, (0, 0), 0.0, 0.0, 0.0)
+    assert r.convergiu and r.delta_Fb_N == pytest.approx([0.0, 0.0], abs=1e-6)
+
+
+def test_contato_desligado_continua_nao_avaliado_e_nunca_aprova() -> None:
+    r = _com_momento(6e6, ativo=False)
+    assert _v(r, "contato_unilateral").status == "NOT_EVALUATED" and r.conclusao == "INCOMPLETO" and r.contato == []
+
+
+def test_contato_ligado_resolve_e_aprova_com_o_apoio_fechado() -> None:
+    r = _com_momento(6e6, ativo=True)
+    assert r.contato and all(c.convergiu and c.fracao_em_contato == pytest.approx(1.0) for c in r.contato)
+    assert _v(r, "contato_abertura").status == "PASS" and "contato_unilateral" not in {v.id for v in r.verificacoes}
+    assert r.conclusao == "APROVADO"
+
+
+def test_contato_com_abertura_reprova_e_redistribui_a_tracao() -> None:
+    r = _com_momento(6e7, ativo=True)
+    assert _v(r, "contato_abertura").status == "FAIL" and r.conclusao == "REPROVADO"
+    nominal = next(c for c in r.contato if c.pre_carga == "nominal")
+    assert nominal.fracao_em_contato < 0.6 and max(nominal.Fb_N) > 4 * min(nominal.Fb_N)
+
+
+def test_contato_ligado_sem_dimensoes_do_apoio_fica_incompleto() -> None:
+    r = _com_momento(6e6, ativo=True, largura=None, altura=None)
+    assert r.conclusao == "INCOMPLETO" and any("dimensões do apoio" in a for a in r.avisos)

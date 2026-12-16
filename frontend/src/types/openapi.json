@@ -6995,6 +6995,62 @@
         ]
       }
     },
+    "/api/v1/assemblies/frame/size-groups": {
+      "post": {
+        "tags": [
+          "conjuntos"
+        ],
+        "summary": "Dimensionar Grupos",
+        "operationId": "dimensionar_grupos_api_v1_assemblies_frame_size_groups_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeDimensionamento"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DimensionamentoDePerfis"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/assemblies/frame/detail": {
       "post": {
         "tags": [
@@ -8721,6 +8777,115 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VistaModelo"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/modelo/projects/{projeto_id}/frame-skeleton": {
+      "get": {
+        "tags": [
+          "modelo estrutural"
+        ],
+        "summary": "Esqueleto Para Portico",
+        "operationId": "esqueleto_para_portico_api_v1_modelo_projects__projeto_id__frame_skeleton_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "plano",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "XZ",
+                    "YZ"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Plano"
+            }
+          },
+          {
+            "name": "cota_mm",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cota Mm"
+            }
+          },
+          {
+            "name": "versao",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Versao"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EsqueletoParaPortico"
                 }
               }
             }
@@ -15956,6 +16121,57 @@
         ],
         "title": "Alternativa"
       },
+      "AlternativaDePerfis": {
+        "properties": {
+          "perfis": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Perfis"
+          },
+          "massa_kg": {
+            "type": "number",
+            "title": "Massa Kg"
+          },
+          "atende": {
+            "type": "boolean",
+            "title": "Atende"
+          },
+          "utilizacao": {
+            "type": "number",
+            "title": "Utilizacao"
+          },
+          "alvo": {
+            "type": "string",
+            "title": "Alvo"
+          },
+          "caso": {
+            "type": "string",
+            "title": "Caso"
+          },
+          "criterio": {
+            "type": "string",
+            "title": "Criterio"
+          },
+          "deslocamento_horizontal_mm": {
+            "type": "number",
+            "title": "Deslocamento Horizontal Mm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "perfis",
+          "massa_kg",
+          "atende",
+          "utilizacao",
+          "alvo",
+          "caso",
+          "criterio",
+          "deslocamento_horizontal_mm"
+        ],
+        "title": "AlternativaDePerfis"
+      },
       "AlvoDaVariante": {
         "properties": {
           "chave": {
@@ -20977,6 +21193,52 @@
         ],
         "title": "ContaPublica"
       },
+      "Contato": {
+        "properties": {
+          "ativo": {
+            "type": "boolean",
+            "title": "Ativo",
+            "default": false
+          },
+          "largura_x_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Largura X Mm"
+          },
+          "altura_y_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Altura Y Mm"
+          },
+          "centro_x_mm": {
+            "type": "number",
+            "title": "Centro X Mm",
+            "default": 0
+          },
+          "centro_y_mm": {
+            "type": "number",
+            "title": "Centro Y Mm",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "Contato",
+        "description": "Apoio entre os membros para o contato unilateral (momento fora do plano). Desligado: não se resolve."
+      },
       "ContencaoDaColuna": {
         "properties": {
           "caso": {
@@ -22136,6 +22398,36 @@
         ],
         "title": "DiagramasDaViga",
         "description": "Uma lista por grandeza, na ordem de x; um salto tem dois pontos no mesmo x."
+      },
+      "DimensionamentoDePerfis": {
+        "properties": {
+          "atual": {
+            "$ref": "#/components/schemas/AlternativaDePerfis"
+          },
+          "alternativas": {
+            "items": {
+              "$ref": "#/components/schemas/AlternativaDePerfis"
+            },
+            "type": "array",
+            "title": "Alternativas"
+          },
+          "total_testadas": {
+            "type": "integer",
+            "title": "Total Testadas"
+          },
+          "sem_solucao": {
+            "type": "integer",
+            "title": "Sem Solucao"
+          }
+        },
+        "type": "object",
+        "required": [
+          "atual",
+          "alternativas",
+          "total_testadas",
+          "sem_solucao"
+        ],
+        "title": "DimensionamentoDePerfis"
       },
       "Distribuida": {
         "properties": {
@@ -25398,6 +25690,56 @@
         ],
         "title": "EspessuraDaAnglo"
       },
+      "EsqueletoParaPortico": {
+        "properties": {
+          "remessa": {
+            "type": "string",
+            "title": "Remessa"
+          },
+          "versao": {
+            "type": "integer",
+            "title": "Versao"
+          },
+          "programa": {
+            "type": "string",
+            "enum": [
+              "Robot",
+              "SolidWorks"
+            ],
+            "title": "Programa"
+          },
+          "total_barras": {
+            "type": "integer",
+            "title": "Total Barras"
+          },
+          "planos": {
+            "items": {
+              "$ref": "#/components/schemas/PlanoDoEsqueleto"
+            },
+            "type": "array",
+            "title": "Planos"
+          },
+          "portico": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Portico"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "remessa",
+          "versao",
+          "programa",
+          "total_barras",
+          "planos"
+        ],
+        "title": "EsqueletoParaPortico"
+      },
       "EstadoDoResultado": {
         "type": "string",
         "enum": [
@@ -27599,6 +27941,41 @@
         ],
         "title": "Grupo"
       },
+      "GrupoDePerfis": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "pecas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Pecas"
+          },
+          "perfis": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Perfis"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "pecas",
+          "perfis"
+        ],
+        "title": "GrupoDePerfis"
+      },
       "GrupoDeVerificacoes": {
         "properties": {
           "nome": {
@@ -28254,6 +28631,14 @@
             "type": "boolean",
             "title": "Membros Rigidos",
             "default": true
+          },
+          "contato": {
+            "$ref": "#/components/schemas/Contato",
+            "default": {
+              "ativo": false,
+              "centro_x_mm": 0.0,
+              "centro_y_mm": 0.0
+            }
           }
         },
         "type": "object",
@@ -31348,6 +31733,47 @@
         "title": "OrigemDaCarga",
         "description": "De onde veio o esforço: sem isso a carga importada não é rastreável."
       },
+      "OrigemDoEsqueleto": {
+        "properties": {
+          "documento": {
+            "type": "string",
+            "title": "Documento"
+          },
+          "versao": {
+            "type": "integer",
+            "title": "Versao"
+          },
+          "programa": {
+            "type": "string",
+            "enum": [
+              "Robot",
+              "SolidWorks"
+            ],
+            "title": "Programa"
+          },
+          "plano": {
+            "type": "string",
+            "enum": [
+              "XZ",
+              "YZ"
+            ],
+            "title": "Plano"
+          },
+          "cota_mm": {
+            "type": "number",
+            "title": "Cota Mm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento",
+          "versao",
+          "programa",
+          "plano",
+          "cota_mm"
+        ],
+        "title": "OrigemDoEsqueleto"
+      },
       "OrigemDoValor": {
         "properties": {
           "documento": {
@@ -32513,6 +32939,28 @@
           "portico"
         ],
         "title": "PedidoDeDetalhe"
+      },
+      "PedidoDeDimensionamento": {
+        "properties": {
+          "portico": {
+            "$ref": "#/components/schemas/Portico"
+          },
+          "grupos": {
+            "items": {
+              "$ref": "#/components/schemas/GrupoDePerfis"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Grupos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "portico",
+          "grupos"
+        ],
+        "title": "PedidoDeDimensionamento"
       },
       "PedidoDeEsforcos": {
         "properties": {
@@ -33879,6 +34327,33 @@
         "title": "PlanoDeSigma",
         "description": "σ = a + b·(x − xc) + c·(y − yc), em MPa (exato, da flexão)."
       },
+      "PlanoDoEsqueleto": {
+        "properties": {
+          "plano": {
+            "type": "string",
+            "enum": [
+              "XZ",
+              "YZ"
+            ],
+            "title": "Plano"
+          },
+          "cota_mm": {
+            "type": "number",
+            "title": "Cota Mm"
+          },
+          "barras": {
+            "type": "integer",
+            "title": "Barras"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plano",
+          "cota_mm",
+          "barras"
+        ],
+        "title": "PlanoDoEsqueleto"
+      },
       "Politica": {
         "type": "string",
         "enum": [
@@ -34095,6 +34570,16 @@
             "exclusiveMinimum": 0.0,
             "title": "Limite Flecha",
             "default": 350.0
+          },
+          "origem_esqueleto": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrigemDoEsqueleto"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -35990,6 +36475,14 @@
             "title": "Equilibrio",
             "default": []
           },
+          "contato": {
+            "items": {
+              "$ref": "#/components/schemas/ResultadoDoContato"
+            },
+            "type": "array",
+            "title": "Contato",
+            "default": []
+          },
           "por_parafuso": {
             "items": {
               "$ref": "#/components/schemas/LinhaPorParafuso"
@@ -37698,6 +38191,72 @@
           "estado"
         ],
         "title": "ResultadoDoConjunto"
+      },
+      "ResultadoDoContato": {
+        "properties": {
+          "caso": {
+            "type": "string",
+            "title": "Caso"
+          },
+          "pre_carga": {
+            "type": "string",
+            "title": "Pre Carga"
+          },
+          "convergiu": {
+            "type": "boolean",
+            "title": "Convergiu"
+          },
+          "fracao_em_contato": {
+            "type": "number",
+            "title": "Fracao Em Contato"
+          },
+          "p_max_MPa": {
+            "type": "number",
+            "title": "P Max Mpa"
+          },
+          "p0_MPa": {
+            "type": "number",
+            "title": "P0 Mpa"
+          },
+          "parafusos_na_zona_aberta": {
+            "type": "integer",
+            "title": "Parafusos Na Zona Aberta"
+          },
+          "Fb_N": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Fb N"
+          },
+          "residuo_N": {
+            "type": "number",
+            "title": "Residuo N"
+          },
+          "residuo_Nmm": {
+            "type": "number",
+            "title": "Residuo Nmm"
+          },
+          "motivo": {
+            "type": "string",
+            "title": "Motivo",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "caso",
+          "pre_carga",
+          "convergiu",
+          "fracao_em_contato",
+          "p_max_MPa",
+          "p0_MPa",
+          "parafusos_na_zona_aberta",
+          "Fb_N",
+          "residuo_N",
+          "residuo_Nmm"
+        ],
+        "title": "ResultadoDoContato"
       },
       "ResultadoDoDia": {
         "properties": {

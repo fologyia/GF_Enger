@@ -10,6 +10,7 @@ from core.elementos_base import (
     Metrica,
     Ponto,
     Resultado,
+    Tabela,
     Valores,
     exigir,
     faixa_recomendada,
@@ -861,6 +862,40 @@ def tensao_critica_coluna(indice: float, sy: float, modulo: float) -> float:
     return sy * (1.0 - sy * indice**2 / (4.0 * math.pi**2 * modulo))
 
 
+#: Passos preferidos de rosca ACME (Shigley, tabela 8-3): diâmetro d e passo p, em polegadas.
+ACME_PREFERIDAS = (
+    (1 / 4, 1 / 16), (5 / 16, 1 / 14), (3 / 8, 1 / 12), (1 / 2, 1 / 10), (5 / 8, 1 / 8),
+    (3 / 4, 1 / 6), (7 / 8, 1 / 6), (1.0, 1 / 5), (1.25, 1 / 5), (1.5, 1 / 4), (1.75, 1 / 4),
+    (2.0, 1 / 4), (2.5, 1 / 3), (3.0, 1 / 2),
+)
+
+
+def tabelas_do_fuso(rosca: str, d: float, passo: float) -> tuple[Tabela, ...]:
+    """Com rosca ACME, a tabela 8-3 do livro ao lado do que foi informado."""
+    if rosca != ROSCA_ACME:
+        return ()
+    linhas = []
+    for d_pol, p_pol in ACME_PREFERIDAS:
+        d_mm, p_mm = d_pol * 25.4, p_pol * 25.4
+        linhas.append(
+            {
+                "d (pol)": round(d_pol, 4),
+                "p (pol)": round(p_pol, 4),
+                "d (mm)": round(d_mm, 2),
+                "p (mm)": round(p_mm, 2),
+                "Filetes por pol": round(1 / p_pol, 1),
+                "É a informada": "sim" if abs(d_mm - d) < 0.3 and abs(p_mm - passo) < 0.2 else "",
+            }
+        )
+    return (
+        Tabela(
+            "Roscas ACME preferidas",
+            tuple(linhas),
+            "Shigley, tabela 8-3. Converta o diâmetro e o passo para mm ao preencher o caso.",
+        ),
+    )
+
+
 def calcular_fuso(v: Valores) -> Resultado:
     forca = float(v["forca_kN"]) * 1000.0
     d = float(v["d_mm"])
@@ -1012,6 +1047,7 @@ def calcular_fuso(v: Valores) -> Resultado:
         ),
         verificacoes=tuple(verificacoes),
         pontos=(corpo, raiz),
+        tabelas=tabelas_do_fuso(rosca, d, passo),
         alertas=tuple(alertas),
         hipoteses=(
             "Diâmetro médio d − p/2 e diâmetro da raiz d − p: valores aproximados das roscas "

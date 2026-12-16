@@ -46,6 +46,27 @@ def _comparar(linhas: list[list[Any]], oraculo: list[list[Any]]) -> None:
                 assert celula == esperado
 
 
+@pytest.mark.parametrize(("tipo", "programa"), [("robot", "Robot"), ("solidworks", "SolidWorks")])
+def test_recorte_do_esqueleto_para_portico(cliente: TestClient, tipo: str, programa: str) -> None:
+    _, rota = _projeto(cliente)
+    arquivos = _arquivos(ORACULO[tipo]["arquivos"], "utf-8" if tipo == "robot" else "cp1252")
+    importado = _ok(cliente.post(f"{rota}/import/{tipo}", files=arquivos, data={"versao": 0}))
+    revisao = importado["documento"]["versao"]
+    planos = _ok(cliente.get(f"{rota}/frame-skeleton"))
+    plano = planos["planos"][0]
+    assert planos["programa"] == programa and planos["versao"] == revisao
+    params = {"plano": plano["plano"], "cota_mm": plano["cota_mm"], "versao": revisao}
+    portico = _ok(cliente.get(f"{rota}/frame-skeleton", params=params))["portico"]
+    assert len(portico["pecas"]) == plano["barras"]
+    assert portico["origem_esqueleto"]["documento"] == importado["documento"]["id"]
+    assert portico["origem_esqueleto"]["programa"] == programa
+    assert not (portico["cargas"] or portico["apoios"] or portico["combinacoes"])
+    nos = {no["id"]: no for no in portico["nos"]}
+    assert max(no["y"] for no in nos.values()) - min(no["y"] for no in nos.values()) >= 1000
+    assert all(peca["no_i"] in nos and peca["no_j"] in nos for peca in portico["pecas"])
+    assert cliente.get(f"{rota}/frame-skeleton", params={**params, "versao": revisao - 1}).status_code == 409
+
+
 def test_solidworks_forcas_reacoes_nomes_pilares_e_cena(cliente: TestClient) -> None:
     projeto, rota = _projeto(cliente)
     plano = ORACULO["solidworks"]["plano"]

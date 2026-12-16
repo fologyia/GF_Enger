@@ -2094,6 +2094,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assemblies/frame/size-groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dimensionar Grupos */
+        post: operations["dimensionar_grupos_api_v1_assemblies_frame_size_groups_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assemblies/frame/detail": {
         parameters: {
             query?: never;
@@ -2588,6 +2605,23 @@ export interface paths {
         get: operations["ler_api_v1_modelo_projects__projeto_id__get"];
         /** Alterar */
         put: operations["alterar_api_v1_modelo_projects__projeto_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/modelo/projects/{projeto_id}/frame-skeleton": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Esqueleto Para Portico */
+        get: operations["esqueleto_para_portico_api_v1_modelo_projects__projeto_id__frame_skeleton_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -4113,6 +4147,27 @@ export interface components {
              * @default
              */
             nota: string;
+        };
+        /** AlternativaDePerfis */
+        AlternativaDePerfis: {
+            /** Perfis */
+            perfis: {
+                [key: string]: string;
+            };
+            /** Massa Kg */
+            massa_kg: number;
+            /** Atende */
+            atende: boolean;
+            /** Utilizacao */
+            utilizacao: number;
+            /** Alvo */
+            alvo: string;
+            /** Caso */
+            caso: string;
+            /** Criterio */
+            criterio: string;
+            /** Deslocamento Horizontal Mm */
+            deslocamento_horizontal_mm: number;
         };
         /** AlvoDaVariante */
         AlvoDaVariante: {
@@ -5977,6 +6032,31 @@ export interface components {
             idioma: components["schemas"]["Idioma"] | null;
         };
         /**
+         * Contato
+         * @description Apoio entre os membros para o contato unilateral (momento fora do plano). Desligado: não se resolve.
+         */
+        Contato: {
+            /**
+             * Ativo
+             * @default false
+             */
+            ativo: boolean;
+            /** Largura X Mm */
+            largura_x_mm?: number | null;
+            /** Altura Y Mm */
+            altura_y_mm?: number | null;
+            /**
+             * Centro X Mm
+             * @default 0
+             */
+            centro_x_mm: number;
+            /**
+             * Centro Y Mm
+             * @default 0
+             */
+            centro_y_mm: number;
+        };
+        /**
          * ContencaoDaColuna
          * @description O que o botão "Verificar a barra de travamento" leva à Contenção lateral (as chaves ``cl_*``
          *     que o original deixa na sessão): o caso pilar, N_Sd e o maior trecho e o número de
@@ -6446,6 +6526,16 @@ export interface components {
             tau_T_MPa: number[];
             /** Von Mises Mpa */
             von_mises_MPa: number[];
+        };
+        /** DimensionamentoDePerfis */
+        DimensionamentoDePerfis: {
+            atual: components["schemas"]["AlternativaDePerfis"];
+            /** Alternativas */
+            alternativas: components["schemas"]["AlternativaDePerfis"][];
+            /** Total Testadas */
+            total_testadas: number;
+            /** Sem Solucao */
+            sem_solucao: number;
         };
         /**
          * Distribuida
@@ -8323,6 +8413,23 @@ export interface components {
             /** Minimo Mm */
             minimo_mm: number;
         };
+        /** EsqueletoParaPortico */
+        EsqueletoParaPortico: {
+            /** Remessa */
+            remessa: string;
+            /** Versao */
+            versao: number;
+            /**
+             * Programa
+             * @enum {string}
+             */
+            programa: "Robot" | "SolidWorks";
+            /** Total Barras */
+            total_barras: number;
+            /** Planos */
+            planos: components["schemas"]["PlanoDoEsqueleto"][];
+            portico?: components["schemas"]["Portico"] | null;
+        };
         /**
          * EstadoDoResultado
          * @enum {string}
@@ -9174,6 +9281,15 @@ export interface components {
             /** Parafusos */
             parafusos: components["schemas"]["ParafusoNormalizado"][];
         };
+        /** GrupoDePerfis */
+        GrupoDePerfis: {
+            /** Nome */
+            nome: string;
+            /** Pecas */
+            pecas: string[];
+            /** Perfis */
+            perfis: string[];
+        };
         /** GrupoDeVerificacoes */
         GrupoDeVerificacoes: {
             /** Nome */
@@ -9520,6 +9636,14 @@ export interface components {
              * @default true
              */
             membros_rigidos: boolean;
+            /**
+             * @default {
+             *       "ativo": false,
+             *       "centro_x_mm": 0,
+             *       "centro_y_mm": 0
+             *     }
+             */
+            contato: components["schemas"]["Contato"];
         };
         /** JuntaGravada */
         JuntaGravada: {
@@ -10825,6 +10949,25 @@ export interface components {
              */
             ponto_de_referencia: string;
         };
+        /** OrigemDoEsqueleto */
+        OrigemDoEsqueleto: {
+            /** Documento */
+            documento: string;
+            /** Versao */
+            versao: number;
+            /**
+             * Programa
+             * @enum {string}
+             */
+            programa: "Robot" | "SolidWorks";
+            /**
+             * Plano
+             * @enum {string}
+             */
+            plano: "XZ" | "YZ";
+            /** Cota Mm */
+            cota_mm: number;
+        };
         /**
          * OrigemDoValor
          * @description O valor do campo veio de uma estrutura do projeto (Estruturas): de onde, para atualizar.
@@ -11371,6 +11514,12 @@ export interface components {
             portico: components["schemas"]["Portico"];
             /** Selecao */
             selecao?: string | null;
+        };
+        /** PedidoDeDimensionamento */
+        PedidoDeDimensionamento: {
+            portico: components["schemas"]["Portico"];
+            /** Grupos */
+            grupos: components["schemas"]["GrupoDePerfis"][];
         };
         /**
          * PedidoDeEsforcos
@@ -11942,6 +12091,18 @@ export interface components {
             /** Yc */
             yc: number;
         };
+        /** PlanoDoEsqueleto */
+        PlanoDoEsqueleto: {
+            /**
+             * Plano
+             * @enum {string}
+             */
+            plano: "XZ" | "YZ";
+            /** Cota Mm */
+            cota_mm: number;
+            /** Barras */
+            barras: number;
+        };
         /** @enum {string} */
         Politica: "todos" | "por_conta";
         /**
@@ -12051,6 +12212,7 @@ export interface components {
              * @default 350
              */
             limite_flecha: number;
+            origem_esqueleto?: components["schemas"]["OrigemDoEsqueleto"] | null;
         };
         /** PreferenciaDeIdioma */
         PreferenciaDeIdioma: {
@@ -12748,6 +12910,11 @@ export interface components {
              */
             equilibrio: components["schemas"]["Equilibrio"][];
             /**
+             * Contato
+             * @default []
+             */
+            contato: components["schemas"]["ResultadoDoContato"][];
+            /**
              * Por Parafuso
              * @default []
              */
@@ -13333,6 +13500,34 @@ export interface components {
              * @default []
              */
             faltam: string[];
+        };
+        /** ResultadoDoContato */
+        ResultadoDoContato: {
+            /** Caso */
+            caso: string;
+            /** Pre Carga */
+            pre_carga: string;
+            /** Convergiu */
+            convergiu: boolean;
+            /** Fracao Em Contato */
+            fracao_em_contato: number;
+            /** P Max Mpa */
+            p_max_MPa: number;
+            /** P0 Mpa */
+            p0_MPa: number;
+            /** Parafusos Na Zona Aberta */
+            parafusos_na_zona_aberta: number;
+            /** Fb N */
+            Fb_N: number[];
+            /** Residuo N */
+            residuo_N: number;
+            /** Residuo Nmm */
+            residuo_Nmm: number;
+            /**
+             * Motivo
+             * @default
+             */
+            motivo: string;
         };
         /** ResultadoDoDia */
         ResultadoDoDia: {
@@ -19786,6 +19981,48 @@ export interface operations {
             };
         };
     };
+    dimensionar_grupos_api_v1_assemblies_frame_size_groups_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeDimensionamento"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DimensionamentoDePerfis"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
     detalhe_da_barra_api_v1_assemblies_frame_detail_post: {
         parameters: {
             query?: never;
@@ -20976,6 +21213,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VistaModelo"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    esqueleto_para_portico_api_v1_modelo_projects__projeto_id__frame_skeleton_get: {
+        parameters: {
+            query?: {
+                plano?: ("XZ" | "YZ") | null;
+                cota_mm?: number | null;
+                versao?: number | null;
+            };
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EsqueletoParaPortico"];
                 };
             };
             /** @description Módulo não liberado para esta conta. */

@@ -144,6 +144,17 @@ class Torque(BaseModel):
 Carga = Forca | Momento | Distribuida | Torque
 
 
+EixosDoEsqueleto = Literal["XZ", "YZ"]
+
+
+class OrigemDoEsqueleto(BaseModel):
+    documento: str
+    versao: int
+    programa: Literal["Robot", "SolidWorks"]
+    plano: EixosDoEsqueleto
+    cota_mm: float
+
+
 class Portico(BaseModel):
     formato: Literal["gbenger-studio/conjunto/v2"] = FORMATO_V2
     nos: list[No] = []
@@ -159,6 +170,22 @@ class Portico(BaseModel):
     segunda_ordem: bool = False
     #: Flecha admissível L/n.
     limite_flecha: float = Field(default=350.0, gt=0)
+    origem_esqueleto: OrigemDoEsqueleto | None = None
+
+
+class PlanoDoEsqueleto(BaseModel):
+    plano: EixosDoEsqueleto
+    cota_mm: float
+    barras: int
+
+
+class EsqueletoParaPortico(BaseModel):
+    remessa: str
+    versao: int
+    programa: Literal["Robot", "SolidWorks"]
+    total_barras: int
+    planos: list[PlanoDoEsqueleto]
+    portico: Portico | None = None
 
 
 # --- resultado -----------------------------------------------------------------
@@ -314,6 +341,35 @@ class ResultadoDoPortico(BaseModel):
     reta: bool = False
     por_que_nao_reta: str = ""
     propriedades: list[PropriedadesDaPeca] = []
+
+
+class GrupoDePerfis(BaseModel):
+    nome: str = Field(min_length=1, max_length=80)
+    pecas: list[str] = Field(min_length=1, max_length=100)
+    perfis: list[str] = Field(min_length=1, max_length=12)
+
+
+class PedidoDeDimensionamento(BaseModel):
+    portico: Portico
+    grupos: list[GrupoDePerfis] = Field(min_length=1, max_length=4)
+
+
+class AlternativaDePerfis(BaseModel):
+    perfis: dict[str, str]
+    massa_kg: float
+    atende: bool
+    utilizacao: float
+    alvo: str
+    caso: str
+    criterio: str
+    deslocamento_horizontal_mm: float
+
+
+class DimensionamentoDePerfis(BaseModel):
+    atual: AlternativaDePerfis
+    alternativas: list[AlternativaDePerfis]
+    total_testadas: int
+    sem_solucao: int
 
 
 # --- levar ao Montador ---------------------------------------------------------

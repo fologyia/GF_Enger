@@ -69,3 +69,16 @@ exemplo 8-1 do Shigley (T_R = 26,18 N·m; T_L = 9,77 N·m; e = 0,311; σ_corpo =
 τ = 6,07 MPa; flexão do filete 41,5 MPa; von Mises 48,7 MPa na raiz; τ_max = 27,3 MPa). Acrescentou-se o
 estado de tensão combinado na raiz do primeiro filete (0,38·F) e as faixas das tabelas 8-4, 8-5 e 8-6
 nas ajudas de campo.
+
+## Contato unilateral (momento fora do plano)
+
+`app/calculo/juntas/contato.py`: placa rígida sobre apoio que só comprime (Winkler unilateral) com parafusos
+elásticos. δ = δ0 + a·x + b·y; Fb = Fi + kb·δ; p = máx(0, p0 − kc·δ), kc = n·km/A. Newton amortecido com malha
+64×64. Valida contra a solução fechada em regime linear (teste) e fecha o equilíbrio (resíduo ≈ 1e-9).
+Ativação na tela (grupo "Contato unilateral") com largura e altura do apoio. Resolvido para Fi nominal, mínima
+e máxima: a nominal gera as forças por parafuso, a máxima a prova, a mínima a abertura. Sem as dimensões do apoio
+ou sem convergência o caso continua NOT_EVALUATED (nunca aprovado). Limitações: membros rígidos (sem prying),
+rigidez do apoio uniformizada na área, pressão média por célula.
+
+Continuam fora: prying (chapa flexível), métodos normativos (VDI 2230, EN 1993-1-8, AISC), gaxetas e efeito
+térmico.

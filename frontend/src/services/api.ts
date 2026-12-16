@@ -520,6 +520,13 @@ export const resolverConjunto = (conjunto: Conjunto, signal?: AbortSignal, traje
 export const resolverPortico = (portico: components["schemas"]["Portico"], signal?: AbortSignal) =>
   dados(api.POST("/api/v1/assemblies/frame/solve", { body: portico, signal }), "Não foi possível resolver o conjunto.")
 
+export const dimensionarGrupos = (body: components["schemas"]["PedidoDeDimensionamento"]) =>
+  dados(api.POST("/api/v1/assemblies/frame/size-groups", { body }), "Não foi possível dimensionar os grupos.")
+
+export const esqueletoParaPortico = (projeto_id: string, query?: paths["/api/v1/modelo/projects/{projeto_id}/frame-skeleton"]["get"]["parameters"]["query"]) =>
+  dados(api.GET("/api/v1/modelo/projects/{projeto_id}/frame-skeleton", { params: { path: { projeto_id }, query } }),
+    "Não foi possível consultar o esqueleto.")
+
 export const estruturaDaViga = (modelo: components["schemas"]["ModeloDaViga"]) =>
   dados(api.POST("/api/v1/assemblies/frame/from-beam", { body: modelo }), "Não foi possível abrir a viga em Estruturas.")
 

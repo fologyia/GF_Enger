@@ -124,6 +124,14 @@ def _tabelas(r: s.ResultadoDaJunta) -> list[dict[str, Any]]:
                         _num(x.Fb_N, 0), _num(x.Fclamp_N, 0), x.estado, _num(x.utilizacao, 3)] for x in r.por_parafuso],
             "fonte": 7,
         })
+    if r.contato:
+        tabelas.append({
+            "legenda": "Contato unilateral (placa rígida sobre apoio que só comprime), por caso e pré-carga",
+            "cabecalhos": ["Caso", "Pré-carga", "Área em contato", "p máx. [MPa]", "p0 [MPa]", "Parafusos na zona aberta",
+                           "Fb mín. [N]", "Fb máx. [N]"],
+            "linhas": [[c.caso, c.pre_carga, f"{c.fracao_em_contato * 100:.0f} %", _num(c.p_max_MPa, 2), _num(c.p0_MPa, 2),
+                        c.parafusos_na_zona_aberta, _num(min(c.Fb_N), 0), _num(max(c.Fb_N), 0)] for c in r.contato],
+        })
     if r.equilibrio:
         tabelas.append({
             "legenda": "Conferência do equilíbrio (resultante dos parafusos contra a carga aplicada)",

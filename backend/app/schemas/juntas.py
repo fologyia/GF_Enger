@@ -159,6 +159,16 @@ class Fadiga(_Modelo):
     P_max_N: Finito | None = None
 
 
+class Contato(_Modelo):
+    """Apoio entre os membros para o contato unilateral (momento fora do plano). Desligado: não se resolve."""
+
+    ativo: bool = False
+    largura_x_mm: Positivo | None = None
+    altura_y_mm: Positivo | None = None
+    centro_x_mm: Finito = 0
+    centro_y_mm: Finito = 0
+
+
 class Junta(_Modelo):
     nome: str = Field(default="Junta aparafusada", min_length=1, max_length=120)
     fixador: Fixador = Fixador()
@@ -175,6 +185,7 @@ class Junta(_Modelo):
     fadiga: Fadiga = Fadiga()
     fs_requerido: Positivo = 1.5
     membros_rigidos: bool = True
+    contato: Contato = Contato()
 
 
 class ParafusoNormalizado(_Modelo):
@@ -356,6 +367,20 @@ class Sensibilidade(_Modelo):
     status_alto: str
 
 
+class ResultadoDoContato(_Modelo):
+    caso: str
+    pre_carga: str
+    convergiu: bool
+    fracao_em_contato: float
+    p_max_MPa: float
+    p0_MPa: float
+    parafusos_na_zona_aberta: int
+    Fb_N: list[float]
+    residuo_N: float
+    residuo_Nmm: float
+    motivo: str = ""
+
+
 class ResultadoDaJunta(_Modelo):
     conclusao: Conclusao
     resumo: str
@@ -367,6 +392,7 @@ class ResultadoDaJunta(_Modelo):
     pretensao: Preparo | None = None
     grupo: Grupo | None = None
     equilibrio: list[Equilibrio] = []
+    contato: list[ResultadoDoContato] = []
     por_parafuso: list[LinhaPorParafuso] = []
     verificacoes: list[Verificacao] = []
     curvas: Curvas | None = None

@@ -52,6 +52,7 @@ export const juntaInicial = (): Junta => ({
   cargas: [cargaNova(1)], atrito: { considerar: false, mu: 0.2, n_interfaces: 1 },
   cisalhamento: { planos: 1, rosca_no_plano: "auto", plano_apos_membro: 1, base_resistencia: "Sp", fator_cisalhamento: 0.577 },
   fadiga: { ativa: false, criterio: "goodman", asme_resistencia: "Sy" }, fs_requerido: 1.5, membros_rigidos: true,
+  contato: { ativo: false, centro_x_mm: 0, centro_y_mm: 0 },
 })
 
 export function useCatalogoDeJuntas() {

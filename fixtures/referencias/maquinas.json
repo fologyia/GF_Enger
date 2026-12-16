@@ -44,9 +44,15 @@
     "1_rosca_arrancamento": {
       "modo": "rosca_arrancamento",
       "entrada": {},
-      "resumo": "Com 18.0 mm engrenados, o parafuso rompe primeiro, com 67.4 kN. O parafuso rompe antes de a rosca arrancar, que é o modo desejado.",
+      "resumo": "Com 18.0 mm engrenados, o parafuso rompe primeiro, com 67.4 kN (45.0 kN com FS = 1.50). O parafuso rompe antes de a rosca arrancar, que é o modo desejado.",
       "status": "OK",
       "metricas": [
+        {
+          "rotulo": "Força resistente com FS",
+          "valor": 44.96,
+          "unidade": "kN",
+          "casas": 1
+        },
         {
           "rotulo": "Rosca da peça arranca com",
           "valor": 94.71784635538765,
@@ -54,9 +60,21 @@
           "casas": 1
         },
         {
+          "rotulo": "Rosca do parafuso arranca com",
+          "valor": 136.7620875028623,
+          "unidade": "kN",
+          "casas": 1
+        },
+        {
           "rotulo": "Parafuso rompe com",
           "valor": 67.44,
           "unidade": "kN",
+          "casas": 1
+        },
+        {
+          "rotulo": "Comprimento engrenado útil",
+          "valor": 18.0,
+          "unidade": "mm",
           "casas": 1
         },
         {

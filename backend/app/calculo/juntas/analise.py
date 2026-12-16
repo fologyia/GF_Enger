@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from math import atan2, ceil, degrees, hypot, inf, sqrt
 from typing import Any
 
-from app.calculo.juntas import axial, catalogo, fadiga, grupo, pretensao, rigidez
+from app.calculo.juntas import axial, catalogo, contato, fadiga, grupo, pretensao, rigidez
 from app.schemas import juntas as s
 
 VERSAO_DO_MOTOR = "1.0.0"
@@ -431,6 +431,9 @@ def _verificar(
     eng_linhas: list[_Linha] = []
     tem_cisalhamento = False
     tem_axial = False
+    contatos: list[s.ResultadoDoContato] = []
+    contato_pressao: list[_Linha] = []
+    contato_aberto: list[tuple[str, int]] = []
     carga_axial_por_parafuso: dict[str, list[float]] = {p.id: [] for p in parafusos}
     forca_no_plano_max = 0.0
 
@@ -450,16 +453,31 @@ def _verificar(
         tol_f, tol_m = 1e-6 * escala_f, 1e-6 * escala_m
         rx, ry, rmz = grupo.equilibrio_no_plano(props, plano, caso.Fx_N, caso.Fy_N, Mc[2])
         raz, rmx, rmy = grupo.equilibrio_axial(props, P, caso.Fz_N, Mc[0], Mc[1])
+        fb_max_contato: list[float] | None = None
+        if j.contato.ativo and (abs(Mc[0]) > tol_m or abs(Mc[1]) > tol_m):
+            tres = _resolver_contato(j, rg, props, (Fi_nom, Fi_min, Fi_max), caso.Fz_N, Mc, avisos)
+            if tres is not None:
+                nominal, minimo, maximo = tres
+                P = [d / C for d in nominal.delta_Fb_N] if C > 1e-9 else P
+                fb_max_contato = [Fi_max + d for d in maximo.delta_Fb_N]
+                raz, rmx, rmy = nominal.residuo_N, nominal.residuo_Nmm, nominal.residuo_Nmm
+                contatos.append(_para_schema(caso.nome, "nominal", nominal, Fi_nom))
+                contatos.append(_para_schema(caso.nome, "mínima", minimo, Fi_min))
+                contatos.append(_para_schema(caso.nome, "máxima", maximo, Fi_max))
+                contato_pressao.append(_linha(
+                    maximo.p_max_MPa, min((m.Sy_MPa for m in j.membros if m.Sy_MPa), default=inf), req,
+                    "—", caso.nome, p_max_MPa=maximo.p_max_MPa, fracao_em_contato=minimo.fracao_em_contato))
+                contato_aberto.append((caso.nome, minimo.parafusos_na_zona_aberta))
         ok = max(abs(rx), abs(ry), abs(raz)) <= tol_f and max(abs(rmz), abs(rmx), abs(rmy)) <= tol_m
         equilibrios.append(s.Equilibrio(caso=caso.nome, residuo_Fx_N=rx, residuo_Fy_N=ry, residuo_Mz_Nmm=rmz,
                                         residuo_Fz_N=raz, residuo_Mx_Nmm=rmx, residuo_My_Nmm=rmy,
                                         tolerancia=1e-6, ok=ok))
         if not ok:
             bloqueios.append(f"{caso.nome}: o equilíbrio vetorial/de momentos do grupo não fecha (geometria singular?).")
-        if abs(Mc[0]) > tol_m or abs(Mc[1]) > tol_m:
+        if (abs(Mc[0]) > tol_m or abs(Mc[1]) > tol_m) and fb_max_contato is None:
             momento_fora = True
         forca_no_plano_max = max(forca_no_plano_max, hypot(caso.Fx_N, caso.Fy_N))
-        for p, (vxd, vyd, vxs, vys), Pi in zip(props.centrados, plano, P, strict=True):
+        for idx, (p, (vxd, vyd, vxs, vys), Pi) in enumerate(zip(props.centrados, plano, P, strict=True)):
             real = next(q for q in parafusos if q.id == p.id)
             V = hypot(vxd + vxs, vyd + vys)
             est_n = axial.estado(Fi_nom, C, Pi)
@@ -472,15 +490,17 @@ def _verificar(
             if Pi > 1e-6:
                 tem_axial = True
             # --- axial
-            if Pi > 1e-6:
+            fb_max_p = fb_max_contato[idx] if fb_max_contato is not None else est_max.Fb
+            if fb_max_contato is not None:
+                prova_total.append(_linha(fb_max_p, Sp * At, 1.0, p.id, caso.nome, Fb_N=fb_max_p))
+            elif Pi > 1e-6:
                 psep = axial.separacao(Fi_min, C)
                 sep_linhas.append(_linha(Pi, psep, req, p.id, caso.nome, P_N=Pi, Psep_N=psep))
                 fator = axial.fator_de_prova_com_regime(Sp, At, Fi_max, C, Pi)
                 prova_linhas.append(_Linha(req / fator if fator > 0 else inf, p.id, caso.nome, Pi,
                                            Pi * fator, fator, {"P_N": Pi, "n_p_regime_fechado":
                                                                axial.fator_de_prova_fechada(Sp, At, Fi_max, C, Pi)}))
-                Fb_max = est_max.Fb
-                prova_total.append(_linha(Fb_max, Sp * At, 1.0, p.id, caso.nome, Fb_N=Fb_max))
+                prova_total.append(_linha(fb_max_p, Sp * At, 1.0, p.id, caso.nome, Fb_N=fb_max_p))
             # --- cisalhamento
             if V > 1e-6:
                 tau = V / (ns * As)
@@ -504,14 +524,14 @@ def _verificar(
                     cap = j.atrito.mu * j.atrito.n_interfaces * est_min.Fclamp
                     escorregamento.append(_linha(V, cap, req, p.id, caso.nome, Fclamp_min_N=est_min.Fclamp))
             if V > 1e-6 and Pi > 1e-6 and (Sy is not None or Sp):
-                sig_t = est_max.Fb / At
+                sig_t = fb_max_p / At
                 tau = V / (ns * As)
                 eq = sqrt(sig_t**2 + 3 * tau**2)
                 interacao.append(_linha(eq, Sy_ef, 1.0, p.id, caso.nome, sigma_t_MPa=sig_t, tau_MPa=tau))
             if Pi > 1e-6 and j.fixacao == "furo_roscado":
-                eng = _engajamento(j, fx, est_max.Fb)
+                eng = _engajamento(j, fx, fb_max_p)
                 if eng is not None:
-                    eng_linhas.append(_linha(est_max.Fb, eng[0], req, p.id, caso.nome, Le_mm=eng[1]))
+                    eng_linhas.append(_linha(fb_max_p, eng[0], req, p.id, caso.nome, Le_mm=eng[1]))
             azimute = degrees(atan2(vyd + vys, vxd + vxs))
             linhas.append(s.LinhaPorParafuso(
                 caso=caso.nome, parafuso=p.id, x_mm=real.x, y_mm=real.y, Vx_dir_N=vxd, Vy_dir_N=vyd,
@@ -611,10 +631,25 @@ def _verificar(
     if momento_fora:
         verificacoes.append(_ausente(
             "contato_unilateral", "Tração e separação", "Contato unilateral com momento fora do plano",
-            "Com Mx/My há compressão residual desigual e possível abertura parcial; o solver unilateral "
-            "(equilíbrio de contato, abertura, redistribuição) é P2 e não está implementado. As forças por "
-            "parafuso acima são idealizadas; não aprovar por fórmula simplificada.",
-            referencia="Spec §9: sem solver validado não se aprova abertura parcial, prying ou chapa flexível",
+            "Com Mx/My há compressão residual desigual e possível abertura parcial. Ative o contato "
+            "unilateral e informe as dimensões do apoio (largura e altura) para resolver o equilíbrio de "
+            "contato. As forças por parafuso acima são idealizadas; não aprovar por fórmula simplificada.",
+            referencia="Spec §9: sem o contato unilateral resolvido não se aprova abertura parcial, prying ou chapa flexível",
+        ))
+    elif contatos:
+        verificacoes.append(_verificacao(
+            "contato_pressao", "Tração e separação", "Pressão máxima no apoio (contato unilateral)",
+            _pior(contato_pressao), "MPa", req, "p = máx(0, p0 − kc·δ) ≤ Sy do membro, com Fi máxima",
+            "Modelo de placa rígida sobre apoio unilateral (Winkler)",
+            ["Pressão média sobre a malha de contato; concentrações locais e a tensão sob a cabeça não entram."],
+        ))
+        abertos = [(c, n) for c, n in contato_aberto if n > 0]
+        verificacoes.append(s.Verificacao(
+            id="contato_abertura", grupo="Tração e separação", titulo="Abertura do contato nos parafusos",
+            status="FAIL" if abertos else "PASS", obrigatoria=True, equacao="parafusos em zona sem contato, Fi mínima",
+            referencia="Modelo de placa rígida sobre apoio unilateral (Winkler)",
+            aviso=("Há parafuso na região aberta em: " + "; ".join(f"{c} ({n})" for c, n in abertos)) if abertos else "",
+            hipoteses=["Parafuso na região aberta perdeu a compressão local dos membros; a pré-carga mínima é a pior."],
         ))
     elif tem_axial and not j.membros_rigidos:
         verificacoes.append(_ausente(
@@ -728,9 +763,40 @@ def _verificar(
     texto = _resumo(conclusao, governante, falhas, ausentes, bloqueios)
     return s.ResultadoDaJunta(
         conclusao=conclusao, resumo=texto, bloqueios=bloqueios, avisos=list(dict.fromkeys(avisos)),
-        ausentes=ausentes, equilibrio=equilibrios, por_parafuso=linhas, verificacoes=verificacoes, curvas=curvas,
+        ausentes=ausentes, equilibrio=equilibrios, contato=contatos, por_parafuso=linhas, verificacoes=verificacoes, curvas=curvas,
         fadiga=diagrama, governante=governante, parafuso_critico=governante.parafuso if governante else "",
         membro_critico=membro_critico, hipoteses=hipoteses, **base,
+    )
+
+
+def _resolver_contato(
+    j: s.Junta, rg: _Rigidez, props: grupo.PropriedadesDoGrupo, pre_cargas: tuple[float, float, float],
+    Fz: float, Mc: tuple[float, float, float], avisos: list[str],
+) -> tuple[contato.ResultadoDoContato, contato.ResultadoDoContato, contato.ResultadoDoContato] | None:
+    ct = j.contato
+    if not ct.largura_x_mm or not ct.altura_y_mm:
+        avisos.append("Contato unilateral ativo sem as dimensões do apoio (largura e altura): não resolvido.")
+        return None
+    if rg.kb is None or rg.km is None:
+        return None
+    xy = [(p.x, p.y) for p in props.centrados]
+    # os momentos já estão no centroide dos parafusos; o apoio é dado em relação a ele
+    resultados = []
+    for Fi in pre_cargas:
+        r = contato.resolver(xy, rg.kb, rg.km, Fi, ct.largura_x_mm, ct.altura_y_mm, (ct.centro_x_mm, ct.centro_y_mm),
+                             Fz, Mc[0], Mc[1])
+        if not r.convergiu:
+            avisos.append(f"Contato unilateral: {r.motivo or 'sem convergência'}; tratado como não avaliado.")
+            return None
+        resultados.append(r)
+    return resultados[0], resultados[1], resultados[2]
+
+
+def _para_schema(caso: str, pre_carga: str, r: contato.ResultadoDoContato, Fi: float) -> s.ResultadoDoContato:
+    return s.ResultadoDoContato(
+        caso=caso, pre_carga=pre_carga, convergiu=r.convergiu, fracao_em_contato=r.fracao_em_contato,
+        p_max_MPa=r.p_max_MPa, p0_MPa=r.p0_MPa, parafusos_na_zona_aberta=r.parafusos_na_zona_aberta,
+        Fb_N=[Fi + d for d in r.delta_Fb_N], residuo_N=r.residuo_N, residuo_Nmm=r.residuo_Nmm, motivo=r.motivo,
     )
 
 

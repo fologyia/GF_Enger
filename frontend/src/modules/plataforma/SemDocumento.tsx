@@ -1,4 +1,5 @@
 import { FilePlus, FolderOpen, type LucideIcon } from "lucide-react"
+import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Botao, Vazio } from "@/components/ui"
@@ -10,7 +11,7 @@ import { useEstacao, type Aba } from "@/stores/workspace"
  * documentos do mesmo tipo que o projeto já tem, para abrir com um clique. Sem projeto aberto, diz
  * isso e leva à lista de projetos.
  */
-export function SemDocumento({ titulo, descricao, tipos, icone: Icone, novo, rotuloDaLista, listaVazia }: {
+export function SemDocumento({ titulo, descricao, tipos, icone: Icone, novo, rotuloDaLista, listaVazia, acoes }: {
   titulo: string
   descricao?: string
   /** Os tipos de documento da ferramenta; o primeiro é o que a aba abre. */
@@ -19,6 +20,7 @@ export function SemDocumento({ titulo, descricao, tipos, icone: Icone, novo, rot
   novo: { rotulo: string; criar: () => void; pendente?: boolean; testId?: string }
   rotuloDaLista: string
   listaVazia: string
+  acoes?: ReactNode
 }) {
   const { t } = useTranslation()
   const projetoId = useEstacao((s) => s.projetoId)
@@ -44,9 +46,12 @@ export function SemDocumento({ titulo, descricao, tipos, icone: Icone, novo, rot
           <h2 className="text-[13px] font-semibold">{titulo}</h2>
           {descricao && <p className="text-[12px] text-muted">{descricao}</p>}
         </div>
-        <Botao variante="primario" disabled={novo.pendente} data-testid={novo.testId} onClick={novo.criar}>
-          <FilePlus size={13} />{novo.rotulo}
-        </Botao>
+        <div className="flex flex-wrap gap-2">
+          <Botao variante="primario" disabled={novo.pendente} data-testid={novo.testId} onClick={novo.criar}>
+            <FilePlus size={13} />{novo.rotulo}
+          </Botao>
+          {acoes}
+        </div>
         <div className="space-y-1">
           <h3 className="text-[10.5px] font-semibold tracking-[0.08em] text-muted uppercase">{rotuloDaLista}</h3>
           {projeto.isPending ? <p className="text-muted">{t("formulaParts.loading")}</p>

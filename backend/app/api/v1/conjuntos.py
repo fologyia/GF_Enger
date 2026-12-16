@@ -7,7 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
 
 from app.calculo import estrutura
@@ -63,6 +63,14 @@ def sugerir_secao(pedido: pt.PedidoDeSugestao) -> pt.SugestaoDeSecao:
     """Que seção faz a peça passar (U ≤ 1): da mesma família da de hoje (perfis do catálogo ou a mesma forma
     maior), da mais leve para a mais pesada, cada uma conferida com o pórtico resolvido de novo com ela."""
     return sugestao.sugerir(pedido)
+
+
+@router.post("/frame/size-groups", response_model=pt.DimensionamentoDePerfis)
+def dimensionar_grupos(pedido: pt.PedidoDeDimensionamento) -> pt.DimensionamentoDePerfis:
+    try:
+        return sugestao.dimensionar(pedido)
+    except ValueError as erro:
+        raise HTTPException(422, str(erro)) from erro
 
 
 @router.post("/frame/detail", response_model=v.ResultadoDaViga)

@@ -231,6 +231,40 @@ def test_sugestao_explica_quando_nao_ha_o_que_sugerir() -> None:
     assert "não está no desenho" in s.aviso
 
 
+def test_dimensiona_dois_grupos_com_peso_proprio_e_redistribuicao(cliente: TestClient) -> None:
+    leve, pesado = "W 150 x 13,0", "W 200 x 46,1 (H)"
+    forma = b.SecaoDaViga(tipo="perfil", perfil=pesado)
+    portico = p.Portico(
+        nos=[p.No(id="A", x=0, y=0), p.No(id="B", x=0, y=3000),
+             p.No(id="C", x=6000, y=3000), p.No(id="D", x=6000, y=0)],
+        pecas=[p.Peca(id=id_, no_i=i, no_j=j, forma=forma) for id_, i, j in
+               [("P1", "A", "B"), ("V", "B", "C"), ("P2", "D", "C")]],
+        apoios=[p.Apoio(id="S1", no="A", tipo="engaste"), p.Apoio(id="S2", no="D", tipo="engaste")],
+        cargas=[p.Forca(id="F", no="B", fx=2000, fy=-5000)], peso_proprio=True,
+    )
+    grupos = [p.GrupoDePerfis(nome="Pilares", pecas=["P1", "P2"], perfis=[leve, pesado]),
+              p.GrupoDePerfis(nome="Viga", pecas=["V"], perfis=[leve, pesado])]
+    pedido = p.PedidoDeDimensionamento(portico=portico, grupos=grupos)
+    resposta = cliente.post("/api/v1/assemblies/frame/size-groups", json=pedido.model_dump(mode="json"))
+    assert resposta.is_success, resposta.text
+    calculo = p.DimensionamentoDePerfis.model_validate(resposta.json())
+    assert calculo.total_testadas == 4 and calculo.sem_solucao == 0
+    melhores = [x for x in calculo.alternativas if x.atende]
+    assert melhores and melhores[0].massa_kg < calculo.atual.massa_kg
+    assert melhores[0].massa_kg == min(x.massa_kg for x in melhores)
+    troca = next(x for x in calculo.alternativas if x.perfis == {"P1": pesado, "P2": pesado, "V": leve})
+    assert troca.massa_kg < calculo.atual.massa_kg
+    assert troca.deslocamento_horizontal_mm != pytest.approx(calculo.atual.deslocamento_horizontal_mm)
+    antes = es.resolver(portico).casos[0]
+    portico.pecas[1].forma = b.SecaoDaViga(tipo="perfil", perfil=leve)
+    resolvido = es.resolver(portico).casos[0]
+    assert resolvido.pecas[0].M_max != pytest.approx(antes.pecas[0].M_max)
+    assert sum(apoio.ry for apoio in resolvido.reacoes) == pytest.approx(5000 + troca.massa_kg * es.GRAVIDADE)
+    assert troca.deslocamento_horizontal_mm == pytest.approx(max(abs(v[0]) for v in resolvido.deslocamentos.values()))
+    grupos[1].pecas.append("P1")
+    assert cliente.post("/api/v1/assemblies/frame/size-groups", json=pedido.model_dump(mode="json")).status_code == 422
+
+
 def test_api_devolve_as_verificacoes_e_a_sugestao(cliente: TestClient) -> None:
     portico = _coluna("engaste", None, _ret(30, 60), P=10_000.0, H=2_000.0)
     r = cliente.post("/api/v1/assemblies/frame/solve", json=portico.model_dump(mode="json"))

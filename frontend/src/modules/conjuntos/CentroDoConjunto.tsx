@@ -24,6 +24,7 @@ import { useMensagens } from "@/stores/mensagens"
 import { MODOS_DO_CONJUNTO, useEstacao, type ModoDoConjunto } from "@/stores/workspace"
 
 import { CapacidadeDoConjunto, type Referencia } from "./Capacidade"
+import { DimensionarGrupos, ImportarEsqueleto } from "./DimensionarGrupos"
 import { EditorDeGraus, EditorDeLado, EditorDeParcelas, EditorDePortas, EditorDeRigidez } from "./EditoresDoAvancado"
 import { Esquema } from "./Esquema"
 import { InspetorDoConjunto } from "./InspetorDoConjunto"
@@ -74,24 +75,32 @@ export function CentroDoConjunto() {
   const { abas, abaAtiva, projetoId, abrirAba } = useEstacao()
   const consultas = useQueryClient()
   const avisar = useMensagens((s) => s.avisar)
+  const [importando, definirImportando] = useState(false)
   const aba = abas.find((a) => a.documentoId === abaAtiva && (a.tipo === "assembly" || a.tipo === "beam"))
+  function abrirEstrutura(doc: Awaited<ReturnType<typeof criarDocumento>>) {
+    abrirAba({ documentoId: doc.id, tipo: "assembly", nome: doc.nome, projetoId: doc.projeto_id })
+    void consultas.invalidateQueries({ queryKey: ["projeto", doc.projeto_id] })
+  }
   const criar = useMutation({
     mutationFn: (id: string) => criarDocumento(id, "assembly", "Estrutura", { formato: FORMATO, conjunto: conjuntoVazio(), portico: porticoVazio() }),
-    onSuccess: (doc) => {
-      abrirAba({ documentoId: doc.id, tipo: "assembly", nome: doc.nome, projetoId: doc.projeto_id })
-      void consultas.invalidateQueries({ queryKey: ["projeto", doc.projeto_id] })
-    },
+    onSuccess: abrirEstrutura,
     onError: (erro) => avisar("erro", erro.message),
   })
-  if (!aba) {
-    return <SemDocumento titulo={t("structure.noneOpen")} descricao={t("structure.intro")} tipos={["assembly", "beam"]}
-      icone={Network} rotuloDaLista={t("structure.projectList")} listaVazia={t("structure.noneInProject")}
-      novo={{ rotulo: t("structure.new"), criar: () => projetoId && criar.mutate(projetoId), pendente: criar.isPending, testId: "novo-conjunto" }} />
-  }
-  return <DocumentoDeConjunto key={aba.documentoId} documento={aba.documentoId} projetoId={aba.projetoId} />
+  return <>
+    {aba ? <DocumentoDeConjunto key={aba.documentoId} documento={aba.documentoId} projetoId={aba.projetoId}
+      importarEsqueleto={() => definirImportando(true)} />
+      : <SemDocumento titulo={t("structure.noneOpen")} descricao={t("structure.intro")} tipos={["assembly", "beam"]}
+        icone={Network} rotuloDaLista={t("structure.projectList")} listaVazia={t("structure.noneInProject")}
+        acoes={<Botao onClick={() => definirImportando(true)}>{t("structure.skeleton.title")}</Botao>}
+        novo={{ rotulo: t("structure.new"), criar: () => projetoId && criar.mutate(projetoId), pendente: criar.isPending, testId: "novo-conjunto" }} />}
+    {importando && (aba?.projetoId || projetoId) && <ImportarEsqueleto projeto={(aba?.projetoId || projetoId)!}
+      fechar={() => definirImportando(false)} criado={abrirEstrutura} />}
+  </>
 }
 
-function DocumentoDeConjunto({ documento, projetoId }: { documento: string; projetoId: string }) {
+function DocumentoDeConjunto({ documento, projetoId, importarEsqueleto }: {
+  documento: string; projetoId: string; importarEsqueleto: () => void
+}) {
   const { t } = useTranslation()
   const consultas = useQueryClient()
   const avisar = useMensagens((s) => s.avisar)
@@ -110,6 +119,7 @@ function DocumentoDeConjunto({ documento, projetoId }: { documento: string; proj
   // Janela estreita: paleta só com as letras e o painel da direita por cima do desenho, recolhível.
   const [estreito, definirEstreito] = useState(false)
   const [painelAberto, definirPainelAberto] = useState(false)
+  const [dimensionando, definirDimensionando] = useState(false)
   const larguraDasForcas = useLarguraDoPainel("conjunto-forcas", 420)
   const larguraDoMontar = useLarguraDoPainel("conjunto-montar", 320)
   // Ref de callback: a raiz só existe depois que o documento abre.
@@ -321,6 +331,10 @@ function DocumentoDeConjunto({ documento, projetoId }: { documento: string; proj
         )}
         <div className="ml-auto flex items-center gap-1">
           <NovaVariavelNaHora unidades={UNIDADES_DA_VARIAVEL} />
+          {modo === "Montar" && <Botao onClick={importarEsqueleto}>{t("structure.skeleton.title")}</Botao>}
+          {modo !== "Avançado" && <Botao disabled={!portico.pecas.length} onClick={() => definirDimensionando(true)}>
+            {t("structure.groups.title")}
+          </Botao>}
           {modo !== "Avançado" && estreito && (
             <Botao onClick={() => definirPainelAberto((a) => !a)} aria-pressed={painelAberto} data-testid="alternar-painel"
               title={t("structure.panelHelp")}>
@@ -343,6 +357,7 @@ function DocumentoDeConjunto({ documento, projetoId }: { documento: string; proj
           </Botao>
         </div>
       </div>
+      {dimensionando && <DimensionarGrupos portico={portico} aplicar={mudarPortico} fechar={() => definirDimensionando(false)} />}
 
       {modo === "Avançado" ? (
         <ModoAvancado conjunto={rascunho.data.conjunto} aoMudar={mudarConjunto} />

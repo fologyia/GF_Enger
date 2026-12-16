@@ -16,6 +16,7 @@ from __future__ import annotations
 import math
 from collections.abc import Iterator
 from dataclasses import dataclass
+from itertools import product
 
 from app.calculo import estrutura, nucleo
 from app.calculo.conjuntos import verificacoes as vf
@@ -257,3 +258,91 @@ def sugerir(pedido: p.PedidoDeSugestao) -> p.SugestaoDeSecao:
         else:
             resposta.aviso = "As seções que passavam na estimativa não passaram com o pórtico resolvido de novo."
     return resposta
+
+
+def _avaliar_portico(portico: p.Portico, perfis: dict[str, str]) -> p.AlternativaDePerfis:
+    resultado = estrutura.resolver(portico)
+    if not resultado.casos or any(item.grave for item in resultado.pendencias):
+        raise ValueError(next((item.mensagem for item in resultado.pendencias), "O pórtico não tem solução."))
+
+    secoes = estrutura.secoes_verificadas(portico)
+    pecas = {peca.id: peca for peca in portico.pecas}
+    propriedades = {prop.peca: prop for prop in resultado.propriedades}
+    primeira = resultado.casos[0]
+    massa = 0.0
+    pontas = {}
+    for barra in primeira.pecas:
+        peca = pecas[barra.peca]
+        secao = secoes.get(peca.id)
+        prop = propriedades.get(peca.id)
+        if (barra.secao_padrao or not secao or not secao.sy or not secao.w
+                or not prop or not prop.material or prop.material.densidade_kg_m3 <= 0):
+            raise ValueError(f"Defina seção, resistência e densidade para {peca.nome or peca.id}.")
+        massa += secao.area * barra.comprimento * prop.material.densidade_kg_m3 * 1e-9
+        pontas[peca.id] = vf.pontas_soltas(portico, peca)
+
+    governantes: list[tuple[float, str, str, str]] = []
+    deslocamento = 0.0
+    for caso in _resultados(resultado):
+        deslocamento = max(deslocamento, max((abs(v[0]) for v in caso.deslocamentos.values()), default=0.0))
+        for barra in caso.pecas:
+            governantes.extend(
+                (u, barra.peca, caso.caso, criterio)
+                for u, criterio in _partes(barra, secoes[barra.peca], portico.limite_flecha,
+                                            pontas[barra.peca], barra.verificacoes)
+            )
+        governantes.extend((uso.uso, uso.alvo, caso.caso, uso.tipo) for uso in caso.usos)
+    u, alvo, caso_governante, criterio = max(governantes, key=lambda linha: linha[0])
+    if not all(math.isfinite(x) for x in (u, deslocamento, massa)):
+        raise ValueError("A alternativa retorna um resultado indeterminado.")
+    return p.AlternativaDePerfis(perfis=perfis, massa_kg=massa, atende=u <= 1, utilizacao=u,
+                                 alvo=alvo, caso=caso_governante, criterio=criterio, deslocamento_horizontal_mm=deslocamento)
+
+
+def dimensionar(pedido: p.PedidoDeDimensionamento) -> p.DimensionamentoDePerfis:
+    """Busca nas combinações informadas, resolvendo o pórtico inteiro a cada troca."""
+    portico = pedido.portico
+    if not portico.cargas and not portico.peso_proprio:
+        raise ValueError("Informe as cargas ou ative o peso próprio antes de dimensionar.")
+    if (len(portico.pecas) > 100 or len(portico.nos) > 120
+            or len(portico.casos) + len(portico.combinacoes) > 24):
+        raise ValueError("A busca por grupos admite até 100 barras, 120 nós e 24 casos e combinações.")
+    if any(isinstance(carga, p.Torque) for carga in portico.cargas):
+        raise ValueError("O dimensionamento por grupos usa as verificações do pórtico plano. Retire o torque.")
+    nomes = [grupo.nome.strip() for grupo in pedido.grupos]
+    if not all(nomes) or len(set(nomes)) != len(nomes):
+        raise ValueError("Informe nomes distintos para os grupos.")
+    ids = [id_ for grupo in pedido.grupos for id_ in grupo.pecas]
+    pecas = {pc.id: pc for pc in portico.pecas}
+    if not set(ids) <= pecas.keys() or len(set(ids)) != len(ids):
+        raise ValueError("Cada barra selecionada deve pertencer a um único grupo e existir no pórtico.")
+
+    from core import section_catalog
+
+    with nucleo.TRAVA:
+        nucleo.preparar()
+        catalogo = section_catalog.listar_perfis()
+    opcoes = [list(dict.fromkeys(nome.strip() for nome in grupo.perfis)) for grupo in pedido.grupos]
+    if any(perfil not in catalogo or catalogo[perfil].familia.casefold().startswith("personalizado")
+           for perfis in opcoes for perfil in perfis):
+        raise ValueError("Selecione perfis comerciais do catálogo.")
+    total = math.prod(map(len, opcoes))
+    if total > 64:
+        raise ValueError("Escolha até 64 combinações de perfis entre os grupos.")
+
+    atual = _avaliar_portico(portico, {})
+    alternativas = []
+    for escolhas in product(*opcoes):
+        trocas = {id_: perfil for grupo, perfil in zip(pedido.grupos, escolhas, strict=True) for id_ in grupo.pecas}
+        novas_pecas = [
+            pc.model_copy(update={"forma": b.SecaoDaViga(tipo="perfil", perfil=trocas[pc.id],
+                                                       eixo=pc.forma.eixo if pc.forma else "x")})
+            if pc.id in trocas else pc for pc in portico.pecas
+        ]
+        try:
+            alternativas.append(_avaliar_portico(portico.model_copy(update={"pecas": novas_pecas}), trocas))
+        except ValueError:
+            continue
+    alternativas.sort(key=lambda alvo: (not alvo.atende, alvo.massa_kg, alvo.utilizacao))
+    return p.DimensionamentoDePerfis(atual=atual, alternativas=alternativas, total_testadas=total,
+                                     sem_solucao=total - len(alternativas))
