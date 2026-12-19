@@ -1,0 +1,366 @@
+"""Leitura dos arquivos exportados pelo SolidWorks Simulation (CSV da plotagem, STL e pacote da macro).
+
+O CSV da plotagem traz um cabeçalho "chave: valor", uma linha de colunas e um valor por nó ou elemento,
+com as coordenadas. O SolidWorks grava em Windows-1252 e muda separador, decimal e unidade conforme a
+configuração da máquina; aqui tudo vira mm, MPa e deformação adimensional.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import re
+import unicodedata
+import zipfile
+from dataclasses import dataclass, field
+from io import BytesIO
+from typing import Any
+
+import numpy as np
+import pandas as pd
+from numpy.typing import NDArray
+
+from app.schemas import resultados_fea as s
+
+Vetor = NDArray[np.float64]
+Inteiros = NDArray[np.int64]
+
+LIMITE_DO_ENVIO = 20 * 1024 * 1024
+LIMITE_ABERTO = 250 * 1024 * 1024
+LIMITE_DE_ARQUIVOS = 400
+
+ROTULOS: dict[str, str] = {
+    "tensao_vm": "Tensão de von Mises", "tensao_p1": "Tensão principal P1", "tensao_p2": "Tensão principal P2",
+    "tensao_p3": "Tensão principal P3", "tensao_int": "Intensidade de tensão P1 − P3",
+    "tensao_tri": "Soma das principais P1 + P2 + P3",
+    "tensao_sx": "Tensão normal SX", "tensao_sy": "Tensão normal SY", "tensao_sz": "Tensão normal SZ",
+    "tensao_txy": "Tensão de cisalhamento TXY", "tensao_tyz": "Tensão de cisalhamento TYZ",
+    "tensao_txz": "Tensão de cisalhamento TXZ",
+    "pressao_contato": "Pressão de contato", "erro_energia": "Erro em norma de energia",
+    "deformacao_total": "Deformação equivalente total", "deformacao_plastica": "Deformação plástica equivalente",
+    "deformacao_elastica": "Deformação elástica equivalente", "fos": "Fator de segurança",
+    "ux": "Deslocamento UX", "uy": "Deslocamento UY", "uz": "Deslocamento UZ",
+    "ures": "Deslocamento resultante", "outra": "Resultado não identificado",
+}
+UNIDADES: dict[str, str] = {
+    **{g: "MPa" for g in ROTULOS if g.startswith("tensao_")}, "pressao_contato": "MPa", "erro_energia": "%",
+    "deformacao_total": "%", "deformacao_plastica": "%", "deformacao_elastica": "%",
+    "fos": "", "ux": "mm", "uy": "mm", "uz": "mm", "ures": "mm", "outra": "",
+}
+#: Fator que leva o valor interno ao mostrado: a deformação é adimensional por dentro e % na tela.
+ESCALA_DE_TELA = {g: 100.0 if g.startswith("deformacao_") else 1.0 for g in ROTULOS}
+
+_TENSAO = {
+    "n/m^2": 1e-6, "pa": 1e-6, "kpa": 1e-3, "mpa": 1.0, "gpa": 1e3, "n/mm^2": 1.0, "n/mm^2(mpa)": 1.0,
+    "kgf/cm^2": 0.0980665, "kgf/mm^2": 9.80665, "psi": 0.006894757293, "ksi": 6.894757293, "bar": 0.1,
+}
+_COMPRIMENTO = {"mm": 1.0, "cm": 10.0, "m": 1000.0, "in": 25.4, "pol": 25.4, "ft": 304.8, "um": 1e-3, "µm": 1e-3}
+
+
+class ArquivoIlegivel(ValueError):
+    """O arquivo não é uma exportação que o programa saiba ler; a mensagem diz o porquê."""
+
+
+@dataclass(slots=True)
+class Tabela:
+    """Conteúdo numérico de um arquivo de campo: um valor por nó ou elemento em cada coluna."""
+
+    ids: Inteiros
+    xyz: Vetor
+    colunas: dict[str, Vetor]
+    componentes: list[str]
+    componente: Inteiros
+    local: str
+
+
+@dataclass(slots=True)
+class Lido:
+    """Arquivo interpretado: os metadados da tela e o conteúdo numérico."""
+
+    meta: s.ArquivoFea
+    tabela: Tabela | None = None
+    triangulos: Inteiros | None = None
+    linhas: list[dict[str, str]] = field(default_factory=list)
+    chaves: dict[str, str] = field(default_factory=dict)
+
+
+def simples(texto: str) -> str:
+    """Minúsculas, sem acento e com um espaço só: a chave de comparação dos cabeçalhos."""
+    sem = "".join(c for c in unicodedata.normalize("NFKD", texto) if not unicodedata.combining(c))
+    return re.sub(r"\s+", " ", sem).strip().lower()
+
+
+def decodificar(dados: bytes) -> str:
+    if dados[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return dados.decode("utf-16", errors="replace")
+    try:
+        return dados.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return dados.decode("cp1252", errors="replace")
+
+
+def numero(texto: str) -> float:
+    """Número com vírgula ou ponto decimal. Com os dois, o último é o decimal."""
+    t = texto.strip().replace("\u00a0", "").replace(" ", "")
+    if "," in t and "." in t:
+        t = t.replace(".", "").replace(",", ".") if t.rfind(",") > t.rfind(".") else t.replace(",", "")
+    return float(t.replace(",", "."))
+
+
+# --------------------------------------------------------------------------- cabeçalho
+
+_CHAVES = {
+    "data": ("data", "date"),
+    "modelo": ("nome do modelo", "model name"),
+    "estudo": ("nome do estudo", "study name"),
+    "plotagem": ("tipo de plotagem", "plot type"),
+    "etapa": ("etapa da plotagem", "plot step", "passo da plotagem"),
+    "resultado": ("tipo de resultado", "result type"),
+    "criterio": ("criterio", "criterion"),
+    "distribuicao": ("distribuicao do fator de seguranca", "factor of safety distribution"),
+}
+_ETAPA = re.compile(r"(\d+)\D*?(?:tempo|time)\s*:?\s*([-+\d.,eE]+)", re.IGNORECASE)
+_PRIMEIRA = {"no": "no", "node": "no", "elemento": "elemento", "element": "elemento"}
+
+
+def _cabecalho(linhas: list[str]) -> dict[str, str]:
+    achados: dict[str, str] = {}
+    for linha in linhas:
+        chave, separador, valor = linha.partition(":")
+        if not separador:
+            continue
+        nome = simples(chave)
+        for campo, opcoes in _CHAVES.items():
+            if nome in opcoes:
+                achados.setdefault(campo, valor.strip())
+    return achados
+
+
+def _linha_das_colunas(linhas: list[str]) -> tuple[int, str, list[str]] | None:
+    for i, linha in enumerate(linhas[:200]):
+        for separador in (";", "\t", ","):
+            partes = [p.strip() for p in linha.split(separador)]
+            if len(partes) >= 5 and simples(partes[0]) in _PRIMEIRA:
+                return i, separador, partes
+    return None
+
+
+def _unidade(rotulo: str) -> str:
+    achado = re.search(r"\((.*)\)\s*$", rotulo)
+    return re.sub(r"\s+", "", achado.group(1)).lower() if achado else ""
+
+
+def grandeza(resultado: str, plotagem: str = "") -> s.Grandeza:
+    """Grandeza pelo "Tipo de resultado" e, na deformação, pelo tipo escolhido na plotagem."""
+    r, p = simples(resultado), simples(plotagem)
+    if re.search(r"\bvon\b|\bvonmises\b", r):
+        return "tensao_vm"
+    if re.search(r"\bfos\b|fator de seguranca|factor of safety", r):
+        return "fos"
+    if re.search(r"\bestrn\b|deformacao equivalente|equivalent strain", r):
+        tipo = re.match(r"(plastic|elastic|total)", p) or re.search(r"\b(plastic|elastic)", p)
+        return {"plastic": "deformacao_plastica", "elastic": "deformacao_elastica"}.get(  # type: ignore[return-value]
+            tipo.group(1) if tipo else "", "deformacao_total")
+    if re.search(r"\b(peeq|deformacao plastica|plastic strain)\b", r):
+        return "deformacao_plastica"
+    if re.search(r"\bcp\b|pressao de contato|contact pressure", r):
+        return "pressao_contato"
+    for sigla, nome in (
+        ("ures", "ures"), ("ux", "ux"), ("uy", "uy"), ("uz", "uz"),
+        ("p1", "tensao_p1"), ("p2", "tensao_p2"), ("p3", "tensao_p3"), ("int", "tensao_int"), ("tri", "tensao_tri"),
+        ("sx", "tensao_sx"), ("sy", "tensao_sy"), ("sz", "tensao_sz"),
+        ("txy", "tensao_txy"), ("tyz", "tensao_tyz"), ("txz", "tensao_txz"), ("err", "erro_energia"),
+    ):
+        if re.search(rf"\b{sigla}\b", r):
+            return nome  # type: ignore[return-value]
+    return "outra"
+
+
+def _fator(g: str, unidade: str, rotulo: str) -> float:
+    if g.startswith("tensao_") or g == "pressao_contato":
+        if unidade not in _TENSAO:
+            raise ArquivoIlegivel(
+                f"A coluna “{rotulo}” não traz uma unidade de tensão conhecida. Exporte em N/mm² (MPa) ou N/m²."
+            )
+        return _TENSAO[unidade]
+    if g in {"ux", "uy", "uz", "ures"}:
+        if unidade not in _COMPRIMENTO:
+            raise ArquivoIlegivel(
+                f"A coluna “{rotulo}” não traz uma unidade de comprimento conhecida. Exporte em mm."
+            )
+        return _COMPRIMENTO[unidade]
+    return 0.01 if g.startswith("deformacao_") and unidade == "%" else 1.0
+
+
+def _analise(cab: dict[str, str], etapa: int | None) -> s.Analise:
+    texto = simples(f"{cab.get('plotagem', '')} {cab.get('estudo', '')}")
+    if "nao linear" in texto or "nonlinear" in texto or "non-linear" in texto:
+        return "nao_linear"
+    if re.search(r"\b(estatico|estatica|static|linear)\b", texto):
+        return "linear"
+    return "nao_linear" if etapa is not None else "linear"
+
+
+def _ler_corpo(linhas: list[str], separador: str, colunas: int) -> pd.DataFrame:
+    # O nome do componente pode trazer o separador: só as primeiras colunas são fixas.
+    partes = [linha.split(separador, colunas - 1) for linha in linhas if linha.strip()]
+    return pd.DataFrame([p for p in partes if len(p) >= min(colunas, 5)])
+
+
+def _numerica(coluna: pd.Series[Any]) -> Vetor:
+    texto = coluna.astype("string").str.strip()
+    if texto.str.contains(",", regex=False).any():
+        texto = texto.str.replace(".", "", regex=False) if texto.str.contains(r"\.\d{3},").any() else texto
+        texto = texto.str.replace(",", ".", regex=False)
+    return np.asarray(pd.to_numeric(texto, errors="coerce").to_numpy(dtype=np.float64, na_value=np.nan), dtype=np.float64)
+
+
+def _ler_campo(nome: str, dados: bytes, texto: str) -> Lido:
+    linhas = texto.splitlines()
+    achado = _linha_das_colunas(linhas)
+    if achado is None:
+        raise ArquivoIlegivel(
+            "Não encontrei a linha de colunas (Nó ou Elemento, Valor, X, Y, Z). "
+            "Use Listar resultados ou Sonda › Salvar, na plotagem do Simulation."
+        )
+    indice, separador, colunas = achado
+    cab = _cabecalho(linhas[:indice])
+    quadro = _ler_corpo(linhas[indice + 1:], separador, len(colunas))
+    if quadro.empty:
+        raise ArquivoIlegivel("O arquivo tem o cabeçalho, mas nenhum valor.")
+
+    nomes = [simples(c) for c in colunas]
+    eixos = {e: next((i for i, n in enumerate(nomes) if re.match(rf"{e}\b", n)), None) for e in "xyz"}
+    if any(i is None for i in eixos.values()):
+        raise ArquivoIlegivel("Faltam as coordenadas X, Y e Z. Exporte com as coordenadas dos nós.")
+    i_comp = next((i for i, n in enumerate(nomes) if n.startswith("component")), None)
+    ids = _numerica(quadro[0])
+    xyz = np.column_stack([
+        _numerica(quadro[i]) * _COMPRIMENTO.get(_unidade(colunas[i]) or "mm", 1.0)
+        for i in eixos.values() if i is not None
+    ])
+
+    resultado, plotagem = cab.get("resultado", ""), cab.get("plotagem", "")
+    campos: dict[str, Vetor] = {}
+    lidas: list[s.ColunaLida] = []
+    avisos: list[str] = []
+    for i, rotulo in enumerate(colunas):
+        if i == 0 or i == i_comp or i in eixos.values() or i not in quadro:
+            continue
+        generica = nomes[i].startswith(("valor", "value"))
+        g = grandeza(resultado if generica else re.sub(r"\(.*", "", rotulo), plotagem)
+        if g in campos:
+            continue
+        campos[g] = _numerica(quadro[i]) * _fator(g, _unidade(rotulo), rotulo)
+        if g == "outra":
+            avisos.append(f"Não reconheci o tipo de resultado “{resultado or rotulo}”. Escolha a grandeza na tabela de arquivos.")
+    if not campos:
+        raise ArquivoIlegivel("O arquivo não tem coluna de valor.")
+
+    validos = np.isfinite(ids) & np.isfinite(xyz).all(axis=1) & np.all([np.isfinite(v) for v in campos.values()], axis=0)
+    if not validos.any():
+        raise ArquivoIlegivel("Não consegui ler os números do arquivo. Confira o separador decimal da exportação.")
+    if (fora := int((~validos).sum())):
+        avisos.append(f"{fora} linha(s) sem número válido foram deixadas de fora.")
+    comp = quadro[i_comp].fillna("").astype(str).str.strip() if i_comp is not None and i_comp in quadro else pd.Series([""] * len(quadro))
+    codigos, unicos = pd.factorize(comp[validos])
+
+    inteiros = ids[validos].astype(np.int64)
+    posicoes = xyz[validos]
+    valores = {g: v[validos] for g, v in campos.items()}
+    # Nó partilhado por duas faces sai repetido, com o mesmo valor: conta uma vez.
+    chave = np.column_stack([inteiros.astype(np.float64), posicoes, *valores.values()])
+    _, primeiros = np.unique(chave, axis=0, return_index=True)
+    ordem = np.sort(primeiros)
+    if len(ordem) < len(inteiros):
+        avisos.append(f"{len(inteiros) - len(ordem)} linha(s) repetidas (nós de mais de uma face) contadas uma vez só.")
+
+    local = _PRIMEIRA[nomes[0]]
+    tabela = Tabela(ids=inteiros[ordem], xyz=posicoes[ordem], colunas={g: v[ordem] for g, v in valores.items()},
+                    componentes=[str(u) for u in unicos], componente=np.asarray(codigos, dtype=np.int64)[ordem], local=local)
+    for chave_do_campo, v in tabela.colunas.items():
+        lidas.append(s.ColunaLida(
+            grandeza=chave_do_campo, rotulo=ROTULOS[chave_do_campo], unidade=UNIDADES[chave_do_campo],  # type: ignore[arg-type]
+            minimo=float(v.min()), maximo=float(v.max())))
+
+    etapa = tempo = None
+    if (m := _ETAPA.search(cab.get("etapa", ""))):
+        etapa, tempo = int(m.group(1)), numero(m.group(2))
+    estudo, _, configuracao = cab.get("estudo", "").partition("(")
+    minimo = re.search(r"=\s*([\d.,]+)", cab.get("distribuicao", ""))
+    meta = s.ArquivoFea(
+        sha256=hashlib.sha256(dados).hexdigest(), nome=nome, tamanho=len(dados), tipo="campo",
+        modelo=cab.get("modelo", ""), estudo=estudo.strip(), configuracao=configuracao.strip(" -)"),
+        analise=_analise(cab, etapa), plotagem=re.sub(r"\s+", " ", plotagem).strip(), data=cab.get("data", ""),
+        etapa=etapa, tempo_s=tempo, local=local, colunas=lidas, n=len(tabela.ids),  # type: ignore[arg-type]
+        componentes=tabela.componentes, criterio_fos=cab.get("criterio", ""),
+        fos_minimo_informado=numero(minimo.group(1)) if minimo else None, avisos=avisos,
+    )
+    return Lido(meta=meta, tabela=tabela)
+
+
+# --------------------------------------------------------------------------- entrada
+
+
+def e_stl(nome: str, dados: bytes) -> bool:
+    if len(dados) >= 84 and len(dados) == 84 + 50 * int.from_bytes(dados[80:84], "little"):
+        return True
+    return nome.lower().endswith(".stl") or (dados[:5].lower() == b"solid" and b"facet" in dados[:2000])
+
+
+def ler(nome: str, dados: bytes) -> Lido:
+    """Interpreta um arquivo. Levanta ``ArquivoIlegivel`` com o motivo quando não dá."""
+    if not dados:
+        raise ArquivoIlegivel("O arquivo está vazio.")
+    if e_stl(nome, dados):
+        from app.calculo.fea import malha
+
+        superficie = malha.ler_stl(dados)
+        return Lido(meta=s.ArquivoFea(
+            sha256=hashlib.sha256(dados).hexdigest(), nome=nome, tamanho=len(dados), tipo="stl",
+            n=len(superficie.triangulos),
+        ))
+    if dados[:4] == b"PK\x03\x04":
+        raise ArquivoIlegivel("Planilha do Excel ou pacote compactado não é lido aqui. Salve como CSV ou envie um .zip só com CSV e STL.")
+    if b"\x00" in dados[:4000] and dados[:2] not in (b"\xff\xfe", b"\xfe\xff"):
+        raise ArquivoIlegivel("O arquivo não é texto nem STL.")
+    return _ler_campo(nome, dados, decodificar(dados))
+
+
+def abrir_pacotes(arquivos: list[tuple[str, bytes]]) -> list[tuple[str, bytes]]:
+    """Troca cada .zip pelos CSV e STL que ele traz, com teto de tamanho e de quantidade."""
+    saida: list[tuple[str, bytes]] = []
+    total = 0
+    for nome, dados in arquivos:
+        if not nome.lower().endswith(".zip"):
+            saida.append((nome, dados))
+            continue
+        try:
+            pacote = zipfile.ZipFile(BytesIO(dados))
+        except zipfile.BadZipFile as erro:
+            raise ArquivoIlegivel(f"{nome}: o .zip está danificado.") from erro
+        for item in pacote.infolist():
+            if item.is_dir() or not item.filename.lower().endswith((".csv", ".txt", ".stl")):
+                continue
+            total += item.file_size
+            if total > LIMITE_ABERTO or len(saida) >= LIMITE_DE_ARQUIVOS:
+                raise ArquivoIlegivel(f"{nome}: o pacote aberto passa do limite de 250 MB ou de 400 arquivos.")
+            with pacote.open(item) as aberto:
+                conteudo = aberto.read(item.file_size + 1)
+            if len(conteudo) > item.file_size:
+                raise ArquivoIlegivel(f"{nome}: o .zip está danificado.")
+            saida.append((item.filename.replace("\\", "/").rsplit("/", 1)[-1], conteudo))
+    return saida
+
+
+_MEMORIA: dict[str, Lido] = {}
+
+
+def ler_uma_vez(sha: str, nome: str, dados: bytes) -> Lido:
+    """Leitura guardada por conteúdo: a prévia relê os mesmos arquivos a cada mudança na tela."""
+    if (pronto := _MEMORIA.get(sha)) is None:
+        pronto = ler(nome, dados)
+        if len(_MEMORIA) >= 48:
+            _MEMORIA.pop(next(iter(_MEMORIA)))
+        _MEMORIA[sha] = pronto
+    return pronto
+

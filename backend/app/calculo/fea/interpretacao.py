@@ -1,0 +1,120 @@
+"""Texto do memorial a partir dos números, por regras fixas: os mesmos dados dão sempre o mesmo texto."""
+
+from __future__ import annotations
+
+from app.calculo.fea import verificacoes as v
+from app.calculo.fea.verificacoes import num, pct
+from app.schemas import resultados_fea as s
+
+
+def _campo(r: s.ResultadoDaRodada, grandeza: str) -> s.CampoLido | None:
+    return next((c for c in r.campos if c.grandeza == grandeza and c.etapa == r.etapa_avaliada), None)
+
+
+def lugar(p: s.PontoMedido, face: str = "") -> str:
+    x, y, z = p.ponto
+    nome = face or p.face
+    return f"({num(x, 2)}; {num(y, 2)}; {num(z, 2)}) mm" + (f", em “{nome}”" if nome else "")
+
+
+def _tensao(r: s.ResultadoDaRodada, vm: s.CampoLido, fy: float | None) -> str:
+    e = vm.estatistica
+    etapa = f" na etapa {r.etapa_avaliada}" if r.etapa_avaliada is not None else ""
+    face = r.pico.face if r.pico is not None and r.tensao_maxima_origem == "campo" else ""
+    texto = (f"Foram lidos {num(e.n, 0)} nós de tensão{etapa}. A tensão de von Mises tem média de {num(e.media, 1)} MPa, "
+             f"mediana de {num(e.mediana, 1)} MPa e percentil 95 de {num(e.p95, 1)} MPa. O máximo do arquivo é "
+             f"{num(e.maximo, 1)} MPa, no nó {vm.maximo.id}, em {lugar(vm.maximo, face)}.")
+    if fy:
+        acima = sum(f.acima_fy_n for f in r.faces)
+        texto += (f" {num(acima, 0)} nós ({pct(100 * acima / e.n, 1)}) passam do fy de {num(fy, 0)} MPa." if acima
+                  else f" Nenhum nó do arquivo passa do fy de {num(fy, 0)} MPa.")
+    return texto
+
+
+def _faces(r: s.ResultadoDaRodada) -> str | None:
+    carregadas = [f for f in r.faces if not f.sem_carga]
+    vazias = [f for f in r.faces if f.sem_carga]
+    if len(r.faces) < 2 or not carregadas:
+        return None
+    pior = max(carregadas, key=lambda f: f.estatistica.maximo)
+    texto = (f"A face mais solicitada é “{pior.nome}”, com média de {num(pior.estatistica.media, 1)} MPa e máximo de "
+             f"{num(pior.estatistica.maximo, 1)} MPa.")
+    if vazias:
+        nomes = "; ".join(f"“{f.nome}” (máximo de {num(f.estatistica.maximo, 0)} MPa)" for f in vazias)
+        texto += f" Nesta etapa, quase não há tensão em: {nomes}. Essa região não transmite carga."
+    return texto
+
+
+def _zonas(r: s.ResultadoDaRodada) -> str | None:
+    if not r.zonas or not r.zonas_total:
+        return None
+    z = r.zonas[0]
+    oque = "nós" if r.zonas_grandeza == "tensao_vm" else "elementos"
+    dx, dy, dz = z.caixa_mm
+    x, y, w = z.centro
+    quantas = "1 zona" if len(r.zonas) == 1 else f"{len(r.zonas)} zonas"
+    return (f"{num(r.zonas_n, 0)} de {num(r.zonas_total, 0)} {oque} ({pct(100 * r.zonas_n / r.zonas_total, 1)}) passam do limite de "
+            f"escoamento, em {quantas}. A maior tem {z.n} {oque} e ocupa {num(dx, 1)} × {num(dy, 1)} × {num(dz, 1)} mm, com centro em "
+            f"({num(x, 1)}; {num(y, 1)}; {num(w, 1)}) mm.")
+
+
+def escrever(estudo: s.EstudoFea, resultado: s.ResultadoFea, r: s.ResultadoDaRodada) -> list[str]:
+    m = estudo.material
+    fy = m.fy_MPa or r.fy_deduzido_MPa
+    textos: list[str | None] = []
+    if (vm := _campo(r, "tensao_vm")) is not None:
+        textos.append(_tensao(r, vm, fy))
+    if r.tensao_maxima_origem == "fos" and r.pico is not None:
+        textos.append(f"Pelo fator de segurança, a tensão máxima é {num(r.tensao_maxima_MPa, 0)} MPa, no nó {r.pico.id}, em "
+                      f"{lugar(r.pico)}. É esse valor que entra nas verificações, porque o CSV de tensão não cobre o ponto.")
+    if r.fy_deduzido_MPa:
+        textos.append(f"O produto σvM · FOS em {r.fy_deduzido_n} nós comuns dá {num(r.fy_deduzido_MPa, 1)} MPa: "
+                      "é o fy que o estudo usou.")
+    textos.append(_faces(r))
+    for x in r.simetria:
+        grau = "equilibrada" if x.diferenca_mediana_pct < 5 else "pouco desigual" if x.diferenca_mediana_pct < 12 else "desigual"
+        textos.append(f"Em relação ao plano {x.eixo} = {num(x.plano_mm, 2)} mm, a distribuição é {grau}: entre {x.pares} pontos com "
+                      f"par espelhado, a diferença mediana é {pct(x.diferenca_mediana_pct, 1)} e 90 % ficam abaixo de "
+                      f"{pct(x.diferenca_p90_pct, 1)}.")
+    textos.append(_zonas(r))
+    lei = next((x for x in r.verificacoes if x.codigo == "lei"), None)
+    if lei is not None and lei.status != "NOT_EVALUATED":
+        textos.append(f"Lei do material (σvM / ESTRN): {lei.substituicao}. {lei.texto}")
+    if r.analise == "linear" and fy and r.tensao_maxima_MPa and r.tensao_maxima_MPa > fy:
+        tensao, plastica = v.neuber(m, fy, r.tensao_maxima_MPa)
+        textos.append(f"Como a tensão elástica passa do fy, a regra de Neuber estima no ponto uma tensão real de {num(tensao, 0)} MPa "
+                      f"com {pct(100 * plastica, 2)} de deformação plástica. É uma estimativa; a análise não linear é que confirma.")
+    total, plastica_lida = _campo(r, "deformacao_total"), _campo(r, "deformacao_plastica")
+    if plastica_lida is not None:
+        textos.append(f"A deformação plástica chega a {pct(plastica_lida.estatistica.maximo, 3)} em {lugar(plastica_lida.maximo)}.")
+    elif total is not None and r.analise == "nao_linear":
+        textos.append(f"A deformação total chega a {pct(total.estatistica.maximo, 3)} em {lugar(total.maximo)}. "
+                      "O CSV não separa a parte plástica.")
+    outras = [x for x in resultado.comparacao if x.chave != r.chave]
+    iguais = [x for x in outras if x.comparavel and x.diferenca_pct is not None]
+    if iguais:
+        textos.append("Entre rodadas iguais em modelo e carga, o pico varia "
+                      + "; ".join(f"{pct(x.diferenca_pct, 1)} em “{x.nome}”" for x in iguais) + ".")
+    elif outras:
+        textos.append("As outras rodadas ficam só para registro, sem comparação direta: "
+                      + "; ".join(f"“{x.nome}” ({x.motivo})" for x in outras) + ".")
+    return [t for t in textos if t]
+
+
+def hipoteses(estudo: s.EstudoFea, r: s.ResultadoDaRodada) -> list[str]:
+    c = estudo.criterios
+    lista = [
+        "Os valores são os exportados pelo SolidWorks Simulation; o programa não refaz a análise por elementos finitos.",
+        "A conclusão vale para as faces e os elementos dos arquivos enviados, na etapa avaliada.",
+        "Máximos, percentis e verificações usam o valor bruto do nó ou do elemento. A interpolação serve só para colorir o 3D.",
+        "Picos isolados são sinalizados e continuam nas verificações; nenhum ponto foi descartado.",
+    ]
+    if r.analise == "linear":
+        lista.append(f"Análise linear: critério de von Mises com FS requerido de {num(c.fs_requerido, 2)}.")
+    else:
+        lista.append(f"Análise não linear: deformação plástica limitada a {pct(c.limite_plastico_pct, 1)} e carga de verificação atingida.")
+    if estudo.material.origem.strip():
+        lista.append(f"Origem dos dados do material: {estudo.material.origem.strip()}.")
+    elif estudo.material.fy_MPa is None and r.fy_deduzido_MPa:
+        lista.append(f"O fy de {num(r.fy_deduzido_MPa, 1)} MPa foi deduzido dos próprios resultados e precisa de confirmação.")
+    return lista

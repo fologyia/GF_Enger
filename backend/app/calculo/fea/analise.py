@@ -1,0 +1,545 @@
+"""Orquestra a leitura de um estudo: junta os arquivos em campos, mede, verifica e conclui."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections.abc import Callable
+from dataclasses import dataclass
+
+import numpy as np
+from scipy.spatial import cKDTree
+
+from app.calculo.fea import METODO, VERSAO_DO_MOTOR, campos, malha, verificacoes
+from app.calculo.fea.leitura import (
+    ESCALA_DE_TELA,
+    ROTULOS,
+    UNIDADES,
+    Lido,
+    Tabela,
+    Vetor,
+    ler_uma_vez,
+)
+from app.calculo.fea.verificacoes import num, pct
+from app.schemas import resultados_fea as s
+
+#: Busca um arquivo guardado pelo sha256: devolve o nome e o conteúdo.
+Carregar = Callable[[str], tuple[str, bytes]]
+
+REFERENCIAS = [
+    "SolidWorks Simulation, ajuda: componentes de tensão e de deformação (ESTRN, P1, P2, P3, von Mises)",
+    verificacoes.EN_1993 + ": limite de 5 % para a deformação principal de membrana em análise por elementos finitos",
+    "Neuber, H. Theory of stress concentration for shear-strained prismatical bodies. J. Appl. Mech., 1961",
+]
+
+
+@dataclass(slots=True)
+class Campo:
+    grandeza: str
+    etapa: int | None
+    tempo: float | None
+    tabela: Tabela
+    valores: Vetor
+    arquivos: list[str]
+    sha: str
+
+
+@dataclass(slots=True)
+class Conteudo:
+    """Arquivos de uma rodada já lidos."""
+
+    campos: list[Campo]
+    superficie: malha.Superficie | None
+    avisos: list[str]
+    fos_informado: float | None = None
+
+    def campo(self, grandeza: str, etapa: int | None) -> Campo | None:
+        return next((c for c in self.campos if c.grandeza == grandeza and c.etapa == etapa), None)
+
+    def etapas(self) -> list[int | None]:
+        return sorted({c.etapa for c in self.campos}, key=lambda e: -1 if e is None else e)
+
+
+def _juntar(a: Campo, t: Tabela, v: Vetor, nome: str) -> Campo:
+    """Dois CSVs da mesma grandeza e etapa (um por face, por exemplo) viram um campo, sem repetir nó."""
+    novos = ~np.isin(t.ids, a.tabela.ids)
+    nomes = list(dict.fromkeys([*a.tabela.componentes, *t.componentes]))
+    codigo = {n: i for i, n in enumerate(nomes)}
+    comp_a = np.array([codigo[a.tabela.componentes[i]] for i in a.tabela.componente], dtype=np.int64)
+    comp_b = np.array([codigo[t.componentes[i]] for i in t.componente[novos]], dtype=np.int64)
+    junta = Tabela(ids=np.r_[a.tabela.ids, t.ids[novos]], xyz=np.r_[a.tabela.xyz, t.xyz[novos]], colunas={},
+                   componentes=nomes, componente=np.r_[comp_a, comp_b], local=a.tabela.local)
+    return Campo(a.grandeza, a.etapa, a.tempo, junta, np.r_[a.valores, v[novos]], [*a.arquivos, nome], a.sha)
+
+
+def abrir(rodada: s.Rodada, carregar: Carregar) -> Conteudo:
+    juntos: dict[tuple[str, int | None, str], Campo] = {}
+    avisos: list[str] = []
+    fos_informado: float | None = None
+    for item in rodada.arquivos:
+        nome, dados = carregar(item.sha256)
+        lido: Lido = ler_uma_vez(item.sha256, nome, dados)
+        if lido.tabela is None:
+            continue
+        fos_informado = lido.meta.fos_minimo_informado or fos_informado
+        etapa = item.etapa if item.etapa is not None else lido.meta.etapa
+        tempo = item.tempo_s if item.tempo_s is not None else lido.meta.tempo_s
+        for g, v in lido.tabela.colunas.items():
+            escolhida = item.grandeza if item.grandeza and len(lido.tabela.colunas) == 1 else g
+            if escolhida == "outra":
+                avisos.append(f"{nome}: escolha a grandeza deste arquivo para ele entrar na análise.")
+                continue
+            chave = (escolhida, etapa, lido.tabela.local)
+            if (atual := juntos.get(chave)) is not None:
+                if atual.sha != item.sha256:
+                    juntos[chave] = _juntar(atual, lido.tabela, v, nome)
+            else:
+                juntos[chave] = Campo(escolhida, etapa, tempo, lido.tabela, v, [nome], item.sha256)
+        avisos += [f"{nome}: {a}" for a in lido.meta.avisos]
+    superficie = None
+    if rodada.stl:
+        fator = {"mm": 1.0, "cm": 10.0, "m": 1000.0, "in": 25.4}[rodada.stl_unidade]
+        superficie = superficie_guardada(rodada.stl, fator, carregar)
+    return Conteudo(list(juntos.values()), superficie, avisos, fos_informado)
+
+
+_SUPERFICIES: dict[tuple[str, float], malha.Superficie] = {}
+
+
+def superficie_guardada(sha: str, fator: float, carregar: Carregar) -> malha.Superficie:
+    if (pronta := _SUPERFICIES.get((sha, fator))) is None:
+        lida = malha.ler_stl(carregar(sha)[1])
+        pronta = malha.Superficie(lida.vertices * fator, lida.triangulos)
+        if len(_SUPERFICIES) >= 8:
+            _SUPERFICIES.pop(next(iter(_SUPERFICIES)), None)
+        _SUPERFICIES[sha, fator] = pronta
+    return pronta
+
+
+# --------------------------------------------------------------------------- medidas da rodada
+
+
+def etapa_de_avaliacao(rodada: s.Rodada, conteudo: Conteudo) -> int | None:
+    """Etapa que decide: a de maior carga informada; sem carga informada, a de maior tensão ou deformação."""
+    carga = {e.etapa: abs(e.carga) for e in rodada.etapas if e.carga is not None and e.fase == "carga"}
+
+    def nota(etapa: int | None) -> tuple[float, float, float]:
+        do_passo = {c.grandeza: float(c.valores.max()) for c in conteudo.campos if c.etapa == etapa}
+        deformacao = max(do_passo.get("deformacao_total", -1), do_passo.get("deformacao_plastica", -1))
+        return carga.get(etapa, -1.0), do_passo.get("tensao_vm", -1.0), deformacao
+
+    return max(conteudo.etapas(), key=nota)
+
+
+def dados_da_etapa(rodada: s.Rodada, etapa: int | None) -> s.Etapa:
+    return next((e for e in rodada.etapas if e.etapa == etapa), s.Etapa(etapa=etapa))
+
+
+def _saturacao(fos: Campo) -> tuple[int, float | None]:
+    """Quantos nós estão no teto da plotagem do FOS, e qual é o teto."""
+    teto = float(fos.valores.max())
+    no_teto = int((fos.valores >= teto * (1 - 1e-6)).sum())
+    return (no_teto, teto) if no_teto > 1 else (0, None)
+
+
+def _deduzir_fy(vm: Campo, fos: Campo, teto: float | None) -> tuple[float | None, int]:
+    """fy usado no FOS: σvM · FOS nos nós comuns abaixo do teto da plotagem."""
+    uteis = fos.valores < teto * 0.999 if teto else np.ones(len(fos.valores), dtype=bool)
+    _, i, j = np.intersect1d(vm.tabela.ids, fos.tabela.ids[uteis], return_indices=True)
+    produto = vm.valores[i] * fos.valores[uteis][j]
+    if len(produto) < 3:
+        return None, 0
+    p10, mediana, p90 = np.percentile(produto, [10, 50, 90])
+    # Produto espalhado quer dizer que o FOS não veio de von Mises contra um fy único.
+    return (float(mediana), len(produto)) if p90 - p10 <= 0.1 * mediana else (None, 0)
+
+
+def _lei(m: s.Material, fy: float | None, vm: Campo | None, total: Campo | None) -> s.LeiDoMaterial | None:
+    if vm is None or total is None:
+        return None
+    teorica = verificacoes.razao_teorica(m)
+    raio = 1.5 * campos.espacamento(total.tabela.xyz)
+    e, _ = campos.na_posicao(total.tabela, total.valores, vm.tabela.xyz, raio)
+    tensao = vm.valores
+    bons = np.isfinite(e) & (e > 0) & (tensao > 0.02 * (fy or float(tensao.max())))
+    if bons.sum() < 10:
+        return s.LeiDoMaterial(fonte="", razao_teorica_MPa=teorica, comportamento="indefinido")
+    e, tensao = e[bons], tensao[bons]
+    razao = tensao / e
+    limite = fy or float("inf")
+    abaixo = (tensao >= 0.15 * min(limite, float(tensao.max()))) & (tensao <= 0.98 * limite)
+    acima = tensao > 1.02 * limite
+    elastica = float(np.median(razao[abaixo])) if abaixo.sum() >= 5 else None
+    passa = float(np.median(razao[acima])) if acima.sum() >= 5 else None
+    comportamento = "indefinido"
+    bilinear = None
+    if fy is not None:
+        ey = verificacoes.deformacao_de_escoamento(m, fy)
+        no_fy = tensao >= 0.95 * fy
+        if passa is not None:
+            comportamento = "elastico" if passa >= 0.8 * (elastica or teorica) else "elastoplastico"
+        elif no_fy.any() and float(e[no_fy].max()) > 1.5 * ey:
+            comportamento = "elastoplastico"
+        else:
+            comportamento = "abaixo_do_escoamento"
+        fim = max(float(e.max()), 3 * ey)
+        bilinear = s.Curva(rotulo="Lei bilinear", x=[0, 100 * ey, 100 * fim],
+                           y=[0, fy, fy + (m.Et_MPa or 0.0) * (fim - ey)])
+    ordem = np.argsort(tensao)
+    amostra = ordem[np.unique(np.linspace(0, len(ordem) - 1, min(600, len(ordem))).astype(int))]
+    t_max = float(tensao.max())
+    return s.LeiDoMaterial(
+        fonte=f"{len(e)} nós de {vm.arquivos[0]}, com a deformação de {total.arquivos[0]} até {num(raio, 1)} mm",
+        razao_teorica_MPa=teorica, razao_elastica_MPa=elastica, razao_acima_fy_MPa=passa, n_acima_fy=int(acima.sum()),
+        E_aparente_MPa=elastica * 2 * (1 + m.nu) / 3 if elastica else None,
+        comportamento=comportamento,  # type: ignore[arg-type]
+        deformacao=[round(100 * float(x), 6) for x in e[amostra]], tensao=[round(float(x), 3) for x in tensao[amostra]],
+        curva_elastica=s.Curva(rotulo="Lei elástica", x=[0, 100 * t_max / teorica], y=[0, t_max]), curva_bilinear=bilinear,
+    )
+
+
+def _resumir(c: Campo, fy: float | None) -> s.CampoLido:
+    v = c.valores * ESCALA_DE_TELA[c.grandeza]
+    limites = None
+    if c.grandeza == "tensao_vm" and fy:
+        limites = [k * fy for k in (0.1, 0.25, 0.5, 0.75, 1.0, 1.5, 2, 3, 5, 8) if v.min() < k * fy < v.max()]
+    return s.CampoLido(
+        grandeza=c.grandeza, rotulo=ROTULOS[c.grandeza], unidade=UNIDADES[c.grandeza],  # type: ignore[arg-type]
+        etapa=c.etapa, tempo_s=c.tempo, local=c.tabela.local,  # type: ignore[arg-type]
+        arquivo="; ".join(c.arquivos), sha256=c.sha, estatistica=campos.estatistica(v),
+        maximo=campos.medido(c.tabela, v, int(np.argmax(v))), minimo=campos.medido(c.tabela, v, int(np.argmin(v))),
+        histograma=campos.histograma(v, limites), piores=campos.piores(c.tabela, v, menor=c.grandeza == "fos"),
+    )
+
+
+def faces_da_rodada(conteudo: Conteudo, t: Tabela) -> tuple[list[campos.Face], bool]:
+    """Faces pelos triângulos do STL quando ele encaixa nos nós; senão, só pelos nós."""
+    if conteudo.superficie is not None and t.local == "no" and malha.encaixa(conteudo.superficie, t.xyz) >= 0.9:
+        return malha.faces_dos_nos(conteudo.superficie, t.xyz), True
+    return campos.faces_dos_pontos(t.xyz), False
+
+
+def nomes_da_rodada(estudo: s.EstudoFea, chave: str) -> dict[str, str]:
+    prefixo = f"{chave}:"
+    return {k.removeprefix(prefixo): v for k, v in estudo.nomes_das_faces.items() if k.startswith(prefixo) and v.strip()}
+
+
+def _cobertura(vm: Campo | None, fos: Campo | None, total: Campo | None, fy: float | None,
+               informado: float | None) -> tuple[list[str], int, s.PontoMedido | None]:
+    """Picos dos outros campos que não estão no CSV de tensão; e a tensão que o FOS mínimo representa."""
+    fora: list[str] = []
+    so_no_fos, deduzido = 0, None
+    if fos is not None:
+        minimo = float(fos.valores.min())
+        if informado and minimo > informado * 1.06 + 0.01:
+            fora.append(f"A plotagem informa FOS mínimo {num(informado, 2)} no modelo, mas o menor do CSV é {num(minimo, 3)}: "
+                        "o ponto crítico ficou fora das faces exportadas.")
+        if vm is not None:
+            so_no_fos = int((~np.isin(fos.tabela.ids, vm.tabela.ids)).sum())
+            i = int(np.argmin(fos.valores))
+            sigma = fy / max(minimo, 1e-9) if fy else 0.0
+            if int(fos.tabela.ids[i]) not in set(vm.tabela.ids.tolist()) and sigma > 1.02 * float(vm.valores.max()):
+                deduzido = campos.medido(fos.tabela, (fy or 0.0) / np.maximum(fos.valores, 1e-9), i, origem="fos")
+                x, y, z = deduzido.ponto
+                fora.append(
+                    f"O menor FOS ({num(minimo, 3)}) está no nó {deduzido.id}, em ({num(x, 1)}; {num(y, 1)}; {num(z, 1)}) mm, "
+                    f"que não está no CSV de tensão. Ele equivale a {num(sigma, 0)} MPa; o CSV de tensão para em "
+                    f"{num(float(vm.valores.max()), 1)} MPa."
+                )
+    if vm is not None and total is not None:
+        i = int(np.argmax(total.valores))
+        distancia = float(np.asarray(cKDTree(vm.tabela.xyz).query(total.tabela.xyz[i])[0]))
+        if distancia > 3 * max(campos.espacamento(vm.tabela.xyz), campos.espacamento(total.tabela.xyz)):
+            x, y, z = campos.ponto(total.tabela.xyz[i])
+            fora.append(f"A maior deformação ({pct(100 * float(total.valores[i]), 3)}) está em ({num(x, 1)}; {num(y, 1)}; "
+                        f"{num(z, 1)}) mm, a {num(distancia, 0)} mm do nó de tensão mais próximo.")
+    return fora, so_no_fos, deduzido
+
+
+def _aresta_do_pico(vm: Campo, faces: list[campos.Face], nomes: dict[str, str]) -> str:
+    """Diz quando o pico fica na quina entre duas faces, onde a singularidade é comum."""
+    i = int(np.argmax(vm.valores))
+    perto = 1.2 * campos.espacamento(vm.tabela.xyz)
+    dona = next((f for f in faces if i in f.indices), None)
+    for f in faces:
+        if f is dona or f.tipo != "plana" or dona is None or not len(f.indices):
+            continue
+        if float(np.linalg.norm(vm.tabela.xyz[f.indices] - vm.tabela.xyz[i], axis=1).min()) <= perto:
+            a = nomes.get(dona.id) or campos.nome_da_face(dona)
+            b = nomes.get(f.id) or campos.nome_da_face(f)
+            return f"O ponto fica junto da aresta entre “{a}” e “{b}”."
+    return ""
+
+
+def _maximo_do_deslocamento(conteudo: Conteudo, etapa: int | None) -> float | None:
+    if (c := conteudo.campo("ures", etapa)) is not None:
+        return float(np.abs(c.valores).max())
+    partes = [c for g in ("ux", "uy", "uz") if (c := conteudo.campo(g, etapa)) is not None]
+    if len(partes) == 3 and all(np.array_equal(p.tabela.ids, partes[0].tabela.ids) for p in partes):
+        return float(np.linalg.norm(np.column_stack([p.valores for p in partes]), axis=1).max())
+    return max((float(np.abs(c.valores).max()) for c in partes), default=None)
+
+
+def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, carregar: Carregar) -> s.ResultadoDaRodada:
+    """Mede e verifica uma rodada na etapa que decide."""
+    nome = rodada.nome or " · ".join(x for x in (rodada.modelo, rodada.estudo) if x) or rodada.chave
+    conteudo = abrir(rodada, carregar)
+    r = s.ResultadoDaRodada(chave=rodada.chave, nome=nome, analise=rodada.analise, avisos=conteudo.avisos)
+    if not conteudo.campos:
+        r.conclusao, r.bloqueios = "BLOQUEADO", ["Nenhum CSV de resultados foi enviado para esta rodada."]
+        r.resumo = r.bloqueios[0]
+        return r
+    m = estudo.material
+    etapa = r.etapa_avaliada = etapa_de_avaliacao(rodada, conteudo)
+    vm, fos = conteudo.campo("tensao_vm", etapa), conteudo.campo("fos", etapa)
+    total, plastica = conteudo.campo("deformacao_total", etapa), conteudo.campo("deformacao_plastica", etapa)
+
+    teto: float | None = None
+    if fos is not None:
+        r.nos_saturados, teto = _saturacao(fos)
+        if vm is not None:
+            r.fy_deduzido_MPa, r.fy_deduzido_n = _deduzir_fy(vm, fos, teto)
+    fy = m.fy_MPa or r.fy_deduzido_MPa
+    # O FOS foi calculado com o fy do estudo: para virar tensão, vale esse, e não o informado.
+    fy_do_estudo = r.fy_deduzido_MPa or m.fy_MPa
+    fora, r.nos_so_no_fos, deduzido = _cobertura(vm, fos, total or plastica, fy_do_estudo, conteudo.fos_informado)
+
+    r.campos = [_resumir(x, fy) for x in conteudo.campos]
+    nomes = nomes_da_rodada(estudo, rodada.chave)
+    faces: list[campos.Face] = []
+    base = vm or next((x for x in conteudo.campos if x.etapa == etapa and x.tabela.local == "no"), None)
+    if base is not None:
+        faces, do_stl = faces_da_rodada(conteudo, base.tabela)
+        if conteudo.superficie is not None and not do_stl:
+            r.avisos.append(
+                "O STL não encaixa nos nós dos CSVs. Salve o STL da mesma montagem, com “Não converter dados de saída STL "
+                "para espaço positivo” marcado, e confira a unidade. Por enquanto o 3D mostra só os pontos.")
+    if vm is not None:
+        maximo = float(vm.valores.max())
+        r.faces = campos.descrever_faces(vm.tabela, vm.valores, faces, nomes, fy, limite_sem_carga=0.02 * max(fy or 0.0, maximo / 2))
+        r.simetria = campos.simetrias(vm.tabela, vm.valores, piso=max(0.25 * (fy or 0.0), 0.05 * maximo))
+        r.decaimento = campos.decaimento(vm.tabela, vm.valores)
+        i = int(np.argmax(vm.valores))
+        dona = next((f.nome for f in r.faces if f.pico.id == int(vm.tabela.ids[i])), "")
+        r.pico = campos.medido(vm.tabela, vm.valores, i, face=dona, origem="campo")
+        r.tensao_maxima_MPa, r.tensao_maxima_origem = r.pico.valor, "campo"
+    if deduzido is None and vm is None and fos is not None and fy_do_estudo:
+        deduzido = campos.medido(fos.tabela, fy_do_estudo / np.maximum(fos.valores, 1e-9), int(np.argmin(fos.valores)), origem="fos")
+    if deduzido is not None:
+        r.pico, r.tensao_maxima_MPa, r.tensao_maxima_origem = deduzido, deduzido.valor, "fos"
+    if base is not None:
+        descritas = r.faces or campos.descrever_faces(base.tabela, base.valores, faces, nomes, None)
+        r.medidas = campos.medidas(base.tabela.xyz, descritas, "Pontos exportados")
+
+    _achar_zonas(r, m, fy, vm, total, plastica)
+    r.lei = _lei(m, fy, vm, total)
+    r.evolucao = _evolucao(rodada, conteudo)
+    r.verificacoes = _verificar(estudo, rodada, r, conteudo, fy, fora, teto)
+    if vm is not None:
+        r.verificacoes.insert(-2, verificacoes.pico_localizado(
+            r.decaimento, float(vm.valores.max()), estudo.criterios.raio_do_pico_mm, _aresta_do_pico(vm, faces, nomes)))
+    r.bloqueios = _bloquear(r, m, vm, fy)
+    r.pendencias = _pender(r, rodada, estudo, conteudo)
+    r.conclusao = verificacoes.concluir(r.verificacoes, r.bloqueios)
+    r.resumo = _resumo(r)
+    return r
+
+
+def _achar_zonas(r: s.ResultadoDaRodada, m: s.Material, fy: float | None, vm: Campo | None, total: Campo | None,
+                 plastica: Campo | None) -> None:
+    """Zonas que escoam: pela plástica, pela deformação total ou, sem elas, pela tensão."""
+    if fy is None:
+        return
+    alvo, limite = vm, fy
+    if plastica is not None:
+        alvo, limite = plastica, 1e-5
+    elif total is not None:
+        alvo, limite = total, verificacoes.deformacao_de_escoamento(m, fy)
+    if alvo is None:
+        return
+    escala = ESCALA_DE_TELA[alvo.grandeza]
+    achadas, r.zonas_n = campos.zonas(alvo.tabela, alvo.valores * escala, limite * escala, 2.4 * campos.espacamento(alvo.tabela.xyz))
+    r.zonas = achadas[:40]
+    r.zonas_total, r.zonas_limite = len(alvo.valores), limite * escala
+    r.zonas_grandeza = alvo.grandeza  # type: ignore[assignment]
+
+
+def _evolucao(rodada: s.Rodada, conteudo: Conteudo) -> list[s.PontoDaEvolucao]:
+    """Pior valor de cada grandeza em cada etapa exportada."""
+    saida = []
+    for etapa in conteudo.etapas():
+        dados = dados_da_etapa(rodada, etapa)
+        do_passo = [c for c in conteudo.campos if c.etapa == etapa]
+        valores = {}
+        for c in do_passo:
+            pior = c.valores.min() if c.grandeza == "fos" else c.valores[int(np.argmax(np.abs(c.valores)))]
+            valores[c.grandeza] = float(pior) * ESCALA_DE_TELA[c.grandeza]
+        tempo = dados.tempo_s if dados.tempo_s is not None else next((c.tempo for c in do_passo if c.tempo is not None), None)
+        saida.append(s.PontoDaEvolucao(etapa=etapa, tempo_s=tempo, carga=dados.carga, fase=dados.fase, valores=valores))
+    return saida
+
+
+def _verificar(estudo: s.EstudoFea, rodada: s.Rodada, r: s.ResultadoDaRodada, conteudo: Conteudo, fy: float | None,
+               fora: list[str], teto: float | None) -> list[s.Verificacao]:
+    m, c = estudo.material, estudo.criterios
+    nao_linear = rodada.analise == "nao_linear"
+    etapa = r.etapa_avaliada
+    da_etapa = dados_da_etapa(rodada, etapa)
+    vm, fos, total, plastica = (conteudo.campo(g, etapa) for g in ("tensao_vm", "fos", "deformacao_total", "deformacao_plastica"))
+    lista: list[s.Verificacao] = []
+    if nao_linear:
+        lista.append(verificacoes.deformacao_plastica(
+            c.limite_plastico_pct, float(plastica.valores.max()) if plastica else None,
+            float(total.valores.max()) if total else None, alivio=da_etapa.fase == "alivio"))
+        lista.append(verificacoes.carga_de_verificacao(da_etapa.carga, rodada.carga_de_verificacao, rodada.unidade_da_carga))
+    else:
+        fator = rodada.carga_nominal / abs(da_etapa.carga) if rodada.carga_nominal and da_etapa.carga else 1.0
+        lista.append(verificacoes.escoamento(m, fy, r.tensao_maxima_MPa, c.fs_requerido, fator_de_carga=fator,
+                                             do_fos=r.tensao_maxima_origem == "fos"))
+    lista.append(verificacoes.fator_de_seguranca(
+        float(fos.valores.min()) if fos else None, c.fs_requerido, r.nos_saturados, len(fos.valores) if fos else 0, teto,
+        obrigatoria=not nao_linear))
+    lista.append(verificacoes.coerencia_do_material(m.fy_MPa, r.fy_deduzido_MPa, r.fy_deduzido_n, c.tolerancia_material_pct,
+                                                   obrigatoria=nao_linear))
+    lista.append(verificacoes.lei_do_material(r.lei, rodada.analise))
+    lista.append(verificacoes.cobertura(fora, conferiu=vm is not None and (fos is not None or total is not None)))
+    lista.append(verificacoes.deslocamento(_maximo_do_deslocamento(conteudo, etapa), c.limite_deslocamento_mm))
+    lista.append(verificacoes.equilibrio(da_etapa.carga, da_etapa.reacao, c.tolerancia_equilibrio_pct, rodada.unidade_da_carga))
+    return lista
+
+
+def _bloquear(r: s.ResultadoDaRodada, m: s.Material, vm: Campo | None, fy: float | None) -> list[str]:
+    """Na não linear, dado que desmente o próprio modelo de material impede qualquer conclusão."""
+    if r.analise != "nao_linear":
+        return []
+    falhas = {v.codigo for v in r.verificacoes if v.status == "FAIL"}
+    bloqueios = []
+    if "lei" in falhas:
+        bloqueios.append("A tensão passa do fy sem que o material escoe: a rodada se comportou como elástica. "
+                         "Confira o modelo de material (plasticidade de von Mises, fy, Et) e rode de novo.")
+    if "material" in falhas:
+        bloqueios.append(f"O estudo usou fy = {num(r.fy_deduzido_MPa, 1)} MPa e o informado é {num(m.fy_MPa, 1)} MPa. "
+                         "Acerte o material antes de concluir.")
+    if fy and vm is not None and (r.lei is None or r.lei.comportamento == "indefinido"):
+        maximo = float(vm.valores.max())
+        exigida = verificacoes.plastica_na_bilinear(m, fy, maximo)
+        if exigida is not None and exigida > 0.5:
+            bloqueios.append(f"Para chegar a {num(maximo, 0)} MPa, a lei bilinear pediria {pct(100 * exigida, 0)} de "
+                             "deformação plástica. O campo não é compatível com o material informado.")
+    return bloqueios
+
+
+def _pender(r: s.ResultadoDaRodada, rodada: s.Rodada, estudo: s.EstudoFea, conteudo: Conteudo) -> list[s.Pendencia]:
+    """O que falta para fechar a análise, e como conseguir no Simulation."""
+    tem = {c.grandeza for c in conteudo.campos}
+    nao_linear = rodada.analise == "nao_linear"
+    da_etapa = dados_da_etapa(rodada, r.etapa_avaliada)
+    lista: list[s.Pendencia] = []
+
+    def falta(codigo: str, texto: str, como: str = "") -> None:
+        lista.append(s.Pendencia(codigo=codigo, texto=texto, como=como))
+
+    salvar = "Botão direito na plotagem › Sonda › Em entidades selecionadas › Atualizar › Salvar."
+    if "tensao_vm" not in tem:
+        falta("tensao", "Falta a tensão de von Mises.", "Plotagem de tensão nodal, VON. " + salvar)
+    if any(v.codigo == "cobertura" and v.status == "FAIL" for v in r.verificacoes):
+        falta("cobertura", "O pico está fora das faces exportadas.", "Exporte a tensão da peça inteira, e não só de algumas faces.")
+    if nao_linear and "deformacao_plastica" not in tem:
+        falta("plastica", "Falta a deformação plástica.", "Plotagem de deformação, tipo Plástica, ESTRN, no pico e no alívio. " + salvar)
+    if not nao_linear and "fos" not in tem:
+        falta("fos", "Falta o fator de segurança, que confere o material e a cobertura.", "Plotagem de fator de segurança. " + salvar)
+    if not tem & {"ures", "ux", "uy", "uz"}:
+        falta("deslocamento", "Falta o deslocamento (deformada, abertura e flecha).", "Plotagem de deslocamento, UX, UY e UZ. " + salvar)
+    if estudo.material.fy_MPa is None:
+        falta("fy", "Informe o fy do material" + (f"; o estudo usou {num(r.fy_deduzido_MPa, 0)} MPa." if r.fy_deduzido_MPa else "."))
+    if nao_linear and rodada.carga_de_verificacao is None:
+        falta("carga_verificacao", "Informe a carga de verificação.")
+    if da_etapa.carga is None:
+        falta("carga_etapa", "Informe a carga aplicada na etapa exportada.")
+    if da_etapa.reacao is None:
+        falta("reacao", "Falta a reação para conferir o equilíbrio.",
+              "Resultados › Listar força resultante › Força de reação, no apoio e na etapa exportada.")
+    if rodada.stl is None:
+        falta("stl", "Sem o STL, o 3D mostra só os pontos.",
+              "Salvar como STL, com “Não converter dados de saída STL para espaço positivo” marcado.")
+    if not rodada.vinculos.strip() or not rodada.malha.strip():
+        falta("modelo", "Descreva os vínculos, o contato e a malha, para o memorial.")
+    return lista
+
+
+def _resumo(r: s.ResultadoDaRodada) -> str:
+    if r.bloqueios:
+        return r.bloqueios[0]
+    obrigatorias = [v for v in r.verificacoes if v.obrigatoria]
+    falhas = [v.titulo for v in obrigatorias if v.status == "FAIL"]
+    ausentes = [v.titulo for v in obrigatorias if v.status == "NOT_EVALUATED"]
+    governa = max((v for v in obrigatorias if v.utilizacao is not None), key=lambda v: v.utilizacao or 0, default=None)
+    cauda = f" Governa: {governa.titulo}, com {pct(100 * (governa.utilizacao or 0), 1)} do limite." if governa else ""
+    if falhas:
+        return "Não atende: " + "; ".join(falhas) + "." + cauda
+    if ausentes:
+        return "Falta avaliar: " + "; ".join(ausentes) + "." + cauda
+    return "Todas as verificações obrigatórias atendem." + cauda
+
+
+# --------------------------------------------------------------------------- estudo inteiro
+
+
+def _comparar(estudo: s.EstudoFea, rodadas: list[s.ResultadoDaRodada],
+              principal: s.ResultadoDaRodada) -> list[s.LinhaDeComparacao]:
+    entrada = {x.chave: x for x in estudo.rodadas}
+    ref = entrada[principal.chave]
+    carga_ref = dados_da_etapa(ref, principal.etapa_avaliada).carga
+
+    def medida(r: s.ResultadoDaRodada, grandeza: str) -> s.Estatistica | None:
+        return next((c.estatistica for c in r.campos if c.grandeza == grandeza and c.etapa == r.etapa_avaliada), None)
+
+    saida = []
+    for r in rodadas:
+        e = entrada[r.chave]
+        carga = dados_da_etapa(e, r.etapa_avaliada).carga
+        vm, deformacao, fos = medida(r, "tensao_vm"), medida(r, "deformacao_total"), medida(r, "fos")
+        motivo = ""
+        if r.chave == principal.chave:
+            motivo = "rodada principal"
+        elif e.modelo.strip().lower() != ref.modelo.strip().lower():
+            motivo = "outro modelo"
+        elif e.analise != ref.analise:
+            motivo = "outro tipo de análise"
+        elif carga is None or carga_ref is None:
+            motivo = "carga não informada"
+        elif e.unidade_da_carga != ref.unidade_da_carga or abs(carga - carga_ref) > 0.01 * abs(carga_ref):
+            motivo = "outra carga"
+        diferenca = None
+        if r.tensao_maxima_MPa and principal.tensao_maxima_MPa and r.chave != principal.chave:
+            diferenca = 100 * (r.tensao_maxima_MPa / principal.tensao_maxima_MPa - 1)
+        saida.append(s.LinhaDeComparacao(
+            chave=r.chave, nome=r.nome, etapa=r.etapa_avaliada, carga=carga, unidade_da_carga=e.unidade_da_carga,
+            n=vm.n if vm else 0, media=vm.media if vm else None, p95=vm.p95 if vm else None, tensao_maxima_MPa=r.tensao_maxima_MPa,
+            deformacao_maxima=deformacao.maximo if deformacao else None, fos_minimo=fos.minimo if fos else None,
+            tamanho_do_elemento_mm=e.tamanho_do_elemento_mm, diferenca_pct=diferenca, comparavel=not motivo, motivo=motivo,
+        ))
+    return saida
+
+
+def analisar(estudo: s.EstudoFea, carregar: Carregar) -> s.ResultadoFea:
+    from app.calculo.fea import interpretacao
+
+    if not estudo.rodadas:
+        raise ValueError("Envie ao menos um arquivo de resultados do SolidWorks.")
+    if len({r.chave for r in estudo.rodadas}) != len(estudo.rodadas):
+        raise ValueError("Duas rodadas estão com a mesma chave. Envie os arquivos de novo.")
+    rodadas = [avaliar(estudo, r, carregar) for r in estudo.rodadas]
+    principal = next((r for r in rodadas if r.chave == estudo.principal), rodadas[0])
+    comparacao = _comparar(estudo, rodadas, principal) if len(rodadas) > 1 else []
+    if comparacao:
+        principal.verificacoes.append(verificacoes.entre_malhas(comparacao, estudo.criterios.tolerancia_entre_malhas_pct))
+    entrada = json.dumps(estudo.model_dump(mode="json"), sort_keys=True, ensure_ascii=False)
+    resultado = s.ResultadoFea(
+        conclusao=principal.conclusao, resumo=principal.resumo, principal=principal.chave, rodadas=rodadas,
+        comparacao=comparacao, referencias=REFERENCIAS, motor={"metodo": METODO, "versao": VERSAO_DO_MOTOR},
+        hash_entrada=hashlib.sha256(entrada.encode()).hexdigest(),
+    )
+    resultado.interpretacao = interpretacao.escrever(estudo, resultado, principal)
+    resultado.hipoteses = interpretacao.hipoteses(estudo, principal)
+    return resultado
