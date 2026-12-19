@@ -208,10 +208,27 @@ def encaixa(sup: Superficie, xyz: Vetor) -> float:
     return float((localizar(sup, xyz)[1] <= folga).mean())
 
 
+def _devolver_arestas(dona: Inteiros, faces: list[Face], xyz: Vetor) -> None:
+    """Nó de aresta pertence às duas faces. Se uma delas só tem esses nós, ela não foi exportada: ficam na vizinha."""
+    contagem = np.bincount(dona, minlength=len(faces))
+    ordem = [int(j) for j in np.argsort(contagem, kind="stable") if contagem[j]]
+    for posicao, j in enumerate(ordem):
+        meus = np.flatnonzero(dona == j)
+        minha = faces[j].normal
+        for k in reversed(ordem[posicao + 1:]):
+            n, d = faces[k].normal, faces[k].posicao
+            if n is None or d is None or (minha is not None and abs(float(minha @ n)) > 0.99):
+                continue
+            if float(np.abs(xyz[meus] @ n - d).max()) <= 0.05:
+                dona[meus] = k
+                break
+
+
 def faces_dos_nos(sup: Superficie, xyz: Vetor) -> list[Face]:
     """Nós separados pela face do STL em que estão."""
     do_triangulo, faces = faces_da_superficie(sup)
     dona = do_triangulo[localizar(sup, xyz)[0]]
+    _devolver_arestas(dona, faces, xyz)
     saida = []
     for j, f in enumerate(faces):
         indices = np.flatnonzero(dona == j)
@@ -226,8 +243,10 @@ def faces_dos_nos(sup: Superficie, xyz: Vetor) -> list[Face]:
 def alcance_dos_pontos(xyz: Vetor) -> Vetor:
     """Até onde cada nó responde: um pouco além do vizinho, para a malha grossa não deixar buracos."""
     k = min(5, len(xyz))
-    d = np.asarray(cKDTree(xyz).query(xyz, k)[0]).reshape(len(xyz), k)[:, -1]
-    return np.asarray(np.clip(1.2 * d, 0.5 * espacamento(xyz), 6 * espacamento(xyz)), dtype=np.float64)
+    d: Vetor = np.asarray(cKDTree(xyz).query(xyz, k)[0], dtype=np.float64).reshape(len(xyz), k)[:, -1]
+    passo = espacamento(xyz)
+    alcance: Vetor = np.clip(1.2 * d, 0.5 * passo, 6 * passo)
+    return alcance
 
 
 def colorir(posicoes: Vetor, xyz: Vetor, valores: Vetor) -> Vetor:
@@ -262,4 +281,5 @@ def contorno(sup: Superficie, do_triangulo: Inteiros) -> Vetor:
     sozinha = ~(np.r_[False, iguais] | np.r_[iguais, False])
     quebra = np.flatnonzero(iguais & (d[1:] != d[:-1]))
     quais = np.concatenate([a[quebra], a[sozinha]])
-    return sup.vertices[quais]
+    segmentos: Vetor = sup.vertices[quais]
+    return segmentos

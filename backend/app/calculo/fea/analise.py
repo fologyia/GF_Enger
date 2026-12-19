@@ -60,7 +60,7 @@ class Conteudo:
         return sorted({c.etapa for c in self.campos}, key=lambda e: -1 if e is None else e)
 
 
-def _juntar(a: Campo, t: Tabela, v: Vetor, nome: str) -> Campo:
+def juntar_campos(a: Campo, t: Tabela, v: Vetor, nome: str) -> Campo:
     """Dois CSVs da mesma grandeza e etapa (um por face, por exemplo) viram um campo, sem repetir nó."""
     novos = ~np.isin(t.ids, a.tabela.ids)
     nomes = list(dict.fromkeys([*a.tabela.componentes, *t.componentes]))
@@ -92,7 +92,7 @@ def abrir(rodada: s.Rodada, carregar: Carregar) -> Conteudo:
             chave = (escolhida, etapa, lido.tabela.local)
             if (atual := juntos.get(chave)) is not None:
                 if atual.sha != item.sha256:
-                    juntos[chave] = _juntar(atual, lido.tabela, v, nome)
+                    juntos[chave] = juntar_campos(atual, lido.tabela, v, nome)
             else:
                 juntos[chave] = Campo(escolhida, etapa, tempo, lido.tabela, v, [nome], item.sha256)
         avisos += [f"{nome}: {a}" for a in lido.meta.avisos]
@@ -152,6 +152,13 @@ def _deduzir_fy(vm: Campo, fos: Campo, teto: float | None) -> tuple[float | None
     p10, mediana, p90 = np.percentile(produto, [10, 50, 90])
     # Produto espalhado quer dizer que o FOS não veio de von Mises contra um fy único.
     return (float(mediana), len(produto)) if p90 - p10 <= 0.1 * mediana else (None, 0)
+
+
+def fy_do_estudo(conteudo: Conteudo, etapa: int | None, informado: float | None) -> float | None:
+    """fy com que o Simulation calculou o FOS: o deduzido dos nós comuns ou, sem eles, o informado."""
+    vm, fos = conteudo.campo("tensao_vm", etapa), conteudo.campo("fos", etapa)
+    deduzido = _deduzir_fy(vm, fos, _saturacao(fos)[1])[0] if vm is not None and fos is not None else None
+    return deduzido or informado
 
 
 def _lei(m: s.Material, fy: float | None, vm: Campo | None, total: Campo | None) -> s.LeiDoMaterial | None:
@@ -380,13 +387,13 @@ def _evolucao(rodada: s.Rodada, conteudo: Conteudo) -> list[s.PontoDaEvolucao]:
 
 
 def _verificar(estudo: s.EstudoFea, rodada: s.Rodada, r: s.ResultadoDaRodada, conteudo: Conteudo, fy: float | None,
-               fora: list[str], teto: float | None) -> list[s.Verificacao]:
+               fora: list[str], teto: float | None) -> list[s.VerificacaoFea]:
     m, c = estudo.material, estudo.criterios
     nao_linear = rodada.analise == "nao_linear"
     etapa = r.etapa_avaliada
     da_etapa = dados_da_etapa(rodada, etapa)
     vm, fos, total, plastica = (conteudo.campo(g, etapa) for g in ("tensao_vm", "fos", "deformacao_total", "deformacao_plastica"))
-    lista: list[s.Verificacao] = []
+    lista: list[s.VerificacaoFea] = []
     if nao_linear:
         lista.append(verificacoes.deformacao_plastica(
             c.limite_plastico_pct, float(plastica.valores.max()) if plastica else None,
@@ -429,15 +436,15 @@ def _bloquear(r: s.ResultadoDaRodada, m: s.Material, vm: Campo | None, fy: float
     return bloqueios
 
 
-def _pender(r: s.ResultadoDaRodada, rodada: s.Rodada, estudo: s.EstudoFea, conteudo: Conteudo) -> list[s.Pendencia]:
+def _pender(r: s.ResultadoDaRodada, rodada: s.Rodada, estudo: s.EstudoFea, conteudo: Conteudo) -> list[s.PendenciaFea]:
     """O que falta para fechar a análise, e como conseguir no Simulation."""
     tem = {c.grandeza for c in conteudo.campos}
     nao_linear = rodada.analise == "nao_linear"
     da_etapa = dados_da_etapa(rodada, r.etapa_avaliada)
-    lista: list[s.Pendencia] = []
+    lista: list[s.PendenciaFea] = []
 
     def falta(codigo: str, texto: str, como: str = "") -> None:
-        lista.append(s.Pendencia(codigo=codigo, texto=texto, como=como))
+        lista.append(s.PendenciaFea(codigo=codigo, texto=texto, como=como))
 
     salvar = "Botão direito na plotagem › Sonda › Em entidades selecionadas › Atualizar › Salvar."
     if "tensao_vm" not in tem:

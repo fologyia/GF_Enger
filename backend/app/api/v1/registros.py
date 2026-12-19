@@ -29,6 +29,7 @@ from app.schemas.registros import (
     PerfilDoMemorial,
     ResumoDeRegistro,
 )
+from app.schemas.resultados_fea import NOMES as TIPOS_FEA
 from app.schemas.termica import NOMES as TIPOS_DA_TERMICA
 from app.schemas.verificacoes_metalicas import NOMES as TIPOS_VERIFICACAO_METALICA
 
@@ -51,7 +52,7 @@ def registrar(
     doc = _documento(banco, documento_id, conta)
     modulo = acesso.modulo_do_documento(doc.tipo)
     if (doc.tipo not in {"formula", "section", "assembly", "beam", dp.EXTERNO, dp.VERIFICACAO, *TIPOS_DE_CARGAS,
-                         *TIPOS_RESULTADO.values(), *TIPOS_VERIFICACAO_METALICA, *TIPOS_MAQUINAS, *TIPOS_JUNTAS, *TIPOS_ANALISES, *TIPOS_DA_METALICA,
+                         *TIPOS_RESULTADO.values(), *TIPOS_VERIFICACAO_METALICA, *TIPOS_MAQUINAS, *TIPOS_JUNTAS, *TIPOS_ANALISES, *TIPOS_FEA, *TIPOS_DA_METALICA,
                          *TIPOS_DE_FLUIDOS, *TIPOS_DA_TERMICA}
             or modulo is None):
         raise FalhaDaApi(422, "tipo_sem_registro", "Este tipo de documento ainda não gera registro técnico.")

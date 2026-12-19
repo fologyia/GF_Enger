@@ -1,5 +1,6 @@
 from app.modules.manifestos import ferramenta, manifesto
 from app.schemas.analises import TIPOS
+from app.schemas.resultados_fea import FEA_STUDY
 
 MANIFESTO = manifesto(
     "analises", "Análises avançadas", "Advanced analyses", "chart", 70,
@@ -12,6 +13,8 @@ MANIFESTO = manifesto(
                    tipos_documento=(TIPOS["analise_fadiga"],)),
         ferramenta("analise_sensibilidade", "Sensitivity analysis", situacao="disponivel",
                    tipos_documento=(TIPOS["analise_sensibilidade"],)),
+        ferramenta("resultados_solidworks", "SolidWorks results", pt_br="Resultados do SolidWorks",
+                   secao="Análises avançadas", situacao="disponivel", tipos_documento=(FEA_STUDY,)),
     ),
     prefixo_api="/api/v1/analysis",
     dados_do_projeto=("materiais_projeto",),

@@ -112,6 +112,7 @@ class Rodada(_Modelo):
     arquivos: list[ArquivoDoEstudo] = Field(default_factory=list, max_length=400)
     etapas: list[Etapa] = Field(default_factory=list, max_length=200)
     stl: Sha | None = None
+    stl_nome: str = Field(default="", max_length=260)
     stl_unidade: Literal["mm", "cm", "m", "in"] = "mm"
     descricao_da_carga: str = Field(default="", max_length=600)
     unidade_da_carga: str = Field(default="kN·m", max_length=20)
@@ -286,7 +287,7 @@ class CampoLido(_Modelo):
     piores: list[PontoMedido] = []
 
 
-class Verificacao(_Modelo):
+class VerificacaoFea(_Modelo):
     codigo: str
     titulo: str
     status: Status
@@ -301,7 +302,7 @@ class Verificacao(_Modelo):
     texto: str = ""
 
 
-class Pendencia(_Modelo):
+class PendenciaFea(_Modelo):
     codigo: str
     texto: str
     como: str = ""
@@ -338,13 +339,13 @@ class ResultadoDaRodada(_Modelo):
     tensao_maxima_MPa: float | None = None
     tensao_maxima_origem: Literal["campo", "fos"] | None = None
     pico: PontoMedido | None = None
-    verificacoes: list[Verificacao] = []
+    verificacoes: list[VerificacaoFea] = []
     evolucao: list[PontoDaEvolucao] = []
     conclusao: Conclusao = "INCOMPLETO"
     resumo: str = ""
     bloqueios: list[str] = []
     avisos: list[str] = []
-    pendencias: list[Pendencia] = []
+    pendencias: list[PendenciaFea] = []
 
 
 class LinhaDeComparacao(_Modelo):
@@ -382,9 +383,12 @@ class ResultadoFea(_Modelo):
 
 
 class ArquivosEnviados(_Modelo):
+    """Resposta do envio: o estudo já com os arquivos no lugar, o que foi lido e o que foi recusado."""
+
+    estudo: EstudoFea
     arquivos: list[ArquivoFea]
     recusados: list[ArquivoRecusado] = []
-    rodadas: list[Rodada] = []
+    avisos: list[str] = []
 
 
 class PedidoFea(_Modelo):
@@ -416,6 +420,13 @@ class PedidoDeCampo(_Modelo):
     rodada: str
     grandeza: Grandeza
     etapa: int | None = None
+    #: Na tensão de von Mises, usa fy/FOS nos nós que só vieram no CSV do fator de segurança.
+    completar_pelo_fos: bool = False
+
+
+class FaceDoPonto(_Modelo):
+    id: str
+    nome: str
 
 
 class CampoNaPeca(_Modelo):
@@ -425,8 +436,11 @@ class CampoNaPeca(_Modelo):
     rotulo: str
     unidade: str
     etapa: int | None = None
+    local: Literal["no", "elemento"]
     minimo: float
     maximo: float
+    limite: float | None = None
+    espacamento_mm: float
     #: ``malha`` = cor exata por nó; ``stl`` = interpolada na superfície; ``pontos`` = só os nós.
     superficie: Literal["malha", "stl", "pontos"]
     vertices: str = ""
@@ -438,12 +452,15 @@ class CampoNaPeca(_Modelo):
     pontos: str
     pontos_valor: str
     pontos_id: str
+    #: Face de cada ponto, como posição em ``faces_dos_pontos``. Só nos campos por nó.
+    pontos_face: str = ""
+    faces_dos_pontos: list[FaceDoPonto] = []
     deslocamento: str = ""
     caixa_min: Ponto
     caixa_max: Ponto
     pico: PontoMedido
     zonas: list[Zona] = []
-    aviso: str = ""
+    aviso: Literal["", "sem_stl", "stl_fora_de_posicao"] = ""
 
 
 ResultadoJson = dict[str, Any]

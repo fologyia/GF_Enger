@@ -1,14 +1,12 @@
 import { useTranslation } from "react-i18next"
 import { useEffect, useId, useRef, useState } from "react"
-import {
-  AmbientLight, DirectionalLight, GridHelper, OrthographicCamera, Raycaster, Scene, Vector2, Vector3,
-} from "three"
-import { OrbitControls } from "three/addons/controls/OrbitControls.js"
+import { AmbientLight, DirectionalLight, GridHelper, Scene, Vector3, type OrthographicCamera } from "three"
 
 import { Botao } from "@/components/ui"
 
 import { liberarCena, montarCena, type DadosDaCena, type ElementoDaCena, type Rotulo } from "./geometria"
-import { criarRenderizador, type Backend3D } from "./renderizador"
+import { montarPalco, type Palco } from "./palco"
+import type { Backend3D } from "./renderizador"
 
 export type Orientacao = { azimute: number; elevacao: number }
 type Quadro = { chamadas: number; triangulos: number; barrasSolidas: number }
@@ -74,153 +72,70 @@ export function Cena3D({ dados, backend = "webgl", aoOrientar }: {
     let cancelado = false
     let limpar: (() => void) | undefined
 
-    void criarRenderizador(backend).then((renderer) => {
-      if (cancelado) {
-        renderer.liberar()
-        return
-      }
-      const { canvas } = renderer
-      const cenaThree = new Scene()
-      const modelo = montarCena(dados)
-      cenaThree.add(modelo.grupo, new AmbientLight("#dceaff", 1.65))
-      const luz = new DirectionalLight("#ffffff", 2.1)
-      cenaThree.add(luz)
-      const centro = modelo.limites.getCenter(new Vector3())
-      const raio = Math.max(modelo.limites.getSize(new Vector3()).length() / 2, 0.4)
+    const cenaThree = new Scene()
+    const modelo = montarCena(dados)
+    cenaThree.add(modelo.grupo, new AmbientLight("#dceaff", 1.65))
+    const luz = new DirectionalLight("#ffffff", 2.1)
+    cenaThree.add(luz)
+    const candidatos = [...modelo.selecao.keys()]
+    const apontarRotulos = criarRotulos(painelDeRotulos, modelo.rotulos)
+    let pronto = false
+    let ativo: ElementoDaCena | null = null
+    let palco: Palco | null = null
+    const selecionar = (elemento: ElementoDaCena | null) => {
+      ativo?.destacar(false)
+      ativo = elemento
+      ativo?.destacar(true)
+      definirSelecionado(elemento)
+      palco?.redesenhar()
+    }
+
+    void montarPalco({
+      painel, cena: cenaThree, limites: modelo.limites, acima: new Vector3(0, 0, 1), descricao: idDaDescricao, backend,
+      antes: ({ direcao }) => luz.position.copy(direcao).add(new Vector3(-0.25, 0.25, 0.6)),
+      depois: ({ direcao, camera, medir }, largura, altura) => {
+        if (exibirRotulos.current) apontarRotulos(camera, largura, altura)
+        const azimute = Math.atan2(direcao.y, direcao.x) * 180 / Math.PI
+        const elevacao = Math.asin(Math.max(-1, Math.min(1, direcao.z))) * 180 / Math.PI
+        informarOrientacao.current?.({ azimute, elevacao })
+        if (!pronto) {
+          pronto = true
+          definirQuadro({ ...medir(), barrasSolidas: modelo.solidas })
+        }
+      },
+      aoClicar: (event) => {
+        for (const hit of palco?.apontar(event).intersectObjects(candidatos, false) ?? []) {
+          const elemento = modelo.selecao.get(hit.object)?.(hit)
+          if (elemento) { selecionar(elemento); return }
+        }
+        selecionar(null)
+      },
+      aoPerder: () => definirErro("scene.interrupted"),
+      aoRecuperar: () => definirErro(""),
+    }, () => cancelado).then((montado) => {
+      if (!montado) { liberarCena(cenaThree); return }
+      palco = montado
+      const { raio, centro } = montado
       const piso = new GridHelper(raio * 2.1, 20, "#71869b", "#71869b")
       piso.rotateX(Math.PI / 2)
       piso.position.set(centro.x, centro.y, modelo.limites.min.z - raio * 0.025)
       piso.material.transparent = true
       piso.material.opacity = 0.26
       cenaThree.add(piso)
-
-      const camera = new OrthographicCamera(-raio, raio, raio, -raio, raio * 0.001, raio * 30)
-      camera.up.set(0, 0, 1)
-      canvas.className = "absolute inset-0 block h-full w-full touch-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
-      canvas.tabIndex = 0
-      canvas.setAttribute("aria-labelledby", idDaDescricao)
-      painel.append(canvas)
-      const controles = new OrbitControls(camera, canvas)
-      controles.listenToKeyEvents(canvas)
-      controles.minZoom = 0.18
-      controles.maxZoom = 40
-      controles.target.copy(centro)
-      const apontarRotulos = criarRotulos(painelDeRotulos, modelo.rotulos)
-      const candidatos = [...modelo.selecao.keys()]
-      const raioDoClique = new Raycaster()
-      let largura = 0
-      let altura = 0
-      let pedido = 0
-      let pronto = false
-      let perdido = false
-      let ativo: ElementoDaCena | null = null
-      let inicioDoClique: Vector2 | null = null
-      const direcao = new Vector3()
-      const redesenhar = () => {
-        if (pedido || perdido) return
-        pedido = requestAnimationFrame(() => {
-          pedido = 0
-          if (!largura || !altura || perdido) return
-          camera.updateMatrixWorld()
-          direcao.copy(camera.position).sub(controles.target).normalize()
-          luz.position.copy(direcao).add(new Vector3(-0.25, 0.25, 0.6))
-          renderer.desenhar(cenaThree, camera)
-          if (exibirRotulos.current) apontarRotulos(camera, largura, altura)
-          const azimute = Math.atan2(direcao.y, direcao.x) * 180 / Math.PI
-          const elevacao = Math.asin(Math.max(-1, Math.min(1, direcao.z))) * 180 / Math.PI
-          informarOrientacao.current?.({ azimute, elevacao })
-          if (!pronto) {
-            pronto = true
-            definirQuadro({ ...renderer.medir(), barrasSolidas: modelo.solidas })
-          }
-        })
-      }
-      const redimensionar = () => {
-        largura = painel.clientWidth
-        altura = painel.clientHeight
-        if (!largura || !altura) return
-        const aspecto = largura / altura
-        const meiaAltura = raio * 1.08 / Math.min(aspecto, 1)
-        camera.top = meiaAltura
-        camera.bottom = -meiaAltura
-        camera.left = -meiaAltura * aspecto
-        camera.right = meiaAltura * aspecto
-        camera.updateProjectionMatrix()
-        renderer.tamanho(largura, altura)
-        redesenhar()
-      }
       const irParaVista = ([, azimute, elevacao]: readonly [string, number, number]) => {
         const a = azimute * Math.PI / 180
         const e = elevacao * Math.PI / 180
-        controles.target.copy(centro)
-        camera.position.set(Math.cos(a) * Math.cos(e), Math.sin(a) * Math.cos(e), Math.sin(e))
-        camera.position.multiplyScalar(raio * 4).add(centro)
-        camera.zoom = 1
-        camera.updateProjectionMatrix()
-        controles.update()
-        redesenhar()
+        montado.olhar(new Vector3(Math.cos(a) * Math.cos(e), Math.sin(a) * Math.cos(e), Math.sin(e)))
       }
-      const selecionar = (elemento: ElementoDaCena | null) => {
-        ativo?.destacar(false)
-        ativo = elemento
-        ativo?.destacar(true)
-        definirSelecionado(elemento)
-        redesenhar()
-      }
-      const pressionar = (event: PointerEvent) => {
-        inicioDoClique = event.button === 0 && event.isPrimary ? new Vector2(event.clientX, event.clientY) : null
-      }
-      const soltar = (event: PointerEvent) => {
-        const origem = inicioDoClique
-        inicioDoClique = null
-        if (!origem || origem.distanceTo(new Vector2(event.clientX, event.clientY)) > 5) return
-        const caixa = canvas.getBoundingClientRect()
-        const cursor = new Vector2(
-          2 * (event.clientX - caixa.left) / caixa.width - 1, 1 - 2 * (event.clientY - caixa.top) / caixa.height,
-        )
-        raioDoClique.params.Line = { threshold: 7 * (camera.top - camera.bottom) / (altura * camera.zoom) }
-        raioDoClique.setFromCamera(cursor, camera)
-        for (const hit of raioDoClique.intersectObjects(candidatos, false)) {
-          const elemento = modelo.selecao.get(hit.object)?.(hit)
-          if (elemento) { selecionar(elemento); return }
-        }
-        selecionar(null)
-      }
-      const teclas = (event: KeyboardEvent) => { if (event.key === "Escape") selecionar(null) }
-      const perderContexto = (event: Event) => {
-        event.preventDefault()
-        perdido = true
-        definirErro("scene.interrupted")
-      }
-      const recuperarContexto = () => {
-        perdido = false
-        definirErro("")
-        redesenhar()
-      }
-
       mudarVista.current = irParaVista
-      alterarRotulos.current = redesenhar
-      controles.addEventListener("change", redesenhar)
-      canvas.addEventListener("pointerdown", pressionar)
-      canvas.addEventListener("pointerup", soltar)
-      canvas.addEventListener("keydown", teclas)
-      canvas.addEventListener("webglcontextlost", perderContexto)
-      canvas.addEventListener("webglcontextrestored", recuperarContexto)
-      const observador = new ResizeObserver(redimensionar)
-      observador.observe(painel)
+      alterarRotulos.current = montado.redesenhar
+      montado.canvas.addEventListener("keydown", (event) => { if (event.key === "Escape") selecionar(null) })
       const inicial = dados.vistas[0]
       if (inicial) irParaVista(inicial)
-      redimensionar()
 
       limpar = () => {
-        cancelAnimationFrame(pedido)
-        observador.disconnect()
-        controles.dispose()
-        canvas.removeEventListener("webglcontextlost", perderContexto)
-        canvas.removeEventListener("webglcontextrestored", recuperarContexto)
+        montado.liberar()
         liberarCena(cenaThree)
-        renderer.liberar()
-        canvas.remove()
         painelDeRotulos.replaceChildren()
         mudarVista.current = null
         alterarRotulos.current = null

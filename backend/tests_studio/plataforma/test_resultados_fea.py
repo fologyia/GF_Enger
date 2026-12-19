@@ -24,7 +24,7 @@ def _analisar(arquivos: _Guardados, *rodadas: s.Rodada, **estudo: object) -> s.R
     return analise.analisar(s.EstudoFea(rodadas=list(rodadas), **estudo), arquivos.__getitem__)  # type: ignore[arg-type]
 
 
-def _verificacao(r: s.ResultadoDaRodada, codigo: str) -> s.Verificacao:
+def _verificacao(r: s.ResultadoDaRodada, codigo: str) -> s.VerificacaoFea:
     return next(v for v in r.verificacoes if v.codigo == codigo)
 
 

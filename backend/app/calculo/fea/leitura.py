@@ -7,6 +7,7 @@ configuração da máquina; aqui tudo vira mm, MPa e deformação adimensional.
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import re
 import unicodedata
@@ -200,6 +201,21 @@ def _analise(cab: dict[str, str], etapa: int | None) -> s.Analise:
     return "nao_linear" if etapa is not None else "linear"
 
 
+_MESES = {m: i for i, par in enumerate((
+    ("jan", "jan"), ("fev", "feb"), ("mar", "mar"), ("abr", "apr"), ("mai", "may"), ("jun", "jun"), ("jul", "jul"),
+    ("ago", "aug"), ("set", "sep"), ("out", "oct"), ("nov", "nov"), ("dez", "dec")), 1) for m in par}
+
+
+def _data(texto: str) -> str:
+    """ "09:37; quinta-feira; dezembro 17; 2026" vira "17/12/2026 09:37"; formato desconhecido fica como veio."""
+    claro = simples(texto)
+    ano, hora = re.search(r"\b(20\d\d)\b", claro), re.search(r"\b(\d{1,2}:\d\d)\b", claro)
+    dia = re.search(r"\b(jan|fev|feb|mar|abr|apr|mai|may|jun|jul|ago|aug|set|sep|out|oct|nov|dez|dec)[a-z]*\W+(\d{1,2})\b(?!:)", claro)
+    if not ano or not dia:
+        return texto
+    return f"{int(dia.group(2)):02d}/{_MESES[dia.group(1)]:02d}/{ano.group(1)}" + (f" {hora.group(1)}" if hora else "")
+
+
 def _ler_corpo(linhas: list[str], separador: str, colunas: int) -> pd.DataFrame:
     # O nome do componente pode trazer o separador: só as primeiras colunas são fixas.
     partes = [linha.split(separador, colunas - 1) for linha in linhas if linha.strip()]
@@ -290,7 +306,7 @@ def _ler_campo(nome: str, dados: bytes, texto: str) -> Lido:
     meta = s.ArquivoFea(
         sha256=hashlib.sha256(dados).hexdigest(), nome=nome, tamanho=len(dados), tipo="campo",
         modelo=cab.get("modelo", ""), estudo=estudo.strip(), configuracao=configuracao.strip(" -)"),
-        analise=_analise(cab, etapa), plotagem=re.sub(r"\s+", " ", plotagem).strip(), data=cab.get("data", ""),
+        analise=_analise(cab, etapa), plotagem=re.sub(r"\s+", " ", plotagem).strip(), data=_data(cab.get("data", "")),
         etapa=etapa, tempo_s=tempo, local=local, colunas=lidas, n=len(tabela.ids),  # type: ignore[arg-type]
         componentes=tabela.componentes, criterio_fos=cab.get("criterio", ""),
         fos_minimo_informado=numero(minimo.group(1)) if minimo else None, avisos=avisos,
@@ -327,10 +343,21 @@ def ler(nome: str, dados: bytes) -> Lido:
 
 
 def abrir_pacotes(arquivos: list[tuple[str, bytes]]) -> list[tuple[str, bytes]]:
-    """Troca cada .zip pelos CSV e STL que ele traz, com teto de tamanho e de quantidade."""
+    """Troca cada .zip pelos CSV e STL que ele traz, e cada .gz pelo arquivo original, com teto de tamanho."""
     saida: list[tuple[str, bytes]] = []
     total = 0
     for nome, dados in arquivos:
+        if nome.lower().endswith(".gz"):  # a tela compacta os arquivos grandes antes de enviar
+            try:
+                with gzip.GzipFile(fileobj=BytesIO(dados)) as aberto:
+                    conteudo = aberto.read(LIMITE_ABERTO - total + 1)
+            except (OSError, EOFError) as erro:
+                raise ArquivoIlegivel(f"{nome}: o arquivo compactado está danificado.") from erro
+            total += len(conteudo)
+            if total > LIMITE_ABERTO:
+                raise ArquivoIlegivel(f"{nome}: o arquivo aberto passa do limite de 250 MB.")
+            saida.append((nome[:-3], conteudo))
+            continue
         if not nome.lower().endswith(".zip"):
             saida.append((nome, dados))
             continue

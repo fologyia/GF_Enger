@@ -23,7 +23,7 @@ def num(valor: float | None, casas: int = 2) -> str:
 
 
 def pct(valor: float | None, casas: int = 2) -> str:
-    return f"{num(valor, casas)} %" if valor is not None else "—"
+    return f"{num(valor, casas)}\u00a0%" if valor is not None else "—"
 
 
 def razao_teorica(m: s.Material) -> float:
@@ -56,13 +56,13 @@ def plastica_na_bilinear(m: s.Material, fy: float, sigma: float) -> float | None
 
 
 def _faltou(codigo: str, titulo: str, texto: str, *, obrigatoria: bool = True, equacao: str = "",
-            referencia: str = "") -> s.Verificacao:
-    return s.Verificacao(codigo=codigo, titulo=titulo, status="NOT_EVALUATED", obrigatoria=obrigatoria, texto=texto,
+            referencia: str = "") -> s.VerificacaoFea:
+    return s.VerificacaoFea(codigo=codigo, titulo=titulo, status="NOT_EVALUATED", obrigatoria=obrigatoria, texto=texto,
                          equacao=equacao, referencia=referencia)
 
 
 def escoamento(m: s.Material, fy: float | None, sigma: float | None, fs: float, *, fator_de_carga: float = 1.0,
-               obrigatoria: bool = True, do_fos: bool = False) -> s.Verificacao:
+               obrigatoria: bool = True, do_fos: bool = False) -> s.VerificacaoFea:
     titulo, equacao = "Escoamento pela tensão de von Mises", "σvM,máx ≤ fy / FS"
     if sigma is None:
         return _faltou("escoamento", titulo, "Falta o CSV da tensão de von Mises.", obrigatoria=obrigatoria,
@@ -80,18 +80,18 @@ def escoamento(m: s.Material, fy: float | None, sigma: float | None, fs: float, 
         textos.append(f"O escoamento começa com {num(inicio, 3)} vez(es) a carga considerada.")
     if do_fos:
         textos.append("A tensão máxima foi deduzida do fator de segurança, porque o pico está fora do CSV de tensão.")
-    return s.Verificacao(
+    return s.VerificacaoFea(
         codigo="escoamento", titulo=titulo, status="PASS" if demanda <= admissivel else "FAIL", obrigatoria=obrigatoria,
         demanda=demanda, capacidade=admissivel, unidade="MPa", utilizacao=demanda / admissivel, equacao=equacao,
         substituicao="; ".join(partes), referencia=VON_MISES, texto=" ".join(textos),
     )
 
 
-def deformacao_plastica(limite_pct: float, plastica: float | None, total: float | None, *, alivio: bool) -> s.Verificacao:
+def deformacao_plastica(limite_pct: float, plastica: float | None, total: float | None, *, alivio: bool) -> s.VerificacaoFea:
     titulo, equacao = "Deformação plástica máxima", "εp,máx ≤ limite"
     limite = limite_pct / 100
     if plastica is not None:
-        return s.Verificacao(
+        return s.VerificacaoFea(
             codigo="plastica", titulo=titulo, status="PASS" if plastica <= limite else "FAIL", demanda=100 * plastica,
             capacidade=limite_pct, unidade="%", utilizacao=plastica / limite, equacao=equacao, referencia=EN_1993,
             substituicao=f"εp,máx = {pct(100 * plastica, 3)}; limite = {pct(limite_pct)}",
@@ -105,7 +105,7 @@ def deformacao_plastica(limite_pct: float, plastica: float | None, total: float 
     if total > limite:
         return _faltou("plastica", titulo, f"A deformação total chega a {pct(100 * total, 3)} e passa do limite; só a plástica "
                        "decide. Exporte a deformação do tipo Plástica.", equacao=equacao, referencia=EN_1993)
-    return s.Verificacao(
+    return s.VerificacaoFea(
         codigo="plastica", titulo=titulo, status="PASS", demanda=100 * total, capacidade=limite_pct, unidade="%",
         utilizacao=total / limite, equacao="εp,máx ≤ εtotal,máx ≤ limite", referencia=EN_1993,
         substituicao=f"εtotal,máx = {pct(100 * total, 3)}; limite = {pct(limite_pct)}",
@@ -113,12 +113,12 @@ def deformacao_plastica(limite_pct: float, plastica: float | None, total: float 
     )
 
 
-def carga_de_verificacao(na_etapa: float | None, exigida: float | None, unidade: str) -> s.Verificacao:
+def carga_de_verificacao(na_etapa: float | None, exigida: float | None, unidade: str) -> s.VerificacaoFea:
     titulo, equacao = "Carga de verificação atingida", "carga na etapa ≥ carga de verificação"
     if exigida is None or na_etapa is None:
         falta = "a carga de verificação" if exigida is None else "a carga aplicada na etapa exportada"
         return _faltou("carga", titulo, f"Informe {falta}.", equacao=equacao)
-    return s.Verificacao(
+    return s.VerificacaoFea(
         codigo="carga", titulo=titulo, status="PASS" if na_etapa >= exigida * (1 - 1e-9) else "FAIL", demanda=exigida,
         capacidade=na_etapa, unidade=unidade, utilizacao=exigida / na_etapa if na_etapa > 0 else None, equacao=equacao,
         substituicao=f"{num(na_etapa, 2)} {unidade} na etapa; exigido {num(exigida, 2)} {unidade}",
@@ -126,13 +126,13 @@ def carga_de_verificacao(na_etapa: float | None, exigida: float | None, unidade:
 
 
 def fator_de_seguranca(minimo: float | None, requerido: float, saturados: int, total: int, teto: float | None, *,
-                       obrigatoria: bool) -> s.Verificacao:
+                       obrigatoria: bool) -> s.VerificacaoFea:
     titulo, equacao = "Fator de segurança mínimo do Simulation", "FOS,mín ≥ FS requerido"
     if minimo is None:
-        return s.Verificacao(codigo="fos", titulo=titulo, status="NOT_APPLICABLE", obrigatoria=False, equacao=equacao,
+        return s.VerificacaoFea(codigo="fos", titulo=titulo, status="NOT_APPLICABLE", obrigatoria=False, equacao=equacao,
                              texto="Nenhum CSV de fator de segurança foi enviado.")
     texto = f"{saturados} de {total} nós estão no teto de {num(teto, 2)} da plotagem: neles o FOS real é maior." if saturados else ""
-    return s.Verificacao(
+    return s.VerificacaoFea(
         codigo="fos", titulo=titulo, status="PASS" if minimo >= requerido else "FAIL", obrigatoria=obrigatoria,
         demanda=requerido, capacidade=minimo, utilizacao=requerido / minimo if minimo > 0 else None, equacao=equacao,
         substituicao=f"FOS,mín = {num(minimo, 3)}; requerido = {num(requerido, 2)}", texto=texto,
@@ -140,23 +140,23 @@ def fator_de_seguranca(minimo: float | None, requerido: float, saturados: int, t
 
 
 def coerencia_do_material(informado: float | None, deduzido: float | None, nos: int, tolerancia_pct: float, *,
-                          obrigatoria: bool) -> s.Verificacao:
+                          obrigatoria: bool) -> s.VerificacaoFea:
     titulo, equacao = "fy do estudo contra o informado", "fy,estudo = σvM · FOS"
     if deduzido is None:
-        return s.Verificacao(codigo="material", titulo=titulo, status="NOT_APPLICABLE", obrigatoria=False, equacao=equacao,
+        return s.VerificacaoFea(codigo="material", titulo=titulo, status="NOT_APPLICABLE", obrigatoria=False, equacao=equacao,
                              texto="Precisa dos CSVs de tensão e de fator de segurança da mesma etapa, com nós em comum abaixo do teto.")
     if informado is None:
         return _faltou("material", titulo, f"O estudo usou fy = {num(deduzido, 1)} MPa. Confirme esse valor nos dados do material.",
                        obrigatoria=False, equacao=equacao)
     desvio = 100 * abs(deduzido - informado) / informado
-    return s.Verificacao(
+    return s.VerificacaoFea(
         codigo="material", titulo=titulo, status="PASS" if desvio <= tolerancia_pct else "FAIL", obrigatoria=obrigatoria,
         demanda=desvio, capacidade=tolerancia_pct, unidade="%", utilizacao=desvio / tolerancia_pct, equacao=equacao,
         substituicao=f"mediana de σvM · FOS em {nos} nós = {num(deduzido, 1)} MPa; informado = {num(informado, 1)} MPa",
     )
 
 
-def lei_do_material(lei: s.LeiDoMaterial | None, analise: s.Analise) -> s.Verificacao:
+def lei_do_material(lei: s.LeiDoMaterial | None, analise: s.Analise) -> s.VerificacaoFea:
     titulo, equacao = "Lei do material nos pontos", "σvM / ESTRN = 3E / [2(1 + ν)] até o fy"
     nao_linear = analise == "nao_linear"
     if lei is None or lei.comportamento == "indefinido":
@@ -174,23 +174,23 @@ def lei_do_material(lei: s.LeiDoMaterial | None, analise: s.Analise) -> s.Verifi
         "elastoplastico": "Acima do fy a deformação cresce mais que a tensão: o material escoou, como se espera.",
         "abaixo_do_escoamento": "Nenhum ponto passa do fy; a resposta medida é a elástica.",
     }[lei.comportamento]
-    return s.Verificacao(codigo="lei", titulo=titulo, status="FAIL" if falha else "PASS", obrigatoria=nao_linear,
+    return s.VerificacaoFea(codigo="lei", titulo=titulo, status="FAIL" if falha else "PASS", obrigatoria=nao_linear,
                          demanda=lei.razao_acima_fy_MPa or lei.razao_elastica_MPa, capacidade=lei.razao_teorica_MPa,
                          unidade="MPa", equacao=equacao, substituicao="; ".join(partes), referencia=EQUIVALENTE, texto=texto)
 
 
-def cobertura(fora: list[str], conferiu: bool) -> s.Verificacao:
+def cobertura(fora: list[str], conferiu: bool) -> s.VerificacaoFea:
     titulo = "Pico dentro das faces exportadas"
     if not conferiu:
         return _faltou("cobertura", titulo, "Um só campo não permite conferir. Envie também o fator de segurança ou a deformação.",
                        obrigatoria=False)
-    return s.Verificacao(codigo="cobertura", titulo=titulo, status="FAIL" if fora else "PASS", obrigatoria=False,
+    return s.VerificacaoFea(codigo="cobertura", titulo=titulo, status="FAIL" if fora else "PASS", obrigatoria=False,
                          equacao="pico do FOS e da deformação dentro do CSV de tensão",
                          texto=" ".join(fora) or "Os picos dos outros campos caem nas faces do CSV de tensão.")
 
 
-def pico_localizado(decaimento: list[s.RaioDoPico], maximo: float, raio: float, aresta: str) -> s.Verificacao:
-    titulo, equacao = "Pico localizado", "σ média no raio r / σ máx"
+def pico_localizado(decaimento: list[s.RaioDoPico], maximo: float, raio: float, aresta: str) -> s.VerificacaoFea:
+    titulo, equacao = "Pico localizado", "σméd,r / σmáx ≥ 0,75"
     no_raio = [d for d in decaimento if d.raio_mm <= raio + 1e-9 and d.n >= 3]
     if not no_raio or maximo <= 0:
         return _faltou("pico", titulo, "Há poucos nós em volta do pico para medir a queda da tensão.", obrigatoria=False,
@@ -203,38 +203,38 @@ def pico_localizado(decaimento: list[s.RaioDoPico], maximo: float, raio: float, 
              else "A tensão se mantém em volta do pico: é uma região carregada, não um ponto isolado.")
     if aresta:
         texto += " " + aresta
-    return s.Verificacao(codigo="pico", titulo=titulo, status="FAIL" if local else "PASS", obrigatoria=False,
+    return s.VerificacaoFea(codigo="pico", titulo=titulo, status="FAIL" if local else "PASS", obrigatoria=False,
                          demanda=razao, capacidade=0.75, equacao=equacao, texto=texto,
                          substituicao=f"média em r = {num(d.raio_mm, 0)} mm ({d.n} nós) = {num(d.media, 0)} MPa; "
                                       f"máximo = {num(maximo, 0)} MPa; razão = {num(razao, 2)}")
 
 
-def deslocamento(maximo: float | None, limite: float | None) -> s.Verificacao:
+def deslocamento(maximo: float | None, limite: float | None) -> s.VerificacaoFea:
     titulo, equacao = "Deslocamento máximo", "δmáx ≤ δlim"
     if maximo is None or limite is None:
         texto = "Nenhum CSV de deslocamento foi enviado." if maximo is None else \
             f"δmáx = {num(maximo, 3)} mm. Informe o limite para verificar."
-        return s.Verificacao(codigo="deslocamento", titulo=titulo,
+        return s.VerificacaoFea(codigo="deslocamento", titulo=titulo,
                              status="NOT_EVALUATED" if limite is not None or maximo is not None else "NOT_APPLICABLE",
                              obrigatoria=limite is not None, equacao=equacao, texto=texto, demanda=maximo, unidade="mm")
-    return s.Verificacao(codigo="deslocamento", titulo=titulo, status="PASS" if maximo <= limite else "FAIL", demanda=maximo,
+    return s.VerificacaoFea(codigo="deslocamento", titulo=titulo, status="PASS" if maximo <= limite else "FAIL", demanda=maximo,
                          capacidade=limite, unidade="mm", utilizacao=maximo / limite, equacao=equacao,
                          substituicao=f"{num(maximo, 3)} mm; limite {num(limite, 3)} mm")
 
 
-def equilibrio(carga: float | None, reacao: float | None, tolerancia_pct: float, unidade: str) -> s.Verificacao:
+def equilibrio(carga: float | None, reacao: float | None, tolerancia_pct: float, unidade: str) -> s.VerificacaoFea:
     titulo, equacao = "Equilíbrio entre carga e reação", "|reação − carga| / carga ≤ tolerância"
     if carga is None or reacao is None or carga == 0:
         return _faltou("equilibrio", titulo, "Informe a carga na etapa e a reação do Simulation (Listar força resultante).",
                        obrigatoria=False, equacao=equacao)
     desvio = 100 * abs(abs(reacao) - abs(carga)) / abs(carga)
-    return s.Verificacao(codigo="equilibrio", titulo=titulo, status="PASS" if desvio <= tolerancia_pct else "FAIL",
+    return s.VerificacaoFea(codigo="equilibrio", titulo=titulo, status="PASS" if desvio <= tolerancia_pct else "FAIL",
                          demanda=desvio, capacidade=tolerancia_pct, unidade="%", utilizacao=desvio / tolerancia_pct,
                          equacao=equacao, substituicao=f"reação = {num(reacao, 3)} {unidade}; carga = {num(carga, 3)} {unidade}; "
                                                        f"desvio = {pct(desvio)}")
 
 
-def entre_malhas(linhas: list[s.LinhaDeComparacao], tolerancia_pct: float) -> s.Verificacao:
+def entre_malhas(linhas: list[s.LinhaDeComparacao], tolerancia_pct: float) -> s.VerificacaoFea:
     titulo, equacao = "Variação do pico entre rodadas", "|σ₂ − σ₁| / σ₁ ≤ tolerância"
     comparaveis = [x for x in linhas if x.comparavel and x.diferenca_pct is not None]
     if not comparaveis:
@@ -242,12 +242,12 @@ def entre_malhas(linhas: list[s.LinhaDeComparacao], tolerancia_pct: float) -> s.
                        obrigatoria=False, equacao=equacao)
     pior = max(comparaveis, key=lambda x: abs(x.diferenca_pct or 0))
     desvio = abs(pior.diferenca_pct or 0)
-    return s.Verificacao(codigo="malha", titulo=titulo, status="PASS" if desvio <= tolerancia_pct else "FAIL", obrigatoria=False,
+    return s.VerificacaoFea(codigo="malha", titulo=titulo, status="PASS" if desvio <= tolerancia_pct else "FAIL", obrigatoria=False,
                          demanda=desvio, capacidade=tolerancia_pct, unidade="%", utilizacao=desvio / tolerancia_pct,
                          equacao=equacao, substituicao=f"maior diferença: {pct(desvio)} em {pior.nome}")
 
 
-def concluir(verificacoes: list[s.Verificacao], bloqueios: list[str]) -> s.Conclusao:
+def concluir(verificacoes: list[s.VerificacaoFea], bloqueios: list[str]) -> s.Conclusao:
     if bloqueios:
         return "BLOQUEADO"
     obrigatorias = [v for v in verificacoes if v.obrigatoria]
