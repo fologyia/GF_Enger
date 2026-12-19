@@ -10,6 +10,7 @@ import copy
 import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
+from functools import partial
 from typing import Any, Literal, cast
 
 from app.calculo import nucleo
@@ -24,6 +25,8 @@ from app.calculo.formulas import (
     pecas_do_studio,
     sessao,
 )
+from app.calculo.formulas.artigos import folha, painel
+from app.calculo.formulas.artigos.arvore import ErroDeLeitura
 from app.schemas import buscas as b
 from app.schemas.montador import Comparacao, Exploracao, PedidoDeComparacao, RestauracaoDoHistorico
 from core import montador as mt
@@ -142,9 +145,33 @@ def _estado_limpo(estado: Mapping[str, Any]) -> dict[str, Any]:
     return novo
 
 
+#: O que a folha de fórmulas faz do jeito dela, ou não faz.
+_SO_NO_MONTADOR = frozenset(
+    {"modelo", "grafo", "opcao", "formula", "eixo", "catalogo", "conjunto", "abrir_com_valores"}
+)
+
+
+def _aplicar_na_folha(p: Parte, estado: dict[str, Any], acao: Mapping[str, Any]) -> None:
+    """A prancheta de fórmulas de artigos: outro modo do mesmo documento (``modo: "artigos"``)."""
+    if acao.get("operacao") == "nova":
+        sessao.limpar(p, estado)
+        estado["modo"] = folha.MODO
+        return
+    if acao["acao"] == "grafo" and isinstance(acao.get("grafo"), Mapping):
+        acao = {"acao": "folha", "operacao": "desenho", "grafo": acao["grafo"]}
+    elif acao["acao"] != "folha":
+        raise ErroDoMontador("Numa folha de fórmulas só entram fórmulas e comparações.")
+    try:
+        folha.aplicar(estado, p.sistema.chave, acao)
+    except folha.ErroDaFolha as erro:
+        raise ErroDoMontador(str(erro)) from erro
+
+
 def _aplicar_acao(p: Parte, estado: dict[str, Any], acao: Mapping[str, Any]) -> None:
     tipo = acao.get("acao")
-    if tipo == "modelo":
+    if tipo == "folha" or (tipo in _SO_NO_MONTADOR and folha.e_folha(estado)):
+        _aplicar_na_folha(p, estado, acao)
+    elif tipo == "modelo":
         modelo = p.por_nome.get(str(acao.get("nome") or ""))
         if modelo is None:
             raise ErroDoMontador(f"Modelo desconhecido: {acao.get('nome')}.")
@@ -241,9 +268,19 @@ def _avaliar_estado(
     p: Parte, estado: dict[str, Any], assinatura_salva: str | None,
     restauracao: RestauracaoDoHistorico | None = None,
 ) -> dict[str, Any]:
-    resultado = sessao.avaliar(
-        p, estado, assinatura_salva=assinatura_salva, incluir_editores=True, restauracao=restauracao,
-    )
+    e_folha = folha.e_folha(estado)
+    try:
+        resultado = sessao.avaliar(
+            p, estado, assinatura_salva=assinatura_salva, incluir_editores=True,
+            restauracao=restauracao,
+            painel=partial(painel.montar_painel, estado) if e_folha else None,
+        )
+    except ErroDeLeitura as erro:
+        raise ErroDoMontador(str(erro)) from erro
+    if e_folha:
+        resultado["folha"]["recados"] = estado.pop("recados", [])
+        # Cada fórmula já diz o problema dela no painel da folha.
+        resultado["avisos"] = []
     resultado["editores_de_formula"] = editor.inspetores(estado["grafo"], p.sistema.chave)
     resultado["editores_de_conjunto"] = conjuntos.inspetores(estado["grafo"])
     return resultado
@@ -266,6 +303,8 @@ def avaliar(
                 # A tela conhecia as letras da rodada anterior (``mf_campos``): idem aqui.
                 sessao.campos_da_montagem(atual)
             _aplicar_acao(p, atual, acao)
+            if acao.get("acao") in ("valor", "alvo") and folha.e_folha(atual):
+                folha.mirar(atual)
         resultado = _avaliar_estado(p, atual, assinatura_salva, restauracao)
         return {
             "estado": _estado_para_json(atual),
@@ -276,7 +315,7 @@ def avaliar(
 
 def _estado_para_json(estado: Mapping[str, Any]) -> dict[str, Any]:
     """O estado que volta para o navegador (e é salvo no documento do Studio)."""
-    chaves = (*sessao.CHAVES_DA_MONTAGEM, "unidades", "titulo", "letras_por_no", "colagens")
+    chaves = (*sessao.CHAVES_DA_MONTAGEM, "unidades", "titulo", "letras_por_no", "colagens", "modo")
     saida = {k: copy.deepcopy(estado.get(k)) for k in chaves if k in estado}
     unidades = saida.get("unidades")
     if unidades is not None:

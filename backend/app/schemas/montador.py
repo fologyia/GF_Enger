@@ -56,6 +56,15 @@ class AlteracaoDeCasos(BaseModel):
     lista: list[LinhaDeCaso] | None = Field(None, max_length=MAXIMO_DE_CASOS)
 
 
+class FormulaDigitada(BaseModel):
+    """Uma fórmula que entra na folha, no formato do leitor (``M = q*L^2/8``)."""
+
+    texto: str = Field(max_length=2000)
+    titulo: str = Field("", max_length=120)
+    #: Só vale com cada letra numa unidade certa, como as empíricas.
+    fixa: bool = False
+
+
 class Acao(BaseModel):
     """Uma mudança aplicada antes da conta, como os callbacks da tela original.
 
@@ -74,11 +83,17 @@ class Acao(BaseModel):
     * ``conjunto``: agrupa, desagrupa, renomeia ou define as portas públicas no nível indicado.
     * ``abrir_com_valores``: o modelo ``nome`` com ``valores`` (base do núcleo), a letra pedida
       ``chave`` e o adotado ``valor``, como a Análise sobre desenho abre o Montador.
+    * ``folha``: a prancheta de fórmulas de artigos. ``nova`` começa a folha; ``incluir`` põe
+      ``formulas``; ``editar`` muda a fórmula ``no`` (``texto``, ``titulo``, ``fixa``); ``letra``
+      muda ``letra`` (``dimensao``, ``descricao``, ``sinal``, ``unidade``, esta no artigo quando há
+      ``no``); ``preencher`` põe o ``valor`` de ``letra`` na ``unidade`` escrita; ``renomear`` e ``separar`` trocam o nome dela, na folha ou só em ``no``; ``ligar``
+      leva o resultado de ``de`` à ``letra`` de ``para``; ``comparar`` cria o bloco para ``ids`` ou
+      muda o de ``no``.
     """
 
     acao: Literal[
         "modelo", "limpar", "grafo", "valor", "alvo", "adotado", "unidades",
-        "opcao", "formula", "eixo", "casos", "catalogo", "conjunto", "abrir_com_valores",
+        "opcao", "formula", "eixo", "casos", "catalogo", "conjunto", "abrir_com_valores", "folha",
     ]
     nome: str | None = None
     grafo: dict[str, Any] | None = None
@@ -96,12 +111,27 @@ class Acao(BaseModel):
     trechos: list[TrechoDeEixo] | None = None
     elementos: list[ElementoDeEixo] | None = None
     casos: AlteracaoDeCasos | None = None
-    operacao: Literal["agrupar", "desagrupar", "renomear", "portas"] | None = None
+    operacao: Literal[
+        "agrupar", "desagrupar", "renomear", "portas",
+        "nova", "incluir", "editar", "letra", "preencher", "separar", "ligar", "comparar",
+    ] | None = None
     caminho: list[str] = Field(default_factory=list)
     ids: list[str] | None = None
     valores: dict[str, float] | None = None
     entradas_publicas: list[tuple[str, str]] | None = None
     saidas_publicas: list[tuple[str, str]] | None = None
+    formulas: list[FormulaDigitada] | None = Field(None, max_length=60)
+    titulo: str | None = Field(None, max_length=120)
+    fixa: bool | None = None
+    letra: str | None = None
+    dimensao: str | None = None
+    descricao: str | None = Field(None, max_length=120)
+    sinal: bool | None = None
+    de: str | None = None
+    para: str | None = None
+    criterio: str | None = None
+    x: FiniteFloat | None = None
+    y: FiniteFloat | None = None
 
 
 class PedidoDeConjunto(BaseModel):

@@ -73,7 +73,9 @@ def preparar() -> None:
     montador_conjuntos.ARQUIVO_USUARIO = pasta / "conjuntos_usuario.json"
     # Os blocos e modelos do Studio (parafuso, solda, barras), fora do núcleo copiado.
     from app.calculo.formulas import pecas_do_studio
+    from app.calculo.formulas.artigos import blocos as formulas_de_artigos
 
     pecas_do_studio.registrar()
+    formulas_de_artigos.registrar()
     _preparado = True
 

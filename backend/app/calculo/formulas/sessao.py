@@ -20,7 +20,7 @@ from __future__ import annotations
 import json
 import logging
 import math
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from typing import TYPE_CHECKING, Any, cast
 
 import sympy as sp
@@ -1147,6 +1147,7 @@ def avaliar(
     assinatura_salva: str | None = None,
     incluir_editores: bool = False,
     restauracao: RestauracaoDoHistorico | None = None,
+    painel: Callable[[mt.Montagem, mt.Resposta | None, Unidades], dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Faz a conta da montagem como a tela fazia a cada rodada e devolve tudo o que ela mostrava.
 
@@ -1239,6 +1240,8 @@ def avaliar(
         resultado["editores_de_eixo"] = eixo.editores(grafo, base, resposta, u, estado["valores"])
         if p.dominio == mb.SOLIDOS:
             resultado["editor_de_casos"] = _editor_de_casos(estado, base, alvo_, resposta, u)
+    if painel is not None:
+        resultado["folha"] = painel(base, resposta, u)
     if restauracao:
         descricao = _o_que_mudou(restauracao.estado_anterior, estado, base, u)
         feito = "Desfeito" if restauracao.operacao == "desfazer" else "Refeito"
