@@ -6,6 +6,8 @@ MANIFESTO = manifesto(
     (
         ferramenta("formulas_de_artigos", "Article formulas", pt_br="Fórmulas de artigos", secao="Fórmulas",
                    situacao="disponivel"),
+        ferramenta("formulas_recebidas", "Received formulas", pt_br="Fórmulas recebidas", secao="Fórmulas",
+                   situacao="disponivel"),
     ),
     prefixo_api="/api/v1/formulas/articles",
 )

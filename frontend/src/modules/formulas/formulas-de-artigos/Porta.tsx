@@ -8,13 +8,13 @@ import { Botao } from "@/components/ui"
 import { PARTES } from "@/modules/formula-studio/NovaMontagem"
 import { ehFolha } from "@/modules/formula-studio/lib/folha"
 import { ErroProjeto, PaginaProjeto } from "@/modules/plataforma/ProjetoUI"
-import { criarDocumento, obterDocumento, obterFormulaSalva } from "@/services/api"
+import { obterDocumento, obterFormulaSalva } from "@/services/api"
 import { useModulos, useProjeto } from "@/services/consultas"
 import { motivoDoModulo } from "@/services/liberacao"
-import { useFormulas } from "@/stores/formulas"
 import { useEstacao } from "@/stores/workspace"
 import type { Grafo } from "@/types/montador"
 
+import { abrirNovaFolha } from "./lib/abrir"
 import { FormulasSalvas } from "./Salvas"
 
 export function PortaDasFormulas() {
@@ -41,14 +41,7 @@ export function PortaDasFormulas() {
     setErro(null)
     try {
       const grafo = salva ? (await obterFormulaSalva(salva)).grafo as unknown as Grafo : null
-      const nome = t("sheet.newName", { numero: folhas.length + 1 })
-      const doc = await criarDocumento(projetoId, "formula", nome, { parte, modo: "artigos" })
-      await cliente.invalidateQueries({ queryKey: ["projeto", projetoId] })
-      if (grafo) {
-        await useFormulas.getState().carregar(doc.id)
-        await useFormulas.getState().executar(doc.id, [{ acao: "folha", operacao: "juntar", grafo }])
-      }
-      abrirAba({ documentoId: doc.id, projetoId, tipo: "formula", nome: doc.nome })
+      await abrirNovaFolha(cliente, projetoId, t("sheet.newName", { numero: folhas.length + 1 }), parte, grafo)
     } catch (falha) {
       setErro(falha)
     } finally {

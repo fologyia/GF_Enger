@@ -228,3 +228,57 @@ test("diz o resultado que quer e vê quanto cada incógnita pode valer", async (
   expect((await pedido).postDataJSON().faixa).toMatchObject({ tipo: "entre", par: ["θ", "F"] })
   await baixado
 })
+
+test("conta de custo na parte Geral vai para Fluidos e Contabilidade e abre de lá", async ({ page, request }) => {
+  const projeto = `Custos ${Date.now()}`
+  expect((await request.post("/api/v1/projects", { data: { nome: projeto } })).ok()).toBe(true)
+  await page.goto("/")
+  await page.getByRole("button", { name: new RegExp(projeto) }).first().click()
+  await abrirFerramenta(page, "Fórmulas de artigos")
+  await page.getByLabel("Parte (unidades da folha)").selectOption({ label: "Geral (sem unidade)" })
+  await page.getByRole("button", { name: "Nova folha de fórmulas" }).click()
+  await incluir(page, "L = p*q - C_f", 1)
+  await preencher(page, { p: "20,5", q: "2000", C_f: "10000" })
+  await expect(resposta(page)).toContainText("31.000") // centavos inteiros, sem arredondar a 4 algarismos
+  await page.getByTestId("bloco-n1").click()
+  const rotulo = page.getByLabel("Rótulo de p")
+  await rotulo.fill("R$")
+  await rotulo.press("Enter")
+  await expect(page.getByText("Fazendo a conta…")).toHaveCount(0)
+  await expect(rotulo).toHaveValue("R$")
+
+  const assunto = `Custos ${Date.now()}`
+  await page.getByRole("button", { name: "Salvar na biblioteca" }).click()
+  const janela = page.getByRole("dialog", { name: "O que esta fórmula verifica" })
+  await janela.getByLabel(/O que verifica \(assunto\)/).fill(assunto)
+  await janela.getByLabel(/O que atende/).fill("Lucro")
+  const destinos = janela.getByTestId("enviar-para")
+  await expect(destinos.getByLabel("Geral")).toBeChecked()
+  await expect(destinos.getByLabel("Montador de fórmulas")).toHaveCount(0) // não há Montador na Geral
+  await destinos.getByLabel("Geral").uncheck()
+  await expect(janela.getByTestId("confirmar-identificacao")).toHaveText("Marque ao menos uma área")
+  await destinos.getByLabel("Fluidos").check()
+  await janela.getByLabel("Outra área, como Contabilidade").fill("Contabilidade")
+  await janela.getByLabel("Outra área, como Contabilidade").press("Enter")
+  await expect(destinos.getByLabel("Contabilidade")).toBeChecked()
+  await janela.getByTestId("confirmar-identificacao").click()
+  await expect(janela).toHaveCount(0)
+
+  // Em Fluidos, a fórmula chega em Fórmulas recebidas e abre numa folha nova do projeto.
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  const trilho = page.getByRole("navigation", { name: "Módulos de engenharia" })
+  await trilho.getByRole("button", { name: "Fluidos", exact: true }).click()
+  await page.getByRole("button", { name: /Fórmulas recebidas/ }).first().click()
+  const recebidas = page.getByTestId("formulas-recebidas")
+  await expect(recebidas.getByRole("region", { name: assunto })).toContainText("Lucro")
+  await recebidas.getByRole("region", { name: assunto }).getByRole("button", { name: /Lucro/ }).click()
+  await expect(nos(page)).toHaveCount(1)
+  await expect(page.getByTestId("variavel-p")).toBeVisible()
+
+  // A área escrita à mão fica no próprio módulo Fórmulas.
+  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await trilho.getByRole("button", { name: "Fórmulas", exact: true }).click()
+  await page.getByRole("button", { name: /Fórmulas recebidas/ }).first().click()
+  await page.getByRole("combobox", { name: "Área", exact: true }).selectOption("Contabilidade")
+  await expect(page.getByTestId("formulas-recebidas").getByRole("region", { name: assunto })).toContainText("Lucro")
+})

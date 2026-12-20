@@ -1,4 +1,4 @@
-from app.modules.manifestos import ferramenta, manifesto
+from app.modules.manifestos import ferramenta, formulas_recebidas, manifesto
 from app.schemas.metalica import COLUNA, CONTENCAO, VIGA_DE_PISO
 from app.schemas.verificacoes_metalicas import TIPOS
 
@@ -42,6 +42,7 @@ MANIFESTO = manifesto(
                    tipos_documento=(TIPOS["fadiga_estrutural"],)),
         ferramenta("incendio", "Structural fire design", situacao="disponivel",
                    tipos_documento=(TIPOS["incendio"],)),
+        formulas_recebidas("metalica"),
     ),
     prefixo_api="/api/v1/steel",
     dados_do_projeto=("base_tecnica", "materiais_projeto", "esforcos_do_modelo", "combinacoes_carga"),

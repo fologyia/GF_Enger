@@ -1,4 +1,4 @@
-from app.modules.manifestos import ferramenta, manifesto
+from app.modules.manifestos import ferramenta, formulas_recebidas, manifesto
 from app.schemas.juntas import BOLTED_JOINT
 from app.schemas.maquinas import TIPOS
 
@@ -11,6 +11,7 @@ MANIFESTO = manifesto(
                    tipos_documento=(TIPOS["ajustes_e_tolerancias"],)),
         ferramenta("juntas_aparafusadas", "Bolted joints", pt_br="Juntas aparafusadas",
                    secao="Elementos de máquinas", situacao="disponivel", tipos_documento=(BOLTED_JOINT,)),
+        formulas_recebidas("maquinas"),
     ),
     prefixo_api="/api/v1/machines",
     dados_do_projeto=("materiais_projeto",),

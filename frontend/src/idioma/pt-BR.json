@@ -6176,7 +6176,7 @@
   "newAssembly.about.artigos": "Fórmulas de um estudo, digitadas ou coladas.",
   "sheet.group": "Fórmulas de artigos",
   "sheet.about": "Digite ou cole as fórmulas que achou num estudo. Elas se ligam pela variável que têm em comum, e o programa dá a ordem de uso, a fórmula geral e o resultado. Salvas com o assunto, aparecem no Montador.",
-  "sheet.area": "Área",
+  "sheet.area": "Parte (unidades da folha)",
   "sheet.sheets": "Folhas do projeto",
   "sheet.noSheets": "Nenhuma folha de fórmulas neste projeto ainda.",
   "sheet.newSheet": "Nova folha de fórmulas",
@@ -6834,5 +6834,11 @@
   "sheet.missingArea": "Marque ao menos uma área",
   "sheet.label": "Rótulo de {{nome}}",
   "sheet.labelHelp": "Na parte Geral a unidade é só um nome (R$, %, unid.): o programa não converte.",
-  "sheet.sentTo": "Vai para: {{areas}}"
+  "sheet.sentTo": "Vai para: {{areas}}",
+  "received.title": "Fórmulas recebidas",
+  "received.about": "As fórmulas que o módulo Fórmulas enviou para cá. Escolha uma para abrir numa folha do projeto: lá você preenche os valores, calcula, testa a faixa e baixa o memorial.",
+  "received.area": "Área",
+  "received.empty": "Nenhuma fórmula foi enviada para {{area}}. Em Fórmulas, salve uma fórmula e marque esta área em Enviar para.",
+  "received.open": "Abrir numa folha do projeto",
+  "received.blocked": "Para abrir a fórmula, a conta precisa do módulo Fórmulas ou de Cálculo e desenho."
 }

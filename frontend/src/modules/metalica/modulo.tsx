@@ -1,4 +1,5 @@
 import { LugarDoInspetor, LugarInferior } from "@/modules/plataforma/TelaDeCalculo"
+import { FormulasRecebidas } from "@/modules/formulas/formulas-de-artigos/Recebidas"
 import type { TelaDaFerramenta } from "@/modules/registro"
 import { CentroDaContencaoLateral } from "./CentroDaContencaoLateral"
 import { CentroDaFlambagemDeColunas } from "./CentroDaFlambagemDeColunas"
@@ -32,4 +33,5 @@ export const telas = {
   placa_de_base: tela("placa_de_base"),
   fadiga_estrutural: tela("fadiga_estrutural"),
   incendio: tela("incendio"),
+  formulas_recebidas_metalica: { centro: () => <FormulasRecebidas area="metalica" /> },
 } satisfies Record<string, TelaDaFerramenta>

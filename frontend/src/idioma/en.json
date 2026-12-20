@@ -6184,7 +6184,7 @@
   "newAssembly.about.artigos": "Formulas from a study, typed or pasted.",
   "sheet.group": "Article formulas",
   "sheet.about": "Type or paste the formulas you found in a study. They connect through the variable they share, and the program gives the order of use, the general formula and the result. Saved with a subject, they show up in the Formula builder.",
-  "sheet.area": "Area",
+  "sheet.area": "Part (sheet units)",
   "sheet.sheets": "Project sheets",
   "sheet.noSheets": "No formula sheets in this project yet.",
   "sheet.newSheet": "New formula sheet",
@@ -6842,5 +6842,11 @@
   "sheet.missingArea": "Tick at least one area",
   "sheet.label": "Label of {{nome}}",
   "sheet.labelHelp": "In the General part the unit is just a name ($, %, units): nothing is converted.",
-  "sheet.sentTo": "Goes to: {{areas}}"
+  "sheet.sentTo": "Goes to: {{areas}}",
+  "received.title": "Received formulas",
+  "received.about": "Formulas the Formulas module sent here. Pick one to open it in a project sheet, where you fill in values, calculate, test a range and download the report.",
+  "received.area": "Area",
+  "received.empty": "No formula was sent to {{area}}. In Formulas, save a formula and tick this area under Send to.",
+  "received.open": "Open in a project sheet",
+  "received.blocked": "To open the formula, the account needs the Formulas or the Calculation and drawing module."
 }

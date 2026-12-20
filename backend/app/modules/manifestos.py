@@ -39,6 +39,12 @@ def ferramenta(
     )
 
 
+def formulas_recebidas(area: str) -> FerramentaDoModulo:
+    """A ferramenta que mostra, num módulo, as fórmulas que o módulo Fórmulas enviou para ele."""
+    return ferramenta(f"formulas_recebidas_{area}", "Received formulas", pt_br="Fórmulas recebidas",
+                      secao="Fórmulas", situacao="disponivel")
+
+
 def manifesto(
     id: str,
     pt_br: str,
