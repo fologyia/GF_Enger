@@ -6,13 +6,13 @@ import {
   LineSegments, Mesh, MeshLambertMaterial, Plane, Points, PointsMaterial, Scene, Vector3,
 } from "three"
 
-import { corDe, nomeDaFace, pontoPerto, texturaDaRampa, type CampoAberto, type Escala } from "./campo"
+import { corDe, faceDoPonto, pontoPerto, texturaDaRampa, type CampoAberto, type Escala } from "./campo"
 import { liberarCena } from "./geometria"
 import { montarPalco, type Palco } from "./palco"
 
 export type Vista = "iso" | "front" | "top" | "side" | "back"
 export interface Corte { eixo: 0 | 1 | 2; posicao: number; inverter: boolean }
-export interface PontoLido { id: number; valor: number; x: number; y: number; z: number; face: string }
+export interface PontoLido { id: number; valor: number; x: number; y: number; z: number; face: string; faceId: string }
 export interface Foco { ponto: readonly [number, number, number]; alcance: number; chave: number }
 
 const DIRECOES: Record<Vista, [number, number, number]> = {
@@ -46,7 +46,7 @@ function montarPeca(c: CampoAberto) {
 
   const temPeca = c.triangulos.length > 0
   const comDado = new MeshLambertMaterial({ side: DoubleSide, flatShading: true, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })
-  const semDado = new MeshLambertMaterial({ side: DoubleSide, flatShading: true, alphaTest: 0.5, transparent: true, opacity: 0.2, depthWrite: false })
+  const semDado = new MeshLambertMaterial({ side: DoubleSide, flatShading: true, alphaTest: 0.1, transparent: true, opacity: 0.2, depthWrite: false })
   let peca: Mesh | null = null
   if (temPeca) {
     const g = geometria(c.vertices)
@@ -124,13 +124,15 @@ function montarPeca(c: CampoAberto) {
   }
 }
 
-export function CampoNaPeca({ campo, escala, translucida, mostrarPontos, mostrarZonas, corte, vista, foco, texto, aoEscolher }: {
+export function CampoNaPeca({ campo, escala, translucida, mostrarPontos, mostrarZonas, corte, vista, foco, texto, apelido, aoEscolher }: {
   campo: CampoAberto; escala: Escala; translucida: boolean; mostrarPontos: boolean; mostrarZonas: boolean
   corte: Corte | null
   vista: { nome: Vista; chave: number }
   foco: Foco | null
   /** Valor com a unidade, do jeito que a tela escreve. */
   texto: (valor: number) => string
+  /** Nome da face do ponto, com o que o usuário escreveu. */
+  apelido: (p: PontoLido) => string
   aoEscolher?: (p: PontoLido | null) => void
 }) {
   const { t } = useTranslation()
@@ -145,14 +147,15 @@ export function CampoNaPeca({ campo, escala, translucida, mostrarPontos, mostrar
   const peca = useRef<ReturnType<typeof montarPeca> | null>(null)
   const palco = useRef<Palco | null>(null)
   const ponto = useRef<PontoLido | null>(null)
-  const ajustes = useRef({ corte, texto, aoEscolher, mostrarZonas })
+  const ajustes = useRef({ corte, texto, apelido, aoEscolher, mostrarZonas })
   const ultimaVista = useRef(new Vector3(...DIRECOES.iso))
   const tamanhoAnterior = useRef("")
-  const [pronto, definirPronto] = useState(0)
+  /** O palco montado: muda a cada montagem, e é o que refaz cores, camadas e corte na cena nova. */
+  const [pronto, definirPronto] = useState<Palco | null>(null)
   const [erro, definirErro] = useState("")
   const { bruto } = campo
 
-  useEffect(() => { ajustes.current = { corte, texto, aoEscolher, mostrarZonas } })
+  useEffect(() => { ajustes.current = { corte, texto, apelido, aoEscolher, mostrarZonas } })
 
   useEffect(() => {
     const painel = suporte.current
@@ -178,7 +181,7 @@ export function CampoNaPeca({ campo, escala, translucida, mostrarPontos, mostrar
 
     const ler = (i: number): PontoLido => ({
       id: campo.pontosId[i]!, valor: campo.pontosValor[i]!, x: campo.pontos[3 * i]!, y: campo.pontos[3 * i + 1]!, z: campo.pontos[3 * i + 2]!,
-      face: nomeDaFace(campo, i),
+      ...faceDoPonto(campo, i),
     })
     const visivel = (p: readonly number[]) => {
       const c = ajustes.current.corte
@@ -219,7 +222,7 @@ export function CampoNaPeca({ campo, escala, translucida, mostrarPontos, mostrar
         el.hidden = !p
         if (!p) return
         const caixa = painel.getBoundingClientRect()
-        el.textContent = `${ajustes.current.texto(p.valor)} · ${p.face || p.id}`
+        el.textContent = `${ajustes.current.texto(p.valor)} · ${ajustes.current.apelido(p) || p.id}`
         el.style.transform = `translate(${event.clientX - caixa.left + 14}px, ${event.clientY - caixa.top + 14}px)`
       }, 25)
     }
@@ -270,7 +273,7 @@ export function CampoNaPeca({ campo, escala, translucida, mostrarPontos, mostrar
       novo.canvas.addEventListener("pointerleave", sair)
       // Trocar de campo na mesma peça mantém de onde se olha.
       novo.olhar(ultimaVista.current)
-      definirPronto((n) => n + 1)
+      definirPronto(novo)
     }).catch(() => { if (!cancelado) definirErro("scene.noWebGL") })
     return () => {
       cancelado = true
@@ -279,7 +282,7 @@ export function CampoNaPeca({ campo, escala, translucida, mostrarPontos, mostrar
       liberarCena(modelo.cena)
       peca.current = null
       palco.current = null
-      definirPronto(0)
+      definirPronto(null)
     }
   }, [campo, bruto, idDaDescricao])
 
@@ -301,7 +304,7 @@ export function CampoNaPeca({ campo, escala, translucida, mostrarPontos, mostrar
 
   const marca = "pointer-events-none absolute top-0 left-0 [&[data-lado=esquerda]>span]:right-3 [&[data-lado=esquerda]>span]:left-auto"
   const rotulo = "absolute bottom-2 left-3 rounded border border-line bg-panel px-1.5 py-0.5 text-[11.5px] font-medium whitespace-nowrap shadow-sm"
-  return <div ref={suporte} data-testid="campo-na-peca" data-superficie={bruto.superficie} data-pronto={pronto > 0}
+  return <div ref={suporte} data-testid="campo-na-peca" data-superficie={bruto.superficie} data-pronto={!!pronto}
     className="relative h-full min-h-[18rem] overflow-hidden rounded-md border border-line bg-bg">
     <span id={idDaDescricao} className="sr-only">{t("fea.canvas")}</span>
     <div ref={sobre} className="pointer-events-none absolute inset-0 z-10 overflow-hidden">

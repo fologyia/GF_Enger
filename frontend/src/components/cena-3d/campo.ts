@@ -113,6 +113,7 @@ export function pontoPerto(c: CampoAberto, x: number, y: number, z: number, alca
   return melhor
 }
 
-export function nomeDaFace(c: CampoAberto, i: number): string {
-  return c.bruto.faces_dos_pontos[c.pontosFace[i] ?? -1]?.nome ?? ""
+export function faceDoPonto(c: CampoAberto, i: number): { face: string; faceId: string } {
+  const face = c.bruto.faces_dos_pontos[c.pontosFace[i] ?? -1]
+  return { face: face?.nome ?? "", faceId: face?.id ?? "" }
 }

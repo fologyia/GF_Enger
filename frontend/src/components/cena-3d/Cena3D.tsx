@@ -136,12 +136,16 @@ export function Cena3D({ dados, backend = "webgl", aoOrientar }: {
       limpar = () => {
         montado.liberar()
         liberarCena(cenaThree)
-        painelDeRotulos.replaceChildren()
         mudarVista.current = null
         alterarRotulos.current = null
       }
     }).catch(() => { if (!cancelado) definirErro("scene.noWebGL") })
-    return () => { cancelado = true; limpar?.() }
+    return () => {
+      cancelado = true
+      // Os rótulos nascem antes do palco: saem aqui, mesmo que ele nem tenha chegado a montar.
+      painelDeRotulos.replaceChildren()
+      limpar?.()
+    }
   }, [backend, dados, idDaDescricao, temGeometria])
 
   return (

@@ -1,0 +1,68 @@
+/** Resultados do SolidWorks: a peça colorida no centro, os dados e a resposta à direita, as abas embaixo. */
+import { useCallback, useState } from "react"
+import { useTranslation } from "react-i18next"
+
+import type { Foco } from "@/components/cena-3d/CampoNaPeca"
+import { ErroProjeto } from "@/modules/plataforma/ProjetoUI"
+import { TelaDeCalculo } from "@/modules/plataforma/TelaDeCalculo"
+
+import { abasDoEstudo, Cartao, type Focar } from "./Abas"
+import { Dados } from "./Dados"
+import { BarraDoDocumento } from "./Documento"
+import { aEstudo, estudoInicial, useCampo, usePrevia, type Estudo, type Grandeza } from "./modelo"
+import { Peca } from "./Peca"
+
+export function Resultados() {
+  const { t } = useTranslation()
+  const [estudo, mudar] = useState<Estudo>(estudoInicial)
+  const [escolha, escolher] = useState<{ rodada: string; grandeza: Grandeza; etapa: number | null } | null>(null)
+  const [vista, ver] = useState("")
+  const [completar, completarPeloFos] = useState(true)
+  const [foco, focarEm] = useState<Foco | null>(null)
+  const { previa, erro, pendente } = usePrevia(estudo)
+  const resultado = previa?.resultado
+  const chave = [vista, resultado?.principal].find((c) => c && estudo.rodadas.some((r) => r.chave === c)) ?? estudo.rodadas[0]?.chave ?? ""
+  const r = resultado?.rodadas.find((x) => x.chave === chave)
+
+  // A escolha vale enquanto o campo existir; senão, a tensão da etapa avaliada.
+  const campos = r?.campos ?? []
+  const padrao = campos.find((c) => c.grandeza === "tensao_vm" && c.etapa === r?.etapa_avaliada) ?? campos.find((c) => c.grandeza === "tensao_vm") ?? campos[0]
+  const atual = escolha?.rodada === chave ? campos.find((c) => c.grandeza === escolha.grandeza && (c.etapa ?? null) === escolha.etapa) : undefined
+  const ativo = atual ?? padrao
+  const grandeza = ativo?.grandeza ?? "tensao_vm", etapa = ativo?.etapa ?? null
+  const cena = useCampo(estudo, r && ativo ? chave : "", grandeza, etapa, completar && grandeza === "tensao_vm" && !!r?.nos_so_no_fos)
+  const pico = cena.campo?.bruto.pico
+
+  const focar = useCallback<Focar>((ponto, alcance = 12) =>
+    focarEm((antes) => ({ ponto, alcance: Math.max(alcance, 4), chave: (antes?.chave ?? 0) + 1 })), [])
+  const abrir = (novo: Estudo | null) => { mudar(novo ?? estudoInicial()); escolher(null); ver(""); focarEm(null) }
+  const renomear = (face: string, nome: string) => mudar((e) => {
+    const nomes = { ...e.nomes_das_faces }
+    if (nome) nomes[face] = nome
+    else delete nomes[face]
+    return { ...e, nomes_das_faces: nomes }
+  })
+
+  return <TelaDeCalculo titulo={<h1>{t("fea.title")}</h1>}
+    barra={<BarraDoDocumento estudo={estudo} pronto={!!r && !pendente && !erro} abrir={abrir} />}
+    resposta={r && <Cartao r={r} pendente={pendente} />}
+    dados={<Dados estudo={estudo} arquivos={previa?.arquivos ?? []} fyDeduzido={r?.fy_deduzido_MPa ?? null} mudar={mudar}
+      receber={(x) => mudar(aEstudo(x.estudo))} />}
+    abas={r && resultado ? abasDoEstudo({ r, resultado, estudo, arquivos: previa.arquivos, campo: cena.campo, focar, renomear, t }) : []}>
+    <div className="flex h-full min-h-[26rem] flex-col gap-2">
+      <ErroProjeto erro={erro ?? cena.erro} />
+      {!estudo.rodadas.length && <section className="mx-auto mt-6 max-w-2xl space-y-3 text-[13px]">
+        <h2 className="text-base font-semibold">{t("fea.start")}</h2>
+        <ol className="list-decimal space-y-2 pl-5">{[1, 2, 3, 4].map((n) => <li key={n}>{t(`fea.start.${n}`)}</li>)}</ol>
+        <p className="text-muted">{t("fea.startTip")}</p>
+      </section>}
+      {!!estudo.rodadas.length && !r && !erro && <p role="status" className="text-muted">{t("fea.updating")}</p>}
+      {r && ativo && cena.campo && <Peca campo={cena.campo} r={r}
+        rodadas={estudo.rodadas.map((x) => ({ chave: x.chave, nome: x.nome || x.modelo || x.chave }))}
+        grandeza={grandeza} etapa={etapa} completar={completar} pendente={pendente || cena.pendente} foco={foco} apelidos={estudo.nomes_das_faces}
+        escolher={(g, e) => escolher({ rodada: chave, grandeza: g, etapa: e })} trocarRodada={ver} mudarCompletar={completarPeloFos}
+        irAoPico={() => pico && focar(pico.ponto, 0.15 * Math.hypot(...[0, 1, 2].map((k) => cena.campo!.bruto.caixa_max[k]! - cena.campo!.bruto.caixa_min[k]!)))} />}
+      {r && !campos.length && <p className="text-muted">{t("fea.noFields")}</p>}
+    </div>
+  </TelaDeCalculo>
+}

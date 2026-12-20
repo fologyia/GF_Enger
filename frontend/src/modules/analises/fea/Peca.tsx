@@ -48,9 +48,10 @@ function Legenda({ escala, campo, casas, marca }: { escala: Escala; campo: Campo
   </div>
 }
 
-export function Peca({ campo, r, rodadas, grandeza, etapa, completar, pendente, foco, escolher, trocarRodada, mudarCompletar, irAoPico }: {
+export function Peca({ campo, r, rodadas, grandeza, etapa, completar, pendente, foco, apelidos, escolher, trocarRodada, mudarCompletar, irAoPico }: {
   campo: CampoAberto; r: ResultadoDaRodada; rodadas: { chave: string; nome: string }[]
   grandeza: Grandeza; etapa: number | null; completar: boolean; pendente: boolean; foco: Foco | null
+  apelidos: Record<string, string>
   escolher: (grandeza: Grandeza, etapa: number | null) => void
   trocarRodada: (chave: string) => void
   mudarCompletar: (v: boolean) => void
@@ -83,6 +84,7 @@ export function Peca({ campo, r, rodadas, grandeza, etapa, completar, pendente, 
     return { minimo, maximo, paleta: nome, realce: realce && limite != null ? { limite, abaixo: fos } : undefined }
   }, [minimo, maximo, paleta, realce, limite, fos])
   const unidade = bruto.unidade ? ` ${bruto.unidade}` : ""
+  const apelido = (p: PontoLido) => apelidos[`${r.chave}:${p.faceId}`] || p.face
   const texto = (v: number) => numero(v, casas) + unidade
   const etapas = [...new Set(r.campos?.map((c) => c.etapa ?? null))]
   const camposDaEtapa = (r.campos ?? []).filter((c) => (c.etapa ?? null) === etapa)
@@ -125,7 +127,7 @@ export function Peca({ campo, r, rodadas, grandeza, etapa, completar, pendente, 
         </select>
       </label>
       {limite != null && <Chave marcado={realce} mudar={realcar}>{t(fos ? "fea.highlightBelow" : "fea.highlight", { limite: texto(limite) })}</Chave>}
-      {!!bruto.zonas?.length && <Chave marcado={zonas} mudar={mostrarZonas}>{t("fea.zones", { count: bruto.zonas.length })}</Chave>}
+      {!!bruto.zonas?.length && <Chave marcado={zonas} mudar={mostrarZonas}>{t("fea.zones", { n: bruto.zonas.length })}</Chave>}
       {temPeca && <Chave marcado={translucida} mudar={clarear} dica={t("fea.translucentHelp")}>{t("fea.translucent")}</Chave>}
       {temPeca && <Chave marcado={pontos} mudar={mostrarPontos}>{t("fea.points")}</Chave>}
       {bruto.grandeza === "tensao_vm" && !!r.nos_so_no_fos && <Chave marcado={completar} mudar={mudarCompletar} dica={t("fea.fromFosHelp")}>{t("fea.fromFos")}</Chave>}
@@ -144,7 +146,7 @@ export function Peca({ campo, r, rodadas, grandeza, etapa, completar, pendente, 
     <div className={cx("flex min-h-0 flex-1 gap-2", pendente && "opacity-80")}>
       <div className="min-w-0 flex-1">
         <CampoNaPeca campo={campo} escala={escala} translucida={translucida} mostrarPontos={pontos} mostrarZonas={zonas} corte={corte}
-          vista={vista} foco={foco} texto={texto} aoEscolher={escolherPonto} />
+          vista={vista} foco={foco} texto={texto} apelido={apelido} aoEscolher={escolherPonto} />
       </div>
       <Legenda escala={escala} campo={campo} casas={casas} marca={bruto.grandeza === "tensao_vm" ? "fy" : t("fea.limit")} />
     </div>
@@ -152,7 +154,7 @@ export function Peca({ campo, r, rodadas, grandeza, etapa, completar, pendente, 
       <output aria-label={t("fea.selectedPoint")} className="min-w-0 truncate">
         {ponto ? t(bruto.local === "no" ? "fea.nodeReading" : "fea.elementReading", {
           id: ponto.id, valor: texto(ponto.valor), x: numero(ponto.x, 2), y: numero(ponto.y, 2), z: numero(ponto.z, 2),
-        }) + (ponto.face ? ` · ${ponto.face}` : "") : <span className="text-muted">{t("fea.clickPoint")}</span>}
+        }) + (ponto.face ? ` · ${apelido(ponto)}` : "") : <span className="text-muted">{t("fea.clickPoint")}</span>}
       </output>
       <span className="text-muted">
         {t(bruto.local === "no" ? "fea.nodeCount" : "fea.elementCount", { count: campo.pontosId.length })}

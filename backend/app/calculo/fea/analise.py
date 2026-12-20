@@ -323,6 +323,11 @@ def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, carregar: Carregar) -> s.Resu
                 "para espaço positivo” marcado, e confira a unidade. Por enquanto o 3D mostra só os pontos.")
     if vm is not None:
         maximo = float(vm.valores.max())
+        face_do_no = {int(vm.tabela.ids[i]): nomes.get(f.id) or campos.nome_da_face(f) for f in faces for i in f.indices}
+        for lido in r.campos:
+            if lido.local == "no":
+                for p in lido.piores:
+                    p.face = face_do_no.get(p.id, "")
         r.faces = campos.descrever_faces(vm.tabela, vm.valores, faces, nomes, fy, limite_sem_carga=0.02 * max(fy or 0.0, maximo / 2))
         r.simetria = campos.simetrias(vm.tabela, vm.valores, piso=max(0.25 * (fy or 0.0), 0.05 * maximo))
         r.decaimento = campos.decaimento(vm.tabela, vm.valores)

@@ -89,7 +89,7 @@ export function Distribuicao({ r, campo, fy }: { r: ResultadoDaRodada; campo: Ca
     const contagem = new Map<number, number>()
     doCampo.pontosFace.forEach((f) => contagem.set(f, (contagem.get(f) ?? 0) + 1))
     const nomes = new Map((r.faces ?? []).map((f) => [f.id, f] as const))
-    const piores = doCampo.bruto.faces_dos_pontos!.map((f, i) => ({ i, nome: f.nome, maximo: nomes.get(f.id)?.estatistica.maximo ?? 0, n: contagem.get(i) ?? 0 }))
+    const piores = doCampo.bruto.faces_dos_pontos!.map((f, i) => ({ i, nome: nomes.get(f.id)?.nome ?? f.nome, maximo: nomes.get(f.id)?.estatistica.maximo ?? 0, n: contagem.get(i) ?? 0 }))
       .filter((f) => f.n >= 10).sort((a, b) => b.maximo - a.maximo).slice(0, 3)
     return piores.map((f, cor) => {
       const s: Serie = { nome: f.nome, modo: "markers", cor, x: [], y: [], texto: [] }

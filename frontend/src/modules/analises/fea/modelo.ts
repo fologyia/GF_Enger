@@ -38,14 +38,20 @@ export const estudoInicial = (): Estudo => ({
 /** Verificação informativa que não atende é alerta: não decide a conclusão. */
 export const situacao = (v: Verificacao): Status => v.status === "FAIL" && !v.obrigatoria ? "ALERTA" : v.status
 
+/** O texto depois de uma pausa na digitação. */
+function useEstavel(texto: string): string {
+  const [estavel, estabilizar] = useState(texto)
+  useEffect(() => {
+    const espera = window.setTimeout(() => estabilizar(texto), 400)
+    return () => window.clearTimeout(espera)
+  }, [texto])
+  return estavel
+}
+
 /** A análise a cada pausa na digitação; enquanto a nova não chega, a antiga continua na tela. */
 export function usePrevia(estudo: Estudo) {
   const chave = JSON.stringify({ estudo })
-  const [estavel, estabilizar] = useState(chave)
-  useEffect(() => {
-    const espera = window.setTimeout(() => estabilizar(chave), 400)
-    return () => window.clearTimeout(espera)
-  }, [chave])
+  const estavel = useEstavel(chave)
   const vazio = !estudo.rodadas.length
   const consulta = useQuery({
     queryKey: ["previa-fea", estavel],
@@ -59,19 +65,18 @@ export function usePrevia(estudo: Estudo) {
 /** O campo do 3D. A chave leva só o que muda a figura: digitar a carga não baixa a malha de novo. */
 export function useCampo(estudo: Estudo, chave: string, grandeza: Grandeza, etapa: number | null, completar: boolean) {
   const rodada = estudo.rodadas.find((r) => r.chave === chave)
-  const prefixo = `${chave}:`
-  const nomes = Object.entries(estudo.nomes_das_faces).filter(([k]) => k.startsWith(prefixo))
   const corpo = {
     rodada: chave, grandeza, etapa, completar_pelo_fos: completar,
     estudo: {
-      material: estudo.material, nomes_das_faces: Object.fromEntries(nomes),
+      material: estudo.material,
       rodadas: rodada ? [{ chave, arquivos: rodada.arquivos, stl: rodada.stl, stl_nome: rodada.stl_nome, stl_unidade: rodada.stl_unidade }] : [],
     },
   }
+  const estavel = useEstavel(JSON.stringify(corpo))
   const consulta = useQuery({
-    queryKey: ["campo-fea", JSON.stringify(corpo)],
-    queryFn: () => pedido<Projetos["CampoNaPeca"]>(rota + "/field", "POST", corpo),
-    enabled: !!rodada?.arquivos.length, placeholderData: keepPreviousData, retry: false, staleTime: Infinity, gcTime: 60_000,
+    queryKey: ["campo-fea", estavel],
+    queryFn: () => pedido<Projetos["CampoNaPeca"]>(rota + "/field", "POST", JSON.parse(estavel)),
+    enabled: !!rodada?.arquivos.length && (JSON.parse(estavel) as { rodada: string }).rodada === chave, placeholderData: keepPreviousData, retry: false, staleTime: Infinity, gcTime: 60_000,
   })
   const campo = useMemo(() => consulta.data && abrirCampo(consulta.data), [consulta.data])
   return { campo, erro: consulta.error, pendente: consulta.isFetching }
