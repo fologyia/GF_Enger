@@ -319,10 +319,14 @@ export interface CasoDaFolha {
   valores: Record<string, { valor: number; unidade: string }>
 }
 
+export interface IdentificacaoDaFolha { assunto: string; subtitulo: string; fonte: string; limites: string }
+
 /** O que a folha guarda no documento além do desenho: a tabela de casos e a identificação. */
 export interface ExtrasDaFolha {
   casos?: CasoDaFolha[]
-  identificacao?: { assunto: string; subtitulo: string; fonte: string; limites: string }
+  /** Os blocos foram arrastados: fórmula nova não muda mais o lugar dos outros. */
+  posicionada?: boolean
+  identificacao?: IdentificacaoDaFolha
 }
 
 export interface EditorDeCasos {

@@ -3,6 +3,7 @@ import { Crosshair, Split, Trash2 } from "lucide-react"
 import { useCallback, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
+import { idiomaAtual } from "@/idioma"
 import { Tex } from "@/components/Tex"
 import { Botao, BotaoIcone, cx, Secao } from "@/components/ui"
 import type { VinculoDeVariavel } from "@/lib/variaveis"
@@ -219,7 +220,9 @@ function Variavel({ v, grandezas, fazer }: { v: VariavelDaFolha; grandezas: Reco
   const [aberta, abrir] = useState(false)
   // Um resultado também recebe número quando a folha procura uma entrada a partir dele.
   const recebe = !v.alvo && (v.papel === "entrada" || (v.papel === "resultado" && (v.digitado !== null || !v.valor)))
-  const explicacao = v.descricao || v.sugestao || v.rotulo_da_dimensao
+  const grandeza = t(`sheet.quantity.${v.dimensao}`, { defaultValue: v.rotulo_da_dimensao })
+  // A sugestão vem do motor, em português; em inglês vale o nome da grandeza.
+  const explicacao = v.descricao || (idiomaAtual() === "en" ? "" : v.sugestao) || grandeza
   return (
     <div className="rounded border border-line p-2" data-testid={`variavel-${v.nome}`}>
       <div className="flex items-baseline gap-2">
@@ -234,19 +237,23 @@ function Variavel({ v, grandezas, fazer }: { v: VariavelDaFolha; grandezas: Reco
           unidade={v.unidade} chave={v.chave} marcador={t("sheet.fill")} testId={`valor-${v.nome}`}
           aoConfirmar={(valor) => fazer({ acao: "folha", operacao: "preencher", letra: v.nome, valor, unidade: v.unidade })} />
         : <div className="mt-0.5 font-mono text-[12.5px]">{v.valor || "—"}</div>}
-      {v.proposta && <p className="mt-1 text-[11px] text-warn">
-        {t("sheet.guessed", { grandeza: v.rotulo_da_dimensao.toLowerCase() })}</p>}
-      <button type="button" aria-expanded={aberta} onClick={() => abrir(!aberta)} className="mt-1 text-[11.5px] text-accent hover:underline">
-        {t("sheet.details")}
-      </button>
+      <div className="mt-1 flex items-baseline justify-between gap-2 text-[11.5px]">
+        <button type="button" aria-expanded={aberta} onClick={() => abrir(!aberta)} className="text-accent hover:underline">
+          {t("sheet.details")}
+        </button>
+        {v.proposta && <button type="button" title={t("sheet.guessedHelp")} className="truncate text-warn hover:underline"
+          onClick={() => fazer({ acao: "folha", operacao: "letra", letra: v.nome, dimensao: v.dimensao })}>
+          {t("sheet.guessed", { grandeza: grandeza.charAt(0).toLowerCase() + grandeza.slice(1) })}
+        </button>}
+      </div>
       {aberta && <div className="mt-1 space-y-1.5">
-        <Escrito rotulo={t("sheet.whatIs")} valor={v.descricao} exemplo={v.sugestao}
+        <Escrito rotulo={t("sheet.whatIs")} valor={v.descricao} exemplo={explicacao}
           aoMudar={(descricao) => fazer({ acao: "folha", operacao: "letra", letra: v.nome, descricao })} />
         <label className="block text-[11px] text-muted">{t("sheet.quantity")}
           <select className={SELECAO} value={v.dimensao} data-testid={`grandeza-${v.nome}`}
             onChange={(e) => fazer({ acao: "folha", operacao: "letra", letra: v.nome, dimensao: e.target.value })}>
-            {Object.entries(grandezas).map(([chave, nome]) => <option key={chave} value={chave}>{nome}</option>)}
-            {!(v.dimensao in grandezas) && <option value={v.dimensao}>{v.rotulo_da_dimensao}</option>}
+            {Object.entries(grandezas).map(([chave, nome]) => <option key={chave} value={chave}>{t(`sheet.quantity.${chave}`, { defaultValue: nome })}</option>)}
+            {!(v.dimensao in grandezas) && <option value={v.dimensao}>{grandeza}</option>}
           </select>
         </label>
         <Escrito rotulo={t("sheet.letter")} valor={v.nome}

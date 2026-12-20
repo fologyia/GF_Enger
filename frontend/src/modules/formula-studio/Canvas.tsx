@@ -68,6 +68,8 @@ export interface PropsDaPrancheta {
     /** ``letra`` vazia no modo simples: quem liga escolhe a variável. */
     aoLigar: (de: string, para: string, letra: string) => void
     aoEscolherLigacao: (id: string | null) => void
+    /** Alguém pôs um bloco no lugar à mão: daí em diante o programa não reorganiza sozinho. */
+    aoArrastar: () => void
   }
 }
 
@@ -150,6 +152,7 @@ export function Prancheta(props: PropsDaPrancheta) {
   )
 
   const terminarArrasto = useCallback(() => {
+    retornos.current.folha?.aoArrastar()
     const posicoes = Object.fromEntries(fluxo.getNodes().map((n) => [n.id, n.position]))
     retornos.current.aoMover(comPosicoes(retornos.current.grafo, posicoes))
   }, [fluxo])
@@ -344,7 +347,7 @@ export function Prancheta(props: PropsDaPrancheta) {
         proOptions={{ hideAttribution: true }}
       >
         <Background variant={BackgroundVariant.Lines} gap={24} color="var(--grid)" />
-        <MiniMap pannable zoomable nodeColor={() => "var(--surface-2)"} maskColor="rgba(0,0,0,0.25)" />
+        {!painel && <MiniMap pannable zoomable nodeColor={() => "var(--surface-2)"} maskColor="rgba(0,0,0,0.25)" />}
         <Controls showInteractive={false} position="bottom-left" />
       </ReactFlow>
     </div>

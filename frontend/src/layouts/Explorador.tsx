@@ -8,6 +8,7 @@ import { BotaoIcone, cx, TituloDePainel } from "@/components/ui"
 import { podeExcluir, useApagarDocumento } from "@/services/apagar"
 import { useProjeto } from "@/services/consultas"
 import { useRenomearDocumento } from "@/services/renomear"
+import { useNaFolha } from "@/stores/formulas"
 import { useEstacao } from "@/stores/workspace"
 import { abrirDocumentoDoProjeto, vistasProjeto } from "@/modules/plataforma/projeto-consultas"
 
@@ -19,6 +20,7 @@ export function Explorador({ aoNovaMontagem, motivoNovaMontagem, navegacao, chil
 }) {
   const { t } = useTranslation()
   const { projetoId, abaAtiva, irPara } = useEstacao()
+  const naFolha = useNaFolha()
   const { data: projeto } = useProjeto(projetoId)
   const { abrir, menu } = useMenuDeContexto()
   const renomear = useRenomearDocumento()
@@ -98,7 +100,7 @@ export function Explorador({ aoNovaMontagem, motivoNovaMontagem, navegacao, chil
       {navegacao}
       {children && (
         <div className="flex min-h-[40%] flex-1 flex-col border-t border-line">
-          <TituloDePainel titulo={t("shell.blockLibrary")} />
+          <TituloDePainel titulo={t(naFolha ? "sheet.explorer" : "shell.blockLibrary")} />
           {children}
         </div>
       )}

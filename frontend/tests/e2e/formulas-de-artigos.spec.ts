@@ -173,3 +173,20 @@ test("a folha salva no projeto reabre igual", async ({ page, request }) => {
   await expect(resposta(page)).toContainText("45 kN·m")
   await expect(nos(page)).toHaveCount(1)
 })
+
+test("a folha que termina numa verificação baixa o memorial e a planilha", async ({ page, request }) => {
+  await abrirFolha(page, request)
+  await incluir(page, "σ = F/A", 1)
+  await incluir(page, "σ <= f_y", 2)
+  await page.getByRole("tab", { name: "Memorial" }).click()
+  const word = page.getByRole("button", { name: "Baixar em Word" })
+  await expect(word).toBeDisabled()
+  await preencher(page, { F: "100", A: "1000", f_y: "250" })
+  await expect(resposta(page)).toContainText("MPa")
+  for (const [botao, arquivo] of [[word, "formulas-de-artigos.docx"],
+    [page.getByRole("button", { name: "Baixar em Excel" }), "formulas-de-artigos.xlsx"]] as const) {
+    const baixado = page.waitForEvent("download")
+    await botao.click()
+    expect((await baixado).suggestedFilename()).toBe(arquivo)
+  }
+})

@@ -74,8 +74,10 @@ def preparar() -> None:
     # Os blocos e modelos do Studio (parafuso, solda, barras), fora do núcleo copiado.
     from app.calculo.formulas import pecas_do_studio
     from app.calculo.formulas.artigos import blocos as formulas_de_artigos
+    from app.calculo.formulas.artigos import relatorio_do_motor
 
     pecas_do_studio.registrar()
     formulas_de_artigos.registrar()
+    relatorio_do_motor.ensinar()
     _preparado = True
 

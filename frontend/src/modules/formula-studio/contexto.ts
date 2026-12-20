@@ -71,6 +71,15 @@ export async function fazerNaFolha(id: string, ...acoes: Acao[]): Promise<boolea
   return true
 }
 
+/** Depois de pôr fórmulas: organiza a folha, ou só enquadra se os blocos já foram arrastados. */
+export function arrumarFolha(id: string) {
+  window.setTimeout(() => {
+    const { api } = usePrancheta.getState()
+    if (useFormulas.getState().docs[id]?.folha.posicionada) api?.ajustar()
+    else void api?.organizar()
+  }, 150)
+}
+
 /** A parte do documento ativo; sem documento, os sólidos. */
 export function useParte(): string {
   return useDocumentoAtivo().doc?.parte ?? "solidos"

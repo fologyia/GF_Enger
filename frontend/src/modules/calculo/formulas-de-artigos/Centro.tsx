@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next"
 
 import { Botao, BotaoIcone, cx } from "@/components/ui"
 import { Prancheta } from "@/modules/formula-studio/Canvas"
-import { fazerNaFolha, useFolha, usePorChave, usePrancheta } from "@/modules/formula-studio/contexto"
+import { arrumarFolha, fazerNaFolha, useFolha, usePorChave, usePrancheta } from "@/modules/formula-studio/contexto"
 import { letrasQueRecebem } from "@/modules/formula-studio/lib/folha"
 import { useFormulas } from "@/stores/formulas"
 import { useMensagens } from "@/stores/mensagens"
@@ -14,9 +14,6 @@ import { useMensagens } from "@/stores/mensagens"
 import { Identificar } from "./Identificar"
 
 const EXEMPLO = ["M = q*L^2/8", "W = b*h^2/6", "σ = M/W"]
-
-/** Enquadra depois que os blocos novos foram desenhados. */
-export const enquadrar = () => window.setTimeout(() => usePrancheta.getState().api?.ajustar(), 120)
 
 export function CentroDaFolha() {
   const { t } = useTranslation()
@@ -31,7 +28,7 @@ export function CentroDaFolha() {
   const vazia = painel.passos.length === 0
   const comparaveis = doc.selecao.filter((n) => painel.formulas[n]?.nome || painel.comparacoes[n])
   const vista = doc.vistasDaPrancheta[""]
-  const { desfazer, refazer, guardarVista, moverBlocos, selecionar } = useFormulas.getState()
+  const { desfazer, refazer, guardarVista, moverBlocos, selecionar, guardarNaFolha } = useFormulas.getState()
   const nomeDe = (no: string) => painel.formulas[no]?.nome ?? painel.comparacoes[no]?.nome ?? ""
 
   const mandar = (de: string, para: string, letra: string) =>
@@ -70,7 +67,8 @@ export function CentroDaFolha() {
         </BotaoIcone>
         <div className="mx-1 h-5 w-px bg-line" />
         <Botao disabled={comparaveis.length < 2 || doc.calculando} title={t("sheet.compareHelp")}
-          onClick={() => void fazerNaFolha(id, { acao: "folha", operacao: "comparar", ids: comparaveis, criterio: "Menor valor" })}>
+          onClick={() => void fazerNaFolha(id, { acao: "folha", operacao: "comparar", ids: comparaveis, criterio: "Menor valor" })
+            .then((feito) => feito && arrumarFolha(id))}>
           <GitCompareArrows size={13} />{t("sheet.compareSelected")}
         </Botao>
         <Botao className="ml-auto" variante="primario" disabled={vazia || doc.calculando} onClick={() => identificar(true)}>
@@ -90,7 +88,8 @@ export function CentroDaFolha() {
             aoSelecionar={(ids) => selecionar(id, ids)}
             aoRecusar={(texto) => avisar("alerta", texto)}
             registrarApi={definirApi}
-            folha={{ painel, simples, aoLigar: ligar, aoEscolherLigacao: escolherLigacao }}
+            folha={{ painel, simples, aoLigar: ligar, aoEscolherLigacao: escolherLigacao,
+              aoArrastar: () => doc.folha.posicionada || guardarNaFolha(id, { posicionada: true }) }}
           />
         </ReactFlowProvider>
         {vazia && <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
@@ -99,7 +98,7 @@ export function CentroDaFolha() {
             <p className="text-[12.5px] text-muted">{t("sheet.emptyHelp")}</p>
             <Botao disabled={doc.calculando} onClick={() => void fazerNaFolha(id, {
               acao: "folha", operacao: "incluir", formulas: EXEMPLO.map((texto) => ({ texto })),
-            }).then(enquadrar)}>{t("sheet.example")}</Botao>
+            }).then(() => arrumarFolha(id))}>{t("sheet.example")}</Botao>
           </div>
         </div>}
         {doc.calculando && <div role="status" className="pointer-events-none absolute top-2 right-2 rounded bg-panel/90 px-2 py-1 text-[11px] text-muted shadow">

@@ -26,7 +26,7 @@ from app.calculo.formulas import (
     sessao,
 )
 from app.calculo.formulas.artigos import casos as casos_da_folha
-from app.calculo.formulas.artigos import folha, painel, salva
+from app.calculo.formulas.artigos import folha, painel, relatorio, relatorio_do_motor, salva
 from app.calculo.formulas.artigos.arvore import ErroDeLeitura
 from app.schemas import buscas as b
 from app.schemas.montador import Comparacao, Exploracao, PedidoDeComparacao, RestauracaoDoHistorico
@@ -331,6 +331,7 @@ def _estado_para_json(estado: Mapping[str, Any]) -> dict[str, Any]:
 
 def exportar_relatorio(
     nome_da_parte: str, estado: Mapping[str, Any], formato: Literal["docx", "xlsx"],
+    identificacao: Mapping[str, str] | None = None,
 ) -> bytes:
     """Executa os geradores originais sobre a montagem apresentada pelo Studio."""
     with nucleo.TRAVA:
@@ -341,6 +342,15 @@ def exportar_relatorio(
             raise ErroDoMontador("Abra uma montagem antes de baixar o relatório.")
         grafo, base, conta, alvo, _avisos = sessao.preparar_conta(p, atual)
         resposta, falha = sessao.resolver(p, atual, base, conta, alvo)
+        if folha.e_folha(atual):
+            # Na folha, a fórmula completa vai mesmo que falte valor em outra que não depende dela.
+            if not painel.tem_conta(atual, base, resposta, sessao.unidades_do_estado(p, atual)):
+                raise ErroDoMontador("Preencha os valores de uma fórmula para baixar o memorial.")
+            gerar = relatorio.gerar_word if formato == "docx" else relatorio.gerar_planilha
+            return gerar(
+                atual, base, resposta,
+                sessao.unidades_do_estado(p, atual), identificacao or {},
+            )
         if falha:
             raise ErroDoMontador(falha)
         if resposta is None or resposta.montagem is None or resposta.valor is None or resposta.faltam:
@@ -348,6 +358,7 @@ def exportar_relatorio(
         u = sessao.unidades_do_estado(p, atual)
         titulo = str(atual.get("titulo") or atual.get("modelo_atual") or p.titulo)
         origens: dict[str, str] = atual["origens"]
+        relatorio_do_motor.nova_planilha()
         if formato == "xlsx":
             # O gerador escreve título e origem em células comuns. Preserve-os como texto.
             titulo = f"'{titulo}" if titulo.startswith("=") else titulo
@@ -363,7 +374,10 @@ def exportar_relatorio(
         ))
 
 
-def registrar(nome_da_parte: str, estado: Mapping[str, Any], titulo: str) -> dict[str, Any]:
+def registrar(
+    nome_da_parte: str, estado: Mapping[str, Any], titulo: str,
+    identificacao: Mapping[str, str] | None = None,
+) -> dict[str, Any]:
     """Refaz a conta da versão gravada e usa o mesmo registro do Montador original."""
     with nucleo.TRAVA:
         nucleo.preparar()
@@ -371,11 +385,20 @@ def registrar(nome_da_parte: str, estado: Mapping[str, Any], titulo: str) -> dic
         atual = _estado_limpo(estado)
         _grafo, base, conta, alvo, _avisos = sessao.preparar_conta(p, atual)
         resposta, falha = sessao.resolver(p, atual, base, conta, alvo)
+        u = sessao.unidades_do_estado(p, atual)
+        if folha.e_folha(atual):
+            if not painel.tem_conta(atual, base, resposta, u):
+                raise ErroDoMontador("Preencha os valores de uma fórmula para registrar.")
+            registro = relatorio.registro_tecnico(
+                atual, base, resposta, u, identificacao or {}, p.dominio, p.modulo_id, titulo,
+            )
+            capacidade = REGISTRO["montador.formulas_de_artigos"]
+            registro.update(capacidade_id=capacidade.id, metodo_versao=capacidade.versao)
+            return cast(dict[str, Any], normalizar_registro_tecnico(registro))
         if falha:
             raise ErroDoMontador(falha)
         if resposta is None or resposta.valor is None or resposta.faltam:
             raise ErroDoMontador("Preencha todos os valores da montagem para registrar.")
-        u = sessao.unidades_do_estado(p, atual)
         doc = rg.documento(
             p.dominio, atual["grafo"], atual["valores"], atual["origens"],
             alvo, atual.get("adotado"), atual["unidades"], atual.get("casos"),

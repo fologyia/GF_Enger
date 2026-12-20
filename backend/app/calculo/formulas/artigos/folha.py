@@ -409,14 +409,23 @@ def _levar_valores(
 
 
 def resultado_final(grafo: Mapping[str, Any]) -> str | None:
-    """O último resultado que nenhuma fórmula usa: é o que a folha procura."""
-    usados = {f["de"] for f in fios_de_valor(grafo)}
+    """O último resultado que nenhuma conta usa: é o que a folha procura."""
+    por_id = {str(n["id"]): n for n in grafo["nos"]}
+    usados = {f["de"] for f in fios_de_valor(grafo) if nome_da_saida(por_id[f["para"]])}
+    # Na verificação σ ≤ σ_adm, quem interessa é o primeiro lado.
+    usados |= {
+        f["de"] for f in fios_de_valor(grafo)
+        if f["de"] not in usados and not nome_da_saida(por_id[f["para"]])
+        and f["entrada"] != leitura(por_id[f["para"]]).formula.letras[0]
+    }
     finais = [
         n for n in em_ordem(grafo)
         if nome_da_saida(n) and n["id"] not in usados
         # O Comparar com uma fórmula só ainda não compara nada.
         and (n["tipo"] != COMPARAR or len(fontes_do_comparar(grafo, str(n["id"]))) > 1)
     ]
+    if not finais:  # tudo termina em verificação, e nenhuma começa por um resultado
+        finais = [n for n in em_ordem(grafo) if nome_da_saida(n) and n["tipo"] != COMPARAR]
     return nome_da_saida(finais[-1]) if finais else None
 
 

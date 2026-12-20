@@ -511,6 +511,22 @@ mudanças passam para o documento somente pelo comando explícito **Aplicar solu
 referência A/B deve continuar disponível durante a investigação. Croquis, valores e gráficos do
 protótipo ilustram a organização da interface. Nas telas entregues, exiba os dados da avaliação real.
 
+### 9.3.1. Fórmulas de artigos (20/12/2026)
+
+Ferramenta do módulo Cálculo e desenho para aplicar fórmulas achadas em estudos. Decisões no
+[ADR 0010](documentation/adr/0010-formulas-de-artigos.md).
+
+- **Backend:** `backend/app/calculo/formulas/artigos/`. `leitor` e `entrada` leem; `blocos` registra
+  Fórmula de artigo e Comparar no motor; `folha` aplica as ações; `painel` diz o que a tela mostra;
+  `casos` faz tabela e gráfico; `salva` fecha a folha em bloco; `relatorio` gera Word, Excel e o registro.
+- **Rotas:** `/api/v1/formulas/articles` (`read`, `cases`, `repeated-letters` e a biblioteca).
+- **Frontend:** `modules/calculo/formulas-de-artigos/` usa o `Canvas` do Montador;
+  `modules/formula-studio/lib/folha.ts` faz os dois modos de tela.
+- **Testes:** `test_formulas_de_artigos.py`, `test_formulas_salvas.py`, `test_relatorio_das_formulas.py`,
+  `tests/unit/formulas-de-artigos.test.ts` e `e2e/formulas-de-artigos.spec.ts`.
+- **Próximas rodadas:** ler print (IA externa primeiro, interna na VPS depois), recortar do PDF, tabelas e
+  curvas, somatórios e integrais.
+
 ### 9.4. Bibliotecas e documentação
 
 | Grupo | Tipos de material reutilizável |

@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next"
 
 import { Tex } from "@/components/Tex"
 import { Botao, Secao } from "@/components/ui"
-import { fazerNaFolha, useFolha, usePrancheta } from "@/modules/formula-studio/contexto"
+import { arrumarFolha, fazerNaFolha, useFolha } from "@/modules/formula-studio/contexto"
 import { lerFormulas, obterFormulaSalva } from "@/services/api"
 import { useMensagens } from "@/stores/mensagens"
 import type { Grafo } from "@/types/montador"
@@ -51,7 +51,7 @@ export function EntradaDeFormulas() {
     if (await fazerNaFolha(id, { acao: "folha", operacao: "incluir", formulas: boas.map((f) => ({ texto: f.texto, fixa })) })) {
       definirTexto("")
       definirFixa(false)
-      window.setTimeout(() => usePrancheta.getState().api?.ajustar(), 80)
+      arrumarFolha(id)
     }
     campo.current?.focus()
   }
@@ -145,7 +145,7 @@ export function EntradaDeFormulas() {
             try {
               const inteira = await obterFormulaSalva(f.id)
               await fazerNaFolha(id, { acao: "folha", operacao: "juntar", grafo: inteira.grafo as unknown as Grafo })
-              window.setTimeout(() => usePrancheta.getState().api?.ajustar(), 80)
+              arrumarFolha(id)
             } catch (erro) {
               avisar("erro", (erro as Error).message)
             }

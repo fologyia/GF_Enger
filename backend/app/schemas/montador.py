@@ -248,3 +248,5 @@ class Exploracao(BaseModel):
 class PedidoDeExportacao(BaseModel):
     parte: str = "solidos"
     estado: dict[str, Any]
+    #: Assunto, subtítulo, fonte e limites da folha de fórmulas, para o memorial dela.
+    identificacao: dict[str, str] | None = None

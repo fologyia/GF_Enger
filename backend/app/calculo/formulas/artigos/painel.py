@@ -105,7 +105,7 @@ def _tem_faixa(no: No) -> bool:
     return isinstance(no, Faixa) or any(_tem_faixa(f) for f in filhos(no))
 
 
-class _Painel:
+class Painel:
     def __init__(
         self, estado: Mapping[str, Any], base: mt.Montagem, resposta: mt.Resposta | None,
         u: Unidades,
@@ -139,6 +139,27 @@ class _Painel:
             return self.valor_do_bloco(fonte)
         numero = self.numeros.get(g.simbolo_de(self.chaves[nome]))
         return None if numero is None else float(numero)
+
+    def valor_da_variavel(self, chave: str) -> float | None:
+        numero = self.numeros.get(g.simbolo_de(chave))
+        return None if numero is None else float(numero)
+
+    def valores_escritos(self, no: Mapping[str, Any]) -> dict[str, str]:
+        """Letra → valor como se lê na conta: com a unidade, ou só o número na fórmula fixa."""
+        lida = folha.leitura(no)
+        escritos = {}
+        for nome in lida.formula.letras:
+            valor = self.valor_da_letra(str(no["id"]), nome)
+            if valor is None:
+                continue
+            if lida.fixa:
+                fator, desloca = unidades.conversao(
+                    lida.unidade(nome), lida.dimensoes[nome], lida.sistema
+                )
+                escritos[nome] = sessao.numero((valor - desloca) / fator)
+            else:
+                escritos[nome] = self.escrito(valor, lida.dimensoes[nome])
+        return escritos
 
     def escrito(self, valor: float | None, dimensao: str) -> str:
         if valor is None:
@@ -357,6 +378,17 @@ class _Painel:
 
     def geral(self) -> dict[str, str] | None:
         """Tudo substituído numa fórmula só, em função do que se preenche."""
+        achada = self.expressao_geral()
+        if achada is None:
+            return None
+        nome, sinal, direita = achada
+        escrita = em_latex(direita) if isinstance(direita, sp.Basic) else latex(direita)
+        return {
+            "latex": f"{latex_do_nome(nome)} {_SINAL_EM_LATEX.get(sinal, '=')} {escrita}", "texto": "",
+        }
+
+    def expressao_geral(self) -> tuple[str, str, sp.Expr | No] | None:
+        """A letra procurada, o sinal e a conta: do sympy, ou como foi escrita quando tem faixa."""
         nome = next((n for n, c in self.chaves.items() if c == self.alvo), None)
         if nome is None:
             return None
@@ -368,21 +400,14 @@ class _Painel:
             if expressao.has(sp.Piecewise, sp.Min, sp.Max):
                 direita = self._substituida(dona)
                 if direita is not None:
-                    return {"latex": f"{latex_do_nome(nome)} = {latex(direita)}", "texto": ""}
-            return {
-                "latex": f"{latex_do_nome(nome)} = {em_latex(mt.limpar(expressao, False))}",
-                "texto": "",
-            }
+                    return nome, "=", direita
+            return nome, "=", mt.limpar(expressao, False)
         isoladas = self.resposta.isoladas if self.resposta is not None else ()
         manda = self.resposta.manda if self.resposta is not None else None
         achada = manda or next((i for i in isoladas if i.formula is not None), None)
         if achada is None or achada.formula is None:
             return None
-        sinal = _SINAL_EM_LATEX.get(sessao.sinal(achada.lado), "=")
-        return {
-            "latex": f"{latex_do_nome(nome)} {sinal} {em_latex(achada.formula.expressao)}",
-            "texto": "",
-        }
+        return nome, str(sessao.sinal(achada.lado)), achada.formula.expressao
 
     def _substituida(self, id_: str, nivel: int = 0) -> No | None:
         """A fórmula escrita com as outras no lugar das letras, sem mexer no jeito de escrever."""
@@ -423,7 +448,7 @@ class _Painel:
 def montar_painel(
     estado: Mapping[str, Any], base: mt.Montagem, resposta: mt.Resposta | None, u: Unidades,
 ) -> dict[str, Any]:
-    p = _Painel(estado, base, resposta, u)
+    p = Painel(estado, base, resposta, u)
     return {
         "formulas": {i: p.formula(n) for i, n in folha.formulas(p.grafo).items()},
         "comparacoes": {i: p.comparacao(n) for i, n in folha.comparacoes(p.grafo).items()},
@@ -433,3 +458,14 @@ def montar_painel(
         "geral": p.geral(),
         "resposta": p.resultado(),
     }
+
+
+def tem_conta(
+    estado: Mapping[str, Any], base: mt.Montagem, resposta: mt.Resposta | None, u: Unidades,
+) -> bool:
+    """Alguma fórmula já deu valor, ou alguma verificação já se fecha."""
+    p = Painel(estado, base, resposta, u)
+    return any(
+        (f := p.formula(n))["valor"] or f.get("uso") is not None
+        for n in folha.formulas(p.grafo).values()
+    )

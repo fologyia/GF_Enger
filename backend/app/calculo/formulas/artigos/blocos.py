@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 import math
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from fractions import Fraction
 from functools import lru_cache
@@ -236,7 +236,7 @@ def _portas_da_formula(
     return entradas, tuple(saidas)
 
 
-def _valor_na_formula(lida: Leitura, nome: str, valor: sp.Expr) -> sp.Expr:
+def valor_na_formula(lida: Leitura, nome: str, valor: sp.Expr) -> sp.Expr:
     """Da base do programa para o número que a fórmula espera."""
     if not lida.fixa:
         fator = unidades.coerente(lida.dimensoes[nome], lida.sistema)
@@ -247,7 +247,7 @@ def _valor_na_formula(lida: Leitura, nome: str, valor: sp.Expr) -> sp.Expr:
     return (valor - _exato(deslocamento)) / _exato(fator)
 
 
-def _valor_no_programa(lida: Leitura, nome: str, valor: sp.Expr) -> sp.Expr:
+def valor_no_programa(lida: Leitura, nome: str, valor: sp.Expr) -> sp.Expr:
     if not lida.fixa:
         fator = unidades.coerente(lida.dimensoes[nome], lida.sistema)
         return valor if fator == 1.0 else valor / _exato(fator)
@@ -279,14 +279,14 @@ def _calcular_formula(c: Contexto) -> dict[str, Any]:
     formula = lida.formula
     c.alertas.extend(f"{nome_curto(texto_da_formula(formula))}: {x}" for x in lida.problemas)
     letras = {
-        nome: _valor_na_formula(lida, nome, c.letra(lida.grandeza(nome), nome))
+        nome: valor_na_formula(lida, nome, c.letra(lida.grandeza(nome), nome))
         for nome in formula.letras
     }
     direita = conta.em_sympy(formula.direita, letras)
     nome = str(c.opcoes.get("titulo") or "") or nome_curto(texto_da_formula(formula))
     saida: dict[str, Any] = {}
     if formula.nome:
-        direita = _valor_no_programa(lida, formula.nome, direita)
+        direita = valor_no_programa(lida, formula.nome, direita)
         esquerda, limite = direita, c.letra(lida.grandeza(formula.nome))
     elif formula.esquerda is not None:
         esquerda, limite = conta.em_sympy(formula.esquerda, letras), direita
@@ -345,19 +345,23 @@ def indice_do_escolhido(opcoes: Mapping[str, Any], quantos: int) -> int:
     return min(indice, max(quantos - 1, 0))
 
 
+def valor_do_comparar(opcoes: Mapping[str, Any], valores: Sequence[sp.Expr]) -> sp.Expr:
+    modo = opcoes.get("modo", MENOR)
+    if modo == MAIOR:
+        return sp.Max(*valores)
+    if modo == MEDIA:
+        return sp.Add(*valores) / len(valores)
+    if modo == ESCOLHIDO:
+        return valores[indice_do_escolhido(opcoes, len(valores))]
+    return sp.Min(*valores)
+
+
 def _calcular_comparar(c: Contexto) -> dict[str, Any]:
     valores = list(c.ligados.get("valores") or ())
     if len(valores) < 2:
         raise mb.ErroDeBloco("Ligue aqui o resultado de duas fórmulas ou mais.")
     modo = c.opcoes.get("modo", MENOR)
-    if modo == MAIOR:
-        valor = sp.Max(*valores)
-    elif modo == MEDIA:
-        valor = sp.Add(*valores) / len(valores)
-    elif modo == ESCOLHIDO:
-        valor = valores[indice_do_escolhido(c.opcoes, len(valores))]
-    else:
-        valor = sp.Min(*valores)
+    valor = valor_do_comparar(c.opcoes, valores)
     nome = nome_do_comparar(c.opcoes)
     sistema = str(c.opcoes.get("sistema", g.SISTEMA_SOLIDOS.chave))
     letra = c.letra(

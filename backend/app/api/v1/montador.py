@@ -118,7 +118,9 @@ async def exportar(pedido: s.PedidoDeExportacao) -> Response:
 def baixar_relatorio(formato: Literal["docx", "xlsx"], pedido: s.PedidoDeExportacao) -> Response:
     """Baixa a conta completa como relatório Word ou planilha Excel com fórmulas."""
     try:
-        conteudo = fachada.exportar_relatorio(pedido.parte, pedido.estado, formato)
+        conteudo = fachada.exportar_relatorio(
+            pedido.parte, pedido.estado, formato, pedido.identificacao,
+        )
     except fachada.ErroDoMontador as erro:
         raise _erro(erro) from erro
     return Response(

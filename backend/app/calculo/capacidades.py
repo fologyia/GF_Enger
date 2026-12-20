@@ -220,6 +220,14 @@ REGISTRO = MappingProxyType({
             ("calculo",),
         ),
         Capacidade(
+            "montador.formulas_de_artigos", "1.0",
+            "Fórmulas digitadas ou coladas, ligadas pela variável, com faixa, mínimo, máximo e unidade fixa",
+            (),
+            (Campo("pedido", montador.PedidoDeAvaliacao, "unidade de cada grandeza"),),
+            (Campo("avaliacao", montador.Avaliacao, "unidade de cada grandeza"),),
+            ("calculo",),
+        ),
+        Capacidade(
             "montador.eixo", "1.0", "Seções críticas calculadas por trecho, entalhe e carregamento",
             (),
             (

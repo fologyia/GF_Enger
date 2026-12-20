@@ -19,6 +19,7 @@ import type { components } from "@/types/api"
 import type { Acao, Avaliacao, ConteudoDeFormula, EstadoDaMontagem, ExtrasDaFolha, Grafo, OrigemNaAnalise, ReferenciaDeSecao } from "@/types/montador"
 
 import { useMensagens } from "./mensagens"
+import { useEstacao } from "./workspace"
 
 export const LIMITE_DO_HISTORICO = 60
 
@@ -348,3 +349,9 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
     },
   }
 })
+
+/** O documento aberto é uma folha de fórmulas de artigos, e não uma montagem. */
+export const useNaFolha = () => {
+  const aba = useEstacao((s) => s.abaAtiva)
+  return useFormulas((s) => !!aba && s.docs[aba]?.estado?.modo === "artigos")
+}

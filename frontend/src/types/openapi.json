@@ -33965,6 +33965,20 @@
             "additionalProperties": true,
             "type": "object",
             "title": "Estado"
+          },
+          "identificacao": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Identificacao"
           }
         },
         "type": "object",

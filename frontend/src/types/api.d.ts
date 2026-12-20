@@ -11891,6 +11891,10 @@ export interface components {
             estado: {
                 [key: string]: unknown;
             };
+            /** Identificacao */
+            identificacao?: {
+                [key: string]: string;
+            } | null;
         };
         /** PedidoDeFaixa */
         PedidoDeFaixa: {

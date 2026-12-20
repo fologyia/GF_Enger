@@ -33,7 +33,7 @@ import { useRenomearDocumento } from "@/services/renomear"
 import { executarComando } from "@/stores/comandos"
 import { useMensagens } from "@/stores/mensagens"
 import { MODOS_DA_FORMULA, moduloDaAba, useEstacao } from "@/stores/workspace"
-import { useFormulas } from "@/stores/formulas"
+import { useNaFolha } from "@/stores/formulas"
 
 import { BarraDeMenus } from "./BarraDeMenus"
 import { BarraDeStatus } from "./BarraDeStatus"
@@ -50,7 +50,7 @@ const areas = [
 
 function ModosDoDocumento() {
   const { modulo, abaAtiva, vistas, definirModo, alternarPainel, maximizado, alternarMaximizado } = useEstacao()
-  const naFolha = useFormulas((s) => !!abaAtiva && s.docs[abaAtiva]?.estado?.modo === "artigos")
+  const naFolha = useNaFolha()
   // A folha de fórmulas tem as abas dela embaixo, sem modos.
   if (modulo !== "formula" || !abaAtiva || naFolha) return null
   const modo = vistas[abaAtiva]?.modo ?? "Modelo"
@@ -161,6 +161,7 @@ export function Estacao() {
   const catalogo = useModulos()
   const modulos = catalogo.data ?? []
   const modulosDeEngenharia = modulos.filter((m) => m.id !== "plataforma")
+  const naFolha = useNaFolha()
   const tela = telaDaVista(modulo)
   const idDoModulo = tela?.modulo ?? (modulo.startsWith("modulo:") ? modulo.slice("modulo:".length) : undefined)
   const moduloAtual = modulos.find((m) => m.id === idDoModulo)
@@ -168,6 +169,9 @@ export function Estacao() {
   const emEngenharia = !!idDoModulo && idDoModulo !== "plataforma"
   const ferramentas = moduloAtual?.ferramentas.filter((f) => emEngenharia || f.area === ferramentaAtual?.area) ?? []
   const motivoAtual = moduloAtual && motivoDeBloqueio(moduloAtual)
+  // A folha aberta usa a prancheta do Montador, mas a ferramenta dela é outra.
+  const daFolha = moduloAtual?.ferramentas.find((f) => f.id === "formulas_de_artigos")
+  const vistaAtiva = (naFolha && modulo === "formula" && moduloAtual && daFolha && vistaDaFerramenta(moduloAtual, daFolha)) || modulo
   const podeAbrir = !emEngenharia || moduloAtual?.liberado === true
   const motivoNovaMontagem = motivoDoModulo(catalogo.data, "calculo")
   const documentoAtivo = tela && estacao.abas.find((a) => a.documentoId === estacao.abaAtiva && moduloDaAba(a.tipo) === modulo)
@@ -342,7 +346,7 @@ export function Estacao() {
             className="flex flex-col bg-panel"
           >
             <Explorador aoNovaMontagem={novaMontagem} motivoNovaMontagem={motivoNovaMontagem} navegacao={moduloAtual &&
-              <FerramentasDoModulo modulo={moduloAtual} ferramentas={ferramentas} vista={modulo} abrir={irPara} />}>
+              <FerramentasDoModulo modulo={moduloAtual} ferramentas={ferramentas} vista={vistaAtiva} abrir={irPara} />}>
               {ConteudoDoExplorador && <ConteudoDoExplorador />}
             </Explorador>
           </Panel>
@@ -362,7 +366,7 @@ export function Estacao() {
                     <div className="h-full overflow-y-auto p-5">
                       <h1 className="text-base font-semibold">{tituloNoIdioma(moduloAtual.titulo)}</h1>
                       {paineis.explorador && !maximizado ? <p className="mt-2 text-[12px] text-muted">{t("shell.plannedTools")}</p> :
-                        <FerramentasDoModulo modulo={moduloAtual} ferramentas={ferramentas} vista={modulo} abrir={irPara} noCentro />}
+                        <FerramentasDoModulo modulo={moduloAtual} ferramentas={ferramentas} vista={vistaAtiva} abrir={irPara} noCentro />}
                     </div>
                   ) : <Vazio titulo={catalogo.isPending ? t("shell.loadingModules") : t("shell.moduleUnavailable")} />}
                 </main>

@@ -1,0 +1,37 @@
+# ADR 0010 — Fórmulas de artigos sobre a prancheta do Montador
+
+Estado: decidido e implementado em 20/12/2026 (digitar e colar). A leitura de print fica para a próxima rodada.
+
+## Contexto
+
+O usuário acha fórmulas em estudos e artigos, muitas vezes duas ou três que se completam, e não tinha
+onde aplicá-las juntas nem onde guardá-las. O bloco **Fórmula própria** do Montador só aceita conta
+direta e não guarda o que a fórmula verifica.
+
+## Decisão
+
+- **Mesmo documento, outro modo.** A folha é um documento `formula` com `modo: "artigos"`. Conta,
+  desfazer, versões e gravação são as do Montador. O bloco **Em função de** continua existindo, com o
+  id `fim`; o servidor o mantém e a tela não o mostra.
+- **Leitor próprio.** `artigos/leitor.py` lê faixa, mínimo, máximo e desigualdade, sem `eval` nem
+  `sympify`. LaTeX, MathML e equação do Word viram o mesmo texto em `artigos/entrada.py`.
+- **Duas vistas do mesmo grafo.** O modo simples junta os fios de um par numa linha só na hora de
+  desenhar. O que fica gravado é sempre um fio por variável.
+- **Assunto e subtítulo obrigatórios** para ir à biblioteca e ao Montador, conferidos no servidor.
+  Mesmo assunto e subtítulo geram versão nova.
+- **Biblioteca em arquivos**, em `data_dir/formulas/`, sem tabela nova: mudar a estrutura do banco
+  manda o banco inteiro para `descartados/` (regra 8).
+- **Cópia na montagem.** A fórmula entra no Montador como conjunto fechado. Mudar a biblioteca não muda
+  cálculo já feito.
+- **Relatórios ensinados em memória.** `artigos/relatorio_do_motor.py` ensina faixa, mínimo e máximo
+  aos conversores de Word e Excel do núcleo, como `nucleo.preparar()` já fazia com os catálogos. O
+  arquivo do núcleo não muda. A folha tem gerador próprio (`artigos/relatorio.py`).
+
+## Consequências
+
+- A grandeza de cada letra é proposta pelo nome e pela conferência de unidades. A tela mostra o que foi
+  suposto, e o memorial repete o aviso até alguém confirmar.
+- O registro do projeto cita a fonte informada na folha, e não as referências do Montador.
+- Para o Excel, `v_d` e `v_D` são o mesmo nome: a segunda letra ganha um número (`v_D__2`).
+- Ficam de fora por enquanto: print e recorte de PDF, tabela e curva, somatório e integral. O print deve
+  criar os blocos nesta mesma folha, pela ação `folha`/`incluir`.

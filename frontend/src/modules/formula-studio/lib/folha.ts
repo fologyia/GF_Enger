@@ -18,6 +18,10 @@ export const ehFolha = (conteudo: unknown): boolean => {
   return (c?.estado?.modo ?? c?.modo) === "artigos"
 }
 
+/** Alguma fórmula já deu valor, ou alguma verificação se fecha: há o que pôr no memorial. */
+export const temConta = (painel: PainelDaFolha) =>
+  Object.values(painel.formulas).some((f) => !!f.valor || f.uso != null)
+
 /** O bloco Em função de, que a folha mantém e não mostra. */
 export const FIM = "fim"
 

@@ -8,7 +8,7 @@ import { Tex } from "@/components/Tex"
 import { Botao, BotaoIcone, cx, Vazio } from "@/components/ui"
 import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
 import { useFolha } from "@/modules/formula-studio/contexto"
-import { latexDaComparacao } from "@/modules/formula-studio/lib/folha"
+import { latexDaComparacao, temConta } from "@/modules/formula-studio/lib/folha"
 import { diferenca } from "@/modules/formula-studio/nodes/FormulaNode"
 import { calcularCasos } from "@/services/api"
 import { useComandos } from "@/stores/comandos"
@@ -316,7 +316,7 @@ function Memorial({ folha: { aba, doc, painel } }: { folha: Folha }) {
   const baixarExcel = useComandos((s) => s.comandos.baixarExcel)
   const quem = doc.folha.identificacao
   const motivo = doc.calculando || doc.gravando || precisaGravar(doc) ? t("sheet.waitSave")
-    : !painel.resposta?.valor ? t("sheet.chartEmptyHelp") : undefined
+    : !temConta(painel) ? t("sheet.chartEmptyHelp") : undefined
   return (
     <div className="max-w-2xl space-y-3">
       <p className="text-muted">{t("sheet.reportHelp")}</p>

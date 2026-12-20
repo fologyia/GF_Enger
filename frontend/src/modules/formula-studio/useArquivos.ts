@@ -13,6 +13,7 @@ import { parteDe, precisaGravar, useFormulas } from "@/stores/formulas"
 import { useMensagens } from "@/stores/mensagens"
 
 import { useDocumentoAtivo } from "./contexto"
+import { temConta } from "./lib/folha"
 
 const ESPERA_DO_AUTOSALVAMENTO = 2500
 
@@ -33,7 +34,9 @@ export function useArquivosDoMontador() {
   const [exportando, definirExportando] = useState(false)
   const id = aba?.documentoId
   const resposta = doc?.avaliacao?.resultado.resposta
-  const podeBaixar = resposta != null && resposta.valor != null && resposta.faltam.length === 0 && !exportando
+  const painel = doc?.avaliacao?.resultado.folha
+  const completa = painel ? temConta(painel) : resposta != null && resposta.valor != null && resposta.faltam.length === 0
+  const podeBaixar = completa && !exportando
 
   useEffect(() => {
     if (!id) return
@@ -43,8 +46,8 @@ export function useArquivosDoMontador() {
       if (!atual?.estado || atual.calculando) return
       definirExportando(true)
       try {
-        const arquivo = await baixarRelatorio(atual.estado, formato, atual.parte)
-        baixarArquivo(arquivo, `montagem.${formato}`)
+        const arquivo = await baixarRelatorio(atual.estado, formato, atual.parte, atual.folha.identificacao)
+        baixarArquivo(arquivo, `${painel ? "formulas-de-artigos" : "montagem"}.${formato}`)
       } catch (erro) {
         avisar("erro", erro instanceof Error ? erro.message : String(erro))
       } finally {
@@ -106,7 +109,7 @@ export function useArquivosDoMontador() {
       },
       ...(podeBaixar ? { baixarWord: () => void relatorio("docx"), baixarExcel: () => void relatorio("xlsx") } : {}),
     })
-  }, [id, aba?.nome, registrar, gravar, receber, avisar, cliente, podeBaixar])
+  }, [id, aba?.nome, registrar, gravar, receber, avisar, cliente, podeBaixar, painel])
 
   // Salvamento automático: alguns segundos depois da última mudança, sem conta em andamento.
   const pendente = precisaGravar(doc) && !doc?.calculando && !doc?.gravando && !doc?.erroAoGravar

@@ -64,7 +64,10 @@ def _avaliar(doc: t.Documento) -> list[tuple[str, dict[str, Any]]]:
             nome=doc.nome, entradas=conteudo["entradas_executadas"], resultados=resultado,
         ))]
     if doc.tipo == "formula" and (estado := conteudo.get("estado")):
-        return [("montagem", montador.registrar(conteudo.get("parte") or "solidos", estado, doc.nome))]
+        return [("montagem", montador.registrar(
+            conteudo.get("parte") or "solidos", estado, doc.nome,
+            (conteudo.get("folha") or {}).get("identificacao"),
+        ))]
     if doc.tipo == "section" and (esboco := conteudo.get("esboco")):
         return [("secao", secoes.registrar(esboco, doc.nome))]
     if doc.tipo in {"assembly", "beam"}:
