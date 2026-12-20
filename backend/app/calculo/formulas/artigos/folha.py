@@ -675,7 +675,7 @@ def _mudar_letra(estado: dict[str, Any], sistema: str, acao: Mapping[str, Any]) 
             a = replace(a, sinal=bool(acao["sinal"]))
         if unidade is not None:
             unidades.conversao(str(unidade), leitura(no).dimensoes[nome], sistema)
-            a = replace(a, unidade=unidades.ler_unidade(str(unidade)).texto)
+            a = replace(a, unidade=unidades.rotulo(str(unidade), sistema))
         atributos[nome] = a
         no["opcoes"]["letras"] = gravar_atributos(atributos)
 

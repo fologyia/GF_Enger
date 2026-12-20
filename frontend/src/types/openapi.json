@@ -6767,6 +6767,137 @@
         ]
       }
     },
+    "/api/v1/formulas/received": {
+      "get": {
+        "tags": [
+          "fórmulas de artigos"
+        ],
+        "summary": "Recebidas",
+        "description": "As fórmulas enviadas a uma área, de todas as partes, na última versão.",
+        "operationId": "recebidas_api_v1_formulas_received_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "area",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "geral",
+              "title": "Area"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FormulaSalva"
+                  },
+                  "title": "Response Recebidas Api V1 Formulas Received Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/formulas/received/{id_}": {
+      "get": {
+        "tags": [
+          "fórmulas de artigos"
+        ],
+        "summary": "Recebida",
+        "description": "Uma fórmula enviada à área, com o desenho dela, para abrir numa folha do projeto.",
+        "operationId": "recebida_api_v1_formulas_received__id___get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id_",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id "
+            }
+          },
+          {
+            "name": "area",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "geral",
+              "title": "Area"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormulaSalvaCompleta"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/formulas/articles/read": {
       "post": {
         "tags": [
@@ -6999,6 +7130,57 @@
         ]
       }
     },
+    "/api/v1/formulas/articles/areas": {
+      "get": {
+        "tags": [
+          "fórmulas de artigos"
+        ],
+        "summary": "Areas",
+        "description": "Para onde se pode mandar uma fórmula: as áreas do programa e as escritas à mão.",
+        "operationId": "areas_api_v1_formulas_articles_areas_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AreaDeDestino"
+                  },
+                  "type": "array",
+                  "title": "Response Areas Api V1 Formulas Articles Areas Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/formulas/articles": {
       "get": {
         "tags": [
@@ -7022,7 +7204,8 @@
                 "solidos",
                 "fluidos",
                 "termico",
-                "processos"
+                "processos",
+                "geral"
               ],
               "type": "string",
               "default": "solidos",
@@ -7072,7 +7255,7 @@
           "fórmulas de artigos"
         ],
         "summary": "Salvar",
-        "description": "Guarda a folha identificada. Assunto e subtítulo iguais viram versão nova.",
+        "description": "Guarda a folha identificada, com as áreas que a recebem. Assunto e subtítulo iguais viram versão nova.",
         "operationId": "salvar_api_v1_formulas_articles_post",
         "security": [
           {
@@ -17739,6 +17922,47 @@
           "documentacao",
           "configuracoes"
         ]
+      },
+      "AreaDeDestino": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "titulo_pt_br": {
+            "type": "string",
+            "title": "Titulo Pt Br"
+          },
+          "titulo_en": {
+            "type": "string",
+            "title": "Titulo En"
+          },
+          "modulo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modulo"
+          },
+          "quantas": {
+            "type": "integer",
+            "title": "Quantas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "titulo_pt_br",
+          "titulo_en",
+          "modulo",
+          "quantas"
+        ],
+        "title": "AreaDeDestino",
+        "description": "Um lugar que recebe fórmulas. A de módulo diz qual; a escrita à mão fica nas Fórmulas."
       },
       "ArquivoDeNorma": {
         "properties": {
@@ -30501,7 +30725,8 @@
               "solidos",
               "fluidos",
               "termico",
-              "processos"
+              "processos",
+              "geral"
             ],
             "title": "Parte"
           },
@@ -30525,6 +30750,13 @@
             "type": "array",
             "title": "Formulas"
           },
+          "areas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Areas"
+          },
           "pode_alterar": {
             "type": "boolean",
             "title": "Pode Alterar"
@@ -30540,6 +30772,7 @@
           "autor",
           "salva_em",
           "formulas",
+          "areas",
           "pode_alterar"
         ],
         "title": "FormulaSalva"
@@ -30578,7 +30811,8 @@
               "solidos",
               "fluidos",
               "termico",
-              "processos"
+              "processos",
+              "geral"
             ],
             "title": "Parte"
           },
@@ -30601,6 +30835,13 @@
             },
             "type": "array",
             "title": "Formulas"
+          },
+          "areas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Areas"
           },
           "pode_alterar": {
             "type": "boolean",
@@ -30629,6 +30870,7 @@
           "autor",
           "salva_em",
           "formulas",
+          "areas",
           "pode_alterar",
           "grafo",
           "unidades"
@@ -37587,7 +37829,8 @@
               "solidos",
               "fluidos",
               "termico",
-              "processos"
+              "processos",
+              "geral"
             ],
             "title": "Parte",
             "default": "solidos"
@@ -37917,7 +38160,8 @@
               "solidos",
               "fluidos",
               "termico",
-              "processos"
+              "processos",
+              "geral"
             ],
             "title": "Parte",
             "default": "solidos"
@@ -38361,7 +38605,8 @@
               "solidos",
               "fluidos",
               "termico",
-              "processos"
+              "processos",
+              "geral"
             ],
             "title": "Parte",
             "default": "solidos"
@@ -38459,7 +38704,8 @@
               "solidos",
               "fluidos",
               "termico",
-              "processos"
+              "processos",
+              "geral"
             ],
             "title": "Parte",
             "default": "solidos"
@@ -38468,6 +38714,15 @@
             "additionalProperties": true,
             "type": "object",
             "title": "Estado"
+          },
+          "areas": {
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Areas"
           }
         },
         "type": "object",

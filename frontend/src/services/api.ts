@@ -305,10 +305,25 @@ export const obterFormulaSalva = (id: string) =>
 
 export const salvarFormula = (
   parte: string, estado: EstadoDaMontagem, quem: { assunto: string; subtitulo: string; fonte: string; limites: string },
+  areas: string[] = [],
 ) =>
   dados(api.POST("/api/v1/formulas/articles", {
-    body: { ...quem, parte: parte as ParteDoMontador, estado: estado as unknown as Record<string, unknown> },
+    body: { ...quem, areas, parte: parte as ParteDoMontador, estado: estado as unknown as Record<string, unknown> },
   }), "Não foi possível salvar a fórmula.")
+
+export type AreaDeDestino = components["schemas"]["AreaDeDestino"]
+
+/** Para onde uma fórmula pode ir: o Montador, os módulos, a Geral e as áreas escritas à mão. */
+export const listarAreasDeFormulas = () =>
+  dados(api.GET("/api/v1/formulas/articles/areas"), "Não foi possível ler as áreas das fórmulas.")
+
+/** As fórmulas enviadas a uma área, de todas as partes. */
+export const listarRecebidas = (area: string) =>
+  dados(api.GET("/api/v1/formulas/received", { params: { query: { area } } }), "Não foi possível ler as fórmulas recebidas.")
+
+export const obterRecebida = (id: string, area: string) =>
+  dados(api.GET("/api/v1/formulas/received/{id_}", { params: { path: { id_: id }, query: { area } } }),
+    "Não foi possível abrir a fórmula.")
 
 export const apagarFormulaSalva = (id: string) =>
   dados(api.DELETE("/api/v1/formulas/articles/{id_}", { params: { path: { id_: id } } }), "Não foi possível apagar a fórmula.")

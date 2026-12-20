@@ -11,9 +11,46 @@ from app.calculo.formulas.artigos.leitor import ler_com_duvidas
 from app.dependencias_de_conta import Configuracao, UsuarioAtual
 from app.erros import FalhaDaApi
 from app.modules.formulas import biblioteca as formulas_salvas
+from app.modules.liberacao import Acesso, AcessoAosModulos
 from app.schemas import formulas_de_artigos as s
 
 router = APIRouter(prefix="/formulas/articles", tags=["fórmulas de artigos"])
+#: O que cada área recebe: serve a quem tem o módulo da área, sem precisar do módulo Fórmulas.
+router_publico = APIRouter(prefix="/formulas/received", tags=["fórmulas de artigos"])
+
+
+def _titulos(acesso: AcessoAosModulos) -> dict[str, tuple[str, str]]:
+    modulos = {m.id: (m.titulo.pt_br, m.titulo.en) for m in acesso.catalogo}
+    return {
+        formulas_salvas.MONTADOR: ("Montador de fórmulas", "Formula builder"),
+        **{id_: modulos[id_] for id_ in formulas_salvas.MODULOS_QUE_RECEBEM if id_ in modulos},
+        formulas_salvas.GERAL: ("Geral", "General"),
+    }
+
+
+def _pode_receber(acesso: AcessoAosModulos, area: str) -> None:
+    """A área de um módulo abre para quem tem esse módulo; as outras, para quem tem as Fórmulas."""
+    if area in formulas_salvas.MODULOS_QUE_RECEBEM and acesso.motivo(area) is None:
+        return
+    if area == formulas_salvas.MONTADOR and acesso.motivo("calculo") is None:
+        return
+    acesso.exigir("formulas")
+
+
+@router_publico.get("")
+def recebidas(conta: UsuarioAtual, config: Configuracao, acesso: Acesso, area: str = "geral") -> list[s.FormulaSalva]:
+    """As fórmulas enviadas a uma área, de todas as partes, na última versão."""
+    _pode_receber(acesso, area)
+    return formulas_salvas.recebidas(config.data_dir, area, conta)
+
+
+@router_publico.get("/{id_}")
+def recebida(
+    id_: str, conta: UsuarioAtual, config: Configuracao, acesso: Acesso, area: str = "geral",
+) -> s.FormulaSalvaCompleta:
+    """Uma fórmula enviada à área, com o desenho dela, para abrir numa folha do projeto."""
+    _pode_receber(acesso, area)
+    return formulas_salvas.obter(config.data_dir, id_, conta, area)
 
 
 def _lida(texto: str, erro: str, digitada: bool) -> s.FormulaLida:
@@ -85,6 +122,12 @@ def casos(pedido: s.PedidoDeCasos) -> s.ResultadoDeCasos:
         raise FalhaDaApi(422, "casos_invalidos", str(erro)) from erro
 
 
+@router.get("/areas")
+def areas(config: Configuracao, acesso: Acesso) -> list[s.AreaDeDestino]:
+    """Para onde se pode mandar uma fórmula: as áreas do programa e as escritas à mão."""
+    return formulas_salvas.areas(config.data_dir, _titulos(acesso))
+
+
 @router.get("")
 def listar(conta: UsuarioAtual, config: Configuracao, parte: s.ParteDoMontador = "solidos") -> list[s.FormulaSalva]:
     """As fórmulas salvas da parte, na última versão."""
@@ -92,9 +135,12 @@ def listar(conta: UsuarioAtual, config: Configuracao, parte: s.ParteDoMontador =
 
 
 @router.post("", status_code=201)
-def salvar(pedido: s.PedidoDeSalvamento, conta: UsuarioAtual, config: Configuracao) -> s.FormulaSalva:
-    """Guarda a folha identificada. Assunto e subtítulo iguais viram versão nova."""
-    return formulas_salvas.salvar(config.data_dir, pedido, conta)
+def salvar(
+    pedido: s.PedidoDeSalvamento, conta: UsuarioAtual, config: Configuracao, acesso: Acesso,
+) -> s.FormulaSalva:
+    """Guarda a folha identificada, com as áreas que a recebem. Assunto e subtítulo iguais viram versão nova."""
+    titulos = {id_: pt for id_, (pt, _) in _titulos(acesso).items()}
+    return formulas_salvas.salvar(config.data_dir, pedido, conta, titulos)
 
 
 @router.get("/{id_}")

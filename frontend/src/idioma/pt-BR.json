@@ -6823,5 +6823,16 @@
   "fea.col.elements": "Elementos",
   "fea.col.added": "Maior acréscimo",
   "fea.check.segunda_subida": "Segunda subida elástica",
-  "fea.check.qualidade": "Qualidade da malha"
+  "fea.check.qualidade": "Qualidade da malha",
+  "newAssembly.kind.geral": "Geral (sem unidade)",
+  "newAssembly.about.geral": "Custos, juros, índices: números com rótulo, como R$ ou %.",
+  "sheet.sendTo": "Enviar para",
+  "sheet.sendToHelp": "As áreas marcadas recebem a fórmula em Fórmulas recebidas. O Montador a recebe na biblioteca dele.",
+  "sheet.newArea": "Outra área, como Contabilidade",
+  "sheet.addArea": "Incluir área",
+  "sheet.noMontadorInGeneral": "O Montador não tem a parte Geral.",
+  "sheet.missingArea": "Marque ao menos uma área",
+  "sheet.label": "Rótulo de {{nome}}",
+  "sheet.labelHelp": "Na parte Geral a unidade é só um nome (R$, %, unid.): o programa não converte.",
+  "sheet.sentTo": "Vai para: {{areas}}"
 }

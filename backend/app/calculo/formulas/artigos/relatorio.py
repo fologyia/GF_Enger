@@ -17,6 +17,7 @@ from app.calculo.formulas.artigos import (
     blocos,
     conta,
     folha,
+    geral,
     relatorio_da_faixa,
     relatorio_do_motor,
 )
@@ -47,7 +48,7 @@ def _origem(p: Painel, v: Mapping[str, Any]) -> str:
 
 
 def _o_que_e(v: Mapping[str, Any]) -> str:
-    return str(v["descricao"] or v["sugestao"] or v["rotulo_da_dimensao"])
+    return str(v["descricao"] or v["sugestao"] or v["rotulo_da_dimensao"] or "—")
 
 
 def _para_ler(formula: Formula) -> str:
@@ -78,7 +79,10 @@ def _formula_no_word(documento: DocumentoWord, p: Painel, no: Mapping[str, Any],
     dados, lida = p.formula(no), folha.leitura(no)
     documento.paragrafo(f"{numero}. {dados['titulo'] or dados['nome'] or 'Verificação'}", negrito=True)
     _equacao(documento, omml_da_formula(lida.formula))
-    if lida.fixa:
+    if lida.sistema == geral.GERAL:
+        if rotulos := "; ".join(f"{n} em {lida.unidade(n)}" for n in lida.dimensoes if lida.unidade(n)):
+            documento.paragrafo(f"Rótulos das letras: {rotulos}.")
+    elif lida.fixa:
         documento.paragrafo(f"Vale nas unidades do artigo: {_unidades_do_artigo(lida)}.")
     if dados["com_numeros"]:
         _equacao(documento, omml_da_formula(lida.formula, p.valores_escritos(no)))

@@ -13,7 +13,7 @@ import sympy as sp
 from sympy.printing.latex import LatexPrinter
 
 from app.calculo.formulas import sessao
-from app.calculo.formulas.artigos import blocos, folha, unidades
+from app.calculo.formulas.artigos import blocos, folha, geral, unidades
 from app.calculo.formulas.artigos.arvore import (
     NOME_DA_CHAVE,
     Faixa,
@@ -156,23 +156,30 @@ class Painel:
                 fator, desloca = unidades.conversao(
                     lida.unidade(nome), lida.dimensoes[nome], lida.sistema
                 )
-                escritos[nome] = sessao.numero((valor - desloca) / fator)
+                escritos[nome] = self.numero((valor - desloca) / fator)
             else:
                 escritos[nome] = self.escrito(valor, lida.dimensoes[nome])
         return escritos
 
+    @property
+    def na_geral(self) -> bool:
+        return bool(self.u.sistema.chave == geral.GERAL)
+
+    def numero(self, valor: float) -> str:
+        return geral.numero(valor) if self.na_geral else sessao.numero(valor)
+
     def escrito(self, valor: float | None, dimensao: str) -> str:
         if valor is None:
             return ""
-        numero = sessao.numero(self.u.da_base(dimensao, valor))
+        numero = self.numero(self.u.da_base(dimensao, valor))
         return f"{numero} {self.u.rotulo(dimensao)}".strip()
 
     def escrito_em_latex(self, valor: float, dimensao: str, unidade: str | None, sistema: str) -> str:
         """Com a unidade da tela, ou só o número na unidade do artigo, quando a fórmula é fixa."""
         if unidade is not None:
             fator, deslocamento = unidades.conversao(unidade, dimensao, sistema)
-            return _numero_em_latex(sessao.numero((valor - deslocamento) / fator))
-        numero = _numero_em_latex(sessao.numero(self.u.da_base(dimensao, valor)))
+            return _numero_em_latex(self.numero((valor - deslocamento) / fator))
+        numero = _numero_em_latex(self.numero(self.u.da_base(dimensao, valor)))
         rotulo = self.u.rotulo(dimensao)
         return rf"{numero}\,\text{{{rotulo}}}" if rotulo else numero
 
@@ -206,7 +213,7 @@ class Painel:
                     "vem_de": self.fontes.get((id_, nome)),
                     "valor": self.escrito(valores.get(nome), lida.dimensoes[nome]),
                     "unidade_do_artigo": lida.unidade(nome) if lida.fixa else None,
-                    "unidades": list(unidades.propostas(lida.dimensoes[nome])),
+                    "unidades": list(unidades.propostas(lida.dimensoes[nome], lida.sistema)),
                 }
                 for nome in lida.dimensoes
             ],
@@ -329,8 +336,9 @@ class Painel:
             "papel": "resultado" if dona else "ligada" if fonte else "entrada",
             "vem_de": fonte,
             "dimensao": dimensao,
-            "rotulo_da_dimensao": g.ROTULOS_DAS_DIMENSOES.get(dimensao, dimensao),
-            "proposta": proposta,
+            # Na Geral toda letra é número: não há grandeza a supor nem a confirmar.
+            "rotulo_da_dimensao": "" if self.na_geral else g.ROTULOS_DAS_DIMENSOES.get(dimensao, dimensao),
+            "proposta": proposta and not self.na_geral,
             "descricao": descricao,
             "sugestao": sugestao,
             "sinal": sinal,

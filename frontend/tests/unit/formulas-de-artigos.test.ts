@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
   equacaoDaAreaDeTransferencia, inserirNoTexto, lerNumero, mesmaIdentificacao, passos, porAssunto,
 } from "@/modules/formulas/formulas-de-artigos/lib/digitar"
+import { areaEscrita, areasPadrao, tituloDaArea } from "@/modules/formulas/formulas-de-artigos/lib/areas"
 import { limitesDoPedido, regioesDoPar } from "@/modules/formulas/formulas-de-artigos/lib/faixa"
 import {
   ehFolha, fecharia, fiosDaLigacao, latexDaComparacao, letrasQueRecebem, naFolha, semFim, temConta,
@@ -128,5 +129,23 @@ describe("testar faixa", () => {
     expect(regioes[0]).toEqual([[0, 1], [1, 1], [1, 2], [0, 2]])
     expect(regioes[2]![1]).toEqual([2, y[1]])
     expect(y[1]).toBeLessThan(20)
+  })
+})
+
+describe("áreas que recebem a fórmula", () => {
+  const lista = [
+    { id: "fluidos", titulo_pt_br: "Fluidos", titulo_en: "Fluids", modulo: "fluidos", quantas: 0 },
+    { id: "Contabilidade", titulo_pt_br: "Contabilidade", titulo_en: "Contabilidade", modulo: null, quantas: 2 },
+  ]
+  it("acha a área que já existe pelo nome, em qualquer idioma ou caixa", () => {
+    expect(areaEscrita("  fluids ", lista)).toBe("fluidos")
+    expect(areaEscrita("CONTABILIDADE", lista)).toBe("Contabilidade")
+    expect(areaEscrita(" Custos  de obra ", lista)).toBe("Custos de obra")
+  })
+  it("dá o nome no idioma e as áreas de cada parte", () => {
+    expect(tituloDaArea("fluidos", lista, true)).toBe("Fluids")
+    expect(tituloDaArea("Obra", lista)).toBe("Obra")
+    expect(areasPadrao("geral")).toEqual(["geral"])
+    expect(areasPadrao("solidos")).toEqual(["montador", "maquinas"])
   })
 })

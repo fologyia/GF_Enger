@@ -22,7 +22,7 @@ from typing import Any
 
 import sympy as sp
 
-from app.calculo.formulas.artigos import conta, unidades
+from app.calculo.formulas.artigos import conta, geral, unidades
 from app.calculo.formulas.artigos.arvore import (
     ErroDeLeitura,
     Formula,
@@ -158,7 +158,7 @@ def ler(texto: str, letras: str, fixa: str, sistema: str) -> Leitura:
     """A fórmula com as grandezas decididas. Levanta ``ErroDeLeitura``."""
     formula, duvidas = ler_com_duvidas(texto)
     atributos = ler_atributos(letras)
-    e_fixa = fixa == "1"
+    e_fixa = fixa == "1" or sistema == geral.GERAL  # na Geral, a unidade é sempre rótulo da letra
     ditas = {
         nome: d for nome, a in atributos.items()
         if (d := unidades.dimensao_lida(a.dimensao, sistema)) is not None

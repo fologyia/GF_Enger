@@ -26,7 +26,15 @@ from app.calculo.formulas import (
     sessao,
 )
 from app.calculo.formulas.artigos import casos as casos_da_folha
-from app.calculo.formulas.artigos import faixa, folha, painel, relatorio, relatorio_do_motor, salva
+from app.calculo.formulas.artigos import (
+    faixa,
+    folha,
+    geral,
+    painel,
+    relatorio,
+    relatorio_do_motor,
+    salva,
+)
 from app.calculo.formulas.artigos.arvore import ErroDeLeitura
 from app.schemas import buscas as b
 from app.schemas.montador import (
@@ -61,6 +69,7 @@ PARTES: dict[str, Parte] = {
     "fluidos": PARTE_FLUIDOS,
     "termico": PARTE_TERMICA,
     "processos": PARTE_PROCESSOS,
+    geral.GERAL: geral.PARTE_GERAL,
 }
 
 

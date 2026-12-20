@@ -61,7 +61,7 @@ export function PortaDasFormulas() {
     <label className="block max-w-xs text-[12px]">{t("sheet.area")}
       <select value={parte} onChange={(e) => definirParte(e.target.value)}
         className="mt-0.5 block h-7 w-full rounded border border-line bg-surface px-1.5">
-        {PARTES.map((p) => <option key={p.parte} value={p.parte} disabled={!!motivoDoModulo(modulos.data, p.modulo)}>
+        {[...PARTES, { parte: "geral", modulo: "formulas" } as const].map((p) => <option key={p.parte} value={p.parte} disabled={!!motivoDoModulo(modulos.data, p.modulo)}>
           {t(`newAssembly.kind.${p.parte}`)}</option>)}
       </select>
     </label>

@@ -15,6 +15,7 @@ from fractions import Fraction
 from functools import lru_cache
 from typing import Any, cast
 
+from app.calculo.formulas.artigos import geral
 from app.calculo.formulas.artigos.arvore import (
     ErroDeLeitura,
     Fracao,
@@ -246,6 +247,8 @@ def dimensao_lida(dimensao: object, sistema: str) -> str | None:
 
 def dimensao_da_unidade(texto: str, sistema: str, preferida: str | None = None) -> str:
     """A grandeza do Montador medida nesta unidade; se não houver nenhuma, cria a da unidade."""
+    if sistema == geral.GERAL:
+        return str(g.PURO)
     unidade = ler_unidade(texto)
     iguais = dimensoes_com(unidade.expoentes, sistema)
     if preferida in iguais:
@@ -270,6 +273,8 @@ def coerente(dimensao: str, sistema: str) -> float:
 
 def conversao(texto: str, dimensao: str, sistema: str) -> tuple[float, float]:
     """``(fator, deslocamento)`` que levam um número nesta unidade para a base do programa."""
+    if sistema == geral.GERAL:  # rótulo, não unidade
+        return 1.0, 0.0
     unidade = ler_unidade(texto)
     if unidade.expoentes != expoentes_da(dimensao):
         rotulo = g.ROTULOS_DAS_DIMENSOES.get(dimensao, "").lower() or unidade_das_potencias(
@@ -307,8 +312,17 @@ _PROPOSTAS: dict[str, tuple[str, ...]] = {
 }
 
 
-def propostas(dimensao: str) -> tuple[str, ...]:
+def rotulo(texto: str, sistema: str) -> str:
+    """Como a unidade fica escrita: na parte Geral, o rótulo do jeito que veio."""
+    if sistema == geral.GERAL:
+        return " ".join(texto.split())[:20]
+    return ler_unidade(texto).texto
+
+
+def propostas(dimensao: str, sistema: str = "") -> tuple[str, ...]:
     """As unidades que a lista mostra primeiro. Quem precisar de outra escreve."""
+    if sistema == geral.GERAL:
+        return geral.ROTULOS
     if dimensao.startswith(PREFIXO):
         return (dimensao.removeprefix(PREFIXO),)
     return _PROPOSTAS.get(dimensao) or (unidade_das_potencias(expoentes_da(dimensao)),)

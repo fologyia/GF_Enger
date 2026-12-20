@@ -118,6 +118,8 @@ function EditorDaFormula({ no, formula, painel, fazer }: {
   no: string; formula: FormulaDaFolha; painel: PainelDaFolha; fazer: Fazer
 }) {
   const { t } = useTranslation()
+  // Na parte Geral a unidade é só o rótulo da letra (R$, %): sempre à mostra e escrita à vontade.
+  const geral = useFolha()?.doc.parte === "geral"
   const [texto, definirTexto] = useState(formula.texto)
   const [titulo, definirTitulo] = useState(formula.titulo)
   const editar = (mudanca: { texto?: string; titulo?: string; fixa?: boolean }) =>
@@ -157,18 +159,21 @@ function EditorDaFormula({ no, formula, painel, fazer }: {
           onClick={() => editar({ texto: formula.texto.replace(d.letra, d.sugestao) })}>{t("sheet.use", { texto: d.sugestao })}</button>}
       </p>)}
       {formula.avisos.map((a, i) => <p key={i} className="mt-1.5 text-[11.5px] text-warn">{a}</p>)}
-      <label className="mt-2 flex items-start gap-1.5 text-[12px]" title={t("sheet.fixedHelp")}>
+      {geral ? <p className="mt-2 text-[11.5px] text-muted">{t("sheet.labelHelp")}</p>
+        : <label className="mt-2 flex items-start gap-1.5 text-[12px]" title={t("sheet.fixedHelp")}>
         <input type="checkbox" className="mt-0.5" checked={formula.fixa} data-testid="unidade-fixa"
           onChange={(e) => editar({ fixa: e.target.checked })} />
         {t("sheet.fixed")}
-      </label>
+      </label>}
       <ul className="mt-2 space-y-1">{formula.letras.map((l) => {
         const artigo = l.unidade_do_artigo
         const unidades = artigo && !l.unidades.includes(artigo) ? [artigo, ...l.unidades] : l.unidades
         return <li key={l.nome} className="flex items-center gap-2 text-[12px]">
           <Tex latex={l.latex} bloco={false} />
           <span className="min-w-0 flex-1 truncate text-right font-mono text-[11.5px] text-muted">{l.valor || "—"}</span>
-          {formula.fixa && <select value={artigo ?? ""} aria-label={t("sheet.articleUnit", { nome: l.nome })}
+          {geral ? <RotuloDaLetra nome={l.nome} valor={artigo ?? ""} opcoes={unidades}
+            mudar={(unidade) => fazer({ acao: "folha", operacao: "letra", letra: l.nome, no, unidade })} />
+            : formula.fixa && <select value={artigo ?? ""} aria-label={t("sheet.articleUnit", { nome: l.nome })}
             onChange={(e) => fazer({ acao: "folha", operacao: "letra", letra: l.nome, no, unidade: e.target.value })}
             className="h-6 rounded border border-line bg-surface px-1 text-[11.5px]">
             {unidades.map((u) => <option key={u} value={u}>{u || t("sheet.noUnit")}</option>)}
@@ -277,4 +282,22 @@ function Escrito({ rotulo, valor, exemplo, aoMudar }: {
       onBlur={(e) => e.target.value.trim() !== valor && aoMudar(e.target.value.trim())}
       onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
   </label>
+}
+
+
+/** O rótulo de uma letra na parte Geral: escolhe da lista ou escreve outro, e vale ao sair do campo. */
+function RotuloDaLetra({ nome, valor, opcoes, mudar }: {
+  nome: string; valor: string; opcoes: string[]; mudar: (rotulo: string) => void
+}) {
+  const { t } = useTranslation()
+  const [texto, definirTexto] = useState(valor)
+  const lista = `rotulos-${nome}`
+  return <>
+    <input value={texto} maxLength={20} list={lista} aria-label={t("sheet.label", { nome })} placeholder={t("sheet.noUnit")}
+      onChange={(e) => definirTexto(e.target.value)}
+      onBlur={() => texto.trim() !== valor && mudar(texto.trim())}
+      onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+      className="h-6 w-16 rounded border border-line bg-surface px-1 text-[11.5px]" />
+    <datalist id={lista}>{opcoes.filter(Boolean).map((u) => <option key={u} value={u} />)}</datalist>
+  </>
 }

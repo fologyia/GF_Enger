@@ -1,11 +1,11 @@
 """Contrato da colagem e da biblioteca de fórmulas de artigos."""
 
 from datetime import datetime
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field, FiniteFloat
 
-ParteDoMontador = Literal["solidos", "fluidos", "termico", "processos"]
+ParteDoMontador = Literal["solidos", "fluidos", "termico", "processos", "geral"]
 
 
 class PedidoDeLeitura(BaseModel):
@@ -149,6 +149,19 @@ class Identificacao(BaseModel):
 class PedidoDeSalvamento(Identificacao):
     parte: ParteDoMontador = "solidos"
     estado: dict[str, Any]
+    #: Para onde a fórmula vai: o Montador, módulos (fluidos, maquinas...) ou áreas escritas à mão.
+    #: Vazio: as da parte.
+    areas: list[Annotated[str, Field(max_length=40)]] = Field(default_factory=list, max_length=12)
+
+
+class AreaDeDestino(BaseModel):
+    """Um lugar que recebe fórmulas. A de módulo diz qual; a escrita à mão fica nas Fórmulas."""
+
+    id: str
+    titulo_pt_br: str
+    titulo_en: str
+    modulo: str | None
+    quantas: int
 
 
 class FormulaEscrita(BaseModel):
@@ -163,6 +176,7 @@ class FormulaSalva(Identificacao):
     autor: str
     salva_em: datetime
     formulas: list[FormulaEscrita]
+    areas: list[str]
     #: Só quem salvou, ou um administrador, muda ou apaga.
     pode_alterar: bool
 

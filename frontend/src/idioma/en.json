@@ -6831,5 +6831,16 @@
   "fea.col.elements": "Elements",
   "fea.col.added": "Largest increase",
   "fea.check.segunda_subida": "Elastic second loading",
-  "fea.check.qualidade": "Mesh quality"
+  "fea.check.qualidade": "Mesh quality",
+  "newAssembly.kind.geral": "General (no units)",
+  "newAssembly.about.geral": "Costs, interest, indices: numbers with a label such as $ or %.",
+  "sheet.sendTo": "Send to",
+  "sheet.sendToHelp": "The areas you tick get the formula under Received formulas. The formula builder gets it in its library.",
+  "sheet.newArea": "Another area, such as Accounting",
+  "sheet.addArea": "Add area",
+  "sheet.noMontadorInGeneral": "The formula builder has no General part.",
+  "sheet.missingArea": "Tick at least one area",
+  "sheet.label": "Label of {{nome}}",
+  "sheet.labelHelp": "In the General part the unit is just a name ($, %, units): nothing is converted.",
+  "sheet.sentTo": "Goes to: {{areas}}"
 }

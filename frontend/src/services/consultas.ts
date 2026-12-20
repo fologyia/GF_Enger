@@ -1,7 +1,9 @@
 /** Consultas do TanStack Query compartilhadas pelos módulos. */
 import { useQuery } from "@tanstack/react-query"
 
-import { listarFormulasSalvas, listarModulos, listarProjetos, obterCatalogo, obterMotor, obterProjeto } from "./api"
+import {
+  listarAreasDeFormulas, listarFormulasSalvas, listarModulos, listarProjetos, listarRecebidas, obterCatalogo, obterMotor, obterProjeto,
+} from "./api"
 
 /** Prefixo das bibliotecas do Montador: invalidar por ele refaz a de todas as partes. */
 export const chaveDoCatalogo = ["catalogo"] as const
@@ -12,6 +14,12 @@ export const useCatalogo = (habilitado = true, parte = "solidos") =>
 /** As fórmulas de artigos salvas na biblioteca comum, por parte do Montador. */
 export const useFormulasSalvas = (parte = "solidos") =>
   useQuery({ queryKey: ["formulas-salvas", parte], queryFn: () => listarFormulasSalvas(parte), staleTime: 30_000 })
+
+export const useAreasDeFormulas = (ligada = true) =>
+  useQuery({ queryKey: ["formulas-salvas", "areas"], queryFn: listarAreasDeFormulas, staleTime: 30_000, enabled: ligada })
+
+export const useRecebidas = (area: string) =>
+  useQuery({ queryKey: ["formulas-salvas", "recebidas", area], queryFn: () => listarRecebidas(area), staleTime: 30_000 })
 
 export const useMotor = () => useQuery({ queryKey: ["motor"], queryFn: obterMotor, staleTime: Infinity })
 

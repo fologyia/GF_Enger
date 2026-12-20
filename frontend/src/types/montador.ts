@@ -343,6 +343,8 @@ export interface ExtrasDaFolha {
   /** Os blocos foram arrastados: fórmula nova não muda mais o lugar dos outros. */
   posicionada?: boolean
   identificacao?: IdentificacaoDaFolha
+  /** Para onde a fórmula foi enviada na última vez que se salvou. */
+  areas?: string[]
 }
 
 export interface EditorDeCasos {

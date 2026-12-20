@@ -7,9 +7,10 @@ import { useTranslation } from "react-i18next"
 import { Tex } from "@/components/Tex"
 import { BotaoIcone } from "@/components/ui"
 import { apagarFormulaSalva, type FormulaSalva } from "@/services/api"
-import { chaveDoCatalogo, useFormulasSalvas } from "@/services/consultas"
+import { chaveDoCatalogo, useAreasDeFormulas, useFormulasSalvas } from "@/services/consultas"
 import { useMensagens } from "@/stores/mensagens"
 
+import { tituloDaArea } from "./lib/areas"
 import { porAssunto } from "./lib/digitar"
 
 export function FormulasSalvas({ parte, acao, desabilitada, aoEscolher }: {
@@ -19,8 +20,9 @@ export function FormulasSalvas({ parte, acao, desabilitada, aoEscolher }: {
   desabilitada?: boolean
   aoEscolher: (f: FormulaSalva) => void | Promise<void>
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const cliente = useQueryClient()
+  const areas = useAreasDeFormulas()
   const avisar = useMensagens((s) => s.avisar)
   const { data, isPending, error } = useFormulasSalvas(parte)
   const [busca, definirBusca] = useState("")
@@ -69,6 +71,9 @@ export function FormulasSalvas({ parte, acao, desabilitada, aoEscolher }: {
                 <span className="block text-[12px]">{f.subtitulo}</span>
                 <span className="block truncate text-[11px] text-muted">
                   {f.fonte || t("sheet.noSource")} · {t("sheet.version", { versao: f.versao })}
+                </span>
+                <span className="block truncate text-[11px] text-muted">
+                  {t("sheet.sentTo", { areas: f.areas.map((a) => tituloDaArea(a, areas.data, i18n.resolvedLanguage === "en")).join(", ") })}
                 </span>
                 {f.formulas[0] && <span className="block overflow-hidden text-[11.5px] text-muted">
                   <Tex latex={f.formulas[0].latex} bloco={false} />{f.formulas.length > 1 && ` +${f.formulas.length - 1}`}

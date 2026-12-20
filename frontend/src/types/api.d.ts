@@ -2012,6 +2012,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/formulas/received": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recebidas
+         * @description As fórmulas enviadas a uma área, de todas as partes, na última versão.
+         */
+        get: operations["recebidas_api_v1_formulas_received_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/formulas/received/{id_}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recebida
+         * @description Uma fórmula enviada à área, com o desenho dela, para abrir numa folha do projeto.
+         */
+        get: operations["recebida_api_v1_formulas_received__id___get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/formulas/articles/read": {
         parameters: {
             query?: never;
@@ -2092,6 +2132,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/formulas/articles/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Areas
+         * @description Para onde se pode mandar uma fórmula: as áreas do programa e as escritas à mão.
+         */
+        get: operations["areas_api_v1_formulas_articles_areas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/formulas/articles": {
         parameters: {
             query?: never;
@@ -2107,7 +2167,7 @@ export interface paths {
         put?: never;
         /**
          * Salvar
-         * @description Guarda a folha identificada. Assunto e subtítulo iguais viram versão nova.
+         * @description Guarda a folha identificada, com as áreas que a recebem. Assunto e subtítulo iguais viram versão nova.
          */
         post: operations["salvar_api_v1_formulas_articles_post"];
         delete?: never;
@@ -4598,6 +4658,22 @@ export interface components {
         };
         /** @enum {string} */
         AreaDaPlataforma: "projetos" | "bibliotecas" | "documentacao" | "configuracoes";
+        /**
+         * AreaDeDestino
+         * @description Um lugar que recebe fórmulas. A de módulo diz qual; a escrita à mão fica nas Fórmulas.
+         */
+        AreaDeDestino: {
+            /** Id */
+            id: string;
+            /** Titulo Pt Br */
+            titulo_pt_br: string;
+            /** Titulo En */
+            titulo_en: string;
+            /** Modulo */
+            modulo: string | null;
+            /** Quantas */
+            quantas: number;
+        };
         /** ArquivoDeNorma */
         ArquivoDeNorma: {
             /** Id */
@@ -10126,7 +10202,7 @@ export interface components {
              * Parte
              * @enum {string}
              */
-            parte: "solidos" | "fluidos" | "termico" | "processos";
+            parte: "solidos" | "fluidos" | "termico" | "processos" | "geral";
             /** Versao */
             versao: number;
             /** Autor */
@@ -10138,6 +10214,8 @@ export interface components {
             salva_em: string;
             /** Formulas */
             formulas: components["schemas"]["FormulaEscrita"][];
+            /** Areas */
+            areas: string[];
             /** Pode Alterar */
             pode_alterar: boolean;
         };
@@ -10163,7 +10241,7 @@ export interface components {
              * Parte
              * @enum {string}
              */
-            parte: "solidos" | "fluidos" | "termico" | "processos";
+            parte: "solidos" | "fluidos" | "termico" | "processos" | "geral";
             /** Versao */
             versao: number;
             /** Autor */
@@ -10175,6 +10253,8 @@ export interface components {
             salva_em: string;
             /** Formulas */
             formulas: components["schemas"]["FormulaEscrita"][];
+            /** Areas */
+            areas: string[];
             /** Pode Alterar */
             pode_alterar: boolean;
             /** Grafo */
@@ -13135,7 +13215,7 @@ export interface components {
              * @default solidos
              * @enum {string}
              */
-            parte: "solidos" | "fluidos" | "termico" | "processos";
+            parte: "solidos" | "fluidos" | "termico" | "processos" | "geral";
             /** Estado */
             estado: {
                 [key: string]: unknown;
@@ -13283,7 +13363,7 @@ export interface components {
              * @default solidos
              * @enum {string}
              */
-            parte: "solidos" | "fluidos" | "termico" | "processos";
+            parte: "solidos" | "fluidos" | "termico" | "processos" | "geral";
             /** Estado */
             estado: {
                 [key: string]: unknown;
@@ -13461,7 +13541,7 @@ export interface components {
              * @default solidos
              * @enum {string}
              */
-            parte: "solidos" | "fluidos" | "termico" | "processos";
+            parte: "solidos" | "fluidos" | "termico" | "processos" | "geral";
             /** Estado */
             estado: {
                 [key: string]: unknown;
@@ -13503,11 +13583,13 @@ export interface components {
              * @default solidos
              * @enum {string}
              */
-            parte: "solidos" | "fluidos" | "termico" | "processos";
+            parte: "solidos" | "fluidos" | "termico" | "processos" | "geral";
             /** Estado */
             estado: {
                 [key: string]: unknown;
             };
+            /** Areas */
+            areas?: string[];
         };
         /** PedidoDeSalvar */
         PedidoDeSalvar: {
@@ -22204,6 +22286,88 @@ export interface operations {
             };
         };
     };
+    recebidas_api_v1_formulas_received_get: {
+        parameters: {
+            query?: {
+                area?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormulaSalva"][];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    recebida_api_v1_formulas_received__id___get: {
+        parameters: {
+            query?: {
+                area?: string;
+            };
+            header?: never;
+            path: {
+                id_: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormulaSalvaCompleta"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
     ler_api_v1_formulas_articles_read_post: {
         parameters: {
             query?: never;
@@ -22372,10 +22536,48 @@ export interface operations {
             };
         };
     };
+    areas_api_v1_formulas_articles_areas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AreaDeDestino"][];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
     listar_api_v1_formulas_articles_get: {
         parameters: {
             query?: {
-                parte?: "solidos" | "fluidos" | "termico" | "processos";
+                parte?: "solidos" | "fluidos" | "termico" | "processos" | "geral";
             };
             header?: never;
             path?: never;

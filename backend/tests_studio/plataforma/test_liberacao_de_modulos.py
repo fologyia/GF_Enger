@@ -25,6 +25,7 @@ def test_por_conta_protege_as_rotas_e_mantem_a_plataforma(cliente: TestClient, m
     prefixos = {
         "/components": "Cálculo e desenho",
         "/formulas/articles": "Fórmulas",
+        "/formulas/received": "Fórmulas",
         "/formulas": "Cálculo e desenho",
         "/drawing-analysis": "Cálculo e desenho",
         "/assemblies": "Estruturas",
