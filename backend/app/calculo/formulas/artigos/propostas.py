@@ -78,8 +78,13 @@ def _em_angulo(no: No, dentro: bool = False) -> set[str]:
     return achadas
 
 
-def propor(formula: Formula, sistema: str, ditas: Mapping[str, str]) -> dict[str, str]:
-    """A grandeza de cada letra de entrada. ``ditas`` são as que já estão escolhidas."""
+def propor(
+    formula: Formula, sistema: str, ditas: Mapping[str, str], fixa: bool = False
+) -> dict[str, str]:
+    """A grandeza de cada letra de entrada. ``ditas`` são as que já estão escolhidas.
+
+    Na fórmula de unidade fixa as unidades não precisam fechar: vale só o costume da letra.
+    """
     angulos: set[str] = set()
     if g.ANGULO in g.dimensoes_do_sistema(sistema):
         angulos = _em_angulo(formula.direita)
@@ -91,6 +96,8 @@ def propor(formula: Formula, sistema: str, ditas: Mapping[str, str]) -> dict[str
         or g.PURO
         for nome in formula.letras
     }
+    if fixa:
+        return dimensoes
     livres = [nome for nome in formula.letras if nome not in ditas and nome not in angulos]
     alvo = ditas.get(formula.nome) or usual(formula.nome, sistema) if formula.nome else None
     if not livres or (formula.nome and alvo is None) or not formula.sinal:

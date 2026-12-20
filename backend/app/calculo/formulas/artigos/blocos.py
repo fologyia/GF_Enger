@@ -163,7 +163,7 @@ def ler(texto: str, letras: str, fixa: str, sistema: str) -> Leitura:
         nome: d for nome, a in atributos.items()
         if (d := unidades.dimensao_lida(a.dimensao, sistema)) is not None
     }
-    dimensoes = propor(formula, sistema, ditas)
+    dimensoes = propor(formula, sistema, ditas, e_fixa)
     medidas = {n: unidades.expoentes_da(d) for n, d in dimensoes.items()}
     expoentes, problemas = (None, []) if e_fixa else conta.problemas(formula, medidas, sistema)
     avisos: list[str] = []

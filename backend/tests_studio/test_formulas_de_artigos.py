@@ -261,3 +261,12 @@ def test_colagem_recusa_o_que_nao_conhece():
     assert "somatório" in ler_colagem(r"x = \sum_i y").formulas[0][1]
     with pytest.raises(ErroDeLeitura):
         ler_colagem('<!DOCTYPE x [<!ENTITY a "b">]><math><mi>a</mi></math>')
+
+
+def test_empirica_nao_inventa_unidade_para_a_letra_desconhecida(cliente: TestClient):
+    empirica = {"texto": "F_a = 0,6*d^1,5*f^0,5", "fixa": True}
+    assert Folha(cliente, empirica).letra("f")["dimensao"] == "puro"
+    # Outra fórmula que fecha as unidades diz o que é a letra, também para a empírica.
+    f = Folha(cliente, empirica, "F_b = π*d^2/4*f/3")
+    assert f.letra("f")["dimensao"] == "tensao"
+    assert f.letra("F_b")["dimensao"] == "forca"

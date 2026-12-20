@@ -272,7 +272,9 @@ def conversao(texto: str, dimensao: str, sistema: str) -> tuple[float, float]:
     """``(fator, deslocamento)`` que levam um número nesta unidade para a base do programa."""
     unidade = ler_unidade(texto)
     if unidade.expoentes != expoentes_da(dimensao):
-        rotulo = g.ROTULOS_DAS_DIMENSOES.get(dimensao, dimensao).lower()
+        rotulo = g.ROTULOS_DAS_DIMENSOES.get(dimensao, "").lower() or unidade_das_potencias(
+            expoentes_da(dimensao)
+        )
         raise ErroDeLeitura(f"{unidade.texto or 'Sem unidade'} não é unidade de {rotulo}.")
     s = g.sistema(sistema) or g.SISTEMA_SOLIDOS
     return unidade.si / s.fator_si(dimensao), (

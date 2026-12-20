@@ -300,7 +300,9 @@ def _gravar_letras(
     gravar({**{n: d for n, d in ditas.items() if n in nomes}, **chegam})
     lida = leitura(no)
     for nome in formula.letras:
-        if nome not in chegam:
+        # A empírica que não conhece a letra deixa a decisão para outra fórmula que a use.
+        sem_opiniao = lida.fixa and lida.dimensoes[nome] == g.PURO
+        if nome not in chegam and not sem_opiniao:
             ditas.setdefault(nome, lida.dimensoes[nome])
     gravar(lida.dimensoes)
     return lida.dimensoes.get(formula.nome, g.PURO)
