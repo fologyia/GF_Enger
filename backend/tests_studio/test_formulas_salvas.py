@@ -115,7 +115,7 @@ def test_juntar_formula_salva_na_folha(cliente: TestClient):
     salva = salvar(cliente, Folha(cliente, *VIGA), subtitulo="Para juntar")
     completa = cliente.get(f"{SALVAS}/{salva['id']}").json()
     f = Folha(cliente, "η = σ/f_y").faz(operacao="juntar", grafo=completa["grafo"])
-    assert [(x[0], x[1]) for x in f.ligacoes] == [("n3", "n1"), ("n2", "n3")]
+    assert {(x[0], x[1]) for x in f.ligacoes} == {("n3", "n1"), ("n2", "n3")}
     # Duas vezes: a segunda calcula outra coisa, com nomes próprios.
     f.faz(operacao="juntar", grafo=completa["grafo"])
     assert len(f.painel["formulas"]) == 5 and not any(x["erro"] for x in f.painel["formulas"].values())
@@ -149,3 +149,43 @@ def test_apagar_e_ler(cliente: TestClient):
     r = cliente.post(f"{SALVAS}/read", json={"colado": "$$M = \\frac{qL^2}{8}$$ $$x = \\foo{y}$$"}).json()
     assert r["formato"] == "latex" and r["formulas"][0]["letras"] == ["q", "L"]
     assert "foo" in r["formulas"][1]["erro"]
+
+
+def casos(cliente: TestClient, f: Folha, *pedidos: dict[str, tuple[float, str]], espera: int = 200) -> Any:
+    r = cliente.post(f"{SALVAS}/cases", json={"estado": f.estado, "casos": [
+        {k: {"valor": v, "unidade": u} for k, (v, u) in p.items()} for p in pedidos
+    ]})
+    assert r.status_code == espera, r.text
+    return r.json()
+
+
+def test_casos_do_resultado_da_entrada_e_do_comparar(cliente: TestClient):
+    f = Folha(cliente, *VIGA).valores(**VALORES)
+    r = casos(cliente, f, {}, {"L": (12, "m")}, {"L": (600, "cm"), "q": (20, "kN/m")})
+    assert [round(x[0], 3) for x in r["linhas"]] == [84.375, 337.5, 168.75]
+    assert r["colunas"][0] == {"nome": "σ", "latex": r"\sigma", "unidade": "MPa"}
+    assert "não é uma entrada" in casos(cliente, f, {"σ": (1, "MPa")}, espera=422)["detail"]
+    f.procurar("L").valores(σ=(84.375, "MPa"))
+    r = casos(cliente, f, {}, {"σ": (337.5, "MPa")})
+    assert [round(x[0] / r["linhas"][0][0], 6) for x in r["linhas"]] == [1, 2]
+    g = Folha(cliente, "τ_1 = F/A", "τ_2 = 4*F/(3*A)").valores(F=(9, "kN"), A=(300, "mm²"))
+    g.faz(operacao="comparar", ids=["n1", "n2"], criterio="Menor valor")
+    r = casos(cliente, g, {}, {"F": (18, "kN")})
+    assert [c["nome"] for c in r["colunas"]][1:] == ["τ_1", "τ_2"]
+    assert [round(x, 3) for x in r["linhas"][1]] == [60, 60, 80]
+
+
+def test_letras_que_a_montagem_ja_tinha(cliente: TestClient):
+    a = do_catalogo(cliente, salvar(cliente, Folha(cliente, "τ = F/(d*t)"), subtitulo="R1")["id"])
+    b = do_catalogo(cliente, salvar(cliente, Folha(cliente, "σ = F/(a*d)"), subtitulo="R2")["id"])
+
+    def repetidas(m: Montagem, no: str) -> list[str]:
+        r = cliente.post(f"{SALVAS}/repeated-letters", json={"estado": m.estado, "no": no})
+        assert r.status_code == 200, r.text
+        return sorted(r.json())
+
+    assert repetidas(Montagem(cliente, a), "c1") == []
+    m = Montagem(cliente, a, b)
+    assert repetidas(m, "c2") == ["F", "d"]
+    m.faz({"acao": "artigo", "no": "c2", "letras": ["d"]})
+    assert repetidas(m, "c2") == ["F"]

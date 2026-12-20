@@ -25,6 +25,7 @@ from app.calculo.formulas import (
     pecas_do_studio,
     sessao,
 )
+from app.calculo.formulas.artigos import casos as casos_da_folha
 from app.calculo.formulas.artigos import folha, painel, salva
 from app.calculo.formulas.artigos.arvore import ErroDeLeitura
 from app.schemas import buscas as b
@@ -442,6 +443,39 @@ def explorar_resposta(
             valores = {k: v for k, v in atual["valores"].items() if v is not None}
             return explorar.dados(conta, resposta, valores, sessao.unidades_do_estado(p, atual), letra)
         except ValueError as erro:
+            raise ErroDoMontador(str(erro)) from erro
+
+
+def letras_repetidas(nome_da_parte: str, estado: Mapping[str, Any], no: str) -> list[str]:
+    """O que a fórmula salva recém-posta na montagem tem em comum com o resto dela."""
+    with nucleo.TRAVA:
+        nucleo.preparar()
+        parte(nome_da_parte)
+        return salva.letras_repetidas(_estado_limpo(estado), no)
+
+
+def calcular_casos(
+    nome_da_parte: str, estado: Mapping[str, Any],
+    pedidos: Sequence[Mapping[str, tuple[float, str]]],
+) -> dict[str, Any]:
+    """A tabela de casos e as curvas de uma folha de fórmulas."""
+    with nucleo.TRAVA:
+        nucleo.preparar()
+        p = parte(nome_da_parte)
+        atual = _estado_limpo(estado)
+        if not folha.e_folha(atual):
+            raise ErroDoMontador("Abra uma folha de fórmulas para fazer isso.")
+        _grafo, base, conta, alvo, _avisos = sessao.preparar_conta(p, atual)
+
+        def resolver(valores: dict[str, float]) -> float | None:
+            resposta, _ = sessao.resolver(p, {**atual, "valores": valores}, base, conta, alvo)
+            return None if resposta is None or resposta.faltam else resposta.valor
+
+        try:
+            return casos_da_folha.calcular(
+                atual, base, sessao.unidades_do_estado(p, atual), p.sistema.chave, pedidos, resolver,
+            )
+        except (folha.ErroDaFolha, ErroDeLeitura) as erro:
             raise ErroDoMontador(str(erro)) from erro
 
 

@@ -5,7 +5,7 @@
  * Montador) passam por aqui.
  */
 import { useQueryClient } from "@tanstack/react-query"
-import { Droplet, Factory, Thermometer, Wrench, X } from "lucide-react"
+import { Droplet, Factory, Sigma, Thermometer, Wrench, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 
@@ -50,13 +50,16 @@ function Dialogo() {
   const criar = async (parte: string) => {
     setCriando(true)
     let nome: string | undefined
-    if (parte !== "solidos") {
+    if (parte === "artigos") {
+      const iguais = (projeto.data?.documentos ?? []).filter((d) => d.tipo === "formula" && d.nome.startsWith(t("sheet.group")))
+      nome = t("sheet.newName", { numero: iguais.length + 1 })
+    } else if (parte !== "solidos") {
       const titulo = t(`formulaParts.title.${parte}`)
       const iguais = (projeto.data?.documentos ?? []).filter((d) => d.tipo === "formula" && d.nome.startsWith(titulo))
       nome = t("formulaParts.newName", { titulo, numero: iguais.length + 1 })
     }
     try {
-      await criarMontagem(useEstacao.getState(), cliente, nome, parte)
+      await criarMontagem(useEstacao.getState(), cliente, nome, parte === "artigos" ? "solidos" : parte, parte === "artigos" ? "artigos" : undefined)
       fechar()
     } catch (falha) {
       avisar("erro", (falha as Error).message)
@@ -77,7 +80,7 @@ function Dialogo() {
           <BotaoIcone rotulo={t("newAssembly.close")} onClick={fechar}><X size={15} /></BotaoIcone>
         </div>
         <div className="grid gap-2 sm:grid-cols-2">
-          {PARTES.map(({ parte, modulo, Icone }) => {
+          {[...PARTES, { parte: "artigos", modulo: "calculo", Icone: Sigma } as const].map(({ parte, modulo, Icone }) => {
             const motivo = motivoDoModulo(modulos.data, modulo)
             return (
               <button key={parte} type="button" data-testid={`nova-montagem-${parte}`} disabled={criando || !!motivo} onClick={() => void criar(parte)}

@@ -10,6 +10,7 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Botao } from "@/components/ui"
+import { ehFolha } from "./lib/folha"
 import { ErroProjeto, PaginaProjeto } from "@/modules/plataforma/ProjetoUI"
 import { criarDocumento, obterCatalogo, obterDocumento } from "@/services/api"
 import { useProjeto } from "@/services/consultas"
@@ -35,7 +36,7 @@ export function PortaDoMontador({ parte }: { parte: "fluidos" | "termico" | "pro
   })
   const daParte = montagens.filter((_, i) => {
     const conteudo = conteudos[i]?.data?.conteudo as Partial<ConteudoDeFormula> | undefined
-    return conteudo !== undefined && (conteudo.parte ?? "solidos") === parte
+    return conteudo !== undefined && !ehFolha(conteudo) && (conteudo.parte ?? "solidos") === parte
   })
   const [erro, setErro] = useState<unknown>(null)
   const [criando, setCriando] = useState(false)

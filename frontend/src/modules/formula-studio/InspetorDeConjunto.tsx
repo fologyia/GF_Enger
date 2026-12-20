@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { FolderOpen, Library, Ungroup } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { Botao, Secao } from "@/components/ui"
 import { salvarConjunto } from "@/services/api"
@@ -24,6 +25,7 @@ export function InspetorDeConjunto({
   ocupado: boolean
   erroDoPedido: string | null
 }) {
+  const { t } = useTranslation()
   const porChave = usePorChave()
   const parte = useParte()
   const executar = useFormulas((s) => s.executar)
@@ -38,7 +40,7 @@ export function InspetorDeConjunto({
   const nomeAtual = nomeDoNo(no, porChave)
   const [nome, definirNome] = useState(nomeAtual)
   const alterado = nome.trim() !== nomeAtual
-  const fazer = (mudanca: Omit<Extract<Acao, { operacao: "renomear" }>, "acao" | "caminho" | "no">
+  const fazer = (mudanca: Omit<Extract<Acao, { acao: "conjunto"; operacao: "renomear" }>, "acao" | "caminho" | "no">
     | { operacao: "desagrupar" }
     | { operacao: "portas"; entradas_publicas: [string, string][]; saidas_publicas: [string, string][] }) =>
     void executar(documentoId, [{ acao: "conjunto", caminho, no: no.id, ...mudanca }])
@@ -58,8 +60,18 @@ export function InspetorDeConjunto({
     })
   }
 
+  const artigo = no.opcoes?.artigo ? no.opcoes as Record<string, string> : null
   return (
     <>
+      {artigo && <Secao titulo={t("sheet.group")}>
+        <div className="text-[13px] font-semibold">{artigo.assunto}</div>
+        <div className="text-[12px]">{artigo.subtitulo}</div>
+        <p className="mt-1 text-[11.5px] text-muted">
+          {artigo.fonte ? t("sheet.source", { fonte: artigo.fonte }) : t("sheet.noSource")}
+          {" · "}{t("sheet.version", { versao: artigo.versao_do_artigo })}
+        </p>
+        {artigo.limites && <p className="mt-1 text-[11.5px] text-warn">{t("sheet.limitsAre", { limites: artigo.limites })}</p>}
+      </Secao>}
       <Secao titulo="Conjunto">
         <form className="flex items-end gap-1" onSubmit={(e) => {
           e.preventDefault()

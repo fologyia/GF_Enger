@@ -1,7 +1,7 @@
 /** A área central do Montador: a barra da montagem e a prancheta. */
 import { ReactFlowProvider } from "@xyflow/react"
 import { ChevronRight, FolderOpen, Group, LayoutGrid, Maximize, Redo2, Plus, RotateCcw, Undo2, Workflow, X } from "lucide-react"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Botao, BotaoIcone, cx, Vazio } from "@/components/ui"
@@ -17,6 +17,8 @@ import type { Grafo } from "@/types/montador"
 /** Um número sem unidade na variável criada na hora fica nesta (a primeira é a de trabalho). */
 const UNIDADES_DA_VARIAVEL = ["mm", "kN", "N", "kN·m", "N·mm", "MPa", "°", "%", ""] as const
 
+import { CentroDaFolha } from "@/modules/calculo/formulas-de-artigos/Centro"
+import { conferirLetras, formulaNova, type LetrasRepetidas, PerguntaDeLetras } from "./LetrasRepetidas"
 import { Prancheta } from "./Canvas"
 import { useCatalogoDaParte, useDocumentoAtivo, usePorChave, usePrancheta } from "./contexto"
 import { comSubfluxo, nomeDoNo, subfluxo } from "./lib/grafo"
@@ -31,6 +33,7 @@ export function CentroDoMontador() {
   const registrar = useComandos((s) => s.registrar)
   const avisar = useMensagens((s) => s.avisar)
   const id = aba?.documentoId
+  const [repetidas, perguntar] = useState<LetrasRepetidas | null>(null)
 
   useEffect(() => {
     if (id) void carregar(id)
@@ -60,6 +63,8 @@ export function CentroDoMontador() {
     return <Vazio titulo={t(doc?.erro ? "builder.openFailed" : "builder.opening")}>{doc?.erro}</Vazio>
   }
 
+  if (doc.avaliacao?.resultado.folha) return <CentroDaFolha key={aba.documentoId} />
+
   const estado = doc.estado
   const { grafo, conjuntos } = subfluxo(estado.grafo, doc.caminho)
   const caminho = conjuntos.map((n) => n.id)
@@ -69,7 +74,13 @@ export function CentroDoMontador() {
     const colados = extra?.colados && Object.fromEntries(Object.entries(extra.colados).map(([senha, pares]) => [
       senha, Object.fromEntries(Object.entries(pares).map(([novo, original]) => [`${prefixo}${novo}`, `${prefixo}${original}`])),
     ]))
+    // Uma fórmula de artigo pode trazer letras que a montagem já usa: antes de misturar, pergunta.
+    const nova = caminho.length ? null : formulaNova(grafo, atual)
     void executar(aba.documentoId, [{ acao: "grafo", grafo: comSubfluxo(estado.grafo, caminho, atual), colados }])
+      .then(async (feita) => {
+        if (feita && nova) perguntar(await conferirLetras(aba.documentoId, doc.parte, feita.estado, nova))
+      })
+      .catch((erro: Error) => avisar("erro", erro.message))
   }
   const agrupar = async () => {
     const resposta = await executar(aba.documentoId, [{ acao: "conjunto", operacao: "agrupar", caminho, ids: selecionados.map((n) => n.id) }])
@@ -208,6 +219,9 @@ export function CentroDoMontador() {
             registrarApi={definirApi}
           />
         </ReactFlowProvider>
+        {repetidas?.documentoId === aba.documentoId && (
+          <PerguntaDeLetras key={repetidas.no} pergunta={repetidas} fechar={() => perguntar(null)} />
+        )}
         {doc.calculando && (
           <div className="pointer-events-none absolute top-2 right-2 rounded bg-panel/90 px-2 py-1 text-[11px] text-muted shadow" role="status">
             {t("builder.calculating")}

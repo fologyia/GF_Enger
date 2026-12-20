@@ -14,7 +14,8 @@ import { useComandos } from "@/stores/comandos"
 import { useEstacao, type ModoDaFormula } from "@/stores/workspace"
 import type { BlocoDeResposta, Resultado } from "@/types/montador"
 
-import { useDocumentoAtivo } from "./contexto"
+import { ResultadoDaFolha } from "@/modules/calculo/formulas-de-artigos/Resultado"
+import { useDocumentoAtivo, useFolha } from "./contexto"
 import { Buscas } from "./Buscas"
 import { Comparar } from "./Comparar"
 import { EditorDeCasos } from "./EditorDeCasos"
@@ -40,6 +41,10 @@ function copiar(texto: string) {
 }
 
 export function PainelInferiorDoMontador() {
+  return useFolha() ? <ResultadoDaFolha /> : <PainelDaMontagem />
+}
+
+function PainelDaMontagem() {
   const { t } = useTranslation()
   const { aba: documento, doc } = useDocumentoAtivo()
   const id = documento?.documentoId

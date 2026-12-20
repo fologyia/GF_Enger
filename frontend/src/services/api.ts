@@ -263,6 +263,44 @@ export const obterCatalogo = (parte = "solidos") =>
     "Não foi possível ler a biblioteca.",
   ) as unknown as Promise<Catalogo>
 
+export type LeituraDeFormulas = components["schemas"]["LeituraDeFormulas"]
+export type FormulaSalva = components["schemas"]["FormulaSalva"]
+export type ResultadoDeCasos = components["schemas"]["ResultadoDeCasos"]
+type ParteDoMontador = components["schemas"]["FormulaSalva"]["parte"]
+
+/** O que foi digitado ou colado (texto, LaTeX, MathML ou equação do Word) em fórmulas da folha. */
+export const lerFormulas = (colado: string, signal?: AbortSignal) =>
+  dados(api.POST("/api/v1/formulas/articles/read", { body: { colado }, signal }), "Não foi possível ler a fórmula.")
+
+export const calcularCasos = (
+  parte: string, estado: EstadoDaMontagem, casos: Record<string, { valor: number; unidade: string }>[], signal?: AbortSignal,
+) =>
+  dados(api.POST("/api/v1/formulas/articles/cases", {
+    body: { parte: parte as ParteDoMontador, estado: estado as unknown as Record<string, unknown>, casos }, signal,
+  }), "Não foi possível calcular os casos.")
+
+/** As letras que a fórmula salva, recém-posta na montagem, tem em comum com o resto dela. */
+export const letrasRepetidas = (parte: string, estado: EstadoDaMontagem, no: string) =>
+  dados(api.POST("/api/v1/formulas/articles/repeated-letters", {
+    body: { parte: parte as ParteDoMontador, estado: estado as unknown as Record<string, unknown>, no },
+  }), "Não foi possível conferir as letras da fórmula.")
+
+export const listarFormulasSalvas = (parte: string) =>
+  dados(api.GET("/api/v1/formulas/articles", { params: { query: { parte: parte as ParteDoMontador } } }), "Não foi possível ler as fórmulas salvas.")
+
+export const obterFormulaSalva = (id: string) =>
+  dados(api.GET("/api/v1/formulas/articles/{id_}", { params: { path: { id_: id } } }), "Não foi possível abrir a fórmula.")
+
+export const salvarFormula = (
+  parte: string, estado: EstadoDaMontagem, quem: { assunto: string; subtitulo: string; fonte: string; limites: string },
+) =>
+  dados(api.POST("/api/v1/formulas/articles", {
+    body: { ...quem, parte: parte as ParteDoMontador, estado: estado as unknown as Record<string, unknown> },
+  }), "Não foi possível salvar a fórmula.")
+
+export const apagarFormulaSalva = (id: string) =>
+  dados(api.DELETE("/api/v1/formulas/articles/{id_}", { params: { path: { id_: id } } }), "Não foi possível apagar a fórmula.")
+
 export const salvarConjunto = (grafo: Grafo, no: string, parte = "solidos") =>
   dados(api.POST("/api/v1/formulas/groups", {
     body: { parte, grafo: grafo as unknown as Record<string, unknown>, no },

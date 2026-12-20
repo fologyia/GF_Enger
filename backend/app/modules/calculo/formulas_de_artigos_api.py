@@ -2,9 +2,10 @@
 
 from fastapi import APIRouter
 
+from app.calculo.formulas import montador
 from app.calculo.formulas.artigos.arvore import ErroDeLeitura
 from app.calculo.formulas.artigos.entrada import ler_colagem
-from app.calculo.formulas.artigos.escrita import latex_da_formula
+from app.calculo.formulas.artigos.escrita import latex_da_formula, texto_da_formula
 from app.calculo.formulas.artigos.leitor import ler_com_duvidas
 from app.dependencias_de_conta import Configuracao, UsuarioAtual
 from app.erros import FalhaDaApi
@@ -14,7 +15,7 @@ from app.schemas import formulas_de_artigos as s
 router = APIRouter(prefix="/formulas/articles", tags=["fórmulas de artigos"])
 
 
-def _lida(texto: str, erro: str) -> s.FormulaLida:
+def _lida(texto: str, erro: str, digitada: bool) -> s.FormulaLida:
     if erro:
         return s.FormulaLida(texto=texto, erro=erro)
     try:
@@ -22,7 +23,9 @@ def _lida(texto: str, erro: str) -> s.FormulaLida:
     except ErroDeLeitura as falha:
         return s.FormulaLida(texto=texto, erro=str(falha))
     return s.FormulaLida(
-        texto=texto, latex=latex_da_formula(formula), nome=formula.nome, letras=list(formula.letras),
+        # A que veio de outro formato volta escrita como uma pessoa escreveria, sem parênteses a mais.
+        texto=texto if digitada or duvidas else texto_da_formula(formula),
+        latex=latex_da_formula(formula), nome=formula.nome, letras=list(formula.letras),
         duvidas=[
             s.DuvidaDaLeitura(tipo=d.tipo, texto=d.texto, letra=d.letra or "", sugestao=d.sugestao or "")
             for d in duvidas
@@ -38,8 +41,31 @@ def ler(pedido: s.PedidoDeLeitura) -> s.LeituraDeFormulas:
     except ErroDeLeitura as erro:
         raise FalhaDaApi(422, "colagem_invalida", str(erro)) from erro
     return s.LeituraDeFormulas.model_validate({
-        "formato": colagem.formato, "formulas": [_lida(*x) for x in colagem.formulas],
+        "formato": colagem.formato, "formulas": [
+            _lida(*x, digitada=colagem.formato == "texto") for x in colagem.formulas
+        ],
     })
+
+
+@router.post("/repeated-letters")
+def letras_repetidas(pedido: s.PedidoDeRepetidas) -> list[str]:
+    """As letras de uma fórmula salva que a montagem já usava: quem inseriu diz se são a mesma."""
+    try:
+        return montador.letras_repetidas(pedido.parte, pedido.estado, pedido.no)
+    except (KeyError, TypeError, ValueError) as erro:
+        raise FalhaDaApi(422, "montagem_invalida", "Esta montagem não pode ser lida.") from erro
+
+
+@router.post("/cases")
+def casos(pedido: s.PedidoDeCasos) -> s.ResultadoDeCasos:
+    """A folha calculada para vários valores: a tabela de casos e as curvas do gráfico."""
+    try:
+        return s.ResultadoDeCasos.model_validate(montador.calcular_casos(
+            pedido.parte, pedido.estado,
+            [{k: (v.valor, v.unidade) for k, v in caso.items()} for caso in pedido.casos],
+        ))
+    except montador.ErroDoMontador as erro:
+        raise FalhaDaApi(422, "casos_invalidos", str(erro)) from erro
 
 
 @router.get("")

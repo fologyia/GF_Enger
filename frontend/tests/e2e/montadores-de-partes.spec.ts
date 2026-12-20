@@ -37,7 +37,7 @@ test("Nova montagem pergunta o tipo e abre com a biblioteca da parte", async ({ 
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
   await page.getByRole("button", { name: "Nova montagem", exact: true }).first().click()
   const dialogo = page.getByRole("dialog", { name: "Nova montagem" })
-  await expect(dialogo.getByRole("button")).toHaveCount(5) // os quatro tipos e Fechar
+  await expect(dialogo.getByRole("button")).toHaveCount(6) // os quatro tipos, as fórmulas de artigos e Fechar
   await dialogo.getByRole("button", { name: /^Fluidos/ }).click()
   await expect(page.getByTestId("parte-da-montagem")).toHaveText("Fluidos")
   await expect(page.getByTestId("modelo")).toHaveValue("Vazão num tubo por gravidade")

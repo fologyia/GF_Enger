@@ -33,6 +33,7 @@ import { useRenomearDocumento } from "@/services/renomear"
 import { executarComando } from "@/stores/comandos"
 import { useMensagens } from "@/stores/mensagens"
 import { MODOS_DA_FORMULA, moduloDaAba, useEstacao } from "@/stores/workspace"
+import { useFormulas } from "@/stores/formulas"
 
 import { BarraDeMenus } from "./BarraDeMenus"
 import { BarraDeStatus } from "./BarraDeStatus"
@@ -49,7 +50,9 @@ const areas = [
 
 function ModosDoDocumento() {
   const { modulo, abaAtiva, vistas, definirModo, alternarPainel, maximizado, alternarMaximizado } = useEstacao()
-  if (modulo !== "formula" || !abaAtiva) return null
+  const naFolha = useFormulas((s) => !!abaAtiva && s.docs[abaAtiva]?.estado?.modo === "artigos")
+  // A folha de fórmulas tem as abas dela embaixo, sem modos.
+  if (modulo !== "formula" || !abaAtiva || naFolha) return null
   const modo = vistas[abaAtiva]?.modo ?? "Modelo"
   return <nav aria-label="Modos do Montador" className="flex shrink-0 gap-1 border-b border-line bg-panel px-2">
     {MODOS_DA_FORMULA.map((nome) => <button key={nome} type="button" aria-pressed={nome === modo}

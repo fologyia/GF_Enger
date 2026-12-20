@@ -9,14 +9,15 @@ import { chaveDoCatalogo, useProjeto } from "@/services/consultas"
 import { useFormulas } from "@/stores/formulas"
 import { useMensagens } from "@/stores/mensagens"
 import { useEstacao } from "@/stores/workspace"
-import type { Acao, EstadoDaMontagem, OrigemNaAnalise, Resultado } from "@/types/montador"
+import type { Acao, Catalogo, EstadoDaMontagem, OrigemNaAnalise, Resultado } from "@/types/montador"
 import type { VinculoDeVariavel } from "@/lib/variaveis"
 import { AvisoDeVariaveis, ProvedorDeVinculos, useVinculosConferidos } from "@/modules/variaveis/contexto"
 
 import { CampoDeValor } from "./CampoDeValor"
 import { EditorDeFormula } from "./EditorDeFormula"
 import { InspetorDeConjunto } from "./InspetorDeConjunto"
-import { useCatalogoDaParte, useDocumentoAtivo, usePorChave } from "./contexto"
+import { VariaveisDaFolha } from "@/modules/calculo/formulas-de-artigos/Variaveis"
+import { useCatalogoDaParte, useDocumentoAtivo, useFolha, usePorChave } from "./contexto"
 import { nomeDoNo, noPeloCaminho, subfluxo } from "./lib/grafo"
 import { secaoDaOpcao, situacaoDaReferencia } from "./lib/referencias"
 import { type MarcaComValores, marcaComOsNumeros } from "./lib/volta"
@@ -42,6 +43,39 @@ function CaixaDaResposta({ resultado }: { resultado: Resultado }) {
 }
 
 export function InspetorDoMontador() {
+  return useFolha() ? <VariaveisDaFolha /> : <InspetorDaMontagem />
+}
+
+/** As unidades em que a tela escreve; trocar não muda a conta. */
+export function UnidadesDaTela({ catalogo, estado, fazer }: {
+  catalogo: Catalogo; estado: EstadoDaMontagem; fazer: (acoes: Acao[]) => void
+}) {
+  return (
+    <Secao titulo="Unidades da tela">
+      <div className="grid grid-cols-2 gap-x-2 gap-y-1">
+        {catalogo.seletores.map((s, i) => (
+          <label key={s.dimensao} className="block" title={s.ajuda}>
+            <span className="block truncate text-[11px] text-muted">{s.rotulo}</span>
+            <select
+              value={estado.unidades[i] ?? s.padrao}
+              onChange={(e) => fazer([{ acao: "unidades", escolhas: { [s.dimensao]: e.target.value } }])}
+              className="h-7 w-full rounded border border-line bg-surface px-1 text-[12px]"
+            >
+              {s.opcoes.map((o) => (
+                <option key={o}>{o}</option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </div>
+      <p className="mt-1.5 text-[11px] leading-snug text-muted">
+        Trocar a unidade não muda a conta: os valores ficam guardados na base ({catalogo.aviso_da_base}).
+      </p>
+    </Secao>
+  )
+}
+
+function InspetorDaMontagem() {
   const { t } = useTranslation()
   const { aba, doc } = useDocumentoAtivo()
   const { data: catalogo } = useCatalogoDaParte()
@@ -130,29 +164,7 @@ export function InspetorDoMontador() {
               )}
             </Secao>
           )}
-          {catalogo && catalogo.seletores.length > 0 && (
-            <Secao titulo="Unidades da tela">
-              <div className="grid grid-cols-2 gap-x-2 gap-y-1">
-                {catalogo.seletores.map((s, i) => (
-                  <label key={s.dimensao} className="block" title={s.ajuda}>
-                    <span className="block truncate text-[11px] text-muted">{s.rotulo}</span>
-                    <select
-                      value={estado.unidades[i] ?? s.padrao}
-                      onChange={(e) => fazer([{ acao: "unidades", escolhas: { [s.dimensao]: e.target.value } }])}
-                      className="h-7 w-full rounded border border-line bg-surface px-1 text-[12px]"
-                    >
-                      {s.opcoes.map((o) => (
-                        <option key={o}>{o}</option>
-                      ))}
-                    </select>
-                  </label>
-                ))}
-              </div>
-              <p className="mt-1.5 text-[11px] leading-snug text-muted">
-                Trocar a unidade não muda a conta: os valores ficam guardados na base ({catalogo.aviso_da_base}).
-              </p>
-            </Secao>
-          )}
+          {catalogo && catalogo.seletores.length > 0 && <UnidadesDaTela catalogo={catalogo} estado={estado} fazer={fazer} />}
           <Secao titulo="Valores da montagem">
             <ValoresDaMontagem estado={estado} resultado={resultado} chaves={Object.keys(campos)} fazer={fazer} />
           </Secao>

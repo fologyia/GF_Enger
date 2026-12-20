@@ -5,6 +5,7 @@
  * no servidor. Mover blocos e organizar a prancheta só mudam posições: não pedem conta.
  */
 import {
+  applyEdgeChanges,
   applyNodeChanges,
   Background,
   BackgroundVariant,
@@ -15,6 +16,7 @@ import {
   useReactFlow,
   type Connection,
   type Edge,
+  type EdgeChange,
   type IsValidConnection,
   type NodeChange,
   type OnSelectionChangeParams,
@@ -24,14 +26,17 @@ import "@xyflow/react/dist/style.css"
 import ELK from "elkjs/lib/elk.bundled.js"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
-import type { BlocoDoCatalogo, Grafo, Marcas, No } from "@/types/montador"
+import type { BlocoDoCatalogo, Grafo, Marcas, No, PainelDaFolha } from "@/types/montador"
 
 import { comPosicoes, paraReactFlow, TIPO_ARRASTADO, type NoDoBloco } from "./lib/grafo"
+import { fecharia, fiosDaLigacao, naFolha, semFim } from "./lib/folha"
 import { encaixarBloco } from "./lib/ligacaoAutomatica"
 import { ligar, motivoDeRecusa, novoId } from "./lib/portas"
 import { BlocoNode, type Densidade } from "./nodes/BlocoNode"
+import { FormulaNode } from "./nodes/FormulaNode"
+import { FormulaSimplesNode } from "./nodes/FormulaSimplesNode"
 
-const TIPOS_DE_NO = { bloco: BlocoNode }
+const TIPOS_DE_NO = { bloco: BlocoNode, formula: FormulaNode, formulaSimples: FormulaSimplesNode }
 
 const MOTIVOS = {
   "mesmo bloco": "Um bloco não liga nele mesmo.",
@@ -56,6 +61,14 @@ export interface PropsDaPrancheta {
   aoSelecionar: (ids: string[]) => void
   aoRecusar: (texto: string) => void
   registrarApi: (api: ApiDaPrancheta) => void
+  /** A folha de fórmulas de artigos: outro desenho dos blocos, e ligações que o servidor decide. */
+  folha?: {
+    painel: PainelDaFolha
+    simples: boolean
+    /** ``letra`` vazia no modo simples: quem liga escolhe a variável. */
+    aoLigar: (de: string, para: string, letra: string) => void
+    aoEscolherLigacao: (id: string | null) => void
+  }
 }
 
 export interface ApiDaPrancheta {
@@ -97,13 +110,27 @@ export function Prancheta(props: PropsDaPrancheta) {
     return ids.size > 0 ? ids : null
   }, [destaque, prefixo])
 
+  const painel = props.folha?.painel
+  const simples = !!props.folha?.simples
   const desenho = useMemo(
-    () => paraReactFlow(grafo, porChave, marcas, destacados, ultimaSelecao.current, densidade, prefixo),
-    [grafo, porChave, marcas, destacados, densidade, prefixo],
+    () => {
+      if (!painel) return paraReactFlow(grafo, porChave, marcas, destacados, ultimaSelecao.current, densidade, prefixo)
+      const base = paraReactFlow(semFim(grafo), porChave, marcas, destacados, ultimaSelecao.current, densidade, prefixo)
+      return naFolha(base, painel, simples)
+    },
+    [grafo, porChave, marcas, destacados, densidade, prefixo, painel, simples],
   )
   // Os nós ficam num estado local para o arrasto ser fluido; o grafo do núcleo é a referência.
   const [nos, setNos] = useState<NoDoBloco[]>(desenho.nos)
   useEffect(() => setNos(desenho.nos), [desenho.nos])
+  // Os fios também: sem isto o clique não os seleciona, e Delete não os apaga.
+  const [arestas, setArestas] = useState<Edge[]>(desenho.arestas)
+  useEffect(() => setArestas((antes) => {
+    const escolhidas = new Set(antes.filter((a) => a.selected).map((a) => a.id))
+    return desenho.arestas.map((a) => escolhidas.has(a.id) ? { ...a, selected: true } : a)
+  }), [desenho.arestas])
+  const aoMudarArestas = useCallback((mudancas: EdgeChange[]) =>
+    setArestas((atuais) => applyEdgeChanges(mudancas.filter((m) => m.type !== "remove"), atuais)), [])
 
   useEffect(() => {
     if (ajustouAoAbrir.current || !nosMedidos || !fluxo.viewportInitialized) return
@@ -131,6 +158,9 @@ export function Prancheta(props: PropsDaPrancheta) {
     (c) =>
       !!c.source &&
       !!c.target &&
+      retornos.current.folha ? !fecharia(grafo, c.source, c.target) :
+      !!c.source &&
+      !!c.target &&
       motivoDeRecusa(
         grafo,
         { de: c.source, saida: c.sourceHandle ?? "", para: c.target, entrada: c.targetHandle ?? "" },
@@ -142,6 +172,8 @@ export function Prancheta(props: PropsDaPrancheta) {
 
   const aoLigar = useCallback(
     (c: Connection) => {
+      const { folha } = retornos.current
+      if (folha) return folha.aoLigar(c.source, c.target, folha.simples ? "" : c.targetHandle ?? "")
       const ligacao = { de: c.source, saida: c.sourceHandle ?? "", para: c.target, entrada: c.targetHandle ?? "" }
       const motivo = motivoDeRecusa(grafo, ligacao, porChave, lacos)
       if (motivo) {
@@ -157,7 +189,7 @@ export function Prancheta(props: PropsDaPrancheta) {
     (idsDeNos: string[], idsDeFios: string[]) => {
       if (!idsDeNos.length && !idsDeFios.length) return
       const fora = new Set(idsDeNos)
-      const fiosFora = new Set(idsDeFios)
+      const fiosFora = new Set(idsDeFios.flatMap((id) => fiosDaLigacao(grafo, id)))
       retornos.current.aoMudarGrafo({
         nos: grafo.nos.filter((n) => !fora.has(n.id)),
         fios: grafo.fios.filter(
@@ -168,7 +200,9 @@ export function Prancheta(props: PropsDaPrancheta) {
     [grafo],
   )
 
-  const aoSelecionar = useCallback(({ nodes }: OnSelectionChangeParams) => {
+  const aoSelecionar = useCallback(({ nodes, edges }: OnSelectionChangeParams) => {
+    const ligacao = edges.length === 1 && !nodes.length ? edges[0] : undefined
+    retornos.current.folha?.aoEscolherLigacao(ligacao ? `${ligacao.source}=>${ligacao.target}` : null)
     const ids = nodes.map((n) => n.id)
     const atual = ultimaSelecao.current
     if (atual.size === ids.length && ids.every((id) => atual.has(id))) return
@@ -222,7 +256,7 @@ export function Prancheta(props: PropsDaPrancheta) {
             width: n.measured?.width ?? 220,
             height: n.measured?.height ?? 120,
           })),
-          edges: grafo.fios.map((f, i) => ({ id: `e${i}`, sources: [f.de], targets: [f.para] })),
+          edges: (painel ? semFim(grafo) : grafo).fios.map((f, i) => ({ id: `e${i}`, sources: [f.de], targets: [f.para] })),
         })
         if (!area.current || retornos.current.grafo !== grafo) return
         const posicoes = Object.fromEntries((layout.children ?? []).map((c) => [c.id, { x: c.x ?? 0, y: c.y ?? 0 }]))
@@ -266,7 +300,7 @@ export function Prancheta(props: PropsDaPrancheta) {
         setNos((atuais) => atuais.map((n) => ({ ...n, selected: true })))
       },
     })
-  }, [grafo, fluxo, centro, excluir, inserir])
+  }, [grafo, fluxo, centro, excluir, inserir, painel])
 
   return (
     <div
@@ -291,7 +325,8 @@ export function Prancheta(props: PropsDaPrancheta) {
         defaultViewport={vistaInicial.current}
         onMoveEnd={aoMoverVista}
         nodes={nos}
-        edges={desenho.arestas}
+        edges={arestas}
+        onEdgesChange={aoMudarArestas}
         nodeTypes={TIPOS_DE_NO}
         onNodesChange={aoMudarNos}
         onNodeDragStop={terminarArrasto}
@@ -303,6 +338,7 @@ export function Prancheta(props: PropsDaPrancheta) {
         deleteKeyCode={["Delete", "Backspace"]}
         multiSelectionKeyCode={["Shift", "Meta", "Control"]}
         selectionKeyCode="Shift"
+        connectionRadius={simples ? 60 : 24}
         minZoom={0.15}
         maxZoom={2.5}
         proOptions={{ hideAttribution: true }}

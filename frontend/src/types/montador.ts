@@ -36,7 +36,12 @@ export interface BlocoDoCatalogo {
   saidas: Porta[]
   opcoes?: OpcaoDoBloco[]
   versao?: number
-  conjunto?: { nome: string; grafo: Grafo; portas: PortasPublicas }
+  conjunto?: { nome: string; grafo: Grafo; portas: PortasPublicas; opcoes?: Record<string, unknown> }
+  /** Fórmula de artigo salva: o que ela verifica e as letras que entram na montagem. */
+  artigo?: {
+    assunto: string; subtitulo: string; fonte: string; limites: string
+    letras: { nome: string; chave: string }[]
+  }
 }
 
 export interface ModeloPronto {
@@ -122,6 +127,8 @@ export interface EstadoDaMontagem {
   titulo?: string
   letras_por_no?: Record<string, [string, number, string[]]> | null
   colagens?: string[]
+  /** ``artigos``: a prancheta de fórmulas de artigos, e não uma montagem comum. */
+  modo?: string
 }
 
 export interface Face {
@@ -223,6 +230,99 @@ export interface Resultado {
   resposta: Resposta | null
   adotado_na_tela: number | null
   mensagem_do_historico?: string
+  /** Só na folha de fórmulas de artigos. */
+  folha?: PainelDaFolha
+}
+
+export interface LetraDaFormula {
+  nome: string
+  latex: string
+  vem_de: string | null
+  valor: string
+  unidade_do_artigo: string | null
+  unidades: string[]
+}
+
+export interface FormulaDaFolha {
+  titulo: string
+  texto: string
+  latex: string
+  nome: string
+  sinal: string
+  fixa: boolean
+  duvidas: components["schemas"]["DuvidaDaLeitura"][]
+  avisos: string[]
+  erro: string
+  faltam: string[]
+  com_numeros: string
+  valor: string
+  /** Quanto do limite uma verificação usa: até 1, passa. */
+  uso?: number | null
+  letras: LetraDaFormula[]
+}
+
+export interface ComparacaoDaFolha {
+  nome: string
+  latex: string
+  criterio: string
+  valor: string
+  erro: string
+  linhas: {
+    no: string; nome: string; latex: string; titulo: string; valor: string
+    diferenca: number | null; escolhida: boolean
+  }[]
+}
+
+export interface VariavelDaFolha {
+  nome: string
+  latex: string
+  chave: string
+  papel: "entrada" | "ligada" | "resultado"
+  vem_de: string | null
+  dimensao: string
+  rotulo_da_dimensao: string
+  proposta: boolean
+  descricao: string
+  sugestao: string
+  sinal: boolean
+  unidade: string
+  valor: string
+  digitado: number | null
+  copia: string
+  usada_em: string[]
+  alvo: boolean
+}
+
+export interface LigacaoDaFolha {
+  de: string
+  para: string
+  letras: { saida: string; entrada: string; latex: string; valor: string }[]
+}
+
+export interface PainelDaFolha {
+  formulas: Record<string, FormulaDaFolha>
+  comparacoes: Record<string, ComparacaoDaFolha>
+  variaveis: VariavelDaFolha[]
+  passos: { no: string; tipo: string }[]
+  ligacoes: LigacaoDaFolha[]
+  geral: { latex: string; texto: string } | null
+  resposta: {
+    nome: string; latex: string; chave: string; valor: string; sentido: string
+    faltam: string[]; alertas: string[]
+  } | null
+  recados: string[]
+}
+
+/** Um caso da tabela: o valor de algumas letras, com a unidade em que foi escrito. */
+export interface CasoDaFolha {
+  nome: string
+  valores: Record<string, { valor: number; unidade: string }>
+}
+
+/** O que a folha guarda no documento além do desenho: a tabela de casos e a identificação. */
+export interface ExtrasDaFolha {
+  casos?: CasoDaFolha[]
+  identificacao?: { assunto: string; subtitulo: string; fonte: string; limites: string }
 }
 
 export interface EditorDeCasos {
@@ -301,6 +401,19 @@ export type Acao =
   | { acao: "eixo"; no: string; trechos?: TrechoDeEixo[]; elementos?: ElementoDeEixo[] }
   | { acao: "casos"; casos: components["schemas"]["AlteracaoDeCasos"] }
   | { acao: "catalogo"; no: string; nome: string }
+  | { acao: "artigo"; no: string; letras: string[] }
+  | ({ acao: "folha" } & (
+    | { operacao: "nova" }
+    | { operacao: "incluir"; formulas: { texto: string; titulo?: string; fixa?: boolean }[]; x?: number; y?: number }
+    | { operacao: "juntar"; grafo: Grafo }
+    | { operacao: "editar"; no: string; texto?: string; titulo?: string; fixa?: boolean }
+    | { operacao: "letra"; letra: string; no?: string; dimensao?: string; descricao?: string; sinal?: boolean; unidade?: string }
+    | { operacao: "preencher"; letra: string; valor: number | null; unidade: string }
+    | { operacao: "renomear"; letra: string; para: string }
+    | { operacao: "separar"; no: string; letra: string }
+    | { operacao: "ligar"; de: string; para: string; letra?: string }
+    | { operacao: "comparar"; ids?: string[]; no?: string; criterio?: string; de?: string }
+  ))
   | ({ acao: "conjunto"; caminho: string[] } & (
     | { operacao: "agrupar"; ids: string[] }
     | { operacao: "desagrupar"; no: string }
@@ -327,6 +440,9 @@ export interface ConteudoDeFormula {
   origem?: OrigemNaAnalise
   /** Letras que recebem variável do projeto ("=F_pino"), pela chave da letra. */
   variaveis?: Record<string, import("@/lib/variaveis").VinculoDeVariavel>
+  /** Documento criado como folha de fórmulas de artigos, antes da primeira gravação. */
+  modo?: string
+  folha?: ExtrasDaFolha
 }
 
 export interface OrigemNaAnalise {

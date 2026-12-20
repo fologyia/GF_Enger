@@ -22,8 +22,11 @@ const FAMILIAS: Record<string, number>[] = [
     "kgf·m": 9.80665,
     kgfm: 9.80665,
   },
-  { mpa: 1, kpa: 0.001, pa: 1e-6, gpa: 1000, bar: 0.1, psi: 0.00689476 },
+  { mpa: 1, kpa: 0.001, pa: 1e-6, gpa: 1000, bar: 0.1, psi: 0.00689476, ksi: 6.89476, "n/mm²": 1, "n/mm2": 1 },
   { "mm²": 1, mm2: 1, "cm²": 100, cm2: 100, "m²": 1e6, m2: 1e6 },
+  { "mm³": 1, mm3: 1, "cm³": 1e3, cm3: 1e3, "m³": 1e9, m3: 1e9 },
+  { "mm⁴": 1, mm4: 1, "cm⁴": 1e4, cm4: 1e4, "m⁴": 1e12, m4: 1e12 },
+  { "n/mm": 1, "kn/m": 1, "n/m": 0.001, "kn/mm": 1000, "kgf/m": 0.00980665, "tf/m": 9.80665 },
   { w: 0.001, kw: 1, cv: 0.73549875, hp: 0.7457 },
   { g: 0.001, kg: 1, t: 1000 },
 ]
@@ -119,7 +122,7 @@ export function lerValorDigitado(texto: string | null | undefined, atual: number
   s = s.includes(",") ? s.replace(/\./g, "").replace(/,/g, ".") : s
   s = s.replace(/[×xX](?=\s*[\d(.])/g, "*").replace(/÷/g, "/")
   let fator = 1
-  const achada = /([a-zA-Zµ"²°][a-zA-Zµ"²°·.0-9]*)$/.exec(s)
+  const achada = /([a-zA-Zµ"²°][a-zA-Zµ"²³⁴°·./0-9]*)$/.exec(s)
   if (achada) {
     const digitada = achada[1] as string
     const f = unidade ? fatorDaUnidade(digitada, unidade) : null

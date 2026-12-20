@@ -1833,6 +1833,114 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/formulas/articles/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ler
+         * @description Reconhece o formato e devolve cada fórmula pronta para a folha, ou por que não deu.
+         */
+        post: operations["ler_api_v1_formulas_articles_read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/formulas/articles/repeated-letters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Letras Repetidas
+         * @description As letras de uma fórmula salva que a montagem já usava: quem inseriu diz se são a mesma.
+         */
+        post: operations["letras_repetidas_api_v1_formulas_articles_repeated_letters_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/formulas/articles/cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Casos
+         * @description A folha calculada para vários valores: a tabela de casos e as curvas do gráfico.
+         */
+        post: operations["casos_api_v1_formulas_articles_cases_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/formulas/articles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar
+         * @description As fórmulas salvas da parte, na última versão.
+         */
+        get: operations["listar_api_v1_formulas_articles_get"];
+        put?: never;
+        /**
+         * Salvar
+         * @description Guarda a folha identificada. Assunto e subtítulo iguais viram versão nova.
+         */
+        post: operations["salvar_api_v1_formulas_articles_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/formulas/articles/{id_}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obter
+         * @description A fórmula com o desenho dela, para abrir ou juntar numa folha.
+         */
+        get: operations["obter_api_v1_formulas_articles__id___get"];
+        put?: never;
+        post?: never;
+        /**
+         * Apagar
+         * @description Tira da biblioteca. Montagem que já usa a fórmula tem cópia própria.
+         */
+        delete: operations["apagar_api_v1_formulas_articles__id___delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/drawing-analysis/sources": {
         parameters: {
             query?: never;
@@ -3970,13 +4078,21 @@ export interface components {
          *     * ``conjunto``: agrupa, desagrupa, renomeia ou define as portas públicas no nível indicado.
          *     * ``abrir_com_valores``: o modelo ``nome`` com ``valores`` (base do núcleo), a letra pedida
          *       ``chave`` e o adotado ``valor``, como a Análise sobre desenho abre o Montador.
+         *     * ``folha``: a prancheta de fórmulas de artigos. ``nova`` começa a folha; ``incluir`` põe
+         *       ``formulas``; ``editar`` muda a fórmula ``no`` (``texto``, ``titulo``, ``fixa``); ``letra``
+         *       muda ``letra`` (``dimensao``, ``descricao``, ``sinal``, ``unidade``, esta no artigo quando há
+         *       ``no``); ``preencher`` põe o ``valor`` de ``letra`` na ``unidade`` escrita; ``renomear`` e ``separar`` trocam o nome dela, na folha ou só em ``no``; ``ligar``
+         *       leva o resultado de ``de`` à ``letra`` de ``para``; ``comparar`` cria o bloco para ``ids`` ou
+         *       muda o de ``no``; ``juntar`` traz o ``grafo`` de uma fórmula salva.
+         *     * ``artigo``: na fórmula salva ``no`` do Montador, as ``letras`` passam a ter nome próprio,
+         *       porque medem coisa diferente das que a montagem já tem.
          */
         Acao: {
             /**
              * Acao
              * @enum {string}
              */
-            acao: "modelo" | "limpar" | "grafo" | "valor" | "alvo" | "adotado" | "unidades" | "opcao" | "formula" | "eixo" | "casos" | "catalogo" | "conjunto" | "abrir_com_valores";
+            acao: "modelo" | "limpar" | "grafo" | "valor" | "alvo" | "adotado" | "unidades" | "opcao" | "formula" | "eixo" | "casos" | "catalogo" | "conjunto" | "abrir_com_valores" | "folha" | "artigo";
             /** Nome */
             nome?: string | null;
             /** Grafo */
@@ -4025,7 +4141,7 @@ export interface components {
             elementos?: components["schemas"]["ElementoDeEixo"][] | null;
             casos?: components["schemas"]["AlteracaoDeCasos"] | null;
             /** Operacao */
-            operacao?: ("agrupar" | "desagrupar" | "renomear" | "portas") | null;
+            operacao?: ("agrupar" | "desagrupar" | "renomear" | "portas" | "nova" | "incluir" | "juntar" | "editar" | "letra" | "preencher" | "separar" | "ligar" | "comparar") | null;
             /** Caminho */
             caminho?: string[];
             /** Ids */
@@ -4044,6 +4160,32 @@ export interface components {
                 string,
                 string
             ][] | null;
+            /** Formulas */
+            formulas?: components["schemas"]["FormulaDigitada"][] | null;
+            /** Titulo */
+            titulo?: string | null;
+            /** Fixa */
+            fixa?: boolean | null;
+            /** Letra */
+            letra?: string | null;
+            /** Letras */
+            letras?: string[] | null;
+            /** Dimensao */
+            dimensao?: string | null;
+            /** Descricao */
+            descricao?: string | null;
+            /** Sinal */
+            sinal?: boolean | null;
+            /** De */
+            de?: string | null;
+            /** Para */
+            para?: string | null;
+            /** Criterio */
+            criterio?: string | null;
+            /** X */
+            x?: number | null;
+            /** Y */
+            y?: number | null;
         };
         /** AchadoParaChecklist */
         AchadoParaChecklist: {
@@ -5762,6 +5904,15 @@ export interface components {
             /** Fonte */
             fonte: string;
         };
+        /** ColunaDeCasos */
+        ColunaDeCasos: {
+            /** Nome */
+            nome: string;
+            /** Latex */
+            latex: string;
+            /** Unidade */
+            unidade: string;
+        };
         /** ColunaGravada */
         ColunaGravada: {
             documento: components["schemas"]["ResumoDeDocumento"];
@@ -6703,6 +6854,23 @@ export interface components {
         DocumentoRenomeado: {
             /** Nome */
             nome: string;
+        };
+        /** DuvidaDaLeitura */
+        DuvidaDaLeitura: {
+            /** Tipo */
+            tipo: string;
+            /** Texto */
+            texto: string;
+            /**
+             * Letra
+             * @default
+             */
+            letra: string;
+            /**
+             * Sugestao
+             * @default
+             */
+            sugestao: string;
         };
         /** EdicaoBase */
         EdicaoBase: {
@@ -8871,6 +9039,141 @@ export interface components {
             /** Reconhecida */
             reconhecida: boolean;
         };
+        /**
+         * FormulaDigitada
+         * @description Uma fórmula que entra na folha, no formato do leitor (``M = q*L^2/8``).
+         */
+        FormulaDigitada: {
+            /** Texto */
+            texto: string;
+            /**
+             * Titulo
+             * @default
+             */
+            titulo: string;
+            /**
+             * Fixa
+             * @default false
+             */
+            fixa: boolean;
+        };
+        /** FormulaEscrita */
+        FormulaEscrita: {
+            /** Texto */
+            texto: string;
+            /** Latex */
+            latex: string;
+        };
+        /** FormulaLida */
+        FormulaLida: {
+            /** Texto */
+            texto: string;
+            /**
+             * Latex
+             * @default
+             */
+            latex: string;
+            /**
+             * Nome
+             * @default
+             */
+            nome: string;
+            /**
+             * Letras
+             * @default []
+             */
+            letras: string[];
+            /**
+             * Duvidas
+             * @default []
+             */
+            duvidas: components["schemas"]["DuvidaDaLeitura"][];
+            /**
+             * Erro
+             * @default
+             */
+            erro: string;
+        };
+        /** FormulaSalva */
+        FormulaSalva: {
+            /** Assunto */
+            assunto: string;
+            /** Subtitulo */
+            subtitulo: string;
+            /**
+             * Fonte
+             * @default
+             */
+            fonte: string;
+            /**
+             * Limites
+             * @default
+             */
+            limites: string;
+            /** Id */
+            id: string;
+            /**
+             * Parte
+             * @enum {string}
+             */
+            parte: "solidos" | "fluidos" | "termico" | "processos";
+            /** Versao */
+            versao: number;
+            /** Autor */
+            autor: string;
+            /**
+             * Salva Em
+             * Format: date-time
+             */
+            salva_em: string;
+            /** Formulas */
+            formulas: components["schemas"]["FormulaEscrita"][];
+            /** Pode Alterar */
+            pode_alterar: boolean;
+        };
+        /** FormulaSalvaCompleta */
+        FormulaSalvaCompleta: {
+            /** Assunto */
+            assunto: string;
+            /** Subtitulo */
+            subtitulo: string;
+            /**
+             * Fonte
+             * @default
+             */
+            fonte: string;
+            /**
+             * Limites
+             * @default
+             */
+            limites: string;
+            /** Id */
+            id: string;
+            /**
+             * Parte
+             * @enum {string}
+             */
+            parte: "solidos" | "fluidos" | "termico" | "processos";
+            /** Versao */
+            versao: number;
+            /** Autor */
+            autor: string;
+            /**
+             * Salva Em
+             * Format: date-time
+             */
+            salva_em: string;
+            /** Formulas */
+            formulas: components["schemas"]["FormulaEscrita"][];
+            /** Pode Alterar */
+            pode_alterar: boolean;
+            /** Grafo */
+            grafo: {
+                [key: string]: unknown;
+            };
+            /** Unidades */
+            unidades: string[];
+        };
         /** FotoDeMontagem */
         FotoDeMontagem: {
             /** Grafo */
@@ -9689,6 +9992,16 @@ export interface components {
             sobrecarga_kN_m2: number;
             /** Anglo */
             anglo: boolean;
+        };
+        /** LeituraDeFormulas */
+        LeituraDeFormulas: {
+            /**
+             * Formato
+             * @enum {string}
+             */
+            formato: "texto" | "latex" | "word" | "mathml";
+            /** Formulas */
+            formulas: components["schemas"]["FormulaLida"][];
         };
         /** LetraDeBusca */
         LetraDeBusca: {
@@ -11451,6 +11764,23 @@ export interface components {
             assinatura_salva?: string | null;
             restauracao?: components["schemas"]["RestauracaoDoHistorico"] | null;
         };
+        /** PedidoDeCasos */
+        PedidoDeCasos: {
+            /**
+             * Parte
+             * @default solidos
+             * @enum {string}
+             */
+            parte: "solidos" | "fluidos" | "termico" | "processos";
+            /** Estado */
+            estado: {
+                [key: string]: unknown;
+            };
+            /** Casos */
+            casos: {
+                [key: string]: components["schemas"]["ValorDoCaso"];
+            }[];
+        };
         /** PedidoDeCatalogo */
         PedidoDeCatalogo: {
             /**
@@ -11606,6 +11936,11 @@ export interface components {
             /** Elevacao */
             elevacao?: number | null;
         };
+        /** PedidoDeLeitura */
+        PedidoDeLeitura: {
+            /** Colado */
+            colado: string;
+        };
         /** PedidoDeLigacao */
         PedidoDeLigacao: {
             /** Saida */
@@ -11726,6 +12061,21 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /** PedidoDeRepetidas */
+        PedidoDeRepetidas: {
+            /**
+             * Parte
+             * @default solidos
+             * @enum {string}
+             */
+            parte: "solidos" | "fluidos" | "termico" | "processos";
+            /** Estado */
+            estado: {
+                [key: string]: unknown;
+            };
+            /** No */
+            no: string;
+        };
         /** PedidoDeRoteiro */
         PedidoDeRoteiro: {
             /** Objetivo */
@@ -11737,6 +12087,33 @@ export interface components {
             /** Valores */
             valores?: {
                 [key: string]: number | string;
+            };
+        };
+        /** PedidoDeSalvamento */
+        PedidoDeSalvamento: {
+            /** Assunto */
+            assunto: string;
+            /** Subtitulo */
+            subtitulo: string;
+            /**
+             * Fonte
+             * @default
+             */
+            fonte: string;
+            /**
+             * Limites
+             * @default
+             */
+            limites: string;
+            /**
+             * Parte
+             * @default solidos
+             * @enum {string}
+             */
+            parte: "solidos" | "fluidos" | "termico" | "processos";
+            /** Estado */
+            estado: {
+                [key: string]: unknown;
             };
         };
         /** PedidoDeSalvar */
@@ -13243,6 +13620,15 @@ export interface components {
              */
             aviso: string;
         };
+        /** ResultadoDeCasos */
+        ResultadoDeCasos: {
+            /** Colunas */
+            colunas: components["schemas"]["ColunaDeCasos"][];
+            /** Linhas */
+            linhas: (number | null)[][];
+            /** Rotulo */
+            rotulo: string;
+        };
         /** ResultadoDeCatalogo */
         ResultadoDeCatalogo: {
             /**
@@ -14725,6 +15111,16 @@ export interface components {
             flecha_maxima_mm: number | null;
             /** Item */
             item: string;
+        };
+        /** ValorDoCaso */
+        ValorDoCaso: {
+            /** Valor */
+            valor: number;
+            /**
+             * Unidade
+             * @default
+             */
+            unidade: string;
         };
         /** VarianteDaPeca */
         VarianteDaPeca: {
@@ -19375,6 +19771,292 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BuscaEmAndamento"];
                 };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    ler_api_v1_formulas_articles_read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeLeitura"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeituraDeFormulas"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    letras_repetidas_api_v1_formulas_articles_repeated_letters_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeRepetidas"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    casos_api_v1_formulas_articles_cases_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeCasos"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoDeCasos"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    listar_api_v1_formulas_articles_get: {
+        parameters: {
+            query?: {
+                parte?: "solidos" | "fluidos" | "termico" | "processos";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormulaSalva"][];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    salvar_api_v1_formulas_articles_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeSalvamento"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormulaSalva"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    obter_api_v1_formulas_articles__id___get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormulaSalvaCompleta"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    apagar_api_v1_formulas_articles__id___delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Módulo não liberado para esta conta. */
             403: {

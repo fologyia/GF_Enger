@@ -51,6 +51,8 @@ export const BlocoNode = memo(function BlocoNode({ id, data, selected }: NodePro
   useEffect(() => atualizarPortas(id), [atualizarPortas, id, data.no.portas])
   const densidade: Densidade = data.densidade
   const luz = data.luz ? LUZ[data.luz] : null
+  // Fórmula de artigo: o que ela verifica é o título, e o que atende vem embaixo.
+  const artigo = data.no.opcoes?.artigo ? String(data.no.opcoes.assunto) : null
   const faixa = COR_DO_GRUPO[data.classe] ?? "var(--line)"
   return (
     <div
@@ -63,7 +65,8 @@ export const BlocoNode = memo(function BlocoNode({ id, data, selected }: NodePro
     >
       <div className="flex items-center gap-2 rounded-t-md border-b border-line px-2 py-1.5" style={{ borderTop: `3px solid ${faixa}` }}>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[12px] leading-tight font-semibold">{data.nome}</div>
+          <div className="truncate text-[12px] leading-tight font-semibold" title={artigo ? `${artigo}: ${data.nome}` : undefined}>{artigo ?? data.nome}</div>
+          {artigo && <div className="text-[11px] leading-tight">{data.nome}</div>}
           <div className="truncate text-[9.5px] tracking-[0.06em] text-muted uppercase">
             {data.grupo} · {data.no.id}
           </div>

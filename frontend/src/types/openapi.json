@@ -6185,6 +6185,412 @@
         }
       }
     },
+    "/api/v1/formulas/articles/read": {
+      "post": {
+        "tags": [
+          "fórmulas de artigos"
+        ],
+        "summary": "Ler",
+        "description": "Reconhece o formato e devolve cada fórmula pronta para a folha, ou por que não deu.",
+        "operationId": "ler_api_v1_formulas_articles_read_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeLeitura"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeituraDeFormulas"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/formulas/articles/repeated-letters": {
+      "post": {
+        "tags": [
+          "fórmulas de artigos"
+        ],
+        "summary": "Letras Repetidas",
+        "description": "As letras de uma fórmula salva que a montagem já usava: quem inseriu diz se são a mesma.",
+        "operationId": "letras_repetidas_api_v1_formulas_articles_repeated_letters_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeRepetidas"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "title": "Response Letras Repetidas Api V1 Formulas Articles Repeated Letters Post"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/formulas/articles/cases": {
+      "post": {
+        "tags": [
+          "fórmulas de artigos"
+        ],
+        "summary": "Casos",
+        "description": "A folha calculada para vários valores: a tabela de casos e as curvas do gráfico.",
+        "operationId": "casos_api_v1_formulas_articles_cases_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeCasos"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoDeCasos"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/formulas/articles": {
+      "get": {
+        "tags": [
+          "fórmulas de artigos"
+        ],
+        "summary": "Listar",
+        "description": "As fórmulas salvas da parte, na última versão.",
+        "operationId": "listar_api_v1_formulas_articles_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "parte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "solidos",
+                "fluidos",
+                "termico",
+                "processos"
+              ],
+              "type": "string",
+              "default": "solidos",
+              "title": "Parte"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FormulaSalva"
+                  },
+                  "title": "Response Listar Api V1 Formulas Articles Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "fórmulas de artigos"
+        ],
+        "summary": "Salvar",
+        "description": "Guarda a folha identificada. Assunto e subtítulo iguais viram versão nova.",
+        "operationId": "salvar_api_v1_formulas_articles_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeSalvamento"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormulaSalva"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/formulas/articles/{id_}": {
+      "get": {
+        "tags": [
+          "fórmulas de artigos"
+        ],
+        "summary": "Obter",
+        "description": "A fórmula com o desenho dela, para abrir ou juntar numa folha.",
+        "operationId": "obter_api_v1_formulas_articles__id___get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id_",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id "
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormulaSalvaCompleta"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "fórmulas de artigos"
+        ],
+        "summary": "Apagar",
+        "description": "Tira da biblioteca. Montagem que já usa a fórmula tem cópia própria.",
+        "operationId": "apagar_api_v1_formulas_articles__id___delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id_",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id "
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/drawing-analysis/sources": {
       "get": {
         "tags": [
@@ -15435,7 +15841,9 @@
               "casos",
               "catalogo",
               "conjunto",
-              "abrir_com_valores"
+              "abrir_com_valores",
+              "folha",
+              "artigo"
             ],
             "title": "Acao"
           },
@@ -15629,7 +16037,16 @@
                   "agrupar",
                   "desagrupar",
                   "renomear",
-                  "portas"
+                  "portas",
+                  "nova",
+                  "incluir",
+                  "juntar",
+                  "editar",
+                  "letra",
+                  "preencher",
+                  "separar",
+                  "ligar",
+                  "comparar"
                 ]
               },
               {
@@ -15720,6 +16137,159 @@
               }
             ],
             "title": "Saidas Publicas"
+          },
+          "formulas": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FormulaDigitada"
+                },
+                "type": "array",
+                "maxItems": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formulas"
+          },
+          "titulo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Titulo"
+          },
+          "fixa": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixa"
+          },
+          "letra": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Letra"
+          },
+          "letras": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Letras"
+          },
+          "dimensao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dimensao"
+          },
+          "descricao": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descricao"
+          },
+          "sinal": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sinal"
+          },
+          "de": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "De"
+          },
+          "para": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Para"
+          },
+          "criterio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Criterio"
+          },
+          "x": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X"
+          },
+          "y": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Y"
           }
         },
         "type": "object",
@@ -15727,7 +16297,7 @@
           "acao"
         ],
         "title": "Acao",
-        "description": "Uma mudança aplicada antes da conta, como os callbacks da tela original.\n\n* ``modelo``: abre um modelo pronto (``nome``);\n* ``limpar``: prancheta vazia;\n* ``grafo``: o desenho mudou (``grafo``, ``so_posicao``, ``colados``);\n* ``valor``: número digitado num campo (``chave``, ``valor`` e ``unidade`` da tela);\n* ``alvo``: a letra pedida (``chave``);\n* ``adotado``: o valor adotado (``valor``, na unidade da tela);\n* ``unidades``: as unidades da tela (``escolhas``: dimensão → unidade);\n* ``opcao``: uma escolha de um bloco, como o material (``no``, ``chave``, ``texto``).\n* ``formula``: edita o bloco indicado por ``no`` (``texto``, ``dimensoes`` ou ``saida``).\n* ``eixo``: substitui as tabelas informadas para o bloco ``no``, na unidade da tela.\n* ``casos``: ajusta os casos de carga, com os valores da tabela na unidade da tela.\n* ``catalogo``: aplica a peça de catálogo ``nome`` ao bloco ``no``.\n* ``conjunto``: agrupa, desagrupa, renomeia ou define as portas públicas no nível indicado.\n* ``abrir_com_valores``: o modelo ``nome`` com ``valores`` (base do núcleo), a letra pedida\n  ``chave`` e o adotado ``valor``, como a Análise sobre desenho abre o Montador."
+        "description": "Uma mudança aplicada antes da conta, como os callbacks da tela original.\n\n* ``modelo``: abre um modelo pronto (``nome``);\n* ``limpar``: prancheta vazia;\n* ``grafo``: o desenho mudou (``grafo``, ``so_posicao``, ``colados``);\n* ``valor``: número digitado num campo (``chave``, ``valor`` e ``unidade`` da tela);\n* ``alvo``: a letra pedida (``chave``);\n* ``adotado``: o valor adotado (``valor``, na unidade da tela);\n* ``unidades``: as unidades da tela (``escolhas``: dimensão → unidade);\n* ``opcao``: uma escolha de um bloco, como o material (``no``, ``chave``, ``texto``).\n* ``formula``: edita o bloco indicado por ``no`` (``texto``, ``dimensoes`` ou ``saida``).\n* ``eixo``: substitui as tabelas informadas para o bloco ``no``, na unidade da tela.\n* ``casos``: ajusta os casos de carga, com os valores da tabela na unidade da tela.\n* ``catalogo``: aplica a peça de catálogo ``nome`` ao bloco ``no``.\n* ``conjunto``: agrupa, desagrupa, renomeia ou define as portas públicas no nível indicado.\n* ``abrir_com_valores``: o modelo ``nome`` com ``valores`` (base do núcleo), a letra pedida\n  ``chave`` e o adotado ``valor``, como a Análise sobre desenho abre o Montador.\n* ``folha``: a prancheta de fórmulas de artigos. ``nova`` começa a folha; ``incluir`` põe\n  ``formulas``; ``editar`` muda a fórmula ``no`` (``texto``, ``titulo``, ``fixa``); ``letra``\n  muda ``letra`` (``dimensao``, ``descricao``, ``sinal``, ``unidade``, esta no artigo quando há\n  ``no``); ``preencher`` põe o ``valor`` de ``letra`` na ``unidade`` escrita; ``renomear`` e ``separar`` trocam o nome dela, na folha ou só em ``no``; ``ligar``\n  leva o resultado de ``de`` à ``letra`` de ``para``; ``comparar`` cria o bloco para ``ids`` ou\n  muda o de ``no``; ``juntar`` traz o ``grafo`` de uma fórmula salva.\n* ``artigo``: na fórmula salva ``no`` do Montador, as ``letras`` passam a ter nome próprio,\n  porque medem coisa diferente das que a montagem já tem."
       },
       "AchadoParaChecklist": {
         "properties": {
@@ -20469,6 +21039,29 @@
         ],
         "title": "ClasseDoCatalogo"
       },
+      "ColunaDeCasos": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "latex": {
+            "type": "string",
+            "title": "Latex"
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "latex",
+          "unidade"
+        ],
+        "title": "ColunaDeCasos"
+      },
       "ColunaGravada": {
         "properties": {
           "documento": {
@@ -22915,6 +23508,34 @@
         ],
         "title": "DocumentoRenomeado",
         "description": "Só o nome: não é mudança técnica, então a versão do documento não muda."
+      },
+      "DuvidaDaLeitura": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "title": "Tipo"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "letra": {
+            "type": "string",
+            "title": "Letra",
+            "default": ""
+          },
+          "sugestao": {
+            "type": "string",
+            "title": "Sugestao",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "texto"
+        ],
+        "title": "DuvidaDaLeitura"
       },
       "EdicaoBase": {
         "properties": {
@@ -26921,6 +27542,262 @@
         ],
         "title": "Forma"
       },
+      "FormulaDigitada": {
+        "properties": {
+          "texto": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Texto"
+          },
+          "titulo": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Titulo",
+            "default": ""
+          },
+          "fixa": {
+            "type": "boolean",
+            "title": "Fixa",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "texto"
+        ],
+        "title": "FormulaDigitada",
+        "description": "Uma fórmula que entra na folha, no formato do leitor (``M = q*L^2/8``)."
+      },
+      "FormulaEscrita": {
+        "properties": {
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "latex": {
+            "type": "string",
+            "title": "Latex"
+          }
+        },
+        "type": "object",
+        "required": [
+          "texto",
+          "latex"
+        ],
+        "title": "FormulaEscrita"
+      },
+      "FormulaLida": {
+        "properties": {
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "latex": {
+            "type": "string",
+            "title": "Latex",
+            "default": ""
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome",
+            "default": ""
+          },
+          "letras": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Letras",
+            "default": []
+          },
+          "duvidas": {
+            "items": {
+              "$ref": "#/components/schemas/DuvidaDaLeitura"
+            },
+            "type": "array",
+            "title": "Duvidas",
+            "default": []
+          },
+          "erro": {
+            "type": "string",
+            "title": "Erro",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "texto"
+        ],
+        "title": "FormulaLida"
+      },
+      "FormulaSalva": {
+        "properties": {
+          "assunto": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Assunto"
+          },
+          "subtitulo": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Subtitulo"
+          },
+          "fonte": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Fonte",
+            "default": ""
+          },
+          "limites": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Limites",
+            "default": ""
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "parte": {
+            "type": "string",
+            "enum": [
+              "solidos",
+              "fluidos",
+              "termico",
+              "processos"
+            ],
+            "title": "Parte"
+          },
+          "versao": {
+            "type": "integer",
+            "title": "Versao"
+          },
+          "autor": {
+            "type": "string",
+            "title": "Autor"
+          },
+          "salva_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Salva Em"
+          },
+          "formulas": {
+            "items": {
+              "$ref": "#/components/schemas/FormulaEscrita"
+            },
+            "type": "array",
+            "title": "Formulas"
+          },
+          "pode_alterar": {
+            "type": "boolean",
+            "title": "Pode Alterar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "assunto",
+          "subtitulo",
+          "id",
+          "parte",
+          "versao",
+          "autor",
+          "salva_em",
+          "formulas",
+          "pode_alterar"
+        ],
+        "title": "FormulaSalva"
+      },
+      "FormulaSalvaCompleta": {
+        "properties": {
+          "assunto": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Assunto"
+          },
+          "subtitulo": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Subtitulo"
+          },
+          "fonte": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Fonte",
+            "default": ""
+          },
+          "limites": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Limites",
+            "default": ""
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "parte": {
+            "type": "string",
+            "enum": [
+              "solidos",
+              "fluidos",
+              "termico",
+              "processos"
+            ],
+            "title": "Parte"
+          },
+          "versao": {
+            "type": "integer",
+            "title": "Versao"
+          },
+          "autor": {
+            "type": "string",
+            "title": "Autor"
+          },
+          "salva_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Salva Em"
+          },
+          "formulas": {
+            "items": {
+              "$ref": "#/components/schemas/FormulaEscrita"
+            },
+            "type": "array",
+            "title": "Formulas"
+          },
+          "pode_alterar": {
+            "type": "boolean",
+            "title": "Pode Alterar"
+          },
+          "grafo": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Grafo"
+          },
+          "unidades": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unidades"
+          }
+        },
+        "type": "object",
+        "required": [
+          "assunto",
+          "subtitulo",
+          "id",
+          "parte",
+          "versao",
+          "autor",
+          "salva_em",
+          "formulas",
+          "pode_alterar",
+          "grafo",
+          "unidades"
+        ],
+        "title": "FormulaSalvaCompleta"
+      },
       "FotoDeMontagem": {
         "properties": {
           "grafo": {
@@ -28737,6 +29614,33 @@
         ],
         "title": "LegendaDaBase",
         "description": "A base técnica do projeto, de onde vêm os valores iniciais (``legenda_da_base`` do original)."
+      },
+      "LeituraDeFormulas": {
+        "properties": {
+          "formato": {
+            "type": "string",
+            "enum": [
+              "texto",
+              "latex",
+              "word",
+              "mathml"
+            ],
+            "title": "Formato"
+          },
+          "formulas": {
+            "items": {
+              "$ref": "#/components/schemas/FormulaLida"
+            },
+            "type": "array",
+            "title": "Formulas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "formato",
+          "formulas"
+        ],
+        "title": "LeituraDeFormulas"
       },
       "LetraDeBusca": {
         "properties": {
@@ -32797,6 +33701,44 @@
         "type": "object",
         "title": "PedidoDeAvaliacao"
       },
+      "PedidoDeCasos": {
+        "properties": {
+          "parte": {
+            "type": "string",
+            "enum": [
+              "solidos",
+              "fluidos",
+              "termico",
+              "processos"
+            ],
+            "title": "Parte",
+            "default": "solidos"
+          },
+          "estado": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Estado"
+          },
+          "casos": {
+            "items": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/ValorDoCaso"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Casos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estado",
+          "casos"
+        ],
+        "title": "PedidoDeCasos"
+      },
       "PedidoDeCatalogo": {
         "properties": {
           "tipo": {
@@ -33141,6 +34083,20 @@
         ],
         "title": "PedidoDeFigura3D"
       },
+      "PedidoDeLeitura": {
+        "properties": {
+          "colado": {
+            "type": "string",
+            "maxLength": 200000,
+            "title": "Colado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "colado"
+        ],
+        "title": "PedidoDeLeitura"
+      },
       "PedidoDeLigacao": {
         "properties": {
           "saida": {
@@ -33413,6 +34369,37 @@
         "title": "PedidoDeRelatorio",
         "description": "O Word da análise. ``figuras``: id da marca → a figura da peça com as cotas, em PNG (base64).\nA tela desenha as figuras e manda prontas; o servidor só as põe no relatório."
       },
+      "PedidoDeRepetidas": {
+        "properties": {
+          "parte": {
+            "type": "string",
+            "enum": [
+              "solidos",
+              "fluidos",
+              "termico",
+              "processos"
+            ],
+            "title": "Parte",
+            "default": "solidos"
+          },
+          "estado": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Estado"
+          },
+          "no": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "No"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estado",
+          "no"
+        ],
+        "title": "PedidoDeRepetidas"
+      },
       "PedidoDeRoteiro": {
         "properties": {
           "objetivo": {
@@ -33457,6 +34444,55 @@
           "dados_disponiveis"
         ],
         "title": "PedidoDeRoteiro"
+      },
+      "PedidoDeSalvamento": {
+        "properties": {
+          "assunto": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Assunto"
+          },
+          "subtitulo": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Subtitulo"
+          },
+          "fonte": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Fonte",
+            "default": ""
+          },
+          "limites": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Limites",
+            "default": ""
+          },
+          "parte": {
+            "type": "string",
+            "enum": [
+              "solidos",
+              "fluidos",
+              "termico",
+              "processos"
+            ],
+            "title": "Parte",
+            "default": "solidos"
+          },
+          "estado": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Estado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "assunto",
+          "subtitulo",
+          "estado"
+        ],
+        "title": "PedidoDeSalvamento"
       },
       "PedidoDeSalvar": {
         "properties": {
@@ -37477,6 +38513,45 @@
         ],
         "title": "ResultadoDeCapacidade"
       },
+      "ResultadoDeCasos": {
+        "properties": {
+          "colunas": {
+            "items": {
+              "$ref": "#/components/schemas/ColunaDeCasos"
+            },
+            "type": "array",
+            "title": "Colunas"
+          },
+          "linhas": {
+            "items": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Linhas"
+          },
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "colunas",
+          "linhas",
+          "rotulo"
+        ],
+        "title": "ResultadoDeCasos"
+      },
       "ResultadoDeCatalogo": {
         "properties": {
           "tipo": {
@@ -41320,6 +42395,25 @@
           "item"
         ],
         "title": "UsoDoPiso"
+      },
+      "ValorDoCaso": {
+        "properties": {
+          "valor": {
+            "type": "number",
+            "title": "Valor"
+          },
+          "unidade": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Unidade",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "valor"
+        ],
+        "title": "ValorDoCaso"
       },
       "VarianteDaPeca": {
         "properties": {

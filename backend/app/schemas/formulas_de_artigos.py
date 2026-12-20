@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, FiniteFloat
 
 ParteDoMontador = Literal["solidos", "fluidos", "termico", "processos"]
 
@@ -33,6 +33,37 @@ class FormulaLida(BaseModel):
 class LeituraDeFormulas(BaseModel):
     formato: Literal["texto", "latex", "word", "mathml"]
     formulas: list[FormulaLida]
+
+
+class ValorDoCaso(BaseModel):
+    valor: FiniteFloat
+    unidade: str = Field("", max_length=40)
+
+
+class PedidoDeCasos(BaseModel):
+    parte: ParteDoMontador = "solidos"
+    estado: dict[str, Any]
+    #: Em cada caso, só as letras que mudam; as outras ficam com o valor da folha.
+    casos: list[dict[str, ValorDoCaso]] = Field(min_length=1, max_length=200)
+
+
+class PedidoDeRepetidas(BaseModel):
+    parte: ParteDoMontador = "solidos"
+    estado: dict[str, Any]
+    no: str = Field(max_length=200)
+
+
+class ColunaDeCasos(BaseModel):
+    nome: str
+    latex: str
+    unidade: str
+
+
+class ResultadoDeCasos(BaseModel):
+    #: O que a folha procura; num Comparar, também cada fórmula comparada.
+    colunas: list[ColunaDeCasos]
+    linhas: list[list[float | None]]
+    rotulo: str
 
 
 class Identificacao(BaseModel):

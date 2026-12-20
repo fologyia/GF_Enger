@@ -123,6 +123,21 @@ body {
   height: 10px;
   border: 2px solid var(--panel);
 }
+/* Modo simples da folha de fórmulas: nenhuma bolinha; a borda direita acende ao passar o mouse. */
+.react-flow__handle.folha-alca {
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  min-width: 0;
+  min-height: 0;
+}
+.react-flow__handle-right.folha-alca:hover {
+  background: var(--accent-soft);
+}
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--accent) !important;
+  stroke-width: 3 !important;
+}
 .react-flow__edge.atenuado {
   opacity: 0.18;
 }

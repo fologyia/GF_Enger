@@ -62,7 +62,7 @@ export default function GraficoDeExploracao({
       yaxis: { title: { text: dados.y }, gridcolor: cor("line"), automargin: true },
       margin: { l: 56, r: 18, t: 10, b: 58 },
       legend: { orientation: "h", y: -0.24, yanchor: "top" },
-      showlegend: !!limite && !mapa,
+      showlegend: (!!limite || ("series" in dados && dados.series.length > 1)) && !mapa,
       separators: ",.",
       shapes: (limite || (mapa && !plano)) ? [{
         type: "line", xref: "paper", x0: 0, x1: 1, y0: 1, y1: 1,

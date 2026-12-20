@@ -1,6 +1,7 @@
 /** A biblioteca de blocos no explorador: clique para inserir ou arraste para a prancheta. */
 import { ChevronDown, ChevronRight, Search } from "lucide-react"
-import { useMemo, useState } from "react"
+import { Fragment, useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { cx, Dica } from "@/components/ui"
 import type { BlocoDoCatalogo } from "@/types/montador"
@@ -14,6 +15,7 @@ function normalizar(texto: string): string {
 
 export function BibliotecaDeBlocos({ habilitada }: { habilitada: boolean }) {
   const { data: catalogo, isLoading, error } = useCatalogoDaParte()
+  const { t } = useTranslation()
   const api = usePrancheta((s) => s.api)
   const [busca, setBusca] = useState("")
   const [fechados, setFechados] = useState<Set<string>>(new Set())
@@ -22,9 +24,15 @@ export function BibliotecaDeBlocos({ habilitada }: { habilitada: boolean }) {
     const termo = normalizar(busca.trim())
     const porGrupo = new Map<string, BlocoDoCatalogo[]>()
     for (const b of catalogo?.blocos ?? []) {
-      const texto = normalizar(`${b.nome} ${b.grupo} ${b.dica} ${b.formula} ${b.chave}`)
+      const letras = b.artigo ? `${b.artigo.assunto} ${b.artigo.fonte} ${b.artigo.letras.map((l) => l.nome).join(" ")}` : ""
+      const texto = normalizar(`${b.nome} ${b.grupo} ${b.dica} ${b.formula} ${b.chave} ${letras}`)
       if (termo && !texto.includes(termo)) continue
       porGrupo.set(b.grupo, [...(porGrupo.get(b.grupo) ?? []), b])
+    }
+    // As fórmulas de artigos ficam juntas por assunto.
+    for (const blocos of porGrupo.values()) {
+      if (blocos[0]?.artigo) blocos.sort((a, b) =>
+        a.artigo!.assunto.localeCompare(b.artigo!.assunto, "pt-BR") || a.nome.localeCompare(b.nome, "pt-BR"))
     }
     return [...porGrupo.entries()]
   }, [catalogo, busca])
@@ -66,9 +74,15 @@ export function BibliotecaDeBlocos({ habilitada }: { habilitada: boolean }) {
                 <span className="ml-auto font-normal">{blocos.length}</span>
               </button>
               {aberto &&
-                blocos.map((b) => (
+                blocos.map((b, i) => (
+                  <Fragment key={b.chave}>
+                  {b.artigo && b.artigo.assunto !== blocos[i - 1]?.artigo?.assunto && (
+                    <div className="flex py-1 pr-2 pl-5 text-[11.5px] font-semibold" data-testid="assunto">
+                      {b.artigo.assunto}
+                      <span className="ml-auto font-normal text-muted">{blocos.filter((x) => x.artigo?.assunto === b.artigo?.assunto).length}</span>
+                    </div>
+                  )}
                   <Dica
-                    key={b.chave}
                     texto={
                       <span>
                         <strong>{b.nome}</strong>
@@ -98,11 +112,14 @@ export function BibliotecaDeBlocos({ habilitada }: { habilitada: boolean }) {
                       data-testid={`biblioteca-${b.chave}`}
                     >
                       <span className="truncate">{b.nome}</span>
-                      {b.formula && (
-                        <span className="ml-auto max-w-[45%] truncate font-mono text-[10px] text-muted">{b.formula}</span>
+                      {(b.artigo || b.formula) && (
+                        <span className={cx("ml-auto max-w-[45%] truncate text-[10px] text-muted", !b.artigo && "font-mono")}>
+                          {b.artigo ? b.artigo.fonte || t("sheet.noSource") : b.formula}
+                        </span>
                       )}
                     </button>
                   </Dica>
+                  </Fragment>
                 ))}
             </div>
           )

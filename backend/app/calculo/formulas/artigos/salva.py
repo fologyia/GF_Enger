@@ -208,6 +208,27 @@ def separar_letras(estado: dict[str, Any], no_id: str, letras: Iterable[str]) ->
 def _nomes_da_montagem(estado: dict[str, Any]) -> Iterable[str]:
     for letra in mt.montar(mt.grafo_de_dados(estado["grafo"])).grandezas:
         yield str(letra.texto)
+    for no in estado["grafo"]["nos"]:  # sem critério ainda, o motor não lista as letras delas
+        if (no.get("opcoes") or {}).get("artigo"):
+            yield from folha.letras_em_uso(no["grafo"])
+
+
+def letras_repetidas(estado: Mapping[str, Any], no_id: str) -> list[str]:
+    """As letras desta fórmula salva que o resto da montagem também usa: são a mesma coisa?"""
+    grafo = estado["grafo"]
+    no = next((n for n in grafo["nos"] if n.get("id") == no_id), None)
+    if no is None or not (no.get("opcoes") or {}).get("artigo"):
+        return []
+    resto = mt.montar(mt.grafo_de_dados({
+        **grafo,
+        "nos": [n for n in grafo["nos"] if n is not no],
+        "fios": [f for f in grafo["fios"] if no_id not in (f["de"], f["para"])],
+    }))
+    usadas = {str(letra.chave) for letra in resto.grandezas}
+    for saidas in resto.saidas.values():
+        for valor in saidas.values():
+            usadas |= {s.name for s in getattr(valor, "free_symbols", ())}
+    return [x["nome"] for x in _letras(no["grafo"]) if x["chave"] in usadas]
 
 
 # ---------------------------------------------------------------------------

@@ -16,7 +16,7 @@ import { subfluxo } from "@/modules/formula-studio/lib/grafo"
 import { vinculoDoCampo, type VinculoDeVariavel } from "@/lib/variaveis"
 import { avaliar, ErroDaApi, gravarDocumento, obterDocumento } from "@/services/api"
 import type { components } from "@/types/api"
-import type { Acao, Avaliacao, ConteudoDeFormula, EstadoDaMontagem, Grafo, OrigemNaAnalise, ReferenciaDeSecao } from "@/types/montador"
+import type { Acao, Avaliacao, ConteudoDeFormula, EstadoDaMontagem, ExtrasDaFolha, Grafo, OrigemNaAnalise, ReferenciaDeSecao } from "@/types/montador"
 
 import { useMensagens } from "./mensagens"
 
@@ -48,6 +48,7 @@ export interface DocumentoDeFormula {
   origem: OrigemNaAnalise | null
   /** Letras que recebem variável do projeto (chave da letra → vínculo). */
   variaveis: Record<string, VinculoDeVariavel>
+  folha: ExtrasDaFolha
 }
 
 interface EstadoDosDocumentos {
@@ -69,6 +70,8 @@ interface EstadoDosDocumentos {
   vincular: (documentoId: string, no: string, referencia: ReferenciaDeSecao | null) => void
   /** Guarda (ou tira) o vínculo de uma letra com as variáveis do projeto. */
   vincularVariavel: (documentoId: string, chave: string, vinculo: VinculoDeVariavel | null) => void
+  /** A tabela de casos e a identificação da folha de fórmulas. */
+  guardarNaFolha: (documentoId: string, extras: ExtrasDaFolha) => void
   definirOrigem: (documentoId: string, origem: OrigemNaAnalise | null) => void
   voltarParaA: (documentoId: string) => Promise<void>
 }
@@ -99,12 +102,17 @@ function vazio(documentoId: string): DocumentoDeFormula {
     referencias: {},
     origem: null,
     variaveis: {},
+    folha: {},
   }
 }
 
 /** Só os vínculos cuja letra ainda tem o número que veio da variável (desfazer ou digitar solta). */
 function vinculosQueValem(doc: DocumentoDeFormula): Record<string, VinculoDeVariavel> {
-  const campos = doc.avaliacao?.resultado.marcas.campos ?? {}
+  const resultado = doc.avaliacao?.resultado
+  // Na folha o número também vale nas fórmulas que não respondem pela letra procurada.
+  const campos: Record<string, { v: number | null; u: string; alvo: boolean }> = resultado?.folha
+    ? Object.fromEntries(resultado.folha.variaveis.map((v) => [v.chave, { v: v.digitado, u: v.unidade, alvo: v.alvo }]))
+    : resultado?.marcas.campos ?? {}
   return Object.fromEntries(Object.entries(doc.variaveis).filter(([chave, v]) => {
     const campo = campos[chave]
     return !!campo && !campo.alvo && !!vinculoDoCampo(v, campo.v, campo.u)
@@ -176,9 +184,12 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
           parte: conteudo.parte ?? "solidos",
           versao: doc.versao, assinaturaSalva: conteudo.assinatura ?? null, referencias: conteudo.referencias ?? {},
           origem: conteudo.origem ?? null, variaveis: conteudo.variaveis ?? {},
+          folha: conteudo.folha ?? {},
         })
         if (conteudo.estado) {
           await pedir(id, conteudo.estado, [])
+        } else if (conteudo.modo === "artigos") {
+          await pedir(id, null, [{ acao: "folha", operacao: "nova" }])
         } else {
           // Documento novo: abre no primeiro modelo da parte, como a página original.
           await pedir(id, null, [])
@@ -286,6 +297,10 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
       mudar(id, { variaveis: atuais, posicoesPendentes: true })
     },
 
+    guardarNaFolha(id, extras) {
+      mudar(id, { folha: { ...get().docs[id]?.folha, ...extras }, posicoesPendentes: true })
+    },
+
     definirOrigem(id, origem) {
       mudar(id, { origem, posicoesPendentes: true })
     },
@@ -306,6 +321,7 @@ export const useFormulas = create<EstadoDosDocumentos>()((set, get) => {
         referencias: doc.referencias,
         ...(doc.origem ? { origem: doc.origem } : {}),
         ...(Object.keys(doc.variaveis).length ? { variaveis: vinculosQueValem(doc) } : {}),
+        ...(Object.keys(doc.folha).length ? { folha: doc.folha } : {}),
       }
       try {
         const gravado = await gravarDocumento(id, doc.versao, conteudo as unknown as Record<string, unknown>, revisao)

@@ -25,7 +25,7 @@ import { abrirDocumentoDoProjeto } from "@/modules/plataforma/projeto-consultas"
 type Estacao = ReturnType<typeof useEstacao.getState>
 
 /** Cria uma montagem no projeto aberto (ou num projeto novo, se não houver) e abre em aba. */
-export async function criarMontagem(estacao: Estacao, cliente: QueryClient, nome?: string, parte = "solidos") {
+export async function criarMontagem(estacao: Estacao, cliente: QueryClient, nome?: string, parte = "solidos", modo?: string) {
   let projetoId = estacao.projetoId
   if (!projetoId) {
     const projeto = await criarProjeto(traduzir("projects.anonymous"))
@@ -33,7 +33,7 @@ export async function criarMontagem(estacao: Estacao, cliente: QueryClient, nome
     estacao.abrirProjeto(projetoId)
   }
   const doc = await criarDocumento(projetoId, "formula", nome ?? traduzir("projects.initialAssembly"),
-    parte === "solidos" ? {} : { parte })
+    { ...(parte === "solidos" ? {} : { parte }), ...(modo ? { modo } : {}) })
   await cliente.invalidateQueries({ queryKey: ["projeto", projetoId] })
   await cliente.invalidateQueries({ queryKey: ["projetos"] })
   estacao.abrirAba({ documentoId: doc.id, projetoId, tipo: "formula", nome: doc.nome })

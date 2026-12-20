@@ -7,7 +7,7 @@
  */
 import type { Edge, Node } from "@xyflow/react"
 
-import type { BlocoDoCatalogo, Face, Grafo, Luz, No } from "@/types/montador"
+import type { BlocoDoCatalogo, ComparacaoDaFolha, Face, FormulaDaFolha, Grafo, Luz, No } from "@/types/montador"
 
 import { corDaPorta, portasDoNo, type PortasDoNo } from "./portas"
 
@@ -22,9 +22,12 @@ export interface DadosDoBloco extends Record<string, unknown> {
   erro?: string
   destaque: boolean
   densidade: "compacto" | "normal" | "expandido"
+  /** Só na folha de fórmulas de artigos. */
+  formula?: FormulaDaFolha
+  comparacao?: ComparacaoDaFolha
 }
 
-export type NoDoBloco = Node<DadosDoBloco, "bloco">
+export type NoDoBloco = Node<DadosDoBloco, "bloco" | "formula" | "formulaSimples">
 
 const LARGURA = 220
 
