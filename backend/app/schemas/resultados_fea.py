@@ -27,6 +27,8 @@ Grandeza = Literal[
     "deformacao_total", "deformacao_plastica", "deformacao_elastica",
     "deformacao_ex", "deformacao_ey", "deformacao_ez", "deformacao_gxy", "deformacao_gxz", "deformacao_gyz",
     "fos", "ux", "uy", "uz", "ures", "outra",
+    # Calculadas dos ciclos, e não lidas de arquivo.
+    "deformacao_volta", "deformacao_somada", "regime",
 ]
 TipoDeArquivo = Literal["campo", "stl", "superficie", "forcas", "estudo"]
 Analise = Literal["linear", "nao_linear"]
@@ -509,6 +511,32 @@ class CicloDoEstudo(_Modelo):
     faixa_de_tensao_MPa: float | None = None
     faixa_de_deformacao_pct: float | None = None
     vida_em_ciclos: float | None = None
+    #: O ponto mais deformado no pico: quanto ele tinha, quanto voltou no alívio e quanto ficou.
+    ponto: int | None = None
+    ponto_no_pico_pct: float | None = None
+    ponto_voltou_pct: float | None = None
+    ponto_ficou_pct: float | None = None
+
+
+class RegimeDaPeca(_Modelo):
+    """Parte dos elementos da peça em cada regime, em %, e o maior acréscimo de deformação ao repetir a carga."""
+
+    nome: str
+    n: int
+    elastico_pct: float
+    acomodou_pct: float
+    alterna_pct: float
+    acumula_pct: float
+    somada_max_pct: float
+
+
+class RegimeDosCiclos(_Modelo):
+    """Dois picos seguidos de mesma carga, comparados ponto a ponto."""
+
+    picos: tuple[int, int]
+    alivios: tuple[int, int]
+    carga: float
+    pecas: list[RegimeDaPeca] = []
 
 
 class ResultadoDaRodada(_Modelo):
@@ -539,6 +567,7 @@ class ResultadoDaRodada(_Modelo):
     solver: DadosDoSolver = DadosDoSolver()
     pecas: list[PecaLida] = []
     peca_dos_ciclos: str = ""
+    regime: RegimeDosCiclos | None = None
     ciclos: list[CicloDoEstudo] = []
     aberturas: list[AberturaEntreFaces] = []
     mohr: EstadoNoPonto | None = None

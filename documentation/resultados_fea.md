@@ -68,6 +68,13 @@ conclusão, porque o resultado mistura a carga com o empurrão do vínculo.
 Para a subida de 0 a 100 %, exporte alguns pontos da rampa, o pico e, se houver, o alívio. Para
 0-1-0-1-0, exporte cada pico e cada alívio: com menos de dois ciclos não dá para ver acomodação.
 
+**Regime nos ciclos.** Com dois picos seguidos de mesma carga e a deformação por elemento, cada ponto
+sai como *sempre elástico*, *acomodou* (escoou uma vez e depois respondeu em regime elástico), *escoa
+nos dois sentidos* (Δε no alívio acima de 2·fy/(3G), com folga de 10 %) ou *soma deformação* (mudou
+mais de 0,02 % entre os picos ou entre os alívios). Está na aba Peças e ciclos, no 3D (campo "Regime
+nos ciclos") e no capítulo "Subida da carga e ciclos" do memorial, com o que voltou e o que ficou no
+ponto mais deformado. A peça elástica linear fica de fora.
+
 Sem o maior pico da curva nos arquivos, a conclusão fica BLOQUEADO: a carga de verificação, o início
 do escoamento e a tensão sem carga saem como não avaliados, e nenhum ciclo é montado.
 

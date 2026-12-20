@@ -216,6 +216,19 @@ def deformacao_progressiva(ciclos: list[s.CicloDoEstudo], p: s.PecaLida) -> s.Ve
         "Repetir a mesma carga soma deformação. Dois ciclos não dizem se isso para: rode mais ciclos iguais antes de aceitar a peça.")
 
 
+def segunda_subida(x: s.RegimeDosCiclos) -> s.VerificacaoFea:
+    """Ao repetir a mesma carga, algum ponto volta a escoar?"""
+    ruins = sorted((p for p in x.pecas if p.acumula_pct or p.alterna_pct), key=lambda p: -p.somada_max_pct)
+    quais = "; ".join(f"{p.nome or 'modelo'}: {pct(p.acumula_pct, 1)} dos elementos somam deformação, {pct(p.alterna_pct, 1)} escoam nos dois "
+                      f"sentidos; maior acréscimo {pct(p.somada_max_pct, 3)}" for p in ruins)
+    return s.VerificacaoFea(
+        codigo="segunda_subida", titulo="Segunda subida elástica", status="FAIL" if ruins else "PASS", obrigatoria=False,
+        equacao="Δε entre picos e entre alívios ≤ 0,02 % e Δε no alívio ≤ 2 · fy / (3G)", referencia=VON_MISES,
+        substituicao=quais or f"etapas {x.picos[0]} → {x.alivios[0]} e {x.picos[1]} → {x.alivios[1]}",
+        texto="Ao repetir a mesma carga, parte da peça escoa de novo: ela ainda não se acomodou." if ruins else
+        "Ao repetir a mesma carga, nenhum ponto escoa de novo: a peça responde em regime elástico.")
+
+
 def baixo_ciclo(ciclos: list[s.CicloDoEstudo], p: s.PecaLida, exigidos: float | None) -> s.VerificacaoFea:
     """Ciclos até a trinca, pela faixa de deformação do pior ciclo e a lei uniforme de materiais."""
     titulo, equacao = "Fadiga de baixo ciclo (estimativa)", "Δε/2 = 1,5·(fu/E)·(2N)^−0,087 + 0,59·ψ·(2N)^−0,58"

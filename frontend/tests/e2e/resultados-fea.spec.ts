@@ -127,7 +127,10 @@ test("macro nova: o estudo se preenche, mostra as peças e acompanha os ciclos",
 
   await page.getByRole("tab", { name: /^Peças e ciclos/ }).click()
   await expect(page.getByText("Peça que mais se deforma: Chave-1.", { exact: false })).toBeVisible()
-  await expect(page.getByRole("cell", { name: "0,860 %" })).toBeVisible()
+  await expect(page.getByRole("cell", { name: "0,860 %" }).first()).toBeVisible()
+  await page.getByRole("button", { name: "Ver no 3D" }).click()
+  await expect(page.getByRole("list", { name: "Escala de cores" })).toContainText("Acomodou")
+  await expect(page.getByRole("combobox", { name: "Campo", exact: true })).toHaveValue("regime")
   await expect(page.getByRole("figure", { name: "Carga por deslocamento" }).locator("svg").first()).toBeVisible()
   await page.getByRole("tab", { name: /^Forças/ }).click()
   await expect(page.getByRole("cell", { name: /0,00 s: 0 % · 1,00 s: 100 %/ })).toBeVisible()

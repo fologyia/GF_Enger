@@ -5,6 +5,7 @@ A tela desenha as mesmas coisas em WebGL e Plotly; aqui sai o PNG do Word, a par
 
 from __future__ import annotations
 
+import textwrap
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from io import BytesIO
@@ -27,6 +28,7 @@ SERIES = (AZUL, LARANJA, VERDE, (120, 70, 170), (0, 130, 145), (160, 100, 60))
 PALETAS: dict[str, tuple[tuple[int, int, int], ...]] = {
     "sequencial": ((255, 246, 205), (253, 208, 112), (249, 148, 66), (226, 80, 46), (166, 24, 48), (92, 10, 40)),
     "invertida": ((92, 10, 40), (166, 24, 48), (226, 80, 46), (249, 148, 66), (253, 208, 112), (255, 246, 205)),
+    "regime": ((221, 227, 234), (47, 127, 193), (242, 163, 58), (166, 24, 48)),
     "solidworks": ((0, 0, 255), (0, 170, 255), (0, 255, 170), (85, 255, 0), (255, 255, 0), (255, 128, 0), (255, 0, 0)),
 }
 
@@ -131,7 +133,7 @@ def vista(
     *, titulo: str, unidade: str, valores: Vetor, pontos: Vetor, pontos_valor: Vetor, sup: malha.Superficie | None,
     contorno: Vetor | None, paleta: str = "sequencial", limite: float | None = None, casas: int = 0,
     pico: s.PontoMedido | None = None, direcao: Vetor | None = None, raio_do_detalhe: float | None = None, ponto: str = "nó",
-    faixa: tuple[float, float] | None = None, so_acima: bool = False, marca: str = "lim", largura: int = 900, altura: int = 560,
+    classes: Sequence[str] = (), faixa: tuple[float, float] | None = None, so_acima: bool = False, marca: str = "lim", largura: int = 900, altura: int = 560,
 ) -> bytes:
     """PNG da peça colorida. Sem superfície, desenha os pontos; ``so_acima`` mostra só o que passa do limite."""
     k = _SUAVE
@@ -216,6 +218,12 @@ def vista(
     if so_acima:
         d.ellipse([w - 120 * k, 70 * k, w - 112 * k, 78 * k], fill=VERMELHO)
         d.text((w - 106 * k, 66 * k), f"> {num(limite, casas)} {unidade}", fill=_TEXTO, font=fonte(11 * k))
+    elif classes:
+        for i, nome in enumerate(classes):
+            y0 = (74 + 46 * i) * k
+            d.rectangle([w - 122 * k, y0, w - 108 * k, y0 + 14 * k], fill=PALETAS["regime"][i], outline=_FRACO)
+            for j, trecho in enumerate(textwrap.wrap(nome, 15)):
+                d.text((w - 102 * k, y0 + (14 * j - 1) * k), trecho, fill=_TEXTO, font=fonte(11 * k))
     else:
         corta = float(pontos_valor.max()) > base[1] * 1.0001
         _escala_de_cor(d, w - 88 * k, 74 * k, h - 170 * k, *base, unidade, paleta, limite, corta, casas, marca)

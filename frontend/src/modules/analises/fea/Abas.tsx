@@ -4,7 +4,7 @@ import { lazy, Suspense, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import type { CampoAberto } from "@/components/cena-3d/campo"
-import { cx } from "@/components/ui"
+import { Botao, cx } from "@/components/ui"
 import { TabelaProjeto } from "@/modules/plataforma/ProjetoUI"
 import { Resposta, type AbaDaTela, type Tom } from "@/modules/plataforma/TelaDeCalculo"
 
@@ -168,9 +168,10 @@ const faixa = (a: number | null | undefined, b: number | null | undefined) => a 
   : a == null || b == null ? `${b == null ? "≥" : "≤"} ${porcento(a ?? b, 2)}` : Math.abs(b - a) < 0.005 ? porcento(b, 2) : `${numero(a, 2)} – ${porcento(b, 2)}`
 
 /** Cada peça na etapa avaliada, e o que a subida da carga e os ciclos deixaram. */
-function Pecas({ r, unidade }: { r: ResultadoDaRodada; unidade: string }) {
+function Pecas({ r, unidade, verRegime }: { r: ResultadoDaRodada; unidade: string; verRegime: () => void }) {
   const { t } = useTranslation()
   const pecas = r.pecas ?? [], ciclos = r.ciclos ?? []
+  const noPonto = ciclos.filter((c) => c.ponto != null)
   const deformacao = (v: number | null | undefined) => porcento(v, 3), mm = (v: number | null | undefined) => numero(v, 3)
   const carga = (v: number | null | undefined) => v == null ? "—" : `${numero(v, 2)} ${unidade}`
   return <div className="space-y-4">
@@ -197,6 +198,20 @@ function Pecas({ r, unidade }: { r: ResultadoDaRodada; unidade: string }) {
           numero(c.tensao_residual_MPa, 1), numero(c.faixa_de_tensao_MPa, 1), deformacao(c.faixa_de_deformacao_pct),
           c.vida_em_ciclos == null ? "—" : c.vida_em_ciclos >= 1e6 ? "> 10⁶" : numero(c.vida_em_ciclos, 0)])} />
       <p className="text-muted">{t("fea.lifeHelp")}</p>
+    </Bloco>}
+    {noPonto.length > 0 && <Bloco titulo="fea.backAndStayed" ajuda="fea.backAndStayedHelp">
+      <TabelaProjeto colunas={["fea.col.peak", "fea.col.relief", "fea.col.element", "fea.col.atPeak", "fea.col.cameBack", "fea.col.stayed"]}
+        linhas={noPonto.map((c) => [`${c.pico} (${carga(c.carga_do_pico)})`, c.alivio ?? "—", c.ponto, deformacao(c.ponto_no_pico_pct),
+          (c.ponto_ficou_pct ?? 0) > (c.ponto_no_pico_pct ?? 0) ? <span key="v" className="text-warn">{t("fea.notRecovered")}</span> : deformacao(c.ponto_voltou_pct),
+          <b key="f">{deformacao(c.ponto_ficou_pct)}</b>])} />
+    </Bloco>}
+    {r.regime && <Bloco titulo="fea.regimeTitle" ajuda="fea.regimeHelp">
+      <p>{t("fea.regimeSteps", { carga: carga(r.regime.carga), p1: r.regime.picos[0], a1: r.regime.alivios[0], p2: r.regime.picos[1], a2: r.regime.alivios[1] })}{" "}
+        <Botao className="!h-6 !px-2" onClick={verRegime}>{t("fea.seeIn3d")}</Botao></p>
+      <TabelaProjeto colunas={["fea.part", "fea.col.elements", "fea.regime.0", "fea.regime.1", "fea.regime.2", "fea.regime.3", "fea.col.added"]}
+        linhas={(r.regime.pecas ?? []).map((p) => [p.nome || t("fea.wholeModel"), numero(p.n, 0), porcento(p.elastico_pct, 1), porcento(p.acomodou_pct, 1),
+          <span key="a" className={p.alterna_pct ? "text-warn" : undefined}>{porcento(p.alterna_pct, 1)}</span>,
+          <b key="s" className={p.acumula_pct ? "text-err" : undefined}>{porcento(p.acumula_pct, 1)}</b>, deformacao(p.somada_max_pct)])} />
     </Bloco>}
     <PecasNoTempo r={r} unidade={unidade} />
   </div>
@@ -298,7 +313,8 @@ function Leitura({ r, resultado }: { r: ResultadoDaRodada; resultado: Resultado 
   </div>
 }
 
-export function abasDoEstudo({ r, resultado, estudo, arquivos, campo, focar, renomear, t }: {
+export function abasDoEstudo({ r, resultado, estudo, arquivos, campo, focar, renomear, verRegime, t }: {
+  verRegime: () => void
   r: ResultadoDaRodada; resultado: Resultado; estudo: Estudo; arquivos: Arquivo[]; campo: CampoAberto | undefined
   focar: Focar; renomear: (chave: string, nome: string) => void; t: TFunction
 }): AbaDaTela[] {
@@ -311,7 +327,7 @@ export function abasDoEstudo({ r, resultado, estudo, arquivos, campo, focar, ren
     { id: "verificacoes", titulo: t("fea.tab.checks"), contagem: r.verificacoes?.length, conteudo: <Verificacoes r={r} /> },
     { id: "leitura", titulo: t("fea.tab.reading"), contagem: r.pendencias?.length, conteudo: <Leitura r={r} resultado={resultado} /> },
     ...((r.pecas?.length ?? 0) > 1 || r.ciclos?.length ? [{ id: "pecas", titulo: t("fea.tab.parts"), contagem: r.pecas?.length,
-      conteudo: <Suspense fallback={espera}><Pecas r={r} unidade={unidade} /></Suspense> }] : []),
+      conteudo: <Suspense fallback={espera}><Pecas r={r} unidade={unidade} verRegime={verRegime} /></Suspense> }] : []),
     { id: "faces", titulo: t("fea.tab.faces"), contagem: r.faces?.length, conteudo: <Faces r={r} estudo={estudo} renomear={renomear} focar={focar} /> },
     { id: "distribuicao", titulo: t("fea.tab.distribution"), conteudo: <Suspense fallback={espera}><Distribuicao r={r} campo={campo} fy={fy} /></Suspense> },
     { id: "zonas", titulo: t("fea.tab.zones"), contagem: r.zonas?.length, conteudo: <Zonas r={r} focar={focar} /> },

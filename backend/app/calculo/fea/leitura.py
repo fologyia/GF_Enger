@@ -44,11 +44,13 @@ ROTULOS: dict[str, str] = {
     "deformacao_gxy": "Distorção GMXY", "deformacao_gxz": "Distorção GMXZ", "deformacao_gyz": "Distorção GMYZ", "fos": "Fator de segurança",
     "ux": "Deslocamento UX", "uy": "Deslocamento UY", "uz": "Deslocamento UZ",
     "ures": "Deslocamento resultante", "outra": "Resultado não identificado",
+    "deformacao_volta": "Deformação que volta no alívio", "deformacao_somada": "Deformação somada ao repetir a carga",
+    "regime": "Regime nos ciclos",
 }
 UNIDADES: dict[str, str] = {
     **{g: "MPa" for g in ROTULOS if g.startswith("tensao_")}, "pressao_contato": "MPa", "erro_energia": "%",
     **{g: "%" for g in ROTULOS if g.startswith("deformacao_")},
-    "fos": "", "ux": "mm", "uy": "mm", "uz": "mm", "ures": "mm", "outra": "",
+    "fos": "", "ux": "mm", "uy": "mm", "uz": "mm", "ures": "mm", "outra": "", "regime": "",
 }
 #: Componentes da deformação: entram nas contas dos ciclos e ficam fora da lista de campos da tela.
 COMPONENTES_DA_DEFORMACAO = ("deformacao_ex", "deformacao_ey", "deformacao_ez", "deformacao_gxy", "deformacao_gxz", "deformacao_gyz")

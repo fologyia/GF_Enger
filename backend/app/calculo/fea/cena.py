@@ -93,6 +93,11 @@ def montar(pedido: s.PedidoDeCampo, carregar: Carregar) -> s.CampoNaPeca:
         raise ValueError("A rodada pedida não está no estudo.")
     conteudo = analise.abrir(rodada, carregar)
     campo = conteudo.campo(pedido.grandeza, pedido.etapa)
+    if pedido.grandeza in historico.DOS_CICLOS:
+        dos_ciclos = historico.derivados(rodada, estudo.material, conteudo)[0]
+        campo = dos_ciclos.get(pedido.grandeza)
+        if campo is None or campo.etapa != pedido.etapa or pedido.comparar is not None:
+            raise ValueError("Este campo precisa de dois picos seguidos com a mesma carga e dos alívios deles, com a deformação por elemento.")
     fy = estudo.material.fy_MPa or analise.fy_do_estudo(conteudo, pedido.etapa, None)
     if pedido.grandeza == "tensao_vm" and pedido.completar_pelo_fos and pedido.comparar is None:
         campo = completar_pelo_fos(campo, conteudo.campo("fos", pedido.etapa),
@@ -121,6 +126,11 @@ def montar(pedido: s.PedidoDeCampo, carregar: Carregar) -> s.CampoNaPeca:
     conta = historico.da_peca(t, analise.verificadas(rodada))
     na_escala = v[conta] if conta.any() else v
     i = int(np.argmin(v)) if campo.grandeza == "fos" and not diferenca_de else int(np.argmax(np.where(conta, np.abs(v), -1.0) if conta.any() else np.abs(v)))
+    if campo.grandeza == "regime":
+        # Muitos pontos têm a mesma classe: o marcador vai no que mais soma deformação entre os da pior.
+        soma = dos_ciclos["deformacao_somada"]
+        da_vez = soma.valores[np.isin(soma.tabela.ids, t.ids)]
+        i = int(np.argmax(np.where(v == v[i], da_vez, -1.0)))
     saida = s.CampoNaPeca(
         grandeza=pedido.grandeza, rotulo=ROTULOS[pedido.grandeza], unidade=UNIDADES[pedido.grandeza], etapa=pedido.etapa,
         local=t.local,  # type: ignore[arg-type]
@@ -139,6 +149,8 @@ def montar(pedido: s.PedidoDeCampo, carregar: Carregar) -> s.CampoNaPeca:
         saida.faces_dos_pontos = [s.FaceDoPonto(id=f.id, nome=nomes.get(f.id) or campos.nome_da_face(f)) for f in dos_nos]
     if sup is not None and superficie_serve(conteudo, t):
         fina, cor, pai = malha.superficie_colorida(sup, t.xyz, v, completa=superficie_completa(conteudo))
+        if campo.grandeza == "regime":
+            fina, cor = malha.em_classes(fina, cor, t.xyz, v)
         do_triangulo, faces = malha.faces_da_superficie(sup)
         saida.superficie = "stl"
         saida.vertices, saida.triangulos, saida.valores = b64(fina.vertices), b64(fina.triangulos, "<u4"), b64(cor)

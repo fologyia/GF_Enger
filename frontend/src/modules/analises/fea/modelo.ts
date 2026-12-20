@@ -19,6 +19,8 @@ export type Verificacao = Projetos["VerificacaoFea"]
 export type Arquivo = Projetos["ArquivoFea"]
 export type Gravado = Projetos["FeaGravado"]
 export type Grandeza = Projetos["PedidoDeCampo"]["grandeza"]
+/** Campos calculados de dois ciclos iguais: dependem da carga e da fase de cada etapa. */
+export const DOS_CICLOS: Grandeza[] = ["regime", "deformacao_somada", "deformacao_volta"]
 /** A rodada e a etapa descontadas do campo, na vista de diferença. */
 export type Referencia = { rodada: string; etapa: number | null }
 export type Status = Verificacao["status"] | "ALERTA"
@@ -74,6 +76,7 @@ export function useCampo(estudo: Estudo, chave: string, grandeza: Grandeza, etap
       material: estudo.material,
       rodadas: estudo.rodadas.filter((r) => r === rodada || (rodada && r.chave === comparar?.rodada)).map((r) => ({
         chave: r.chave, nome: comparar ? r.nome : "", arquivos: r.arquivos, stl: r.stl, stl_nome: r.stl_nome, stl_unidade: r.stl_unidade, pecas: r.pecas,
+        ...(DOS_CICLOS.includes(grandeza) && { analise: r.analise, etapas: r.etapas }),
       })),
     },
   }

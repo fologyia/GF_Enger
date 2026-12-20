@@ -283,6 +283,14 @@ def superficie_colorida(sup: Superficie, xyz: Vetor, valores: Vetor, maximo: int
     return nova, colorir(vertices, xyz, valores, sem_limite=completa), pai
 
 
+def em_classes(sup: Superficie, cor: Vetor, xyz: Vetor, valores: Vetor) -> tuple[Superficie, Vetor]:
+    """Um valor por triângulo, o do ponto mais perto: classe não tem meio-termo. Triângulo sem dado continua sem."""
+    cantos = sup.vertices[sup.triangulos]
+    do_triangulo = valores[np.asarray(cKDTree(xyz).query(cantos.mean(axis=1))[1])]
+    do_triangulo = np.where(np.isnan(cor[sup.triangulos]).all(axis=1), np.nan, do_triangulo)
+    return Superficie(cantos.reshape(-1, 3), np.arange(3 * len(cantos), dtype=np.int64).reshape(-1, 3)), np.repeat(do_triangulo, 3)
+
+
 def contorno(sup: Superficie, do_triangulo: Inteiros) -> Vetor:
     """Arestas entre faces diferentes: o desenho da peça por cima das cores."""
     t = sup.triangulos

@@ -79,6 +79,25 @@ def _pecas(r: s.ResultadoDaRodada, rodada: s.Rodada) -> list[str]:
                        f"{num(c.tensao_residual_MPa, 0)} MPa" if c.tensao_residual_MPa is not None else ""]
             partes.append(f"depois de {num(c.carga_do_pico, 2)} {u} (etapa {c.alivio}), " + ", ".join(m for m in medidas if m))
         textos.append(f"{quem}, o que sobra em cada alívio: " + "; ".join(partes) + ".")
+    crescem = [c for c in com if (c.ponto_ficou_pct or 0.0) > 1.05 * (c.ponto_no_pico_pct or 0.0) + 0.02]
+    if crescem:
+        c = crescem[0]
+        textos.append(f"{quem}, a deformação do ponto mais solicitado cresce ao tirar a carga: {pct(c.ponto_no_pico_pct, 2)} na etapa {c.pico} e "
+                      f"{pct(c.ponto_ficou_pct, 2)} na {c.alivio}. O esperado é ela cair: algo além da carga está empurrando a peça, como um vínculo "
+                      "com deslocamento imposto ou um contato preso.")
+    if r.regime is not None:
+        x = r.regime
+        for p in sorted(x.pecas, key=lambda p: -p.somada_max_pct):
+            if p.elastico_pct >= 100:
+                continue
+            inicio = f"Ao repetir {num(x.carga, 2)} {u}, " + (f"em {p.nome} " if p.nome else "")
+            if p.acumula_pct or p.alterna_pct:
+                partes = [f"{pct(p.acumula_pct, 1)} dos elementos somam deformação plástica nova (até {pct(p.somada_max_pct, 2)})" if p.acumula_pct else "",
+                          f"{pct(p.alterna_pct, 1)} escoam na subida e no alívio" if p.alterna_pct else "",
+                          f"{pct(p.acomodou_pct, 1)} escoaram uma vez e voltaram ao regime elástico" if p.acomodou_pct else ""]
+                textos.append(inicio + "; ".join(x for x in partes if x) + ".")
+            else:
+                textos.append(f"{inicio}a segunda subida é elástica: {pct(p.acomodou_pct, 1)} dos elementos escoaram na primeira vez e se acomodaram.")
     return textos
 
 

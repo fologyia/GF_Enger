@@ -7,7 +7,7 @@ import { DataTexture, LinearFilter, NearestFilter, RGBAFormat, SRGBColorSpace } 
 import type { components } from "@/types/api"
 
 export type CampoDoServidor = components["schemas"]["CampoNaPeca"]
-export type Paleta = "sequencial" | "invertida" | "solidworks" | "divergente"
+export type Paleta = "sequencial" | "invertida" | "solidworks" | "divergente" | "regime"
 
 type Cor = readonly [number, number, number]
 
@@ -15,6 +15,8 @@ export const PALETAS: Record<Paleta, readonly Cor[]> = {
   sequencial: [[255, 246, 205], [253, 208, 112], [249, 148, 66], [226, 80, 46], [166, 24, 48], [92, 10, 40]],
   invertida: [[92, 10, 40], [166, 24, 48], [226, 80, 46], [249, 148, 66], [253, 208, 112], [255, 246, 205]],
   solidworks: [[0, 0, 255], [0, 170, 255], [0, 255, 170], [85, 255, 0], [255, 255, 0], [255, 128, 0], [255, 0, 0]],
+  // Classes, e não rampa: sempre elástico, acomodou, escoa nos dois sentidos, soma deformação.
+  regime: [[221, 227, 234], [47, 127, 193], [242, 163, 58], [166, 24, 48]],
   // Diferença entre rodadas: azul onde caiu, vermelho onde subiu, cinza claro no zero.
   divergente: [[16, 78, 139], [96, 154, 203], [222, 225, 229], [226, 120, 88], [150, 24, 36]],
 }
@@ -33,6 +35,7 @@ export function corDe(valor: number, e: Escala): Cor {
   if (!Number.isFinite(valor)) return SEM_DADO
   if (e.realce && (e.realce.abaixo ? valor >= e.realce.limite : valor <= e.realce.limite)) return APAGADO
   const cores = PALETAS[e.paleta]
+  if (e.paleta === "regime") return cores[Math.max(0, Math.min(3, Math.round(valor)))]!
   const t = Math.max(0, Math.min(1, (valor - e.minimo) / Math.max(e.maximo - e.minimo, 1e-12))) * (cores.length - 1)
   const i = Math.min(Math.floor(t), cores.length - 2)
   const a = cores[i]!, b = cores[i + 1]!
@@ -51,7 +54,7 @@ export function texturaDaRampa(e: Escala, comDado: boolean, semDado: boolean): D
   }
   const textura = new DataTexture(pixels, LARGURA, 2, RGBAFormat)
   textura.colorSpace = SRGBColorSpace
-  textura.magFilter = e.realce ? NearestFilter : LinearFilter
+  textura.magFilter = e.realce || e.paleta === "regime" ? NearestFilter : LinearFilter
   textura.minFilter = NearestFilter
   textura.needsUpdate = true
   return textura

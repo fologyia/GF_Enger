@@ -101,6 +101,7 @@ class _Figuras:
 
     def __init__(self, estudo: s.EstudoFea, rodada: s.Rodada, r: s.ResultadoDaRodada, carregar: Carregar) -> None:
         self.r = r
+        self.rodada = rodada
         self.unidade = rodada.unidade_da_carga
         self.fy = estudo.material.fy_MPa or r.fy_deduzido_MPa
         self.material = estudo.material
@@ -157,6 +158,21 @@ class _Figuras:
             pico=campos.medido(c.tabela, v, i), direcao=self._direcoes[chave], raio_do_detalhe=detalhe,
             faixa=(baixo, teto or float(v.max())), so_acima=so_acima, marca="fy" if grandeza == "tensao_vm" else "lim",
             ponto="nó" if c.tabela.local == "no" else "elemento", paleta="invertida" if grandeza == "fos" else "sequencial")
+
+    def regime(self) -> bytes | None:
+        """A peça pintada pelo regime de cada ponto ao repetir a mesma carga."""
+        c = analise.so_das_pecas(historico.derivados(self.rodada, self.material, self.conteudo)[0].get("regime"), self.pecas)
+        if c is None:
+            return None
+        sup, cor, contorno = None, c.valores, None
+        if cena.superficie_serve(self.conteudo, c.tabela) and (base := self.superficie(self.pecas)) is not None:
+            fina, cor, _ = malha.superficie_colorida(base[0], c.tabela.xyz, c.valores, _TRIANGULOS, completa=self.completa)
+            sup, cor = malha.em_classes(fina, cor, c.tabela.xyz, c.valores)
+            contorno = base[1]
+        return desenho.vista(
+            titulo="Regime de cada ponto ao repetir a carga", unidade="", valores=cor, pontos=c.tabela.xyz, pontos_valor=c.valores, sup=sup,
+            contorno=contorno, direcao=desenho.melhor_direcao(sup, cor, c.tabela.xyz, c.valores), faixa=(0.0, 3.0), paleta="regime",
+            classes=historico.REGIMES)
 
     def tamanho(self) -> float:
         sup = self.conteudo.superficie
@@ -634,6 +650,27 @@ def _ciclos(f: _Figuras, r: s.ResultadoDaRodada) -> list[Bloco]:
             [1160, 1000, 1000, 1050, 1050, 1150, 950, 900, 1100], 8))
         blocos.append(_p("Δσ e Δε são as faixas equivalentes entre o pico e o alívio, calculadas ponto a ponto pela diferença das componentes. "
                          "N é uma estimativa para o aço sem solda e sem corrosão."))
+    if com := [c for c in r.ciclos if c.ponto is not None]:
+        blocos.append(_tabela(
+            "O que voltou e o que ficou no ponto mais deformado" + (f" de {dona.nome}" if dona.nome else ""),
+            ["Pico → alívio", f"Carga [{f.unidade}]", "Elemento", "ε no pico", "ε que voltou", "ε que ficou"],
+            [[f"{c.pico} → {c.alivio}", num(c.carga_do_pico, 2), str(c.ponto), pct(c.ponto_no_pico_pct, 3),
+              "não voltou" if (c.ponto_ficou_pct or 0) > (c.ponto_no_pico_pct or 0) else pct(c.ponto_voltou_pct, 3),
+              pct(c.ponto_ficou_pct, 3)] for c in com]))
+        blocos.append(_p("Cada valor é a deformação equivalente: do pico, da diferença entre o pico e o alívio, e do alívio. Como são equivalentes de "
+                         "tensores, voltou mais ficou não dá exatamente o total. Não voltou: a deformação cresceu no alívio. O que ficou é a parte plástica mais a pequena parte elástica presa "
+                         "pelas tensões residuais."))
+    if r.regime is not None:
+        x = r.regime
+        blocos.append(_tabela(
+            f"Regime ao repetir {num(x.carga, 2)} {f.unidade}: etapas {x.picos[0]} → {x.alivios[0]} contra {x.picos[1]} → {x.alivios[1]}",
+            ["Peça", "Elementos", "Sempre elástico", "Acomodou", "Escoa nos dois sentidos", "Soma deformação", "Maior acréscimo"],
+            [[p.nome or "modelo", num(p.n, 0), pct(p.elastico_pct, 1), pct(p.acomodou_pct, 1), pct(p.alterna_pct, 1), pct(p.acumula_pct, 1),
+              pct(p.somada_max_pct, 3)] for p in x.pecas], [1700, 1100, 1250, 1150, 1500, 1350, 1310], 8))
+        if (png := f.regime()) is not None:
+            blocos.append(_imagem(png, "Acomodou: escoou na primeira carga e depois responde em regime elástico."))
+        blocos.append(_p("O regime vale para os elementos exportados. Somar deformação é mudar mais de 0,02 % entre os dois picos ou entre os dois "
+                         "alívios; escoar nos dois sentidos é variar mais de 2·fy/(3G), com folga de 10 %, entre o pico e o alívio."))
     return blocos
 
 

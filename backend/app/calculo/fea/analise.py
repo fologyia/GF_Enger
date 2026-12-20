@@ -377,6 +377,8 @@ def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, carregar: Carregar) -> s.Resu
         r.peca_dos_ciclos = dona_ciclos.nome
         r.ciclos = historico.ciclos(rodada, conteudo, dona_ciclos,
                                     next((p.material for p in rodada.pecas if p.nome == dona_ciclos.nome), m))
+    dos_ciclos, r.regime = historico.derivados(rodada, m, conteudo)
+    r.campos += [_resumir(c, None) for x in dos_ciclos.values() if (c := so_das_pecas(x, quais)) is not None]
     r.solver = conteudo.solver
     nomes = nomes_da_rodada(estudo, rodada.chave)
     faces: list[campos.Face] = []
@@ -493,6 +495,7 @@ def _verificar(estudo: s.EstudoFea, rodada: s.Rodada, r: s.ResultadoDaRodada, co
             dona = next(p for p in r.pecas if p.nome == r.peca_dos_ciclos)
             material = next((p.material for p in rodada.pecas if p.nome == dona.nome), m)
             lista += [verificacoes.faixa_de_tensao(r.ciclos, dona, verificacoes.razao_teorica(material)), verificacoes.deformacao_progressiva(r.ciclos, dona),
+                      *([verificacoes.segunda_subida(r.regime)] if r.regime is not None else []),
                       verificacoes.baixo_ciclo(r.ciclos, dona, c.ciclos_exigidos)]
     else:
         fator = rodada.carga_nominal / abs(da_etapa.carga) if rodada.carga_nominal and da_etapa.carga else 1.0

@@ -17224,7 +17224,10 @@
                   "uy",
                   "uz",
                   "ures",
-                  "outra"
+                  "outra",
+                  "deformacao_volta",
+                  "deformacao_somada",
+                  "regime"
                 ]
               },
               {
@@ -18752,7 +18755,10 @@
               "uy",
               "uz",
               "ures",
-              "outra"
+              "outra",
+              "deformacao_volta",
+              "deformacao_somada",
+              "regime"
             ],
             "title": "Grandeza"
           },
@@ -18992,7 +18998,10 @@
               "uy",
               "uz",
               "ures",
-              "outra"
+              "outra",
+              "deformacao_volta",
+              "deformacao_somada",
+              "regime"
             ],
             "title": "Grandeza"
           },
@@ -21894,6 +21903,50 @@
               }
             ],
             "title": "Vida Em Ciclos"
+          },
+          "ponto": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ponto"
+          },
+          "ponto_no_pico_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ponto No Pico Pct"
+          },
+          "ponto_voltou_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ponto Voltou Pct"
+          },
+          "ponto_ficou_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ponto Ficou Pct"
           }
         },
         "type": "object",
@@ -22182,7 +22235,10 @@
               "uy",
               "uz",
               "ures",
-              "outra"
+              "outra",
+              "deformacao_volta",
+              "deformacao_somada",
+              "regime"
             ],
             "title": "Grandeza"
           },
@@ -36099,7 +36155,10 @@
               "uy",
               "uz",
               "ures",
-              "outra"
+              "outra",
+              "deformacao_volta",
+              "deformacao_somada",
+              "regime"
             ],
             "title": "Grandeza"
           },
@@ -39495,6 +39554,102 @@
         "title": "Regiao",
         "description": "Uma seção ou ponto de análise de uma peça."
       },
+      "RegimeDaPeca": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "elastico_pct": {
+            "type": "number",
+            "title": "Elastico Pct"
+          },
+          "acomodou_pct": {
+            "type": "number",
+            "title": "Acomodou Pct"
+          },
+          "alterna_pct": {
+            "type": "number",
+            "title": "Alterna Pct"
+          },
+          "acumula_pct": {
+            "type": "number",
+            "title": "Acumula Pct"
+          },
+          "somada_max_pct": {
+            "type": "number",
+            "title": "Somada Max Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "n",
+          "elastico_pct",
+          "acomodou_pct",
+          "alterna_pct",
+          "acumula_pct",
+          "somada_max_pct"
+        ],
+        "title": "RegimeDaPeca",
+        "description": "Parte dos elementos da peça em cada regime, em %, e o maior acréscimo de deformação ao repetir a carga."
+      },
+      "RegimeDosCiclos": {
+        "properties": {
+          "picos": {
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Picos"
+          },
+          "alivios": {
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Alivios"
+          },
+          "carga": {
+            "type": "number",
+            "title": "Carga"
+          },
+          "pecas": {
+            "items": {
+              "$ref": "#/components/schemas/RegimeDaPeca"
+            },
+            "type": "array",
+            "title": "Pecas",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "picos",
+          "alivios",
+          "carga"
+        ],
+        "title": "RegimeDosCiclos",
+        "description": "Dois picos seguidos de mesma carga, comparados ponto a ponto."
+      },
       "RegistroNoPacote": {
         "properties": {
           "id": {
@@ -40719,7 +40874,10 @@
                   "uy",
                   "uz",
                   "ures",
-                  "outra"
+                  "outra",
+                  "deformacao_volta",
+                  "deformacao_somada",
+                  "regime"
                 ]
               },
               {
@@ -40874,6 +41032,16 @@
             "type": "string",
             "title": "Peca Dos Ciclos",
             "default": ""
+          },
+          "regime": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RegimeDosCiclos"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "ciclos": {
             "items": {

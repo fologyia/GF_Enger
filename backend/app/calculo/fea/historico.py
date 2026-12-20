@@ -16,6 +16,12 @@ if TYPE_CHECKING:
 _TENSOR = ("tensao_sx", "tensao_sy", "tensao_sz", "tensao_txy", "tensao_txz", "tensao_tyz")
 #: Acima disso a curva de deformação-vida não vale mais como baixo ciclo.
 VIDA_MAXIMA = 1e6
+#: Acréscimo de deformação abaixo disso é arredondamento da solução.
+SOMA_MINIMA = 2e-4
+#: Grandezas calculadas dos ciclos.
+DOS_CICLOS = ("regime", "deformacao_somada", "deformacao_volta")
+ELASTICO, ACOMODOU, ALTERNA, ACUMULA = range(4)
+REGIMES = ("sempre elástico", "acomodou", "escoa nos dois sentidos", "soma deformação")
 
 
 def da_peca(t: Tabela, nomes: list[str] | None) -> Vetor:
@@ -238,8 +244,93 @@ def ciclos(rodada: s.Rodada, conteudo: Conteudo, p: s.PecaLida, m: s.Material) -
             if (d := _diferenca(conteudo, COMPONENTES_DA_DEFORMACAO, pico.etapa, alivio.etapa, filtro)) is not None:
                 faixa = float(deformacao_equivalente(d).max())
                 c.faixa_de_deformacao_pct, c.vida_em_ciclos = 100 * faixa, vida(m, faixa)
+            _no_ponto(c, conteudo, filtro)
         saida.append(c)
     return saida
+
+
+def _tensores(conteudo: Conteudo, etapas: list[int | None]) -> tuple[Tabela, list[Vetor]] | None:
+    """Tensor de deformação de cada etapa nos elementos que estão em todas, na ordem da última."""
+    lidos = [[conteudo.campo(g, e) for g in COMPONENTES_DA_DEFORMACAO] for e in etapas]
+    if any(c is None for passo in lidos for c in passo):
+        return None
+    tabelas = [passo[0].tabela for passo in lidos if passo[0] is not None]
+    ids = tabelas[0].ids
+    for t in tabelas[1:]:
+        ids = np.intersect1d(ids, t.ids)
+    if not len(ids):
+        return None
+    saida = []
+    for passo, t in zip(lidos, tabelas, strict=True):
+        ordem = np.argsort(t.ids)
+        i = ordem[np.searchsorted(t.ids, ids, sorter=ordem)]
+        saida.append(np.column_stack([c.valores[i] for c in passo if c is not None]))
+    t = tabelas[-1]
+    return Tabela(t.ids[i], t.xyz[i], {}, t.componentes, t.componente[i], t.local), saida
+
+
+def _no_ponto(c: s.CicloDoEstudo, conteudo: Conteudo, filtro: list[str] | None) -> None:
+    """No elemento mais deformado no pico, separa o que voltou no alívio do que ficou."""
+    if (lido := _tensores(conteudo, [c.pico, c.alivio])) is None:
+        return
+    t, (pico, alivio) = lido
+    if not (m := da_peca(t, filtro)).any():
+        return
+    total = np.where(m, deformacao_equivalente(pico), -1.0)
+    i = int(np.argmax(total))
+    c.ponto, c.ponto_no_pico_pct = int(t.ids[i]), 100 * float(total[i])
+    c.ponto_voltou_pct = 100 * float(deformacao_equivalente((pico - alivio)[[i]])[0])
+    c.ponto_ficou_pct = 100 * float(deformacao_equivalente(alivio[[i]])[0])
+
+
+def derivados(rodada: s.Rodada, material: s.Material, conteudo: Conteudo) -> tuple[dict[str, Campo], s.RegimeDosCiclos | None]:
+    """Regime de cada elemento ao repetir a mesma carga, com o que volta e o que se soma.
+
+    Compara o último par de ciclos seguidos com o mesmo pico. Se a segunda subida foi elástica, o segundo pico e o segundo
+    alívio repetem o primeiro; o que muda é deformação plástica nova. Ponto que volta mais que 2·fy/(3G) escoou no alívio.
+    """
+    from app.calculo.fea.analise import Campo
+
+    if rodada.analise != "nao_linear":
+        return {}, None
+    pares = [(a, b) for a, b in _pares(rodada, conteudo.etapas(), picos_que_faltam(rodada, conteudo.solver)) if b is not None and a.carga]
+    iguais = [(x, y) for x, y in zip(pares[:-1], pares[1:], strict=True) if abs((x[0].carga or 0) - (y[0].carga or 0)) <= 0.01 * abs(x[0].carga or 0)]
+    if not iguais:
+        return {}, None
+    (p1, a1), (p2, a2) = iguais[-1]
+    if p1.etapa is None or p2.etapa is None or a1.etapa is None or a2.etapa is None:
+        return {}, None
+    ate = [e for e in conteudo.etapas() if e is not None and e <= a2.etapa and conteudo.campo(COMPONENTES_DA_DEFORMACAO[0], e) is not None]
+    if (lido := _tensores(conteudo, [*(e for e in ate if e != a2.etapa), a2.etapa])) is None:
+        return {}, None
+    t, tensores = lido
+    de = dict(zip(ate, tensores, strict=True))
+    if not {p1.etapa, a1.etapa, p2.etapa} <= de.keys():
+        return {}, None
+    maior = np.max([deformacao_equivalente(x) for x in tensores], axis=0)
+    volta = deformacao_equivalente(de[p2.etapa] - de[a2.etapa])
+    faixa = np.maximum(volta, deformacao_equivalente(de[p2.etapa] - de[a1.etapa]))
+    somada = np.maximum(deformacao_equivalente(de[p2.etapa] - de[p1.etapa]), deformacao_equivalente(de[a2.etapa] - de[a1.etapa]))
+    regime = np.zeros(len(t.ids))
+    linhas = []
+    entradas: list[tuple[str, s.Material, bool, bool]] = [(p.nome, p.material, p.elastica, p.verificar) for p in rodada.pecas] or [("", material, False, True)]
+    for nome, m, elastica, verificar in entradas:
+        dela = da_peca(t, [nome] if nome else None)
+        if elastica or not m.fy_MPa or not dela.any():
+            continue
+        limite = m.fy_MPa / verificacoes.razao_teorica(m)
+        escoou = maior > limite
+        qual = np.where(~escoou, ELASTICO, np.where(somada > 1.001 * SOMA_MINIMA, ACUMULA, np.where(faixa > 2.2 * limite, ALTERNA, ACOMODOU)))
+        regime[dela] = qual[dela]
+        if verificar:
+            parte = 100 * np.bincount(qual[dela], minlength=4) / dela.sum()
+            linhas.append(s.RegimeDaPeca(nome=nome, n=int(dela.sum()), elastico_pct=parte[0], acomodou_pct=parte[1], alterna_pct=parte[2],
+                                         acumula_pct=parte[3], somada_max_pct=100 * float(np.max(somada[dela], initial=0.0, where=escoou[dela]))))
+    if not linhas:
+        return {}, None
+    fonte = conteudo.campo(COMPONENTES_DA_DEFORMACAO[0], a2.etapa)
+    prontos = {g: Campo(g, a2.etapa, a2.tempo_s, t, v, fonte.arquivos if fonte else [], fonte.sha if fonte else "") for g, v in zip(DOS_CICLOS, (regime, somada, volta), strict=True)}
+    return prontos, s.RegimeDosCiclos(picos=(p1.etapa, p2.etapa), alivios=(a1.etapa, a2.etapa), carga=p2.carga or 0.0, pecas=linhas)
 
 
 def picos_que_faltam(rodada: s.Rodada, solver: s.DadosDoSolver) -> list[float]:

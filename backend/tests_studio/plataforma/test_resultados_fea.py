@@ -391,6 +391,27 @@ def test_deformacao_que_cresce_a_cada_ciclo_vira_alerta() -> None:
     assert _verificacao(r, "faixa").status == "FAIL"  # Δε de 0,98 % passa de 2·fy/(3G)
 
 
+def test_regime_separa_quem_acomodou_de_quem_soma_deformacao(monkeypatch: pytest.MonkeyPatch) -> None:
+    g, estudo, r = _ciclos()
+    assert r.regime is not None and (r.regime.picos, r.regime.alivios) == ((2, 4), (3, 5))
+    assert [(p.nome, p.acomodou_pct, p.acumula_pct) for p in r.regime.pecas] == [("Chave-1", 100, 0)]  # a porca elástica não entra
+    assert _verificacao(r, "segunda_subida").status == "PASS"
+    c = r.ciclos[0]
+    assert (c.ponto_no_pico_pct, c.ponto_voltou_pct, c.ponto_ficou_pct) == pytest.approx((1.0, 0.15, 0.85), rel=1e-4)
+    cena_ = cena.montar(s.PedidoDeCampo(estudo=estudo, rodada=estudo.rodadas[0].chave, grandeza="regime", etapa=5), g.__getitem__)
+    cores = np.frombuffer(b64decode(cena_.valores), "<f4")
+    assert cena_.superficie == "stl" and set(cores.tolist()) == {0.0, 1.0}  # sem meio-termo na divisa das peças
+
+    soma = _ciclos(residual=0.02)[2]
+    assert soma.regime is not None and soma.regime.pecas[0].acumula_pct == 100
+    v = _verificacao(soma, "segunda_subida")
+    assert v.status == "FAIL" and not v.obrigatoria
+
+    monkeypatch.setattr(d, "CICLOS", (*d.CICLOS[:2], (2.0, 0.0, 120.0, 0.005), *d.CICLOS[3:]))
+    alterna = _ciclos(residual=0.005)[2]
+    assert alterna.regime is not None and alterna.regime.pecas[0].alterna_pct == 100
+
+
 def test_vinculo_que_empurra_bloqueia_a_conclusao() -> None:
     _, _, r = _ciclos(imposto_mm=1.0, porca_sem_carga=2000.0)
     assert "1,000 mm na direção radial" in _verificacao(r, "vinculo").substituicao

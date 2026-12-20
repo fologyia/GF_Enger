@@ -4472,7 +4472,7 @@ export interface components {
              */
             nome: string;
             /** Grandeza */
-            grandeza?: ("tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra") | null;
+            grandeza?: ("tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "deformacao_volta" | "deformacao_somada" | "regime") | null;
             /** Etapa */
             etapa?: number | null;
             /** Tempo S */
@@ -5124,7 +5124,7 @@ export interface components {
              * Grandeza
              * @enum {string}
              */
-            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra";
+            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "deformacao_volta" | "deformacao_somada" | "regime";
             /** Rotulo */
             rotulo: string;
             /** Unidade */
@@ -5211,7 +5211,7 @@ export interface components {
              * Grandeza
              * @enum {string}
              */
-            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra";
+            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "deformacao_volta" | "deformacao_somada" | "regime";
             /** Rotulo */
             rotulo: string;
             /** Unidade */
@@ -6228,6 +6228,14 @@ export interface components {
             faixa_de_deformacao_pct?: number | null;
             /** Vida Em Ciclos */
             vida_em_ciclos?: number | null;
+            /** Ponto */
+            ponto?: number | null;
+            /** Ponto No Pico Pct */
+            ponto_no_pico_pct?: number | null;
+            /** Ponto Voltou Pct */
+            ponto_voltou_pct?: number | null;
+            /** Ponto Ficou Pct */
+            ponto_ficou_pct?: number | null;
         };
         /** CircuitoGravado */
         CircuitoGravado: {
@@ -6331,7 +6339,7 @@ export interface components {
              * Grandeza
              * @enum {string}
              */
-            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra";
+            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "deformacao_volta" | "deformacao_somada" | "regime";
             /**
              * Rotulo
              * @default
@@ -12663,7 +12671,7 @@ export interface components {
              * Grandeza
              * @enum {string}
              */
-            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra";
+            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "deformacao_volta" | "deformacao_somada" | "regime";
             /** Etapa */
             etapa?: number | null;
             /**
@@ -14024,6 +14032,49 @@ export interface components {
              */
             origem: string;
         };
+        /**
+         * RegimeDaPeca
+         * @description Parte dos elementos da peça em cada regime, em %, e o maior acréscimo de deformação ao repetir a carga.
+         */
+        RegimeDaPeca: {
+            /** Nome */
+            nome: string;
+            /** N */
+            n: number;
+            /** Elastico Pct */
+            elastico_pct: number;
+            /** Acomodou Pct */
+            acomodou_pct: number;
+            /** Alterna Pct */
+            alterna_pct: number;
+            /** Acumula Pct */
+            acumula_pct: number;
+            /** Somada Max Pct */
+            somada_max_pct: number;
+        };
+        /**
+         * RegimeDosCiclos
+         * @description Dois picos seguidos de mesma carga, comparados ponto a ponto.
+         */
+        RegimeDosCiclos: {
+            /** Picos */
+            picos: [
+                number,
+                number
+            ];
+            /** Alivios */
+            alivios: [
+                number,
+                number
+            ];
+            /** Carga */
+            carga: number;
+            /**
+             * Pecas
+             * @default []
+             */
+            pecas: components["schemas"]["RegimeDaPeca"][];
+        };
         /** RegistroNoPacote */
         RegistroNoPacote: {
             /** Id */
@@ -14458,7 +14509,7 @@ export interface components {
             /** Zonas Limite */
             zonas_limite?: number | null;
             /** Zonas Grandeza */
-            zonas_grandeza?: ("tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra") | null;
+            zonas_grandeza?: ("tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "deformacao_volta" | "deformacao_somada" | "regime") | null;
             /**
              * Zonas Total
              * @default 0
@@ -14539,6 +14590,7 @@ export interface components {
              * @default
              */
             peca_dos_ciclos: string;
+            regime?: components["schemas"]["RegimeDosCiclos"] | null;
             /**
              * Ciclos
              * @default []
