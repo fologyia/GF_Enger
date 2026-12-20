@@ -4,7 +4,6 @@ import { ExploradorDoMontador } from "@/modules/formula-studio/Explorador"
 import { InspetorDoMontador } from "@/modules/formula-studio/Inspetor"
 import { PainelInferiorDoMontador } from "@/modules/formula-studio/PainelInferior"
 import { useArquivosDoMontador } from "@/modules/formula-studio/useArquivos"
-import { PortaDasFormulas } from "./formulas-de-artigos/Porta"
 import type { TelaDaFerramenta } from "@/modules/registro"
 
 function ComandosDoMontador() {
@@ -21,6 +20,5 @@ export const telas = {
     inferior: PainelInferiorDoMontador,
     comandos: ComandosDoMontador,
   },
-  formulas_de_artigos: { centro: PortaDasFormulas },
   analise_sobre_desenho: { vista: "drawing", centro: CentroDaAnalise },
 } satisfies Record<string, TelaDaFerramenta>

@@ -80,7 +80,7 @@ function Dialogo() {
           <BotaoIcone rotulo={t("newAssembly.close")} onClick={fechar}><X size={15} /></BotaoIcone>
         </div>
         <div className="grid gap-2 sm:grid-cols-2">
-          {[...PARTES, { parte: "artigos", modulo: "calculo", Icone: Sigma } as const].map(({ parte, modulo, Icone }) => {
+          {[...PARTES, { parte: "artigos", modulo: "formulas", Icone: Sigma } as const].map(({ parte, modulo, Icone }) => {
             const motivo = motivoDoModulo(modulos.data, modulo)
             return (
               <button key={parte} type="button" data-testid={`nova-montagem-${parte}`} disabled={criando || !!motivo} onClick={() => void criar(parte)}

@@ -1,5 +1,5 @@
 import { BibliotecaDeBlocos } from "./Biblioteca"
-import { EntradaDeFormulas } from "@/modules/calculo/formulas-de-artigos/Entrada"
+import { EntradaDeFormulas } from "@/modules/formulas/formulas-de-artigos/Entrada"
 import { useDocumentoAtivo, useFolha } from "./contexto"
 
 export function ExploradorDoMontador() {

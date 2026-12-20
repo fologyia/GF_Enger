@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next"
-import { Box, Boxes, Building2, ChartNoAxesCombined, Cog, Droplet, LayoutGrid, LockKeyhole, Sigma, Thermometer, Wind } from "lucide-react"
+import { Box, Boxes, Building2, ChartNoAxesCombined, Cog, Droplet, LayoutGrid, LockKeyhole, Sigma, Thermometer, Variable, Wind } from "lucide-react"
 
 import { tituloNoIdioma, traduzir } from "@/idioma"
 import { BotaoIcone, cx, TituloDePainel } from "@/components/ui"
@@ -10,7 +10,7 @@ import type { Modulo } from "@/stores/workspace"
 
 const icones = {
   box: Box, boxes: Boxes, building: Building2, chart: ChartNoAxesCombined, cog: Cog,
-  droplet: Droplet, layout: LayoutGrid, sigma: Sigma, thermometer: Thermometer, wind: Wind,
+  droplet: Droplet, layout: LayoutGrid, sigma: Sigma, thermometer: Thermometer, variable: Variable, wind: Wind,
 }
 
 export function situacaoDaFerramenta(situacao: FerramentaDoModulo["situacao"], motivo?: string | null) {

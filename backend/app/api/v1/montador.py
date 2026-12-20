@@ -14,7 +14,7 @@ from app.calculo.formulas import conjuntos
 from app.calculo.formulas import montador as fachada
 from app.config import settings
 from app.dependencias_de_conta import Configuracao
-from app.modules.calculo import formulas_salvas
+from app.modules.formulas import biblioteca as formulas_salvas
 from app.repositories import banco
 from app.repositories import conjuntos as biblioteca
 from app.schemas import montador as s

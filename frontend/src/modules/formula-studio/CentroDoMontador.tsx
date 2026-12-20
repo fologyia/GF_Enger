@@ -17,7 +17,7 @@ import type { Grafo } from "@/types/montador"
 /** Um número sem unidade na variável criada na hora fica nesta (a primeira é a de trabalho). */
 const UNIDADES_DA_VARIAVEL = ["mm", "kN", "N", "kN·m", "N·mm", "MPa", "°", "%", ""] as const
 
-import { CentroDaFolha } from "@/modules/calculo/formulas-de-artigos/Centro"
+import { CentroDaFolha } from "@/modules/formulas/formulas-de-artigos/Centro"
 import { conferirLetras, formulaNova, type LetrasRepetidas, PerguntaDeLetras } from "./LetrasRepetidas"
 import { Prancheta } from "./Canvas"
 import { useCatalogoDaParte, useDocumentoAtivo, usePorChave, usePrancheta } from "./contexto"

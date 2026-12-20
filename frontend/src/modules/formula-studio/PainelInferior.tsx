@@ -14,7 +14,7 @@ import { useComandos } from "@/stores/comandos"
 import { useEstacao, type ModoDaFormula } from "@/stores/workspace"
 import type { BlocoDeResposta, Resultado } from "@/types/montador"
 
-import { ResultadoDaFolha } from "@/modules/calculo/formulas-de-artigos/Resultado"
+import { ResultadoDaFolha } from "@/modules/formulas/formulas-de-artigos/Resultado"
 import { useDocumentoAtivo, useFolha } from "./contexto"
 import { Buscas } from "./Buscas"
 import { Comparar } from "./Comparar"

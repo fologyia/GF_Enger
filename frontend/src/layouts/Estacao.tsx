@@ -163,7 +163,9 @@ export function Estacao() {
   const modulosDeEngenharia = modulos.filter((m) => m.id !== "plataforma")
   const naFolha = useNaFolha()
   const tela = telaDaVista(modulo)
-  const idDoModulo = tela?.modulo ?? (modulo.startsWith("modulo:") ? modulo.slice("modulo:".length) : undefined)
+  // A folha das Fórmulas usa a prancheta do Montador, mas pertence ao módulo Fórmulas.
+  const idDoModulo = naFolha && modulo === "formula" ? "formulas"
+    : tela?.modulo ?? (modulo.startsWith("modulo:") ? modulo.slice("modulo:".length) : undefined)
   const moduloAtual = modulos.find((m) => m.id === idDoModulo)
   const ferramentaAtual = moduloAtual?.ferramentas.find((f) => f.id === tela?.ferramenta)
   const emEngenharia = !!idDoModulo && idDoModulo !== "plataforma"

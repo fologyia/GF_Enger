@@ -6185,469 +6185,6 @@
         }
       }
     },
-    "/api/v1/formulas/articles/read": {
-      "post": {
-        "tags": [
-          "fórmulas de artigos"
-        ],
-        "summary": "Ler",
-        "description": "Reconhece o formato e devolve cada fórmula pronta para a folha, ou por que não deu.",
-        "operationId": "ler_api_v1_formulas_articles_read_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PedidoDeLeitura"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LeituraDeFormulas"
-                }
-              }
-            }
-          },
-          "4XX": {
-            "description": "Falha da API com código e mensagem em português.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErroDaApi"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Módulo não liberado para esta conta.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "APIKeyCookie": []
-          }
-        ]
-      }
-    },
-    "/api/v1/formulas/articles/repeated-letters": {
-      "post": {
-        "tags": [
-          "fórmulas de artigos"
-        ],
-        "summary": "Letras Repetidas",
-        "description": "As letras de uma fórmula salva que a montagem já usava: quem inseriu diz se são a mesma.",
-        "operationId": "letras_repetidas_api_v1_formulas_articles_repeated_letters_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PedidoDeRepetidas"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "type": "string"
-                  },
-                  "type": "array",
-                  "title": "Response Letras Repetidas Api V1 Formulas Articles Repeated Letters Post"
-                }
-              }
-            }
-          },
-          "4XX": {
-            "description": "Falha da API com código e mensagem em português.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErroDaApi"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Módulo não liberado para esta conta.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "APIKeyCookie": []
-          }
-        ]
-      }
-    },
-    "/api/v1/formulas/articles/range": {
-      "post": {
-        "tags": [
-          "fórmulas de artigos"
-        ],
-        "summary": "Testar Faixa",
-        "description": "Do resultado para as incógnitas: quanto cada uma pode valer, sozinha e em par.",
-        "operationId": "testar_faixa_api_v1_formulas_articles_range_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PedidoDeFaixaDoResultado"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FaixaTestada"
-                }
-              }
-            }
-          },
-          "4XX": {
-            "description": "Falha da API com código e mensagem em português.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErroDaApi"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Módulo não liberado para esta conta.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "APIKeyCookie": []
-          }
-        ]
-      }
-    },
-    "/api/v1/formulas/articles/cases": {
-      "post": {
-        "tags": [
-          "fórmulas de artigos"
-        ],
-        "summary": "Casos",
-        "description": "A folha calculada para vários valores: a tabela de casos e as curvas do gráfico.",
-        "operationId": "casos_api_v1_formulas_articles_cases_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PedidoDeCasos"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResultadoDeCasos"
-                }
-              }
-            }
-          },
-          "4XX": {
-            "description": "Falha da API com código e mensagem em português.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErroDaApi"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Módulo não liberado para esta conta.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "APIKeyCookie": []
-          }
-        ]
-      }
-    },
-    "/api/v1/formulas/articles": {
-      "get": {
-        "tags": [
-          "fórmulas de artigos"
-        ],
-        "summary": "Listar",
-        "description": "As fórmulas salvas da parte, na última versão.",
-        "operationId": "listar_api_v1_formulas_articles_get",
-        "security": [
-          {
-            "APIKeyCookie": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "parte",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "enum": [
-                "solidos",
-                "fluidos",
-                "termico",
-                "processos"
-              ],
-              "type": "string",
-              "default": "solidos",
-              "title": "Parte"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/FormulaSalva"
-                  },
-                  "title": "Response Listar Api V1 Formulas Articles Get"
-                }
-              }
-            }
-          },
-          "4XX": {
-            "description": "Falha da API com código e mensagem em português.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErroDaApi"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Módulo não liberado para esta conta.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "fórmulas de artigos"
-        ],
-        "summary": "Salvar",
-        "description": "Guarda a folha identificada. Assunto e subtítulo iguais viram versão nova.",
-        "operationId": "salvar_api_v1_formulas_articles_post",
-        "security": [
-          {
-            "APIKeyCookie": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PedidoDeSalvamento"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FormulaSalva"
-                }
-              }
-            }
-          },
-          "4XX": {
-            "description": "Falha da API com código e mensagem em português.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErroDaApi"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Módulo não liberado para esta conta.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/formulas/articles/{id_}": {
-      "get": {
-        "tags": [
-          "fórmulas de artigos"
-        ],
-        "summary": "Obter",
-        "description": "A fórmula com o desenho dela, para abrir ou juntar numa folha.",
-        "operationId": "obter_api_v1_formulas_articles__id___get",
-        "security": [
-          {
-            "APIKeyCookie": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id_",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Id "
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FormulaSalvaCompleta"
-                }
-              }
-            }
-          },
-          "4XX": {
-            "description": "Falha da API com código e mensagem em português.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErroDaApi"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Módulo não liberado para esta conta.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "fórmulas de artigos"
-        ],
-        "summary": "Apagar",
-        "description": "Tira da biblioteca. Montagem que já usa a fórmula tem cópia própria.",
-        "operationId": "apagar_api_v1_formulas_articles__id___delete",
-        "security": [
-          {
-            "APIKeyCookie": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id_",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Id "
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "4XX": {
-            "description": "Falha da API com código e mensagem em português.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErroDaApi"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Módulo não liberado para esta conta.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErroDeLiberacao"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/drawing-analysis/sources": {
       "get": {
         "tags": [
@@ -7228,6 +6765,469 @@
             "APIKeyCookie": []
           }
         ]
+      }
+    },
+    "/api/v1/formulas/articles/read": {
+      "post": {
+        "tags": [
+          "fórmulas de artigos"
+        ],
+        "summary": "Ler",
+        "description": "Reconhece o formato e devolve cada fórmula pronta para a folha, ou por que não deu.",
+        "operationId": "ler_api_v1_formulas_articles_read_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeLeitura"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeituraDeFormulas"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/formulas/articles/repeated-letters": {
+      "post": {
+        "tags": [
+          "fórmulas de artigos"
+        ],
+        "summary": "Letras Repetidas",
+        "description": "As letras de uma fórmula salva que a montagem já usava: quem inseriu diz se são a mesma.",
+        "operationId": "letras_repetidas_api_v1_formulas_articles_repeated_letters_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeRepetidas"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "title": "Response Letras Repetidas Api V1 Formulas Articles Repeated Letters Post"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/formulas/articles/range": {
+      "post": {
+        "tags": [
+          "fórmulas de artigos"
+        ],
+        "summary": "Testar Faixa",
+        "description": "Do resultado para as incógnitas: quanto cada uma pode valer, sozinha e em par.",
+        "operationId": "testar_faixa_api_v1_formulas_articles_range_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeFaixaDoResultado"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaixaTestada"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/formulas/articles/cases": {
+      "post": {
+        "tags": [
+          "fórmulas de artigos"
+        ],
+        "summary": "Casos",
+        "description": "A folha calculada para vários valores: a tabela de casos e as curvas do gráfico.",
+        "operationId": "casos_api_v1_formulas_articles_cases_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeCasos"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoDeCasos"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/formulas/articles": {
+      "get": {
+        "tags": [
+          "fórmulas de artigos"
+        ],
+        "summary": "Listar",
+        "description": "As fórmulas salvas da parte, na última versão.",
+        "operationId": "listar_api_v1_formulas_articles_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "parte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "solidos",
+                "fluidos",
+                "termico",
+                "processos"
+              ],
+              "type": "string",
+              "default": "solidos",
+              "title": "Parte"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FormulaSalva"
+                  },
+                  "title": "Response Listar Api V1 Formulas Articles Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "fórmulas de artigos"
+        ],
+        "summary": "Salvar",
+        "description": "Guarda a folha identificada. Assunto e subtítulo iguais viram versão nova.",
+        "operationId": "salvar_api_v1_formulas_articles_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeSalvamento"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormulaSalva"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/formulas/articles/{id_}": {
+      "get": {
+        "tags": [
+          "fórmulas de artigos"
+        ],
+        "summary": "Obter",
+        "description": "A fórmula com o desenho dela, para abrir ou juntar numa folha.",
+        "operationId": "obter_api_v1_formulas_articles__id___get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id_",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id "
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormulaSalvaCompleta"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "fórmulas de artigos"
+        ],
+        "summary": "Apagar",
+        "description": "Tira da biblioteca. Montagem que já usa a fórmula tem cópia própria.",
+        "operationId": "apagar_api_v1_formulas_articles__id___delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id_",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id "
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/assemblies/validate": {

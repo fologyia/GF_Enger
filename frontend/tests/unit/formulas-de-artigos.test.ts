@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest"
 
 import {
   equacaoDaAreaDeTransferencia, inserirNoTexto, lerNumero, mesmaIdentificacao, passos, porAssunto,
-} from "@/modules/calculo/formulas-de-artigos/lib/digitar"
-import { limitesDoPedido, regioesDoPar } from "@/modules/calculo/formulas-de-artigos/lib/faixa"
+} from "@/modules/formulas/formulas-de-artigos/lib/digitar"
+import { limitesDoPedido, regioesDoPar } from "@/modules/formulas/formulas-de-artigos/lib/faixa"
 import {
   ehFolha, fecharia, fiosDaLigacao, latexDaComparacao, letrasQueRecebem, naFolha, semFim, temConta,
 } from "@/modules/formula-studio/lib/folha"

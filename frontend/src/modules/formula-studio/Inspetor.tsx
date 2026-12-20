@@ -16,7 +16,7 @@ import { AvisoDeVariaveis, ProvedorDeVinculos, useVinculosConferidos } from "@/m
 import { CampoDeValor } from "./CampoDeValor"
 import { EditorDeFormula } from "./EditorDeFormula"
 import { InspetorDeConjunto } from "./InspetorDeConjunto"
-import { VariaveisDaFolha } from "@/modules/calculo/formulas-de-artigos/Variaveis"
+import { VariaveisDaFolha } from "@/modules/formulas/formulas-de-artigos/Variaveis"
 import { useCatalogoDaParte, useDocumentoAtivo, useFolha, usePorChave } from "./contexto"
 import { nomeDoNo, noPeloCaminho, subfluxo } from "./lib/grafo"
 import { secaoDaOpcao, situacaoDaReferencia } from "./lib/referencias"

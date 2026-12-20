@@ -132,11 +132,15 @@ export const useEstacao = create<EstadoDaEstacao>()(
     {
       name: CHAVE_DA_ESTACAO,
       skipHydration: true,
-      version: 2,
+      version: 3,
       // v2: Vigas e eixos entrou em Estruturas (o módulo "beam" não existe mais no trilho).
+      // v3: Fórmulas de artigos saiu de Cálculo e desenho para o módulo Fórmulas.
       migrate: (salvo, versao) => {
         const s = salvo as { modulo?: Modulo }
         if (versao < 2 && s?.modulo === "beam") s.modulo = "assembly"
+        if (versao < 3 && (s?.modulo as string) === "ferramenta:calculo/formulas_de_artigos") {
+          s.modulo = "ferramenta:formulas/formulas_de_artigos" as Modulo
+        }
         return s as EstadoDaEstacao
       },
       storage: createJSONStorage(() => {

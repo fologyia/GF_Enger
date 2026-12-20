@@ -10,7 +10,7 @@ from app.calculo.formulas.artigos.faixa import Pedida
 from app.calculo.formulas.artigos.leitor import ler_com_duvidas
 from app.dependencias_de_conta import Configuracao, UsuarioAtual
 from app.erros import FalhaDaApi
-from app.modules.calculo import formulas_salvas
+from app.modules.formulas import biblioteca as formulas_salvas
 from app.schemas import formulas_de_artigos as s
 
 router = APIRouter(prefix="/formulas/articles", tags=["fórmulas de artigos"])

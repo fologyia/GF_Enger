@@ -24,6 +24,7 @@ def test_por_conta_protege_as_rotas_e_mantem_a_plataforma(cliente: TestClient, m
     caminhos = cliente.get("/api/openapi.json").json()["paths"]
     prefixos = {
         "/components": "Cálculo e desenho",
+        "/formulas/articles": "Fórmulas",
         "/formulas": "Cálculo e desenho",
         "/drawing-analysis": "Cálculo e desenho",
         "/assemblies": "Estruturas",
@@ -55,10 +56,17 @@ def test_por_conta_protege_as_rotas_e_mantem_a_plataforma(cliente: TestClient, m
     assert modulos["calculo"]["motivo_bloqueio"] == "Módulo Cálculo e desenho não liberado para esta conta"
     assert cliente.get("/api/v1/sections/sources").status_code == 200
 
+    # A folha das Fórmulas calcula pelas rotas do Montador: quem tem só Fórmulas também usa.
+    cliente.app.dependency_overrides[liberacoes_da_conta] = lambda: frozenset({"formulas"})
+    assert cliente.get("/api/v1/components").status_code == 200
+    assert cliente.get("/api/v1/formulas/articles").status_code == 200
+    assert cliente.get("/api/v1/formulas/search/exemplo").status_code == 403
+
     cliente.app.dependency_overrides[liberacoes_da_conta] = lambda: frozenset({"estruturas"})
     assert cliente.get("/api/v1/assemblies/units").status_code == 200
     assert cliente.get("/api/v1/beams/options").status_code == 200
     assert cliente.get("/api/v1/components").status_code == 403
+    assert cliente.get("/api/v1/formulas/articles").status_code == 403
     modulos = {m["id"]: m for m in cliente.get("/api/v1/platform/modules").json()}
     assert modulos["estruturas"]["liberado"] and modulos["estruturas"]["motivo_bloqueio"] is None
     assert not modulos["calculo"]["liberado"]

@@ -70,3 +70,13 @@ def exigir_modulo(id_do_modulo: str) -> Callable[[AcessoAosModulos], None]:
         acesso.exigir(id_do_modulo)
 
     return conferir
+
+
+def exigir_um_dos(*ids_de_modulo: str) -> Callable[[AcessoAosModulos], None]:
+    """Libera quem tem qualquer um dos módulos; o bloqueio fala do primeiro."""
+
+    def conferir(acesso: Acesso) -> None:
+        if all(acesso.motivo(id_) for id_ in ids_de_modulo):
+            acesso.exigir(ids_de_modulo[0])
+
+    return conferir
