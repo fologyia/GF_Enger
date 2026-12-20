@@ -1909,3 +1909,14 @@ foi integrada em 14/12/2026.
   documentos mantidos. Backup em `/var/backups/gbenger/r1797797866792/dados.tar.gz`.
 - A VPS está à frente do `main` e da `codex/frente-m`: publicar a partir deles antes de juntar esta
   branch tira as Fórmulas de artigos do ar.
+
+### 11.40. Fórmulas como módulo à parte (20/12/2026)
+
+- Fórmulas saiu de Cálculo e desenho e virou módulo próprio. Ganhou a parte Geral (números com rótulo,
+  como R$ e %, e centavos) e o "Enviar para" ao salvar. Cada área de destino tem a ferramenta
+  Fórmulas recebidas; Geral e as áreas escritas à mão ficam no próprio módulo (ADR 0010).
+- Validação: 7.606 testes de backend (5 pulados), 340 unitários e 130 e2e (um da seção oscilou e passou
+  3 de 3 sozinho).
+- Publicado na VPS: release `r1797810666541` (commit `dc1990d`), saúde ok, rotas protegidas (401),
+  projetos e documentos mantidos. Backup em `/var/backups/gbenger/r1797810666541/dados.tar.gz`.
+- A VPS está à frente do `main` e da `codex/frente-m` de novo.
