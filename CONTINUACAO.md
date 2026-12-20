@@ -1874,4 +1874,4 @@ foi integrada em 14/12/2026.
   análise linear.
 - Publicado na VPS: release `r1797792887179` (commit `6348178`), saúde ok, projetos protegidos (401),
   2 projetos e 4 documentos mantidos. Backup em `/var/backups/gbenger/r1797792887179/dados.tar.gz`.
-  O `main` não foi avançado.
+  O `main` foi avançado até este ponto.
