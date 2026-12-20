@@ -87,7 +87,8 @@ class Documento(Base):
     #: ``formula`` (Montador), ``drawing`` (Análise sobre desenho) ou ``section`` (Desenhar seção).
     tipo: Mapped[str] = mapped_column(String(20))
     nome: Mapped[str] = mapped_column(String(200))
-    conteudo: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    # Só é lido quando alguém pede: a lista de projetos não precisa trazer os arquivos de resultados.
+    conteudo: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, deferred=True)
     #: Sobe a cada gravação: quem grava manda a versão que leu, e a gravação concorrente é recusada.
     versao: Mapped[int] = mapped_column(Integer, default=1)
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_agora)

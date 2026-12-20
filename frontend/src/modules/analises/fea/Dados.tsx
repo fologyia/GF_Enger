@@ -1,0 +1,233 @@
+/** Os dados do estudo: arquivos, material, rodadas com as cargas, critérios e identificação. */
+import { useMutation } from "@tanstack/react-query"
+import { Trash2 } from "lucide-react"
+import { useState } from "react"
+import { useTranslation } from "react-i18next"
+
+import { BotaoIcone, EntradaDeArquivo } from "@/components/ui"
+import { campo, ErroProjeto, Escolha, Numero, Texto } from "@/modules/plataforma/ProjetoUI"
+import { Grupo } from "@/modules/plataforma/TelaDeCalculo"
+import type { Projetos } from "@/modules/plataforma/projeto-consultas"
+
+import { enviarArquivos, numero, rota, type Arquivo, type Estudo, type Grandeza, type Peca, type ResultadoDaRodada, type Rodada } from "./modelo"
+
+const GRANDEZAS: Grandeza[] = [
+  "tensao_vm", "tensao_p1", "tensao_p2", "tensao_p3", "tensao_int", "tensao_sx", "tensao_sy", "tensao_sz", "tensao_txy", "tensao_tyz",
+  "tensao_txz", "pressao_contato", "erro_energia", "deformacao_total", "deformacao_plastica", "deformacao_elastica",
+  "deformacao_ex", "deformacao_ey", "deformacao_ez", "deformacao_gxy", "deformacao_gxz", "deformacao_gyz", "fos", "ures", "ux", "uy", "uz", "outra",
+]
+type Mudar = (troca: (antes: Estudo) => Estudo) => void
+type Receber = (r: Projetos["ArquivosEnviados"]) => void
+
+function Envio({ estudo, receber }: { estudo: Estudo; receber: Receber }) {
+  const { t } = useTranslation()
+  const [vez, renovar] = useState(0)
+  const envio = useMutation({
+    mutationFn: (arquivos: File[]) => enviarArquivos(arquivos, estudo),
+    onSuccess: receber, onSettled: () => renovar((n) => n + 1),
+  })
+  return <div className="space-y-2">
+    <EntradaDeArquivo key={vez} rotulo={t("fea.files")} multiple accept=".csv,.stl,.zip,.txt" disabled={envio.isPending}
+      onChange={(e) => { const lista = Array.from(e.currentTarget.files ?? []); if (lista.length) envio.mutate(lista) }} />
+    <p className="text-muted">{t("fea.filesHelp")}</p>
+    <p className="flex flex-wrap gap-x-4 gap-y-1">
+      <a className="text-accent underline-offset-2 hover:underline" href={rota + "/tools/macro"} download>{t("fea.macro")}</a>
+      <a className="text-accent underline-offset-2 hover:underline" href={rota + "/tools/forces-template"} download>{t("fea.forcesTemplate")}</a>
+    </p>
+    <p className="text-muted">{t("fea.macroHelp")}</p>
+    {envio.isPending && <p role="status">{t("fea.sending")}</p>}
+    <ErroProjeto erro={envio.error} />
+    {envio.data?.recusados?.map((r) => <p key={r.nome} role="alert" className="text-err"><b>{r.nome}</b>: {r.motivo}</p>)}
+    {envio.data?.avisos?.map((a) => <p key={a} role="status" className="text-warn">{a}</p>)}
+  </div>
+}
+
+function ArquivosDaRodada({ r, arquivos, mudar }: { r: Rodada; arquivos: Arquivo[]; mudar: (r: Rodada) => void }) {
+  const { t } = useTranslation()
+  return <ul className="space-y-2">
+    {r.arquivos.map((a) => {
+      const meta = arquivos.find((m) => m.sha256 === a.sha256)
+      const colunas = meta?.colunas ?? []
+      const trocar = (novo: Partial<typeof a>) => mudar({ ...r, arquivos: r.arquivos.map((x) => x === a ? { ...a, ...novo } : x) })
+      return <li key={a.sha256} className="rounded border border-line p-2">
+        <div className="flex items-start justify-between gap-2">
+          <span className="min-w-0 break-words" title={a.sha256}>{a.nome}</span>
+          <BotaoIcone rotulo={t("fea.removeFile", { nome: a.nome })} className="-mt-1 shrink-0"
+            onClick={() => mudar({ ...r, arquivos: r.arquivos.filter((x) => x !== a) })}><Trash2 size={13} /></BotaoIcone>
+        </div>
+        {meta && <p className="text-muted">
+          {[meta.plotagem, meta.tipo !== "estudo" && t(meta.local === "elemento" ? "fea.elementCount" : "fea.nodeCount", { count: meta.n }), meta.data].filter(Boolean).join(" · ")}
+        </p>}
+        {meta?.avisos?.map((x) => <p key={x} className="text-warn">{x}</p>)}
+        {meta?.tipo !== "estudo" && <div className="mt-1 grid grid-cols-[minmax(0,1fr)_5.5rem] gap-2">
+          {colunas.length === 1 ? <label className="text-muted">{t("fea.field")}
+            <select className={campo} value={a.grandeza ?? colunas[0]!.grandeza} onChange={(e) => trocar({ grandeza: e.currentTarget.value as Grandeza })}>
+              {GRANDEZAS.map((g) => <option key={g} value={g}>{t(`fea.q.${g}`)}</option>)}
+            </select>
+          </label> : <span className="self-end pb-1.5 text-muted">{t("fea.columns", { count: colunas.length })}</span>}
+          <label className="text-muted">{t("fea.step")}
+            <input type="number" min={0} className={campo} placeholder={meta?.etapa != null ? String(meta.etapa) : "—"} value={a.etapa ?? ""}
+              onChange={(e) => trocar({ etapa: e.currentTarget.value === "" ? null : e.currentTarget.valueAsNumber })} />
+          </label>
+        </div>}
+      </li>
+    })}
+    {r.stl && <li className="flex items-center justify-between gap-2 rounded border border-line p-2">
+      <span className="min-w-0 truncate">{r.stl_nome || "STL"}</span>
+      <span className="flex items-center gap-1">
+        <select aria-label={t("fea.stlUnit")} className={campo + " !w-auto"} value={r.stl_unidade}
+          onChange={(e) => mudar({ ...r, stl_unidade: e.currentTarget.value as Rodada["stl_unidade"] })}>
+          {["mm", "cm", "m", "in"].map((u) => <option key={u}>{u}</option>)}
+        </select>
+        <BotaoIcone rotulo={t("fea.removeFile", { nome: r.stl_nome || "STL" })} onClick={() => mudar({ ...r, stl: null, stl_nome: "" })}><Trash2 size={13} /></BotaoIcone>
+      </span>
+    </li>}
+  </ul>
+}
+
+/** Uma linha por etapa exportada: a carga que ela representa e a reação medida. */
+function Etapas({ r, vistas, reacaoLida, mudar }: { r: Rodada; vistas: (number | null)[]; reacaoLida: (etapa: number | null) => number | null | undefined; mudar: (r: Rodada) => void }) {
+  const { t } = useTranslation()
+  const todas = [...new Set([...vistas, ...r.etapas.map((e) => e.etapa ?? null)])]
+  if (!todas.length) return null
+  const trocar = (etapa: number | null, novo: Partial<Rodada["etapas"][number]>) => {
+    const antes = r.etapas.find((e) => (e.etapa ?? null) === etapa)
+    const nova = { fase: "carga" as const, ...antes, etapa, ...novo }
+    mudar({ ...r, etapas: antes ? r.etapas.map((e) => e === antes ? nova : e) : [...r.etapas, nova] })
+  }
+  const valor = (el: HTMLInputElement) => el.value === "" ? null : el.valueAsNumber
+  return <div className="overflow-x-auto"><table className="w-full">
+    <thead><tr className="text-left text-muted">
+      <th className="pr-2 font-medium">{t("fea.step")}</th><th className="font-medium">{t("fea.load")} ({r.unidade_da_carga})</th>
+      <th className="font-medium">{t("fea.reaction")}</th><th className="font-medium">{t("fea.phase")}</th>
+    </tr></thead>
+    <tbody>{todas.map((etapa) => {
+      const e = r.etapas.find((x) => (x.etapa ?? null) === etapa)
+      const nome = etapa == null ? t("fea.only") : String(etapa)
+      return <tr key={nome}>
+        <td className="pr-1 tabular-nums">{nome}</td>
+        <td className="p-0.5"><input type="number" step="any" aria-label={t("fea.loadAt", { etapa: nome })} className={campo} value={e?.carga ?? ""}
+          onChange={(x) => trocar(etapa, { carga: valor(x.currentTarget) })} /></td>
+        <td className="p-0.5"><input type="number" step="any" aria-label={t("fea.reactionAt", { etapa: nome })} className={campo} value={e?.reacao ?? ""}
+          placeholder={reacaoLida(etapa) != null ? numero(reacaoLida(etapa), 3) : undefined} title={reacaoLida(etapa) != null ? t("fea.reactionFromFile") : undefined}
+          onChange={(x) => trocar(etapa, { reacao: valor(x.currentTarget) })} /></td>
+        <td className="min-w-[5.5rem] p-0.5"><select aria-label={t("fea.phaseAt", { etapa: nome })} className={campo} value={e?.fase ?? "carga"}
+          onChange={(x) => trocar(etapa, { fase: x.currentTarget.value as "carga" | "alivio" })}>
+          <option value="carga">{t("fea.phase.carga")}</option><option value="alivio">{t("fea.phase.alivio")}</option>
+        </select></td>
+      </tr>
+    })}</tbody>
+  </table></div>
+}
+
+/** O material de cada peça e se ela entra na verificação. A que não entra continua no 3D e nos gráficos. */
+function Pecas({ r, mudar }: { r: Rodada; mudar: (r: Rodada) => void }) {
+  const { t } = useTranslation()
+  if (!r.pecas.length) return null
+  const trocar = (p: Peca, novo: Partial<Peca>) => mudar({ ...r, pecas: r.pecas.map((x) => x === p ? { ...p, ...novo } : x) })
+  const valor = (el: HTMLInputElement) => el.value === "" ? null : el.valueAsNumber
+  return <fieldset className="space-y-1.5">
+    <legend className="font-medium">{t("fea.parts")}</legend>
+    <p className="text-muted">{t("fea.partsHelp")}</p>
+    {r.pecas.map((p) => <div key={p.nome} role="group" aria-label={p.nome} className="space-y-1 rounded border border-line p-2">
+      <p className="break-words"><b className="font-medium">{p.nome}</b>{p.material?.nome && <span className="text-muted"> · {p.material.nome}</span>}</p>
+      <div className="grid grid-cols-2 gap-2">
+        {(["fy_MPa", "fu_MPa"] as const).map((k) => <label key={k} className="text-muted">{t(k === "fy_MPa" ? "fea.partFy" : "fea.partFu")}
+          <input type="number" min={0} step="any" className={campo} value={p.material?.[k] ?? ""}
+            onChange={(e) => trocar(p, { material: { ...p.material!, [k]: valor(e.currentTarget) } })} /></label>)}
+      </div>
+      <p className="flex flex-wrap gap-x-4 gap-y-1">
+        <label className="flex items-center gap-1.5"><input type="checkbox" checked={p.verificar} onChange={(e) => trocar(p, { verificar: e.currentTarget.checked })} />{t("fea.partCheck")}</label>
+        <label className="flex items-center gap-1.5" title={t("fea.partElasticHelp")}><input type="checkbox" checked={p.elastica} onChange={(e) => trocar(p, { elastica: e.currentTarget.checked })} />{t("fea.partElastic")}</label>
+      </p>
+    </div>)}
+  </fieldset>
+}
+
+function DadosDaRodada({ r, resultado, arquivos, mudar }: { r: Rodada; resultado: ResultadoDaRodada | undefined; arquivos: Arquivo[]; mudar: Mudar }) {
+  const { t } = useTranslation()
+  const trocar = (nova: Rodada) => mudar((e) => ({ ...e, rodadas: e.rodadas.map((x) => x.chave === r.chave ? nova : x) }))
+  const com = (novo: Partial<Rodada>) => trocar({ ...r, ...novo })
+  const vistas = [...new Set(r.arquivos.filter((a) => arquivos.find((m) => m.sha256 === a.sha256)?.tipo !== "estudo").map((a) => a.etapa ?? arquivos.find((m) => m.sha256 === a.sha256)?.etapa ?? null))]
+    .sort((a, b) => (a ?? -1) - (b ?? -1))
+  return <Grupo titulo={t("fea.runData", { nome: r.nome || r.modelo || r.chave })} resumo={t(`fea.analysis.${r.analise}`)}>
+    {!!(r.pecas.length || resultado?.solver?.cargas?.length) && <p className="text-muted">{t("fea.filled")}</p>}
+    <Texto nome="fea.runName" valor={r.nome} mudar={(v) => com({ nome: v })} />
+    <Escolha nome="fea.analysis" valor={r.analise} mudar={(v) => com({ analise: v as Rodada["analise"] })}
+      opcoes={[["linear", t("fea.analysis.linear")], ["nao_linear", t("fea.analysis.nao_linear")]]} />
+    <Numero nome="fea.nominalLoad" valor={r.carga_nominal} mudar={(v) => com({ carga_nominal: v })} minimo={0} />
+    <Numero nome="fea.proofLoad" valor={r.carga_de_verificacao} mudar={(v) => com({ carga_de_verificacao: v })} minimo={0} />
+    <Texto nome="fea.loadUnit" valor={r.unidade_da_carga} mudar={(v) => com({ unidade_da_carga: v })} />
+    <Etapas r={r} vistas={vistas} mudar={trocar}
+      reacaoLida={(etapa) => resultado?.evolucao?.find((e) => (e.etapa ?? null) === etapa)?.reacao} />
+    <Pecas r={r} mudar={trocar} />
+    <Numero nome="fea.elementSize" valor={r.tamanho_do_elemento_mm} mudar={(v) => com({ tamanho_do_elemento_mm: v })} minimo={0} />
+    <Texto longo nome="fea.loadDescription" valor={r.descricao_da_carga} mudar={(v) => com({ descricao_da_carga: v })} />
+    <Texto longo nome="fea.fixtures" valor={r.vinculos} mudar={(v) => com({ vinculos: v })} />
+    <Texto longo nome="fea.contact" valor={r.contato} mudar={(v) => com({ contato: v })} />
+    <Texto longo nome="fea.mesh" valor={r.malha} mudar={(v) => com({ malha: v })} />
+    <h4 className="font-medium">{t("fea.runFiles")}</h4>
+    <ArquivosDaRodada r={r} arquivos={arquivos} mudar={trocar} />
+    <button type="button" className="text-err underline-offset-2 hover:underline" onClick={() => {
+      if (window.confirm(t("fea.confirmRemoveRun", { nome: r.nome || r.modelo }))) {
+        mudar((e) => ({ ...e, rodadas: e.rodadas.filter((x) => x.chave !== r.chave), principal: e.principal === r.chave ? "" : e.principal }))
+      }
+    }}>{t("fea.removeRun")}</button>
+  </Grupo>
+}
+
+export function Dados({ estudo, resultados, arquivos, fyDeduzido, mudar, receber }: {
+  estudo: Estudo; resultados: ResultadoDaRodada[]; arquivos: Arquivo[]; fyDeduzido: number | null; mudar: Mudar; receber: Receber
+}) {
+  const { t } = useTranslation()
+  const { material: m, criterios: c, identificacao: i } = estudo
+  if (!m || !c || !i) return null
+  const material = (novo: Partial<typeof m>) => mudar((e) => {
+    const antes = e.material!, depois = { ...antes, ...novo }
+    // As peças deste material mudam junto: nenhuma fica com um fy diferente do que está na tela.
+    return { ...e, material: depois, rodadas: e.rodadas.map((r) => ({ ...r, pecas: r.pecas.map((p) => p.material?.nome === antes.nome ? { ...p, material: depois } : p) })) }
+  })
+  const criterio = (novo: Partial<typeof c>) => mudar((e) => ({ ...e, criterios: { ...e.criterios!, ...novo } }))
+  const quem = (nome: keyof typeof i) => ({
+    valor: i[nome], mudar: (v: string) => mudar((e) => ({ ...e, identificacao: { ...e.identificacao!, [nome]: v } })),
+  })
+  return <>
+    <Grupo titulo={t("fea.files")}><Envio estudo={estudo} receber={receber} /></Grupo>
+    {estudo.rodadas.length > 1 && <Grupo titulo={t("fea.mainRun")}>
+      <Escolha nome="fea.mainRun" valor={estudo.principal || estudo.rodadas[0]!.chave} mudar={(v) => mudar((e) => ({ ...e, principal: v }))}
+        opcoes={estudo.rodadas.map((r) => [r.chave, r.nome || r.modelo || r.chave])} />
+      <p className="text-muted">{t("fea.mainRunHelp")}</p>
+    </Grupo>}
+    <Grupo titulo={t("fea.material")} resumo={m.nome}>
+      <Texto nome="fea.materialName" valor={m.nome} mudar={(v) => material({ nome: v })} />
+      <Numero nome="fea.fy" valor={m.fy_MPa} mudar={(v) => material({ fy_MPa: v })} minimo={0} />
+      {m.fy_MPa == null && fyDeduzido != null && <button type="button" className="text-left text-accent underline-offset-2 hover:underline"
+        onClick={() => material({ fy_MPa: Math.round(fyDeduzido * 10) / 10 })}>{t("fea.useFy", { fy: numero(fyDeduzido, 1) })}</button>}
+      <Numero nome="fea.fu" valor={m.fu_MPa} mudar={(v) => material({ fu_MPa: v })} minimo={0} />
+      <Numero nome="fea.E" valor={m.E_MPa} mudar={(v) => v && material({ E_MPa: v })} minimo={1} />
+      <Numero nome="fea.nu" valor={m.nu} mudar={(v) => v != null && material({ nu: v })} minimo={0} maximo={0.49} />
+      <Numero nome="fea.Et" valor={m.Et_MPa} mudar={(v) => material({ Et_MPa: v })} minimo={0} />
+      <Texto nome="fea.materialSource" valor={m.origem} mudar={(v) => material({ origem: v })} />
+    </Grupo>
+    {estudo.rodadas.map((r) => <DadosDaRodada key={r.chave} r={r} resultado={resultados.find((x) => x.chave === r.chave)} arquivos={arquivos} mudar={mudar} />)}
+    <Grupo titulo={t("fea.criteria")} fechado resumo={`FS ${numero(c.fs_requerido, 2)} · εp ${numero(c.limite_plastico_pct, 1)} %`}>
+      <Numero nome="fea.fs" valor={c.fs_requerido} mudar={(v) => v && criterio({ fs_requerido: v })} minimo={0} />
+      <Numero nome="fea.plasticLimit" valor={c.limite_plastico_pct} mudar={(v) => v && criterio({ limite_plastico_pct: v })} minimo={0} />
+      <Numero nome="fea.requiredCycles" ajuda={t("fea.requiredCyclesHelp")} valor={c.ciclos_exigidos} mudar={(v) => criterio({ ciclos_exigidos: v })} minimo={0} />
+      <Numero nome="fea.displacementLimit" valor={c.limite_deslocamento_mm} mudar={(v) => criterio({ limite_deslocamento_mm: v })} minimo={0} />
+      <Numero nome="fea.peakRadius" valor={c.raio_do_pico_mm} mudar={(v) => v && criterio({ raio_do_pico_mm: v })} minimo={0} />
+      <Numero nome="fea.tolMaterial" valor={c.tolerancia_material_pct} mudar={(v) => v && criterio({ tolerancia_material_pct: v })} minimo={0} />
+      <Numero nome="fea.tolBalance" valor={c.tolerancia_equilibrio_pct} mudar={(v) => v && criterio({ tolerancia_equilibrio_pct: v })} minimo={0} />
+      <Numero nome="fea.tolMesh" valor={c.tolerancia_entre_malhas_pct} mudar={(v) => v && criterio({ tolerancia_entre_malhas_pct: v })} minimo={0} />
+    </Grupo>
+    <Grupo titulo={t("fea.identification")} fechado resumo={i.componente}>
+      <Texto nome="fea.equipment" {...quem("equipamento")} />
+      <Texto nome="fea.component" {...quem("componente")} />
+      <Texto nome="fea.drawing" {...quem("desenho")} />
+      <Texto nome="fea.revision" {...quem("revisao")} />
+      <Texto nome="fea.author" {...quem("elaborado_por")} />
+      <Texto nome="fea.reviewer" {...quem("verificado_por")} />
+      <Texto longo nome="fea.notes" {...quem("observacoes")} />
+    </Grupo>
+  </>
+}

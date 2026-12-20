@@ -1,0 +1,191 @@
+"""Resultados do SolidWorks: envio dos arquivos, análise, campo do 3D, memorial e documentos do projeto."""
+
+import json
+from pathlib import Path, PurePath
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, File, Form, Response, UploadFile, status
+from pydantic import ValidationError
+
+from app.api.v1.projetos import _projeto
+from app.calculo.fea import VERSAO_DO_MOTOR, analisar, cena, entrada, leitura, memorial
+from app.dependencias_de_conta import UsuarioAtual
+from app.erros import FalhaDaApi
+from app.models import tabelas as t
+from app.modules.analises import fea_arquivos as guarda
+from app.modules.plataforma import documentos_projeto as dp
+from app.modules.plataforma.projeto_api import _executar
+from app.repositories.banco import Banco
+from app.schemas import resultados_fea as s
+from app.schemas.projetos import ResumoDeDocumento
+
+router = APIRouter(prefix="/solidworks-results", tags=["resultados do SolidWorks"])
+
+
+def _receber(arquivos: list[UploadFile]) -> list[tuple[str, bytes]]:
+    limite = leitura.LIMITE_DO_ENVIO
+    if not arquivos or len(arquivos) > leitura.LIMITE_DE_ARQUIVOS:
+        raise FalhaDaApi(422, "arquivos_fea_invalidos", "Escolha de um a 400 arquivos.")
+    dados = []
+    for arquivo in arquivos:
+        conteudo = arquivo.file.read(limite + 1)
+        limite -= len(conteudo)
+        if limite < 0:
+            raise FalhaDaApi(413, "arquivo_grande", "Cada envio pode ter até 20 MB. Compacte os arquivos num .zip ou envie em partes.")
+        dados.append((PurePath((arquivo.filename or "resultado.csv").replace("\\", "/")).name[:260], conteudo))
+    return dados
+
+
+@router.post("/files")
+def enviar(banco: Banco, conta: UsuarioAtual, arquivos: Annotated[list[UploadFile], File()],
+           estudo: Annotated[str, Form(max_length=2_000_000)] = "{}") -> s.ArquivosEnviados:
+    """Lê os arquivos e devolve o estudo com eles no lugar. O que não dá para ler volta com o motivo."""
+    try:
+        atual = s.EstudoFea.model_validate(json.loads(estudo))
+    except (ValidationError, ValueError) as erro:
+        raise FalhaDaApi(422, "dados_de_projeto_invalidos", "O estudo enviado não é válido.") from erro
+    guarda.limpar(conta)
+    lidos: list[s.ArquivoFea] = []
+    recusados: list[s.ArquivoRecusado] = []
+    for nome, dados in _executar(leitura.abrir_pacotes, _receber(arquivos)):
+        try:
+            meta = leitura.ler(nome, dados).meta
+        except leitura.ArquivoIlegivel as erro:
+            recusados.append(s.ArquivoRecusado(nome=nome, motivo=str(erro)))
+            continue
+        guarda.guardar(conta, meta.sha256, dados)
+        lidos.append(meta)
+    novo, avisos = _executar(entrada.juntar, atual, lidos, guarda.carregador(banco, conta, atual))
+    return s.ArquivosEnviados(estudo=novo, arquivos=lidos, recusados=recusados, avisos=avisos)
+
+
+_PASTA_DAS_MACROS = Path(__file__).resolve().parents[3] / "macros_solidworks"
+_MODELO_DE_FORCAS = """Dados do estudo do SolidWorks Simulation
+Nome do modelo: escreva o nome do modelo como aparece nos CSVs
+Nome do estudo: escreva o nome do estudo como aparece nos CSVs
+
+# Forcas em N, momentos em N.m, posicoes em mm e propriedades do material em Pa.
+# Cada linha abaixo e um exemplo. Tire o "# " do inicio das que for usar e troque os numeros.
+# Estudo sem etapas: use a etapa 1. O que nao souber fica vazio.
+#
+# material;nome;E;Poisson;fy;fu;Et
+# material;ASTM A572 Gr. 50;2,05E+11;0,29;3,45E+08;4,5E+08;
+#
+# malha;nos;elementos;tamanho do elemento;unidade do tamanho (0 = mm, 1 = cm, 2 = m)
+# malha;10000;6000;5;0
+#
+# reacao;etapa;tempo;Fx;Fy;Fz;F;Mx;My;Mz;M
+# reacao;1;1;0;0;10000;10000;0;0;0;0
+#
+# conector;etapa;nome;cortante;axial;fletor;torque
+# conector;1;Pino-1;5000;0;20;0
+#
+# contato;etapa;nome da face;Fx;Fy;Fz;normal;atrito
+# contato;1;Face 1;0;0;8000;8000;400
+#
+# peca;nome da peca como no CSV;material;modelo do material (0 = elastico linear, 4 = plasticidade);E;Poisson;fy;fu;Et;nos
+# peca;Chave-1;AISI 1020;4;2,05E+11;0,29;3,5E+08;4,2E+08;8E+08;
+#
+# carga;nome;tipo (torque, forca, forca normal ou pressao);valor em N, N.m ou Pa;dx;dy;dz;px;py;pz;pecas;curva tempo:fator
+# carga;Torque-1;torque;23000;0;0;-1;46,6;-0,6;1057,5;Porca-1;0:0 1:1 2:0 3:1 4:0
+"""
+
+
+@router.get("/tools/{qual}", response_class=Response,
+            responses={200: {"content": {"application/octet-stream": {}}}})
+def ferramenta(qual: Literal["macro", "forces-template"]) -> Response:
+    """A macro de exportação e a planilha para preencher as forças à mão."""
+    if qual == "macro":
+        nome, dados = "exportar_resultados_fea.bas", (_PASTA_DAS_MACROS / "exportar_resultados_fea.bas").read_bytes()
+        dados = dados.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")  # o editor do VBA espera fim de linha do Windows
+    else:
+        nome, dados = "modelo_de_forcas.csv", _MODELO_DE_FORCAS.replace("\n", "\r\n").encode("cp1252")
+    return Response(dados, media_type="application/octet-stream",
+                    headers={"Content-Disposition": f'attachment; filename="{nome}"'})
+
+
+@router.post("/preview")
+def analisar_estudo(pedido: s.PedidoFea, banco: Banco, conta: UsuarioAtual) -> s.PreviaFea:
+    carregar = guarda.carregador(banco, conta, pedido.estudo)
+    resultado = _executar(analisar, pedido.estudo, carregar)
+    arquivos = []
+    for sha, nome in entrada.referencias(pedido.estudo).items():
+        meta = leitura.ler_uma_vez(sha, *carregar(sha)).meta
+        arquivos.append(meta.model_copy(update={"nome": nome or meta.nome}))
+    return s.PreviaFea(resultado=resultado, arquivos=arquivos)
+
+
+@router.post("/field")
+def campo_na_peca(pedido: s.PedidoDeCampo, banco: Banco, conta: UsuarioAtual) -> s.CampoNaPeca:
+    return _executar(cena.montar, pedido, guarda.carregador(banco, conta, pedido.estudo))
+
+
+def _vista(doc: t.Documento) -> s.FeaGravado:
+    c = doc.conteudo
+    return s.FeaGravado(
+        documento=ResumoDeDocumento.model_validate(doc), estudo=s.EstudoFea.model_validate(c["estudo"]),
+        conclusao=str(c.get("conclusao", "")), resumo=str(c.get("resumo", "")),
+        desatualizado=c.get("motor_versao") != VERSAO_DO_MOTOR,
+    )
+
+
+@router.get("/projects/{projeto_id}")
+def documentos(projeto_id: str, banco: Banco, conta: UsuarioAtual) -> list[s.FeaGravado]:
+    projeto = _projeto(banco, projeto_id, conta)
+    return [_vista(doc) for doc in dp.todos_do_tipo(banco, projeto.id, s.FEA_STUDY)]
+
+
+def _salvar(banco: Banco, conta: t.Usuario, projeto: t.Projeto, pedido: s.GuardarFea,
+            doc: t.Documento | None = None) -> s.FeaGravado:
+    dp.conferir_versao(doc, pedido.versao)
+    estudo = pedido.estudo.model_copy(update={"nome": pedido.nome.strip()})
+    carregar = guarda.carregador(banco, conta, estudo)
+    resultado = _executar(analisar, estudo, carregar)
+    guarda.guardar_no_projeto(banco, projeto, estudo, carregar)
+    conteudo = {
+        "estudo": estudo.model_dump(mode="json"), "conclusao": resultado.conclusao, "resumo": resultado.resumo,
+        "motor_versao": VERSAO_DO_MOTOR, "hash_entrada": resultado.hash_entrada,
+        "registro": _executar(memorial.registro, estudo, resultado, carregar),
+    }
+    salvo = dp.salvar(banco, projeto, s.FEA_STUDY, doc, pedido.versao, conteudo, motivo=s.NOMES[s.FEA_STUDY], nome=estudo.nome)
+    banco.commit()
+    return _vista(salvo)
+
+
+@router.post("/projects/{projeto_id}", status_code=status.HTTP_201_CREATED)
+def criar(projeto_id: str, pedido: s.GuardarFea, banco: Banco, conta: UsuarioAtual) -> s.FeaGravado:
+    return _salvar(banco, conta, _projeto(banco, projeto_id, conta), pedido.model_copy(update={"versao": 0}))
+
+
+@router.put("/projects/{projeto_id}/{doc_id}")
+def atualizar(projeto_id: str, doc_id: str, pedido: s.GuardarFea, banco: Banco, conta: UsuarioAtual) -> s.FeaGravado:
+    projeto = _projeto(banco, projeto_id, conta)
+    return _salvar(banco, conta, projeto, pedido, dp.encontrar(projeto, doc_id, s.FEA_STUDY))
+
+
+@router.delete("/projects/{projeto_id}/{doc_id}", status_code=status.HTTP_204_NO_CONTENT)
+def apagar(projeto_id: str, doc_id: str, versao: int, banco: Banco, conta: UsuarioAtual) -> None:
+    projeto = _projeto(banco, projeto_id, conta)
+    doc = dp.encontrar(projeto, doc_id, s.FEA_STUDY)
+    dp.conferir_versao(doc, versao)
+    banco.delete(doc)
+    banco.flush()
+    guarda.soltar_do_projeto(banco, projeto)
+    banco.commit()
+
+
+_MIME = {"csv": "text/csv", "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
+
+
+@router.post("/report/{formato}", response_class=Response,
+             responses={200: {"content": {mime: {} for mime in _MIME.values()}}})
+def emitir(formato: Literal["csv", "docx"], pedido: s.PedidoFea, banco: Banco, conta: UsuarioAtual) -> Response:
+    carregar = guarda.carregador(banco, conta, pedido.estudo)
+
+    def gerar() -> bytes:
+        resultado = analisar(pedido.estudo, carregar)
+        return (memorial.word(pedido.estudo, resultado, carregar) if formato == "docx"
+                else memorial.csv_do_resultado(resultado))
+
+    return Response(_executar(gerar), media_type=_MIME[formato],
+                    headers={"Content-Disposition": f'attachment; filename="resultados_solidworks.{formato}"'})

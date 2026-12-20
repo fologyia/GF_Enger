@@ -137,8 +137,12 @@ export const definirPoliticaDeModulos = (politica: QuadroDeContas["politica"]) =
 
 // ---------------------------------------------------------------- projetos
 
-export const listarProjetos = () =>
-  dados(api.GET("/api/v1/projects"), "Não foi possível listar os projetos.")
+/** Os arquivos do SolidWorks ficam no projeto para viajar com ele, mas não são documentos que se abrem. */
+const semArquivosInternos = <P extends { documentos: { tipo: string }[] }>(projeto: P): P =>
+  ({ ...projeto, documentos: projeto.documentos.filter((d) => d.tipo !== "fea_file") })
+
+export const listarProjetos = async () =>
+  (await dados(api.GET("/api/v1/projects"), "Não foi possível listar os projetos.")).map(semArquivosInternos)
 
 export const listarRegistros = (projetoId: string) =>
   dados(api.GET("/api/v1/projects/{projeto_id}/records", { params: { path: { projeto_id: projetoId } } }),
@@ -174,11 +178,11 @@ export const emitirMemorialGeral = (projetoId: string, formato: "docx" | "pdf", 
 export const baixarTrecho = (projetoId: string, registroId: string) =>
   baixarEmissao(`/api/v1/projects/${projetoId}/records/${registroId}/report/docx`)
 
-export const obterProjeto = (id: string) =>
-  dados(
+export const obterProjeto = async (id: string) =>
+  semArquivosInternos(await dados(
     api.GET("/api/v1/projects/{projeto_id}", { params: { path: { projeto_id: id } } }),
     "Projeto não encontrado.",
-  )
+  ))
 
 export const criarProjeto = (nome: string, descricao = "") =>
   dados(api.POST("/api/v1/projects", { body: { nome, descricao, responsavel: "" } }), "Não foi possível criar.")

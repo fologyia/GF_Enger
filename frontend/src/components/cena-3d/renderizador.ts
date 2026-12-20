@@ -36,6 +36,7 @@ export async function criarRenderizador(backend: Backend3D): Promise<Renderizado
     }
   }
   const renderer = new WebGLRenderer(opcoes)
+  renderer.localClippingEnabled = true
   renderer.setPixelRatio(densidade)
   return {
     canvas: renderer.domElement,

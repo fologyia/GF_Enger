@@ -1,0 +1,93 @@
+# Resultados do SolidWorks
+
+Ferramenta em **Análises avançadas › Resultados do SolidWorks**. Lê o que o Simulation exporta, mostra
+as tensões na peça em 3D, verifica e emite o memorial em Word. O texto sai de regras fixas
+(`interpretacao.py`): os mesmos dados geram sempre o mesmo memorial.
+
+## O que enviar
+
+| Arquivo | Como sai do SolidWorks | O que libera |
+|---|---|---|
+| Pacote da macro | `exportar_resultados_fea.bas`, baixada na própria tela | Tudo abaixo, menos a deformação plástica |
+| CSV de plotagem | Botão direito na plotagem › salvar; um por grandeza e etapa | O campo daquela grandeza |
+| STL | Salvar como STL, com "Não converter dados de saída STL para espaço positivo" | A peça em 3D |
+| `modelo_de_forcas.csv` | Preenchido à mão com a lista de forças do Simulation | Reações, contato e conectores |
+
+Selecionar a **peça inteira** evita perder o pico. Na não linear, exportar o **pico e o alívio**.
+A deformação plástica não aparece na API do Simulation: vai à mão, tipo "Plástica".
+
+A macro só lê o estudo aberto. Ela grava uma pasta ao lado do modelo com o STL da malha, dois CSVs
+por etapa (nós e elementos), o `-dados.csv` e o `diagnostico.txt`. No `-dados.csv` vão material e peças,
+cargas com a curva de tempo, vínculos, contatos, opções e qualidade da malha, reações e conectores.
+
+**Etapas.** Na não linear ela sugere `P`: os picos e alívios da curva da carga e alguns pontos da
+primeira subida. Exportar todas as etapas só custa tempo.
+
+**Situação.** A v1 rodou no SolidWorks (46 etapas em 854 s), e a superfície dela saía com rasgos: o
+`GetConnectivity` do Simulation devolve triângulos errados. A v2 monta a superfície pelas faces livres
+dos elementos. As leituras da v2 foram conferidas num estudo real, por partes; **a macro v2 inteira
+ainda não rodou no SolidWorks**. Pacote da v1 abre, com o aviso de rasgos.
+
+**Defeitos da API contornados no leitor:** `GetStress` repete TXZ no lugar de TYZ (TYZ volta pelas
+principais) e `GetStrain` por nó vem zerado na não linear (usa-se a deformação por elemento).
+
+## O que se preenche sozinho
+
+Com o pacote da macro v2: material, peças, carga nominal e de verificação, carga e fase de cada etapa,
+vínculos, contato e malha. O preenchimento só entra em campo vazio; o que foi digitado fica.
+
+**Peças.** Só as marcadas em "Verificar" entram no resultado, na escala de cores e na conclusão. Num
+estudo com peças elastoplásticas, as de material linear começam desmarcadas: a tensão delas passa do
+fy sem escoar. Continuam no 3D e nos gráficos.
+
+## Verificações
+
+| Verificação | Regra |
+|---|---|
+| Escoamento (linear) | σvM,máx ≤ fy/FS |
+| Deformação plástica (não linear) | εp ≤ limite, 5 % por padrão (EN 1993-1-5, Anexo C, por analogia). Sem a plástica, εp fica entre ESTRN ∓ σvM/(3G), em todas as etapas |
+| Carga de verificação (não linear) | Carga da etapa avaliada ≥ carga de verificação |
+| Fator de segurança | FOS mínimo ≥ requerido |
+| Coerência do material | σ × FOS contra o fy informado |
+| Lei do material | σ/ε contra a lei elástica e a bilinear. Elástico acima do fy impede aprovar a não linear |
+| Cobertura | Pico do FOS ou da deformação fora dos nós do CSV de tensão |
+| Pico localizado | Sinaliza; nunca descarta o valor |
+| Deslocamento | Máximo ≤ limite, quando há os dois |
+| Equilíbrio | Reação contra carga em todas as etapas, desvio de 5 % por padrão. No torque, a reação é o momento em torno do eixo dele |
+| Início do escoamento * | Carga em que a peça começa a escoar na primeira subida, contra a nominal |
+| Alívio sem escoar * | ΔσvM ≤ 2·fy e Δε ≤ 2·fy/(3G) entre o pico e o alívio |
+| Acomodação nos ciclos * | A deformação que sobra não cresce mais de 10 % entre alívios da mesma carga |
+| Vida em baixo ciclo | N pela lei uniforme de Bäumel e Seeger. Só decide quando há ciclos exigidos |
+| Deslocamento imposto * | Vínculo com valor diferente de zero empurra a peça |
+| Tensão sem carga * | Tensão no alívio maior que a do pico |
+| Qualidade da malha * | Razão de aspecto até 3 em 90 % dos elementos e jacobiano até 40 |
+
+\* Informativa: vira alerta, não reprova. Deslocamento imposto junto com tensão sem carga **bloqueia** a
+conclusão, porque o resultado mistura a carga com o empurrão do vínculo.
+
+Para a subida de 0 a 100 %, exporte alguns pontos da rampa, o pico e, se houver, o alívio. Para
+0-1-0-1-0, exporte cada pico e cada alívio: com menos de dois ciclos não dá para ver acomodação.
+
+**Regime nos ciclos.** Com dois picos seguidos de mesma carga e a deformação por elemento, cada ponto
+sai como *sempre elástico*, *acomodou* (escoou uma vez e depois respondeu em regime elástico), *escoa
+nos dois sentidos* (Δε no alívio acima de 2·fy/(3G), com folga de 10 %) ou *soma deformação* (mudou
+mais de 0,02 % entre os picos ou entre os alívios). Está na aba Peças e ciclos, no 3D (campo "Regime
+nos ciclos") e no capítulo "Subida da carga e ciclos" do memorial, com o que voltou e o que ficou no
+ponto mais deformado. A peça elástica linear fica de fora.
+
+Sem o maior pico da curva nos arquivos, a conclusão fica BLOQUEADO: a carga de verificação, o início
+do escoamento e a tensão sem carga saem como não avaliados, e nenhum ciclo é montado.
+
+A conclusão é APROVADO, REPROVADO, INCOMPLETO ou BLOQUEADO. Máximos e tabelas usam sempre o valor
+bruto do arquivo; a interpolação serve só para colorir a peça.
+
+## Onde está
+
+- Contas: `backend/app/calculo/fea/` (`leitura`, `entrada`, `malha`, `campos`, `solver`,
+  `historico`, `verificacoes`, `analise`, `interpretacao`, `cena`, `desenho`, `memorial`).
+- Contrato e API: `backend/app/schemas/resultados_fea.py`, `backend/app/modules/analises/fea_api.py`.
+- Tela: `frontend/src/modules/analises/fea/` e `frontend/src/components/cena-3d/CampoNaPeca.tsx`.
+- Gravação: `fea_study` (configuração e resultado) e `fea_file` (arquivo compactado, citado pelo
+  sha256). Não há tabela nova.
+- Testes: `backend/tests_studio/plataforma/test_resultados_fea*.py` (dados sintéticos) e
+  `frontend/tests/e2e/resultados-fea.spec.ts`.

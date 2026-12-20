@@ -1873,3 +1873,23 @@ foi integrada em 14/12/2026.
 - Publicado na VPS: release `r1797354984489` (commit `f976256`), saúde ok, projetos protegidos
   (401). Backup em `/var/backups/gbenger/r1797354984489/dados.tar.gz`. O `main` foi avançado até
   este ponto.
+
+### 11.38. Resultados do SolidWorks (20/12/2026)
+
+- Ferramenta nova em Análises avançadas: lê os CSVs do Simulation e o STL, mostra a tensão na peça em
+  3D, verifica conforme o tipo de análise (linear: fy/FS; não linear: deformação plástica e carga de
+  verificação) e emite o memorial em Word. Guia em `documentation/resultados_fea.md`.
+- Deformada com animação, reações, diferença entre rodadas, forças, círculos de Mohr, abertura entre
+  faces e convergência de malha aparecem quando os dados existem.
+- Macro v2: a superfície sai das faces livres dos elementos (na v1 saía com rasgos), só as etapas de
+  pico, alívio e subida vão por padrão, e o estudo se preenche com peças, materiais, cargas no tempo,
+  vínculos, contatos e malha. O resultado conta só as peças marcadas em "Verificar".
+- Verificações de rampa e de ciclos: início do escoamento, alívio sem escoar, acomodação, baixo ciclo,
+  deslocamento imposto, tensão sem carga e qualidade da malha. Aba "Peças e ciclos" e 3D por peça.
+- Regime nos ciclos: cada ponto sai como sempre elástico, acomodou, escoa nos dois sentidos ou soma
+  deformação, na aba, no 3D e no memorial. Sem o pico da carga nos arquivos, a conclusão é BLOQUEADO.
+- A macro v2 rodou inteira no SolidWorks do usuário (2 etapas em 28 s). Pendente: testar com um CSV de
+  análise linear.
+- Publicado na VPS: release `r1797792887179` (commit `6348178`), saúde ok, projetos protegidos (401),
+  2 projetos e 4 documentos mantidos. Backup em `/var/backups/gbenger/r1797792887179/dados.tar.gz`.
+  O `main` foi avançado até este ponto.

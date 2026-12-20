@@ -1,0 +1,135 @@
+/** Resultados do SolidWorks: tipos, consultas e formatação da tela (unidades internas: mm e MPa). */
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
+import { useEffect, useMemo, useState } from "react"
+
+import { abrirCampo } from "@/components/cena-3d/campo"
+import { idiomaAtual } from "@/idioma"
+import { pedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
+
+export const rota = "/api/v1/analysis/solidworks-results"
+
+type EstudoApi = Projetos["EstudoFea"]
+export type Peca = Projetos["PecaDaRodada"]
+export type Rodada = Projetos["Rodada"] & { arquivos: Projetos["ArquivoDoEstudo"][]; etapas: Projetos["Etapa"][]; pecas: Peca[] }
+/** O estudo com as listas sempre presentes: no contrato elas são opcionais por terem valor padrão. */
+export type Estudo = Omit<EstudoApi, "rodadas" | "nomes_das_faces"> & { rodadas: Rodada[]; nomes_das_faces: Record<string, string> }
+export type Resultado = Projetos["ResultadoFea"]
+export type ResultadoDaRodada = Projetos["ResultadoDaRodada"]
+export type Verificacao = Projetos["VerificacaoFea"]
+export type Arquivo = Projetos["ArquivoFea"]
+export type Gravado = Projetos["FeaGravado"]
+export type Grandeza = Projetos["PedidoDeCampo"]["grandeza"]
+/** Campos calculados de dois ciclos iguais: dependem da carga e da fase de cada etapa. */
+export const DOS_CICLOS: Grandeza[] = ["regime", "deformacao_somada", "deformacao_volta"]
+/** A rodada e a etapa descontadas do campo, na vista de diferença. */
+export type Referencia = { rodada: string; etapa: number | null }
+export type Status = Verificacao["status"] | "ALERTA"
+
+export const aEstudo = (e: EstudoApi): Estudo => ({
+  ...e, nomes_das_faces: e.nomes_das_faces ?? {},
+  rodadas: (e.rodadas ?? []).map((r) => ({ ...r, arquivos: r.arquivos ?? [], etapas: r.etapas ?? [], pecas: r.pecas ?? [] })),
+})
+
+export const estudoInicial = (): Estudo => ({
+  nome: "", principal: "", rodadas: [], nomes_das_faces: {},
+  identificacao: { equipamento: "", componente: "", desenho: "", revisao: "", elaborado_por: "", verificado_por: "", observacoes: "" },
+  material: { nome: "", E_MPa: 205000, nu: 0.29, fy_MPa: null, fu_MPa: null, Et_MPa: null, origem: "" },
+  criterios: {
+    fs_requerido: 1.5, limite_plastico_pct: 5, limite_deslocamento_mm: null, tolerancia_material_pct: 2,
+    tolerancia_equilibrio_pct: 5, tolerancia_entre_malhas_pct: 5, raio_do_pico_mm: 5, ciclos_exigidos: null,
+  },
+})
+
+/** Verificação informativa que não atende é alerta: não decide a conclusão. */
+export const situacao = (v: Verificacao): Status => v.status === "FAIL" && !v.obrigatoria ? "ALERTA" : v.status
+
+/** O texto depois de uma pausa na digitação. */
+function useEstavel(texto: string): string {
+  const [estavel, estabilizar] = useState(texto)
+  useEffect(() => {
+    const espera = window.setTimeout(() => estabilizar(texto), 400)
+    return () => window.clearTimeout(espera)
+  }, [texto])
+  return estavel
+}
+
+/** A análise a cada pausa na digitação; enquanto a nova não chega, a antiga continua na tela. */
+export function usePrevia(estudo: Estudo) {
+  const chave = JSON.stringify({ estudo })
+  const estavel = useEstavel(chave)
+  const vazio = !estudo.rodadas.length
+  const consulta = useQuery({
+    queryKey: ["previa-fea", estavel],
+    queryFn: () => pedido<Projetos["PreviaFea"]>(rota + "/preview", "POST", JSON.parse(estavel)),
+    enabled: !vazio && estavel === chave, placeholderData: keepPreviousData, retry: false,
+  })
+  const pendente = !vazio && (estavel !== chave || consulta.isFetching)
+  return { previa: vazio ? undefined : consulta.data, erro: pendente || vazio ? null : consulta.error, pendente }
+}
+
+/** O campo do 3D. A chave leva só o que muda a figura: digitar a carga não baixa a malha de novo. */
+export function useCampo(estudo: Estudo, chave: string, grandeza: Grandeza, etapa: number | null, completar: boolean, comparar: Referencia | null, pecas: string[]) {
+  const rodada = estudo.rodadas.find((r) => r.chave === chave)
+  const corpo = {
+    rodada: chave, grandeza, etapa, completar_pelo_fos: completar, comparar, pecas,
+    estudo: {
+      material: estudo.material,
+      rodadas: estudo.rodadas.filter((r) => r === rodada || (rodada && r.chave === comparar?.rodada)).map((r) => ({
+        chave: r.chave, nome: comparar ? r.nome : "", arquivos: r.arquivos, stl: r.stl, stl_nome: r.stl_nome, stl_unidade: r.stl_unidade, pecas: r.pecas,
+        ...(DOS_CICLOS.includes(grandeza) && { analise: r.analise, etapas: r.etapas }),
+      })),
+    },
+  }
+  const estavel = useEstavel(JSON.stringify(corpo))
+  const consulta = useQuery({
+    queryKey: ["campo-fea", estavel],
+    queryFn: () => pedido<Projetos["CampoNaPeca"]>(rota + "/field", "POST", JSON.parse(estavel)),
+    enabled: !!rodada?.arquivos.length && (JSON.parse(estavel) as { rodada: string }).rodada === chave, placeholderData: keepPreviousData, retry: false, staleTime: Infinity, gcTime: 60_000,
+  })
+  const campo = useMemo(() => consulta.data && abrirCampo(consulta.data), [consulta.data])
+  return { campo, erro: consulta.error, pendente: consulta.isFetching }
+}
+
+const LIMITE_DO_ENVIO = 18 * 1024 * 1024
+
+async function compactar(arquivo: File): Promise<File> {
+  const fluxo = arquivo.stream().pipeThrough(new CompressionStream("gzip"))
+  return new File([await new Response(fluxo).blob()], arquivo.name + ".gz")
+}
+
+/** Envia em lotes abaixo do limite do servidor; arquivo grande vai compactado. O STL vai por último: ele depende dos CSVs. */
+export async function enviarArquivos(arquivos: File[], estudo: Estudo): Promise<Projetos["ArquivosEnviados"]> {
+  const ordem = [...arquivos].sort((a, b) => Number(/\.stl$/i.test(a.name)) - Number(/\.stl$/i.test(b.name)))
+  const lotes: File[][] = []
+  let soma = Infinity
+  for (const original of ordem) {
+    const arquivo = original.size > 2 * 1024 * 1024 && !/\.zip$/i.test(original.name) ? await compactar(original) : original
+    if (soma + arquivo.size > LIMITE_DO_ENVIO) { lotes.push([]); soma = 0 }
+    lotes[lotes.length - 1]!.push(arquivo)
+    soma += arquivo.size
+  }
+  const tudo: Projetos["ArquivosEnviados"] = { estudo, arquivos: [], recusados: [], avisos: [] }
+  for (const lote of lotes) {
+    const corpo = new FormData()
+    for (const arquivo of lote) corpo.append("arquivos", arquivo)
+    corpo.append("estudo", JSON.stringify(tudo.estudo))
+    const r = await pedido<Projetos["ArquivosEnviados"]>(rota + "/files", "POST", corpo)
+    tudo.estudo = r.estudo
+    tudo.arquivos.push(...r.arquivos)
+    tudo.recusados!.push(...(r.recusados ?? []))
+    tudo.avisos!.push(...(r.avisos ?? []))
+  }
+  return tudo
+}
+
+export const numero = (v: number | null | undefined, casas = 1): string =>
+  v == null || !Number.isFinite(v) ? "—" : new Intl.NumberFormat(idiomaAtual(), { maximumFractionDigits: casas, minimumFractionDigits: casas, signDisplay: "negative" }).format(v)
+
+export const porcento = (v: number | null | undefined, casas = 1): string => v == null ? "—" : `${numero(v, casas)} %`
+
+export const casasDe = (grandeza: Grandeza): number =>
+  grandeza.startsWith("tensao") || grandeza === "pressao_contato" ? 1 : grandeza === "fos" ? 2 : 3
+
+/** Valor de verificação com a unidade, com casas conforme o tamanho. */
+export const medida = (v: number | null | undefined, unidade: string | undefined): string =>
+  v == null ? "—" : `${numero(v, Math.abs(v) >= 1000 ? 0 : Math.abs(v) >= 100 ? 1 : unidade === "%" ? 3 : 2)} ${unidade ?? ""}`.trim()

@@ -52,6 +52,7 @@ export const vistasProjeto: Partial<Record<ResumoDeDocumento["tipo"], Modulo>> =
   mohr_check: "ferramenta:analises/circulo_mohr",
   fatigue_check: "ferramenta:analises/analise_fadiga",
   sensitivity_check: "ferramenta:analises/analise_sensibilidade",
+  fea_study: "ferramenta:analises/resultados_solidworks",
   machine_fit: "ferramenta:maquinas/ajustes_e_tolerancias",
   bolted_joint: "ferramenta:maquinas/juntas_aparafusadas",
 }
