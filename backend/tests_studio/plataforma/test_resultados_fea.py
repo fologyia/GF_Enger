@@ -16,6 +16,7 @@ from app.calculo.fea import (
     entrada,
     leitura,
     malha,
+    memorial,
     verificacoes,
 )
 from app.schemas import resultados_fea as s
@@ -379,3 +380,21 @@ def test_numeros_dos_arquivos_reais() -> None:
             assert next(x for x in r.simetria if x.eixo == eixo).diferenca_mediana_pct == pytest.approx(valor, abs=1)
         for valor in alvo["planos_mm"]:
             assert any(abs(m.valor_mm - valor) < 0.01 for m in r.medidas)
+
+
+def test_fator_de_seguranca_mostra_o_valor_medido_contra_o_requerido() -> None:
+    v = verificacoes.fator_de_seguranca(1.11, 1.5, 0, 10, None, obrigatoria=True)
+    assert (v.status, v.demanda, v.capacidade) == ("FAIL", 1.11, 1.5)
+    assert v.utilizacao == pytest.approx(1.5 / 1.11)
+
+
+def test_figura_do_word_fica_na_pagina_da_legenda() -> None:
+    from io import BytesIO
+
+    from docx import Document
+
+    g = _Guardados()
+    estudo = _com_cargas(_pacote(g))
+    doc = Document(BytesIO(memorial.word(estudo, analise.analisar(estudo, g.__getitem__), g.__getitem__)))
+    figuras = [p for p in doc.paragraphs if p._p.xpath(".//w:drawing")]
+    assert figuras and all(p.paragraph_format.keep_with_next for p in figuras)

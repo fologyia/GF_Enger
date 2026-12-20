@@ -8,10 +8,11 @@ from __future__ import annotations
 import csv
 from base64 import b64encode
 from datetime import date
-from io import StringIO
+from io import BytesIO, StringIO
 from typing import Any, cast
 
 import numpy as np
+from docx import Document
 
 from app.calculo.fea import (
     METODO,
@@ -610,6 +611,17 @@ def capitulos(estudo: s.EstudoFea, resultado: s.ResultadoFea, carregar: Carregar
     return [(titulo, blocos) for titulo, blocos in lista if blocos]
 
 
+def _legendas_com_as_figuras(documento: bytes) -> bytes:
+    """Cada figura fica na mesma página da legenda dela."""
+    doc = Document(BytesIO(documento))
+    for p in doc.paragraphs:
+        if p._p.xpath(".//w:drawing"):
+            p.paragraph_format.keep_with_next = True
+    saida = BytesIO()
+    doc.save(saida)
+    return saida.getvalue()
+
+
 def word(estudo: s.EstudoFea, resultado: s.ResultadoFea, carregar: Carregar) -> bytes:
     r = next(x for x in resultado.rodadas if x.chave == resultado.principal)
     i, m = estudo.identificacao, estudo.material
@@ -635,7 +647,7 @@ def word(estudo: s.EstudoFea, resultado: s.ResultadoFea, carregar: Carregar) -> 
     veredito = {"APROVADO": "Atende", "REPROVADO": "Não atende", "INCOMPLETO": "Falta avaliar", "BLOQUEADO": "Sem conclusão possível"}
     secoes = [{"titulo": f"{n}. {nome}", "nivel": 1, "blocos": blocos}
               for n, (nome, blocos) in enumerate(capitulos(estudo, resultado, carregar), 3)]
-    return cast(bytes, gerar_memorial_word_padrao(
+    return _legendas_com_as_figuras(gerar_memorial_word_padrao(
         metadata=metadata, resumo=resumo, resumo_executivo={"linhas": linhas}, secoes=secoes,
         status=(veredito[resultado.conclusao], _TOM_DA_CONCLUSAO[resultado.conclusao], resultado.resumo)))
 

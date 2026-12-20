@@ -134,7 +134,7 @@ def fator_de_seguranca(minimo: float | None, requerido: float, saturados: int, t
     texto = f"{saturados} de {total} nós estão no teto de {num(teto, 2)} da plotagem: neles o FOS real é maior." if saturados else ""
     return s.VerificacaoFea(
         codigo="fos", titulo=titulo, status="PASS" if minimo >= requerido else "FAIL", obrigatoria=obrigatoria,
-        demanda=requerido, capacidade=minimo, utilizacao=requerido / minimo if minimo > 0 else None, equacao=equacao,
+        demanda=minimo, capacidade=requerido, utilizacao=requerido / minimo if minimo > 0 else None, equacao=equacao,
         substituicao=f"FOS,mín = {num(minimo, 3)}; requerido = {num(requerido, 2)}", texto=texto,
     )
 
