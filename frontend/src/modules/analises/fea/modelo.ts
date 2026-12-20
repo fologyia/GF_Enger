@@ -18,6 +18,8 @@ export type Verificacao = Projetos["VerificacaoFea"]
 export type Arquivo = Projetos["ArquivoFea"]
 export type Gravado = Projetos["FeaGravado"]
 export type Grandeza = Projetos["PedidoDeCampo"]["grandeza"]
+/** A rodada e a etapa descontadas do campo, na vista de diferença. */
+export type Referencia = { rodada: string; etapa: number | null }
 export type Status = Verificacao["status"] | "ALERTA"
 
 export const aEstudo = (e: EstudoApi): Estudo => ({
@@ -63,13 +65,15 @@ export function usePrevia(estudo: Estudo) {
 }
 
 /** O campo do 3D. A chave leva só o que muda a figura: digitar a carga não baixa a malha de novo. */
-export function useCampo(estudo: Estudo, chave: string, grandeza: Grandeza, etapa: number | null, completar: boolean) {
+export function useCampo(estudo: Estudo, chave: string, grandeza: Grandeza, etapa: number | null, completar: boolean, comparar: Referencia | null) {
   const rodada = estudo.rodadas.find((r) => r.chave === chave)
   const corpo = {
-    rodada: chave, grandeza, etapa, completar_pelo_fos: completar,
+    rodada: chave, grandeza, etapa, completar_pelo_fos: completar, comparar,
     estudo: {
       material: estudo.material,
-      rodadas: rodada ? [{ chave, arquivos: rodada.arquivos, stl: rodada.stl, stl_nome: rodada.stl_nome, stl_unidade: rodada.stl_unidade }] : [],
+      rodadas: estudo.rodadas.filter((r) => r === rodada || (rodada && r.chave === comparar?.rodada)).map((r) => ({
+        chave: r.chave, nome: comparar ? r.nome : "", arquivos: r.arquivos, stl: r.stl, stl_nome: r.stl_nome, stl_unidade: r.stl_unidade,
+      })),
     },
   }
   const estavel = useEstavel(JSON.stringify(corpo))

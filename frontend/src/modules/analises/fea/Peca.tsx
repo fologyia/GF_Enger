@@ -2,11 +2,11 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
-import { PALETAS, type CampoAberto, type Escala, type Paleta } from "@/components/cena-3d/campo"
+import { ampliacaoBoa, PALETAS, type CampoAberto, type Escala, type Paleta } from "@/components/cena-3d/campo"
 import { CampoNaPeca, type Corte, type Foco, type PontoLido, type Vista } from "@/components/cena-3d/CampoNaPeca"
 import { Botao, cx } from "@/components/ui"
 
-import { casasDe, numero, type Grandeza, type ResultadoDaRodada } from "./modelo"
+import { casasDe, numero, type Grandeza, type Referencia, type ResultadoDaRodada } from "./modelo"
 
 const VISTAS: Vista[] = ["iso", "front", "top", "side", "back"]
 const CURTO = "rounded border border-line bg-bg px-1.5 py-1 text-[12px] outline-none focus:border-accent"
@@ -18,6 +18,8 @@ function Extremo({ rotulo, valor, automatico, mudar }: { rotulo: string; valor: 
       onChange={(e) => mudar(e.currentTarget.value === "" ? null : e.currentTarget.valueAsNumber)} />
   </label>
 }
+
+const rotuloDaForca = (n: number) => `${numero(n / 1000, 2)} kN`
 
 function Chave({ marcado, mudar, children, dica }: { marcado: boolean; mudar: (v: boolean) => void; children: ReactNode; dica?: string }) {
   return <label className="flex items-center gap-1.5" title={dica}>
@@ -48,10 +50,15 @@ function Legenda({ escala, campo, casas, marca }: { escala: Escala; campo: Campo
   </div>
 }
 
-export function Peca({ campo, r, rodadas, grandeza, etapa, completar, pendente, foco, apelidos, escolher, trocarRodada, mudarCompletar, irAoPico }: {
+export function Peca({
+  campo, r, rodadas, grandeza, etapa, completar, pendente, foco, apelidos, referencias, comparar, descontar, escolher, trocarRodada, mudarCompletar, irAoPico,
+}: {
   campo: CampoAberto; r: ResultadoDaRodada; rodadas: { chave: string; nome: string }[]
   grandeza: Grandeza; etapa: number | null; completar: boolean; pendente: boolean; foco: Foco | null
   apelidos: Record<string, string>
+  referencias: (Referencia & { nome: string })[]
+  comparar: Referencia | null
+  descontar: (r: Referencia | null) => void
   escolher: (grandeza: Grandeza, etapa: number | null) => void
   trocarRodada: (chave: string) => void
   mudarCompletar: (v: boolean) => void
@@ -65,29 +72,56 @@ export function Peca({ campo, r, rodadas, grandeza, etapa, completar, pendente, 
   const [translucida, clarear] = useState(true)
   const [pontos, mostrarPontos] = useState(false)
   const [zonas, mostrarZonas] = useState(false)
+  const [apoios, mostrarApoios] = useState(false)
+  const [deformada, deformar] = useState(false)
+  const [vezes, ampliar] = useState<number | null>(null)
+  const [animar, mexer] = useState(false)
+  const [percorrer, andar] = useState(false)
   const [corte, cortar] = useState<Corte | null>(null)
   const [vista, olhar] = useState<{ nome: Vista; chave: number }>({ nome: "iso", chave: 0 })
   const [ponto, escolherPonto] = useState<PontoLido | null>(null)
   const { bruto } = campo
   const casas = casasDe(bruto.grandeza)
 
-  useEffect(() => { limitar([null, null]); escolherPonto(null) }, [bruto.grandeza, r.chave])
-  useEffect(() => { cortar(null) }, [r.chave])
+  useEffect(() => { limitar([null, null]) }, [bruto.grandeza, r.chave])
+  // Outro campo, outra etapa: o valor lido antes não vale mais.
+  useEffect(() => { escolherPonto(null) }, [bruto])
+  useEffect(() => { cortar(null); ampliar(null); andar(false) }, [r.chave])
 
-  const automatico: [number, number] = [fos || bruto.minimo < 0 ? bruto.minimo : 0, bruto.maximo]
+  const diferenca = !!bruto.diferenca_de
+  const extremo = Math.max(Math.abs(bruto.minimo), Math.abs(bruto.maximo), 1e-9)
+  // Ao percorrer, a mesma cor vale o mesmo em todas as etapas.
+  const doPercurso = percorrer ? (r.campos ?? []).filter((c) => c.grandeza === grandeza).map((c) => c.estatistica) : []
+  const menor = Math.min(bruto.minimo, ...doPercurso.map((e) => e.minimo)), maior = Math.max(bruto.maximo, ...doPercurso.map((e) => e.maximo))
+  const automatico: [number, number] = diferenca ? [-extremo, extremo] : [fos || menor < 0 ? menor : 0, maior]
+  const tamanho = Math.hypot(...[0, 1, 2].map((k) => bruto.caixa_max[k]! - bruto.caixa_min[k]!))
+  const temDeformada = !!bruto.deslocamento_maximo_mm
+  // Uma ampliação só para todas as etapas: assim dá para comparar uma com a outra.
+  const maiorDeslocamento = Math.max(bruto.deslocamento_maximo_mm ?? 0, ...(r.campos ?? []).filter((c) => c.grandeza === "ures").map((c) => c.estatistica.maximo))
+  const ampliacao = vezes ?? ampliacaoBoa(maiorDeslocamento, tamanho)
   const minimo = limites[0] ?? automatico[0]
   const maximo = Math.max(limites[1] ?? automatico[1], minimo + 1e-9)
   const limite = bruto.limite
   const escala = useMemo<Escala>(() => {
     // Na paleta do SolidWorks o FOS também inverte: vermelho é sempre o pior.
-    const nome: Paleta = paleta === "solidworks" ? "solidworks" : fos ? "invertida" : "sequencial"
+    const nome: Paleta = diferenca ? "divergente" : paleta === "solidworks" ? "solidworks" : fos ? "invertida" : "sequencial"
     return { minimo, maximo, paleta: nome, realce: realce && limite != null ? { limite, abaixo: fos } : undefined }
-  }, [minimo, maximo, paleta, realce, limite, fos])
+  }, [minimo, maximo, paleta, realce, limite, fos, diferenca])
   const unidade = bruto.unidade ? ` ${bruto.unidade}` : ""
   const apelido = (p: PontoLido) => apelidos[`${r.chave}:${p.faceId}`] || p.face
   const texto = (v: number) => numero(v, casas) + unidade
   const etapas = [...new Set(r.campos?.map((c) => c.etapa ?? null))]
   const camposDaEtapa = (r.campos ?? []).filter((c) => (c.etapa ?? null) === etapa)
+  const irPara = (nova: number | null) => {
+    const tem = r.campos?.some((c) => c.grandeza === grandeza && (c.etapa ?? null) === nova)
+    escolher(tem ? grandeza : r.campos?.find((c) => (c.etapa ?? null) === nova)?.grandeza ?? grandeza, nova)
+  }
+  // Passa de uma etapa para a outra depois que a atual aparece.
+  useEffect(() => {
+    if (!percorrer || pendente || etapas.length < 2) return
+    const espera = window.setTimeout(() => irPara(etapas[(etapas.indexOf(etapa) + 1) % etapas.length]!), 1200)
+    return () => window.clearTimeout(espera)
+  })
   const eixo = corte?.eixo ?? 0
   const [de, ate] = [bruto.caixa_min[eixo]!, bruto.caixa_max[eixo]!]
   const temPeca = bruto.superficie !== "pontos"
@@ -105,11 +139,20 @@ export function Peca({ campo, r, rodadas, grandeza, etapa, completar, pendente, 
         </select>
       </label>
       {etapas.length > 1 && <label className="flex items-center gap-1 text-muted">{t("fea.step")}
-        <select className={CURTO + " text-text"} value={String(etapa)} onChange={(e) => {
-          const nova = e.currentTarget.value === "null" ? null : Number(e.currentTarget.value)
-          const tem = r.campos?.some((c) => c.grandeza === grandeza && (c.etapa ?? null) === nova)
-          escolher(tem ? grandeza : r.campos?.find((c) => (c.etapa ?? null) === nova)?.grandeza ?? grandeza, nova)
-        }}>{etapas.map((e) => <option key={String(e)} value={String(e)}>{e ?? "—"}</option>)}</select>
+        <select className={CURTO + " text-text"} value={String(etapa)}
+          onChange={(e) => { andar(false); irPara(e.currentTarget.value === "null" ? null : Number(e.currentTarget.value)) }}>
+          {etapas.map((e) => <option key={String(e)} value={String(e)}>{e ?? "—"}</option>)}</select>
+      </label>}
+      {etapas.length > 1 && <Botao className="!h-6 !px-2" aria-pressed={percorrer} onClick={() => andar(!percorrer)}>{t(percorrer ? "fea.stop" : "fea.playSteps")}</Botao>}
+      {referencias.length > 0 && <label className="flex items-center gap-1 text-muted">{t("fea.compareWith")}
+        <select className={CURTO + " max-w-48 text-text"} value={comparar ? JSON.stringify([comparar.rodada, comparar.etapa]) : ""} onChange={(e) => {
+          if (!e.currentTarget.value) return descontar(null)
+          const [rodada, qual] = JSON.parse(e.currentTarget.value) as [string, number | null]
+          descontar({ rodada, etapa: qual })
+        }}>
+          <option value="">{t("fea.compareNone")}</option>
+          {referencias.map((x) => <option key={JSON.stringify([x.rodada, x.etapa])} value={JSON.stringify([x.rodada, x.etapa])}>{x.nome}</option>)}
+        </select>
       </label>}
       <div role="group" aria-label={t("fea.views")} className="flex gap-1">
         {VISTAS.map((v) => <Botao key={v} className="!h-6 !px-2" onClick={() => olhar({ nome: v, chave: vista.chave + 1 })}>{t(`fea.view.${v}`)}</Botao>)}
@@ -120,12 +163,19 @@ export function Peca({ campo, r, rodadas, grandeza, etapa, completar, pendente, 
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
       <Extremo rotulo={t("fea.min")} valor={limites[0]} automatico={numero(automatico[0], casas)} mudar={(v) => limitar([v, limites[1]])} />
       <Extremo rotulo={t("fea.max")} valor={limites[1]} automatico={numero(automatico[1], casas)} mudar={(v) => limitar([limites[0], v])} />
-      <label className="flex items-center gap-1 text-muted">{t("fea.palette")}
+      {!diferenca && <label className="flex items-center gap-1 text-muted">{t("fea.palette")}
         <select className={CURTO + " text-text"} value={paleta} onChange={(e) => pintar(e.currentTarget.value as typeof paleta)}>
           <option value="sequencial">{t("fea.palette.sequential")}</option>
           <option value="solidworks">SolidWorks</option>
         </select>
-      </label>
+      </label>}
+      {temDeformada && <Chave marcado={deformada} mudar={deformar} dica={t("fea.deformedHelp")}>{t("fea.deformed")}</Chave>}
+      {temDeformada && deformada && <span className="flex items-center gap-1.5">
+        <input type="number" min={0} step="any" aria-label={t("fea.amplification")} className={CURTO + " w-20"} value={ampliacao}
+          onChange={(e) => ampliar(e.currentTarget.value === "" ? null : Math.max(0, e.currentTarget.valueAsNumber))} />×
+        <Botao className="!h-6 !px-2" aria-pressed={animar} onClick={() => mexer(!animar)}>{t(animar ? "fea.stop" : "fea.animate")}</Botao>
+      </span>}
+      {!!bruto.apoios?.length && <Chave marcado={apoios} mudar={mostrarApoios}>{t("fea.supports")}</Chave>}
       {limite != null && <Chave marcado={realce} mudar={realcar}>{t(fos ? "fea.highlightBelow" : "fea.highlight", { limite: texto(limite) })}</Chave>}
       {!!bruto.zonas?.length && <Chave marcado={zonas} mudar={mostrarZonas}>{t("fea.zones", { n: bruto.zonas.length })}</Chave>}
       {temPeca && <Chave marcado={translucida} mudar={clarear} dica={t("fea.translucentHelp")}>{t("fea.translucent")}</Chave>}
@@ -146,6 +196,7 @@ export function Peca({ campo, r, rodadas, grandeza, etapa, completar, pendente, 
     <div className={cx("flex min-h-0 flex-1 gap-2", pendente && "opacity-80")}>
       <div className="min-w-0 flex-1">
         <CampoNaPeca campo={campo} escala={escala} translucida={translucida} mostrarPontos={pontos} mostrarZonas={zonas} corte={corte}
+          mostrarApoios={apoios} rotuloDaForca={rotuloDaForca} deformar={deformada && temDeformada ? ampliacao : 0} animar={animar}
           vista={vista} foco={foco} texto={texto} apelido={apelido} aoEscolher={escolherPonto} />
       </div>
       <Legenda escala={escala} campo={campo} casas={casas} marca={bruto.grandeza === "tensao_vm" ? "fy" : t("fea.limit")} />
@@ -158,6 +209,9 @@ export function Peca({ campo, r, rodadas, grandeza, etapa, completar, pendente, 
       </output>
       <span className="text-muted">
         {t(bruto.local === "no" ? "fea.nodeCount" : "fea.elementCount", { count: campo.pontosId.length })}
+        {diferenca && ` · ${t("fea.difference", { nome: bruto.diferenca_de })}`}
+        {!!bruto.sem_par && ` · ${t("fea.unmatched", { n: bruto.sem_par })}`}
+        {deformada && temDeformada && ` · ${t("fea.deformedBy", { vezes: numero(ampliacao, ampliacao < 1 ? 2 : 0), maximo: numero(bruto.deslocamento_maximo_mm, 3) })}`}
         {bruto.aviso && ` · ${t(`fea.warn.${bruto.aviso}`)}`}
       </span>
     </div>

@@ -9,13 +9,14 @@ import { TelaDeCalculo } from "@/modules/plataforma/TelaDeCalculo"
 import { abasDoEstudo, Cartao, type Focar } from "./Abas"
 import { Dados } from "./Dados"
 import { BarraDoDocumento } from "./Documento"
-import { aEstudo, estudoInicial, useCampo, usePrevia, type Estudo, type Grandeza } from "./modelo"
+import { aEstudo, estudoInicial, useCampo, usePrevia, type Estudo, type Grandeza, type Referencia } from "./modelo"
 import { Peca } from "./Peca"
 
 export function Resultados() {
   const { t } = useTranslation()
   const [estudo, mudar] = useState<Estudo>(estudoInicial)
   const [escolha, escolher] = useState<{ rodada: string; grandeza: Grandeza; etapa: number | null } | null>(null)
+  const [descontada, descontar] = useState<Referencia | null>(null)
   const [vista, ver] = useState("")
   const [completar, completarPeloFos] = useState(true)
   const [foco, focarEm] = useState<Foco | null>(null)
@@ -30,12 +31,18 @@ export function Resultados() {
   const atual = escolha?.rodada === chave ? campos.find((c) => c.grandeza === escolha.grandeza && (c.etapa ?? null) === escolha.etapa) : undefined
   const ativo = atual ?? padrao
   const grandeza = ativo?.grandeza ?? "tensao_vm", etapa = ativo?.etapa ?? null
-  const cena = useCampo(estudo, r && ativo ? chave : "", grandeza, etapa, completar && grandeza === "tensao_vm" && !!r?.nos_so_no_fos)
+  // Só entra na diferença quem tem o mesmo campo: outra rodada ou outra etapa.
+  const referencias = (resultado?.rodadas ?? []).flatMap((x) => (x.campos ?? []).filter((c) => c.grandeza === grandeza && c.local === ativo?.local)
+    .map((c) => ({ rodada: x.chave, etapa: c.etapa ?? null, nome: [x.nome, c.etapa != null && `${t("fea.step").toLowerCase()} ${c.etapa}`].filter(Boolean).join(", ") })))
+    .filter((x) => x.rodada !== chave || x.etapa !== etapa)
+  const comparar = referencias.find((x) => x.rodada === descontada?.rodada && x.etapa === descontada.etapa)
+  const cena = useCampo(estudo, r && ativo ? chave : "", grandeza, etapa, completar && grandeza === "tensao_vm" && !!r?.nos_so_no_fos,
+    comparar ? { rodada: comparar.rodada, etapa: comparar.etapa } : null)
   const pico = cena.campo?.bruto.pico
 
   const focar = useCallback<Focar>((ponto, alcance = 12) =>
     focarEm((antes) => ({ ponto, alcance: Math.max(alcance, 4), chave: (antes?.chave ?? 0) + 1 })), [])
-  const abrir = (novo: Estudo | null) => { mudar(novo ?? estudoInicial()); escolher(null); ver(""); focarEm(null) }
+  const abrir = (novo: Estudo | null) => { mudar(novo ?? estudoInicial()); escolher(null); descontar(null); ver(""); focarEm(null) }
   const renomear = (face: string, nome: string) => mudar((e) => {
     const nomes = { ...e.nomes_das_faces }
     if (nome) nomes[face] = nome
@@ -46,7 +53,7 @@ export function Resultados() {
   return <TelaDeCalculo titulo={<h1>{t("fea.title")}</h1>}
     barra={<BarraDoDocumento estudo={estudo} pronto={!!r && !pendente && !erro} abrir={abrir} />}
     resposta={r && <Cartao r={r} pendente={pendente} />}
-    dados={<Dados estudo={estudo} arquivos={previa?.arquivos ?? []} fyDeduzido={r?.fy_deduzido_MPa ?? null} mudar={mudar}
+    dados={<Dados estudo={estudo} resultados={resultado?.rodadas ?? []} arquivos={previa?.arquivos ?? []} fyDeduzido={r?.fy_deduzido_MPa ?? null} mudar={mudar}
       receber={(x) => mudar(aEstudo(x.estudo))} />}
     abas={r && resultado ? abasDoEstudo({ r, resultado, estudo, arquivos: previa.arquivos, campo: cena.campo, focar, renomear, t }) : []}>
     <div className="flex h-full min-h-[26rem] flex-col gap-2">
@@ -60,6 +67,7 @@ export function Resultados() {
       {r && ativo && cena.campo && <Peca campo={cena.campo} r={r}
         rodadas={estudo.rodadas.map((x) => ({ chave: x.chave, nome: x.nome || x.modelo || x.chave }))}
         grandeza={grandeza} etapa={etapa} completar={completar} pendente={pendente || cena.pendente} foco={foco} apelidos={estudo.nomes_das_faces}
+        referencias={referencias} comparar={comparar ?? null} descontar={descontar}
         escolher={(g, e) => escolher({ rodada: chave, grandeza: g, etapa: e })} trocarRodada={ver} mudarCompletar={completarPeloFos}
         irAoPico={() => pico && focar(pico.ponto, 0.15 * Math.hypot(...[0, 1, 2].map((k) => cena.campo!.bruto.caixa_max[k]! - cena.campo!.bruto.caixa_min[k]!)))} />}
       {r && !campos.length && <p className="text-muted">{t("fea.noFields")}</p>}

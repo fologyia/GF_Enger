@@ -2,11 +2,11 @@
 import { useTranslation } from "react-i18next"
 import { useEffect, useId, useRef, useState } from "react"
 import {
-  AmbientLight, Box3, Box3Helper, BufferAttribute, BufferGeometry, CanvasTexture, DirectionalLight, DoubleSide, LineBasicMaterial,
+  AmbientLight, ArrowHelper, Box3, Box3Helper, BufferAttribute, BufferGeometry, CanvasTexture, DirectionalLight, DoubleSide, LineBasicMaterial,
   LineSegments, Mesh, MeshLambertMaterial, Plane, Points, PointsMaterial, Scene, Vector3,
 } from "three"
 
-import { corDe, faceDoPonto, pontoPerto, texturaDaRampa, type CampoAberto, type Escala } from "./campo"
+import { corDe, deslocar, faceDoPonto, pontoPerto, texturaDaRampa, type CampoAberto, type Escala } from "./campo"
 import { liberarCena } from "./geometria"
 import { montarPalco, type Palco } from "./palco"
 
@@ -32,8 +32,19 @@ function bolinha(): CanvasTexture {
 
 function geometria(posicoes: Float32Array): BufferGeometry {
   const g = new BufferGeometry()
-  g.setAttribute("position", new BufferAttribute(posicoes, 3))
+  // Cópia: a deformada mexe nas posições e o campo lido continua o original.
+  g.setAttribute("position", new BufferAttribute(new Float32Array(posicoes), 3))
   return g
+}
+
+/** Seta com a ponta no apoio, vinda do lado de onde a reação empurra. */
+function seta(a: CampoAberto["bruto"]["apoios"][number], maior: number, tamanho: number): ArrowHelper {
+  const direcao = new Vector3(...a.forca_N).normalize()
+  const comprimento = tamanho * (0.06 + 0.16 * a.forca_total_N / maior)
+  const s = new ArrowHelper(direcao, new Vector3(...a.centro).addScaledVector(direcao, -comprimento), comprimento, "#14b8a6", 0.3 * comprimento, 0.16 * comprimento)
+  for (const m of [s.line.material, s.cone.material]) Object.assign(m, { depthTest: false, transparent: true })
+  s.line.renderOrder = s.cone.renderOrder = 4
+  return s
 }
 
 /** Os objetos da cena. Escala, corte e camadas só mexem nos materiais: a malha é montada uma vez por campo. */
@@ -48,6 +59,7 @@ function montarPeca(c: CampoAberto) {
   const comDado = new MeshLambertMaterial({ side: DoubleSide, flatShading: true, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })
   const semDado = new MeshLambertMaterial({ side: DoubleSide, flatShading: true, alphaTest: 0.1, transparent: true, opacity: 0.2, depthWrite: false })
   let peca: Mesh | null = null
+  let contorno: LineSegments | null = null
   if (temPeca) {
     const g = geometria(c.vertices)
     g.setIndex(new BufferAttribute(c.triangulos, 1))
@@ -62,7 +74,10 @@ function montarPeca(c: CampoAberto) {
     const vidro = new Mesh(g, semDado)
     vidro.renderOrder = 1
     cena.add(peca, vidro)
-    if (c.contorno.length) cena.add(new LineSegments(geometria(c.contorno), new LineBasicMaterial({ color: "#5b6878", transparent: true, opacity: 0.75 })))
+    if (c.contorno.length) {
+      contorno = new LineSegments(geometria(c.contorno), new LineBasicMaterial({ color: "#5b6878", transparent: true, opacity: 0.75 }))
+      cena.add(contorno)
+    }
   }
 
   const gPontos = geometria(c.pontos)
@@ -85,10 +100,26 @@ function montarPeca(c: CampoAberto) {
     cena.add(caixa)
     return caixa
   })
+  const maior = Math.max(...c.bruto.apoios.map((a) => a.forca_total_N), 1e-9)
+  const setas = c.bruto.apoios.map((a) => seta(a, maior, limites.getSize(new Vector3()).length()))
+  for (const s of setas) cena.add(s)
+  const posicoes = gPontos.getAttribute("position") as BufferAttribute
   const materiais = () => cena.children.flatMap((o) => ("material" in o ? [o.material as LineBasicMaterial] : []))
 
   return {
     cena, limites, luz, peca, pontos,
+    /** Onde os nós estão desenhados agora: a peça original ou a deformada. */
+    pontosAtuais: posicoes.array as Float32Array,
+    deformar(vezes: number) {
+      const partes = [[peca?.geometry, c.vertices, c.deslocamento], [contorno?.geometry, c.contorno, c.contornoDeslocamento], [gPontos, c.pontos, c.pontosDeslocamento]] as const
+      for (const [g, original, d] of partes) {
+        if (!g) continue
+        const p = g.getAttribute("position") as BufferAttribute
+        deslocar(original, d, vezes, p.array as Float32Array<ArrayBuffer>)
+        p.needsUpdate = true
+        g.computeBoundingSphere()
+      }
+    },
     pintar(e: Escala, translucida: boolean) {
       comDado.map?.dispose()
       semDado.map?.dispose()
@@ -108,7 +139,8 @@ function montarPeca(c: CampoAberto) {
       }
       cores.needsUpdate = true
     },
-    camadas(mostrarPontos: boolean, mostrarZonas: boolean) {
+    camadas(mostrarPontos: boolean, mostrarZonas: boolean, mostrarApoios: boolean) {
+      for (const s of setas) s.visible = mostrarApoios
       pontos.visible = mostrarPontos || !temPeca
       mPontos.size = (temPeca ? 4 : c.pontosValor.length > 4000 ? 4 : 7) * Math.min(window.devicePixelRatio || 1, 2)
       for (const caixa of caixas) caixa.visible = mostrarZonas
@@ -124,8 +156,15 @@ function montarPeca(c: CampoAberto) {
   }
 }
 
-export function CampoNaPeca({ campo, escala, translucida, mostrarPontos, mostrarZonas, corte, vista, foco, texto, apelido, aoEscolher }: {
-  campo: CampoAberto; escala: Escala; translucida: boolean; mostrarPontos: boolean; mostrarZonas: boolean
+export function CampoNaPeca({
+  campo, escala, translucida, mostrarPontos, mostrarZonas, mostrarApoios, rotuloDaForca, deformar, animar, corte, vista, foco, texto, apelido, aoEscolher,
+}: {
+  campo: CampoAberto; escala: Escala; translucida: boolean; mostrarPontos: boolean; mostrarZonas: boolean; mostrarApoios: boolean
+  rotuloDaForca: (newtons: number) => string
+  /** Quantas vezes o deslocamento aparece ampliado; 0 mostra a peça sem deformar. */
+  deformar: number
+  /** Vai e volta da peça sem deformar até a deformada. */
+  animar: boolean
   corte: Corte | null
   vista: { nome: Vista; chave: number }
   foco: Foco | null
@@ -144,10 +183,10 @@ export function CampoNaPeca({ campo, escala, translucida, mostrarPontos, mostrar
   const dica = useRef<HTMLDivElement>(null)
   const triade = useRef<SVGSVGElement>(null)
   const numeros = useRef<HTMLDivElement>(null)
+  const forcas = useRef<HTMLDivElement>(null)
   const peca = useRef<ReturnType<typeof montarPeca> | null>(null)
   const palco = useRef<Palco | null>(null)
-  const ponto = useRef<PontoLido | null>(null)
-  const ajustes = useRef({ corte, texto, apelido, aoEscolher, mostrarZonas })
+  const ajustes = useRef({ corte, texto, apelido, aoEscolher, mostrarZonas, mostrarApoios })
   const ultimaVista = useRef(new Vector3(...DIRECOES.iso))
   const tamanhoAnterior = useRef("")
   /** O palco montado: muda a cada montagem, e é o que refaz cores, camadas e corte na cena nova. */
@@ -155,7 +194,7 @@ export function CampoNaPeca({ campo, escala, translucida, mostrarPontos, mostrar
   const [erro, definirErro] = useState("")
   const { bruto } = campo
 
-  useEffect(() => { ajustes.current = { corte, texto, apelido, aoEscolher, mostrarZonas } })
+  useEffect(() => { ajustes.current = { corte, texto, apelido, aoEscolher, mostrarZonas, mostrarApoios } })
 
   useEffect(() => {
     const painel = suporte.current
@@ -166,7 +205,6 @@ export function CampoNaPeca({ campo, escala, translucida, mostrarPontos, mostrar
     let primeiro = true
     const modelo = montarPeca(campo)
     const lugar = new Vector3()
-    ponto.current = null
 
     const por = (el: HTMLElement | null, p: readonly number[] | null, largura: number, altura: number) => {
       if (!el) return
@@ -179,6 +217,10 @@ export function CampoNaPeca({ campo, escala, translucida, mostrarPontos, mostrar
       el.dataset.lado = x > largura - 190 ? "esquerda" : "direita"
     }
 
+    const doPico = campo.pontosId.indexOf(bruto.pico.id)
+    let doEscolhido = -1
+    /** Posição do nó como está desenhado: na deformada, o marcador anda junto. */
+    const desenhado = (i: number) => [0, 1, 2].map((k) => modelo.pontosAtuais[3 * i + k]!)
     const ler = (i: number): PontoLido => ({
       id: campo.pontosId[i]!, valor: campo.pontosValor[i]!, x: campo.pontos[3 * i]!, y: campo.pontos[3 * i + 1]!, z: campo.pontos[3 * i + 2]!,
       ...faceDoPonto(campo, i),
@@ -187,29 +229,28 @@ export function CampoNaPeca({ campo, escala, translucida, mostrarPontos, mostrar
       const c = ajustes.current.corte
       return !c || (c.inverter ? p[c.eixo]! >= c.posicao : p[c.eixo]! <= c.posicao)
     }
-    /** O ponto exportado sob o cursor: pela peça, o nó mais perto de onde o raio bate; sem peça, o mais perto na tela. */
-    const sob = (event: PointerEvent): PontoLido | null => {
-      if (!montado) return null
+    /** O nó exportado sob o cursor: pela peça, o mais perto de onde o raio bate; sem peça, o mais perto na tela. */
+    const sob = (event: PointerEvent): number => {
+      if (!montado) return -1
       const raio = montado.apontar(event)
       if (modelo.peca) {
         const bate = raio.intersectObject(modelo.peca, false).find((h) => visivel(h.point.toArray()))
-        if (!bate) return null
-        const i = pontoPerto(campo, bate.point.x, bate.point.y, bate.point.z, 1.5 * bruto.espacamento_mm + 0.5)
-        return i < 0 ? null : ler(i)
+        if (!bate) return -1
+        return pontoPerto({ pontos: modelo.pontosAtuais }, bate.point.x, bate.point.y, bate.point.z, 1.5 * bruto.espacamento_mm + 0.5)
       }
       const { camera, canvas } = montado
       const caixa = canvas.getBoundingClientRect()
       const px = event.clientX - caixa.left, py = event.clientY - caixa.top
       let melhor = -1, menor = 12, fundo = Infinity
       for (let i = 0; i < campo.pontosId.length; i++) {
-        const p = [campo.pontos[3 * i]!, campo.pontos[3 * i + 1]!, campo.pontos[3 * i + 2]!]
+        const p = desenhado(i)
         if (!visivel(p)) continue
         lugar.set(p[0]!, p[1]!, p[2]!).project(camera)
         const d = Math.hypot((lugar.x + 1) * caixa.width / 2 - px, (1 - lugar.y) * caixa.height / 2 - py)
         // Empate na tela: vale o que está na frente.
         if (d < menor - 2 || (d < menor + 2 && lugar.z < fundo)) { melhor = i; menor = Math.min(menor, d); fundo = lugar.z }
       }
-      return melhor < 0 ? null : ler(melhor)
+      return melhor
     }
 
     let espera = 0
@@ -218,9 +259,10 @@ export function CampoNaPeca({ campo, escala, translucida, mostrarPontos, mostrar
       if (!el || event.buttons) { if (el) el.hidden = true; return }
       window.clearTimeout(espera)
       espera = window.setTimeout(() => {
-        const p = sob(event)
-        el.hidden = !p
-        if (!p) return
+        const i = sob(event)
+        el.hidden = i < 0
+        if (i < 0) return
+        const p = ler(i)
         const caixa = painel.getBoundingClientRect()
         el.textContent = `${ajustes.current.texto(p.valor)} · ${ajustes.current.apelido(p) || p.id}`
         el.style.transform = `translate(${event.clientX - caixa.left + 14}px, ${event.clientY - caixa.top + 14}px)`
@@ -235,9 +277,10 @@ export function CampoNaPeca({ campo, escala, translucida, mostrarPontos, mostrar
         ultimaVista.current.copy(direcao)
       },
       depois: ({ camera }, largura, altura) => {
-        por(pico.current, bruto.pico.ponto, largura, altura)
-        const p = ponto.current
-        por(escolhido.current, p ? [p.x, p.y, p.z] : null, largura, altura)
+        por(pico.current, doPico < 0 ? bruto.pico.ponto : desenhado(doPico), largura, altura)
+        por(escolhido.current, doEscolhido < 0 ? null : desenhado(doEscolhido), largura, altura)
+        Array.from(forcas.current?.children ?? []).forEach((el, i) =>
+          por(el as HTMLElement, ajustes.current.mostrarApoios ? bruto.apoios[i]!.centro : null, largura, altura))
         const rotulos = numeros.current?.children ?? []
         for (let i = 0; i < rotulos.length; i++) {
           por(rotulos[i] as HTMLElement, ajustes.current.mostrarZonas ? bruto.zonas[i]!.centro : null, largura, altura)
@@ -256,8 +299,8 @@ export function CampoNaPeca({ campo, escala, translucida, mostrarPontos, mostrar
         }
       },
       aoClicar: (event) => {
-        const p = sob(event)
-        ponto.current = p
+        doEscolhido = sob(event)
+        const p = doEscolhido < 0 ? null : ler(doEscolhido)
         if (escolhido.current) escolhido.current.lastElementChild!.textContent = p ? `${ajustes.current.texto(p.valor)} (${p.id})` : ""
         ajustes.current.aoEscolher?.(p)
         montado?.redesenhar()
@@ -287,7 +330,18 @@ export function CampoNaPeca({ campo, escala, translucida, mostrarPontos, mostrar
   }, [campo, bruto, idDaDescricao])
 
   useEffect(() => { peca.current?.pintar(escala, translucida); palco.current?.redesenhar() }, [escala, translucida, pronto])
-  useEffect(() => { peca.current?.camadas(mostrarPontos, mostrarZonas); palco.current?.redesenhar() }, [mostrarPontos, mostrarZonas, pronto])
+  useEffect(() => { peca.current?.camadas(mostrarPontos, mostrarZonas, mostrarApoios); palco.current?.redesenhar() }, [mostrarPontos, mostrarZonas, mostrarApoios, pronto])
+  useEffect(() => {
+    if (!pronto) return
+    const aplicar = (vezes: number) => { peca.current?.deformar(vezes); palco.current?.redesenhar() }
+    if (!animar || !deformar) { aplicar(deformar); return }
+    const inicio = performance.now()
+    let quadro = requestAnimationFrame(function passo(agora) {
+      aplicar(deformar * (0.5 - 0.5 * Math.cos(Math.PI * (agora - inicio) / 1200)))
+      quadro = requestAnimationFrame(passo)
+    })
+    return () => cancelAnimationFrame(quadro)
+  }, [deformar, animar, pronto])
   useEffect(() => { peca.current?.cortar(corte); palco.current?.redesenhar() }, [corte, pronto])
   // A peça mudou de tamanho (outra rodada): volta para a vista inteira.
   useEffect(() => {
@@ -313,9 +367,14 @@ export function CampoNaPeca({ campo, escala, translucida, mostrarPontos, mostrar
           <span className="absolute -translate-x-1/2 -translate-y-1/2 rounded bg-[#d6336c] px-1 text-[10.5px] font-semibold text-white">{i + 1}</span>
         </div>)}
       </div>
+      <div ref={forcas} className="contents">
+        {bruto.apoios.map((a, i) => <div key={i} hidden className="absolute top-0 left-0">
+          <span className="absolute right-2 bottom-1 rounded border border-line bg-panel px-1 text-[10.5px] whitespace-nowrap">{rotuloDaForca(a.forca_total_N)}</span>
+        </div>)}
+      </div>
       <div ref={pico} hidden className={marca}>
         <i className="absolute -top-[7px] -left-[7px] size-3.5 rounded-full border-2 border-text" />
-        <span className={rotulo}>{t("fea.peakLabel", { valor: texto(bruto.pico.valor), id: bruto.pico.id })}</span>
+        <span className={rotulo}>{t(bruto.diferenca_de ? "fea.largestDifference" : "fea.peakLabel", { valor: texto(bruto.pico.valor), id: bruto.pico.id })}</span>
       </div>
       <div ref={escolhido} hidden className={marca}>
         <i className="absolute -top-[6px] -left-[6px] size-3 rounded-full border-2 border-accent" />

@@ -7,7 +7,7 @@ import { DataTexture, LinearFilter, NearestFilter, RGBAFormat, SRGBColorSpace } 
 import type { components } from "@/types/api"
 
 export type CampoDoServidor = components["schemas"]["CampoNaPeca"]
-export type Paleta = "sequencial" | "invertida" | "solidworks"
+export type Paleta = "sequencial" | "invertida" | "solidworks" | "divergente"
 
 type Cor = readonly [number, number, number]
 
@@ -15,6 +15,8 @@ export const PALETAS: Record<Paleta, readonly Cor[]> = {
   sequencial: [[255, 246, 205], [253, 208, 112], [249, 148, 66], [226, 80, 46], [166, 24, 48], [92, 10, 40]],
   invertida: [[92, 10, 40], [166, 24, 48], [226, 80, 46], [249, 148, 66], [253, 208, 112], [255, 246, 205]],
   solidworks: [[0, 0, 255], [0, 170, 255], [0, 255, 170], [85, 255, 0], [255, 255, 0], [255, 128, 0], [255, 0, 0]],
+  // Diferença entre rodadas: azul onde caiu, vermelho onde subiu, cinza claro no zero.
+  divergente: [[16, 78, 139], [96, 154, 203], [222, 225, 229], [226, 120, 88], [150, 24, 36]],
 }
 const SEM_DADO: Cor = [168, 177, 188]
 const APAGADO: Cor = [205, 211, 219]
@@ -78,6 +80,10 @@ export interface CampoAberto {
   pontosValor: Float32Array
   pontosId: Uint32Array
   pontosFace: Uint32Array
+  /** Deslocamento em mm (x, y, z) de cada vértice, ponto do contorno e nó; vazio quando a etapa não tem UX, UY e UZ. */
+  deslocamento: Float32Array
+  contornoDeslocamento: Float32Array
+  pontosDeslocamento: Float32Array
 }
 
 export function abrirCampo(bruto: CampoDoServidor): CampoAberto {
@@ -87,6 +93,7 @@ export function abrirCampo(bruto: CampoDoServidor): CampoAberto {
     vertices: reais(bruto.vertices), faces: inteiros(bruto.faces), contorno: reais(bruto.contorno),
     pontos: reais(bruto.pontos), pontosValor: reais(bruto.pontos_valor), pontosId: inteiros(bruto.pontos_id),
     pontosFace: inteiros(bruto.pontos_face),
+    deslocamento: reais(bruto.deslocamento), contornoDeslocamento: reais(bruto.contorno_deslocamento), pontosDeslocamento: reais(bruto.pontos_deslocamento),
   }
 }
 
@@ -102,8 +109,22 @@ export function completar(valores: Float32Array, triangulos: Uint32Array): Float
   return cheios
 }
 
+/** Posições com o deslocamento ampliado; sem deslocamento, as originais. */
+export function deslocar(posicoes: Float32Array, deslocamento: Float32Array, vezes: number, saida = new Float32Array(posicoes.length)) {
+  const move = vezes !== 0 && deslocamento.length === posicoes.length
+  for (let i = 0; i < posicoes.length; i++) saida[i] = posicoes[i]! + (move ? vezes * deslocamento[i]! : 0)
+  return saida
+}
+
+/** Ampliação redonda (1, 2 ou 5 × 10ⁿ) que leva o maior deslocamento a perto de 8 % da peça. */
+export function ampliacaoBoa(maximo: number | null | undefined, tamanho: number): number {
+  if (!maximo || maximo <= 0 || tamanho <= 0) return 1
+  const alvo = 0.08 * tamanho / maximo, potencia = 10 ** Math.floor(Math.log10(alvo))
+  return (alvo >= 5 * potencia ? 5 : alvo >= 2 * potencia ? 2 : 1) * potencia
+}
+
 /** Índice do ponto mais próximo de (x, y, z), até `alcance`; -1 se nenhum. */
-export function pontoPerto(c: CampoAberto, x: number, y: number, z: number, alcance: number): number {
+export function pontoPerto(c: { pontos: Float32Array }, x: number, y: number, z: number, alcance: number): number {
   let melhor = -1, menor = alcance * alcance
   for (let i = 0, j = 0; j < c.pontos.length; i++, j += 3) {
     const dx = c.pontos[j]! - x, dy = c.pontos[j + 1]! - y, dz = c.pontos[j + 2]! - z

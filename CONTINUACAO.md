@@ -1855,3 +1855,14 @@ foi integrada em 14/12/2026.
 - Publicado na VPS: release `r1797354984489` (commit `f976256`), saúde ok, projetos protegidos
   (401). Backup em `/var/backups/gbenger/r1797354984489/dados.tar.gz`. O `main` foi avançado até
   este ponto.
+
+### 11.38. Resultados do SolidWorks (20/12/2026)
+
+- Ferramenta nova em Análises avançadas: lê os CSVs do Simulation e o STL, mostra a tensão na peça em
+  3D, verifica conforme o tipo de análise (linear: fy/FS; não linear: deformação plástica e carga de
+  verificação) e emite o memorial em Word. Guia em `documentation/resultados_fea.md`.
+- Deformada com animação, reações, diferença entre rodadas, forças, círculos de Mohr, abertura entre
+  faces e convergência de malha aparecem quando os dados existem.
+- Pendente: a macro `exportar_resultados_fea.bas` ainda não foi testada num SolidWorks; a deformação
+  plástica continua exportada à mão.
+- Não publicado na VPS.

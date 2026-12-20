@@ -56,3 +56,41 @@ test("lê os resultados do SolidWorks, mostra a peça em 3D, emite o Word e guar
   await expect(resposta).toContainText("240,0 MPa")
   expect(erros).toEqual([])
 })
+
+test("lê o pacote da macro: deformada, reações, diferença entre rodadas, forças e ponto crítico", async ({ page }) => {
+  const erros: string[] = []
+  page.on("pageerror", (e) => erros.push(e.message))
+  await page.goto("/")
+  await page.getByRole("button", { name: "Buscar ferramentas", exact: true }).click()
+  const busca = page.getByRole("dialog", { name: "Buscar ferramentas" })
+  await busca.getByRole("searchbox").fill("Resultados do SolidWorks")
+  await busca.getByRole("button", { name: "Resultados do SolidWorks" }).click()
+  // Barra 100 × 20 × 10 tracionada com 40 kN (200 MPa) e a mesma barra com 10 % a mais.
+  await page.locator("input[type=file]").setInputFiles("tests/e2e/dados/barra-da-macro.zip")
+  const cena = page.getByTestId("campo-na-peca")
+  await expect(cena).toHaveAttribute("data-pronto", "true")
+  for (const nome of ["Baixar a macro de exportação", "Planilha para preencher forças"]) {
+    const baixar = page.waitForEvent("download")
+    await page.getByRole("link", { name: nome }).click()
+    expect(await (await baixar).failure()).toBeNull()
+  }
+  await page.getByLabel("Unidade da carga").first().fill("kN")
+  await expect(page.getByLabel("Reação na etapa 2").first()).toHaveAttribute("placeholder", "40,000")
+
+  await page.getByRole("checkbox", { name: "Deformada", exact: true }).check()
+  await page.getByRole("checkbox", { name: "Reações", exact: true }).check()
+  await expect(page.getByText(/deformada 50×, máximo real 0,098 mm/)).toBeVisible()
+  await expect(cena.getByText("30,00 kN")).toBeVisible()
+  await page.getByRole("combobox", { name: "Diferença para" }).selectOption({ label: "barra2 · NL 1, etapa 2" })
+  await expect(cena.getByText(/Maior diferença -20,0 MPa/)).toBeVisible()
+  await page.getByRole("combobox", { name: "Diferença para" }).selectOption("")
+
+  await page.getByRole("tab", { name: /^Forças/ }).click()
+  await expect(page.getByRole("cell", { name: "75,0" }).first()).toBeVisible()
+  await page.getByRole("tab", { name: /^Ponto crítico/ }).click()
+  await expect(page.getByText("O ponto trabalha em tração.")).toBeVisible()
+  await expect(page.getByRole("figure", { name: /Círculos de Mohr/ }).locator("svg").first()).toBeVisible()
+  await page.getByRole("tab", { name: /^Etapas/ }).click()
+  await expect(page.getByRole("figure", { name: "Tensão de von Mises por etapa" })).toContainText("fy")
+  expect(erros).toEqual([])
+})

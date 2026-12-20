@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next"
 import type { CampoAberto } from "@/components/cena-3d/campo"
 import { useEstacao } from "@/stores/workspace"
 
-import { numero, type ResultadoDaRodada } from "./modelo"
+import { numero, type Grandeza, type Resultado, type ResultadoDaRodada } from "./modelo"
 
 /** Três cores fixas, conferidas para daltonismo nos dois temas; a ordem segue a série, nunca o valor. */
 const CORES = { light: ["#257de0", "#f47230", "#00b894"], dark: ["#338ced", "#e76624", "#00a888"] }
@@ -15,8 +15,10 @@ const CORES = { light: ["#257de0", "#f47230", "#00b894"], dark: ["#338ced", "#e7
 type Serie = { nome: string; x: (number | string)[]; y: number[]; modo: "lines" | "markers" | "lines+markers" | "bar"; cor: number | "muted"; tracejada?: boolean; texto?: string[] }
 type Reta = { valor: number; nome: string; eixo: "x" | "y" }
 
-export default function Grafico({ titulo, x, y, series, retas = [], altura = 260 }: {
-  titulo: string; x: string; y: string; series: Serie[]; retas?: Reta[]; altura?: number
+const SEM_RETAS: Reta[] = []
+
+export default function Grafico({ titulo, x, y, series, retas = SEM_RETAS, altura = 260, proporcional = false }: {
+  titulo: string; x: string; y: string; series: Serie[]; retas?: Reta[]; altura?: number; proporcional?: boolean
 }) {
   const area = useRef<HTMLDivElement>(null)
   const tema = useEstacao((s) => s.tema)
@@ -39,7 +41,7 @@ export default function Grafico({ titulo, x, y, series, retas = [], altura = 260
       autosize: true, height: altura, paper_bgcolor: "transparent", plot_bgcolor: "transparent", bargap: 0.12,
       font: { color: token("text"), family: "Inter, Segoe UI, sans-serif", size: 11 },
       xaxis: { title: { text: x }, gridcolor: token("grid"), zerolinecolor: token("line"), automargin: true },
-      yaxis: { title: { text: y }, gridcolor: token("grid"), zerolinecolor: token("line"), automargin: true, rangemode: "tozero" },
+      yaxis: { title: { text: y }, gridcolor: token("grid"), zerolinecolor: token("line"), automargin: true, rangemode: "tozero", ...(proporcional ? { scaleanchor: "x" as const } : {}) },
       margin: { l: 52, r: 16, t: 8, b: 40 }, showlegend: series.length > 1, legend: { orientation: "h", y: 1.02, yanchor: "bottom", x: 0 },
       separators: i18n.resolvedLanguage === "en" ? ".," : ",.",
       shapes: retas.map((r): Partial<Shape> => r.eixo === "y"
@@ -57,7 +59,7 @@ export default function Grafico({ titulo, x, y, series, retas = [], altura = 260
     const tamanho = new ResizeObserver(() => { if (div.clientWidth > 0 && div.querySelector("svg")) void Plotly.Plots.resize(div) })
     tamanho.observe(div)
     return () => { atual = false; tamanho.disconnect(); Plotly.purge(div) }
-  }, [x, y, series, retas, altura, tema, i18n.resolvedLanguage])
+  }, [x, y, series, retas, altura, proporcional, tema, i18n.resolvedLanguage])
   return <figure aria-label={titulo} className="min-w-0 rounded border border-line bg-panel p-2">
     <figcaption className="mb-1 font-medium">{titulo}</figcaption>
     <div ref={area} className="w-full" style={{ minHeight: altura }} />
@@ -163,13 +165,87 @@ export function Lei({ r, fy }: { r: ResultadoDaRodada; fy: number | null }) {
   </div>
 }
 
-export function Evolucao({ r, unidade }: { r: ResultadoDaRodada; unidade: string }) {
+/** Eixo das etapas: a carga, quando todas têm; senão, o número da etapa. */
+function useEixo(r: ResultadoDaRodada, unidade: string) {
   const { t } = useTranslation()
-  const pontos = useMemo(() => (r.evolucao ?? []).filter((e) => e.valores.tensao_vm != null), [r.evolucao])
-  const usaCarga = pontos.every((e) => e.carga != null)
-  const series = useMemo<Serie[]>(() => [{
-    nome: t("fea.peak"), modo: "lines+markers", cor: 0, x: pontos.map((e) => usaCarga ? e.carga! : e.etapa ?? 0), y: pontos.map((e) => e.valores.tensao_vm!),
-  }], [pontos, usaCarga, t])
-  if (pontos.length < 2) return <p className="text-muted">{t("fea.evolutionNeeds")}</p>
-  return <Grafico titulo={t("fea.chart.evolution")} x={usaCarga ? `${t("fea.load")} (${unidade})` : t("fea.step")} y="σvM (MPa)" series={series} />
+  return useMemo(() => {
+    const carga = new Map((r.evolucao ?? []).map((e) => [e.etapa ?? null, e.carga] as const))
+    const usa = [...carga.values()].every((c) => c != null)
+    return { nome: usa ? `${t("fea.load")} (${unidade})` : t("fea.step"), de: (etapa: number | null | undefined) => (usa ? carga.get(etapa ?? null) : etapa) ?? 0 }
+  }, [r.evolucao, unidade, t])
+}
+
+const POR_ETAPA: Grandeza[] = ["tensao_vm", "deformacao_plastica", "deformacao_total", "ures"]
+
+/** O pior valor de cada campo, a abertura entre faces e a reação, em cada etapa exportada. */
+export function Evolucao({ r, unidade, fy }: { r: ResultadoDaRodada; unidade: string; fy: number | null }) {
+  const { t } = useTranslation()
+  const eixo = useEixo(r, unidade)
+  const campos = useMemo(() => POR_ETAPA.flatMap((g) => {
+    const pontos = (r.evolucao ?? []).filter((e) => e.valores[g] != null)
+    if (pontos.length < 2) return []
+    const series: Serie[] = [{ nome: t("fea.peak"), modo: "lines+markers", cor: 0, x: pontos.map((e) => eixo.de(e.etapa)), y: pontos.map((e) => e.valores[g]!) }]
+    return [{ g, series }]
+  }), [r.evolucao, eixo, t])
+  const abertura = useMemo<Serie[]>(() => (r.aberturas ?? []).filter((a) => a.etapas.length > 1).slice(0, 3)
+    .map((a, cor) => ({ nome: a.nome, modo: "lines+markers", cor, x: a.etapas.map(eixo.de), y: a.variacao_mm })), [r.aberturas, eixo])
+  const reacao = useMemo<Serie[]>(() => {
+    const pontos = (r.evolucao ?? []).filter((e) => e.reacao != null && e.carga != null)
+    if (pontos.length < 2) return []
+    const fim = Math.max(...pontos.map((e) => Math.abs(e.carga!)))
+    return [{ nome: t("fea.reaction"), modo: "lines+markers", cor: 0, x: pontos.map((e) => e.carga!), y: pontos.map((e) => e.reacao!) },
+      { nome: t("fea.balance"), modo: "lines", cor: "muted", tracejada: true, x: [0, fim], y: [0, fim] }]
+  }, [r.evolucao, t])
+  const retas = useMemo<Reta[]>(() => fy ? [{ valor: fy, nome: "fy", eixo: "y" }] : [], [fy])
+  if (!campos.length && !abertura.length && !reacao.length) return <p className="text-muted">{t("fea.evolutionNeeds")}</p>
+  return <div className="grid gap-3 lg:grid-cols-2">
+    {campos.map(({ g, series }) => <Grafico key={g} titulo={t("fea.chart.byStep", { campo: t(`fea.q.${g}`) })} x={eixo.nome}
+      y={g === "tensao_vm" ? "σvM (MPa)" : g === "ures" ? "mm" : "%"} series={series} retas={g === "tensao_vm" ? retas : SEM_RETAS} />)}
+    {abertura.length > 0 && <Grafico titulo={t("fea.chart.opening")} x={eixo.nome} y="mm" series={abertura} />}
+    {reacao.length > 0 && <Grafico titulo={t("fea.chart.reaction")} x={`${t("fea.load")} (${unidade})`} y={`${t("fea.reaction")} (${unidade})`} series={reacao} />}
+  </div>
+}
+
+/** Pico contra tamanho do elemento, entre rodadas comparáveis. */
+export function Convergencia({ resultado }: { resultado: Resultado }) {
+  const { t } = useTranslation()
+  const series = useMemo<Serie[]>(() => {
+    const linhas = (resultado.comparacao ?? []).filter((l) => (l.comparavel || l.chave === resultado.principal) && l.tamanho_do_elemento_mm && l.tensao_maxima_MPa)
+      .sort((a, b) => a.tamanho_do_elemento_mm! - b.tamanho_do_elemento_mm!)
+    return new Set(linhas.map((l) => l.tamanho_do_elemento_mm)).size < 2 ? [] : [{
+      nome: t("fea.peak"), modo: "lines+markers", cor: 0, x: linhas.map((l) => l.tamanho_do_elemento_mm!), y: linhas.map((l) => l.tensao_maxima_MPa!), texto: linhas.map((l) => l.nome),
+    }]
+  }, [resultado, t])
+  return series.length ? <Grafico titulo={t("fea.chart.mesh")} x={t("fea.elementSize")} y="σvM (MPa)" series={series} /> : null
+}
+
+/** Cortante, axial e fletor dos três conectores mais carregados, um gráfico por esforço. */
+export function Conectores({ r, unidade }: { r: ResultadoDaRodada; unidade: string }) {
+  const { t } = useTranslation()
+  const eixo = useEixo(r, unidade)
+  const graficos = useMemo(() => {
+    const todos = r.solver?.conectores ?? []
+    const maior = (nome: string) => Math.max(...todos.filter((c) => c.nome === nome).map((c) => c.cortante_N))
+    const nomes = [...new Set(todos.map((c) => c.nome))].sort((a, b) => maior(b) - maior(a)).slice(0, 3)
+    return ([["fea.shear", "kN", "cortante_N", 1000], ["fea.axial", "kN", "axial_N", 1000], ["fea.bending", "N·m", "fletor_Nm", 1]] as const).flatMap(([titulo, y, campo, divisor]) => {
+      const series: Serie[] = nomes.map((nome, cor) => {
+        const deste = todos.filter((c) => c.nome === nome)
+        return { nome, modo: "lines+markers", cor, x: deste.map((c) => eixo.de(c.etapa)), y: deste.map((c) => c[campo] / divisor) }
+      })
+      return series.some((s) => s.x.length > 1 && s.y.some((v) => v > 0)) ? [{ titulo, y, series }] : []
+    })
+  }, [r.solver, eixo])
+  return <div className="grid gap-3 lg:grid-cols-3">
+    {graficos.map((g) => <Grafico key={g.titulo} titulo={t("fea.chart.byStep", { campo: t(g.titulo) })} x={eixo.nome} y={g.y} series={g.series} />)}
+  </div>
+}
+
+/** Círculos de Mohr do nó de maior von Mises. */
+export function Mohr({ m }: { m: NonNullable<ResultadoDaRodada["mohr"]> }) {
+  const { t } = useTranslation()
+  const series = useMemo<Serie[]>(() => ([["P1 – P3", m.p3, m.p1], ["P1 – P2", m.p2, m.p1], ["P2 – P3", m.p3, m.p2]] as const).map(([nome, a, b], cor) => {
+    const volta = Array.from({ length: 91 }, (_, i) => i * Math.PI / 45)
+    return { nome, modo: "lines", cor, x: volta.map((q) => (a + b) / 2 + (b - a) / 2 * Math.cos(q)), y: volta.map((q) => (b - a) / 2 * Math.sin(q)) }
+  }), [m])
+  return <Grafico titulo={t("fea.chart.mohr", { id: m.no })} x="σ (MPa)" y="τ (MPa)" series={series} altura={360} proporcional />
 }

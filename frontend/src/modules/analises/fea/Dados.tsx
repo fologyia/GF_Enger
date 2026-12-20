@@ -9,7 +9,7 @@ import { campo, ErroProjeto, Escolha, Numero, Texto } from "@/modules/plataforma
 import { Grupo } from "@/modules/plataforma/TelaDeCalculo"
 import type { Projetos } from "@/modules/plataforma/projeto-consultas"
 
-import { enviarArquivos, numero, type Arquivo, type Estudo, type Grandeza, type Rodada } from "./modelo"
+import { enviarArquivos, numero, rota, type Arquivo, type Estudo, type Grandeza, type ResultadoDaRodada, type Rodada } from "./modelo"
 
 const GRANDEZAS: Grandeza[] = [
   "tensao_vm", "tensao_p1", "tensao_p2", "tensao_p3", "tensao_int", "tensao_sx", "tensao_sy", "tensao_sz", "tensao_txy", "tensao_tyz",
@@ -29,6 +29,11 @@ function Envio({ estudo, receber }: { estudo: Estudo; receber: Receber }) {
     <EntradaDeArquivo key={vez} rotulo={t("fea.files")} multiple accept=".csv,.stl,.zip,.txt" disabled={envio.isPending}
       onChange={(e) => { const lista = Array.from(e.currentTarget.files ?? []); if (lista.length) envio.mutate(lista) }} />
     <p className="text-muted">{t("fea.filesHelp")}</p>
+    <p className="flex flex-wrap gap-x-4 gap-y-1">
+      <a className="text-accent underline-offset-2 hover:underline" href={rota + "/tools/macro"} download>{t("fea.macro")}</a>
+      <a className="text-accent underline-offset-2 hover:underline" href={rota + "/tools/forces-template"} download>{t("fea.forcesTemplate")}</a>
+    </p>
+    <p className="text-muted">{t("fea.macroHelp")}</p>
     {envio.isPending && <p role="status">{t("fea.sending")}</p>}
     <ErroProjeto erro={envio.error} />
     {envio.data?.recusados?.map((r) => <p key={r.nome} role="alert" className="text-err"><b>{r.nome}</b>: {r.motivo}</p>)}
@@ -50,10 +55,10 @@ function ArquivosDaRodada({ r, arquivos, mudar }: { r: Rodada; arquivos: Arquivo
             onClick={() => mudar({ ...r, arquivos: r.arquivos.filter((x) => x !== a) })}><Trash2 size={13} /></BotaoIcone>
         </div>
         {meta && <p className="text-muted">
-          {[meta.plotagem, t(meta.local === "elemento" ? "fea.elementCount" : "fea.nodeCount", { count: meta.n }), meta.data].filter(Boolean).join(" · ")}
+          {[meta.plotagem, meta.tipo !== "estudo" && t(meta.local === "elemento" ? "fea.elementCount" : "fea.nodeCount", { count: meta.n }), meta.data].filter(Boolean).join(" · ")}
         </p>}
         {meta?.avisos?.map((x) => <p key={x} className="text-warn">{x}</p>)}
-        <div className="mt-1 grid grid-cols-[minmax(0,1fr)_5.5rem] gap-2">
+        {meta?.tipo !== "estudo" && <div className="mt-1 grid grid-cols-[minmax(0,1fr)_5.5rem] gap-2">
           {colunas.length === 1 ? <label className="text-muted">{t("fea.field")}
             <select className={campo} value={a.grandeza ?? colunas[0]!.grandeza} onChange={(e) => trocar({ grandeza: e.currentTarget.value as Grandeza })}>
               {GRANDEZAS.map((g) => <option key={g} value={g}>{t(`fea.q.${g}`)}</option>)}
@@ -63,7 +68,7 @@ function ArquivosDaRodada({ r, arquivos, mudar }: { r: Rodada; arquivos: Arquivo
             <input type="number" min={0} className={campo} placeholder={meta?.etapa != null ? String(meta.etapa) : "—"} value={a.etapa ?? ""}
               onChange={(e) => trocar({ etapa: e.currentTarget.value === "" ? null : e.currentTarget.valueAsNumber })} />
           </label>
-        </div>
+        </div>}
       </li>
     })}
     {r.stl && <li className="flex items-center justify-between gap-2 rounded border border-line p-2">
@@ -80,7 +85,7 @@ function ArquivosDaRodada({ r, arquivos, mudar }: { r: Rodada; arquivos: Arquivo
 }
 
 /** Uma linha por etapa exportada: a carga que ela representa e a reação medida. */
-function Etapas({ r, vistas, mudar }: { r: Rodada; vistas: (number | null)[]; mudar: (r: Rodada) => void }) {
+function Etapas({ r, vistas, reacaoLida, mudar }: { r: Rodada; vistas: (number | null)[]; reacaoLida: (etapa: number | null) => number | null | undefined; mudar: (r: Rodada) => void }) {
   const { t } = useTranslation()
   const todas = [...new Set([...vistas, ...r.etapas.map((e) => e.etapa ?? null)])]
   if (!todas.length) return null
@@ -103,8 +108,9 @@ function Etapas({ r, vistas, mudar }: { r: Rodada; vistas: (number | null)[]; mu
         <td className="p-0.5"><input type="number" step="any" aria-label={t("fea.loadAt", { etapa: nome })} className={campo} value={e?.carga ?? ""}
           onChange={(x) => trocar(etapa, { carga: valor(x.currentTarget) })} /></td>
         <td className="p-0.5"><input type="number" step="any" aria-label={t("fea.reactionAt", { etapa: nome })} className={campo} value={e?.reacao ?? ""}
+          placeholder={reacaoLida(etapa) != null ? numero(reacaoLida(etapa), 3) : undefined} title={reacaoLida(etapa) != null ? t("fea.reactionFromFile") : undefined}
           onChange={(x) => trocar(etapa, { reacao: valor(x.currentTarget) })} /></td>
-        <td className="p-0.5"><select aria-label={t("fea.phaseAt", { etapa: nome })} className={campo} value={e?.fase ?? "carga"}
+        <td className="min-w-[5.5rem] p-0.5"><select aria-label={t("fea.phaseAt", { etapa: nome })} className={campo} value={e?.fase ?? "carga"}
           onChange={(x) => trocar(etapa, { fase: x.currentTarget.value as "carga" | "alivio" })}>
           <option value="carga">{t("fea.phase.carga")}</option><option value="alivio">{t("fea.phase.alivio")}</option>
         </select></td>
@@ -113,11 +119,11 @@ function Etapas({ r, vistas, mudar }: { r: Rodada; vistas: (number | null)[]; mu
   </table></div>
 }
 
-function DadosDaRodada({ r, arquivos, mudar }: { r: Rodada; arquivos: Arquivo[]; mudar: Mudar }) {
+function DadosDaRodada({ r, resultado, arquivos, mudar }: { r: Rodada; resultado: ResultadoDaRodada | undefined; arquivos: Arquivo[]; mudar: Mudar }) {
   const { t } = useTranslation()
   const trocar = (nova: Rodada) => mudar((e) => ({ ...e, rodadas: e.rodadas.map((x) => x.chave === r.chave ? nova : x) }))
   const com = (novo: Partial<Rodada>) => trocar({ ...r, ...novo })
-  const vistas = [...new Set(r.arquivos.map((a) => a.etapa ?? arquivos.find((m) => m.sha256 === a.sha256)?.etapa ?? null))]
+  const vistas = [...new Set(r.arquivos.filter((a) => arquivos.find((m) => m.sha256 === a.sha256)?.tipo !== "estudo").map((a) => a.etapa ?? arquivos.find((m) => m.sha256 === a.sha256)?.etapa ?? null))]
     .sort((a, b) => (a ?? -1) - (b ?? -1))
   return <Grupo titulo={t("fea.runData", { nome: r.nome || r.modelo || r.chave })} resumo={t(`fea.analysis.${r.analise}`)}>
     <Texto nome="fea.runName" valor={r.nome} mudar={(v) => com({ nome: v })} />
@@ -126,7 +132,8 @@ function DadosDaRodada({ r, arquivos, mudar }: { r: Rodada; arquivos: Arquivo[];
     <Numero nome="fea.nominalLoad" valor={r.carga_nominal} mudar={(v) => com({ carga_nominal: v })} minimo={0} />
     <Numero nome="fea.proofLoad" valor={r.carga_de_verificacao} mudar={(v) => com({ carga_de_verificacao: v })} minimo={0} />
     <Texto nome="fea.loadUnit" valor={r.unidade_da_carga} mudar={(v) => com({ unidade_da_carga: v })} />
-    <Etapas r={r} vistas={vistas} mudar={trocar} />
+    <Etapas r={r} vistas={vistas} mudar={trocar}
+      reacaoLida={(etapa) => resultado?.evolucao?.find((e) => (e.etapa ?? null) === etapa)?.reacao} />
     <Numero nome="fea.elementSize" valor={r.tamanho_do_elemento_mm} mudar={(v) => com({ tamanho_do_elemento_mm: v })} minimo={0} />
     <Texto longo nome="fea.loadDescription" valor={r.descricao_da_carga} mudar={(v) => com({ descricao_da_carga: v })} />
     <Texto longo nome="fea.fixtures" valor={r.vinculos} mudar={(v) => com({ vinculos: v })} />
@@ -142,8 +149,8 @@ function DadosDaRodada({ r, arquivos, mudar }: { r: Rodada; arquivos: Arquivo[];
   </Grupo>
 }
 
-export function Dados({ estudo, arquivos, fyDeduzido, mudar, receber }: {
-  estudo: Estudo; arquivos: Arquivo[]; fyDeduzido: number | null; mudar: Mudar; receber: Receber
+export function Dados({ estudo, resultados, arquivos, fyDeduzido, mudar, receber }: {
+  estudo: Estudo; resultados: ResultadoDaRodada[]; arquivos: Arquivo[]; fyDeduzido: number | null; mudar: Mudar; receber: Receber
 }) {
   const { t } = useTranslation()
   const { material: m, criterios: c, identificacao: i } = estudo
@@ -171,7 +178,7 @@ export function Dados({ estudo, arquivos, fyDeduzido, mudar, receber }: {
       <Numero nome="fea.Et" valor={m.Et_MPa} mudar={(v) => material({ Et_MPa: v })} minimo={0} />
       <Texto nome="fea.materialSource" valor={m.origem} mudar={(v) => material({ origem: v })} />
     </Grupo>
-    {estudo.rodadas.map((r) => <DadosDaRodada key={r.chave} r={r} arquivos={arquivos} mudar={mudar} />)}
+    {estudo.rodadas.map((r) => <DadosDaRodada key={r.chave} r={r} resultado={resultados.find((x) => x.chave === r.chave)} arquivos={arquivos} mudar={mudar} />)}
     <Grupo titulo={t("fea.criteria")} fechado resumo={`FS ${numero(c.fs_requerido, 2)} · εp ${numero(c.limite_plastico_pct, 1)} %`}>
       <Numero nome="fea.fs" valor={c.fs_requerido} mudar={(v) => v && criterio({ fs_requerido: v })} minimo={0} />
       <Numero nome="fea.plasticLimit" valor={c.limite_plastico_pct} mudar={(v) => v && criterio({ limite_plastico_pct: v })} minimo={0} />
