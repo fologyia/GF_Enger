@@ -4079,10 +4079,10 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
-         * Abertura
+         * AberturaEntreFaces
          * @description Variação da distância entre duas faces planas paralelas, etapa a etapa.
          */
-        Abertura: {
+        AberturaEntreFaces: {
             /** Nome */
             nome: string;
             /** Distancia Mm */
@@ -4334,7 +4334,7 @@ export interface components {
             minimo_mm: number;
         };
         /** Apoio */
-        "Apoio-Input": {
+        Apoio: {
             /** Id */
             id: string;
             /** No */
@@ -4396,6 +4396,32 @@ export interface components {
             kv_N_mm?: number | null;
             /** Kr Nmm Rad */
             kr_Nmm_rad?: number | null;
+        };
+        /**
+         * ApoioDoEstudo
+         * @description Nós com reação que se tocam: a parte da reação que passa por ali.
+         */
+        ApoioDoEstudo: {
+            /** Etapa */
+            etapa: number | null;
+            /** N */
+            n: number;
+            /** Centro */
+            centro: [
+                number,
+                number,
+                number
+            ];
+            /** Forca N */
+            forca_N: [
+                number,
+                number,
+                number
+            ];
+            /** Forca Total N */
+            forca_total_N: number;
+            /** Parte Pct */
+            parte_pct: number;
         };
         /** ArcoDeFundo */
         ArcoDeFundo: {
@@ -5277,7 +5303,7 @@ export interface components {
              * Apoios
              * @default []
              */
-            apoios: components["schemas"]["app__schemas__resultados_fea__Apoio"][];
+            apoios: components["schemas"]["ApoioDoEstudo"][];
             /**
              * Diferenca De
              * @default
@@ -6356,10 +6382,10 @@ export interface components {
             utilizacao: number | null;
         };
         /**
-         * Conector
+         * ConectorDoEstudo
          * @description Esforços resultantes num pino, parafuso ou outro conector.
          */
-        Conector: {
+        ConectorDoEstudo: {
             /** Etapa */
             etapa: number | null;
             /** Nome */
@@ -6526,7 +6552,7 @@ export interface components {
          * Contato
          * @description Apoio entre os membros para o contato unilateral (momento fora do plano). Desligado: não se resolve.
          */
-        "Contato-Input": {
+        Contato: {
             /**
              * Ativo
              * @default false
@@ -6546,6 +6572,31 @@ export interface components {
              * @default 0
              */
             centro_y_mm: number;
+        };
+        /**
+         * ContatoDoEstudo
+         * @description Força normal de contato numa face e a resultante do atrito.
+         */
+        ContatoDoEstudo: {
+            /** Etapa */
+            etapa: number | null;
+            /** Nome */
+            nome: string;
+            /** Forca N */
+            forca_N: [
+                number,
+                number,
+                number
+            ];
+            /** Normal N */
+            normal_N: number;
+            /** Atrito N */
+            atrito_N?: number | null;
+            /**
+             * Parte Pct
+             * @default 0
+             */
+            parte_pct: number;
         };
         /**
          * ContencaoDaColuna
@@ -6879,22 +6930,22 @@ export interface components {
              * Reacoes
              * @default []
              */
-            reacoes: components["schemas"]["app__schemas__resultados_fea__Reacao"][];
+            reacoes: components["schemas"]["ReacaoDoEstudo"][];
             /**
              * Apoios
              * @default []
              */
-            apoios: components["schemas"]["app__schemas__resultados_fea__Apoio"][];
+            apoios: components["schemas"]["ApoioDoEstudo"][];
             /**
              * Conectores
              * @default []
              */
-            conectores: components["schemas"]["Conector"][];
+            conectores: components["schemas"]["ConectorDoEstudo"][];
             /**
              * Contatos
              * @default []
              */
-            contatos: components["schemas"]["app__schemas__resultados_fea__Contato"][];
+            contatos: components["schemas"]["ContatoDoEstudo"][];
         };
         /**
          * DefinicaoVersionada
@@ -8989,7 +9040,7 @@ export interface components {
             total_barras: number;
             /** Planos */
             planos: components["schemas"]["PlanoDoEsqueleto"][];
-            portico?: components["schemas"]["Portico-Output"] | null;
+            portico?: components["schemas"]["Portico"] | null;
         };
         /**
          * EstadoDoResultado
@@ -9018,6 +9069,51 @@ export interface components {
              * @enum {string}
              */
             situacao: "em_dia" | "desatualizado" | "quebrado" | "ciclo" | "fixado" | "copia";
+        };
+        /**
+         * EstadoNoPonto
+         * @description Estado de tensão no ponto crítico: tensor, principais e círculos.
+         */
+        EstadoNoPonto: {
+            /** No */
+            no: number;
+            /** Ponto */
+            ponto: [
+                number,
+                number,
+                number
+            ];
+            /** Sx */
+            sx?: number | null;
+            /** Sy */
+            sy?: number | null;
+            /** Sz */
+            sz?: number | null;
+            /** Txy */
+            txy?: number | null;
+            /** Tyz */
+            tyz?: number | null;
+            /** Txz */
+            txz?: number | null;
+            /** P1 */
+            p1: number;
+            /** P2 */
+            p2: number;
+            /** P3 */
+            p3: number;
+            /** Von Mises */
+            von_mises: number;
+            /** Von Mises Do Arquivo */
+            von_mises_do_arquivo: number;
+            /** Cisalhamento Maximo */
+            cisalhamento_maximo: number;
+            /** Triaxialidade */
+            triaxialidade?: number | null;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "tracao" | "compressao" | "misto";
         };
         /** Estatistica */
         Estatistica: {
@@ -10061,7 +10157,7 @@ export interface components {
         };
         /** GuardarJunta */
         GuardarJunta: {
-            junta: components["schemas"]["Junta-Input"];
+            junta: components["schemas"]["Junta"];
             /** Versao */
             versao: number;
             /** Nome */
@@ -10315,7 +10411,7 @@ export interface components {
         };
         JsonValue: unknown;
         /** Junta */
-        "Junta-Input": {
+        Junta: {
             /**
              * Nome
              * @default Junta aparafusada
@@ -10427,127 +10523,12 @@ export interface components {
              *       "centro_y_mm": 0
              *     }
              */
-            contato: components["schemas"]["Contato-Input"];
-        };
-        /** Junta */
-        "Junta-Output": {
-            /**
-             * Nome
-             * @default Junta aparafusada
-             */
-            nome: string;
-            /**
-             * @default {
-             *       "rosca": {
-             *         "designacao": "M16x2",
-             *         "familia": "iso_grossa"
-             *       },
-             *       "classe": "ISO 8.8",
-             *       "E_MPa": 207000
-             *     }
-             */
-            fixador: components["schemas"]["Fixador"];
-            /** Membros */
-            membros?: components["schemas"]["Membro"][];
-            /**
-             * Fixacao
-             * @default passante
-             * @enum {string}
-             */
-            fixacao: "passante" | "furo_roscado";
-            /**
-             * @default {
-             *       "metodo": "percentual_prova",
-             *       "fracao_prova": 0.75,
-             *       "K": 0.2,
-             *       "modelo_torque": "simplificado",
-             *       "mu_rosca": 0.15,
-             *       "mu_apoio": 0.15,
-             *       "semiangulo_perfil_deg": 30,
-             *       "dispersao_pct": 0,
-             *       "perda_pct": 0,
-             *       "origem_dos_dados": ""
-             *     }
-             */
-            pretensao: components["schemas"]["Pretensao"];
-            /**
-             * @default {
-             *       "metodo": "cones",
-             *       "semiangulo_deg": 30,
-             *       "material_empirico": "aco",
-             *       "fonte_fornecida": ""
-             *     }
-             */
-            rigidez: components["schemas"]["Rigidez"];
-            /**
-             * @default {
-             *       "tipo": "retangular",
-             *       "nx": 2,
-             *       "ny": 2,
-             *       "sx_mm": 150,
-             *       "sy_mm": 120,
-             *       "n": 6,
-             *       "raio_mm": 100,
-             *       "angulo_inicial_deg": 0,
-             *       "passo_mm": 80,
-             *       "angulo_da_linha_deg": 0,
-             *       "centro_x_mm": 0,
-             *       "centro_y_mm": 0,
-             *       "parafusos": []
-             *     }
-             */
-            grupo: components["schemas"]["Padrao"];
-            /** Cargas */
-            cargas?: components["schemas"]["app__schemas__juntas__CasoDeCarga"][];
-            /**
-             * @default {
-             *       "considerar": false,
-             *       "mu": 0.2,
-             *       "n_interfaces": 1
-             *     }
-             */
-            atrito: components["schemas"]["Atrito"];
-            /**
-             * @default {
-             *       "planos": 1,
-             *       "rosca_no_plano": "auto",
-             *       "plano_apos_membro": 1,
-             *       "base_resistencia": "Sp",
-             *       "fator_cisalhamento": 0.577
-             *     }
-             */
-            cisalhamento: components["schemas"]["Cisalhamento"];
-            /**
-             * @default {
-             *       "ativa": false,
-             *       "criterio": "goodman",
-             *       "asme_resistencia": "Sy"
-             *     }
-             */
-            fadiga: components["schemas"]["Fadiga"];
-            /**
-             * Fs Requerido
-             * @default 1.5
-             */
-            fs_requerido: number;
-            /**
-             * Membros Rigidos
-             * @default true
-             */
-            membros_rigidos: boolean;
-            /**
-             * @default {
-             *       "ativo": false,
-             *       "centro_x_mm": 0,
-             *       "centro_y_mm": 0
-             *     }
-             */
-            contato: components["schemas"]["app__schemas__juntas__Contato"];
+            contato: components["schemas"]["Contato"];
         };
         /** JuntaGravada */
         JuntaGravada: {
             documento: components["schemas"]["ResumoDeDocumento"];
-            junta: components["schemas"]["Junta-Output"];
+            junta: components["schemas"]["Junta"];
             /**
              * Conclusao
              * @default
@@ -11564,51 +11545,6 @@ export interface components {
             /** Modulos */
             modulos: string[];
         };
-        /**
-         * Mohr
-         * @description Estado de tensão no ponto crítico: tensor, principais e círculos.
-         */
-        Mohr: {
-            /** No */
-            no: number;
-            /** Ponto */
-            ponto: [
-                number,
-                number,
-                number
-            ];
-            /** Sx */
-            sx?: number | null;
-            /** Sy */
-            sy?: number | null;
-            /** Sz */
-            sz?: number | null;
-            /** Txy */
-            txy?: number | null;
-            /** Tyz */
-            tyz?: number | null;
-            /** Txz */
-            txz?: number | null;
-            /** P1 */
-            p1: number;
-            /** P2 */
-            p2: number;
-            /** P3 */
-            p3: number;
-            /** Von Mises */
-            von_mises: number;
-            /** Von Mises Do Arquivo */
-            von_mises_do_arquivo: number;
-            /** Cisalhamento Maximo */
-            cisalhamento_maximo: number;
-            /** Triaxialidade */
-            triaxialidade?: number | null;
-            /**
-             * Estado
-             * @enum {string}
-             */
-            estado: "tracao" | "compressao" | "misto";
-        };
         /** Momento */
         Momento: {
             /** Id */
@@ -12316,7 +12252,7 @@ export interface components {
              * @default
              */
             origem: string;
-            referencia?: components["schemas"]["Referencia-Output"] | null;
+            referencia?: components["schemas"]["Referencia"] | null;
             /** De */
             de?: string | null;
         };
@@ -12460,7 +12396,7 @@ export interface components {
         };
         /** PedidoCapacidade */
         PedidoCapacidade: {
-            junta: components["schemas"]["Junta-Input"];
+            junta: components["schemas"]["Junta"];
             /**
              * Caso
              * @default 0
@@ -12542,7 +12478,7 @@ export interface components {
              * @default false
              */
             completar_pelo_fos: boolean;
-            comparar?: components["schemas"]["app__schemas__resultados_fea__Referencia"] | null;
+            comparar?: components["schemas"]["ReferenciaDeCampo"] | null;
         };
         /** PedidoDeCatalogo */
         PedidoDeCatalogo: {
@@ -12604,13 +12540,13 @@ export interface components {
         };
         /** PedidoDeDetalhe */
         PedidoDeDetalhe: {
-            portico: components["schemas"]["Portico-Input"];
+            portico: components["schemas"]["Portico"];
             /** Selecao */
             selecao?: string | null;
         };
         /** PedidoDeDimensionamento */
         PedidoDeDimensionamento: {
-            portico: components["schemas"]["Portico-Input"];
+            portico: components["schemas"]["Portico"];
             /** Grupos */
             grupos: components["schemas"]["GrupoDePerfis"][];
         };
@@ -12734,7 +12670,7 @@ export interface components {
             nome: string;
             /** Versao */
             versao?: number | null;
-            portico?: components["schemas"]["Portico-Input"] | null;
+            portico?: components["schemas"]["Portico"] | null;
             /** Conjunto */
             conjunto?: {
                 [key: string]: unknown;
@@ -12861,7 +12797,7 @@ export interface components {
          * @description Uma seção de uma peça: s ao longo dela (mm, de i para j), num caso ou numa combinação.
          */
         PedidoDeSecaoDaPeca: {
-            portico: components["schemas"]["Portico-Input"];
+            portico: components["schemas"]["Portico"];
             /**
              * Selecao
              * @default C1
@@ -12919,7 +12855,7 @@ export interface components {
          * @description Que seção faz a peça passar: o pórtico como está e a peça.
          */
         PedidoDeSugestao: {
-            portico: components["schemas"]["Portico-Input"];
+            portico: components["schemas"]["Portico"];
             /** Peca */
             peca: string;
         };
@@ -12961,7 +12897,7 @@ export interface components {
         };
         /** PedidoDeVerificacao */
         PedidoDeVerificacao: {
-            portico: components["schemas"]["Portico-Input"];
+            portico: components["schemas"]["Portico"];
             /**
              * Caso
              * @default C1
@@ -12991,7 +12927,7 @@ export interface components {
         };
         /** PedidoDimensionamento */
         PedidoDimensionamento: {
-            junta: components["schemas"]["Junta-Input"];
+            junta: components["schemas"]["Junta"];
             /** Designacoes */
             designacoes?: string[];
             /** Classes */
@@ -13060,7 +12996,7 @@ export interface components {
         };
         /** PedidoJunta */
         PedidoJunta: {
-            junta: components["schemas"]["Junta-Input"];
+            junta: components["schemas"]["Junta"];
         };
         /** PedidoMaquina */
         PedidoMaquina: {
@@ -13083,7 +13019,7 @@ export interface components {
         };
         /** PedidoSensibilidade */
         PedidoSensibilidade: {
-            junta: components["schemas"]["Junta-Input"];
+            junta: components["schemas"]["Junta"];
             /**
              * Variacao Pct
              * @default 10
@@ -13312,7 +13248,7 @@ export interface components {
             graus: components["schemas"]["GrauDeLiberdade"][];
         };
         /** Portico */
-        "Portico-Input": {
+        Portico: {
             /**
              * Formato
              * @default gbenger-studio/conjunto/v2
@@ -13333,64 +13269,7 @@ export interface components {
              * Apoios
              * @default []
              */
-            apoios: components["schemas"]["Apoio-Input"][];
-            /**
-             * Cargas
-             * @default []
-             */
-            cargas: (components["schemas"]["Forca"] | components["schemas"]["Momento"] | components["schemas"]["Distribuida"] | components["schemas"]["Torque"])[];
-            /**
-             * Casos
-             * @default [
-             *       "C1"
-             *     ]
-             */
-            casos: string[];
-            /**
-             * Combinacoes
-             * @default []
-             */
-            combinacoes: components["schemas"]["CombinacaoDaViga"][];
-            /**
-             * Peso Proprio
-             * @default false
-             */
-            peso_proprio: boolean;
-            /**
-             * Segunda Ordem
-             * @default false
-             */
-            segunda_ordem: boolean;
-            /**
-             * Limite Flecha
-             * @default 350
-             */
-            limite_flecha: number;
-            origem_esqueleto?: components["schemas"]["OrigemDoEsqueleto"] | null;
-        };
-        /** Portico */
-        "Portico-Output": {
-            /**
-             * Formato
-             * @default gbenger-studio/conjunto/v2
-             * @constant
-             */
-            formato: "gbenger-studio/conjunto/v2";
-            /**
-             * Nos
-             * @default []
-             */
-            nos: components["schemas"]["No"][];
-            /**
-             * Pecas
-             * @default []
-             */
-            pecas: components["schemas"]["Peca"][];
-            /**
-             * Apoios
-             * @default []
-             */
-            apoios: components["schemas"]["app__schemas__portico__Apoio"][];
+            apoios: components["schemas"]["Apoio"][];
             /**
              * Cargas
              * @default []
@@ -13681,6 +13560,34 @@ export interface components {
             /** Minimo */
             minimo: number;
         };
+        /**
+         * Reacao
+         * @description Um componente de reação numa interface, num caso, na base (N ou N·mm).
+         *
+         *     Sinal: é o esforço que o lado ``b`` (ou o solo) faz sobre o lado ``a``, nos eixos do
+         *     referencial da interface. ``coeficientes``: a parte que multiplica cada parâmetro variável
+         *     (λ); o ``valor`` existe quando todos os parâmetros têm número.
+         */
+        Reacao: {
+            /** Interface */
+            interface: string;
+            /** Caso */
+            caso: string;
+            grau: components["schemas"]["GrauDeLiberdade"];
+            /** Valor */
+            valor: number | null;
+            /** Fixo */
+            fixo: number;
+            /**
+             * Coeficientes
+             * @default {}
+             */
+            coeficientes: {
+                [key: string]: number;
+            };
+            /** Unidade */
+            unidade: string;
+        };
         /** ReacaoDaViga */
         ReacaoDaViga: {
             /** Apoio */
@@ -13711,6 +13618,42 @@ export interface components {
             /** Mz */
             mz: number;
         };
+        /**
+         * ReacaoDoEstudo
+         * @description Reação do modelo inteiro numa etapa, em N e N·m.
+         */
+        ReacaoDoEstudo: {
+            /** Etapa */
+            etapa: number | null;
+            /** Tempo S */
+            tempo_s?: number | null;
+            /** Forca N */
+            forca_N: [
+                number,
+                number,
+                number
+            ];
+            /** Forca Total N */
+            forca_total_N: number;
+            /**
+             * Momento Nm
+             * @default [
+             *       0,
+             *       0,
+             *       0
+             *     ]
+             */
+            momento_Nm: [
+                number,
+                number,
+                number
+            ];
+            /**
+             * Momento Total Nm
+             * @default 0
+             */
+            momento_total_Nm: number;
+        };
         /** RedeGravada */
         RedeGravada: {
             documento: components["schemas"]["ResumoDeDocumento"];
@@ -13728,7 +13671,7 @@ export interface components {
          * Referencia
          * @description De onde vem um dado: documento do projeto, item de catálogo ou conjunto da biblioteca.
          */
-        "Referencia-Output": {
+        Referencia: {
             /** Documento */
             documento?: string | null;
             /** Nome */
@@ -13737,6 +13680,13 @@ export interface components {
             versao?: number | null;
             /** @default vinculo */
             politica: components["schemas"]["PoliticaDeReferencia"];
+        };
+        /** ReferenciaDeCampo */
+        ReferenciaDeCampo: {
+            /** Rodada */
+            rodada: string;
+            /** Etapa */
+            etapa?: number | null;
         };
         /** ReferenciaDoMaterial */
         ReferenciaDoMaterial: {
@@ -13838,7 +13788,7 @@ export interface components {
             /** Id */
             id: string;
             posicao: components["schemas"]["app__schemas__conjuntos__Ponto"];
-            secao?: components["schemas"]["Referencia-Output"] | null;
+            secao?: components["schemas"]["Referencia"] | null;
             /**
              * Material
              * @default
@@ -14361,8 +14311,8 @@ export interface components {
              * Aberturas
              * @default []
              */
-            aberturas: components["schemas"]["Abertura"][];
-            mohr?: components["schemas"]["Mohr"] | null;
+            aberturas: components["schemas"]["AberturaEntreFaces"][];
+            mohr?: components["schemas"]["EstadoNoPonto"] | null;
             /**
              * Conclusao
              * @default INCOMPLETO
@@ -14770,7 +14720,7 @@ export interface components {
              * Reacoes
              * @default []
              */
-            reacoes: components["schemas"]["app__schemas__conjuntos__Reacao"][];
+            reacoes: components["schemas"]["Reacao"][];
             /**
              * Metodo
              * @default equilibrio
@@ -16762,48 +16712,6 @@ export interface components {
              */
             referencial: string;
         };
-        /**
-         * Reacao
-         * @description Um componente de reação numa interface, num caso, na base (N ou N·mm).
-         *
-         *     Sinal: é o esforço que o lado ``b`` (ou o solo) faz sobre o lado ``a``, nos eixos do
-         *     referencial da interface. ``coeficientes``: a parte que multiplica cada parâmetro variável
-         *     (λ); o ``valor`` existe quando todos os parâmetros têm número.
-         */
-        app__schemas__conjuntos__Reacao: {
-            /** Interface */
-            interface: string;
-            /** Caso */
-            caso: string;
-            grau: components["schemas"]["GrauDeLiberdade"];
-            /** Valor */
-            valor: number | null;
-            /** Fixo */
-            fixo: number;
-            /**
-             * Coeficientes
-             * @default {}
-             */
-            coeficientes: {
-                [key: string]: number;
-            };
-            /** Unidade */
-            unidade: string;
-        };
-        /**
-         * Referencia
-         * @description De onde vem um dado: documento do projeto, item de catálogo ou conjunto da biblioteca.
-         */
-        app__schemas__conjuntos__Referencia: {
-            /** Documento */
-            documento?: string | null;
-            /** Nome */
-            nome: string;
-            /** Versao */
-            versao?: number | null;
-            /** @default vinculo */
-            politica: components["schemas"]["PoliticaDeReferencia"];
-        };
         /** Ponto */
         app__schemas__fluidos__Ponto: {
             /** Nome */
@@ -16877,159 +16785,6 @@ export interface components {
              */
             ponto_z_mm: number;
             origem?: components["schemas"]["OrigemDaCarga"] | null;
-        };
-        /**
-         * Contato
-         * @description Apoio entre os membros para o contato unilateral (momento fora do plano). Desligado: não se resolve.
-         */
-        app__schemas__juntas__Contato: {
-            /**
-             * Ativo
-             * @default false
-             */
-            ativo: boolean;
-            /** Largura X Mm */
-            largura_x_mm?: number | null;
-            /** Altura Y Mm */
-            altura_y_mm?: number | null;
-            /**
-             * Centro X Mm
-             * @default 0
-             */
-            centro_x_mm: number;
-            /**
-             * Centro Y Mm
-             * @default 0
-             */
-            centro_y_mm: number;
-        };
-        /** Apoio */
-        app__schemas__portico__Apoio: {
-            /** Id */
-            id: string;
-            /** No */
-            no: string;
-            /**
-             * Tipo
-             * @default pino
-             * @enum {string}
-             */
-            tipo: "engaste" | "pino" | "rolete" | "mola" | "deslizante";
-            /**
-             * Angulo Graus
-             * @default 0
-             */
-            angulo_graus: number;
-            /**
-             * Kx N Mm
-             * @default 0
-             */
-            kx_N_mm: number;
-            /**
-             * Ky N Mm
-             * @default 0
-             */
-            ky_N_mm: number;
-            /**
-             * Kr Nmm Rad
-             * @default 0
-             */
-            kr_Nmm_rad: number;
-            capacidade?: components["schemas"]["Resistencia"] | null;
-        };
-        /**
-         * Apoio
-         * @description Nós com reação que se tocam: a parte da reação que passa por ali.
-         */
-        app__schemas__resultados_fea__Apoio: {
-            /** Etapa */
-            etapa: number | null;
-            /** N */
-            n: number;
-            /** Centro */
-            centro: [
-                number,
-                number,
-                number
-            ];
-            /** Forca N */
-            forca_N: [
-                number,
-                number,
-                number
-            ];
-            /** Forca Total N */
-            forca_total_N: number;
-            /** Parte Pct */
-            parte_pct: number;
-        };
-        /**
-         * Contato
-         * @description Força normal de contato numa face e a resultante do atrito.
-         */
-        app__schemas__resultados_fea__Contato: {
-            /** Etapa */
-            etapa: number | null;
-            /** Nome */
-            nome: string;
-            /** Forca N */
-            forca_N: [
-                number,
-                number,
-                number
-            ];
-            /** Normal N */
-            normal_N: number;
-            /** Atrito N */
-            atrito_N?: number | null;
-            /**
-             * Parte Pct
-             * @default 0
-             */
-            parte_pct: number;
-        };
-        /**
-         * Reacao
-         * @description Reação do modelo inteiro numa etapa, em N e N·m.
-         */
-        app__schemas__resultados_fea__Reacao: {
-            /** Etapa */
-            etapa: number | null;
-            /** Tempo S */
-            tempo_s?: number | null;
-            /** Forca N */
-            forca_N: [
-                number,
-                number,
-                number
-            ];
-            /** Forca Total N */
-            forca_total_N: number;
-            /**
-             * Momento Nm
-             * @default [
-             *       0,
-             *       0,
-             *       0
-             *     ]
-             */
-            momento_Nm: [
-                number,
-                number,
-                number
-            ];
-            /**
-             * Momento Total Nm
-             * @default 0
-             */
-            momento_total_Nm: number;
-        };
-        /** Referencia */
-        app__schemas__resultados_fea__Referencia: {
-            /** Rodada */
-            rodada: string;
-            /** Etapa */
-            etapa?: number | null;
         };
     };
     responses: never;
@@ -21643,7 +21398,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Portico-Input"];
+                "application/json": components["schemas"]["Portico"];
             };
         };
         responses: {
@@ -21821,7 +21576,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Portico-Output"];
+                    "application/json": components["schemas"]["Portico"];
                 };
             };
             /** @description Módulo não liberado para esta conta. */
@@ -21853,7 +21608,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Portico-Input"];
+                "application/json": components["schemas"]["Portico"];
             };
         };
         responses: {

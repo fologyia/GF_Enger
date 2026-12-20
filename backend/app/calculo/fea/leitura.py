@@ -92,9 +92,9 @@ class DadosDoEstudo:
     nos: int = 0
     elementos: int = 0
     tamanho_mm: float | None = None
-    reacoes: list[s.Reacao] = field(default_factory=list)
-    conectores: list[s.Conector] = field(default_factory=list)
-    contatos: list[s.Contato] = field(default_factory=list)
+    reacoes: list[s.ReacaoDoEstudo] = field(default_factory=list)
+    conectores: list[s.ConectorDoEstudo] = field(default_factory=list)
+    contatos: list[s.ContatoDoEstudo] = field(default_factory=list)
     #: etapa → uma linha por nó: x, y, z, Fx, Fy, Fz.
     por_no: dict[int, Vetor] = field(default_factory=dict)
 
@@ -364,7 +364,7 @@ def _ler_estudo(nome: str, dados: bytes, texto: str) -> Lido:
             elif tipo == "reacao":
                 fx, fy_, fz = numero(n[2]), numero(n[3]), numero(n[4])
                 m = [numero(x) if x else 0.0 for x in n[6:10]]
-                lido.reacoes.append(s.Reacao(
+                lido.reacoes.append(s.ReacaoDoEstudo(
                     etapa=int(numero(n[0])), tempo_s=numero(n[1]) if n[1] else None, forca_N=(fx, fy_, fz),
                     forca_total_N=numero(n[5]) if n[5] else float(np.hypot(np.hypot(fx, fy_), fz)),
                     momento_Nm=(m[0], m[1], m[2]), momento_total_Nm=m[3] or float(np.linalg.norm(m[:3]))))
@@ -372,10 +372,10 @@ def _ler_estudo(nome: str, dados: bytes, texto: str) -> Lido:
                 nos.setdefault(int(numero(n[0])), []).append([numero(x) for x in n[2:8]])
             elif tipo == "conector":
                 v, a, f, q = (abs(numero(x)) if x else 0.0 for x in n[2:6])
-                lido.conectores.append(s.Conector(etapa=int(numero(n[0])), nome=n[1], cortante_N=v, axial_N=a, fletor_Nm=f, torque_Nm=q))
+                lido.conectores.append(s.ConectorDoEstudo(etapa=int(numero(n[0])), nome=n[1], cortante_N=v, axial_N=a, fletor_Nm=f, torque_Nm=q))
             else:
                 x, y, z = (numero(v) if v else 0.0 for v in n[2:5])
-                lido.contatos.append(s.Contato(
+                lido.contatos.append(s.ContatoDoEstudo(
                     etapa=int(numero(n[0])), nome=n[1], forca_N=(x, y, z),
                     normal_N=abs(numero(n[5])) if n[5] else float(np.linalg.norm([x, y, z])), atrito_N=abs(numero(n[6])) if n[6] else None))
         except (ValueError, ValidationError):

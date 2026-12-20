@@ -167,7 +167,7 @@ class EstudoFea(_Modelo):
 # --------------------------------------------------------------------------- forças (arquivo de dados do estudo)
 
 
-class Reacao(_Modelo):
+class ReacaoDoEstudo(_Modelo):
     """Reação do modelo inteiro numa etapa, em N e N·m."""
 
     etapa: int | None
@@ -178,7 +178,7 @@ class Reacao(_Modelo):
     momento_total_Nm: float = 0
 
 
-class Apoio(_Modelo):
+class ApoioDoEstudo(_Modelo):
     """Nós com reação que se tocam: a parte da reação que passa por ali."""
 
     etapa: int | None
@@ -189,7 +189,7 @@ class Apoio(_Modelo):
     parte_pct: float
 
 
-class Conector(_Modelo):
+class ConectorDoEstudo(_Modelo):
     """Esforços resultantes num pino, parafuso ou outro conector."""
 
     etapa: int | None
@@ -200,7 +200,7 @@ class Conector(_Modelo):
     torque_Nm: float
 
 
-class Contato(_Modelo):
+class ContatoDoEstudo(_Modelo):
     """Força normal de contato numa face e a resultante do atrito."""
 
     etapa: int | None
@@ -214,16 +214,16 @@ class Contato(_Modelo):
 class DadosDoSolver(_Modelo):
     """O que veio no arquivo de dados do estudo, pela macro ou preenchido à mão."""
 
-    reacoes: list[Reacao] = []
-    apoios: list[Apoio] = []
-    conectores: list[Conector] = []
-    contatos: list[Contato] = []
+    reacoes: list[ReacaoDoEstudo] = []
+    apoios: list[ApoioDoEstudo] = []
+    conectores: list[ConectorDoEstudo] = []
+    contatos: list[ContatoDoEstudo] = []
 
 
 # --------------------------------------------------------------------------- resultado
 
 
-class Abertura(_Modelo):
+class AberturaEntreFaces(_Modelo):
     """Variação da distância entre duas faces planas paralelas, etapa a etapa."""
 
     nome: str
@@ -232,7 +232,7 @@ class Abertura(_Modelo):
     variacao_mm: list[float]
 
 
-class Mohr(_Modelo):
+class EstadoNoPonto(_Modelo):
     """Estado de tensão no ponto crítico: tensor, principais e círculos."""
 
     no: int
@@ -429,8 +429,8 @@ class ResultadoDaRodada(_Modelo):
     verificacoes: list[VerificacaoFea] = []
     evolucao: list[PontoDaEvolucao] = []
     solver: DadosDoSolver = DadosDoSolver()
-    aberturas: list[Abertura] = []
-    mohr: Mohr | None = None
+    aberturas: list[AberturaEntreFaces] = []
+    mohr: EstadoNoPonto | None = None
     conclusao: Conclusao = "INCOMPLETO"
     resumo: str = ""
     bloqueios: list[str] = []
@@ -503,7 +503,7 @@ class FeaGravado(_Modelo):
     desatualizado: bool = False
 
 
-class Referencia(_Modelo):
+class ReferenciaDeCampo(_Modelo):
     rodada: str
     etapa: int | None = None
 
@@ -518,7 +518,7 @@ class PedidoDeCampo(_Modelo):
     #: Na tensão de von Mises, usa fy/FOS nos nós que só vieram no CSV do fator de segurança.
     completar_pelo_fos: bool = False
     #: Mostra a diferença para esta outra rodada ou etapa, nó a nó, na posição de cada um.
-    comparar: Referencia | None = None
+    comparar: ReferenciaDeCampo | None = None
 
 
 class FaceDoPonto(_Modelo):
@@ -557,7 +557,7 @@ class CampoNaPeca(_Modelo):
     pontos_deslocamento: str = ""
     contorno_deslocamento: str = ""
     deslocamento_maximo_mm: float | None = None
-    apoios: list[Apoio] = []
+    apoios: list[ApoioDoEstudo] = []
     #: Nome da rodada e etapa descontadas, quando o campo é uma diferença.
     diferenca_de: str = ""
     sem_par: int = 0

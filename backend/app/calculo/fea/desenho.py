@@ -341,7 +341,7 @@ def grafico(titulo: str, eixo_x: str, eixo_y: str, series: Sequence[Serie], *, h
     return _png(img)
 
 
-def circulos_de_mohr(m: s.Mohr, largura: int = 900, altura: int = 470) -> bytes:
+def circulos_de_mohr(m: s.EstadoNoPonto, largura: int = 900, altura: int = 470) -> bytes:
     """Os três círculos do ponto crítico, na mesma escala nos dois eixos."""
     k = _SUAVE
     w, h = largura * k, altura * k

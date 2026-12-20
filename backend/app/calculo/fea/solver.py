@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 _FORCA = {"n": 1.0, "kn": 1e-3, "mn": 1e-6, "kgf": 1 / 9.80665, "tf": 1 / 9806.65, "lbf": 1 / 4.4482216153}
 
 
-def apoios(etapa: int | None, linhas: Vetor, quantos: int = 24) -> list[s.Apoio]:
+def apoios(etapa: int | None, linhas: Vetor, quantos: int = 24) -> list[s.ApoioDoEstudo]:
     """Junta os nós com reação que se tocam. Cada grupo é um apoio, com a força que passa por ele."""
     xyz, f = linhas[:, :3], linhas[:, 3:6]
     if len(xyz) > 1:
@@ -34,7 +34,7 @@ def apoios(etapa: int | None, linhas: Vetor, quantos: int = 24) -> list[s.Apoio]
         soma = f[g].sum(axis=0)
         modulo = np.linalg.norm(f[g], axis=1)
         centro = (xyz[g] * modulo[:, None]).sum(axis=0) / max(float(modulo.sum()), 1e-12)
-        saida.append(s.Apoio(etapa=etapa, n=len(g), centro=campos.ponto(centro), forca_N=campos.ponto(soma),
+        saida.append(s.ApoioDoEstudo(etapa=etapa, n=len(g), centro=campos.ponto(centro), forca_N=campos.ponto(soma),
                              forca_total_N=float(np.linalg.norm(soma)), parte_pct=100 * float(np.linalg.norm(soma)) / total))
     return sorted(saida, key=lambda a: -a.forca_total_N)[:quantos]
 
@@ -85,7 +85,7 @@ def deslocamento(conteudo: Conteudo, etapa: int | None) -> tuple[Campo, Vetor] |
     return base, np.column_stack(colunas)
 
 
-def aberturas(conteudo: Conteudo, xyz_ids: Sequence[int], faces: list[campos.Face], lidas: list[s.FaceLida], quantas: int = 6) -> list[s.Abertura]:
+def aberturas(conteudo: Conteudo, xyz_ids: Sequence[int], faces: list[campos.Face], lidas: list[s.FaceLida], quantas: int = 6) -> list[s.AberturaEntreFaces]:
     """Quanto muda a distância entre cada par de faces planas frente a frente, em cada etapa com UX, UY e UZ."""
     por_etapa = [(e, d) for e in conteudo.etapas() if (d := deslocamento(conteudo, e)) is not None]
     if not por_etapa:
@@ -107,11 +107,11 @@ def aberturas(conteudo: Conteudo, xyz_ids: Sequence[int], faces: list[campos.Fac
             etapas.append(etapa)
             valores.append(float((u[em_b] @ n).mean() - (u[em_a] @ n).mean()))
         if etapas:
-            saida.append(s.Abertura(nome=f"{a.nome} a {b.nome}", distancia_mm=abs(vao), etapas=etapas, variacao_mm=valores))
+            saida.append(s.AberturaEntreFaces(nome=f"{a.nome} a {b.nome}", distancia_mm=abs(vao), etapas=etapas, variacao_mm=valores))
     return sorted(saida, key=lambda x: -max(abs(v) for v in x.variacao_mm))[:quantas]
 
 
-def mohr(conteudo: Conteudo, vm: Campo) -> s.Mohr | None:
+def mohr(conteudo: Conteudo, vm: Campo) -> s.EstadoNoPonto | None:
     """Estado de tensão no nó de maior von Mises, pelo tensor; sem ele, pelas principais P1, P2 e P3."""
     i = int(np.argmax(vm.valores))
     no = int(vm.tabela.ids[i])
@@ -138,7 +138,7 @@ def mohr(conteudo: Conteudo, vm: Campo) -> s.Mohr | None:
     equivalente = float(np.sqrt(((p1 - p2) ** 2 + (p2 - p3) ** 2 + (p3 - p1) ** 2) / 2))
     maior = max(abs(p1), abs(p3))
     estado = "tracao" if p1 == maior and -p3 < 0.2 * maior else "compressao" if -p3 == maior and p1 < 0.2 * maior else "misto"
-    return s.Mohr(no=no, ponto=campos.ponto(vm.tabela.xyz[i]), p1=p1, p2=p2, p3=p3, von_mises=equivalente,
+    return s.EstadoNoPonto(no=no, ponto=campos.ponto(vm.tabela.xyz[i]), p1=p1, p2=p2, p3=p3, von_mises=equivalente,
                   von_mises_do_arquivo=float(vm.valores[i]), cisalhamento_maximo=(p1 - p3) / 2,
                   triaxialidade=(p1 + p2 + p3) / 3 / equivalente if equivalente > 1e-9 else None,
                   estado=estado, **(completo if len(completo) == 6 else {}))  # type: ignore[arg-type]

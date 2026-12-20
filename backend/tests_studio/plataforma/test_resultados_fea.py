@@ -343,12 +343,12 @@ def test_cena_traz_a_deformada_e_a_diferenca_entre_rodadas() -> None:
     assert len(_reais(c.deslocamento)) == len(_reais(c.vertices)) and len(_reais(c.contorno_deslocamento)) == len(_reais(c.contorno))
     assert len(c.apoios) == 2 and c.deslocamento_maximo_mm == pytest.approx(200 * 100 / d.E_MPA, rel=1e-2)
 
-    pedido = s.PedidoDeCampo(estudo=estudo, rodada=b, grandeza="tensao_vm", etapa=2, comparar=s.Referencia(rodada=a, etapa=2))
+    pedido = s.PedidoDeCampo(estudo=estudo, rodada=b, grandeza="tensao_vm", etapa=2, comparar=s.ReferenciaDeCampo(rodada=a, etapa=2))
     c = cena.montar(pedido, g.__getitem__)
     assert (c.minimo, c.maximo) == (pytest.approx(20, rel=1e-4), pytest.approx(20, rel=1e-4))
     assert c.limite is None and c.diferenca_de.endswith("etapa 2") and c.sem_par == 0
     with pytest.raises(ValueError, match="não tem este campo"):
-        cena.montar(pedido.model_copy(update={"comparar": s.Referencia(rodada=a, etapa=9)}), g.__getitem__)
+        cena.montar(pedido.model_copy(update={"comparar": s.ReferenciaDeCampo(rodada=a, etapa=9)}), g.__getitem__)
 
 
 # --------------------------------------------------------------------------- arquivos reais (só neste computador)
