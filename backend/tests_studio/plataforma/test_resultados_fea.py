@@ -3,12 +3,21 @@
 from __future__ import annotations
 
 import json
+from base64 import b64decode
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-from app.calculo.fea import analise, campos, leitura, malha, verificacoes
+from app.calculo.fea import (
+    analise,
+    campos,
+    cena,
+    entrada,
+    leitura,
+    malha,
+    verificacoes,
+)
 from app.schemas import resultados_fea as s
 from tests_studio import dados_fea as d
 
@@ -245,6 +254,101 @@ def test_neuber_e_bilinear() -> None:
     sigma, plastica = verificacoes.neuber(MATERIAL, d.FY, 700)
     assert sigma * (sigma / d.E_MPA + plastica) == pytest.approx(700**2 / d.E_MPA, rel=1e-6)
     assert verificacoes.plastica_na_bilinear(MATERIAL, d.FY, 340) is None
+
+
+# --------------------------------------------------------------------------- pacote da macro
+
+
+def _pacote(g: _Guardados, estudo: s.EstudoFea | None = None, **opcoes: object) -> s.EstudoFea:
+    metas = []
+    for nome, dados in d.pacote_da_macro(**opcoes).items():  # type: ignore[arg-type]
+        meta = leitura.ler(nome, dados).meta
+        g[meta.sha256] = (nome, dados)
+        metas.append(meta)
+    novo, avisos = entrada.juntar(estudo or s.EstudoFea(), metas, g.__getitem__)
+    assert not avisos
+    return novo
+
+
+def _com_cargas(estudo: s.EstudoFea) -> s.EstudoFea:
+    rodada = estudo.rodadas[0].model_copy(deep=True)
+    rodada.unidade_da_carga = "kN"
+    for e, carga in zip(rodada.etapas, (20, 40, 0), strict=True):
+        e.carga, e.fase = carga, "carga" if carga else "alivio"
+    return estudo.model_copy(update={"rodadas": [rodada, *estudo.rodadas[1:]]})
+
+
+def test_pacote_da_macro_preenche_material_malha_e_forcas() -> None:
+    g = _Guardados()
+    estudo = _com_cargas(_pacote(g))
+    rodada = estudo.rodadas[0]
+    assert (estudo.material.nome, estudo.material.fy_MPa, estudo.material.fu_MPa) == ("Aço de teste", pytest.approx(d.FY), pytest.approx(450))
+    assert rodada.stl and rodada.malha == "315 nós e 160 elementos" and rodada.tamanho_do_elemento_mm == 5
+    assert [e.etapa for e in rodada.etapas] == [1, 2, 3]
+
+    r = analise.analisar(estudo, g.__getitem__).rodadas[0]
+    assert r.etapa_avaliada == 2 and r.tensao_maxima_MPa == pytest.approx(200, rel=1e-5)
+    # A reação do arquivo entra no equilíbrio sem ninguém digitar.
+    assert _verificacao(r, "equilibrio").status == "PASS" and r.evolucao[1].reacao == pytest.approx(40, rel=1e-5)
+    baixo, cima = (a for a in r.solver.apoios if a.etapa == 2)
+    assert (baixo.parte_pct, cima.parte_pct) == (pytest.approx(75, rel=1e-4), pytest.approx(25, rel=1e-4))
+    assert baixo.centro == pytest.approx((0, 0, 5), abs=1e-4) and baixo.forca_N[0] == pytest.approx(-30000, rel=1e-4)
+    assert [c.parte_pct for c in r.solver.contatos if c.etapa == 2] == pytest.approx([60, 40], rel=1e-4)
+    assert next(c for c in r.solver.conectores if c.etapa == 2).cortante_N == pytest.approx(20000, rel=1e-4)
+
+    x = next(a for a in r.aberturas if a.distancia_mm == pytest.approx(100, abs=1e-3))
+    assert x.variacao_mm == pytest.approx([100 * 100 / d.E_MPA, 200 * 100 / d.E_MPA, d.RESIDUAL_MM], rel=1e-4)
+    assert r.mohr is not None and r.mohr.estado == "tracao" and r.mohr.p1 == pytest.approx(200, rel=1e-5)
+    assert r.mohr.triaxialidade == pytest.approx(1 / 3, rel=1e-4) and r.mohr.cisalhamento_maximo == pytest.approx(100, rel=1e-5)
+
+
+def test_dados_do_estudo_nao_apagam_o_que_o_usuario_escreveu() -> None:
+    g = _Guardados()
+    estudo = _pacote(g, s.EstudoFea(material=s.Material(nome="Meu aço", fy_MPa=300)))
+    assert estudo.material.nome == "Meu aço" and estudo.material.fy_MPa == 300
+
+
+def test_reacao_em_momento_fica_para_o_usuario() -> None:
+    g = _Guardados()
+    estudo = _com_cargas(_pacote(g))
+    estudo.rodadas[0].unidade_da_carga = "kN·m"
+    assert _verificacao(analise.analisar(estudo, g.__getitem__).rodadas[0], "equilibrio").status == "NOT_EVALUATED"
+
+
+def test_estudo_sem_etapas_casa_com_a_etapa_um_dos_dados() -> None:
+    ids = np.arange(40)
+    g = _Guardados()
+    a = g.por("a.csv", d.csv(ids, d.grade(8, 5), np.full(40, 50.0), etapa=None))
+    b = g.por("f.csv", b"Dados do estudo do SolidWorks Simulation\nNome do modelo: peca\nreacao;1;;0;0;1.000,5;;;;;;;;\nconector;1;Pino;x;1;1;1\n")
+    r = _analisar(g, s.Rodada(chave="a", arquivos=[a, b], unidade_da_carga="N", etapas=[s.Etapa(carga=1000)])).rodadas[0]
+    assert r.etapa_avaliada is None and r.evolucao[0].reacao == pytest.approx(1000.5) and "Linha 4 (conector)" in r.avisos[0]
+
+
+def test_planilha_de_forcas_vazia_e_recusada_com_o_motivo() -> None:
+    with pytest.raises(leitura.ArquivoIlegivel, match="nenhuma linha"):
+        leitura.ler("f.csv", b"Dados do estudo do SolidWorks Simulation\n# reacao;1;1;0;0;1\n")
+
+
+def _reais(base64: str) -> np.ndarray:
+    return np.frombuffer(b64decode(base64), dtype="<f4")
+
+
+def test_cena_traz_a_deformada_e_a_diferenca_entre_rodadas() -> None:
+    g = _Guardados()
+    estudo = _pacote(g, _pacote(g), modelo="barra2", fator=1.1)
+    a, b = (r.chave for r in estudo.rodadas)
+    c = cena.montar(s.PedidoDeCampo(estudo=estudo, rodada=a, grandeza="tensao_vm", etapa=2), g.__getitem__)
+    pontos, u = _reais(c.pontos).reshape(-1, 3), _reais(c.pontos_deslocamento).reshape(-1, 3)
+    assert u[:, 0] == pytest.approx(200 / d.E_MPA * pontos[:, 0], abs=2e-4)
+    assert len(_reais(c.deslocamento)) == len(_reais(c.vertices)) and len(_reais(c.contorno_deslocamento)) == len(_reais(c.contorno))
+    assert len(c.apoios) == 2 and c.deslocamento_maximo_mm == pytest.approx(200 * 100 / d.E_MPA, rel=1e-2)
+
+    pedido = s.PedidoDeCampo(estudo=estudo, rodada=b, grandeza="tensao_vm", etapa=2, comparar=s.Referencia(rodada=a, etapa=2))
+    c = cena.montar(pedido, g.__getitem__)
+    assert (c.minimo, c.maximo) == (pytest.approx(20, rel=1e-4), pytest.approx(20, rel=1e-4))
+    assert c.limite is None and c.diferenca_de.endswith("etapa 2") and c.sem_par == 0
+    with pytest.raises(ValueError, match="não tem este campo"):
+        cena.montar(pedido.model_copy(update={"comparar": s.Referencia(rodada=a, etapa=9)}), g.__getitem__)
 
 
 # --------------------------------------------------------------------------- arquivos reais (só neste computador)

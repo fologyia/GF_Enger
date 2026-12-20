@@ -6893,7 +6893,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Portico"
+                "$ref": "#/components/schemas/Portico-Input"
               }
             }
           },
@@ -7132,7 +7132,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Portico"
+                  "$ref": "#/components/schemas/Portico-Output"
                 }
               }
             }
@@ -7177,7 +7177,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Portico"
+                "$ref": "#/components/schemas/Portico-Input"
               }
             }
           },
@@ -13356,6 +13356,65 @@
         ]
       }
     },
+    "/api/v1/analysis/solidworks-results/tools/{qual}": {
+      "get": {
+        "tags": [
+          "análises avançadas",
+          "resultados do SolidWorks"
+        ],
+        "summary": "Ferramenta",
+        "description": "A macro de exportação e a planilha para preencher as forças à mão.",
+        "operationId": "ferramenta_api_v1_analysis_solidworks_results_tools__qual__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "qual",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "macro",
+                "forces-template"
+              ],
+              "type": "string",
+              "title": "Qual"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/analysis/solidworks-results/preview": {
       "post": {
         "tags": [
@@ -15930,6 +15989,48 @@
   },
   "components": {
     "schemas": {
+      "Abertura": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "distancia_mm": {
+            "type": "number",
+            "title": "Distancia Mm"
+          },
+          "etapas": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Etapas"
+          },
+          "variacao_mm": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Variacao Mm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "distancia_mm",
+          "etapas",
+          "variacao_mm"
+        ],
+        "title": "Abertura",
+        "description": "Variação da distância entre duas faces planas paralelas, etapa a etapa."
+      },
       "Acao": {
         "properties": {
           "acao": {
@@ -16747,7 +16848,7 @@
         ],
         "title": "AngloDaColuna"
       },
-      "Apoio": {
+      "Apoio-Input": {
         "properties": {
           "id": {
             "type": "string",
@@ -18926,6 +19027,45 @@
             "type": "string",
             "title": "Deslocamento",
             "default": ""
+          },
+          "pontos_deslocamento": {
+            "type": "string",
+            "title": "Pontos Deslocamento",
+            "default": ""
+          },
+          "contorno_deslocamento": {
+            "type": "string",
+            "title": "Contorno Deslocamento",
+            "default": ""
+          },
+          "deslocamento_maximo_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deslocamento Maximo Mm"
+          },
+          "apoios": {
+            "items": {
+              "$ref": "#/components/schemas/app__schemas__resultados_fea__Apoio"
+            },
+            "type": "array",
+            "title": "Apoios",
+            "default": []
+          },
+          "diferenca_de": {
+            "type": "string",
+            "title": "Diferenca De",
+            "default": ""
+          },
+          "sem_par": {
+            "type": "integer",
+            "title": "Sem Par",
+            "default": 0
           },
           "caixa_min": {
             "prefixItems": [
@@ -22068,6 +22208,52 @@
         ],
         "title": "CondicaoAtiva"
       },
+      "Conector": {
+        "properties": {
+          "etapa": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etapa"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "cortante_N": {
+            "type": "number",
+            "title": "Cortante N"
+          },
+          "axial_N": {
+            "type": "number",
+            "title": "Axial N"
+          },
+          "fletor_Nm": {
+            "type": "number",
+            "title": "Fletor Nm"
+          },
+          "torque_Nm": {
+            "type": "number",
+            "title": "Torque Nm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "etapa",
+          "nome",
+          "cortante_N",
+          "axial_N",
+          "fletor_Nm",
+          "torque_Nm"
+        ],
+        "title": "Conector",
+        "description": "Esforços resultantes num pino, parafuso ou outro conector."
+      },
       "ConferenciaDoConjunto": {
         "properties": {
           "estado": {
@@ -22428,7 +22614,7 @@
         ],
         "title": "ContaPublica"
       },
-      "Contato": {
+      "Contato-Input": {
         "properties": {
           "ativo": {
             "type": "boolean",
@@ -23226,6 +23412,45 @@
           "origem_tipo"
         ],
         "title": "DadosDeMaterial"
+      },
+      "DadosDoSolver": {
+        "properties": {
+          "reacoes": {
+            "items": {
+              "$ref": "#/components/schemas/app__schemas__resultados_fea__Reacao"
+            },
+            "type": "array",
+            "title": "Reacoes",
+            "default": []
+          },
+          "apoios": {
+            "items": {
+              "$ref": "#/components/schemas/app__schemas__resultados_fea__Apoio"
+            },
+            "type": "array",
+            "title": "Apoios",
+            "default": []
+          },
+          "conectores": {
+            "items": {
+              "$ref": "#/components/schemas/Conector"
+            },
+            "type": "array",
+            "title": "Conectores",
+            "default": []
+          },
+          "contatos": {
+            "items": {
+              "$ref": "#/components/schemas/app__schemas__resultados_fea__Contato"
+            },
+            "type": "array",
+            "title": "Contatos",
+            "default": []
+          }
+        },
+        "type": "object",
+        "title": "DadosDoSolver",
+        "description": "O que veio no arquivo de dados do estudo, pela macro ou preenchido à mão."
       },
       "DefinicaoVersionada": {
         "properties": {
@@ -27046,7 +27271,7 @@
           "portico": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Portico"
+                "$ref": "#/components/schemas/Portico-Output"
               },
               {
                 "type": "null"
@@ -29778,7 +30003,7 @@
       "GuardarJunta": {
         "properties": {
           "junta": {
-            "$ref": "#/components/schemas/Junta"
+            "$ref": "#/components/schemas/Junta-Input"
           },
           "versao": {
             "type": "integer",
@@ -30290,7 +30515,7 @@
         "title": "ItemDoCatalogoDeRoscas"
       },
       "JsonValue": {},
-      "Junta": {
+      "Junta-Input": {
         "properties": {
           "nome": {
             "type": "string",
@@ -30417,7 +30642,145 @@
             "default": true
           },
           "contato": {
-            "$ref": "#/components/schemas/Contato",
+            "$ref": "#/components/schemas/Contato-Input",
+            "default": {
+              "ativo": false,
+              "centro_x_mm": 0.0,
+              "centro_y_mm": 0.0
+            }
+          }
+        },
+        "type": "object",
+        "title": "Junta"
+      },
+      "Junta-Output": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nome",
+            "default": "Junta aparafusada"
+          },
+          "fixador": {
+            "$ref": "#/components/schemas/Fixador",
+            "default": {
+              "rosca": {
+                "designacao": "M16x2",
+                "familia": "iso_grossa"
+              },
+              "classe": "ISO 8.8",
+              "E_MPa": 207000.0
+            }
+          },
+          "membros": {
+            "items": {
+              "$ref": "#/components/schemas/Membro"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Membros"
+          },
+          "fixacao": {
+            "type": "string",
+            "enum": [
+              "passante",
+              "furo_roscado"
+            ],
+            "title": "Fixacao",
+            "default": "passante"
+          },
+          "pretensao": {
+            "$ref": "#/components/schemas/Pretensao",
+            "default": {
+              "metodo": "percentual_prova",
+              "fracao_prova": 0.75,
+              "K": 0.2,
+              "modelo_torque": "simplificado",
+              "mu_rosca": 0.15,
+              "mu_apoio": 0.15,
+              "semiangulo_perfil_deg": 30.0,
+              "dispersao_pct": 0.0,
+              "perda_pct": 0.0,
+              "origem_dos_dados": ""
+            }
+          },
+          "rigidez": {
+            "$ref": "#/components/schemas/Rigidez",
+            "default": {
+              "metodo": "cones",
+              "semiangulo_deg": 30.0,
+              "material_empirico": "aco",
+              "fonte_fornecida": ""
+            }
+          },
+          "grupo": {
+            "$ref": "#/components/schemas/Padrao",
+            "default": {
+              "tipo": "retangular",
+              "nx": 2,
+              "ny": 2,
+              "sx_mm": 150.0,
+              "sy_mm": 120.0,
+              "n": 6,
+              "raio_mm": 100.0,
+              "angulo_inicial_deg": 0.0,
+              "passo_mm": 80.0,
+              "angulo_da_linha_deg": 0.0,
+              "centro_x_mm": 0.0,
+              "centro_y_mm": 0.0,
+              "parafusos": []
+            }
+          },
+          "cargas": {
+            "items": {
+              "$ref": "#/components/schemas/app__schemas__juntas__CasoDeCarga"
+            },
+            "type": "array",
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Cargas"
+          },
+          "atrito": {
+            "$ref": "#/components/schemas/Atrito",
+            "default": {
+              "considerar": false,
+              "mu": 0.2,
+              "n_interfaces": 1
+            }
+          },
+          "cisalhamento": {
+            "$ref": "#/components/schemas/Cisalhamento",
+            "default": {
+              "planos": 1,
+              "rosca_no_plano": "auto",
+              "plano_apos_membro": 1,
+              "base_resistencia": "Sp",
+              "fator_cisalhamento": 0.577
+            }
+          },
+          "fadiga": {
+            "$ref": "#/components/schemas/Fadiga",
+            "default": {
+              "ativa": false,
+              "criterio": "goodman",
+              "asme_resistencia": "Sy"
+            }
+          },
+          "fs_requerido": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Fs Requerido",
+            "default": 1.5
+          },
+          "membros_rigidos": {
+            "type": "boolean",
+            "title": "Membros Rigidos",
+            "default": true
+          },
+          "contato": {
+            "$ref": "#/components/schemas/app__schemas__juntas__Contato",
             "default": {
               "ativo": false,
               "centro_x_mm": 0.0,
@@ -30434,7 +30797,7 @@
             "$ref": "#/components/schemas/ResumoDeDocumento"
           },
           "junta": {
-            "$ref": "#/components/schemas/Junta"
+            "$ref": "#/components/schemas/Junta-Output"
           },
           "conclusao": {
             "type": "string",
@@ -32903,6 +33266,155 @@
         ],
         "title": "ModulosLiberados"
       },
+      "Mohr": {
+        "properties": {
+          "no": {
+            "type": "integer",
+            "title": "No"
+          },
+          "ponto": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Ponto"
+          },
+          "sx": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sx"
+          },
+          "sy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sy"
+          },
+          "sz": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sz"
+          },
+          "txy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Txy"
+          },
+          "tyz": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tyz"
+          },
+          "txz": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Txz"
+          },
+          "p1": {
+            "type": "number",
+            "title": "P1"
+          },
+          "p2": {
+            "type": "number",
+            "title": "P2"
+          },
+          "p3": {
+            "type": "number",
+            "title": "P3"
+          },
+          "von_mises": {
+            "type": "number",
+            "title": "Von Mises"
+          },
+          "von_mises_do_arquivo": {
+            "type": "number",
+            "title": "Von Mises Do Arquivo"
+          },
+          "cisalhamento_maximo": {
+            "type": "number",
+            "title": "Cisalhamento Maximo"
+          },
+          "triaxialidade": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Triaxialidade"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "tracao",
+              "compressao",
+              "misto"
+            ],
+            "title": "Estado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "no",
+          "ponto",
+          "p1",
+          "p2",
+          "p3",
+          "von_mises",
+          "von_mises_do_arquivo",
+          "cisalhamento_maximo",
+          "estado"
+        ],
+        "title": "Mohr",
+        "description": "Estado de tensão no ponto crítico: tensor, principais e círculos."
+      },
       "Momento": {
         "properties": {
           "id": {
@@ -34463,7 +34975,7 @@
           "referencia": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Referencia"
+                "$ref": "#/components/schemas/Referencia-Output"
               },
               {
                 "type": "null"
@@ -34790,7 +35302,7 @@
       "PedidoCapacidade": {
         "properties": {
           "junta": {
-            "$ref": "#/components/schemas/Junta"
+            "$ref": "#/components/schemas/Junta-Input"
           },
           "caso": {
             "type": "integer",
@@ -34992,6 +35504,16 @@
             "type": "boolean",
             "title": "Completar Pelo Fos",
             "default": false
+          },
+          "comparar": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__resultados_fea__Referencia"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -35126,7 +35648,7 @@
       "PedidoDeDetalhe": {
         "properties": {
           "portico": {
-            "$ref": "#/components/schemas/Portico"
+            "$ref": "#/components/schemas/Portico-Input"
           },
           "selecao": {
             "anyOf": [
@@ -35149,7 +35671,7 @@
       "PedidoDeDimensionamento": {
         "properties": {
           "portico": {
-            "$ref": "#/components/schemas/Portico"
+            "$ref": "#/components/schemas/Portico-Input"
           },
           "grupos": {
             "items": {
@@ -35417,7 +35939,7 @@
           "portico": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Portico"
+                "$ref": "#/components/schemas/Portico-Input"
               },
               {
                 "type": "null"
@@ -35709,7 +36231,7 @@
       "PedidoDeSecaoDaPeca": {
         "properties": {
           "portico": {
-            "$ref": "#/components/schemas/Portico"
+            "$ref": "#/components/schemas/Portico-Input"
           },
           "selecao": {
             "type": "string",
@@ -35818,7 +36340,7 @@
       "PedidoDeSugestao": {
         "properties": {
           "portico": {
-            "$ref": "#/components/schemas/Portico"
+            "$ref": "#/components/schemas/Portico-Input"
           },
           "peca": {
             "type": "string",
@@ -35908,7 +36430,7 @@
       "PedidoDeVerificacao": {
         "properties": {
           "portico": {
-            "$ref": "#/components/schemas/Portico"
+            "$ref": "#/components/schemas/Portico-Input"
           },
           "caso": {
             "type": "string",
@@ -35996,7 +36518,7 @@
       "PedidoDimensionamento": {
         "properties": {
           "junta": {
-            "$ref": "#/components/schemas/Junta"
+            "$ref": "#/components/schemas/Junta-Input"
           },
           "designacoes": {
             "items": {
@@ -36224,7 +36746,7 @@
       "PedidoJunta": {
         "properties": {
           "junta": {
-            "$ref": "#/components/schemas/Junta"
+            "$ref": "#/components/schemas/Junta-Input"
           }
         },
         "type": "object",
@@ -36301,7 +36823,7 @@
       "PedidoSensibilidade": {
         "properties": {
           "junta": {
-            "$ref": "#/components/schemas/Junta"
+            "$ref": "#/components/schemas/Junta-Input"
           },
           "variacao_pct": {
             "type": "number",
@@ -36670,6 +37192,17 @@
             ],
             "title": "Carga"
           },
+          "reacao": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reacao"
+          },
           "fase": {
             "type": "string",
             "title": "Fase"
@@ -36833,7 +37366,7 @@
         "title": "PortaFisica",
         "description": "Um ponto da peça por onde passam movimentos e esforços."
       },
-      "Portico": {
+      "Portico-Input": {
         "properties": {
           "formato": {
             "type": "string",
@@ -36859,7 +37392,108 @@
           },
           "apoios": {
             "items": {
-              "$ref": "#/components/schemas/Apoio"
+              "$ref": "#/components/schemas/Apoio-Input"
+            },
+            "type": "array",
+            "title": "Apoios",
+            "default": []
+          },
+          "cargas": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Forca"
+                },
+                {
+                  "$ref": "#/components/schemas/Momento"
+                },
+                {
+                  "$ref": "#/components/schemas/Distribuida"
+                },
+                {
+                  "$ref": "#/components/schemas/Torque"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Cargas",
+            "default": []
+          },
+          "casos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Casos",
+            "default": [
+              "C1"
+            ]
+          },
+          "combinacoes": {
+            "items": {
+              "$ref": "#/components/schemas/CombinacaoDaViga"
+            },
+            "type": "array",
+            "title": "Combinacoes",
+            "default": []
+          },
+          "peso_proprio": {
+            "type": "boolean",
+            "title": "Peso Proprio",
+            "default": false
+          },
+          "segunda_ordem": {
+            "type": "boolean",
+            "title": "Segunda Ordem",
+            "default": false
+          },
+          "limite_flecha": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Limite Flecha",
+            "default": 350.0
+          },
+          "origem_esqueleto": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrigemDoEsqueleto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "Portico"
+      },
+      "Portico-Output": {
+        "properties": {
+          "formato": {
+            "type": "string",
+            "const": "gbenger-studio/conjunto/v2",
+            "title": "Formato",
+            "default": "gbenger-studio/conjunto/v2"
+          },
+          "nos": {
+            "items": {
+              "$ref": "#/components/schemas/No"
+            },
+            "type": "array",
+            "title": "Nos",
+            "default": []
+          },
+          "pecas": {
+            "items": {
+              "$ref": "#/components/schemas/Peca"
+            },
+            "type": "array",
+            "title": "Pecas",
+            "default": []
+          },
+          "apoios": {
+            "items": {
+              "$ref": "#/components/schemas/app__schemas__portico__Apoio"
             },
             "type": "array",
             "title": "Apoios",
@@ -37678,62 +38312,6 @@
         ],
         "title": "RaioDoPico"
       },
-      "Reacao": {
-        "properties": {
-          "interface": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-            "title": "Interface"
-          },
-          "caso": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-            "title": "Caso"
-          },
-          "grau": {
-            "$ref": "#/components/schemas/GrauDeLiberdade"
-          },
-          "valor": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Valor"
-          },
-          "fixo": {
-            "type": "number",
-            "title": "Fixo"
-          },
-          "coeficientes": {
-            "additionalProperties": {
-              "type": "number"
-            },
-            "type": "object",
-            "title": "Coeficientes",
-            "default": {}
-          },
-          "unidade": {
-            "type": "string",
-            "title": "Unidade"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "interface",
-          "caso",
-          "grau",
-          "valor",
-          "fixo",
-          "unidade"
-        ],
-        "title": "Reacao",
-        "description": "Um componente de reação numa interface, num caso, na base (N ou N·mm).\n\nSinal: é o esforço que o lado ``b`` (ou o solo) faz sobre o lado ``a``, nos eixos do\nreferencial da interface. ``coeficientes``: a parte que multiplica cada parâmetro variável\n(λ); o ``valor`` existe quando todos os parâmetros têm número."
-      },
       "ReacaoDaViga": {
         "properties": {
           "apoio": {
@@ -37853,7 +38431,7 @@
         ],
         "title": "RedesDoProjeto"
       },
-      "Referencia": {
+      "Referencia-Output": {
         "properties": {
           "documento": {
             "anyOf": [
@@ -38120,7 +38698,7 @@
           "secao": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Referencia"
+                "$ref": "#/components/schemas/Referencia-Output"
               },
               {
                 "type": "null"
@@ -39502,6 +40080,33 @@
             "title": "Evolucao",
             "default": []
           },
+          "solver": {
+            "$ref": "#/components/schemas/DadosDoSolver",
+            "default": {
+              "reacoes": [],
+              "apoios": [],
+              "conectores": [],
+              "contatos": []
+            }
+          },
+          "aberturas": {
+            "items": {
+              "$ref": "#/components/schemas/Abertura"
+            },
+            "type": "array",
+            "title": "Aberturas",
+            "default": []
+          },
+          "mohr": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Mohr"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "conclusao": {
             "type": "string",
             "enum": [
@@ -40739,7 +41344,7 @@
           },
           "reacoes": {
             "items": {
-              "$ref": "#/components/schemas/Reacao"
+              "$ref": "#/components/schemas/app__schemas__conjuntos__Reacao"
             },
             "type": "array",
             "title": "Reacoes",
@@ -45588,6 +46193,104 @@
         "title": "Ponto",
         "description": "Uma posição em mm num referencial."
       },
+      "app__schemas__conjuntos__Reacao": {
+        "properties": {
+          "interface": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Interface"
+          },
+          "caso": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Caso"
+          },
+          "grau": {
+            "$ref": "#/components/schemas/GrauDeLiberdade"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor"
+          },
+          "fixo": {
+            "type": "number",
+            "title": "Fixo"
+          },
+          "coeficientes": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Coeficientes",
+            "default": {}
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "interface",
+          "caso",
+          "grau",
+          "valor",
+          "fixo",
+          "unidade"
+        ],
+        "title": "Reacao",
+        "description": "Um componente de reação numa interface, num caso, na base (N ou N·mm).\n\nSinal: é o esforço que o lado ``b`` (ou o solo) faz sobre o lado ``a``, nos eixos do\nreferencial da interface. ``coeficientes``: a parte que multiplica cada parâmetro variável\n(λ); o ``valor`` existe quando todos os parâmetros têm número."
+      },
+      "app__schemas__conjuntos__Referencia": {
+        "properties": {
+          "documento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documento"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "versao": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versao"
+          },
+          "politica": {
+            "$ref": "#/components/schemas/PoliticaDeReferencia",
+            "default": "vinculo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nome"
+        ],
+        "title": "Referencia",
+        "description": "De onde vem um dado: documento do projeto, item de catálogo ou conjunto da biblioteca."
+      },
       "app__schemas__fluidos__Ponto": {
         "properties": {
           "nome": {
@@ -45715,6 +46418,358 @@
         "type": "object",
         "title": "CasoDeCarga",
         "description": "Esforços sobre a junta no sistema local: Z normal ao plano das chapas (tração positiva)."
+      },
+      "app__schemas__juntas__Contato": {
+        "properties": {
+          "ativo": {
+            "type": "boolean",
+            "title": "Ativo",
+            "default": false
+          },
+          "largura_x_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Largura X Mm"
+          },
+          "altura_y_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Altura Y Mm"
+          },
+          "centro_x_mm": {
+            "type": "number",
+            "title": "Centro X Mm",
+            "default": 0
+          },
+          "centro_y_mm": {
+            "type": "number",
+            "title": "Centro Y Mm",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "Contato",
+        "description": "Apoio entre os membros para o contato unilateral (momento fora do plano). Desligado: não se resolve."
+      },
+      "app__schemas__portico__Apoio": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "no": {
+            "type": "string",
+            "title": "No"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "engaste",
+              "pino",
+              "rolete",
+              "mola",
+              "deslizante"
+            ],
+            "title": "Tipo",
+            "default": "pino"
+          },
+          "angulo_graus": {
+            "type": "number",
+            "title": "Angulo Graus",
+            "default": 0.0
+          },
+          "kx_N_mm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Kx N Mm",
+            "default": 0.0
+          },
+          "ky_N_mm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Ky N Mm",
+            "default": 0.0
+          },
+          "kr_Nmm_rad": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Kr Nmm Rad",
+            "default": 0.0
+          },
+          "capacidade": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Resistencia"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "no"
+        ],
+        "title": "Apoio"
+      },
+      "app__schemas__resultados_fea__Apoio": {
+        "properties": {
+          "etapa": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etapa"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "centro": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Centro"
+          },
+          "forca_N": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Forca N"
+          },
+          "forca_total_N": {
+            "type": "number",
+            "title": "Forca Total N"
+          },
+          "parte_pct": {
+            "type": "number",
+            "title": "Parte Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "etapa",
+          "n",
+          "centro",
+          "forca_N",
+          "forca_total_N",
+          "parte_pct"
+        ],
+        "title": "Apoio",
+        "description": "Nós com reação que se tocam: a parte da reação que passa por ali."
+      },
+      "app__schemas__resultados_fea__Contato": {
+        "properties": {
+          "etapa": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etapa"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "forca_N": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Forca N"
+          },
+          "normal_N": {
+            "type": "number",
+            "title": "Normal N"
+          },
+          "atrito_N": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atrito N"
+          },
+          "parte_pct": {
+            "type": "number",
+            "title": "Parte Pct",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "etapa",
+          "nome",
+          "forca_N",
+          "normal_N"
+        ],
+        "title": "Contato",
+        "description": "Força normal de contato numa face e a resultante do atrito."
+      },
+      "app__schemas__resultados_fea__Reacao": {
+        "properties": {
+          "etapa": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etapa"
+          },
+          "tempo_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tempo S"
+          },
+          "forca_N": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Forca N"
+          },
+          "forca_total_N": {
+            "type": "number",
+            "title": "Forca Total N"
+          },
+          "momento_Nm": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Momento Nm",
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "momento_total_Nm": {
+            "type": "number",
+            "title": "Momento Total Nm",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "etapa",
+          "forca_N",
+          "forca_total_N"
+        ],
+        "title": "Reacao",
+        "description": "Reação do modelo inteiro numa etapa, em N e N·m."
+      },
+      "app__schemas__resultados_fea__Referencia": {
+        "properties": {
+          "rodada": {
+            "type": "string",
+            "title": "Rodada"
+          },
+          "etapa": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etapa"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rodada"
+        ],
+        "title": "Referencia"
       }
     },
     "securitySchemes": {

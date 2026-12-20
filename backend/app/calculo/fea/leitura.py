@@ -19,6 +19,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
+from pydantic import ValidationError
 
 from app.schemas import resultados_fea as s
 
@@ -80,8 +81,22 @@ class Lido:
     meta: s.ArquivoFea
     tabela: Tabela | None = None
     triangulos: Inteiros | None = None
-    linhas: list[dict[str, str]] = field(default_factory=list)
-    chaves: dict[str, str] = field(default_factory=dict)
+    estudo: DadosDoEstudo | None = None
+
+
+@dataclass(slots=True)
+class DadosDoEstudo:
+    """Arquivo de dados do estudo: material, malha, reações, conectores e contato (N, N·m, mm e MPa)."""
+
+    materiais: list[s.Material] = field(default_factory=list)
+    nos: int = 0
+    elementos: int = 0
+    tamanho_mm: float | None = None
+    reacoes: list[s.Reacao] = field(default_factory=list)
+    conectores: list[s.Conector] = field(default_factory=list)
+    contatos: list[s.Contato] = field(default_factory=list)
+    #: etapa → uma linha por nó: x, y, z, Fx, Fy, Fz.
+    por_no: dict[int, Vetor] = field(default_factory=dict)
 
 
 def simples(texto: str) -> str:
@@ -314,6 +329,71 @@ def _ler_campo(nome: str, dados: bytes, texto: str) -> Lido:
     return Lido(meta=meta, tabela=tabela)
 
 
+# --------------------------------------------------------------------------- dados do estudo
+
+PRIMEIRA_LINHA_DO_ESTUDO = "dados do estudo"
+#: Código da unidade da malha no Simulation (swsLinearUnit_e).
+_UNIDADE_DA_MALHA = {0: 1.0, 1: 10.0, 2: 1000.0, 3: 25.4, 4: 304.8}
+
+
+def _ler_estudo(nome: str, dados: bytes, texto: str) -> Lido:
+    """Uma linha por item, com ponto e vírgula: material, malha, reacao, no, conector e contato."""
+    lido = DadosDoEstudo()
+    linhas = texto.splitlines()
+    cab = _cabecalho([x for x in linhas if ";" not in x.partition(":")[0]])
+    avisos: list[str] = []
+    nos: dict[int, list[list[float]]] = {}
+    for i, linha in enumerate(linhas[1:], 2):
+        partes = [p.strip() for p in linha.split(";")]
+        tipo = simples(partes[0])
+        if tipo not in {"material", "malha", "reacao", "no", "conector", "contato"}:
+            continue
+        # A planilha do Excel completa a linha com separadores no fim.
+        n = partes[1:] + [""] * 12
+        try:
+            if tipo == "material":
+                e, nu, fy, fu, et = (numero(x) if x else None for x in n[1:6])
+                if e and nu is not None:
+                    lido.materiais.append(s.Material(
+                        nome=n[0][:160], E_MPa=e * 1e-6, nu=nu, fy_MPa=fy * 1e-6 if fy else None, fu_MPa=fu * 1e-6 if fu else None,
+                        Et_MPa=et * 1e-6 if et else None, origem="Material do estudo do SolidWorks"))
+            elif tipo == "malha":
+                lido.nos, lido.elementos = int(numero(n[0] or "0")), int(numero(n[1] or "0"))
+                if n[2]:
+                    lido.tamanho_mm = numero(n[2]) * _UNIDADE_DA_MALHA.get(int(numero(n[3] or "0")), 1.0) or None
+            elif tipo == "reacao":
+                fx, fy_, fz = numero(n[2]), numero(n[3]), numero(n[4])
+                m = [numero(x) if x else 0.0 for x in n[6:10]]
+                lido.reacoes.append(s.Reacao(
+                    etapa=int(numero(n[0])), tempo_s=numero(n[1]) if n[1] else None, forca_N=(fx, fy_, fz),
+                    forca_total_N=numero(n[5]) if n[5] else float(np.hypot(np.hypot(fx, fy_), fz)),
+                    momento_Nm=(m[0], m[1], m[2]), momento_total_Nm=m[3] or float(np.linalg.norm(m[:3]))))
+            elif tipo == "no":
+                nos.setdefault(int(numero(n[0])), []).append([numero(x) for x in n[2:8]])
+            elif tipo == "conector":
+                v, a, f, q = (abs(numero(x)) if x else 0.0 for x in n[2:6])
+                lido.conectores.append(s.Conector(etapa=int(numero(n[0])), nome=n[1], cortante_N=v, axial_N=a, fletor_Nm=f, torque_Nm=q))
+            else:
+                x, y, z = (numero(v) if v else 0.0 for v in n[2:5])
+                lido.contatos.append(s.Contato(
+                    etapa=int(numero(n[0])), nome=n[1], forca_N=(x, y, z),
+                    normal_N=abs(numero(n[5])) if n[5] else float(np.linalg.norm([x, y, z])), atrito_N=abs(numero(n[6])) if n[6] else None))
+        except (ValueError, ValidationError):
+            avisos.append(f"Linha {i} ({partes[0]}) sem número válido: ficou de fora.")
+    lido.por_no = {k: np.asarray(v, dtype=np.float64) for k, v in nos.items()}
+    total = len(lido.materiais) + len(lido.reacoes) + len(lido.conectores) + len(lido.contatos) + len(nos)
+    if not total and not lido.nos:
+        raise ArquivoIlegivel("O arquivo de dados do estudo não tem nenhuma linha de material, malha, reacao, conector ou contato.")
+    estudo, _, configuracao = cab.get("estudo", "").partition("(")
+    partes_lidas = [f"{n} {nome_}" for n, nome_ in (
+        (len(lido.materiais), "material(is)"), (len(lido.reacoes), "reação(ões)"), (len(lido.conectores), "linha(s) de conector"),
+        (len(lido.contatos), "linha(s) de contato")) if n]
+    return Lido(estudo=lido, meta=s.ArquivoFea(
+        sha256=hashlib.sha256(dados).hexdigest(), nome=nome, tamanho=len(dados), tipo="estudo", modelo=cab.get("modelo", ""),
+        estudo=estudo.strip(), configuracao=configuracao.strip(" -)"), analise=_analise(cab, None),
+        plotagem="Dados do estudo: " + ", ".join(partes_lidas or ["malha"]), n=total, avisos=avisos))
+
+
 # --------------------------------------------------------------------------- entrada
 
 
@@ -339,7 +419,10 @@ def ler(nome: str, dados: bytes) -> Lido:
         raise ArquivoIlegivel("Planilha do Excel ou pacote compactado não é lido aqui. Salve como CSV ou envie um .zip só com CSV e STL.")
     if b"\x00" in dados[:4000] and dados[:2] not in (b"\xff\xfe", b"\xfe\xff"):
         raise ArquivoIlegivel("O arquivo não é texto nem STL.")
-    return _ler_campo(nome, dados, decodificar(dados))
+    texto = decodificar(dados)
+    if simples(texto[:200]).startswith(PRIMEIRA_LINHA_DO_ESTUDO):
+        return _ler_estudo(nome, dados, texto)
+    return _ler_campo(nome, dados, texto)
 
 
 def abrir_pacotes(arquivos: list[tuple[str, bytes]]) -> list[tuple[str, bytes]]:

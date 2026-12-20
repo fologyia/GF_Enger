@@ -5,16 +5,17 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 from scipy.spatial import cKDTree
 
-from app.calculo.fea import METODO, VERSAO_DO_MOTOR, campos, malha, verificacoes
+from app.calculo.fea import METODO, VERSAO_DO_MOTOR, campos, malha, solver, verificacoes
 from app.calculo.fea.leitura import (
     ESCALA_DE_TELA,
     ROTULOS,
     UNIDADES,
+    DadosDoEstudo,
     Lido,
     Tabela,
     Vetor,
@@ -52,6 +53,7 @@ class Conteudo:
     superficie: malha.Superficie | None
     avisos: list[str]
     fos_informado: float | None = None
+    solver: s.DadosDoSolver = field(default_factory=s.DadosDoSolver)
 
     def campo(self, grandeza: str, etapa: int | None) -> Campo | None:
         return next((c for c in self.campos if c.grandeza == grandeza and c.etapa == etapa), None)
@@ -76,9 +78,13 @@ def abrir(rodada: s.Rodada, carregar: Carregar) -> Conteudo:
     juntos: dict[tuple[str, int | None, str], Campo] = {}
     avisos: list[str] = []
     fos_informado: float | None = None
+    dados_do_estudo: list[DadosDoEstudo] = []
     for item in rodada.arquivos:
         nome, dados = carregar(item.sha256)
         lido: Lido = ler_uma_vez(item.sha256, nome, dados)
+        if lido.estudo is not None:
+            dados_do_estudo.append(lido.estudo)
+            avisos += [f"{nome}: {a}" for a in lido.meta.avisos]
         if lido.tabela is None:
             continue
         fos_informado = lido.meta.fos_minimo_informado or fos_informado
@@ -100,7 +106,8 @@ def abrir(rodada: s.Rodada, carregar: Carregar) -> Conteudo:
     if rodada.stl:
         fator = {"mm": 1.0, "cm": 10.0, "m": 1000.0, "in": 25.4}[rodada.stl_unidade]
         superficie = superficie_guardada(rodada.stl, fator, carregar)
-    return Conteudo(list(juntos.values()), superficie, avisos, fos_informado)
+    etapa_unica = bool(juntos) and all(c.etapa is None for c in juntos.values())
+    return Conteudo(list(juntos.values()), superficie, avisos, fos_informado, solver.resumir(dados_do_estudo, etapa_unica))
 
 
 _SUPERFICIES: dict[tuple[str, float], malha.Superficie] = {}
@@ -131,8 +138,13 @@ def etapa_de_avaliacao(rodada: s.Rodada, conteudo: Conteudo) -> int | None:
     return max(conteudo.etapas(), key=nota)
 
 
-def dados_da_etapa(rodada: s.Rodada, etapa: int | None) -> s.Etapa:
-    return next((e for e in rodada.etapas if e.etapa == etapa), s.Etapa(etapa=etapa))
+def dados_da_etapa(rodada: s.Rodada, etapa: int | None, conteudo: Conteudo | None = None) -> s.Etapa:
+    """Carga e reação da etapa. Com o conteúdo, a reação que não foi digitada vem do arquivo de dados do estudo."""
+    dados = next((e for e in rodada.etapas if e.etapa == etapa), s.Etapa(etapa=etapa))
+    if conteudo is not None and dados.reacao is None:
+        lida = solver.reacao_na_unidade(conteudo.solver, etapa, rodada.unidade_da_carga)
+        return dados.model_copy(update={"reacao": lida})
+    return dados
 
 
 def _saturacao(fos: Campo) -> tuple[int, float | None]:
@@ -312,6 +324,7 @@ def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, carregar: Carregar) -> s.Resu
     fora, r.nos_so_no_fos, deduzido = _cobertura(vm, fos, total or plastica, fy_do_estudo, conteudo.fos_informado)
 
     r.campos = [_resumir(x, fy) for x in conteudo.campos]
+    r.solver = conteudo.solver
     nomes = nomes_da_rodada(estudo, rodada.chave)
     faces: list[campos.Face] = []
     base = vm or next((x for x in conteudo.campos if x.etapa == etapa and x.tabela.local == "no"), None)
@@ -342,6 +355,9 @@ def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, carregar: Carregar) -> s.Resu
     if base is not None:
         descritas = r.faces or campos.descrever_faces(base.tabela, base.valores, faces, nomes, None)
         r.medidas = campos.medidas(base.tabela.xyz, descritas, "Pontos exportados")
+        r.aberturas = solver.aberturas(conteudo, base.tabela.ids.tolist(), faces, descritas)
+    if vm is not None and vm.tabela.local == "no":
+        r.mohr = solver.mohr(conteudo, vm)
 
     _achar_zonas(r, m, fy, vm, total, plastica)
     r.lei = _lei(m, fy, vm, total)
@@ -380,14 +396,14 @@ def _evolucao(rodada: s.Rodada, conteudo: Conteudo) -> list[s.PontoDaEvolucao]:
     """Pior valor de cada grandeza em cada etapa exportada."""
     saida = []
     for etapa in conteudo.etapas():
-        dados = dados_da_etapa(rodada, etapa)
+        dados = dados_da_etapa(rodada, etapa, conteudo)
         do_passo = [c for c in conteudo.campos if c.etapa == etapa]
         valores = {}
         for c in do_passo:
             pior = c.valores.min() if c.grandeza == "fos" else c.valores[int(np.argmax(np.abs(c.valores)))]
             valores[c.grandeza] = float(pior) * ESCALA_DE_TELA[c.grandeza]
         tempo = dados.tempo_s if dados.tempo_s is not None else next((c.tempo for c in do_passo if c.tempo is not None), None)
-        saida.append(s.PontoDaEvolucao(etapa=etapa, tempo_s=tempo, carga=dados.carga, fase=dados.fase, valores=valores))
+        saida.append(s.PontoDaEvolucao(etapa=etapa, tempo_s=tempo, carga=dados.carga, reacao=dados.reacao, fase=dados.fase, valores=valores))
     return saida
 
 
@@ -396,7 +412,7 @@ def _verificar(estudo: s.EstudoFea, rodada: s.Rodada, r: s.ResultadoDaRodada, co
     m, c = estudo.material, estudo.criterios
     nao_linear = rodada.analise == "nao_linear"
     etapa = r.etapa_avaliada
-    da_etapa = dados_da_etapa(rodada, etapa)
+    da_etapa = dados_da_etapa(rodada, etapa, conteudo)
     vm, fos, total, plastica = (conteudo.campo(g, etapa) for g in ("tensao_vm", "fos", "deformacao_total", "deformacao_plastica"))
     lista: list[s.VerificacaoFea] = []
     if nao_linear:
@@ -445,7 +461,7 @@ def _pender(r: s.ResultadoDaRodada, rodada: s.Rodada, estudo: s.EstudoFea, conte
     """O que falta para fechar a análise, e como conseguir no Simulation."""
     tem = {c.grandeza for c in conteudo.campos}
     nao_linear = rodada.analise == "nao_linear"
-    da_etapa = dados_da_etapa(rodada, r.etapa_avaliada)
+    da_etapa = dados_da_etapa(rodada, r.etapa_avaliada, conteudo)
     lista: list[s.PendenciaFea] = []
 
     def falta(codigo: str, texto: str, como: str = "") -> None:
@@ -471,6 +487,12 @@ def _pender(r: s.ResultadoDaRodada, rodada: s.Rodada, estudo: s.EstudoFea, conte
     if da_etapa.reacao is None:
         falta("reacao", "Falta a reação para conferir o equilíbrio.",
               "Resultados › Listar força resultante › Força de reação, no apoio e na etapa exportada.")
+    if r.mohr is None and "tensao_vm" in tem:
+        falta("principais", "Sem P1, P2 e P3, não dá para separar tração de compressão no ponto crítico.",
+              "A macro exporta todas; à mão, uma plotagem de tensão para cada, com a Sonda nas mesmas faces.")
+    if not r.solver.conectores and not r.solver.contatos:
+        falta("conectores", "Se o modelo tem pinos, parafusos ou contato, faltam os esforços deles.",
+              "A macro exporta, ou preencha o modelo de planilha de forças com Resultados › Listar força resultante.")
     if rodada.stl is None:
         falta("stl", "Sem o STL, o 3D mostra só os pontos.",
               "Salvar como STL, com “Não converter dados de saída STL para espaço positivo” marcado.")

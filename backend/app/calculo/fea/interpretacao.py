@@ -71,6 +71,25 @@ def escrever(estudo: s.EstudoFea, resultado: s.ResultadoFea, r: s.ResultadoDaRod
         textos.append(f"O produto σvM · FOS em {r.fy_deduzido_n} nós comuns dá {num(r.fy_deduzido_MPa, 1)} MPa: "
                       "é o fy que o estudo usou.")
     textos.append(_faces(r))
+    if r.mohr is not None:
+        estado = {"tracao": "tração", "compressao": "compressão", "misto": "cisalhamento, com tração e compressão da mesma ordem"}[r.mohr.estado]
+        textos.append(f"No nó de maior tensão predomina {estado}: P1 = {num(r.mohr.p1, 1)} MPa e P3 = {num(r.mohr.p3, 1)} MPa.")
+    if r.aberturas:
+        a = r.aberturas[0]
+        k = max(range(len(a.etapas)), key=lambda i: abs(a.variacao_mm[i]))
+        texto = (f"A distância entre “{a.nome.replace(' a ', '” e “')}” varia até {num(a.variacao_mm[k], 3)} mm"
+                 + (f", na etapa {a.etapas[k]}" if a.etapas[k] is not None else "") + ".")
+        alivio = [v_ for e, v_ in zip(a.etapas, a.variacao_mm, strict=True)
+                  if next((x.fase for x in r.evolucao if x.etapa == e), "") == "alivio"]
+        textos.append(texto + (f" Depois do alívio, sobram {num(alivio[-1], 3)} mm." if alivio else ""))
+    avaliados = [c for c in r.solver.conectores if c.etapa == r.etapa_avaliada]
+    if avaliados:
+        pior = max(avaliados, key=lambda c: c.cortante_N)
+        textos.append(f"Entre os conectores, “{pior.nome}” leva a maior cortante, {num(pior.cortante_N / 1000, 2)} kN, com "
+                      f"{num(pior.axial_N / 1000, 2)} kN axiais e {num(pior.fletor_Nm, 0)} N·m de fletor.")
+    contatos = [c for c in r.solver.contatos if c.etapa == r.etapa_avaliada]
+    if len(contatos) > 1:
+        textos.append("A força normal de contato se divide assim: " + "; ".join(f"{c.nome}, {pct(c.parte_pct, 0)}" for c in contatos) + ".")
     for x in r.simetria:
         grau = "equilibrada" if x.diferenca_mediana_pct < 5 else "pouco desigual" if x.diferenca_mediana_pct < 12 else "desigual"
         textos.append(f"Em relação ao plano {x.eixo} = {num(x.plano_mm, 2)} mm, a distribuição é {grau}: entre {x.pares} pontos com "

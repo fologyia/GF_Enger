@@ -251,26 +251,32 @@ def simetrias(t: Tabela, v: Vetor, *, piso: float) -> list[s.Simetria]:
     return saida
 
 
-def medidas(xyz: Vetor, faces: list[s.FaceLida], rotulo: str) -> list[s.Medida]:
-    """Distância entre faces planas paralelas e o envoltório dos pontos exportados."""
-    saida: list[s.Medida] = []
+def pares_de_planos(faces: list[s.FaceLida]) -> list[tuple[s.FaceLida, s.FaceLida]]:
+    """Faces planas paralelas, frente a frente e afastadas ao menos 0,5 mm."""
+    saida = []
     planas = [f for f in faces if f.tipo == "plana" and f.normal and f.posicao_mm is not None]
     for i, a in enumerate(planas):
         for b in planas[i + 1:]:
             na, nb = np.array(a.normal), np.array(b.normal)
-            if abs(float(na @ nb)) < 0.99999 or a.posicao_mm is None or b.posicao_mm is None:
+            if abs(float(na @ nb)) < 0.99999:
                 continue
             # Só faces frente a frente: a distância no plano entre os centros é menor que o tamanho delas.
             delta = np.array(b.centro) - np.array(a.centro)
             lateral = float(np.linalg.norm(delta - (delta @ na) * na))
-            if lateral > 0.75 * max(max(a.caixa_mm), max(b.caixa_mm)):
-                continue
-            de, ate = sorted((float(na @ np.array(a.centro)), float(na @ np.array(b.centro))))
-            if ate - de < 0.5:
-                continue
-            k = int(np.argmax(np.abs(na)))
-            eixo = EIXOS[k] if abs(na[k]) > 0.9999 else "normal às faces"
-            saida.append(s.Medida(nome=f"{a.nome} a {b.nome}", tipo="planos", eixo=eixo, de_mm=de, ate_mm=ate, valor_mm=ate - de))
+            if lateral <= 0.75 * max(max(a.caixa_mm), max(b.caixa_mm)) and abs(float(delta @ na)) >= 0.5:
+                saida.append((a, b))
+    return saida
+
+
+def medidas(xyz: Vetor, faces: list[s.FaceLida], rotulo: str) -> list[s.Medida]:
+    """Distância entre faces planas paralelas e o envoltório dos pontos exportados."""
+    saida: list[s.Medida] = []
+    for a, b in pares_de_planos(faces):
+        na = np.array(a.normal)
+        de, ate = sorted((float(na @ np.array(a.centro)), float(na @ np.array(b.centro))))
+        k = int(np.argmax(np.abs(na)))
+        eixo = EIXOS[k] if abs(na[k]) > 0.9999 else "normal às faces"
+        saida.append(s.Medida(nome=f"{a.nome} a {b.nome}", tipo="planos", eixo=eixo, de_mm=de, ate_mm=ate, valor_mm=ate - de))
     for k, eixo in enumerate(EIXOS):
         de, ate = float(xyz[:, k].min()), float(xyz[:, k].max())
         saida.append(s.Medida(nome=f"{rotulo} em {eixo}", tipo="envoltoria", eixo=eixo, de_mm=de, ate_mm=ate, valor_mm=ate - de))

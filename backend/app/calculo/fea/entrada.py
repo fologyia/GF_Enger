@@ -7,6 +7,7 @@ import re
 from app.calculo.fea import leitura, malha
 from app.calculo.fea.analise import Carregar
 from app.calculo.fea.leitura import simples
+from app.calculo.fea.verificacoes import num
 from app.schemas import resultados_fea as s
 
 
@@ -37,6 +38,22 @@ def _rodada_do_stl(rodadas: list[s.Rodada], nome: str, sha: str, carregar: Carre
     return None
 
 
+def preencher(estudo: s.EstudoFea, rodada: s.Rodada, dados: leitura.DadosDoEstudo | None, nome: str) -> tuple[s.EstudoFea, list[str]]:
+    """Material e malha do arquivo de dados entram só onde o usuário não escreveu nada."""
+    if dados is None:
+        return estudo, []
+    if dados.nos and not rodada.malha.strip():
+        rodada.malha = f"{num(dados.nos, 0)} nós" + (f" e {num(dados.elementos, 0)} elementos" if dados.elementos else "")
+    if dados.tamanho_mm and rodada.tamanho_do_elemento_mm is None:
+        rodada.tamanho_do_elemento_mm = dados.tamanho_mm
+    if estudo.material != s.Material() or not dados.materiais:
+        return estudo, []
+    if len(dados.materiais) == 1:
+        return estudo.model_copy(update={"material": dados.materiais[0]}), []
+    nomes = "; ".join(f"{m.nome} (fy = {num(m.fy_MPa, 0)} MPa)" if m.fy_MPa else m.nome for m in dados.materiais)
+    return estudo, [f"{nome}: o estudo tem mais de um material: {nomes}. Preencha o da peça que você vai verificar."]
+
+
 def juntar(estudo: s.EstudoFea, novos: list[s.ArquivoFea], carregar: Carregar) -> tuple[s.EstudoFea, list[str]]:
     """Estudo com os arquivos novos no lugar. O que o usuário já preencheu fica como está."""
     rodadas = [r.model_copy(deep=True) for r in estudo.rodadas]
@@ -49,11 +66,14 @@ def juntar(estudo: s.EstudoFea, novos: list[s.ArquivoFea], carregar: Carregar) -
             alvo = s.Rodada(chave=_chave({r.chave for r in rodadas}, m.modelo, m.estudo), modelo=m.modelo, estudo=m.estudo,
                             nome=" · ".join(x for x in (m.modelo, m.estudo) if x), analise=m.analise or "nao_linear")
             rodadas.append(alvo)
+        if m.tipo == "estudo":
+            estudo, outros = preencher(estudo, alvo, leitura.ler_uma_vez(m.sha256, *carregar(m.sha256)).estudo, m.nome)
+            avisos += outros
         if any(a.sha256 == m.sha256 for a in alvo.arquivos):
             avisos.append(f"{m.nome} já estava no estudo.")
             continue
         alvo.arquivos.append(s.ArquivoDoEstudo(sha256=m.sha256, nome=m.nome))
-        if not any(e.etapa == m.etapa for e in alvo.etapas):
+        if m.tipo != "estudo" and not any(e.etapa == m.etapa for e in alvo.etapas):
             alvo.etapas.append(s.Etapa(etapa=m.etapa, tempo_s=m.tempo_s))
             alvo.etapas.sort(key=lambda e: -1 if e.etapa is None else e.etapa)
     for m in novos:

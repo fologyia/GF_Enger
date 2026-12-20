@@ -1,7 +1,7 @@
 """Resultados do SolidWorks: envio dos arquivos, análise, campo do 3D, memorial e documentos do projeto."""
 
 import json
-from pathlib import PurePath
+from pathlib import Path, PurePath
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, File, Form, Response, UploadFile, status
@@ -57,6 +57,45 @@ def enviar(banco: Banco, conta: UsuarioAtual, arquivos: Annotated[list[UploadFil
         lidos.append(meta)
     novo, avisos = _executar(entrada.juntar, atual, lidos, guarda.carregador(banco, conta, atual))
     return s.ArquivosEnviados(estudo=novo, arquivos=lidos, recusados=recusados, avisos=avisos)
+
+
+_PASTA_DAS_MACROS = Path(__file__).resolve().parents[3] / "macros_solidworks"
+_MODELO_DE_FORCAS = """Dados do estudo do SolidWorks Simulation
+Nome do modelo: escreva o nome do modelo como aparece nos CSVs
+Nome do estudo: escreva o nome do estudo como aparece nos CSVs
+
+# Forcas em N, momentos em N.m, posicoes em mm e propriedades do material em Pa.
+# Cada linha abaixo e um exemplo. Tire o "# " do inicio das que for usar e troque os numeros.
+# Estudo sem etapas: use a etapa 1. O que nao souber fica vazio.
+#
+# material;nome;E;Poisson;fy;fu;Et
+# material;ASTM A572 Gr. 50;2,05E+11;0,29;3,45E+08;4,5E+08;
+#
+# malha;nos;elementos;tamanho do elemento;unidade do tamanho (0 = mm, 1 = cm, 2 = m)
+# malha;10000;6000;5;0
+#
+# reacao;etapa;tempo;Fx;Fy;Fz;F;Mx;My;Mz;M
+# reacao;1;1;0;0;10000;10000;0;0;0;0
+#
+# conector;etapa;nome;cortante;axial;fletor;torque
+# conector;1;Pino-1;5000;0;20;0
+#
+# contato;etapa;nome da face;Fx;Fy;Fz;normal;atrito
+# contato;1;Face 1;0;0;8000;8000;400
+"""
+
+
+@router.get("/tools/{qual}", response_class=Response,
+            responses={200: {"content": {"application/octet-stream": {}}}})
+def ferramenta(qual: Literal["macro", "forces-template"]) -> Response:
+    """A macro de exportação e a planilha para preencher as forças à mão."""
+    if qual == "macro":
+        nome, dados = "exportar_resultados_fea.bas", (_PASTA_DAS_MACROS / "exportar_resultados_fea.bas").read_bytes()
+        dados = dados.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")  # o editor do VBA espera fim de linha do Windows
+    else:
+        nome, dados = "modelo_de_forcas.csv", _MODELO_DE_FORCAS.replace("\n", "\r\n").encode("cp1252")
+    return Response(dados, media_type="application/octet-stream",
+                    headers={"Content-Disposition": f'attachment; filename="{nome}"'})
 
 
 @router.post("/preview")

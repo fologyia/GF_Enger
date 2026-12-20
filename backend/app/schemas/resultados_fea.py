@@ -164,7 +164,93 @@ class EstudoFea(_Modelo):
     nomes_das_faces: dict[str, Annotated[str, Field(max_length=80)]] = Field(default_factory=dict, max_length=400)
 
 
+# --------------------------------------------------------------------------- forças (arquivo de dados do estudo)
+
+
+class Reacao(_Modelo):
+    """Reação do modelo inteiro numa etapa, em N e N·m."""
+
+    etapa: int | None
+    tempo_s: float | None = None
+    forca_N: Ponto
+    forca_total_N: float
+    momento_Nm: Ponto = (0, 0, 0)
+    momento_total_Nm: float = 0
+
+
+class Apoio(_Modelo):
+    """Nós com reação que se tocam: a parte da reação que passa por ali."""
+
+    etapa: int | None
+    n: int
+    centro: Ponto
+    forca_N: Ponto
+    forca_total_N: float
+    parte_pct: float
+
+
+class Conector(_Modelo):
+    """Esforços resultantes num pino, parafuso ou outro conector."""
+
+    etapa: int | None
+    nome: str
+    cortante_N: float
+    axial_N: float
+    fletor_Nm: float
+    torque_Nm: float
+
+
+class Contato(_Modelo):
+    """Força normal de contato numa face e a resultante do atrito."""
+
+    etapa: int | None
+    nome: str
+    forca_N: Ponto
+    normal_N: float
+    atrito_N: float | None = None
+    parte_pct: float = 0
+
+
+class DadosDoSolver(_Modelo):
+    """O que veio no arquivo de dados do estudo, pela macro ou preenchido à mão."""
+
+    reacoes: list[Reacao] = []
+    apoios: list[Apoio] = []
+    conectores: list[Conector] = []
+    contatos: list[Contato] = []
+
+
 # --------------------------------------------------------------------------- resultado
+
+
+class Abertura(_Modelo):
+    """Variação da distância entre duas faces planas paralelas, etapa a etapa."""
+
+    nome: str
+    distancia_mm: float
+    etapas: list[int | None]
+    variacao_mm: list[float]
+
+
+class Mohr(_Modelo):
+    """Estado de tensão no ponto crítico: tensor, principais e círculos."""
+
+    no: int
+    ponto: Ponto
+    sx: float | None = None
+    sy: float | None = None
+    sz: float | None = None
+    txy: float | None = None
+    tyz: float | None = None
+    txz: float | None = None
+    p1: float
+    p2: float
+    p3: float
+    von_mises: float
+    von_mises_do_arquivo: float
+    cisalhamento_maximo: float
+    triaxialidade: float | None = None
+    estado: Literal["tracao", "compressao", "misto"]
 
 
 class Estatistica(_Modelo):
@@ -312,6 +398,7 @@ class PontoDaEvolucao(_Modelo):
     etapa: int | None
     tempo_s: float | None
     carga: float | None
+    reacao: float | None = None
     fase: str
     valores: dict[str, float]
 
@@ -341,6 +428,9 @@ class ResultadoDaRodada(_Modelo):
     pico: PontoMedido | None = None
     verificacoes: list[VerificacaoFea] = []
     evolucao: list[PontoDaEvolucao] = []
+    solver: DadosDoSolver = DadosDoSolver()
+    aberturas: list[Abertura] = []
+    mohr: Mohr | None = None
     conclusao: Conclusao = "INCOMPLETO"
     resumo: str = ""
     bloqueios: list[str] = []
@@ -413,6 +503,11 @@ class FeaGravado(_Modelo):
     desatualizado: bool = False
 
 
+class Referencia(_Modelo):
+    rodada: str
+    etapa: int | None = None
+
+
 class PedidoDeCampo(_Modelo):
     """Campo para o 3D: uma grandeza de uma rodada, numa etapa."""
 
@@ -422,6 +517,8 @@ class PedidoDeCampo(_Modelo):
     etapa: int | None = None
     #: Na tensão de von Mises, usa fy/FOS nos nós que só vieram no CSV do fator de segurança.
     completar_pelo_fos: bool = False
+    #: Mostra a diferença para esta outra rodada ou etapa, nó a nó, na posição de cada um.
+    comparar: Referencia | None = None
 
 
 class FaceDoPonto(_Modelo):
@@ -455,7 +552,15 @@ class CampoNaPeca(_Modelo):
     #: Face de cada ponto, como posição em ``faces_dos_pontos``. Só nos campos por nó.
     pontos_face: str = ""
     faces_dos_pontos: list[FaceDoPonto] = []
+    #: Deslocamento UX, UY, UZ de cada vértice e de cada ponto, quando a etapa tem os três.
     deslocamento: str = ""
+    pontos_deslocamento: str = ""
+    contorno_deslocamento: str = ""
+    deslocamento_maximo_mm: float | None = None
+    apoios: list[Apoio] = []
+    #: Nome da rodada e etapa descontadas, quando o campo é uma diferença.
+    diferenca_de: str = ""
+    sem_par: int = 0
     caixa_min: Ponto
     caixa_max: Ponto
     pico: PontoMedido

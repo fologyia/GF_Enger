@@ -171,3 +171,26 @@ def test_estudo_gravado_vira_registro_do_memorial_geral(cliente: TestClient) -> 
     r = cliente.post(f"/api/v1/documents/{doc['id']}/records", json={"versao_documento": doc["versao"]})
     assert r.status_code == 200, r.text
     assert r.json()[0]["titulo"] == "Face"
+
+
+def test_baixa_a_macro_e_a_planilha_de_forcas(cliente: TestClient) -> None:
+    r = cliente.get(f"{RAIZ}/tools/macro")
+    assert r.status_code == 200 and "exportar_resultados_fea.bas" in r.headers["content-disposition"]
+    assert b"Sub main()\r\n" in r.content and b"\r\r\n" not in r.content
+    r = cliente.get(f"{RAIZ}/tools/forces-template")
+    assert r.content.startswith(b"Dados do estudo do SolidWorks Simulation\r\n")
+
+
+def test_memorial_com_o_pacote_da_macro(cliente: TestClient) -> None:
+    estudo = _enviar(cliente, d.pacote_da_macro())["estudo"]
+    estudo["rodadas"][0]["unidade_da_carga"] = "kN"
+    for etapa, carga in zip(estudo["rodadas"][0]["etapas"], (20, 40, 0), strict=True):
+        etapa |= {"carga": carga, "fase": "carga" if carga else "alivio"}
+    r = cliente.post(f"{RAIZ}/report/docx", json={"estudo": estudo})
+    assert r.status_code == 200, r.text
+    texto = _texto_do_word(r.content)
+    for trecho in ("Estado de tensão no ponto crítico", "Abertura entre faces", "Divisão da reação entre os apoios", "75,0", "Pino-1",
+                   "Força de contato por face", "deslocamento ampliado", "Com equilíbrio"):
+        assert trecho in texto, trecho
+    csv = cliente.post(f"{RAIZ}/report/csv", json={"estudo": estudo}).content.decode("utf-8-sig")
+    assert "Conector: etapa" in csv and "Abertura: par de faces" in csv

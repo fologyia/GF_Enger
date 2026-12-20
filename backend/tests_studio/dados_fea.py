@@ -85,3 +85,53 @@ def cilindro(raio: float, altura: float, lados: int = 48) -> np.ndarray:
         a0, b0, a1, b1 = [*a, 0.0], [*b, 0.0], [*a, altura], [*b, altura]
         saida += [[a0, b0, b1], [a0, b1, a1], [[0, 0, altura], a1, b1], [[0, 0, 0], b0, a0]]
     return np.array(saida, dtype=float)
+
+
+#: Etapas da barra do pacote da macro: tensão em MPa e se é alívio. A última deixa 0,01 mm de residual.
+BARRA = (100.0, 200.0, 0.0)
+RESIDUAL_MM = 0.01
+
+
+def pacote_da_macro(modelo: str = "barra", fator: float = 1.0) -> dict[str, bytes]:
+    """Barra de 100 × 20 × 10 mm tracionada em X, como a macro exporta: STL da malha, um CSV por etapa e os dados do estudo."""
+    nx, ny, nz = 21, 5, 3
+    eixos = np.linspace(0, 100, nx), np.linspace(0, 20, ny), np.linspace(0, 10, nz)
+    indice = np.arange(nx * ny * nz).reshape(nx, ny, nz)
+    xyz = np.stack(np.meshgrid(*eixos, indexing="ij"), axis=-1).reshape(-1, 3)
+    quadros = []
+    for face, virar in ((indice[0], True), (indice[-1], False), (indice[:, 0], False), (indice[:, -1], True),
+                        (indice[:, :, 0], True), (indice[:, :, -1], False)):
+        a, b, c, e = (face[:-1, :-1].ravel(), face[1:, :-1].ravel(), face[1:, 1:].ravel(), face[:-1, 1:].ravel())
+        quadros.append(np.r_[np.c_[a, c, b], np.c_[a, e, c]] if virar else np.r_[np.c_[a, b, c], np.c_[a, c, e]])
+    triangulos = np.concatenate(quadros)
+    fora = np.unique(triangulos)
+
+    def n(v: float) -> str:
+        return f"{v:.6E}".replace(".", ",")
+
+    cab = ["Nome do modelo: " + modelo, "Nome do estudo: NL 1(-Default-)", "Tipo de plotagem: Nao linear - macro exportar_resultados_fea v1"]
+    colunas = ("No;VON (N/m^2);P1 (N/m^2);P2 (N/m^2);P3 (N/m^2);SX (N/m^2);SY (N/m^2);SZ (N/m^2);TXY (N/m^2);TYZ (N/m^2);TXZ (N/m^2);"
+               "ESTRN;UX (mm);UY (mm);UZ (mm);URES (mm);X (mm);Y (mm);Z (mm)")
+    saida = {f"{modelo}.stl": stl(xyz[triangulos])}
+    dados = ["Dados do estudo do SolidWorks Simulation", *cab, "", "malha;315;160;5;0",
+             f"material;Aço de teste;{n(E_MPA * 1e6)};0,29;{n(FY * 1e6)};{n(450e6)};"]
+    for etapa, base in enumerate(BARRA, 1):
+        sigma = base * fator
+        linhas = ["Data: 19/12/2026 10:00", *cab, f"Etapa da plotagem: {etapa}   tempo : {etapa}", "Tipo de resultado: varios", "", colunas]
+        for i in fora:
+            x, y, z = xyz[i]
+            u = (sigma / E_MPA * x + (RESIDUAL_MM * x / 100 if not sigma else 0), -NU * sigma / E_MPA * y, -NU * sigma / E_MPA * z)
+            linhas.append(";".join([str(i + 1), *(n(v * 1e6) for v in (sigma, sigma, 0, 0, sigma, 0, 0, 0, 0, 0)), n(sigma / RAZAO),
+                                    *(n(v) for v in (*u, float(np.linalg.norm(u)))), *(n(v) for v in (x, y, z))]))
+        saida[f"{modelo}-NL 1-etapa-{etapa}.csv"] = ("\r\n".join(linhas) + "\r\n").encode("cp1252")
+        forca = sigma * 200  # A = 200 mm²
+        if sigma:
+            dados.append(f"reacao;{etapa};{etapa};{n(-forca)};0;0;{n(forca)};0;0;0;0")
+            # Dois apoios na face X = 0: 3/4 da força embaixo, 1/4 em cima.
+            dados += [f"no;{etapa};{int(i) + 1};0;{n(y)};{n(xyz[i][2])};{n(-forca * parte / nz)};0;0"
+                      for j, y, parte in ((0, 0, 0.75), (ny - 1, 20, 0.25)) for i in indice[0, j]]
+            dados += [f"conector;{etapa};Pino-1;{n(forca / 2)};0;{n(forca / 1000)};0", f"conector;{etapa};Pino-2;{n(forca / 4)};{n(10)};0;0",
+                      f"contato;{etapa};Face 1;0;0;{n(forca * 0.6)};{n(forca * 0.6)};{n(forca * 0.06)}",
+                      f"contato;{etapa};Face 2;0;0;{n(forca * 0.4)};{n(forca * 0.4)};"]
+    saida[f"{modelo}-NL 1-dados.csv"] = ("\r\n".join(dados) + "\r\n").encode("cp1252")
+    return saida

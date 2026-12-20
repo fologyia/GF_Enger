@@ -254,6 +254,12 @@ def _marcas(baixo: float, alto: float, quantas: int = 5) -> list[float]:
     return [float(v * passo) for v in np.arange(inicio, max(fim, inicio + 1) + 0.5)]
 
 
+def redondo(valor: float) -> float:
+    """O maior 1, 2 ou 5 vezes uma potência de 10 que não passa do valor."""
+    potencia = float(10.0 ** np.floor(np.log10(valor)))
+    return next(m * potencia for m in (5, 2, 1) if m * potencia <= valor * 1.0001)
+
+
 def _casas(marcas: Sequence[float]) -> int:
     passo = abs(marcas[1] - marcas[0]) if len(marcas) > 1 else 1
     return max(0, min(6, int(np.ceil(-np.log10(passo) - 1e-9)) + (1 if round(passo / 10 ** np.floor(np.log10(passo)), 3) == 2.5 else 0)))
@@ -332,4 +338,43 @@ def grafico(titulo: str, eixo_x: str, eixo_y: str, series: Sequence[Serie], *, h
         y = (42 + 17 * i) * k
         d.line([x, y, x + 16 * k, y], fill=q.cor, width=3 * k)
         d.text((x + 20 * k, y - 7 * k), q.nome, fill=_TEXTO, font=fp)
+    return _png(img)
+
+
+def circulos_de_mohr(m: s.Mohr, largura: int = 900, altura: int = 470) -> bytes:
+    """Os três círculos do ponto crítico, na mesma escala nos dois eixos."""
+    k = _SUAVE
+    w, h = largura * k, altura * k
+    img = Image.new("RGB", (w, h), (255, 255, 255))
+    d = ImageDraw.Draw(img)
+    f, fp = fonte(14 * k), fonte(11 * k)
+    d.text((12 * k, 8 * k), f"Círculos de Mohr no nó {m.no}", fill=_TEXTO, font=f)
+    baixo, alto = min(m.p3, 0.0), max(m.p1, 0.0)
+    vao = max(alto - baixo, 1e-6)
+    escala = min((w - 150 * k) / vao, (h - 130 * k) / max(m.p1 - m.p3, 1e-6))
+    x0 = w / 2 - escala * (baixo + alto) / 2
+    y0 = 45 * k + (h - 75 * k) / 2
+
+    def x(v: float) -> float:
+        return x0 + escala * v
+
+    d.line([40 * k, y0, w - 40 * k, y0], fill=_FRACO, width=k)
+    d.line([x(0), 45 * k, x(0), h - 30 * k], fill=_FRACO, width=k)
+    d.text((w - 70 * k, y0 + 6 * k), "σ [MPa]", fill=_TEXTO, font=fp)
+    d.text((x(0) + 5 * k, 42 * k), "τ [MPa]", fill=_TEXTO, font=fp)
+    for a, b, cor in ((m.p3, m.p1, AZUL), (m.p2, m.p1, LARANJA), (m.p3, m.p2, VERDE)):
+        r = escala * (b - a) / 2
+        if r > k:
+            d.ellipse([x(a), y0 - r, x(b), y0 + r], outline=cor, width=2 * k)
+    vistos: list[float] = []
+    for nome, v in (("P1", m.p1), ("P3", m.p3), ("P2", m.p2)):
+        # Principais quase iguais: o rótulo desce uma linha em vez de cobrir o outro.
+        nivel = sum(abs(x(v) - z) < 90 * k for z in vistos)
+        vistos.append(x(v))
+        d.ellipse([x(v) - 3 * k, y0 - 3 * k, x(v) + 3 * k, y0 + 3 * k], fill=_TEXTO)
+        texto = f"{nome} = {num(v, 1)}"
+        d.text((x(v) - d.textlength(texto, font=fp) / 2, y0 + (9 + 15 * nivel) * k), texto, fill=_TEXTO, font=fp)
+    topo = y0 - escala * (m.p1 - m.p3) / 2
+    texto = f"τ máx. = {num(m.cisalhamento_maximo, 1)}"
+    d.text((x((m.p1 + m.p3) / 2) - d.textlength(texto, font=fp) / 2, topo - 18 * k), texto, fill=_TEXTO, font=fp)
     return _png(img)
