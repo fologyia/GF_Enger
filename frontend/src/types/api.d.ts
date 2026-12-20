@@ -1873,6 +1873,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/formulas/articles/range": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Testar Faixa
+         * @description Do resultado para as incógnitas: quanto cada uma pode valer, sozinha e em par.
+         */
+        post: operations["testar_faixa_api_v1_formulas_articles_range_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/formulas/articles/cases": {
         parameters: {
             query?: never;
@@ -5913,6 +5933,13 @@ export interface components {
             /** Unidade */
             unidade: string;
         };
+        /** ColunaDoPar */
+        ColunaDoPar: {
+            /** X */
+            x: number;
+            /** Trechos */
+            trechos: components["schemas"]["TrechoDaFaixa"][];
+        };
         /** ColunaGravada */
         ColunaGravada: {
             documento: components["schemas"]["ResumoDeDocumento"];
@@ -8762,6 +8789,24 @@ export interface components {
             /** Passo */
             passo: number;
         };
+        /** FaixaTestada */
+        FaixaTestada: {
+            /** Resultado */
+            resultado: string;
+            /** Latex */
+            latex: string;
+            /** Unidade */
+            unidade: string;
+            /** Minimo */
+            minimo: number | null;
+            /** Maximo */
+            maximo: number | null;
+            /** Incognitas */
+            incognitas: components["schemas"]["IncognitaTestada"][];
+            /** Niveis */
+            niveis: components["schemas"]["NivelDaFaixa"][];
+            par: components["schemas"]["ParTestado"] | null;
+        };
         /** FamiliaDePeca */
         FamiliaDePeca: {
             /** Id */
@@ -9690,6 +9735,42 @@ export interface components {
         };
         /** @enum {string} */
         Idioma: "pt-BR" | "en";
+        /** IncognitaPedida */
+        IncognitaPedida: {
+            /** Nome */
+            nome: string;
+            de?: components["schemas"]["ValorDoCaso"] | null;
+            ate?: components["schemas"]["ValorDoCaso"] | null;
+        };
+        /** IncognitaTestada */
+        IncognitaTestada: {
+            /** Nome */
+            nome: string;
+            /** Latex */
+            latex: string;
+            /** Unidade */
+            unidade: string;
+            /** Agora */
+            agora: number | null;
+            /** Faltam */
+            faltam: string[];
+            /** Muda */
+            muda: boolean;
+            /** Trechos */
+            trechos: components["schemas"]["TrechoDaFaixa"][];
+            /** Mais */
+            mais: boolean;
+            /** Alcance */
+            alcance: [
+                number,
+                number
+            ] | null;
+            /** Curva */
+            curva: [
+                number,
+                number | null
+            ][];
+        };
         /** Instancia */
         Instancia: {
             /** Id */
@@ -10922,6 +11003,13 @@ export interface components {
             /** Permanente */
             permanente: number;
         };
+        /** NivelDaFaixa */
+        NivelDaFaixa: {
+            /** Resultado */
+            resultado: number;
+            /** Valores */
+            valores: number[][];
+        };
         /** No */
         No: {
             /** Id */
@@ -11513,6 +11601,19 @@ export interface components {
         };
         /** @enum {string} */
         Papel: "admin" | "usuario";
+        /** ParTestado */
+        ParTestado: {
+            /** X */
+            x: string;
+            /** Y */
+            y: string;
+            /** Faltam */
+            faltam: string[];
+            /** Aviso */
+            aviso: string;
+            /** Colunas */
+            colunas: components["schemas"]["ColunaDoPar"][];
+        };
         /** ParafusoLivre */
         ParafusoLivre: {
             /** Id */
@@ -11910,6 +12011,30 @@ export interface components {
             ate: number;
             /** Passo */
             passo: number;
+        };
+        /** PedidoDeFaixaDoResultado */
+        PedidoDeFaixaDoResultado: {
+            /**
+             * Parte
+             * @default solidos
+             * @enum {string}
+             */
+            parte: "solidos" | "fluidos" | "termico" | "processos";
+            /** Estado */
+            estado: {
+                [key: string]: unknown;
+            };
+            /** No */
+            no: string;
+            minimo?: components["schemas"]["ValorDoCaso"] | null;
+            maximo?: components["schemas"]["ValorDoCaso"] | null;
+            /** Incognitas */
+            incognitas: components["schemas"]["IncognitaPedida"][];
+            /** Par */
+            par?: [
+                string,
+                string
+            ] | null;
         };
         /** PedidoDeFaixas */
         PedidoDeFaixas: {
@@ -15031,6 +15156,17 @@ export interface components {
             governa: boolean;
             /** Pela Coluna Inteira */
             pela_coluna_inteira: boolean;
+        };
+        /** TrechoDaFaixa */
+        TrechoDaFaixa: {
+            /** De */
+            de: number;
+            /** Ate */
+            ate: number;
+            /** Aberto De */
+            aberto_de: boolean;
+            /** Aberto Ate */
+            aberto_ate: boolean;
         };
         /** TrechoDeEixo */
         TrechoDeEixo: {
@@ -19858,6 +19994,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": string[];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    testar_faixa_api_v1_formulas_articles_range_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeFaixaDoResultado"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FaixaTestada"];
                 };
             };
             /** @description Módulo não liberado para esta conta. */

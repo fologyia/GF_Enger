@@ -13,21 +13,15 @@ import { diferenca } from "@/modules/formula-studio/nodes/FormulaNode"
 import { calcularCasos } from "@/services/api"
 import { useComandos } from "@/stores/comandos"
 import { precisaGravar, useFormulas } from "@/stores/formulas"
-import { useMensagens } from "@/stores/mensagens"
-import type { CasoDaFolha, VariavelDaFolha } from "@/types/montador"
+import type { CasoDaFolha } from "@/types/montador"
 
+import { TestarFaixa } from "./Faixa"
 import { lerNumero, passos } from "./lib/digitar"
+import { CAMPO, CampoDeNumero, CELULA, comUnidade, copiar, entradas, inteiro, numero, type Folha } from "./partes"
 
 const Grafico = lazy(() => import("@/modules/formula-studio/GraficoDeExploracao"))
-const CELULA = "border-t border-line px-2 py-1"
-const CAMPO = "h-7 w-24 rounded border border-line bg-surface px-1.5 text-right font-mono text-[12px]"
 const PONTOS = 61
-type Folha = NonNullable<ReturnType<typeof useFolha>>
-type Aba = "steps" | "general" | "comparison" | "chart" | "cases" | "report"
-
-const numero = (v: number | null | undefined) =>
-  v == null ? "—" : v.toLocaleString("pt-BR", { maximumSignificantDigits: 5, useGrouping: false })
-const comUnidade = (nome: string, unidade: string) => unidade ? `${nome} (${unidade})` : nome
+type Aba = "steps" | "general" | "comparison" | "chart" | "target" | "cases" | "report"
 
 export function ResultadoDaFolha() {
   const { t } = useTranslation()
@@ -36,7 +30,7 @@ export function ResultadoDaFolha() {
   if (!folha) return null
   const { painel } = folha
   const abas: Aba[] = ["steps", "general", ...(Object.keys(painel.comparacoes).length ? ["comparison" as const] : []),
-    "chart", "cases", "report"]
+    "chart", "target", "cases", "report"]
   const aba = abas.includes(pedida) ? pedida : "steps"
   return (
     <div className="flex h-full min-h-0 flex-col bg-panel" data-testid="resultado-da-folha">
@@ -54,6 +48,7 @@ export function ResultadoDaFolha() {
             : aba === "general" ? <Geral folha={folha} />
               : aba === "comparison" ? <Comparacoes folha={folha} />
                 : aba === "chart" ? <Curva key={folha.id} folha={folha} />
+                  : aba === "target" ? <TestarFaixa key={folha.id} folha={folha} />
                   : aba === "cases" ? <Casos folha={folha} />
                     : <Memorial folha={folha} />}
       </div>
@@ -104,11 +99,6 @@ function Geral({ folha: { painel } }: { folha: Folha }) {
   )
 }
 
-function copiar(texto: string, aviso: string) {
-  const { avisar } = useMensagens.getState()
-  navigator.clipboard?.writeText(texto).then(() => avisar("ok", aviso), (erro: Error) => avisar("erro", erro.message))
-}
-
 function Comparacoes({ folha: { painel } }: { folha: Folha }) {
   const { t } = useTranslation()
   return <div className="space-y-4">{Object.entries(painel.comparacoes).map(([no, c]) => (
@@ -135,10 +125,6 @@ function Comparacoes({ folha: { painel } }: { folha: Folha }) {
     </table>
   ))}</div>
 }
-
-/** As letras que se digitam e não são o que a folha procura. */
-const entradas = (variaveis: VariavelDaFolha[]) =>
-  variaveis.filter((v) => !v.alvo && (v.papel === "entrada" || (v.papel === "resultado" && v.digitado !== null)))
 
 function Curva({ folha }: { folha: Folha }) {
   const { t } = useTranslation()
@@ -262,7 +248,8 @@ function Casos({ folha }: { folha: Folha }) {
               className="h-7 w-32 rounded border border-line bg-surface px-1.5" />
           </td>
           {livres.map((v) => <td key={v.nome} className={CELULA}>
-            <CampoDoCaso rotulo={`${c.nome}: ${v.nome}`} guardado={c.valores[v.nome]} variavel={v} aoMudar={(valor) => {
+            <CampoDeNumero rotulo={`${c.nome}: ${v.nome}`} guardado={c.valores[v.nome]}
+              unidade={v.unidade} marcador={numero(v.digitado)} aoMudar={(valor) => {
               const valores = { ...c.valores }
               if (valor === null) delete valores[v.nome]
               else valores[v.nome] = { valor, unidade: v.unidade }
@@ -287,27 +274,6 @@ function Casos({ folha }: { folha: Folha }) {
       </div>
     </div>
   )
-}
-
-const inteiro = (v: number) => String(v).replace(".", ",")
-
-/** O número do caso; em branco, vale o da folha, que aparece apagado. Só muda a conta ao sair. */
-function CampoDoCaso({ rotulo, guardado, variavel, aoMudar }: {
-  rotulo: string; guardado: { valor: number; unidade: string } | undefined
-  variavel: VariavelDaFolha; aoMudar: (v: number | null) => void
-}) {
-  // Escrito antes de trocar a unidade da tela: mostra a unidade dele, para não enganar.
-  const outra = guardado && guardado.unidade !== variavel.unidade ? ` ${guardado.unidade}` : ""
-  const escrito = guardado ? inteiro(guardado.valor) + outra : ""
-  return <input key={escrito} defaultValue={escrito} placeholder={numero(variavel.digitado)} aria-label={rotulo} className={CAMPO}
-    onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-    onBlur={(e) => {
-      const texto = e.target.value.trim()
-      if (texto === escrito) return
-      const valor = lerNumero(texto)
-      if (texto && valor === null) e.target.value = escrito
-      else aoMudar(valor)
-    }} />
 }
 
 function Memorial({ folha: { aba, doc, painel } }: { folha: Folha }) {

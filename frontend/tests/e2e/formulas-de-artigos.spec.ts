@@ -190,3 +190,32 @@ test("a folha que termina numa verificação baixa o memorial e a planilha", asy
     expect((await baixado).suggestedFilename()).toBe(arquivo)
   }
 })
+
+test("diz o resultado que quer e vê quanto cada incógnita pode valer", async ({ page, request }) => {
+  await abrirFolha(page, request)
+  await incluir(page, "σ = F*sen(2*θ)/A", 1)
+  await preencher(page, { F: "100 kN", A: "1000 mm²", θ: "30 °" })
+  const painel = page.getByTestId("resultado-da-folha")
+  await painel.getByRole("tab", { name: "Testar faixa" }).click()
+  const querido = painel.getByLabel("Resultado desejado")
+  await querido.fill("50")
+  await querido.press("Enter")
+  // O ângulo tem duas respostas; a força, uma.
+  await expect(painel.getByTestId("faixa-θ")).toContainText("15 ou 75 °")
+  await expect(painel.getByTestId("faixa-F")).toContainText("57,735 kN")
+
+  await painel.getByTestId("tipo-da-faixa").selectOption("entre")
+  await painel.getByLabel("Maior resultado").fill("80")
+  await painel.getByLabel("Maior resultado").press("Enter")
+  await expect(painel.getByTestId("faixa-F")).toContainText("57,735 a 92,376 kN")
+  await expect(painel.getByTestId("niveis-da-faixa").locator("tbody tr")).toHaveCount(9)
+  await expect(painel.locator(".js-plotly-plot")).toHaveCount(3)
+
+  await painel.getByTestId("par-x").selectOption("θ")
+  await painel.getByTestId("par-y").selectOption("F")
+  await expect(painel.getByRole("figure", { name: "F que serve para cada θ" })).toBeVisible()
+
+  // O valor achado vai para a folha e dá o resultado pedido.
+  await painel.getByRole("button", { name: "Pôr 57,735 kN em F na folha" }).click()
+  await expect(resposta(page)).toContainText("50 MPa")
+})

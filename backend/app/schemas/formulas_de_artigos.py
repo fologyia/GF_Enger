@@ -66,6 +66,77 @@ class ResultadoDeCasos(BaseModel):
     rotulo: str
 
 
+class IncognitaPedida(BaseModel):
+    nome: str = Field(max_length=40)
+    #: Limites da busca; sem eles, o programa procura em toda parte (no ângulo, de 0 a 90°).
+    de: ValorDoCaso | None = None
+    ate: ValorDoCaso | None = None
+
+
+class PedidoDeFaixaDoResultado(BaseModel):
+    parte: ParteDoMontador = "solidos"
+    estado: dict[str, Any]
+    #: O bloco do resultado; numa verificação, o resultado é o uso, em %.
+    no: str = Field(max_length=200)
+    #: Iguais: um valor exato. Um só: daí para cima ou para baixo.
+    minimo: ValorDoCaso | None = None
+    maximo: ValorDoCaso | None = None
+    incognitas: list[IncognitaPedida] = Field(min_length=1, max_length=8)
+    par: tuple[str, str] | None = None
+
+
+class TrechoDaFaixa(BaseModel):
+    de: float
+    ate: float
+    aberto_de: bool
+    aberto_ate: bool
+
+
+class IncognitaTestada(BaseModel):
+    nome: str
+    latex: str
+    unidade: str
+    agora: float | None
+    #: Outras letras sem valor, que impedem o teste.
+    faltam: list[str]
+    muda: bool
+    trechos: list[TrechoDaFaixa]
+    mais: bool
+    #: Até onde o resultado vai, variando só esta letra.
+    alcance: tuple[float, float] | None
+    curva: list[tuple[float, float | None]]
+
+
+class NivelDaFaixa(BaseModel):
+    resultado: float
+    #: Para cada incógnita, os valores que dão este resultado.
+    valores: list[list[float]]
+
+
+class ColunaDoPar(BaseModel):
+    x: float
+    trechos: list[TrechoDaFaixa]
+
+
+class ParTestado(BaseModel):
+    x: str
+    y: str
+    faltam: list[str]
+    aviso: str
+    colunas: list[ColunaDoPar]
+
+
+class FaixaTestada(BaseModel):
+    resultado: str
+    latex: str
+    unidade: str
+    minimo: float | None
+    maximo: float | None
+    incognitas: list[IncognitaTestada]
+    niveis: list[NivelDaFaixa]
+    par: ParTestado | None
+
+
 class Identificacao(BaseModel):
     """O que a fórmula verifica. Sem isso ela não vai para a biblioteca nem para o Montador."""
 

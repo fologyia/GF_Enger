@@ -6,6 +6,7 @@ from app.calculo.formulas import montador
 from app.calculo.formulas.artigos.arvore import ErroDeLeitura
 from app.calculo.formulas.artigos.entrada import ler_colagem
 from app.calculo.formulas.artigos.escrita import latex_da_formula, texto_da_formula
+from app.calculo.formulas.artigos.faixa import Pedida
 from app.calculo.formulas.artigos.leitor import ler_com_duvidas
 from app.dependencias_de_conta import Configuracao, UsuarioAtual
 from app.erros import FalhaDaApi
@@ -54,6 +55,22 @@ def letras_repetidas(pedido: s.PedidoDeRepetidas) -> list[str]:
         return montador.letras_repetidas(pedido.parte, pedido.estado, pedido.no)
     except (KeyError, TypeError, ValueError) as erro:
         raise FalhaDaApi(422, "montagem_invalida", "Esta montagem não pode ser lida.") from erro
+
+
+def _escrito(valor: s.ValorDoCaso | None) -> tuple[float, str] | None:
+    return None if valor is None else (valor.valor, valor.unidade)
+
+
+@router.post("/range")
+def testar_faixa(pedido: s.PedidoDeFaixaDoResultado) -> s.FaixaTestada:
+    """Do resultado para as incógnitas: quanto cada uma pode valer, sozinha e em par."""
+    try:
+        return s.FaixaTestada.model_validate(montador.testar_faixa(
+            pedido.parte, pedido.estado, pedido.no, _escrito(pedido.minimo), _escrito(pedido.maximo),
+            [Pedida(x.nome, _escrito(x.de), _escrito(x.ate)) for x in pedido.incognitas], pedido.par,
+        ))
+    except montador.ErroDoMontador as erro:
+        raise FalhaDaApi(422, "faixa_invalida", str(erro)) from erro
 
 
 @router.post("/cases")

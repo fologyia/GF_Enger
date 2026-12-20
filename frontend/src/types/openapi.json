@@ -6303,6 +6303,63 @@
         ]
       }
     },
+    "/api/v1/formulas/articles/range": {
+      "post": {
+        "tags": [
+          "fórmulas de artigos"
+        ],
+        "summary": "Testar Faixa",
+        "description": "Do resultado para as incógnitas: quanto cada uma pode valer, sozinha e em par.",
+        "operationId": "testar_faixa_api_v1_formulas_articles_range_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeFaixaDoResultado"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaixaTestada"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/formulas/articles/cases": {
       "post": {
         "tags": [
@@ -21062,6 +21119,27 @@
         ],
         "title": "ColunaDeCasos"
       },
+      "ColunaDoPar": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "trechos": {
+            "items": {
+              "$ref": "#/components/schemas/TrechoDaFaixa"
+            },
+            "type": "array",
+            "title": "Trechos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "trechos"
+        ],
+        "title": "ColunaDoPar"
+      },
       "ColunaGravada": {
         "properties": {
           "documento": {
@@ -26774,6 +26852,80 @@
         ],
         "title": "FaixaNaTela"
       },
+      "FaixaTestada": {
+        "properties": {
+          "resultado": {
+            "type": "string",
+            "title": "Resultado"
+          },
+          "latex": {
+            "type": "string",
+            "title": "Latex"
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade"
+          },
+          "minimo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimo"
+          },
+          "maximo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximo"
+          },
+          "incognitas": {
+            "items": {
+              "$ref": "#/components/schemas/IncognitaTestada"
+            },
+            "type": "array",
+            "title": "Incognitas"
+          },
+          "niveis": {
+            "items": {
+              "$ref": "#/components/schemas/NivelDaFaixa"
+            },
+            "type": "array",
+            "title": "Niveis"
+          },
+          "par": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ParTestado"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "resultado",
+          "latex",
+          "unidade",
+          "minimo",
+          "maximo",
+          "incognitas",
+          "niveis",
+          "par"
+        ],
+        "title": "FaixaTestada"
+      },
       "FamiliaDePeca": {
         "properties": {
           "id": {
@@ -29046,6 +29198,148 @@
           "pt-BR",
           "en"
         ]
+      },
+      "IncognitaPedida": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Nome"
+          },
+          "de": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValorDoCaso"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValorDoCaso"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome"
+        ],
+        "title": "IncognitaPedida"
+      },
+      "IncognitaTestada": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "latex": {
+            "type": "string",
+            "title": "Latex"
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade"
+          },
+          "agora": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agora"
+          },
+          "faltam": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Faltam"
+          },
+          "muda": {
+            "type": "boolean",
+            "title": "Muda"
+          },
+          "trechos": {
+            "items": {
+              "$ref": "#/components/schemas/TrechoDaFaixa"
+            },
+            "type": "array",
+            "title": "Trechos"
+          },
+          "mais": {
+            "type": "boolean",
+            "title": "Mais"
+          },
+          "alcance": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alcance"
+          },
+          "curva": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Curva"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "latex",
+          "unidade",
+          "agora",
+          "faltam",
+          "muda",
+          "trechos",
+          "mais",
+          "alcance",
+          "curva"
+        ],
+        "title": "IncognitaTestada"
       },
       "Instancia": {
         "properties": {
@@ -31827,6 +32121,30 @@
         ],
         "title": "NaoChegaNoTubo"
       },
+      "NivelDaFaixa": {
+        "properties": {
+          "resultado": {
+            "type": "number",
+            "title": "Resultado"
+          },
+          "valores": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Valores"
+          }
+        },
+        "type": "object",
+        "required": [
+          "resultado",
+          "valores"
+        ],
+        "title": "NivelDaFaixa"
+      },
       "No": {
         "properties": {
           "id": {
@@ -33117,6 +33435,45 @@
           "usuario"
         ]
       },
+      "ParTestado": {
+        "properties": {
+          "x": {
+            "type": "string",
+            "title": "X"
+          },
+          "y": {
+            "type": "string",
+            "title": "Y"
+          },
+          "faltam": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Faltam"
+          },
+          "aviso": {
+            "type": "string",
+            "title": "Aviso"
+          },
+          "colunas": {
+            "items": {
+              "$ref": "#/components/schemas/ColunaDoPar"
+            },
+            "type": "array",
+            "title": "Colunas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "faltam",
+          "aviso",
+          "colunas"
+        ],
+        "title": "ParTestado"
+      },
       "ParafusoLivre": {
         "properties": {
           "id": {
@@ -34020,6 +34377,88 @@
           "passo"
         ],
         "title": "PedidoDeFaixa"
+      },
+      "PedidoDeFaixaDoResultado": {
+        "properties": {
+          "parte": {
+            "type": "string",
+            "enum": [
+              "solidos",
+              "fluidos",
+              "termico",
+              "processos"
+            ],
+            "title": "Parte",
+            "default": "solidos"
+          },
+          "estado": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Estado"
+          },
+          "no": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "No"
+          },
+          "minimo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValorDoCaso"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maximo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValorDoCaso"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "incognitas": {
+            "items": {
+              "$ref": "#/components/schemas/IncognitaPedida"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Incognitas"
+          },
+          "par": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Par"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estado",
+          "no",
+          "incognitas"
+        ],
+        "title": "PedidoDeFaixaDoResultado"
       },
       "PedidoDeFaixas": {
         "properties": {
@@ -42143,6 +42582,34 @@
           "pela_coluna_inteira"
         ],
         "title": "TrechoDaColuna"
+      },
+      "TrechoDaFaixa": {
+        "properties": {
+          "de": {
+            "type": "number",
+            "title": "De"
+          },
+          "ate": {
+            "type": "number",
+            "title": "Ate"
+          },
+          "aberto_de": {
+            "type": "boolean",
+            "title": "Aberto De"
+          },
+          "aberto_ate": {
+            "type": "boolean",
+            "title": "Aberto Ate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "de",
+          "ate",
+          "aberto_de",
+          "aberto_ate"
+        ],
+        "title": "TrechoDaFaixa"
       },
       "TrechoDeEixo": {
         "properties": {

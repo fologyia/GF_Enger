@@ -35,3 +35,11 @@ direta e não guarda o que a fórmula verifica.
 - Para o Excel, `v_d` e `v_D` são o mesmo nome: a segunda letra ganha um número (`v_D__2`).
 - Ficam de fora por enquanto: print e recorte de PDF, tabela e curva, somatório e integral. O print deve
   criar os blocos nesta mesma folha, pela ação `folha`/`incluir`.
+
+## Testar faixa: do resultado para as incógnitas
+
+A conta inversa varre cada incógnita e refina as bordas, em vez de isolar a letra com o sympy. Assim
+aparecem as duas soluções de um ângulo, e o salto de uma fórmula por faixa não vira solução falsa. Sem
+limites digitados, a busca vai de 1e-9 a 1e15 na unidade da tela; no ângulo, de 0 a 90°. Um intervalo
+mais estreito que o passo da busca (cerca de 2% do valor, ou 0,05% dos limites digitados) pode escapar
+quando a fórmula oscila muito; digitar limites menores afina a busca.

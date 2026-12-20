@@ -319,11 +319,27 @@ export interface CasoDaFolha {
   valores: Record<string, { valor: number; unidade: string }>
 }
 
+export interface ValorComUnidade { valor: number; unidade: string }
+
+/** A aba Testar faixa: o resultado que se quer e as incógnitas testadas. */
+export interface FaixaDaFolha {
+  /** O bloco do resultado; sem ele, o que a folha procura. */
+  no?: string
+  tipo: "igual" | "entre" | "max" | "min"
+  de?: ValorComUnidade
+  ate?: ValorComUnidade
+  /** As que a pessoa tirou do teste. */
+  fora: string[]
+  limites: Record<string, { de?: ValorComUnidade; ate?: ValorComUnidade }>
+  par?: [string, string]
+}
+
 export interface IdentificacaoDaFolha { assunto: string; subtitulo: string; fonte: string; limites: string }
 
 /** O que a folha guarda no documento além do desenho: a tabela de casos e a identificação. */
 export interface ExtrasDaFolha {
   casos?: CasoDaFolha[]
+  faixa?: FaixaDaFolha
   /** Os blocos foram arrastados: fórmula nova não muda mais o lugar dos outros. */
   posicionada?: boolean
   identificacao?: IdentificacaoDaFolha

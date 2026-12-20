@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
   equacaoDaAreaDeTransferencia, inserirNoTexto, lerNumero, mesmaIdentificacao, passos, porAssunto,
 } from "@/modules/calculo/formulas-de-artigos/lib/digitar"
+import { limitesDoPedido, regioesDoPar } from "@/modules/calculo/formulas-de-artigos/lib/faixa"
 import {
   ehFolha, fecharia, fiosDaLigacao, latexDaComparacao, letrasQueRecebem, naFolha, semFim, temConta,
 } from "@/modules/formula-studio/lib/folha"
@@ -103,5 +104,29 @@ describe("digitar e colar", () => {
     expect(mesmaIdentificacao(salvas, " pino", "flexao do PINO")).toBe(salvas[1])
     expect(porAssunto(salvas, "", (f) => f.assunto).map(([a]) => a)).toEqual(["Pino", "Solda"])
     expect(porAssunto(salvas, "filete", (f) => f.subtitulo)).toHaveLength(1)
+  })
+})
+
+describe("testar faixa", () => {
+  const trecho = (de: number, ate: number, aberto_de = false, aberto_ate = false) => ({ de, ate, aberto_de, aberto_ate })
+
+  it("só pede a conta com os limites que o tipo precisa", () => {
+    const v = { valor: 5, unidade: "MPa" }
+    expect(limitesDoPedido({ tipo: "igual", de: v })).toEqual({ minimo: v, maximo: v })
+    expect(limitesDoPedido({ tipo: "max", de: v })).toBeNull()
+    expect(limitesDoPedido({ tipo: "max", ate: v })).toEqual({ minimo: null, maximo: v })
+    expect(limitesDoPedido({ tipo: "entre", de: v })).toBeNull()
+  })
+
+  it("separa os ramos e para no quadro o que não tem fim", () => {
+    const { regioes, y } = regioesDoPar([
+      { x: 0, trechos: [trecho(1, 2), trecho(8, 9)] },
+      { x: 1, trechos: [trecho(1, 2), trecho(8, 9)] },
+      { x: 2, trechos: [trecho(3, 1e15, false, true)] },
+    ])
+    expect(regioes).toHaveLength(3)
+    expect(regioes[0]).toEqual([[0, 1], [1, 1], [1, 2], [0, 2]])
+    expect(regioes[2]![1]).toEqual([2, y[1]])
+    expect(y[1]).toBeLessThan(20)
   })
 })

@@ -26,7 +26,7 @@ from app.calculo.formulas import (
     sessao,
 )
 from app.calculo.formulas.artigos import casos as casos_da_folha
-from app.calculo.formulas.artigos import folha, painel, relatorio, relatorio_do_motor, salva
+from app.calculo.formulas.artigos import faixa, folha, painel, relatorio, relatorio_do_motor, salva
 from app.calculo.formulas.artigos.arvore import ErroDeLeitura
 from app.schemas import buscas as b
 from app.schemas.montador import Comparacao, Exploracao, PedidoDeComparacao, RestauracaoDoHistorico
@@ -498,6 +498,27 @@ def calcular_casos(
             return casos_da_folha.calcular(
                 atual, base, sessao.unidades_do_estado(p, atual), p.sistema.chave, pedidos, resolver,
             )
+        except (folha.ErroDaFolha, ErroDeLeitura) as erro:
+            raise ErroDoMontador(str(erro)) from erro
+
+
+def testar_faixa(
+    nome_da_parte: str, estado: Mapping[str, Any], no: str,
+    minimo: tuple[float, str] | None, maximo: tuple[float, str] | None,
+    incognitas: Sequence[faixa.Pedida], par: tuple[str, str] | None,
+) -> dict[str, Any]:
+    """Quanto as incógnitas podem valer para o resultado cair na faixa pedida."""
+    with nucleo.TRAVA:
+        nucleo.preparar()
+        p = parte(nome_da_parte)
+        atual = _estado_limpo(estado)
+        if not folha.e_folha(atual):
+            raise ErroDoMontador("Abra uma folha de fórmulas para fazer isso.")
+        _grafo, base, conta, alvo, _avisos = sessao.preparar_conta(p, atual)
+        resposta, _ = sessao.resolver(p, atual, base, conta, alvo)
+        quadro = painel.Painel(atual, base, resposta, sessao.unidades_do_estado(p, atual))
+        try:
+            return faixa.testar(quadro, p.sistema.chave, no, minimo, maximo, incognitas, par)
         except (folha.ErroDaFolha, ErroDeLeitura) as erro:
             raise ErroDoMontador(str(erro)) from erro
 

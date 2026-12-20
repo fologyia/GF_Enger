@@ -279,6 +279,14 @@ export const calcularCasos = (
     body: { parte: parte as ParteDoMontador, estado: estado as unknown as Record<string, unknown>, casos }, signal,
   }), "Não foi possível calcular os casos.")
 
+export const testarFaixa = (
+  pedido: { parte: string; estado: EstadoDaMontagem } & Omit<components["schemas"]["PedidoDeFaixaDoResultado"], "parte" | "estado">,
+  signal?: AbortSignal,
+) =>
+  dados(api.POST("/api/v1/formulas/articles/range", {
+    body: { ...pedido, parte: pedido.parte as ParteDoMontador, estado: pedido.estado as unknown as Record<string, unknown> }, signal,
+  }), "Não foi possível testar a faixa.")
+
 /** As letras que a fórmula salva, recém-posta na montagem, tem em comum com o resto dela. */
 export const letrasRepetidas = (parte: string, estado: EstadoDaMontagem, no: string) =>
   dados(api.POST("/api/v1/formulas/articles/repeated-letters", {
