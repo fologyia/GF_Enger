@@ -1868,6 +1868,10 @@ foi integrada em 14/12/2026.
   vínculos, contatos e malha. O resultado conta só as peças marcadas em "Verificar".
 - Verificações de rampa e de ciclos: início do escoamento, alívio sem escoar, acomodação, baixo ciclo,
   deslocamento imposto, tensão sem carga e qualidade da malha. Aba "Peças e ciclos" e 3D por peça.
-- Pendente: rodar a macro v2 inteira no SolidWorks (a v1 rodou; a v2 foi conferida por partes) e
-  testar com um CSV de análise linear.
-- Não publicado na VPS.
+- Regime nos ciclos: cada ponto sai como sempre elástico, acomodou, escoa nos dois sentidos ou soma
+  deformação, na aba, no 3D e no memorial. Sem o pico da carga nos arquivos, a conclusão é BLOQUEADO.
+- A macro v2 rodou inteira no SolidWorks do usuário (2 etapas em 28 s). Pendente: testar com um CSV de
+  análise linear.
+- Publicado na VPS: release `r1797792887179` (commit `6348178`), saúde ok, projetos protegidos (401),
+  2 projetos e 4 documentos mantidos. Backup em `/var/backups/gbenger/r1797792887179/dados.tar.gz`.
+  O `main` não foi avançado.
