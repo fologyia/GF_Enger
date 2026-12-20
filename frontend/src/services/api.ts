@@ -6,7 +6,7 @@ import createClient from "openapi-fetch"
 
 import { idiomaAtual, traduzir } from "@/idioma"
 import type { components, paths } from "@/types/api"
-import type { Acao, Avaliacao, Catalogo, EstadoDaMontagem, Grafo, IdentificacaoDaFolha, Motor } from "@/types/montador"
+import type { Acao, Avaliacao, Catalogo, EstadoDaMontagem, Grafo, ExtrasDaFolha, Motor } from "@/types/montador"
 
 export const api = createClient<paths>({ baseUrl: "" })
 
@@ -376,12 +376,12 @@ export const cancelarBusca = (id: string) =>
     "Não foi possível cancelar a busca.")
 
 async function baixarMontagem(
-  caminho: string, estado: EstadoDaMontagem, parte = "solidos", identificacao?: IdentificacaoDaFolha,
+  caminho: string, estado: EstadoDaMontagem, parte = "solidos", folha?: ExtrasDaFolha,
 ): Promise<Blob> {
   const resposta = await fetch(caminho, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ parte, estado, identificacao }),
+    body: JSON.stringify({ parte, estado, identificacao: folha?.identificacao, faixa: folha?.faixa }),
   })
   if (!resposta.ok) throw new ErroDaApi(await resposta.json(), resposta.status, "Falha ao exportar.")
   return resposta.blob()
@@ -391,8 +391,8 @@ export const exportarMontagem = (estado: EstadoDaMontagem, parte = "solidos") =>
   baixarMontagem("/api/v1/formulas/export", estado, parte)
 
 export const baixarRelatorio = (
-  estado: EstadoDaMontagem, formato: "docx" | "xlsx", parte = "solidos", identificacao?: IdentificacaoDaFolha,
-) => baixarMontagem(`/api/v1/formulas/report/${formato}`, estado, parte, identificacao)
+  estado: EstadoDaMontagem, formato: "docx" | "xlsx", parte = "solidos", folha?: ExtrasDaFolha,
+) => baixarMontagem(`/api/v1/formulas/report/${formato}`, estado, parte, folha)
 
 // ---------------------------------------------------------------- análise sobre desenho
 

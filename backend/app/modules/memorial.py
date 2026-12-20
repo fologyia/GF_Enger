@@ -17,7 +17,7 @@ import zipfile
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from io import BytesIO
-from typing import Any
+from typing import Any, Literal
 
 from docx import Document as Word
 
@@ -30,6 +30,7 @@ from app.modules import variaveis, vigas
 from app.modules.conjuntos import memorial as memorial_do_conjunto
 from app.modules.plataforma import vinculos
 from app.schemas import analise_desenho as sa
+from app.schemas.montador import FaixaDaFolha
 
 FERRAMENTAS = {
     "variables": "Variáveis do projeto",
@@ -86,9 +87,14 @@ def _memoriais(doc: t.Documento) -> list[tuple[str, bytes]]:
     base = _arquivo(doc.nome)
     if doc.tipo == "formula" and conteudo.get("estado"):
         parte = str(conteudo.get("parte") or "solidos")
+        folha = conteudo.get("folha") or {}
+        faixa = FaixaDaFolha.model_validate(folha["faixa"]) if folha.get("faixa") else None
+        formatos: tuple[Literal["docx", "xlsx"], ...] = ("docx", "xlsx")
         return [
-            (f"{base}.docx", fachada.exportar_relatorio(parte, conteudo["estado"], "docx")),
-            (f"{base}.xlsx", fachada.exportar_relatorio(parte, conteudo["estado"], "xlsx")),
+            (f"{base}.{x}", fachada.exportar_relatorio(
+                parte, conteudo["estado"], x, folha.get("identificacao"), faixa,
+            ))
+            for x in formatos
         ]
     if doc.tipo == "drawing" and (conteudo.get("estado") or {}).get("marcas"):
         estado = conteudo["estado"]

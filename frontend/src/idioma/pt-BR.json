@@ -6345,6 +6345,8 @@
   "sheet.removeCase": "Apagar {{nome}}",
   "sheet.copyTable": "Copiar para planilha",
   "sheet.reportHelp": "O memorial traz as fórmulas, a fonte, os limites de uso, os valores e o passo a passo.",
+  "sheet.reportRange": "O Word e o Excel levam também a faixa testada, com os gráficos.",
+  "sheet.reportNoRange": "Para levar uma faixa testada ao Word e ao Excel, preencha a aba Testar faixa.",
   "sheet.word": "Baixar em Word",
   "sheet.excel": "Baixar em Excel",
   "sheet.waitSave": "Aguarde o cálculo e o salvamento antes de registrar.",

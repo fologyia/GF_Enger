@@ -43,3 +43,6 @@ aparecem as duas soluções de um ângulo, e o salto de uma fórmula por faixa n
 limites digitados, a busca vai de 1e-9 a 1e15 na unidade da tela; no ângulo, de 0 a 90°. Um intervalo
 mais estreito que o passo da busca (cerca de 2% do valor, ou 0,05% dos limites digitados) pode escapar
 quando a fórmula oscila muito; digitar limites menores afina a busca.
+
+O Word e o Excel refazem o teste guardado na folha (`relatorio_da_faixa`). No Excel ele vai em números
+fixos, com aviso: refazer a busca dentro da planilha exigiria macro.

@@ -8778,6 +8778,32 @@ export interface components {
             /** P Max N */
             P_max_N?: number | null;
         };
+        /**
+         * FaixaDaFolha
+         * @description A aba Testar faixa, como a folha a guarda: o resultado desejado e as incógnitas.
+         */
+        FaixaDaFolha: {
+            /** No */
+            no?: string | null;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "igual" | "entre" | "max" | "min";
+            de?: components["schemas"]["ValorComUnidade"] | null;
+            ate?: components["schemas"]["ValorComUnidade"] | null;
+            /** Fora */
+            fora?: string[];
+            /** Limites */
+            limites?: {
+                [key: string]: components["schemas"]["LimitesDaIncognita"];
+            };
+            /** Par */
+            par?: [
+                string,
+                string
+            ] | null;
+        };
         /** FaixaNaTela */
         FaixaNaTela: {
             /** Chave */
@@ -10152,6 +10178,11 @@ export interface components {
             texto: string;
             /** Seguro */
             seguro: number | null;
+        };
+        /** LimitesDaIncognita */
+        LimitesDaIncognita: {
+            de?: components["schemas"]["ValorComUnidade"] | null;
+            ate?: components["schemas"]["ValorComUnidade"] | null;
         };
         /** LinhaDaComparacao */
         LinhaDaComparacao: {
@@ -11996,6 +12027,7 @@ export interface components {
             identificacao?: {
                 [key: string]: string;
             } | null;
+            faixa?: components["schemas"]["FaixaDaFolha"] | null;
         };
         /** PedidoDeFaixa */
         PedidoDeFaixa: {
@@ -15251,6 +15283,16 @@ export interface components {
             flecha_maxima_mm: number | null;
             /** Item */
             item: string;
+        };
+        /** ValorComUnidade */
+        ValorComUnidade: {
+            /** Valor */
+            valor: number;
+            /**
+             * Unidade
+             * @default
+             */
+            unidade: string;
         };
         /** ValorDoCaso */
         ValorDoCaso: {

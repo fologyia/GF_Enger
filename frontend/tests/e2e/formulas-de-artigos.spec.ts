@@ -218,4 +218,13 @@ test("diz o resultado que quer e vê quanto cada incógnita pode valer", async (
   // O valor achado vai para a folha e dá o resultado pedido.
   await painel.getByRole("button", { name: "Pôr 57,735 kN em F na folha" }).click()
   await expect(resposta(page)).toContainText("50 MPa")
+
+  // E o memorial leva o teste.
+  await painel.getByRole("tab", { name: "Memorial" }).click()
+  await expect(painel).toContainText("levam também a faixa testada")
+  const pedido = page.waitForRequest((r) => r.url().endsWith("/formulas/report/docx"))
+  const baixado = page.waitForEvent("download")
+  await painel.getByRole("button", { name: "Baixar em Word" }).click()
+  expect((await pedido).postDataJSON().faixa).toMatchObject({ tipo: "entre", par: ["θ", "F"] })
+  await baixado
 })

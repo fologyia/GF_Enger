@@ -17,6 +17,7 @@ import type { CasoDaFolha } from "@/types/montador"
 
 import { TestarFaixa } from "./Faixa"
 import { lerNumero, passos } from "./lib/digitar"
+import { limitesDoPedido } from "./lib/faixa"
 import { CAMPO, CampoDeNumero, CELULA, comUnidade, copiar, entradas, inteiro, numero, type Folha } from "./partes"
 
 const Grafico = lazy(() => import("@/modules/formula-studio/GraficoDeExploracao"))
@@ -290,6 +291,7 @@ function Memorial({ folha: { aba, doc, painel } }: { folha: Folha }) {
         <strong>{quem.assunto}: {quem.subtitulo}</strong><br />
         <span className="text-muted">{quem.fonte ? t("sheet.source", { fonte: quem.fonte }) : t("sheet.noSource")}</span>
       </p>}
+      <p className="text-muted">{t(doc.folha.faixa && limitesDoPedido(doc.folha.faixa) ? "sheet.reportRange" : "sheet.reportNoRange")}</p>
       <div className="flex flex-wrap gap-2">
         <Botao disabled={!baixarWord || doc.calculando} onClick={baixarWord}>{t("sheet.word")}</Botao>
         <Botao disabled={!baixarExcel || doc.calculando} onClick={baixarExcel}>{t("sheet.excel")}</Botao>

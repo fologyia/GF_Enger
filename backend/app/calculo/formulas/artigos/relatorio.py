@@ -13,7 +13,13 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.workbook.defined_name import DefinedName
 
 from app.calculo.formulas import sessao
-from app.calculo.formulas.artigos import blocos, conta, folha, relatorio_do_motor
+from app.calculo.formulas.artigos import (
+    blocos,
+    conta,
+    folha,
+    relatorio_da_faixa,
+    relatorio_do_motor,
+)
 from app.calculo.formulas.artigos.arvore import Formula
 from app.calculo.formulas.artigos.escrita import texto_da_formula
 from app.calculo.formulas.artigos.omml import nome_da_letra_em_omml, omml, omml_da_formula, trecho
@@ -112,7 +118,7 @@ def _comparacao_no_word(documento: DocumentoWord, p: Painel, no: Mapping[str, An
 
 def gerar_word(
     estado: Mapping[str, Any], base: mt.Montagem, resposta: mt.Resposta | None,
-    u: Unidades, quem: Mapping[str, str],
+    u: Unidades, quem: Mapping[str, str], sistema: str, guardada: Mapping[str, Any] | None = None,
 ) -> bytes:
     """As fórmulas como estão no artigo, com a fonte, os limites, os valores e cada conta."""
     p = Painel(estado, base, resposta, u)
@@ -159,6 +165,8 @@ def gerar_word(
     if geral:
         documento.titulo("Fórmula geral", 2)
         _equacao(documento, geral)
+    if dados := relatorio_da_faixa.testada(p, sistema, guardada):
+        relatorio_da_faixa.no_word(documento, dados)
     return bytes(documento.bytes())
 
 
@@ -323,7 +331,7 @@ class _Planilha:
 
 def gerar_planilha(
     estado: Mapping[str, Any], base: mt.Montagem, resposta: mt.Resposta | None,
-    u: Unidades, quem: Mapping[str, str],
+    u: Unidades, quem: Mapping[str, str], sistema: str, guardada: Mapping[str, Any] | None = None,
 ) -> bytes:
     """Mudar um valor refaz todas as fórmulas, com faixa, mínimo e máximo."""
     relatorio_do_motor.nova_planilha()
@@ -344,6 +352,8 @@ def gerar_planilha(
     x.verificacoes(x.resultados())
     for coluna, largura in zip("ABCDEF", (26, 44, 18, 16, 18, 30), strict=True):
         x.aba.column_dimensions[coluna].width = largura
+    if dados := relatorio_da_faixa.testada(p, sistema, guardada):
+        relatorio_da_faixa.no_excel(x.livro, dados)
     saida = io.BytesIO()
     x.livro.save(saida)
     return saida.getvalue()

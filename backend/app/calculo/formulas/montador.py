@@ -29,7 +29,13 @@ from app.calculo.formulas.artigos import casos as casos_da_folha
 from app.calculo.formulas.artigos import faixa, folha, painel, relatorio, relatorio_do_motor, salva
 from app.calculo.formulas.artigos.arvore import ErroDeLeitura
 from app.schemas import buscas as b
-from app.schemas.montador import Comparacao, Exploracao, PedidoDeComparacao, RestauracaoDoHistorico
+from app.schemas.montador import (
+    Comparacao,
+    Exploracao,
+    FaixaDaFolha,
+    PedidoDeComparacao,
+    RestauracaoDoHistorico,
+)
 from core import montador as mt
 from core import montador_blocos as mb
 from core import montador_casos as mcs
@@ -331,9 +337,12 @@ def _estado_para_json(estado: Mapping[str, Any]) -> dict[str, Any]:
 
 def exportar_relatorio(
     nome_da_parte: str, estado: Mapping[str, Any], formato: Literal["docx", "xlsx"],
-    identificacao: Mapping[str, str] | None = None,
+    identificacao: Mapping[str, str] | None = None, faixa_testada: FaixaDaFolha | None = None,
 ) -> bytes:
-    """Executa os geradores originais sobre a montagem apresentada pelo Studio."""
+    """Executa os geradores originais sobre a montagem apresentada pelo Studio.
+
+    ``faixa_testada`` é o que a folha de fórmulas guardou da aba Testar faixa.
+    """
     with nucleo.TRAVA:
         nucleo.preparar()
         p = parte(nome_da_parte)
@@ -349,7 +358,8 @@ def exportar_relatorio(
             gerar = relatorio.gerar_word if formato == "docx" else relatorio.gerar_planilha
             return gerar(
                 atual, base, resposta,
-                sessao.unidades_do_estado(p, atual), identificacao or {},
+                sessao.unidades_do_estado(p, atual), identificacao or {}, p.sistema.chave,
+                None if faixa_testada is None else faixa_testada.model_dump(),
             )
         if falha:
             raise ErroDoMontador(falha)

@@ -119,7 +119,7 @@ def baixar_relatorio(formato: Literal["docx", "xlsx"], pedido: s.PedidoDeExporta
     """Baixa a conta completa como relatório Word ou planilha Excel com fórmulas."""
     try:
         conteudo = fachada.exportar_relatorio(
-            pedido.parte, pedido.estado, formato, pedido.identificacao,
+            pedido.parte, pedido.estado, formato, pedido.identificacao, pedido.faixa,
         )
     except fachada.ErroDoMontador as erro:
         raise _erro(erro) from erro

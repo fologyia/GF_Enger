@@ -245,8 +245,34 @@ class Exploracao(BaseModel):
     varredura: GraficoDeExploracao | None = None
 
 
+class ValorComUnidade(BaseModel):
+    valor: FiniteFloat
+    unidade: str = Field("", max_length=40)
+
+
+class LimitesDaIncognita(BaseModel):
+    de: ValorComUnidade | None = None
+    ate: ValorComUnidade | None = None
+
+
+class FaixaDaFolha(BaseModel):
+    """A aba Testar faixa, como a folha a guarda: o resultado desejado e as incógnitas."""
+
+    #: O bloco do resultado; sem ele, o que a folha procura.
+    no: str | None = None
+    tipo: Literal["igual", "entre", "max", "min"]
+    de: ValorComUnidade | None = None
+    ate: ValorComUnidade | None = None
+    #: As letras tiradas do teste.
+    fora: list[str] = Field(default_factory=list)
+    limites: dict[str, LimitesDaIncognita] = Field(default_factory=dict)
+    #: As duas testadas juntas; em branco, a que falta escolher.
+    par: tuple[str, str] | None = None
+
+
 class PedidoDeExportacao(BaseModel):
     parte: str = "solidos"
     estado: dict[str, Any]
     #: Assunto, subtítulo, fonte e limites da folha de fórmulas, para o memorial dela.
     identificacao: dict[str, str] | None = None
+    faixa: FaixaDaFolha | None = None

@@ -26824,6 +26824,92 @@
         "type": "object",
         "title": "Fadiga"
       },
+      "FaixaDaFolha": {
+        "properties": {
+          "no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "igual",
+              "entre",
+              "max",
+              "min"
+            ],
+            "title": "Tipo"
+          },
+          "de": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValorComUnidade"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValorComUnidade"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fora": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fora"
+          },
+          "limites": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LimitesDaIncognita"
+            },
+            "type": "object",
+            "title": "Limites"
+          },
+          "par": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Par"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo"
+        ],
+        "title": "FaixaDaFolha",
+        "description": "A aba Testar faixa, como a folha a guarda: o resultado desejado e as incógnitas."
+      },
       "FaixaNaTela": {
         "properties": {
           "chave": {
@@ -30128,6 +30214,32 @@
           "seguro"
         ],
         "title": "LimiteDoEsboco"
+      },
+      "LimitesDaIncognita": {
+        "properties": {
+          "de": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValorComUnidade"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValorComUnidade"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "LimitesDaIncognita"
       },
       "LinhaDaComparacao": {
         "properties": {
@@ -34336,6 +34448,16 @@
               }
             ],
             "title": "Identificacao"
+          },
+          "faixa": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FaixaDaFolha"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -42876,6 +42998,25 @@
           "item"
         ],
         "title": "UsoDoPiso"
+      },
+      "ValorComUnidade": {
+        "properties": {
+          "valor": {
+            "type": "number",
+            "title": "Valor"
+          },
+          "unidade": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Unidade",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "valor"
+        ],
+        "title": "ValorComUnidade"
       },
       "ValorDoCaso": {
         "properties": {

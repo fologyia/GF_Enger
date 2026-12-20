@@ -46,7 +46,7 @@ export function useArquivosDoMontador() {
       if (!atual?.estado || atual.calculando) return
       definirExportando(true)
       try {
-        const arquivo = await baixarRelatorio(atual.estado, formato, atual.parte, atual.folha.identificacao)
+        const arquivo = await baixarRelatorio(atual.estado, formato, atual.parte, atual.folha)
         baixarArquivo(arquivo, `${painel ? "formulas-de-artigos" : "montagem"}.${formato}`)
       } catch (erro) {
         avisar("erro", erro instanceof Error ? erro.message : String(erro))
