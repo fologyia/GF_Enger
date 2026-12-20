@@ -1,0 +1,269 @@
+"""O que muda de uma etapa para a outra: cada peça ao longo da carga, a subida e os ciclos de carga e alívio."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+import numpy as np
+
+from app.calculo.fea import campos, verificacoes
+from app.calculo.fea.leitura import COMPONENTES_DA_DEFORMACAO, Tabela, Vetor
+from app.schemas import resultados_fea as s
+
+if TYPE_CHECKING:
+    from app.calculo.fea.analise import Campo, Conteudo
+
+_TENSOR = ("tensao_sx", "tensao_sy", "tensao_sz", "tensao_txy", "tensao_txz", "tensao_tyz")
+#: Acima disso a curva de deformação-vida não vale mais como baixo ciclo.
+VIDA_MAXIMA = 1e6
+
+
+def da_peca(t: Tabela, nomes: list[str] | None) -> Vetor:
+    """Máscara dos pontos das peças. ``None``, ou arquivo sem componente, vale para todos."""
+    if nomes is None or not any(t.componentes):
+        return np.ones(len(t.ids), dtype=bool)
+    quais = [i for i, n in enumerate(t.componentes) if n in nomes]
+    return np.isin(t.componente, quais)  # type: ignore[return-value]
+
+
+def _pior(c: Campo | None, nomes: list[str] | None) -> float | None:
+    if c is None or not (m := da_peca(c.tabela, nomes)).any():
+        return None
+    return float(np.abs(c.valores[m]).max())
+
+
+def pecas(rodada: s.Rodada, material: s.Material, conteudo: Conteudo) -> list[s.PecaLida]:
+    """Uma linha por peça. Sem peças conhecidas, o modelo inteiro conta como uma só, sem nome."""
+    entradas: list[tuple[str, s.Material, bool, bool, list[str] | None]] = [(p.nome, p.material, p.elastica, p.verificar, [p.nome]) for p in rodada.pecas]
+    entradas = entradas or [("", material, False, True, None)]
+    etapas = conteudo.etapas()
+    dados = {e.etapa: e for e in rodada.etapas}
+    nao_linear = rodada.analise == "nao_linear"
+    saida = []
+    for nome, m, elastica, verificar, filtro in entradas:
+        lida = s.PecaLida(nome=nome, material=m.nome, fy_MPa=m.fy_MPa, elastica=elastica, verificada=verificar, n=0, etapas=etapas,
+                          tensao_MPa=[], deformacao_pct=[], deslocamento_mm=[], plastica_min_pct=[], plastica_max_pct=[])
+        crescente = True
+        for e in etapas:
+            vm, total, plastica = (conteudo.campo(g, e) for g in ("tensao_vm", "deformacao_total", "deformacao_plastica"))
+            crescente = crescente and not (e in dados and dados[e].fase == "alivio")
+            sigma, eps, ep = _pior(vm, filtro), _pior(total, filtro), _pior(plastica, filtro)
+            lida.n = max(lida.n, int(da_peca(vm.tabela, filtro).sum()) if vm is not None else 0)
+            lida.tensao_MPa.append(sigma)
+            lida.deformacao_pct.append(None if eps is None else 100 * eps)
+            lida.deslocamento_mm.append(_deslocamento(conteudo, e, filtro))
+            minimo, maximo = (None, None) if not nao_linear or elastica else limites_da_plastica(m, sigma, eps, crescente=crescente)
+            if eps is not None and sigma is not None and m.fy_MPa and sigma < 0.95 * m.fy_MPa and eps <= 1.2 * sigma / verificacoes.razao_teorica(m):
+                # Abaixo do fy e com a deformação que a lei elástica dá: não sobrou plástica de nenhuma etapa anterior.
+                minimo = maximo = 0.0
+            if ep is not None:
+                minimo = maximo = ep
+                lida.plastica_lida = True
+            lida.plastica_min_pct.append(None if minimo is None else 100 * minimo)
+            lida.plastica_max_pct.append(None if maximo is None else 100 * maximo)
+        if nao_linear and m.fy_MPa:
+            lida.carga_do_escoamento, lida.escoou_antes = _inicio(lida, dados, m.fy_MPa)
+        saida.append(lida)
+    return saida
+
+
+def limites_da_plastica(m: s.Material, sigma: float | None, eps: float | None, *, crescente: bool) -> tuple[float | None, float | None]:
+    """Entre quais valores está a deformação plástica, pela total e pela tensão.
+
+    A total é a soma da elástica com a plástica, e a elástica equivalente vale σvM/(3G). Pela desigualdade
+    triangular, εp fica entre ESTRN − σvM/(3G) e ESTRN + σvM/(3G). Com carga só crescente, não passa da total.
+    """
+    if eps is None:
+        return None, None
+    if sigma is None:
+        return 0.0, eps if crescente else None
+    elastica = sigma / verificacoes.razao_teorica(m)
+    return max(0.0, eps - elastica), eps if crescente else eps + elastica
+
+
+def _deslocamento(conteudo: Conteudo, etapa: int | None, filtro: list[str] | None) -> float | None:
+    if (c := conteudo.campo("ures", etapa)) is not None:
+        return _pior(c, filtro)
+    valores = [v for g in ("ux", "uy", "uz") if (v := _pior(conteudo.campo(g, etapa), filtro)) is not None]
+    return max(valores, default=None)
+
+
+def _subida(dados: dict[int | None, s.Etapa], etapas: list[int | None]) -> list[int | None]:
+    """Etapas da primeira subida da carga, até o primeiro pico."""
+    saida: list[int | None] = []
+    anterior = 0.0
+    for e in etapas:
+        carga = dados[e].carga if e in dados else None
+        if carga is None or dados[e].fase == "alivio" or abs(carga) < anterior:
+            break
+        if abs(carga) > 0:
+            saida.append(e)
+        anterior = abs(carga)
+    return saida
+
+
+def _inicio(p: s.PecaLida, dados: dict[int | None, s.Etapa], fy: float) -> tuple[float | None, bool]:
+    """Carga em que a peça começa a escoar na primeira subida, pela última etapa ainda elástica."""
+    ultima: tuple[float, float] | None = None
+    for e in _subida(dados, p.etapas):
+        sigma, carga = p.tensao_MPa[p.etapas.index(e)], abs(dados[e].carga or 0.0)
+        if sigma is None:
+            continue
+        if sigma >= fy:
+            return (carga, True) if ultima is None else (min(carga, ultima[0] * fy / ultima[1]), False)
+        if sigma > 0:
+            ultima = (carga, sigma)
+    return None, False
+
+
+def rigidez(p: s.PecaLida, rodada: s.Rodada) -> tuple[float, float, float] | None:
+    """Rigidez no começo e no fim da primeira subida (carga por mm) e a carga do fim."""
+    dados = {e.etapa: e for e in rodada.etapas}
+    pontos = [(0.0, 0.0)]
+    for e in _subida(dados, p.etapas):
+        u = p.deslocamento_mm[p.etapas.index(e)]
+        if u is not None and u > pontos[-1][1]:
+            pontos.append((abs(dados[e].carga or 0.0), u))
+    if len(pontos) < 4:
+        return None
+    (a, b), (c, d) = pontos[1], pontos[-2]
+    e_, f = pontos[-1]
+    return (a / b, (e_ - c) / (f - d), e_) if b > 0 and f > d else None
+
+
+def peca_dos_ciclos(lidas: list[s.PecaLida]) -> s.PecaLida | None:
+    """A peça verificada que mais se deforma; sem deformação nos arquivos, a de maior tensão contra o fy."""
+    uteis = [p for p in lidas if p.verificada and not p.elastica]
+
+    def nota(p: s.PecaLida) -> tuple[float, float]:
+        sigma = max((x for x in p.tensao_MPa if x is not None), default=0.0)
+        return max((x for x in p.deformacao_pct if x is not None), default=-1.0), sigma / (p.fy_MPa or 1.0)
+
+    return max(uteis, key=nota, default=None)
+
+
+def _pares(rodada: s.Rodada, etapas: list[int | None]) -> list[tuple[s.Etapa, s.Etapa | None]]:
+    """Cada pico de carga com o alívio que vem depois dele."""
+    com = [e for e in rodada.etapas if e.etapa in etapas and e.carga is not None]
+    saida: list[tuple[s.Etapa, s.Etapa | None]] = []
+    i = 0
+    while i < len(com):
+        fim = i
+        while fim + 1 < len(com) and com[fim + 1].fase == "carga":
+            fim += 1
+        if com[i].fase == "alivio":
+            i += 1
+            continue
+        pico = max(com[i:fim + 1], key=lambda e: abs(e.carga or 0.0))
+        depois = fim + 1
+        while depois < len(com) and com[depois].fase == "alivio":
+            depois += 1
+        alivios = com[fim + 1:depois]
+        saida.append((pico, min(reversed(alivios), key=lambda e: abs(e.carga or 0.0)) if alivios else None))
+        i = depois
+    return saida
+
+
+def _diferenca(conteudo: Conteudo, nomes: tuple[str, ...], a: int | None, b: int | None, filtro: list[str] | None) -> Vetor | None:
+    """Tensor da etapa ``a`` menos o da ``b``, nos pontos que estão nas duas."""
+    colunas = []
+    for g in nomes:
+        ca, cb = conteudo.campo(g, a), conteudo.campo(g, b)
+        if ca is None or cb is None:
+            return None
+        _, i, j = np.intersect1d(ca.tabela.ids, cb.tabela.ids, return_indices=True)
+        m = da_peca(ca.tabela, filtro)[i]
+        colunas.append(ca.valores[i][m] - cb.valores[j][m])
+    return np.column_stack(colunas) if len(colunas[0]) else None
+
+
+def von_mises(t: Vetor) -> Vetor:
+    """Equivalente de von Mises de um tensor [xx, yy, zz, xy, xz, yz]."""
+    x, y, z, a, b, c = t.T
+    return np.sqrt(((x - y) ** 2 + (y - z) ** 2 + (z - x) ** 2) / 2 + 3 * (a**2 + b**2 + c**2))  # type: ignore[no-any-return]
+
+
+def deformacao_equivalente(t: Vetor) -> Vetor:
+    """ESTRN de um tensor [EPSX, EPSY, EPSZ, GMXY, GMXZ, GMYZ], com as distorções de engenharia."""
+    x, y, z, a, b, c = t.T
+    m = (x + y + z) / 3
+    return 2 * np.sqrt((((x - m) ** 2 + (y - m) ** 2 + (z - m) ** 2) / 2 + (a**2 + b**2 + c**2) / 4) / 3)  # type: ignore[no-any-return]
+
+
+def vida(m: s.Material, faixa: float) -> float | None:
+    """Ciclos até a trinca pela lei uniforme de Bäumel e Seeger para aço, com a faixa de deformação ``faixa``."""
+    if not m.fu_MPa or faixa <= 0:
+        return None
+    razao = m.fu_MPa / m.E_MPa
+    psi = 1.0 if razao <= 0.003 else max(1.375 - 125 * razao, 0.1)
+    amplitude = faixa / 2
+
+    def resiste(n: float) -> float:
+        return float(1.5 * razao * (2 * n) ** -0.087 + 0.59 * psi * (2 * n) ** -0.58)
+
+    baixo, alto = 0.5, VIDA_MAXIMA
+    if resiste(alto) >= amplitude:
+        return VIDA_MAXIMA
+    if resiste(baixo) <= amplitude:
+        return baixo
+    for _ in range(60):
+        meio = (baixo * alto) ** 0.5
+        baixo, alto = (meio, alto) if resiste(meio) > amplitude else (baixo, meio)
+    return baixo
+
+
+def ciclos(rodada: s.Rodada, conteudo: Conteudo, p: s.PecaLida, m: s.Material) -> list[s.CicloDoEstudo]:
+    """Medidas de cada par pico e alívio na peça que mais deforma."""
+    filtro = [p.nome] if p.nome else None
+    onde = {e: i for i, e in enumerate(p.etapas)}
+    saida = []
+    for pico, alivio in _pares(rodada, p.etapas):
+        if pico.etapa is None or not pico.carga:
+            continue
+        i = onde[pico.etapa]
+        c = s.CicloDoEstudo(pico=pico.etapa, alivio=alivio.etapa if alivio else None, carga_do_pico=pico.carga,
+                            carga_do_alivio=alivio.carga if alivio else None, deformacao_no_pico_pct=p.deformacao_pct[i],
+                            deslocamento_no_pico_mm=p.deslocamento_mm[i])
+        if alivio is not None:
+            j = onde[alivio.etapa]
+            c.tensao_residual_MPa, c.deformacao_residual_pct, c.deslocamento_residual_mm = p.tensao_MPa[j], p.deformacao_pct[j], p.deslocamento_mm[j]
+            if (d := _diferenca(conteudo, _TENSOR, pico.etapa, alivio.etapa, filtro)) is not None:
+                c.faixa_de_tensao_MPa = float(von_mises(d).max())
+            if (d := _diferenca(conteudo, COMPONENTES_DA_DEFORMACAO, pico.etapa, alivio.etapa, filtro)) is not None:
+                faixa = float(deformacao_equivalente(d).max())
+                c.faixa_de_deformacao_pct, c.vida_em_ciclos = 100 * faixa, vida(m, faixa)
+        saida.append(c)
+    return saida
+
+
+def picos_que_faltam(rodada: s.Rodada, solver: s.DadosDoSolver) -> list[float]:
+    """Instantes da curva de tempo da carga que não têm etapa exportada."""
+    tempos = [e.tempo_s for e in rodada.etapas if e.tempo_s is not None]
+    if not tempos:
+        return []
+    pedidos = sorted({t for c in solver.cargas for t, _ in c.curva[1:] if len(c.curva) > 2})
+    folga = 0.02 * max(max(pedidos, default=0.0), 1e-9)
+    return [t for t in pedidos if min(abs(t - x) for x in tempos) > folga]
+
+
+def faces_por_peca(t: Tabela, faces: list[campos.Face], minimo: int = 12) -> list[campos.Face]:
+    """Separa as faces por peça e junta os retalhos de cada uma numa só entrada."""
+    varias = sum(bool(c) for c in t.componentes) >= 2
+    if not varias and len(faces) <= 60:
+        return faces
+    prontas: list[campos.Face] = []
+    for k, nome in enumerate(t.componentes):
+        da_vez, sobras = [], []
+        peca, fim = (nome, f"@{nome}") if varias else ("", "")
+        for f in faces:
+            i = f.indices[t.componente[f.indices] == k]
+            if not len(i):
+                continue
+            if f.tipo == "plana" and len(i) >= minimo:
+                da_vez.append(campos.Face(f.id + fim, f.tipo, i, f.normal, f.posicao, f.area if len(i) == len(f.indices) else None, peca))
+            else:
+                sobras.append(i)
+        if sobras:
+            da_vez.append(campos.Face("curva" + fim, "curva", np.concatenate(sobras), peca=peca))
+        prontas += da_vez
+    return sorted(prontas, key=lambda f: -len(f.indices))

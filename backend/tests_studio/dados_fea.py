@@ -135,3 +135,66 @@ def pacote_da_macro(modelo: str = "barra", fator: float = 1.0) -> dict[str, byte
                       f"contato;{etapa};Face 2;0;0;{n(forca * 0.4)};{n(forca * 0.4)};"]
     saida[f"{modelo}-NL 1-dados.csv"] = ("\r\n".join(dados) + "\r\n").encode("cp1252")
     return saida
+
+
+#: Etapas do pacote de ciclos: tempo, multiplicador da carga (curva 0-1-0-1-0), tensão em MPa e deformação em X da Chave.
+CICLOS = ((0.5, 0.5, 300.0, 300 / E_MPA), (1.0, 1.0, 352.0, 0.010), (2.0, 0.0, 120.0, 0.0085), (3.0, 1.0, 352.0, 0.0102), (4.0, 0.0, 120.0, 0.0086))
+
+
+def pacote_de_ciclos(*, residual: float = 0.0086, imposto_mm: float = 0.0, porca_sem_carga: float = 100.0) -> dict[str, bytes]:
+    """Pacote da macro v2: duas peças encostadas, torque de 1 kN·m em dois ciclos, com deformação por elemento.
+
+    A Chave é elastoplástica; a Porca, elástica linear, passa do fy sem escoar. Como no SolidWorks, TYZ vem igual a TXZ.
+    """
+    def n(v: float) -> str:
+        return f"{v:.6E}".replace(".", ",")
+
+    pecas = []
+    for nome, a, b in (("Chave-1", (0, 0, 0), (100, 20, 10)), ("Porca-1", (100, 0, 0), (120, 20, 10))):
+        x, y, z = (np.linspace(p, q, k) for p, q, k in zip(a, b, (11 if nome == "Chave-1" else 3, 5, 3), strict=True))
+        xyz = np.stack(np.meshgrid(x, y, z, indexing="ij"), axis=-1)
+        i = np.arange(xyz[..., 0].size).reshape(xyz.shape[:3])
+        quadros = []
+        for face, virar in ((i[0], True), (i[-1], False), (i[:, 0], False), (i[:, -1], True), (i[:, :, 0], True), (i[:, :, -1], False)):
+            p, q, r, s = face[:-1, :-1].ravel(), face[1:, :-1].ravel(), face[1:, 1:].ravel(), face[:-1, 1:].ravel()
+            quadros.append(np.r_[np.c_[p, r, q], np.c_[p, s, r]] if virar else np.r_[np.c_[p, q, r], np.c_[p, r, s]])
+        triangulos = np.concatenate(quadros)
+        pecas.append((nome, xyz.reshape(-1, 3), triangulos, np.unique(triangulos)))
+
+    cab = ["Nome do modelo: montagem", "Nome do estudo: NL 1(-Default-)", "Tipo de plotagem: Nao linear - macro exportar_resultados_fea v2"]
+    colunas = ("No;VON (N/m^2);P1 (N/m^2);P2 (N/m^2);P3 (N/m^2);SX (N/m^2);SY (N/m^2);SZ (N/m^2);TXY (N/m^2);TXZ (N/m^2);TYZ (N/m^2);"
+               "UX (mm);UY (mm);UZ (mm);URES (mm);X (mm);Y (mm);Z (mm);Componente")
+    dos_elementos = "Elemento;ESTRN;EPSX;EPSY;EPSZ;GMXY;GMXZ;GMYZ;X (mm);Y (mm);Z (mm);Componente"
+    saida = {"montagem.stl": stl(np.concatenate([xyz[tri] for _, xyz, tri, _ in pecas]))}
+    dados = ["Dados do estudo do SolidWorks Simulation", *cab, "", "malha;500;300;5;0", "qualidade;97,5;0,4;12,5;7;50;10;5;3,2",
+             "opcao;1;0;0;4;5", f"material;Aço A;{n(E_MPA * 1e6)};0,29;{n(FY * 1e6)};{n(450e6)};{n(ET * 1e6)}", f"material;Aço B;{n(E_MPA * 1e6)};0,32;{n(710e6)};{n(1110e6)};",
+             f"peca;Chave-1;Aço A;4;{n(E_MPA * 1e6)};0,29;{n(FY * 1e6)};{n(450e6)};{n(ET * 1e6)};400",
+             f"peca;Porca-1;Aço B;0;{n(E_MPA * 1e6)};0,32;{n(710e6)};{n(1110e6)};;100",
+             "carga;Torque-1;torque;1000;0;0;-1;50;10;0;Porca-1;0:0 1:1 2:0 3:1 4:0",
+             "vinculo;Fixo-1;0;;;;Chave-1;0:0 1:1", f"vinculo;Face cilíndrica-1;7;{n(imposto_mm)};;0;Porca-1;0:0 1:1",
+             "interacao;Interação global;1;1;", "interacao;Contato-1;0;0;0,2"]
+    for etapa, (tempo, k, sigma, e) in enumerate(CICLOS, 1):
+        e = residual if etapa == len(CICLOS) else e
+        topo = ["Data: 20/12/2026 10:00", *cab, f"Etapa da plotagem: {etapa}   tempo : {n(tempo)}", "Tipo de resultado: varios", ""]
+        nos, elementos, primeiro = [*topo, colunas], [*topo, dos_elementos], 1
+        for nome, xyz, _, fora in pecas:
+            valor = sigma if nome == "Chave-1" else (900.0 * k or porca_sem_carga)
+            # Tração em X com os três cisalhamentos: o tensor tem de voltar inteiro das principais.
+            t = np.array([[valor, 30.0, -20.0], [30.0, 0, 10.0], [-20.0, 10.0, 0]]) if k else np.diag([valor, 0, 0])
+            p3, p2, p1 = np.linalg.eigvalsh(t)
+            vm = float(np.sqrt(((p1 - p2) ** 2 + (p2 - p3) ** 2 + (p3 - p1) ** 2) / 2))
+            ex = e if nome == "Chave-1" else valor / E_MPA
+            for j in fora:
+                x, y, z = xyz[j]
+                u = ex * x
+                nos.append(";".join([str(primeiro + int(j)), *(n(v * 1e6) for v in (vm, p1, p2, p3, t[0, 0], 0, 0, t[0, 1], t[0, 2], t[0, 2])),
+                                     *(n(v) for v in (u, 0, 0, abs(u), x, y, z)), nome]))
+                elementos.append(";".join([str(primeiro + int(j)), *(n(v) for v in (ex, ex, -ex / 2, -ex / 2, 0, 0, 0, x, y, z)), nome]))
+            primeiro += len(xyz)
+        saida[f"montagem-NL 1-etapa-{etapa}.csv"] = ("\r\n".join(nos) + "\r\n").encode("cp1252")
+        saida[f"montagem-NL 1-etapa-{etapa}-elementos.csv"] = ("\r\n".join(elementos) + "\r\n").encode("cp1252")
+        f = 1000 * k / 0.02  # binário de 20 mm de braço que segura 1 kN·m
+        dados += [f"reacao;{etapa};{n(tempo)};0;0;0;0;0;0;0;0", f"no;{etapa};1;0;0;0;{n(-f)};0;0;Chave-1", f"no;{etapa};5;0;20;0;{n(f)};0;0;Chave-1",
+                  f"no;{etapa};900;110;10;5;{n(5000)};{n(5000)};0;Porca-1"]
+    saida["montagem-NL 1-dados.csv"] = ("\r\n".join(dados) + "\r\n").encode("cp1252")
+    return saida

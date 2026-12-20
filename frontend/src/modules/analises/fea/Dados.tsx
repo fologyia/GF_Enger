@@ -9,11 +9,12 @@ import { campo, ErroProjeto, Escolha, Numero, Texto } from "@/modules/plataforma
 import { Grupo } from "@/modules/plataforma/TelaDeCalculo"
 import type { Projetos } from "@/modules/plataforma/projeto-consultas"
 
-import { enviarArquivos, numero, rota, type Arquivo, type Estudo, type Grandeza, type ResultadoDaRodada, type Rodada } from "./modelo"
+import { enviarArquivos, numero, rota, type Arquivo, type Estudo, type Grandeza, type Peca, type ResultadoDaRodada, type Rodada } from "./modelo"
 
 const GRANDEZAS: Grandeza[] = [
   "tensao_vm", "tensao_p1", "tensao_p2", "tensao_p3", "tensao_int", "tensao_sx", "tensao_sy", "tensao_sz", "tensao_txy", "tensao_tyz",
-  "tensao_txz", "pressao_contato", "erro_energia", "deformacao_total", "deformacao_plastica", "deformacao_elastica", "fos", "ures", "ux", "uy", "uz", "outra",
+  "tensao_txz", "pressao_contato", "erro_energia", "deformacao_total", "deformacao_plastica", "deformacao_elastica",
+  "deformacao_ex", "deformacao_ey", "deformacao_ez", "deformacao_gxy", "deformacao_gxz", "deformacao_gyz", "fos", "ures", "ux", "uy", "uz", "outra",
 ]
 type Mudar = (troca: (antes: Estudo) => Estudo) => void
 type Receber = (r: Projetos["ArquivosEnviados"]) => void
@@ -119,6 +120,30 @@ function Etapas({ r, vistas, reacaoLida, mudar }: { r: Rodada; vistas: (number |
   </table></div>
 }
 
+/** O material de cada peça e se ela entra na verificação. A que não entra continua no 3D e nos gráficos. */
+function Pecas({ r, mudar }: { r: Rodada; mudar: (r: Rodada) => void }) {
+  const { t } = useTranslation()
+  if (!r.pecas.length) return null
+  const trocar = (p: Peca, novo: Partial<Peca>) => mudar({ ...r, pecas: r.pecas.map((x) => x === p ? { ...p, ...novo } : x) })
+  const valor = (el: HTMLInputElement) => el.value === "" ? null : el.valueAsNumber
+  return <fieldset className="space-y-1.5">
+    <legend className="font-medium">{t("fea.parts")}</legend>
+    <p className="text-muted">{t("fea.partsHelp")}</p>
+    {r.pecas.map((p) => <div key={p.nome} role="group" aria-label={p.nome} className="space-y-1 rounded border border-line p-2">
+      <p className="break-words"><b className="font-medium">{p.nome}</b>{p.material?.nome && <span className="text-muted"> · {p.material.nome}</span>}</p>
+      <div className="grid grid-cols-2 gap-2">
+        {(["fy_MPa", "fu_MPa"] as const).map((k) => <label key={k} className="text-muted">{t(k === "fy_MPa" ? "fea.partFy" : "fea.partFu")}
+          <input type="number" min={0} step="any" className={campo} value={p.material?.[k] ?? ""}
+            onChange={(e) => trocar(p, { material: { ...p.material!, [k]: valor(e.currentTarget) } })} /></label>)}
+      </div>
+      <p className="flex flex-wrap gap-x-4 gap-y-1">
+        <label className="flex items-center gap-1.5"><input type="checkbox" checked={p.verificar} onChange={(e) => trocar(p, { verificar: e.currentTarget.checked })} />{t("fea.partCheck")}</label>
+        <label className="flex items-center gap-1.5" title={t("fea.partElasticHelp")}><input type="checkbox" checked={p.elastica} onChange={(e) => trocar(p, { elastica: e.currentTarget.checked })} />{t("fea.partElastic")}</label>
+      </p>
+    </div>)}
+  </fieldset>
+}
+
 function DadosDaRodada({ r, resultado, arquivos, mudar }: { r: Rodada; resultado: ResultadoDaRodada | undefined; arquivos: Arquivo[]; mudar: Mudar }) {
   const { t } = useTranslation()
   const trocar = (nova: Rodada) => mudar((e) => ({ ...e, rodadas: e.rodadas.map((x) => x.chave === r.chave ? nova : x) }))
@@ -126,6 +151,7 @@ function DadosDaRodada({ r, resultado, arquivos, mudar }: { r: Rodada; resultado
   const vistas = [...new Set(r.arquivos.filter((a) => arquivos.find((m) => m.sha256 === a.sha256)?.tipo !== "estudo").map((a) => a.etapa ?? arquivos.find((m) => m.sha256 === a.sha256)?.etapa ?? null))]
     .sort((a, b) => (a ?? -1) - (b ?? -1))
   return <Grupo titulo={t("fea.runData", { nome: r.nome || r.modelo || r.chave })} resumo={t(`fea.analysis.${r.analise}`)}>
+    {!!(r.pecas.length || resultado?.solver?.cargas?.length) && <p className="text-muted">{t("fea.filled")}</p>}
     <Texto nome="fea.runName" valor={r.nome} mudar={(v) => com({ nome: v })} />
     <Escolha nome="fea.analysis" valor={r.analise} mudar={(v) => com({ analise: v as Rodada["analise"] })}
       opcoes={[["linear", t("fea.analysis.linear")], ["nao_linear", t("fea.analysis.nao_linear")]]} />
@@ -134,6 +160,7 @@ function DadosDaRodada({ r, resultado, arquivos, mudar }: { r: Rodada; resultado
     <Texto nome="fea.loadUnit" valor={r.unidade_da_carga} mudar={(v) => com({ unidade_da_carga: v })} />
     <Etapas r={r} vistas={vistas} mudar={trocar}
       reacaoLida={(etapa) => resultado?.evolucao?.find((e) => (e.etapa ?? null) === etapa)?.reacao} />
+    <Pecas r={r} mudar={trocar} />
     <Numero nome="fea.elementSize" valor={r.tamanho_do_elemento_mm} mudar={(v) => com({ tamanho_do_elemento_mm: v })} minimo={0} />
     <Texto longo nome="fea.loadDescription" valor={r.descricao_da_carga} mudar={(v) => com({ descricao_da_carga: v })} />
     <Texto longo nome="fea.fixtures" valor={r.vinculos} mudar={(v) => com({ vinculos: v })} />
@@ -155,7 +182,11 @@ export function Dados({ estudo, resultados, arquivos, fyDeduzido, mudar, receber
   const { t } = useTranslation()
   const { material: m, criterios: c, identificacao: i } = estudo
   if (!m || !c || !i) return null
-  const material = (novo: Partial<typeof m>) => mudar((e) => ({ ...e, material: { ...e.material!, ...novo } }))
+  const material = (novo: Partial<typeof m>) => mudar((e) => {
+    const antes = e.material!, depois = { ...antes, ...novo }
+    // As peças deste material mudam junto: nenhuma fica com um fy diferente do que está na tela.
+    return { ...e, material: depois, rodadas: e.rodadas.map((r) => ({ ...r, pecas: r.pecas.map((p) => p.material?.nome === antes.nome ? { ...p, material: depois } : p) })) }
+  })
   const criterio = (novo: Partial<typeof c>) => mudar((e) => ({ ...e, criterios: { ...e.criterios!, ...novo } }))
   const quem = (nome: keyof typeof i) => ({
     valor: i[nome], mudar: (v: string) => mudar((e) => ({ ...e, identificacao: { ...e.identificacao!, [nome]: v } })),
@@ -182,6 +213,7 @@ export function Dados({ estudo, resultados, arquivos, fyDeduzido, mudar, receber
     <Grupo titulo={t("fea.criteria")} fechado resumo={`FS ${numero(c.fs_requerido, 2)} · εp ${numero(c.limite_plastico_pct, 1)} %`}>
       <Numero nome="fea.fs" valor={c.fs_requerido} mudar={(v) => v && criterio({ fs_requerido: v })} minimo={0} />
       <Numero nome="fea.plasticLimit" valor={c.limite_plastico_pct} mudar={(v) => v && criterio({ limite_plastico_pct: v })} minimo={0} />
+      <Numero nome="fea.requiredCycles" ajuda={t("fea.requiredCyclesHelp")} valor={c.ciclos_exigidos} mudar={(v) => criterio({ ciclos_exigidos: v })} minimo={0} />
       <Numero nome="fea.displacementLimit" valor={c.limite_deslocamento_mm} mudar={(v) => criterio({ limite_deslocamento_mm: v })} minimo={0} />
       <Numero nome="fea.peakRadius" valor={c.raio_do_pico_mm} mudar={(v) => v && criterio({ raio_do_pico_mm: v })} minimo={0} />
       <Numero nome="fea.tolMaterial" valor={c.tolerancia_material_pct} mudar={(v) => v && criterio({ tolerancia_material_pct: v })} minimo={0} />

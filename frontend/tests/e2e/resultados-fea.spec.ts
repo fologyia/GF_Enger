@@ -94,3 +94,42 @@ test("lê o pacote da macro: deformada, reações, diferença entre rodadas, for
   await expect(page.getByRole("figure", { name: "Tensão de von Mises por etapa" })).toContainText("fy")
   expect(erros).toEqual([])
 })
+
+test("macro nova: o estudo se preenche, mostra as peças e acompanha os ciclos", async ({ page }) => {
+  const erros: string[] = []
+  page.on("pageerror", (e) => erros.push(e.message))
+  await page.goto("/")
+  await page.getByRole("button", { name: "Buscar ferramentas", exact: true }).click()
+  const busca = page.getByRole("dialog", { name: "Buscar ferramentas" })
+  await busca.getByRole("searchbox").fill("Resultados do SolidWorks")
+  await busca.getByRole("button", { name: "Resultados do SolidWorks" }).click()
+  // Chave elastoplástica e porca elástica, com torque de 1 kN·m em 0-1-0-1-0.
+  await page.locator("input[type=file]").setInputFiles("tests/e2e/dados/ciclos-da-macro.zip")
+  const cena = page.getByTestId("campo-na-peca")
+  await expect(cena).toHaveAttribute("data-pronto", "true")
+  const resposta = page.getByRole("region", { name: "Conclusão da análise" })
+  await expect(resposta).toContainText("Aprovado")
+
+  // Nada foi digitado: material, cargas, fases e peças vieram do estudo.
+  await expect(page.getByLabel("fy, escoamento (MPa)")).toHaveValue("350")
+  await expect(page.getByLabel("Carga na etapa 2")).toHaveValue("1")
+  await expect(page.getByLabel("Fase da etapa 3")).toHaveValue("alivio")
+  const porca = page.getByRole("group", { name: "Porca-1" })
+  await expect(porca.getByRole("checkbox", { name: "Verificar" })).not.toBeChecked()
+
+  // Trocar o fy do material troca o da peça feita dele.
+  await page.getByLabel("fy, escoamento (MPa)").fill("360")
+  await expect(page.getByRole("group", { name: "Chave-1" }).getByLabel("fy (MPa)")).toHaveValue("360")
+  await expect(porca.getByLabel("fy (MPa)")).toHaveValue("710")
+
+  await page.getByRole("combobox", { name: "Peças", exact: true }).selectOption({ label: "Porca-1 (fora da verificação)" })
+  await expect(cena.getByText(/Máx\. 90\d,\d MPa/)).toBeVisible()
+
+  await page.getByRole("tab", { name: /^Peças e ciclos/ }).click()
+  await expect(page.getByText("Peça que mais se deforma: Chave-1.", { exact: false })).toBeVisible()
+  await expect(page.getByRole("cell", { name: "0,860 %" })).toBeVisible()
+  await expect(page.getByRole("figure", { name: "Carga por deslocamento" }).locator("svg").first()).toBeVisible()
+  await page.getByRole("tab", { name: /^Forças/ }).click()
+  await expect(page.getByRole("cell", { name: /0,00 s: 0 % · 1,00 s: 100 %/ })).toBeVisible()
+  expect(erros).toEqual([])
+})

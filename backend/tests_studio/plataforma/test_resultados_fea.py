@@ -14,6 +14,7 @@ from app.calculo.fea import (
     campos,
     cena,
     entrada,
+    historico,
     leitura,
     malha,
     memorial,
@@ -231,10 +232,13 @@ def test_material_diferente_do_estudo_bloqueia_a_nao_linear() -> None:
     assert r.fy_deduzido_MPa == pytest.approx(250, rel=1e-3) and r.conclusao == "BLOQUEADO"
 
 
-def test_alivio_exige_a_deformacao_plastica() -> None:
+def test_alivio_limita_a_plastica_pela_total_e_pela_tensao() -> None:
     g, arquivos = _barra(elastica=False)
     r = _analisar(g, s.Rodada(chave="a", arquivos=arquivos, etapas=[s.Etapa(etapa=13, fase="alivio")]), material=MATERIAL).rodadas[0]
-    assert _verificacao(r, "plastica").status == "NOT_EVALUATED" and "Plástica" in _verificacao(r, "plastica").texto
+    maxima = 100 * (1200 / d.RAZAO + r.tensao_maxima_MPa / d.RAZAO)  # type: ignore[operator]
+    assert _verificacao(r, "plastica").status == "PASS" and _verificacao(r, "plastica").demanda == pytest.approx(maxima, rel=1e-3)
+    sem_tensao = _analisar(g, s.Rodada(chave="a", arquivos=arquivos[1:], etapas=[s.Etapa(etapa=13, fase="alivio")]), material=MATERIAL).rodadas[0]
+    assert _verificacao(sem_tensao, "plastica").status == "NOT_EVALUATED" and "Plástica" in _verificacao(sem_tensao, "plastica").texto
 
 
 def test_compara_malhas_so_com_modelo_e_carga_iguais() -> None:
@@ -284,7 +288,7 @@ def test_pacote_da_macro_preenche_material_malha_e_forcas() -> None:
     estudo = _com_cargas(_pacote(g))
     rodada = estudo.rodadas[0]
     assert (estudo.material.nome, estudo.material.fy_MPa, estudo.material.fu_MPa) == ("Aço de teste", pytest.approx(d.FY), pytest.approx(450))
-    assert rodada.stl and rodada.malha == "315 nós e 160 elementos" and rodada.tamanho_do_elemento_mm == 5
+    assert rodada.stl and rodada.malha == "315 nós e 160 elementos." and rodada.tamanho_do_elemento_mm == 5
     assert [e.etapa for e in rodada.etapas] == [1, 2, 3]
 
     r = analise.analisar(estudo, g.__getitem__).rodadas[0]
@@ -328,6 +332,130 @@ def test_estudo_sem_etapas_casa_com_a_etapa_um_dos_dados() -> None:
 def test_planilha_de_forcas_vazia_e_recusada_com_o_motivo() -> None:
     with pytest.raises(leitura.ArquivoIlegivel, match="nenhuma linha"):
         leitura.ler("f.csv", b"Dados do estudo do SolidWorks Simulation\n# reacao;1;1;0;0;1\n")
+
+
+# --------------------------------------------------------------------------- pacote com peças e ciclos
+
+
+def _ciclos(**opcoes: float) -> tuple[_Guardados, s.EstudoFea, s.ResultadoDaRodada]:
+    g, metas = _Guardados(), []
+    for nome, dados in d.pacote_de_ciclos(**opcoes).items():
+        meta = leitura.ler(nome, dados).meta
+        g[meta.sha256] = (nome, dados)
+        metas.append(meta)
+    estudo, avisos = entrada.juntar(s.EstudoFea(), metas, g.__getitem__)
+    assert not avisos
+    return g, estudo, analise.analisar(estudo, g.__getitem__).rodadas[0]
+
+
+def test_estudo_se_preenche_com_o_que_a_macro_le() -> None:
+    _, estudo, _ = _ciclos()
+    r = estudo.rodadas[0]
+    assert (r.unidade_da_carga, r.carga_nominal, r.carga_de_verificacao) == ("kN·m", 1, 1)
+    assert [(e.carga, e.fase) for e in r.etapas] == [(0.5, "carga"), (1, "carga"), (0, "alivio"), (1, "carga"), (0, "alivio")]
+    assert [(p.nome, p.elastica, p.verificar, p.material.fy_MPa) for p in r.pecas] == [
+        ("Chave-1", False, True, pytest.approx(350)), ("Porca-1", True, False, pytest.approx(710))]
+    assert estudo.material.nome == "Aço A" and r.tamanho_do_elemento_mm == 5
+    assert "torque de 1 kN·m em Porca-1" in r.descricao_da_carga and "0 → 100 → 0 → 100 → 0 %" in r.descricao_da_carga
+    assert "Fixo-1: geometria fixa" in r.vinculos and "atrito 0,2" in r.contato and "grandes deslocamentos ligados" in r.malha
+
+
+def test_o_que_o_usuario_digitou_fica() -> None:
+    g, estudo, _ = _ciclos()
+    r = estudo.rodadas[0]
+    r.etapas[0].carga, r.carga_nominal, r.vinculos = 0.4, 0.9, "meus vínculos"
+    metas = [leitura.ler(*g[a.sha256]).meta for a in r.arquivos]
+    de_novo, _ = entrada.juntar(estudo, metas, g.__getitem__)
+    x = de_novo.rodadas[0]
+    assert (x.etapas[0].carga, x.carga_nominal, x.vinculos) == (0.4, 0.9, "meus vínculos")
+
+
+def test_rampa_e_ciclos_com_resposta_conhecida() -> None:
+    _, _, r = _ciclos()
+    assert r.etapa_avaliada in (2, 4) and r.pico is not None and r.pico.componente == "Chave-1"
+    assert _verificacao(r, "plastica").status == "PASS" and _verificacao(r, "plastica").demanda == pytest.approx(100 * (0.0102 + r.pico.valor / d.RAZAO), rel=1e-3)
+    # A reação radial da porca não entra no torque: o momento em torno do eixo bate com a carga.
+    assert _verificacao(r, "equilibrio").demanda == pytest.approx(0, abs=1e-6)
+    assert _verificacao(r, "inicio").capacidade == pytest.approx(0.5 * 350 / r.pecas[0].tensao_MPa[0], rel=1e-4)  # type: ignore[operator]
+    assert [(c.pico, c.alivio) for c in r.ciclos] == [(2, 3), (4, 5)]
+    assert [c.faixa_de_deformacao_pct for c in r.ciclos] == pytest.approx([0.15, 0.16], rel=1e-4)
+    assert _verificacao(r, "acomodacao").status == "PASS" and _verificacao(r, "sem_carga").status == "PASS"
+    assert _verificacao(r, "vinculo").status == "PASS" and _verificacao(r, "qualidade").status == "PASS"
+    assert r.conclusao == "APROVADO" and "deformacao_ex" not in {c.grandeza for c in r.campos}
+
+
+def test_deformacao_que_cresce_a_cada_ciclo_vira_alerta() -> None:
+    _, _, r = _ciclos(residual=0.02)
+    v = _verificacao(r, "acomodacao")
+    assert v.status == "FAIL" and not v.obrigatoria and v.demanda == pytest.approx(100 * (0.02 / 0.0085 - 1), rel=1e-3)
+    assert _verificacao(r, "faixa").status == "FAIL"  # Δε de 0,98 % passa de 2·fy/(3G)
+
+
+def test_vinculo_que_empurra_bloqueia_a_conclusao() -> None:
+    _, _, r = _ciclos(imposto_mm=1.0, porca_sem_carga=2000.0)
+    assert "1,000 mm na direção radial" in _verificacao(r, "vinculo").substituicao
+    assert "Porca-1: 2.000 MPa" in _verificacao(r, "sem_carga").substituicao
+    assert r.conclusao == "BLOQUEADO" and "Ponha zero no vínculo" in r.bloqueios[0]
+
+
+def test_ciclos_exigidos_decidem_a_conclusao() -> None:
+    g, estudo, _ = _ciclos(residual=0.02)
+    estudo.criterios.ciclos_exigidos = 100_000
+    r = analise.analisar(estudo, g.__getitem__).rodadas[0]
+    assert _verificacao(r, "baixo_ciclo").status == "FAIL" and r.conclusao == "REPROVADO"
+
+
+def test_vida_da_lei_uniforme_fecha_na_propria_equacao() -> None:
+    n = historico.vida(MATERIAL, 0.01)
+    assert n is not None and n == pytest.approx(n)
+    amplitude = 1.5 * 420 / d.E_MPA * (2 * n) ** -0.087 + 0.59 * (2 * n) ** -0.58
+    assert amplitude == pytest.approx(0.005, rel=1e-6)
+    assert historico.vida(MATERIAL, 1e-5) == historico.VIDA_MAXIMA
+
+
+def test_tyz_repetido_volta_pelas_principais() -> None:
+    g, estudo, _ = _ciclos()
+    c = analise.abrir(estudo.rodadas[0], g.__getitem__)
+    assert c.campo("tensao_tyz", 2).valores == pytest.approx(10, rel=1e-3)  # type: ignore[union-attr]
+
+
+def test_deformacao_toda_zerada_e_falta_de_dado() -> None:
+    texto = "Nome do modelo: a\nNome do estudo: NL(-D-)\nEtapa da plotagem: 1   tempo : 1\nTipo de resultado: varios\n\nNo;VON (N/m^2);ESTRN;X (mm);Y (mm);Z (mm)\n"
+    texto += "".join(f"{i};{i}E+06;0;{i};0;0\n" for i in range(1, 6))
+    lido = leitura.ler("a.csv", texto.encode())
+    assert [c.grandeza for c in lido.meta.colunas] == ["tensao_vm"] and "zerada" in lido.meta.avisos[0]
+
+
+def test_superficie_com_rasgos_avisa_e_a_inteira_nao() -> None:
+    g, estudo, r = _ciclos()
+    inteira = malha.ler_stl(g[estudo.rodadas[0].stl or ""][1])
+    assert malha.arestas_soltas_pct(inteira) == 0 and analise.SUPERFICIE_COM_RASGOS not in r.avisos
+    furada = malha.Superficie(inteira.vertices, inteira.triangulos[::2])
+    assert malha.arestas_soltas_pct(furada) > analise.ARESTAS_SOLTAS_PCT
+
+
+def test_cena_mostra_so_a_peca_pedida_e_a_escala_ignora_a_auxiliar() -> None:
+    g, estudo, _ = _ciclos()
+    pedido = s.PedidoDeCampo(estudo=estudo, rodada=estudo.rodadas[0].chave, grandeza="tensao_vm", etapa=2)
+    tudo = cena.montar(pedido, g.__getitem__)
+    assert tudo.pecas == ["Chave-1", "Porca-1"] and tudo.maximo < 400 and tudo.pico.componente == "Chave-1"
+    assert _reais(tudo.vertices).reshape(-1, 3)[:, 0].max() == 120 and np.isfinite(_reais(tudo.valores)).all()
+    chave = cena.montar(pedido.model_copy(update={"pecas": ["Chave-1"]}), g.__getitem__)
+    assert _reais(chave.vertices).reshape(-1, 3)[:, 0].max() == 100
+    porca = cena.montar(pedido.model_copy(update={"pecas": ["Porca-1"]}), g.__getitem__)
+    assert porca.maximo > 900
+
+
+def test_memorial_de_ciclos_fica_curto() -> None:
+    from io import BytesIO
+
+    from docx import Document
+
+    g, estudo, _ = _ciclos()
+    doc = Document(BytesIO(memorial.word(estudo, analise.analisar(estudo, g.__getitem__), g.__getitem__)))
+    textos = [p.text for p in doc.paragraphs]
+    assert any("Subida da carga e ciclos" in x for x in textos) and any("Resultado por peça" in x for x in textos)
+    assert sum(len(t.rows) for t in doc.tables) < 300
 
 
 def _reais(base64: str) -> np.ndarray:

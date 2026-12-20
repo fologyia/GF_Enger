@@ -64,6 +64,14 @@ def normais(sup: Superficie) -> tuple[Vetor, Vetor]:
     return n / np.maximum(dobro, 1e-30)[:, None], dobro / 2
 
 
+def arestas_soltas_pct(sup: Superficie) -> float:
+    """Arestas que não dividem dois triângulos, em %. Superfície fechada dá zero; com rasgos ou triângulos trocados, sobe."""
+    t = sup.triangulos
+    arestas = np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), axis=1)
+    usos = np.unique(arestas, axis=0, return_counts=True)[1]
+    return 100 * float((usos % 2 == 1).mean())
+
+
 def _vizinhos(triangulos: Inteiros) -> Inteiros:
     """Pares de triângulos que dividem uma aresta."""
     n = len(triangulos)
@@ -249,25 +257,30 @@ def alcance_dos_pontos(xyz: Vetor) -> Vetor:
     return alcance
 
 
-def colorir(posicoes: Vetor, xyz: Vetor, valores: Vetor) -> Vetor:
+def colorir(posicoes: Vetor, xyz: Vetor, valores: Vetor, *, sem_limite: bool = False) -> Vetor:
     """Valor em cada posição pelos quatro nós mais próximos; longe de qualquer nó, NaN (cinza na tela)."""
     k = min(4, len(xyz))
     d, i = cKDTree(xyz).query(posicoes, k)
     d, i = np.asarray(d).reshape(len(posicoes), k), np.asarray(i).reshape(len(posicoes), k)
     peso = 1 / np.maximum(d, 1e-3) ** 2
     saida = (valores[i] * peso).sum(axis=1) / peso.sum(axis=1)
-    saida[d[:, 0] > alcance_dos_pontos(xyz)[i[:, 0]]] = np.nan
+    if not sem_limite:
+        saida[d[:, 0] > alcance_dos_pontos(xyz)[i[:, 0]]] = np.nan
     return np.asarray(saida, dtype=np.float64)
 
 
-def superficie_colorida(sup: Superficie, xyz: Vetor, valores: Vetor) -> tuple[Superficie, Vetor, Inteiros]:
-    """Superfície refinada onde há nós, o valor em cada vértice e o triângulo do STL de onde cada um saiu."""
+def superficie_colorida(sup: Superficie, xyz: Vetor, valores: Vetor, maximo: int = MAXIMO_DE_TRIANGULOS,
+                        *, completa: bool = False) -> tuple[Superficie, Vetor, Inteiros]:
+    """Superfície refinada onde há nós, o valor em cada vértice e o triângulo do STL de onde cada um saiu.
+
+    ``completa``: a superfície é a da própria malha e tem dado em toda parte, então nenhum trecho fica cinza.
+    """
     lado = max(0.8 * espacamento(xyz), float(np.ptp(sup.vertices, axis=0).max()) / 500)
     alcance = float(np.percentile(alcance_dos_pontos(xyz), 95))
-    cantos, pai = subdividir(sup.cantos(), lado, MAXIMO_DE_TRIANGULOS, cKDTree(xyz), alcance)
+    cantos, pai = subdividir(sup.cantos(), lado, maximo, cKDTree(xyz), alcance)
     vertices, indice = np.unique(np.round(cantos.reshape(-1, 3), 4) + 0.0, axis=0, return_inverse=True)
     nova = Superficie(vertices, np.asarray(indice, dtype=np.int64).reshape(-1, 3))
-    return nova, colorir(vertices, xyz, valores), pai
+    return nova, colorir(vertices, xyz, valores, sem_limite=completa), pai
 
 
 def contorno(sup: Superficie, do_triangulo: Inteiros) -> Vetor:

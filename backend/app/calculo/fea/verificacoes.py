@@ -6,11 +6,12 @@ Cada função recebe só números já medidos e devolve a verificação pronta, 
 
 from __future__ import annotations
 
-from math import sqrt
+from math import dist, sqrt
 
 from app.schemas import resultados_fea as s
 
 EN_1993 = "EN 1993-1-5:2006, Anexo C (C.8), por analogia"
+BAUMEL_SEEGER = "Bäumel e Seeger (1990), lei uniforme de materiais para aço não ligado"
 VON_MISES = "Critério de von Mises"
 EQUIVALENTE = "Deformação equivalente do SolidWorks Simulation: ESTRN = √(2/3 · e:e)"
 
@@ -19,6 +20,7 @@ def num(valor: float | None, casas: int = 2) -> str:
     """Número em pt-BR: vírgula decimal e milhar separado por ponto."""
     if valor is None:
         return "—"
+    valor = round(valor, casas) + 0.0  # sem "−0,00"
     return f"{valor:,.{casas}f}".replace(",", "\0").replace(".", ",").replace("\0", ".").replace("-", "−")
 
 
@@ -62,7 +64,7 @@ def _faltou(codigo: str, titulo: str, texto: str, *, obrigatoria: bool = True, e
 
 
 def escoamento(m: s.Material, fy: float | None, sigma: float | None, fs: float, *, fator_de_carga: float = 1.0,
-               obrigatoria: bool = True, do_fos: bool = False) -> s.VerificacaoFea:
+               obrigatoria: bool = True, do_fos: bool = False, peca: str = "") -> s.VerificacaoFea:
     titulo, equacao = "Escoamento pela tensão de von Mises", "σvM,máx ≤ fy / FS"
     if sigma is None:
         return _faltou("escoamento", titulo, "Falta o CSV da tensão de von Mises.", obrigatoria=obrigatoria,
@@ -72,7 +74,7 @@ def escoamento(m: s.Material, fy: float | None, sigma: float | None, fs: float, 
                        equacao=equacao, referencia=VON_MISES)
     demanda, admissivel = sigma * fator_de_carga, fy / fs
     inicio = fy / demanda if demanda > 0 else None
-    partes = [f"σvM,máx = {num(demanda, 1)} MPa; fy/FS = {num(fy, 0)}/{num(fs, 2)} = {num(admissivel, 1)} MPa"]
+    partes = [f"σvM,máx = {num(demanda, 1)} MPa{_em(peca)}; fy/FS = {num(fy, 0)}/{num(fs, 2)} = {num(admissivel, 1)} MPa"]
     if fator_de_carga != 1.0:
         partes.append(f"tensão levada à carga nominal pelo fator {num(fator_de_carga, 3)} (análise linear)")
     textos = []
@@ -87,30 +89,211 @@ def escoamento(m: s.Material, fy: float | None, sigma: float | None, fs: float, 
     )
 
 
-def deformacao_plastica(limite_pct: float, plastica: float | None, total: float | None, *, alivio: bool) -> s.VerificacaoFea:
+def _da_etapa(etapa: int | None) -> str:
+    return f" na etapa {etapa}" if etapa is not None else ""
+
+
+def _em(nome: str) -> str:
+    return f" em {nome}" if nome else ""
+
+
+def deformacao_plastica(limite_pct: float, pecas: list[s.PecaLida], evolucao: list[s.PontoDaEvolucao]) -> s.VerificacaoFea:
+    """Pior deformação plástica entre as peças e as etapas: a lida ou, sem ela, os limites pela total e pela tensão."""
     titulo, equacao = "Deformação plástica máxima", "εp,máx ≤ limite"
-    limite = limite_pct / 100
-    if plastica is not None:
+    pontos = [(p, i, p.plastica_min_pct[i], p.plastica_max_pct[i]) for p in pecas for i in range(len(p.etapas))]
+    certas = [(p, i, x) for p, i, x, _ in pontos if x is not None]
+    if not certas:
+        fase = {e.etapa: e.fase for e in evolucao}
+        so_alivio = any(x is not None and fase.get(p.etapas[i]) == "alivio" for p in pecas for i, x in enumerate(p.deformacao_pct))
+        return _faltou("plastica", titulo, "Na etapa de alívio a deformação total não limita a plástica acumulada. Exporte a deformação do tipo Plástica."
+                       if so_alivio else "Falta o CSV da deformação plástica (ou, com a tensão, o da total).", equacao=equacao, referencia=EN_1993)
+    p, i, minimo = max(certas, key=lambda k: k[2])
+    if p.plastica_lida and (minimo > limite_pct or all(q.plastica_lida for q in pecas)):
         return s.VerificacaoFea(
-            codigo="plastica", titulo=titulo, status="PASS" if plastica <= limite else "FAIL", demanda=100 * plastica,
-            capacidade=limite_pct, unidade="%", utilizacao=plastica / limite, equacao=equacao, referencia=EN_1993,
-            substituicao=f"εp,máx = {pct(100 * plastica, 3)}; limite = {pct(limite_pct)}",
+            codigo="plastica", titulo=titulo, status="PASS" if minimo <= limite_pct else "FAIL", demanda=minimo,
+            capacidade=limite_pct, unidade="%", utilizacao=minimo / limite_pct, equacao=equacao, referencia=EN_1993,
+            substituicao=f"εp,máx = {pct(minimo, 3)}{_em(p.nome)}{_da_etapa(p.etapas[i])}; limite = {pct(limite_pct)}",
         )
-    if total is None:
-        return _faltou("plastica", titulo, "Falta o CSV da deformação plástica (ou, com carga crescente, o da total).",
+    if minimo > limite_pct:
+        total = p.deformacao_pct[i] or 0.0
+        return s.VerificacaoFea(
+            codigo="plastica", titulo=titulo, status="FAIL", demanda=minimo, capacidade=limite_pct, unidade="%", utilizacao=minimo / limite_pct,
+            equacao="εp,máx ≥ ESTRN,máx − σvM,máx/(3G) > limite", referencia=EN_1993,
+            substituicao=f"ESTRN,máx = {pct(total, 3)}{_em(p.nome)}{_da_etapa(p.etapas[i])}; parte elástica de no máximo "
+                         f"{pct(total - minimo, 3)}; εp,máx ≥ {pct(minimo, 3)}; limite = {pct(limite_pct)}",
+            texto="Sem o CSV da plástica, a deformação total menos a maior parte elástica possível já passa do limite.",
+        )
+    if any(x is not None and y is None for _, _, x, y in pontos):
+        return _faltou("plastica", titulo, "Na etapa de alívio falta a tensão para limitar a plástica acumulada. Exporte a deformação do tipo Plástica.",
                        equacao=equacao, referencia=EN_1993)
-    if alivio:
-        return _faltou("plastica", titulo, "Na etapa de alívio a deformação total não limita a plástica acumulada. "
-                       "Exporte a deformação do tipo Plástica.", equacao=equacao, referencia=EN_1993)
-    if total > limite:
-        return _faltou("plastica", titulo, f"A deformação total chega a {pct(100 * total, 3)} e passa do limite; só a plástica "
-                       "decide. Exporte a deformação do tipo Plástica.", equacao=equacao, referencia=EN_1993)
+    p, i, maximo = max(((q, k, y) for q, k, _, y in pontos if y is not None), key=lambda k: k[2])
+    if maximo > limite_pct:
+        return _faltou("plastica", titulo, f"Pela deformação total, a plástica{_em(p.nome)}{_da_etapa(p.etapas[i])} fica entre "
+                       f"{pct(p.plastica_min_pct[i], 3)} e {pct(maximo, 3)}, dos dois lados do limite. Exporte a deformação do tipo Plástica.",
+                       equacao=equacao, referencia=EN_1993)
+    total = p.deformacao_pct[i] or 0.0
+    crescente = maximo <= total + 1e-12
     return s.VerificacaoFea(
-        codigo="plastica", titulo=titulo, status="PASS", demanda=100 * total, capacidade=limite_pct, unidade="%",
-        utilizacao=total / limite, equacao="εp,máx ≤ εtotal,máx ≤ limite", referencia=EN_1993,
-        substituicao=f"εtotal,máx = {pct(100 * total, 3)}; limite = {pct(limite_pct)}",
-        texto="Sem o CSV da plástica, a deformação total serve de teto: com carga crescente a plástica é sempre menor.",
+        codigo="plastica", titulo=titulo, status="PASS", demanda=maximo, capacidade=limite_pct, unidade="%", utilizacao=maximo / limite_pct,
+        equacao="εp,máx ≤ ESTRN,máx ≤ limite" if crescente else "εp,máx ≤ ESTRN,máx + σvM,máx/(3G) ≤ limite", referencia=EN_1993,
+        substituicao=f"ESTRN,máx = {pct(total, 3)}" + ("" if crescente else f"; εp,máx ≤ {pct(maximo, 3)}")
+                     + f"{_em(p.nome)}{_da_etapa(p.etapas[i])}; limite = {pct(limite_pct)}",
+        texto="Sem o CSV da plástica, a deformação total serve de teto"
+              + (": com carga crescente a plástica é sempre menor." if crescente else ", somada à maior parte elástica possível."),
     )
+
+
+# --------------------------------------------------------------------------- subida e ciclos
+
+
+def inicio_do_escoamento(pecas: list[s.PecaLida], nominal: float | None, unidade: str) -> s.VerificacaoFea:
+    """Carga em que cada peça começa a escoar na primeira subida, contra a carga nominal."""
+    titulo, equacao = "Início do escoamento", "carga de escoamento ≥ carga nominal"
+    com = sorted((p for p in pecas if p.carga_do_escoamento is not None), key=lambda p: p.carga_do_escoamento or 0.0)
+    if not com:
+        return s.VerificacaoFea(codigo="inicio", titulo=titulo, status="PASS", obrigatoria=False, equacao=equacao, referencia=VON_MISES,
+                             texto="Nenhuma peça escoa na primeira subida da carga.")
+    primeira = com[0].carga_do_escoamento or 0.0
+    partes = [f"{p.nome or 'modelo'}: {'abaixo de ' if p.escoou_antes else ''}{num(p.carga_do_escoamento, 2)} {unidade}" for p in com]
+    if nominal is None:
+        return _faltou("inicio", titulo, "Primeiro escoamento, em " + "; ".join(partes) + ". Informe a carga nominal para comparar.",
+                       obrigatoria=False, equacao=equacao, referencia=VON_MISES)
+    return s.VerificacaoFea(
+        codigo="inicio", titulo=titulo, status="PASS" if primeira >= nominal and not com[0].escoou_antes else "FAIL",
+        obrigatoria=False, demanda=nominal, capacidade=primeira, unidade=unidade, equacao=equacao, referencia=VON_MISES,
+        utilizacao=nominal / primeira if primeira > 0 else None,
+        substituicao="; ".join(partes) + f"; nominal = {num(nominal, 2)} {unidade}",
+        texto="Carga estimada pela última etapa ainda elástica. Escoar num ponto é permitido na análise não linear; "
+              "o que decide é a deformação plástica.")
+
+
+def faixa_de_tensao(ciclos: list[s.CicloDoEstudo], p: s.PecaLida, razao: float) -> s.VerificacaoFea:
+    """Se o alívio é elástico: a faixa de tensão entre pico e alívio não chega a duas vezes o fy."""
+    titulo, equacao = "Alívio sem escoar de volta", "ΔσvM ≤ 2 · fy e Δε ≤ 2 · fy / (3G)"
+    com = [c for c in ciclos if c.faixa_de_tensao_MPa is not None]
+    if not com or not p.fy_MPa:
+        return _faltou("faixa", titulo, "Precisa das seis componentes de tensão no pico e no alívio, e do fy.", obrigatoria=False,
+                       equacao=equacao, referencia=VON_MISES)
+    limite = 2 * p.fy_MPa
+    elastica = 100 * limite / razao
+    # A tensão quase não passa de 2·fy num aço que encrua pouco; é a deformação que mostra se o alívio foi elástico.
+    pior = max(com, key=lambda c: max((c.faixa_de_tensao_MPa or 0.0) / limite, (c.faixa_de_deformacao_pct or 0.0) / elastica))
+    faixa, deformacao = pior.faixa_de_tensao_MPa or 0.0, pior.faixa_de_deformacao_pct
+    passa = faixa <= limite and (deformacao is None or deformacao <= 1.1 * elastica)
+    pela_tensao = deformacao is None or faixa / limite >= deformacao / elastica
+    demanda, capacidade = (faixa, limite) if pela_tensao else (deformacao or 0.0, elastica)
+    return s.VerificacaoFea(
+        codigo="faixa", titulo=titulo, status="PASS" if passa else "FAIL", obrigatoria=False, demanda=demanda, capacidade=capacidade,
+        unidade="MPa" if pela_tensao else "%", utilizacao=demanda / capacidade, equacao=equacao, referencia=VON_MISES,
+        substituicao=f"ΔσvM = {num(faixa, 0)} MPa{_em(p.nome)}, da etapa {pior.pico} para a {pior.alivio}; 2 · {num(p.fy_MPa, 0)} = {num(limite, 0)} MPa"
+                     + (f"; Δε = {pct(deformacao, 3)}; limite elástico {pct(elastica, 3)}" if deformacao is not None else ""),
+        texto="Ao tirar a carga, a peça volta em regime elástico." if passa else
+        "Ao tirar a carga, a peça escoa no sentido contrário: cada ciclo soma deformação plástica e conta como fadiga de baixo ciclo.")
+
+
+def deformacao_progressiva(ciclos: list[s.CicloDoEstudo], p: s.PecaLida) -> s.VerificacaoFea:
+    """Dois picos de mesma carga deixam a mesma deformação depois do alívio? Se ela cresce, a peça não se acomodou."""
+    titulo, equacao = "Acomodação entre ciclos iguais", "(εres,2 − εres,1) / εres,1 ≤ 10 %"
+    pares = [(a, b) for a, b in zip(ciclos[:-1], ciclos[1:], strict=True)
+             if abs(a.carga_do_pico - b.carga_do_pico) <= 0.01 * abs(a.carga_do_pico)
+             and a.deformacao_residual_pct is not None and b.deformacao_residual_pct is not None]
+    if not pares:
+        return _faltou("acomodacao", titulo, "Precisa de dois picos seguidos com a mesma carga e da deformação depois de cada alívio. "
+                       "Uma curva 0-1-0-1-0 já serve.", obrigatoria=False, equacao=equacao)
+    a, b = pares[-1]
+    ra, rb = a.deformacao_residual_pct or 0.0, b.deformacao_residual_pct or 0.0
+    # Abaixo de 0,02 % de acréscimo não há o que acumular: é arredondamento da solução.
+    cresce = 100 * (rb - ra) / max(ra, 1e-9) if rb - ra > 0.02 else 0.0
+    passa = cresce <= 10
+    return s.VerificacaoFea(
+        codigo="acomodacao", titulo=titulo, status="PASS" if passa else "FAIL", obrigatoria=False, demanda=cresce, capacidade=10, unidade="%",
+        utilizacao=cresce / 10, equacao=equacao,
+        substituicao=f"deformação que sobra{_em(p.nome)}: {pct(ra, 3)} na etapa {a.alivio} e {pct(rb, 3)} na etapa {b.alivio}",
+        texto="Repetir a mesma carga não soma deformação: a peça se acomodou." if passa else
+        "Repetir a mesma carga soma deformação. Dois ciclos não dizem se isso para: rode mais ciclos iguais antes de aceitar a peça.")
+
+
+def baixo_ciclo(ciclos: list[s.CicloDoEstudo], p: s.PecaLida, exigidos: float | None) -> s.VerificacaoFea:
+    """Ciclos até a trinca, pela faixa de deformação do pior ciclo e a lei uniforme de materiais."""
+    titulo, equacao = "Fadiga de baixo ciclo (estimativa)", "Δε/2 = 1,5·(fu/E)·(2N)^−0,087 + 0,59·ψ·(2N)^−0,58"
+    com = [c for c in ciclos if c.vida_em_ciclos is not None]
+    if not com:
+        return _faltou("baixo_ciclo", titulo, "Precisa das componentes de deformação no pico e no alívio (a macro exporta) e do fu.",
+                       obrigatoria=exigidos is not None, equacao=equacao, referencia=BAUMEL_SEEGER)
+    pior = min(com, key=lambda c: c.vida_em_ciclos or 0.0)
+    vida = pior.vida_em_ciclos or 0.0
+    substituicao = (f"Δε = {pct(pior.faixa_de_deformacao_pct, 3)}{_em(p.nome)}, da etapa {pior.pico} para a {pior.alivio}; "
+                    + ("N > 1.000.000 de ciclos" if vida >= 1e6 else f"N ≈ {num(float(f'{vida:.2g}'), 0)} ciclos"))
+    texto = ("Estimativa a partir do fu, sem solda, corrosão nem tensão média. Dá a ordem de grandeza; "
+             "para liberar a peça por fadiga, use ensaio ou norma.")
+    if exigidos is None:
+        return s.VerificacaoFea(codigo="baixo_ciclo", titulo=titulo, status="NOT_EVALUATED", obrigatoria=False, demanda=vida, unidade="ciclos",
+                             equacao=equacao, referencia=BAUMEL_SEEGER, substituicao=substituicao,
+                             texto="Informe os ciclos exigidos nos critérios para comparar. " + texto)
+    return s.VerificacaoFea(codigo="baixo_ciclo", titulo=titulo, status="PASS" if vida >= exigidos else "FAIL", demanda=exigidos, capacidade=vida,
+                         unidade="ciclos", utilizacao=exigidos / vida if vida > 0 else None, equacao=equacao, referencia=BAUMEL_SEEGER,
+                         substituicao=substituicao + f"; exigidos {num(exigidos, 0)}", texto=texto)
+
+
+# --------------------------------------------------------------------------- coerência do modelo
+
+
+def deslocamento_imposto(vinculos: list[s.VinculoDoEstudo]) -> s.VerificacaoFea:
+    titulo, equacao = "Vínculos sem deslocamento imposto", "deslocamento prescrito = 0"
+    impostos = [(v, d, x) for v in vinculos for d, x in zip(v.direcoes, v.imposto_mm, strict=False) if x]
+    if not impostos:
+        return s.VerificacaoFea(codigo="vinculo", titulo=titulo, status="PASS", obrigatoria=False, equacao=equacao,
+                             texto="Nenhum vínculo do estudo empurra a peça.")
+    nomes = "; ".join(f"“{v.nome}”{_em(v.pecas)} impõe {num(x, 3)} mm na direção {d.removeprefix('direção ')}" for v, d, x in impostos)
+    return s.VerificacaoFea(
+        codigo="vinculo", titulo=titulo, status="FAIL", obrigatoria=False, equacao=equacao, substituicao=nomes,
+        texto="Esse vínculo empurra a peça e cria tensão que não vem da carga. Se a intenção era só travar, o valor tem de ser zero.")
+
+
+def tensao_sem_carga(pecas: list[s.PecaLida], evolucao: list[s.PontoDaEvolucao]) -> s.VerificacaoFea:
+    """Peça mais tensionada sem carga do que com ela: algo além da carga está agindo."""
+    titulo, equacao = "Tensão que não vem da carga", "σvM no alívio < σvM no pico anterior"
+    maior = max((abs(e.carga) for e in evolucao if e.carga is not None), default=0.0)
+    if not maior:
+        return _faltou("sem_carga", titulo, "Informe a carga de cada etapa.", obrigatoria=False, equacao=equacao)
+    achadas, conferiu = [], False
+    for p in pecas:
+        pico = 0.0
+        pior: tuple[float, int | None] | None = None
+        for e, sigma in zip(evolucao, p.tensao_MPa, strict=True):
+            if sigma is None or e.carga is None:
+                continue
+            if abs(e.carga) > 0.01 * maior:
+                pico = max(pico, sigma)
+            elif pico:
+                conferiu = True
+                if sigma > 1.02 * pico and (pior is None or sigma > pior[0]):
+                    pior = (sigma, e.etapa)
+        if pior is not None:
+            achadas.append(f"{p.nome or 'modelo'}: {num(pior[0], 0)} MPa{_da_etapa(pior[1])}, sem carga")
+    if not conferiu:
+        return s.VerificacaoFea(codigo="sem_carga", titulo=titulo, status="NOT_APPLICABLE", obrigatoria=False, equacao=equacao,
+                             texto="Nenhuma etapa sem carga depois de um pico foi exportada.")
+    return s.VerificacaoFea(
+        codigo="sem_carga", titulo=titulo, status="FAIL" if achadas else "PASS", obrigatoria=False, equacao=equacao, substituicao="; ".join(achadas),
+        texto="Sem a carga, a tensão passa da que havia no pico. Procure vínculo com deslocamento imposto, ajuste com interferência ou contato preso."
+        if achadas else "Sem a carga, a tensão de cada peça cai em relação ao pico.")
+
+
+def qualidade_da_malha(q: s.QualidadeDaMalha, pico: s.PontoMedido | None) -> s.VerificacaoFea:
+    titulo, equacao = "Qualidade da malha", "razão de aspecto ≤ 3 em 90 % dos elementos; jacobiano ≤ 40"
+    passa = q.ate_3_pct >= 90 and (q.pior_jacobiano or 0) <= 40
+    texto = "A forma dos elementos é boa no geral." if passa else "Muitos elementos alongados ou distorcidos. Refine a malha nas transições."
+    if q.pior_ponto is not None:
+        x, y, z = q.pior_ponto
+        texto += f" O pior elemento está em ({num(x, 0)}; {num(y, 0)}; {num(z, 0)}) mm"
+        texto += f", a {num(dist(q.pior_ponto, pico.ponto), 0)} mm do ponto de maior tensão." if pico is not None else "."
+    return s.VerificacaoFea(
+        codigo="qualidade", titulo=titulo, status="PASS" if passa else "FAIL", obrigatoria=False, demanda=90, capacidade=q.ate_3_pct, unidade="%",
+        utilizacao=90 / q.ate_3_pct if q.ate_3_pct else None, equacao=equacao, texto=texto,
+        referencia="SolidWorks Simulation, ajuda: verificação da qualidade da malha",
+        substituicao=f"{pct(q.ate_3_pct, 1)} até 3; {pct(q.acima_de_10_pct)} acima de 10; pior {num(q.pior_razao, 0)}"
+                     + (f"; jacobiano máximo {num(q.pior_jacobiano, 1)}" if q.pior_jacobiano else ""))
 
 
 def carga_de_verificacao(na_etapa: float | None, exigida: float | None, unidade: str) -> s.VerificacaoFea:
@@ -222,16 +405,25 @@ def deslocamento(maximo: float | None, limite: float | None) -> s.VerificacaoFea
                          substituicao=f"{num(maximo, 3)} mm; limite {num(limite, 3)} mm")
 
 
-def equilibrio(carga: float | None, reacao: float | None, tolerancia_pct: float, unidade: str) -> s.VerificacaoFea:
+def equilibrio(evolucao: list[s.PontoDaEvolucao], etapa: int | None, tolerancia_pct: float, unidade: str) -> s.VerificacaoFea:
+    """Reação contra carga em todas as etapas. Sem carga, a reação que sobra é medida contra o maior pico."""
     titulo, equacao = "Equilíbrio entre carga e reação", "|reação − carga| / carga ≤ tolerância"
-    if carga is None or reacao is None or carga == 0:
+    maior = max((abs(e.carga) for e in evolucao if e.carga is not None), default=0.0)
+    com = [(e, abs(e.carga), abs(e.reacao)) for e in evolucao if e.carga is not None and e.reacao is not None]
+    if not maior or not any(e.etapa == etapa for e, _, _ in com):
         return _faltou("equilibrio", titulo, "Informe a carga na etapa e a reação do Simulation (Listar força resultante).",
                        obrigatoria=False, equacao=equacao)
-    desvio = 100 * abs(abs(reacao) - abs(carga)) / abs(carga)
-    return s.VerificacaoFea(codigo="equilibrio", titulo=titulo, status="PASS" if desvio <= tolerancia_pct else "FAIL",
-                         demanda=desvio, capacidade=tolerancia_pct, unidade="%", utilizacao=desvio / tolerancia_pct,
-                         equacao=equacao, substituicao=f"reação = {num(reacao, 3)} {unidade}; carga = {num(carga, 3)} {unidade}; "
-                                                       f"desvio = {pct(desvio)}")
+
+    def desvio(carga: float, reacao: float) -> float:
+        return 100 * abs(reacao - carga) / (carga if carga >= 0.05 * maior else maior)
+
+    e, carga, reacao = max(com, key=lambda k: desvio(k[1], k[2]))
+    pior = desvio(carga, reacao)
+    return s.VerificacaoFea(
+        codigo="equilibrio", titulo=titulo, status="PASS" if pior <= tolerancia_pct else "FAIL", demanda=pior, capacidade=tolerancia_pct,
+        unidade="%", utilizacao=pior / tolerancia_pct, equacao=equacao,
+        substituicao=f"reação = {num(reacao, 3)} {unidade}; carga = {num(carga, 3)} {unidade}; desvio = {pct(pior)}"
+                     + (f", na etapa {e.etapa}, a pior de {len(com)}" if len(com) > 1 else ""))
 
 
 def entre_malhas(linhas: list[s.LinhaDeComparacao], tolerancia_pct: float) -> s.VerificacaoFea:

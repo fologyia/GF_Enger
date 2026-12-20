@@ -18,6 +18,8 @@ export function Resultados() {
   const [escolha, escolher] = useState<{ rodada: string; grandeza: Grandeza; etapa: number | null } | null>(null)
   const [descontada, descontar] = useState<Referencia | null>(null)
   const [vista, ver] = useState("")
+  /** Peças no 3D: vazio mostra a montagem inteira. */
+  const [visiveis, mostrar] = useState<string[]>([])
   const [completar, completarPeloFos] = useState(true)
   const [foco, focarEm] = useState<Foco | null>(null)
   const { previa, erro, pendente } = usePrevia(estudo)
@@ -36,13 +38,15 @@ export function Resultados() {
     .map((c) => ({ rodada: x.chave, etapa: c.etapa ?? null, nome: [x.nome, c.etapa != null && `${t("fea.step").toLowerCase()} ${c.etapa}`].filter(Boolean).join(", ") })))
     .filter((x) => x.rodada !== chave || x.etapa !== etapa)
   const comparar = referencias.find((x) => x.rodada === descontada?.rodada && x.etapa === descontada.etapa)
+  const conhecidas = new Set(r?.pecas?.map((p) => p.nome))
+  const pecas = visiveis.filter((p) => conhecidas.has(p))
   const cena = useCampo(estudo, r && ativo ? chave : "", grandeza, etapa, completar && grandeza === "tensao_vm" && !!r?.nos_so_no_fos,
-    comparar ? { rodada: comparar.rodada, etapa: comparar.etapa } : null)
+    comparar ? { rodada: comparar.rodada, etapa: comparar.etapa } : null, pecas)
   const pico = cena.campo?.bruto.pico
 
   const focar = useCallback<Focar>((ponto, alcance = 12) =>
     focarEm((antes) => ({ ponto, alcance: Math.max(alcance, 4), chave: (antes?.chave ?? 0) + 1 })), [])
-  const abrir = (novo: Estudo | null) => { mudar(novo ?? estudoInicial()); escolher(null); descontar(null); ver(""); focarEm(null) }
+  const abrir = (novo: Estudo | null) => { mudar(novo ?? estudoInicial()); escolher(null); descontar(null); ver(""); mostrar([]); focarEm(null) }
   const renomear = (face: string, nome: string) => mudar((e) => {
     const nomes = { ...e.nomes_das_faces }
     if (nome) nomes[face] = nome
@@ -67,7 +71,7 @@ export function Resultados() {
       {r && ativo && cena.campo && <Peca campo={cena.campo} r={r}
         rodadas={estudo.rodadas.map((x) => ({ chave: x.chave, nome: x.nome || x.modelo || x.chave }))}
         grandeza={grandeza} etapa={etapa} completar={completar} pendente={pendente || cena.pendente} foco={foco} apelidos={estudo.nomes_das_faces}
-        referencias={referencias} comparar={comparar ?? null} descontar={descontar}
+        referencias={referencias} comparar={comparar ?? null} descontar={descontar} pecas={pecas} mostrarPecas={mostrar}
         escolher={(g, e) => escolher({ rodada: chave, grandeza: g, etapa: e })} trocarRodada={ver} mudarCompletar={completarPeloFos}
         irAoPico={() => pico && focar(pico.ponto, 0.15 * Math.hypot(...[0, 1, 2].map((k) => cena.campo!.bruto.caixa_max[k]! - cena.campo!.bruto.caixa_min[k]!)))} />}
       {r && !campos.length && <p className="text-muted">{t("fea.noFields")}</p>}

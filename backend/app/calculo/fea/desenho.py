@@ -246,7 +246,8 @@ class Serie:
 
 def _marcas(baixo: float, alto: float, quantas: int = 5) -> list[float]:
     """Marcas redondas (1, 2, 2,5 ou 5 vezes uma potência de 10) que cobrem a faixa."""
-    vao = max(alto - baixo, 1e-12)
+    # Série constante também precisa de uma faixa: sem ela, a escala estoura.
+    vao = max(alto - baixo, 1e-6 * max(abs(alto), abs(baixo)), 1e-12)
     bruto = vao / quantas
     potencia = 10.0 ** np.floor(np.log10(bruto))
     passo = next(m * potencia for m in (1, 2, 2.5, 5, 10) if m * potencia >= bruto * 0.999)
@@ -275,7 +276,7 @@ def grafico(titulo: str, eixo_x: str, eixo_y: str, series: Sequence[Serie], *, h
     d.text((12 * k, 8 * k), titulo, fill=_TEXTO, font=f)
     xs = np.concatenate([np.asarray(q.x, dtype=float) for q in series if len(q.x)] or [np.array([0.0, 1.0])])
     ys = np.concatenate([np.asarray(q.y, dtype=float) for q in series if len(q.y)] or [np.array([0.0, 1.0])])
-    ys = np.r_[ys, [v for _, v in horizontais]]
+    xs, ys = np.r_[xs, [v for _, v in verticais]], np.r_[ys, [v for _, v in horizontais]]
     mx = _marcas(float(xs.min()), float(xs.max()), 8)
     my = _marcas(min(0.0, float(ys.min())) if zero else float(ys.min()), float(ys.max()))
     # A legenda quebra de linha em vez de cortar o nome da face.

@@ -9,7 +9,8 @@ import { pedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
 export const rota = "/api/v1/analysis/solidworks-results"
 
 type EstudoApi = Projetos["EstudoFea"]
-export type Rodada = Projetos["Rodada"] & { arquivos: Projetos["ArquivoDoEstudo"][]; etapas: Projetos["Etapa"][] }
+export type Peca = Projetos["PecaDaRodada"]
+export type Rodada = Projetos["Rodada"] & { arquivos: Projetos["ArquivoDoEstudo"][]; etapas: Projetos["Etapa"][]; pecas: Peca[] }
 /** O estudo com as listas sempre presentes: no contrato elas são opcionais por terem valor padrão. */
 export type Estudo = Omit<EstudoApi, "rodadas" | "nomes_das_faces"> & { rodadas: Rodada[]; nomes_das_faces: Record<string, string> }
 export type Resultado = Projetos["ResultadoFea"]
@@ -24,7 +25,7 @@ export type Status = Verificacao["status"] | "ALERTA"
 
 export const aEstudo = (e: EstudoApi): Estudo => ({
   ...e, nomes_das_faces: e.nomes_das_faces ?? {},
-  rodadas: (e.rodadas ?? []).map((r) => ({ ...r, arquivos: r.arquivos ?? [], etapas: r.etapas ?? [] })),
+  rodadas: (e.rodadas ?? []).map((r) => ({ ...r, arquivos: r.arquivos ?? [], etapas: r.etapas ?? [], pecas: r.pecas ?? [] })),
 })
 
 export const estudoInicial = (): Estudo => ({
@@ -33,7 +34,7 @@ export const estudoInicial = (): Estudo => ({
   material: { nome: "", E_MPa: 205000, nu: 0.29, fy_MPa: null, fu_MPa: null, Et_MPa: null, origem: "" },
   criterios: {
     fs_requerido: 1.5, limite_plastico_pct: 5, limite_deslocamento_mm: null, tolerancia_material_pct: 2,
-    tolerancia_equilibrio_pct: 5, tolerancia_entre_malhas_pct: 5, raio_do_pico_mm: 5,
+    tolerancia_equilibrio_pct: 5, tolerancia_entre_malhas_pct: 5, raio_do_pico_mm: 5, ciclos_exigidos: null,
   },
 })
 
@@ -65,14 +66,14 @@ export function usePrevia(estudo: Estudo) {
 }
 
 /** O campo do 3D. A chave leva só o que muda a figura: digitar a carga não baixa a malha de novo. */
-export function useCampo(estudo: Estudo, chave: string, grandeza: Grandeza, etapa: number | null, completar: boolean, comparar: Referencia | null) {
+export function useCampo(estudo: Estudo, chave: string, grandeza: Grandeza, etapa: number | null, completar: boolean, comparar: Referencia | null, pecas: string[]) {
   const rodada = estudo.rodadas.find((r) => r.chave === chave)
   const corpo = {
-    rodada: chave, grandeza, etapa, completar_pelo_fos: completar, comparar,
+    rodada: chave, grandeza, etapa, completar_pelo_fos: completar, comparar, pecas,
     estudo: {
       material: estudo.material,
       rodadas: estudo.rodadas.filter((r) => r === rodada || (rodada && r.chave === comparar?.rodada)).map((r) => ({
-        chave: r.chave, nome: comparar ? r.nome : "", arquivos: r.arquivos, stl: r.stl, stl_nome: r.stl_nome, stl_unidade: r.stl_unidade,
+        chave: r.chave, nome: comparar ? r.nome : "", arquivos: r.arquivos, stl: r.stl, stl_nome: r.stl_nome, stl_unidade: r.stl_unidade, pecas: r.pecas,
       })),
     },
   }
@@ -119,7 +120,7 @@ export async function enviarArquivos(arquivos: File[], estudo: Estudo): Promise<
 }
 
 export const numero = (v: number | null | undefined, casas = 1): string =>
-  v == null || !Number.isFinite(v) ? "—" : new Intl.NumberFormat(idiomaAtual(), { maximumFractionDigits: casas, minimumFractionDigits: casas }).format(v)
+  v == null || !Number.isFinite(v) ? "—" : new Intl.NumberFormat(idiomaAtual(), { maximumFractionDigits: casas, minimumFractionDigits: casas, signDisplay: "negative" }).format(v)
 
 export const porcento = (v: number | null | undefined, casas = 1): string => v == null ? "—" : `${numero(v, casas)} %`
 

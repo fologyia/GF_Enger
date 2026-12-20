@@ -25,6 +25,7 @@ Grandeza = Literal[
     "tensao_sx", "tensao_sy", "tensao_sz", "tensao_txy", "tensao_tyz", "tensao_txz",
     "pressao_contato", "erro_energia",
     "deformacao_total", "deformacao_plastica", "deformacao_elastica",
+    "deformacao_ex", "deformacao_ey", "deformacao_ez", "deformacao_gxy", "deformacao_gxz", "deformacao_gyz",
     "fos", "ux", "uy", "uz", "ures", "outra",
 ]
 TipoDeArquivo = Literal["campo", "stl", "superficie", "forcas", "estudo"]
@@ -101,6 +102,26 @@ class Etapa(_Modelo):
     reacao: Finito | None = None
 
 
+class Material(_Modelo):
+    nome: str = Field(default="", max_length=160)
+    E_MPa: Positivo = 205000
+    nu: Annotated[float, Field(ge=0, lt=0.5)] = 0.29
+    fy_MPa: Positivo | None = None
+    fu_MPa: Positivo | None = None
+    Et_MPa: NaoNegativo | None = None
+    origem: str = Field(default="", max_length=300)
+
+
+class PecaDaRodada(_Modelo):
+    """Peça da montagem, com o material dela. A que não é verificada continua no 3D e nos gráficos."""
+
+    nome: str = Field(min_length=1, max_length=200)
+    material: Material = Material()
+    #: Modelo de material linear no estudo não linear: a tensão passa do fy sem a peça escoar.
+    elastica: bool = False
+    verificar: bool = True
+
+
 class Rodada(_Modelo):
     """Uma rodada do Simulation: um modelo e um estudo, em uma ou mais etapas."""
 
@@ -122,16 +143,7 @@ class Rodada(_Modelo):
     contato: str = Field(default="", max_length=1200)
     malha: str = Field(default="", max_length=1200)
     tamanho_do_elemento_mm: Positivo | None = None
-
-
-class Material(_Modelo):
-    nome: str = Field(default="", max_length=160)
-    E_MPa: Positivo = 205000
-    nu: Annotated[float, Field(ge=0, lt=0.5)] = 0.29
-    fy_MPa: Positivo | None = None
-    fu_MPa: Positivo | None = None
-    Et_MPa: NaoNegativo | None = None
-    origem: str = Field(default="", max_length=300)
+    pecas: list[PecaDaRodada] = Field(default_factory=list, max_length=60)
 
 
 class Criterios(_Modelo):
@@ -142,6 +154,8 @@ class Criterios(_Modelo):
     tolerancia_equilibrio_pct: Positivo = 5
     tolerancia_entre_malhas_pct: Positivo = 5
     raio_do_pico_mm: Positivo = 5
+    #: Ciclos de carga e alívio que a peça precisa aguentar. Sem ele, a vida estimada é só informativa.
+    ciclos_exigidos: Positivo | None = None
 
 
 class Identificacao(_Modelo):
@@ -167,6 +181,54 @@ class EstudoFea(_Modelo):
 # --------------------------------------------------------------------------- forças (arquivo de dados do estudo)
 
 
+class CargaDoEstudo(_Modelo):
+    """Carga lida do estudo: valor cheio, em N, N·m ou Pa, e a curva de tempo que o multiplica."""
+
+    nome: str
+    tipo: Literal["torque", "forca", "forca normal", "pressao", "gravidade"]
+    valor: float = 0
+    direcao: Ponto | None = None
+    ponto: Ponto | None = None
+    pecas: str = ""
+    curva: list[tuple[float, float]] = []
+
+
+class VinculoDoEstudo(_Modelo):
+    nome: str
+    tipo: str
+    #: Deslocamento imposto nas três direções, em mm; ``None`` = livre ou sem essa informação.
+    imposto_mm: list[float | None] = []
+    direcoes: list[str] = []
+    pecas: str = ""
+    curva: list[tuple[float, float]] = []
+
+
+class InteracaoDoEstudo(_Modelo):
+    nome: str
+    do_modelo_todo: bool = False
+    tipo: str
+    atrito: float | None = None
+
+
+class QualidadeDaMalha(_Modelo):
+    """Razão de aspecto e jacobiano dos elementos."""
+
+    ate_3_pct: float
+    acima_de_10_pct: float
+    pior_razao: float
+    pior_elemento: int | None = None
+    pior_ponto: Ponto | None = None
+    pior_jacobiano: float | None = None
+
+
+class OpcoesDoEstudoFea(_Modelo):
+    grandes_deslocamentos: bool | None = None
+    grandes_deformacoes: bool | None = None
+    tempo_inicial_s: float | None = None
+    tempo_final_s: float | None = None
+    etapas: int | None = None
+
+
 class ReacaoDoEstudo(_Modelo):
     """Reação do modelo inteiro numa etapa, em N e N·m."""
 
@@ -176,6 +238,8 @@ class ReacaoDoEstudo(_Modelo):
     forca_total_N: float
     momento_Nm: Ponto = (0, 0, 0)
     momento_total_Nm: float = 0
+    #: Reação na direção da carga: a força, em N, ou o momento em torno do eixo do torque, em N·m.
+    na_carga: float | None = None
 
 
 class ApoioDoEstudo(_Modelo):
@@ -218,6 +282,11 @@ class DadosDoSolver(_Modelo):
     apoios: list[ApoioDoEstudo] = []
     conectores: list[ConectorDoEstudo] = []
     contatos: list[ContatoDoEstudo] = []
+    cargas: list[CargaDoEstudo] = []
+    vinculos: list[VinculoDoEstudo] = []
+    interacoes: list[InteracaoDoEstudo] = []
+    qualidade: QualidadeDaMalha | None = None
+    opcoes: OpcoesDoEstudoFea | None = None
 
 
 # --------------------------------------------------------------------------- resultado
@@ -403,6 +472,45 @@ class PontoDaEvolucao(_Modelo):
     valores: dict[str, float]
 
 
+class PecaLida(_Modelo):
+    """Resultado de uma peça: o pior valor de cada etapa e o que se tira da subida e dos ciclos."""
+
+    nome: str
+    material: str
+    fy_MPa: float | None
+    elastica: bool
+    verificada: bool
+    n: int
+    etapas: list[int | None]
+    tensao_MPa: list[float | None]
+    deformacao_pct: list[float | None]
+    deslocamento_mm: list[float | None]
+    #: Deformação plástica de cada etapa: lida do CSV da Plástica ou os limites calculados.
+    plastica_min_pct: list[float | None]
+    plastica_max_pct: list[float | None]
+    plastica_lida: bool = False
+    carga_do_escoamento: float | None = None
+    #: A peça já escoou na primeira etapa exportada: a carga do escoamento é menor que o valor.
+    escoou_antes: bool = False
+
+
+class CicloDoEstudo(_Modelo):
+    """Um pico e o alívio depois dele, com as medidas da peça que mais deforma."""
+
+    pico: int
+    alivio: int | None
+    carga_do_pico: float
+    carga_do_alivio: float | None
+    tensao_residual_MPa: float | None = None
+    deformacao_no_pico_pct: float | None = None
+    deformacao_residual_pct: float | None = None
+    deslocamento_no_pico_mm: float | None = None
+    deslocamento_residual_mm: float | None = None
+    faixa_de_tensao_MPa: float | None = None
+    faixa_de_deformacao_pct: float | None = None
+    vida_em_ciclos: float | None = None
+
+
 class ResultadoDaRodada(_Modelo):
     chave: str
     nome: str
@@ -429,6 +537,9 @@ class ResultadoDaRodada(_Modelo):
     verificacoes: list[VerificacaoFea] = []
     evolucao: list[PontoDaEvolucao] = []
     solver: DadosDoSolver = DadosDoSolver()
+    pecas: list[PecaLida] = []
+    peca_dos_ciclos: str = ""
+    ciclos: list[CicloDoEstudo] = []
     aberturas: list[AberturaEntreFaces] = []
     mohr: EstadoNoPonto | None = None
     conclusao: Conclusao = "INCOMPLETO"
@@ -519,6 +630,8 @@ class PedidoDeCampo(_Modelo):
     completar_pelo_fos: bool = False
     #: Mostra a diferença para esta outra rodada ou etapa, nó a nó, na posição de cada um.
     comparar: ReferenciaDeCampo | None = None
+    #: Peças a mostrar; vazio mostra todas.
+    pecas: list[str] = Field(default_factory=list, max_length=60)
 
 
 class FaceDoPonto(_Modelo):
@@ -565,7 +678,9 @@ class CampoNaPeca(_Modelo):
     caixa_max: Ponto
     pico: PontoMedido
     zonas: list[Zona] = []
-    aviso: Literal["", "sem_stl", "stl_fora_de_posicao"] = ""
+    aviso: Literal["", "sem_stl", "stl_fora_de_posicao", "superficie_com_rasgos"] = ""
+    #: Peças do arquivo, para escolher quais mostrar.
+    pecas: list[str] = []
 
 
 ResultadoJson = dict[str, Any]

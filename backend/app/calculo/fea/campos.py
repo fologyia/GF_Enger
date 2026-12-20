@@ -74,6 +74,8 @@ class Face:
     normal: Vetor | None = None
     posicao: float | None = None
     area: float | None = None
+    #: Peça da montagem; vazio quando o arquivo é de uma peça só.
+    peca: str = ""
 
 
 def _plano(p: Vetor) -> tuple[Vetor, float]:
@@ -153,7 +155,12 @@ def grupos(xyz: Vetor, raio: float) -> list[Inteiros]:
 
 
 def nome_da_face(f: Face) -> str:
-    """Nome provisório que diz onde a face está; o usuário troca na tela."""
+    """Nome provisório que diz onde a face está, com a peça na frente; o usuário troca na tela."""
+    nome = _lugar_da_face(f)
+    return f"{f.peca}: {nome[0].lower()}{nome[1:]}" if f.peca else nome
+
+
+def _lugar_da_face(f: Face) -> str:
     if f.tipo != "plana" or f.normal is None or f.posicao is None:
         return "Superfície curva ou arestas"
     eixo = int(np.argmax(np.abs(f.normal)))
@@ -185,7 +192,7 @@ def identificar(faces: list[Face]) -> list[Face]:
 
 
 def descrever_faces(
-    t: Tabela, v: Vetor, faces: list[Face], nomes: dict[str, str], fy: float | None, *, limite_sem_carga: float | None = None,
+    t: Tabela, v: Vetor, faces: list[Face], nomes: dict[str, str], fy: float | Vetor | None, *, limite_sem_carga: float | None = None,
 ) -> list[s.FaceLida]:
     """Quadro por face. ``limite_sem_carga`` marca a face que praticamente não recebe tensão."""
     saida = []
@@ -194,13 +201,13 @@ def descrever_faces(
             continue
         p, w = t.xyz[f.indices], v[f.indices]
         nome = nomes.get(f.id) or nome_da_face(f)
-        acima = int((w > fy).sum()) if fy else 0
+        acima = 0 if fy is None else int((w > (fy[f.indices] if isinstance(fy, np.ndarray) else fy)).sum())
         est = estatistica(w)
         saida.append(s.FaceLida(
             id=f.id, nome=nome, tipo="plana" if f.tipo == "plana" else "curva",
             normal=ponto(f.normal) if f.normal is not None else None, posicao_mm=f.posicao,
             centro=ponto(p.mean(axis=0)), caixa_mm=ponto(np.ptp(p, axis=0)), area_mm2=f.area, estatistica=est,
-            acima_fy_pct=100 * acima / len(w) if fy else None, acima_fy_n=acima,
+            acima_fy_pct=100 * acima / len(w) if fy is not None else None, acima_fy_n=acima,
             pico=medido(t, v, int(f.indices[int(np.argmax(w))]), face=nome),
             sem_carga=f.tipo == "plana" and limite_sem_carga is not None and est.p95 <= limite_sem_carga,
         ))
@@ -210,7 +217,7 @@ def descrever_faces(
 # --------------------------------------------------------------------------- zonas, simetria e medidas
 
 
-def zonas(t: Tabela, v: Vetor, limite: float, raio: float) -> tuple[list[s.Zona], int]:
+def zonas(t: Tabela, v: Vetor, limite: float | Vetor, raio: float) -> tuple[list[s.Zona], int]:
     """Regiões ligadas com valor acima do limite, da maior para a menor, e o total de pontos."""
     acima = np.flatnonzero(v > limite)
     saida = []
@@ -268,10 +275,15 @@ def pares_de_planos(faces: list[s.FaceLida]) -> list[tuple[s.FaceLida, s.FaceLid
     return saida
 
 
-def medidas(xyz: Vetor, faces: list[s.FaceLida], rotulo: str) -> list[s.Medida]:
-    """Distância entre faces planas paralelas e o envoltório dos pontos exportados."""
+def medidas(xyz: Vetor, faces: list[s.FaceLida], rotulo: str, quantas: int = 24) -> list[s.Medida]:
+    """Distância entre faces planas paralelas, das maiores, e o envoltório dos pontos exportados."""
     saida: list[s.Medida] = []
-    for a, b in pares_de_planos(faces):
+    pares = pares_de_planos(faces)
+    if len(pares) > quantas:
+        # Entre peças diferentes a distância é folga de montagem, não medida da peça.
+        pares = sorted((p for p in pares if p[0].id.partition("@")[2] == p[1].id.partition("@")[2]),
+                       key=lambda p: -min(p[0].estatistica.n, p[1].estatistica.n))[:quantas]
+    for a, b in pares:
         na = np.array(a.normal)
         de, ate = sorted((float(na @ np.array(a.centro)), float(na @ np.array(b.centro))))
         k = int(np.argmax(np.abs(na)))

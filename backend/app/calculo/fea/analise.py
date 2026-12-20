@@ -10,8 +10,17 @@ from dataclasses import dataclass, field
 import numpy as np
 from scipy.spatial import cKDTree
 
-from app.calculo.fea import METODO, VERSAO_DO_MOTOR, campos, malha, solver, verificacoes
+from app.calculo.fea import (
+    METODO,
+    VERSAO_DO_MOTOR,
+    campos,
+    historico,
+    malha,
+    solver,
+    verificacoes,
+)
 from app.calculo.fea.leitura import (
+    COMPONENTES_DA_DEFORMACAO,
     ESCALA_DE_TELA,
     ROTULOS,
     UNIDADES,
@@ -30,6 +39,7 @@ Carregar = Callable[[str], tuple[str, bytes]]
 REFERENCIAS = [
     "SolidWorks Simulation, ajuda: componentes de tensão e de deformação (ESTRN, P1, P2, P3, von Mises)",
     verificacoes.EN_1993 + ": limite de 5 % para a deformação principal de membrana em análise por elementos finitos",
+    "Bäumel, A.; Seeger, T. Materials Data for Cyclic Loading, Supplement 1. Elsevier, 1990: lei uniforme de materiais (baixo ciclo)",
     "Neuber, H. Theory of stress concentration for shear-strained prismatical bodies. J. Appl. Mech., 1961",
 ]
 
@@ -208,7 +218,7 @@ def _lei(m: s.Material, fy: float | None, vm: Campo | None, total: Campo | None)
     amostra = ordem[np.unique(np.linspace(0, len(ordem) - 1, min(600, len(ordem))).astype(int))]
     t_max = float(tensao.max())
     return s.LeiDoMaterial(
-        fonte=f"{len(e)} nós de {vm.arquivos[0]}, com a deformação de {total.arquivos[0]} até {num(raio, 1)} mm",
+        fonte=f"{num(len(e), 0)} nós de {vm.arquivos[0]}, com a deformação de {total.arquivos[0]} até {num(raio, 1)} mm",
         razao_teorica_MPa=teorica, razao_elastica_MPa=elastica, razao_acima_fy_MPa=passa, n_acima_fy=int(acima.sum()),
         E_aparente_MPa=elastica * 2 * (1 + m.nu) / 3 if elastica else None,
         comportamento=comportamento,  # type: ignore[arg-type]
@@ -231,11 +241,46 @@ def _resumir(c: Campo, fy: float | None) -> s.CampoLido:
     )
 
 
+#: Parte dos nós que precisa cair no STL. O resto são os nós de dentro, que a macro manda só onde a tensão é alta.
+NOS_NO_STL = 0.6
+#: Acima desta parte de arestas soltas, em %, a superfície tem rasgos que se veem no 3D.
+ARESTAS_SOLTAS_PCT = 2.0
+SUPERFICIE_COM_RASGOS = ("A superfície do arquivo tem triângulos trocados e aparece rasgada no 3D. Os números não mudam. Baixe a macro nova e "
+                         "exporte de novo, ou salve o STL direto pelo SolidWorks.")
+
+
 def faces_da_rodada(conteudo: Conteudo, t: Tabela) -> tuple[list[campos.Face], bool]:
-    """Faces pelos triângulos do STL quando ele encaixa nos nós; senão, só pelos nós."""
-    if conteudo.superficie is not None and t.local == "no" and malha.encaixa(conteudo.superficie, t.xyz) >= 0.9:
-        return malha.faces_dos_nos(conteudo.superficie, t.xyz), True
-    return campos.faces_dos_pontos(t.xyz), False
+    """Faces pelos triângulos do STL quando ele encaixa nos nós; senão, só pelos nós. Na montagem, separadas por peça."""
+    if conteudo.superficie is not None and t.local == "no" and malha.encaixa(conteudo.superficie, t.xyz) >= NOS_NO_STL:
+        return historico.faces_por_peca(t, malha.faces_dos_nos(conteudo.superficie, t.xyz)), True
+    return historico.faces_por_peca(t, campos.faces_dos_pontos(t.xyz)), False
+
+
+def verificadas(rodada: s.Rodada) -> list[str] | None:
+    """Peças que entram na verificação; ``None`` quando são todas."""
+    nomes = [p.nome for p in rodada.pecas if p.verificar]
+    return nomes if nomes and len(nomes) < len(rodada.pecas) else None
+
+
+def so_das_pecas(c: Campo | None, nomes: list[str] | None) -> Campo | None:
+    """O campo só nos pontos das peças pedidas."""
+    if c is None or nomes is None:
+        return c
+    m = historico.da_peca(c.tabela, nomes)
+    if m.all() or not m.any():
+        return c if m.all() else None
+    t = c.tabela
+    parte = Tabela(t.ids[m], t.xyz[m], {}, t.componentes, t.componente[m], t.local)
+    return Campo(c.grandeza, c.etapa, c.tempo, parte, c.valores[m], c.arquivos, c.sha)
+
+
+def fy_dos_pontos(rodada: s.Rodada, t: Tabela, fy: float | None) -> float | Vetor | None:
+    """fy de cada ponto, pelo material da peça dele. Com um material só, o próprio número."""
+    proprios = {p.nome: p.material.fy_MPa or fy for p in rodada.pecas}
+    valores = [proprios.get(n, fy) for n in t.componentes]
+    if fy is None or len({v for v in valores if v}) <= 1:
+        return next((v for v in valores if v), fy)
+    return np.array([v or fy for v in valores])[t.componente]
 
 
 def nomes_da_rodada(estudo: s.EstudoFea, chave: str) -> dict[str, str]:
@@ -310,8 +355,11 @@ def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, carregar: Carregar) -> s.Resu
         return r
     m = estudo.material
     etapa = r.etapa_avaliada = etapa_de_avaliacao(rodada, conteudo)
-    vm, fos = conteudo.campo("tensao_vm", etapa), conteudo.campo("fos", etapa)
-    total, plastica = conteudo.campo("deformacao_total", etapa), conteudo.campo("deformacao_plastica", etapa)
+    quais = verificadas(rodada)
+    vm, fos, total, plastica = (so_das_pecas(conteudo.campo(g, etapa), quais)
+                                for g in ("tensao_vm", "fos", "deformacao_total", "deformacao_plastica"))
+    if conteudo.superficie is not None and malha.arestas_soltas_pct(conteudo.superficie) > ARESTAS_SOLTAS_PCT:
+        r.avisos.append(SUPERFICIE_COM_RASGOS)
 
     teto: float | None = None
     if fos is not None:
@@ -323,7 +371,12 @@ def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, carregar: Carregar) -> s.Resu
     fy_do_estudo = r.fy_deduzido_MPa or m.fy_MPa
     fora, r.nos_so_no_fos, deduzido = _cobertura(vm, fos, total or plastica, fy_do_estudo, conteudo.fos_informado)
 
-    r.campos = [_resumir(x, fy) for x in conteudo.campos]
+    r.campos = [_resumir(c, fy) for x in conteudo.campos if x.grandeza not in COMPONENTES_DA_DEFORMACAO and (c := so_das_pecas(x, quais)) is not None]
+    r.pecas = historico.pecas(rodada, m, conteudo)
+    if rodada.analise == "nao_linear" and (dona_ciclos := historico.peca_dos_ciclos(r.pecas)) is not None:
+        r.peca_dos_ciclos = dona_ciclos.nome
+        r.ciclos = historico.ciclos(rodada, conteudo, dona_ciclos,
+                                    next((p.material for p in rodada.pecas if p.nome == dona_ciclos.nome), m))
     r.solver = conteudo.solver
     nomes = nomes_da_rodada(estudo, rodada.chave)
     faces: list[campos.Face] = []
@@ -341,7 +394,7 @@ def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, carregar: Carregar) -> s.Resu
             if lido.local == "no":
                 for p in lido.piores:
                     p.face = face_do_no.get(p.id, "")
-        r.faces = campos.descrever_faces(vm.tabela, vm.valores, faces, nomes, fy, limite_sem_carga=0.02 * max(fy or 0.0, maximo / 2))
+        r.faces = campos.descrever_faces(vm.tabela, vm.valores, faces, nomes, fy_dos_pontos(rodada, vm.tabela, fy), limite_sem_carga=0.02 * max(fy or 0.0, maximo / 2))
         r.simetria = campos.simetrias(vm.tabela, vm.valores, piso=max(0.25 * (fy or 0.0), 0.05 * maximo))
         r.decaimento = campos.decaimento(vm.tabela, vm.valores)
         i = int(np.argmax(vm.valores))
@@ -359,12 +412,15 @@ def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, carregar: Carregar) -> s.Resu
     if vm is not None and vm.tabela.local == "no":
         r.mohr = solver.mohr(conteudo, vm)
 
-    _achar_zonas(r, m, fy, vm, total, plastica)
-    r.lei = _lei(m, fy, vm, total)
+    _achar_zonas(r, rodada, m, fy, vm, total, plastica)
+    # A lei se mede nas peças que têm o material do estudo; a elástica não segue a curva de propósito.
+    do_material = [p.nome for p in rodada.pecas if p.verificar and not p.elastica and p.material.fy_MPa == fy] if rodada.pecas else None
+    r.lei = _lei(m, fy, so_das_pecas(vm, do_material), so_das_pecas(total, do_material))
     r.evolucao = _evolucao(rodada, conteudo)
-    r.verificacoes = _verificar(estudo, rodada, r, conteudo, fy, fora, teto)
+    r.verificacoes = _verificar(estudo, rodada, r, conteudo, fy, fora, teto, (vm, fos, total))
     if vm is not None:
-        r.verificacoes.insert(-2, verificacoes.pico_localizado(
+        depois = next(i for i, v in enumerate(r.verificacoes) if v.codigo == "cobertura") + 1
+        r.verificacoes.insert(depois, verificacoes.pico_localizado(
             r.decaimento, float(vm.valores.max()), estudo.criterios.raio_do_pico_mm, _aresta_do_pico(vm, faces, nomes)))
     r.bloqueios = _bloquear(r, m, vm, fy)
     r.pendencias = _pender(r, rodada, estudo, conteudo)
@@ -373,7 +429,7 @@ def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, carregar: Carregar) -> s.Resu
     return r
 
 
-def _achar_zonas(r: s.ResultadoDaRodada, m: s.Material, fy: float | None, vm: Campo | None, total: Campo | None,
+def _achar_zonas(r: s.ResultadoDaRodada, rodada: s.Rodada, m: s.Material, fy: float | None, vm: Campo | None, total: Campo | None,
                  plastica: Campo | None) -> None:
     """Zonas que escoam: pela plástica, pela deformação total ou, sem elas, pela tensão."""
     if fy is None:
@@ -386,20 +442,27 @@ def _achar_zonas(r: s.ResultadoDaRodada, m: s.Material, fy: float | None, vm: Ca
     if alvo is None:
         return
     escala = ESCALA_DE_TELA[alvo.grandeza]
-    achadas, r.zonas_n = campos.zonas(alvo.tabela, alvo.valores * escala, limite * escala, 2.4 * campos.espacamento(alvo.tabela.xyz))
+    por_ponto: float | Vetor = limite * escala
+    if plastica is None and isinstance(fys := fy_dos_pontos(rodada, alvo.tabela, fy), np.ndarray):
+        por_ponto = limite * escala * fys / fy
+    achadas, r.zonas_n = campos.zonas(alvo.tabela, alvo.valores * escala, por_ponto, 2.4 * campos.espacamento(alvo.tabela.xyz))
     r.zonas = achadas[:40]
     r.zonas_total, r.zonas_limite = len(alvo.valores), limite * escala
     r.zonas_grandeza = alvo.grandeza  # type: ignore[assignment]
 
 
 def _evolucao(rodada: s.Rodada, conteudo: Conteudo) -> list[s.PontoDaEvolucao]:
-    """Pior valor de cada grandeza em cada etapa exportada."""
+    """Pior valor de cada grandeza em cada etapa exportada, nas peças verificadas."""
     saida = []
+    quais = verificadas(rodada)
     for etapa in conteudo.etapas():
         dados = dados_da_etapa(rodada, etapa, conteudo)
         do_passo = [c for c in conteudo.campos if c.etapa == etapa]
         valores = {}
-        for c in do_passo:
+        for bruto in do_passo:
+            c = so_das_pecas(bruto, quais)
+            if c is None or c.grandeza in COMPONENTES_DA_DEFORMACAO:
+                continue
             pior = c.valores.min() if c.grandeza == "fos" else c.valores[int(np.argmax(np.abs(c.valores)))]
             valores[c.grandeza] = float(pior) * ESCALA_DE_TELA[c.grandeza]
         tempo = dados.tempo_s if dados.tempo_s is not None else next((c.tempo for c in do_passo if c.tempo is not None), None)
@@ -408,22 +471,36 @@ def _evolucao(rodada: s.Rodada, conteudo: Conteudo) -> list[s.PontoDaEvolucao]:
 
 
 def _verificar(estudo: s.EstudoFea, rodada: s.Rodada, r: s.ResultadoDaRodada, conteudo: Conteudo, fy: float | None,
-               fora: list[str], teto: float | None) -> list[s.VerificacaoFea]:
+               fora: list[str], teto: float | None, da_vez: tuple[Campo | None, Campo | None, Campo | None]) -> list[s.VerificacaoFea]:
     m, c = estudo.material, estudo.criterios
     nao_linear = rodada.analise == "nao_linear"
     etapa = r.etapa_avaliada
     da_etapa = dados_da_etapa(rodada, etapa, conteudo)
-    vm, fos, total, plastica = (conteudo.campo(g, etapa) for g in ("tensao_vm", "fos", "deformacao_total", "deformacao_plastica"))
+    vm, fos, total = da_vez
+    uteis = [p for p in r.pecas if p.verificada]
     lista: list[s.VerificacaoFea] = []
     if nao_linear:
-        lista.append(verificacoes.deformacao_plastica(
-            c.limite_plastico_pct, float(plastica.valores.max()) if plastica else None,
-            float(total.valores.max()) if total else None, alivio=da_etapa.fase == "alivio"))
+        lista.append(verificacoes.deformacao_plastica(c.limite_plastico_pct, [p for p in uteis if not p.elastica], r.evolucao))
+        for p in uteis:
+            if p.elastica and (pico := max((x for x in p.tensao_MPa if x is not None), default=None)) is not None:
+                lista.append(verificacoes.escoamento(m, p.fy_MPa, pico, c.fs_requerido, peca=p.nome))
         lista.append(verificacoes.carga_de_verificacao(da_etapa.carga, rodada.carga_de_verificacao, rodada.unidade_da_carga))
+        if r.ciclos or any(p.carga_do_escoamento for p in uteis):
+            lista.append(verificacoes.inicio_do_escoamento([p for p in uteis if not p.elastica], rodada.carga_nominal, rodada.unidade_da_carga))
+        if any(x.alivio is not None for x in r.ciclos):
+            dona = next(p for p in r.pecas if p.nome == r.peca_dos_ciclos)
+            material = next((p.material for p in rodada.pecas if p.nome == dona.nome), m)
+            lista += [verificacoes.faixa_de_tensao(r.ciclos, dona, verificacoes.razao_teorica(material)), verificacoes.deformacao_progressiva(r.ciclos, dona),
+                      verificacoes.baixo_ciclo(r.ciclos, dona, c.ciclos_exigidos)]
     else:
         fator = rodada.carga_nominal / abs(da_etapa.carga) if rodada.carga_nominal and da_etapa.carga else 1.0
-        lista.append(verificacoes.escoamento(m, fy, r.tensao_maxima_MPa, c.fs_requerido, fator_de_carga=fator,
-                                             do_fos=r.tensao_maxima_origem == "fos"))
+        pior = max((p for p in uteis if p.nome and p.fy_MPa and _na_etapa(p, etapa)),
+                   key=lambda p: (_na_etapa(p, etapa) or 0.0) / (p.fy_MPa or 1.0), default=None)
+        if pior is not None and r.tensao_maxima_origem != "fos":
+            lista.append(verificacoes.escoamento(m, pior.fy_MPa, _na_etapa(pior, etapa), c.fs_requerido, fator_de_carga=fator, peca=pior.nome))
+        else:
+            lista.append(verificacoes.escoamento(m, fy, r.tensao_maxima_MPa, c.fs_requerido, fator_de_carga=fator,
+                                                 do_fos=r.tensao_maxima_origem == "fos"))
     lista.append(verificacoes.fator_de_seguranca(
         float(fos.valores.min()) if fos else None, c.fs_requerido, r.nos_saturados, len(fos.valores) if fos else 0, teto,
         obrigatoria=not nao_linear))
@@ -431,9 +508,22 @@ def _verificar(estudo: s.EstudoFea, rodada: s.Rodada, r: s.ResultadoDaRodada, co
                                                    obrigatoria=nao_linear))
     lista.append(verificacoes.lei_do_material(r.lei, rodada.analise))
     lista.append(verificacoes.cobertura(fora, conferiu=vm is not None and (fos is not None or total is not None)))
-    lista.append(verificacoes.deslocamento(_maximo_do_deslocamento(conteudo, etapa), c.limite_deslocamento_mm))
-    lista.append(verificacoes.equilibrio(da_etapa.carga, da_etapa.reacao, c.tolerancia_equilibrio_pct, rodada.unidade_da_carga))
+    maximo = max((x for p in uteis if (x := p.deslocamento_mm[p.etapas.index(etapa)]) is not None), default=None)
+    if maximo is None or not rodada.pecas:
+        maximo = _maximo_do_deslocamento(conteudo, etapa)
+    lista.append(verificacoes.deslocamento(maximo, c.limite_deslocamento_mm))
+    lista.append(verificacoes.equilibrio(r.evolucao, etapa, c.tolerancia_equilibrio_pct, rodada.unidade_da_carga))
+    if conteudo.solver.vinculos:
+        lista.append(verificacoes.deslocamento_imposto(conteudo.solver.vinculos))
+    if len(r.evolucao) > 1:
+        lista.append(verificacoes.tensao_sem_carga(r.pecas, r.evolucao))
+    if conteudo.solver.qualidade is not None:
+        lista.append(verificacoes.qualidade_da_malha(conteudo.solver.qualidade, r.pico))
     return lista
+
+
+def _na_etapa(p: s.PecaLida, etapa: int | None) -> float | None:
+    return p.tensao_MPa[p.etapas.index(etapa)]
 
 
 def _bloquear(r: s.ResultadoDaRodada, m: s.Material, vm: Campo | None, fy: float | None) -> list[str]:
@@ -448,6 +538,10 @@ def _bloquear(r: s.ResultadoDaRodada, m: s.Material, vm: Campo | None, fy: float
     if "material" in falhas:
         bloqueios.append(f"O estudo usou fy = {num(r.fy_deduzido_MPa, 1)} MPa e o informado é {num(m.fy_MPa, 1)} MPa. "
                          "Acerte o material antes de concluir.")
+    if {"vinculo", "sem_carga"} <= falhas:
+        vinculo = next(v for v in r.verificacoes if v.codigo == "vinculo")
+        bloqueios.append(f"O vínculo {vinculo.substituicao}, e a tensão cresce mesmo sem carga. O resultado mistura a carga com esse "
+                         "empurrão. Ponha zero no vínculo e rode o estudo de novo antes de concluir.")
     if fy and vm is not None and (r.lei is None or r.lei.comportamento == "indefinido"):
         maximo = float(vm.valores.max())
         exigida = verificacoes.plastica_na_bilinear(m, fy, maximo)
@@ -472,12 +566,19 @@ def _pender(r: s.ResultadoDaRodada, rodada: s.Rodada, estudo: s.EstudoFea, conte
         falta("tensao", "Falta a tensão de von Mises.", "Plotagem de tensão nodal, VON. " + salvar)
     if any(v.codigo == "cobertura" and v.status == "FAIL" for v in r.verificacoes):
         falta("cobertura", "O pico está fora das faces exportadas.", "Exporte a tensão da peça inteira, e não só de algumas faces.")
-    if nao_linear and "deformacao_plastica" not in tem:
+    if any(v.codigo == "plastica" and v.status == "NOT_EVALUATED" for v in r.verificacoes):
         falta("plastica", "Falta a deformação plástica.", "Plotagem de deformação, tipo Plástica, ESTRN, no pico e no alívio. " + salvar)
     if not nao_linear and "fos" not in tem:
         falta("fos", "Falta o fator de segurança, que confere o material e a cobertura.", "Plotagem de fator de segurança. " + salvar)
     if not tem & {"ures", "ux", "uy", "uz"}:
         falta("deslocamento", "Falta o deslocamento (deformada, abertura e flecha).", "Plotagem de deslocamento, UX, UY e UZ. " + salvar)
+    if SUPERFICIE_COM_RASGOS in r.avisos:
+        falta("superficie", "A superfície do 3D veio com rasgos.", "Baixe a macro nova nesta tela, rode no estudo e envie o pacote de novo.")
+    if instantes := historico.picos_que_faltam(rodada, r.solver):
+        falta("instantes", "A curva de tempo da carga vira em " + "; ".join(num(t, 2) for t in instantes) + " s, e essas etapas não foram exportadas.",
+              "Na macro, responda P para exportar todos os picos e alívios.")
+    if any(v.codigo == "vinculo" and v.status == "FAIL" for v in r.verificacoes):
+        falta("vinculo", "Confirme o deslocamento imposto no vínculo. Se ele era só para travar, ponha zero e rode o estudo de novo.")
     if estudo.material.fy_MPa is None:
         falta("fy", "Informe o fy do material" + (f"; o estudo usou {num(r.fy_deduzido_MPa, 0)} MPa." if r.fy_deduzido_MPa else "."))
     if nao_linear and rodada.carga_de_verificacao is None:

@@ -10,34 +10,56 @@
 ' Opcional: selecione no modelo as faces em contato antes de rodar, para sair a forca de contato de cada
 ' uma. Na nao linear, marque antes "Calcular forcas de corpo livre" nas propriedades do estudo.
 '
+' Na nao linear a macro pergunta as etapas. O P ja escrito na pergunta exporta o que decide: cada pico e
+' cada alivio da curva de tempo da carga, e alguns pontos da primeira subida. T exporta todas (demora).
+'
 ' Saem numa pasta nova ao lado do modelo (<modelo>-<estudo>-resultados). Envie a pasta toda:
 ' - <modelo>.stl: a superficie da MALHA, com os mesmos nos dos resultados (dispensa o STL manual);
-' - <modelo>-<estudo>-etapa-<n>.csv: tensao (VON, P1, P2, P3 e componentes), deformacao equivalente
-'   total (ESTRN) e deslocamentos, em cada no da superficie e nos nos internos mais solicitados;
-' - <modelo>-<estudo>-dados.csv: material, malha, tempo e reacao de cada etapa (soma e por no), esforcos
-'   dos pinos, parafusos e outros conectores e a forca de contato das faces selecionadas;
+' - <modelo>-<estudo>-etapa-<n>.csv: tensao (VON, P1, P2, P3 e componentes) e deslocamentos, em cada no
+'   da superficie e nos nos internos mais solicitados;
+' - <modelo>-<estudo>-etapa-<n>-elementos.csv: deformacao equivalente total (ESTRN) e componentes, nos
+'   elementos da superficie e nos internos mais deformados;
+' - <modelo>-<estudo>-dados.csv: pecas e materiais, cargas com a curva de tempo, vinculos, contatos,
+'   malha, opcoes do estudo, reacoes e esforcos dos conectores. E o que preenche a tela sozinho;
 ' - diagnostico.txt: o que cada chamada devolveu. Mande este arquivo se algo der errado.
 '
-' A deformacao PLASTICA nao existe na API do Simulation: continua pela plotagem de deformacao, tipo
-' Plastica > Sonda > Salvar. Envie o CSV dela junto.
+' A deformacao PLASTICA nao existe na API do Simulation. O programa calcula entre quais valores ela esta,
+' pela deformacao total e pela tensao. Para o valor exato: plotagem de deformacao, tipo Plastica >
+' Sonda > Salvar, e envie o CSV junto.
 '
 ' Robustez: o que nao responder fica de fora e aparece no aviso final; o resto sai normalmente. Os
 ' numeros saem com virgula decimal, qualquer que seja a configuracao do Windows.
 Option Explicit
 
-Const VERSAO_DA_MACRO As String = "v1"
+Const VERSAO_DA_MACRO As String = "v2"
 Const MALHA_NODAL As Long = 0
-Const PASCAL As Long = 0        ' swsStrengthUnitPascal
-Const MILIMETRO As Long = 0     ' swsLinearUnitMillimeters
-Const UNIDADES_SI As Long = 0   ' swsUnitSI / swsUnitSystemSI
+Const POR_ELEMENTO As Long = 1   ' na nao linear a deformacao nos nos vem zerada; por elemento vem certa
+Const PASCAL As Long = 0         ' swsStrengthUnitPascal
+Const MILIMETRO As Long = 0      ' swsLinearUnitMillimeters
+Const UNIDADES_SI As Long = 0    ' swsUnitSI / swsUnitSystemSI
 Const FORCA_NORMAL As Long = 0   ' swsNForceTypeNormal
 Const FORCA_DE_ATRITO As Long = 1 ' swsNForceTypeFriction
-Const VON As Long = 9           ' posicao do von Mises: SX SY SZ TXY TYZ TXZ P1 P2 P3 VON INT
-Const ESTRN As Long = 6         ' posicao do ESTRN: EPSX EPSY EPSZ GMXY GMYZ GMXZ ESTRN ...
+Const VON As Long = 9            ' posicao do von Mises: SX SY SZ TXY TXZ TYZ P1 P2 P3 VON INT
+Const ESTRN As Long = 6          ' posicao do ESTRN: EPSX EPSY EPSZ GMXY GMXZ GMYZ ESTRN ...
+Const PONTOS_DA_SUBIDA As Long = 3
 
 Dim etapaDoTrabalho As String
 Dim diagnostico As String
 Dim problemas As String
+
+' A malha, em mm. As listas comecam em 1, no numero do no ou do elemento.
+Dim nos As Long, elementos As Long, triangulos As Long
+Dim x() As Double, y() As Double, z() As Double
+Dim noNaSuperficie() As Boolean, pecaDoNo() As Long
+Dim ligacoes() As Long          ' 10 nos por elemento: ligacoes((elemento - 1) * 10 + k), k de 1 a 10
+Dim centro() As Double          ' 3 por elemento
+Dim elementoNaSuperficie() As Boolean
+Dim face1() As Long, face2() As Long, face3() As Long
+Dim escalaDaMalha As Double
+Dim qualidade As String
+' As pecas do modelo.
+Dim pecas As Long
+Dim nomeDaPeca() As String, caixaDaPeca() As Double, linhaDaPeca() As String, nosDaPeca() As Long
 
 Sub main()
     Dim swApp As SldWorks.SldWorks
@@ -50,17 +72,14 @@ Sub main()
     Dim resultados As CosmosWorksLib.CWResults
     Dim malha As CosmosWorksLib.CWMesh
     Dim pasta As String, nomeDoModelo As String, nomeDoEstudo As String, configuracao As String, base As String
-    Dim ligacoes As Variant, tempos As Variant, etapas() As Long, quantas As Long
-    Dim x() As Double, y() As Double, z() As Double, naSuperficie() As Boolean
-    Dim facesEscolhidas As Variant
-    Dim nos As Long, ultima As Long, triangulos As Long, gravados As Long, i As Long, erro As Long
+    Dim tempos As Variant, etapas() As Long, quantas As Long, facesEscolhidas As Variant
+    Dim ultima As Long, gravados As Long, i As Long
     Dim inicio As Single
 
     On Error GoTo Falha
     Close
     diagnostico = "Macro exportar_resultados_fea " & VERSAO_DA_MACRO & " - " & Format(Now, "dd/mm/yyyy hh:nn") & vbCrLf
     problemas = ""
-    inicio = Timer
 
     etapaDoTrabalho = "abrir o modelo"
     Set swApp = Application.SldWorks
@@ -97,22 +116,23 @@ Sub main()
     If ultima < 1 Then ultima = 1
     tempos = LerTempos(resultados)
     Anotar "Estudo " & nomeDoEstudo & ": " & ultima & " etapa(s)"
-    quantas = EscolherEtapas(ultima, etapas)
+    quantas = EscolherEtapas(estudo, tempos, ultima, etapas)
     If quantas = 0 Then Exit Sub
+    inicio = Timer
 
     etapaDoTrabalho = "ler a malha"
-    nos = malha.NodeCount
-    erro = 0
-    ligacoes = malha.GetConnectivity(erro)
-    Anotar "Malha: " & nos & " nos; GetConnectivity codigo " & erro & ", " & Tamanho(ligacoes) & " valores"
-    If nos < 1 Then MsgBox "A malha do estudo veio vazia. Rode o estudo de novo e tente outra vez.", vbExclamation: Exit Sub
-    ReDim naSuperficie(1 To nos)
-    If Not MarcarSuperficie(ligacoes, naSuperficie) Then
+    LerNos modelo, malha
+    LerElementos malha
+    etapaDoTrabalho = "montar a superficie da malha"
+    MontarSuperficie
+    If triangulos = 0 Then
         Problema "A superficie da malha nao veio: exporte o STL a mao. Os CSV saem com todos os nos."
-        For i = 1 To nos: naSuperficie(i) = True: Next i
-        ligacoes = Empty
+        For i = 1 To nos: noNaSuperficie(i) = True: Next i
+        For i = 1 To elementos: elementoNaSuperficie(i) = True: Next i
     End If
-    LerNos modelo, malha, nos, x, y, z
+    etapaDoTrabalho = "separar as pecas"
+    LerPecas modelo, estudo
+    SepararPecas
 
     etapaDoTrabalho = "criar a pasta dos arquivos"
     pasta = Left(modelo.GetPathName, InStrRev(modelo.GetPathName, "\")) & base & "-resultados"
@@ -120,19 +140,23 @@ Sub main()
     pasta = pasta & "\"
 
     etapaDoTrabalho = "gravar a superficie da malha"
-    If TemItens(ligacoes) Then triangulos = GravarSTL(pasta & NomeDeArquivo(nomeDoModelo) & ".stl", ligacoes, x, y, z)
+    If triangulos > 0 Then GravarSTL pasta & NomeDeArquivo(nomeDoModelo) & ".stl"
 
     For i = 0 To quantas - 1
         etapaDoTrabalho = "exportar a etapa " & etapas(i)
-        If GravarEtapa(resultados, pasta & base & "-etapa-" & etapas(i) & ".csv", nomeDoModelo, nomeDoEstudo, configuracao, _
-            ultima, etapas(i), TempoDa(tempos, etapas(i)), nos, x, y, z, naSuperficie) Then gravados = gravados + 1
+        Avisar swApp, "GBEnger: etapa " & etapas(i) & " (" & (i + 1) & " de " & quantas & ")"
+        If GravarEtapa(resultados, pasta & base & "-etapa-" & etapas(i), nomeDoModelo, nomeDoEstudo, configuracao, _
+            ultima, etapas(i), TempoDa(tempos, etapas(i))) Then gravados = gravados + 1
+        DoEvents
     Next i
 
     etapaDoTrabalho = "gravar os dados do estudo"
+    Avisar swApp, "GBEnger: reacoes e conectores"
     GravarDados estudo, resultados, malha, pasta & base & "-dados.csv", nomeDoModelo, nomeDoEstudo, configuracao, _
-        ultima, etapas, quantas, tempos, nos, x, y, z, facesEscolhidas
+        ultima, etapas, quantas, tempos, facesEscolhidas
 
-    GravarTexto pasta & "diagnostico.txt", diagnostico & problemas
+    Avisar swApp, ""
+    GravarTexto pasta & "diagnostico.txt", diagnostico & problemas & "Tempo: " & Format(Timer - inicio, "0") & " s"
     MsgBox gravados & " etapa(s) e " & triangulos & " triangulos gravados em " & Format(Timer - inicio, "0") & " s." & vbCrLf & vbCrLf & _
         pasta & vbCrLf & vbCrLf & "Envie os arquivos desta pasta na tela Resultados do SolidWorks." & _
         IIf(problemas = "", "", vbCrLf & vbCrLf & "Atencao:" & vbCrLf & problemas), vbInformation
@@ -155,36 +179,6 @@ Function PegarSuplemento(swApp As SldWorks.SldWorks) As CosmosWorksLib.CwAddinca
     If PegarSuplemento Is Nothing Then Set PegarSuplemento = swApp.GetAddInObject("CosmosWorks.CosmosWorks")
 End Function
 
-Function EscolherEtapas(ultima As Long, etapas() As Long) As Long
-    ' Estudo de uma etapa vai direto. Nos outros, a pergunta: numeros, faixa (1-13) ou T para todas.
-    Dim resposta As String, partes As Variant, parte As Variant, faixa As Variant, n As Long, de As Long, ate As Long, k As Long
-    EscolherEtapas = 0
-    ReDim etapas(0)
-    If ultima = 1 Then etapas(0) = 1: EscolherEtapas = 1: Exit Function
-    resposta = InputBox("O estudo tem " & ultima & " etapas. Quais exportar?" & vbCrLf & vbCrLf & _
-        "Exemplos: " & ultima & "   ou   7;" & ultima & "   ou   1-" & ultima & "   ou   T (todas)." & vbCrLf & _
-        "O ideal e o pico e o alivio de cada carga.", "Resultados para o GBEnger Studio", CStr(ultima))
-    resposta = Replace(Replace(Trim(resposta), ",", ";"), " ", "")
-    If resposta = "" Then Exit Function
-    If UCase(resposta) = "T" Then resposta = "1-" & ultima
-    partes = Split(resposta, ";")
-    n = 0
-    For Each parte In partes
-        faixa = Split(CStr(parte), "-")
-        de = 0: ate = 0
-        If UBound(faixa) >= 0 Then de = CLng(Val(faixa(0))): ate = CLng(Val(faixa(UBound(faixa))))
-        For k = de To ate
-            If k >= 1 And k <= ultima Then
-                ReDim Preserve etapas(n)
-                etapas(n) = k
-                n = n + 1
-            End If
-        Next k
-    Next parte
-    If n = 0 Then MsgBox "Nenhuma etapa valida em """ & resposta & """.", vbExclamation
-    EscolherEtapas = n
-End Function
-
 Function LerTempos(resultados As CosmosWorksLib.CWResults) As Variant
     Dim erro As Long
     On Error Resume Next
@@ -200,66 +194,6 @@ Function TempoDa(tempos As Variant, etapa As Long) As Double
     If TemItens(tempos) Then TempoDa = CDbl(tempos(LBound(tempos) + etapa - 1))
     Err.Clear
 End Function
-
-Function MarcarSuperficie(ligacoes As Variant, marcas() As Boolean) As Boolean
-    ' [quantos, n1, n2, n3, ...]: 2 nos e viga (fica de fora), 3 triangulo, 4 quadrilatero.
-    Dim i As Long, k As Long, c As Long, fim As Long
-    MarcarSuperficie = False
-    If Not TemItens(ligacoes) Then Exit Function
-    i = LBound(ligacoes)
-    fim = UBound(ligacoes)
-    Do While i <= fim
-        c = CLng(ligacoes(i))
-        If c < 2 Or c > 8 Or i + c > fim Then Exit Function
-        For k = 1 To c
-            If CLng(ligacoes(i + k)) < 1 Or CLng(ligacoes(i + k)) > UBound(marcas) Then Exit Function
-            If c >= 3 Then marcas(CLng(ligacoes(i + k))) = True: MarcarSuperficie = True
-        Next k
-        i = i + c + 1
-    Loop
-End Function
-
-Sub LerNos(modelo As SldWorks.ModelDoc2, malha As CosmosWorksLib.CWMesh, nos As Long, x() As Double, y() As Double, z() As Double)
-    ' As coordenadas saem em mm. A malha diz uma unidade e as vezes devolve outra (o SOLIDWORKS 2026
-    ' deu metro com a malha em mm): a escala certa e a que faz a malha caber na caixa do modelo.
-    Dim i As Long, k As Long, erro As Long, caixa As Variant, fatores As Variant
-    Dim minimo(2) As Double, maximo(2) As Double, daMalha As Double, doModelo As Double, escala As Double, melhor As Double, d As Double
-    Dim achou As Boolean
-    ReDim x(1 To nos): ReDim y(1 To nos): ReDim z(1 To nos)
-    For k = 0 To 2: minimo(k) = 1E+30: maximo(k) = -1E+30: Next k
-    For i = 1 To nos
-        erro = malha.GetNodeLocation(i, x(i), y(i), z(i))
-        If x(i) < minimo(0) Then minimo(0) = x(i)
-        If y(i) < minimo(1) Then minimo(1) = y(i)
-        If z(i) < minimo(2) Then minimo(2) = z(i)
-        If x(i) > maximo(0) Then maximo(0) = x(i)
-        If y(i) > maximo(1) Then maximo(1) = y(i)
-        If z(i) > maximo(2) Then maximo(2) = z(i)
-    Next i
-    daMalha = Sqr((maximo(0) - minimo(0)) ^ 2 + (maximo(1) - minimo(1)) ^ 2 + (maximo(2) - minimo(2)) ^ 2)
-    If daMalha <= 0 Then Err.Raise vbObjectError + 1, , "GetNodeLocation devolveu os nos todos no mesmo ponto"
-    caixa = CaixaDoModelo(modelo)
-    escala = 1000
-    If TemItens(caixa) Then
-        doModelo = 1000 * Sqr((caixa(3) - caixa(0)) ^ 2 + (caixa(4) - caixa(1)) ^ 2 + (caixa(5) - caixa(2)) ^ 2)
-        melhor = 1E+30
-        fatores = Array(1, 10, 25.4, 304.8, 1000)
-        For k = 0 To UBound(fatores)
-            If doModelo > 0 Then
-                d = Abs(Log(daMalha * fatores(k) / doModelo))
-                If d < melhor Then melhor = d: escala = fatores(k)
-            End If
-        Next k
-        achou = melhor < 0.4
-    End If
-    If Not achou Then Problema "Confira o tamanho da peca no programa: a unidade da malha nao bateu com a caixa do modelo (usei x " & Num(escala) & ")."
-    Anotar "Diagonal da malha " & Num(daMalha) & ", do modelo " & Num(doModelo) & " mm, escala " & Num(escala)
-    If escala <> 1 Then
-        For i = 1 To nos
-            x(i) = x(i) * escala: y(i) = y(i) * escala: z(i) = z(i) * escala
-        Next i
-    End If
-End Sub
 
 Function CaixaDoModelo(modelo As SldWorks.ModelDoc2) As Variant
     Dim o As Object
@@ -302,80 +236,564 @@ Function AmostraDe(lista As Variant) As String
     Next k
 End Function
 
+Function EscolherEtapas(estudo As CosmosWorksLib.CWStudy, tempos As Variant, ultima As Long, etapas() As Long) As Long
+    ' Estudo de uma etapa vai direto. Nos outros, a pergunta: P, numeros, faixa (1-13) ou T para todas.
+    Dim resposta As String, partes As Variant, parte As Variant, faixa As Variant, n As Long, de As Long, ate As Long, k As Long
+    Dim quais() As Boolean, resumo As String
+    EscolherEtapas = 0
+    ReDim etapas(0)
+    If ultima = 1 Then etapas(0) = 1: EscolherEtapas = 1: Exit Function
+    ReDim quais(1 To ultima)
+    SugerirEtapas estudo, tempos, ultima, quais
+    For k = 1 To ultima
+        If quais(k) Then resumo = resumo & IIf(resumo = "", "", ";") & k: n = n + 1
+    Next k
+    Anotar "Etapas sugeridas: " & resumo
+    resposta = InputBox("O estudo tem " & ultima & " etapas. Quais exportar?" & vbCrLf & vbCrLf & _
+        "P = picos, alivios e a primeira subida (" & n & " etapas: " & Left(resumo, 120) & ")" & vbCrLf & _
+        "T = todas (demora mais)" & vbCrLf & "Ou os numeros: 7;" & ultima & "   ou   1-" & ultima, _
+        "Resultados para o GBEnger Studio", "P")
+    resposta = Replace(Replace(Trim(resposta), ",", ";"), " ", "")
+    If resposta = "" Then Exit Function
+    If UCase(resposta) = "P" Then resposta = resumo
+    If UCase(resposta) = "T" Then resposta = "1-" & ultima
+    ReDim quais(1 To ultima)
+    partes = Split(resposta, ";")
+    For Each parte In partes
+        faixa = Split(CStr(parte), "-")
+        de = 0: ate = 0
+        If UBound(faixa) >= 0 Then de = CLng(Val(faixa(0))): ate = CLng(Val(faixa(UBound(faixa))))
+        For k = de To ate
+            If k >= 1 And k <= ultima Then quais(k) = True
+        Next k
+    Next parte
+    n = 0
+    For k = 1 To ultima
+        If quais(k) Then
+            ReDim Preserve etapas(n)
+            etapas(n) = k
+            n = n + 1
+        End If
+    Next k
+    If n = 0 Then MsgBox "Nenhuma etapa valida em """ & resposta & """.", vbExclamation
+    EscolherEtapas = n
+End Function
+
+Sub SugerirEtapas(estudo As CosmosWorksLib.CWStudy, tempos As Variant, ultima As Long, quais() As Boolean)
+    ' A etapa de cada vertice das curvas de tempo das cargas, a ultima, e pontos da primeira subida.
+    Dim cargas As Object, item As Object, curva As Variant, i As Long, k As Long, b As Long, n As Long, erro As Long
+    Dim vertices As Long, primeira As Long, e As Long, pontos As Long, tipo As Long
+    On Error Resume Next
+    quais(ultima) = True
+    primeira = ultima
+    Set cargas = estudo.LoadsAndRestraintsManager
+    For i = 0 To cargas.Count - 1
+        Set item = Nothing
+        Set item = cargas.GetLoadsAndRestraints(i, erro)
+        tipo = 0
+        If Not item Is Nothing Then tipo = CLng(Val(NumeroDe(item, "Type")))
+        If tipo = 1 Or tipo = 3 Then
+            curva = CurvaDoItem(item, tipo)
+            If Tamanho(curva) >= 3 Then
+                b = LBound(curva)
+                n = CLng(curva(b))
+                For k = 1 To n
+                    If CDbl(curva(b + 2 * k - 1)) > 0 Then
+                        e = EtapaNoTempo(tempos, ultima, CDbl(curva(b + 2 * k - 1)))
+                        quais(e) = True
+                        vertices = vertices + 1
+                        If e < primeira Then primeira = e
+                    End If
+                Next k
+            End If
+        End If
+        Err.Clear
+    Next i
+    pontos = IIf(vertices > 2, PONTOS_DA_SUBIDA, 3 * PONTOS_DA_SUBIDA)
+    For k = 1 To pontos
+        e = CLng(primeira * k / (pontos + 1))
+        If e >= 1 Then quais(e) = True
+    Next k
+    Err.Clear
+End Sub
+
+Function EtapaNoTempo(tempos As Variant, ultima As Long, tempo As Double) As Long
+    Dim k As Long, d As Double, melhor As Double
+    melhor = 1E+30
+    EtapaNoTempo = ultima
+    For k = 1 To ultima
+        d = Abs(TempoDa(tempos, k) - tempo)
+        If d < melhor Then melhor = d: EtapaNoTempo = k
+    Next k
+End Function
+
+Function CurvaDoItem(item As Object, tipo As Long) As Variant
+    ' [quantos, t1, v1, t2, v2, ...]
+    Dim forca As CosmosWorksLib.CWForce, pressao As CosmosWorksLib.CWPressure, vinculo As CosmosWorksLib.CWRestraint
+    On Error Resume Next
+    CurvaDoItem = Empty
+    If tipo = 1 Then Set pressao = item: CurvaDoItem = pressao.GetTimeCurve()
+    If tipo = 2 Then Set vinculo = item: CurvaDoItem = vinculo.GetTimeCurve()
+    If tipo = 3 Then Set forca = item: CurvaDoItem = forca.GetTimeCurve()
+    Err.Clear
+End Function
+
+Sub LerNos(modelo As SldWorks.ModelDoc2, malha As CosmosWorksLib.CWMesh)
+    ' As coordenadas saem em mm. A malha diz uma unidade e as vezes devolve outra (o SOLIDWORKS 2026
+    ' deu metro com a malha em mm): a escala certa e a que faz a malha caber na caixa do modelo.
+    Dim lista As Variant, i As Long, k As Long, b As Long, q As Long, erro As Long, caixa As Variant, fatores As Variant
+    Dim minimo(2) As Double, maximo(2) As Double, daMalha As Double, doModelo As Double, melhor As Double, d As Double
+    Dim achou As Boolean
+    nos = malha.NodeCount
+    If nos < 1 Then Err.Raise vbObjectError + 2, , "a malha do estudo veio vazia; rode o estudo de novo"
+    ReDim x(1 To nos): ReDim y(1 To nos): ReDim z(1 To nos)
+    ReDim noNaSuperficie(1 To nos): ReDim pecaDoNo(1 To nos)
+    lista = ListaDaMalha(malha, True)
+    Anotar "Malha: " & nos & " nos; GetNodes " & Tamanho(lista) & " valores"
+    If Tamanho(lista) >= 4 * nos Then
+        b = LBound(lista)
+        For i = 0 To Tamanho(lista) \ 4 - 1
+            q = CLng(lista(b + 4 * i))
+            If q >= 1 And q <= nos Then x(q) = lista(b + 4 * i + 1): y(q) = lista(b + 4 * i + 2): z(q) = lista(b + 4 * i + 3)
+        Next i
+    Else
+        For i = 1 To nos: erro = malha.GetNodeLocation(i, x(i), y(i), z(i)): Next i
+    End If
+    For k = 0 To 2: minimo(k) = 1E+30: maximo(k) = -1E+30: Next k
+    For i = 1 To nos
+        If x(i) < minimo(0) Then minimo(0) = x(i)
+        If y(i) < minimo(1) Then minimo(1) = y(i)
+        If z(i) < minimo(2) Then minimo(2) = z(i)
+        If x(i) > maximo(0) Then maximo(0) = x(i)
+        If y(i) > maximo(1) Then maximo(1) = y(i)
+        If z(i) > maximo(2) Then maximo(2) = z(i)
+    Next i
+    daMalha = Sqr((maximo(0) - minimo(0)) ^ 2 + (maximo(1) - minimo(1)) ^ 2 + (maximo(2) - minimo(2)) ^ 2)
+    If daMalha <= 0 Then Err.Raise vbObjectError + 1, , "a malha devolveu os nos todos no mesmo ponto"
+    caixa = CaixaDoModelo(modelo)
+    escalaDaMalha = 1000
+    If TemItens(caixa) Then
+        doModelo = 1000 * Sqr((caixa(3) - caixa(0)) ^ 2 + (caixa(4) - caixa(1)) ^ 2 + (caixa(5) - caixa(2)) ^ 2)
+        melhor = 1E+30
+        fatores = Array(1, 10, 25.4, 304.8, 1000)
+        For k = 0 To UBound(fatores)
+            If doModelo > 0 Then
+                d = Abs(Log(daMalha * fatores(k) / doModelo))
+                If d < melhor Then melhor = d: escalaDaMalha = fatores(k)
+            End If
+        Next k
+        achou = melhor < 0.4
+    End If
+    If Not achou Then Problema "Confira o tamanho da peca no programa: a unidade da malha nao bateu com a caixa do modelo (usei x " & Num(escalaDaMalha) & ")."
+    Anotar "Diagonal da malha " & Num(daMalha) & ", do modelo " & Num(doModelo) & " mm, escala " & Num(escalaDaMalha)
+    If escalaDaMalha <> 1 Then
+        For i = 1 To nos
+            x(i) = x(i) * escalaDaMalha: y(i) = y(i) * escalaDaMalha: z(i) = z(i) * escalaDaMalha
+        Next i
+    End If
+End Sub
+
+Function ListaDaMalha(malha As CosmosWorksLib.CWMesh, dosNos As Boolean) As Variant
+    On Error Resume Next
+    ListaDaMalha = Empty
+    If dosNos Then ListaDaMalha = malha.GetNodes() Else ListaDaMalha = malha.GetElements()
+    If Err.Number <> 0 Then Anotar "Lista da malha: erro " & Err.Number & " " & Err.Description
+    Err.Clear
+End Function
+
+Sub LerElementos(malha As CosmosWorksLib.CWMesh)
+    ' 16 por elemento: numero, 10 nos (-1 onde nao ha), centro X Y Z, razao de aspecto e jacobiano.
+    Dim lista As Variant, i As Long, k As Long, b As Long, q As Long, total As Long
+    Dim boas As Long, ruins As Long, pior As Double, jacobiano As Double, piorElemento As Long, v As Double, j As Double
+    elementos = malha.ElementCount
+    If elementos < 1 Then elementos = 0: Exit Sub
+    ReDim ligacoes(1 To elementos * 10)
+    ReDim centro(1 To elementos * 3)
+    ReDim elementoNaSuperficie(1 To elementos)
+    lista = ListaDaMalha(malha, False)
+    total = Tamanho(lista) \ 16
+    Anotar "Elementos: " & elementos & "; GetElements " & Tamanho(lista) & " valores" & AmostraDe(lista)
+    If total < 1 Then Exit Sub
+    b = LBound(lista)
+    For i = 0 To total - 1
+        q = CLng(lista(b + 16 * i))
+        If q >= 1 And q <= elementos Then
+            For k = 1 To 10
+                ligacoes((q - 1) * 10 + k) = CLng(lista(b + 16 * i + k))
+                If ligacoes((q - 1) * 10 + k) > nos Then ligacoes((q - 1) * 10 + k) = -1
+            Next k
+            For k = 1 To 3: centro((q - 1) * 3 + k) = lista(b + 16 * i + 10 + k) * escalaDaMalha: Next k
+            v = lista(b + 16 * i + 14): j = lista(b + 16 * i + 15)
+            If v < 3 Then boas = boas + 1
+            If v > 10 Then ruins = ruins + 1
+            If v > pior Then pior = v: piorElemento = q
+            If Abs(j) > Abs(jacobiano) Then jacobiano = j
+        End If
+    Next i
+    ' qualidade;% com razao de aspecto < 3;% com razao > 10;pior razao;elemento;x;y;z;pior jacobiano
+    qualidade = "qualidade;" & Num(100 * boas / total) & ";" & Num(100 * ruins / total) & ";" & Num(pior) & ";" & piorElemento & ";"
+    If piorElemento > 0 Then
+        qualidade = qualidade & Num(centro(piorElemento * 3 - 2)) & ";" & Num(centro(piorElemento * 3 - 1)) & ";" & Num(centro(piorElemento * 3))
+    Else
+        qualidade = qualidade & ";;"
+    End If
+    qualidade = qualidade & ";" & Num(jacobiano)
+End Sub
+
+Sub MontarSuperficie()
+    ' A superficie e o conjunto das faces que um so tetraedro usa. (GetConnectivity devolve triangulos
+    ' trocados no SOLIDWORKS 2026, e a peca aparece rasgada.) Elemento de casca ja e a propria superficie.
+    Dim primeira() As Long, proxima() As Long, meio() As Long, alto() As Long, dono() As Long, oposto() As Long, dupla() As Boolean
+    Dim e As Long, k As Long, i As Long, n As Long, quantos As Long, a As Long, b As Long, c As Long, t As Long, base As Long
+    Dim casca As Boolean, nosDaFace(3) As Long
+    triangulos = 0
+    If elementos < 1 Then Exit Sub
+    ReDim primeira(1 To nos)
+    ReDim proxima(1 To elementos * 4): ReDim meio(1 To elementos * 4): ReDim alto(1 To elementos * 4)
+    ReDim dono(1 To elementos * 4): ReDim oposto(1 To elementos * 4): ReDim dupla(1 To elementos * 4)
+    For e = 1 To elementos
+        base = (e - 1) * 10
+        quantos = 0
+        For k = 1 To 10
+            If ligacoes(base + k) > 0 Then quantos = quantos + 1
+        Next k
+        casca = (quantos = 3 Or quantos = 6)
+        If quantos = 4 Or quantos = 10 Or casca Then
+            For k = 0 To 3: nosDaFace(k) = ligacoes(base + k + 1): Next k
+            For k = 0 To 3
+                ' Face k: os tres cantos que nao sao o k. Na casca, so os tres primeiros nos.
+                If casca And k < 3 Then GoTo OutraFace
+                a = nosDaFace((k + 1) Mod 4): b = nosDaFace((k + 2) Mod 4): c = nosDaFace((k + 3) Mod 4)
+                If a > b Then t = a: a = b: b = t
+                If b > c Then t = b: b = c: c = t
+                If a > b Then t = a: a = b: b = t
+                i = primeira(a)
+                Do While i > 0
+                    If meio(i) = b And alto(i) = c Then Exit Do
+                    i = proxima(i)
+                Loop
+                If i > 0 Then
+                    dupla(i) = Not casca
+                Else
+                    n = n + 1
+                    meio(n) = b: alto(n) = c: dono(n) = e
+                    oposto(n) = 0
+                    If Not casca Then oposto(n) = nosDaFace(k)
+                    proxima(n) = primeira(a): primeira(a) = n
+                End If
+OutraFace:
+            Next k
+        End If
+    Next e
+    For i = 1 To n
+        If Not dupla(i) Then triangulos = triangulos + 1
+    Next i
+    Anotar "Superficie: " & triangulos & " triangulos de " & n & " faces"
+    If triangulos = 0 Then Exit Sub
+    ReDim face1(1 To triangulos): ReDim face2(1 To triangulos): ReDim face3(1 To triangulos)
+    t = 0
+    For a = 1 To nos
+        i = primeira(a)
+        Do While i > 0
+            If Not dupla(i) Then
+                t = t + 1
+                b = meio(i): c = alto(i)
+                If oposto(i) > 0 Then
+                    If ParaDentro(a, b, c, oposto(i)) Then k = b: b = c: c = k
+                End If
+                face1(t) = a: face2(t) = b: face3(t) = c
+                noNaSuperficie(a) = True: noNaSuperficie(b) = True: noNaSuperficie(c) = True
+                elementoNaSuperficie(dono(i)) = True
+            End If
+            i = proxima(i)
+        Loop
+    Next a
+End Sub
+
+Function ParaDentro(a As Long, b As Long, c As Long, d As Long) As Boolean
+    ' A normal da face aponta para o no oposto do tetraedro?
+    Dim ux As Double, uy As Double, uz As Double, vx As Double, vy As Double, vz As Double
+    ux = x(b) - x(a): uy = y(b) - y(a): uz = z(b) - z(a)
+    vx = x(c) - x(a): vy = y(c) - y(a): vz = z(c) - z(a)
+    ParaDentro = ((uy * vz - uz * vy) * (x(d) - x(a)) + (uz * vx - ux * vz) * (y(d) - y(a)) + (ux * vy - uy * vx) * (z(d) - z(a))) > 0
+End Function
+
+Sub LerPecas(modelo As SldWorks.ModelDoc2, estudo As CosmosWorksLib.CWStudy)
+    ' Numa montagem, uma peca por componente; numa peca, uma por corpo. Com o material e a caixa de cada uma.
+    Dim solidos As Object, componente As Object, corpo As Object, material As Object
+    Dim c As Long, k As Long, i As Long, corpos As Long, erro As Long, nome As String, caixa As Variant, montagem As Boolean
+    On Error Resume Next
+    pecas = 0
+    ReDim nomeDaPeca(0): ReDim linhaDaPeca(0): ReDim caixaDaPeca(5, 0): ReDim nosDaPeca(0)
+    montagem = (modelo.GetType = 2)
+    Set solidos = estudo.SolidManager
+    If solidos Is Nothing Then Exit Sub
+    For c = 0 To solidos.ComponentCount - 1
+        Set componente = Nothing
+        Set componente = solidos.GetComponentAt(c, erro)
+        If Not componente Is Nothing Then
+            corpos = componente.SolidBodyCount
+            If montagem And corpos > 1 Then corpos = 1
+            For k = 0 To corpos - 1
+                Set corpo = Nothing: Set material = Nothing
+                Set corpo = componente.GetSolidBodyAt(k, erro)
+                If Not corpo Is Nothing Then
+                    Set material = corpo.GetSolidBodyMaterial
+                    nome = TextoDe(componente, "ComponentName")
+                    If corpos > 1 Then nome = TextoDe(corpo, "SolidBodyName")
+                    pecas = pecas + 1
+                    ReDim Preserve nomeDaPeca(pecas): ReDim Preserve linhaDaPeca(pecas): ReDim Preserve nosDaPeca(pecas)
+                    ReDim Preserve caixaDaPeca(5, pecas)
+                    nomeDaPeca(pecas) = Limpo(nome)
+                    caixa = CaixaDaPecaNoModelo(modelo, montagem, nome)
+                    For i = 0 To 5
+                        If Tamanho(caixa) >= 6 Then caixaDaPeca(i, pecas) = 1000 * caixa(LBound(caixa) + i)
+                    Next i
+                    linhaDaPeca(pecas) = ";;;;;;"
+                    If Not material Is Nothing Then
+                        linhaDaPeca(pecas) = Limpo(TextoDe(material, "MaterialName")) & ";" & NumeroDe(material, "ModelType") & ";" & _
+                            ValorDoMaterial(material, "EX") & ";" & ValorDoMaterial(material, "NUXY") & ";" & ValorDoMaterial(material, "SIGYLD") & ";" & _
+                            ValorDoMaterial(material, "SIGXT") & ";" & ValorDoMaterial(material, "ETAN")
+                    End If
+                    Anotar "Peca " & nomeDaPeca(pecas) & ": " & linhaDaPeca(pecas)
+                End If
+                Err.Clear
+            Next k
+        End If
+        Err.Clear
+    Next c
+End Sub
+
+Function CaixaDaPecaNoModelo(modelo As SldWorks.ModelDoc2, montagem As Boolean, nome As String) As Variant
+    Dim o As Object, lista As Variant, i As Long, item As Object, nomeDoItem As String
+    On Error Resume Next
+    CaixaDaPecaNoModelo = Empty
+    Set o = modelo
+    If montagem Then lista = o.GetComponents(False) Else lista = o.GetBodies2(0, False)
+    If Not TemItens(lista) Then Exit Function
+    For i = LBound(lista) To UBound(lista)
+        Set item = lista(i)
+        nomeDoItem = TextoDe(item, IIf(montagem, "Name2", "Name"))
+        If nomeDoItem = nome Or Right(nomeDoItem, Len(nome) + 1) = "/" & nome Or (Not montagem And UBound(lista) = LBound(lista)) Then
+            If montagem Then CaixaDaPecaNoModelo = item.GetBox(False, False) Else CaixaDaPecaNoModelo = item.GetBodyBox()
+            Exit Function
+        End If
+    Next i
+    Err.Clear
+End Function
+
+Sub SepararPecas()
+    ' Nos ligados por elementos formam um corpo da malha; o corpo e da peca de caixa mais parecida.
+    Dim pai() As Long, corpoDoNo() As Long, caixa() As Double, dono() As Long
+    Dim e As Long, k As Long, i As Long, j As Long, a As Long, b As Long, n As Long, melhor As Double, d As Double
+    If pecas = 0 Then Exit Sub
+    ReDim pai(1 To nos)
+    For i = 1 To nos: pai(i) = i: Next i
+    For e = 1 To elementos
+        a = ligacoes((e - 1) * 10 + 1)
+        If a > 0 Then
+            a = Raiz(pai, a)
+            For k = 2 To 10
+                b = ligacoes((e - 1) * 10 + k)
+                If b > 0 Then
+                    b = Raiz(pai, b)
+                    If b <> a Then pai(b) = a
+                End If
+            Next k
+        End If
+    Next e
+    ReDim corpoDoNo(1 To nos)
+    ReDim caixa(5, nos)
+    For i = 1 To nos
+        a = Raiz(pai, i)
+        If corpoDoNo(a) = 0 Then
+            n = n + 1: corpoDoNo(a) = n
+            For k = 0 To 2: caixa(k, n) = 1E+30: caixa(k + 3, n) = -1E+30: Next k
+        End If
+        corpoDoNo(i) = corpoDoNo(a)
+        j = corpoDoNo(i)
+        If x(i) < caixa(0, j) Then caixa(0, j) = x(i)
+        If y(i) < caixa(1, j) Then caixa(1, j) = y(i)
+        If z(i) < caixa(2, j) Then caixa(2, j) = z(i)
+        If x(i) > caixa(3, j) Then caixa(3, j) = x(i)
+        If y(i) > caixa(4, j) Then caixa(4, j) = y(i)
+        If z(i) > caixa(5, j) Then caixa(5, j) = z(i)
+    Next i
+    ReDim dono(1 To n)
+    For j = 1 To n
+        melhor = 1E+30
+        For i = 1 To pecas
+            d = 0
+            For k = 0 To 5: d = d + Abs(caixa(k, j) - caixaDaPeca(k, i)): Next k
+            If d < melhor Then melhor = d: dono(j) = i
+        Next i
+    Next j
+    For i = 1 To nos
+        pecaDoNo(i) = dono(corpoDoNo(i))
+        nosDaPeca(pecaDoNo(i)) = nosDaPeca(pecaDoNo(i)) + 1
+    Next i
+    Anotar "Corpos da malha: " & n & " para " & pecas & " peca(s)"
+    For i = 1 To pecas
+        Anotar "  " & nomeDaPeca(i) & ": " & nosDaPeca(i) & " nos"
+    Next i
+End Sub
+
+Function Raiz(pai() As Long, ByVal i As Long) As Long
+    Do While pai(i) <> i
+        pai(i) = pai(pai(i))
+        i = pai(i)
+    Loop
+    Raiz = i
+End Function
+
+Sub Avisar(swApp As SldWorks.SldWorks, texto As String)
+    Dim quadro As Object
+    On Error Resume Next
+    Set quadro = swApp.Frame
+    quadro.SetStatusBarText texto
+    Err.Clear
+End Sub
+
 ' ---------------------------------------------------------------------------------- gravacao
 
 Function GravarEtapa(resultados As CosmosWorksLib.CWResults, caminho As String, nomeDoModelo As String, nomeDoEstudo As String, _
-    configuracao As String, ultima As Long, etapa As Long, tempo As Double, nos As Long, x() As Double, y() As Double, z() As Double, _
-    naSuperficie() As Boolean) As Boolean
-    Dim tensao As Variant, deformacao As Variant, desloc As Variant, erro As Long
-    Dim lT As Long, dT As Long, lE As Long, dE As Long, lU As Long, dU As Long, bT As Long, bE As Long, bU As Long
-    Dim arquivo As Integer, i As Long, k As Long, linha As String, maximo As Double, v As Double, gravados As Long
+    configuracao As String, ultima As Long, etapa As Long, tempo As Double) As Boolean
+    Dim tensao As Variant, deformacao As Variant, desloc As Variant, erro As Long, partes() As String, n As Long
+    Dim lT As Long, dT As Long, lE As Long, dE As Long, lU As Long, dU As Long, bT As Long, bU As Long
+    Dim arquivo As Integer, i As Long, k As Long, j As Long, linha As String, maximo() As Double, v As Double, gravados As Long
 
     GravarEtapa = False
     tensao = Empty: deformacao = Empty: desloc = Empty
     On Error Resume Next
     tensao = resultados.GetStress(MALHA_NODAL, etapa, Nothing, PASCAL, erro)
     Anotar "Etapa " & etapa & ": GetStress codigo " & erro & ", erro " & Err.Number & " " & Err.Description: Err.Clear: erro = 0
-    deformacao = resultados.GetStrain(MALHA_NODAL, etapa, Nothing, erro)
+    deformacao = resultados.GetStrain(POR_ELEMENTO, etapa, Nothing, erro)
     Anotar "Etapa " & etapa & ": GetStrain codigo " & erro & ", erro " & Err.Number & " " & Err.Description: Err.Clear: erro = 0
     desloc = resultados.GetTranslationalDisplacement(etapa, Nothing, MILIMETRO, erro)
     Anotar "Etapa " & etapa & ": GetTranslationalDisplacement codigo " & erro & ", erro " & Err.Number & " " & Err.Description: Err.Clear
     On Error GoTo 0
 
     Formato tensao, nos, 11, lT, dT, "  tensao"
-    Formato deformacao, nos, 12, lE, dE, "  deformacao"
+    If elementos > 0 Then Formato deformacao, elementos, 12, lE, dE, "  deformacao"
     Formato desloc, nos, 3, lU, dU, "  deslocamento"
     If lT = 0 And lE = 0 And lU = 0 Then Problema "A etapa " & etapa & " nao devolveu resultados.": Exit Function
     If lT = 0 Then Problema "A etapa " & etapa & " saiu sem a tensao: exporte a plotagem a mao."
-    If lE = 0 Then Problema "A etapa " & etapa & " saiu sem a deformacao."
     If lU = 0 Then Problema "A etapa " & etapa & " saiu sem o deslocamento."
+    If lE > 0 Then
+        If Not GravarElementos(deformacao, lE, dE, caminho & "-elementos.csv", nomeDoModelo, nomeDoEstudo, configuracao, ultima, etapa, tempo) Then lE = 0
+    End If
+    If lE = 0 Then Problema "A etapa " & etapa & " saiu sem a deformacao: exporte a plotagem ESTRN a mao."
+    GravarEtapa = True
+    If lT = 0 And lU = 0 Then Exit Function
+    ReDim maximo(pecas)
     If lT > 0 Then
         bT = LBound(tensao) + dT - lT
         For i = 1 To nos
             v = tensao(bT + i * lT + VON)
-            If v > maximo Then maximo = v
+            If v > maximo(pecaDoNo(i)) Then maximo(pecaDoNo(i)) = v
         Next i
     End If
-    If lE > 0 Then bE = LBound(deformacao) + dE - lE
     If lU > 0 Then bU = LBound(desloc) + dU - lU
 
     arquivo = FreeFile
+    Open caminho & ".csv" For Output As #arquivo
+    CabecalhoDaEtapa arquivo, nomeDoModelo, nomeDoEstudo, configuracao, ultima, etapa, tempo
+    linha = "No"
+    If lT > 0 Then linha = linha & ";VON (N/m^2);P1 (N/m^2);P2 (N/m^2);P3 (N/m^2);SX (N/m^2);SY (N/m^2);SZ (N/m^2);TXY (N/m^2);TXZ (N/m^2);TYZ (N/m^2)"
+    If lU > 0 Then linha = linha & ";UX (mm);UY (mm);UZ (mm);URES (mm)"
+    Print #arquivo, linha & ";X (mm);Y (mm);Z (mm);Componente"
+    ReDim partes(20)
+    For i = 1 To nos
+        v = 0
+        If lT > 0 Then v = tensao(bT + i * lT + VON)
+        If noNaSuperficie(i) Or (v > 0 And v >= 0.7 * maximo(pecaDoNo(i))) Then
+            n = 0
+            partes(0) = CStr(i)
+            If lT > 0 Then
+                k = bT + i * lT
+                partes(1) = Curto(v)
+                For j = 0 To 2: partes(2 + j) = Curto(tensao(k + 6 + j)): Next j
+                For j = 0 To 5: partes(5 + j) = Curto(tensao(k + j)): Next j
+                n = 10
+            End If
+            If lU > 0 Then
+                k = bU + i * lU
+                For j = 0 To 2: partes(n + 1 + j) = Curto(desloc(k + j)): Next j
+                partes(n + 4) = Curto(Sqr(desloc(k) ^ 2 + desloc(k + 1) ^ 2 + desloc(k + 2) ^ 2))
+                n = n + 4
+            End If
+            partes(n + 1) = Num(x(i)): partes(n + 2) = Num(y(i)): partes(n + 3) = Num(z(i))
+            linha = Juntar(partes, n + 3) & ";" & nomeDaPeca(pecaDoNo(i))
+            Print #arquivo, linha
+            gravados = gravados + 1
+        End If
+    Next i
+    Close #arquivo
+    Anotar "  gravados " & gravados & " nos"
+    GravarEtapa = gravados > 0
+End Function
+
+Function GravarElementos(deformacao As Variant, largura As Long, desloca As Long, caminho As String, nomeDoModelo As String, nomeDoEstudo As String, _
+    configuracao As String, ultima As Long, etapa As Long, tempo As Double) As Boolean
+    ' Na superficie e, por dentro, os que passam da metade da maior deformacao da peca.
+    Dim arquivo As Integer, e As Long, j As Long, k As Long, b As Long, q As Long, v As Double, maximo() As Double, partes() As String, gravados As Long, linha As String
+    GravarElementos = False
+    ReDim maximo(pecas)
+    ReDim partes(10)
+    b = LBound(deformacao) + desloca - largura
+    For e = 1 To elementos
+        v = deformacao(b + e * largura + ESTRN)
+        q = PecaDoElemento(e)
+        If v > maximo(q) Then maximo(q) = v
+    Next e
+    v = 0
+    For q = 0 To pecas
+        If maximo(q) > v Then v = maximo(q)
+    Next q
+    Anotar "  deformacao maxima " & Cientifico(v)
+    If v <= 0 Then Exit Function
+    arquivo = FreeFile
     Open caminho For Output As #arquivo
+    CabecalhoDaEtapa arquivo, nomeDoModelo, nomeDoEstudo, configuracao, ultima, etapa, tempo
+    Print #arquivo, "Elemento;ESTRN;EPSX;EPSY;EPSZ;GMXY;GMXZ;GMYZ;X (mm);Y (mm);Z (mm);Componente"
+    For e = 1 To elementos
+        k = b + e * largura
+        v = deformacao(k + ESTRN)
+        q = PecaDoElemento(e)
+        If elementoNaSuperficie(e) Or (v > 0 And v >= 0.5 * maximo(q)) Then
+            partes(0) = CStr(e)
+            partes(1) = Curto(v)
+            For j = 0 To 5: partes(2 + j) = Curto(deformacao(k + j)): Next j
+            For j = 1 To 3: partes(7 + j) = Num(centro((e - 1) * 3 + j)): Next j
+            linha = Juntar(partes, 10) & ";" & nomeDaPeca(q)
+            Print #arquivo, linha
+            gravados = gravados + 1
+        End If
+    Next e
+    Close #arquivo
+    Anotar "  gravados " & gravados & " elementos"
+    GravarElementos = gravados > 0
+End Function
+
+Function PecaDoElemento(e As Long) As Long
+    PecaDoElemento = 0
+    If ligacoes((e - 1) * 10 + 1) > 0 Then PecaDoElemento = pecaDoNo(ligacoes((e - 1) * 10 + 1))
+End Function
+
+Function Juntar(partes() As String, ultimo As Long) As String
+    Dim k As Long
+    Juntar = partes(0)
+    For k = 1 To ultimo: Juntar = Juntar & ";" & partes(k): Next k
+    Juntar = Replace(Juntar, ".", ",")
+End Function
+
+Sub CabecalhoDaEtapa(arquivo As Integer, nomeDoModelo As String, nomeDoEstudo As String, configuracao As String, ultima As Long, etapa As Long, tempo As Double)
     Print #arquivo, "Data: " & Format(Now, "dd/mm/yyyy hh:nn")
     Cabecalho arquivo, nomeDoModelo, nomeDoEstudo, configuracao, ultima
     If ultima > 1 Then Print #arquivo, "Etapa da plotagem: " & etapa & "   tempo : " & Num(tempo) & " Segundos"
     Print #arquivo, "Tipo de resultado: varios"
     Print #arquivo, ""
-    linha = "No"
-    If lT > 0 Then linha = linha & ";VON (N/m^2);P1 (N/m^2);P2 (N/m^2);P3 (N/m^2);SX (N/m^2);SY (N/m^2);SZ (N/m^2);TXY (N/m^2);TYZ (N/m^2);TXZ (N/m^2)"
-    If lE > 0 Then linha = linha & ";ESTRN"
-    If lU > 0 Then linha = linha & ";UX (mm);UY (mm);UZ (mm);URES (mm)"
-    Print #arquivo, linha & ";X (mm);Y (mm);Z (mm)"
-    For i = 1 To nos
-        v = 0
-        If lT > 0 Then v = tensao(bT + i * lT + VON)
-        If naSuperficie(i) Or (v > 0 And v >= 0.7 * maximo) Then
-            linha = CStr(i)
-            If lT > 0 Then
-                k = bT + i * lT
-                linha = linha & ";" & Cientifico(v) & ";" & Cientifico(tensao(k + 6)) & ";" & Cientifico(tensao(k + 7)) & ";" & _
-                    Cientifico(tensao(k + 8)) & ";" & Cientifico(tensao(k)) & ";" & Cientifico(tensao(k + 1)) & ";" & _
-                    Cientifico(tensao(k + 2)) & ";" & Cientifico(tensao(k + 3)) & ";" & Cientifico(tensao(k + 4)) & ";" & Cientifico(tensao(k + 5))
-            End If
-            If lE > 0 Then linha = linha & ";" & Cientifico(deformacao(bE + i * lE + ESTRN))
-            If lU > 0 Then
-                k = bU + i * lU
-                linha = linha & ";" & Cientifico(desloc(k)) & ";" & Cientifico(desloc(k + 1)) & ";" & Cientifico(desloc(k + 2)) & ";" & _
-                    Cientifico(Sqr(desloc(k) ^ 2 + desloc(k + 1) ^ 2 + desloc(k + 2) ^ 2))
-            End If
-            Print #arquivo, linha & ";" & Num(x(i)) & ";" & Num(y(i)) & ";" & Num(z(i))
-            gravados = gravados + 1
-        End If
-    Next i
-    Close #arquivo
-    Anotar "  gravados " & gravados & " nos; von Mises maximo " & Cientifico(maximo) & " Pa"
-    GravarEtapa = gravados > 0
-End Function
+End Sub
 
 Sub Cabecalho(arquivo As Integer, nomeDoModelo As String, nomeDoEstudo As String, configuracao As String, ultima As Long)
     Print #arquivo, "Nome do modelo: " & nomeDoModelo
@@ -383,43 +801,30 @@ Sub Cabecalho(arquivo As Integer, nomeDoModelo As String, nomeDoEstudo As String
     Print #arquivo, "Tipo de plotagem: " & IIf(ultima > 1, "Nao linear", "Estatica linear") & " - macro exportar_resultados_fea " & VERSAO_DA_MACRO
 End Sub
 
-Function GravarSTL(caminho As String, ligacoes As Variant, x() As Double, y() As Double, z() As Double) As Long
-    ' STL binario da superficie da malha. O quadrilatero vira dois triangulos.
-    Dim arquivo As Integer, nome(79) As Byte, total As Long, i As Long, c As Long, k As Long, q As Long
-    Dim p(11) As Single, zero As Integer, canto(2) As Long, t As Long
-    i = LBound(ligacoes)
-    Do While i <= UBound(ligacoes)
-        c = CLng(ligacoes(i))
-        If c >= 3 Then total = total + c - 2
-        i = i + c + 1
-    Loop
+Sub GravarSTL(caminho As String)
+    ' STL binario da superficie da malha.
+    Dim arquivo As Integer, nome(79) As Byte, t As Long, k As Long, q As Long, p(11) As Single, zero As Integer
     If Dir(caminho) <> "" Then Kill caminho
     arquivo = FreeFile
     Open caminho For Binary Access Write As #arquivo
     Put #arquivo, , nome
-    Put #arquivo, , total
-    i = LBound(ligacoes)
-    Do While i <= UBound(ligacoes)
-        c = CLng(ligacoes(i))
-        For t = 1 To c - 2
-            If c < 3 Then Exit For
-            canto(0) = ligacoes(i + 1): canto(1) = ligacoes(i + 1 + t): canto(2) = ligacoes(i + 2 + t)
-            For k = 0 To 2
-                q = canto(k)
-                p(3 + 3 * k) = x(q): p(4 + 3 * k) = y(q): p(5 + 3 * k) = z(q)
-            Next k
-            Put #arquivo, , p
-            Put #arquivo, , zero
-        Next t
-        i = i + c + 1
-    Loop
+    Put #arquivo, , triangulos
+    For t = 1 To triangulos
+        For k = 0 To 2
+            q = face1(t)
+            If k = 1 Then q = face2(t)
+            If k = 2 Then q = face3(t)
+            p(3 + 3 * k) = x(q): p(4 + 3 * k) = y(q): p(5 + 3 * k) = z(q)
+        Next k
+        Put #arquivo, , p
+        Put #arquivo, , zero
+    Next t
     Close #arquivo
-    GravarSTL = total
-End Function
+End Sub
 
 Sub GravarDados(estudo As CosmosWorksLib.CWStudy, resultados As CosmosWorksLib.CWResults, malha As CosmosWorksLib.CWMesh, caminho As String, _
-    nomeDoModelo As String, nomeDoEstudo As String, configuracao As String, ultima As Long, etapas() As Long, quantas As Long, tempos As Variant, nos As Long, _
-    x() As Double, y() As Double, z() As Double, facesEscolhidas As Variant)
+    nomeDoModelo As String, nomeDoEstudo As String, configuracao As String, ultima As Long, etapas() As Long, quantas As Long, tempos As Variant, _
+    facesEscolhidas As Variant)
     Dim arquivo As Integer, i As Long, k As Long, n As Long, soma As Variant, forcas As Variant, linha As String
     Dim nomes() As String, b As Long, porNo As Variant, q As Long
     arquivo = FreeFile
@@ -428,8 +833,15 @@ Sub GravarDados(estudo As CosmosWorksLib.CWStudy, resultados As CosmosWorksLib.C
     Cabecalho arquivo, nomeDoModelo, nomeDoEstudo, configuracao, ultima
     Print #arquivo, ""
     Print #arquivo, "# Forcas em N, momentos em N.m, posicoes em mm e propriedades do material em Pa."
-    Print #arquivo, "malha;" & nos & ";" & NumeroDe(malha, "ElementCount") & ";" & NumeroDe(malha, "ElementSize") & ";" & NumeroDe(malha, "Unit")
+    Print #arquivo, "malha;" & nos & ";" & elementos & ";" & Num(malha.ElementSize * escalaDaMalha) & ";0"
+    If qualidade <> "" Then Print #arquivo, qualidade
     GravarMateriais arquivo, estudo
+    For i = 1 To pecas
+        Print #arquivo, "peca;" & nomeDaPeca(i) & ";" & linhaDaPeca(i) & ";" & nosDaPeca(i)
+    Next i
+    GravarOpcoes arquivo, estudo, ultima
+    n = GravarCondicoes(arquivo, estudo, nomes)
+    GravarInteracoes arquivo, estudo
     For i = 0 To quantas - 1
         soma = Empty
         porNo = Reacao(resultados, etapas(i), soma)
@@ -447,15 +859,16 @@ Sub GravarDados(estudo As CosmosWorksLib.CWStudy, resultados As CosmosWorksLib.C
             b = LBound(porNo)
             For k = 0 To Tamanho(porNo) \ 9 - 1
                 q = CLng(porNo(b + 9 * k))
-                If q >= 1 And q <= nos And Abs(porNo(b + 9 * k + 4)) > 0.000001 Then
-                    Print #arquivo, "no;" & etapas(i) & ";" & q & ";" & Num(x(q)) & ";" & Num(y(q)) & ";" & Num(z(q)) & ";" & _
-                        Num(porNo(b + 9 * k + 1)) & ";" & Num(porNo(b + 9 * k + 2)) & ";" & Num(porNo(b + 9 * k + 3))
+                If q >= 1 And q <= nos Then
+                    If Abs(porNo(b + 9 * k + 4)) > 0.000001 Then
+                        Print #arquivo, "no;" & etapas(i) & ";" & q & ";" & Num(x(q)) & ";" & Num(y(q)) & ";" & Num(z(q)) & ";" & _
+                            Num(porNo(b + 9 * k + 1)) & ";" & Num(porNo(b + 9 * k + 2)) & ";" & Num(porNo(b + 9 * k + 3)) & ";" & nomeDaPeca(pecaDoNo(q))
+                    End If
                 End If
             Next k
         End If
         GravarContato arquivo, resultados, etapas(i), facesEscolhidas
     Next i
-    n = NomesDasCondicoes(estudo, nomes)
     For k = 0 To n - 1
         For i = 0 To quantas - 1
             forcas = Conector(resultados, etapas(i), nomes(k))
@@ -463,13 +876,217 @@ Sub GravarDados(estudo As CosmosWorksLib.CWStudy, resultados As CosmosWorksLib.C
                 b = LBound(forcas)
                 ' Resultantes de cortante, axial, momento fletor e torque.
                 If Abs(forcas(b + 3)) + Abs(forcas(b + 7)) + Abs(forcas(b + 11)) + Abs(forcas(b + 15)) > 0 Then
-                    Print #arquivo, "conector;" & etapas(i) & ";" & Replace(nomes(k), ";", ",") & ";" & Num(forcas(b + 3)) & ";" & _
+                    Print #arquivo, "conector;" & etapas(i) & ";" & Limpo(nomes(k)) & ";" & Num(forcas(b + 3)) & ";" & _
                         Num(forcas(b + 7)) & ";" & Num(forcas(b + 11)) & ";" & Num(forcas(b + 15))
                 End If
             End If
         Next i
     Next k
     Close #arquivo
+End Sub
+
+Sub GravarOpcoes(arquivo As Integer, estudo As CosmosWorksLib.CWStudy, ultima As Long)
+    ' opcao;grandes deslocamentos (1 ou 0);grandes deformacoes;tempo inicial;tempo final;etapas
+    Dim opcoes As Object
+    On Error Resume Next
+    If ultima <= 1 Then Exit Sub
+    Set opcoes = estudo.NonLinearStudyOptions
+    If opcoes Is Nothing Then Exit Sub
+    Print #arquivo, "opcao;" & SimOuNao(opcoes, "UseLargeDisplacement2") & ";" & SimOuNao(opcoes, "UseLargeStrain2") & ";" & _
+        NumeroDe(opcoes, "StartTime") & ";" & NumeroDe(opcoes, "EndTime") & ";" & ultima
+    Err.Clear
+End Sub
+
+Function SimOuNao(objeto As Object, propriedade As String) As String
+    On Error Resume Next
+    SimOuNao = ""
+    SimOuNao = IIf(CBool(CallByName(objeto, propriedade, VbGet)), "1", "0")
+    Err.Clear
+End Function
+
+Function GravarCondicoes(arquivo As Integer, estudo As CosmosWorksLib.CWStudy, conectores() As String) As Long
+    ' Uma linha por carga e por vinculo. O resto (pinos, parafusos...) volta na lista, para pedir os esforcos.
+    ' carga;nome;tipo;valor em N, N.m ou Pa;direcao x;y;z;ponto do eixo x;y;z em mm;pecas;curva de tempo
+    ' vinculo;nome;tipo;deslocamento imposto 1;2;3 em mm (vazio = livre);pecas;curva de tempo
+    Dim gerente As Object, item As Object, i As Long, n As Long, erro As Long, tipo As Long, linha As String
+    On Error Resume Next
+    GravarCondicoes = 0
+    ReDim conectores(0)
+    Set gerente = estudo.LoadsAndRestraintsManager
+    If gerente Is Nothing Then Exit Function
+    For i = 0 To gerente.Count - 1
+        Set item = Nothing
+        Set item = gerente.GetLoadsAndRestraints(i, erro)
+        If Not item Is Nothing Then
+            tipo = CLng(Val(NumeroDe(item, "Type")))
+            Anotar "Condicao " & TextoDe(item, "Name") & ": tipo " & tipo & ", estado " & NumeroDe(item, "State")
+            If Val(NumeroDe(item, "State")) <> 0 Then
+                Anotar "  suprimida"
+            ElseIf tipo = 1 Or tipo = 3 Then
+                linha = LinhaDaCarga(item, tipo)
+                If linha <> "" Then Print #arquivo, "carga;" & Limpo(TextoDe(item, "Name")) & ";" & linha & ";" & PecasDoItem(item) & ";" & TextoDaCurva(CurvaDoItem(item, tipo))
+            ElseIf tipo = 2 Then
+                Print #arquivo, "vinculo;" & Limpo(TextoDe(item, "Name")) & ";" & LinhaDoVinculo(item) & ";" & PecasDoItem(item) & ";" & TextoDaCurva(CurvaDoItem(item, tipo))
+            ElseIf tipo = 4 Then
+                Print #arquivo, "carga;" & Limpo(TextoDe(item, "Name")) & ";gravidade;;;;;;;;;"
+            Else
+                ReDim Preserve conectores(n)
+                conectores(n) = TextoDe(item, "Name")
+                If conectores(n) <> "" Then n = n + 1
+            End If
+        End If
+        Err.Clear
+    Next i
+    GravarCondicoes = n
+End Function
+
+Function LinhaDaCarga(item As Object, tipo As Long) As String
+    Dim forca As CosmosWorksLib.CWForce, pressao As CosmosWorksLib.CWPressure, carga As CosmosWorksLib.CWLoadsAndRestraints
+    Dim direcao As Variant, eixo As Variant, valor As Double, nome As String, k As Long, b As Long
+    Dim u1 As Boolean, u2 As Boolean, u3 As Boolean, v1 As Double, v2 As Double, v3 As Double, dx As Double, dy As Double, dz As Double
+    On Error Resume Next
+    LinhaDaCarga = ""
+    If tipo = 1 Then
+        Set pressao = item
+        ' Pa, psi, kgf/cm2, N/mm2 e ksi.
+        valor = pressao.Value * Choose(pressao.Unit + 1, 1#, 6894.757293, 98066.5, 1000000#, 6894757.293)
+        LinhaDaCarga = "pressao;" & Num(valor) & ";;;;;;"
+        Exit Function
+    End If
+    Set forca = item
+    Set carga = item
+    direcao = carga.GetDirection()
+    If Tamanho(direcao) >= 3 Then b = LBound(direcao): dx = direcao(b): dy = direcao(b + 1): dz = direcao(b + 2)
+    valor = forca.NormalForceOrTorqueValue
+    If forca.ForceType = 2 Then
+        nome = "torque"
+        valor = valor * Choose(forca.Unit + 1, 1#, 0.112984829, 0.0980665)
+        eixo = EixoDaFace(carga)
+    ElseIf forca.ForceType = 1 Then
+        nome = "forca normal"
+        valor = valor * Choose(forca.Unit + 1, 1#, 4.4482216153, 9.80665)
+    Else
+        nome = "forca"
+        forca.GetForceComponentValues2 u1, u2, u3, v1, v2, v3
+        If Not u1 Then v1 = 0
+        If Not u2 Then v2 = 0
+        If Not u3 Then v3 = 0
+        valor = Sqr(v1 * v1 + v2 * v2 + v3 * v3) * Choose(forca.Unit + 1, 1#, 4.4482216153, 9.80665)
+    End If
+    LinhaDaCarga = nome & ";" & Num(valor) & ";" & Num(dx) & ";" & Num(dy) & ";" & Num(dz)
+    For k = 0 To 2
+        LinhaDaCarga = LinhaDaCarga & ";"
+        If Tamanho(eixo) >= 3 Then LinhaDaCarga = LinhaDaCarga & Num(eixo(k))
+    Next k
+    Err.Clear
+End Function
+
+Function EixoDaFace(carga As CosmosWorksLib.CWLoadsAndRestraints) As Variant
+    ' Um ponto do eixo da primeira face cilindrica da carga, em mm, na posicao da montagem.
+    Dim face As SldWorks.Face2, superficie As SldWorks.Surface, entidade As SldWorks.Entity, componente As SldWorks.Component2
+    Dim i As Long, tipo As Long, c As Variant, m As Variant, p(2) As Double, k As Long
+    On Error Resume Next
+    EixoDaFace = Empty
+    For i = 0 To carga.EntityCount - 1
+        Set face = Nothing: Set superficie = Nothing: Set componente = Nothing
+        Set face = carga.GetEntityAt(i, tipo)
+        If Not face Is Nothing Then Set superficie = face.GetSurface
+        If Not superficie Is Nothing Then
+            If superficie.IsCylinder Then
+                c = superficie.CylinderParams
+                For k = 0 To 2: p(k) = c(k): Next k
+                Set entidade = face
+                Set componente = entidade.GetComponent
+                If Not componente Is Nothing Then
+                    m = componente.Transform2.ArrayData
+                    For k = 0 To 2: p(k) = c(0) * m(k) + c(1) * m(3 + k) + c(2) * m(6 + k) + m(9 + k): Next k
+                End If
+                EixoDaFace = Array(1000 * p(0), 1000 * p(1), 1000 * p(2))
+                Exit Function
+            End If
+        End If
+        Err.Clear
+    Next i
+End Function
+
+Function PecasDoItem(item As Object) As String
+    Dim carga As CosmosWorksLib.CWLoadsAndRestraints, entidade As SldWorks.Entity, componente As SldWorks.Component2, i As Long, tipo As Long, nome As String, lista As String
+    On Error Resume Next
+    Set carga = item
+    For i = 0 To carga.EntityCount - 1
+        Set entidade = Nothing: Set componente = Nothing
+        Set entidade = carga.GetEntityAt(i, tipo)
+        If Not entidade Is Nothing Then
+            Set componente = entidade.GetComponent
+            nome = ""
+            If Not componente Is Nothing Then nome = Limpo(TextoDe(componente, "Name2"))
+            If nome <> "" And InStr(", " & lista & ",", ", " & nome & ",") = 0 Then lista = lista & IIf(lista = "", "", ", ") & nome
+        End If
+        Err.Clear
+    Next i
+    PecasDoItem = lista
+End Function
+
+Function LinhaDoVinculo(item As Object) As String
+    Dim vinculo As CosmosWorksLib.CWRestraint, tipo As Long, fator As Double
+    Dim u1 As Boolean, u2 As Boolean, u3 As Boolean, v1 As Double, v2 As Double, v3 As Double
+    On Error Resume Next
+    LinhaDoVinculo = ";;;"
+    Set vinculo = item
+    tipo = vinculo.RestraintType
+    fator = 1
+    If tipo > 2 Then
+        vinculo.GetTranslationComponentsValues2 u1, u2, u3, v1, v2, v3
+        fator = Choose(vinculo.Unit + 1, 1#, 10#, 1000#, 25.4, 304.8)
+    End If
+    LinhaDoVinculo = tipo & ";" & IIf(u1, Num(v1 * fator), "") & ";" & IIf(u2, Num(v2 * fator), "") & ";" & IIf(u3, Num(v3 * fator), "")
+    Err.Clear
+End Function
+
+Function TextoDaCurva(curva As Variant) As String
+    ' "0:0 1:1 2:0": tempo e multiplicador.
+    Dim k As Long, b As Long
+    On Error Resume Next
+    TextoDaCurva = ""
+    If Tamanho(curva) < 3 Then Exit Function
+    b = LBound(curva)
+    For k = 1 To CLng(curva(b))
+        TextoDaCurva = TextoDaCurva & IIf(k = 1, "", " ") & Num(curva(b + 2 * k - 1)) & ":" & Num(curva(b + 2 * k))
+    Next k
+    Err.Clear
+End Function
+
+Sub GravarInteracoes(arquivo As Integer, estudo As CosmosWorksLib.CWStudy)
+    ' interacao;nome;global (1 ou 0);tipo;atrito. Tipos: 0 sem penetracao, 1 unida, 2 ajuste por contracao, 3 livre, 4 parede.
+    Dim gerente As CosmosWorksLib.CWContactManager, par As CosmosWorksLib.CWContactSet, geral As CosmosWorksLib.CWContactComponent, i As Long, atrito As String
+    On Error Resume Next
+    Set gerente = estudo.ContactManager
+    If gerente Is Nothing Then Exit Sub
+    For i = 0 To gerente.ContactComponentCount - 1
+        Set geral = Nothing
+        Set geral = gerente.GetContactComponentAt(i)
+        If Not geral Is Nothing Then
+            If geral.State = 0 Then
+                atrito = ""
+                If geral.IncludeFriction2 Then atrito = Num(geral.FrictionValue)
+                ' Aqui a ordem e outra: 0 unida, 1 livre, 2 sem penetracao.
+                Print #arquivo, "interacao;" & Limpo(geral.ContactName) & ";" & IIf(geral.GlobalContact2, "1", "0") & ";" & Choose(geral.ContactComponentType + 1, 1, 3, 0) & ";" & atrito
+            End If
+        End If
+        Err.Clear
+    Next i
+    For i = 0 To gerente.ContactSetCount - 1
+        Set par = Nothing
+        Set par = gerente.GetContactSetAt(i)
+        If Not par Is Nothing Then
+            If par.State = 0 Then
+                atrito = ""
+                If par.IncludeFriction2 Then atrito = Num(par.FrictionValue)
+                Print #arquivo, "interacao;" & Limpo(par.ContactName) & ";0;" & par.ContactSetType & ";" & atrito
+            End If
+        End If
+        Err.Clear
+    Next i
 End Sub
 
 Sub GravarMateriais(arquivo As Integer, estudo As CosmosWorksLib.CWStudy)
@@ -581,28 +1198,6 @@ Function Conector(resultados As CosmosWorksLib.CWResults, etapa As Long, nome As
     Err.Clear
 End Function
 
-Function NomesDasCondicoes(estudo As CosmosWorksLib.CWStudy, nomes() As String) As Long
-    ' Tudo o que ha em cargas, fixacoes e conectores: so os conectores respondem ao pedido de forcas.
-    Dim gerente As Object, item As Object, i As Long, n As Long, erro As Long, total As Long
-    On Error Resume Next
-    NomesDasCondicoes = 0
-    Set gerente = estudo.LoadsAndRestraintsManager
-    If gerente Is Nothing Then Exit Function
-    total = gerente.Count
-    If total < 1 Then Exit Function
-    ReDim nomes(total - 1)
-    For i = 0 To total - 1
-        Set item = Nothing
-        Set item = gerente.GetLoadsAndRestraints(i, erro)
-        If Not item Is Nothing Then
-            nomes(n) = TextoDe(item, "Name")
-            If nomes(n) <> "" Then n = n + 1
-        End If
-        Err.Clear
-    Next i
-    NomesDasCondicoes = n
-    Anotar "Cargas, fixacoes e conectores: " & n & " de " & total
-End Function
 
 ' ---------------------------------------------------------------------------------- apoio
 
@@ -672,4 +1267,13 @@ End Function
 Function Cientifico(valor As Variant) As String
     On Error Resume Next
     Cientifico = Replace(Format(CDbl(valor), "0.00000E+00"), ".", ",")
+End Function
+
+Function Curto(valor As Variant) As String
+    ' Sete algarismos, com ponto: bem mais rapido que Format. Quem grava a linha troca o ponto por virgula.
+    Curto = LTrim(Str(CSng(valor)))
+End Function
+
+Function Limpo(ByVal texto As String) As String
+    Limpo = Trim(Replace(Replace(Replace(texto, ";", ","), vbCr, " "), vbLf, " "))
 End Function

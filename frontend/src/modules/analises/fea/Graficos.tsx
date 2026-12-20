@@ -165,14 +165,55 @@ export function Lei({ r, fy }: { r: ResultadoDaRodada; fy: number | null }) {
   </div>
 }
 
-/** Eixo das etapas: a carga, quando todas têm; senão, o número da etapa. */
+/** Eixo das etapas: o tempo, quando há ciclos; a carga, quando todas têm; senão, o número da etapa. */
 function useEixo(r: ResultadoDaRodada, unidade: string) {
   const { t } = useTranslation()
   return useMemo(() => {
+    const tempo = new Map((r.evolucao ?? []).map((e) => [e.etapa ?? null, e.tempo_s] as const))
+    if ((r.ciclos?.length ?? 0) > 1 && [...tempo.values()].every((x) => x != null)) {
+      return { nome: t("fea.time"), de: (etapa: number | null | undefined) => tempo.get(etapa ?? null) ?? 0 }
+    }
     const carga = new Map((r.evolucao ?? []).map((e) => [e.etapa ?? null, e.carga] as const))
     const usa = [...carga.values()].every((c) => c != null)
     return { nome: usa ? `${t("fea.load")} (${unidade})` : t("fea.step"), de: (etapa: number | null | undefined) => (usa ? carga.get(etapa ?? null) : etapa) ?? 0 }
-  }, [r.evolucao, unidade, t])
+  }, [r.evolucao, r.ciclos, unidade, t])
+}
+
+/** As três peças que mais interessam: primeiro as verificadas, da maior tensão sobre o fy para a menor. */
+function tresPecas(r: ResultadoDaRodada) {
+  const nota = (p: NonNullable<typeof r.pecas>[number]) => Math.max(0, ...p.tensao_MPa.map((x) => x ?? 0)) / (p.fy_MPa || 1)
+  return [...(r.pecas ?? [])].sort((a, b) => Number(b.verificada) - Number(a.verificada) || nota(b) - nota(a)).slice(0, 3)
+}
+
+/** Cada peça ao longo das etapas, a carga no tempo e a resposta da peça que mais se deforma. */
+export function PecasNoTempo({ r, unidade }: { r: ResultadoDaRodada; unidade: string }) {
+  const { t } = useTranslation()
+  const eixo = useEixo(r, unidade)
+  const graficos = useMemo(() => {
+    const carga = new Map((r.evolucao ?? []).map((e) => [e.etapa ?? null, e.carga] as const))
+    const pecas = tresPecas(r)
+    const porPeca = (y: (p: (typeof pecas)[number], i: number) => number | null | undefined, x?: typeof y) => pecas.flatMap((p, cor): Serie[] => {
+      const pontos = p.etapas.flatMap((e, i) => {
+        const a = x ? x(p, i) : eixo.de(e), b = y(p, i)
+        return a == null || b == null ? [] : [[a, b] as const]
+      })
+      return pontos.length > 1 ? [{ nome: p.nome || t("fea.wholeModel"), modo: "lines+markers", cor, x: pontos.map((q) => q[0]), y: pontos.map((q) => q[1]) }] : []
+    })
+    const tempo = (r.evolucao ?? []).filter((e) => e.tempo_s != null && e.carga != null)
+    const daCarga = `${t("fea.load")} (${unidade})`
+    return [
+      { titulo: t("fea.chart.loadInTime"), x: t("fea.time"), y: daCarga, series: tempo.length > 1
+        ? [{ nome: t("fea.load"), modo: "lines+markers", cor: 0, x: tempo.map((e) => e.tempo_s!), y: tempo.map((e) => e.carga!) } satisfies Serie] : [] },
+      { titulo: t("fea.chart.partStress"), x: eixo.nome, y: "σvM / fy (%)", retas: true, series: porPeca((p, i) => p.fy_MPa && p.tensao_MPa[i] != null ? 100 * p.tensao_MPa[i]! / p.fy_MPa : null) },
+      { titulo: t("fea.chart.partStrain"), x: eixo.nome, y: "%", series: porPeca((p, i) => p.deformacao_pct[i]) },
+      // Carga em pé e deslocamento deitado: a subida, o alívio e o que sobra aparecem como laços.
+      { titulo: t("fea.chart.loadDisplacement"), x: t("fea.displacementAxis"), y: daCarga, series: porPeca((p, i) => carga.get(p.etapas[i] ?? null), (p, i) => p.deslocamento_mm[i]) },
+    ].filter((g) => g.series.length)
+  }, [r, eixo, unidade, t])
+  const fy = useMemo<Reta[]>(() => [{ valor: 100, nome: "fy", eixo: "y" }], [])
+  return <div className="grid gap-3 lg:grid-cols-2">
+    {graficos.map((g) => <Grafico key={g.titulo} titulo={g.titulo} x={g.x} y={g.y} series={g.series} retas={g.retas ? fy : SEM_RETAS} altura={300} />)}
+  </div>
 }
 
 const POR_ETAPA: Grandeza[] = ["tensao_vm", "deformacao_plastica", "deformacao_total", "ures"]

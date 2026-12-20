@@ -15,6 +15,7 @@ const Lei = lazy(() => import("./Graficos").then((m) => ({ default: m.Lei })))
 const Evolucao = lazy(() => import("./Graficos").then((m) => ({ default: m.Evolucao })))
 const Convergencia = lazy(() => import("./Graficos").then((m) => ({ default: m.Convergencia })))
 const Conectores = lazy(() => import("./Graficos").then((m) => ({ default: m.Conectores })))
+const PecasNoTempo = lazy(() => import("./Graficos").then((m) => ({ default: m.PecasNoTempo })))
 const Mohr = lazy(() => import("./Graficos").then((m) => ({ default: m.Mohr })))
 
 const TOM: Record<Resultado["conclusao"], Tom> = { APROVADO: "ok", REPROVADO: "erro", INCOMPLETO: "alerta", BLOQUEADO: "erro" }
@@ -163,15 +164,80 @@ function Bloco({ titulo, ajuda, children }: { titulo: string; ajuda?: string; ch
   return <section className="min-w-0 space-y-1"><h3 className="font-medium">{t(titulo)}</h3>{ajuda && <p className="text-muted">{t(ajuda)}</p>}{children}</section>
 }
 
+const faixa = (a: number | null | undefined, b: number | null | undefined) => a == null && b == null ? "—"
+  : a == null || b == null ? `${b == null ? "≥" : "≤"} ${porcento(a ?? b, 2)}` : Math.abs(b - a) < 0.005 ? porcento(b, 2) : `${numero(a, 2)} – ${porcento(b, 2)}`
+
+/** Cada peça na etapa avaliada, e o que a subida da carga e os ciclos deixaram. */
+function Pecas({ r, unidade }: { r: ResultadoDaRodada; unidade: string }) {
+  const { t } = useTranslation()
+  const pecas = r.pecas ?? [], ciclos = r.ciclos ?? []
+  const deformacao = (v: number | null | undefined) => porcento(v, 3), mm = (v: number | null | undefined) => numero(v, 3)
+  const carga = (v: number | null | undefined) => v == null ? "—" : `${numero(v, 2)} ${unidade}`
+  return <div className="space-y-4">
+    <Bloco titulo="fea.partResults" ajuda="fea.partResultsHelp">
+      <TabelaProjeto colunas={["fea.part", "fea.material", "fea.partFy", "fea.col.max", "fea.ofYield", "fea.q.deformacao_total", "fea.q.deformacao_plastica", "fea.col.displacement", "fea.yieldLoad"]}
+        linhas={pecas.map((p) => {
+          const i = p.etapas.findIndex((e) => (e ?? null) === (r.etapa_avaliada ?? null)), sigma = p.tensao_MPa[i]
+          const passa = sigma != null && p.fy_MPa != null && sigma > p.fy_MPa
+          return [
+            <span key="n" className="font-medium">{p.nome || t("fea.wholeModel")}{!p.verificada && <em className="block font-normal text-muted">{t("fea.auxiliary")}</em>}</span>,
+            p.material || "—", numero(p.fy_MPa, 0), <b key="s">{numero(sigma, 1)}</b>,
+            <span key="f" className={passa && p.verificada ? "text-warn" : undefined}>{sigma != null && p.fy_MPa ? porcento(100 * sigma / p.fy_MPa, 0) : "—"}</span>,
+            deformacao(p.deformacao_pct[i]), p.elastica ? t("fea.partElastic") : faixa(p.plastica_min_pct[i], p.plastica_max_pct[i]), mm(p.deslocamento_mm[i]),
+            p.carga_do_escoamento == null ? "—" : `${p.escoou_antes ? "< " : ""}${carga(p.carga_do_escoamento)}`,
+          ]
+        })} />
+    </Bloco>
+    {ciclos.length > 0 && <Bloco titulo="fea.cyclesTitle">
+      <p className="text-muted">{t("fea.cyclesHelp", { peca: r.peca_dos_ciclos || t("fea.wholeModel") })}</p>
+      <TabelaProjeto colunas={["#", "fea.cyclePeak", "fea.cycleUnload", "fea.strainAtPeak", "fea.strainLeft", "fea.displacementAtPeak", "fea.displacementLeft", "fea.stressLeft", "fea.stressRange", "fea.strainRange", "fea.life"]}
+        linhas={ciclos.map((c, i) => [i + 1, <span key="p" className="whitespace-nowrap">{c.pico} ({carga(c.carga_do_pico)})</span>,
+          c.alivio == null ? "—" : <span key="a" className="whitespace-nowrap">{c.alivio} ({carga(c.carga_do_alivio)})</span>,
+          deformacao(c.deformacao_no_pico_pct), <b key="r">{deformacao(c.deformacao_residual_pct)}</b>, mm(c.deslocamento_no_pico_mm), mm(c.deslocamento_residual_mm),
+          numero(c.tensao_residual_MPa, 1), numero(c.faixa_de_tensao_MPa, 1), deformacao(c.faixa_de_deformacao_pct),
+          c.vida_em_ciclos == null ? "—" : c.vida_em_ciclos >= 1e6 ? "> 10⁶" : numero(c.vida_em_ciclos, 0)])} />
+      <p className="text-muted">{t("fea.lifeHelp")}</p>
+    </Bloco>}
+    <PecasNoTempo r={r} unidade={unidade} />
+  </div>
+}
+
+/** Cargas, vínculos e contatos como estão no estudo. */
+function DoEstudo({ s }: { s: NonNullable<ResultadoDaRodada["solver"]> }) {
+  const { t } = useTranslation()
+  const { cargas = [], vinculos = [], interacoes = [], qualidade: q } = s
+  const curva = (c: [number, number][] | undefined) => c?.length ? c.map(([tempo, k]) => `${numero(tempo, 2)} s: ${numero(100 * k, 0)} %`).join(" · ") : "—"
+  const valor = (c: (typeof cargas)[number]) => c.tipo === "torque" ? `${numero((c.valor ?? 0) / 1000, 3)} kN·m` : c.tipo === "pressao" ? `${numero((c.valor ?? 0) / 1e6, 3)} MPa`
+    : c.tipo === "gravidade" ? `${numero(c.valor, 2)} m/s²` : `${numero((c.valor ?? 0) / 1000, 3)} kN`
+  return <div className="grid items-start gap-4 xl:grid-cols-2">
+    {cargas.length > 0 && <Bloco titulo="fea.studyLoads"><TabelaProjeto colunas={["fea.col.name", "fea.load", "fea.parts", "fea.loadCurve"]}
+      linhas={cargas.map((c) => [c.nome, valor(c), c.pecas || "—", curva(c.curva)])} /></Bloco>}
+    {vinculos.length > 0 && <Bloco titulo="fea.studyFixtures"><TabelaProjeto colunas={["fea.col.name", "fea.col.kind", "fea.parts", "fea.imposed"]}
+      linhas={vinculos.map((v) => {
+        const empurra = v.imposto_mm?.some((x) => !!x)
+        return [v.nome, v.tipo, v.pecas || "—", <span key="i" className={empurra ? "font-medium text-warn" : undefined}>{(v.imposto_mm ?? []).flatMap((x, i) =>
+          x == null ? [] : [`${v.direcoes?.[i] ?? i + 1}: ${numero(x, 3)} mm`]).join(" · ") || "—"}</span>]
+      })} /></Bloco>}
+    {interacoes.length > 0 && <Bloco titulo="fea.studyContacts"><TabelaProjeto colunas={["fea.col.name", "fea.col.kind", "fea.frictionFactor"]}
+      linhas={interacoes.map((x) => [x.nome, x.tipo, x.atrito == null ? "—" : numero(x.atrito, 2)])} /></Bloco>}
+    {q && <Bloco titulo="fea.meshQuality"><p>{t("fea.meshQualityText", { bons: numero(q.ate_3_pct, 1), ruins: numero(q.acima_de_10_pct, 1), pior: numero(q.pior_razao, 1) })}
+      {q.pior_jacobiano != null && ` ${t("fea.meshJacobian", { valor: numero(q.pior_jacobiano, 1) })}`}</p></Bloco>}
+  </div>
+}
+
 function Forcas({ r, unidade, focar }: { r: ResultadoDaRodada; unidade: string; focar: Focar }) {
   const { reacoes = [], apoios = [], contatos = [], conectores = [] } = r.solver ?? {}
   const kN = (v: number | null | undefined) => v == null ? "—" : numero(v / 1000, 3)
+  // Em malha sólida o momento da reação vem zerado; o que interessa é o momento em torno do eixo do torque.
+  const temMomento = reacoes.some((x) => !!x.momento_total_Nm), naCarga = reacoes.some((x) => x.na_carga != null)
   const daEtapa = apoios.filter((a) => (a.etapa ?? null) === (r.etapa_avaliada ?? null))
   return <div className="space-y-4">
+    {r.solver && <DoEstudo s={r.solver} />}
     <div className="grid items-start gap-4 xl:grid-cols-2">
       {reacoes.length > 0 && <Bloco titulo="fea.reactions" ajuda="fea.reactionsHelp">
-        <TabelaProjeto colunas={["fea.step", "Fx (kN)", "Fy (kN)", "Fz (kN)", "F (kN)", "M (kN·m)"]}
-          linhas={reacoes.map((x) => [x.etapa ?? "—", ...x.forca_N.map(kN), <b key="f">{kN(x.forca_total_N)}</b>, kN(x.momento_total_Nm)])} /></Bloco>}
+        <TabelaProjeto colunas={["fea.step", "Fx (kN)", "Fy (kN)", "Fz (kN)", "F (kN)", ...(temMomento ? ["M (kN·m)"] : []), ...(naCarga ? ["fea.onLoad"] : [])]}
+          linhas={reacoes.map((x) => [x.etapa ?? "—", ...x.forca_N.map(kN), <b key="f">{kN(x.forca_total_N)}</b>,
+            ...(temMomento ? [kN(x.momento_total_Nm)] : []), ...(naCarga ? [<b key="c">{kN(x.na_carga)}</b>] : [])])} /></Bloco>}
       {daEtapa.length > 0 && <Bloco titulo="fea.supportsTitle" ajuda="fea.supportsHelp">
         <TabelaProjeto colunas={["#", "fea.nodes", "fea.col.center", "Fx (kN)", "Fy (kN)", "Fz (kN)", "F (kN)", "fea.col.share", ""]}
           linhas={daEtapa.map((a, i) => [i + 1, a.n, trio(a.centro, "; "), ...a.forca_N.map(kN), <b key="f">{kN(a.forca_total_N)}</b>, porcento(a.parte_pct, 1),
@@ -239,11 +305,13 @@ export function abasDoEstudo({ r, resultado, estudo, arquivos, campo, focar, ren
   const fy = estudo.material?.fy_MPa ?? r.fy_deduzido_MPa ?? null
   const unidade = estudo.rodadas.find((x) => x.chave === r.chave)?.unidade_da_carga ?? ""
   const s = r.solver
-  const forcas = (s?.reacoes?.length ?? 0) + (s?.contatos?.length ?? 0) + (s?.conectores?.length ?? 0)
+  const forcas = (s?.reacoes?.length ?? 0) + (s?.contatos?.length ?? 0) + (s?.conectores?.length ?? 0) + (s?.cargas?.length ?? 0) + (s?.vinculos?.length ?? 0)
   const espera = <p role="status" className="text-muted">{t("fea.updating")}</p>
   return [
     { id: "verificacoes", titulo: t("fea.tab.checks"), contagem: r.verificacoes?.length, conteudo: <Verificacoes r={r} /> },
     { id: "leitura", titulo: t("fea.tab.reading"), contagem: r.pendencias?.length, conteudo: <Leitura r={r} resultado={resultado} /> },
+    ...((r.pecas?.length ?? 0) > 1 || r.ciclos?.length ? [{ id: "pecas", titulo: t("fea.tab.parts"), contagem: r.pecas?.length,
+      conteudo: <Suspense fallback={espera}><Pecas r={r} unidade={unidade} /></Suspense> }] : []),
     { id: "faces", titulo: t("fea.tab.faces"), contagem: r.faces?.length, conteudo: <Faces r={r} estudo={estudo} renomear={renomear} focar={focar} /> },
     { id: "distribuicao", titulo: t("fea.tab.distribution"), conteudo: <Suspense fallback={espera}><Distribuicao r={r} campo={campo} fy={fy} /></Suspense> },
     { id: "zonas", titulo: t("fea.tab.zones"), contagem: r.zonas?.length, conteudo: <Zonas r={r} focar={focar} /> },

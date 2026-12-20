@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -17,6 +17,7 @@ if TYPE_CHECKING:
 
 #: Unidade da carga → quantas dela cabem em 1 N. Só força: o momento da reação é em torno da origem.
 _FORCA = {"n": 1.0, "kn": 1e-3, "mn": 1e-6, "kgf": 1 / 9.80665, "tf": 1 / 9806.65, "lbf": 1 / 4.4482216153}
+_MOMENTO = {"n·m": 1.0, "n.m": 1.0, "nm": 1.0, "kn·m": 1e-3, "kn.m": 1e-3, "knm": 1e-3, "kgf·m": 1 / 9.80665, "kgf.m": 1 / 9.80665}
 
 
 def apoios(etapa: int | None, linhas: Vetor, quantos: int = 24) -> list[s.ApoioDoEstudo]:
@@ -51,6 +52,11 @@ def resumir(lidos: Sequence[DadosDoEstudo], etapa_unica: bool) -> s.DadosDoSolve
         saida.contatos += [c.model_copy(update={"etapa": da(c.etapa)}) for c in x.contatos]
         for etapa, linhas in x.por_no.items():
             saida.apoios += apoios(da(etapa), linhas)
+        saida.cargas += x.cargas
+        saida.vinculos += x.vinculos
+        saida.interacoes += x.interacoes
+        saida.qualidade, saida.opcoes = x.qualidade or saida.qualidade, x.opcoes or saida.opcoes
+        _reacao_na_carga(saida, x, da)
     for qual in {c.etapa for c in saida.contatos}:
         desta = [c for c in saida.contatos if c.etapa == qual]
         soma = sum(c.normal_N for c in desta)
@@ -60,10 +66,36 @@ def resumir(lidos: Sequence[DadosDoEstudo], etapa_unica: bool) -> s.DadosDoSolve
     return saida
 
 
+def _reacao_na_carga(saida: s.DadosDoSolver, x: DadosDoEstudo, da: Callable[[int | None], int | None]) -> None:
+    """Reação na direção da carga, quando o estudo tem uma carga só: em torno do eixo, se ela é torque."""
+    uteis = [c for c in x.cargas if c.tipo != "pressao"]
+    if len(uteis) != 1 or (c := uteis[0]).direcao is None or c.tipo not in {"torque", "forca"}:
+        return
+    d = np.array(c.direcao) / np.linalg.norm(c.direcao)
+    # Face cilíndrica sem trava circunferencial não segura torque: a reação radial dela só traria ruído de malha.
+    soltas = {p for v in x.vinculos if v.tipo == "face cilíndrica" and v.imposto_mm[1:2] == [None] for p in v.pecas.split(", ")}
+    soltas -= {p for v in x.vinculos if v.tipo != "face cilíndrica" or v.imposto_mm[1:2] != [None] for p in v.pecas.split(", ")}
+    for etapa, todas in x.por_no.items():
+        donas = x.pecas_dos_nos.get(etapa, [])
+        seguram = np.array([p not in soltas for p in donas]) if len(donas) == len(todas) else np.ones(len(todas), dtype=bool)
+        linhas = todas[seguram]
+        r = next((r for r in saida.reacoes if r.etapa == da(etapa)), None)
+        if r is None:
+            continue
+        if c.tipo == "forca":
+            r.na_carga = abs(float(np.array(r.forca_N) @ d))
+        elif c.ponto is not None:
+            r.na_carga = abs(float(np.cross(linhas[:, :3] - np.array(c.ponto), linhas[:, 3:6]).sum(axis=0) @ d)) / 1000
+
+
 def reacao_na_unidade(dados: s.DadosDoSolver, etapa: int | None, unidade: str) -> float | None:
-    """Reação resultante do modelo, se a carga é força. Em momento, o usuário informa."""
+    """Reação na direção da carga ou, sem ela, a resultante do modelo. Só o momento sem eixo conhecido fica para o usuário."""
     fator = _FORCA.get(unidade.strip().lower())
     r = next((x for x in dados.reacoes if x.etapa == etapa), None)
+    if r is not None and r.na_carga is not None:
+        torque = _MOMENTO.get(unidade.strip().lower().replace(" ", ""))
+        if (f := torque if any(c.tipo == "torque" for c in dados.cargas) else fator) is not None:
+            return r.na_carga * f
     return r.forca_total_N * fator if r is not None and fator else None
 
 
@@ -94,6 +126,8 @@ def aberturas(conteudo: Conteudo, xyz_ids: Sequence[int], faces: list[campos.Fac
     nos_da_face = {f.id: ids[f.indices] for f in faces}
     saida = []
     for a, b in campos.pares_de_planos(lidas):
+        if a.id.partition("@")[2] != b.id.partition("@")[2]:
+            continue  # entre peças diferentes a distância é folga de montagem
         if a.id not in nos_da_face or b.id not in nos_da_face:
             continue
         n = np.array(a.normal)

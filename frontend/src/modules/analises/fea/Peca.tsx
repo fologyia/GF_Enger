@@ -31,6 +31,8 @@ function Legenda({ escala, campo, casas, marca }: { escala: Escala; campo: Campo
   const { t } = useTranslation()
   const { minimo, maximo, paleta, realce } = escala
   const limite = campo.bruto.limite
+  // A peça fora da verificação não estica a escala: o que passa do máximo satura, e a legenda avisa.
+  const maior = useMemo(() => campo.pontosValor.reduce((a, b) => Math.max(a, b), -Infinity), [campo])
   const altura = (v: number) => 100 * (maximo - v) / Math.max(maximo - minimo, 1e-12)
   const cores = PALETAS[paleta].map((c, i, todas) => `rgb(${c.join(" ")}) ${100 * i / (todas.length - 1)}%`).join(", ")
   return <div aria-label={t("fea.scale")} role="img" className="flex w-[5.6rem] shrink-0 flex-col gap-2 py-1 text-[11px] tabular-nums">
@@ -42,7 +44,7 @@ function Legenda({ escala, campo, casas, marca }: { escala: Escala; campo: Campo
         : { bottom: 0, top: `${Math.max(0, Math.min(100, altura(realce.limite)))}%` }} />}
       {Array.from({ length: 6 }, (_, i) => maximo - (maximo - minimo) * i / 5).map((v, i) => <span key={i}
         className="absolute left-5 -translate-y-1/2 text-muted" style={{ top: `${i * 20}%` }}>
-        {i === 0 && campo.bruto.maximo > maximo * 1.0001 ? "≥ " : ""}{numero(v, casas)}</span>)}
+        {i === 0 && maior > maximo + 1e-4 * Math.abs(maximo) ? "≥ " : ""}{numero(v, casas)}</span>)}
       {limite != null && limite > minimo && limite < maximo && <span className="absolute left-0 flex w-full items-center" style={{ top: `${altura(limite)}%` }}>
         <i className="h-0.5 w-5 bg-text" /><b className="ml-9 rounded bg-panel px-0.5">{marca}</b></span>}
     </div>
@@ -51,7 +53,7 @@ function Legenda({ escala, campo, casas, marca }: { escala: Escala; campo: Campo
 }
 
 export function Peca({
-  campo, r, rodadas, grandeza, etapa, completar, pendente, foco, apelidos, referencias, comparar, descontar, escolher, trocarRodada, mudarCompletar, irAoPico,
+  campo, r, rodadas, grandeza, etapa, completar, pendente, foco, apelidos, referencias, comparar, descontar, pecas, mostrarPecas, escolher, trocarRodada, mudarCompletar, irAoPico,
 }: {
   campo: CampoAberto; r: ResultadoDaRodada; rodadas: { chave: string; nome: string }[]
   grandeza: Grandeza; etapa: number | null; completar: boolean; pendente: boolean; foco: Foco | null
@@ -59,6 +61,8 @@ export function Peca({
   referencias: (Referencia & { nome: string })[]
   comparar: Referencia | null
   descontar: (r: Referencia | null) => void
+  pecas: string[]
+  mostrarPecas: (nomes: string[]) => void
   escolher: (grandeza: Grandeza, etapa: number | null) => void
   trocarRodada: (chave: string) => void
   mudarCompletar: (v: boolean) => void
@@ -82,6 +86,7 @@ export function Peca({
   const [ponto, escolherPonto] = useState<PontoLido | null>(null)
   const { bruto } = campo
   const casas = casasDe(bruto.grandeza)
+  const verificadas = (r.pecas ?? []).filter((p) => p.verificada).map((p) => p.nome)
 
   useEffect(() => { limitar([null, null]) }, [bruto.grandeza, r.chave])
   // Outro campo, outra etapa: o valor lido antes não vale mais.
@@ -131,6 +136,14 @@ export function Peca({
       {rodadas.length > 1 && <label className="flex items-center gap-1 text-muted">{t("fea.run")}
         <select className={CURTO + " max-w-56 text-text"} value={r.chave} onChange={(e) => trocarRodada(e.currentTarget.value)}>
           {rodadas.map((x) => <option key={x.chave} value={x.chave}>{x.nome}</option>)}
+        </select>
+      </label>}
+      {(r.pecas?.length ?? 0) > 1 && <label className="flex items-center gap-1 text-muted">{t("fea.parts")}
+        <select className={CURTO + " max-w-48 text-text"} value={pecas.length ? JSON.stringify(pecas) : ""}
+          onChange={(e) => mostrarPecas(e.currentTarget.value ? JSON.parse(e.currentTarget.value) as string[] : [])}>
+          <option value="">{t("fea.partsAll")}</option>
+          {verificadas.length > 1 && verificadas.length < r.pecas!.length && <option value={JSON.stringify(verificadas)}>{t("fea.partsChecked")}</option>}
+          {r.pecas!.map((p) => <option key={p.nome} value={JSON.stringify([p.nome])}>{p.nome}{p.verificada ? "" : ` (${t("fea.auxiliary")})`}</option>)}
         </select>
       </label>}
       <label className="flex items-center gap-1 text-muted">{t("fea.field")}
@@ -212,7 +225,7 @@ export function Peca({
         {diferenca && ` · ${t("fea.difference", { nome: bruto.diferenca_de })}`}
         {!!bruto.sem_par && ` · ${t("fea.unmatched", { n: bruto.sem_par })}`}
         {deformada && temDeformada && ` · ${t("fea.deformedBy", { vezes: numero(ampliacao, ampliacao < 1 ? 2 : 0), maximo: numero(bruto.deslocamento_maximo_mm, 3) })}`}
-        {bruto.aviso && ` · ${t(`fea.warn.${bruto.aviso}`)}`}
+        {bruto.aviso && <b className="font-medium text-warn"> · {t(`fea.warn.${bruto.aviso}`)}</b>}
       </span>
     </div>
   </section>

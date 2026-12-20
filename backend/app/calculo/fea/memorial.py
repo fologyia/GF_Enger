@@ -6,7 +6,9 @@ Tudo sai do mesmo ``ResultadoFea`` da tela. As figuras usam os pontos brutos; a 
 from __future__ import annotations
 
 import csv
+import hashlib
 from base64 import b64encode
+from collections.abc import Sequence
 from datetime import date
 from io import BytesIO, StringIO
 from typing import Any, cast
@@ -21,6 +23,7 @@ from app.calculo.fea import (
     campos,
     cena,
     desenho,
+    historico,
     leitura,
     malha,
     solver,
@@ -40,6 +43,8 @@ _TOM = {"PASS": "ok", "FAIL": "erro", "NOT_APPLICABLE": "neutro", "NOT_EVALUATED
 _TOM_DA_CONCLUSAO = {"APROVADO": "ok", "REPROVADO": "erro", "INCOMPLETO": "atencao", "BLOQUEADO": "erro"}
 _ANALISE = {"linear": "Linear", "nao_linear": "Não linear"}
 _VAZIO = "Não informado"
+#: Na largura da página, mais triângulos que isso não mudam a figura e só atrasam o Word.
+_TRIANGULOS = 60_000
 
 
 def situacao(v: s.VerificacaoFea) -> str:
@@ -74,6 +79,16 @@ def _ponto(p: s.Ponto) -> str:
     return "; ".join(num(x, 2) for x in p)
 
 
+#: Campos que o leitor procura. As seis componentes do tensor ficam no capítulo do ponto crítico.
+_PRINCIPAIS = ("tensao_vm", "tensao_int", "tensao_p1", "tensao_p3", "pressao_contato", "deformacao_total", "deformacao_plastica", "fos", "ures")
+
+
+def _sem_tensor(grandezas: Sequence[str]) -> list[str]:
+    """Só os campos principais; se nenhum deles veio, todos. O deslocamento por eixo só entra sem o resultante."""
+    ficam = [g for g in grandezas if g in _PRINCIPAIS or (g in {"ux", "uy", "uz"} and "ures" not in grandezas)]
+    return ficam or list(grandezas)
+
+
 def _etapa(etapa: int | None) -> str:
     return "única" if etapa is None else str(etapa)
 
@@ -90,39 +105,56 @@ class _Figuras:
         self.fy = estudo.material.fy_MPa or r.fy_deduzido_MPa
         self.material = estudo.material
         self.conteudo: Conteudo = analise.abrir(rodada, carregar)
-        self._direcao: Vetor | None = None
-        self._contorno: Vetor | None = None
+        self._direcoes: dict[tuple[str, ...], Vetor] = {}
+        self._superficies: dict[tuple[str, ...], tuple[malha.Superficie, Vetor]] = {}
+        self.completa = cena.superficie_completa(self.conteudo)
+        self.pecas = analise.verificadas(rodada)
+        #: Peça do ponto crítico, para a vista dela sozinha. Vazio quando o modelo é de uma peça só.
+        self.critica = r.pico.componente if r.pico is not None and len(rodada.pecas) > 1 else ""
 
-    def campo(self, grandeza: str) -> Campo | None:
-        return self.conteudo.campo(grandeza, self.r.etapa_avaliada)
+    def campo(self, grandeza: str, pecas: list[str] | None = None) -> Campo | None:
+        return analise.so_das_pecas(self.conteudo.campo(grandeza, self.r.etapa_avaliada), pecas or self.pecas)
 
-    def _da_vista(self, grandeza: str) -> Campo | None:
+    def superficie(self, pecas: list[str] | None) -> tuple[malha.Superficie, Vetor] | None:
+        """Superfície das peças da vista e o contorno das faces dela."""
+        inteira = self.conteudo.superficie
+        if inteira is None:
+            return None
+        chave = tuple(pecas or ())
+        if chave not in self._superficies:
+            por_no = next((c for c in self.conteudo.campos if c.tabela.local == "no"), None)
+            sup = cena.recortar(inteira, por_no.tabela, list(chave)) if chave and por_no is not None else inteira
+            self._superficies[chave] = (sup, malha.contorno(sup, malha.faces_da_superficie(sup)[0]))
+        return self._superficies[chave]
+
+    def _da_vista(self, grandeza: str, pecas: list[str] | None = None) -> Campo | None:
         """Se o pico só aparece no FOS, a figura da tensão mostra também os nós deduzidos dele."""
-        c = self.campo(grandeza)
+        c = self.campo(grandeza, pecas)
         if grandeza == "tensao_vm" and self.r.tensao_maxima_origem == "fos":
             fy = analise.fy_do_estudo(self.conteudo, self.r.etapa_avaliada, self.fy)
             return cena.completar_pelo_fos(c, self.campo("fos"), fy)
         return c
 
     def vista(self, grandeza: str, titulo: str, *, detalhe: float | None = None, limite: float | None = None,
-              so_acima: bool = False, teto: float | None = None) -> bytes | None:
-        c = self._da_vista(grandeza)
+              so_acima: bool = False, teto: float | None = None, pecas: list[str] | None = None) -> bytes | None:
+        pecas = pecas or self.pecas
+        c = self._da_vista(grandeza, pecas)
         if c is None:
             return None
         v = c.valores * ESCALA_DE_TELA[c.grandeza]
-        sup, cor = None, v
-        if self.conteudo.superficie is not None and cena.superficie_serve(self.conteudo, c.tabela):
-            sup, cor, _ = malha.superficie_colorida(self.conteudo.superficie, c.tabela.xyz, v)
-            if self._contorno is None:
-                self._contorno = malha.contorno(self.conteudo.superficie, malha.faces_da_superficie(self.conteudo.superficie)[0])
-        if self._direcao is None:
-            self._direcao = desenho.melhor_direcao(sup, cor, c.tabela.xyz, v)
+        sup, cor, contorno = None, v, None
+        if cena.superficie_serve(self.conteudo, c.tabela) and (base := self.superficie(pecas)) is not None:
+            sup, cor, _ = malha.superficie_colorida(base[0], c.tabela.xyz, v, _TRIANGULOS, completa=self.completa)
+            contorno = base[1]
+        chave = tuple(pecas or ())
+        if chave not in self._direcoes:
+            self._direcoes[chave] = desenho.melhor_direcao(sup, cor, c.tabela.xyz, v)
         i = int(np.argmin(v)) if c.grandeza == "fos" else int(np.argmax(np.abs(v)))
         baixo = float(v.min()) if c.grandeza in {"fos", "ux", "uy", "uz"} or v.min() < 0 else 0.0
         return desenho.vista(
             titulo=titulo, unidade=leitura.UNIDADES[c.grandeza], valores=cor, pontos=c.tabela.xyz, pontos_valor=v, sup=sup,
-            contorno=self._contorno if sup is not None else None, limite=limite, casas=_casas(c.grandeza),
-            pico=campos.medido(c.tabela, v, i), direcao=self._direcao, raio_do_detalhe=detalhe,
+            contorno=contorno, limite=limite, casas=_casas(c.grandeza),
+            pico=campos.medido(c.tabela, v, i), direcao=self._direcoes[chave], raio_do_detalhe=detalhe,
             faixa=(baixo, teto or float(v.max())), so_acima=so_acima, marca="fy" if grandeza == "tensao_vm" else "lim",
             ponto="nó" if c.tabela.local == "no" else "elemento", paleta="invertida" if grandeza == "fos" else "sequencial")
 
@@ -188,24 +220,67 @@ class _Figuras:
         pontos = [e for e in self.r.evolucao if grandeza in e.valores]
         if len(pontos) < 2:
             return None
-        usa_carga = all(e.carga is not None for e in pontos)
-        x = [float(e.carga if usa_carga else e.etapa or 0) for e in pontos]  # type: ignore[arg-type]
+        x, eixo = self.ao_longo([e.etapa for e in pontos])
         unidade = leitura.UNIDADES[grandeza]
         return desenho.grafico(
             f"{leitura.ROTULOS[grandeza]}: {'menor' if grandeza == 'fos' else 'maior'} valor por etapa",
-            f"carga [{self.unidade}]" if usa_carga else "etapa", unidade or "valor",
+            eixo, unidade or "valor",
             [desenho.Serie("pior valor", x, [e.valores[grandeza] for e in pontos])],
             horizontais=[("fy", self.fy)] if self.fy and grandeza == "tensao_vm" else [])
 
+    def ao_longo(self, etapas: list[int | None]) -> tuple[list[float], str]:
+        """Eixo dos gráficos por etapa: a carga, se ela só sobe; com ciclos, o tempo."""
+        dados = {e.etapa: e for e in self.r.evolucao}
+        cargas = [dados[e].carga for e in etapas if e in dados]
+        tempos = [dados[e].tempo_s for e in etapas if e in dados]
+        ciclos = any(dados[e].fase == "alivio" for e in etapas if e in dados)
+        if not ciclos and all(x is not None for x in cargas):
+            return [cast(float, x) for x in cargas], f"carga [{self.unidade}]"
+        if all(x is not None for x in tempos):
+            return [cast(float, x) for x in tempos], "tempo [s]"
+        return [float(e or 0) for e in etapas], "etapa"
+
+    def carga_no_tempo(self) -> bytes | None:
+        """A curva de tempo da carga, com as etapas exportadas em cima."""
+        com = [e for e in self.r.evolucao if e.carga is not None and e.tempo_s is not None]
+        if len(com) < 2:
+            return None
+        x, y = [cast(float, e.tempo_s) for e in com], [cast(float, e.carga) for e in com]
+        series = [desenho.Serie("etapas exportadas", x, y, desenho.AZUL, "pontos")]
+        principal = [c for c in self.r.solver.cargas if len(c.curva) > 1]
+        maior = max((abs(b) for c in principal[:1] for _, b in c.curva), default=0.0)
+        if len(principal) == 1 and maior:
+            fator = max(abs(v) for v in y) / maior
+            series.insert(0, desenho.Serie("curva do estudo", [a for a, _ in principal[0].curva], [b * fator for _, b in principal[0].curva], desenho.CINZA))
+        return desenho.grafico("Carga ao longo do tempo", "tempo [s]", f"carga [{self.unidade}]", series)
+
+    def carga_contra(self, p: s.PecaLida, medida: str) -> bytes | None:
+        """Carga contra o deslocamento ou a deformação da peça, na ordem em que as etapas acontecem."""
+        valores, eixo = (p.deslocamento_mm, "deslocamento máximo [mm]") if medida == "deslocamento" else (p.deformacao_pct, "ESTRN máxima [%]")
+        dados = {e.etapa: e for e in self.r.evolucao}
+        com = [(v, cast(float, dados[e].carga)) for e, v in zip(p.etapas, valores, strict=True) if v is not None and dados[e].carga is not None]
+        if len(com) < 3:
+            return None
+        com = [(0.0, 0.0), *com]
+        quem = f" em {p.nome}" if p.nome else ""
+        nome = "deslocamento" if medida == "deslocamento" else "deformação"
+        return desenho.grafico(f"Carga contra {nome}{quem}", eixo, f"carga [{self.unidade}]", [
+            desenho.Serie("caminho da carga", [a for a, _ in com], [b for _, b in com])])
+
+    def por_peca(self) -> bytes | None:
+        """Tensão máxima de cada peça verificada, etapa a etapa, em % do fy dela."""
+        series = [(p.nome, p.etapas, [100 * (x or 0.0) / (p.fy_MPa or 1.0) for x in p.tensao_MPa])
+                  for p in self.r.pecas if p.verificada and p.fy_MPa and all(x is not None for x in p.tensao_MPa)]
+        series.sort(key=lambda x: -max(x[2]))
+        return self.por_etapa("Tensão máxima de cada peça, em relação ao fy dela", "σvM / fy [%]", series[:len(desenho.SERIES)])
+
     def por_etapa(self, titulo: str, eixo: str, series: list[tuple[str, list[int | None], list[float]]]) -> bytes | None:
-        """Séries por etapa, contra a carga quando ela foi informada em todas."""
+        """Séries por etapa, contra a carga ou o tempo."""
         uteis = [x for x in series if len(x[1]) >= 2]
         if not uteis:
             return None
-        carga = {e.etapa: e.carga for e in self.r.evolucao}
-        usa_carga = all(carga.get(e) is not None for _, etapas, _ in uteis for e in etapas)
-        return desenho.grafico(titulo, f"carga [{self.unidade}]" if usa_carga else "etapa", eixo, [
-            desenho.Serie(nome, [float(carga[e] if usa_carga else e or 0) for e in etapas], valores, cor)  # type: ignore[arg-type]
+        return desenho.grafico(titulo, self.ao_longo([e for _, etapas, _ in uteis for e in etapas])[1], eixo, [
+            desenho.Serie(nome, self.ao_longo(etapas)[0], valores, cor)
             for (nome, etapas, valores), cor in zip(uteis, desenho.SERIES, strict=False)])
 
     def deformada(self) -> tuple[bytes, float, float] | None:
@@ -214,6 +289,11 @@ class _Figuras:
         if lido is None:
             return None
         base, u = lido
+        if self.pecas is not None:
+            m = historico.da_peca(base.tabela, self.pecas)
+            if not m.any():
+                return None
+            base, u = cast(Campo, analise.so_das_pecas(base, self.pecas)), u[m]
         v = np.linalg.norm(u, axis=1)
         maior = float(v.max())
         if maior <= 0:
@@ -226,17 +306,16 @@ class _Figuras:
             return np.asarray(xyz + fator * np.column_stack(
                 [campos.na_posicao(base.tabela, u[:, k], xyz, np.inf)[0] for k in range(3)]), dtype=np.float64)
 
-        if self.conteudo.superficie is not None and cena.superficie_serve(self.conteudo, base.tabela):
-            original = self.conteudo.superficie
-            fina, cor, _ = malha.superficie_colorida(original, base.tabela.xyz, v)
+        if cena.superficie_serve(self.conteudo, base.tabela) and (inteira := self.superficie(self.pecas)) is not None:
+            original, linhas = inteira
+            fina, cor, _ = malha.superficie_colorida(original, base.tabela.xyz, v, _TRIANGULOS, completa=self.completa)
             sup = malha.Superficie(mover(fina.vertices), fina.triangulos)
-            linhas = malha.contorno(original, malha.faces_da_superficie(original)[0])
             contorno = mover(linhas.reshape(-1, 3)).reshape(linhas.shape)
         i = int(np.argmax(v))
         movida = leitura.Tabela(base.tabela.ids, pontos, {}, base.tabela.componentes, base.tabela.componente, "no")
         png = desenho.vista(
             titulo=f"Deformada ampliada {num(fator, 0 if fator >= 1 else 2)} vezes", unidade="mm", valores=cor, pontos=pontos, pontos_valor=v,
-            sup=sup, contorno=contorno, casas=3, pico=campos.medido(movida, v, i), direcao=self._direcao, faixa=(0.0, maior))
+            sup=sup, contorno=contorno, casas=3, pico=campos.medido(movida, v, i), direcao=self._direcoes.get(tuple(self.pecas or ())), faixa=(0.0, maior))
         return png, fator, maior
 
 
@@ -244,21 +323,39 @@ class _Figuras:
 
 
 def tabela_dos_campos(r: s.ResultadoDaRodada) -> Bloco:
+    """Os campos da etapa avaliada. As outras etapas estão na evolução."""
+    desta = [c for c in r.campos if c.etapa == r.etapa_avaliada]
+    ficam = _sem_tensor([c.grandeza for c in desta])
     return _tabela(
-        "Resumo dos campos lidos",
+        "Resumo dos campos na etapa avaliada",
         ["Campo", "Etapa", "Pontos", "Média", "P95", "Mínimo", "Máximo", "Local do extremo"],
         [[f"{c.rotulo}" + (f" [{c.unidade}]" if c.unidade else ""), _etapa(c.etapa), num(c.estatistica.n, 0),
           *(num(x, _casas(c.grandeza)) for x in (c.estatistica.media, c.estatistica.p95, c.estatistica.minimo, c.estatistica.maximo)),
           (f"{'nó' if c.local == 'no' else 'elem.'} {p.id}" if (p := c.minimo if c.grandeza == "fos" else c.maximo) else "")]
-         for c in r.campos],
+         for c in desta if c.grandeza in ficam],
         [2300, 600, 850, 950, 950, 950, 950, 1400], 8)
 
 
+def faces_principais(r: s.ResultadoDaRodada, por_peca: int = 5, total: int = 24) -> list[s.FaceLida]:
+    """As faces mais tensionadas de cada peça, da pior para a melhor. Poucas faces saem todas, na ordem da tela."""
+    if len(r.faces) <= total:
+        return r.faces
+    contagem: dict[str, int] = {}
+    ficam = []
+    for f in sorted(r.faces, key=lambda f: -f.estatistica.maximo):
+        peca = f.id.partition("@")[2]
+        contagem[peca] = contagem.get(peca, 0) + 1
+        if contagem[peca] <= (por_peca if peca else total):
+            ficam.append(f)
+    return ficam[:total]
+
+
 def tabela_das_faces(r: s.ResultadoDaRodada) -> Bloco:
+    principais = faces_principais(r)
     return _tabela(
-        "Tensão de von Mises por face [MPa]", ["Face", "Nós", "Média", "P95", "Máximo", "> fy", "Pico em (x; y; z) mm"],
+        "Tensão de von Mises por face [MPa]" + (f": as {len(principais)} principais de {len(r.faces)}" if len(principais) < len(r.faces) else ""), ["Face", "Nós", "Média", "P95", "Máximo", "> fy", "Pico em (x; y; z) mm"],
         [[f.nome + (" (sem carga)" if f.sem_carga else ""), num(f.estatistica.n, 0), num(f.estatistica.media, 1), num(f.estatistica.p95, 1),
-          num(f.estatistica.maximo, 1), pct(f.acima_fy_pct, 1), _ponto(f.pico.ponto)] for f in r.faces],
+          num(f.estatistica.maximo, 1), pct(f.acima_fy_pct, 1), _ponto(f.pico.ponto)] for f in principais],
         [2700, 700, 950, 950, 950, 800, 2310], 8)
 
 
@@ -290,15 +387,41 @@ def _medida(valor: float | None, unidade: str) -> str:
 # --------------------------------------------------------------------------- capítulos
 
 
-def _dados(estudo: s.EstudoFea, rodada: s.Rodada, r: s.ResultadoDaRodada, carregar: Carregar) -> list[Bloco]:
-    linhas = []
+def _arquivos(rodada: s.Rodada, carregar: Carregar) -> Bloco:
+    """Um arquivo por linha; acima de 12, uma linha por tipo, com o hash do conjunto."""
+    itens = []
     for a in rodada.arquivos:
         meta = leitura.ler_uma_vez(a.sha256, *carregar(a.sha256)).meta
-        etapa = a.etapa if a.etapa is not None else meta.etapa
-        linhas.append([a.nome or meta.nome, meta.plotagem or ", ".join(c.rotulo for c in meta.colunas), _etapa(etapa),
-                       "—" if meta.tipo == "estudo" else f"{num(meta.n, 0)} {'nós' if meta.local == 'no' else 'elementos'}", meta.data or "—", a.sha256[:12]])
+        itens.append((a, meta, a.etapa if a.etapa is not None else meta.etapa))
+    legenda = "Arquivos lidos"
+    if len(itens) <= 12:
+        linhas = [[a.nome or meta.nome, meta.plotagem or ", ".join(c.rotulo for c in meta.colunas), _etapa(etapa),
+                   "—" if meta.tipo == "estudo" else f"{num(meta.n, 0)} {'nós' if meta.local == 'no' else 'elementos'}", meta.data or "—", a.sha256[:12]]
+                  for a, meta, etapa in itens]
+    else:
+        legenda += ". Nos grupos, o SHA-256 é o do conjunto, na ordem das etapas"
+        grupos: dict[tuple[str, str], list[Any]] = {}
+        for item in itens:
+            meta = item[1]
+            oque = "Dados do estudo" if meta.tipo == "estudo" else ", ".join(c.rotulo for c in meta.colunas if c.grandeza in _PRINCIPAIS) or meta.plotagem
+            grupos.setdefault((oque, meta.local or ""), []).append(item)
+        linhas = []
+        for (oque, local), do_grupo in grupos.items():
+            do_grupo.sort(key=lambda k: -1 if k[2] is None else k[2])
+            ns = [m.n for _, m, _ in do_grupo]
+            n = num(ns[0], 0) if min(ns) == max(ns) else f"{num(min(ns), 0)} a {num(max(ns), 0)}"
+            soma = hashlib.sha256("".join(a.sha256 for a, _, _ in do_grupo).encode()).hexdigest()
+            um = len(do_grupo) == 1
+            linhas.append([
+                (do_grupo[0][0].nome or do_grupo[0][1].nome) if um else f"{len(do_grupo)} arquivos: {do_grupo[0][0].nome or do_grupo[0][1].nome} e as outras etapas",
+                oque, "—" if not local else "; ".join(_etapa(e) for _, _, e in do_grupo), "—" if not local else f"{n} {'nós' if local == 'no' else 'elementos'}",
+                do_grupo[0][1].data or "—", do_grupo[0][0].sha256[:12] if um else soma[:12]])
     if rodada.stl:
         linhas.append([rodada.stl_nome or "modelo.stl", "Geometria (STL)", "—", "—", "—", rodada.stl[:12]])
+    return _tabela(legenda, ["Arquivo", "Conteúdo", "Etapa", "Pontos", "Data", "SHA-256 (início)"], linhas, [2500, 2200, 1100, 1300, 1060, 1200], 7.5)
+
+
+def _dados(estudo: s.EstudoFea, rodada: s.Rodada, r: s.ResultadoDaRodada, carregar: Carregar) -> list[Bloco]:
     da_etapa = analise.dados_da_etapa(rodada, r.etapa_avaliada, analise.abrir(rodada, carregar))
     u = rodada.unidade_da_carga
 
@@ -319,13 +442,13 @@ def _dados(estudo: s.EstudoFea, rodada: s.Rodada, r: s.ResultadoDaRodada, carreg
         informados.append(["Não informado", "; ".join(faltam)])
     return [
         _tabela("Rodada analisada", ["Dado", "Valor"], cast(list[list[Any]], informados), [2600, 6760]),
-        _tabela("Arquivos lidos", ["Arquivo", "Plotagem", "Etapa", "Pontos", "Data", "SHA-256 (início)"], linhas,
-                [2700, 2200, 700, 1400, 1160, 1200], 7.5),
+        _arquivos(rodada, carregar),
     ]
 
 
 def _material(estudo: s.EstudoFea, r: s.ResultadoDaRodada) -> list[Bloco]:
     m = estudo.material
+    rodada = next(x for x in estudo.rodadas if x.chave == r.chave)
     fy = m.fy_MPa or r.fy_deduzido_MPa
     linhas = [
         ["Material", m.nome or _VAZIO], ["Módulo de elasticidade E", f"{num(m.E_MPa, 0)} MPa"], ["Coeficiente de Poisson ν", num(m.nu, 2)],
@@ -336,6 +459,12 @@ def _material(estudo: s.EstudoFea, r: s.ResultadoDaRodada) -> list[Bloco]:
     if r.fy_deduzido_MPa:
         linhas.append(["fy que o estudo usou (σvM · FOS)", f"{num(r.fy_deduzido_MPa, 1)} MPa, em {r.fy_deduzido_n} nós"])
     blocos = [_tabela("Material", ["Propriedade", "Valor"], cast(list[list[Any]], linhas), [4000, 5360])]
+    if len(rodada.pecas) > 1:
+        blocos.append(_tabela(
+            "Material de cada peça", ["Peça", "Material", "E [MPa]", "fy [MPa]", "fu [MPa]", "Modelo", "Entra na verificação"],
+            [[p.nome, p.material.nome or "—", num(p.material.E_MPa, 0), num(p.material.fy_MPa, 0), num(p.material.fu_MPa, 0),
+              "elástico linear" if p.elastica or rodada.analise == "linear" else "com plasticidade", "sim" if p.verificar else "não"] for p in rodada.pecas],
+            [1800, 2460, 900, 800, 800, 1400, 1200], 8))
     if fy:
         blocos += [{"tipo": "formula", "texto": x} for x in (
             f"σvM / ESTRN = 3E / [2(1 + ν)] = 3 · {num(m.E_MPa, 0)} / [2(1 + {num(m.nu, 2)})] = {num(razao_teorica(m), 0)} MPa",
@@ -352,9 +481,14 @@ def _tensao(f: _Figuras, r: s.ResultadoDaRodada) -> list[Bloco]:
                    else "Tensão de von Mises nos pontos exportados.")
         if r.tensao_maxima_origem == "fos":
             legenda += " Nos nós que só vieram no fator de segurança, a tensão é fy/FOS."
+        if f.pecas is not None:
+            legenda += " Aparecem só as peças verificadas."
         blocos.append(_imagem(png, legenda))
+        sozinha = [f.critica] if f.critica else None
+        if sozinha and (png_ := f.vista("tensao_vm", f"Tensão de von Mises em {f.critica}", limite=limite, pecas=sozinha)) is not None:
+            blocos.append(_imagem(png_, f"{f.critica}, a peça do ponto crítico, sem as outras."))
         raio = max(4 * campos.espacamento(cast(Campo, f._da_vista("tensao_vm")).tabela.xyz), 0.12 * f.tamanho())
-        detalhe = f.vista("tensao_vm", "Detalhe do pico", limite=limite, detalhe=raio)
+        detalhe = f.vista("tensao_vm", "Detalhe do pico", limite=limite, detalhe=raio, pecas=sozinha)
         blocos.append(_imagem(cast(bytes, detalhe), "Detalhe da região do pico."))
     if (png := f.distribuicao()) is not None:
         blocos.append(_imagem(png, "Fração dos nós abaixo de cada tensão."))
@@ -380,7 +514,8 @@ def _faces(f: _Figuras, r: s.ResultadoDaRodada) -> list[Bloco]:
     if r.medidas:
         blocos.append(_tabela(
             "Dimensões medidas nos pontos", ["Medida", "De [mm]", "Até [mm]", "Distância [mm]"],
-            [[x.nome, num(x.de_mm, 2), num(x.ate_mm, 2), num(x.valor_mm, 2)] for x in r.medidas], [4800, 1500, 1500, 1560]))
+            [[x.nome, num(x.de_mm, 2), num(x.ate_mm, 2), num(x.valor_mm, 2)]
+             for x in [*[x for x in r.medidas if x.tipo == "planos"][:12], *[x for x in r.medidas if x.tipo != "planos"]]], [4800, 1500, 1500, 1560]))
     return blocos
 
 
@@ -403,8 +538,9 @@ def _outros(f: _Figuras) -> list[Bloco]:
         "tensao_p1": "Tensão principal P1", "tensao_p3": "Tensão principal P3", "pressao_contato": "Pressão de contato",
     }
     blocos = []
+    ficam = _sem_tensor([g for g in textos if f.campo(g) is not None])
     for grandeza, nome in textos.items():
-        if (png := f.vista(grandeza, nome)) is not None:
+        if grandeza in ficam and (png := f.vista(grandeza, nome)) is not None:
             blocos.append(_imagem(png, f"{nome} na etapa {_etapa(f.r.etapa_avaliada)}."))
     return blocos
 
@@ -438,16 +574,66 @@ def _verificacoes(r: s.ResultadoDaRodada) -> list[Bloco]:
 def _etapas(f: _Figuras, rodada: s.Rodada, r: s.ResultadoDaRodada) -> list[Bloco]:
     if len(r.evolucao) < 2:
         return []
-    grandezas = list(dict.fromkeys(g for e in r.evolucao for g in e.valores))[:6]
+    grandezas = _sem_tensor(list(dict.fromkeys(g for e in r.evolucao for g in e.valores)))[:6]
     blocos = [_tabela(
         "Pior valor de cada campo por etapa",
         ["Etapa", "Tempo [s]", f"Carga [{rodada.unidade_da_carga}]", "Fase",
          *(leitura.ROTULOS[g] + (f" [{leitura.UNIDADES[g]}]" if leitura.UNIDADES[g] else "") for g in grandezas)],
         [[_etapa(e.etapa), num(e.tempo_s, 2), num(e.carga, 2), "alívio" if e.fase == "alivio" else "carga",
-          *(num(e.valores.get(g), _casas(g)) for g in grandezas)] for e in r.evolucao], fonte=8)]
+          *(num(e.valores.get(g), _casas(g)) for g in grandezas)] for e in r.evolucao], [600, 750, 850, 650, *[6510 // max(len(grandezas), 1)] * len(grandezas)], 7.5)]
     for grandeza in ("tensao_vm", "deformacao_plastica", "deformacao_total", "ures"):
         if (png := f.evolucao(grandeza)) is not None:
             blocos.append(_imagem(png, f"{leitura.ROTULOS[grandeza]} em cada etapa exportada."))
+    return blocos
+
+
+def _pecas(f: _Figuras, r: s.ResultadoDaRodada) -> list[Bloco]:
+    """Quadro por peça na etapa avaliada. A plástica é a pior de todas as etapas."""
+    if len(r.pecas) < 2:
+        return []
+    i = r.pecas[0].etapas.index(r.etapa_avaliada)
+
+    def plastica(p: s.PecaLida) -> str:
+        pares = [(a, b) for a, b in zip(p.plastica_min_pct, p.plastica_max_pct, strict=True) if a is not None and b is not None]
+        if p.elastica or not pares:
+            return "—"
+        a, b = max(pares, key=lambda x: x[1])
+        return pct(b, 2) if p.plastica_lida or b - a < 0.005 else f"{num(a, 2)} a {pct(b, 2)}"
+
+    blocos = [_tabela(
+        "Resultado de cada peça na etapa avaliada", ["Peça", "fy [MPa]", "σvM,máx [MPa]", "σvM / fy", "ESTRN,máx", "εp (pior etapa)", "δmáx [mm]", "Entra na verificação"],
+        [[p.nome, num(p.fy_MPa, 0), num(p.tensao_MPa[i], 1), pct(100 * (p.tensao_MPa[i] or 0) / p.fy_MPa, 0) if p.fy_MPa and p.tensao_MPa[i] else "—",
+          pct(p.deformacao_pct[i], 3), plastica(p), num(p.deslocamento_mm[i], 3), "sim" if p.verificada else "não"] for p in r.pecas],
+        [1800, 750, 1150, 900, 1050, 1510, 1000, 1200], 8)]
+    if any(p.elastica for p in r.pecas):
+        blocos.append(_p("Peça com material elástico linear não escoa no modelo: acima do fy, a tensão dela é só um número de cálculo."))
+    if (png := f.por_peca()) is not None:
+        blocos.append(_imagem(png, "Acima de 100 % a peça escoa no ponto mais solicitado."))
+    return blocos
+
+
+def _ciclos(f: _Figuras, r: s.ResultadoDaRodada) -> list[Bloco]:
+    """A carga no tempo, a resposta da peça que mais deforma e o que sobra depois de cada alívio."""
+    blocos: list[Bloco] = []
+    if (png := f.carga_no_tempo()) is not None:
+        blocos.append(_imagem(png, "Curva de tempo da carga e as etapas que foram exportadas."))
+    dona = next((p for p in r.pecas if p.nome == r.peca_dos_ciclos), None)
+    if dona is None:
+        return blocos
+    for medida in ("deslocamento", "deformacao"):
+        if (png := f.carga_contra(dona, medida)) is not None:
+            blocos.append(_imagem(png, "Linha reta é resposta elástica. O que sobra com carga zero é permanente."))
+    if any(c.alivio is not None for c in r.ciclos):
+        blocos.append(_tabela(
+            "Picos e alívios" + (f" em {dona.nome}" if dona.nome else ""),
+            ["Pico → alívio", f"Carga [{f.unidade}]", "ε no pico", "ε que sobra", "δ no pico [mm]", "δ que sobra [mm]", "Δσ [MPa]", "Δε", "N estimado"],
+            [[f"{c.pico} → {_etapa(c.alivio) if c.alivio is not None else '—'}", num(c.carga_do_pico, 2), pct(c.deformacao_no_pico_pct, 2),
+              pct(c.deformacao_residual_pct, 2), num(c.deslocamento_no_pico_mm, 3), num(c.deslocamento_residual_mm, 3), num(c.faixa_de_tensao_MPa, 0),
+              pct(c.faixa_de_deformacao_pct, 2), "—" if c.vida_em_ciclos is None else "> 1.000.000" if c.vida_em_ciclos >= 1e6
+              else num(float(f"{c.vida_em_ciclos:.2g}"), 0)] for c in r.ciclos],
+            [1160, 1000, 1000, 1050, 1050, 1150, 950, 900, 1100], 8))
+        blocos.append(_p("Δσ e Δε são as faixas equivalentes entre o pico e o alívio, calculadas ponto a ponto pela diferença das componentes. "
+                         "N é uma estimativa para o aço sem solda e sem corrosão."))
     return blocos
 
 
@@ -479,7 +665,8 @@ def _deslocamento(f: _Figuras, r: s.ResultadoDaRodada) -> list[Bloco]:
     if r.aberturas:
         fase = {e.etapa: e.fase for e in r.evolucao}
         linhas = [[a.nome, num(a.distancia_mm, 2), _etapa(e), "alívio" if fase.get(e) == "alivio" else "carga", num(v, 4)]
-                  for a in r.aberturas for e, v in zip(a.etapas, a.variacao_mm, strict=True)]
+                  for a in r.aberturas for e, v in zip(a.etapas, a.variacao_mm, strict=True)
+                  if len(a.etapas) <= 4 or e == r.etapa_avaliada or e == a.etapas[-1]]
         blocos += [
             _p("Variação média da distância entre faces planas frente a frente. Positivo afasta, negativo aproxima. "
                "Na etapa de alívio, o valor é a deformação residual."),
@@ -492,13 +679,23 @@ def _deslocamento(f: _Figuras, r: s.ResultadoDaRodada) -> list[Bloco]:
 def _forcas(f: _Figuras, r: s.ResultadoDaRodada) -> list[Bloco]:
     """Reações, apoios, contato e conectores do arquivo de dados do estudo."""
     d = r.solver
+    # Com muitas etapas, o contato e os conectores saem só na avaliada; os gráficos mostram as outras.
+    muitas = len({c.etapa for c in d.contatos} | {c.etapa for c in d.conectores}) > 4
     blocos: list[Bloco] = []
     if d.reacoes:
+        # Malha sólida não tem momento nodal: a soma vem zerada e só ocuparia a página.
+        com_momento = any(x.momento_total_Nm for x in d.reacoes)
+        na_carga = {e.etapa: e.reacao for e in r.evolucao} if any(x.na_carga is not None for x in d.reacoes) else {}
         blocos.append(_tabela(
-            "Reação do modelo inteiro", ["Etapa", "Fx [kN]", "Fy [kN]", "Fz [kN]", "F [kN]", "Mx [kN·m]", "My [kN·m]", "Mz [kN·m]", "M [kN·m]"],
-            [[_etapa(x.etapa), *(num(v / 1000, 3) for v in (*x.forca_N, x.forca_total_N, *x.momento_Nm, x.momento_total_Nm))] for x in d.reacoes],
-            fonte=8))
-        blocos.append(_p("Os momentos da reação são em torno da origem do modelo."))
+            "Reação do modelo inteiro", ["Etapa", "Fx [kN]", "Fy [kN]", "Fz [kN]", "F [kN]",
+                                         *(["Mx [kN·m]", "My [kN·m]", "Mz [kN·m]", "M [kN·m]"] if com_momento else []),
+                                         *([f"Na direção da carga [{f.unidade}]"] if na_carga else [])],
+            [[_etapa(x.etapa), *(num(v / 1000, 3) for v in (*x.forca_N, x.forca_total_N, *((*x.momento_Nm, x.momento_total_Nm) if com_momento else ()))),
+              *([num(na_carga.get(x.etapa), 3)] if na_carga else [])] for x in d.reacoes], fonte=8))
+        if com_momento:
+            blocos.append(_p("Os momentos da reação são em torno da origem do modelo."))
+        if any(c.tipo == "torque" for c in d.cargas) and na_carga:
+            blocos.append(_p("Na direção da carga está o momento das forças de reação em torno do eixo do torque."))
     avaliados = [a for a in d.apoios if a.etapa == r.etapa_avaliada]
     if avaliados:
         blocos.append(_tabela(
@@ -510,12 +707,12 @@ def _forcas(f: _Figuras, r: s.ResultadoDaRodada) -> list[Bloco]:
         blocos.append(_tabela(
             "Força de contato por face", ["Etapa", "Face", "Normal [kN]", "Atrito [kN]", "Parte da normal"],
             [[_etapa(c.etapa), c.nome, num(c.normal_N / 1000, 3), num(c.atrito_N / 1000, 3) if c.atrito_N is not None else "—", pct(c.parte_pct, 1)]
-             for c in d.contatos], [900, 3900, 1500, 1500, 1560], 8))
+             for c in d.contatos if not muitas or c.etapa == r.etapa_avaliada], [900, 3900, 1500, 1500, 1560], 8))
     if d.conectores:
         blocos.append(_tabela(
             "Esforços nos conectores", ["Etapa", "Conector", "Cortante [kN]", "Axial [kN]", "Fletor [N·m]", "Torque [N·m]"],
             [[_etapa(c.etapa), c.nome, num(c.cortante_N / 1000, 3), num(c.axial_N / 1000, 3), num(c.fletor_Nm, 1), num(c.torque_Nm, 1)]
-             for c in d.conectores], [800, 3400, 1300, 1300, 1280, 1280], 8))
+             for c in d.conectores if not muitas or c.etapa == r.etapa_avaliada], [800, 3400, 1300, 1300, 1280, 1280], 8))
         piores = sorted({c.nome for c in d.conectores}, key=lambda n: -max(c.cortante_N for c in d.conectores if c.nome == n))[:3]
         for titulo, eixo, atributo, escala in (("Cortante nos conectores", "kN", "cortante_N", 1e-3),
                                                ("Momento fletor nos conectores", "N·m", "fletor_Nm", 1.0)):
@@ -583,6 +780,7 @@ def capitulos(estudo: s.EstudoFea, resultado: s.ResultadoFea, carregar: Carregar
         ("Objeto, carga e rastreabilidade", [*objeto, *_dados(estudo, rodada, r, carregar)]),
         ("Material", _material(estudo, r)),
         ("Leitura dos resultados", [_p(x) for x in resultado.interpretacao]),
+        ("Resultado por peça", _pecas(f, r)),
         ("Tensões", _tensao(f, r)),
         ("Estado de tensão no ponto crítico", _ponto_critico(r)),
         ("Distribuição por face", _faces(f, r) if r.faces else []),
@@ -591,6 +789,7 @@ def capitulos(estudo: s.EstudoFea, resultado: s.ResultadoFea, carregar: Carregar
         ("Deformada e abertura entre faces", _deslocamento(f, r)),
         ("Reações, contato e conectores", _forcas(f, r)),
         ("Lei do material nos pontos", _lei(f, r)),
+        ("Subida da carga e ciclos", _ciclos(f, r)),
         ("Evolução por etapa", _etapas(f, rodada, r)),
         ("Verificações", _verificacoes(r)),
     ]
@@ -729,6 +928,14 @@ def csv_do_resultado(resultado: s.ResultadoFea) -> bytes:
             w.writerows([[], ["Face", "Nós", "Média MPa", "P95 MPa", "Máximo MPa", "Acima do fy %", "Nó do pico", "X mm", "Y mm", "Z mm"]])
             w.writerows([f.nome, f.estatistica.n, n(f.estatistica.media), n(f.estatistica.p95), n(f.estatistica.maximo), n(f.acima_fy_pct),
                          f.pico.id, *(n(x) for x in f.pico.ponto)] for f in r.faces)
+        if any(p.nome for p in r.pecas):
+            w.writerows([[], ["Peça", "Etapa", "fy MPa", "von Mises MPa", "ESTRN %", "Plástica mín. %", "Plástica máx. %", "Deslocamento mm"]])
+            w.writerows([p.nome, e, n(p.fy_MPa), n(p.tensao_MPa[k]), n(p.deformacao_pct[k]), n(p.plastica_min_pct[k]), n(p.plastica_max_pct[k]),
+                         n(p.deslocamento_mm[k])] for p in r.pecas for k, e in enumerate(p.etapas))
+        if r.ciclos:
+            w.writerows([[], ["Ciclo: pico", "Alívio", "Carga", "ESTRN no pico %", "ESTRN que sobra %", "Faixa de tensão MPa", "Faixa de deformação %", "Ciclos estimados"]])
+            w.writerows([c.pico, c.alivio, n(c.carga_do_pico), n(c.deformacao_no_pico_pct), n(c.deformacao_residual_pct), n(c.faixa_de_tensao_MPa),
+                         n(c.faixa_de_deformacao_pct), n(c.vida_em_ciclos)] for c in r.ciclos)
         d = r.solver
         if d.reacoes:
             w.writerows([[], ["Reação: etapa", "Fx N", "Fy N", "Fz N", "F N", "Mx N·m", "My N·m", "Mz N·m", "M N·m"]])

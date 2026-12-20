@@ -82,6 +82,12 @@ Nome do estudo: escreva o nome do estudo como aparece nos CSVs
 #
 # contato;etapa;nome da face;Fx;Fy;Fz;normal;atrito
 # contato;1;Face 1;0;0;8000;8000;400
+#
+# peca;nome da peca como no CSV;material;modelo do material (0 = elastico linear, 4 = plasticidade);E;Poisson;fy;fu;Et;nos
+# peca;Chave-1;AISI 1020;4;2,05E+11;0,29;3,5E+08;4,2E+08;8E+08;
+#
+# carga;nome;tipo (torque, forca, forca normal ou pressao);valor em N, N.m ou Pa;dx;dy;dz;px;py;pz;pecas;curva tempo:fator
+# carga;Torque-1;torque;23000;0;0;-1;46,6;-0,6;1057,5;Porca-1;0:0 1:1 2:0 3:1 4:0
 """
 
 

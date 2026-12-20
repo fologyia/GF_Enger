@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from app.calculo.fea import historico
 from app.calculo.fea import verificacoes as v
 from app.calculo.fea.verificacoes import num, pct
 from app.schemas import resultados_fea as s
@@ -39,10 +40,46 @@ def _faces(r: s.ResultadoDaRodada) -> str | None:
     pior = max(carregadas, key=lambda f: f.estatistica.maximo)
     texto = (f"A face mais solicitada é “{pior.nome}”, com média de {num(pior.estatistica.media, 1)} MPa e máximo de "
              f"{num(pior.estatistica.maximo, 1)} MPa.")
-    if vazias:
+    if len(vazias) > 4:
+        texto += f" Nesta etapa, {len(vazias)} faces quase não têm tensão: não transmitem carga."
+    elif vazias:
         nomes = "; ".join(f"“{f.nome}” (máximo de {num(f.estatistica.maximo, 0)} MPa)" for f in vazias)
         texto += f" Nesta etapa, quase não há tensão em: {nomes}. Essa região não transmite carga."
     return texto
+
+
+def _pecas(r: s.ResultadoDaRodada, rodada: s.Rodada) -> list[str]:
+    """O que cada peça aguentou, a subida da carga e o que sobra depois de cada alívio."""
+    textos = []
+    if len(r.pecas) > 1 and r.etapa_avaliada in r.pecas[0].etapas:
+        i = r.pecas[0].etapas.index(r.etapa_avaliada)
+        partes = [f"{p.nome}, {num(p.tensao_MPa[i], 0)} MPa" + (f" ({pct(100 * (p.tensao_MPa[i] or 0) / p.fy_MPa, 0)} do fy)" if p.fy_MPa else "")
+                  for p in sorted(r.pecas, key=lambda p: -(p.tensao_MPa[i] or 0) / (p.fy_MPa or 1)) if p.verificada and p.tensao_MPa[i] is not None]
+        texto = "Tensão máxima por peça: " + "; ".join(partes) + "."
+        fora = [p for p in r.pecas if not p.verificada]
+        if fora:
+            texto += (" Fora da verificação: " + "; ".join(p.nome + (" (material elástico linear)" if p.elastica else "") for p in fora)
+                      + ". Nelas a tensão não é real acima do fy.")
+        textos.append(texto)
+    nome = r.peca_dos_ciclos
+    dona = next((p for p in r.pecas if p.nome == nome), None)
+    u = rodada.unidade_da_carga
+    quem = f"Em {nome}" if nome else "No modelo"
+    if dona is not None and (k := historico.rigidez(dona, rodada)) is not None:
+        perda = 100 * (1 - k[1] / k[0])
+        textos.append(f"{quem}, a rigidez na subida passa de {num(k[0], 1)} para {num(k[1], 1)} {u}/mm até {num(k[2], 2)} {u}: "
+                      + (f"cai {pct(perda, 0)}, sinal de escoamento ou de contato que abre." if perda > 10 else
+                         "a resposta segue praticamente linear." if perda > -10 else "a peça enrijece, sinal de contato que fecha."))
+    com = [c for c in r.ciclos if c.alivio is not None]
+    if com:
+        partes = []
+        for c in com:
+            medidas = [f"{pct(c.deformacao_residual_pct, 2)} de deformação" if c.deformacao_residual_pct is not None else "",
+                       f"{num(c.deslocamento_residual_mm, 2)} mm de deslocamento" if c.deslocamento_residual_mm is not None else "",
+                       f"{num(c.tensao_residual_MPa, 0)} MPa" if c.tensao_residual_MPa is not None else ""]
+            partes.append(f"depois de {num(c.carga_do_pico, 2)} {u} (etapa {c.alivio}), " + ", ".join(m for m in medidas if m))
+        textos.append(f"{quem}, o que sobra em cada alívio: " + "; ".join(partes) + ".")
+    return textos
 
 
 def _zonas(r: s.ResultadoDaRodada) -> str | None:
@@ -71,6 +108,8 @@ def escrever(estudo: s.EstudoFea, resultado: s.ResultadoFea, r: s.ResultadoDaRod
         textos.append(f"O produto σvM · FOS em {r.fy_deduzido_n} nós comuns dá {num(r.fy_deduzido_MPa, 1)} MPa: "
                       "é o fy que o estudo usou.")
     textos.append(_faces(r))
+    rodada = next(x for x in estudo.rodadas if x.chave == r.chave)
+    textos += _pecas(r, rodada)
     if r.mohr is not None:
         estado = {"tracao": "tração", "compressao": "compressão", "misto": "cisalhamento, com tração e compressão da mesma ordem"}[r.mohr.estado]
         textos.append(f"No nó de maior tensão predomina {estado}: P1 = {num(r.mohr.p1, 1)} MPa e P3 = {num(r.mohr.p3, 1)} MPa.")
@@ -92,7 +131,7 @@ def escrever(estudo: s.EstudoFea, resultado: s.ResultadoFea, r: s.ResultadoDaRod
         textos.append("A força normal de contato se divide assim: " + "; ".join(f"{c.nome}, {pct(c.parte_pct, 0)}" for c in contatos) + ".")
     for x in r.simetria:
         grau = "equilibrada" if x.diferenca_mediana_pct < 5 else "pouco desigual" if x.diferenca_mediana_pct < 12 else "desigual"
-        textos.append(f"Em relação ao plano {x.eixo} = {num(x.plano_mm, 2)} mm, a distribuição é {grau}: entre {x.pares} pontos com "
+        textos.append(f"Em relação ao plano {x.eixo} = {num(x.plano_mm, 2)} mm, a distribuição é {grau}: entre {num(x.pares, 0)} pontos com "
                       f"par espelhado, a diferença mediana é {pct(x.diferenca_mediana_pct, 1)} e 90 % ficam abaixo de "
                       f"{pct(x.diferenca_p90_pct, 1)}.")
     textos.append(_zonas(r))
@@ -126,6 +165,7 @@ def hipoteses(estudo: s.EstudoFea, r: s.ResultadoDaRodada) -> list[str]:
         "Os valores são os exportados pelo SolidWorks Simulation; o programa não refaz a análise por elementos finitos.",
         "A conclusão vale para as faces e os elementos dos arquivos enviados, na etapa avaliada.",
         "Máximos, percentis e verificações usam o valor bruto do nó ou do elemento. A interpolação serve só para colorir o 3D.",
+        *(["Entram na verificação só as peças marcadas. As outras aparecem no 3D e no quadro por peça."] if any(not p.verificada for p in r.pecas) else []),
         "Picos isolados são sinalizados e continuam nas verificações; nenhum ponto foi descartado.",
     ]
     if r.analise == "linear":

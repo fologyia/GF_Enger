@@ -39,15 +39,19 @@ ROTULOS: dict[str, str] = {
     "tensao_txz": "Tensão de cisalhamento TXZ",
     "pressao_contato": "Pressão de contato", "erro_energia": "Erro em norma de energia",
     "deformacao_total": "Deformação equivalente total", "deformacao_plastica": "Deformação plástica equivalente",
-    "deformacao_elastica": "Deformação elástica equivalente", "fos": "Fator de segurança",
+    "deformacao_elastica": "Deformação elástica equivalente",
+    "deformacao_ex": "Deformação normal EPSX", "deformacao_ey": "Deformação normal EPSY", "deformacao_ez": "Deformação normal EPSZ",
+    "deformacao_gxy": "Distorção GMXY", "deformacao_gxz": "Distorção GMXZ", "deformacao_gyz": "Distorção GMYZ", "fos": "Fator de segurança",
     "ux": "Deslocamento UX", "uy": "Deslocamento UY", "uz": "Deslocamento UZ",
     "ures": "Deslocamento resultante", "outra": "Resultado não identificado",
 }
 UNIDADES: dict[str, str] = {
     **{g: "MPa" for g in ROTULOS if g.startswith("tensao_")}, "pressao_contato": "MPa", "erro_energia": "%",
-    "deformacao_total": "%", "deformacao_plastica": "%", "deformacao_elastica": "%",
+    **{g: "%" for g in ROTULOS if g.startswith("deformacao_")},
     "fos": "", "ux": "mm", "uy": "mm", "uz": "mm", "ures": "mm", "outra": "",
 }
+#: Componentes da deformação: entram nas contas dos ciclos e ficam fora da lista de campos da tela.
+COMPONENTES_DA_DEFORMACAO = ("deformacao_ex", "deformacao_ey", "deformacao_ez", "deformacao_gxy", "deformacao_gxz", "deformacao_gyz")
 #: Fator que leva o valor interno ao mostrado: a deformação é adimensional por dentro e % na tela.
 ESCALA_DE_TELA = {g: 100.0 if g.startswith("deformacao_") else 1.0 for g in ROTULOS}
 
@@ -95,8 +99,16 @@ class DadosDoEstudo:
     reacoes: list[s.ReacaoDoEstudo] = field(default_factory=list)
     conectores: list[s.ConectorDoEstudo] = field(default_factory=list)
     contatos: list[s.ContatoDoEstudo] = field(default_factory=list)
+    pecas: list[s.PecaDaRodada] = field(default_factory=list)
+    cargas: list[s.CargaDoEstudo] = field(default_factory=list)
+    vinculos: list[s.VinculoDoEstudo] = field(default_factory=list)
+    interacoes: list[s.InteracaoDoEstudo] = field(default_factory=list)
+    qualidade: s.QualidadeDaMalha | None = None
+    opcoes: s.OpcoesDoEstudoFea | None = None
     #: etapa → uma linha por nó: x, y, z, Fx, Fy, Fz.
     por_no: dict[int, Vetor] = field(default_factory=dict)
+    #: etapa → a peça de cada linha de ``por_no``.
+    pecas_dos_nos: dict[int, list[str]] = field(default_factory=dict)
 
 
 def simples(texto: str) -> str:
@@ -185,6 +197,8 @@ def grandeza(resultado: str, plotagem: str = "") -> s.Grandeza:
         ("p1", "tensao_p1"), ("p2", "tensao_p2"), ("p3", "tensao_p3"), ("int", "tensao_int"), ("tri", "tensao_tri"),
         ("sx", "tensao_sx"), ("sy", "tensao_sy"), ("sz", "tensao_sz"),
         ("txy", "tensao_txy"), ("tyz", "tensao_tyz"), ("txz", "tensao_txz"), ("err", "erro_energia"),
+        ("epsx", "deformacao_ex"), ("epsy", "deformacao_ey"), ("epsz", "deformacao_ez"),
+        ("gmxy", "deformacao_gxy"), ("gmxz", "deformacao_gxz"), ("gmyz", "deformacao_gyz"),
     ):
         if re.search(rf"\b{sigla}\b", r):
             return nome  # type: ignore[return-value]
@@ -286,6 +300,13 @@ def _ler_campo(nome: str, dados: bytes, texto: str) -> Lido:
             avisos.append(f"Não reconheci o tipo de resultado “{resultado or rotulo}”. Escolha a grandeza na tabela de arquivos.")
     if not campos:
         raise ArquivoIlegivel("O arquivo não tem coluna de valor.")
+    if not np.nan_to_num(campos.get("deformacao_total", np.ones(1))).any():
+        # O Simulation devolve a deformação nodal zerada na não linear: isso é ausência de dado, não peça sem deformação.
+        del campos["deformacao_total"]
+        zerada = "A deformação total veio toda zerada do SolidWorks e foi deixada de fora. Baixe a macro nova e exporte de novo."
+        if not campos:
+            raise ArquivoIlegivel(zerada)
+        avisos.append(zerada)
 
     validos = np.isfinite(ids) & np.isfinite(xyz).all(axis=1) & np.all([np.isfinite(v) for v in campos.values()], axis=0)
     if not validos.any():
@@ -298,6 +319,7 @@ def _ler_campo(nome: str, dados: bytes, texto: str) -> Lido:
     inteiros = ids[validos].astype(np.int64)
     posicoes = xyz[validos]
     valores = {g: v[validos] for g, v in campos.items()}
+    recuperar_tyz(valores)
     # Nó partilhado por duas faces sai repetido, com o mesmo valor: conta uma vez.
     chave = np.column_stack([inteiros.astype(np.float64), posicoes, *valores.values()])
     _, primeiros = np.unique(chave, axis=0, return_index=True)
@@ -329,6 +351,24 @@ def _ler_campo(nome: str, dados: bytes, texto: str) -> Lido:
     return Lido(meta=meta, tabela=tabela)
 
 
+def recuperar_tyz(v: dict[str, Vetor]) -> None:
+    """Refaz TYZ quando o arquivo repete TXZ no lugar dele.
+
+    ``GetStress`` do SolidWorks 2026 devolve TXZ nas duas posições. As principais dizem o TYZ certo: o módulo
+    pela soma dos quadrados e o sinal pelo determinante do tensor.
+    """
+    nomes = ["tensao_" + c for c in ("sx", "sy", "sz", "txy", "txz", "tyz", "p1", "p2", "p3")]
+    if any(n not in v for n in nomes):
+        return
+    sx, sy, sz, xy, xz, yz, p1, p2, p3 = (v[n] for n in nomes)
+    if not xz.any() or not np.allclose(xz, yz, rtol=1e-6, atol=1e-9):
+        return
+    quadrado = (p1**2 + p2**2 + p3**2 - sx**2 - sy**2 - sz**2 - 2 * xy**2) / 2 - xz**2
+    modulo = np.sqrt(np.maximum(quadrado, 0))
+    sobra = p1 * p2 * p3 - (sx * (sy * sz - modulo**2) - xy * xy * sz - xz * xz * sy)
+    v["tensao_tyz"] = np.where(sobra * xy * xz < 0, -modulo, modulo)
+
+
 # --------------------------------------------------------------------------- dados do estudo
 
 PRIMEIRA_LINHA_DO_ESTUDO = "dados do estudo"
@@ -336,8 +376,60 @@ PRIMEIRA_LINHA_DO_ESTUDO = "dados do estudo"
 _UNIDADE_DA_MALHA = {0: 1.0, 1: 10.0, 2: 1000.0, 3: 25.4, 4: 304.8}
 
 
+_VINCULOS = ("geometria fixa", "imóvel, sem translação", "simetria", "rolete", "dobradiça fixa", "geometria de referência",
+             "face plana", "face cilíndrica", "face esférica", "simetria cíclica")
+_DIRECOES = {7: ("radial", "circunferencial", "axial"), 8: ("radial", "longitudinal", "latitudinal"),
+             6: ("direção 1", "direção 2", "normal à face")}
+_INTERACOES = ("contato sem penetração", "unida", "ajuste por contração", "livre", "parede virtual")
+_LINHAS = {"material", "malha", "reacao", "no", "conector", "contato", "peca", "carga", "vinculo", "interacao", "qualidade", "opcao"}
+
+
+def _curva(texto: str) -> list[tuple[float, float]]:
+    """ "0:0 1:1 2:0" vira os pares de tempo e multiplicador."""
+    return [(numero(a), numero(b)) for a, _, b in (p.partition(":") for p in texto.split()) if b]
+
+
+def _tres(v: list[str]) -> tuple[float, float, float] | None:
+    return (numero(v[0]), numero(v[1]), numero(v[2])) if all(v[:3]) else None
+
+
+def _do_modelo(lido: DadosDoEstudo, tipo: str, n: list[str]) -> None:
+    """Linhas que descrevem o estudo: peças, cargas, vínculos, interações, malha e opções."""
+    if tipo == "peca":
+        e, nu, fy, fu, et = (numero(x) if x else None for x in n[3:8])
+        m = s.Material(nome=n[1][:160], E_MPa=(e or 205e9) * 1e-6, nu=0.29 if nu is None else nu, fy_MPa=fy * 1e-6 if fy else None,
+                       fu_MPa=fu * 1e-6 if fu else None, Et_MPa=et * 1e-6 if et else None, origem="Material do estudo do SolidWorks")
+        lido.pecas.append(s.PecaDaRodada(nome=n[0][:200], material=m, elastica=bool(n[2]) and numero(n[2]) <= 2))
+    elif tipo == "carga":
+        direcao = _tres(n[3:6])
+        lido.cargas.append(s.CargaDoEstudo(
+            nome=n[0], tipo=n[1], valor=numero(n[2] or "0"), direcao=direcao if direcao and any(direcao) else None,  # type: ignore[arg-type]
+            ponto=_tres(n[6:9]), pecas=n[9], curva=_curva(n[10])))
+    elif tipo == "vinculo":
+        qual = int(numero(n[1])) if n[1] else -1
+        lido.vinculos.append(s.VinculoDoEstudo(
+            nome=n[0], tipo=_VINCULOS[qual] if 0 <= qual < len(_VINCULOS) else "vínculo", imposto_mm=[numero(x) if x else None for x in n[2:5]],
+            direcoes=list(_DIRECOES.get(qual, ("direção 1", "direção 2", "direção 3"))), pecas=n[5], curva=_curva(n[6])))
+    elif tipo == "interacao":
+        qual = int(numero(n[2] or "0"))
+        lido.interacoes.append(s.InteracaoDoEstudo(
+            nome=n[0], do_modelo_todo=n[1] == "1", tipo=_INTERACOES[qual] if 0 <= qual < len(_INTERACOES) else "interação",
+            atrito=numero(n[3]) if n[3] else None))
+    elif tipo == "qualidade":
+        lido.qualidade = s.QualidadeDaMalha(
+            ate_3_pct=numero(n[0]), acima_de_10_pct=numero(n[1]), pior_razao=numero(n[2]), pior_elemento=int(numero(n[3])) if n[3] else None,
+            pior_ponto=_tres(n[4:7]), pior_jacobiano=numero(n[7]) if n[7] else None)
+    else:
+        def sim(x: str) -> bool | None:
+            return x == "1" if x else None
+
+        lido.opcoes = s.OpcoesDoEstudoFea(
+            grandes_deslocamentos=sim(n[0]), grandes_deformacoes=sim(n[1]), tempo_inicial_s=numero(n[2]) if n[2] else None,
+            tempo_final_s=numero(n[3]) if n[3] else None, etapas=int(numero(n[4])) if n[4] else None)
+
+
 def _ler_estudo(nome: str, dados: bytes, texto: str) -> Lido:
-    """Uma linha por item, com ponto e vírgula: material, malha, reacao, no, conector e contato."""
+    """Uma linha por item, com ponto e vírgula. O que a macro grava está descrito na própria macro."""
     lido = DadosDoEstudo()
     linhas = texto.splitlines()
     cab = _cabecalho([x for x in linhas if ";" not in x.partition(":")[0]])
@@ -346,7 +438,7 @@ def _ler_estudo(nome: str, dados: bytes, texto: str) -> Lido:
     for i, linha in enumerate(linhas[1:], 2):
         partes = [p.strip() for p in linha.split(";")]
         tipo = simples(partes[0])
-        if tipo not in {"material", "malha", "reacao", "no", "conector", "contato"}:
+        if tipo not in _LINHAS:
             continue
         # A planilha do Excel completa a linha com separadores no fim.
         n = partes[1:] + [""] * 12
@@ -360,7 +452,9 @@ def _ler_estudo(nome: str, dados: bytes, texto: str) -> Lido:
             elif tipo == "malha":
                 lido.nos, lido.elementos = int(numero(n[0] or "0")), int(numero(n[1] or "0"))
                 if n[2]:
-                    lido.tamanho_mm = numero(n[2]) * _UNIDADE_DA_MALHA.get(int(numero(n[3] or "0")), 1.0) or None
+                    tamanho = numero(n[2]) * _UNIDADE_DA_MALHA.get(int(numero(n[3] or "0")), 1.0)
+                    # A primeira macro gravou metro dizendo que era mm.
+                    lido.tamanho_mm = tamanho * (1000 if "resultados_fea v1" in cab.get("plotagem", "") and tamanho < 1 else 1) or None
             elif tipo == "reacao":
                 fx, fy_, fz = numero(n[2]), numero(n[3]), numero(n[4])
                 m = [numero(x) if x else 0.0 for x in n[6:10]]
@@ -370,9 +464,12 @@ def _ler_estudo(nome: str, dados: bytes, texto: str) -> Lido:
                     momento_Nm=(m[0], m[1], m[2]), momento_total_Nm=m[3] or float(np.linalg.norm(m[:3]))))
             elif tipo == "no":
                 nos.setdefault(int(numero(n[0])), []).append([numero(x) for x in n[2:8]])
+                lido.pecas_dos_nos.setdefault(int(numero(n[0])), []).append(n[8])
             elif tipo == "conector":
                 v, a, f, q = (abs(numero(x)) if x else 0.0 for x in n[2:6])
                 lido.conectores.append(s.ConectorDoEstudo(etapa=int(numero(n[0])), nome=n[1], cortante_N=v, axial_N=a, fletor_Nm=f, torque_Nm=q))
+            elif tipo != "contato":
+                _do_modelo(lido, tipo, n)
             else:
                 x, y, z = (numero(v) if v else 0.0 for v in n[2:5])
                 lido.contatos.append(s.ContatoDoEstudo(
@@ -381,12 +478,12 @@ def _ler_estudo(nome: str, dados: bytes, texto: str) -> Lido:
         except (ValueError, ValidationError):
             avisos.append(f"Linha {i} ({partes[0]}) sem número válido: ficou de fora.")
     lido.por_no = {k: np.asarray(v, dtype=np.float64) for k, v in nos.items()}
-    total = len(lido.materiais) + len(lido.reacoes) + len(lido.conectores) + len(lido.contatos) + len(nos)
+    total = len(lido.materiais) + len(lido.reacoes) + len(lido.conectores) + len(lido.contatos) + len(nos) + len(lido.pecas) + len(lido.cargas)
     if not total and not lido.nos:
         raise ArquivoIlegivel("O arquivo de dados do estudo não tem nenhuma linha de material, malha, reacao, conector ou contato.")
     estudo, _, configuracao = cab.get("estudo", "").partition("(")
     partes_lidas = [f"{n} {nome_}" for n, nome_ in (
-        (len(lido.materiais), "material(is)"), (len(lido.reacoes), "reação(ões)"), (len(lido.conectores), "linha(s) de conector"),
+        (len(lido.pecas), "peça(s)"), (len(lido.cargas), "carga(s)"), (len(lido.vinculos), "vínculo(s)"), (len(lido.materiais), "material(is)"), (len(lido.reacoes), "reação(ões)"), (len(lido.conectores), "linha(s) de conector"),
         (len(lido.contatos), "linha(s) de contato")) if n]
     return Lido(estudo=lido, meta=s.ArquivoFea(
         sha256=hashlib.sha256(dados).hexdigest(), nome=nome, tamanho=len(dados), tipo="estudo", modelo=cab.get("modelo", ""),
@@ -469,7 +566,7 @@ def ler_uma_vez(sha: str, nome: str, dados: bytes) -> Lido:
     """Leitura guardada por conteúdo: a prévia relê os mesmos arquivos a cada mudança na tela."""
     if (pronto := _MEMORIA.get(sha)) is None:
         pronto = ler(nome, dados)
-        if len(_MEMORIA) >= 48:
+        if len(_MEMORIA) >= 240:  # duas rodadas com todas as etapas, em dois arquivos cada
             _MEMORIA.pop(next(iter(_MEMORIA)))
         _MEMORIA[sha] = pronto
     return pronto

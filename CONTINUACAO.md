@@ -1863,6 +1863,11 @@ foi integrada em 14/12/2026.
   verificação) e emite o memorial em Word. Guia em `documentation/resultados_fea.md`.
 - Deformada com animação, reações, diferença entre rodadas, forças, círculos de Mohr, abertura entre
   faces e convergência de malha aparecem quando os dados existem.
-- Pendente: a macro `exportar_resultados_fea.bas` ainda não foi testada num SolidWorks; a deformação
-  plástica continua exportada à mão.
+- Macro v2: a superfície sai das faces livres dos elementos (na v1 saía com rasgos), só as etapas de
+  pico, alívio e subida vão por padrão, e o estudo se preenche com peças, materiais, cargas no tempo,
+  vínculos, contatos e malha. O resultado conta só as peças marcadas em "Verificar".
+- Verificações de rampa e de ciclos: início do escoamento, alívio sem escoar, acomodação, baixo ciclo,
+  deslocamento imposto, tensão sem carga e qualidade da malha. Aba "Peças e ciclos" e 3D por peça.
+- Pendente: rodar a macro v2 inteira no SolidWorks (a v1 rodou; a v2 foi conferida por partes) e
+  testar com um CSV de análise linear.
 - Não publicado na VPS.

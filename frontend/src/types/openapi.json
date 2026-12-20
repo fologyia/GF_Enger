@@ -17213,6 +17213,12 @@
                   "deformacao_total",
                   "deformacao_plastica",
                   "deformacao_elastica",
+                  "deformacao_ex",
+                  "deformacao_ey",
+                  "deformacao_ez",
+                  "deformacao_gxy",
+                  "deformacao_gxz",
+                  "deformacao_gyz",
                   "fos",
                   "ux",
                   "uy",
@@ -18735,6 +18741,12 @@
               "deformacao_total",
               "deformacao_plastica",
               "deformacao_elastica",
+              "deformacao_ex",
+              "deformacao_ey",
+              "deformacao_ez",
+              "deformacao_gxy",
+              "deformacao_gxz",
+              "deformacao_gyz",
               "fos",
               "ux",
               "uy",
@@ -18969,6 +18981,12 @@
               "deformacao_total",
               "deformacao_plastica",
               "deformacao_elastica",
+              "deformacao_ex",
+              "deformacao_ey",
+              "deformacao_ez",
+              "deformacao_gxy",
+              "deformacao_gxz",
+              "deformacao_gyz",
               "fos",
               "ux",
               "uy",
@@ -19189,10 +19207,19 @@
             "enum": [
               "",
               "sem_stl",
-              "stl_fora_de_posicao"
+              "stl_fora_de_posicao",
+              "superficie_com_rasgos"
             ],
             "title": "Aviso",
             "default": ""
+          },
+          "pecas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pecas",
+            "default": []
           }
         },
         "type": "object",
@@ -19639,6 +19666,108 @@
           "valor"
         ],
         "title": "CargaDaViga"
+      },
+      "CargaDoEstudo": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "torque",
+              "forca",
+              "forca normal",
+              "pressao",
+              "gravidade"
+            ],
+            "title": "Tipo"
+          },
+          "valor": {
+            "type": "number",
+            "title": "Valor",
+            "default": 0
+          },
+          "direcao": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 3,
+                "minItems": 3
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direcao"
+          },
+          "ponto": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 3,
+                "minItems": 3
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ponto"
+          },
+          "pecas": {
+            "type": "string",
+            "title": "Pecas",
+            "default": ""
+          },
+          "curva": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Curva",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "tipo"
+        ],
+        "title": "CargaDoEstudo",
+        "description": "Carga lida do estudo: valor cheio, em N, N·m ou Pa, e a curva de tempo que o multiplica."
       },
       "Cartao": {
         "properties": {
@@ -21646,6 +21775,137 @@
         ],
         "title": "CenaParaVisualizar"
       },
+      "CicloDoEstudo": {
+        "properties": {
+          "pico": {
+            "type": "integer",
+            "title": "Pico"
+          },
+          "alivio": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alivio"
+          },
+          "carga_do_pico": {
+            "type": "number",
+            "title": "Carga Do Pico"
+          },
+          "carga_do_alivio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carga Do Alivio"
+          },
+          "tensao_residual_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tensao Residual Mpa"
+          },
+          "deformacao_no_pico_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deformacao No Pico Pct"
+          },
+          "deformacao_residual_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deformacao Residual Pct"
+          },
+          "deslocamento_no_pico_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deslocamento No Pico Mm"
+          },
+          "deslocamento_residual_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deslocamento Residual Mm"
+          },
+          "faixa_de_tensao_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Faixa De Tensao Mpa"
+          },
+          "faixa_de_deformacao_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Faixa De Deformacao Pct"
+          },
+          "vida_em_ciclos": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vida Em Ciclos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pico",
+          "alivio",
+          "carga_do_pico",
+          "carga_do_alivio"
+        ],
+        "title": "CicloDoEstudo",
+        "description": "Um pico e o alívio depois dele, com as medidas da peça que mais deforma."
+      },
       "CircuitoGravado": {
         "properties": {
           "documento": {
@@ -21911,6 +22171,12 @@
               "deformacao_total",
               "deformacao_plastica",
               "deformacao_elastica",
+              "deformacao_ex",
+              "deformacao_ey",
+              "deformacao_ez",
+              "deformacao_gxy",
+              "deformacao_gxz",
+              "deformacao_gyz",
               "fos",
               "ux",
               "uy",
@@ -23214,6 +23480,18 @@
             "exclusiveMinimum": 0.0,
             "title": "Raio Do Pico Mm",
             "default": 5
+          },
+          "ciclos_exigidos": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ciclos Exigidos"
           }
         },
         "type": "object",
@@ -23583,6 +23861,50 @@
             "type": "array",
             "title": "Contatos",
             "default": []
+          },
+          "cargas": {
+            "items": {
+              "$ref": "#/components/schemas/CargaDoEstudo"
+            },
+            "type": "array",
+            "title": "Cargas",
+            "default": []
+          },
+          "vinculos": {
+            "items": {
+              "$ref": "#/components/schemas/VinculoDoEstudo"
+            },
+            "type": "array",
+            "title": "Vinculos",
+            "default": []
+          },
+          "interacoes": {
+            "items": {
+              "$ref": "#/components/schemas/InteracaoDoEstudo"
+            },
+            "type": "array",
+            "title": "Interacoes",
+            "default": []
+          },
+          "qualidade": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QualidadeDaMalha"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "opcoes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OpcoesDoEstudoFea"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -30591,6 +30913,40 @@
         ],
         "title": "Instante"
       },
+      "InteracaoDoEstudo": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "do_modelo_todo": {
+            "type": "boolean",
+            "title": "Do Modelo Todo",
+            "default": false
+          },
+          "tipo": {
+            "type": "string",
+            "title": "Tipo"
+          },
+          "atrito": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atrito"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "tipo"
+        ],
+        "title": "InteracaoDoEstudo"
+      },
       "Interface": {
         "properties": {
           "id": {
@@ -34251,6 +34607,67 @@
         ],
         "title": "OpcoesDoAssistente"
       },
+      "OpcoesDoEstudoFea": {
+        "properties": {
+          "grandes_deslocamentos": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grandes Deslocamentos"
+          },
+          "grandes_deformacoes": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grandes Deformacoes"
+          },
+          "tempo_inicial_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tempo Inicial S"
+          },
+          "tempo_final_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tempo Final S"
+          },
+          "etapas": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etapas"
+          }
+        },
+        "type": "object",
+        "title": "OpcoesDoEstudoFea"
+      },
       "OpcoesDoMemorial": {
         "properties": {
           "perfis": {
@@ -35272,6 +35689,198 @@
         ],
         "title": "Peca"
       },
+      "PecaDaRodada": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "material": {
+            "$ref": "#/components/schemas/Material",
+            "default": {
+              "nome": "",
+              "E_MPa": 205000.0,
+              "nu": 0.29,
+              "origem": ""
+            }
+          },
+          "elastica": {
+            "type": "boolean",
+            "title": "Elastica",
+            "default": false
+          },
+          "verificar": {
+            "type": "boolean",
+            "title": "Verificar",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome"
+        ],
+        "title": "PecaDaRodada",
+        "description": "Peça da montagem, com o material dela. A que não é verificada continua no 3D e nos gráficos."
+      },
+      "PecaLida": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "material": {
+            "type": "string",
+            "title": "Material"
+          },
+          "fy_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fy Mpa"
+          },
+          "elastica": {
+            "type": "boolean",
+            "title": "Elastica"
+          },
+          "verificada": {
+            "type": "boolean",
+            "title": "Verificada"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "etapas": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Etapas"
+          },
+          "tensao_MPa": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Tensao Mpa"
+          },
+          "deformacao_pct": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Deformacao Pct"
+          },
+          "deslocamento_mm": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Deslocamento Mm"
+          },
+          "plastica_min_pct": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Plastica Min Pct"
+          },
+          "plastica_max_pct": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Plastica Max Pct"
+          },
+          "plastica_lida": {
+            "type": "boolean",
+            "title": "Plastica Lida",
+            "default": false
+          },
+          "carga_do_escoamento": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carga Do Escoamento"
+          },
+          "escoou_antes": {
+            "type": "boolean",
+            "title": "Escoou Antes",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "material",
+          "fy_MPa",
+          "elastica",
+          "verificada",
+          "n",
+          "etapas",
+          "tensao_MPa",
+          "deformacao_pct",
+          "deslocamento_mm",
+          "plastica_min_pct",
+          "plastica_max_pct"
+        ],
+        "title": "PecaLida",
+        "description": "Resultado de uma peça: o pior valor de cada etapa e o que se tira da subida e dos ciclos."
+      },
       "PedidoAnalise": {
         "properties": {
           "entrada": {
@@ -35479,6 +36088,12 @@
               "deformacao_total",
               "deformacao_plastica",
               "deformacao_elastica",
+              "deformacao_ex",
+              "deformacao_ey",
+              "deformacao_ez",
+              "deformacao_gxy",
+              "deformacao_gxz",
+              "deformacao_gyz",
               "fos",
               "ux",
               "uy",
@@ -35513,6 +36128,14 @@
                 "type": "null"
               }
             ]
+          },
+          "pecas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 60,
+            "title": "Pecas"
           }
         },
         "type": "object",
@@ -38182,6 +38805,76 @@
         ],
         "title": "QuadroDeContas"
       },
+      "QualidadeDaMalha": {
+        "properties": {
+          "ate_3_pct": {
+            "type": "number",
+            "title": "Ate 3 Pct"
+          },
+          "acima_de_10_pct": {
+            "type": "number",
+            "title": "Acima De 10 Pct"
+          },
+          "pior_razao": {
+            "type": "number",
+            "title": "Pior Razao"
+          },
+          "pior_elemento": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pior Elemento"
+          },
+          "pior_ponto": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 3,
+                "minItems": 3
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pior Ponto"
+          },
+          "pior_jacobiano": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pior Jacobiano"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ate_3_pct",
+          "acima_de_10_pct",
+          "pior_razao"
+        ],
+        "title": "QualidadeDaMalha",
+        "description": "Razão de aspecto e jacobiano dos elementos."
+      },
       "RaioDoPico": {
         "properties": {
           "raio_mm": {
@@ -38413,6 +39106,17 @@
             "type": "number",
             "title": "Momento Total Nm",
             "default": 0
+          },
+          "na_carga": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Na Carga"
           }
         },
         "type": "object",
@@ -40004,6 +40708,12 @@
                   "deformacao_total",
                   "deformacao_plastica",
                   "deformacao_elastica",
+                  "deformacao_ex",
+                  "deformacao_ey",
+                  "deformacao_ez",
+                  "deformacao_gxy",
+                  "deformacao_gxz",
+                  "deformacao_gyz",
                   "fos",
                   "ux",
                   "uy",
@@ -40146,8 +40856,32 @@
               "reacoes": [],
               "apoios": [],
               "conectores": [],
-              "contatos": []
+              "contatos": [],
+              "cargas": [],
+              "vinculos": [],
+              "interacoes": []
             }
+          },
+          "pecas": {
+            "items": {
+              "$ref": "#/components/schemas/PecaLida"
+            },
+            "type": "array",
+            "title": "Pecas",
+            "default": []
+          },
+          "peca_dos_ciclos": {
+            "type": "string",
+            "title": "Peca Dos Ciclos",
+            "default": ""
+          },
+          "ciclos": {
+            "items": {
+              "$ref": "#/components/schemas/CicloDoEstudo"
+            },
+            "type": "array",
+            "title": "Ciclos",
+            "default": []
           },
           "aberturas": {
             "items": {
@@ -42901,6 +43635,14 @@
               }
             ],
             "title": "Tamanho Do Elemento Mm"
+          },
+          "pecas": {
+            "items": {
+              "$ref": "#/components/schemas/PecaDaRodada"
+            },
+            "type": "array",
+            "maxItems": 60,
+            "title": "Pecas"
           }
         },
         "type": "object",
@@ -45721,6 +46463,70 @@
           "base"
         ],
         "title": "VigasDePisoDoProjeto"
+      },
+      "VinculoDoEstudo": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "tipo": {
+            "type": "string",
+            "title": "Tipo"
+          },
+          "imposto_mm": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Imposto Mm",
+            "default": []
+          },
+          "direcoes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Direcoes",
+            "default": []
+          },
+          "pecas": {
+            "type": "string",
+            "title": "Pecas",
+            "default": ""
+          },
+          "curva": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Curva",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "tipo"
+        ],
+        "title": "VinculoDoEstudo"
       },
       "VinculoNormativo": {
         "properties": {

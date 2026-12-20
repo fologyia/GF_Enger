@@ -4472,7 +4472,7 @@ export interface components {
              */
             nome: string;
             /** Grandeza */
-            grandeza?: ("tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra") | null;
+            grandeza?: ("tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra") | null;
             /** Etapa */
             etapa?: number | null;
             /** Tempo S */
@@ -5124,7 +5124,7 @@ export interface components {
              * Grandeza
              * @enum {string}
              */
-            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra";
+            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra";
             /** Rotulo */
             rotulo: string;
             /** Unidade */
@@ -5211,7 +5211,7 @@ export interface components {
              * Grandeza
              * @enum {string}
              */
-            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra";
+            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra";
             /** Rotulo */
             rotulo: string;
             /** Unidade */
@@ -5337,7 +5337,12 @@ export interface components {
              * @default
              * @enum {string}
              */
-            aviso: "" | "sem_stl" | "stl_fora_de_posicao";
+            aviso: "" | "sem_stl" | "stl_fora_de_posicao" | "superficie_com_rasgos";
+            /**
+             * Pecas
+             * @default []
+             */
+            pecas: string[];
         };
         /** CampoVinculavel */
         CampoVinculavel: {
@@ -5514,6 +5519,49 @@ export interface components {
             caso: string;
             /** Excentricidade Mm */
             excentricidade_mm?: number | null;
+        };
+        /**
+         * CargaDoEstudo
+         * @description Carga lida do estudo: valor cheio, em N, N·m ou Pa, e a curva de tempo que o multiplica.
+         */
+        CargaDoEstudo: {
+            /** Nome */
+            nome: string;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "torque" | "forca" | "forca normal" | "pressao" | "gravidade";
+            /**
+             * Valor
+             * @default 0
+             */
+            valor: number;
+            /** Direcao */
+            direcao?: [
+                number,
+                number,
+                number
+            ] | null;
+            /** Ponto */
+            ponto?: [
+                number,
+                number,
+                number
+            ] | null;
+            /**
+             * Pecas
+             * @default
+             */
+            pecas: string;
+            /**
+             * Curva
+             * @default []
+             */
+            curva: [
+                number,
+                number
+            ][];
         };
         /** Cartao */
         Cartao: {
@@ -6151,6 +6199,36 @@ export interface components {
             /** Avisos */
             avisos: string[];
         };
+        /**
+         * CicloDoEstudo
+         * @description Um pico e o alívio depois dele, com as medidas da peça que mais deforma.
+         */
+        CicloDoEstudo: {
+            /** Pico */
+            pico: number;
+            /** Alivio */
+            alivio: number | null;
+            /** Carga Do Pico */
+            carga_do_pico: number;
+            /** Carga Do Alivio */
+            carga_do_alivio: number | null;
+            /** Tensao Residual Mpa */
+            tensao_residual_MPa?: number | null;
+            /** Deformacao No Pico Pct */
+            deformacao_no_pico_pct?: number | null;
+            /** Deformacao Residual Pct */
+            deformacao_residual_pct?: number | null;
+            /** Deslocamento No Pico Mm */
+            deslocamento_no_pico_mm?: number | null;
+            /** Deslocamento Residual Mm */
+            deslocamento_residual_mm?: number | null;
+            /** Faixa De Tensao Mpa */
+            faixa_de_tensao_MPa?: number | null;
+            /** Faixa De Deformacao Pct */
+            faixa_de_deformacao_pct?: number | null;
+            /** Vida Em Ciclos */
+            vida_em_ciclos?: number | null;
+        };
         /** CircuitoGravado */
         CircuitoGravado: {
             documento: components["schemas"]["ResumoDeDocumento"];
@@ -6253,7 +6331,7 @@ export interface components {
              * Grandeza
              * @enum {string}
              */
-            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra";
+            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra";
             /**
              * Rotulo
              * @default
@@ -6781,6 +6859,8 @@ export interface components {
              * @default 5
              */
             raio_do_pico_mm: number;
+            /** Ciclos Exigidos */
+            ciclos_exigidos?: number | null;
         };
         /** CroquiMaquina */
         CroquiMaquina: {
@@ -6946,6 +7026,23 @@ export interface components {
              * @default []
              */
             contatos: components["schemas"]["ContatoDoEstudo"][];
+            /**
+             * Cargas
+             * @default []
+             */
+            cargas: components["schemas"]["CargaDoEstudo"][];
+            /**
+             * Vinculos
+             * @default []
+             */
+            vinculos: components["schemas"]["VinculoDoEstudo"][];
+            /**
+             * Interacoes
+             * @default []
+             */
+            interacoes: components["schemas"]["InteracaoDoEstudo"][];
+            qualidade?: components["schemas"]["QualidadeDaMalha"] | null;
+            opcoes?: components["schemas"]["OpcoesDoEstudoFea"] | null;
         };
         /**
          * DefinicaoVersionada
@@ -10316,6 +10413,20 @@ export interface components {
             /** Hora */
             hora: string;
         };
+        /** InteracaoDoEstudo */
+        InteracaoDoEstudo: {
+            /** Nome */
+            nome: string;
+            /**
+             * Do Modelo Todo
+             * @default false
+             */
+            do_modelo_todo: boolean;
+            /** Tipo */
+            tipo: string;
+            /** Atrito */
+            atrito?: number | null;
+        };
         /**
          * Interface
          * @description Quais movimentos e esforços passam, em que ponto e referencial, segundo qual lei.
@@ -11889,6 +12000,19 @@ export interface components {
             /** Checklist */
             checklist: string[];
         };
+        /** OpcoesDoEstudoFea */
+        OpcoesDoEstudoFea: {
+            /** Grandes Deslocamentos */
+            grandes_deslocamentos?: boolean | null;
+            /** Grandes Deformacoes */
+            grandes_deformacoes?: boolean | null;
+            /** Tempo Inicial S */
+            tempo_inicial_s?: number | null;
+            /** Tempo Final S */
+            tempo_final_s?: number | null;
+            /** Etapas */
+            etapas?: number | null;
+        };
         /** OpcoesDoMemorial */
         OpcoesDoMemorial: {
             /** Perfis */
@@ -12385,6 +12509,75 @@ export interface components {
             forma?: components["schemas"]["SecaoDaViga"] | null;
             material?: components["schemas"]["MaterialDaViga"] | null;
         };
+        /**
+         * PecaDaRodada
+         * @description Peça da montagem, com o material dela. A que não é verificada continua no 3D e nos gráficos.
+         */
+        PecaDaRodada: {
+            /** Nome */
+            nome: string;
+            /**
+             * @default {
+             *       "nome": "",
+             *       "E_MPa": 205000,
+             *       "nu": 0.29,
+             *       "origem": ""
+             *     }
+             */
+            material: components["schemas"]["Material"];
+            /**
+             * Elastica
+             * @default false
+             */
+            elastica: boolean;
+            /**
+             * Verificar
+             * @default true
+             */
+            verificar: boolean;
+        };
+        /**
+         * PecaLida
+         * @description Resultado de uma peça: o pior valor de cada etapa e o que se tira da subida e dos ciclos.
+         */
+        PecaLida: {
+            /** Nome */
+            nome: string;
+            /** Material */
+            material: string;
+            /** Fy Mpa */
+            fy_MPa: number | null;
+            /** Elastica */
+            elastica: boolean;
+            /** Verificada */
+            verificada: boolean;
+            /** N */
+            n: number;
+            /** Etapas */
+            etapas: (number | null)[];
+            /** Tensao Mpa */
+            tensao_MPa: (number | null)[];
+            /** Deformacao Pct */
+            deformacao_pct: (number | null)[];
+            /** Deslocamento Mm */
+            deslocamento_mm: (number | null)[];
+            /** Plastica Min Pct */
+            plastica_min_pct: (number | null)[];
+            /** Plastica Max Pct */
+            plastica_max_pct: (number | null)[];
+            /**
+             * Plastica Lida
+             * @default false
+             */
+            plastica_lida: boolean;
+            /** Carga Do Escoamento */
+            carga_do_escoamento?: number | null;
+            /**
+             * Escoou Antes
+             * @default false
+             */
+            escoou_antes: boolean;
+        };
         /** PedidoAnalise */
         PedidoAnalise: {
             /** Entrada */
@@ -12470,7 +12663,7 @@ export interface components {
              * Grandeza
              * @enum {string}
              */
-            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra";
+            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra";
             /** Etapa */
             etapa?: number | null;
             /**
@@ -12479,6 +12672,8 @@ export interface components {
              */
             completar_pelo_fos: boolean;
             comparar?: components["schemas"]["ReferenciaDeCampo"] | null;
+            /** Pecas */
+            pecas?: string[];
         };
         /** PedidoDeCatalogo */
         PedidoDeCatalogo: {
@@ -13549,6 +13744,28 @@ export interface components {
             /** Contas */
             contas: components["schemas"]["ContaAdministrada"][];
         };
+        /**
+         * QualidadeDaMalha
+         * @description Razão de aspecto e jacobiano dos elementos.
+         */
+        QualidadeDaMalha: {
+            /** Ate 3 Pct */
+            ate_3_pct: number;
+            /** Acima De 10 Pct */
+            acima_de_10_pct: number;
+            /** Pior Razao */
+            pior_razao: number;
+            /** Pior Elemento */
+            pior_elemento?: number | null;
+            /** Pior Ponto */
+            pior_ponto?: [
+                number,
+                number,
+                number
+            ] | null;
+            /** Pior Jacobiano */
+            pior_jacobiano?: number | null;
+        };
         /** RaioDoPico */
         RaioDoPico: {
             /** Raio Mm */
@@ -13653,6 +13870,8 @@ export interface components {
              * @default 0
              */
             momento_total_Nm: number;
+            /** Na Carga */
+            na_carga?: number | null;
         };
         /** RedeGravada */
         RedeGravada: {
@@ -14239,7 +14458,7 @@ export interface components {
             /** Zonas Limite */
             zonas_limite?: number | null;
             /** Zonas Grandeza */
-            zonas_grandeza?: ("tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra") | null;
+            zonas_grandeza?: ("tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra") | null;
             /**
              * Zonas Total
              * @default 0
@@ -14303,10 +14522,28 @@ export interface components {
              *       "reacoes": [],
              *       "apoios": [],
              *       "conectores": [],
-             *       "contatos": []
+             *       "contatos": [],
+             *       "cargas": [],
+             *       "vinculos": [],
+             *       "interacoes": []
              *     }
              */
             solver: components["schemas"]["DadosDoSolver"];
+            /**
+             * Pecas
+             * @default []
+             */
+            pecas: components["schemas"]["PecaLida"][];
+            /**
+             * Peca Dos Ciclos
+             * @default
+             */
+            peca_dos_ciclos: string;
+            /**
+             * Ciclos
+             * @default []
+             */
+            ciclos: components["schemas"]["CicloDoEstudo"][];
             /**
              * Aberturas
              * @default []
@@ -15366,6 +15603,8 @@ export interface components {
             malha: string;
             /** Tamanho Do Elemento Mm */
             tamanho_do_elemento_mm?: number | null;
+            /** Pecas */
+            pecas?: components["schemas"]["PecaDaRodada"][];
         };
         /** RodadaDaBusca */
         RodadaDaBusca: {
@@ -16467,6 +16706,36 @@ export interface components {
             vigas: components["schemas"]["VigaDePisoGravada"][];
             padrao: components["schemas"]["EntradaDaVigaDePiso"];
             base: components["schemas"]["LegendaDaBase"] | null;
+        };
+        /** VinculoDoEstudo */
+        VinculoDoEstudo: {
+            /** Nome */
+            nome: string;
+            /** Tipo */
+            tipo: string;
+            /**
+             * Imposto Mm
+             * @default []
+             */
+            imposto_mm: (number | null)[];
+            /**
+             * Direcoes
+             * @default []
+             */
+            direcoes: string[];
+            /**
+             * Pecas
+             * @default
+             */
+            pecas: string;
+            /**
+             * Curva
+             * @default []
+             */
+            curva: [
+                number,
+                number
+            ][];
         };
         /** VinculoNormativo */
         VinculoNormativo: {
