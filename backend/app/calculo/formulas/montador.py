@@ -25,7 +25,7 @@ from app.calculo.formulas import (
     pecas_do_studio,
     sessao,
 )
-from app.calculo.formulas.artigos import folha, painel
+from app.calculo.formulas.artigos import folha, painel, salva
 from app.calculo.formulas.artigos.arvore import ErroDeLeitura
 from app.schemas import buscas as b
 from app.schemas.montador import Comparacao, Exploracao, PedidoDeComparacao, RestauracaoDoHistorico
@@ -171,6 +171,11 @@ def _aplicar_acao(p: Parte, estado: dict[str, Any], acao: Mapping[str, Any]) -> 
     tipo = acao.get("acao")
     if tipo == "folha" or (tipo in _SO_NO_MONTADOR and folha.e_folha(estado)):
         _aplicar_na_folha(p, estado, acao)
+    elif tipo == "artigo":
+        try:
+            salva.separar_letras(estado, str(acao.get("no") or ""), acao.get("letras") or ())
+        except (folha.ErroDaFolha, ErroDeLeitura) as erro:
+            raise ErroDoMontador(str(erro)) from erro
     elif tipo == "modelo":
         modelo = p.por_nome.get(str(acao.get("nome") or ""))
         if modelo is None:

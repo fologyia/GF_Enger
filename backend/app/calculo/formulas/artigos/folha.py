@@ -200,10 +200,10 @@ def _sem_repetir_resultados(grafo: Grafo) -> None:
             if no["tipo"] == COMPARAR:
                 no["opcoes"]["nome"] = novo
             else:
-                _trocar_letra(grafo, nome, novo, so=str(no["id"]))
+                trocar_letra(grafo, nome, novo, so=str(no["id"]))
             for fio in fios_de_valor(grafo):
                 if fio["de"] == no["id"] and fio["entrada"] == nome:
-                    _trocar_letra(grafo, nome, novo, so=fio["para"])
+                    trocar_letra(grafo, nome, novo, so=fio["para"])
             nome = novo
         vistos.add(nome)
 
@@ -355,12 +355,7 @@ def chaves(grafo: Mapping[str, Any]) -> dict[str, str]:
 def campos(estado: Mapping[str, Any]) -> dict[str, str]:
     """Chave → grandeza de todas as letras, também das fórmulas que não respondem pela procurada."""
     grafo = estado["grafo"]
-    dimensoes: dict[str, str] = {}
-    for no in formulas(grafo).values():
-        for nome, dimensao in leitura(no).dimensoes.items():
-            dimensoes.setdefault(nome, dimensao)
-    for no in comparacoes(grafo).values():
-        dimensoes[nome_da_saida(no)] = dimensao_da_saida(no)
+    dimensoes = dimensoes_das_letras(grafo)
     return {chave: dimensoes[nome] for nome, chave in chaves(grafo).items()}
 
 
@@ -574,6 +569,50 @@ def _incluir(estado: dict[str, Any], sistema: str, acao: Mapping[str, Any]) -> l
     return recados
 
 
+def _juntar(estado: dict[str, Any], acao: Mapping[str, Any]) -> list[str]:
+    """Põe nesta folha as fórmulas de uma salva. Letra igual é a mesma, se medir a mesma coisa."""
+    grafo = estado["grafo"]
+    chegam = copy.deepcopy(dict(acao.get("grafo") or {}))
+    chegam["nos"] = [n for n in chegam.get("nos") or () if n.get("tipo") in blocos.TIPOS]
+    chegam["fios"] = fios_de_valor({"fios": chegam.get("fios") or ()})
+    if not chegam["nos"]:
+        raise ErroDaFolha("Essa fórmula salva está vazia.")
+    if len(formulas(grafo)) + len(formulas(chegam)) > MAXIMO_DE_FORMULAS:
+        raise ErroDaFolha(f"Cabem até {MAXIMO_DE_FORMULAS} fórmulas numa folha.")
+    daqui, de_la = dimensoes_das_letras(grafo), dimensoes_das_letras(chegam)
+    recados = []
+    for nome, dimensao in de_la.items():
+        if nome in daqui and unidades.expoentes_da(daqui[nome]) != unidades.expoentes_da(dimensao):
+            novo = nome_livre(nome, letras_em_uso(grafo) | letras_em_uso(chegam))
+            trocar_letra(chegam, nome, novo)
+            recados.append(f"{nome} já mede outra coisa nesta folha. Na fórmula que entrou, é {novo}.")
+    x, y = _lugar(grafo)
+    esquerda = min(int(n.get("x") or 0) for n in chegam["nos"])
+    topo = min(int(n.get("y") or 0) for n in chegam["nos"])
+    ids: dict[str, str] = {}
+    for no in chegam["nos"]:
+        ids[str(no["id"])] = novo = novo_id(grafo)
+        no["id"] = novo
+        no.update(x=int(no.get("x") or 0) - esquerda + x, y=int(no.get("y") or 0) - topo + y)
+        grafo["nos"].append(no)
+    grafo["fios"] += [
+        {**f, "de": ids[f["de"]], "para": ids[f["para"]]} for f in chegam["fios"]
+        if f["de"] in ids and f["para"] in ids
+    ]
+    _olhar_para_o_fim(estado)
+    return recados
+
+
+def dimensoes_das_letras(grafo: Mapping[str, Any]) -> dict[str, str]:
+    dimensoes: dict[str, str] = {}
+    for no in formulas(grafo).values():
+        for nome, dimensao in leitura(no).dimensoes.items():
+            dimensoes.setdefault(nome, dimensao)
+    for no in comparacoes(grafo).values():
+        dimensoes[nome_da_saida(no)] = dimensao_da_saida(no)
+    return dimensoes
+
+
 def _editar(estado: dict[str, Any], acao: Mapping[str, Any]) -> dict[str, str]:
     grafo = estado["grafo"]
     no = _formula(grafo, acao.get("no"))
@@ -589,7 +628,7 @@ def _editar(estado: dict[str, Any], acao: Mapping[str, Any]) -> dict[str, str]:
             )
         if antigo and formula.nome and antigo != formula.nome:
             trocas[antigo] = formula.nome
-            _trocar_letra(grafo, antigo, formula.nome, menos=str(no["id"]))
+            trocar_letra(grafo, antigo, formula.nome, menos=str(no["id"]))
         no["opcoes"]["texto"] = texto_da_formula(formula)
     if acao.get("titulo") is not None:
         no["opcoes"]["titulo"] = str(acao["titulo"]).strip()[:120]
@@ -630,7 +669,7 @@ def _mudar_letra(estado: dict[str, Any], sistema: str, acao: Mapping[str, Any]) 
         no["opcoes"]["letras"] = gravar_atributos(atributos)
 
 
-def _trocar_letra(grafo: Grafo, de: str, para: str, *, so: str = "", menos: str = "") -> None:
+def trocar_letra(grafo: Grafo, de: str, para: str, *, so: str = "", menos: str = "") -> None:
     """A letra com outro nome, numa fórmula (``so``) ou na folha inteira."""
     for id_, no in formulas(grafo).items():
         if (so and id_ != so) or id_ == menos:
@@ -669,7 +708,7 @@ def _renomear(estado: dict[str, Any], acao: Mapping[str, Any]) -> dict[str, str]
         return {}
     if para in em_uso:
         raise ErroDaFolha(f"{para} já existe na folha. Para juntar as duas, ligue uma na outra.")
-    _trocar_letra(grafo, de, para)
+    trocar_letra(grafo, de, para)
     return {de: para}
 
 
@@ -680,7 +719,7 @@ def separar(grafo: Grafo, id_: str, nome: str) -> str:
         raise ErroDaFolha(f"A letra {nome} não entra nesta fórmula.")
     novo = nome_livre(nome, letras_em_uso(grafo))
     grafo["fios"] = [f for f in grafo["fios"] if not (f["para"] == id_ and f["entrada"] == nome)]
-    _trocar_letra(grafo, nome, novo, so=id_)
+    trocar_letra(grafo, nome, novo, so=id_)
     return novo
 
 
@@ -849,6 +888,8 @@ def aplicar(estado: dict[str, Any], sistema: str, acao: Mapping[str, Any]) -> No
                 recados = _trocar_desenho(estado, acao["grafo"])
             case "incluir":
                 recados = _incluir(estado, sistema, acao)
+            case "juntar":
+                recados = _juntar(estado, acao)
             case "editar":
                 trocas = _editar(estado, acao)
             case "letra":

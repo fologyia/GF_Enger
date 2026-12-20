@@ -88,12 +88,14 @@ class Acao(BaseModel):
       muda ``letra`` (``dimensao``, ``descricao``, ``sinal``, ``unidade``, esta no artigo quando há
       ``no``); ``preencher`` põe o ``valor`` de ``letra`` na ``unidade`` escrita; ``renomear`` e ``separar`` trocam o nome dela, na folha ou só em ``no``; ``ligar``
       leva o resultado de ``de`` à ``letra`` de ``para``; ``comparar`` cria o bloco para ``ids`` ou
-      muda o de ``no``.
+      muda o de ``no``; ``juntar`` traz o ``grafo`` de uma fórmula salva.
+    * ``artigo``: na fórmula salva ``no`` do Montador, as ``letras`` passam a ter nome próprio,
+      porque medem coisa diferente das que a montagem já tem.
     """
 
     acao: Literal[
         "modelo", "limpar", "grafo", "valor", "alvo", "adotado", "unidades",
-        "opcao", "formula", "eixo", "casos", "catalogo", "conjunto", "abrir_com_valores", "folha",
+        "opcao", "formula", "eixo", "casos", "catalogo", "conjunto", "abrir_com_valores", "folha", "artigo",
     ]
     nome: str | None = None
     grafo: dict[str, Any] | None = None
@@ -113,7 +115,7 @@ class Acao(BaseModel):
     casos: AlteracaoDeCasos | None = None
     operacao: Literal[
         "agrupar", "desagrupar", "renomear", "portas",
-        "nova", "incluir", "editar", "letra", "preencher", "separar", "ligar", "comparar",
+        "nova", "incluir", "juntar", "editar", "letra", "preencher", "separar", "ligar", "comparar",
     ] | None = None
     caminho: list[str] = Field(default_factory=list)
     ids: list[str] | None = None
@@ -124,6 +126,7 @@ class Acao(BaseModel):
     titulo: str | None = Field(None, max_length=120)
     fixa: bool | None = None
     letra: str | None = None
+    letras: list[str] | None = Field(None, max_length=60)
     dimensao: str | None = None
     descricao: str | None = Field(None, max_length=120)
     sinal: bool | None = None

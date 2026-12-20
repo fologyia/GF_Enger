@@ -13,6 +13,8 @@ from sqlalchemy.orm import Session
 from app.calculo.formulas import conjuntos
 from app.calculo.formulas import montador as fachada
 from app.config import settings
+from app.dependencias_de_conta import Configuracao
+from app.modules.calculo import formulas_salvas
 from app.repositories import banco
 from app.repositories import conjuntos as biblioteca
 from app.schemas import montador as s
@@ -30,12 +32,13 @@ def _erro(erro: fachada.ErroDoMontador) -> HTTPException:
 
 
 @router.get("/components")
-def catalogo(sessao: Banco, parte: str = "solidos") -> dict[str, Any]:
+def catalogo(sessao: Banco, config: Configuracao, parte: str = "solidos") -> dict[str, Any]:
     """Blocos (com as portas tipadas), grupos, modelos prontos e seletores de unidade."""
     try:
         salvos = biblioteca.listar(sessao, fachada.parte(parte).dominio)
         return fachada.catalogo(parte, [
-            conjuntos.catalogar(r.nome, r.versao, r.grafo, r.portas) for r in salvos
+            *formulas_salvas.para_o_montador(config.data_dir, parte),
+            *(conjuntos.catalogar(r.nome, r.versao, r.grafo, r.portas) for r in salvos),
         ])
     except fachada.ErroDoMontador as erro:
         raise _erro(erro) from erro

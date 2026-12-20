@@ -39,6 +39,8 @@ from core.montador_grandezas import Grandeza
 
 FORMULA_DE_ARTIGO = "formula_artigo"
 COMPARAR = "comparar_artigo"
+#: Dentro da fórmula salva: uma porta só para a letra que várias fórmulas usam.
+PASSAGEM = "passagem_artigo"
 TIPOS = (FORMULA_DE_ARTIGO, COMPARAR)
 
 MENOR, MAIOR = "Menor valor", "Maior valor"
@@ -371,6 +373,31 @@ def _calcular_comparar(c: Contexto) -> dict[str, Any]:
     }
 
 
+def _da_passagem(opcoes: Mapping[str, Any]) -> Grandeza:
+    nome = nome_da_letra(str(opcoes.get("nome") or NOME_DO_COMPARAR))
+    sistema = str(opcoes.get("sistema", g.SISTEMA_SOLIDOS.chave))
+    dimensao = unidades.dimensao_lida(opcoes.get("dimensao"), sistema) or g.PURO
+    atributos = ler_atributos(opcoes.get("letras")).get(nome, Atributos())
+    return grandeza(nome, dimensao, sistema, atributos)
+
+
+def _portas_da_passagem(
+    opcoes: Mapping[str, Any],
+) -> tuple[tuple[Porta, ...], tuple[Porta, ...]]:
+    try:
+        letra = _da_passagem(opcoes)
+    except ErroDeLeitura:
+        return (), ()
+    return (
+        (Porta("valor", letra.texto, VALOR, letra.dimensao),),
+        (Porta("saida", letra.texto, VALOR, letra.dimensao),),
+    )
+
+
+def _calcular_passagem(c: Contexto) -> dict[str, Any]:
+    return {"saida": c.letra(_da_passagem(c.opcoes), "valor")}
+
+
 _DO_MODO = {
     MENOR: "Menor valor entre as fórmulas", MAIOR: "Maior valor entre as fórmulas",
     MEDIA: "Média das fórmulas", ESCOLHIDO: "Valor da fórmula escolhida",
@@ -395,6 +422,11 @@ BLOCOS: tuple[Bloco, ...] = (
         ),
         dominio="artigos",
     ),
+    Bloco(
+        PASSAGEM, "Entrada da fórmula", mb.GRUPO_OUTROS,
+        "Leva uma letra às fórmulas que a usam.", "", (), (), _calcular_passagem,
+        dominio="artigos",
+    ),
 )
 
 
@@ -404,3 +436,4 @@ def registrar() -> None:
     mb.registrar(BLOCOS)
     mb.PORTAS_VARIAVEIS[FORMULA_DE_ARTIGO] = _portas_da_formula
     mb.PORTAS_VARIAVEIS[COMPARAR] = _portas_do_comparar
+    mb.PORTAS_VARIAVEIS[PASSAGEM] = _portas_da_passagem
