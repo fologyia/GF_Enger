@@ -46,3 +46,23 @@ quando a fórmula oscila muito; digitar limites menores afina a busca.
 
 O Word e o Excel refazem o teste guardado na folha (`relatorio_da_faixa`). No Excel ele vai em números
 fixos, com aviso: refazer a busca dentro da planilha exigiria macro.
+
+## Fórmulas como módulo à parte (20/12/2026)
+
+As fórmulas servem a qualquer assunto, inclusive fora da engenharia, e por isso saíram de Cálculo e
+desenho para o módulo próprio `formulas` (`app/modules/formulas/`, `frontend/src/modules/formulas/`).
+Os caminhos da API não mudaram. A folha calcula pelas rotas do Montador, que passaram a aceitar quem tem
+Cálculo ou Fórmulas (`exigir_um_dos`).
+
+- **Parte Geral** (`artigos/geral.py`): o sistema `geral` só tem número puro e entra no motor em memória,
+  sem tocar no núcleo. A unidade de cada letra é um rótulo livre (R$, %, unid.), sem conversão nem
+  conferência; os números saem com centavos (1.126,83), e não com 4 algarismos. Moeda é só rótulo: o
+  programa não converte nem impede somar reais com dólares.
+- **Enviar para:** cada versão salva guarda `areas`: `montador`, um módulo (`maquinas`, `fluidos`,
+  `termica`, `estruturas`, `metalica`), `geral` ou uma área escrita à mão. A escrita com o nome de uma
+  conhecida vira ela. Fórmula antiga sem o campo vai para o Montador e para a área da parte, sem reescrever
+  o arquivo. A parte Geral não vai para o Montador, que não a tem.
+- **Fórmulas recebidas:** cada módulo de destino tem a ferramenta `formulas_recebidas_<módulo>`; Geral e as
+  áreas escritas à mão ficam em Fórmulas. A lista (`/api/v1/formulas/received`) abre para quem tem o módulo
+  da área. Abrir a fórmula cria uma folha no projeto, que calcula pelo Montador: para isso a conta precisa
+  de Fórmulas ou de Cálculo e desenho.

@@ -55,7 +55,10 @@ export function Identificar({ fechar }: { fechar: () => void }) {
     onSuccess: (ficha) => {
       void cliente.invalidateQueries({ queryKey: ["formulas-salvas"] })
       void cliente.invalidateQueries({ queryKey: chaveDoCatalogo })
-      avisar("ok", t("sheet.savedOk", { assunto: ficha.assunto, subtitulo: ficha.subtitulo, versao: ficha.versao }))
+      avisar("ok", t("sheet.savedOk", {
+        assunto: ficha.assunto, subtitulo: ficha.subtitulo, versao: ficha.versao,
+        areas: ficha.areas.map((a) => tituloDaArea(a, conhecidas.data, ingles)).join(", "),
+      }))
       fechar()
     },
   })

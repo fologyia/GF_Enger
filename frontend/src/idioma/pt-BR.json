@@ -6365,7 +6365,7 @@
   "sheet.notYours": "Essa fórmula é de {{autor}}. Use outro subtítulo para salvar a sua.",
   "sheet.missingSubject": "Falta dizer o que verifica",
   "sheet.missingSubtitle": "Falta dizer o que atende",
-  "sheet.savedOk": "{{assunto}}: {{subtitulo}} salva (versão {{versao}}). Já está na biblioteca do Montador.",
+  "sheet.savedOk": "{{assunto}}: {{subtitulo}} salva (versão {{versao}}). Enviada para: {{areas}}.",
   "sheet.repeated": "Letras que a montagem já tem",
   "sheet.repeatedHelp": "{{nome}} usa letras que já existem aqui. É a mesma coisa?",
   "sheet.sameLetter": "É a mesma",

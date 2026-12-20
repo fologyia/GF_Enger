@@ -293,7 +293,7 @@ function RotuloDaLetra({ nome, valor, opcoes, mudar }: {
   const [texto, definirTexto] = useState(valor)
   const lista = `rotulos-${nome}`
   return <>
-    <input value={texto} maxLength={20} list={lista} aria-label={t("sheet.label", { nome })} placeholder={t("sheet.noUnit")}
+    <input value={texto} maxLength={20} list={lista} aria-label={t("sheet.label", { nome })} placeholder="—"
       onChange={(e) => definirTexto(e.target.value)}
       onBlur={() => texto.trim() !== valor && mudar(texto.trim())}
       onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}

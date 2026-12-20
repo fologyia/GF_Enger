@@ -6373,7 +6373,7 @@
   "sheet.notYours": "That formula belongs to {{autor}}. Use another subtitle to save yours.",
   "sheet.missingSubject": "Say what it checks",
   "sheet.missingSubtitle": "Say what it covers",
-  "sheet.savedOk": "{{assunto}}: {{subtitulo}} saved (version {{versao}}). It is now in the Formula builder library.",
+  "sheet.savedOk": "{{assunto}}: {{subtitulo}} saved (version {{versao}}). Sent to: {{areas}}.",
   "sheet.repeated": "Letters already in the assembly",
   "sheet.repeatedHelp": "{{nome}} uses letters that already exist here. Are they the same?",
   "sheet.sameLetter": "Same one",
@@ -6848,5 +6848,6 @@
   "received.area": "Area",
   "received.empty": "No formula was sent to {{area}}. In Formulas, save a formula and tick this area under Send to.",
   "received.open": "Open in a project sheet",
-  "received.blocked": "To open the formula, the account needs the Formulas or the Calculation and drawing module."
+  "received.blocked": "To open the formula, the account needs the Formulas or the Calculation and drawing module.",
+  "secoes.Fórmulas": "Formulas"
 }
