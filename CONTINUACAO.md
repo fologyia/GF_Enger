@@ -1893,3 +1893,15 @@ foi integrada em 14/12/2026.
 - Publicado na VPS: release `r1797792887179` (commit `6348178`), saúde ok, projetos protegidos (401),
   2 projetos e 4 documentos mantidos. Backup em `/var/backups/gbenger/r1797792887179/dados.tar.gz`.
   O `main` foi avançado até este ponto.
+
+### 11.39. Fórmulas de artigos (20/12/2026)
+
+- Ferramenta nova em Cálculo e desenho (seção 9.3.1 e ADR 0010), com a aba Testar faixa: do resultado
+  desejado para as incógnitas. A faixa vai no memorial em Word e na planilha.
+- O memorial do projeto passou a levar a fonte das fórmulas e a faixa da folha.
+- Validação: 7.590 testes de backend (5 pulados), 336 unitários e 128 e2e.
+- Publicado na VPS: release `r1797797866792` (commit `6e9776d`, branch `claude/formulas-de-artigos`, que
+  já contém a `codex/frente-m` até `0c9fac1`), saúde ok, projetos protegidos (401), 2 projetos e 4
+  documentos mantidos. Backup em `/var/backups/gbenger/r1797797866792/dados.tar.gz`.
+- A VPS está à frente do `main` e da `codex/frente-m`: publicar a partir deles antes de juntar esta
+  branch tira as Fórmulas de artigos do ar.
