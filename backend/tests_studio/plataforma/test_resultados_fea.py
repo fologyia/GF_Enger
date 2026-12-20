@@ -398,6 +398,22 @@ def test_vinculo_que_empurra_bloqueia_a_conclusao() -> None:
     assert r.conclusao == "BLOQUEADO" and "Ponha zero no vínculo" in r.bloqueios[0]
 
 
+def test_sem_o_pico_da_carga_nada_se_conclui_da_subida_nem_do_alivio() -> None:
+    """Só o começo da subida e a última etapa: a última não é o alívio da primeira, e "não escoa" não se sustenta."""
+    g, metas = _Guardados(), []
+    for nome, dados in d.pacote_de_ciclos(imposto_mm=1.0).items():
+        if any(f"etapa-{k}" in nome for k in (2, 3, 4)):
+            continue
+        g[(meta := leitura.ler(nome, dados).meta).sha256] = (nome, dados)
+        metas.append(meta)
+    estudo, _ = entrada.juntar(s.EstudoFea(), metas, g.__getitem__)
+    r = analise.analisar(estudo, g.__getitem__).rodadas[0]
+    assert r.ciclos == []
+    assert [_verificacao(r, c).status for c in ("carga", "inicio", "sem_carga")] == ["NOT_EVALUATED"] * 3
+    assert r.conclusao == "BLOQUEADO" and "da nominal) não está nos arquivos" in r.bloqueios[0] and "só as etapas 1 e 5" in r.bloqueios[0]
+    assert "ponha zero" in r.bloqueios[1]
+
+
 def test_ciclos_exigidos_decidem_a_conclusao() -> None:
     g, estudo, _ = _ciclos(residual=0.02)
     estudo.criterios.ciclos_exigidos = 100_000

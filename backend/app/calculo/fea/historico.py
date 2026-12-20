@@ -142,7 +142,7 @@ def peca_dos_ciclos(lidas: list[s.PecaLida]) -> s.PecaLida | None:
     return max(uteis, key=nota, default=None)
 
 
-def _pares(rodada: s.Rodada, etapas: list[int | None]) -> list[tuple[s.Etapa, s.Etapa | None]]:
+def _pares(rodada: s.Rodada, etapas: list[int | None], faltam: list[float]) -> list[tuple[s.Etapa, s.Etapa | None]]:
     """Cada pico de carga com o alívio que vem depois dele."""
     com = [e for e in rodada.etapas if e.etapa in etapas and e.carga is not None]
     saida: list[tuple[s.Etapa, s.Etapa | None]] = []
@@ -159,6 +159,11 @@ def _pares(rodada: s.Rodada, etapas: list[int | None]) -> list[tuple[s.Etapa, s.
         while depois < len(com) and com[depois].fase == "alivio":
             depois += 1
         alivios = com[fim + 1:depois]
+        ate = alivios[-1].tempo_s if alivios else None
+        if pico.tempo_s is not None and any(pico.tempo_s < t and (ate is None or t < ate) for t in faltam):
+            # A carga ainda virou entre as duas etapas: a primeira não é o pico do alívio que vem depois.
+            i = depois
+            continue
         saida.append((pico, min(reversed(alivios), key=lambda e: abs(e.carga or 0.0)) if alivios else None))
         i = depois
     return saida
@@ -214,10 +219,11 @@ def vida(m: s.Material, faixa: float) -> float | None:
 
 def ciclos(rodada: s.Rodada, conteudo: Conteudo, p: s.PecaLida, m: s.Material) -> list[s.CicloDoEstudo]:
     """Medidas de cada par pico e alívio na peça que mais deforma."""
+    faltam = picos_que_faltam(rodada, conteudo.solver)
     filtro = [p.nome] if p.nome else None
     onde = {e: i for i, e in enumerate(p.etapas)}
     saida = []
-    for pico, alivio in _pares(rodada, p.etapas):
+    for pico, alivio in _pares(rodada, p.etapas, faltam):
         if pico.etapa is None or not pico.carga:
             continue
         i = onde[pico.etapa]
@@ -244,6 +250,19 @@ def picos_que_faltam(rodada: s.Rodada, solver: s.DadosDoSolver) -> list[float]:
     pedidos = sorted({t for c in solver.cargas for t, _ in c.curva[1:] if len(c.curva) > 2})
     folga = 0.02 * max(max(pedidos, default=0.0), 1e-9)
     return [t for t in pedidos if min(abs(t - x) for x in tempos) > folga]
+
+
+def maior_pico_que_falta(rodada: s.Rodada, solver: s.DadosDoSolver) -> float | None:
+    """Parte da carga (1 = 100 %) no maior pico da curva, se ele não foi exportado e passa do que veio."""
+    from app.calculo.fea.entrada import carga_principal, multiplicador
+
+    c = carga_principal(solver.cargas)
+    faltam = picos_que_faltam(rodada, solver)
+    if c is None or not faltam:
+        return None
+    vieram = max((abs(multiplicador(c.curva, e.tempo_s)[0]) for e in rodada.etapas if e.tempo_s is not None), default=0.0)
+    maior = max((abs(y) for t, y in c.curva if t in faltam), default=0.0)
+    return maior if maior > 1.01 * vieram else None
 
 
 def faces_por_peca(t: Tabela, faces: list[campos.Face], minimo: int = 12) -> list[campos.Face]:

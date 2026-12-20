@@ -68,6 +68,9 @@ conclusão, porque o resultado mistura a carga com o empurrão do vínculo.
 Para a subida de 0 a 100 %, exporte alguns pontos da rampa, o pico e, se houver, o alívio. Para
 0-1-0-1-0, exporte cada pico e cada alívio: com menos de dois ciclos não dá para ver acomodação.
 
+Sem o maior pico da curva nos arquivos, a conclusão fica BLOQUEADO: a carga de verificação, o início
+do escoamento e a tensão sem carga saem como não avaliados, e nenhum ciclo é montado.
+
 A conclusão é APROVADO, REPROVADO, INCOMPLETO ou BLOQUEADO. Máximos e tabelas usam sempre o valor
 bruto do arquivo; a interpolação serve só para colorir a peça.
 

@@ -146,10 +146,13 @@ def deformacao_plastica(limite_pct: float, pecas: list[s.PecaLida], evolucao: li
 # --------------------------------------------------------------------------- subida e ciclos
 
 
-def inicio_do_escoamento(pecas: list[s.PecaLida], nominal: float | None, unidade: str) -> s.VerificacaoFea:
+def inicio_do_escoamento(pecas: list[s.PecaLida], nominal: float | None, unidade: str, *, sem_pico: bool = False) -> s.VerificacaoFea:
     """Carga em que cada peça começa a escoar na primeira subida, contra a carga nominal."""
     titulo, equacao = "Início do escoamento", "carga de escoamento ≥ carga nominal"
     com = sorted((p for p in pecas if p.carga_do_escoamento is not None), key=lambda p: p.carga_do_escoamento or 0.0)
+    if not com and sem_pico:
+        return _faltou("inicio", titulo, "Nenhuma peça escoa nas etapas exportadas, mas o pico da carga não está entre elas.",
+                       obrigatoria=False, equacao=equacao, referencia=VON_MISES)
     if not com:
         return s.VerificacaoFea(codigo="inicio", titulo=titulo, status="PASS", obrigatoria=False, equacao=equacao, referencia=VON_MISES,
                              texto="Nenhuma peça escoa na primeira subida da carga.")
@@ -250,10 +253,12 @@ def deslocamento_imposto(vinculos: list[s.VinculoDoEstudo]) -> s.VerificacaoFea:
         texto="Esse vínculo empurra a peça e cria tensão que não vem da carga. Se a intenção era só travar, o valor tem de ser zero.")
 
 
-def tensao_sem_carga(pecas: list[s.PecaLida], evolucao: list[s.PontoDaEvolucao]) -> s.VerificacaoFea:
+def tensao_sem_carga(pecas: list[s.PecaLida], evolucao: list[s.PontoDaEvolucao], *, sem_pico: bool = False) -> s.VerificacaoFea:
     """Peça mais tensionada sem carga do que com ela: algo além da carga está agindo."""
     titulo, equacao = "Tensão que não vem da carga", "σvM no alívio < σvM no pico anterior"
     maior = max((abs(e.carga) for e in evolucao if e.carga is not None), default=0.0)
+    if sem_pico:
+        return _faltou("sem_carga", titulo, "Precisa do pico da carga para comparar com a etapa sem carga.", obrigatoria=False, equacao=equacao)
     if not maior:
         return _faltou("sem_carga", titulo, "Informe a carga de cada etapa.", obrigatoria=False, equacao=equacao)
     achadas, conferiu = [], False
@@ -296,11 +301,14 @@ def qualidade_da_malha(q: s.QualidadeDaMalha, pico: s.PontoMedido | None) -> s.V
                      + (f"; jacobiano máximo {num(q.pior_jacobiano, 1)}" if q.pior_jacobiano else ""))
 
 
-def carga_de_verificacao(na_etapa: float | None, exigida: float | None, unidade: str) -> s.VerificacaoFea:
+def carga_de_verificacao(na_etapa: float | None, exigida: float | None, unidade: str, *, sem_pico: bool = False) -> s.VerificacaoFea:
     titulo, equacao = "Carga de verificação atingida", "carga na etapa ≥ carga de verificação"
     if exigida is None or na_etapa is None:
         falta = "a carga de verificação" if exigida is None else "a carga aplicada na etapa exportada"
         return _faltou("carga", titulo, f"Informe {falta}.", equacao=equacao)
+    if sem_pico and na_etapa < exigida:
+        return _faltou("carga", titulo, f"A maior carga exportada é {num(na_etapa, 2)} {unidade}; a exigida é {num(exigida, 2)} {unidade}. "
+                       "O estudo tem um pico maior, que não foi exportado.", equacao=equacao)
     return s.VerificacaoFea(
         codigo="carga", titulo=titulo, status="PASS" if na_etapa >= exigida * (1 - 1e-9) else "FAIL", demanda=exigida,
         capacidade=na_etapa, unidade=unidade, utilizacao=exigida / na_etapa if na_etapa > 0 else None, equacao=equacao,
@@ -405,10 +413,12 @@ def deslocamento(maximo: float | None, limite: float | None) -> s.VerificacaoFea
                          substituicao=f"{num(maximo, 3)} mm; limite {num(limite, 3)} mm")
 
 
-def equilibrio(evolucao: list[s.PontoDaEvolucao], etapa: int | None, tolerancia_pct: float, unidade: str) -> s.VerificacaoFea:
+def equilibrio(evolucao: list[s.PontoDaEvolucao], etapa: int | None, tolerancia_pct: float, unidade: str, *,
+               pico: float = 0.0) -> s.VerificacaoFea:
     """Reação contra carga em todas as etapas. Sem carga, a reação que sobra é medida contra o maior pico."""
     titulo, equacao = "Equilíbrio entre carga e reação", "|reação − carga| / carga ≤ tolerância"
     maior = max((abs(e.carga) for e in evolucao if e.carga is not None), default=0.0)
+    maior = max(maior, pico) if maior else 0.0
     com = [(e, abs(e.carga), abs(e.reacao)) for e in evolucao if e.carga is not None and e.reacao is not None]
     if not maior or not any(e.etapa == etapa for e, _, _ in com):
         return _faltou("equilibrio", titulo, "Informe a carga na etapa e a reação do Simulation (Listar força resultante).",

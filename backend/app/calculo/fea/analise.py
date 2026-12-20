@@ -422,7 +422,7 @@ def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, carregar: Carregar) -> s.Resu
         depois = next(i for i, v in enumerate(r.verificacoes) if v.codigo == "cobertura") + 1
         r.verificacoes.insert(depois, verificacoes.pico_localizado(
             r.decaimento, float(vm.valores.max()), estudo.criterios.raio_do_pico_mm, _aresta_do_pico(vm, faces, nomes)))
-    r.bloqueios = _bloquear(r, m, vm, fy)
+    r.bloqueios = _bloquear(r, m, vm, fy, historico.maior_pico_que_falta(rodada, r.solver))
     r.pendencias = _pender(r, rodada, estudo, conteudo)
     r.conclusao = verificacoes.concluir(r.verificacoes, r.bloqueios)
     r.resumo = _resumo(r)
@@ -478,15 +478,17 @@ def _verificar(estudo: s.EstudoFea, rodada: s.Rodada, r: s.ResultadoDaRodada, co
     da_etapa = dados_da_etapa(rodada, etapa, conteudo)
     vm, fos, total = da_vez
     uteis = [p for p in r.pecas if p.verificada]
+    falta = historico.maior_pico_que_falta(rodada, conteudo.solver) if nao_linear else None
+    sem_pico = falta is not None
     lista: list[s.VerificacaoFea] = []
     if nao_linear:
         lista.append(verificacoes.deformacao_plastica(c.limite_plastico_pct, [p for p in uteis if not p.elastica], r.evolucao))
         for p in uteis:
             if p.elastica and (pico := max((x for x in p.tensao_MPa if x is not None), default=None)) is not None:
                 lista.append(verificacoes.escoamento(m, p.fy_MPa, pico, c.fs_requerido, peca=p.nome))
-        lista.append(verificacoes.carga_de_verificacao(da_etapa.carga, rodada.carga_de_verificacao, rodada.unidade_da_carga))
-        if r.ciclos or any(p.carga_do_escoamento for p in uteis):
-            lista.append(verificacoes.inicio_do_escoamento([p for p in uteis if not p.elastica], rodada.carga_nominal, rodada.unidade_da_carga))
+        lista.append(verificacoes.carga_de_verificacao(da_etapa.carga, rodada.carga_de_verificacao, rodada.unidade_da_carga, sem_pico=sem_pico))
+        if sem_pico or r.ciclos or any(p.carga_do_escoamento for p in uteis):
+            lista.append(verificacoes.inicio_do_escoamento([p for p in uteis if not p.elastica], rodada.carga_nominal, rodada.unidade_da_carga, sem_pico=sem_pico))
         if any(x.alivio is not None for x in r.ciclos):
             dona = next(p for p in r.pecas if p.nome == r.peca_dos_ciclos)
             material = next((p.material for p in rodada.pecas if p.nome == dona.nome), m)
@@ -512,11 +514,12 @@ def _verificar(estudo: s.EstudoFea, rodada: s.Rodada, r: s.ResultadoDaRodada, co
     if maximo is None or not rodada.pecas:
         maximo = _maximo_do_deslocamento(conteudo, etapa)
     lista.append(verificacoes.deslocamento(maximo, c.limite_deslocamento_mm))
-    lista.append(verificacoes.equilibrio(r.evolucao, etapa, c.tolerancia_equilibrio_pct, rodada.unidade_da_carga))
+    lista.append(verificacoes.equilibrio(r.evolucao, etapa, c.tolerancia_equilibrio_pct, rodada.unidade_da_carga,
+                                         pico=(falta or 0.0) * (rodada.carga_nominal or 0.0)))
     if conteudo.solver.vinculos:
         lista.append(verificacoes.deslocamento_imposto(conteudo.solver.vinculos))
     if len(r.evolucao) > 1:
-        lista.append(verificacoes.tensao_sem_carga(r.pecas, r.evolucao))
+        lista.append(verificacoes.tensao_sem_carga(r.pecas, r.evolucao, sem_pico=sem_pico))
     if conteudo.solver.qualidade is not None:
         lista.append(verificacoes.qualidade_da_malha(conteudo.solver.qualidade, r.pico))
     return lista
@@ -526,12 +529,20 @@ def _na_etapa(p: s.PecaLida, etapa: int | None) -> float | None:
     return p.tensao_MPa[p.etapas.index(etapa)]
 
 
-def _bloquear(r: s.ResultadoDaRodada, m: s.Material, vm: Campo | None, fy: float | None) -> list[str]:
+def _bloquear(r: s.ResultadoDaRodada, m: s.Material, vm: Campo | None, fy: float | None, falta: float | None) -> list[str]:
     """Na não linear, dado que desmente o próprio modelo de material impede qualquer conclusão."""
     if r.analise != "nao_linear":
         return []
     falhas = {v.codigo for v in r.verificacoes if v.status == "FAIL"}
     bloqueios = []
+    if falta is not None:
+        etapas = [str(e.etapa) for e in r.evolucao if e.etapa is not None]
+        quais = "só a etapa " + etapas[0] if len(etapas) == 1 else "só as etapas " + ", ".join(etapas[:-1]) + f" e {etapas[-1]}" if etapas else "outras etapas"
+        bloqueios.append(f"O pico da carga ({pct(100 * falta, 0)} da nominal) não está nos arquivos: vieram {quais}. "
+                         "As tensões deste memorial não são as da carga máxima. Exporte os picos e os alívios e envie de novo.")
+        if "vinculo" in falhas:
+            vinculo = next(v for v in r.verificacoes if v.codigo == "vinculo")
+            bloqueios.append(f"O vínculo {vinculo.substituicao}. Se ele era só para travar, ponha zero e rode o estudo de novo.")
     if "lei" in falhas:
         bloqueios.append("A tensão passa do fy sem que o material escoe: a rodada se comportou como elástica. "
                          "Confira o modelo de material (plasticidade de von Mises, fy, Et) e rode de novo.")
