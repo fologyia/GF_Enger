@@ -1946,6 +1946,14 @@ foi integrada em 14/12/2026.
     aceito não é regravado nem excluído; nova revisão aponta para a de origem (T08 do plano).
   - O explorador do projeto passou a usar o nome do tipo quando falta o nome curto (antes mostrava
     `shortType.fea_study`).
+  - Validação: 7.661 testes de backend (4 pulados), 342 unitários, typecheck, build e 3 e2e da
+    ferramenta; tela conferida em 1920 e 2560 com o estudo da chave.
+  - Publicação: a primeira tentativa (`r1797871106614`) não subiu a tempo e voltou sozinha à versão
+    anterior. O serviço não escreve no release, e sem bytecode pronto a partida fria levava mais de 12 s.
+    `vps_ativar.sh` agora compila o bytecode antes da troca e espera até 60 s pela saúde (commit
+    `1503be1`). Publicado no release `r1797871298825` (backup em
+    `/var/backups/gbenger/r1797871298825/dados.tar.gz`; 2 projetos e 7 documentos mantidos). O `main`
+    foi avançado até este ponto.
 
 ### 11.39. Fórmulas de artigos (20/12/2026)
 
