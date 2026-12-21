@@ -1897,6 +1897,18 @@ foi integrada em 14/12/2026.
 - Publicado na VPS: release `r1797792887179` (commit `6348178`), saúde ok, projetos protegidos (401),
   2 projetos e 4 documentos mantidos. Backup em `/var/backups/gbenger/r1797792887179/dados.tar.gz`.
   O `main` foi avançado até este ponto.
+- Melhorias de 20/12/2026, commits `c3e4e10` a `bf48582`, **ainda não publicadas na VPS**:
+  - cada arquivo é lido uma vez e os números saem em bloco (49 CSVs: de 17 s para 4,5 s);
+  - o 3D manda a forma da peça uma vez: trocar de etapa baixa 0,6 MB em vez de 6,2 MB;
+  - as abas das telas de cálculo quebram linha; o uso acima de 999 % aparece como "> 999 %";
+  - o Word sai em cerca de 4 s em vez de 11 s, desenhando cada vista numa passada só;
+  - critérios do projeto C1 a C7 do memorial Rev. C (`criterios.py`): abertura da boca por par de
+    nós, acomodação, residual, sobrecarga pelo método TES, pinos, engajamento com giro livre,
+    protótipo e equilíbrio nos picos, com aba, campos no inspetor e capítulo no memorial;
+  - linearização na espessura (`linearizacao.py`): membrana, flexão e pico numa linha de um nó a
+    outro, como no Anexo 5-A da ASME VIII-2, por analogia. A macro ganhou `I` e o número da etapa
+    (`P;I34`), que grava todos os nós dessa etapa. Essa mudança na macro ainda não rodou no
+    SolidWorks do usuário.
 
 ### 11.39. Fórmulas de artigos (20/12/2026)
 
