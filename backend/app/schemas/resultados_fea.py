@@ -4,6 +4,7 @@ Unidades internas: mm, MPa e deformação adimensional. A carga fica na unidade 
 porque só entra em razões (carga aplicada/verificação, reação/carga).
 """
 
+from datetime import datetime
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -12,8 +13,10 @@ from app.schemas.projetos import ResumoDeDocumento
 
 FEA_STUDY = "fea_study"
 FEA_FILE = "fea_file"
+FEA_TEMPLATE = "fea_template"
 NOMES = {FEA_STUDY: "Resultados do SolidWorks"}
 NOMES_DE_ARQUIVO = {FEA_FILE: "Arquivo de resultados do SolidWorks"}
+NOMES_DE_MODELO = {FEA_TEMPLATE: "Modelo de escopo de resultados do SolidWorks"}
 
 Positivo = Annotated[float, Field(gt=0, allow_inf_nan=False)]
 NaoNegativo = Annotated[float, Field(ge=0, allow_inf_nan=False)]
@@ -267,6 +270,24 @@ class Identificacao(_Modelo):
     observacoes: str = Field(default="", max_length=4000)
 
 
+class ModeloDeEscopo(_Modelo):
+    """O escopo, os critérios e os limites de uma peça, com a revisão a que pertencem: aplicados a um estudo novo com um clique.
+    Os pares de nós ficam de fora, porque a numeração dos nós muda com a malha."""
+
+    nome: str = Field(min_length=1, max_length=120, pattern=r"\S")
+    revisao: str = Field(default="", max_length=40)
+    descricao: str = Field(default="", max_length=600)
+    escopo: EscopoDoEstudo = EscopoDoEstudo()
+    criterios: Criterios = Criterios()
+    projeto: CriteriosDoProjeto = CriteriosDoProjeto()
+
+
+class ModeloAplicado(ModeloDeEscopo):
+    """O modelo como estava ao ser aplicado: o estudo fica legível sem ele e mostra o que mudou depois."""
+
+    id: str = Field(default="", max_length=80)
+
+
 class EstudoFea(_Modelo):
     nome: str = Field(default="", max_length=180)
     identificacao: Identificacao = Identificacao()
@@ -279,6 +300,7 @@ class EstudoFea(_Modelo):
     rodadas: list[Rodada] = Field(default_factory=list, max_length=12)
     principal: str = Field(default="", max_length=40)
     nomes_das_faces: dict[str, Annotated[str, Field(max_length=80)]] = Field(default_factory=dict, max_length=400)
+    modelo: ModeloAplicado | None = None
 
 
 # --------------------------------------------------------------------------- forças (arquivo de dados do estudo)
@@ -608,6 +630,10 @@ class CampoLido(_Modelo):
     piores: list[PontoMedido] = []
 
 
+#: Os grupos do inspetor onde uma ação se resolve. "arquivos": exportar no SolidWorks e enviar de novo.
+Destino = Literal["escopo", "identificacao", "material", "criterios", "projeto", "rodada", "linhas", "regioes", "arquivos"]
+
+
 class VerificacaoFea(_Modelo):
     codigo: str
     titulo: str
@@ -629,12 +655,31 @@ class VerificacaoFea(_Modelo):
     etapa: int | None = None
     evidencia: str = ""
     proxima_acao: str = ""
+    #: Onde, na tela, a próxima ação se resolve.
+    destino: Destino | None = None
+    campo: str = ""
 
 
 class PendenciaFea(_Modelo):
     codigo: str
     texto: str
     como: str = ""
+    destino: Destino | None = None
+    campo: str = ""
+
+
+class PassoDoRoteiro(_Modelo):
+    """Um passo para fechar o estudo: o que falta, como fazer e onde. Bloqueios primeiro, depois o que o escopo exige."""
+
+    codigo: str
+    origem: Literal["verificacao", "pendencia"]
+    prioridade: Literal["bloqueia", "obrigatoria", "complementa"]
+    titulo: str
+    acao: str = ""
+    destino: Destino = "arquivos"
+    campo: str = ""
+    #: O mesmo destino em palavras, para o Word.
+    onde: str = ""
 
 
 class PontoDaEvolucao(_Modelo):
@@ -786,6 +831,7 @@ class ResultadoDaRodada(_Modelo):
     bloqueios: list[str] = []
     avisos: list[str] = []
     pendencias: list[PendenciaFea] = []
+    roteiro: list[PassoDoRoteiro] = []
     inventario: list[LinhaDoInventario] = []
     cobertura: CoberturaDaRodada | None = None
 
@@ -888,6 +934,8 @@ class ResultadoFea(_Modelo):
     hash_entrada: str = ""
     revisao_das_regras: str = ""
     convergencia: ConvergenciaDaMalha | None = None
+    #: O que o estudo mudou em relação ao modelo de escopo aplicado: item, no modelo, no estudo.
+    mudancas_do_modelo: list[tuple[str, str, str]] = []
 
 
 # --------------------------------------------------------------------------- API
@@ -916,12 +964,67 @@ class GuardarFea(PedidoFea):
     nome: str = Field(min_length=1, max_length=180, pattern=r"\S")
 
 
+class PedidoDeAceite(_Modelo):
+    versao: Annotated[int, Field(ge=1)]
+    nome: str = Field(min_length=1, max_length=120, pattern=r"\S")
+    funcao: str = Field(default="", max_length=120)
+    registro: str = Field(default="", max_length=60)
+    observacao: str = Field(default="", max_length=600)
+
+
+class Aceite(_Modelo):
+    """Quem aceitou o estudo, quando e o que aceitou. Depois do aceite, o estudo fica travado e o memorial emitido é guardado."""
+
+    nome: str
+    funcao: str = ""
+    registro: str = ""
+    observacao: str = ""
+    conta: str
+    em: datetime
+    conclusao: Conclusao
+    resumo: str = ""
+    revisao_das_regras: str
+    versao_do_motor: str
+    hash_entrada: str
+    #: O Word emitido no aceite, guardado no projeto como arquivo imutável.
+    memorial_sha256: Sha
+    memorial_nome: str = ""
+
+
+class RevisaoAnterior(_Modelo):
+    """Uma revisão anterior do mesmo estudo, para o histórico do memorial."""
+
+    revisao: int
+    documento: str
+    conclusao: str = ""
+    aceite: Aceite | None = None
+
+
+class PedidoDeRevisao(_Modelo):
+    versao: Annotated[int, Field(ge=1)]
+
+
 class FeaGravado(_Modelo):
     documento: ResumoDeDocumento
     estudo: EstudoFea
     conclusao: str = ""
     resumo: str = ""
     desatualizado: bool = False
+    #: 0 na primeira; cada revisão nova soma 1 e aponta para a de origem.
+    revisao: int = 0
+    origem: str = ""
+    aceite: Aceite | None = None
+    #: Já existe uma revisão mais nova deste estudo.
+    substituido: bool = False
+
+
+class ModeloGravado(_Modelo):
+    id: str
+    origem: Literal["programa", "projeto"]
+    projeto: str = ""
+    projeto_id: str = ""
+    versao: int = 0
+    modelo: ModeloDeEscopo
 
 
 class ReferenciaDeCampo(_Modelo):

@@ -28,6 +28,7 @@ from app.calculo.fea import (
     inventario,
     leitura,
     malha,
+    modelos,
     solver,
 )
 from app.calculo.fea.analise import Campo, Carregar, Conteudo
@@ -423,6 +424,15 @@ def _escopo(estudo: s.EstudoFea, rodada: s.Rodada, resultado: s.ResultadoFea) ->
            "Sem escopo, nenhum requisito obrigatório existe e o parecer fica INCOMPLETO."),
         _tabela("Escopo do estudo", ["Item", "Definição"], linhas, [3000, 6360]),
     ]
+    if estudo.modelo is not None:
+        mod = estudo.modelo
+        nome = f"{mod.nome} {mod.revisao}".strip()
+        mudou = resultado.mudancas_do_modelo
+        blocos.append(_p(f"Escopo e critérios aplicados do modelo “{nome}”."
+                         + (" O estudo mudou os itens abaixo em relação ao modelo." if mudou else " O estudo não mudou nenhum item do modelo.")))
+        if mudou:
+            blocos.append(_tabela("Mudanças em relação ao modelo", ["Item", "No modelo", "Neste estudo"],
+                                  [list(x) for x in mudou], [3400, 2980, 2980]))
     fora = [p for p in rodada.pecas if not p.verificar]
     if fora:
         blocos.append(_tabela("Peças fora da verificação", ["Peça", "Justificativa e papel no caminho da carga"],
@@ -643,6 +653,22 @@ def _lei(f: _Figuras, r: s.ResultadoDaRodada) -> list[Bloco]:
     if v is not None:
         blocos.append(_p(f"Razão σvM / ESTRN: {v.substituicao}. {v.texto}"))
     return blocos
+
+
+_PRIORIDADE = {"bloqueia": "Bloqueia", "obrigatoria": "Exigido", "complementa": "Completa"}
+
+
+def _roteiro(r: s.ResultadoDaRodada) -> list[Bloco]:
+    """Os passos em ordem: primeiro o que bloqueia, depois o que o escopo exige, por fim o que completa os dados."""
+    if not r.roteiro:
+        return []
+    return [
+        _p("Cada passo diz o que falta, como resolver e onde. Os passos que bloqueiam vêm primeiro: enquanto houver um, "
+           "o parecer não sai. Os exigidos são os que o escopo torna obrigatórios; os demais completam os dados."),
+        _tabela("Passos para fechar o estudo", ["Nº", "Peso", "O que falta", "Como resolver", "Onde"],
+                [[str(i), _PRIORIDADE[x.prioridade], x.titulo, x.acao or "—", x.onde] for i, x in enumerate(r.roteiro, 1)],
+                [500, 1000, 2700, 3460, 1700]),
+    ]
 
 
 def _verificacoes(r: s.ResultadoDaRodada) -> list[Bloco]:
@@ -1029,7 +1055,35 @@ def _outra_rodada(estudo: s.EstudoFea, rodada: s.Rodada, r: s.ResultadoDaRodada,
     return [*blocos, quadro_das_verificacoes(r)]
 
 
-def capitulos(estudo: s.EstudoFea, resultado: s.ResultadoFea, carregar: Carregar) -> list[tuple[str, list[Bloco]]]:
+def _aceite(aceite: s.Aceite | None, revisao: int, anteriores: list[s.RevisaoAnterior]) -> list[Bloco]:
+    """Quem aceitou, quando e o que aceitou; e as revisões anteriores do mesmo estudo."""
+    blocos: list[Bloco] = []
+    if aceite is not None:
+        blocos += [
+            _p("O estudo foi aceito e travado: o que está neste memorial não muda mais. Uma mudança gera uma revisão nova, "
+               "que não apaga esta."),
+            _tabela("Aceite técnico", ["Item", "Registro"], [
+                ["Aceito por", aceite.nome + (f", {aceite.funcao}" if aceite.funcao else "")],
+                ["Registro profissional", aceite.registro or "—"],
+                ["Data e hora (UTC)", aceite.em.strftime("%d/%m/%Y %H:%M")],
+                ["Revisão do estudo", f"Rev. {revisao}"],
+                ["Conclusão aceita", aceite.conclusao],
+                ["Revisão das regras", aceite.revisao_das_regras],
+                ["Versão do programa", aceite.versao_do_motor],
+                ["Impressão dos dados de entrada", f"SHA-256 {aceite.hash_entrada}"],
+                ["Observação", aceite.observacao or "—"],
+            ], [3000, 6360]),
+        ]
+    if anteriores:
+        blocos.append(_tabela("Revisões anteriores do estudo", ["Revisão", "Conclusão", "Aceite"], [
+            [f"Rev. {x.revisao}", x.conclusao or "—",
+             f"{x.aceite.nome}, {x.aceite.em.strftime('%d/%m/%Y')}" if x.aceite else "não aceita"] for x in anteriores
+        ], [1600, 2400, 5360]))
+    return blocos
+
+
+def capitulos(estudo: s.EstudoFea, resultado: s.ResultadoFea, carregar: Carregar, *, aceite: s.Aceite | None = None,
+              revisao: int = 0, anteriores: list[s.RevisaoAnterior] | None = None) -> list[tuple[str, list[Bloco]]]:
     """Os capítulos na ordem do documento. Os vazios não saem."""
     r = next(x for x in resultado.rodadas if x.chave == resultado.principal)
     rodada = next(x for x in estudo.rodadas if x.chave == r.chave)
@@ -1060,13 +1114,13 @@ def capitulos(estudo: s.EstudoFea, resultado: s.ResultadoFea, carregar: Carregar
     lista += [
         ("Comparação entre rodadas", _comparacao(resultado)),
         ("Hipóteses e limitações", [{"tipo": "bullets", "itens": [*resultado.hipoteses, *r.avisos]}]),
-        ("Pendências", [_tabela("O que falta para fechar a análise", ["Pendência", "Como conseguir"],
-                                [[x.texto, x.como or "—"] for x in r.pendencias], [4000, 5360])] if r.pendencias else []),
+        ("Roteiro para fechar o estudo", _roteiro(r)),
         ("Conclusão", [
             {"tipo": "destaque", "rotulo": f"{resultado.conclusao}.", "texto": resultado.resumo, "tom": _TOM_DA_CONCLUSAO[resultado.conclusao]},
             *([{"tipo": "bullets", "itens": r.bloqueios[1:]}] if len(r.bloqueios) > 1 else []),
             _p("A conclusão segue regras fixas aplicadas aos dados enviados. A aprovação é do responsável técnico."),
         ]),
+        ("Aceite e revisões", _aceite(aceite, revisao, anteriores or [])),
         ("Verificação do programa", _verificacao_do_programa()),
         ("Referências", [{"tipo": "bullets", "itens": resultado.referencias}]),
     ]
@@ -1110,15 +1164,18 @@ def _legendas_com_as_figuras(documento: bytes) -> bytes:
     return saida.getvalue()
 
 
-def word(estudo: s.EstudoFea, resultado: s.ResultadoFea, carregar: Carregar) -> bytes:
+def word(estudo: s.EstudoFea, resultado: s.ResultadoFea, carregar: Carregar, *, aceite: s.Aceite | None = None,
+         revisao: int = 0, anteriores: list[s.RevisaoAnterior] | None = None) -> bytes:
     r = next(x for x in resultado.rodadas if x.chave == resultado.principal)
     i, m = estudo.identificacao, estudo.material
     fy = m.fy_MPa or r.fy_deduzido_MPa
     titulo = i.componente or estudo.nome or "Resultados do SolidWorks"
     metadata = {
         "titulo": titulo, "subtitulo": "Verificação dos resultados do SolidWorks Simulation", "projeto": i.equipamento or estudo.nome,
-        "codigo": i.desenho or "MC-FEA", "revisao": i.revisao or "00", "situacao": resultado.conclusao.capitalize(),
-        "emissao": date.today().strftime("%d/%m/%Y"), "responsavel": i.elaborado_por, "verificador": i.verificado_por,
+        "codigo": i.desenho or "MC-FEA", "revisao": i.revisao or f"{revisao:02d}",
+        "situacao": f"Aceito ({resultado.conclusao.lower()})" if aceite else resultado.conclusao.capitalize(),
+        "emissao": (aceite.em.date() if aceite else date.today()).strftime("%d/%m/%Y"),
+        "responsavel": i.elaborado_por, "verificador": aceite.nome if aceite else i.verificado_por,
     }
     governa = max((v for v in r.verificacoes if v.obrigatoria and v.utilizacao is not None), key=lambda v: v.utilizacao or 0, default=None)
     origem = " (deduzida do FOS)" if r.tensao_maxima_origem == "fos" else ""
@@ -1134,7 +1191,8 @@ def word(estudo: s.EstudoFea, resultado: s.ResultadoFea, carregar: Carregar) -> 
         linhas.insert(0, {"item": "Ponto crítico", "valor": f"{num(r.pico.valor, 1)} MPa{origem}", "leitura": f"Nó {r.pico.id}, em {lugar(r.pico)}."})
     veredito = {"APROVADO": "Atende", "REPROVADO": "Não atende", "INCOMPLETO": "Falta avaliar", "BLOQUEADO": "Sem conclusão possível"}
     secoes = [{"titulo": f"{n}. {nome}", "nivel": 1, "blocos": blocos}
-              for n, (nome, blocos) in enumerate(capitulos(estudo, resultado, carregar), 3)]
+              for n, (nome, blocos) in enumerate(capitulos(estudo, resultado, carregar, aceite=aceite, revisao=revisao,
+                                                           anteriores=anteriores), 3)]
     return _legendas_com_as_figuras(gerar_memorial_word_padrao(
         metadata=metadata, resumo=resumo, resumo_executivo={"linhas": linhas}, secoes=secoes,
         status=(veredito[resultado.conclusao], _TOM_DA_CONCLUSAO[resultado.conclusao], resultado.resumo)))

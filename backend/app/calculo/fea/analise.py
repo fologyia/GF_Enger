@@ -20,6 +20,7 @@ from app.calculo.fea import (
     inventario,
     linearizacao,
     malha,
+    modelos,
     parecer,
     solver,
     verificacoes,
@@ -442,6 +443,7 @@ def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, carregar: Carregar) -> s.Resu
     r.pendencias = _pender(r, rodada, estudo, conteudo)
     r.conclusao, r.governa = parecer.concluir(r.verificacoes, r.bloqueios)
     r.resumo = _resumo(r)
+    r.roteiro = parecer.roteiro(r)
     return r
 
 
@@ -629,7 +631,8 @@ def _pender(r: s.ResultadoDaRodada, rodada: s.Rodada, estudo: s.EstudoFea, conte
     lista: list[s.PendenciaFea] = []
 
     def falta(codigo: str, texto: str, como: str = "") -> None:
-        lista.append(s.PendenciaFea(codigo=codigo, texto=texto, como=como))
+        alvo, campo = parecer.destino(codigo, pendencia=True)
+        lista.append(s.PendenciaFea(codigo=codigo, texto=texto, como=como, destino=alvo, campo=campo))
 
     salvar = "Botão direito na plotagem › Sonda › Em entidades selecionadas › Atualizar › Salvar."
     if "tensao_vm" not in tem:
@@ -771,11 +774,13 @@ def analisar(estudo: s.EstudoFea, carregar: Carregar) -> s.ResultadoFea:
     if novas:
         parecer.acrescentar(estudo, principal, novas)
         principal.resumo = _resumo(principal)
+        principal.roteiro = parecer.roteiro(principal)
     entrada = json.dumps(estudo.model_dump(mode="json"), sort_keys=True, ensure_ascii=False)
     resultado = s.ResultadoFea(
         conclusao=principal.conclusao, resumo=principal.resumo, principal=principal.chave, rodadas=rodadas,
         comparacao=comparacao, referencias=REFERENCIAS, motor={"metodo": METODO, "versao": VERSAO_DO_MOTOR},
         hash_entrada=hashlib.sha256(entrada.encode()).hexdigest(), revisao_das_regras=parecer.REVISAO_DAS_REGRAS, convergencia=conv,
+        mudancas_do_modelo=modelos.diferencas(estudo),
     )
     resultado.interpretacao = interpretacao.escrever(estudo, resultado, principal)
     resultado.hipoteses = interpretacao.hipoteses(estudo, principal)

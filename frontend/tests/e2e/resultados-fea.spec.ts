@@ -25,6 +25,9 @@ test("lê os resultados do SolidWorks, mostra a peça em 3D, emite o Word e guar
   const resposta = page.getByRole("region", { name: "Conclusão da análise" })
   await expect(resposta).toContainText("240,0 MPa")
   await expect(page.getByRole("checkbox", { name: /Só acima de 200,0 MPa/ })).toBeVisible()
+  // O roteiro leva ao campo onde a pendência se resolve.
+  await resposta.getByRole("listitem").filter({ hasText: "Escopo do estudo definido" }).getByRole("button", { name: "Resolver" }).click()
+  await expect(page.getByRole("region", { name: "Escopo do estudo" }).getByRole("textbox", { name: "Peça" })).toBeFocused()
 
   // Clicar no meio da peça, vista de frente, lê o nó do centro da face.
   await page.getByRole("button", { name: "Frontal", exact: true }).click()

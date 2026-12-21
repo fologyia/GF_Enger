@@ -137,9 +137,9 @@ export const definirPoliticaDeModulos = (politica: QuadroDeContas["politica"]) =
 
 // ---------------------------------------------------------------- projetos
 
-/** Os arquivos do SolidWorks ficam no projeto para viajar com ele, mas não são documentos que se abrem. */
+/** Os arquivos e os modelos de escopo do SolidWorks ficam no projeto para viajar com ele, mas não são documentos que se abrem. */
 const semArquivosInternos = <P extends { documentos: { tipo: string }[] }>(projeto: P): P =>
-  ({ ...projeto, documentos: projeto.documentos.filter((d) => d.tipo !== "fea_file") })
+  ({ ...projeto, documentos: projeto.documentos.filter((d) => d.tipo !== "fea_file" && d.tipo !== "fea_template") })
 
 export const listarProjetos = async () =>
   (await dados(api.GET("/api/v1/projects"), "Não foi possível listar os projetos.")).map(semArquivosInternos)

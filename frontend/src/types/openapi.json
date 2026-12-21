@@ -14495,6 +14495,226 @@
         }
       }
     },
+    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/{doc_id}/accept": {
+      "post": {
+        "tags": [
+          "análises avançadas",
+          "resultados do SolidWorks"
+        ],
+        "summary": "Aceitar",
+        "description": "Aceita o estudo como está gravado: refaz o parecer, emite o memorial, guarda o Word e trava o estudo.",
+        "operationId": "aceitar_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__accept_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeAceite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeaGravado"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/{doc_id}/revision": {
+      "post": {
+        "tags": [
+          "análises avançadas",
+          "resultados do SolidWorks"
+        ],
+        "summary": "Nova Revisao",
+        "description": "Um estudo novo, com os mesmos dados, que aponta para este. O de origem fica como está.",
+        "operationId": "nova_revisao_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__revision_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeRevisao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeaGravado"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/{doc_id}/memorial": {
+      "get": {
+        "tags": [
+          "análises avançadas",
+          "resultados do SolidWorks"
+        ],
+        "summary": "Memorial Aceito",
+        "description": "O Word emitido no aceite, byte a byte: não é gerado de novo.",
+        "operationId": "memorial_aceito_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__memorial_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/analysis/solidworks-results/report/{formato}": {
       "post": {
         "tags": [
@@ -14540,6 +14760,196 @@
               "text/csv": {},
               "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
             }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analysis/solidworks-results/templates": {
+      "get": {
+        "tags": [
+          "análises avançadas",
+          "resultados do SolidWorks"
+        ],
+        "summary": "Listar Modelos",
+        "description": "Os do programa e os gravados em qualquer projeto que a conta enxerga.",
+        "operationId": "listar_modelos_api_v1_analysis_solidworks_results_templates_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ModeloGravado"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Modelos Api V1 Analysis Solidworks Results Templates Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/templates": {
+      "post": {
+        "tags": [
+          "análises avançadas",
+          "resultados do SolidWorks"
+        ],
+        "summary": "Gravar Modelo",
+        "operationId": "gravar_modelo_api_v1_analysis_solidworks_results_projects__projeto_id__templates_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModeloDeEscopo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModeloGravado"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/templates/{doc_id}": {
+      "delete": {
+        "tags": [
+          "análises avançadas",
+          "resultados do SolidWorks"
+        ],
+        "summary": "Apagar Modelo",
+        "description": "Apagar o modelo não muda os estudos: cada um guarda o modelo como estava ao ser aplicado.",
+        "operationId": "apagar_modelo_api_v1_analysis_solidworks_results_projects__projeto_id__templates__doc_id__delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          },
+          {
+            "name": "versao",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Versao"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "4XX": {
             "description": "Falha da API com código e mensagem em português.",
@@ -17252,6 +17662,88 @@
         ],
         "title": "Acao",
         "description": "Uma mudança aplicada antes da conta, como os callbacks da tela original.\n\n* ``modelo``: abre um modelo pronto (``nome``);\n* ``limpar``: prancheta vazia;\n* ``grafo``: o desenho mudou (``grafo``, ``so_posicao``, ``colados``);\n* ``valor``: número digitado num campo (``chave``, ``valor`` e ``unidade`` da tela);\n* ``alvo``: a letra pedida (``chave``);\n* ``adotado``: o valor adotado (``valor``, na unidade da tela);\n* ``unidades``: as unidades da tela (``escolhas``: dimensão → unidade);\n* ``opcao``: uma escolha de um bloco, como o material (``no``, ``chave``, ``texto``).\n* ``formula``: edita o bloco indicado por ``no`` (``texto``, ``dimensoes`` ou ``saida``).\n* ``eixo``: substitui as tabelas informadas para o bloco ``no``, na unidade da tela.\n* ``casos``: ajusta os casos de carga, com os valores da tabela na unidade da tela.\n* ``catalogo``: aplica a peça de catálogo ``nome`` ao bloco ``no``.\n* ``conjunto``: agrupa, desagrupa, renomeia ou define as portas públicas no nível indicado.\n* ``abrir_com_valores``: o modelo ``nome`` com ``valores`` (base do núcleo), a letra pedida\n  ``chave`` e o adotado ``valor``, como a Análise sobre desenho abre o Montador.\n* ``folha``: a prancheta de fórmulas de artigos. ``nova`` começa a folha; ``incluir`` põe\n  ``formulas``; ``editar`` muda a fórmula ``no`` (``texto``, ``titulo``, ``fixa``); ``letra``\n  muda ``letra`` (``dimensao``, ``descricao``, ``sinal``, ``unidade``, esta no artigo quando há\n  ``no``); ``preencher`` põe o ``valor`` de ``letra`` na ``unidade`` escrita; ``renomear`` e ``separar`` trocam o nome dela, na folha ou só em ``no``; ``ligar``\n  leva o resultado de ``de`` à ``letra`` de ``para``; ``comparar`` cria o bloco para ``ids`` ou\n  muda o de ``no``; ``juntar`` traz o ``grafo`` de uma fórmula salva.\n* ``artigo``: na fórmula salva ``no`` do Montador, as ``letras`` passam a ter nome próprio,\n  porque medem coisa diferente das que a montagem já tem."
+      },
+      "Aceite": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "funcao": {
+            "type": "string",
+            "title": "Funcao",
+            "default": ""
+          },
+          "registro": {
+            "type": "string",
+            "title": "Registro",
+            "default": ""
+          },
+          "observacao": {
+            "type": "string",
+            "title": "Observacao",
+            "default": ""
+          },
+          "conta": {
+            "type": "string",
+            "title": "Conta"
+          },
+          "em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Em"
+          },
+          "conclusao": {
+            "type": "string",
+            "enum": [
+              "APROVADO",
+              "REPROVADO",
+              "INCOMPLETO",
+              "BLOQUEADO"
+            ],
+            "title": "Conclusao"
+          },
+          "resumo": {
+            "type": "string",
+            "title": "Resumo",
+            "default": ""
+          },
+          "revisao_das_regras": {
+            "type": "string",
+            "title": "Revisao Das Regras"
+          },
+          "versao_do_motor": {
+            "type": "string",
+            "title": "Versao Do Motor"
+          },
+          "hash_entrada": {
+            "type": "string",
+            "title": "Hash Entrada"
+          },
+          "memorial_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Memorial Sha256"
+          },
+          "memorial_nome": {
+            "type": "string",
+            "title": "Memorial Nome",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "conta",
+          "em",
+          "conclusao",
+          "revisao_das_regras",
+          "versao_do_motor",
+          "hash_entrada",
+          "memorial_sha256"
+        ],
+        "title": "Aceite",
+        "description": "Quem aceitou o estudo, quando e o que aceitou. Depois do aceite, o estudo fica travado e o memorial emitido é guardado."
       },
       "AchadoParaChecklist": {
         "properties": {
@@ -26027,6 +26519,7 @@
               "sensitivity_check",
               "fea_study",
               "fea_file",
+              "fea_template",
               "steel_frame_bracing",
               "steel_grating_stair",
               "steel_fixed_ladder",
@@ -26237,6 +26730,7 @@
               "sensitivity_check",
               "fea_study",
               "fea_file",
+              "fea_template",
               "steel_frame_bracing",
               "steel_grating_stair",
               "steel_fixed_ladder",
@@ -26338,6 +26832,7 @@
               "sensitivity_check",
               "fea_study",
               "fea_file",
+              "fea_template",
               "steel_frame_bracing",
               "steel_grating_stair",
               "steel_fixed_ladder",
@@ -29706,6 +30201,16 @@
             "type": "object",
             "maxProperties": 400,
             "title": "Nomes Das Faces"
+          },
+          "modelo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModeloAplicado"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -30494,6 +30999,31 @@
           "desatualizado": {
             "type": "boolean",
             "title": "Desatualizado",
+            "default": false
+          },
+          "revisao": {
+            "type": "integer",
+            "title": "Revisao",
+            "default": 0
+          },
+          "origem": {
+            "type": "string",
+            "title": "Origem",
+            "default": ""
+          },
+          "aceite": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Aceite"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "substituido": {
+            "type": "boolean",
+            "title": "Substituido",
             "default": false
           }
         },
@@ -35965,6 +36495,83 @@
         ],
         "title": "MetricaMaquina"
       },
+      "ModeloAplicado": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Nome"
+          },
+          "revisao": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Revisao",
+            "default": ""
+          },
+          "descricao": {
+            "type": "string",
+            "maxLength": 600,
+            "title": "Descricao",
+            "default": ""
+          },
+          "escopo": {
+            "$ref": "#/components/schemas/EscopoDoEstudo",
+            "default": {
+              "peca": "",
+              "uso": "",
+              "combinacoes": "",
+              "modos": [],
+              "responsavel": "",
+              "justificativa_plastica": "",
+              "fadiga": "pendente",
+              "evidencia_da_fadiga": "",
+              "convergencia": false
+            }
+          },
+          "criterios": {
+            "$ref": "#/components/schemas/Criterios",
+            "default": {
+              "fs_requerido": 1.5,
+              "limite_plastico_pct": 5.0,
+              "tolerancia_material_pct": 2.0,
+              "tolerancia_equilibrio_pct": 5.0,
+              "tolerancia_entre_malhas_pct": 5.0,
+              "raio_do_pico_mm": 5.0
+            }
+          },
+          "projeto": {
+            "$ref": "#/components/schemas/CriteriosDoProjeto",
+            "default": {
+              "usar": false,
+              "peca": "Chave de contra-aperto",
+              "revisao": "Rev. C",
+              "pares": [],
+              "acomodacao_mm": 0.05,
+              "abertura_residual_mm": 3.0,
+              "gama_q": 1.5,
+              "gama_a1": 1.1,
+              "engajamento_minimo": 5.0,
+              "prototipo": "pendente",
+              "evidencia_do_prototipo": "",
+              "equilibrio_pct": 5.0
+            }
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Id",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome"
+        ],
+        "title": "ModeloAplicado",
+        "description": "O modelo como estava ao ser aplicado: o estudo fica legível sem ele e mostra o que mudou depois."
+      },
       "ModeloChecklist": {
         "properties": {
           "versao": {
@@ -36101,6 +36708,77 @@
         "title": "ModeloDeAnalise",
         "description": "A verificação local: um subfluxo versionado do Montador ligado a uma região."
       },
+      "ModeloDeEscopo": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Nome"
+          },
+          "revisao": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Revisao",
+            "default": ""
+          },
+          "descricao": {
+            "type": "string",
+            "maxLength": 600,
+            "title": "Descricao",
+            "default": ""
+          },
+          "escopo": {
+            "$ref": "#/components/schemas/EscopoDoEstudo",
+            "default": {
+              "peca": "",
+              "uso": "",
+              "combinacoes": "",
+              "modos": [],
+              "responsavel": "",
+              "justificativa_plastica": "",
+              "fadiga": "pendente",
+              "evidencia_da_fadiga": "",
+              "convergencia": false
+            }
+          },
+          "criterios": {
+            "$ref": "#/components/schemas/Criterios",
+            "default": {
+              "fs_requerido": 1.5,
+              "limite_plastico_pct": 5.0,
+              "tolerancia_material_pct": 2.0,
+              "tolerancia_equilibrio_pct": 5.0,
+              "tolerancia_entre_malhas_pct": 5.0,
+              "raio_do_pico_mm": 5.0
+            }
+          },
+          "projeto": {
+            "$ref": "#/components/schemas/CriteriosDoProjeto",
+            "default": {
+              "usar": false,
+              "peca": "Chave de contra-aperto",
+              "revisao": "Rev. C",
+              "pares": [],
+              "acomodacao_mm": 0.05,
+              "abertura_residual_mm": 3.0,
+              "gama_q": 1.5,
+              "gama_a1": 1.1,
+              "engajamento_minimo": 5.0,
+              "prototipo": "pendente",
+              "evidencia_do_prototipo": "",
+              "equilibrio_pct": 5.0
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome"
+        ],
+        "title": "ModeloDeEscopo",
+        "description": "O escopo, os critérios e os limites de uma peça, com a revisão a que pertencem: aplicados a um estudo novo com um clique.\nOs pares de nós ficam de fora, porque a numeração dos nós muda com a malha."
+      },
       "ModeloDeSecao": {
         "properties": {
           "id": {
@@ -36148,6 +36826,47 @@
           "modelo"
         ],
         "title": "ModeloDeViga"
+      },
+      "ModeloGravado": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "origem": {
+            "type": "string",
+            "enum": [
+              "programa",
+              "projeto"
+            ],
+            "title": "Origem"
+          },
+          "projeto": {
+            "type": "string",
+            "title": "Projeto",
+            "default": ""
+          },
+          "projeto_id": {
+            "type": "string",
+            "title": "Projeto Id",
+            "default": ""
+          },
+          "versao": {
+            "type": "integer",
+            "title": "Versao",
+            "default": 0
+          },
+          "modelo": {
+            "$ref": "#/components/schemas/ModeloDeEscopo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "origem",
+          "modelo"
+        ],
+        "title": "ModeloGravado"
       },
       "ModeloMaquina": {
         "properties": {
@@ -38343,6 +39062,75 @@
         ],
         "title": "ParteDoMapa"
       },
+      "PassoDoRoteiro": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "origem": {
+            "type": "string",
+            "enum": [
+              "verificacao",
+              "pendencia"
+            ],
+            "title": "Origem"
+          },
+          "prioridade": {
+            "type": "string",
+            "enum": [
+              "bloqueia",
+              "obrigatoria",
+              "complementa"
+            ],
+            "title": "Prioridade"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "acao": {
+            "type": "string",
+            "title": "Acao",
+            "default": ""
+          },
+          "destino": {
+            "type": "string",
+            "enum": [
+              "escopo",
+              "identificacao",
+              "material",
+              "criterios",
+              "projeto",
+              "rodada",
+              "linhas",
+              "regioes",
+              "arquivos"
+            ],
+            "title": "Destino",
+            "default": "arquivos"
+          },
+          "campo": {
+            "type": "string",
+            "title": "Campo",
+            "default": ""
+          },
+          "onde": {
+            "type": "string",
+            "title": "Onde",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "origem",
+          "prioridade",
+          "titulo"
+        ],
+        "title": "PassoDoRoteiro",
+        "description": "Um passo para fechar o estudo: o que falta, como fazer e onde. Bloqueios primeiro, depois o que o escopo exige."
+      },
       "Peca": {
         "properties": {
           "id": {
@@ -38712,6 +39500,46 @@
           "entrada"
         ],
         "title": "PedidoDaVerificacaoMetalica"
+      },
+      "PedidoDeAceite": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Versao"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Nome"
+          },
+          "funcao": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Funcao",
+            "default": ""
+          },
+          "registro": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Registro",
+            "default": ""
+          },
+          "observacao": {
+            "type": "string",
+            "maxLength": 600,
+            "title": "Observacao",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "versao",
+          "nome"
+        ],
+        "title": "PedidoDeAceite"
       },
       "PedidoDeAnalise": {
         "properties": {
@@ -39705,6 +40533,20 @@
         ],
         "title": "PedidoDeRepetidas"
       },
+      "PedidoDeRevisao": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Versao"
+          }
+        },
+        "type": "object",
+        "required": [
+          "versao"
+        ],
+        "title": "PedidoDeRevisao"
+      },
       "PedidoDeRoteiro": {
         "properties": {
           "objetivo": {
@@ -40505,6 +41347,33 @@
           "como": {
             "type": "string",
             "title": "Como",
+            "default": ""
+          },
+          "destino": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "escopo",
+                  "identificacao",
+                  "material",
+                  "criterios",
+                  "projeto",
+                  "rodada",
+                  "linhas",
+                  "regioes",
+                  "arquivos"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destino"
+          },
+          "campo": {
+            "type": "string",
+            "title": "Campo",
             "default": ""
           }
         },
@@ -44353,6 +45222,14 @@
             "title": "Pendencias",
             "default": []
           },
+          "roteiro": {
+            "items": {
+              "$ref": "#/components/schemas/PassoDoRoteiro"
+            },
+            "type": "array",
+            "title": "Roteiro",
+            "default": []
+          },
           "inventario": {
             "items": {
               "$ref": "#/components/schemas/LinhaDoInventario"
@@ -46100,6 +46977,27 @@
                 "type": "null"
               }
             ]
+          },
+          "mudancas_do_modelo": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array",
+              "maxItems": 3,
+              "minItems": 3
+            },
+            "type": "array",
+            "title": "Mudancas Do Modelo",
+            "default": []
           }
         },
         "type": "object",
@@ -46485,6 +47383,7 @@
               "sensitivity_check",
               "fea_study",
               "fea_file",
+              "fea_template",
               "steel_frame_bracing",
               "steel_grating_stair",
               "steel_fixed_ladder",
@@ -49081,6 +49980,7 @@
               "sensitivity_check",
               "fea_study",
               "fea_file",
+              "fea_template",
               "steel_frame_bracing",
               "steel_grating_stair",
               "steel_fixed_ladder",
@@ -49868,6 +50768,33 @@
           "proxima_acao": {
             "type": "string",
             "title": "Proxima Acao",
+            "default": ""
+          },
+          "destino": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "escopo",
+                  "identificacao",
+                  "material",
+                  "criterios",
+                  "projeto",
+                  "rodada",
+                  "linhas",
+                  "regioes",
+                  "arquivos"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destino"
+          },
+          "campo": {
+            "type": "string",
+            "title": "Campo",
             "default": ""
           }
         },

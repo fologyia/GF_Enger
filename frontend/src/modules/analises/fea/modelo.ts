@@ -31,6 +31,10 @@ export type Projeto = Projetos["CriteriosDoProjeto"]
 export type Escopo = Required<Projetos["EscopoDoEstudo"]>
 export type ModoDeFalha = NonNullable<Projetos["EscopoDoEstudo"]["modos"]>[number]
 export type VinculoDeclarado = Projetos["VinculoDeclarado"]
+export type PassoDoRoteiro = Projetos["PassoDoRoteiro"]
+export type ModeloGravado = Projetos["ModeloGravado"]
+export type ModeloDeEscopo = Projetos["ModeloDeEscopo"]
+export type Aceite = Projetos["Aceite"]
 
 export const escopoInicial = (): Escopo => ({
   peca: "", uso: "", combinacoes: "", modos: [], responsavel: "", justificativa_plastica: "", fadiga: "pendente", evidencia_da_fadiga: "",
@@ -62,6 +66,20 @@ export const estudoInicial = (): Estudo => ({
   },
   projeto: projetoInicial(),
   escopo: escopoInicial(), regioes_de_malha: [],
+})
+
+/** Aplica o modelo de escopo: troca o escopo, os critérios e os limites. Os pares de nós são da malha e ficam. */
+export const aplicarModelo = (e: Estudo, m: ModeloGravado): Estudo => {
+  const escopo = { ...escopoInicial(), ...m.modelo.escopo }
+  const criterios = { ...estudoInicial().criterios, ...m.modelo.criterios }
+  const projeto = { ...projetoInicial(), ...m.modelo.projeto, pares: [] }
+  return { ...e, escopo, criterios, projeto: { ...projeto, pares: e.projeto.pares ?? [] },
+    modelo: { ...m.modelo, id: m.id, escopo, criterios, projeto } }
+}
+
+/** O modelo que o estudo vira: o escopo, os critérios e os limites dele, sem os pares de nós. */
+export const modeloDoEstudo = (e: Estudo, nome: string, revisao: string): ModeloDeEscopo => ({
+  nome, revisao, descricao: "", escopo: e.escopo, criterios: e.criterios, projeto: { ...e.projeto, pares: [] },
 })
 
 /** Verificação informativa que não atende é alerta: não decide a conclusão. */

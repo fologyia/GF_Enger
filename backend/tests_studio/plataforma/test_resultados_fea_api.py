@@ -156,7 +156,7 @@ def test_memorial_word_e_csv(cliente: TestClient) -> None:
     r = cliente.post(f"{RAIZ}/report/docx", json={"estudo": estudo})
     assert r.status_code == 200 and "resultados_solidworks.docx" in r.headers["content-disposition"]
     texto = _texto_do_word(r.content)
-    for trecho in ("Mandíbula", "DE-01", "Aço de teste", "240,0", "Plano Z = 10,00 mm", "Pendências", "Conclusão", "Bloco.stl"):
+    for trecho in ("Mandíbula", "DE-01", "Aço de teste", "240,0", "Plano Z = 10,00 mm", "Roteiro para fechar o estudo", "Conclusão", "Bloco.stl"):
         assert trecho in texto, trecho
     with zipfile.ZipFile(io.BytesIO(r.content)) as z:
         assert sum(n.startswith("word/media/") for n in z.namelist()) >= 5

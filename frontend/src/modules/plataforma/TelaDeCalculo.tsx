@@ -7,7 +7,7 @@
  * que o registro de telas pede à estação (`LugarDoInspetor` e `LugarInferior`).
  */
 import { ChevronDown, ChevronRight } from "lucide-react"
-import { useId, useState, type ReactNode } from "react"
+import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 import { useTranslation } from "react-i18next"
 import { create } from "zustand"
@@ -116,14 +116,41 @@ export function Resposta({ rotulo, tom, veredito, aproveitamento, percentual, go
 const EM_LINHA = "[&_[data-campo]]:grid [&_[data-campo]]:grid-cols-[minmax(0,1fr)_minmax(0,11rem)] "
   + "[&_[data-campo]]:items-center [&_[data-campo]]:gap-x-2"
 
-/** Um grupo de dados do painel: fecha e, fechado, mostra o resumo do que tem dentro. */
-export function Grupo({ titulo, ajuda, resumo, fechado = false, children }: {
-  titulo: string; ajuda?: ReactNode; resumo?: ReactNode; fechado?: boolean; children: ReactNode
+const ABRIR_GRUPO = "tela:abrir-grupo"
+
+/** Abre o grupo do inspetor com esta âncora, leva a vista até ele e põe o foco no campo marcado com `data-alvo`. */
+export function abrirGrupo(ancora: string, alvo = "") {
+  window.dispatchEvent(new CustomEvent(ABRIR_GRUPO, { detail: { ancora, alvo } }))
+}
+
+/** Um grupo de dados do painel: fecha e, fechado, mostra o resumo do que tem dentro.
+ * Com `ancora`, outro ponto da tela pode abri-lo e levar o foco a um campo dele (`abrirGrupo`). */
+export function Grupo({ titulo, ajuda, resumo, fechado = false, ancora, children }: {
+  titulo: string; ajuda?: ReactNode; resumo?: ReactNode; fechado?: boolean; ancora?: string; children: ReactNode
 }) {
   const { t } = useTranslation()
   const [aberto, abrir] = useState(!fechado)
   const id = useId()
-  return <section aria-label={titulo} className="border-b border-line px-3 py-2">
+  const secao = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (!ancora) return
+    const ouvir = (e: Event) => {
+      const pedido = (e as CustomEvent<{ ancora: string; alvo: string }>).detail
+      if (pedido.ancora !== ancora) return
+      abrir(true)
+      requestAnimationFrame(() => {
+        const raiz = secao.current
+        if (!raiz) return
+        const lugar = (pedido.alvo && raiz.querySelector<HTMLElement>(`[data-alvo="${pedido.alvo}"]`)) || raiz
+        lugar.scrollIntoView?.({ block: "center" })
+        lugar.querySelector<HTMLElement>("input, select, textarea, button")?.focus({ preventScroll: true })
+        lugar.animate?.([{ boxShadow: "0 0 0 2px var(--accent)" }, { boxShadow: "0 0 0 2px transparent" }], { duration: 1800 })
+      })
+    }
+    window.addEventListener(ABRIR_GRUPO, ouvir)
+    return () => window.removeEventListener(ABRIR_GRUPO, ouvir)
+  }, [ancora])
+  return <section ref={secao} aria-label={titulo} data-ancora={ancora} className="border-b border-line px-3 py-2">
     <div className="flex items-center gap-1.5">
       <button type="button" aria-expanded={aberto} aria-controls={id} title={t(aberto ? "screen.collapse" : "screen.expand")}
         className="flex min-w-0 items-center gap-1 text-left font-semibold" onClick={() => abrir(!aberto)}>

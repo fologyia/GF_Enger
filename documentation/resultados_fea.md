@@ -200,14 +200,46 @@ Os arquivos saem de `backend/tests_studio/gerar_casos_fea.py`, e um teste confer
 contas, não o solver. Os mesmos casos rodados no SolidWorks entram no lugar deles, com
 `"origem": "solidworks"` e as tolerâncias da malha real.
 
+## Roteiro para fechar o estudo
+
+Cada verificação e cada pendência dizem onde se resolvem (`destino` e `campo`, em `parecer.DESTINOS`).
+O resultado traz o `roteiro`: primeiro o que bloqueia o parecer, depois o que o escopo exige e por fim
+o que completa os dados, sem repetir uma pendência que já é verificação. Na tela, a resposta mostra os
+três primeiros passos e a aba **Leitura e pendências** mostra todos; o botão **Resolver** abre o grupo
+do inspetor e põe o foco no campo (`abrirGrupo` em `TelaDeCalculo`). O que pede exportar no SolidWorks
+leva ao envio dos arquivos. No Word, o capítulo "Roteiro para fechar o estudo" tem o mesmo quadro,
+com o lugar em palavras ("Inspetor › Escopo do estudo").
+
+## Modelos de escopo
+
+Um modelo guarda o escopo, os critérios e os limites C1 a C7 de uma peça, com nome e revisão, sem os
+pares de nós (a numeração muda com a malha). O programa traz o da chave de contra-aperto Rev. C
+(`modelos.DO_PROGRAMA`); a justificativa do limite plástico fica para o responsável. O engenheiro grava
+os seus no projeto (`fea_template`), e eles aparecem em todos os projetos da conta
+(`GET /solidworks-results/templates`). Aplicar troca escopo, critérios e limites e guarda no estudo o
+modelo como estava (`estudo.modelo`): apagar ou mudar o modelo depois não muda o estudo. O resultado
+traz `mudancas_do_modelo`, que a tela lista no grupo do escopo e o memorial põe em "Mudanças em relação
+ao modelo".
+
+## Aceite e revisões
+
+Um estudo gravado com parecer fechado (aprovado ou reprovado) pode ser aceito
+(`POST .../{doc}/accept`): o parecer é refeito e precisa bater com o gravado (mesma versão do programa
+e mesmo hash de entrada). O aceite registra nome, função, registro profissional, observação, conta,
+data, conclusão, revisão das regras, versão do programa e hash; o Word emitido no aceite é guardado no
+projeto como arquivo imutável e volta byte a byte (`GET .../{doc}/memorial`). Depois disso o estudo não
+é regravado nem excluído. **Nova revisão** (`POST .../{doc}/revision`) cria outro estudo com os mesmos
+dados, que aponta para o de origem (`revisao_do_estudo`, `origem`); uma revisão por origem. O memorial
+de um aceite traz o capítulo "Aceite e revisões", com a tabela do aceite e as revisões anteriores.
+
 ## Onde está
 
 - Contas: `backend/app/calculo/fea/` (`leitura`, `entrada`, `malha`, `campos`, `solver`,
-  `historico`, `verificacoes`, `criterios`, `linearizacao`, `inventario`, `convergencia`, `referencia`, `parecer`, `analise`, `interpretacao`, `cena`, `desenho`, `memorial`).
+  `historico`, `verificacoes`, `criterios`, `linearizacao`, `inventario`, `convergencia`, `referencia`, `modelos`, `parecer`, `analise`, `interpretacao`, `cena`, `desenho`, `memorial`).
 - Contrato e API: `backend/app/schemas/resultados_fea.py`, `backend/app/modules/analises/fea_api.py`.
 - Tela: `frontend/src/modules/analises/fea/` e `frontend/src/components/cena-3d/CampoNaPeca.tsx`.
-- Gravação: `fea_study` (configuração e resultado) e `fea_file` (arquivo compactado, citado pelo
-  sha256). Não há tabela nova.
+- Gravação: `fea_study` (configuração, resultado, revisão e aceite), `fea_file` (arquivo compactado,
+  citado pelo sha256, inclusive o Word do aceite) e `fea_template` (modelo de escopo). Não há tabela nova.
 - Desempenho: cada arquivo é lido uma vez por conteúdo (`leitura.ler_uma_vez`). A forma refinada da
   peça e as faces ficam guardadas (`malha.guardada`); o campo do 3D leva um resumo da forma
   (`geometria`) e a tela, que guarda as últimas formas, diz quais já tem: a forma não volta a cada

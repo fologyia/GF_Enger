@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from datetime import UTC, datetime
 from pathlib import Path, PurePath
 from typing import Annotated, Literal
 
@@ -9,7 +10,16 @@ from fastapi import APIRouter, File, Form, Response, UploadFile, status
 from pydantic import ValidationError
 
 from app.api.v1.projetos import _projeto
-from app.calculo.fea import VERSAO_DO_MOTOR, analisar, cena, entrada, leitura, memorial, referencia
+from app.calculo.fea import (
+    VERSAO_DO_MOTOR,
+    analisar,
+    cena,
+    entrada,
+    leitura,
+    memorial,
+    modelos,
+    referencia,
+)
 from app.dependencias_de_conta import UsuarioAtual
 from app.erros import FalhaDaApi
 from app.models import tabelas as t
@@ -130,32 +140,49 @@ def campo_na_peca(pedido: s.PedidoDeCampo, banco: Banco, conta: UsuarioAtual) ->
     return _executar(cena.montar, pedido, guarda.carregador(banco, conta, pedido.estudo))
 
 
-def _vista(doc: t.Documento) -> s.FeaGravado:
+def _aceite(doc: t.Documento) -> s.Aceite | None:
+    bruto = doc.conteudo.get("aceite")
+    return s.Aceite.model_validate(bruto) if bruto else None
+
+
+def _vista(doc: t.Documento, substituido: bool = False) -> s.FeaGravado:
     c = doc.conteudo
     return s.FeaGravado(
         documento=ResumoDeDocumento.model_validate(doc), estudo=s.EstudoFea.model_validate(c["estudo"]),
         conclusao=str(c.get("conclusao", "")), resumo=str(c.get("resumo", "")),
         desatualizado=c.get("motor_versao") != VERSAO_DO_MOTOR,
+        revisao=int(c.get("revisao_do_estudo", 0)), origem=str(c.get("origem", "")), aceite=_aceite(doc), substituido=substituido,
     )
 
 
 @router.get("/projects/{projeto_id}")
 def documentos(projeto_id: str, banco: Banco, conta: UsuarioAtual) -> list[s.FeaGravado]:
     projeto = _projeto(banco, projeto_id, conta)
-    return [_vista(doc) for doc in dp.todos_do_tipo(banco, projeto.id, s.FEA_STUDY)]
+    docs = dp.todos_do_tipo(banco, projeto.id, s.FEA_STUDY)
+    origens = {str(d.conteudo.get("origem", "")) for d in docs}
+    return [_vista(doc, doc.id in origens) for doc in docs]
+
+
+def _travado(doc: t.Documento | None) -> None:
+    if doc is not None and doc.conteudo.get("aceite"):
+        raise FalhaDaApi(409, "estudo_aceito", "Este estudo foi aceito e está travado. Para mudar, crie uma revisão nova.")
 
 
 def _salvar(banco: Banco, conta: t.Usuario, projeto: t.Projeto, pedido: s.GuardarFea,
-            doc: t.Documento | None = None) -> s.FeaGravado:
+            doc: t.Documento | None = None, *, revisao: int = 0, origem: str = "") -> s.FeaGravado:
     dp.conferir_versao(doc, pedido.versao)
+    _travado(doc)
     estudo = pedido.estudo.model_copy(update={"nome": pedido.nome.strip()})
     carregar = guarda.carregador(banco, conta, estudo)
     resultado = _executar(analisar, estudo, carregar)
     guarda.guardar_no_projeto(banco, projeto, estudo, carregar)
+    if doc is not None:
+        revisao, origem = int(doc.conteudo.get("revisao_do_estudo", 0)), str(doc.conteudo.get("origem", ""))
     conteudo = {
         "estudo": estudo.model_dump(mode="json"), "conclusao": resultado.conclusao, "resumo": resultado.resumo,
         "motor_versao": VERSAO_DO_MOTOR, "hash_entrada": resultado.hash_entrada,
         "registro": _executar(memorial.registro, estudo, resultado, carregar),
+        "revisao_do_estudo": revisao, "origem": origem,
     }
     salvo = dp.salvar(banco, projeto, s.FEA_STUDY, doc, pedido.versao, conteudo, motivo=s.NOMES[s.FEA_STUDY], nome=estudo.nome)
     banco.commit()
@@ -173,11 +200,82 @@ def atualizar(projeto_id: str, doc_id: str, pedido: s.GuardarFea, banco: Banco, 
     return _salvar(banco, conta, projeto, pedido, dp.encontrar(projeto, doc_id, s.FEA_STUDY))
 
 
+def _anteriores(banco: Banco, projeto: t.Projeto, doc: t.Documento) -> list[s.RevisaoAnterior]:
+    """A cadeia de revisões de origem, da mais antiga à mais nova."""
+    por_id = {d.id: d for d in dp.todos_do_tipo(banco, projeto.id, s.FEA_STUDY)}
+    saida: list[s.RevisaoAnterior] = []
+    atual = por_id.get(str(doc.conteudo.get("origem", "")))
+    while atual is not None and len(saida) < 100:
+        saida.insert(0, s.RevisaoAnterior(revisao=int(atual.conteudo.get("revisao_do_estudo", 0)), documento=atual.id,
+                                          conclusao=str(atual.conteudo.get("conclusao", "")), aceite=_aceite(atual)))
+        atual = por_id.get(str(atual.conteudo.get("origem", "")))
+    return saida
+
+
+@router.post("/projects/{projeto_id}/{doc_id}/accept")
+def aceitar(projeto_id: str, doc_id: str, pedido: s.PedidoDeAceite, banco: Banco, conta: UsuarioAtual) -> s.FeaGravado:
+    """Aceita o estudo como está gravado: refaz o parecer, emite o memorial, guarda o Word e trava o estudo."""
+    projeto = _projeto(banco, projeto_id, conta)
+    doc = dp.encontrar(projeto, doc_id, s.FEA_STUDY)
+    dp.conferir_versao(doc, pedido.versao)
+    _travado(doc)
+    estudo = s.EstudoFea.model_validate(doc.conteudo["estudo"])
+    carregar = guarda.carregador(banco, conta, estudo)
+    resultado = _executar(analisar, estudo, carregar)
+    if doc.conteudo.get("motor_versao") != VERSAO_DO_MOTOR or resultado.hash_entrada != doc.conteudo.get("hash_entrada"):
+        raise FalhaDaApi(409, "estudo_desatualizado", "O programa mudou desde a gravação. Atualize o estudo e aceite de novo.")
+    if resultado.conclusao not in ("APROVADO", "REPROVADO"):
+        raise FalhaDaApi(422, "parecer_aberto", f"O parecer está {resultado.conclusao}. Só um parecer fechado, aprovado ou "
+                                                "reprovado, pode ser aceito.")
+    revisao = int(doc.conteudo.get("revisao_do_estudo", 0))
+    aceite = s.Aceite(nome=pedido.nome.strip(), funcao=pedido.funcao.strip(), registro=pedido.registro.strip(),
+                      observacao=pedido.observacao.strip(), conta=conta.id, em=datetime.now(UTC).replace(microsecond=0),
+                      conclusao=resultado.conclusao, resumo=resultado.resumo, revisao_das_regras=resultado.revisao_das_regras,
+                      versao_do_motor=VERSAO_DO_MOTOR, hash_entrada=resultado.hash_entrada, memorial_sha256="0" * 64,
+                      memorial_nome=f"{(estudo.nome or 'estudo').strip()} - Rev. {revisao}.docx")
+    word = _executar(memorial.word, estudo, resultado, carregar, aceite=aceite, revisao=revisao,
+                     anteriores=_anteriores(banco, projeto, doc))
+    aceite.memorial_sha256 = hashlib.sha256(word).hexdigest()
+    guarda.guardar_memorial(banco, projeto, aceite.memorial_sha256, aceite.memorial_nome, word)
+    conteudo = {**doc.conteudo, "aceite": aceite.model_dump(mode="json")}
+    salvo = dp.salvar(banco, projeto, s.FEA_STUDY, doc, pedido.versao, conteudo, motivo="Aceite técnico", nome=doc.nome)
+    banco.commit()
+    return _vista(salvo)
+
+
+@router.post("/projects/{projeto_id}/{doc_id}/revision", status_code=status.HTTP_201_CREATED)
+def nova_revisao(projeto_id: str, doc_id: str, pedido: s.PedidoDeRevisao, banco: Banco, conta: UsuarioAtual) -> s.FeaGravado:
+    """Um estudo novo, com os mesmos dados, que aponta para este. O de origem fica como está."""
+    projeto = _projeto(banco, projeto_id, conta)
+    doc = dp.encontrar(projeto, doc_id, s.FEA_STUDY)
+    dp.conferir_versao(doc, pedido.versao)
+    if any(d.conteudo.get("origem") == doc.id for d in dp.todos_do_tipo(banco, projeto.id, s.FEA_STUDY)):
+        raise FalhaDaApi(409, "revisao_existente", "Este estudo já tem uma revisão mais nova. Abra a mais nova.")
+    estudo = s.EstudoFea.model_validate(doc.conteudo["estudo"])
+    revisao = int(doc.conteudo.get("revisao_do_estudo", 0)) + 1
+    return _salvar(banco, conta, projeto, s.GuardarFea(estudo=estudo, versao=0, nome=doc.nome), revisao=revisao, origem=doc.id)
+
+
+@router.get("/projects/{projeto_id}/{doc_id}/memorial", response_class=Response,
+            responses={200: {"content": {"application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}}}})
+def memorial_aceito(projeto_id: str, doc_id: str, banco: Banco, conta: UsuarioAtual) -> Response:
+    """O Word emitido no aceite, byte a byte: não é gerado de novo."""
+    projeto = _projeto(banco, projeto_id, conta)
+    aceite = _aceite(dp.encontrar(projeto, doc_id, s.FEA_STUDY))
+    if aceite is None:
+        raise FalhaDaApi(404, "estudo_sem_aceite", "Este estudo ainda não foi aceito.")
+    dados = guarda.memorial(banco, projeto, aceite.memorial_sha256)
+    nome = aceite.memorial_nome.encode("ascii", "replace").decode().replace('"', "'")
+    return Response(dados, media_type=_MIME["docx"], headers={"Content-Disposition": f'attachment; filename="{nome}"'})
+
+
 @router.delete("/projects/{projeto_id}/{doc_id}", status_code=status.HTTP_204_NO_CONTENT)
 def apagar(projeto_id: str, doc_id: str, versao: int, banco: Banco, conta: UsuarioAtual) -> None:
     projeto = _projeto(banco, projeto_id, conta)
     doc = dp.encontrar(projeto, doc_id, s.FEA_STUDY)
     dp.conferir_versao(doc, versao)
+    if doc.conteudo.get("aceite"):
+        raise FalhaDaApi(409, "estudo_aceito", "Um estudo aceito fica guardado como registro e não pode ser excluído.")
     banco.delete(doc)
     banco.flush()
     guarda.soltar_do_projeto(banco, projeto)
@@ -199,3 +297,39 @@ def emitir(formato: Literal["csv", "docx"], pedido: s.PedidoFea, banco: Banco, c
 
     return Response(_executar(gerar), media_type=_MIME[formato],
                     headers={"Content-Disposition": f'attachment; filename="resultados_solidworks.{formato}"'})
+
+
+# --------------------------------------------------------------------------- modelos de escopo
+
+
+def _modelo(doc: t.Documento, projeto: t.Projeto) -> s.ModeloGravado:
+    return s.ModeloGravado(id=doc.id, origem="projeto", projeto=projeto.nome, projeto_id=projeto.id, versao=doc.versao,
+                           modelo=s.ModeloDeEscopo.model_validate(doc.conteudo["modelo"]))
+
+
+@router.get("/templates")
+def listar_modelos(banco: Banco, conta: UsuarioAtual) -> list[s.ModeloGravado]:
+    """Os do programa e os gravados em qualquer projeto que a conta enxerga."""
+    proprios = [_modelo(doc, doc.projeto) for doc in guarda.modelos_da_conta(banco, conta)]
+    return [*(s.ModeloGravado(id=k, origem="programa", modelo=m) for k, m in modelos.DO_PROGRAMA.items()),
+            *sorted(proprios, key=lambda x: (x.modelo.nome.lower(), x.modelo.revisao))]
+
+
+@router.post("/projects/{projeto_id}/templates", status_code=status.HTTP_201_CREATED)
+def gravar_modelo(projeto_id: str, pedido: s.ModeloDeEscopo, banco: Banco, conta: UsuarioAtual) -> s.ModeloGravado:
+    projeto = _projeto(banco, projeto_id, conta)
+    modelo = pedido.model_copy(update={"projeto": pedido.projeto.model_copy(update={"pares": []})})
+    nome = f"{modelo.nome.strip()} {modelo.revisao.strip()}".strip()
+    doc = dp.salvar(banco, projeto, s.FEA_TEMPLATE, None, 0, {"modelo": modelo.model_dump(mode="json")}, nome=nome[:180])
+    banco.commit()
+    return _modelo(doc, projeto)
+
+
+@router.delete("/projects/{projeto_id}/templates/{doc_id}", status_code=status.HTTP_204_NO_CONTENT)
+def apagar_modelo(projeto_id: str, doc_id: str, versao: int, banco: Banco, conta: UsuarioAtual) -> None:
+    """Apagar o modelo não muda os estudos: cada um guarda o modelo como estava ao ser aplicado."""
+    projeto = _projeto(banco, projeto_id, conta)
+    doc = dp.encontrar(projeto, doc_id, s.FEA_TEMPLATE)
+    dp.conferir_versao(doc, versao)
+    banco.delete(doc)
+    banco.commit()

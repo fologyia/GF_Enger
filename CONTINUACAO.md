@@ -1937,6 +1937,15 @@ foi integrada em 14/12/2026.
     ferramenta; tela conferida em 1920 e 2560. Publicado na VPS no release `r1797858926193` (commit
     `367a135`; backup em `/var/backups/gbenger/r1797858926193/dados.tar.gz`; 2 projetos e 7 documentos
     mantidos; os três casos de referência atendem lá, em 4,1 s). O `main` foi avançado até este ponto.
+- Consolidação, segunda parte (21/12/2026; itens 4 a 6 da lista):
+  - roteiro para fechar o estudo: cada verificação e pendência com destino no inspetor; botão Resolver
+    abre o grupo e foca o campo; capítulo "Roteiro para fechar o estudo" no Word (substitui Pendências);
+  - modelos de escopo (`modelos.py`, tipo `fea_template`): o da chave Rev. C vem com o programa; os
+    gravados valem em todos os projetos da conta; o estudo guarda o modelo aplicado e mostra as mudanças;
+  - aceite e revisões: só parecer fechado; o Word do aceite é guardado e volta byte a byte; o estudo
+    aceito não é regravado nem excluído; nova revisão aponta para a de origem (T08 do plano).
+  - O explorador do projeto passou a usar o nome do tipo quando falta o nome curto (antes mostrava
+    `shortType.fea_study`).
 
 ### 11.39. Fórmulas de artigos (20/12/2026)
 

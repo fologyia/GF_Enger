@@ -81,7 +81,7 @@ export function Resultados() {
   return <TelaDeCalculo titulo={<h1>{t("fea.title")}</h1>}
     barra={<BarraDoDocumento estudo={estudo} pronto={!!r && !pendente && !erro} abrir={abrir} />}
     resposta={r && <Cartao r={r} pendente={pendente} />}
-    dados={<Dados estudo={estudo} resultados={resultado?.rodadas ?? []} arquivos={previa?.arquivos ?? []} fyDeduzido={r?.fy_deduzido_MPa ?? null} mudar={mudar}
+    dados={<Dados estudo={estudo} resultados={resultado?.rodadas ?? []} mudancas={resultado?.mudancas_do_modelo ?? []} arquivos={previa?.arquivos ?? []} fyDeduzido={r?.fy_deduzido_MPa ?? null} mudar={mudar}
       receber={(x) => mudar(aEstudo(x.estudo))} />}
     abas={r && resultado ? abasDoEstudo({ r, resultado, estudo, arquivos: previa.arquivos, campo: cena.campo, focar, renomear, t,
       verRegime: () => escolher({ rodada: chave, grandeza: "regime", etapa: r.regime?.alivios[1] ?? null }) }) : []}>

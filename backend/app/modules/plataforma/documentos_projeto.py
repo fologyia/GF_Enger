@@ -31,14 +31,14 @@ VERIFICACAO = "linked_check"
 MATERIAIS = "project_materials"
 UNICOS = {CADASTRO, BASE, GRAFO, MATERIAIS, *cargas.TIPOS.values(), *modelo.NOMES}
 GERENCIADOS = UNICOS | {EXTERNO, VERIFICACAO, *verificacoes_metalicas.NOMES, *maquinas.NOMES, *juntas.NOMES, *analises.NOMES, *metalica.NOMES,
-               *resultados_fea.NOMES, *resultados_fea.NOMES_DE_ARQUIVO,
+               *resultados_fea.NOMES, *resultados_fea.NOMES_DE_ARQUIVO, *resultados_fea.NOMES_DE_MODELO,
                *fluidos.NOMES, *termica.NOMES}
 FONTES_DO_MODELO = {modelo.TIPO_MODELO, BASE, "load_plan", "load_cases"}
 
 NOMES = {
     CADASTRO: "Dados do projeto", BASE: "Base técnica", GRAFO: "Vínculos e execução",
     MATERIAIS: "Materiais do projeto", EXTERNO: "Cálculo externo", VERIFICACAO: "Limite de deslocamento",
-    **cargas.NOMES, **modelo.NOMES, **verificacoes_metalicas.NOMES, **maquinas.NOMES, **juntas.NOMES, **analises.NOMES, **resultados_fea.NOMES, **resultados_fea.NOMES_DE_ARQUIVO, **metalica.NOMES, **fluidos.NOMES, **termica.NOMES,
+    **cargas.NOMES, **modelo.NOMES, **verificacoes_metalicas.NOMES, **maquinas.NOMES, **juntas.NOMES, **analises.NOMES, **resultados_fea.NOMES, **resultados_fea.NOMES_DE_ARQUIVO, **resultados_fea.NOMES_DE_MODELO, **metalica.NOMES, **fluidos.NOMES, **termica.NOMES,
 }
 
 

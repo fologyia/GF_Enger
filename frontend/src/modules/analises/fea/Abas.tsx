@@ -8,9 +8,9 @@ import type { CampoAberto } from "@/components/cena-3d/campo"
 import { Botao, cx } from "@/components/ui"
 import { TabelaProjeto } from "@/modules/plataforma/ProjetoUI"
 import { pedido } from "@/modules/plataforma/projeto-consultas"
-import { Resposta, type AbaDaTela, type Tom } from "@/modules/plataforma/TelaDeCalculo"
+import { abrirGrupo, Resposta, type AbaDaTela, type Tom } from "@/modules/plataforma/TelaDeCalculo"
 
-import { casasDe, medida, numero, porcento, situacao, uso, type Arquivo, type Estudo, type Resultado, type ResultadoDaRodada, type Status, rota, type VerificacaoDoPrograma } from "./modelo"
+import { casasDe, medida, numero, porcento, situacao, uso, type Arquivo, type PassoDoRoteiro, type Estudo, type Resultado, type ResultadoDaRodada, type Status, rota, type VerificacaoDoPrograma } from "./modelo"
 
 const Distribuicao = lazy(() => import("./Graficos").then((m) => ({ default: m.Distribuicao })))
 const Lei = lazy(() => import("./Graficos").then((m) => ({ default: m.Lei })))
@@ -34,6 +34,36 @@ export type Focar = (ponto: readonly [number, number, number], alcance?: number)
 /** O título traduzido pelo código da verificação; sem tradução, o que veio do servidor. */
 const checagem = (t: TFunction, codigo: string, titulo: string) => t(`fea.check.${codigo}`, { defaultValue: titulo })
 const trio = (v: readonly number[], junta = " × ") => v.map((x) => numero(x, 1)).join(junta)
+
+/** Abre o grupo do inspetor onde a ação se resolve e põe o foco no campo. */
+function Resolver({ destino, campo, chave }: { destino: PassoDoRoteiro["destino"]; campo?: string; chave: string }) {
+  const { t } = useTranslation()
+  return <button type="button" className="whitespace-nowrap text-accent underline-offset-2 hover:underline"
+    title={t(`fea.where.${destino}`)} onClick={() => abrirGrupo(destino === "rodada" ? `rodada:${chave}` : destino, campo ?? "")}>
+    {t(destino === "arquivos" ? "fea.resolveFiles" : "fea.resolve")}</button>
+}
+
+const PESO: Record<PassoDoRoteiro["prioridade"], string> = { bloqueia: "text-err", obrigatoria: "text-warn", complementa: "text-muted" }
+
+/** Os passos para fechar o estudo, em ordem, cada um com o lugar onde se resolve. */
+function Roteiro({ r, ate }: { r: ResultadoDaRodada; ate?: number }) {
+  const { t } = useTranslation()
+  const passos = r.roteiro ?? []
+  if (!passos.length) return null
+  const vistos = ate ? passos.slice(0, ate) : passos
+  // Aprovado ou reprovado já é parecer: o que sobra não fecha nada, só completa.
+  const titulo = t(r.conclusao === "APROVADO" || r.conclusao === "REPROVADO" ? "fea.routeClosed" : "fea.route")
+  return <section aria-label={titulo} className="space-y-1">
+    <h3 className="font-medium">{titulo}</h3>
+    <ol className="space-y-1.5">{vistos.map((p, i) => <li key={p.origem + p.codigo} className="grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-baseline gap-x-1.5">
+      <span className="tabular-nums text-muted">{i + 1}.</span>
+      <span className="min-w-0" title={ate ? p.acao : undefined}><b className={cx("mr-1 font-medium", PESO[p.prioridade])}>{t(`fea.weight.${p.prioridade}`)}</b>{p.titulo}
+        {p.acao && !ate && <span className="block text-muted">{p.acao}</span>}</span>
+      <Resolver destino={p.destino} campo={p.campo} chave={r.chave} />
+    </li>)}</ol>
+    {ate && passos.length > ate && <p className="text-muted">{t("fea.routeMore", { count: passos.length - ate })}</p>}
+  </section>
+}
 
 function Ver({ ir }: { ir: () => void }) {
   const { t } = useTranslation()
@@ -62,6 +92,7 @@ export function Cartao({ r, pendente }: { r: ResultadoDaRodada; pendente: boolea
     ]}>
     {r.bloqueios?.length ? r.bloqueios.map((b) => <p key={b} role="alert" className="text-err">{b}</p>)
       : r.resumo && <p className="text-[11px] text-muted">{r.resumo}</p>}
+    <Roteiro r={r} ate={3} />
   </Resposta>
 }
 
@@ -79,7 +110,8 @@ function Verificacoes({ r, so }: { r: ResultadoDaRodada; so?: string[] }) {
         <span key="c" className="whitespace-nowrap tabular-nums">{medida(v.capacidade, v.unidade)}</span>,
         <span key="u" className="whitespace-nowrap tabular-nums">{uso(v.utilizacao)}</span>,
         <span key="x" className="block max-w-[52rem]">{v.texto}{v.substituicao && <span className="block text-muted">{v.equacao && `${v.equacao}: `}{v.substituicao}</span>}
-          {v.proxima_acao && <span className="block text-accent"><b className="font-medium">{t("fea.nextAction")}</b> {v.proxima_acao}</span>}</span>,
+          {v.proxima_acao && <span className="block text-accent"><b className="font-medium">{t("fea.nextAction")}</b> {v.proxima_acao}
+            {v.destino && <> <Resolver destino={v.destino} campo={v.campo} chave={r.chave} /></>}</span>}</span>,
         <span key="r" className="text-muted">{v.referencia}</span>,
       ]
     })} />
@@ -380,7 +412,6 @@ function Lista({ titulo, itens }: { titulo: string; itens: string[] | undefined 
 }
 
 function Leitura({ r, resultado }: { r: ResultadoDaRodada; resultado: Resultado }) {
-  const { t } = useTranslation()
   return <div className="grid items-start gap-5 xl:grid-cols-2">
     <div className="space-y-4">
       {/* A interpretação é escrita para a rodada principal. */}
@@ -388,9 +419,7 @@ function Leitura({ r, resultado }: { r: ResultadoDaRodada; resultado: Resultado 
       <Lista titulo="fea.warnings" itens={r.avisos} />
     </div>
     <div className="space-y-4">
-      {!!r.pendencias?.length && <section className="space-y-1"><h3 className="font-medium">{t("fea.pending")}</h3>
-        <ul className="list-disc space-y-1 pl-5">{r.pendencias.map((p) => <li key={p.codigo + p.texto}>{p.texto}{p.como && <span className="block text-muted">{p.como}</span>}</li>)}</ul>
-      </section>}
+      <Roteiro r={r} />
       <Lista titulo="fea.assumptions" itens={resultado.hipoteses} />
     </div>
   </div>
@@ -471,7 +500,7 @@ export function abasDoEstudo({ r, resultado, estudo, arquivos, campo, focar, ren
     ...(r.verificacoes?.some((v) => DO_PROJETO.includes(v.codigo)) ? [{ id: "projeto", titulo: t("fea.tab.project"),
       contagem: r.verificacoes.filter((v) => DO_PROJETO.includes(v.codigo) && v.status === "FAIL").length || undefined,
       conteudo: <DoProjeto r={r} estudo={estudo} unidade={unidade} /> }] : []),
-    { id: "leitura", titulo: t("fea.tab.reading"), contagem: r.pendencias?.length, conteudo: <Leitura r={r} resultado={resultado} /> },
+    { id: "leitura", titulo: t("fea.tab.reading"), contagem: r.roteiro?.length, conteudo: <Leitura r={r} resultado={resultado} /> },
     ...((r.pecas?.length ?? 0) > 1 || r.ciclos?.length ? [{ id: "pecas", titulo: t("fea.tab.parts"), contagem: r.pecas?.length,
       conteudo: <Suspense fallback={espera}><Pecas r={r} unidade={unidade} verRegime={verRegime} /></Suspense> }] : []),
     { id: "faces", titulo: t("fea.tab.faces"), contagem: r.faces?.length, conteudo: <Faces r={r} estudo={estudo} renomear={renomear} focar={focar} /> },

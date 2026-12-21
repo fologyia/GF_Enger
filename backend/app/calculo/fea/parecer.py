@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import unicodedata
 from dataclasses import dataclass
+from typing import Literal
 
 from app.schemas import resultados_fea as s
 
@@ -68,6 +69,59 @@ REGRAS: dict[str, Regra] = {
     "malha": Regra("FEA-98", "controle", "Compare rodadas do mesmo problema com material e carga iguais."),
     **{f"c{i}": Regra(f"FEA-C{i}", "projeto") for i in range(1, 8)},
 }
+
+
+#: Onde cada ação se resolve: o grupo do inspetor e o campo que recebe o foco.
+DESTINOS: dict[str, tuple[s.Destino, str]] = {
+    "escopo": ("escopo", "peca"), "pecas_fora": ("rodada", "pecas"), "inicio": ("rodada", "carga_nominal"),
+    "falha_plastica": ("escopo", "justificativa_plastica"), "falha_local": ("escopo", "justificativa_plastica"),
+    "carga": ("rodada", "carga_de_verificacao"), "deslocamento": ("criterios", "limite_deslocamento_mm"),
+    "fadiga": ("escopo", "fadiga"), "linearizacao": ("linhas", ""), "material": ("material", "fy_MPa"),
+    "equilibrio": ("rodada", "etapas"), "vinculo": ("rodada", "vinculos_declarados"), "sem_carga": ("rodada", "vinculos_declarados"),
+    "c1": ("projeto", "pares"), "c2": ("projeto", "pares"), "c3": ("projeto", "sobrecarga"), "c4": ("projeto", "pino_diametro_mm"),
+    "c5": ("projeto", "entre_cantos_mm"), "c6": ("projeto", "prototipo"), "c7": ("rodada", "etapas"),
+}
+
+#: As pendências de dados digitados. As demais pedem exportar no SolidWorks e enviar de novo.
+DESTINOS_DAS_PENDENCIAS: dict[str, tuple[s.Destino, str]] = {
+    "vinculo": ("rodada", "vinculos_declarados"), "fy": ("material", "fy_MPa"), "carga_verificacao": ("rodada", "carga_de_verificacao"),
+    "carga_etapa": ("rodada", "etapas"), "reacao": ("rodada", "etapas"), "modelo": ("rodada", "vinculos"),
+}
+
+#: O destino em palavras, para o Word.
+ONDE: dict[s.Destino, str] = {
+    "escopo": "Inspetor › Escopo do estudo", "identificacao": "Inspetor › Identificação", "material": "Inspetor › Material",
+    "criterios": "Inspetor › Critérios", "projeto": "Inspetor › Critérios do projeto (C1 a C7)",
+    "rodada": "Inspetor › Dados da rodada", "linhas": "Inspetor › Linhas na espessura",
+    "regioes": "Inspetor › Regiões de convergência", "arquivos": "SolidWorks, depois Inspetor › Arquivos",
+}
+
+
+def destino(codigo: str, *, pendencia: bool = False) -> tuple[s.Destino, str]:
+    return (DESTINOS_DAS_PENDENCIAS if pendencia else DESTINOS).get(codigo, ("arquivos", ""))
+
+
+def roteiro(r: s.ResultadoDaRodada) -> list[s.PassoDoRoteiro]:
+    """O que falta para fechar o estudo, em ordem: o que bloqueia, o que o escopo exige e o que completa os dados.
+    Uma pendência com o mesmo código de uma verificação já listada não se repete."""
+    passos: list[s.PassoDoRoteiro] = []
+
+    def passo(v: s.VerificacaoFea, prioridade: Literal["bloqueia", "obrigatoria"]) -> s.PassoDoRoteiro:
+        alvo, campo = v.destino or "arquivos", v.campo
+        return s.PassoDoRoteiro(codigo=v.codigo, origem="verificacao", prioridade=prioridade,
+                                titulo=v.titulo, acao=v.proxima_acao or v.texto, destino=alvo, campo=campo, onde=ONDE[alvo])
+
+    passos += [passo(v, "bloqueia") for v in r.verificacoes if v.natureza == "controle" and v.status == "FAIL" and r.bloqueios]
+    passos += [passo(v, "obrigatoria") for v in r.verificacoes
+               if v.obrigatoria and v.natureza != "controle" and (v.status == "NOT_EVALUATED" or (v.status == "FAIL" and v.proxima_acao))]
+    vistos = {p.codigo for p in passos}
+    for p in r.pendencias:
+        if p.codigo in vistos:
+            continue
+        alvo = p.destino or "arquivos"
+        passos.append(s.PassoDoRoteiro(codigo=p.codigo, origem="pendencia", prioridade="complementa", titulo=p.texto, acao=p.como,
+                                       destino=alvo, campo=p.campo, onde=ONDE[alvo]))
+    return passos
 
 
 #: Os campos em que cada verificação se apoia, para citar o arquivo de onde veio o número.
@@ -200,6 +254,7 @@ def _anotar(v: s.VerificacaoFea, estudo: s.EstudoFea, r: s.ResultadoDaRodada) ->
         v.evidencia = v.evidencia or "; ".join(f"{c.arquivo} (SHA-256 {c.sha256[:12]})" for c in usados)
     if regra and not v.proxima_acao:
         v.proxima_acao = {"NOT_EVALUATED": regra.acao, "FAIL": regra.se_falha}.get(v.status, "")
+    v.destino, v.campo = destino(v.codigo)
 
 
 def concluir(verificacoes: list[s.VerificacaoFea], bloqueios: list[str]) -> tuple[s.Conclusao, str]:
