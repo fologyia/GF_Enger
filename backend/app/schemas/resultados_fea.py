@@ -197,6 +197,16 @@ class CriteriosDoProjeto(_Modelo):
     equilibrio_pct: Positivo = 5
 
 
+class LinhaNaEspessura(_Modelo):
+    """Linha de classificação: de um nó a outro, atravessando a espessura. Zero: ainda não escolhido."""
+
+    nome: str = Field(default="", max_length=80)
+    inicio: Annotated[int, Field(ge=0)] = 0
+    fim: Annotated[int, Field(ge=0)] = 0
+    #: Etapa em que a tensão é linearizada. Vazio: a etapa avaliada.
+    etapa: Annotated[int, Field(ge=0)] | None = None
+
+
 class Identificacao(_Modelo):
     equipamento: str = Field(default="", max_length=200)
     componente: str = Field(default="", max_length=200)
@@ -213,6 +223,7 @@ class EstudoFea(_Modelo):
     material: Material = Material()
     criterios: Criterios = Criterios()
     projeto: CriteriosDoProjeto = CriteriosDoProjeto()
+    linhas: list[LinhaNaEspessura] = Field(default_factory=list, max_length=6)
     rodadas: list[Rodada] = Field(default_factory=list, max_length=12)
     principal: str = Field(default="", max_length=40)
     nomes_das_faces: dict[str, Annotated[str, Field(max_length=80)]] = Field(default_factory=dict, max_length=400)
@@ -379,6 +390,29 @@ class PinoNaEtapa(_Modelo):
     flexao: float
     cisalhamento: float
     combinada: float
+
+
+class Linearizacao(_Modelo):
+    """Tensão ao longo da linha e as parcelas de membrana, flexão e pico, em von Mises (MPa)."""
+
+    nome: str
+    inicio: int
+    fim: int
+    etapa: int | None
+    espessura_mm: float
+    #: Parte da linha com nó a menos de um elemento de distância.
+    cobertura_pct: float
+    nos: int
+    avaliada: bool
+    motivo: str = ""
+    s_mm: list[float] = []
+    total_MPa: list[float] = []
+    linear_MPa: list[float] = []
+    membrana_MPa: float | None = None
+    flexao_MPa: float | None = None
+    membrana_flexao_MPa: float | None = None
+    pico_MPa: float | None = None
+    total_max_MPa: float | None = None
 
 
 class EstadoNoPonto(_Modelo):
@@ -652,6 +686,7 @@ class ResultadoDaRodada(_Modelo):
     aberturas_da_boca: list[AberturaDoPar] = []
     tes: CurvaTes | None = None
     pinos: list[PinoNaEtapa] = []
+    linearizacoes: list[Linearizacao] = []
     mohr: EstadoNoPonto | None = None
     conclusao: Conclusao = "INCOMPLETO"
     resumo: str = ""

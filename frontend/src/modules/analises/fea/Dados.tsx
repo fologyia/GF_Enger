@@ -9,7 +9,7 @@ import { campo, ErroProjeto, Escolha, Numero, Texto } from "@/modules/plataforma
 import { Grupo } from "@/modules/plataforma/TelaDeCalculo"
 import type { Projetos } from "@/modules/plataforma/projeto-consultas"
 
-import { enviarArquivos, numero, rota, type Arquivo, type Estudo, type Grandeza, type ParDeNos, type Peca, type Projeto, type ResultadoDaRodada, type Rodada } from "./modelo"
+import { enviarArquivos, numero, rota, type Arquivo, type Estudo, type Grandeza, type Linha, type ParDeNos, type Peca, type Projeto, type ResultadoDaRodada, type Rodada } from "./modelo"
 
 const GRANDEZAS: Grandeza[] = [
   "tensao_vm", "tensao_p1", "tensao_p2", "tensao_p3", "tensao_int", "tensao_sx", "tensao_sy", "tensao_sz", "tensao_txy", "tensao_tyz",
@@ -219,6 +219,31 @@ function CriteriosDoProjeto({ p, mudar }: { p: Projeto; mudar: Mudar }) {
   </Grupo>
 }
 
+/** Linhas que atravessam a espessura, de um nó a outro, para separar membrana, flexão e pico. */
+function Linhas({ linhas, mudar }: { linhas: Linha[]; mudar: Mudar }) {
+  const { t } = useTranslation()
+  const trocar = (novas: Linha[]) => mudar((e) => ({ ...e, linhas: novas }))
+  const linha = (i: number, novo: Partial<Linha>) => trocar(linhas.map((x, j) => j === i ? { ...x, ...novo } : x))
+  const inteiro = (el: HTMLInputElement) => el.value === "" || el.valueAsNumber < 0 ? null : Math.round(el.valueAsNumber)
+  return <Grupo titulo={t("fea.lin.title")} fechado resumo={linhas.length ? t("fea.lin.count", { count: linhas.length }) : undefined}>
+    <p className="text-muted">{t("fea.lin.help")}</p>
+    {linhas.map((x, i) => <div key={i} role="group" aria-label={x.nome || t("fea.lin.line", { n: i + 1 })} className="grid grid-cols-[minmax(0,1fr)_4.5rem_4.5rem_3.5rem_auto] items-end gap-1.5">
+      <label className="text-muted">{t("fea.col.name")}
+        <input className={campo} value={x.nome ?? ""} maxLength={80} placeholder={t("fea.lin.line", { n: i + 1 })} onChange={(e) => linha(i, { nome: e.currentTarget.value })} /></label>
+      <label className="text-muted">{t("fea.lin.start")}
+        <input type="number" min={1} step={1} className={campo} value={x.inicio || ""} onChange={(e) => linha(i, { inicio: inteiro(e.currentTarget) ?? 0 })} /></label>
+      <label className="text-muted">{t("fea.lin.end")}
+        <input type="number" min={1} step={1} className={campo} value={x.fim || ""} onChange={(e) => linha(i, { fim: inteiro(e.currentTarget) ?? 0 })} /></label>
+      <label className="text-muted" title={t("fea.lin.stepHelp")}>{t("fea.step")}
+        <input type="number" min={0} step={1} className={campo} value={x.etapa ?? ""} placeholder="—" onChange={(e) => linha(i, { etapa: inteiro(e.currentTarget) })} /></label>
+      <BotaoIcone rotulo={t("fea.lin.remove", { nome: x.nome || t("fea.lin.line", { n: i + 1 }) })} className="mb-1"
+        onClick={() => trocar(linhas.filter((_, j) => j !== i))}><Trash2 size={13} /></BotaoIcone>
+    </div>)}
+    {linhas.length < 6 && <button type="button" className="text-left text-accent underline-offset-2 hover:underline"
+      onClick={() => trocar([...linhas, { nome: "", inicio: 0, fim: 0, etapa: null }])}>{t("fea.lin.add")}</button>}
+  </Grupo>
+}
+
 export function Dados({ estudo, resultados, arquivos, fyDeduzido, mudar, receber }: {
   estudo: Estudo; resultados: ResultadoDaRodada[]; arquivos: Arquivo[]; fyDeduzido: number | null; mudar: Mudar; receber: Receber
 }) {
@@ -263,6 +288,7 @@ export function Dados({ estudo, resultados, arquivos, fyDeduzido, mudar, receber
       <Numero nome="fea.tolBalance" valor={c.tolerancia_equilibrio_pct} mudar={(v) => v && criterio({ tolerancia_equilibrio_pct: v })} minimo={0} />
       <Numero nome="fea.tolMesh" valor={c.tolerancia_entre_malhas_pct} mudar={(v) => v && criterio({ tolerancia_entre_malhas_pct: v })} minimo={0} />
     </Grupo>
+    <Linhas linhas={estudo.linhas} mudar={mudar} />
     <CriteriosDoProjeto p={estudo.projeto} mudar={mudar} />
     <Grupo titulo={t("fea.identification")} fechado resumo={i.componente}>
       <Texto nome="fea.equipment" {...quem("equipamento")} />

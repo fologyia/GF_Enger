@@ -674,6 +674,29 @@ def _criterios(f: _Figuras, estudo: s.EstudoFea, rodada: s.Rodada, r: s.Resultad
     return blocos
 
 
+def _linearizacao(r: s.ResultadoDaRodada) -> list[Bloco]:
+    """Cada linha na espessura: as parcelas e a tensão ao longo dela contra a reta de membrana mais flexão."""
+    if not r.linearizacoes:
+        return []
+    blocos: list[Bloco] = [
+        _p("A tensão é lida ao longo de uma linha que atravessa a espessura e separada em membrana (a média), flexão (a parte linear, só "
+           "no plano perpendicular à linha) e pico (o que sobra). Os três se comparam em von Mises. Pico alto com membrana e flexão baixas "
+           "é concentração local: pesa na fadiga, não no colapso."),
+        _tabela("Linearização na espessura", ["Linha", "Nós", "Etapa", "t [mm]", "Cobertura", "σm [MPa]", "σb [MPa]", "σm+b [MPa]", "Pico [MPa]", "Total [MPa]"],
+                [[x.nome, f"{x.inicio} → {x.fim}", _etapa(x.etapa), num(x.espessura_mm, 2), pct(x.cobertura_pct, 0),
+                  *(num(v, 1) for v in (x.membrana_MPa, x.flexao_MPa, x.membrana_flexao_MPa, x.pico_MPa, x.total_max_MPa))]
+                 for x in r.linearizacoes], [1300, 1300, 650, 750, 950, 850, 850, 950, 850, 910], 8),
+    ]
+    blocos += [_p(f"{x.nome}: {x.motivo}") for x in r.linearizacoes if not x.avaliada]
+    for x in [x for x in r.linearizacoes if x.avaliada][:4]:
+        png = desenho.grafico(f"Tensão ao longo de {x.nome}", "posição na linha [mm]", "σvM [MPa]", [
+            desenho.Serie("total", x.s_mm, x.total_MPa),
+            desenho.Serie("membrana + flexão", x.s_mm, x.linear_MPa, desenho.LARANJA, "tracejada"),
+            desenho.Serie("membrana", [0.0, x.espessura_mm], [x.membrana_MPa or 0.0] * 2, desenho.CINZA, "tracejada")])
+        blocos.append(_imagem(png, f"{x.nome}, do nó {x.inicio} ao {x.fim}, na etapa {_etapa(x.etapa)}. A distância entre a curva e a reta é o pico."))
+    return blocos
+
+
 def _etapas(f: _Figuras, rodada: s.Rodada, r: s.ResultadoDaRodada) -> list[Bloco]:
     if len(r.evolucao) < 2:
         return []
@@ -907,6 +930,7 @@ def capitulos(estudo: s.EstudoFea, resultado: s.ResultadoFea, carregar: Carregar
         ("Resultado por peça", _pecas(f, r)),
         ("Tensões", _tensao(f, r)),
         ("Estado de tensão no ponto crítico", _ponto_critico(r)),
+        ("Linearização na espessura", _linearizacao(r)),
         ("Distribuição por face", _faces(f, r) if r.faces else []),
         ("Região acima do escoamento", _escoamento(f, r)),
         ("Deformação, segurança e deslocamento", _outros(f)),

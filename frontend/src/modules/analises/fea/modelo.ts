@@ -12,7 +12,8 @@ type EstudoApi = Projetos["EstudoFea"]
 export type Peca = Projetos["PecaDaRodada"]
 export type Rodada = Projetos["Rodada"] & { arquivos: Projetos["ArquivoDoEstudo"][]; etapas: Projetos["Etapa"][]; pecas: Peca[] }
 /** O estudo com as listas sempre presentes: no contrato elas são opcionais por terem valor padrão. */
-export type Estudo = Omit<EstudoApi, "rodadas" | "nomes_das_faces"> & { rodadas: Rodada[]; nomes_das_faces: Record<string, string> }
+export type Linha = Projetos["LinhaNaEspessura"]
+export type Estudo = Omit<EstudoApi, "rodadas" | "nomes_das_faces" | "linhas"> & { rodadas: Rodada[]; nomes_das_faces: Record<string, string>; linhas: Linha[] }
 export type Resultado = Projetos["ResultadoFea"]
 export type ResultadoDaRodada = Projetos["ResultadoDaRodada"]
 export type Verificacao = Projetos["VerificacaoFea"]
@@ -36,12 +37,12 @@ export const projetoInicial = (): Projeto => ({
 })
 
 export const aEstudo = (e: EstudoApi): Estudo => ({
-  ...e, nomes_das_faces: e.nomes_das_faces ?? {}, projeto: { ...projetoInicial(), ...e.projeto },
+  ...e, nomes_das_faces: e.nomes_das_faces ?? {}, projeto: { ...projetoInicial(), ...e.projeto }, linhas: e.linhas ?? [],
   rodadas: (e.rodadas ?? []).map((r) => ({ ...r, arquivos: r.arquivos ?? [], etapas: r.etapas ?? [], pecas: r.pecas ?? [] })),
 })
 
 export const estudoInicial = (): Estudo => ({
-  nome: "", principal: "", rodadas: [], nomes_das_faces: {},
+  nome: "", principal: "", rodadas: [], nomes_das_faces: {}, linhas: [],
   identificacao: { equipamento: "", componente: "", desenho: "", revisao: "", elaborado_por: "", verificado_por: "", observacoes: "" },
   material: { nome: "", E_MPa: 205000, nu: 0.29, fy_MPa: null, fu_MPa: null, Et_MPa: null, origem: "" },
   criterios: {

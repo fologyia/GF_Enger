@@ -62,7 +62,7 @@ function LegendaDoRegime() {
 
 export function Peca({
   campo, r, rodadas, grandeza, etapa, completar, pendente, foco, apelidos, referencias, comparar, descontar, pecas, mostrarPecas, escolher, trocarRodada, mudarCompletar, irAoPico,
-  deformada, deformar, usarNo,
+  deformada, deformar, usarNo, usarNaLinha,
 }: {
   campo: CampoAberto; r: ResultadoDaRodada; rodadas: { chave: string; nome: string }[]
   grandeza: Grandeza; etapa: number | null; completar: boolean; pendente: boolean; foco: Foco | null
@@ -81,6 +81,8 @@ export function Peca({
   deformar: (v: boolean) => void
   /** Leva o nó clicado para o último par da boca, nos critérios do projeto. */
   usarNo?: (lado: "e" | "d", no: number) => void
+  /** Leva o nó clicado para a última linha na espessura. */
+  usarNaLinha?: (ponta: "inicio" | "fim", no: number) => void
 }) {
   const { t } = useTranslation()
   const fos = campo.bruto.grandeza === "fos", regime = campo.bruto.grandeza === "regime"
@@ -242,6 +244,8 @@ export function Peca({
       {ponto && bruto.local === "no" && usarNo && <span className="flex gap-1">
         {(["e", "d"] as const).map((lado) => <Botao key={lado} className="!h-6 !px-2" title={t("fea.proj.useNodeHelp")}
           onClick={() => usarNo(lado, ponto.id)}>{t(lado === "e" ? "fea.proj.useAsE" : "fea.proj.useAsD")}</Botao>)}
+        {usarNaLinha && (["inicio", "fim"] as const).map((ponta) => <Botao key={ponta} className="!h-6 !px-2" title={t("fea.lin.useNodeHelp")}
+          onClick={() => usarNaLinha(ponta, ponto.id)}>{t(ponta === "inicio" ? "fea.lin.useAsStart" : "fea.lin.useAsEnd")}</Botao>)}
       </span>}
       <span className="text-muted">
         {t(bruto.local === "no" ? "fea.nodeCount" : "fea.elementCount", { count: campo.pontosId.length })}

@@ -9675,6 +9675,8 @@ export interface components {
              *     }
              */
             projeto: components["schemas"]["CriteriosDoProjeto"];
+            /** Linhas */
+            linhas?: components["schemas"]["LinhaNaEspessura"][];
             /** Rodadas */
             rodadas?: components["schemas"]["Rodada"][];
             /**
@@ -11429,6 +11431,58 @@ export interface components {
             de?: components["schemas"]["ValorComUnidade"] | null;
             ate?: components["schemas"]["ValorComUnidade"] | null;
         };
+        /**
+         * Linearizacao
+         * @description Tensão ao longo da linha e as parcelas de membrana, flexão e pico, em von Mises (MPa).
+         */
+        Linearizacao: {
+            /** Nome */
+            nome: string;
+            /** Inicio */
+            inicio: number;
+            /** Fim */
+            fim: number;
+            /** Etapa */
+            etapa: number | null;
+            /** Espessura Mm */
+            espessura_mm: number;
+            /** Cobertura Pct */
+            cobertura_pct: number;
+            /** Nos */
+            nos: number;
+            /** Avaliada */
+            avaliada: boolean;
+            /**
+             * Motivo
+             * @default
+             */
+            motivo: string;
+            /**
+             * S Mm
+             * @default []
+             */
+            s_mm: number[];
+            /**
+             * Total Mpa
+             * @default []
+             */
+            total_MPa: number[];
+            /**
+             * Linear Mpa
+             * @default []
+             */
+            linear_MPa: number[];
+            /** Membrana Mpa */
+            membrana_MPa?: number | null;
+            /** Flexao Mpa */
+            flexao_MPa?: number | null;
+            /** Membrana Flexao Mpa */
+            membrana_flexao_MPa?: number | null;
+            /** Pico Mpa */
+            pico_MPa?: number | null;
+            /** Total Max Mpa */
+            total_max_MPa?: number | null;
+        };
         /** LinhaDaComparacao */
         LinhaDaComparacao: {
             /** Rotulo */
@@ -11547,6 +11601,29 @@ export interface components {
             manda: string;
             /** Passa */
             passa: boolean;
+        };
+        /**
+         * LinhaNaEspessura
+         * @description Linha de classificação: de um nó a outro, atravessando a espessura. Zero: ainda não escolhido.
+         */
+        LinhaNaEspessura: {
+            /**
+             * Nome
+             * @default
+             */
+            nome: string;
+            /**
+             * Inicio
+             * @default 0
+             */
+            inicio: number;
+            /**
+             * Fim
+             * @default 0
+             */
+            fim: number;
+            /** Etapa */
+            etapa?: number | null;
         };
         /** LinhaPorParafuso */
         LinhaPorParafuso: {
@@ -15414,6 +15491,11 @@ export interface components {
              * @default []
              */
             pinos: components["schemas"]["PinoNaEtapa"][];
+            /**
+             * Linearizacoes
+             * @default []
+             */
+            linearizacoes: components["schemas"]["Linearizacao"][];
             mohr?: components["schemas"]["EstadoNoPonto"] | null;
             /**
              * Conclusao

@@ -16,6 +16,7 @@ from app.calculo.fea import (
     campos,
     criterios,
     historico,
+    linearizacao,
     malha,
     solver,
     verificacoes,
@@ -427,6 +428,10 @@ def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, carregar: Carregar) -> s.Resu
             r.decaimento, float(vm.valores.max()), estudo.criterios.raio_do_pico_mm, _aresta_do_pico(vm, faces, nomes)))
     if estudo.projeto.usar:
         criterios.aplicar(estudo, rodada, r, conteudo, fy)
+    if estudo.linhas:
+        linearizacao.aplicar(estudo, r, conteudo)
+        if (v := linearizacao.verificar(r, fy, estudo.criterios.fs_requerido, rodada.analise == "nao_linear")) is not None:
+            r.verificacoes.append(v)
     r.bloqueios = _bloquear(r, m, vm, fy, historico.maior_pico_que_falta(rodada, r.solver))
     r.pendencias = _pender(r, rodada, estudo, conteudo)
     r.conclusao = verificacoes.concluir(r.verificacoes, r.bloqueios)

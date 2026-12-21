@@ -18,6 +18,7 @@ const Conectores = lazy(() => import("./Graficos").then((m) => ({ default: m.Con
 const PecasNoTempo = lazy(() => import("./Graficos").then((m) => ({ default: m.PecasNoTempo })))
 const Mohr = lazy(() => import("./Graficos").then((m) => ({ default: m.Mohr })))
 const Boca = lazy(() => import("./Graficos").then((m) => ({ default: m.Boca })))
+const Linearizada = lazy(() => import("./Graficos").then((m) => ({ default: m.Linearizada })))
 
 /** Os critérios do projeto, na ordem do memorial da ferramenta. */
 const DO_PROJETO = ["c1", "c2", "c3", "c4", "c5", "c6", "c7"]
@@ -267,6 +268,24 @@ function DoProjeto({ r, estudo, unidade }: { r: ResultadoDaRodada; estudo: Estud
   </div>
 }
 
+/** Membrana, flexão e pico em cada linha na espessura. */
+function Linearizacao({ r }: { r: ResultadoDaRodada }) {
+  const { t } = useTranslation()
+  const linhas = r.linearizacoes ?? []
+  const mpa = (v: number | null | undefined) => numero(v, 1)
+  return <div className="space-y-4">
+    <p className="text-muted">{t("fea.lin.tabHelp")}</p>
+    <TabelaProjeto colunas={["fea.col.name", "fea.lin.nodes", "fea.step", "fea.lin.thickness", "fea.lin.coverage", "σm (MPa)", "σb (MPa)", "σm+b (MPa)", "fea.lin.peak", "fea.lin.totalMax"]}
+      linhas={linhas.map((x) => [<span key="n" className="font-medium">{x.nome}</span>, `${x.inicio} → ${x.fim}`, x.etapa ?? "—", numero(x.espessura_mm, 2),
+        <span key="c" className={x.avaliada ? undefined : "text-warn"}>{porcento(x.cobertura_pct, 0)}</span>,
+        mpa(x.membrana_MPa), mpa(x.flexao_MPa), <b key="mb">{mpa(x.membrana_flexao_MPa)}</b>, mpa(x.pico_MPa), mpa(x.total_max_MPa)])} />
+    {linhas.filter((x) => !x.avaliada).map((x) => <p key={x.nome} className="text-warn"><b className="font-medium">{x.nome}:</b> {x.motivo}</p>)}
+    <Suspense fallback={<p role="status" className="text-muted">{t("fea.updating")}</p>}>
+      <div className="grid gap-3 lg:grid-cols-2">{linhas.filter((x) => x.avaliada).map((x) => <Linearizada key={x.nome} x={x} />)}</div>
+    </Suspense>
+  </div>
+}
+
 /** Cargas, vínculos e contatos como estão no estudo. */
 function DoEstudo({ s }: { s: NonNullable<ResultadoDaRodada["solver"]> }) {
   const { t } = useTranslation()
@@ -387,6 +406,8 @@ export function abasDoEstudo({ r, resultado, estudo, arquivos, campo, focar, ren
     { id: "lei", titulo: t("fea.tab.law"), conteudo: <Suspense fallback={espera}><Lei r={r} fy={fy} /></Suspense> },
     { id: "etapas", titulo: t("fea.tab.steps"), conteudo: <Suspense fallback={espera}><Etapas r={r} resultado={resultado} unidade={unidade} fy={fy} /></Suspense> },
     ...(forcas ? [{ id: "forcas", titulo: t("fea.tab.forces"), contagem: forcas, conteudo: <Suspense fallback={espera}><Forcas r={r} unidade={unidade} focar={focar} /></Suspense> }] : []),
+    ...(r.linearizacoes?.length ? [{ id: "linearizacao", titulo: t("fea.tab.linearization"), contagem: r.linearizacoes.length,
+      conteudo: <Linearizacao r={r} /> }] : []),
     ...(r.mohr ? [{ id: "mohr", titulo: t("fea.tab.critical"), conteudo: <Suspense fallback={espera}><PontoCritico m={r.mohr} focar={focar} /></Suspense> }] : []),
     { id: "campos", titulo: t("fea.tab.fields"), contagem: r.campos?.length, conteudo: <Campos r={r} focar={focar} /> },
     { id: "arquivos", titulo: t("fea.tab.files"), contagem: arquivos.length, conteudo: <div className="space-y-3">

@@ -17,6 +17,7 @@ from app.calculo.fea import (
     entrada,
     historico,
     leitura,
+    linearizacao,
     malha,
     memorial,
     verificacoes,
@@ -710,3 +711,62 @@ def test_memorial_traz_o_capitulo_dos_criterios() -> None:
     assert any("Critérios do projeto" in p.text for p in doc.paragraphs)
     celulas = {c.text for t in doc.tables for linha in t.rows for c in linha.cells}
     assert {"C1 · Acomodação", "C3 · Sobrecarga (TES)", "Limite do C5", "0,38°"} <= celulas
+
+
+# --------------------------------------------------------------------------- linearização na espessura
+
+
+def _placa(tensor: object, nos_no_meio: bool = True) -> tuple[leitura.Tabela, np.ndarray]:
+    """Placa de 20 mm em Z com nós a cada 1 mm; ``tensor(u)`` dá [xx, yy, zz, xy, yz, xz] com u = 2z/t − 1."""
+    x, y, z = np.meshgrid(np.arange(-4.0, 5), np.arange(-4.0, 5), np.arange(0.0, 21), indexing="ij")
+    xyz = np.c_[x.ravel(), y.ravel(), z.ravel()]
+    if not nos_no_meio:
+        xyz = xyz[(xyz[:, 2] <= 1) | (xyz[:, 2] >= 19)]
+    valores = np.array([tensor(2 * p[2] / 20 - 1) for p in xyz])  # type: ignore[operator]
+    ids = np.arange(1, len(xyz) + 1)
+    return leitura.Tabela(ids=ids, xyz=xyz, colunas={}, componentes=[], componente=np.zeros(len(ids), dtype=np.int64), local="no"), valores
+
+
+def _linha(t: leitura.Tabela) -> s.LinhaNaEspessura:
+    def no(p: tuple[float, float, float]) -> int:
+        return int(t.ids[int(np.argmin(np.linalg.norm(t.xyz - np.array(p), axis=1)))])
+
+    return s.LinhaNaEspessura(inicio=no((0, 0, 0)), fim=no((0, 0, 20)))
+
+
+def test_linearizacao_separa_membrana_flexao_e_pico() -> None:
+    """σxx = 100 − 50·u + 40·P2(u): membrana 100, flexão 50 e pico 40 nas faces (P2 não tem média nem momento)."""
+    t, v = _placa(lambda u: [100 - 50 * u + 40 * (3 * u * u - 1) / 2, 0, 30 * u, 0, 0, 0])
+    x = linearizacao.linearizar(_linha(t), "L", 1, t, v)
+    assert x.avaliada and x.espessura_mm == pytest.approx(20) and x.cobertura_pct == 100
+    # σzz, na direção da linha, entra na membrana (média zero) mas não flete.
+    assert x.membrana_MPa == pytest.approx(100, rel=2e-3) and x.flexao_MPa == pytest.approx(50, rel=2e-3)
+    assert x.membrana_flexao_MPa == pytest.approx(150, rel=2e-3)
+    assert x.pico_MPa == pytest.approx(float(np.sqrt(40**2 + 30**2 - 40 * -30)), rel=5e-3)
+    assert x.total_max_MPa == pytest.approx(float(np.sqrt(190**2 + 30**2 + 190 * 30)), rel=5e-3)
+
+
+def test_linearizacao_sem_nos_no_interior_nao_conclui() -> None:
+    t, v = _placa(lambda u: [100, 0, 0, 0, 0, 0], nos_no_meio=False)
+    x = linearizacao.linearizar(_linha(t), "L", 34, t, v)
+    assert not x.avaliada and x.cobertura_pct < 90 and "P;I34" in x.motivo
+
+
+def test_linearizacao_entra_como_alerta_e_no_memorial() -> None:
+    from io import BytesIO
+
+    from docx import Document
+
+    g, estudo, _ = _ciclos()
+    # Chave-1: 11 × 5 × 3 nós (x de 0 a 100, y de 0 a 20, z de 0 a 10); a linha atravessa Y no meio.
+    estudo = estudo.model_copy(update={"linhas": [s.LinhaNaEspessura(nome="Meio", inicio=1 + 5 * 15 + 1, fim=1 + 5 * 15 + 4 * 3 + 1, etapa=2)]})
+    resultado = analise.analisar(estudo, g.__getitem__)
+    (x,) = resultado.rodadas[0].linearizacoes
+    assert x.avaliada and x.espessura_mm == pytest.approx(20) and x.etapa == 2
+    # Tensão uniforme: tudo é membrana.
+    assert x.flexao_MPa == pytest.approx(0, abs=1e-6) and x.membrana_MPa == pytest.approx(x.total_max_MPa, rel=1e-6)
+    v = _verificacao(resultado.rodadas[0], "linearizacao")
+    assert not v.obrigatoria and v.status == "FAIL"  # 352 MPa de membrana passa de fy/FS = 233 MPa
+    doc = Document(BytesIO(memorial.word(estudo, resultado, g.__getitem__)))
+    assert any("Linearização na espessura" in p.text for p in doc.paragraphs)
+    assert any(t.rows[0].cells[0].text == "Linha" and t.rows[1].cells[0].text == "Meio" for t in doc.tables)

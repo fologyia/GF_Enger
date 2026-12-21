@@ -306,6 +306,17 @@ export function Boca({ r, unidade, sobrecarga }: { r: ResultadoDaRodada; unidade
   </div>
 }
 
+/** A tensão ao longo de uma linha na espessura, contra a reta de membrana mais flexão e a membrana. */
+export function Linearizada({ x }: { x: NonNullable<ResultadoDaRodada["linearizacoes"]>[number] }) {
+  const { t } = useTranslation()
+  const series = useMemo<Serie[]>(() => [
+    { nome: t("fea.lin.total"), modo: "lines", cor: 0, x: x.s_mm ?? [], y: x.total_MPa ?? [] },
+    { nome: t("fea.lin.linear"), modo: "lines", cor: 1, tracejada: true, x: x.s_mm ?? [], y: x.linear_MPa ?? [] },
+    { nome: t("fea.lin.membrane"), modo: "lines", cor: "muted", tracejada: true, x: [0, x.espessura_mm], y: [x.membrana_MPa ?? 0, x.membrana_MPa ?? 0] },
+  ], [x, t])
+  return <Grafico titulo={x.nome} x={t("fea.lin.position")} y="σvM (MPa)" series={series} altura={260} />
+}
+
 /** Círculos de Mohr do nó de maior von Mises. */
 export function Mohr({ m }: { m: NonNullable<ResultadoDaRodada["mohr"]> }) {
   const { t } = useTranslation()

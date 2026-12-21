@@ -56,6 +56,13 @@ export function Resultados() {
     else if (pares.length < 8) pares.push({ nome: "", e: lado === "e" ? no : 0, d: lado === "d" ? no : 0 })
     return { ...e, projeto: { ...e.projeto, usar: true, pares } }
   })
+  const usarNaLinha = (ponta: "inicio" | "fim", no: number) => mudar((e) => {
+    const linhas = [...e.linhas]
+    const ultima = linhas.at(-1)
+    if (ultima && !ultima[ponta]) linhas[linhas.length - 1] = { ...ultima, [ponta]: no }
+    else if (linhas.length < 6) linhas.push({ nome: "", inicio: ponta === "inicio" ? no : 0, fim: ponta === "fim" ? no : 0, etapa: null })
+    return { ...e, linhas }
+  })
   const renomear = (face: string, nome: string) => mudar((e) => {
     const nomes = { ...e.nomes_das_faces }
     if (nome) nomes[face] = nome
@@ -83,7 +90,7 @@ export function Resultados() {
         grandeza={grandeza} etapa={etapa} completar={completar} pendente={pendente || cena.pendente} foco={foco} apelidos={estudo.nomes_das_faces}
         referencias={referencias} comparar={comparar ?? null} descontar={descontar} pecas={pecas} mostrarPecas={mostrar}
         escolher={(g, e) => escolher({ rodada: chave, grandeza: g, etapa: e })} trocarRodada={ver} mudarCompletar={completarPeloFos}
-        deformada={deformada} deformar={deformar} usarNo={usarNo}
+        deformada={deformada} deformar={deformar} usarNo={usarNo} usarNaLinha={usarNaLinha}
         irAoPico={() => pico && focar(pico.ponto, 0.15 * Math.hypot(...[0, 1, 2].map((k) => cena.campo!.bruto.caixa_max[k]! - cena.campo!.bruto.caixa_min[k]!)))} />}
       {r && !campos.length && <p className="text-muted">{t("fea.noFields")}</p>}
     </div>

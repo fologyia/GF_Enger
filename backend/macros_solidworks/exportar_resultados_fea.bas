@@ -12,6 +12,8 @@
 '
 ' Na nao linear a macro pergunta as etapas. O P ja escrito na pergunta exporta o que decide: cada pico e
 ' cada alivio da curva de tempo da carga, e alguns pontos da primeira subida. T exporta todas (demora).
+' I e o numero de uma etapa (por exemplo, P;I34) grava todos os nos dessa etapa, inclusive os internos:
+' serve para linearizar a tensao na espessura. So essa etapa fica maior (cerca de 0,25 MB a cada 1.000 nos).
 '
 ' Saem numa pasta nova ao lado do modelo (<modelo>-<estudo>-resultados). Envie a pasta toda:
 ' - <modelo>.stl: a superficie da MALHA, com os mesmos nos dos resultados (dispensa o STL manual);
@@ -57,6 +59,7 @@ Dim elementoNaSuperficie() As Boolean
 Dim face1() As Long, face2() As Long, face3() As Long
 Dim escalaDaMalha As Double
 Dim qualidade As String
+Dim etapaInterior As Long       ' etapa em que vao todos os nos: I e o numero na pergunta das etapas
 ' As pecas do modelo.
 Dim pecas As Long
 Dim nomeDaPeca() As String, caixaDaPeca() As Double, linhaDaPeca() As String, nosDaPeca() As Long
@@ -239,8 +242,9 @@ End Function
 Function EscolherEtapas(estudo As CosmosWorksLib.CWStudy, tempos As Variant, ultima As Long, etapas() As Long) As Long
     ' Estudo de uma etapa vai direto. Nos outros, a pergunta: P, numeros, faixa (1-13) ou T para todas.
     Dim resposta As String, partes As Variant, parte As Variant, faixa As Variant, n As Long, de As Long, ate As Long, k As Long
-    Dim quais() As Boolean, resumo As String
+    Dim quais() As Boolean, resumo As String, texto As String, item As String
     EscolherEtapas = 0
+    etapaInterior = 0
     ReDim etapas(0)
     If ultima = 1 Then etapas(0) = 1: EscolherEtapas = 1: Exit Function
     ReDim quais(1 To ultima)
@@ -251,14 +255,23 @@ Function EscolherEtapas(estudo As CosmosWorksLib.CWStudy, tempos As Variant, ult
     Anotar "Etapas sugeridas: " & resumo
     resposta = InputBox("O estudo tem " & ultima & " etapas. Quais exportar?" & vbCrLf & vbCrLf & _
         "P = picos, alivios e a primeira subida (" & n & " etapas: " & Left(resumo, 120) & ")" & vbCrLf & _
-        "T = todas (demora mais)" & vbCrLf & "Ou os numeros: 7;" & ultima & "   ou   1-" & ultima, _
+        "T = todas (demora mais)" & vbCrLf & "Ou os numeros: 7;" & ultima & "   ou   1-" & ultima & vbCrLf & vbCrLf & _
+        "I e o numero grava todos os nos dessa etapa, para linearizar a tensao na espessura: P;I" & ultima, _
         "Resultados para o GBEnger Studio", "P")
-    resposta = Replace(Replace(Trim(resposta), ",", ";"), " ", "")
+    resposta = UCase(Replace(Replace(Trim(resposta), ",", ";"), " ", ""))
     If resposta = "" Then Exit Function
-    If UCase(resposta) = "P" Then resposta = resumo
-    If UCase(resposta) = "T" Then resposta = "1-" & ultima
-    ReDim quais(1 To ultima)
+    ' P e T viram a lista de etapas; I34 vira 34 e marca a etapa do interior.
     partes = Split(resposta, ";")
+    For Each parte In partes
+        item = CStr(parte)
+        If item = "P" Then item = resumo
+        If item = "T" Then item = "1-" & ultima
+        If Left(item, 1) = "I" Then item = Mid(item, 2): etapaInterior = CLng(Val(item))
+        texto = texto & ";" & item
+    Next parte
+    If etapaInterior > 0 Then Anotar "Todos os nos na etapa " & etapaInterior
+    ReDim quais(1 To ultima)
+    partes = Split(Mid(texto, 2), ";")
     For Each parte In partes
         faixa = Split(CStr(parte), "-")
         de = 0: ate = 0
@@ -706,7 +719,7 @@ Function GravarEtapa(resultados As CosmosWorksLib.CWResults, caminho As String, 
     For i = 1 To nos
         v = 0
         If lT > 0 Then v = tensao(bT + i * lT + VON)
-        If noNaSuperficie(i) Or (v > 0 And v >= 0.7 * maximo(pecaDoNo(i))) Then
+        If noNaSuperficie(i) Or etapa = etapaInterior Or (v > 0 And v >= 0.7 * maximo(pecaDoNo(i))) Then
             n = 0
             partes(0) = CStr(i)
             If lT > 0 Then

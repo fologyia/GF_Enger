@@ -104,10 +104,25 @@ C1 a C5 e C7 entram na conclusão. Com vínculo de deslocamento imposto, C1 e C2
 mistura a carga com o empurrão. Está na aba "Critérios do projeto" e no capítulo de mesmo nome do
 memorial (quadro, nós da boca, abertura por etapa, curva TES, pinos e giro livre).
 
+## Linearização na espessura
+
+Uma linha de um nó a outro, atravessando a espessura (escolhida no 3D com "Início da linha" e "Fim da
+linha", ou digitada), separa a tensão como no Anexo 5-A da ASME VIII-2, por analogia:
+σm = (1/t)∫σ ds; σb = (6/t²)∫σ(t/2 − s) ds, só no plano perpendicular à linha; pico = σ − (σm + σb·(1 − 2s/t)).
+Os três saem em von Mises, com o gráfico da tensão ao longo da linha. A verificação "Linearização na
+espessura" é informativa: σm ≤ fy/FS e σm+b ≤ 1,5·fy/FS na pior linha. Na não linear, a divisão só
+descreve a distribuição.
+
+O tensor em cada ponto vem dos nós vizinhos (interpolação linear nos tetraedros). A conta só sai com
+nó a menos de cerca de dois elementos em 90 % da linha. A macro grava o interior só onde a tensão passa
+de 70 % do máximo da peça; para a linha toda, responda à pergunta das etapas com I e o número da etapa
+(por exemplo, `P;I34`): essa etapa sai com todos os nós (cerca de 0,25 MB a cada 1.000 nós; compacte
+em .zip se passar de 20 MB).
+
 ## Onde está
 
 - Contas: `backend/app/calculo/fea/` (`leitura`, `entrada`, `malha`, `campos`, `solver`,
-  `historico`, `verificacoes`, `criterios`, `analise`, `interpretacao`, `cena`, `desenho`, `memorial`).
+  `historico`, `verificacoes`, `criterios`, `linearizacao`, `analise`, `interpretacao`, `cena`, `desenho`, `memorial`).
 - Contrato e API: `backend/app/schemas/resultados_fea.py`, `backend/app/modules/analises/fea_api.py`.
 - Tela: `frontend/src/modules/analises/fea/` e `frontend/src/components/cena-3d/CampoNaPeca.tsx`.
 - Gravação: `fea_study` (configuração e resultado) e `fea_file` (arquivo compactado, citado pelo

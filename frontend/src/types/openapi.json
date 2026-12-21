@@ -29317,6 +29317,14 @@
               "equilibrio_pct": 5.0
             }
           },
+          "linhas": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaNaEspessura"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Linhas"
+          },
           "rodadas": {
             "items": {
               "$ref": "#/components/schemas/Rodada"
@@ -33565,6 +33573,146 @@
         "type": "object",
         "title": "LimitesDaIncognita"
       },
+      "Linearizacao": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "inicio": {
+            "type": "integer",
+            "title": "Inicio"
+          },
+          "fim": {
+            "type": "integer",
+            "title": "Fim"
+          },
+          "etapa": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etapa"
+          },
+          "espessura_mm": {
+            "type": "number",
+            "title": "Espessura Mm"
+          },
+          "cobertura_pct": {
+            "type": "number",
+            "title": "Cobertura Pct"
+          },
+          "nos": {
+            "type": "integer",
+            "title": "Nos"
+          },
+          "avaliada": {
+            "type": "boolean",
+            "title": "Avaliada"
+          },
+          "motivo": {
+            "type": "string",
+            "title": "Motivo",
+            "default": ""
+          },
+          "s_mm": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "S Mm",
+            "default": []
+          },
+          "total_MPa": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Total Mpa",
+            "default": []
+          },
+          "linear_MPa": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Linear Mpa",
+            "default": []
+          },
+          "membrana_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Membrana Mpa"
+          },
+          "flexao_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flexao Mpa"
+          },
+          "membrana_flexao_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Membrana Flexao Mpa"
+          },
+          "pico_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pico Mpa"
+          },
+          "total_max_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Max Mpa"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "inicio",
+          "fim",
+          "etapa",
+          "espessura_mm",
+          "cobertura_pct",
+          "nos",
+          "avaliada"
+        ],
+        "title": "Linearizacao",
+        "description": "Tensão ao longo da linha e as parcelas de membrana, flexão e pico, em von Mises (MPa)."
+      },
       "LinhaDaComparacao": {
         "properties": {
           "rotulo": {
@@ -33940,6 +34088,43 @@
           "passa"
         ],
         "title": "LinhaDoCatalogo"
+      },
+      "LinhaNaEspessura": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Nome",
+            "default": ""
+          },
+          "inicio": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Inicio",
+            "default": 0
+          },
+          "fim": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Fim",
+            "default": 0
+          },
+          "etapa": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etapa"
+          }
+        },
+        "type": "object",
+        "title": "LinhaNaEspessura",
+        "description": "Linha de classificação: de um nó a outro, atravessando a espessura. Zero: ainda não escolhido."
       },
       "LinhaPorParafuso": {
         "properties": {
@@ -43323,6 +43508,14 @@
             },
             "type": "array",
             "title": "Pinos",
+            "default": []
+          },
+          "linearizacoes": {
+            "items": {
+              "$ref": "#/components/schemas/Linearizacao"
+            },
+            "type": "array",
+            "title": "Linearizacoes",
             "default": []
           },
           "mohr": {
