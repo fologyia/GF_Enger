@@ -1897,7 +1897,8 @@ foi integrada em 14/12/2026.
 - Publicado na VPS: release `r1797792887179` (commit `6348178`), saúde ok, projetos protegidos (401),
   2 projetos e 4 documentos mantidos. Backup em `/var/backups/gbenger/r1797792887179/dados.tar.gz`.
   O `main` foi avançado até este ponto.
-- Melhorias de 20/12/2026, commits `c3e4e10` a `bf48582`, **ainda não publicadas na VPS**:
+- Melhorias de 20/12/2026, commits `c3e4e10` a `bf48582`, publicadas na VPS no release `r1797814834080`
+  (commit `778a8bc`; backup em `/var/backups/gbenger/r1797814834080/dados.tar.gz`). O `main` não foi avançado:
   - cada arquivo é lido uma vez e os números saem em bloco (49 CSVs: de 17 s para 4,5 s);
   - o 3D manda a forma da peça uma vez: trocar de etapa baixa 0,6 MB em vez de 6,2 MB;
   - as abas das telas de cálculo quebram linha; o uso acima de 999 % aparece como "> 999 %";
