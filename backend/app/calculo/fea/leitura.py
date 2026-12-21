@@ -254,11 +254,21 @@ def _ler_corpo(linhas: list[str], separador: str, colunas: int) -> pd.DataFrame:
 
 
 def _numerica(coluna: pd.Series[Any]) -> Vetor:
-    texto = coluna.astype("string").str.strip()
-    if texto.str.contains(",", regex=False).any():
-        texto = texto.str.replace(".", "", regex=False) if texto.str.contains(r"\.\d{3},").any() else texto
-        texto = texto.str.replace(",", ".", regex=False)
-    return np.asarray(pd.to_numeric(texto, errors="coerce").to_numpy(dtype=np.float64, na_value=np.nan), dtype=np.float64)
+    """Texto → número, com vírgula ou ponto decimal; o que não é número vira NaN.
+
+    Tudo em bloco, pelas funções de texto do numpy: pelos métodos ``.str`` do pandas, a leitura de um
+    pacote da macro levava meio minuto.
+    """
+    bruto = coluna.to_numpy(dtype=object)
+    texto = np.strings.strip(np.where(pd.isna(bruto), "", bruto).astype(np.str_))
+    if np.strings.find(texto, ",").max(initial=-1) >= 0:
+        if np.strings.find(texto, ".").max(initial=-1) >= 0 and re.search(r"\.\d{3},", "\n".join(texto.tolist())):
+            texto = np.strings.replace(texto, ".", "")
+        texto = np.strings.replace(texto, ",", ".")
+    try:
+        return np.where(texto == "", "nan", texto).astype(np.float64)
+    except ValueError:  # algum texto que não é número: só ele vira NaN
+        return np.asarray(pd.to_numeric(pd.Series(texto, dtype=object), errors="coerce"), dtype=np.float64)
 
 
 def _ler_campo(nome: str, dados: bytes, texto: str) -> Lido:

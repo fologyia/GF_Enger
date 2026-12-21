@@ -563,3 +563,17 @@ def test_figura_do_word_fica_na_pagina_da_legenda() -> None:
     doc = Document(BytesIO(memorial.word(estudo, analise.analisar(estudo, g.__getitem__), g.__getitem__)))
     figuras = [p for p in doc.paragraphs if p._p.xpath(".//w:drawing")]
     assert figuras and all(p.paragraph_format.keep_with_next for p in figuras)
+
+
+@pytest.mark.parametrize(("textos", "esperado"), [
+    (["1,5", " 2,25E+03", "-3,1E-05"], [1.5, 2250.0, -3.1e-05]),
+    (["1.234,5", "2,0"], [1234.5, 2.0]),
+    (["1.5", "2e3", " 7 "], [1.5, 2000.0, 7.0]),
+    (["4,0", "", None, "abc"], [4.0, np.nan, np.nan, np.nan]),
+])
+def test_numeros_com_virgula_ponto_e_vazios(textos: list[str | None], esperado: list[float]) -> None:
+    import pandas as pd
+
+    from app.calculo.fea.leitura import _numerica
+
+    assert _numerica(pd.Series(textos)) == pytest.approx(esperado, nan_ok=True)

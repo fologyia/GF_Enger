@@ -1,5 +1,6 @@
 """Resultados do SolidWorks: envio dos arquivos, análise, campo do 3D, memorial e documentos do projeto."""
 
+import hashlib
 import json
 from pathlib import Path, PurePath
 from typing import Annotated, Literal
@@ -49,7 +50,9 @@ def enviar(banco: Banco, conta: UsuarioAtual, arquivos: Annotated[list[UploadFil
     recusados: list[s.ArquivoRecusado] = []
     for nome, dados in _executar(leitura.abrir_pacotes, _receber(arquivos)):
         try:
-            meta = leitura.ler(nome, dados).meta
+            # A mesma leitura serve depois para juntar ao estudo e para a prévia: cada arquivo é lido uma vez.
+            meta = leitura.ler_uma_vez(hashlib.sha256(dados).hexdigest(), nome, dados).meta
+            meta = meta if meta.nome == nome else meta.model_copy(update={"nome": nome})
         except leitura.ArquivoIlegivel as erro:
             recusados.append(s.ArquivoRecusado(nome=nome, motivo=str(erro)))
             continue
