@@ -1976,6 +1976,9 @@ foi integrada em 14/12/2026.
   - aba Fadiga, vida no 3D em escala logarítmica, capítulo no Word e quarto caso de referência.
   - Validação: 7.678 testes de backend (4 pulados), 342 unitários, typecheck, build e 4 e2e; tela conferida em 1920
     e 2560, em português e inglês, com dados sintéticos.
+  - Publicado no release `r1797888565107` (commit `5104a7e`; backup em
+    `/var/backups/gbenger/r1797888565107/dados.tar.gz`; 2 projetos e 8 documentos mantidos). O `main` foi
+    avançado até este ponto.
 
 ### 11.39. Fórmulas de artigos (20/12/2026)
 
