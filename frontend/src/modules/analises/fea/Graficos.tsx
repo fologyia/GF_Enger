@@ -281,6 +281,31 @@ export function Conectores({ r, unidade }: { r: ResultadoDaRodada; unidade: stri
   </div>
 }
 
+/** Abertura da boca em cada etapa e a curva da primeira subida contra a reta do método TES. */
+export function Boca({ r, unidade, sobrecarga }: { r: ResultadoDaRodada; unidade: string; sobrecarga: number | null }) {
+  const { t } = useTranslation()
+  const eixo = useEixo(r, unidade)
+  const abertura = useMemo<Serie[]>(() => (r.aberturas_da_boca ?? []).slice(0, 3)
+    .map((a, cor) => ({ nome: a.nome, modo: "lines+markers", cor, x: a.etapas.map(eixo.de), y: a.abertura_mm })), [r.aberturas_da_boca, eixo])
+  const tes = r.tes
+  const curva = useMemo<Serie[]>(() => {
+    if (!tes) return []
+    const fim = Math.min(tes.origem_mm + 2 * Math.max(...tes.carga) / tes.rigidez, Math.max(...tes.abertura_mm, tes.abertura_tes_mm ?? 0) * 1.15)
+    const reta = [tes.origem_mm, fim]
+    return [
+      { nome: t("fea.proj.firstRise", { par: tes.par }), modo: "lines+markers", cor: 0, x: tes.abertura_mm, y: tes.carga },
+      { nome: t("fea.proj.tesLine"), modo: "lines", cor: 1, tracejada: true, x: reta, y: reta.map((x) => 0.5 * tes.rigidez * (x - tes.origem_mm)) },
+      ...(tes.carga_tes != null && tes.abertura_tes_mm != null
+        ? [{ nome: t("fea.proj.crossing"), modo: "markers", cor: 2, x: [tes.abertura_tes_mm], y: [tes.carga_tes] } satisfies Serie] : []),
+    ]
+  }, [tes, t])
+  const retas = useMemo<Reta[]>(() => sobrecarga ? [{ valor: sobrecarga, nome: t("fea.proj.overload"), eixo: "y" }] : [], [sobrecarga, t])
+  return <div className="grid gap-3 lg:grid-cols-2">
+    {abertura.length > 0 && <Grafico titulo={t("fea.proj.openingTitle")} x={eixo.nome} y="Δa (mm)" series={abertura} altura={300} />}
+    {curva.length > 0 && <Grafico titulo={t("fea.proj.tesTitle")} x="Δa (mm)" y={`${t("fea.load")} (${unidade})`} series={curva} retas={retas} altura={300} />}
+  </div>
+}
+
 /** Círculos de Mohr do nó de maior von Mises. */
 export function Mohr({ m }: { m: NonNullable<ResultadoDaRodada["mohr"]> }) {
   const { t } = useTranslation()

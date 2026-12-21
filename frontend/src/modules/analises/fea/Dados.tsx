@@ -9,7 +9,7 @@ import { campo, ErroProjeto, Escolha, Numero, Texto } from "@/modules/plataforma
 import { Grupo } from "@/modules/plataforma/TelaDeCalculo"
 import type { Projetos } from "@/modules/plataforma/projeto-consultas"
 
-import { enviarArquivos, numero, rota, type Arquivo, type Estudo, type Grandeza, type Peca, type ResultadoDaRodada, type Rodada } from "./modelo"
+import { enviarArquivos, numero, rota, type Arquivo, type Estudo, type Grandeza, type ParDeNos, type Peca, type Projeto, type ResultadoDaRodada, type Rodada } from "./modelo"
 
 const GRANDEZAS: Grandeza[] = [
   "tensao_vm", "tensao_p1", "tensao_p2", "tensao_p3", "tensao_int", "tensao_sx", "tensao_sy", "tensao_sz", "tensao_txy", "tensao_tyz",
@@ -176,6 +176,49 @@ function DadosDaRodada({ r, resultado, arquivos, mudar }: { r: Rodada; resultado
   </Grupo>
 }
 
+/** C1 a C7: os limites do memorial da ferramenta e os pares de nós que medem a abertura da boca. */
+function CriteriosDoProjeto({ p, mudar }: { p: Projeto; mudar: Mudar }) {
+  const { t } = useTranslation()
+  const trocar = (novo: Partial<Projeto>) => mudar((e) => ({ ...e, projeto: { ...e.projeto, ...novo } }))
+  const pares = p.pares ?? []
+  const par = (i: number, novo: Partial<ParDeNos>) => trocar({ pares: pares.map((x, j) => j === i ? { ...x, ...novo } : x) })
+  const no = (el: HTMLInputElement) => el.value === "" || el.valueAsNumber < 1 ? null : Math.round(el.valueAsNumber)
+  return <Grupo titulo={t("fea.proj.title")} fechado resumo={t(p.usar ? "fea.proj.on" : "fea.proj.off")}>
+    <label className="flex items-center gap-1.5"><input type="checkbox" checked={p.usar} onChange={(e) => trocar({ usar: e.currentTarget.checked })} />{t("fea.proj.use")}</label>
+    <p className="text-muted">{t("fea.proj.help")}</p>
+    <fieldset className="space-y-1.5">
+      <legend className="font-medium">{t("fea.proj.pairs")}</legend>
+      <p className="text-muted">{t("fea.proj.pairsHelp")}</p>
+      {pares.map((x, i) => <div key={i} role="group" aria-label={x.nome || t("fea.proj.pair", { n: i + 1 })} className="grid grid-cols-[minmax(0,1fr)_4.5rem_4.5rem_auto] items-end gap-1.5">
+        <label className="text-muted">{t("fea.col.name")}
+          <input className={campo} value={x.nome ?? ""} maxLength={80} placeholder={t("fea.proj.pair", { n: i + 1 })} onChange={(e) => par(i, { nome: e.currentTarget.value })} /></label>
+        <label className="text-muted">{t("fea.proj.nodeE")}
+          <input type="number" min={1} step={1} className={campo} value={x.e || ""} onChange={(e) => { const v = no(e.currentTarget); if (v) par(i, { e: v }) }} /></label>
+        <label className="text-muted">{t("fea.proj.nodeD")}
+          <input type="number" min={1} step={1} className={campo} value={x.d || ""} onChange={(e) => { const v = no(e.currentTarget); if (v) par(i, { d: v }) }} /></label>
+        <BotaoIcone rotulo={t("fea.proj.removePair", { nome: x.nome || t("fea.proj.pair", { n: i + 1 }) })} className="mb-1"
+          onClick={() => trocar({ pares: pares.filter((_, j) => j !== i) })}><Trash2 size={13} /></BotaoIcone>
+      </div>)}
+      {pares.length < 8 && <button type="button" className="text-accent underline-offset-2 hover:underline"
+        onClick={() => trocar({ pares: [...pares, { nome: "", e: 0, d: 0 }] })}>{t("fea.proj.addPair")}</button>}
+    </fieldset>
+    <Numero nome="fea.proj.c1" valor={p.acomodacao_mm} mudar={(v) => v && trocar({ acomodacao_mm: v })} minimo={0} />
+    <Numero nome="fea.proj.c2" valor={p.abertura_residual_mm} mudar={(v) => v && trocar({ abertura_residual_mm: v })} minimo={0} />
+    <Numero nome="fea.proj.c3" valor={p.sobrecarga} mudar={(v) => trocar({ sobrecarga: v })} minimo={0} />
+    <Numero nome="fea.proj.pinDiameter" valor={p.pino_diametro_mm} mudar={(v) => trocar({ pino_diametro_mm: v })} minimo={0} />
+    <Numero nome="fea.proj.pinFy" valor={p.pino_fy_MPa} mudar={(v) => trocar({ pino_fy_MPa: v })} minimo={0} />
+    <Numero nome="fea.proj.gammaQ" valor={p.gama_q} mudar={(v) => v && trocar({ gama_q: v })} minimo={0} />
+    <Numero nome="fea.proj.gammaA1" valor={p.gama_a1} mudar={(v) => v && trocar({ gama_a1: v })} minimo={0} />
+    <Numero nome="fea.proj.corners" valor={p.entre_cantos_mm} mudar={(v) => trocar({ entre_cantos_mm: v })} minimo={0} />
+    <Numero nome="fea.proj.jaw" valor={p.boca_inicial_mm} mudar={(v) => trocar({ boca_inicial_mm: v })} minimo={0} />
+    <Numero nome="fea.proj.c5" valor={p.engajamento_minimo} mudar={(v) => v && trocar({ engajamento_minimo: v })} minimo={0} />
+    <Numero nome="fea.proj.c7" valor={p.equilibrio_pct} mudar={(v) => v && trocar({ equilibrio_pct: v })} minimo={0} />
+    <Escolha nome="fea.proj.c6" valor={p.prototipo} mudar={(v) => trocar({ prototipo: v as Projeto["prototipo"] })}
+      opcoes={(["pendente", "atende", "nao_atende"] as const).map((x) => [x, t(`fea.proj.prototype.${x}`)])} />
+    <Texto longo nome="fea.proj.evidence" valor={p.evidencia_do_prototipo} mudar={(v) => trocar({ evidencia_do_prototipo: v })} />
+  </Grupo>
+}
+
 export function Dados({ estudo, resultados, arquivos, fyDeduzido, mudar, receber }: {
   estudo: Estudo; resultados: ResultadoDaRodada[]; arquivos: Arquivo[]; fyDeduzido: number | null; mudar: Mudar; receber: Receber
 }) {
@@ -220,6 +263,7 @@ export function Dados({ estudo, resultados, arquivos, fyDeduzido, mudar, receber
       <Numero nome="fea.tolBalance" valor={c.tolerancia_equilibrio_pct} mudar={(v) => v && criterio({ tolerancia_equilibrio_pct: v })} minimo={0} />
       <Numero nome="fea.tolMesh" valor={c.tolerancia_entre_malhas_pct} mudar={(v) => v && criterio({ tolerancia_entre_malhas_pct: v })} minimo={0} />
     </Grupo>
+    <CriteriosDoProjeto p={estudo.projeto} mudar={mudar} />
     <Grupo titulo={t("fea.identification")} fechado resumo={i.componente}>
       <Texto nome="fea.equipment" {...quem("equipamento")} />
       <Texto nome="fea.component" {...quem("componente")} />

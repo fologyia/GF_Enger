@@ -13,6 +13,7 @@ from app.calculo.fea import (
     analise,
     campos,
     cena,
+    criterios,
     entrada,
     historico,
     leitura,
@@ -607,3 +608,105 @@ def test_uso_acima_de_999_pct_nao_mostra_o_numero() -> None:
     assert verificacoes.uso(None) == "—"
     assert verificacoes.uso(1.26) == "126\u00a0%"
     assert verificacoes.uso(19.54) == "> 999\u00a0%"
+
+
+# --------------------------------------------------------------------------- critérios do projeto (C1 a C7)
+
+#: Nós 1 (x = 0) e 151 (x = 100) da Chave: a deformação uniforme em X abre o par em 100·εx.
+_BOCA = s.ParDeNos(nome="Boca", e=1, d=151)
+
+
+def _com_criterios(**projeto: object) -> tuple[_Guardados, s.EstudoFea, s.ResultadoDaRodada]:
+    g, estudo, _ = _ciclos(**{k: projeto.pop(k) for k in ("residual",) if k in projeto})  # type: ignore[arg-type]
+    estudo = estudo.model_copy(update={"projeto": s.CriteriosDoProjeto(usar=True, pares=[_BOCA], **projeto)})  # type: ignore[arg-type]
+    return g, estudo, analise.analisar(estudo, g.__getitem__).rodadas[0]
+
+
+def test_criterios_do_projeto_medem_a_boca_pelo_par_de_nos() -> None:
+    _, _, r = _com_criterios(entre_cantos_mm=157.6, boca_inicial_mm=137, prototipo="atende")
+    (a,) = r.aberturas_da_boca
+    deformacao = [x[3] for x in d.CICLOS]
+    assert a.distancia_mm == pytest.approx(100) and a.abertura_mm == pytest.approx([100 * e for e in deformacao], rel=1e-6)
+    c1, c2, c5 = (_verificacao(r, x) for x in ("c1", "c2", "c5"))
+    assert c1.status == "PASS" and c1.demanda == pytest.approx(100 * (0.0086 - 0.0085), rel=1e-6)
+    assert c2.status == "PASS" and c2.demanda == pytest.approx(0.86, rel=1e-6)
+    # O pior pico da nominal decide: 1,02 mm na segunda subida.
+    assert c5.status == "PASS" and c5.capacidade == pytest.approx(20.6 / 1.02, rel=1e-6)
+    assert _verificacao(r, "c4").status == "NOT_APPLICABLE" and _verificacao(r, "c7").demanda == pytest.approx(0, abs=1e-6)
+    c6 = _verificacao(r, "c6")
+    assert c6.status == "PASS" and not c6.obrigatoria
+
+
+def test_c1_e_c2_reprovam_a_boca_que_nao_volta() -> None:
+    _, _, r = _com_criterios(residual=0.04)
+    assert _verificacao(r, "c1").status == "FAIL" and _verificacao(r, "c1").demanda == pytest.approx(100 * (0.04 - 0.0085), rel=1e-6)
+    assert _verificacao(r, "c2").status == "FAIL" and _verificacao(r, "c2").demanda == pytest.approx(4.0, rel=1e-6)
+    assert r.conclusao == "REPROVADO"
+
+
+def test_c3_cruza_a_reta_de_metade_da_rigidez_inicial() -> None:
+    _, _, r = _com_criterios()
+    a1, a2 = 100 * d.CICLOS[0][3], 100 * d.CICLOS[1][3]
+    k0 = 0.5 / a1
+    folga1, folga2 = 0.5 - 0.5 * k0 * a1, 1.0 - 0.5 * k0 * a2
+    esperado = 0.5 + 0.5 * folga1 / (folga1 - folga2)
+    assert r.tes is not None and r.tes.rigidez == pytest.approx(k0, rel=1e-6) and r.tes.carga_tes == pytest.approx(esperado, rel=1e-6)
+    c3 = _verificacao(r, "c3")
+    assert c3.status == "FAIL" and c3.capacidade == pytest.approx(esperado, rel=1e-6) and r.conclusao == "REPROVADO"
+    # Sem cruzar até a sobrecarga pedida, atende; a sobrecarga acima da subida fica sem avaliar.
+    _, _, baixo = _com_criterios(sobrecarga=0.55)
+    assert _verificacao(baixo, "c3").status == "PASS"
+    _, _, alto = _com_criterios(sobrecarga=2)
+    assert _verificacao(alto, "c3").status == "FAIL"
+
+
+def test_c3_sem_cruzar_pede_a_rampa_ate_a_sobrecarga() -> None:
+    r = s.ResultadoDaRodada(chave="a", nome="a", analise="nao_linear", evolucao=[
+        s.PontoDaEvolucao(etapa=e, tempo_s=e, carga=c, fase="carga", valores={}) for e, c in ((1, 10.0), (2, 20.0))])
+    r.aberturas_da_boca = [s.AberturaDoPar(nome="P", e=1, d=2, distancia_mm=137, etapas=[1, 2], abertura_mm=[0.1, 0.2])]
+    r.tes = criterios.curva_tes(r, None)
+    assert r.tes is not None and r.tes.carga_tes is None and r.tes.rigidez == pytest.approx(100)
+    v = criterios.sobrecarga(r, 34.5, "kN·m")
+    assert v.status == "NOT_EVALUATED" and "até 34,50 kN·m" in v.texto
+    assert criterios.sobrecarga(r, 20, "kN·m").status == "PASS"
+
+
+def test_c4_refaz_as_taxas_do_pino_do_memorial_rev_c() -> None:
+    """P1/J2 do memorial: V = 31,78 kN, N = −11,58 kN e M = 1,042 kN·m na nominal; γq = 1,5 dá 0,65, 0,26 e 0,87."""
+    r = s.ResultadoDaRodada(chave="a", nome="a", analise="nao_linear", evolucao=[
+        s.PontoDaEvolucao(etapa=e, tempo_s=e, carga=c, fase="carga", valores={}) for e, c in ((1, 23.0), (2, 34.5))])
+    r.solver.conectores = [s.ConectorDoEstudo(etapa=1, nome="Conector de pino-1", cortante_N=31780, axial_N=-11580, fletor_Nm=1042, torque_Nm=0),
+                           s.ConectorDoEstudo(etapa=1, nome="Mola-1", cortante_N=9e9, axial_N=0, fletor_Nm=0, torque_Nm=0)]
+    projeto = s.CriteriosDoProjeto(usar=True, pino_diametro_mm=40, pino_fy_MPa=350)
+    (p,) = r.pinos = criterios.pinos(r, projeto, None, 23.0)
+    assert p.fator == pytest.approx(1.5) and (p.flexao, p.cisalhamento, p.combinada) == (
+        pytest.approx(1.563 / 2.399, abs=1e-3), pytest.approx(47.67 / 179.9, abs=1e-3), pytest.approx(276.8 / 318.2, abs=2e-3))
+    v = criterios.verificar_pinos(r, projeto, None)
+    assert v.status == "PASS" and v.demanda == pytest.approx(p.combinada)
+
+
+@pytest.mark.parametrize(("boca", "giro"), [(137.0, 0.38), (139.8, 2.51), (140.0, 2.66), (141.12, 3.56)])
+def test_giro_livre_da_porca_como_no_memorial(boca: float, giro: float) -> None:
+    assert criterios.giro_livre(boca, 157.6) == pytest.approx(giro, abs=0.01)
+
+
+def test_criterios_sem_par_de_nos_ficam_sem_avaliar_e_desligados_nao_aparecem() -> None:
+    g, estudo, r = _com_criterios()
+    sem = estudo.model_copy(update={"projeto": s.CriteriosDoProjeto(usar=True)})
+    x = analise.analisar(sem, g.__getitem__).rodadas[0]
+    assert all(_verificacao(x, c).status == "NOT_EVALUATED" for c in ("c1", "c2", "c3", "c5")) and x.conclusao == "INCOMPLETO"
+    desligado = estudo.model_copy(update={"projeto": s.CriteriosDoProjeto(pares=[_BOCA])})
+    y = analise.analisar(desligado, g.__getitem__).rodadas[0]
+    assert not any(v.codigo in criterios.TITULOS for v in y.verificacoes) and not y.aberturas_da_boca and y.conclusao == "APROVADO"
+
+
+def test_memorial_traz_o_capitulo_dos_criterios() -> None:
+    from io import BytesIO
+
+    from docx import Document
+
+    g, estudo, _ = _com_criterios(entre_cantos_mm=157.6, boca_inicial_mm=137)
+    doc = Document(BytesIO(memorial.word(estudo, analise.analisar(estudo, g.__getitem__), g.__getitem__)))
+    assert any("Critérios do projeto" in p.text for p in doc.paragraphs)
+    celulas = {c.text for t in doc.tables for linha in t.rows for c in linha.cells}
+    assert {"C1 · Acomodação", "C3 · Sobrecarga (TES)", "Limite do C5", "0,38°"} <= celulas

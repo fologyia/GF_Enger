@@ -14,6 +14,7 @@ from app.calculo.fea import (
     METODO,
     VERSAO_DO_MOTOR,
     campos,
+    criterios,
     historico,
     malha,
     solver,
@@ -424,6 +425,8 @@ def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, carregar: Carregar) -> s.Resu
         depois = next(i for i, v in enumerate(r.verificacoes) if v.codigo == "cobertura") + 1
         r.verificacoes.insert(depois, verificacoes.pico_localizado(
             r.decaimento, float(vm.valores.max()), estudo.criterios.raio_do_pico_mm, _aresta_do_pico(vm, faces, nomes)))
+    if estudo.projeto.usar:
+        criterios.aplicar(estudo, rodada, r, conteudo, fy)
     r.bloqueios = _bloquear(r, m, vm, fy, historico.maior_pico_que_falta(rodada, r.solver))
     r.pendencias = _pender(r, rodada, estudo, conteudo)
     r.conclusao = verificacoes.concluir(r.verificacoes, r.bloqueios)

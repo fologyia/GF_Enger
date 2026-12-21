@@ -17,6 +17,12 @@ const Convergencia = lazy(() => import("./Graficos").then((m) => ({ default: m.C
 const Conectores = lazy(() => import("./Graficos").then((m) => ({ default: m.Conectores })))
 const PecasNoTempo = lazy(() => import("./Graficos").then((m) => ({ default: m.PecasNoTempo })))
 const Mohr = lazy(() => import("./Graficos").then((m) => ({ default: m.Mohr })))
+const Boca = lazy(() => import("./Graficos").then((m) => ({ default: m.Boca })))
+
+/** Os critérios do projeto, na ordem do memorial da ferramenta. */
+const DO_PROJETO = ["c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+/** Quanto o sextavado gira solto dentro da boca: φ = 30° − arccos(b / entre cantos). */
+const giroLivre = (boca: number, cantos: number) => 30 - Math.acos(Math.min(boca / cantos, 1)) * 180 / Math.PI
 
 const TOM: Record<Resultado["conclusao"], Tom> = { APROVADO: "ok", REPROVADO: "erro", INCOMPLETO: "alerta", BLOQUEADO: "erro" }
 const COR: Record<Status, string> = { PASS: "text-ok", FAIL: "text-err", ALERTA: "text-warn", NOT_EVALUATED: "text-warn", NOT_APPLICABLE: "text-muted" }
@@ -55,10 +61,10 @@ export function Cartao({ r, pendente }: { r: ResultadoDaRodada; pendente: boolea
   </Resposta>
 }
 
-function Verificacoes({ r }: { r: ResultadoDaRodada }) {
+function Verificacoes({ r, so }: { r: ResultadoDaRodada; so?: string[] }) {
   const { t } = useTranslation()
   return <TabelaProjeto colunas={["fea.col.check", "fea.col.status", "fea.col.demand", "fea.col.capacity", "fea.col.use", "fea.col.detail", "fea.col.reference"]}
-    linhas={(r.verificacoes ?? []).map((v) => {
+    linhas={(r.verificacoes ?? []).filter((v) => !so || so.includes(v.codigo)).map((v) => {
       const s = situacao(v)
       return [
         <span key="t" className="font-medium">{checagem(t, v.codigo, v.titulo)}{!v.obrigatoria && <em className="block font-normal text-muted">{t("fea.informative")}</em>}</span>,
@@ -217,6 +223,50 @@ function Pecas({ r, unidade, verRegime }: { r: ResultadoDaRodada; unidade: strin
   </div>
 }
 
+/** C1 a C7: o quadro, a abertura da boca, a curva do método TES, os pinos e o giro livre da porca. */
+function DoProjeto({ r, estudo, unidade }: { r: ResultadoDaRodada; estudo: Estudo; unidade: string }) {
+  const { t } = useTranslation()
+  const p = estudo.projeto
+  const rodada = estudo.rodadas.find((x) => x.chave === r.chave)
+  const bocas = r.aberturas_da_boca ?? [], pinos = r.pinos ?? []
+  const etapas = [...new Set(bocas.flatMap((a) => a.etapas.map((e) => e ?? null)))]
+  const fase = new Map((r.evolucao ?? []).map((e) => [e.etapa ?? null, e] as const))
+  const c5 = r.verificacoes?.find((v) => v.codigo === "c5" && v.capacidade)
+  const cantos = p.entre_cantos_mm, b0 = p.boca_inicial_mm
+  const giros = cantos && b0 && b0 < cantos ? ([
+    [b0, "inicial"], ...(c5 ? [[b0 + (cantos - b0) / c5.capacidade!, "nominal"] as const] : []), [b0 + p.abertura_residual_mm, "c2"], [b0 + (cantos - b0) / p.engajamento_minimo, "c5"],
+  ] as const).slice().sort((x, y) => x[0] - y[0]) : []
+  return <div className="space-y-4">
+    <p className="text-muted">{t("fea.proj.help")}</p>
+    <Verificacoes r={r} so={DO_PROJETO} />
+    {!bocas.length && <p className="text-warn">{t("fea.proj.noPairs")}</p>}
+    <Suspense fallback={<p role="status" className="text-muted">{t("fea.updating")}</p>}>
+      <Boca r={r} unidade={unidade} sobrecarga={p.sobrecarga ?? rodada?.carga_de_verificacao ?? null} />
+    </Suspense>
+    {r.tes && <p className="text-muted">{t("fea.proj.tesHelp", { k: numero(r.tes.rigidez, 2), u: unidade, origem: numero(r.tes.origem_mm, 3) })}</p>}
+    <div className="grid items-start gap-4 xl:grid-cols-2">
+      {bocas.length > 0 && <Bloco titulo="fea.proj.openingTitle" ajuda="fea.proj.openingHelp">
+        <TabelaProjeto colunas={["fea.step", "fea.load", "fea.phase", ...bocas.map((a) => `${a.nome} (${a.e} → ${a.d})`)]}
+          linhas={etapas.map((e) => {
+            const x = fase.get(e)
+            return [e ?? "—", x?.carga != null ? `${numero(x.carga, 2)} ${unidade}` : "—", t(`fea.phase.${x?.fase ?? "carga"}`),
+              ...bocas.map((a) => { const i = a.etapas.findIndex((y) => (y ?? null) === e); return i < 0 ? "—" : <span key={a.nome} className="tabular-nums">{numero(a.abertura_mm[i], 3)}</span> })]
+          })} />
+      </Bloco>}
+      {giros.length > 0 && <Bloco titulo="fea.proj.turnTitle" ajuda="fea.proj.turnHelp">
+        <TabelaProjeto colunas={["fea.proj.jawCol", "fea.proj.turn", "fea.col.detail"]}
+          linhas={giros.map(([b, quem]) => [numero(b, 2), `${numero(giroLivre(b, cantos!), 2)}°`, t(`fea.proj.turn.${quem}`)])} />
+      </Bloco>}
+    </div>
+    {pinos.length > 0 && <Bloco titulo="fea.proj.pinsTitle" ajuda="fea.proj.pinsHelp">
+      <TabelaProjeto colunas={["fea.col.connector", "fea.step", "fea.load", "fea.proj.factor", "fea.shearUnit", "fea.axialUnit", "M (kN·m)", "M/MRd", "V/VRd", "fea.proj.combined"]}
+        linhas={pinos.map((x) => [x.nome, x.etapa, x.carga != null ? `${numero(x.carga, 2)} ${unidade}` : "—", numero(x.fator, 2), numero(x.cortante_kN, 2),
+          numero(x.axial_kN, 2), numero(x.fletor_kNm, 3), numero(x.flexao, 2), numero(x.cisalhamento, 2),
+          <b key="c" className={x.combinada > 1 ? "text-err" : undefined}>{numero(x.combinada, 2)}</b>])} />
+    </Bloco>}
+  </div>
+}
+
 /** Cargas, vínculos e contatos como estão no estudo. */
 function DoEstudo({ s }: { s: NonNullable<ResultadoDaRodada["solver"]> }) {
   const { t } = useTranslation()
@@ -325,6 +375,9 @@ export function abasDoEstudo({ r, resultado, estudo, arquivos, campo, focar, ren
   const espera = <p role="status" className="text-muted">{t("fea.updating")}</p>
   return [
     { id: "verificacoes", titulo: t("fea.tab.checks"), contagem: r.verificacoes?.length, conteudo: <Verificacoes r={r} /> },
+    ...(r.verificacoes?.some((v) => DO_PROJETO.includes(v.codigo)) ? [{ id: "projeto", titulo: t("fea.tab.project"),
+      contagem: r.verificacoes.filter((v) => DO_PROJETO.includes(v.codigo) && v.status === "FAIL").length || undefined,
+      conteudo: <DoProjeto r={r} estudo={estudo} unidade={unidade} /> }] : []),
     { id: "leitura", titulo: t("fea.tab.reading"), contagem: r.pendencias?.length, conteudo: <Leitura r={r} resultado={resultado} /> },
     ...((r.pecas?.length ?? 0) > 1 || r.ciclos?.length ? [{ id: "pecas", titulo: t("fea.tab.parts"), contagem: r.pecas?.length,
       conteudo: <Suspense fallback={espera}><Pecas r={r} unidade={unidade} verRegime={verRegime} /></Suspense> }] : []),

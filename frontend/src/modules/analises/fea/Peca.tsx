@@ -62,7 +62,7 @@ function LegendaDoRegime() {
 
 export function Peca({
   campo, r, rodadas, grandeza, etapa, completar, pendente, foco, apelidos, referencias, comparar, descontar, pecas, mostrarPecas, escolher, trocarRodada, mudarCompletar, irAoPico,
-  deformada, deformar,
+  deformada, deformar, usarNo,
 }: {
   campo: CampoAberto; r: ResultadoDaRodada; rodadas: { chave: string; nome: string }[]
   grandeza: Grandeza; etapa: number | null; completar: boolean; pendente: boolean; foco: Foco | null
@@ -79,6 +79,8 @@ export function Peca({
   /** Fica com quem pede o campo: sem a deformada, os deslocamentos de cada vértice não precisam vir. */
   deformada: boolean
   deformar: (v: boolean) => void
+  /** Leva o nó clicado para o último par da boca, nos critérios do projeto. */
+  usarNo?: (lado: "e" | "d", no: number) => void
 }) {
   const { t } = useTranslation()
   const fos = campo.bruto.grandeza === "fos", regime = campo.bruto.grandeza === "regime"
@@ -237,6 +239,10 @@ export function Peca({
           id: ponto.id, valor: texto(ponto.valor), x: numero(ponto.x, 2), y: numero(ponto.y, 2), z: numero(ponto.z, 2),
         }) + (ponto.face ? ` · ${apelido(ponto)}` : "") : <span className="text-muted">{t("fea.clickPoint")}</span>}
       </output>
+      {ponto && bruto.local === "no" && usarNo && <span className="flex gap-1">
+        {(["e", "d"] as const).map((lado) => <Botao key={lado} className="!h-6 !px-2" title={t("fea.proj.useNodeHelp")}
+          onClick={() => usarNo(lado, ponto.id)}>{t(lado === "e" ? "fea.proj.useAsE" : "fea.proj.useAsD")}</Botao>)}
+      </span>}
       <span className="text-muted">
         {t(bruto.local === "no" ? "fea.nodeCount" : "fea.elementCount", { count: campo.pontosId.length })}
         {diferenca && ` · ${t("fea.difference", { nome: bruto.diferenca_de })}`}

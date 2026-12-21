@@ -160,6 +160,43 @@ class Criterios(_Modelo):
     ciclos_exigidos: Positivo | None = None
 
 
+class ParDeNos(_Modelo):
+    """Dois nós frente a frente na boca. A abertura é quanto a distância entre eles muda com a carga. Zero: ainda não escolhido."""
+
+    nome: str = Field(default="", max_length=80)
+    e: Annotated[int, Field(ge=0)] = 0
+    d: Annotated[int, Field(ge=0)] = 0
+
+
+class CriteriosDoProjeto(_Modelo):
+    """C1 a C7: os critérios propostos no memorial da ferramenta (Rev. C). Os valores padrão são os de lá;
+    a aprovação dos limites é do responsável técnico."""
+
+    usar: bool = False
+    #: Pares de nós da boca (ponta e raiz, em cada lado). Cada critério usa o pior par.
+    pares: list[ParDeNos] = Field(default_factory=list, max_length=8)
+    #: C1: |Δa(alívio 2) − Δa(alívio 1)| ≤ este valor, entre alívios da carga nominal.
+    acomodacao_mm: Positivo = 0.05
+    #: C2: Δa no último alívio da carga nominal ≤ este valor.
+    abertura_residual_mm: Positivo = 3.0
+    #: C3: carga que a curva carga × abertura precisa passar sem cruzar a reta TES. Vazio: a de verificação.
+    sobrecarga: Positivo | None = None
+    #: C4: pino maciço dos conectores de pino.
+    pino_diametro_mm: Positivo | None = None
+    pino_fy_MPa: Positivo | None = None
+    gama_q: Positivo = 1.5
+    gama_a1: Positivo = 1.1
+    #: C5: (entre cantos − boca inicial) / abertura sob a nominal ≥ mínimo.
+    entre_cantos_mm: Positivo | None = None
+    boca_inicial_mm: Positivo | None = None
+    engajamento_minimo: Positivo = 5
+    #: C6: ensaio do protótipo, registrado à mão. Fica fora da conclusão da simulação.
+    prototipo: Literal["pendente", "atende", "nao_atende"] = "pendente"
+    evidencia_do_prototipo: str = Field(default="", max_length=600)
+    #: C7: |carga − reação| / carga nos picos ≤ este valor.
+    equilibrio_pct: Positivo = 5
+
+
 class Identificacao(_Modelo):
     equipamento: str = Field(default="", max_length=200)
     componente: str = Field(default="", max_length=200)
@@ -175,6 +212,7 @@ class EstudoFea(_Modelo):
     identificacao: Identificacao = Identificacao()
     material: Material = Material()
     criterios: Criterios = Criterios()
+    projeto: CriteriosDoProjeto = CriteriosDoProjeto()
     rodadas: list[Rodada] = Field(default_factory=list, max_length=12)
     principal: str = Field(default="", max_length=40)
     nomes_das_faces: dict[str, Annotated[str, Field(max_length=80)]] = Field(default_factory=dict, max_length=400)
@@ -301,6 +339,46 @@ class AberturaEntreFaces(_Modelo):
     distancia_mm: float
     etapas: list[int | None]
     variacao_mm: list[float]
+
+
+class AberturaDoPar(_Modelo):
+    """Abertura entre os dois nós do par em cada etapa: Δa = ‖(r_D + u_D) − (r_E + u_E)‖ − ‖r_D − r_E‖."""
+
+    nome: str
+    e: int
+    d: int
+    distancia_mm: float
+    etapas: list[int | None]
+    abertura_mm: list[float]
+
+
+class CurvaTes(_Modelo):
+    """Carga × abertura na primeira subida e a reta com metade da rigidez inicial (método TES)."""
+
+    par: str
+    carga: list[float]
+    abertura_mm: list[float]
+    #: Rigidez inicial, em unidade de carga por mm, e a abertura onde a reta dela corta a carga zero.
+    rigidez: float
+    origem_mm: float
+    #: Carga onde a curva cruza a reta T = ½·k₀·(Δa − Δa₀). Vazio: não cruza até o fim da subida.
+    carga_tes: float | None = None
+    abertura_tes_mm: float | None = None
+
+
+class PinoNaEtapa(_Modelo):
+    """Esforços de cálculo de um conector de pino num pico e as taxas da triagem do C4."""
+
+    nome: str
+    etapa: int
+    carga: float | None = None
+    fator: float
+    cortante_kN: float
+    axial_kN: float
+    fletor_kNm: float
+    flexao: float
+    cisalhamento: float
+    combinada: float
 
 
 class EstadoNoPonto(_Modelo):
@@ -570,6 +648,10 @@ class ResultadoDaRodada(_Modelo):
     regime: RegimeDosCiclos | None = None
     ciclos: list[CicloDoEstudo] = []
     aberturas: list[AberturaEntreFaces] = []
+    #: Critérios do projeto (C1 a C7): a abertura de cada par de nós, a curva do C3 e os pinos do C4.
+    aberturas_da_boca: list[AberturaDoPar] = []
+    tes: CurvaTes | None = None
+    pinos: list[PinoNaEtapa] = []
     mohr: EstadoNoPonto | None = None
     conclusao: Conclusao = "INCOMPLETO"
     resumo: str = ""

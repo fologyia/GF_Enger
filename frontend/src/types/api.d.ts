@@ -4267,6 +4267,24 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * AberturaDoPar
+         * @description Abertura entre os dois nós do par em cada etapa: Δa = ‖(r_D + u_D) − (r_E + u_E)‖ − ‖r_D − r_E‖.
+         */
+        AberturaDoPar: {
+            /** Nome */
+            nome: string;
+            /** E */
+            e: number;
+            /** D */
+            d: number;
+            /** Distancia Mm */
+            distancia_mm: number;
+            /** Etapas */
+            etapas: (number | null)[];
+            /** Abertura Mm */
+            abertura_mm: number[];
+        };
+        /**
          * AberturaEntreFaces
          * @description Variação da distância entre duas faces planas paralelas, etapa a etapa.
          */
@@ -7134,6 +7152,71 @@ export interface components {
             /** Ciclos Exigidos */
             ciclos_exigidos?: number | null;
         };
+        /**
+         * CriteriosDoProjeto
+         * @description C1 a C7: os critérios propostos no memorial da ferramenta (Rev. C). Os valores padrão são os de lá;
+         *     a aprovação dos limites é do responsável técnico.
+         */
+        CriteriosDoProjeto: {
+            /**
+             * Usar
+             * @default false
+             */
+            usar: boolean;
+            /** Pares */
+            pares?: components["schemas"]["ParDeNos"][];
+            /**
+             * Acomodacao Mm
+             * @default 0.05
+             */
+            acomodacao_mm: number;
+            /**
+             * Abertura Residual Mm
+             * @default 3
+             */
+            abertura_residual_mm: number;
+            /** Sobrecarga */
+            sobrecarga?: number | null;
+            /** Pino Diametro Mm */
+            pino_diametro_mm?: number | null;
+            /** Pino Fy Mpa */
+            pino_fy_MPa?: number | null;
+            /**
+             * Gama Q
+             * @default 1.5
+             */
+            gama_q: number;
+            /**
+             * Gama A1
+             * @default 1.1
+             */
+            gama_a1: number;
+            /** Entre Cantos Mm */
+            entre_cantos_mm?: number | null;
+            /** Boca Inicial Mm */
+            boca_inicial_mm?: number | null;
+            /**
+             * Engajamento Minimo
+             * @default 5
+             */
+            engajamento_minimo: number;
+            /**
+             * Prototipo
+             * @default pendente
+             * @enum {string}
+             */
+            prototipo: "pendente" | "atende" | "nao_atende";
+            /**
+             * Evidencia Do Prototipo
+             * @default
+             */
+            evidencia_do_prototipo: string;
+            /**
+             * Equilibrio Pct
+             * @default 5
+             */
+            equilibrio_pct: number;
+        };
         /** CroquiMaquina */
         CroquiMaquina: {
             /** Svg */
@@ -7167,6 +7250,26 @@ export interface components {
             classe: string;
             /** Valores Kn M2 */
             valores_kN_m2: number[];
+        };
+        /**
+         * CurvaTes
+         * @description Carga × abertura na primeira subida e a reta com metade da rigidez inicial (método TES).
+         */
+        CurvaTes: {
+            /** Par */
+            par: string;
+            /** Carga */
+            carga: number[];
+            /** Abertura Mm */
+            abertura_mm: number[];
+            /** Rigidez */
+            rigidez: number;
+            /** Origem Mm */
+            origem_mm: number;
+            /** Carga Tes */
+            carga_tes?: number | null;
+            /** Abertura Tes Mm */
+            abertura_tes_mm?: number | null;
         };
         /** Curvas */
         Curvas: {
@@ -9557,6 +9660,21 @@ export interface components {
              *     }
              */
             criterios: components["schemas"]["Criterios"];
+            /**
+             * @default {
+             *       "usar": false,
+             *       "pares": [],
+             *       "acomodacao_mm": 0.05,
+             *       "abertura_residual_mm": 3,
+             *       "gama_q": 1.5,
+             *       "gama_a1": 1.1,
+             *       "engajamento_minimo": 5,
+             *       "prototipo": "pendente",
+             *       "evidencia_do_prototipo": "",
+             *       "equilibrio_pct": 5
+             *     }
+             */
+            projeto: components["schemas"]["CriteriosDoProjeto"];
             /** Rodadas */
             rodadas?: components["schemas"]["Rodada"][];
             /**
@@ -12861,6 +12979,27 @@ export interface components {
         };
         /** @enum {string} */
         Papel: "admin" | "usuario";
+        /**
+         * ParDeNos
+         * @description Dois nós frente a frente na boca. A abertura é quanto a distância entre eles muda com a carga. Zero: ainda não escolhido.
+         */
+        ParDeNos: {
+            /**
+             * Nome
+             * @default
+             */
+            nome: string;
+            /**
+             * E
+             * @default 0
+             */
+            e: number;
+            /**
+             * D
+             * @default 0
+             */
+            d: number;
+        };
         /** ParTestado */
         ParTestado: {
             /** X */
@@ -13927,6 +14066,32 @@ export interface components {
             desce: number | null;
             /** Manda Depois */
             manda_depois: string | null;
+        };
+        /**
+         * PinoNaEtapa
+         * @description Esforços de cálculo de um conector de pino num pico e as taxas da triagem do C4.
+         */
+        PinoNaEtapa: {
+            /** Nome */
+            nome: string;
+            /** Etapa */
+            etapa: number;
+            /** Carga */
+            carga?: number | null;
+            /** Fator */
+            fator: number;
+            /** Cortante Kn */
+            cortante_kN: number;
+            /** Axial Kn */
+            axial_kN: number;
+            /** Fletor Knm */
+            fletor_kNm: number;
+            /** Flexao */
+            flexao: number;
+            /** Cisalhamento */
+            cisalhamento: number;
+            /** Combinada */
+            combinada: number;
         };
         /** Planejamento */
         Planejamento: {
@@ -15238,6 +15403,17 @@ export interface components {
              * @default []
              */
             aberturas: components["schemas"]["AberturaEntreFaces"][];
+            /**
+             * Aberturas Da Boca
+             * @default []
+             */
+            aberturas_da_boca: components["schemas"]["AberturaDoPar"][];
+            tes?: components["schemas"]["CurvaTes"] | null;
+            /**
+             * Pinos
+             * @default []
+             */
+            pinos: components["schemas"]["PinoNaEtapa"][];
             mohr?: components["schemas"]["EstadoNoPonto"] | null;
             /**
              * Conclusao

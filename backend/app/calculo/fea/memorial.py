@@ -22,6 +22,7 @@ from app.calculo.fea import (
     analise,
     campos,
     cena,
+    criterios,
     desenho,
     historico,
     leitura,
@@ -587,6 +588,92 @@ def _verificacoes(r: s.ResultadoDaRodada) -> list[Bloco]:
     return blocos
 
 
+def _exigencia(codigo: str, p: s.CriteriosDoProjeto, alvo: float | None, unidade: str) -> str:
+    return {
+        "c1": f"|Δa₂ − Δa₁| ≤ {num(p.acomodacao_mm, 2)} mm", "c2": f"Δa residual ≤ {num(p.abertura_residual_mm, 2)} mm",
+        "c3": f"sem cruzar a reta TES até {num(alvo, 2)} {unidade}" if alvo else "sem cruzar a reta TES", "c4": "taxas ≤ 1,00",
+        "c5": f"índice ≥ {num(p.engajamento_minimo, 1)}", "c6": "ensaio sem dano", "c7": f"desvio ≤ {pct(p.equilibrio_pct, 1)}",
+    }[codigo]
+
+
+def _medido(v: s.VerificacaoFea, r: s.ResultadoDaRodada, unidade: str) -> str:
+    if v.status in ("NOT_EVALUATED", "NOT_APPLICABLE") and v.codigo != "c6":
+        return "—"
+    if v.codigo in ("c1", "c2"):
+        return f"{num(v.demanda, 3)} mm"
+    if v.codigo == "c3":
+        tes = r.tes
+        if tes is not None and tes.carga_tes is not None:
+            return f"cruza em {num(tes.carga_tes, 2)} {unidade}"
+        return f"sem cruzar até {num(v.capacidade, 2)} {unidade}"
+    if v.codigo == "c4":
+        return num(v.demanda, 2)
+    if v.codigo == "c5":
+        return num(v.capacidade, 2)
+    if v.codigo == "c6":
+        return {"PASS": "atende", "FAIL": "não atende"}.get(v.status, "pendente")
+    return pct(v.demanda, 2)
+
+
+def _criterios(f: _Figuras, estudo: s.EstudoFea, rodada: s.Rodada, r: s.ResultadoDaRodada) -> list[Bloco]:
+    """C1 a C7 do projeto: o quadro, a abertura da boca, a curva do método TES, os pinos e o giro livre da porca."""
+    p = estudo.projeto
+    if not p.usar:
+        return []
+    u = f.unidade
+    alvo = p.sobrecarga or rodada.carga_de_verificacao
+    dos = [v for v in r.verificacoes if v.codigo in criterios.TITULOS]
+    blocos: list[Bloco] = [
+        _p("Critérios propostos no memorial da ferramenta (Rev. C). Os limites são de projeto e precisam da aprovação do responsável técnico. "
+           "A abertura da boca é a variação da distância entre dois nós frente a frente: Δa = ‖(r_D + u_D) − (r_E + u_E)‖ − ‖r_D − r_E‖."),
+        _tabela("Critérios do projeto", ["Critério", "Exigência", "Medido", "Situação"],
+                [[v.titulo, _exigencia(v.codigo, p, alvo, u), _medido(v, r, u), situacao(v)] for v in dos], [2600, 3000, 2160, 1600]),
+    ]
+    if r.aberturas_da_boca:
+        blocos.append(_tabela("Pares de nós da boca", ["Par", "Nó E", "Nó D", "Distância inicial [mm]"],
+                              [[a.nome, str(a.e), str(a.d), num(a.distancia_mm, 3)] for a in r.aberturas_da_boca], [3000, 1800, 1800, 2760]))
+        etapas = list(dict.fromkeys(e for a in r.aberturas_da_boca for e in a.etapas))
+        dados = {e.etapa: e for e in r.evolucao}
+        blocos.append(_tabela(
+            "Abertura da boca em cada etapa [mm]", ["Etapa", f"Carga [{u}]", "Fase", *(a.nome for a in r.aberturas_da_boca)],
+            [[_etapa(e), num(dados[e].carga, 2) if e in dados else "—", "alívio" if e in dados and dados[e].fase == "alivio" else "carga",
+              *(num(a.abertura_mm[a.etapas.index(e)], 3) if e in a.etapas else "—" for a in r.aberturas_da_boca)] for e in etapas]))
+        if (png := f.por_etapa("Abertura da boca em cada etapa", "Δa [mm]",
+                               [(a.nome, a.etapas, a.abertura_mm) for a in r.aberturas_da_boca])) is not None:
+            blocos.append(_imagem(png, "Se a abertura cresce nos alívios, a boca não volta: ou acumula deformação, ou um vínculo a empurra."))
+    if (tes := r.tes) is not None:
+        fim = max(tes.abertura_mm)
+        reta_x = [tes.origem_mm, tes.origem_mm + 2 * max(tes.carga) / tes.rigidez]
+        reta_x[1] = min(reta_x[1], max(fim, tes.abertura_tes_mm or 0.0) * 1.15)
+        series = [desenho.Serie(f"primeira subida, {tes.par}", tes.abertura_mm, tes.carga),
+                  desenho.Serie("T = ½·k₀·(Δa − Δa₀)", reta_x, [0.5 * tes.rigidez * (x - tes.origem_mm) for x in reta_x], desenho.VERMELHO, "tracejada")]
+        if tes.carga_tes is not None and tes.abertura_tes_mm is not None:
+            series.append(desenho.Serie("cruzamento", [tes.abertura_tes_mm], [tes.carga_tes], desenho.LARANJA, "pontos"))
+        blocos.append(_imagem(
+            desenho.grafico("Carga contra abertura da boca (método TES)", "Δa [mm]", f"carga [{u}]", series,
+                            horizontais=[(f"sobrecarga {num(alvo, 2)} {u}", alvo)] if alvo else ()),
+            f"k₀ = {num(tes.rigidez, 2)} {u}/mm no trecho elástico. A carga TES é a do primeiro cruzamento com a reta de metade dessa rigidez."))
+    if r.pinos:
+        blocos.append(_tabela(
+            f"Pinos Ø{num(p.pino_diametro_mm, 0)} mm: esforços de cálculo e taxas",
+            ["Conector", "Etapa", f"Carga [{u}]", "Fator", "V [kN]", "N [kN]", "M [kN·m]", "M/MRd", "V/VRd", "σ*VM / (fy/γa1)"],
+            [[x.nome, str(x.etapa), num(x.carga, 2), num(x.fator, 2), num(x.cortante_kN, 2), num(x.axial_kN, 2), num(x.fletor_kNm, 3),
+              num(x.flexao, 2), num(x.cisalhamento, 2), num(x.combinada, 2)] for x in r.pinos],
+            [1500, 650, 850, 700, 850, 850, 950, 900, 900, 1210], 8))
+        blocos.append(_p(f"Os esforços vêm dos conectores do Simulation, levados à carga de cálculo: γq = {num(p.gama_q, 2)} sobre a nominal, "
+                         "e a sobrecarga sem majorar de novo. σ* = |N|/A + |M|/W e τ* = 4V/(3A) somam os máximos de pontos diferentes da seção: "
+                         "é um envelope conservador. Não cobre orelhas, retenção, rasgamento, borda, barra nem encaixe."))
+    if p.entre_cantos_mm and p.boca_inicial_mm and p.boca_inicial_mm < p.entre_cantos_mm:
+        d, b0 = p.entre_cantos_mm, p.boca_inicial_mm
+        bocas = [(b0, "Geometria inicial"), (b0 + p.abertura_residual_mm, "Limite residual do C2")]
+        if (c5 := next((v for v in dos if v.codigo == "c5" and v.capacidade), None)) is not None:
+            bocas.insert(1, (b0 + (d - b0) / (c5.capacidade or 1.0), "Sob a carga nominal (pior par)"))
+        bocas.append((b0 + (d - b0) / p.engajamento_minimo, "Limite do C5"))
+        blocos.append(_tabela(f"Giro livre da porca, φ = 30° − arccos(b / {num(d, 1)})", ["Boca b [mm]", "Giro livre φ", "Situação"],
+                              [[num(b, 2), f"{num(criterios.giro_livre(b, d), 2)}°", texto] for b, texto in sorted(bocas)], [2500, 2500, 4360]))
+    return blocos
+
+
 def _etapas(f: _Figuras, rodada: s.Rodada, r: s.ResultadoDaRodada) -> list[Bloco]:
     if len(r.evolucao) < 2:
         return []
@@ -827,6 +914,7 @@ def capitulos(estudo: s.EstudoFea, resultado: s.ResultadoFea, carregar: Carregar
         ("Reações, contato e conectores", _forcas(f, r)),
         ("Lei do material nos pontos", _lei(f, r)),
         ("Subida da carga e ciclos", _ciclos(f, r)),
+        ("Critérios do projeto", _criterios(f, estudo, rodada, r)),
         ("Evolução por etapa", _etapas(f, rodada, r)),
         ("Verificações", _verificacoes(r)),
     ]

@@ -16635,6 +16635,58 @@
   },
   "components": {
     "schemas": {
+      "AberturaDoPar": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "e": {
+            "type": "integer",
+            "title": "E"
+          },
+          "d": {
+            "type": "integer",
+            "title": "D"
+          },
+          "distancia_mm": {
+            "type": "number",
+            "title": "Distancia Mm"
+          },
+          "etapas": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Etapas"
+          },
+          "abertura_mm": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Abertura Mm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "e",
+          "d",
+          "distancia_mm",
+          "etapas",
+          "abertura_mm"
+        ],
+        "title": "AberturaDoPar",
+        "description": "Abertura entre os dois nós do par em cada etapa: Δa = ‖(r_D + u_D) − (r_E + u_E)‖ − ‖r_D − r_E‖."
+      },
       "AberturaEntreFaces": {
         "properties": {
           "nome": {
@@ -24458,6 +24510,138 @@
         "type": "object",
         "title": "Criterios"
       },
+      "CriteriosDoProjeto": {
+        "properties": {
+          "usar": {
+            "type": "boolean",
+            "title": "Usar",
+            "default": false
+          },
+          "pares": {
+            "items": {
+              "$ref": "#/components/schemas/ParDeNos"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Pares"
+          },
+          "acomodacao_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Acomodacao Mm",
+            "default": 0.05
+          },
+          "abertura_residual_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Abertura Residual Mm",
+            "default": 3.0
+          },
+          "sobrecarga": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sobrecarga"
+          },
+          "pino_diametro_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pino Diametro Mm"
+          },
+          "pino_fy_MPa": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pino Fy Mpa"
+          },
+          "gama_q": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Gama Q",
+            "default": 1.5
+          },
+          "gama_a1": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Gama A1",
+            "default": 1.1
+          },
+          "entre_cantos_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entre Cantos Mm"
+          },
+          "boca_inicial_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boca Inicial Mm"
+          },
+          "engajamento_minimo": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Engajamento Minimo",
+            "default": 5
+          },
+          "prototipo": {
+            "type": "string",
+            "enum": [
+              "pendente",
+              "atende",
+              "nao_atende"
+            ],
+            "title": "Prototipo",
+            "default": "pendente"
+          },
+          "evidencia_do_prototipo": {
+            "type": "string",
+            "maxLength": 600,
+            "title": "Evidencia Do Prototipo",
+            "default": ""
+          },
+          "equilibrio_pct": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Equilibrio Pct",
+            "default": 5
+          }
+        },
+        "type": "object",
+        "title": "CriteriosDoProjeto",
+        "description": "C1 a C7: os critérios propostos no memorial da ferramenta (Rev. C). Os valores padrão são os de lá;\na aprovação dos limites é do responsável técnico."
+      },
       "CroquiMaquina": {
         "properties": {
           "svg": {
@@ -24572,6 +24756,68 @@
           "valores_kN_m2"
         ],
         "title": "CurvaDeVento"
+      },
+      "CurvaTes": {
+        "properties": {
+          "par": {
+            "type": "string",
+            "title": "Par"
+          },
+          "carga": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Carga"
+          },
+          "abertura_mm": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Abertura Mm"
+          },
+          "rigidez": {
+            "type": "number",
+            "title": "Rigidez"
+          },
+          "origem_mm": {
+            "type": "number",
+            "title": "Origem Mm"
+          },
+          "carga_tes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carga Tes"
+          },
+          "abertura_tes_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abertura Tes Mm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "par",
+          "carga",
+          "abertura_mm",
+          "rigidez",
+          "origem_mm"
+        ],
+        "title": "CurvaTes",
+        "description": "Carga × abertura na primeira subida e a reta com metade da rigidez inicial (método TES)."
       },
       "Curvas": {
         "properties": {
@@ -29054,6 +29300,21 @@
               "tolerancia_equilibrio_pct": 5.0,
               "tolerancia_entre_malhas_pct": 5.0,
               "raio_do_pico_mm": 5.0
+            }
+          },
+          "projeto": {
+            "$ref": "#/components/schemas/CriteriosDoProjeto",
+            "default": {
+              "usar": false,
+              "pares": [],
+              "acomodacao_mm": 0.05,
+              "abertura_residual_mm": 3.0,
+              "gama_q": 1.5,
+              "gama_a1": 1.1,
+              "engajamento_minimo": 5.0,
+              "prototipo": "pendente",
+              "evidencia_do_prototipo": "",
+              "equilibrio_pct": 5.0
             }
           },
           "rodadas": {
@@ -36925,6 +37186,31 @@
           "usuario"
         ]
       },
+      "ParDeNos": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Nome",
+            "default": ""
+          },
+          "e": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "E",
+            "default": 0
+          },
+          "d": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "D",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "ParDeNos",
+        "description": "Dois nós frente a frente na boca. A abertura é quanto a distância entre eles muda com a carga. Zero: ainda não escolhido."
+      },
       "ParTestado": {
         "properties": {
           "x": {
@@ -39571,6 +39857,71 @@
           "manda_depois"
         ],
         "title": "PesoNaResposta"
+      },
+      "PinoNaEtapa": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "etapa": {
+            "type": "integer",
+            "title": "Etapa"
+          },
+          "carga": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carga"
+          },
+          "fator": {
+            "type": "number",
+            "title": "Fator"
+          },
+          "cortante_kN": {
+            "type": "number",
+            "title": "Cortante Kn"
+          },
+          "axial_kN": {
+            "type": "number",
+            "title": "Axial Kn"
+          },
+          "fletor_kNm": {
+            "type": "number",
+            "title": "Fletor Knm"
+          },
+          "flexao": {
+            "type": "number",
+            "title": "Flexao"
+          },
+          "cisalhamento": {
+            "type": "number",
+            "title": "Cisalhamento"
+          },
+          "combinada": {
+            "type": "number",
+            "title": "Combinada"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "etapa",
+          "fator",
+          "cortante_kN",
+          "axial_kN",
+          "fletor_kNm",
+          "flexao",
+          "cisalhamento",
+          "combinada"
+        ],
+        "title": "PinoNaEtapa",
+        "description": "Esforços de cálculo de um conector de pino num pico e as taxas da triagem do C4."
       },
       "Planejamento": {
         "properties": {
@@ -42946,6 +43297,32 @@
             },
             "type": "array",
             "title": "Aberturas",
+            "default": []
+          },
+          "aberturas_da_boca": {
+            "items": {
+              "$ref": "#/components/schemas/AberturaDoPar"
+            },
+            "type": "array",
+            "title": "Aberturas Da Boca",
+            "default": []
+          },
+          "tes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CurvaTes"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pinos": {
+            "items": {
+              "$ref": "#/components/schemas/PinoNaEtapa"
+            },
+            "type": "array",
+            "title": "Pinos",
             "default": []
           },
           "mohr": {

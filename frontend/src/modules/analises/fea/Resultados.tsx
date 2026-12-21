@@ -48,6 +48,14 @@ export function Resultados() {
   const focar = useCallback<Focar>((ponto, alcance = 12) =>
     focarEm((antes) => ({ ponto, alcance: Math.max(alcance, 4), chave: (antes?.chave ?? 0) + 1 })), [])
   const abrir = (novo: Estudo | null) => { mudar(novo ?? estudoInicial()); escolher(null); descontar(null); ver(""); mostrar([]); focarEm(null) }
+  // O nó vai para o último par; se ele já tem esse lado, abre um par novo. Ligar os critérios é o que se espera ao escolher a boca.
+  const usarNo = (lado: "e" | "d", no: number) => mudar((e) => {
+    const pares = [...(e.projeto.pares ?? [])]
+    const ultimo = pares.at(-1)
+    if (ultimo && !ultimo[lado]) pares[pares.length - 1] = { ...ultimo, [lado]: no }
+    else if (pares.length < 8) pares.push({ nome: "", e: lado === "e" ? no : 0, d: lado === "d" ? no : 0 })
+    return { ...e, projeto: { ...e.projeto, usar: true, pares } }
+  })
   const renomear = (face: string, nome: string) => mudar((e) => {
     const nomes = { ...e.nomes_das_faces }
     if (nome) nomes[face] = nome
@@ -75,7 +83,7 @@ export function Resultados() {
         grandeza={grandeza} etapa={etapa} completar={completar} pendente={pendente || cena.pendente} foco={foco} apelidos={estudo.nomes_das_faces}
         referencias={referencias} comparar={comparar ?? null} descontar={descontar} pecas={pecas} mostrarPecas={mostrar}
         escolher={(g, e) => escolher({ rodada: chave, grandeza: g, etapa: e })} trocarRodada={ver} mudarCompletar={completarPeloFos}
-        deformada={deformada} deformar={deformar}
+        deformada={deformada} deformar={deformar} usarNo={usarNo}
         irAoPico={() => pico && focar(pico.ponto, 0.15 * Math.hypot(...[0, 1, 2].map((k) => cena.campo!.bruto.caixa_max[k]! - cena.campo!.bruto.caixa_min[k]!)))} />}
       {r && !campos.length && <p className="text-muted">{t("fea.noFields")}</p>}
     </div>

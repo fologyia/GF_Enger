@@ -81,10 +81,33 @@ do escoamento e a tensão sem carga saem como não avaliados, e nenhum ciclo é 
 A conclusão é APROVADO, REPROVADO, INCOMPLETO ou BLOQUEADO. Máximos e tabelas usam sempre o valor
 bruto do arquivo; a interpolação serve só para colorir a peça.
 
+## Critérios do projeto (C1 a C7)
+
+Ficam desligados até marcar "Verificar também pelos critérios do projeto" no inspetor. Os limites
+padrão são os propostos no memorial da ferramenta (Rev. C); quem aprova é o responsável técnico.
+
+A **abertura da boca** é medida entre dois nós frente a frente, E e D, em cada etapa com UX, UY e UZ:
+Δa = ‖(r_D + u_D) − (r_E + u_E)‖ − ‖r_D − r_E‖. Os nós se escolhem clicando no 3D ("Usar como E" e
+"Usar como D") ou digitando o número; até 8 pares, e cada critério usa o par que mais abre.
+
+| Critério | Regra |
+|---|---|
+| C1 Acomodação | \|Δa(alívio 2) − Δa(alívio 1)\| ≤ 0,05 mm, entre os dois últimos alívios da carga nominal |
+| C2 Abertura residual | Δa no último alívio da nominal ≤ 3,0 mm |
+| C3 Sobrecarga (TES) | Na primeira subida, a curva carga × Δa não cruza T = ½·k₀·(Δa − Δa₀) antes da sobrecarga (vazio: a de verificação). k₀ e Δa₀ saem da reta dos pontos até a carga em que a peça começa a escoar. Se a subida para antes da sobrecarga sem cruzar, fica sem avaliar: rode uma rampa até ela |
+| C4 Pinos | Conectores com "pino" no nome, nos picos: V, N e M × γq (1,5) sobre a nominal, e a sobrecarga sem majorar de novo. M/MRd, V/VRd e σ*VM/(fy/γa1) ≤ 1, com MRd = 1,2·W·fy/γa1, VRd = 0,60·0,75·A·fy/γa1, σ* = \|N\|/A + \|M\|/W e τ* = 4V/(3A). Só o pino maciço |
+| C5 Engajamento | (entre cantos − boca inicial) / a(nominal) ≥ 5, com o pior pico da nominal. O memorial traz o giro livre φ = 30° − arccos(b / entre cantos) |
+| C6 Protótipo | Registro manual (pendente, atende, não atende) com a evidência. Informativo: não entra na conclusão da simulação |
+| C7 Equilíbrio nos picos | \|carga − reação\| / carga ≤ 5 % nos picos e na nominal; mostra a reação que sobra sem carga |
+
+C1 a C5 e C7 entram na conclusão. Com vínculo de deslocamento imposto, C1 e C2 avisam que a abertura
+mistura a carga com o empurrão. Está na aba "Critérios do projeto" e no capítulo de mesmo nome do
+memorial (quadro, nós da boca, abertura por etapa, curva TES, pinos e giro livre).
+
 ## Onde está
 
 - Contas: `backend/app/calculo/fea/` (`leitura`, `entrada`, `malha`, `campos`, `solver`,
-  `historico`, `verificacoes`, `analise`, `interpretacao`, `cena`, `desenho`, `memorial`).
+  `historico`, `verificacoes`, `criterios`, `analise`, `interpretacao`, `cena`, `desenho`, `memorial`).
 - Contrato e API: `backend/app/schemas/resultados_fea.py`, `backend/app/modules/analises/fea_api.py`.
 - Tela: `frontend/src/modules/analises/fea/` e `frontend/src/components/cena-3d/CampoNaPeca.tsx`.
 - Gravação: `fea_study` (configuração e resultado) e `fea_file` (arquivo compactado, citado pelo
