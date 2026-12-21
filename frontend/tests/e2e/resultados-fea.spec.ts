@@ -146,3 +146,42 @@ test("macro nova: o estudo se preenche, mostra as peças e acompanha os ciclos",
   await expect(page.getByRole("cell", { name: /0,00 s: 0 % · 1,00 s: 100 %/ })).toBeVisible()
   expect(erros).toEqual([])
 })
+
+test("estudo de fadiga do SolidWorks: a vida contra a exigida, a curva S-N e a ressalva justificada", async ({ page }) => {
+  const erros: string[] = []
+  page.on("pageerror", (e) => erros.push(e.message))
+  await page.goto("/")
+  await page.getByRole("button", { name: "Buscar ferramentas", exact: true }).click()
+  const busca = page.getByRole("dialog", { name: "Buscar ferramentas" })
+  await busca.getByRole("searchbox").fill("Resultados do SolidWorks")
+  await busca.getByRole("button", { name: "Resultados do SolidWorks" }).click()
+  // Barra de 100 a 280 MPa, de zero ao máximo, com Goodman e Kf = 1: a ressalva do Kf fica aberta.
+  await page.locator("input[type=file]").setInputFiles("tests/e2e/dados/fadiga-da-macro.zip")
+  const cena = page.getByTestId("campo-na-peca")
+  await expect(cena).toHaveAttribute("data-pronto", "true")
+  await page.getByLabel("Peça", { exact: true }).fill("Barra")
+  await page.getByLabel("Uso previsto").fill("Ensaio do programa")
+  await page.getByRole("checkbox", { name: /^Fadiga/ }).check()
+  const resposta = page.getByRole("region", { name: "Conclusão da análise" })
+  await expect(resposta).toContainText("Incompleto")
+
+  await page.getByRole("tab", { name: /^Fadiga/ }).click()
+  const aba = page.getByRole("region", { name: "Fadiga 1" })
+  await expect(aba.getByRole("heading").first()).toContainText("Atende, com ressalvas a justificar")
+  await expect(aba.getByRole("figure", { name: "Curva S-N usada no estudo" })).toContainText("exigidos")
+  await expect(aba.getByRole("cell", { name: "confere", exact: true })).toBeVisible()
+  await aba.getByRole("button", { name: "Ver no 3D" }).first().click()
+  await expect(page.getByRole("combobox", { name: "Campo", exact: true })).toHaveValue("fadiga_vida")
+  await expect(cena.getByText(/Mín\. .* ciclos/)).toBeVisible()
+  await expect(page.getByRole("checkbox", { name: /Só abaixo de 50\.000 ciclos/ })).toBeVisible()
+
+  await aba.getByRole("button", { name: "Resolver" }).click()
+  await expect(page.getByLabel("Por que a vida vale mesmo com as ressalvas")).toBeFocused()
+  await page.getByLabel("Por que a vida vale mesmo com as ressalvas").fill("A curva S-N já é a do componente acabado.")
+  await expect(resposta).toContainText("Aprovado")
+  // Exigir mais do que a peça aguenta reprova.
+  await page.getByText("Critérios", { exact: true }).click()
+  await page.getByLabel("Ciclos de carga exigidos").fill("5000000")
+  await expect(resposta).toContainText("Reprovado")
+  expect(erros).toEqual([])
+})

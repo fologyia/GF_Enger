@@ -17,7 +17,7 @@ from app.calculo.fea.verificacoes import num
 from app.schemas import resultados_fea as s
 
 #: Muda quando uma regra, um limite padrão ou a precedência mudar. Vai para a tela, o Word e o registro.
-REVISAO_DAS_REGRAS = "FEA-R1 · 21/12/2026"
+REVISAO_DAS_REGRAS = "FEA-R2 · 21/12/2026"
 
 
 @dataclass(frozen=True)
@@ -45,7 +45,8 @@ REGRAS: dict[str, Regra] = {
                                               "ou verifique por outro caminho."),
     "carga": Regra("FEA-23", "projeto", "Informe a carga de verificação e exporte a etapa em que ela é atingida."),
     "deslocamento": Regra("FEA-24", "projeto", "Informe o limite de deslocamento em Critérios e exporte o deslocamento."),
-    "fadiga": Regra("FEA-30", "projeto", "Envie o ponto crítico à Análise de fadiga, grave a análise e use o resultado no parecer."),
+    "fadiga": Regra("FEA-30", "projeto", "Rode a macro no estudo de fadiga do SolidWorks e envie o pacote, ou mande o ponto crítico à Análise de "
+                                          "fadiga e use o resultado no parecer."),
     "faixa": Regra("FEA-31", "exploratorio", "Exporte as seis componentes de tensão no pico e no alívio."),
     "acomodacao": Regra("FEA-32", "exploratorio", "Rode ao menos quatro ciclos iguais e exporte cada pico e cada alívio."),
     "segunda_subida": Regra("FEA-33", "exploratorio"),
@@ -175,29 +176,91 @@ def _requisitos(estudo: s.EstudoFea, rodada: s.Rodada, r: s.ResultadoDaRodada) -
         if "local" in e.modos:
             lista.append(_requisito("falha_local", "Falha local", "NOT_EVALUATED",
                                     "A falha local é obrigatória neste escopo e o programa não tem um método qualificado para ela."))
-    if "fadiga" in e.modos:
-        lista.append(_fadiga(e, r))
+    if "fadiga" in e.modos or r.fadigas:
+        lista.append(_fadiga(estudo, r))
     return lista
 
 
-def _fadiga(e: s.EscopoDoEstudo, r: s.ResultadoDaRodada) -> s.VerificacaoFea:
-    """Pela Análise de fadiga ligada, se o ponto ainda é o do estudo; senão, pelo resultado registrado à mão."""
+def _da_analise_ligada(e: s.EscopoDoEstudo, r: s.ResultadoDaRodada) -> s.VerificacaoFea | None:
+    """O resultado da Análise de fadiga do programa, se o ponto ainda é o do estudo."""
     lig = e.fadiga_ligada
-    if lig is not None and (not lig.rodada or lig.rodada == r.chave):
-        de = f"“{lig.nome}” (versão {lig.versao})" + (f", peça {lig.peca}" if lig.peca else "")
-        gravado = f"σa = {num(lig.sigma_a_MPa, 1)} MPa, σm = {num(lig.sigma_m_MPa, 1)} MPa"
-        atual = next((p for p in r.para_fadiga if p.peca == lig.peca), None)
-        if atual is None or not ligacoes.mesmo_ponto(lig, atual):
-            agora = f"σa = {num(atual.sigma_a_MPa, 1)} MPa, σm = {num(atual.sigma_m_MPa, 1)} MPa" if atual else "sem o ponto"
-            v = _requisito("fadiga", "Fadiga", "NOT_EVALUATED",
-                           "O ponto crítico mudou desde a Análise de fadiga ligada: mande o ponto de novo e use o novo resultado.",
-                           substituicao=f"Na análise {de}: {gravado}; no estudo: {agora}.")
-            v.proxima_acao = "Envie o ponto crítico de novo à Análise de fadiga e use o resultado no parecer."
-            return v
-        status: s.Status = {"Atende": "PASS", "Não atende": "FAIL"}.get(lig.status, "NOT_EVALUATED")  # type: ignore[assignment]
-        fator = f"; n = {num(lig.fator, 2)}" if lig.fator is not None else ""
-        return _requisito("fadiga", "Fadiga", status, "Resultado da Análise de fadiga feita com o ponto crítico deste estudo.",
-                          substituicao=f"Análise de fadiga {de}: {gravado}{fator}; {lig.vida or lig.status}.")
+    if lig is None or (lig.rodada and lig.rodada != r.chave):
+        return None
+    de = f"“{lig.nome}” (versão {lig.versao})" + (f", peça {lig.peca}" if lig.peca else "")
+    gravado = f"σa = {num(lig.sigma_a_MPa, 1)} MPa, σm = {num(lig.sigma_m_MPa, 1)} MPa"
+    atual = next((p for p in r.para_fadiga if p.peca == lig.peca), None)
+    if atual is None or not ligacoes.mesmo_ponto(lig, atual):
+        agora = f"σa = {num(atual.sigma_a_MPa, 1)} MPa, σm = {num(atual.sigma_m_MPa, 1)} MPa" if atual else "sem o ponto"
+        v = _requisito("fadiga", "Fadiga", "NOT_EVALUATED",
+                       "O ponto crítico mudou desde a Análise de fadiga ligada: mande o ponto de novo e use o novo resultado.",
+                       substituicao=f"Na análise {de}: {gravado}; no estudo: {agora}.")
+        v.proxima_acao = "Envie o ponto crítico de novo à Análise de fadiga e use o resultado no parecer."
+        return v
+    status: s.Status = {"Atende": "PASS", "Não atende": "FAIL"}.get(lig.status, "NOT_EVALUATED")  # type: ignore[assignment]
+    fator = f"; n = {num(lig.fator, 2)}" if lig.fator is not None else ""
+    return _requisito("fadiga", "Fadiga", status, "Resultado da Análise de fadiga feita com o ponto crítico deste estudo.",
+                      substituicao=f"Análise de fadiga {de}: {gravado}{fator}; {lig.vida or lig.status}.")
+
+
+#: O que a Análise de fadiga do programa resolve por conta própria: ela aplica acabamento, tamanho, confiabilidade e tensão média.
+_RESOLVIDAS_PELA_ANALISE = {"media", "kf", "metodo", "conferencia"}
+
+
+def _do_solid(e: s.EscopoDoEstudo, r: s.ResultadoDaRodada, lig: s.VerificacaoFea | None, limite_pct: float) -> s.VerificacaoFea:
+    """O estudo de fadiga do SolidWorks decide; a Análise de fadiga e o registro à mão conferem.
+
+    Quem não atende reprova, venha de onde vier. O que atende só aprova sem ressalva aberta: a justificativa no escopo resolve
+    todas, e a Análise de fadiga do programa resolve as que ela mesma trata.
+    """
+    pior = r.fadigas[0]
+    v = _requisito("fadiga", "Fadiga (estudo do SolidWorks)", pior.status, pior.texto, substituicao=f"“{pior.estudo}”: {pior.substituicao}")
+    v.demanda, v.capacidade, v.unidade = pior.dano_exigido_pct, limite_pct, "%"
+    v.utilizacao = pior.dano_exigido_pct / limite_pct if pior.dano_exigido_pct is not None else None
+    v.equacao = "D = Σ (ciclos exigidos / vida) ≤ limite"
+    v.referencia = "SolidWorks Simulation, estudo de fadiga (curva S-N e regra de Miner)"
+    v.evidencia = "; ".join(pior.arquivos)
+    v.proxima_acao = pior.proxima_acao
+    if len(r.fadigas) > 1:
+        v.texto += f" É o pior de {len(r.fadigas)} estudos de fadiga."
+    if pior.status == "FAIL":
+        return v
+    if lig is not None and lig.status == "FAIL":
+        lig.texto = "O estudo do SolidWorks não reprova, mas a conferência pela Análise de fadiga sim: vale o resultado desfavorável."
+        return lig
+    if e.fadiga == "nao_atende":
+        return _requisito("fadiga", "Fadiga", "FAIL", "O escopo registra que a fadiga não atende.", substituicao=e.evidencia_da_fadiga)
+    if pior.status != "PASS":
+        if lig is not None and lig.status == "PASS":
+            lig.texto += f" O estudo de fadiga do SolidWorks não conclui: {pior.texto}"
+            return lig
+        if e.fadiga == "atende" and e.evidencia_da_fadiga.strip():
+            return _requisito("fadiga", "Fadiga", "PASS", f"Resultado registrado no escopo. O estudo de fadiga do SolidWorks não conclui: {pior.texto}",
+                              substituicao=e.evidencia_da_fadiga)
+        v.destino, v.campo = ("criterios", "ciclos_exigidos") if pior.vida_exigida is None and pior.vida is not None else (None, "")
+        return v
+    resolvidas = _RESOLVIDAS_PELA_ANALISE if lig is not None and lig.status == "PASS" else set()
+    abertas = [x for f in r.fadigas for x in f.ressalvas if x.codigo not in resolvidas]
+    if resolvidas:
+        v.texto += " A Análise de fadiga do programa, no mesmo ponto, também atende."
+    if abertas and (porque := e.justificativa_da_fadiga.strip()):
+        v.texto += f" Ressalvas aceitas pelo responsável: {porque}"
+    elif abertas:
+        v.status = "NOT_EVALUATED"
+        v.texto = "A vida lida atende, mas o método tem ressalva aberta. " + " ".join(dict.fromkeys(x.texto for x in abertas))
+        v.proxima_acao = ("Resolva no estudo de fadiga do SolidWorks e exporte de novo, confira o ponto na Análise de fadiga do programa ou "
+                          "justifique no escopo por que a vida vale.")
+        v.destino, v.campo = "escopo", "justificativa_da_fadiga"
+    return v
+
+
+def _fadiga(estudo: s.EstudoFea, r: s.ResultadoDaRodada) -> s.VerificacaoFea:
+    """Pelo estudo de fadiga do SolidWorks; sem ele, pela Análise de fadiga ligada; sem as duas, pelo registro à mão."""
+    e = estudo.escopo
+    lig = _da_analise_ligada(e, r)
+    if r.fadigas:
+        return _do_solid(e, r, lig, estudo.criterios.limite_de_dano_pct)
+    if lig is not None:
+        return lig
     situacao: dict[str, s.Status] = {"pendente": "NOT_EVALUATED", "atende": "PASS", "nao_atende": "FAIL"}
     return _requisito("fadiga", "Fadiga", situacao[e.fadiga],
                       "A vida estimada pelos ciclos é ordem de grandeza e não encerra a fadiga." if e.fadiga == "pendente"
@@ -207,8 +270,10 @@ def _fadiga(e: s.EscopoDoEstudo, r: s.ResultadoDaRodada) -> s.VerificacaoFea:
 def _obrigatoria(v: s.VerificacaoFea, estudo: s.EstudoFea, r: s.ResultadoDaRodada) -> bool:
     """Se a verificação decide o parecer neste escopo."""
     e, modos = estudo.escopo, set(estudo.escopo.modos)
-    if v.codigo in {"escopo", "pecas_fora", "pecas_sem_dado", "falha_plastica", "falha_local", "fadiga"}:
+    if v.codigo in {"escopo", "pecas_fora", "pecas_sem_dado", "falha_plastica", "falha_local"}:
         return True
+    if v.codigo == "fadiga":  # estudo de fadiga enviado sem o modo no escopo: aparece, mas não decide
+        return "fadiga" in modos
     if v.codigo.startswith("c") and v.codigo[1:].isdigit():
         p = estudo.projeto
         da_peca = not e.peca.strip() or not p.peca.strip() or _simples(p.peca) in _simples(e.peca) or _simples(e.peca) in _simples(p.peca)
@@ -276,7 +341,8 @@ def _anotar(v: s.VerificacaoFea, estudo: s.EstudoFea, r: s.ResultadoDaRodada) ->
         v.evidencia = v.evidencia or "; ".join(f"{c.arquivo} (SHA-256 {c.sha256[:12]})" for c in usados)
     if regra and not v.proxima_acao:
         v.proxima_acao = {"NOT_EVALUATED": regra.acao, "FAIL": regra.se_falha}.get(v.status, "")
-    v.destino, v.campo = destino(v.codigo)
+    if v.destino is None:
+        v.destino, v.campo = destino(v.codigo)
 
 
 def concluir(verificacoes: list[s.VerificacaoFea], bloqueios: list[str]) -> tuple[s.Conclusao, str]:

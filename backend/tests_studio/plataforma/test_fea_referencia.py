@@ -20,8 +20,8 @@ def test_caso_de_referencia_atende(pasta: Path) -> None:
     assert caso.itens and not falhas, falhas
 
 
-def test_ha_os_tres_casos() -> None:
-    assert [p.name for p in referencia.casos()] == ["barra-em-ciclos", "placa-com-furo", "viga-em-balanco"]
+def test_ha_os_quatro_casos() -> None:
+    assert [p.name for p in referencia.casos()] == ["barra-em-ciclos", "barra-em-fadiga", "placa-com-furo", "viga-em-balanco"]
 
 
 def test_arquivos_guardados_sao_os_do_gerador(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -30,6 +30,7 @@ def test_arquivos_guardados_sao_os_do_gerador(tmp_path: Path, monkeypatch: pytes
     gerar_casos_fea.placa_com_furo()
     gerar_casos_fea.viga_em_balanco()
     gerar_casos_fea.barra_em_ciclos()
+    gerar_casos_fea.barra_em_fadiga()
     for pasta in referencia.casos():
         novos = {p.name: p.read_bytes() for p in (tmp_path / pasta.name).iterdir()}
         guardados = {p.name: p.read_bytes() for p in pasta.iterdir()}
@@ -52,7 +53,7 @@ def test_numero_fora_da_tolerancia_nao_atende(tmp_path: Path) -> None:
 
 def test_verificacao_do_programa_junta_os_casos() -> None:
     v = referencia.verificar_programa()
-    assert v.atende and len(v.casos) == 3 and v.revisao_das_regras
+    assert v.atende and len(v.casos) == 4 and v.revisao_das_regras
 
 
 def test_memorial_traz_a_verificacao_do_programa() -> None:

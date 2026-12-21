@@ -1966,6 +1966,16 @@ foi integrada em 14/12/2026.
     conferida em 1920 e 2560 com o estudo da chave. Publicado no release `r1797875395694` (commit
     `9e14fb7`; backup em `/var/backups/gbenger/r1797875395694/dados.tar.gz`; 2 projetos e 7 documentos
     mantidos). O `main` foi avançado até este ponto.
+- Fadiga do SolidWorks (21/12/2026; item 2 da lista nova: usar o que o SolidWorks calcula em vez de refazer):
+  - macro v3: exporta vida, dano, fator de carga, biaxialidade, eventos, método e curva S-N dos estudos de
+    fadiga que usam o estudo aberto. Compilada contra a API do SolidWorks 2026 e rodada contra um Simulation
+    simulado em 6 cenários. **Falta rodar no SolidWorks do usuário**: o formato de `GetFatigueForEntities` não
+    está documentado, e a macro confere os valores contra os extremos do modelo antes de aceitar;
+  - `fadiga.py`: vida contra a exigida, ressalvas, conferência do ponto na curva; a fadiga do SolidWorks decide
+    no parecer, e a Análise de fadiga do programa vira a conferência à mão, com o ciclo do evento;
+  - aba Fadiga, vida no 3D em escala logarítmica, capítulo no Word e quarto caso de referência.
+  - Validação: 7.678 testes de backend (4 pulados), 342 unitários, typecheck, build e 4 e2e; tela conferida em 1920
+    e 2560, em português e inglês, com dados sintéticos.
 
 ### 11.39. Fórmulas de artigos (20/12/2026)
 

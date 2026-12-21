@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next"
 import type { CampoAberto } from "@/components/cena-3d/campo"
 import { useEstacao } from "@/stores/workspace"
 
-import { numero, type Grandeza, type Resultado, type ResultadoDaRodada } from "./modelo"
+import { ciclos, numero, type FadigaDoSolid, type Grandeza, type Resultado, type ResultadoDaRodada } from "./modelo"
 
 /** Três cores fixas, conferidas para daltonismo nos dois temas; a ordem segue a série, nunca o valor. */
 const CORES = { light: ["#257de0", "#f47230", "#00b894"], dark: ["#338ced", "#e76624", "#00a888"] }
@@ -17,8 +17,20 @@ type Reta = { valor: number; nome: string; eixo: "x" | "y" }
 
 const SEM_RETAS: Reta[] = []
 
-export default function Grafico({ titulo, x, y, series, retas = SEM_RETAS, altura = 260, proporcional = false }: {
-  titulo: string; x: string; y: string; series: Serie[]; retas?: Reta[]; altura?: number; proporcional?: boolean
+/** Eixo logarítmico: marcas nas décadas, em 1, 2 e 5 ou mais juntas, conforme a faixa. */
+function eixoLog(valores: number[]) {
+  const de = Math.log10(Math.min(...valores)), ate = Math.log10(Math.max(...valores)), folga = Math.max(0.04 * (ate - de), 0.02)
+  const passos = ate - de > 2.2 ? [1] : ate - de > 0.9 ? [1, 2, 5] : ate - de > 0.4 ? [1, 1.5, 2, 3, 4, 5, 7] : [1, 1.2, 1.4, 1.6, 1.8, 2, 2.2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 8, 9]
+  const lista: number[] = []
+  for (let n = Math.floor(de - folga); n <= Math.ceil(ate + folga); n++) for (const p of passos) {
+    const v = p * 10 ** n
+    if (Math.log10(v) >= de - folga && Math.log10(v) <= ate + folga) lista.push(v)
+  }
+  return { type: "log" as const, range: [de - folga, ate + folga], tickmode: "array" as const, tickvals: lista, ticktext: lista.map(ciclos) }
+}
+
+export default function Grafico({ titulo, x, y, series, retas = SEM_RETAS, altura = 260, proporcional = false, logaritmico = false }: {
+  titulo: string; x: string; y: string; series: Serie[]; retas?: Reta[]; altura?: number; proporcional?: boolean; logaritmico?: boolean
 }) {
   const area = useRef<HTMLDivElement>(null)
   const tema = useEstacao((s) => s.tema)
@@ -32,16 +44,21 @@ export default function Grafico({ titulo, x, y, series, retas = SEM_RETAS, altur
     const cores = CORES[document.documentElement.dataset.theme === "light" ? "light" : "dark"]
     const dados: Data[] = series.map((s) => {
       const cor = s.cor === "muted" ? token("muted") : cores[s.cor % 3]!
-      const comum = { name: s.nome, x: s.x, y: s.y, text: s.texto, hovertemplate: `${s.texto ? "%{text}<br>" : ""}%{x} · %{y:,.4~g}<extra>${series.length > 1 ? s.nome : ""}</extra>` }
+      const comum = { name: s.nome, x: s.x, y: s.y, text: s.texto, hovertemplate: `${s.texto ? "%{text}<br>" : ""}${logaritmico ? "%{x:,.0f}" : "%{x}"} · %{y:,.4~g}<extra>${series.length > 1 ? s.nome : ""}</extra>` }
       return (s.modo === "bar" ? { ...comum, type: "bar", marker: { color: cor } }
         : { ...comum, type: "scatter", mode: s.modo, line: { width: 2, color: cor, dash: s.tracejada ? "dash" : "solid" }, marker: { size: s.modo === "markers" ? 5 : 8, color: cor } }) as Data
     })
     const linha = { width: 1.5, color: token("err") }
+    const dasRetas = (eixo: "x" | "y") => retas.filter((r) => r.eixo === eixo).map((r) => r.valor)
+    const eixoX = logaritmico ? eixoLog([...series.flatMap((s) => s.x as number[]), ...dasRetas("x")]) : {}
+    const eixoY = logaritmico ? eixoLog([...series.flatMap((s) => s.y), ...dasRetas("y")]) : { rangemode: "tozero" as const }
+    // No eixo logarítmico a reta usa o valor, e o rótulo dela, o logaritmo.
+    const doRotulo = (v: number) => logaritmico ? Math.log10(v) : v
     const layout: Partial<Layout> = {
       autosize: true, height: altura, paper_bgcolor: "transparent", plot_bgcolor: "transparent", bargap: 0.12,
       font: { color: token("text"), family: "Inter, Segoe UI, sans-serif", size: 11 },
-      xaxis: { title: { text: x }, gridcolor: token("grid"), zerolinecolor: token("line"), automargin: true },
-      yaxis: { title: { text: y }, gridcolor: token("grid"), zerolinecolor: token("line"), automargin: true, rangemode: "tozero", ...(proporcional ? { scaleanchor: "x" as const } : {}) },
+      xaxis: { title: { text: x }, gridcolor: token("grid"), zerolinecolor: token("line"), automargin: true, ...eixoX },
+      yaxis: { title: { text: y }, gridcolor: token("grid"), zerolinecolor: token("line"), automargin: true, ...eixoY, ...(proporcional ? { scaleanchor: "x" as const } : {}) },
       margin: { l: 52, r: 16, t: 8, b: 40 }, showlegend: series.length > 1, legend: { orientation: "h", y: 1.02, yanchor: "bottom", x: 0 },
       separators: i18n.resolvedLanguage === "en" ? ".," : ",.",
       shapes: retas.map((r): Partial<Shape> => r.eixo === "y"
@@ -49,8 +66,8 @@ export default function Grafico({ titulo, x, y, series, retas = SEM_RETAS, altur
         : { type: "line", yref: "paper", y0: 0, y1: 1, x0: r.valor, x1: r.valor, line: linha }),
       annotations: retas.map((r) => ({
         text: r.nome, showarrow: false, font: { size: 11, color: token("text") }, bgcolor: token("panel"),
-        ...(r.eixo === "y" ? { xref: "paper" as const, x: 1, xanchor: "right" as const, y: r.valor, yanchor: "bottom" as const }
-          : { yref: "paper" as const, y: 1, yanchor: "top" as const, x: r.valor, xanchor: "left" as const }),
+        ...(r.eixo === "y" ? { xref: "paper" as const, x: 1, xanchor: "right" as const, y: doRotulo(r.valor), yanchor: "bottom" as const }
+          : { yref: "paper" as const, y: 1, yanchor: "top" as const, x: doRotulo(r.valor), xanchor: "left" as const }),
       })),
     }
     let atual = true
@@ -59,12 +76,29 @@ export default function Grafico({ titulo, x, y, series, retas = SEM_RETAS, altur
     const tamanho = new ResizeObserver(() => { if (div.clientWidth > 0 && div.querySelector("svg")) void Plotly.Plots.resize(div) })
     tamanho.observe(div)
     return () => { atual = false; tamanho.disconnect(); Plotly.purge(div) }
-  }, [x, y, series, retas, altura, proporcional, tema, i18n.resolvedLanguage])
+  }, [x, y, series, retas, altura, proporcional, logaritmico, tema, i18n.resolvedLanguage])
   return <figure aria-label={titulo} className="min-w-0 rounded border border-line bg-panel p-2">
     <figcaption className="mb-1 font-medium">{titulo}</figcaption>
     <div ref={area} className="w-full" style={{ minHeight: altura }} />
     {falhou && <p role="alert" className="text-err">{t("fea.chartError")}</p>}
   </figure>
+}
+
+/** A curva S-N do estudo de fadiga, com o ponto crítico e a vida exigida. */
+export function CurvaSN({ f }: { f: FadigaDoSolid }) {
+  const { t } = useTranslation()
+  const series = useMemo<Serie[]>(() => {
+    const curvas = (f.curvas ?? []).filter((c) => (c.ciclos?.length ?? 0) > 1).slice(0, 2)
+    const c = f.conferencia
+    return [
+      ...curvas.map((k, i): Serie => ({
+        nome: [k.material, k.R != null && `R = ${numero(k.R, 1)}`].filter(Boolean).join(", "), modo: "lines+markers", cor: i ? 2 : 0, x: k.ciclos!, y: k.tensao_MPa!,
+      })),
+      ...(c && curvas.length ? [{ nome: t("fea.fat.criticalPoint"), modo: "lines+markers", cor: 1, x: [c.vida_pela_curva], y: [c.sigma_eq_MPa] } satisfies Serie] : []),
+    ]
+  }, [f, t])
+  const retas = useMemo<Reta[]>(() => f.vida_exigida ? [{ valor: f.vida_exigida, nome: t("fea.fat.required"), eixo: "x" }] : [], [f.vida_exigida, t])
+  return series.length ? <Grafico titulo={t("fea.fat.curve")} x={t("fea.fat.cycles")} y={t("fea.fat.alternating")} series={series} retas={retas} logaritmico altura={300} /> : null
 }
 
 /** Histograma, acumulada, perfil ao longo de um eixo e queda da tensão em volta do pico. */

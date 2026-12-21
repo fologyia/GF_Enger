@@ -18736,6 +18736,10 @@
                   "uz",
                   "ures",
                   "outra",
+                  "fadiga_vida",
+                  "fadiga_dano",
+                  "fadiga_fator",
+                  "fadiga_biaxialidade",
                   "deformacao_volta",
                   "deformacao_somada",
                   "regime"
@@ -18921,6 +18925,19 @@
             "type": "string",
             "title": "Unidade Das Coordenadas",
             "default": ""
+          },
+          "fadiga": {
+            "type": "boolean",
+            "title": "Fadiga",
+            "default": false
+          },
+          "estudos_da_fadiga": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Estudos Da Fadiga",
+            "default": []
           },
           "avisos": {
             "items": {
@@ -20272,6 +20289,10 @@
               "uz",
               "ures",
               "outra",
+              "fadiga_vida",
+              "fadiga_dano",
+              "fadiga_fator",
+              "fadiga_biaxialidade",
               "deformacao_volta",
               "deformacao_somada",
               "regime"
@@ -20515,6 +20536,10 @@
               "uz",
               "ures",
               "outra",
+              "fadiga_vida",
+              "fadiga_dano",
+              "fadiga_fator",
+              "fadiga_biaxialidade",
               "deformacao_volta",
               "deformacao_somada",
               "regime"
@@ -20681,6 +20706,11 @@
             "type": "integer",
             "title": "Sem Par",
             "default": 0
+          },
+          "logaritmica": {
+            "type": "boolean",
+            "title": "Logaritmica",
+            "default": false
           },
           "caixa_min": {
             "prefixItems": [
@@ -23787,6 +23817,10 @@
                 "uz",
                 "ures",
                 "outra",
+                "fadiga_vida",
+                "fadiga_dano",
+                "fadiga_fator",
+                "fadiga_biaxialidade",
                 "deformacao_volta",
                 "deformacao_somada",
                 "regime"
@@ -23963,6 +23997,10 @@
               "uz",
               "ures",
               "outra",
+              "fadiga_vida",
+              "fadiga_dano",
+              "fadiga_fator",
+              "fadiga_biaxialidade",
               "deformacao_volta",
               "deformacao_somada",
               "regime"
@@ -24417,6 +24455,50 @@
         ],
         "title": "ConectorParaJunta",
         "description": "Um parafuso do estudo e os esforços dele nas etapas que vão para as Juntas aparafusadas."
+      },
+      "ConferenciaDaFadiga": {
+        "properties": {
+          "evento": {
+            "type": "string",
+            "title": "Evento"
+          },
+          "sigma_a_MPa": {
+            "type": "number",
+            "title": "Sigma A Mpa"
+          },
+          "sigma_m_MPa": {
+            "type": "number",
+            "title": "Sigma M Mpa"
+          },
+          "sigma_eq_MPa": {
+            "type": "number",
+            "title": "Sigma Eq Mpa"
+          },
+          "sigma_da_curva_MPa": {
+            "type": "number",
+            "title": "Sigma Da Curva Mpa"
+          },
+          "vida_pela_curva": {
+            "type": "number",
+            "title": "Vida Pela Curva"
+          },
+          "confere": {
+            "type": "boolean",
+            "title": "Confere"
+          }
+        },
+        "type": "object",
+        "required": [
+          "evento",
+          "sigma_a_MPa",
+          "sigma_m_MPa",
+          "sigma_eq_MPa",
+          "sigma_da_curva_MPa",
+          "vida_pela_curva",
+          "confere"
+        ],
+        "title": "ConferenciaDaFadiga",
+        "description": "A tensão do ponto crítico no estudo associado, levada à curva S-N, contra a vida que o Simulation deu."
       },
       "ConferenciaDoConjunto": {
         "properties": {
@@ -25348,6 +25430,24 @@
               }
             ],
             "title": "Ciclos Exigidos"
+          },
+          "limite_de_dano_pct": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Limite De Dano Pct",
+            "default": 100
+          },
+          "fator_de_fadiga_requerido": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fator De Fadiga Requerido"
           }
         },
         "type": "object",
@@ -25611,6 +25711,63 @@
           "valores_kN_m2"
         ],
         "title": "CurvaDeVento"
+      },
+      "CurvaSN": {
+        "properties": {
+          "material": {
+            "type": "string",
+            "title": "Material"
+          },
+          "origem": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "usuario",
+                  "asme_inox",
+                  "asme_carbono",
+                  "equacao"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origem"
+          },
+          "R": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "R"
+          },
+          "ciclos": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Ciclos",
+            "default": []
+          },
+          "tensao_MPa": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Tensao Mpa",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "material"
+        ],
+        "title": "CurvaSN"
       },
       "CurvaTes": {
         "properties": {
@@ -29615,6 +29772,12 @@
               }
             ]
           },
+          "justificativa_da_fadiga": {
+            "type": "string",
+            "maxLength": 600,
+            "title": "Justificativa Da Fadiga",
+            "default": ""
+          },
           "convergencia": {
             "type": "boolean",
             "title": "Convergencia",
@@ -30203,6 +30366,42 @@
         ],
         "title": "Estatistica"
       },
+      "EstudoDoEvento": {
+        "properties": {
+          "estudo": {
+            "type": "string",
+            "title": "Estudo"
+          },
+          "escala": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escala"
+          },
+          "etapa": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etapa"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estudo"
+        ],
+        "title": "EstudoDoEvento",
+        "description": "Estudo estático ou não linear que o evento de fadiga repete."
+      },
       "EstudoFea": {
         "properties": {
           "nome": {
@@ -30240,7 +30439,8 @@
               "tolerancia_material_pct": 2.0,
               "tolerancia_equilibrio_pct": 5.0,
               "tolerancia_entre_malhas_pct": 5.0,
-              "raio_do_pico_mm": 5.0
+              "raio_do_pico_mm": 5.0,
+              "limite_de_dano_pct": 100.0
             }
           },
           "projeto": {
@@ -30271,6 +30471,7 @@
               "justificativa_plastica": "",
               "fadiga": "pendente",
               "evidencia_da_fadiga": "",
+              "justificativa_da_fadiga": "",
               "convergencia": false
             }
           },
@@ -30407,6 +30608,78 @@
         "type": "object",
         "title": "Etapa",
         "description": "Etapa exportada e a carga que ela representa."
+      },
+      "EventoDeFadiga": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "tipo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "alternado",
+                  "repetido",
+                  "razao",
+                  "picos",
+                  "variavel"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo"
+          },
+          "R": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "R"
+          },
+          "ciclos": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ciclos"
+          },
+          "repeticoes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repeticoes"
+          },
+          "estudos": {
+            "items": {
+              "$ref": "#/components/schemas/EstudoDoEvento"
+            },
+            "type": "array",
+            "title": "Estudos",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome"
+        ],
+        "title": "EventoDeFadiga"
       },
       "ExecucaoDeDocumentos": {
         "properties": {
@@ -30558,6 +30831,54 @@
           "registro_id"
         ],
         "title": "ExternoPublicado"
+      },
+      "ExtremoDaFadiga": {
+        "properties": {
+          "valor": {
+            "type": "number",
+            "title": "Valor"
+          },
+          "no": {
+            "type": "integer",
+            "title": "No"
+          },
+          "ponto": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 3,
+                "minItems": 3
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ponto"
+          },
+          "componente": {
+            "type": "string",
+            "title": "Componente",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "valor",
+          "no"
+        ],
+        "title": "ExtremoDaFadiga",
+        "description": "O pior ponto de uma grandeza da fadiga. Sem posição quando o nó não está em nenhum arquivo enviado."
       },
       "ExtremoDaViga": {
         "properties": {
@@ -30900,6 +31221,198 @@
         ],
         "title": "FadigaDoEstudo",
         "description": "Análise de fadiga gravada que partiu deste estudo."
+      },
+      "FadigaDoSolid": {
+        "properties": {
+          "estudo": {
+            "type": "string",
+            "title": "Estudo"
+          },
+          "arquivos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Arquivos",
+            "default": []
+          },
+          "eventos": {
+            "items": {
+              "$ref": "#/components/schemas/EventoDeFadiga"
+            },
+            "type": "array",
+            "title": "Eventos",
+            "default": []
+          },
+          "opcoes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OpcoesDaFadiga"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "curvas": {
+            "items": {
+              "$ref": "#/components/schemas/CurvaSN"
+            },
+            "type": "array",
+            "title": "Curvas",
+            "default": []
+          },
+          "unidade_da_vida": {
+            "type": "string",
+            "enum": [
+              "ciclos",
+              "blocos"
+            ],
+            "title": "Unidade Da Vida",
+            "default": "ciclos"
+          },
+          "vida": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExtremoDaFadiga"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vida_no_teto": {
+            "type": "boolean",
+            "title": "Vida No Teto",
+            "default": false
+          },
+          "dano": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExtremoDaFadiga"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unidade_do_dano": {
+            "type": "string",
+            "enum": [
+              "",
+              "arquivo",
+              "vida",
+              "ajuda"
+            ],
+            "title": "Unidade Do Dano",
+            "default": ""
+          },
+          "fator": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExtremoDaFadiga"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vida_exigida": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vida Exigida"
+          },
+          "origem_da_exigida": {
+            "type": "string",
+            "enum": [
+              "",
+              "criterio",
+              "evento"
+            ],
+            "title": "Origem Da Exigida",
+            "default": ""
+          },
+          "dano_exigido_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dano Exigido Pct"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "FAIL",
+              "NOT_APPLICABLE",
+              "NOT_EVALUATED"
+            ],
+            "title": "Status",
+            "default": "NOT_EVALUATED"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto",
+            "default": ""
+          },
+          "substituicao": {
+            "type": "string",
+            "title": "Substituicao",
+            "default": ""
+          },
+          "proxima_acao": {
+            "type": "string",
+            "title": "Proxima Acao",
+            "default": ""
+          },
+          "ressalvas": {
+            "items": {
+              "$ref": "#/components/schemas/RessalvaDaFadiga"
+            },
+            "type": "array",
+            "title": "Ressalvas",
+            "default": []
+          },
+          "conferencia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConferenciaDaFadiga"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sem_conferencia": {
+            "type": "string",
+            "title": "Sem Conferencia",
+            "default": ""
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "estudo"
+        ],
+        "title": "FadigaDoSolid",
+        "description": "Um estudo de fadiga do SolidWorks: o que ele calculou, como, e se cobre a vida exigida."
       },
       "FadigaLigada": {
         "properties": {
@@ -35398,6 +35911,10 @@
                 "uz",
                 "ures",
                 "outra",
+                "fadiga_vida",
+                "fadiga_dano",
+                "fadiga_fator",
+                "fadiga_biaxialidade",
                 "deformacao_volta",
                 "deformacao_somada",
                 "regime"
@@ -36842,6 +37359,7 @@
               "justificativa_plastica": "",
               "fadiga": "pendente",
               "evidencia_da_fadiga": "",
+              "justificativa_da_fadiga": "",
               "convergencia": false
             }
           },
@@ -36853,7 +37371,8 @@
               "tolerancia_material_pct": 2.0,
               "tolerancia_equilibrio_pct": 5.0,
               "tolerancia_entre_malhas_pct": 5.0,
-              "raio_do_pico_mm": 5.0
+              "raio_do_pico_mm": 5.0,
+              "limite_de_dano_pct": 100.0
             }
           },
           "projeto": {
@@ -37055,6 +37574,7 @@
               "justificativa_plastica": "",
               "fadiga": "pendente",
               "evidencia_da_fadiga": "",
+              "justificativa_da_fadiga": "",
               "convergencia": false
             }
           },
@@ -37066,7 +37586,8 @@
               "tolerancia_material_pct": 2.0,
               "tolerancia_equilibrio_pct": 5.0,
               "tolerancia_entre_malhas_pct": 5.0,
-              "raio_do_pico_mm": 5.0
+              "raio_do_pico_mm": 5.0,
+              "limite_de_dano_pct": 100.0
             }
           },
           "projeto": {
@@ -38174,6 +38695,83 @@
         },
         "type": "object",
         "title": "Opcoes"
+      },
+      "OpcoesDaFadiga": {
+        "properties": {
+          "tensao": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "intensidade",
+                  "von_mises",
+                  "principal"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tensao"
+          },
+          "media": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "nenhuma",
+                  "goodman",
+                  "gerber",
+                  "soderberg"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media"
+          },
+          "kf": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kf"
+          },
+          "interacao": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "aleatoria",
+                  "nenhuma"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interacao"
+          },
+          "vida_infinita": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vida Infinita"
+          }
+        },
+        "type": "object",
+        "title": "OpcoesDaFadiga",
+        "description": "Como o Simulation calculou a fadiga."
       },
       "OpcoesDaViga": {
         "properties": {
@@ -39977,6 +40575,10 @@
               "uz",
               "ures",
               "outra",
+              "fadiga_vida",
+              "fadiga_dano",
+              "fadiga_fator",
+              "fadiga_biaxialidade",
               "deformacao_volta",
               "deformacao_somada",
               "regime"
@@ -42233,9 +42835,15 @@
             "type": "string",
             "enum": [
               "ciclo",
-              "pulsante"
+              "pulsante",
+              "evento"
             ],
             "title": "Metodo"
+          },
+          "evento": {
+            "type": "string",
+            "title": "Evento",
+            "default": ""
           },
           "pico": {
             "anyOf": [
@@ -44126,6 +44734,33 @@
         "title": "Resistencia",
         "description": "O que o apoio ou a ligação aguenta (\"resiste a\"): força resultante e momento. Vazio = não confere."
       },
+      "RessalvaDaFadiga": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "escoa",
+              "media",
+              "kf",
+              "metodo",
+              "conferencia",
+              "estudo"
+            ],
+            "title": "Codigo"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "texto"
+        ],
+        "title": "RessalvaDaFadiga",
+        "description": "O que impede de aceitar uma vida que atende, até ser resolvido ou justificado."
+      },
       "RestauracaoDoHistorico": {
         "properties": {
           "operacao": {
@@ -45380,6 +46015,10 @@
                   "uz",
                   "ures",
                   "outra",
+                  "fadiga_vida",
+                  "fadiga_dano",
+                  "fadiga_fator",
+                  "fadiga_biaxialidade",
                   "deformacao_volta",
                   "deformacao_somada",
                   "regime"
@@ -45622,6 +46261,14 @@
             },
             "type": "array",
             "title": "Para Juntas",
+            "default": []
+          },
+          "fadigas": {
+            "items": {
+              "$ref": "#/components/schemas/FadigaDoSolid"
+            },
+            "type": "array",
+            "title": "Fadigas",
             "default": []
           },
           "conclusao": {

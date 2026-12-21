@@ -198,3 +198,59 @@ def pacote_de_ciclos(*, residual: float = 0.0086, imposto_mm: float = 0.0, porca
                   f"no;{etapa};900;110;10;5;{n(5000)};{n(5000)};0;Porca-1"]
     saida["montagem-NL 1-dados.csv"] = ("\r\n".join(dados) + "\r\n").encode("cp1252")
     return saida
+
+
+#: Curva S-N do pacote de fadiga: reta em log-log de 600 MPa em mil ciclos a 200 MPa em um milhão.
+CURVA_SN = ((1e3, 600.0), (1e4, 600.0 / 3 ** (1 / 3)), (1e5, 600.0 / 3 ** (2 / 3)), (1e6, 200.0))
+FU = 450.0
+
+
+def vida_na_curva(tensao: np.ndarray | float) -> np.ndarray:
+    """Vida pela reta em log-log, presa nas pontas como o Simulation faz."""
+    n = 10 ** (3 + 3 * np.log(600 / np.maximum(np.asarray(tensao, dtype=float), 1e-9)) / np.log(3))
+    return np.clip(n, 1e3, 1e6)
+
+
+def pacote_de_fadiga(*, ciclos: float = 50_000, tipo: int = 1, media: int = 1, kf: float = 0.8, escala: float = 1.0, fonte: int = 0,
+                     dano_em_pct: bool = True, estatico: bool = True, modelo: str = "barra", estudo: str = "Linear 1", maximo: float = 300.0,
+                     unidade_da_curva: float = 1e6) -> dict[str, bytes]:
+    """Barra em que σvM cresce de 100 MPa em X = 0 até ``maximo`` em X = 100, e o estudo de fadiga dela como a macro v3 exporta.
+
+    Um evento de amplitude constante (0 alternado, 1 repetido), correção de Goodman e Kf: a vida de cada nó sai da reta da curva S-N.
+    """
+    def n(v: float) -> str:
+        return f"{v:.6E}".replace(".", ",")
+
+    x, y = (a.ravel() for a in np.meshgrid(np.linspace(0, 100, 21), np.linspace(0, 20, 5), indexing="ij"))
+    sigma = 100 + (maximo - 100) * x / 100
+    cab = [f"Nome do modelo: {modelo}"]
+    saida: dict[str, bytes] = {}
+    if estatico:
+        linhas = ["Data: 21/12/2026 10:00", *cab, f"Nome do estudo: {estudo}(-Default-)", "Tipo de plotagem: Estatico - macro exportar_resultados_fea v3",
+                  "Tipo de resultado: varios", "", "No;VON (N/m^2);P1 (N/m^2);P2 (N/m^2);P3 (N/m^2);X (mm);Y (mm);Z (mm);Componente"]
+        linhas += [";".join([str(i + 1), *(n(v * 1e6) for v in (s_, s_, 0, 0)), n(a), n(b), n(0), "Barra-1"]) for i, (s_, a, b) in enumerate(zip(sigma, x, y, strict=True))]
+        saida[f"{modelo}-{estudo}-etapa-1.csv"] = ("\r\n".join(linhas) + "\r\n").encode("cp1252")
+        dados = ["Dados do estudo do SolidWorks Simulation", *cab, f"Nome do estudo: {estudo}(-Default-)",
+                 "Tipo de plotagem: Estatico - macro exportar_resultados_fea v3", "", "malha;105;40;5;0",
+                 f"material;Aço de teste;{n(E_MPA * 1e6)};0,29;{n(FY * 1e6)};{n(FU * 1e6)};"]
+        saida[f"{modelo}-{estudo}-dados.csv"] = ("\r\n".join(dados) + "\r\n").encode("cp1252")
+    s_max = sigma * escala
+    sa, sm = (s_max, 0 * s_max) if tipo == 0 else (s_max / 2, s_max / 2)
+    eq = (sa / (1 - sm / FU) if media == 1 else sa) / kf
+    vida = vida_na_curva(eq)
+    dano = ciclos / vida
+    fator = 220.0 / eq
+    topo = [*cab, "Nome do estudo: Fadiga 1(-Default-)", "Tipo de plotagem: Fadiga - macro exportar_resultados_fea v3", f"Estudos associados: {estudo}"]
+    linhas = ["Data: 21/12/2026 10:05", *topo, "Tipo de resultado: varios", "",
+              "No;Vida (ciclos);Dano;Fator de carga;Biaxialidade;X (mm);Y (mm);Z (mm);Componente"]
+    linhas += [";".join([str(i + 1), n(v), n(d * (100 if dano_em_pct else 1)), n(f), n(0), n(a), n(b), n(0), "Barra-1"])
+               for i, (v, d, f, a, b) in enumerate(zip(vida, dano, fator, x, y, strict=True))]
+    saida[f"{modelo}-Fadiga 1-fadiga.csv"] = ("\r\n".join(linhas) + "\r\n").encode("cp1252")
+    i, j = int(np.argmin(vida)) + 1, int(np.argmax(vida)) + 1
+    dados = ["Dados do estudo do SolidWorks Simulation", *topo, "", f"fadiga;1;{media};{str(kf).replace('.', ',')};0;",
+             f"evento;Evento-1;{tipo};;{n(ciclos)};", f"evento_estudo;Evento-1;{estudo};{str(escala).replace('.', ',')};",
+             f"curva_sn;Aço de teste;{fonte};-1;" + (" ".join(f"{n(a)}:{n(b * unidade_da_curva)}" for a, b in CURVA_SN) if fonte == 0 else ""),
+             f"fadiga_extremo;vida;{i};{n(vida.min())};{j};{n(vida.max())}",
+             f"fadiga_extremo;dano;{j};{n(dano.min() * (100 if dano_em_pct else 1))};{i};{n(dano.max() * (100 if dano_em_pct else 1))}"]
+    saida[f"{modelo}-Fadiga 1-dados.csv"] = ("\r\n".join(dados) + "\r\n").encode("cp1252")
+    return saida

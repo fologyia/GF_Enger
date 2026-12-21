@@ -18,11 +18,16 @@ export type Resultado = Projetos["ResultadoFea"]
 export type VerificacaoDoPrograma = Projetos["VerificacaoDoPrograma"]
 export type ResultadoDaRodada = Projetos["ResultadoDaRodada"]
 export type Verificacao = Projetos["VerificacaoFea"]
+export type FadigaDoSolid = Projetos["FadigaDoSolid"]
 export type Arquivo = Projetos["ArquivoFea"]
 export type Gravado = Projetos["FeaGravado"]
 export type Grandeza = Projetos["PedidoDeCampo"]["grandeza"]
 /** Campos calculados de dois ciclos iguais: dependem da carga e da fase de cada etapa. */
 export const DOS_CICLOS: Grandeza[] = ["regime", "deformacao_somada", "deformacao_volta"]
+/** Campos do estudo de fadiga do SolidWorks: valem para o estudo inteiro, sem etapa. */
+export const DA_FADIGA: Grandeza[] = ["fadiga_vida", "fadiga_dano", "fadiga_fator", "fadiga_biaxialidade"]
+/** Neles o menor valor é o pior. */
+export const MENOR_E_PIOR: Grandeza[] = ["fos", "fadiga_vida", "fadiga_fator"]
 /** A rodada e a etapa descontadas do campo, na vista de diferença. */
 export type Referencia = { rodada: string; etapa: number | null }
 export type Status = Verificacao["status"] | "ALERTA"
@@ -38,7 +43,7 @@ export type Aceite = Projetos["Aceite"]
 
 export const escopoInicial = (): Escopo => ({
   peca: "", uso: "", combinacoes: "", modos: [], responsavel: "", justificativa_plastica: "", fadiga: "pendente", evidencia_da_fadiga: "",
-  convergencia: false, fadiga_ligada: null,
+  justificativa_da_fadiga: "", convergencia: false, fadiga_ligada: null,
 })
 export type RegiaoDeMalha = Projetos["RegiaoDeMalha"]
 export type ParDeNos = Projetos["ParDeNos"]
@@ -63,6 +68,7 @@ export const estudoInicial = (): Estudo => ({
   criterios: {
     fs_requerido: 1.5, limite_plastico_pct: 5, limite_deslocamento_mm: null, tolerancia_material_pct: 2,
     tolerancia_equilibrio_pct: 5, tolerancia_entre_malhas_pct: 5, raio_do_pico_mm: 5, ciclos_exigidos: null,
+    limite_de_dano_pct: 100, fator_de_fadiga_requerido: null,
   },
   projeto: projetoInicial(),
   escopo: escopoInicial(), regioes_de_malha: [],
@@ -190,13 +196,25 @@ export const numero = (v: number | null | undefined, casas = 1): string =>
 
 export const porcento = (v: number | null | undefined, casas = 1): string => v == null ? "—" : `${numero(v, casas)} %`
 
+/** Vida em ciclos: inteira até dez milhões, depois em potência de dez. */
+export const ciclos = (v: number | null | undefined): string => {
+  if (v == null || !Number.isFinite(v)) return "—"
+  if (v < 1e7) return numero(v, 0)
+  const n = Math.floor(Math.log10(v) + 1e-9)
+  return `${numero(v / 10 ** n, 1)}·10${[...String(n)].map((d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(d)]).join("")}`
+}
+
 /** Demanda sobre limite. Passou de 999 %, o número exato não ajuda: a demanda e o limite estão ao lado. */
 export const uso = (utilizacao: number | null | undefined): string =>
   utilizacao == null ? "—" : 100 * utilizacao >= 999.5 ? "> 999 %" : porcento(100 * utilizacao, 0)
 
 export const casasDe = (grandeza: Grandeza): number =>
-  grandeza.startsWith("tensao") || grandeza === "pressao_contato" ? 1 : grandeza === "fos" ? 2 : 3
+  grandeza.startsWith("tensao") || grandeza === "pressao_contato" || grandeza === "fadiga_dano" ? 1
+    : grandeza === "fadiga_vida" ? 0 : grandeza === "fos" || grandeza === "fadiga_fator" ? 2 : 3
+
+/** O valor de um campo no idioma da tela, sem a unidade. */
+export const valorDoCampo = (v: number, grandeza: Grandeza): string => grandeza === "fadiga_vida" ? ciclos(v) : numero(v, casasDe(grandeza))
 
 /** Valor de verificação com a unidade, com casas conforme o tamanho. */
 export const medida = (v: number | null | undefined, unidade: string | undefined): string =>
-  v == null ? "—" : `${numero(v, Math.abs(v) >= 1000 ? 0 : Math.abs(v) >= 100 ? 1 : unidade === "%" ? 3 : 2)} ${unidade ?? ""}`.trim()
+  v == null ? "—" : `${numero(v, Math.abs(v) >= 1000 ? 0 : Math.abs(v) >= (unidade === "%" ? 10 : 100) ? 1 : unidade === "%" ? 3 : 2)} ${unidade ?? ""}`.trim()

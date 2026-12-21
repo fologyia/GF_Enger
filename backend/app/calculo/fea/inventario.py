@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 #: Abaixo disto, o CSV de tensão é tratado como parcial (só algumas faces).
 COBERTURA_MINIMA_PCT = 80.0
 
-_SEM_UNIDADE = {"fos", "outra", "regime", "erro_energia"}
+_SEM_UNIDADE = {"fos", "outra", "regime", "erro_energia", "fadiga_vida", "fadiga_fator", "fadiga_biaxialidade"}
 #: Deformação acima disto (como fração) é unidade trocada: aço rompe bem antes de 30 %.
 LIMITE_DA_DEFORMACAO = 0.3
 
@@ -49,6 +49,8 @@ def familias(grandezas: list[s.Grandeza], unidades: list[str]) -> str:
 def _unidade(c: s.ColunaLida) -> str:
     # A deformação aparece em % na tela, mas as contas usam a fração.
     destino = "fração" if c.grandeza.startswith("deformacao_") else UNIDADES.get(c.grandeza, "")
+    if c.grandeza == "fadiga_dano":  # sem unidade, quem decide é a conta ciclos/vida (fadiga.acertar_dano)
+        return "%" if c.unidade_original else "% ou fração, conferido pela vida"
     if c.grandeza in _SEM_UNIDADE or not destino:
         return destino or "—"
     if not c.unidade_original:

@@ -6,7 +6,7 @@ import { ampliacaoBoa, PALETAS, type CampoAberto, type Escala, type Paleta } fro
 import { CampoNaPeca, type Corte, type Foco, type PontoLido, type Vista } from "@/components/cena-3d/CampoNaPeca"
 import { Botao, cx } from "@/components/ui"
 
-import { casasDe, DOS_CICLOS, numero, type Grandeza, type Referencia, type ResultadoDaRodada } from "./modelo"
+import { DA_FADIGA, DOS_CICLOS, MENOR_E_PIOR, numero, valorDoCampo, type Grandeza, type Referencia, type ResultadoDaRodada } from "./modelo"
 
 const VISTAS: Vista[] = ["iso", "front", "top", "side", "back"]
 const CURTO = "rounded border border-line bg-bg px-1.5 py-1 text-[12px] outline-none focus:border-accent"
@@ -27,16 +27,17 @@ function Chave({ marcado, mudar, children, dica }: { marcado: boolean; mudar: (v
   </label>
 }
 
-function Legenda({ escala, campo, casas, marca }: { escala: Escala; campo: CampoAberto; casas: number; marca: string }) {
+function Legenda({ escala, campo, unidade, limite, ler, marca }: {
+  unidade: string; escala: Escala; campo: CampoAberto; limite: number | null | undefined; ler: (v: number) => string; marca: string
+}) {
   const { t } = useTranslation()
   const { minimo, maximo, paleta, realce } = escala
-  const limite = campo.bruto.limite
   // A peça fora da verificação não estica a escala: o que passa do máximo satura, e a legenda avisa.
   const maior = useMemo(() => campo.pontosValor.reduce((a, b) => Math.max(a, b), -Infinity), [campo])
   const altura = (v: number) => 100 * (maximo - v) / Math.max(maximo - minimo, 1e-12)
   const cores = PALETAS[paleta].map((c, i, todas) => `rgb(${c.join(" ")}) ${100 * i / (todas.length - 1)}%`).join(", ")
   return <div aria-label={t("fea.scale")} role="img" className="flex w-[5.6rem] shrink-0 flex-col gap-2 py-1 text-[11px] tabular-nums">
-    <span className="font-medium">{campo.bruto.unidade || campo.bruto.rotulo}</span>
+    <span className="font-medium">{unidade || campo.bruto.rotulo}</span>
     <div className="relative ml-1 min-h-0 flex-1">
       <div className="absolute inset-y-0 left-0 w-4 rounded-sm border border-line" style={{ background: `linear-gradient(to top, ${cores})` }} />
       {realce && <div className="absolute left-0 w-4 bg-[rgb(205_211_219)]" style={realce.abaixo
@@ -44,7 +45,7 @@ function Legenda({ escala, campo, casas, marca }: { escala: Escala; campo: Campo
         : { bottom: 0, top: `${Math.max(0, Math.min(100, altura(realce.limite)))}%` }} />}
       {Array.from({ length: 6 }, (_, i) => maximo - (maximo - minimo) * i / 5).map((v, i) => <span key={i}
         className="absolute left-5 -translate-y-1/2 text-muted" style={{ top: `${i * 20}%` }}>
-        {i === 0 && maior > maximo + 1e-4 * Math.abs(maximo) ? "≥ " : ""}{numero(v, casas)}</span>)}
+        {i === 0 && maior > maximo + 1e-4 * Math.abs(maximo) ? "≥ " : ""}{ler(v)}</span>)}
       {limite != null && limite > minimo && limite < maximo && <span className="absolute left-0 flex w-full items-center" style={{ top: `${altura(limite)}%` }}>
         <i className="h-0.5 w-5 bg-text" /><b className="ml-9 rounded bg-panel px-0.5">{marca}</b></span>}
     </div>
@@ -87,7 +88,7 @@ export function Peca({
   usarNaRegiao?: (ponto: [number, number, number]) => void
 }) {
   const { t } = useTranslation()
-  const fos = campo.bruto.grandeza === "fos", regime = campo.bruto.grandeza === "regime"
+  const menorEPior = MENOR_E_PIOR.includes(campo.bruto.grandeza), regime = campo.bruto.grandeza === "regime"
   const [limites, limitar] = useState<[number | null, number | null]>([null, null])
   const [paleta, pintar] = useState<"sequencial" | "solidworks">("sequencial")
   const [realce, realcar] = useState(false)
@@ -102,7 +103,6 @@ export function Peca({
   const [vista, olhar] = useState<{ nome: Vista; chave: number }>({ nome: "iso", chave: 0 })
   const [ponto, escolherPonto] = useState<PontoLido | null>(null)
   const { bruto } = campo
-  const casas = casasDe(bruto.grandeza)
   const verificadas = (r.pecas ?? []).filter((p) => p.verificada).map((p) => p.nome)
 
   useEffect(() => { limitar([null, null]) }, [bruto.grandeza, r.chave])
@@ -115,7 +115,7 @@ export function Peca({
   // Ao percorrer, a mesma cor vale o mesmo em todas as etapas.
   const doPercurso = percorrer ? (r.campos ?? []).filter((c) => c.grandeza === grandeza).map((c) => c.estatistica) : []
   const menor = Math.min(bruto.minimo, ...doPercurso.map((e) => e.minimo)), maior = Math.max(bruto.maximo, ...doPercurso.map((e) => e.maximo))
-  const automatico: [number, number] = regime ? [0, 3] : diferenca ? [-extremo, extremo] : [fos || menor < 0 ? menor : 0, maior]
+  const automatico: [number, number] = regime ? [0, 3] : diferenca ? [-extremo, extremo] : [menorEPior || menor < 0 ? menor : 0, maior]
   const tamanho = Math.hypot(...[0, 1, 2].map((k) => bruto.caixa_max[k]! - bruto.caixa_min[k]!))
   const temDeformada = !!bruto.deslocamento_maximo_mm
   // Uma ampliação só para todas as etapas: assim dá para comparar uma com a outra.
@@ -123,26 +123,37 @@ export function Peca({
   const ampliacao = vezes ?? ampliacaoBoa(maiorDeslocamento, tamanho)
   const minimo = limites[0] ?? automatico[0]
   const maximo = Math.max(limites[1] ?? automatico[1], minimo + 1e-9)
-  const limite = bruto.limite
+  // A vida vem em logaritmo, para a cor: na tela, ela se lê e se digita em ciclos.
+  const log = !!bruto.logaritmica
+  const real = (v: number) => log ? 10 ** v : v
+  const interno = (v: number | null) => v == null || !log ? v : v > 0 ? Math.log10(v) : null
+  const digitado = (v: number | null) => v == null || !log ? v : Math.round(10 ** v)
+  const exigida = r.fadigas?.[0]?.vida_exigida
+  const limite = log && exigida ? Math.log10(exigida) : bruto.limite
   const escala = useMemo<Escala>(() => {
     // Na paleta do SolidWorks o FOS também inverte: vermelho é sempre o pior.
-    const nome: Paleta = regime ? "regime" : diferenca ? "divergente" : paleta === "solidworks" ? "solidworks" : fos ? "invertida" : "sequencial"
-    return { minimo, maximo, paleta: nome, realce: realce && limite != null ? { limite, abaixo: fos } : undefined }
-  }, [minimo, maximo, paleta, realce, limite, fos, diferenca, regime])
-  const unidade = bruto.unidade ? ` ${bruto.unidade}` : ""
+    const nome: Paleta = regime ? "regime" : diferenca ? "divergente" : paleta === "solidworks" ? "solidworks" : menorEPior ? "invertida" : "sequencial"
+    return { minimo, maximo, paleta: nome, realce: realce && limite != null ? { limite, abaixo: menorEPior } : undefined }
+  }, [minimo, maximo, paleta, realce, limite, menorEPior, diferenca, regime])
+  const daUnidade = bruto.unidade === "ciclos" || bruto.unidade === "blocos" ? t(`fea.fat.unit.${bruto.unidade}`) : bruto.unidade
+  const unidade = daUnidade ? ` ${daUnidade}` : ""
   const apelido = (p: PontoLido) => apelidos[`${r.chave}:${p.faceId}`] || p.face
-  const texto = (v: number) => regime ? t(`fea.regime.${Math.round(v)}`) : numero(v, casas) + unidade
-  const etapas = [...new Set(r.campos?.map((c) => c.etapa ?? null))]
-  const camposDaEtapa = (r.campos ?? []).filter((c) => (c.etapa ?? null) === etapa)
-  // Os campos dos ciclos só existem na etapa do último alívio; a lista leva até lá de qualquer etapa.
-  const dosCiclos = (r.campos ?? []).filter((c) => DOS_CICLOS.includes(c.grandeza) && (c.etapa ?? null) !== etapa)
+  const ler = (v: number) => valorDoCampo(real(v), bruto.grandeza)
+  const texto = (v: number) => regime ? t(`fea.regime.${Math.round(v)}`) : ler(v) + unidade
+  const etapas = [...new Set(r.campos?.filter((c) => !DA_FADIGA.includes(c.grandeza)).map((c) => c.etapa ?? null))]
+  // A fadiga não tem etapa: ao vê-la, a lista continua mostrando os campos da etapa avaliada.
+  const daFadiga = DA_FADIGA.includes(grandeza)
+  const base = daFadiga && !etapas.includes(etapa) ? r.etapa_avaliada ?? etapas[0] ?? null : etapa
+  const camposDaEtapa = (r.campos ?? []).filter((c) => (c.etapa ?? null) === base && !DA_FADIGA.includes(c.grandeza))
+  // Os campos dos ciclos só existem na etapa do último alívio; a lista leva até lá de qualquer etapa. Os da fadiga, em nenhuma.
+  const dosCiclos = (r.campos ?? []).filter((c) => DA_FADIGA.includes(c.grandeza) || (DOS_CICLOS.includes(c.grandeza) && (c.etapa ?? null) !== base))
   const irPara = (nova: number | null) => {
     const tem = r.campos?.some((c) => c.grandeza === grandeza && (c.etapa ?? null) === nova)
     escolher(tem ? grandeza : r.campos?.find((c) => (c.etapa ?? null) === nova)?.grandeza ?? grandeza, nova)
   }
   // Passa de uma etapa para a outra depois que a atual aparece.
   useEffect(() => {
-    if (!percorrer || pendente || etapas.length < 2) return
+    if (!percorrer || daFadiga || pendente || etapas.length < 2) return
     const espera = window.setTimeout(() => irPara(etapas[(etapas.indexOf(etapa) + 1) % etapas.length]!), 1200)
     return () => window.clearTimeout(espera)
   })
@@ -168,7 +179,7 @@ export function Peca({
       <label className="flex items-center gap-1 text-muted">{t("fea.field")}
         <select className={CURTO + " text-text"} value={grandeza} onChange={(e) => {
           const nova = e.currentTarget.value as Grandeza, doCiclo = dosCiclos.find((c) => c.grandeza === nova)
-          escolher(nova, doCiclo ? doCiclo.etapa ?? null : etapa)
+          escolher(nova, doCiclo ? doCiclo.etapa ?? null : base)
         }}>
           {camposDaEtapa.map((c) => <option key={c.grandeza + c.local} value={c.grandeza}>{t(`fea.q.${c.grandeza}`)}</option>)}
           {dosCiclos.map((c) => <option key={c.grandeza} value={c.grandeza}>{t(`fea.q.${c.grandeza}`)}</option>)}
@@ -177,9 +188,10 @@ export function Peca({
       {etapas.length > 1 && <label className="flex items-center gap-1 text-muted">{t("fea.step")}
         <select className={CURTO + " text-text"} value={String(etapa)}
           onChange={(e) => { andar(false); irPara(e.currentTarget.value === "null" ? null : Number(e.currentTarget.value)) }}>
+          {!etapas.includes(etapa) && <option value={String(etapa)} disabled>—</option>}
           {etapas.map((e) => <option key={String(e)} value={String(e)}>{e ?? "—"}</option>)}</select>
       </label>}
-      {etapas.length > 1 && <Botao className="!h-6 !px-2" aria-pressed={percorrer} onClick={() => andar(!percorrer)}>{t(percorrer ? "fea.stop" : "fea.playSteps")}</Botao>}
+      {etapas.length > 1 && !daFadiga && <Botao className="!h-6 !px-2" aria-pressed={percorrer} onClick={() => andar(!percorrer)}>{t(percorrer ? "fea.stop" : "fea.playSteps")}</Botao>}
       {referencias.length > 0 && <label className="flex items-center gap-1 text-muted">{t("fea.compareWith")}
         <select className={CURTO + " max-w-48 text-text"} value={comparar ? JSON.stringify([comparar.rodada, comparar.etapa]) : ""} onChange={(e) => {
           if (!e.currentTarget.value) return descontar(null)
@@ -197,8 +209,8 @@ export function Peca({
       {pendente && <span role="status" className="text-muted">{t("fea.updating")}</span>}
     </div>
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-      {!regime && <><Extremo rotulo={t("fea.min")} valor={limites[0]} automatico={numero(automatico[0], casas)} mudar={(v) => limitar([v, limites[1]])} />
-      <Extremo rotulo={t("fea.max")} valor={limites[1]} automatico={numero(automatico[1], casas)} mudar={(v) => limitar([limites[0], v])} /></>}
+      {!regime && <><Extremo rotulo={t("fea.min")} valor={digitado(limites[0])} automatico={ler(automatico[0])} mudar={(v) => limitar([interno(v), limites[1]])} />
+      <Extremo rotulo={t("fea.max")} valor={digitado(limites[1])} automatico={ler(automatico[1])} mudar={(v) => limitar([limites[0], interno(v)])} /></>}
       {!diferenca && !regime && <label className="flex items-center gap-1 text-muted">{t("fea.palette")}
         <select className={CURTO + " text-text"} value={paleta} onChange={(e) => pintar(e.currentTarget.value as typeof paleta)}>
           <option value="sequencial">{t("fea.palette.sequential")}</option>
@@ -212,7 +224,7 @@ export function Peca({
         <Botao className="!h-6 !px-2" aria-pressed={animar} onClick={() => mexer(!animar)}>{t(animar ? "fea.stop" : "fea.animate")}</Botao>
       </span>}
       {!!bruto.apoios?.length && <Chave marcado={apoios} mudar={mostrarApoios}>{t("fea.supports")}</Chave>}
-      {limite != null && <Chave marcado={realce} mudar={realcar}>{t(fos ? "fea.highlightBelow" : "fea.highlight", { limite: texto(limite) })}</Chave>}
+      {limite != null && <Chave marcado={realce} mudar={realcar}>{t(menorEPior ? "fea.highlightBelow" : "fea.highlight", { limite: texto(limite) })}</Chave>}
       {!!bruto.zonas?.length && <Chave marcado={zonas} mudar={mostrarZonas}>{t("fea.zones", { n: bruto.zonas.length })}</Chave>}
       {temPeca && <Chave marcado={translucida} mudar={clarear} dica={t("fea.translucentHelp")}>{t("fea.translucent")}</Chave>}
       {temPeca && <Chave marcado={pontos} mudar={mostrarPontos}>{t("fea.points")}</Chave>}
@@ -235,7 +247,8 @@ export function Peca({
           mostrarApoios={apoios} rotuloDaForca={rotuloDaForca} deformar={deformada && temDeformada ? ampliacao : 0} animar={animar}
           vista={vista} foco={foco} texto={texto} apelido={apelido} aoEscolher={escolherPonto} />
       </div>
-      {regime ? <LegendaDoRegime /> : <Legenda escala={escala} campo={campo} casas={casas} marca={bruto.grandeza === "tensao_vm" ? "fy" : t("fea.limit")} />}
+      {regime ? <LegendaDoRegime /> : <Legenda escala={escala} campo={campo} unidade={daUnidade} limite={limite} ler={ler}
+        marca={bruto.grandeza === "tensao_vm" ? "fy" : t(log ? "fea.fat.required" : "fea.limit")} />}
     </div>
     <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
       <output aria-label={t("fea.selectedPoint")} className="min-w-0 truncate">

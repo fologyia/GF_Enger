@@ -63,6 +63,10 @@ def _do_ciclo(campo: str) -> Medida:
     return medir
 
 
+def _da_fadiga(ler: Callable[[s.FadigaDoSolid], float | str | None]) -> Medida:
+    return lambda _res, r, _arg: ler(r.fadigas[0]) if r.fadigas else None
+
+
 MEDIDAS: dict[str, Medida] = {
     "extrapolado": _conv("extrapolado"),
     "ordem_p": _conv("ordem_p"),
@@ -78,6 +82,11 @@ MEDIDAS: dict[str, Medida] = {
     "residual": _do_ciclo("deformacao_residual_pct"),
     "deslocamento_residual": _do_ciclo("deslocamento_residual_mm"),
     "acomodou_pct": lambda _res, r, _a: r.regime.pecas[0].acomodou_pct if r.regime and r.regime.pecas else None,
+    "vida": _da_fadiga(lambda f: f.vida.valor if f.vida else None),
+    "dano_exigido": _da_fadiga(lambda f: f.dano_exigido_pct),
+    "tensao_na_curva": _da_fadiga(lambda f: f.conferencia.sigma_eq_MPa if f.conferencia else None),
+    "vida_pela_curva": _da_fadiga(lambda f: f.conferencia.vida_pela_curva if f.conferencia else None),
+    "unidade_do_dano": _da_fadiga(lambda f: f.unidade_do_dano),
 }
 
 

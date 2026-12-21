@@ -30,9 +30,10 @@ from app.calculo.fea import (
     malha,
     solver,
 )
+from app.calculo.fea import fadiga as fadiga_do_solid
 from app.calculo.fea.analise import Campo, Carregar, Conteudo
 from app.calculo.fea.interpretacao import lugar
-from app.calculo.fea.leitura import ESCALA_DE_TELA, ROTULOS, Vetor
+from app.calculo.fea.leitura import ESCALA_DE_TELA, MENOR_E_PIOR, ROTULOS, Vetor
 from app.calculo.fea.verificacoes import deformacao_de_escoamento, num, pct, razao_teorica, uso
 from app.calculo.registros import criar_registro_tecnico
 from app.schemas import resultados_fea as s
@@ -57,7 +58,7 @@ def situacao(v: s.VerificacaoFea) -> str:
 def _casas(grandeza: str) -> int:
     if grandeza.startswith(("tensao", "pressao")):
         return 1
-    return 2 if grandeza == "fos" else 3
+    return 2 if grandeza in ("fos", "fadiga_fator") else 1 if grandeza == "fadiga_dano" else 3
 
 
 # --------------------------------------------------------------------------- blocos
@@ -144,7 +145,8 @@ class _Figuras:
         c = self._da_vista(grandeza, pecas)
         if c is None:
             return None
-        v = c.valores * ESCALA_DE_TELA[c.grandeza]
+        logaritmica = c.grandeza == "fadiga_vida"
+        v = np.log10(np.maximum(c.valores, 1e-3)) if logaritmica else c.valores * ESCALA_DE_TELA[c.grandeza]
         sup, cor, contorno = None, v, None
         if cena.superficie_serve(self.conteudo, c.tabela) and (base := self.superficie(pecas)) is not None:
             sup, cor, _ = malha.superficie_colorida(base[0], c.tabela.xyz, v, _TRIANGULOS, completa=self.completa)
@@ -152,14 +154,15 @@ class _Figuras:
         chave = tuple(pecas or ())
         if chave not in self._direcoes:
             self._direcoes[chave] = desenho.melhor_direcao(sup, cor, c.tabela.xyz, v)
-        i = int(np.argmin(v)) if c.grandeza == "fos" else int(np.argmax(np.abs(v)))
-        baixo = float(v.min()) if c.grandeza in {"fos", "ux", "uy", "uz"} or v.min() < 0 else 0.0
+        i = int(np.argmin(v)) if c.grandeza in MENOR_E_PIOR else int(np.argmax(np.abs(v)))
+        baixo = float(v.min()) if c.grandeza in {*MENOR_E_PIOR, "ux", "uy", "uz"} or v.min() < 0 else 0.0
         return desenho.vista(
             titulo=titulo, unidade=leitura.UNIDADES[c.grandeza], valores=cor, pontos=c.tabela.xyz, pontos_valor=v, sup=sup,
             contorno=contorno, limite=limite, casas=_casas(c.grandeza),
             pico=campos.medido(c.tabela, v, i), direcao=self._direcoes[chave], raio_do_detalhe=detalhe,
             faixa=(baixo, teto or float(v.max())), so_acima=so_acima, marca="fy" if grandeza == "tensao_vm" else "lim",
-            ponto="nó" if c.tabela.local == "no" else "elemento", paleta="invertida" if grandeza == "fos" else "sequencial")
+            ponto="nó" if c.tabela.local == "no" else "elemento", logaritmica=logaritmica,
+            paleta="invertida" if grandeza in MENOR_E_PIOR else "sequencial")
 
     def regime(self) -> bytes | None:
         """A peça pintada pelo regime de cada ponto ao repetir a mesma carga."""
@@ -175,6 +178,18 @@ class _Figuras:
             titulo="Regime de cada ponto ao repetir a carga", unidade="", valores=cor, pontos=c.tabela.xyz, pontos_valor=c.valores, sup=sup,
             contorno=contorno, direcao=desenho.melhor_direcao(sup, cor, c.tabela.xyz, c.valores), faixa=(0.0, 3.0), paleta="regime",
             classes=historico.REGIMES)
+
+    def curva_sn(self, x: s.FadigaDoSolid) -> bytes | None:
+        """A curva S-N do ponto crítico, com o ponto pela vida lida e pela tensão do estudo associado."""
+        material = next((p.material.nome for p in self.rodada.pecas if x.vida and p.nome == x.vida.componente), self.material.nome)
+        curva = fadiga_do_solid.curva_do_ponto(x.curvas, material, x.eventos[0].R if len(x.eventos) == 1 else None)
+        if curva is None:
+            return None
+        series = [desenho.Serie("curva S-N", curva.ciclos, curva.tensao_MPa)]
+        if (c := x.conferencia) is not None and np.isfinite(c.vida_pela_curva):
+            series.append(desenho.Serie("ponto crítico: tensão do estudo na curva", [c.vida_pela_curva], [c.sigma_eq_MPa], desenho.LARANJA, "destaque"))
+        return desenho.grafico(f"Curva S-N{f' de {curva.material}' if curva.material else ''}", "ciclos", "tensão alternada [MPa]", series,
+                               verticais=[("exigidos", x.vida_exigida)] if x.vida_exigida and x.unidade_da_vida == "ciclos" else [], logaritmico=True)
 
     def tamanho(self) -> float:
         sup = self.conteudo.superficie
@@ -342,7 +357,7 @@ class _Figuras:
 
 def tabela_dos_campos(r: s.ResultadoDaRodada) -> Bloco:
     """Os campos da etapa avaliada. As outras etapas estão na evolução."""
-    desta = [c for c in r.campos if c.etapa == r.etapa_avaliada]
+    desta = [c for c in r.campos if c.etapa == r.etapa_avaliada and not c.grandeza.startswith("fadiga_")]
     ficam = _sem_tensor([c.grandeza for c in desta])
     return _tabela(
         "Resumo dos campos na etapa avaliada",
@@ -415,9 +430,18 @@ def _escopo(estudo: s.EstudoFea, rodada: s.Rodada, resultado: s.ResultadoFea) ->
               ["Limite plástico como decisório", e.justificativa_plastica or "não: aparece só como referência, por analogia"],
               ["Responsável pela aceitação", e.responsavel or "—"],
               ["Revisão das regras", resultado.revisao_das_regras]]
-    if "fadiga" in e.modos:
+    r = next(x for x in resultado.rodadas if x.chave == rodada.chave)
+    if "fadiga" in e.modos and (e.fadiga != "pendente" or not r.fadigas):
         linhas.append(["Fadiga", {"pendente": "pendente", "atende": "atende", "nao_atende": "não atende"}[e.fadiga]
                        + (f": {e.evidencia_da_fadiga}" if e.evidencia_da_fadiga else "")])
+    if r.fadigas:
+        c = estudo.criterios
+        linhas.append(["Fadiga pelo SolidWorks", "estudo " + ", ".join(f"“{x.estudo}”" for x in r.fadigas)
+                       + (f"; {num(c.ciclos_exigidos, 0)} ciclos exigidos" if c.ciclos_exigidos else "; ciclos exigidos: os do evento")
+                       + f"; limite de dano {pct(c.limite_de_dano_pct, 0)}"
+                       + (f"; fator de carga ≥ {num(c.fator_de_fadiga_requerido, 2)}" if c.fator_de_fadiga_requerido else "")])
+        if e.justificativa_da_fadiga:
+            linhas.append(["Ressalvas da fadiga aceitas por", e.justificativa_da_fadiga])
     blocos: list[Bloco] = [
         _p("O parecer considera obrigatórias só as verificações que o escopo pede. Analogias e indicadores aparecem como referência. "
            "Sem escopo, nenhum requisito obrigatório existe e o parecer fica INCOMPLETO."),
@@ -1088,9 +1112,11 @@ def _ligacoes(e: s.EscopoDoEstudo, r: s.ResultadoDaRodada) -> list[Bloco]:
         blocos += [
             _p("Ponto de cada peça que governa a fadiga. Com pico e alívio, σa = vM(σ_pico − σ_alívio)/2 e "
                "σm = vM((σ_pico + σ_alívio)/2), no ponto de maior tensão alternada equivalente de Goodman. Só com o pico, a carga "
-               "vai de zero a ele (R = 0) e σa = σm = σmáx/2. A tensão do modelo já inclui a concentração de tensão."),
+               "vai de zero a ele (R = 0) e σa = σm = σmáx/2. A tensão do modelo já inclui a concentração de tensão."
+               + (" Onde aparece o nome de um evento, o ponto e o ciclo são os do estudo de fadiga do SolidWorks."
+                  if any(x.metodo == "evento" for x in r.para_fadiga) else "")),
             _tabela("Ponto para a Análise de fadiga", ["Peça", "Nó", "Etapas", "σa (MPa)", "σm (MPa)", "σmáx (MPa)", "Observação"], [
-                [x.peca or "—", str(x.no), f"{x.pico} → {x.alivio}" if x.metodo == "ciclo" else f"0 → {x.pico if x.pico is not None else 'carga'}",
+                [x.peca or "—", str(x.no), f"{x.pico} → {x.alivio}" if x.metodo == "ciclo" else x.evento if x.metodo == "evento" else f"0 → {x.pico if x.pico is not None else 'carga'}",
                  num(x.sigma_a_MPa, 1), num(x.sigma_m_MPa, 1), num(x.sigma_max_MPa, 1),
                  "passa do fy: fadiga de baixo ciclo" if x.escoa else "—"] for x in r.para_fadiga
             ], [1700, 900, 1100, 1100, 1100, 1200, 2260]),
@@ -1105,6 +1131,60 @@ def _ligacoes(e: s.EscopoDoEstudo, r: s.ResultadoDaRodada) -> list[Bloco]:
             [x.nome, str(len(x.casos)), num(max(abs(c.axial_N) for c in x.casos) / 1e3, 2), num(max(abs(c.cortante_N) for c in x.casos) / 1e3, 2),
              num(max(abs(c.fletor_Nm) for c in x.casos), 1), num(max(abs(c.torque_Nm) for c in x.casos), 1)] for x in r.para_juntas
         ], [2400, 900, 1500, 1600, 1480, 1480]))
+    return blocos
+
+
+def _fadiga(f: _Figuras, estudo: s.EstudoFea, r: s.ResultadoDaRodada) -> list[Bloco]:
+    """O estudo de fadiga do SolidWorks: como foi calculado, o que deu e o que falta para aceitar."""
+    blocos: list[Bloco] = []
+    for k, x in enumerate(r.fadigas):
+        onde = x.unidade_da_vida
+        blocos.append(_p(f"O estudo “{x.estudo}” foi calculado no SolidWorks Simulation: {fadiga_do_solid.descrever_metodo(x)}. O programa não refaz "
+                         "a fadiga: ele compara a vida e o dano lidos com a exigência e confere o ponto crítico na curva S-N."))
+        if x.eventos:
+            blocos.append(_tabela("Eventos de fadiga", ["Evento", "Carga", "R", "Ciclos", "Estudo, etapa e escala"], [
+                [ev.nome, fadiga_do_solid.EVENTO.get(ev.tipo or "", "—"), num(ev.R, 2), num(ev.ciclos, 0) if ev.ciclos else
+                 f"{num(ev.repeticoes, 0)} repetições" if ev.repeticoes else "—",
+                 "; ".join(f"“{e.estudo}”" + (f", etapa {e.etapa}" if e.etapa else "") + (f", × {num(e.escala, 2)}" if e.escala else "") for e in ev.estudos) or "—"]
+                for ev in x.eventos], [1900, 2400, 700, 1500, 2860]))
+
+        def linha(nome: str, p: s.ExtremoDaFadiga | None, valor: str) -> list[list[str]]:
+            return [[nome, valor, str(p.no), p.componente or "—", _ponto(p.ponto) if p.ponto else "fora dos arquivos"]] if p is not None else []
+
+        quadro = [
+            *linha(f"Vida mínima [{onde}]", x.vida, ("≥ " if x.vida_no_teto else "") + num(x.vida.valor if x.vida else None, 0)),
+            *linha("Dano máximo nos ciclos do estudo [%]", x.dano, num(x.dano.valor if x.dano else None, 1)),
+            *linha("Fator de carga mínimo", x.fator, num(x.fator.valor if x.fator else None, 2))]
+        if quadro:
+            blocos.append(_tabela("Resultado da fadiga", ["Grandeza", "Valor", "Nó", "Peça", "X; Y; Z (mm)"], quadro, [3000, 1700, 900, 1700, 2060]))
+        if x.unidade_do_dano == "ajuda":
+            blocos.append(_p("O arquivo não traz a unidade do dano: foi lido como porcentagem da vida, como a ajuda do SolidWorks define."))
+        blocos.append(_p(f"{_SITUACAO[x.status]}: {x.substituicao}. {x.texto}"))
+        if k == 0:
+            for grandeza, nome in (("fadiga_vida", "Vida à fadiga"), ("fadiga_dano", "Dano de fadiga")):
+                if f.campo(grandeza) is not None and (png := f.vista(grandeza, f"{nome}, estudo “{x.estudo}”")) is not None:
+                    blocos.append(_imagem(png, f"{nome} em cada ponto" + (", em escala logarítmica." if grandeza == "fadiga_vida" else ", nos ciclos do estudo.")))
+                    break
+        if (png := f.curva_sn(x)) is not None:
+            blocos.append(_imagem(png, "Curva S-N usada no estudo de fadiga."))
+        for curva in x.curvas:
+            if curva.origem and not curva.ciclos:
+                blocos.append(_p(f"Curva S-N de {curva.material}: {fadiga_do_solid.CURVA[curva.origem]}. O SolidWorks não exporta os pontos dela."))
+            elif curva.ciclos:
+                blocos.append(_tabela(f"Pontos da curva S-N de {curva.material or 'material do estudo'}" + (f", R = {num(curva.R, 2)}" if curva.R is not None else ""),
+                                      ["Ciclos", "Tensão alternada (MPa)"], [[num(a, 0), num(b, 1)] for a, b in zip(curva.ciclos, curva.tensao_MPa, strict=True)][:40],
+                                      [4680, 4680]))
+        if (c := x.conferencia) is not None:
+            blocos.append(_tabela("Conferência do ponto crítico pela tensão do estudo associado", ["σa (MPa)", "σm (MPa)", "σ na curva (MPa)", "σ que a vida pede (MPa)",
+                                                                                                    "Vida pela curva", "Situação"], [
+                [num(c.sigma_a_MPa, 1), num(c.sigma_m_MPa, 1), num(c.sigma_eq_MPa, 1), num(c.sigma_da_curva_MPa, 1), num(c.vida_pela_curva, 0),
+                 "confere" if c.confere else "não confere"]], [1400, 1400, 1700, 1900, 1660, 1300]))
+        elif x.sem_conferencia:
+            blocos.append(_p(f"A tensão do ponto crítico não foi conferida na curva S-N: {x.sem_conferencia}."))
+        if x.ressalvas:
+            blocos += [_p("Ressalvas do método:"), {"tipo": "bullets", "itens": [y.texto for y in x.ressalvas]}]
+            if porque := estudo.escopo.justificativa_da_fadiga.strip():
+                blocos.append(_p(f"Justificativa do responsável: {porque}"))
     return blocos
 
 
@@ -1131,6 +1211,7 @@ def capitulos(estudo: s.EstudoFea, resultado: s.ResultadoFea, carregar: Carregar
         ("Reações, contato e conectores", _forcas(f, r)),
         ("Lei do material nos pontos", _lei(f, r)),
         ("Subida da carga e ciclos", _ciclos(f, r)),
+        ("Fadiga pelo SolidWorks", _fadiga(f, estudo, r)),
         ("Critérios do projeto", _criterios(f, estudo, rodada, r)),
         ("Evolução por etapa", _etapas(f, rodada, r)),
         ("Verificações", _verificacoes(r)),
@@ -1306,6 +1387,10 @@ def csv_do_resultado(resultado: s.ResultadoFea) -> bytes:
             w.writerows([[], ["Peça", "Etapa", "fy MPa", "von Mises MPa", "ESTRN %", "Plástica mín. %", "Plástica máx. %", "Deslocamento mm"]])
             w.writerows([p.nome, e, n(p.fy_MPa), n(p.tensao_MPa[k]), n(p.deformacao_pct[k]), n(p.plastica_min_pct[k]), n(p.plastica_max_pct[k]),
                          n(p.deslocamento_mm[k])] for p in r.pecas for k, e in enumerate(p.etapas))
+        if r.fadigas:
+            w.writerows([[], ["Estudo de fadiga", "Situação", "Vida mínima", "Unidade", "Dano máximo %", "Fator de carga", "Vida exigida", "Parte da vida %", "Leitura"]])
+            w.writerows([x.estudo, _SITUACAO[x.status], n(x.vida.valor if x.vida else None), x.unidade_da_vida, n(x.dano.valor if x.dano else None),
+                         n(x.fator.valor if x.fator else None), n(x.vida_exigida), n(x.dano_exigido_pct), x.substituicao] for x in r.fadigas)
         if r.ciclos:
             w.writerows([[], ["Ciclo: pico", "Alívio", "Carga", "ESTRN no pico %", "ESTRN que sobra %", "Faixa de tensão MPa", "Faixa de deformação %", "Ciclos estimados"]])
             w.writerows([c.pico, c.alivio, n(c.carga_do_pico), n(c.deformacao_no_pico_pct), n(c.deformacao_residual_pct), n(c.faixa_de_tensao_MPa),

@@ -4938,7 +4938,7 @@ export interface components {
              */
             nome: string;
             /** Grandeza */
-            grandeza?: ("tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "deformacao_volta" | "deformacao_somada" | "regime") | null;
+            grandeza?: ("tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "fadiga_vida" | "fadiga_dano" | "fadiga_fator" | "fadiga_biaxialidade" | "deformacao_volta" | "deformacao_somada" | "regime") | null;
             /** Etapa */
             etapa?: number | null;
             /** Tempo S */
@@ -5020,6 +5020,16 @@ export interface components {
              * @default
              */
             unidade_das_coordenadas: string;
+            /**
+             * Fadiga
+             * @default false
+             */
+            fadiga: boolean;
+            /**
+             * Estudos Da Fadiga
+             * @default []
+             */
+            estudos_da_fadiga: string[];
             /**
              * Avisos
              * @default []
@@ -5595,7 +5605,7 @@ export interface components {
              * Grandeza
              * @enum {string}
              */
-            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "deformacao_volta" | "deformacao_somada" | "regime";
+            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "fadiga_vida" | "fadiga_dano" | "fadiga_fator" | "fadiga_biaxialidade" | "deformacao_volta" | "deformacao_somada" | "regime";
             /** Rotulo */
             rotulo: string;
             /** Unidade */
@@ -5682,7 +5692,7 @@ export interface components {
              * Grandeza
              * @enum {string}
              */
-            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "deformacao_volta" | "deformacao_somada" | "regime";
+            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "fadiga_vida" | "fadiga_dano" | "fadiga_fator" | "fadiga_biaxialidade" | "deformacao_volta" | "deformacao_somada" | "regime";
             /** Rotulo */
             rotulo: string;
             /** Unidade */
@@ -5785,6 +5795,11 @@ export interface components {
              * @default 0
              */
             sem_par: number;
+            /**
+             * Logaritmica
+             * @default false
+             */
+            logaritmica: boolean;
             /** Caixa Min */
             caixa_min: [
                 number,
@@ -6853,7 +6868,7 @@ export interface components {
              * Grandezas
              * @default []
              */
-            grandezas: ("tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "deformacao_volta" | "deformacao_somada" | "regime")[];
+            grandezas: ("tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "fadiga_vida" | "fadiga_dano" | "fadiga_fator" | "fadiga_biaxialidade" | "deformacao_volta" | "deformacao_somada" | "regime")[];
             /**
              * Etapas
              * @default []
@@ -6907,7 +6922,7 @@ export interface components {
              * Grandeza
              * @enum {string}
              */
-            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "deformacao_volta" | "deformacao_somada" | "regime";
+            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "fadiga_vida" | "fadiga_dano" | "fadiga_fator" | "fadiga_biaxialidade" | "deformacao_volta" | "deformacao_somada" | "regime";
             /**
              * Rotulo
              * @default
@@ -7074,6 +7089,26 @@ export interface components {
             diametro_mm?: number | null;
             /** Casos */
             casos: components["schemas"]["ConectorDoEstudo"][];
+        };
+        /**
+         * ConferenciaDaFadiga
+         * @description A tensão do ponto crítico no estudo associado, levada à curva S-N, contra a vida que o Simulation deu.
+         */
+        ConferenciaDaFadiga: {
+            /** Evento */
+            evento: string;
+            /** Sigma A Mpa */
+            sigma_a_MPa: number;
+            /** Sigma M Mpa */
+            sigma_m_MPa: number;
+            /** Sigma Eq Mpa */
+            sigma_eq_MPa: number;
+            /** Sigma Da Curva Mpa */
+            sigma_da_curva_MPa: number;
+            /** Vida Pela Curva */
+            vida_pela_curva: number;
+            /** Confere */
+            confere: boolean;
         };
         /** ConferenciaDoConjunto */
         ConferenciaDoConjunto: {
@@ -7477,6 +7512,13 @@ export interface components {
             raio_do_pico_mm: number;
             /** Ciclos Exigidos */
             ciclos_exigidos?: number | null;
+            /**
+             * Limite De Dano Pct
+             * @default 100
+             */
+            limite_de_dano_pct: number;
+            /** Fator De Fadiga Requerido */
+            fator_de_fadiga_requerido?: number | null;
         };
         /**
          * CriteriosDoProjeto
@@ -7586,6 +7628,25 @@ export interface components {
             classe: string;
             /** Valores Kn M2 */
             valores_kN_m2: number[];
+        };
+        /** CurvaSN */
+        CurvaSN: {
+            /** Material */
+            material: string;
+            /** Origem */
+            origem?: ("usuario" | "asme_inox" | "asme_carbono" | "equacao") | null;
+            /** R */
+            R?: number | null;
+            /**
+             * Ciclos
+             * @default []
+             */
+            ciclos: number[];
+            /**
+             * Tensao Mpa
+             * @default []
+             */
+            tensao_MPa: number[];
         };
         /**
          * CurvaTes
@@ -9770,6 +9831,11 @@ export interface components {
             evidencia_da_fadiga: string;
             fadiga_ligada?: components["schemas"]["FadigaLigada"] | null;
             /**
+             * Justificativa Da Fadiga
+             * @default
+             */
+            justificativa_da_fadiga: string;
+            /**
              * Convergencia
              * @default false
              */
@@ -10008,6 +10074,18 @@ export interface components {
             /** Maximo */
             maximo: number;
         };
+        /**
+         * EstudoDoEvento
+         * @description Estudo estático ou não linear que o evento de fadiga repete.
+         */
+        EstudoDoEvento: {
+            /** Estudo */
+            estudo: string;
+            /** Escala */
+            escala?: number | null;
+            /** Etapa */
+            etapa?: number | null;
+        };
         /** EstudoFea */
         EstudoFea: {
             /**
@@ -10043,7 +10121,8 @@ export interface components {
              *       "tolerancia_material_pct": 2,
              *       "tolerancia_equilibrio_pct": 5,
              *       "tolerancia_entre_malhas_pct": 5,
-             *       "raio_do_pico_mm": 5
+             *       "raio_do_pico_mm": 5,
+             *       "limite_de_dano_pct": 100
              *     }
              */
             criterios: components["schemas"]["Criterios"];
@@ -10074,6 +10153,7 @@ export interface components {
              *       "justificativa_plastica": "",
              *       "fadiga": "pendente",
              *       "evidencia_da_fadiga": "",
+             *       "justificativa_da_fadiga": "",
              *       "convergencia": false
              *     }
              */
@@ -10121,6 +10201,24 @@ export interface components {
             fase: "carga" | "alivio";
             /** Reacao */
             reacao?: number | null;
+        };
+        /** EventoDeFadiga */
+        EventoDeFadiga: {
+            /** Nome */
+            nome: string;
+            /** Tipo */
+            tipo?: ("alternado" | "repetido" | "razao" | "picos" | "variavel") | null;
+            /** R */
+            R?: number | null;
+            /** Ciclos */
+            ciclos?: number | null;
+            /** Repeticoes */
+            repeticoes?: number | null;
+            /**
+             * Estudos
+             * @default []
+             */
+            estudos: components["schemas"]["EstudoDoEvento"][];
         };
         /** ExecucaoDeDocumentos */
         ExecucaoDeDocumentos: {
@@ -10170,6 +10268,27 @@ export interface components {
             capitulo: components["schemas"]["CapituloExterno"];
             /** Registro Id */
             registro_id: string | null;
+        };
+        /**
+         * ExtremoDaFadiga
+         * @description O pior ponto de uma grandeza da fadiga. Sem posição quando o nó não está em nenhum arquivo enviado.
+         */
+        ExtremoDaFadiga: {
+            /** Valor */
+            valor: number;
+            /** No */
+            no: number;
+            /** Ponto */
+            ponto?: [
+                number,
+                number,
+                number
+            ] | null;
+            /**
+             * Componente
+             * @default
+             */
+            componente: string;
         };
         /** ExtremoDaViga */
         ExtremoDaViga: {
@@ -10321,6 +10440,97 @@ export interface components {
              * @default
              */
             vida: string;
+        };
+        /**
+         * FadigaDoSolid
+         * @description Um estudo de fadiga do SolidWorks: o que ele calculou, como, e se cobre a vida exigida.
+         */
+        FadigaDoSolid: {
+            /** Estudo */
+            estudo: string;
+            /**
+             * Arquivos
+             * @default []
+             */
+            arquivos: string[];
+            /**
+             * Eventos
+             * @default []
+             */
+            eventos: components["schemas"]["EventoDeFadiga"][];
+            opcoes?: components["schemas"]["OpcoesDaFadiga"] | null;
+            /**
+             * Curvas
+             * @default []
+             */
+            curvas: components["schemas"]["CurvaSN"][];
+            /**
+             * Unidade Da Vida
+             * @default ciclos
+             * @enum {string}
+             */
+            unidade_da_vida: "ciclos" | "blocos";
+            vida?: components["schemas"]["ExtremoDaFadiga"] | null;
+            /**
+             * Vida No Teto
+             * @default false
+             */
+            vida_no_teto: boolean;
+            dano?: components["schemas"]["ExtremoDaFadiga"] | null;
+            /**
+             * Unidade Do Dano
+             * @default
+             * @enum {string}
+             */
+            unidade_do_dano: "" | "arquivo" | "vida" | "ajuda";
+            fator?: components["schemas"]["ExtremoDaFadiga"] | null;
+            /** Vida Exigida */
+            vida_exigida?: number | null;
+            /**
+             * Origem Da Exigida
+             * @default
+             * @enum {string}
+             */
+            origem_da_exigida: "" | "criterio" | "evento";
+            /** Dano Exigido Pct */
+            dano_exigido_pct?: number | null;
+            /**
+             * Status
+             * @default NOT_EVALUATED
+             * @enum {string}
+             */
+            status: "PASS" | "FAIL" | "NOT_APPLICABLE" | "NOT_EVALUATED";
+            /**
+             * Texto
+             * @default
+             */
+            texto: string;
+            /**
+             * Substituicao
+             * @default
+             */
+            substituicao: string;
+            /**
+             * Proxima Acao
+             * @default
+             */
+            proxima_acao: string;
+            /**
+             * Ressalvas
+             * @default []
+             */
+            ressalvas: components["schemas"]["RessalvaDaFadiga"][];
+            conferencia?: components["schemas"]["ConferenciaDaFadiga"] | null;
+            /**
+             * Sem Conferencia
+             * @default
+             */
+            sem_conferencia: string;
+            /**
+             * Avisos
+             * @default []
+             */
+            avisos: string[];
         };
         /**
          * FadigaLigada
@@ -12164,7 +12374,7 @@ export interface components {
              * Grandezas
              * @default []
              */
-            grandezas: ("tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "deformacao_volta" | "deformacao_somada" | "regime")[];
+            grandezas: ("tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "fadiga_vida" | "fadiga_dano" | "fadiga_fator" | "fadiga_biaxialidade" | "deformacao_volta" | "deformacao_somada" | "regime")[];
             /** Etapa */
             etapa?: number | null;
             /** Local */
@@ -12832,6 +13042,7 @@ export interface components {
              *       "justificativa_plastica": "",
              *       "fadiga": "pendente",
              *       "evidencia_da_fadiga": "",
+             *       "justificativa_da_fadiga": "",
              *       "convergencia": false
              *     }
              */
@@ -12843,7 +13054,8 @@ export interface components {
              *       "tolerancia_material_pct": 2,
              *       "tolerancia_equilibrio_pct": 5,
              *       "tolerancia_entre_malhas_pct": 5,
-             *       "raio_do_pico_mm": 5
+             *       "raio_do_pico_mm": 5,
+             *       "limite_de_dano_pct": 100
              *     }
              */
             criterios: components["schemas"]["Criterios"];
@@ -12966,6 +13178,7 @@ export interface components {
              *       "justificativa_plastica": "",
              *       "fadiga": "pendente",
              *       "evidencia_da_fadiga": "",
+             *       "justificativa_da_fadiga": "",
              *       "convergencia": false
              *     }
              */
@@ -12977,7 +13190,8 @@ export interface components {
              *       "tolerancia_material_pct": 2,
              *       "tolerancia_equilibrio_pct": 5,
              *       "tolerancia_entre_malhas_pct": 5,
-             *       "raio_do_pico_mm": 5
+             *       "raio_do_pico_mm": 5,
+             *       "limite_de_dano_pct": 100
              *     }
              */
             criterios: components["schemas"]["Criterios"];
@@ -13445,6 +13659,22 @@ export interface components {
              * @default
              */
             limite_vertical: string;
+        };
+        /**
+         * OpcoesDaFadiga
+         * @description Como o Simulation calculou a fadiga.
+         */
+        OpcoesDaFadiga: {
+            /** Tensao */
+            tensao?: ("intensidade" | "von_mises" | "principal") | null;
+            /** Media */
+            media?: ("nenhuma" | "goodman" | "gerber" | "soderberg") | null;
+            /** Kf */
+            kf?: number | null;
+            /** Interacao */
+            interacao?: ("aleatoria" | "nenhuma") | null;
+            /** Vida Infinita */
+            vida_infinita?: number | null;
         };
         /**
          * OpcoesDaViga
@@ -14254,7 +14484,7 @@ export interface components {
              * Grandeza
              * @enum {string}
              */
-            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "deformacao_volta" | "deformacao_somada" | "regime";
+            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "fadiga_vida" | "fadiga_dano" | "fadiga_fator" | "fadiga_biaxialidade" | "deformacao_volta" | "deformacao_somada" | "regime";
             /** Etapa */
             etapa?: number | null;
             /**
@@ -15171,7 +15401,12 @@ export interface components {
              * Metodo
              * @enum {string}
              */
-            metodo: "ciclo" | "pulsante";
+            metodo: "ciclo" | "pulsante" | "evento";
+            /**
+             * Evento
+             * @default
+             */
+            evento: string;
             /** Pico */
             pico: number | null;
             /** Alivio */
@@ -15919,6 +16154,19 @@ export interface components {
             /** Momento Nmm */
             momento_Nmm?: number | null;
         };
+        /**
+         * RessalvaDaFadiga
+         * @description O que impede de aceitar uma vida que atende, até ser resolvido ou justificado.
+         */
+        RessalvaDaFadiga: {
+            /**
+             * Codigo
+             * @enum {string}
+             */
+            codigo: "escoa" | "media" | "kf" | "metodo" | "conferencia" | "estudo";
+            /** Texto */
+            texto: string;
+        };
         /** RestauracaoDoHistorico */
         RestauracaoDoHistorico: {
             /**
@@ -16376,7 +16624,7 @@ export interface components {
             /** Zonas Limite */
             zonas_limite?: number | null;
             /** Zonas Grandeza */
-            zonas_grandeza?: ("tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "deformacao_volta" | "deformacao_somada" | "regime") | null;
+            zonas_grandeza?: ("tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "fadiga_vida" | "fadiga_dano" | "fadiga_fator" | "fadiga_biaxialidade" | "deformacao_volta" | "deformacao_somada" | "regime") | null;
             /**
              * Zonas Total
              * @default 0
@@ -16495,6 +16743,11 @@ export interface components {
              * @default []
              */
             para_juntas: components["schemas"]["ConectorParaJunta"][];
+            /**
+             * Fadigas
+             * @default []
+             */
+            fadigas: components["schemas"]["FadigaDoSolid"][];
             /**
              * Conclusao
              * @default INCOMPLETO

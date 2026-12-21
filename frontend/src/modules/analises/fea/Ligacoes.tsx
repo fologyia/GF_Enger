@@ -6,12 +6,12 @@ import { create } from "zustand"
 import { Botao } from "@/components/ui"
 import { abrirAnalise } from "@/modules/analises/repasse"
 import { abrirJunta } from "@/modules/maquinas/juntas/repasse"
-import { ErroProjeto, TabelaProjeto } from "@/modules/plataforma/ProjetoUI"
+import { ErroProjeto, TabelaProjeto, Texto } from "@/modules/plataforma/ProjetoUI"
 import { pedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
 import { registrarDocumento } from "@/services/api"
 import { useEstacao } from "@/stores/workspace"
 
-import { numero, rota, type Escopo, type Estudo, type Gravado, type ResultadoDaRodada } from "./modelo"
+import { numero, rota, type Escopo, type Estudo, type FadigaDoSolid, type Gravado, type ResultadoDaRodada } from "./modelo"
 
 type PontoParaFadiga = Projetos["PontoParaFadiga"]
 type Ligacoes = Projetos["LigacoesDoEstudo"]
@@ -46,7 +46,8 @@ async function registroDoEstudo(doc: Gravado | null, alterado: boolean): Promise
 function Ponto({ p }: { p: PontoParaFadiga }) {
   const { t } = useTranslation()
   return <span className="min-w-0">
-    <b className="font-medium">{p.peca || t("fea.links.study")}</b> · {t("fea.links.node", { no: p.no })} · {p.metodo === "ciclo" ? `${p.pico} → ${p.alivio}` : t("fea.links.pulsating")}
+    <b className="font-medium">{p.peca || t("fea.links.study")}</b> · {t("fea.links.node", { no: p.no })} · {p.metodo === "ciclo" ? `${p.pico} → ${p.alivio}`
+      : p.metodo === "evento" ? p.evento : t("fea.links.pulsating")}
     <span className="block tabular-nums">σa {numero(p.sigma_a_MPa, 1)} · σm {numero(p.sigma_m_MPa, 1)} · σmáx {numero(p.sigma_max_MPa, 1)} MPa</span>
     {p.escoa && <span className="block text-warn">{t("fea.links.yields")}</span>}
     {!p.Sut_MPa && <span className="block text-warn">{t("fea.links.noSut")}</span>}
@@ -107,6 +108,28 @@ export function FadigaDoEscopo({ e, r, trocar, travado }: {
         </li>
       })}</ul>
     </div>}
+  </section>
+}
+
+/** A comparação com a vida exigida. Com ressalva sem justificativa, ela ainda não aprova. */
+export function EstadoDaFadiga({ f, justificada }: { f: FadigaDoSolid; justificada: boolean }) {
+  const { t } = useTranslation()
+  if (f.status === "PASS" && f.ressalvas?.length && !justificada) return <span className="text-warn">{t("fea.fat.passWithCaveats")}</span>
+  return <span className={f.status === "PASS" ? "text-ok" : f.status === "FAIL" ? "text-err" : "text-warn"}>{t(`fea.status.${f.status}`)}</span>
+}
+
+/** O que o estudo de fadiga do SolidWorks deu e as ressalvas dele, com o campo para justificá-las. */
+export function FadigaDoSolidNoEscopo({ e, r, trocar }: { e: Escopo; r: ResultadoDaRodada | undefined; trocar: (novo: Partial<Escopo>) => void }) {
+  const { t } = useTranslation()
+  const lidas = r?.fadigas ?? []
+  if (!lidas.length) return <p className="text-muted">{t("fea.fat.none")}</p>
+  const ressalvas = [...new Set(lidas.flatMap((f) => f.ressalvas ?? []).map((x) => x.texto))]
+  return <section className="space-y-2 rounded border border-line p-2" aria-label={t("fea.fat.title")}>
+    <h4 className="font-medium">{t("fea.fat.title")}</h4>
+    {lidas.map((f) => <p key={f.estudo}><b className="font-medium">{f.estudo}</b> · <EstadoDaFadiga f={f} justificada={!!e.justificativa_da_fadiga?.trim()} /><span className="block text-muted">{f.substituicao}</span></p>)}
+    {ressalvas.length > 0 && <ul className="list-disc space-y-1 pl-4">{ressalvas.map((x) => <li key={x} className="text-warn">{x}</li>)}</ul>}
+    {(ressalvas.length > 0 || e.justificativa_da_fadiga) && <div data-alvo="justificativa_da_fadiga">
+      <Texto longo nome="fea.fat.why" valor={e.justificativa_da_fadiga} mudar={(v) => trocar({ justificativa_da_fadiga: v })} /></div>}
   </section>
 }
 

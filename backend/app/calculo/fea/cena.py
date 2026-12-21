@@ -12,7 +12,7 @@ from scipy.spatial import cKDTree
 
 from app.calculo.fea import analise, campos, historico, malha, solver, verificacoes
 from app.calculo.fea.analise import Campo, Carregar, Conteudo
-from app.calculo.fea.leitura import ESCALA_DE_TELA, ROTULOS, UNIDADES, Tabela, Vetor
+from app.calculo.fea.leitura import ESCALA_DE_TELA, MENOR_E_PIOR, ROTULOS, UNIDADES, Tabela, Vetor
 from app.schemas import resultados_fea as s
 
 
@@ -115,6 +115,8 @@ def montar(pedido: s.PedidoDeCampo, carregar: Carregar) -> s.CampoNaPeca:
                                    analise.fy_do_estudo(conteudo, pedido.etapa, fy))
     if campo is None:
         raise ValueError("Este campo não foi enviado nesta etapa.")
+    if campo.grandeza.startswith("fadiga_") and pedido.comparar is not None:
+        raise ValueError("A diferença entre rodadas não vale para a fadiga: compare a vida mínima de cada uma.")
     diferenca_de, sem_par = "", 0
     if pedido.comparar is not None:
         ref = next((r for r in estudo.rodadas if r.chave == pedido.comparar.rodada), None)
@@ -132,11 +134,13 @@ def montar(pedido: s.PedidoDeCampo, carregar: Carregar) -> s.CampoNaPeca:
             sup = recortar(sup, por_no.tabela, pedido.pecas)
         campo = so
     t, escala = campo.tabela, ESCALA_DE_TELA[campo.grandeza]
-    v: Vetor = campo.valores * escala
+    # A vida vai de milhares a milhões de ciclos: a cor segue o logaritmo, e a tela mostra os ciclos.
+    logaritmica = campo.grandeza == "fadiga_vida"
+    v: Vetor = np.log10(np.maximum(campo.valores, 1e-3)) if logaritmica else campo.valores * escala
     # A peça fora da verificação aparece, mas não estica a escala nem leva o marcador do pico.
     conta = historico.da_peca(t, analise.verificadas(rodada))
     na_escala = v[conta] if conta.any() else v
-    i = int(np.argmin(v)) if campo.grandeza == "fos" and not diferenca_de else int(np.argmax(np.where(conta, np.abs(v), -1.0) if conta.any() else np.abs(v)))
+    i = int(np.argmin(np.where(conta, v, np.inf) if conta.any() else v)) if campo.grandeza in MENOR_E_PIOR and not diferenca_de else int(np.argmax(np.where(conta, np.abs(v), -1.0) if conta.any() else np.abs(v)))
     if campo.grandeza == "regime":
         # Muitos pontos têm a mesma classe: o marcador vai no que mais soma deformação entre os da pior.
         soma = dos_ciclos["deformacao_somada"]
@@ -147,7 +151,7 @@ def montar(pedido: s.PedidoDeCampo, carregar: Carregar) -> s.CampoNaPeca:
         local=t.local,  # type: ignore[arg-type]
         minimo=float(na_escala.min()), maximo=float(na_escala.max()), pecas=todas, superficie="pontos", pontos=b64(t.xyz), pontos_valor=b64(v),
         pontos_id=b64(t.ids, "<u4"), caixa_min=campos.ponto(t.xyz.min(axis=0)), caixa_max=campos.ponto(t.xyz.max(axis=0)),
-        espacamento_mm=campos.espacamento(t.xyz), pico=campos.medido(t, v, i), diferenca_de=diferenca_de, sem_par=sem_par,
+        espacamento_mm=campos.espacamento(t.xyz), pico=campos.medido(t, v, i), diferenca_de=diferenca_de, sem_par=sem_par, logaritmica=logaritmica,
         apoios=[a for a in conteudo.solver.apoios if a.etapa == pedido.etapa],
     )
     nomes = analise.nomes_da_rodada(estudo, rodada.chave)

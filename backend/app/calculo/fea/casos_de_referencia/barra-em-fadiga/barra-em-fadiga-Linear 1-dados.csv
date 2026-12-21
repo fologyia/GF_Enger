@@ -1,0 +1,7 @@
+Dados do estudo do SolidWorks Simulation
+Nome do modelo: barra-em-fadiga
+Nome do estudo: Linear 1(-Default-)
+Tipo de plotagem: Estatico - macro exportar_resultados_fea v3
+
+malha;105;40;5;0
+material;Aço de teste;2,050000E+11;0,29;3,500000E+08;4,500000E+08;

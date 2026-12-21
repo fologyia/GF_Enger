@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import textwrap
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from io import BytesIO
 
 import numpy as np
@@ -95,8 +95,19 @@ def melhor_direcao(sup: malha.Superficie | None, valores: Vetor | None, pontos: 
     return candidatas[int(np.argmax(notas))]
 
 
+def _dizer(valor: float, casas: int, logaritmica: bool) -> str:
+    """O número da escala. Na logarítmica, o valor é o expoente e o texto é o número inteiro."""
+    if not logaritmica:
+        return num(valor, casas)
+    inteiro = 10.0**valor
+    if inteiro < 1e7:
+        return num(inteiro, 0)
+    k = int(np.floor(valor + 1e-9))
+    return f"{num(10.0 ** (valor - k), 1)}E{k}"
+
+
 def _escala_de_cor(d: ImageDraw.ImageDraw, x: int, y: int, h: int, baixo: float, alto: float, unidade: str, paleta: str,
-                   limite: float | None, corta: bool, casas: int, marca: str) -> None:
+                   limite: float | None, corta: bool, casas: int, marca: str, logaritmica: bool = False) -> None:
     k = _SUAVE
     f = fonte(11 * k)
     n = h
@@ -107,7 +118,7 @@ def _escala_de_cor(d: ImageDraw.ImageDraw, x: int, y: int, h: int, baixo: float,
     for i in range(6):
         valor = alto - (alto - baixo) * i / 5
         yy = y + h * i / 5
-        texto = ("≥ " if corta and i == 0 else "") + num(valor, casas)
+        texto = ("≥ " if corta and i == 0 else "") + _dizer(valor, casas, logaritmica)
         d.line([x + 16 * k, yy, x + 20 * k, yy], fill=_FRACO)
         d.text((x + 23 * k, yy - 7 * k), texto, fill=_TEXTO, font=f)
     d.text((x, y - 20 * k), unidade, fill=_TEXTO, font=f)
@@ -134,8 +145,10 @@ def vista(
     contorno: Vetor | None, paleta: str = "sequencial", limite: float | None = None, casas: int = 0,
     pico: s.PontoMedido | None = None, direcao: Vetor | None = None, raio_do_detalhe: float | None = None, ponto: str = "nó",
     classes: Sequence[str] = (), faixa: tuple[float, float] | None = None, so_acima: bool = False, marca: str = "lim", largura: int = 900, altura: int = 560,
+    logaritmica: bool = False,
 ) -> bytes:
-    """PNG da peça colorida. Sem superfície, desenha os pontos; ``so_acima`` mostra só o que passa do limite."""
+    """PNG da peça colorida. Sem superfície, desenha os pontos; ``so_acima`` mostra só o que passa do limite.
+    Com ``logaritmica``, os valores são o log10 da grandeza e os números saem em 10^valor."""
     k = _SUAVE
     w, h = largura * k, altura * k
     img = Image.new("RGB", (w, h), (255, 255, 255))
@@ -210,7 +223,7 @@ def vista(
         if 0 < x < area[0] and 0 < y < h:
             r = 8 * k
             d.ellipse([x - r, y - r, x + r, y + r], outline=(0, 0, 0), width=2 * k)
-            texto = " ".join(x for x in (num(pico.valor, casas), unidade, f"({ponto} {pico.id})") if x)
+            texto = " ".join(x for x in (_dizer(pico.valor, casas, logaritmica), unidade, f"({ponto} {pico.id})") if x)
             f = fonte(12 * k)
             tam = d.textlength(texto, font=f)
             tx = min(max(x + 14 * k, 6 * k), area[0] - tam - 10 * k)
@@ -230,7 +243,7 @@ def vista(
                 d.text((w - 102 * k, y0 + (14 * j - 1) * k), trecho, fill=_TEXTO, font=fonte(11 * k))
     else:
         corta = float(pontos_valor.max()) > base[1] * 1.0001
-        _escala_de_cor(d, w - 88 * k, 74 * k, h - 170 * k, *base, unidade, paleta, limite, corta, casas, marca)
+        _escala_de_cor(d, w - 88 * k, 74 * k, h - 170 * k, *base, unidade, paleta, limite, corta, casas, marca, logaritmica)
     d.rectangle([0, 0, w, 30 * k], fill=(255, 255, 255))
     d.text((12 * k, 7 * k), titulo, fill=_TEXTO, font=fonte(14 * k))
     _triade(d, cam)
@@ -253,7 +266,7 @@ class Serie:
     x: Sequence[float]
     y: Sequence[float]
     cor: tuple[int, int, int] = AZUL
-    tipo: str = "linha"  # linha, pontos, barras ou tracejada
+    tipo: str = "linha"  # linha, pontos, destaque (ponto maior), barras ou tracejada
 
 
 def _marcas(baixo: float, alto: float, quantas: int = 5) -> list[float]:
@@ -273,13 +286,32 @@ def redondo(valor: float) -> float:
     return next(m * potencia for m in (5, 2, 1) if m * potencia <= valor * 1.0001)
 
 
+def _marcas_log(baixo: float, alto: float) -> list[float]:
+    """Marcas do eixo logarítmico, em log10: as décadas, com 2 e 5 no meio quando são poucas."""
+    k0, k1 = int(np.floor(baixo + 1e-9)), int(np.ceil(alto - 1e-9))
+    if k1 - k0 > 3:
+        return [float(k) for k in range(k0, k1 + 1)]
+    todas = [float(k + np.log10(m)) for k in range(k0, k1 + 1) for m in (1, 2, 5)]
+    de = max((v for v in todas if v <= baixo + 1e-9), default=todas[0])
+    ate = min((v for v in todas if v >= alto - 1e-9), default=todas[-1])
+    return [v for v in todas if de <= v <= (ate if ate > de else de + 1)]
+
+
 def _casas(marcas: Sequence[float]) -> int:
     passo = abs(marcas[1] - marcas[0]) if len(marcas) > 1 else 1
     return max(0, min(6, int(np.ceil(-np.log10(passo) - 1e-9)) + (1 if round(passo / 10 ** np.floor(np.log10(passo)), 3) == 2.5 else 0)))
 
 
 def grafico(titulo: str, eixo_x: str, eixo_y: str, series: Sequence[Serie], *, horizontais: Sequence[tuple[str, float]] = (),
-            verticais: Sequence[tuple[str, float]] = (), largura: int = 900, altura: int = 430, zero: bool = True) -> bytes:
+            verticais: Sequence[tuple[str, float]] = (), largura: int = 900, altura: int = 430, zero: bool = True,
+            logaritmico: bool = False) -> bytes:
+    """Gráfico de linhas ou pontos. ``logaritmico`` vale para os dois eixos (curva S-N)."""
+    if logaritmico:
+        def lg(v: Sequence[float]) -> list[float]:
+            return np.log10(np.maximum(np.asarray(v, dtype=float), 1e-9)).tolist()  # type: ignore[no-any-return]
+
+        series = [replace(q, x=lg(q.x), y=lg(q.y)) for q in series]
+        horizontais, verticais = [(n, lg([v])[0]) for n, v in horizontais], [(n, lg([v])[0]) for n, v in verticais]
     k = _SUAVE
     w, h = largura * k, altura * k
     img = Image.new("RGB", (w, h), (255, 255, 255))
@@ -289,8 +321,11 @@ def grafico(titulo: str, eixo_x: str, eixo_y: str, series: Sequence[Serie], *, h
     xs = np.concatenate([np.asarray(q.x, dtype=float) for q in series if len(q.x)] or [np.array([0.0, 1.0])])
     ys = np.concatenate([np.asarray(q.y, dtype=float) for q in series if len(q.y)] or [np.array([0.0, 1.0])])
     xs, ys = np.r_[xs, [v for _, v in verticais]], np.r_[ys, [v for _, v in horizontais]]
-    mx = _marcas(float(xs.min()), float(xs.max()), 8)
-    my = _marcas(min(0.0, float(ys.min())) if zero else float(ys.min()), float(ys.max()))
+    if logaritmico:
+        mx, my = _marcas_log(float(xs.min()), float(xs.max())), _marcas_log(float(ys.min()), float(ys.max()))
+    else:
+        mx = _marcas(float(xs.min()), float(xs.max()), 8)
+        my = _marcas(min(0.0, float(ys.min())) if zero else float(ys.min()), float(ys.max()))
     # A legenda quebra de linha em vez de cortar o nome da face.
     legenda: list[tuple[float, int, Serie]] = []
     x_leg, linha_leg = 130.0 * k, 0
@@ -308,13 +343,14 @@ def grafico(titulo: str, eixo_x: str, eixo_y: str, series: Sequence[Serie], *, h
     for v in my:
         _, y = pt(mx[0], v)
         d.line([esq, y, dir_, y], fill=_GRADE, width=k)
-        texto = num(v, _casas(my))
+        texto = _dizer(v, _casas(my), logaritmico)
         d.text((esq - 7 * k - d.textlength(texto, font=fp), y - 7 * k), texto, fill=_FRACO, font=fp)
     for v in mx:
         x, _ = pt(v, my[0])
         d.line([x, base, x, base + 4 * k], fill=_FRACO, width=k)
-        texto = num(v, _casas(mx))
-        d.text((x - d.textlength(texto, font=fp) / 2, base + 7 * k), texto, fill=_FRACO, font=fp)
+        texto = _dizer(v, _casas(mx), logaritmico)
+        meio = d.textlength(texto, font=fp) / 2
+        d.text((min(x - meio, w - 2 * meio - 3 * k), base + 7 * k), texto, fill=_FRACO, font=fp)
     d.line([esq, base, dir_, base], fill=_FRACO, width=k)
     d.text((dir_ - d.textlength(eixo_x, font=fp), base + 25 * k), eixo_x, fill=_TEXTO, font=fp)
     d.text((12 * k, 34 * k), eixo_y, fill=_TEXTO, font=fp)
@@ -325,9 +361,10 @@ def grafico(titulo: str, eixo_x: str, eixo_y: str, series: Sequence[Serie], *, h
         d.text((dir_ - d.textlength(nome, font=fp) - 4 * k, y - 16 * k), nome, fill=VERMELHO, font=fp)
     for q in series:
         pontos = [pt(float(x), float(y)) for x, y in zip(q.x, q.y, strict=True)]
-        if q.tipo == "pontos":
+        if q.tipo in ("pontos", "destaque"):
+            raio = (2.4 if q.tipo == "pontos" else 5) * k
             for x, y in pontos:
-                d.ellipse([x - 2.4 * k, y - 2.4 * k, x + 2.4 * k, y + 2.4 * k], fill=q.cor)
+                d.ellipse([x - raio, y - raio, x + raio, y + raio], fill=q.cor)
         elif q.tipo == "barras":
             vao = (dir_ - esq) / max(len(pontos), 1) * 0.36
             for x, y in pontos:

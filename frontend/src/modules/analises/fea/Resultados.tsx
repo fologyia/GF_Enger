@@ -9,7 +9,7 @@ import { TelaDeCalculo } from "@/modules/plataforma/TelaDeCalculo"
 import { abasDoEstudo, Cartao, type Focar } from "./Abas"
 import { Dados } from "./Dados"
 import { BarraDoDocumento } from "./Documento"
-import { aEstudo, DOS_CICLOS, estudoInicial, useCampo, usePrevia, type Estudo, type Grandeza, type Referencia } from "./modelo"
+import { aEstudo, DA_FADIGA, DOS_CICLOS, estudoInicial, useCampo, usePrevia, type Estudo, type Grandeza, type Referencia } from "./modelo"
 import { Peca } from "./Peca"
 
 export function Resultados() {
@@ -37,7 +37,7 @@ export function Resultados() {
   // Só entra na diferença quem tem o mesmo campo: outra rodada ou outra etapa.
   const referencias = (resultado?.rodadas ?? []).flatMap((x) => (x.campos ?? []).filter((c) => c.grandeza === grandeza && c.local === ativo?.local)
     .map((c) => ({ rodada: x.chave, etapa: c.etapa ?? null, nome: [x.nome, c.etapa != null && `${t("fea.step").toLowerCase()} ${c.etapa}`].filter(Boolean).join(", ") })))
-    .filter((x) => !DOS_CICLOS.includes(grandeza) && (x.rodada !== chave || x.etapa !== etapa))
+    .filter((x) => !DOS_CICLOS.includes(grandeza) && !DA_FADIGA.includes(grandeza) && (x.rodada !== chave || x.etapa !== etapa))
   const comparar = referencias.find((x) => x.rodada === descontada?.rodada && x.etapa === descontada.etapa)
   const conhecidas = new Set(r?.pecas?.map((p) => p.nome))
   const pecas = visiveis.filter((p) => conhecidas.has(p))
@@ -84,6 +84,7 @@ export function Resultados() {
     dados={<Dados estudo={estudo} resultados={resultado?.rodadas ?? []} mudancas={resultado?.mudancas_do_modelo ?? []} arquivos={previa?.arquivos ?? []} fyDeduzido={r?.fy_deduzido_MPa ?? null} mudar={mudar}
       receber={(x) => mudar(aEstudo(x.estudo))} />}
     abas={r && resultado ? abasDoEstudo({ r, resultado, estudo, arquivos: previa.arquivos, campo: cena.campo, focar, renomear, t,
+      verFadiga: (qual) => escolher({ rodada: chave, grandeza: qual, etapa: null }),
       verRegime: () => escolher({ rodada: chave, grandeza: "regime", etapa: r.regime?.alivios[1] ?? null }) }) : []}>
     <div className="flex h-full min-h-[26rem] flex-col gap-2">
       <ErroProjeto erro={erro ?? cena.erro} />

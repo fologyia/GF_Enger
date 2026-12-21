@@ -15,6 +15,10 @@
 ' I e o numero de uma etapa (por exemplo, P;I34) grava todos os nos dessa etapa, inclusive os internos:
 ' serve para linearizar a tensao na espessura. So essa etapa fica maior (cerca de 0,25 MB a cada 1.000 nos).
 '
+' Fadiga: se o modelo tem um estudo de fadiga ja calculado que usa este estudo, a vida, o dano, o fator de
+' carga e a biaxialidade saem juntos, com os eventos, o metodo e a curva S-N. Se algo da fadiga nao vier,
+' clique na aba do estudo de fadiga e rode a macro de novo: sai so a fadiga dele.
+'
 ' Saem numa pasta nova ao lado do modelo (<modelo>-<estudo>-resultados). Envie a pasta toda:
 ' - <modelo>.stl: a superficie da MALHA, com os mesmos nos dos resultados (dispensa o STL manual);
 ' - <modelo>-<estudo>-etapa-<n>.csv: tensao (VON, P1, P2, P3 e componentes) e deslocamentos, em cada no
@@ -23,6 +27,7 @@
 '   elementos da superficie e nos internos mais deformados;
 ' - <modelo>-<estudo>-dados.csv: pecas e materiais, cargas com a curva de tempo, vinculos, contatos,
 '   malha, opcoes do estudo, reacoes e esforcos dos conectores. E o que preenche a tela sozinho;
+' - <modelo>-<fadiga>-fadiga.csv e -dados.csv: a vida e o dano em cada no da superficie, e os eventos;
 ' - diagnostico.txt: o que cada chamada devolveu. Mande este arquivo se algo der errado.
 '
 ' A deformacao PLASTICA nao existe na API do Simulation. O programa calcula entre quais valores ela esta,
@@ -33,7 +38,7 @@
 ' numeros saem com virgula decimal, qualquer que seja a configuracao do Windows.
 Option Explicit
 
-Const VERSAO_DA_MACRO As String = "v2"
+Const VERSAO_DA_MACRO As String = "v3"
 Const MALHA_NODAL As Long = 0
 Const POR_ELEMENTO As Long = 1   ' na nao linear a deformacao nos nos vem zerada; por elemento vem certa
 Const PASCAL As Long = 0         ' swsStrengthUnitPascal
@@ -44,6 +49,7 @@ Const FORCA_DE_ATRITO As Long = 1 ' swsNForceTypeFriction
 Const VON As Long = 9            ' posicao do von Mises: SX SY SZ TXY TXZ TYZ P1 P2 P3 VON INT
 Const ESTRN As Long = 6          ' posicao do ESTRN: EPSX EPSY EPSZ GMXY GMXZ GMYZ ESTRN ...
 Const PONTOS_DA_SUBIDA As Long = 3
+Const ESTUDO_DE_FADIGA As Long = 7 ' swsAnalysisStudyTypeFatigue
 
 Dim etapaDoTrabalho As String
 Dim diagnostico As String
@@ -63,6 +69,8 @@ Dim etapaInterior As Long       ' etapa em que vao todos os nos: I e o numero na
 ' As pecas do modelo.
 Dim pecas As Long
 Dim nomeDaPeca() As String, caixaDaPeca() As Double, linhaDaPeca() As String, nosDaPeca() As Long
+' A fadiga em cada no. A primeira posicao: 0 vida, 1 dano, 2 fator de carga, 3 biaxialidade (swsFatigueComponent_e).
+Dim valorDaFadiga() As Double, temFadiga() As Boolean
 
 Sub main()
     Dim swApp As SldWorks.SldWorks
@@ -76,7 +84,7 @@ Sub main()
     Dim malha As CosmosWorksLib.CWMesh
     Dim pasta As String, nomeDoModelo As String, nomeDoEstudo As String, configuracao As String, base As String
     Dim tempos As Variant, etapas() As Long, quantas As Long, facesEscolhidas As Variant
-    Dim ultima As Long, gravados As Long, i As Long
+    Dim ultima As Long, gravados As Long, i As Long, fadigas As String
     Dim inicio As Single
 
     On Error GoTo Falha
@@ -100,6 +108,10 @@ Sub main()
     Set gerente = documento.StudyManager
     Set estudo = gerente.GetStudy(gerente.ActiveStudy)
     If estudo Is Nothing Then MsgBox "Clique na aba do estudo do Simulation e rode de novo.", vbExclamation: Exit Sub
+    If estudo.AnalysisType = ESTUDO_DE_FADIGA Then
+        ExportarFadiga swApp, modelo, gerente, estudo, pasta
+        Exit Sub
+    End If
     Set resultados = estudo.Results
     If resultados Is Nothing Then MsgBox "O estudo " & estudo.Name & " nao tem resultados: use Executar antes.", vbExclamation: Exit Sub
     Set malha = estudo.Mesh
@@ -158,10 +170,13 @@ Sub main()
     GravarDados estudo, resultados, malha, pasta & base & "-dados.csv", nomeDoModelo, nomeDoEstudo, configuracao, _
         ultima, etapas, quantas, tempos, facesEscolhidas
 
+    etapaDoTrabalho = "exportar a fadiga"
+    fadigas = FadigasDoEstudo(swApp, modelo, gerente, estudo, malha, pasta, nomeDoModelo, configuracao)
+
     Avisar swApp, ""
     GravarTexto pasta & "diagnostico.txt", diagnostico & problemas & "Tempo: " & Format(Timer - inicio, "0") & " s"
-    MsgBox gravados & " etapa(s) e " & triangulos & " triangulos gravados em " & Format(Timer - inicio, "0") & " s." & vbCrLf & vbCrLf & _
-        pasta & vbCrLf & vbCrLf & "Envie os arquivos desta pasta na tela Resultados do SolidWorks." & _
+    MsgBox gravados & " etapa(s) e " & triangulos & " triangulos gravados em " & Format(Timer - inicio, "0") & " s." & vbCrLf & _
+        IIf(fadigas = "", "", "Fadiga: " & fadigas & "." & vbCrLf) & vbCrLf & pasta & vbCrLf & vbCrLf & "Envie os arquivos desta pasta na tela Resultados do SolidWorks." & _
         IIf(problemas = "", "", vbCrLf & vbCrLf & "Atencao:" & vbCrLf & problemas), vbInformation
     Exit Sub
 
@@ -234,9 +249,10 @@ Function AmostraDe(lista As Variant) As String
     Dim k As Long
     On Error Resume Next
     AmostraDe = " | amostra"
-    For k = 0 To 14
+    For k = 0 To IIf(Tamanho(lista) < 15, Tamanho(lista), 15) - 1
         AmostraDe = AmostraDe & " " & Cientifico(lista(LBound(lista) + k))
     Next k
+    Err.Clear
 End Function
 
 Function EscolherEtapas(estudo As CosmosWorksLib.CWStudy, tempos As Variant, ultima As Long, etapas() As Long) As Long
@@ -1211,6 +1227,484 @@ Function Conector(resultados As CosmosWorksLib.CWResults, etapa As Long, nome As
     Err.Clear
 End Function
 
+' ---------------------------------------------------------------------------------- fadiga
+
+Sub ExportarFadiga(swApp As SldWorks.SldWorks, modelo As SldWorks.ModelDoc2, gerente As CosmosWorksLib.CWStudyManager, _
+    estudo As CosmosWorksLib.CWStudy, pasta As String)
+    ' A aba ativa e a do estudo de fadiga. Ele nao tem malha: a malha e as pecas vem do estudo associado.
+    Dim dono As CosmosWorksLib.CWStudy, malha As CosmosWorksLib.CWMesh, associados As String
+    Dim nomeDoModelo As String, configuracao As String, base As String, resumo As String, inicio As Single
+    inicio = Timer
+    etapaDoTrabalho = "achar o estudo associado a fadiga"
+    associados = AssociadosDe(estudo)
+    Anotar "Estudo de fadiga " & estudo.Name & ", associado a " & associados
+    Set dono = EstudoDaMalha(gerente, associados)
+    If dono Is Nothing Then MsgBox "Nenhum estudo do modelo tem malha. Rode o estudo associado a fadiga e tente de novo.", vbExclamation: Exit Sub
+    If estudo.Results Is Nothing Then MsgBox "O estudo " & estudo.Name & " nao tem resultados: use Executar antes.", vbExclamation: Exit Sub
+    Set malha = dono.Mesh
+    nomeDoModelo = SemExtensao(modelo.GetPathName)
+    configuracao = TextoDe(modelo.ConfigurationManager.ActiveConfiguration, "Name")
+    base = NomeDeArquivo(nomeDoModelo & "-" & estudo.Name)
+
+    etapaDoTrabalho = "ler a malha"
+    Avisar swApp, "GBEnger: malha do estudo " & dono.Name
+    LerNos modelo, malha
+    LerElementos malha
+    etapaDoTrabalho = "montar a superficie da malha"
+    MontarSuperficie
+    etapaDoTrabalho = "separar as pecas"
+    LerPecas modelo, dono
+    SepararPecas
+
+    etapaDoTrabalho = "criar a pasta dos arquivos"
+    pasta = Left(modelo.GetPathName, InStrRev(modelo.GetPathName, "\")) & base & "-resultados"
+    If Dir(pasta, vbDirectory) = "" Then MkDir pasta
+    pasta = pasta & "\"
+
+    etapaDoTrabalho = "exportar a fadiga"
+    resumo = GravarFadiga(swApp, modelo, estudo, dono, malha, pasta & base, nomeDoModelo, configuracao, associados)
+    Avisar swApp, ""
+    GravarTexto pasta & "diagnostico.txt", diagnostico & problemas & "Tempo: " & Format(Timer - inicio, "0") & " s"
+    MsgBox IIf(resumo = "", "A fadiga nao saiu.", "Fadiga: " & resumo & ".") & vbCrLf & vbCrLf & pasta & vbCrLf & vbCrLf & _
+        "Envie os arquivos desta pasta na tela Resultados do SolidWorks, junto com a pasta do estudo " & dono.Name & "." & _
+        IIf(problemas = "", "", vbCrLf & vbCrLf & "Atencao:" & vbCrLf & problemas), IIf(resumo = "", vbExclamation, vbInformation)
+End Sub
+
+Function FadigasDoEstudo(swApp As SldWorks.SldWorks, modelo As SldWorks.ModelDoc2, gerente As CosmosWorksLib.CWStudyManager, _
+    estudo As CosmosWorksLib.CWStudy, malha As CosmosWorksLib.CWMesh, pasta As String, nomeDoModelo As String, configuracao As String) As String
+    ' Os estudos de fadiga que usam o estudo exportado saem na mesma pasta. A malha ja esta lida.
+    Dim fadiga As CosmosWorksLib.CWStudy, i As Long, associados As String, resumo As String
+    On Error Resume Next
+    FadigasDoEstudo = ""
+    For i = 0 To gerente.StudyCount - 1
+        Set fadiga = Nothing
+        Set fadiga = gerente.GetStudy(i)
+        If Not fadiga Is Nothing Then
+            If fadiga.AnalysisType = ESTUDO_DE_FADIGA Then
+                associados = AssociadosDe(fadiga)
+                Anotar "Estudo de fadiga " & fadiga.Name & ", associado a " & associados
+                If InStr("|" & associados & "|", "|" & Limpo(estudo.Name) & "|") > 0 Then
+                    Avisar swApp, "GBEnger: fadiga " & fadiga.Name
+                    resumo = ""
+                    Err.Clear
+                    resumo = GravarFadiga(swApp, modelo, fadiga, estudo, malha, pasta & NomeDeArquivo(nomeDoModelo & "-" & fadiga.Name), _
+                        nomeDoModelo, configuracao, associados)
+                    If Err.Number <> 0 Then
+                        Problema "A fadiga " & fadiga.Name & " parou: " & Err.Description
+                        Close
+                    End If
+                    If resumo <> "" Then FadigasDoEstudo = FadigasDoEstudo & IIf(FadigasDoEstudo = "", "", "; ") & resumo
+                End If
+            End If
+        End If
+        Err.Clear
+    Next i
+End Function
+
+Function AssociadosDe(estudo As CosmosWorksLib.CWStudy) As String
+    ' Os estudos dos eventos de fadiga, separados por barra vertical.
+    Dim opcoes As Object, evento As Object, i As Long, k As Long, n As Long, nomes As Variant, escalas As Variant, passos As Variant, nome As String, lista As String
+    On Error Resume Next
+    AssociadosDe = ""
+    Set opcoes = estudo.FatigueStudyOptions
+    If opcoes Is Nothing Then Exit Function
+    n = opcoes.LoadingEventCount
+    For i = 0 To n - 1
+        Set evento = EventoDaFadiga(opcoes, i)
+        If Not evento Is Nothing Then
+            nomes = Empty
+            evento.GetStudyAssociationData nomes, escalas, passos
+            For k = 0 To Tamanho(nomes) - 1
+                nome = Limpo(CStr(nomes(LBound(nomes) + k)))
+                If nome <> "" And InStr("|" & lista & "|", "|" & nome & "|") = 0 Then lista = lista & IIf(lista = "", "", "|") & nome
+            Next k
+        End If
+        Err.Clear
+    Next i
+    AssociadosDe = lista
+End Function
+
+Function EventoDaFadiga(opcoes As Object, i As Long) As Object
+    Dim erro As Long
+    On Error Resume Next
+    Set EventoDaFadiga = Nothing
+    Set EventoDaFadiga = opcoes.GetFatigueEvent(i, erro)
+    If Err.Number <> 0 Or erro <> 0 Then Anotar "GetFatigueEvent " & i & ": codigo " & erro & ", erro " & Err.Number & " " & Err.Description
+    Err.Clear
+End Function
+
+Function EstudoDaMalha(gerente As CosmosWorksLib.CWStudyManager, associados As String) As CosmosWorksLib.CWStudy
+    ' O estudo associado; sem malha nele, o primeiro do modelo que tenha uma.
+    Dim item As CosmosWorksLib.CWStudy, i As Long, volta As Long, nosDele As Long
+    On Error Resume Next
+    Set EstudoDaMalha = Nothing
+    For volta = 1 To 2
+        For i = 0 To gerente.StudyCount - 1
+            Set item = Nothing
+            nosDele = 0
+            Set item = gerente.GetStudy(i)
+            If Not item Is Nothing Then nosDele = item.Mesh.NodeCount
+            Err.Clear
+            If nosDele > 0 Then
+                If volta = 2 Or InStr("|" & associados & "|", "|" & Limpo(item.Name) & "|") > 0 Then
+                    If volta = 2 Then Problema "O estudo associado a fadiga esta sem malha: usei a do estudo " & item.Name & "."
+                    Set EstudoDaMalha = item
+                    Exit Function
+                End If
+            End If
+        Next i
+    Next volta
+End Function
+
+Function GravarFadiga(swApp As SldWorks.SldWorks, modelo As SldWorks.ModelDoc2, estudo As CosmosWorksLib.CWStudy, dono As CosmosWorksLib.CWStudy, _
+    malha As CosmosWorksLib.CWMesh, caminho As String, nomeDoModelo As String, configuracao As String, associados As String) As String
+    ' Devolve o resumo para o aviso final; vazio quando o estudo nao tem resultados.
+    Dim resultados As CosmosWorksLib.CWResults, extremos(3) As Variant, vieram(3) As Long, faces As Variant, c As Long, total As Long, algum As Boolean
+    GravarFadiga = ""
+    Set resultados = estudo.Results
+    If Not resultados Is Nothing Then
+        For c = 0 To 3
+            extremos(c) = ExtremosDaFadiga(resultados, c)
+            If TemItens(extremos(c)) Then algum = True
+        Next c
+    End If
+    If Not algum Then
+        Problema "A fadiga " & estudo.Name & " nao devolveu resultados. Clique na aba dela, use Executar e rode a macro de novo."
+        Exit Function
+    End If
+    ReDim valorDaFadiga(3, nos)
+    ReDim temFadiga(3, nos)
+    faces = FacesDoModelo(modelo)
+    For c = 0 To 3
+        If TemItens(extremos(c)) Then vieram(c) = LerFadiga(swApp, resultados, malha, faces, c, extremos(c))
+        total = total + vieram(c)
+    Next c
+    If total > 0 Then
+        GravarCampoDaFadiga caminho & "-fadiga.csv", nomeDoModelo, estudo.Name, configuracao, associados, vieram
+    Else
+        Problema "Da fadiga " & estudo.Name & " sairam so o menor e o maior valor. Para ver a vida na peca: plotagem de vida > Sonda > faces > Salvar."
+    End If
+    GravarDadosDaFadiga estudo, dono, caminho & "-dados.csv", nomeDoModelo, configuracao, associados, extremos
+    GravarFadiga = estudo.Name
+    If TemItens(extremos(0)) Then GravarFadiga = GravarFadiga & ", menor vida " & Num(Int(extremos(0)(LBound(extremos(0)) + 1))) & " ciclos"
+    If TemItens(extremos(1)) Then GravarFadiga = GravarFadiga & ", maior dano " & Num(Round(extremos(1)(LBound(extremos(1)) + 3), 4))
+End Function
+
+Function ExtremosDaFadiga(resultados As CosmosWorksLib.CWResults, componente As Long) As Variant
+    ' no do menor, menor, no do maior, maior: no modelo inteiro.
+    Dim erro As Long, lidos As Variant
+    On Error Resume Next
+    ExtremosDaFadiga = Empty
+    lidos = resultados.GetMinMaxFatigue(componente, erro)
+    If Err.Number = 0 And erro = 0 And Tamanho(lidos) >= 4 Then ExtremosDaFadiga = lidos
+    Anotar "Fadiga " & NomeDaFadiga(componente) & ": GetMinMaxFatigue codigo " & erro & ", erro " & Err.Number & " " & Err.Description & AmostraDe(lidos)
+    Err.Clear
+End Function
+
+Function NomeDaFadiga(componente As Long) As String
+    NomeDaFadiga = Choose(componente + 1, "vida", "dano", "fator", "biaxialidade")
+End Function
+
+Function FacesDoModelo(modelo As SldWorks.ModelDoc2) As Variant
+    ' Todas as faces solidas. A API so devolve a fadiga por face.
+    Dim o As Object, item As Object, lista() As Variant, n As Long, i As Long, itens As Variant, info As Variant
+    On Error Resume Next
+    FacesDoModelo = Empty
+    Set o = modelo
+    If modelo.GetType = 2 Then
+        itens = o.GetComponents(False)
+        For i = 0 To Tamanho(itens) - 1
+            Set item = itens(LBound(itens) + i)
+            JuntarFaces item.GetBodies3(0, info), lista, n
+            Err.Clear
+        Next i
+    Else
+        JuntarFaces o.GetBodies2(0, False), lista, n
+    End If
+    Anotar "Faces do modelo: " & n
+    If n > 0 Then FacesDoModelo = lista
+    Err.Clear
+End Function
+
+Sub JuntarFaces(corpos As Variant, lista() As Variant, n As Long)
+    Dim corpo As Object, i As Long, k As Long, dele As Variant
+    On Error Resume Next
+    For i = 0 To Tamanho(corpos) - 1
+        Set corpo = corpos(LBound(corpos) + i)
+        dele = Empty
+        dele = corpo.GetFaces()
+        For k = 0 To Tamanho(dele) - 1
+            ReDim Preserve lista(n)
+            Set lista(n) = dele(LBound(dele) + k)
+            n = n + 1
+        Next k
+        Err.Clear
+    Next i
+End Sub
+
+Function LerFadiga(swApp As SldWorks.SldWorks, resultados As CosmosWorksLib.CWResults, malha As CosmosWorksLib.CWMesh, faces As Variant, _
+    componente As Long, extremos As Variant) As Long
+    ' Quantos nos receberam o valor. Primeiro todas as faces num pedido so; se nao der para ler, uma por uma.
+    Dim i As Long, k As Long, q As Long, n As Long, b As Long, v As Double, uma As Variant, bate As Boolean
+    LerFadiga = 0
+    If Not TemItens(faces) Then Exit Function
+    b = LBound(faces)
+    n = GuardarFadiga(FadigaDasFaces(resultados, componente, faces, True), componente, Empty)
+    If n = 0 Then
+        For i = 0 To Tamanho(faces) - 1
+            If i = 8 And n = 0 Then Exit For
+            If i Mod 10 = 0 Then Avisar swApp, "GBEnger: " & NomeDaFadiga(componente) & " na face " & (i + 1) & " de " & Tamanho(faces): DoEvents
+            uma = Array(faces(b + i))
+            n = n + GuardarFadiga(FadigaDasFaces(resultados, componente, uma, i < 3), componente, NosDeUmaFace(malha, uma))
+        Next i
+    End If
+    If n = 0 Then Exit Function
+    n = 0
+    For i = 1 To nos
+        If temFadiga(componente, i) Then n = n + 1
+    Next i
+    ' A prova de que a lista foi lida na ordem certa: o menor e o maior do modelo, no mesmo no.
+    bate = True
+    For k = 0 To 2 Step 2
+        q = CLng(extremos(LBound(extremos) + k))
+        v = CDbl(extremos(LBound(extremos) + k + 1))
+        If q >= 1 And q <= nos Then
+            If temFadiga(componente, q) Then
+                Anotar "  no " & q & ": extremo " & Cientifico(v) & ", na face " & Cientifico(valorDaFadiga(componente, q))
+                If Abs(valorDaFadiga(componente, q) - v) > 0.01 * Abs(v) + 0.000001 Then bate = False
+            Else
+                Anotar "  no " & q & " do extremo " & Cientifico(v) & " fora das faces lidas"
+            End If
+        End If
+    Next k
+    If Not bate Then
+        Problema "O campo de " & NomeDaFadiga(componente) & " nao bateu com o extremo do modelo e ficou de fora. Mande o diagnostico.txt."
+        For i = 1 To nos: temFadiga(componente, i) = False: Next i
+        Exit Function
+    End If
+    Anotar "  " & NomeDaFadiga(componente) & " em " & n & " nos"
+    LerFadiga = n
+End Function
+
+Function FadigaDasFaces(resultados As CosmosWorksLib.CWResults, componente As Long, faces As Variant, mostrar As Boolean) As Variant
+    Dim erro As Long, lidos As Variant
+    On Error Resume Next
+    FadigaDasFaces = Empty
+    lidos = resultados.GetFatigueForEntities(componente, faces, erro)
+    If Err.Number = 0 And TemItens(lidos) Then FadigaDasFaces = lidos
+    If mostrar Or Err.Number <> 0 Then
+        Anotar "Fadiga " & NomeDaFadiga(componente) & " em " & Tamanho(faces) & " face(s): codigo " & erro & ", erro " & Err.Number & " " & _
+            Err.Description & ", " & Tamanho(lidos) & " valores" & AmostraDe(lidos)
+    End If
+    Err.Clear
+End Function
+
+Function NosDeUmaFace(malha As CosmosWorksLib.CWMesh, uma As Variant) As Variant
+    ' 4 por no: numero, X, Y e Z.
+    Dim quantos As Long
+    On Error Resume Next
+    NosDeUmaFace = Empty
+    NosDeUmaFace = malha.GetNodeDataFromEntity(uma(LBound(uma)), quantos)
+    Err.Clear
+End Function
+
+Function GuardarFadiga(lista As Variant, componente As Long, daFace As Variant) As Long
+    ' A ajuda da API nao diz a ordem da lista. Aceita pares (no, valor), com ou sem a contagem na frente, e a
+    ' lista so de valores, na ordem dos nos da face. O que nao for reconhecido fica de fora.
+    Dim n As Long, b As Long, k As Long, inicio As Long, q As Long, f As Long, pares As Boolean
+    GuardarFadiga = 0
+    n = Tamanho(lista)
+    If n = 0 Then Exit Function
+    b = LBound(lista)
+    For inicio = 0 To 1
+        If n - inicio >= 2 And (n - inicio) Mod 2 = 0 Then
+            pares = True
+            For k = b + inicio To b + n - 1 Step 2
+                If Not NoDaSuperficie(lista(k)) Then pares = False: Exit For
+            Next k
+            If pares And n - inicio >= 4 Then pares = (lista(b + inicio) <> lista(b + inicio + 2))
+            If pares Then
+                For k = b + inicio To b + n - 1 Step 2
+                    q = CLng(lista(k))
+                    valorDaFadiga(componente, q) = CDbl(lista(k + 1))
+                    temFadiga(componente, q) = True
+                    GuardarFadiga = GuardarFadiga + 1
+                Next k
+                Exit Function
+            End If
+        End If
+    Next inicio
+    If Tamanho(daFace) = 0 Or Tamanho(daFace) <> 4 * n Then Exit Function
+    f = LBound(daFace)
+    For k = 0 To n - 1
+        If NoDaSuperficie(daFace(f + 4 * k)) Then
+            q = CLng(daFace(f + 4 * k))
+            valorDaFadiga(componente, q) = CDbl(lista(b + k))
+            temFadiga(componente, q) = True
+            GuardarFadiga = GuardarFadiga + 1
+        End If
+    Next k
+End Function
+
+Function NoDaSuperficie(valor As Variant) As Boolean
+    NoDaSuperficie = False
+    If valor < 1 Or valor > nos Then Exit Function
+    If valor <> Int(valor) Then Exit Function
+    NoDaSuperficie = noNaSuperficie(CLng(valor)) Or triangulos = 0
+End Function
+
+Sub CabecalhoDaFadiga(arquivo As Integer, nomeDoModelo As String, nomeDoEstudo As String, configuracao As String, associados As String)
+    Print #arquivo, "Nome do modelo: " & nomeDoModelo
+    Print #arquivo, "Nome do estudo: " & nomeDoEstudo & "(-" & configuracao & "-)"
+    Print #arquivo, "Tipo de plotagem: Fadiga - macro exportar_resultados_fea " & VERSAO_DA_MACRO
+    Print #arquivo, "Estudos associados: " & associados
+End Sub
+
+Sub GravarCampoDaFadiga(caminho As String, nomeDoModelo As String, nomeDoEstudo As String, configuracao As String, associados As String, vieram() As Long)
+    ' Uma linha por no da superficie. O dano sai como a API devolve: o programa descobre se e fracao ou porcentagem.
+    Dim arquivo As Integer, i As Long, c As Long, linha As String, algum As Boolean
+    arquivo = FreeFile
+    Open caminho For Output As #arquivo
+    Print #arquivo, "Data: " & Format(Now, "dd/mm/yyyy hh:nn")
+    CabecalhoDaFadiga arquivo, nomeDoModelo, nomeDoEstudo, configuracao, associados
+    Print #arquivo, "Tipo de resultado: varios"
+    Print #arquivo, ""
+    linha = "No"
+    For c = 0 To 3
+        If vieram(c) > 0 Then linha = linha & ";" & Choose(c + 1, "Vida (ciclos)", "Dano", "Fator de carga", "Biaxialidade")
+    Next c
+    Print #arquivo, linha & ";X (mm);Y (mm);Z (mm);Componente"
+    For i = 1 To nos
+        linha = CStr(i)
+        algum = False
+        For c = 0 To 3
+            If vieram(c) > 0 Then
+                linha = linha & ";"
+                If temFadiga(c, i) Then linha = linha & Replace(Curto(valorDaFadiga(c, i)), ".", ","): algum = True
+            End If
+        Next c
+        If algum Then Print #arquivo, linha & ";" & Num(x(i)) & ";" & Num(y(i)) & ";" & Num(z(i)) & ";" & nomeDaPeca(pecaDoNo(i))
+    Next i
+    Close #arquivo
+End Sub
+
+Sub GravarDadosDaFadiga(estudo As CosmosWorksLib.CWStudy, dono As CosmosWorksLib.CWStudy, caminho As String, nomeDoModelo As String, _
+    configuracao As String, associados As String, extremos() As Variant)
+    Dim arquivo As Integer, c As Long, k As Long, b As Long, linha As String
+    arquivo = FreeFile
+    Open caminho For Output As #arquivo
+    Print #arquivo, "Dados do estudo do SolidWorks Simulation"
+    CabecalhoDaFadiga arquivo, nomeDoModelo, estudo.Name, configuracao, associados
+    Print #arquivo, ""
+    GravarEventos arquivo, estudo
+    If GravarCurvasSN(arquivo, estudo) = 0 Then
+        If GravarCurvasSN(arquivo, dono) = 0 Then Problema "A curva S-N do material nao veio: informe a curva na Analise de fadiga do programa."
+    End If
+    For c = 0 To 3
+        If TemItens(extremos(c)) Then
+            b = LBound(extremos(c))
+            linha = "fadiga_extremo;" & NomeDaFadiga(c)
+            For k = 0 To 3: linha = linha & ";" & Replace(Curto(extremos(c)(b + k)), ".", ","): Next k
+            Print #arquivo, linha
+        End If
+    Next c
+    Close #arquivo
+End Sub
+
+Sub GravarEventos(arquivo As Integer, estudo As CosmosWorksLib.CWStudy)
+    ' fadiga;tensao alternada 0-2;tensao media 0-3;Kf;interacao entre eventos 0-1;ciclos da vida infinita
+    ' evento;nome;tipo 0-4;R;ciclos;repeticoes. Tipo 4: amplitude variavel, com a historia da carga.
+    ' evento_estudo;evento;estudo;escala;etapa
+    Dim opcoes As Object, evento As Object, i As Long, k As Long, n As Long, ligada As Boolean, ciclos As Double, infinita As String
+    Dim nome As String, tipo As String, quantos As String, historia As Variant, qual As Long, passo As Double, nomes As Variant, escalas As Variant, passos As Variant
+    On Error Resume Next
+    Set opcoes = estudo.FatigueStudyOptions
+    If opcoes Is Nothing Then Exit Sub
+    Err.Clear
+    opcoes.GetInfiniteLifeSettings2 ligada, ciclos
+    If Err.Number = 0 And ligada Then infinita = Num(ciclos)
+    Anotar "Vida infinita: " & ligada & " " & Num(ciclos) & ", erro " & Err.Number
+    Err.Clear
+    Print #arquivo, "fadiga;" & NumeroDe(opcoes, "ComputingAlternatingStressOption") & ";" & NumeroDe(opcoes, "MeanStressCorrectionOption") & ";" & _
+        NumeroDe(opcoes, "FatigueStrengthReductionFactor") & ";" & NumeroDe(opcoes, "ConstantAmplitudeEventInteractionOption") & ";" & infinita
+    n = opcoes.LoadingEventCount
+    Anotar "Eventos de fadiga: " & n
+    For i = 0 To n - 1
+        Set evento = EventoDaFadiga(opcoes, i)
+        If Not evento Is Nothing Then
+            nome = Limpo(TextoDe(evento, "Name"))
+            tipo = NumeroDe(evento, "LoadingType")
+            quantos = NumeroDe(evento, "Cycles2")
+            If quantos = "" Then quantos = NumeroDe(evento, "Cycles")
+            historia = Empty
+            historia = evento.GetLoadHistoryCurve(qual, passo)
+            If Tamanho(historia) >= 5 Then tipo = "4": quantos = ""
+            Err.Clear
+            Print #arquivo, "evento;" & nome & ";" & tipo & ";" & NumeroDe(evento, "LoadingRatio") & ";" & quantos & ";" & NumeroDe(evento, "NoOfRepeats")
+            Anotar "Evento " & nome & ": tipo " & tipo & ", R " & NumeroDe(evento, "LoadingRatio") & ", ciclos " & quantos & ", historia " & Tamanho(historia)
+            nomes = Empty: escalas = Empty: passos = Empty
+            evento.GetStudyAssociationData nomes, escalas, passos
+            For k = 0 To Tamanho(nomes) - 1
+                Print #arquivo, "evento_estudo;" & nome & ";" & Limpo(CStr(nomes(LBound(nomes) + k))) & ";" & ItemDe(escalas, k) & ";" & ItemDe(passos, k)
+            Next k
+        End If
+        Err.Clear
+    Next i
+End Sub
+
+Function ItemDe(lista As Variant, k As Long) As String
+    On Error Resume Next
+    ItemDe = ""
+    If k < Tamanho(lista) Then ItemDe = Num(lista(LBound(lista) + k))
+    Err.Clear
+End Function
+
+Function GravarCurvasSN(arquivo As Integer, estudo As CosmosWorksLib.CWStudy) As Long
+    ' curva_sn;material;fonte (0 usuario, 1 ASME austenitico, 2 ASME carbono, 3 equacao);R;ciclos:tensao ciclos:tensao ...
+    Dim solidos As Object, componente As Object, corpo As Object, material As CosmosWorksLib.CWMaterial
+    Dim c As Long, k As Long, i As Long, n As Long, erro As Long, fonte As Long, razao As Double, curva As Variant, pontos As String, antes As String
+    Dim vistos As String, nome As String
+    On Error Resume Next
+    GravarCurvasSN = 0
+    Set solidos = estudo.SolidManager
+    If solidos Is Nothing Then Exit Function
+    For c = 0 To solidos.ComponentCount - 1
+        Set componente = Nothing
+        Set componente = solidos.GetComponentAt(c, erro)
+        If Not componente Is Nothing Then
+            For k = 0 To componente.SolidBodyCount - 1
+                Set corpo = Nothing: Set material = Nothing
+                Set corpo = componente.GetSolidBodyAt(k, erro)
+                If Not corpo Is Nothing Then Set material = corpo.GetSolidBodyMaterial
+                If Not material Is Nothing Then
+                    nome = Limpo(material.MaterialName)
+                    If InStr(vistos, "|" & nome & "|") = 0 Then
+                        vistos = vistos & "|" & nome & "|"
+                        Err.Clear
+                        fonte = -1
+                        fonte = material.SNCurveSource
+                        Anotar "Curva S-N de " & nome & ": fonte " & fonte & ", erro " & Err.Number
+                        antes = ""
+                        For i = 0 To 9
+                            curva = Empty: razao = 0: Err.Clear
+                            curva = material.GetFatigueSNCurve(i, razao)
+                            pontos = TextoDaCurva(curva)
+                            If i = 0 Then Anotar "  GetFatigueSNCurve: erro " & Err.Number & ", R " & Num(razao) & ", " & Tamanho(curva) & " valores" & AmostraDe(curva)
+                            If pontos = "" Or pontos = antes Then Exit For
+                            antes = pontos
+                            Print #arquivo, "curva_sn;" & nome & ";" & fonte & ";" & Num(razao) & ";" & pontos
+                            n = n + 1
+                        Next i
+                        If antes = "" And fonte > 0 Then Print #arquivo, "curva_sn;" & nome & ";" & fonte & ";;": n = n + 1
+                    End If
+                End If
+                Err.Clear
+            Next k
+        End If
+        Err.Clear
+    Next c
+    GravarCurvasSN = n
+End Function
 
 ' ---------------------------------------------------------------------------------- apoio
 

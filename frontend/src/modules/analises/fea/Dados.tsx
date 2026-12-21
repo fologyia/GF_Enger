@@ -10,13 +10,14 @@ import { Grupo } from "@/modules/plataforma/TelaDeCalculo"
 import { pedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
 import { useEstacao } from "@/stores/workspace"
 
-import { FadigaDoEscopo, useEstudoAberto } from "./Ligacoes"
+import { FadigaDoEscopo, FadigaDoSolidNoEscopo, useEstudoAberto } from "./Ligacoes"
 import { aplicarModelo, enviarArquivos, modeloDoEstudo, numero, rota, type Arquivo, type ModeloGravado, type Escopo, type Estudo, type ModoDeFalha, type RegiaoDeMalha, type VinculoDeclarado, type Grandeza, type Linha, type ParDeNos, type Peca, type Projeto, type ResultadoDaRodada, type Rodada } from "./modelo"
 
 const GRANDEZAS: Grandeza[] = [
   "tensao_vm", "tensao_p1", "tensao_p2", "tensao_p3", "tensao_int", "tensao_sx", "tensao_sy", "tensao_sz", "tensao_txy", "tensao_tyz",
   "tensao_txz", "pressao_contato", "erro_energia", "deformacao_total", "deformacao_plastica", "deformacao_elastica",
-  "deformacao_ex", "deformacao_ey", "deformacao_ez", "deformacao_gxy", "deformacao_gxz", "deformacao_gyz", "fos", "ures", "ux", "uy", "uz", "outra",
+  "deformacao_ex", "deformacao_ey", "deformacao_ez", "deformacao_gxy", "deformacao_gxz", "deformacao_gyz", "fos", "ures", "ux", "uy", "uz",
+  "fadiga_vida", "fadiga_dano", "fadiga_fator", "fadiga_biaxialidade", "outra",
 ]
 type Mudar = (troca: (antes: Estudo) => Estudo) => void
 type Receber = (r: Projetos["ArquivosEnviados"]) => void
@@ -302,8 +303,9 @@ function EscopoDoEstudo({ e, estudo, r, mudancas, mudar }: {
     </label>
     <div data-alvo="justificativa_plastica"><Texto longo nome="fea.scope.plasticWhy" valor={e.justificativa_plastica} mudar={(v) => trocar({ justificativa_plastica: v })} /></div>
     {e.modos.includes("fadiga") && <div data-alvo="fadiga" className="space-y-2">
+      <FadigaDoSolidNoEscopo e={e} r={r} trocar={trocar} />
       <FadigaDoEscopo e={e} r={r} trocar={trocar} travado={travado} />
-      {!e.fadiga_ligada && <>
+      {!e.fadiga_ligada && (!r?.fadigas?.length || e.fadiga !== "pendente") && <>
         <Escolha nome="fea.scope.fatigue" valor={e.fadiga} mudar={(v) => trocar({ fadiga: v as Escopo["fadiga"] })}
           opcoes={(["pendente", "atende", "nao_atende"] as const).map((x) => [x, t(`fea.proj.prototype.${x}`)])} />
         <Texto longo nome="fea.scope.fatigueEvidence" valor={e.evidencia_da_fadiga} mudar={(v) => trocar({ evidencia_da_fadiga: v })} />
@@ -454,7 +456,9 @@ export function Dados({ estudo, resultados, mudancas = [], arquivos, fyDeduzido,
     <Grupo ancora="criterios" titulo={t("fea.criteria")} fechado resumo={`FS ${numero(c.fs_requerido, 2)} · εp ${numero(c.limite_plastico_pct, 1)} %`}>
       <Numero nome="fea.fs" valor={c.fs_requerido} mudar={(v) => v && criterio({ fs_requerido: v })} minimo={0} />
       <Numero nome="fea.plasticLimit" valor={c.limite_plastico_pct} mudar={(v) => v && criterio({ limite_plastico_pct: v })} minimo={0} />
-      <Numero nome="fea.requiredCycles" ajuda={t("fea.requiredCyclesHelp")} valor={c.ciclos_exigidos} mudar={(v) => criterio({ ciclos_exigidos: v })} minimo={0} />
+      <div data-alvo="ciclos_exigidos"><Numero nome="fea.requiredCycles" ajuda={t("fea.requiredCyclesHelp")} valor={c.ciclos_exigidos} mudar={(v) => criterio({ ciclos_exigidos: v })} minimo={0} /></div>
+      <Numero nome="fea.fat.damageLimit" ajuda={t("fea.fat.damageLimitHelp")} valor={c.limite_de_dano_pct} mudar={(v) => v && criterio({ limite_de_dano_pct: v })} minimo={0} />
+      <Numero nome="fea.fat.requiredFactor" ajuda={t("fea.fat.requiredFactorHelp")} valor={c.fator_de_fadiga_requerido} mudar={(v) => criterio({ fator_de_fadiga_requerido: v || null })} minimo={0} />
       <div data-alvo="limite_deslocamento_mm"><Numero nome="fea.displacementLimit" valor={c.limite_deslocamento_mm} mudar={(v) => criterio({ limite_deslocamento_mm: v })} minimo={0} /></div>
       <Numero nome="fea.peakRadius" valor={c.raio_do_pico_mm} mudar={(v) => v && criterio({ raio_do_pico_mm: v })} minimo={0} />
       <Numero nome="fea.tolMaterial" valor={c.tolerancia_material_pct} mudar={(v) => v && criterio({ tolerancia_material_pct: v })} minimo={0} />

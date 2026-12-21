@@ -192,8 +192,39 @@ def barra_em_ciclos() -> None:
     })
 
 
+def barra_em_fadiga() -> None:
+    """Barra com tensão linear em X e evento de zero ao máximo: Goodman, Kf, reta em log-log e regra de Miner à mão."""
+    sigma, exigidos, kf = 300.0, 50_000.0, 0.8
+    sa = sm = sigma / 2
+    eq = sa / (1 - sm / FU) / kf
+    vida = 10 ** (3 + 3 * math.log(600 / eq) / math.log(3))
+    _gravar("barra-em-fadiga", d.pacote_de_fadiga(ciclos=exigidos, kf=kf, maximo=sigma, modelo="barra-em-fadiga"), {
+        "nome": "Barra com evento de fadiga de zero ao máximo",
+        "origem": "sintetico",
+        "descricao": "Barra com σvM de 100 a 300 MPa ao longo de X e um estudo de fadiga ligado a ela: um evento R = 0 com 50.000 ciclos, "
+                     "Goodman e Kf = 0,8. Curva S-N em reta log-log de 600 MPa em mil ciclos a 200 MPa em um milhão. Pacote da macro v3.",
+        "referencia": "Goodman: σeq = σa / (1 − σm/fu) / Kf. Curva: N = 10^(3 + 3·ln(600/σeq)/ln 3). Miner: D = n/N.",
+        "estudo": {"escopo": {"peca": "Barra de referência", "uso": "Caso de referência", "modos": ["elastico", "fadiga"]},
+                   "criterios": {"fs_requerido": 1.1, "ciclos_exigidos": exigidos}},
+        "rodadas": {},
+        "esperado": [
+            {"o_que": "Vida mínima lida", "medir": "vida", "valor": round(vida, 3), "unidade": "ciclos", "tolerancia_pct": 0.01,
+             "conta": "10^(3 + 3·ln(600/281,25)/ln 3)"},
+            {"o_que": "Parte da vida que os ciclos exigidos consomem", "medir": "dano_exigido", "valor": round(100 * exigidos / vida, 6), "unidade": "%",
+             "tolerancia_pct": 0.01, "conta": "50.000 / N"},
+            {"o_que": "Tensão que entra na curva S-N", "medir": "tensao_na_curva", "valor": round(eq, 6), "unidade": "MPa", "tolerancia_pct": 0.01,
+             "conta": "150 / (1 − 150/450) / 0,8"},
+            {"o_que": "Vida refeita pela tensão do estudo", "medir": "vida_pela_curva", "valor": round(vida, 3), "unidade": "ciclos", "tolerancia_pct": 1,
+             "conta": "mesma curva, da tensão lida no estático"},
+            {"o_que": "Unidade do dano descoberta pela vida", "medir": "unidade_do_dano", "texto": "vida"},
+            {"o_que": "Fadiga contra os ciclos exigidos", "medir": "status:fadiga", "texto": "PASS"},
+        ],
+    })
+
+
 if __name__ == "__main__":
     placa_com_furo()
     viga_em_balanco()
     barra_em_ciclos()
+    barra_em_fadiga()
     print("Casos gravados em", PASTA)

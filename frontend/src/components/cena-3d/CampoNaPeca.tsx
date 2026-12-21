@@ -374,7 +374,7 @@ export function CampoNaPeca({
       </div>
       <div ref={pico} hidden className={marca}>
         <i className="absolute -top-[7px] -left-[7px] size-3.5 rounded-full border-2 border-text" />
-        <span className={rotulo}>{t(bruto.diferenca_de ? "fea.largestDifference" : "fea.peakLabel", { valor: texto(bruto.pico.valor), id: bruto.pico.id })}</span>
+        <span className={rotulo}>{t(bruto.diferenca_de ? "fea.largestDifference" : ["fos", "fadiga_vida", "fadiga_fator"].includes(bruto.grandeza) ? "fea.lowestLabel" : "fea.peakLabel", { valor: texto(bruto.pico.valor), id: bruto.pico.id })}</span>
       </div>
       <div ref={escolhido} hidden className={marca}>
         <i className="absolute -top-[6px] -left-[6px] size-3 rounded-full border-2 border-accent" />

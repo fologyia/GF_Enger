@@ -11,6 +11,7 @@ as tensões na peça em 3D, verifica e emite o memorial em Word. O texto sai de 
 | Pacote da macro | `exportar_resultados_fea.bas`, baixada na própria tela | Tudo abaixo, menos a deformação plástica |
 | CSV de plotagem | Botão direito na plotagem › salvar; um por grandeza e etapa | O campo daquela grandeza |
 | STL | Salvar como STL, com "Não converter dados de saída STL para espaço positivo" | A peça em 3D |
+| Estudo de fadiga | Sai com a macro v3, ou CSV da plotagem de vida, dano ou fator de carga | A vida contra a exigida |
 | `modelo_de_forcas.csv` | Preenchido à mão com a lista de forças do Simulation | Reações, contato e conectores |
 
 Selecionar a **peça inteira** evita perder o pico. Na não linear, exportar o **pico e o alívio**.
@@ -19,6 +20,8 @@ A deformação plástica não aparece na API do Simulation: vai à mão, tipo "P
 A macro só lê o estudo aberto. Ela grava uma pasta ao lado do modelo com o STL da malha, dois CSVs
 por etapa (nós e elementos), o `-dados.csv` e o `diagnostico.txt`. No `-dados.csv` vão material e peças,
 cargas com a curva de tempo, vínculos, contatos, opções e qualidade da malha, reações e conectores.
+Os estudos de fadiga já calculados que usam o estudo aberto vão para a mesma pasta (`-fadiga.csv` e
+`-dados.csv`). Rodada na aba da fadiga, ela exporta só a fadiga.
 
 **Etapas.** Na não linear ela sugere `P`: os picos e alívios da curva da carga e alguns pontos da
 primeira subida. Exportar todas as etapas só custa tempo.
@@ -26,14 +29,15 @@ primeira subida. Exportar todas as etapas só custa tempo.
 **Situação.** A v1 rodou no SolidWorks (46 etapas em 854 s), e a superfície dela saía com rasgos: o
 `GetConnectivity` do Simulation devolve triângulos errados. A v2 monta a superfície pelas faces livres
 dos elementos e rodou inteira num estudo real (2 etapas em 28 s, sem erro). Pacote da v1 abre, com o
-aviso de rasgos. O número de nós de cada etapa pode variar um pouco no próprio arquivo da macro.
+aviso de rasgos. A v3 acrescenta a fadiga: compilada contra a API instalada (SolidWorks 2026) e rodada só
+contra um Simulation simulado; **falta a primeira rodada no SolidWorks**. O número de nós de cada etapa pode variar um pouco no próprio arquivo da macro.
 
 **Defeitos da API contornados no leitor:** `GetStress` repete TXZ no lugar de TYZ (TYZ volta pelas
 principais) e `GetStrain` por nó vem zerado na não linear (usa-se a deformação por elemento).
 
 ## O que se preenche sozinho
 
-Com o pacote da macro v2: material, peças, carga nominal e de verificação, carga e fase de cada etapa,
+Com o pacote da macro (v2 em diante): material, peças, carga nominal e de verificação, carga e fase de cada etapa,
 vínculos, contato e malha. O preenchimento só entra em campo vazio; o que foi digitado fica.
 
 **Peças.** Só as marcadas em "Verificar" entram no resultado, na escala de cores e na conclusão. Num
@@ -58,6 +62,7 @@ fy sem escoar. Continuam no 3D e nos gráficos.
 | Alívio sem escoar * | ΔσvM ≤ 2·fy e Δε ≤ 2·fy/(3G) entre o pico e o alívio |
 | Acomodação nos ciclos * | A deformação que sobra não cresce mais de 10 % entre alívios da mesma carga |
 | Vida em baixo ciclo | N pela lei uniforme de Bäumel e Seeger. Indicador: não encerra a fadiga |
+| Fadiga do SolidWorks | Σ (ciclos exigidos / vida) ≤ limite de dano, 100 % por padrão. Ver [Fadiga do SolidWorks](#fadiga-do-solidworks) |
 | Deslocamento imposto * | Vínculo com valor diferente de zero empurra a peça |
 | Tensão sem carga * | Tensão no alívio maior que a do pico |
 | Qualidade da malha * | Razão de aspecto até 3 em 90 % dos elementos e jacobiano até 40 |
@@ -98,8 +103,8 @@ Cada regra tem ID (FEA-xx), natureza e revisão (`REVISAO_DAS_REGRAS`), na tela 
 | Controle dos dados | Age pelos bloqueios: material, lei, cobertura, vínculo, sem carga, malha |
 
 - **Falha local** sem método qualificado e **deformação plástica excessiva** sem justificativa ficam
-  pendentes e obrigatórias (T02). A vida estimada não encerra a **fadiga**: ela pede o resultado da
-  Análise de fadiga, registrado no escopo.
+  pendentes e obrigatórias (T02). A vida estimada não encerra a **fadiga**: ela pede o estudo de fadiga do
+  SolidWorks ou, sem ele, a Análise de fadiga do programa ou o resultado registrado no escopo.
 - **C1 a C7** valem para a peça e a revisão do projeto (Chave de contra-aperto, Rev. C). Em outra
   peça, só informam.
 - **Peça fora da verificação** precisa de justificativa, com o papel dela no caminho da carga.
@@ -108,6 +113,35 @@ Cada regra tem ID (FEA-xx), natureza e revisão (`REVISAO_DAS_REGRAS`), na tela 
   declaração, bloqueia (T05).
 - Precedência: BLOQUEADO > REPROVADO (com a verificação que governa e o que ainda falta) >
   INCOMPLETO > APROVADO. Cada verificação traz a etapa, os arquivos (SHA-256) e a próxima ação.
+
+## Fadiga do SolidWorks
+
+O programa não refaz a fadiga: compara a vida que o Simulation calculou com a exigida (`fadiga.py`).
+
+- **Exigência:** os ciclos do grupo Critérios ou, vazio, os do próprio evento. A parte da vida consumida é
+  ciclos/vida (com vários eventos, o dano lido), contra o limite de dano; o fator de carga mínimo é opcional.
+- **Unidade do dano:** a ajuda do Simulation fala em porcentagem, e a API não diz. O programa a tira da conta
+  ciclos/vida no mesmo nó e mostra de onde veio.
+- **Vida no fim da curva:** o Simulation para no último ponto da S-N. A tela e o Word mostram "≥".
+- **Conferência:** a tensão do ponto crítico, lida do estudo associado e corrigida pelo mesmo método (tensão
+  alternada, média, Kf), contra a que a curva dá para a vida lida, com 10 % de folga. Se não bate, os dois
+  estudos não são da mesma rodada.
+- **Curva da ASME ou por equação:** o Simulation não exporta os pontos; o memorial leva o nome dela.
+
+Uma vida que atende com ressalva aberta fica "não avaliado" até a ressalva sair no SolidWorks, a Análise de
+fadiga do programa confirmar o ponto ou o escopo trazer a justificativa. Uma vida que não atende reprova.
+
+| Ressalva | Quando |
+|---|---|
+| Escoa | O ponto crítico passa do fy sem voltar ao regime elástico: a curva S-N não vale |
+| Média | R diferente de −1 e estudo sem correção da tensão média |
+| Kf | Kf = 1 em curva definida pelo usuário |
+| Método | O método do estudo não veio (só o CSV da plotagem) |
+| Conferência | A tensão do ponto não leva à vida lida |
+| Estudo | A fadiga usa outro estudo, não o enviado |
+
+Na tela: aba **Fadiga** (resultado, curva S-N, eventos, método, conferência) e a vida, o dano, o fator de
+carga e a biaxialidade no 3D, com a vida em escala logarítmica. No Word: capítulo próprio.
 
 ## Critérios do projeto (C1 a C7)
 
@@ -184,7 +218,7 @@ na seção "Convergência de malha" do memorial.
 
 ## Casos de referência
 
-`backend/app/calculo/fea/casos_de_referencia/` tem três casos nos formatos do Simulation e da macro,
+`backend/app/calculo/fea/casos_de_referencia/` tem quatro casos nos formatos do Simulation e da macro,
 com o esperado tirado de fórmula fechada (`caso.json`, com a conta de cada número):
 
 | Caso | Formato | O que confere |
@@ -192,6 +226,7 @@ com o esperado tirado de fórmula fechada (`caso.json`, com a conta de cada núm
 | Placa com furo (Kirsch), três malhas | CSV manual, `;`, vírgula decimal, N/m² | Pico 3σ extrapolado, p = 2, raio do pico, conversão de unidade, escoamento |
 | Viga em balanço | CSV com `,`, MPa e mm, um por grandeza | σ = P·L·c/I no engaste, δ = P·L³/(3EI) na ponta, limite L/100 |
 | Barra elastoplástica em 0-1-0-1-0 | Pacote da macro v2, com deformação por elemento | Carga de início do escoamento fy·A, εp = (σ − fy)(1/Et − 1/E), residual igual nos dois alívios, 100 % acomodado, equilíbrio |
+| Barra em fadiga | Pacote da macro v3: estático e fadiga | Vida pela reta da curva S-N com Goodman e Kf, dano, tensão na curva, unidade do dano |
 
 Os arquivos saem de `backend/tests_studio/gerar_casos_fea.py`, e um teste confere que são os mesmos.
 `test_fea_referencia.py` exige todos dentro da tolerância a cada versão. O memorial ganha o capítulo
@@ -238,7 +273,8 @@ O estudo calcula, para cada peça verificada, o ponto que governa a fadiga (`lig
 e alívio exportados, σa = vM(σ_pico − σ_alívio)/2 e σm = vM((σ_pico + σ_alívio)/2) em cada ponto, e vale o de
 maior tensão alternada equivalente de Goodman; só com o pico, a carga vai de zero a ele (R = 0). A tensão
 do modelo já tem a concentração de tensão, então o ponto segue sem entalhe. Um ponto acima do fy é marcado:
-ali a tensão-vida não vale.
+ali a tensão-vida não vale. Com o estudo de fadiga do SolidWorks conferido, vai o ponto de menor vida dele, com
+o ciclo do evento: a Análise de fadiga vira a conferência à mão do mesmo caso.
 
 No grupo do escopo (modo fadiga), **Enviar à Análise de fadiga** registra a versão gravada do estudo e abre
 a Análise de fadiga com σa, σm, Sut, Sy e o material; a análise gravada cita esse registro. De volta,
@@ -258,7 +294,7 @@ A tela guarda o estudo aberto (gravado ou não) ao trocar de ferramenta e o reab
 ## Onde está
 
 - Contas: `backend/app/calculo/fea/` (`leitura`, `entrada`, `malha`, `campos`, `solver`,
-  `historico`, `verificacoes`, `criterios`, `linearizacao`, `inventario`, `convergencia`, `referencia`, `modelos`, `ligacoes`, `parecer`, `analise`, `interpretacao`, `cena`, `desenho`, `memorial`).
+  `historico`, `verificacoes`, `criterios`, `linearizacao`, `inventario`, `convergencia`, `referencia`, `modelos`, `fadiga`, `ligacoes`, `parecer`, `analise`, `interpretacao`, `cena`, `desenho`, `memorial`).
 - Contrato e API: `backend/app/schemas/resultados_fea.py`, `backend/app/modules/analises/fea_api.py`.
 - Tela: `frontend/src/modules/analises/fea/` e `frontend/src/components/cena-3d/CampoNaPeca.tsx`.
 - Gravação: `fea_study` (configuração, resultado, revisão e aceite), `fea_file` (arquivo compactado,

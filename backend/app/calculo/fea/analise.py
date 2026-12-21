@@ -16,6 +16,7 @@ from app.calculo.fea import (
     campos,
     convergencia,
     criterios,
+    fadiga,
     historico,
     inventario,
     ligacoes,
@@ -29,6 +30,7 @@ from app.calculo.fea import (
 from app.calculo.fea.leitura import (
     COMPONENTES_DA_DEFORMACAO,
     ESCALA_DE_TELA,
+    MENOR_E_PIOR,
     ROTULOS,
     UNIDADES,
     DadosDoEstudo,
@@ -36,6 +38,7 @@ from app.calculo.fea.leitura import (
     Tabela,
     Vetor,
     ler_uma_vez,
+    simples,
 )
 from app.calculo.fea.verificacoes import num, pct
 from app.schemas import resultados_fea as s
@@ -48,6 +51,11 @@ REFERENCIAS = [
     verificacoes.EN_1993 + ": limite de 5 % para a deformação principal de membrana em análise por elementos finitos",
     "Bäumel, A.; Seeger, T. Materials Data for Cyclic Loading, Supplement 1. Elsevier, 1990: lei uniforme de materiais (baixo ciclo)",
     "Neuber, H. Theory of stress concentration for shear-strained prismatical bodies. J. Appl. Mech., 1961",
+]
+#: Só entram quando há um estudo de fadiga do SolidWorks.
+REFERENCIAS_DA_FADIGA = [
+    "SolidWorks Simulation, ajuda: estudos de fadiga (vida, dano, fator de carga, correção da tensão média e Kf)",
+    "Miner, M. A. Cumulative damage in fatigue. J. Appl. Mech., 1945",
 ]
 
 
@@ -71,8 +79,12 @@ class Conteudo:
     avisos: list[str]
     fos_informado: float | None = None
     solver: s.DadosDoSolver = field(default_factory=s.DadosDoSolver)
+    #: Estudos de fadiga ligados à rodada, com o de maior dano na frente. Os campos deles não têm etapa e ficam fora de ``campos``.
+    fadigas: list[fadiga.FadigaLida] = field(default_factory=list)
 
     def campo(self, grandeza: str, etapa: int | None) -> Campo | None:
+        if grandeza.startswith("fadiga_"):
+            return next((f.campos[grandeza] for f in self.fadigas if grandeza in f.campos), None)
         return next((c for c in self.campos if c.grandeza == grandeza and c.etapa == etapa), None)
 
     def etapas(self) -> list[int | None]:
@@ -96,9 +108,14 @@ def abrir(rodada: s.Rodada, carregar: Carregar) -> Conteudo:
     avisos: list[str] = []
     fos_informado: float | None = None
     dados_do_estudo: list[DadosDoEstudo] = []
+    fadigas: dict[str, fadiga.FadigaLida] = {}
     for item in rodada.arquivos:
         nome, dados = carregar(item.sha256)
         lido: Lido = ler_uma_vez(item.sha256, nome, dados)
+        if lido.meta.fadiga or (item.grandeza or "").startswith("fadiga_"):
+            avisos += [f"{nome}: {a}" for a in lido.meta.avisos]
+            _da_fadiga(fadigas.setdefault(simples(lido.meta.estudo), fadiga.FadigaLida(lido.meta.estudo or nome)), item, lido, nome)
+            continue
         if lido.estudo is not None:
             dados_do_estudo.append(lido.estudo)
             avisos += [f"{nome}: {a}" for a in lido.meta.avisos]
@@ -124,7 +141,29 @@ def abrir(rodada: s.Rodada, carregar: Carregar) -> Conteudo:
         fator = {"mm": 1.0, "cm": 10.0, "m": 1000.0, "in": 25.4}[rodada.stl_unidade]
         superficie = superficie_guardada(rodada.stl, fator, carregar)
     etapa_unica = bool(juntos) and all(c.etapa is None for c in juntos.values())
-    return Conteudo(list(juntos.values()), superficie, avisos, fos_informado, solver.resumir(dados_do_estudo, etapa_unica))
+    for f in fadigas.values():
+        fadiga.acertar_dano(f)
+    return Conteudo(list(juntos.values()), superficie, avisos, fos_informado, solver.resumir(dados_do_estudo, etapa_unica),
+                    sorted(fadigas.values(), key=lambda f: -fadiga.gravidade_dos_campos(f)))
+
+
+def _da_fadiga(f: fadiga.FadigaLida, item: s.ArquivoDoEstudo, lido: Lido, nome: str) -> None:
+    """Põe um arquivo no estudo de fadiga dele: os dados do estudo ou um ou mais campos por nó."""
+    f.arquivos.append(nome)
+    if lido.estudo is not None:
+        f.dados = lido.estudo.fadiga or f.dados
+    if lido.tabela is None:
+        return
+    for coluna in lido.meta.colunas:
+        v = lido.tabela.colunas[coluna.grandeza]
+        g = item.grandeza if item.grandeza and len(lido.meta.colunas) == 1 else coluna.grandeza
+        if not g.startswith("fadiga_"):
+            continue
+        if g == "fadiga_dano" and coluna.unidade_original == "%":
+            f.dano_em_pct = True
+            v = v if coluna.grandeza == g else v * 0.01
+        atual = f.campos.get(g)
+        f.campos[g] = Campo(g, None, None, lido.tabela, v, [nome], item.sha256) if atual is None else juntar_campos(atual, lido.tabela, v, nome)
 
 
 _SUPERFICIES: dict[tuple[str, float], malha.Superficie] = {}
@@ -239,12 +278,14 @@ def _resumir(c: Campo, fy: float | None) -> s.CampoLido:
     limites = None
     if c.grandeza == "tensao_vm" and fy:
         limites = [k * fy for k in (0.1, 0.25, 0.5, 0.75, 1.0, 1.5, 2, 3, 5, 8) if v.min() < k * fy < v.max()]
+    elif c.grandeza == "fadiga_vida":  # a vida se espalha por ordens de grandeza: uma faixa por década
+        limites = [10.0**k for k in range(0, 13) if v.min() < 10.0**k < v.max()]
     return s.CampoLido(
         grandeza=c.grandeza, rotulo=ROTULOS[c.grandeza], unidade=UNIDADES[c.grandeza],  # type: ignore[arg-type]
         etapa=c.etapa, tempo_s=c.tempo, local=c.tabela.local,  # type: ignore[arg-type]
         arquivo="; ".join(c.arquivos), sha256=c.sha, estatistica=campos.estatistica(v),
         maximo=campos.medido(c.tabela, v, int(np.argmax(v))), minimo=campos.medido(c.tabela, v, int(np.argmin(v))),
-        histograma=campos.histograma(v, limites), piores=campos.piores(c.tabela, v, menor=c.grandeza == "fos"),
+        histograma=campos.histograma(v, limites), piores=campos.piores(c.tabela, v, menor=c.grandeza in MENOR_E_PIOR),
     )
 
 
@@ -357,7 +398,9 @@ def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, carregar: Carregar) -> s.Resu
     conteudo = abrir(rodada, carregar)
     r = s.ResultadoDaRodada(chave=rodada.chave, nome=nome, analise=rodada.analise, avisos=conteudo.avisos)
     if not conteudo.campos:
-        r.conclusao, r.bloqueios = "BLOQUEADO", ["Nenhum CSV de resultados foi enviado para esta rodada."]
+        r.conclusao, r.bloqueios = "BLOQUEADO", [
+            f"Só veio o estudo de fadiga. Envie também os resultados do estudo “{rodada.estudo}”, que ele usa." if conteudo.fadigas
+            else "Nenhum CSV de resultados foi enviado para esta rodada."]
         r.resumo = r.bloqueios[0]
         return r
     m = estudo.material
@@ -386,6 +429,9 @@ def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, carregar: Carregar) -> s.Resu
                                     next((p.material for p in rodada.pecas if p.nome == dona_ciclos.nome), m))
     dos_ciclos, r.regime = historico.derivados(rodada, m, conteudo)
     r.campos += [_resumir(c, None) for x in dos_ciclos.values() if (c := so_das_pecas(x, quais)) is not None]
+    r.campos += [_resumir(so, None) for f in conteudo.fadigas[:1] for c in f.campos.values() if (so := so_das_pecas(c, quais)) is not None]
+    r.fadigas = fadiga.avaliar(estudo, rodada, conteudo, etapa, fy, dos_ciclos.get("regime"))
+    r.avisos += [f"Estudo de fadiga “{f.estudo}”: {a}" for f in r.fadigas for a in f.avisos]
     r.solver = conteudo.solver
     nomes = nomes_da_rodada(estudo, rodada.chave)
     faces: list[campos.Face] = []
@@ -420,7 +466,7 @@ def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, carregar: Carregar) -> s.Resu
         r.aberturas = solver.aberturas(conteudo, base.tabela.ids.tolist(), faces, descritas)
     if vm is not None and vm.tabela.local == "no":
         r.mohr = solver.mohr(conteudo, vm)
-    r.para_fadiga = ligacoes.para_fadiga(rodada, conteudo, m, etapa, r.ciclos, fy)
+    r.para_fadiga = ligacoes.para_fadiga(rodada, conteudo, m, etapa, r.ciclos, fy, r.fadigas)
     r.para_juntas = ligacoes.para_juntas(conteudo.solver, r.ciclos)
 
     _achar_zonas(r, rodada, m, fy, vm, total, plastica)
@@ -781,7 +827,7 @@ def analisar(estudo: s.EstudoFea, carregar: Carregar) -> s.ResultadoFea:
     entrada = json.dumps(estudo.model_dump(mode="json"), sort_keys=True, ensure_ascii=False)
     resultado = s.ResultadoFea(
         conclusao=principal.conclusao, resumo=principal.resumo, principal=principal.chave, rodadas=rodadas,
-        comparacao=comparacao, referencias=REFERENCIAS, motor={"metodo": METODO, "versao": VERSAO_DO_MOTOR},
+        comparacao=comparacao, referencias=REFERENCIAS + (REFERENCIAS_DA_FADIGA if any(r.fadigas for r in rodadas) else []), motor={"metodo": METODO, "versao": VERSAO_DO_MOTOR},
         hash_entrada=hashlib.sha256(entrada.encode()).hexdigest(), revisao_das_regras=parecer.REVISAO_DAS_REGRAS, convergencia=conv,
         mudancas_do_modelo=modelos.diferencas(estudo),
     )

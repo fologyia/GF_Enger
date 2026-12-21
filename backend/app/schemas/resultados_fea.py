@@ -30,6 +30,8 @@ Grandeza = Literal[
     "deformacao_total", "deformacao_plastica", "deformacao_elastica",
     "deformacao_ex", "deformacao_ey", "deformacao_ez", "deformacao_gxy", "deformacao_gxz", "deformacao_gyz",
     "fos", "ux", "uy", "uz", "ures", "outra",
+    # Do estudo de fadiga do SolidWorks. Não têm etapa.
+    "fadiga_vida", "fadiga_dano", "fadiga_fator", "fadiga_biaxialidade",
     # Calculadas dos ciclos, e não lidas de arquivo.
     "deformacao_volta", "deformacao_somada", "regime",
 ]
@@ -82,6 +84,10 @@ class ArquivoFea(_Modelo):
     fos_minimo_informado: float | None = None
     #: Unidade das coordenadas X, Y e Z como veio no arquivo; vazia quando foi assumido mm.
     unidade_das_coordenadas: str = ""
+    #: Veio de um estudo de fadiga: entra na rodada do estudo estático ou não linear que ele usa.
+    fadiga: bool = False
+    #: Estudos que os eventos de fadiga usam, quando o arquivo diz.
+    estudos_da_fadiga: list[str] = []
     avisos: list[str] = []
 
 
@@ -204,6 +210,8 @@ class EscopoDoEstudo(_Modelo):
     evidencia_da_fadiga: str = Field(default="", max_length=600)
     #: Com ela, o parecer usa o resultado da Análise de fadiga e confere se o ponto crítico ainda é o mesmo.
     fadiga_ligada: FadigaLigada | None = None
+    #: Por que a vida do estudo de fadiga do SolidWorks vale apesar das ressalvas (escoamento, tensão média, Kf).
+    justificativa_da_fadiga: str = Field(default="", max_length=600)
     #: Exige três malhas e o GCI dentro da tolerância entre malhas.
     convergencia: bool = False
 
@@ -226,6 +234,10 @@ class Criterios(_Modelo):
     raio_do_pico_mm: Positivo = 5
     #: Ciclos de carga e alívio que a peça precisa aguentar. Sem ele, a vida estimada é só informativa.
     ciclos_exigidos: Positivo | None = None
+    #: Parte da vida que os ciclos exigidos podem consumir no estudo de fadiga do SolidWorks. 50 % pede o dobro da vida.
+    limite_de_dano_pct: Positivo = 100
+    #: Menor fator de carga (fator de segurança à fadiga) aceito. Vazio: só a vida e o dano decidem.
+    fator_de_fadiga_requerido: Positivo | None = None
 
 
 class ParDeNos(_Modelo):
@@ -432,6 +444,112 @@ class DadosDoSolver(_Modelo):
     opcoes: OpcoesDoEstudoFea | None = None
 
 
+# --------------------------------------------------------------------------- estudo de fadiga do SolidWorks
+
+TipoDeEvento = Literal["alternado", "repetido", "razao", "picos", "variavel"]
+
+
+class EstudoDoEvento(_Modelo):
+    """Estudo estático ou não linear que o evento de fadiga repete."""
+
+    estudo: str
+    escala: float | None = None
+    etapa: int | None = None
+
+
+class EventoDeFadiga(_Modelo):
+    nome: str
+    tipo: TipoDeEvento | None = None
+    #: Razão entre a menor e a maior carga do ciclo.
+    R: float | None = None
+    ciclos: float | None = None
+    #: Só na amplitude variável: quantas vezes o histórico se repete.
+    repeticoes: float | None = None
+    estudos: list[EstudoDoEvento] = []
+
+
+class OpcoesDaFadiga(_Modelo):
+    """Como o Simulation calculou a fadiga."""
+
+    tensao: Literal["intensidade", "von_mises", "principal"] | None = None
+    media: Literal["nenhuma", "goodman", "gerber", "soderberg"] | None = None
+    #: Fator de redução da resistência à fadiga: o Simulation divide a tensão alternada por ele.
+    kf: float | None = None
+    interacao: Literal["aleatoria", "nenhuma"] | None = None
+    #: Vida atribuída aos pontos abaixo do fim da curva, quando a opção está ligada.
+    vida_infinita: float | None = None
+
+
+class CurvaSN(_Modelo):
+    material: str
+    origem: Literal["usuario", "asme_inox", "asme_carbono", "equacao"] | None = None
+    R: float | None = None
+    ciclos: list[float] = []
+    tensao_MPa: list[float] = []
+
+
+class ExtremoDaFadiga(_Modelo):
+    """O pior ponto de uma grandeza da fadiga. Sem posição quando o nó não está em nenhum arquivo enviado."""
+
+    valor: float
+    no: int
+    ponto: Ponto | None = None
+    componente: str = ""
+
+
+class RessalvaDaFadiga(_Modelo):
+    """O que impede de aceitar uma vida que atende, até ser resolvido ou justificado."""
+
+    codigo: Literal["escoa", "media", "kf", "metodo", "conferencia", "estudo"]
+    texto: str
+
+
+class ConferenciaDaFadiga(_Modelo):
+    """A tensão do ponto crítico no estudo associado, levada à curva S-N, contra a vida que o Simulation deu."""
+
+    evento: str
+    sigma_a_MPa: float
+    sigma_m_MPa: float
+    #: Depois da correção da tensão média e do Kf: é com ela que se entra na curva.
+    sigma_eq_MPa: float
+    #: Tensão que a curva pede para a vida lida.
+    sigma_da_curva_MPa: float
+    vida_pela_curva: float
+    confere: bool
+
+
+class FadigaDoSolid(_Modelo):
+    """Um estudo de fadiga do SolidWorks: o que ele calculou, como, e se cobre a vida exigida."""
+
+    estudo: str
+    arquivos: list[str] = []
+    eventos: list[EventoDeFadiga] = []
+    opcoes: OpcoesDaFadiga | None = None
+    curvas: list[CurvaSN] = []
+    #: ciclos, ou blocos quando a amplitude é variável.
+    unidade_da_vida: Literal["ciclos", "blocos"] = "ciclos"
+    vida: ExtremoDaFadiga | None = None
+    #: A curva acaba aí: a vida real é maior ou igual a este valor.
+    vida_no_teto: bool = False
+    #: Em %, nos ciclos definidos no estudo.
+    dano: ExtremoDaFadiga | None = None
+    #: De onde veio a unidade do dano: do arquivo, da conta ciclos/vida ou da ajuda do SolidWorks.
+    unidade_do_dano: Literal["", "arquivo", "vida", "ajuda"] = ""
+    fator: ExtremoDaFadiga | None = None
+    vida_exigida: float | None = None
+    origem_da_exigida: Literal["", "criterio", "evento"] = ""
+    #: Parte da vida que a exigência consome, em %. É ela que decide.
+    dano_exigido_pct: float | None = None
+    status: Status = "NOT_EVALUATED"
+    texto: str = ""
+    substituicao: str = ""
+    proxima_acao: str = ""
+    ressalvas: list[RessalvaDaFadiga] = []
+    conferencia: ConferenciaDaFadiga | None = None
+    sem_conferencia: str = ""
+    avisos: list[str] = []
+
+
 # --------------------------------------------------------------------------- resultado
 
 
@@ -442,7 +560,9 @@ class PontoParaFadiga(_Modelo):
     no: int
     ponto: Ponto
     #: ciclo: pico e alívio exportados; pulsante: só o pico, e a carga vai de zero a ele (R = 0).
-    metodo: Literal["ciclo", "pulsante"]
+    #: evento: o ponto e o ciclo do estudo de fadiga do SolidWorks, para as duas contas serem do mesmo caso.
+    metodo: Literal["ciclo", "pulsante", "evento"]
+    evento: str = ""
     pico: int | None
     alivio: int | None = None
     sigma_a_MPa: float
@@ -872,6 +992,8 @@ class ResultadoDaRodada(_Modelo):
     mohr: EstadoNoPonto | None = None
     para_fadiga: list[PontoParaFadiga] = []
     para_juntas: list[ConectorParaJunta] = []
+    #: Os estudos de fadiga do SolidWorks ligados a esta rodada, do pior para o melhor.
+    fadigas: list[FadigaDoSolid] = []
     conclusao: Conclusao = "INCOMPLETO"
     #: A verificação obrigatória que governa um REPROVADO (a de maior uso entre as que falham).
     governa: str = ""
@@ -1170,6 +1292,8 @@ class CampoNaPeca(_Modelo):
     #: Nome da rodada e etapa descontadas, quando o campo é uma diferença.
     diferenca_de: str = ""
     sem_par: int = 0
+    #: Os valores são o log10 da grandeza: a escala de cor é por décadas e a tela mostra 10^valor.
+    logaritmica: bool = False
     caixa_min: Ponto
     caixa_max: Ponto
     pico: PontoMedido

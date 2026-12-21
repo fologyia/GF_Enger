@@ -10,9 +10,9 @@ import { TabelaProjeto } from "@/modules/plataforma/ProjetoUI"
 import { pedido } from "@/modules/plataforma/projeto-consultas"
 import { abrirGrupo, Resposta, type AbaDaTela, type Tom } from "@/modules/plataforma/TelaDeCalculo"
 
-import { casasDe, medida, numero, porcento, situacao, uso, type Arquivo, type PassoDoRoteiro, type Estudo, type Resultado, type ResultadoDaRodada, type Status, rota, type VerificacaoDoPrograma } from "./modelo"
+import { ciclos, medida, numero, valorDoCampo, porcento, situacao, uso, type Arquivo, type PassoDoRoteiro, type Estudo, type FadigaDoSolid, type Grandeza, type Resultado, type ResultadoDaRodada, type Status, rota, type VerificacaoDoPrograma } from "./modelo"
 
-import { ParafusosParaJuntas } from "./Ligacoes"
+import { EstadoDaFadiga, ParafusosParaJuntas } from "./Ligacoes"
 
 const Distribuicao = lazy(() => import("./Graficos").then((m) => ({ default: m.Distribuicao })))
 const Lei = lazy(() => import("./Graficos").then((m) => ({ default: m.Lei })))
@@ -20,6 +20,7 @@ const Evolucao = lazy(() => import("./Graficos").then((m) => ({ default: m.Evolu
 const Convergencia = lazy(() => import("./Graficos").then((m) => ({ default: m.Convergencia })))
 const Conectores = lazy(() => import("./Graficos").then((m) => ({ default: m.Conectores })))
 const PecasNoTempo = lazy(() => import("./Graficos").then((m) => ({ default: m.PecasNoTempo })))
+const CurvaSN = lazy(() => import("./Graficos").then((m) => ({ default: m.CurvaSN })))
 const Mohr = lazy(() => import("./Graficos").then((m) => ({ default: m.Mohr })))
 const Boca = lazy(() => import("./Graficos").then((m) => ({ default: m.Boca })))
 const Linearizada = lazy(() => import("./Graficos").then((m) => ({ default: m.Linearizada })))
@@ -90,7 +91,8 @@ export function Cartao({ r, pendente }: { r: ResultadoDaRodada; pendente: boolea
     metricas={[
       { rotulo: t("fea.maxStress"), valor: vm != null ? `${numero(vm, vm >= 1000 ? 0 : 1)} MPa` : "—" },
       { rotulo: t(plastica != null ? "fea.q.deformacao_plastica" : "fea.q.deformacao_total"), valor: porcento(plastica ?? maior("deformacao_total"), 3) },
-      { rotulo: t("fea.minFos"), valor: fos.length ? numero(Math.min(...fos), 2) : "—" },
+      !fos.length && r.fadigas?.[0]?.vida ? { rotulo: t("fea.fat.minLife"), valor: `${r.fadigas[0].vida_no_teto ? "≥ " : ""}${ciclos(r.fadigas[0].vida.valor)}` }
+        : { rotulo: t("fea.minFos"), valor: fos.length ? numero(Math.min(...fos), 2) : "—" },
     ]}>
     {r.bloqueios?.length ? r.bloqueios.map((b) => <p key={b} role="alert" className="text-err">{b}</p>)
       : r.resumo && <p className="text-[11px] text-muted">{r.resumo}</p>}
@@ -177,15 +179,68 @@ function Campos({ r, focar }: { r: ResultadoDaRodada; focar: Focar }) {
     <section className="space-y-1"><h3 className="font-medium">{t("fea.allFields")}</h3>
       <TabelaProjeto colunas={["fea.field", "fea.step", "n", "fea.col.min", "fea.col.mean2", "P95", "P99", "fea.col.max2"]}
         linhas={(r.campos ?? []).map((c) => {
-          const v = (x: number) => numero(x, casasDe(c.grandeza))
-          return [`${t(`fea.q.${c.grandeza}`)}${c.unidade ? ` (${c.unidade})` : ""}`, c.etapa ?? "—", c.estatistica.n, v(c.estatistica.minimo), v(c.estatistica.media),
+          const v = (x: number) => valorDoCampo(x, c.grandeza)
+          return [`${t(`fea.q.${c.grandeza}`)}${c.unidade ? ` (${c.unidade === "ciclos" ? t("fea.fat.unit.ciclos") : c.unidade})` : ""}`, c.etapa ?? "—", c.estatistica.n, v(c.estatistica.minimo), v(c.estatistica.media),
             v(c.estatistica.p95), v(c.estatistica.p99), <b key="m">{v(c.estatistica.maximo)}</b>]
         })} /></section>
     {vm && <section className="space-y-1"><h3 className="font-medium">{t("fea.worst", { campo: t(`fea.q.${vm.grandeza}`) })}</h3>
       <TabelaProjeto colunas={["#", "fea.col.id", "fea.col.value2", "X", "Y", "Z", "fea.col.face", ""]}
-        linhas={(vm.piores ?? []).map((p, i) => [i + 1, p.id, `${numero(p.valor, casasDe(vm.grandeza))} ${vm.unidade}`, ...p.ponto.map((x) => numero(x, 2)),
+        linhas={(vm.piores ?? []).map((p, i) => [i + 1, p.id, `${valorDoCampo(p.valor, vm.grandeza)} ${vm.unidade}`, ...p.ponto.map((x) => numero(x, 2)),
           p.face || "—", <Ver key="b" ir={() => focar(p.ponto)} />])} /></section>}
   </div>
+}
+
+/** O estudo de fadiga feito no SolidWorks: o que ele deu, com que método, e o que falta para aceitar. */
+function Fadiga({ f, justificada, focar, ver }: { f: FadigaDoSolid; justificada: boolean; focar: Focar; ver: (g: Grandeza) => void }) {
+  const { t } = useTranslation()
+  const c = f.conferencia, o = f.opcoes
+  const extremo = (g: Grandeza, p: FadigaDoSolid["vida"], texto: (v: number) => string) => p ? [[
+    t(`fea.fat.worst.${g}`), <b key="v" className="whitespace-nowrap tabular-nums">{texto(p.valor)}</b>,
+    [t("fea.links.node", { no: p.no }), p.componente].filter(Boolean).join(" · "),
+    p.ponto ? <Ver key="b" ir={() => { ver(g); focar(p.ponto!) }} /> : "",
+  ]] : []
+  const extremos = [
+    ...extremo("fadiga_vida", f.vida, (v) => `${f.vida_no_teto ? "≥ " : ""}${ciclos(v)} ${t(`fea.fat.unit.${f.unidade_da_vida}`)}`),
+    ...extremo("fadiga_dano", f.dano, (v) => porcento(v)), ...extremo("fadiga_fator", f.fator, (v) => numero(v, 2)),
+  ]
+  const metodo = o ? [
+    o.tensao && t(`fea.fat.stress.${o.tensao}`), o.media && t(`fea.fat.mean.${o.media}`), o.kf != null && `Kf = ${numero(o.kf, 2)}`,
+    o.vida_infinita && t("fea.fat.infinite", { n: ciclos(o.vida_infinita) }), o.interacao && (f.eventos?.length ?? 0) > 1 && t(`fea.fat.interaction.${o.interacao}`),
+  ].filter(Boolean).join(" · ") : ""
+  return <section className="space-y-3" aria-label={f.estudo}>
+    <div className="space-y-0.5">
+      <h3 className="font-medium">{f.estudo} · <EstadoDaFadiga f={f} justificada={justificada} /></h3>
+      <p>{f.substituicao}</p>
+      <p className="text-muted">{f.texto}</p>
+      {f.proxima_acao && <p className="text-accent"><b className="font-medium">{t("fea.nextAction")}</b> {f.proxima_acao}</p>}
+    </div>
+    <div className="grid items-start gap-4 xl:grid-cols-2">
+      <div className="space-y-3">
+        <CurvaSN f={f} />
+        {(f.curvas ?? []).filter((x) => !x.ciclos?.length && x.origem).map((x) => <p key={x.material} className="text-muted">
+          {t("fea.fat.standardCurve", { material: x.material, origem: t(`fea.fat.source.${x.origem}`) })}</p>)}
+      </div>
+      <div className="space-y-3">
+        {!!f.ressalvas?.length && <div className="space-y-1"><h4 className="font-medium text-warn">{t("fea.fat.caveats")}</h4>
+          <ul className="list-disc space-y-1 pl-4">{f.ressalvas.map((x) => <li key={x.codigo}>{x.texto}</li>)}</ul>
+          <Resolver destino="escopo" campo="justificativa_da_fadiga" chave="" /></div>}
+        <TabelaProjeto colunas={["fea.fat.result", "fea.col.value2", "fea.fat.where", ""]} linhas={extremos} />
+        {metodo && <p><span className="text-muted">{t("fea.fat.method")}</span> {metodo}</p>}
+        {!!f.eventos?.length && <TabelaProjeto colunas={["fea.fat.event", "fea.fat.loading", "R", "fea.fat.cycles", "fea.fat.studies"]}
+          linhas={f.eventos.map((e) => [e.nome, e.tipo ? t(`fea.fat.type.${e.tipo}`) : "—", numero(e.R, 2),
+            e.ciclos ? ciclos(e.ciclos) : e.repeticoes ? t("fea.fat.repeats", { n: ciclos(e.repeticoes) }) : "—",
+            (e.estudos ?? []).map((x) => [x.estudo, x.etapa && `${t("fea.step").toLowerCase()} ${x.etapa}`, x.escala != null && `× ${numero(x.escala, 2)}`]
+              .filter(Boolean).join(", ")).join("; ") || "—"])} />}
+        {c ? <div className="space-y-1"><h4 className="font-medium">{t("fea.fat.check")}</h4>
+          <TabelaProjeto colunas={["σa (MPa)", "σm (MPa)", "fea.fat.onCurve", "fea.fat.fromLife", "fea.col.status"]}
+            linhas={[[numero(c.sigma_a_MPa, 1), numero(c.sigma_m_MPa, 1), numero(c.sigma_eq_MPa, 1), numero(c.sigma_da_curva_MPa, 1),
+              <b key="s" className={c.confere ? "text-ok" : "text-warn"}>{t(c.confere ? "fea.fat.matches" : "fea.fat.differs")}</b>]]} />
+          <p className="text-muted">{t("fea.fat.checkHelp")}</p></div>
+          : f.sem_conferencia && <p className="text-muted">{t("fea.fat.noCheck", { motivo: f.sem_conferencia })}</p>}
+        {f.avisos?.map((a) => <p key={a} className="text-warn">{a}</p>)}
+      </div>
+    </div>
+  </section>
 }
 
 function PontoCritico({ m, focar }: { m: NonNullable<ResultadoDaRodada["mohr"]>; focar: Focar }) {
@@ -488,8 +543,8 @@ function Inventario({ r }: { r: ResultadoDaRodada }) {
   </div>
 }
 
-export function abasDoEstudo({ r, resultado, estudo, arquivos, campo, focar, renomear, verRegime, t }: {
-  verRegime: () => void
+export function abasDoEstudo({ r, resultado, estudo, arquivos, campo, focar, renomear, verRegime, verFadiga, t }: {
+  verRegime: () => void; verFadiga: (qual: Grandeza) => void
   r: ResultadoDaRodada; resultado: Resultado; estudo: Estudo; arquivos: Arquivo[]; campo: CampoAberto | undefined
   focar: Focar; renomear: (chave: string, nome: string) => void; t: TFunction
 }): AbaDaTela[] {
@@ -506,6 +561,8 @@ export function abasDoEstudo({ r, resultado, estudo, arquivos, campo, focar, ren
     { id: "leitura", titulo: t("fea.tab.reading"), contagem: r.roteiro?.length, conteudo: <Leitura r={r} resultado={resultado} /> },
     ...((r.pecas?.length ?? 0) > 1 || r.ciclos?.length ? [{ id: "pecas", titulo: t("fea.tab.parts"), contagem: r.pecas?.length,
       conteudo: <Suspense fallback={espera}><Pecas r={r} unidade={unidade} verRegime={verRegime} /></Suspense> }] : []),
+    ...(r.fadigas?.length ? [{ id: "fadiga", titulo: t("fea.tab.fatigue"), contagem: r.fadigas.flatMap((f) => f.ressalvas ?? []).length || undefined,
+      conteudo: <Suspense fallback={espera}><div className="space-y-5">{r.fadigas.map((f) => <Fadiga key={f.estudo} f={f} justificada={!!estudo.escopo?.justificativa_da_fadiga?.trim()} focar={focar} ver={verFadiga} />)}</div></Suspense> }] : []),
     { id: "faces", titulo: t("fea.tab.faces"), contagem: r.faces?.length, conteudo: <Faces r={r} estudo={estudo} renomear={renomear} focar={focar} /> },
     { id: "distribuicao", titulo: t("fea.tab.distribution"), conteudo: <Suspense fallback={espera}><Distribuicao r={r} campo={campo} fy={fy} /></Suspense> },
     { id: "zonas", titulo: t("fea.tab.zones"), contagem: r.zonas?.length, conteudo: <Zonas r={r} focar={focar} /> },
