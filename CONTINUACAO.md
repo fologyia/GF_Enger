@@ -1920,7 +1920,7 @@ foi integrada em 14/12/2026.
   na tabela) e Word (capítulo Escopo do estudo, quadro com regra e papel no parecer). Publicado na
   VPS no release `r1797855810794` (commit `10fb636`; backup em
   `/var/backups/gbenger/r1797855810794/dados.tar.gz`; 2 projetos e 7 documentos mantidos). O `main`
-  não foi avançado. Próximos itens do plano: 02 (inventário e unidades), 04 (pendências acionáveis), 05
+  foi avançado até este ponto. Próximos itens do plano: 02 (inventário e unidades), 04 (pendências acionáveis), 05
   (comparador de malhas).
 
 ### 11.39. Fórmulas de artigos (20/12/2026)
