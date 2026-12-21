@@ -601,3 +601,9 @@ def test_numeros_com_virgula_ponto_e_vazios(textos: list[str | None], esperado: 
     from app.calculo.fea.leitura import _numerica
 
     assert _numerica(pd.Series(textos)) == pytest.approx(esperado, nan_ok=True)
+
+
+def test_uso_acima_de_999_pct_nao_mostra_o_numero() -> None:
+    assert verificacoes.uso(None) == "—"
+    assert verificacoes.uso(1.26) == "126\u00a0%"
+    assert verificacoes.uso(19.54) == "> 999\u00a0%"

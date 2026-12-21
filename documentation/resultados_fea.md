@@ -25,8 +25,8 @@ primeira subida. Exportar todas as etapas só custa tempo.
 
 **Situação.** A v1 rodou no SolidWorks (46 etapas em 854 s), e a superfície dela saía com rasgos: o
 `GetConnectivity` do Simulation devolve triângulos errados. A v2 monta a superfície pelas faces livres
-dos elementos. As leituras da v2 foram conferidas num estudo real, por partes; **a macro v2 inteira
-ainda não rodou no SolidWorks**. Pacote da v1 abre, com o aviso de rasgos.
+dos elementos e rodou inteira num estudo real (2 etapas em 28 s, sem erro). Pacote da v1 abre, com o
+aviso de rasgos. O número de nós de cada etapa pode variar um pouco no próprio arquivo da macro.
 
 **Defeitos da API contornados no leitor:** `GetStress` repete TXZ no lugar de TYZ (TYZ volta pelas
 principais) e `GetStrain` por nó vem zerado na não linear (usa-se a deformação por elemento).
@@ -89,5 +89,9 @@ bruto do arquivo; a interpolação serve só para colorir a peça.
 - Tela: `frontend/src/modules/analises/fea/` e `frontend/src/components/cena-3d/CampoNaPeca.tsx`.
 - Gravação: `fea_study` (configuração e resultado) e `fea_file` (arquivo compactado, citado pelo
   sha256). Não há tabela nova.
+- Desempenho: cada arquivo é lido uma vez por conteúdo (`leitura.ler_uma_vez`). A forma refinada da
+  peça e as faces ficam guardadas (`malha.guardada`); o campo do 3D leva um resumo da forma
+  (`geometria`) e a tela, que guarda as últimas formas, diz quais já tem: a forma não volta a cada
+  etapa. Os deslocamentos de cada vértice só vão com a deformada ligada.
 - Testes: `backend/tests_studio/plataforma/test_resultados_fea*.py` (dados sintéticos) e
   `frontend/tests/e2e/resultados-fea.spec.ts`.

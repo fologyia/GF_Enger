@@ -31,7 +31,7 @@ from app.calculo.fea import (
 from app.calculo.fea.analise import Campo, Carregar, Conteudo
 from app.calculo.fea.interpretacao import lugar
 from app.calculo.fea.leitura import ESCALA_DE_TELA, Vetor
-from app.calculo.fea.verificacoes import deformacao_de_escoamento, num, pct, razao_teorica
+from app.calculo.fea.verificacoes import deformacao_de_escoamento, num, pct, razao_teorica, uso
 from app.calculo.registros import criar_registro_tecnico
 from app.schemas import resultados_fea as s
 from core.memorial_word import gerar_memorial_word_padrao
@@ -389,7 +389,7 @@ def quadro_das_verificacoes(r: s.ResultadoDaRodada) -> Bloco:
     return _tabela(
         "Quadro das verificações", ["Verificação", "Valor", "Limite ou referência", "Utilização", "Situação"],
         [[v.titulo + ("" if v.obrigatoria else " (informativa)"), _medida(v.demanda, v.unidade), _medida(v.capacidade, v.unidade),
-          pct(100 * v.utilizacao, 1) if v.utilizacao is not None else "—", situacao(v)] for v in r.verificacoes],
+          uso(v.utilizacao), situacao(v)] for v in r.verificacoes],
         [3900, 1500, 1500, 1160, 1300])
 
 
@@ -874,7 +874,7 @@ def word(estudo: s.EstudoFea, resultado: s.ResultadoFea, carregar: Carregar) -> 
         {"rotulo": "Conclusão", "valor": resultado.conclusao},
         {"rotulo": "σvM máxima", "valor": f"{num(r.tensao_maxima_MPa, 0)} MPa" if r.tensao_maxima_MPa else "—"},
         {"rotulo": "fy", "valor": f"{num(fy, 0)} MPa" if fy else _VAZIO},
-        {"rotulo": "Maior utilização", "valor": pct(100 * (governa.utilizacao or 0), 1) if governa else "—"},
+        {"rotulo": "Maior utilização", "valor": uso(governa.utilizacao) if governa else "—"},
     ]
     linhas = [{"item": v.titulo, "valor": situacao(v), "leitura": v.substituicao or v.texto or "—"}
               for v in r.verificacoes if v.status != "NOT_APPLICABLE"]

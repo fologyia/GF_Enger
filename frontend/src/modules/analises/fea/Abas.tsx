@@ -8,7 +8,7 @@ import { Botao, cx } from "@/components/ui"
 import { TabelaProjeto } from "@/modules/plataforma/ProjetoUI"
 import { Resposta, type AbaDaTela, type Tom } from "@/modules/plataforma/TelaDeCalculo"
 
-import { casasDe, medida, numero, porcento, situacao, type Arquivo, type Estudo, type Resultado, type ResultadoDaRodada, type Status } from "./modelo"
+import { casasDe, medida, numero, porcento, situacao, uso, type Arquivo, type Estudo, type Resultado, type ResultadoDaRodada, type Status } from "./modelo"
 
 const Distribuicao = lazy(() => import("./Graficos").then((m) => ({ default: m.Distribuicao })))
 const Lei = lazy(() => import("./Graficos").then((m) => ({ default: m.Lei })))
@@ -43,7 +43,7 @@ export function Cartao({ r, pendente }: { r: ResultadoDaRodada; pendente: boolea
   const fos = (r.campos ?? []).filter((c) => c.grandeza === "fos").map((c) => c.estatistica.minimo)
   const vm = r.tensao_maxima_MPa
   return <Resposta rotulo={t("fea.answer")} tom={TOM[r.conclusao!]} veredito={t(`fea.conclusion.${r.conclusao}`)} desatualizada={pendente}
-    aproveitamento={governa?.utilizacao ?? undefined} percentual={governa ? porcento(100 * governa.utilizacao!, 0) : undefined}
+    aproveitamento={governa?.utilizacao ?? undefined} percentual={governa ? uso(governa.utilizacao) : undefined}
     governa={governa && t("fea.governs", { titulo: checagem(t, governa.codigo, governa.titulo) })}
     metricas={[
       { rotulo: t("fea.maxStress"), valor: vm != null ? `${numero(vm, vm >= 1000 ? 0 : 1)} MPa` : "—" },
@@ -65,7 +65,7 @@ function Verificacoes({ r }: { r: ResultadoDaRodada }) {
         <b key="s" className={cx("whitespace-nowrap", COR[s])}>{t(`fea.status.${s}`)}</b>,
         <span key="d" className="whitespace-nowrap tabular-nums">{medida(v.demanda, v.unidade)}</span>,
         <span key="c" className="whitespace-nowrap tabular-nums">{medida(v.capacidade, v.unidade)}</span>,
-        <span key="u" className="tabular-nums">{v.utilizacao != null ? porcento(100 * v.utilizacao, 0) : "—"}</span>,
+        <span key="u" className="whitespace-nowrap tabular-nums">{uso(v.utilizacao)}</span>,
         <span key="x" className="block max-w-[52rem]">{v.texto}{v.substituicao && <span className="block text-muted">{v.equacao && `${v.equacao}: `}{v.substituicao}</span>}</span>,
         <span key="r" className="text-muted">{v.referencia}</span>,
       ]

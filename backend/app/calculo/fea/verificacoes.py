@@ -28,6 +28,13 @@ def pct(valor: float | None, casas: int = 2) -> str:
     return f"{num(valor, casas)}\u00a0%" if valor is not None else "—"
 
 
+def uso(utilizacao: float | None) -> str:
+    """Demanda sobre limite em %. Passou de 999 %, o número exato não ajuda: a demanda e o limite estão ao lado."""
+    if utilizacao is None:
+        return "—"
+    return "> 999\u00a0%" if 100 * utilizacao >= 999.5 else pct(100 * utilizacao, 0)
+
+
 def razao_teorica(m: s.Material) -> float:
     """σvM/ESTRN no regime elástico: 3G = 3E/[2(1+ν)]."""
     return 3 * m.E_MPa / (2 * (1 + m.nu))

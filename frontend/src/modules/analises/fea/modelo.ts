@@ -148,6 +148,10 @@ export const numero = (v: number | null | undefined, casas = 1): string =>
 
 export const porcento = (v: number | null | undefined, casas = 1): string => v == null ? "—" : `${numero(v, casas)} %`
 
+/** Demanda sobre limite. Passou de 999 %, o número exato não ajuda: a demanda e o limite estão ao lado. */
+export const uso = (utilizacao: number | null | undefined): string =>
+  utilizacao == null ? "—" : 100 * utilizacao >= 999.5 ? "> 999 %" : porcento(100 * utilizacao, 0)
+
 export const casasDe = (grandeza: Grandeza): number =>
   grandeza.startsWith("tensao") || grandeza === "pressao_contato" ? 1 : grandeza === "fos" ? 2 : 3
 

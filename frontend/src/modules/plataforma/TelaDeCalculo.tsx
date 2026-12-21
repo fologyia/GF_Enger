@@ -59,7 +59,7 @@ function Abas({ abas }: { abas: AbaDaTela[] }) {
   const ativa = abas.find((a) => a.id === escolhida) ?? abas[0]
   if (!ativa) return null
   return <div className="flex h-full min-h-0 flex-col text-[12px]">
-    <div role="tablist" className="flex shrink-0 gap-1 overflow-x-auto border-b border-line px-2">
+    <div role="tablist" className="flex shrink-0 flex-wrap gap-x-1 border-b border-line px-2">
       {abas.map((a) => <button key={a.id} type="button" role="tab" id={`${base}-${a.id}`} aria-selected={a.id === ativa.id}
         className={cx("flex items-center gap-1.5 border-b-2 px-2.5 py-1.5 whitespace-nowrap",
           a.id === ativa.id ? "border-accent font-semibold text-text" : "border-transparent text-muted hover:text-text")}
