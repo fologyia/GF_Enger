@@ -14,6 +14,7 @@ from app.calculo.fea import (
     METODO,
     VERSAO_DO_MOTOR,
     campos,
+    convergencia,
     criterios,
     historico,
     inventario,
@@ -716,9 +717,10 @@ def _comparar(estudo: s.EstudoFea, rodadas: list[s.ResultadoDaRodada],
             motivo = "outro modelo"
         elif e.analise != ref.analise:
             motivo = "outro tipo de análise"
-        elif carga is None or carga_ref is None:
+        elif (carga is None) != (carga_ref is None):
             motivo = "carga não informada"
-        elif e.unidade_da_carga != ref.unidade_da_carga or abs(carga - carga_ref) > 0.01 * abs(carga_ref):
+        elif carga is not None and carga_ref is not None and (
+                e.unidade_da_carga != ref.unidade_da_carga or abs(carga - carga_ref) > 0.01 * abs(carga_ref)):
             motivo = "outra carga"
         diferenca = None
         if r.tensao_maxima_MPa and principal.tensao_maxima_MPa and r.chave != principal.chave:
@@ -732,6 +734,24 @@ def _comparar(estudo: s.EstudoFea, rodadas: list[s.ResultadoDaRodada],
     return saida
 
 
+def _malhas(estudo: s.EstudoFea, comparacao: list[s.LinhaDeComparacao], principal: s.ResultadoDaRodada,
+            carregar: Carregar) -> list[tuple[s.LinhaDeComparacao, Campo | None]]:
+    """A tensão de cada rodada comparável (e da principal) na etapa avaliada, só nas peças verificadas."""
+    linhas = [x for x in comparacao if x.comparavel or x.chave == principal.chave]
+    if not linhas:
+        rodada = next(x for x in estudo.rodadas if x.chave == principal.chave)
+        linhas = [s.LinhaDeComparacao(chave=principal.chave, nome=principal.nome, etapa=principal.etapa_avaliada, carga=None,
+                                      unidade_da_carga=rodada.unidade_da_carga, n=0, media=None, p95=None,
+                                      tensao_maxima_MPa=principal.tensao_maxima_MPa, deformacao_maxima=None, fos_minimo=None,
+                                      tamanho_do_elemento_mm=rodada.tamanho_do_elemento_mm)]
+    saida = []
+    for linha in linhas:
+        rodada = next(x for x in estudo.rodadas if x.chave == linha.chave)
+        conteudo = abrir(rodada, carregar)
+        saida.append((linha, so_das_pecas(conteudo.campo("tensao_vm", linha.etapa), verificadas(rodada))))
+    return saida
+
+
 def analisar(estudo: s.EstudoFea, carregar: Carregar) -> s.ResultadoFea:
     from app.calculo.fea import interpretacao
 
@@ -742,13 +762,20 @@ def analisar(estudo: s.EstudoFea, carregar: Carregar) -> s.ResultadoFea:
     rodadas = [avaliar(estudo, r, carregar) for r in estudo.rodadas]
     principal = next((r for r in rodadas if r.chave == estudo.principal), rodadas[0])
     comparacao = _comparar(estudo, rodadas, principal) if len(rodadas) > 1 else []
-    if comparacao:
-        principal.verificacoes.append(verificacoes.entre_malhas(comparacao, estudo.criterios.tolerancia_entre_malhas_pct))
+    tolerancia = estudo.criterios.tolerancia_entre_malhas_pct
+    novas = [verificacoes.entre_malhas(comparacao, tolerancia)] if comparacao else []
+    conv = None
+    if comparacao or estudo.escopo.convergencia:
+        conv = convergencia.avaliar(estudo, _malhas(estudo, comparacao, principal, carregar), principal)
+        novas.append(convergencia.verificar(conv, tolerancia))
+    if novas:
+        parecer.acrescentar(estudo, principal, novas)
+        principal.resumo = _resumo(principal)
     entrada = json.dumps(estudo.model_dump(mode="json"), sort_keys=True, ensure_ascii=False)
     resultado = s.ResultadoFea(
         conclusao=principal.conclusao, resumo=principal.resumo, principal=principal.chave, rodadas=rodadas,
         comparacao=comparacao, referencias=REFERENCIAS, motor={"metodo": METODO, "versao": VERSAO_DO_MOTOR},
-        hash_entrada=hashlib.sha256(entrada.encode()).hexdigest(), revisao_das_regras=parecer.REVISAO_DAS_REGRAS,
+        hash_entrada=hashlib.sha256(entrada.encode()).hexdigest(), revisao_das_regras=parecer.REVISAO_DAS_REGRAS, convergencia=conv,
     )
     resultado.interpretacao = interpretacao.escrever(estudo, resultado, principal)
     resultado.hipoteses = interpretacao.hipoteses(estudo, principal)

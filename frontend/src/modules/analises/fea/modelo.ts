@@ -33,7 +33,9 @@ export type VinculoDeclarado = Projetos["VinculoDeclarado"]
 
 export const escopoInicial = (): Escopo => ({
   peca: "", uso: "", combinacoes: "", modos: [], responsavel: "", justificativa_plastica: "", fadiga: "pendente", evidencia_da_fadiga: "",
+  convergencia: false,
 })
+export type RegiaoDeMalha = Projetos["RegiaoDeMalha"]
 export type ParDeNos = Projetos["ParDeNos"]
 
 /** C1 a C7 com os limites propostos no memorial da ferramenta (Rev. C). */
@@ -45,7 +47,7 @@ export const projetoInicial = (): Projeto => ({
 
 export const aEstudo = (e: EstudoApi): Estudo => ({
   ...e, nomes_das_faces: e.nomes_das_faces ?? {}, projeto: { ...projetoInicial(), ...e.projeto }, linhas: e.linhas ?? [],
-  escopo: { ...escopoInicial(), ...e.escopo },
+  escopo: { ...escopoInicial(), ...e.escopo }, regioes_de_malha: e.regioes_de_malha ?? [],
   rodadas: (e.rodadas ?? []).map((r) => ({ ...r, arquivos: r.arquivos ?? [], etapas: r.etapas ?? [], pecas: r.pecas ?? [], vinculos_declarados: r.vinculos_declarados ?? [] })),
 })
 
@@ -58,7 +60,7 @@ export const estudoInicial = (): Estudo => ({
     tolerancia_equilibrio_pct: 5, tolerancia_entre_malhas_pct: 5, raio_do_pico_mm: 5, ciclos_exigidos: null,
   },
   projeto: projetoInicial(),
-  escopo: escopoInicial(),
+  escopo: escopoInicial(), regioes_de_malha: [],
 })
 
 /** Verificação informativa que não atende é alerta: não decide a conclusão. */

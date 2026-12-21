@@ -47,6 +47,10 @@ REGRAS: dict[str, Regra] = {
     "acomodacao": Regra("FEA-32", "exploratorio", "Rode ao menos quatro ciclos iguais e exporte cada pico e cada alívio."),
     "segunda_subida": Regra("FEA-33", "exploratorio"),
     "baixo_ciclo": Regra("FEA-34", "exploratorio", "Exporte os picos e os alívios de ciclos iguais."),
+    "convergencia": Regra("FEA-41", "exploratorio", "Rode o estudo com três malhas (razão de refino de pelo menos 1,3), informe o "
+                                                    "tamanho do elemento de cada uma e envie as três rodadas.",
+                          "Refine a malha na região e rode de novo. Se for singularidade, verifique pela média da região ou pela "
+                          "linearização na espessura."),
     "linearizacao": Regra("FEA-40", "analogia", "Rode a macro com I e o número da etapa (por exemplo, P;I34)."),
     "unidades": Regra("FEA-89", "controle", "", "Confira a unidade da exportação no Simulation (Opções do sistema › Unidades) e "
                                               "envie os arquivos de novo."),
@@ -148,6 +152,8 @@ def _obrigatoria(v: s.VerificacaoFea, estudo: s.EstudoFea, r: s.ResultadoDaRodad
         return r.analise == "nao_linear"
     if v.codigo == "deslocamento":
         return "deslocamento" in modos
+    if v.codigo == "convergencia":
+        return e.convergencia
     return False
 
 
@@ -157,6 +163,8 @@ def _natureza(v: s.VerificacaoFea, estudo: s.EstudoFea) -> s.Natureza:
         return "controle"
     if v.codigo == "plastica" and estudo.escopo.justificativa_plastica.strip():
         return "projeto"
+    if v.codigo == "convergencia" and estudo.escopo.convergencia:
+        return "projeto"
     return regra.natureza
 
 
@@ -164,22 +172,34 @@ def aplicar(estudo: s.EstudoFea, rodada: s.Rodada, r: s.ResultadoDaRodada) -> No
     """Acrescenta os requisitos do escopo e marca regra, natureza, obrigação e próxima ação em cada verificação."""
     r.verificacoes = _requisitos(estudo, rodada, r) + r.verificacoes
     for v in r.verificacoes:
-        regra = REGRAS.get(v.codigo)
-        v.regra = regra.id if regra else ""
-        v.natureza = _natureza(v, estudo)
-        v.revisao = REVISAO_DAS_REGRAS
-        v.obrigatoria = _obrigatoria(v, estudo, r)
-        if v.codigo == "plastica" and v.natureza == "projeto":
-            v.referencia = f"{v.referencia}; adotado como limite pelo responsável: {estudo.escopo.justificativa_plastica.strip()}"
-        if v.codigo.startswith("c") and v.codigo[1:].isdigit() and not v.obrigatoria and v.status != "NOT_APPLICABLE" and estudo.projeto.peca:
-            v.texto = (v.texto + " " if v.texto else "") + (f"Limite da {estudo.projeto.peca} {estudo.projeto.revisao}: "
-                                                            "só informa nesta peça, até ser confirmado para ela.")
-        if (grandezas := _DO_CAMPO.get(v.codigo)) is not None:
-            v.etapa = r.etapa_avaliada if v.etapa is None else v.etapa
-            usados = [c for c in r.campos if c.grandeza in grandezas and c.etapa == v.etapa]
-            v.evidencia = v.evidencia or "; ".join(f"{c.arquivo} (SHA-256 {c.sha256[:12]})" for c in usados)
-        if regra and not v.proxima_acao:
-            v.proxima_acao = {"NOT_EVALUATED": regra.acao, "FAIL": regra.se_falha}.get(v.status, "")
+        _anotar(v, estudo, r)
+
+
+def acrescentar(estudo: s.EstudoFea, r: s.ResultadoDaRodada, novas: list[s.VerificacaoFea]) -> None:
+    """Verificações que dependem de várias rodadas (malhas): entram depois, com as mesmas regras, e o parecer é refeito."""
+    for v in novas:
+        _anotar(v, estudo, r)
+    r.verificacoes += novas
+    r.conclusao, r.governa = concluir(r.verificacoes, r.bloqueios)
+
+
+def _anotar(v: s.VerificacaoFea, estudo: s.EstudoFea, r: s.ResultadoDaRodada) -> None:
+    regra = REGRAS.get(v.codigo)
+    v.regra = regra.id if regra else ""
+    v.natureza = _natureza(v, estudo)
+    v.revisao = REVISAO_DAS_REGRAS
+    v.obrigatoria = _obrigatoria(v, estudo, r)
+    if v.codigo == "plastica" and v.natureza == "projeto":
+        v.referencia = f"{v.referencia}; adotado como limite pelo responsável: {estudo.escopo.justificativa_plastica.strip()}"
+    if v.codigo.startswith("c") and v.codigo[1:].isdigit() and not v.obrigatoria and v.status != "NOT_APPLICABLE" and estudo.projeto.peca:
+        v.texto = (v.texto + " " if v.texto else "") + (f"Limite da {estudo.projeto.peca} {estudo.projeto.revisao}: "
+                                                        "só informa nesta peça, até ser confirmado para ela.")
+    if (grandezas := _DO_CAMPO.get(v.codigo)) is not None:
+        v.etapa = r.etapa_avaliada if v.etapa is None else v.etapa
+        usados = [c for c in r.campos if c.grandeza in grandezas and c.etapa == v.etapa]
+        v.evidencia = v.evidencia or "; ".join(f"{c.arquivo} (SHA-256 {c.sha256[:12]})" for c in usados)
+    if regra and not v.proxima_acao:
+        v.proxima_acao = {"NOT_EVALUATED": regra.acao, "FAIL": regra.se_falha}.get(v.status, "")
 
 
 def concluir(verificacoes: list[s.VerificacaoFea], bloqueios: list[str]) -> tuple[s.Conclusao, str]:

@@ -24271,6 +24271,36 @@
         "title": "ContextoEstrutural",
         "description": "A \"Concepção e análise estrutural\" do memorial, em texto livre."
       },
+      "ConvergenciaDaMalha": {
+        "properties": {
+          "malhas": {
+            "items": {
+              "$ref": "#/components/schemas/MalhaComparada"
+            },
+            "type": "array",
+            "title": "Malhas",
+            "default": []
+          },
+          "resultados": {
+            "items": {
+              "$ref": "#/components/schemas/ResultadoDaConvergencia"
+            },
+            "type": "array",
+            "title": "Resultados",
+            "default": []
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos",
+            "default": []
+          }
+        },
+        "type": "object",
+        "title": "ConvergenciaDaMalha"
+      },
       "ConversaoDeUnidade": {
         "properties": {
           "resultado": {
@@ -28875,6 +28905,11 @@
             "maxLength": 600,
             "title": "Evidencia Da Fadiga",
             "default": ""
+          },
+          "convergencia": {
+            "type": "boolean",
+            "title": "Convergencia",
+            "default": false
           }
         },
         "type": "object",
@@ -29526,7 +29561,8 @@
               "responsavel": "",
               "justificativa_plastica": "",
               "fadiga": "pendente",
-              "evidencia_da_fadiga": ""
+              "evidencia_da_fadiga": "",
+              "convergencia": false
             }
           },
           "linhas": {
@@ -29536,6 +29572,14 @@
             "type": "array",
             "maxItems": 6,
             "title": "Linhas"
+          },
+          "regioes_de_malha": {
+            "items": {
+              "$ref": "#/components/schemas/RegiaoDeMalha"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Regioes De Malha"
           },
           "rodadas": {
             "items": {
@@ -34637,6 +34681,34 @@
           "tabela"
         ],
         "title": "LoteCatalogo"
+      },
+      "MalhaComparada": {
+        "properties": {
+          "chave": {
+            "type": "string",
+            "title": "Chave"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "h_mm": {
+            "type": "number",
+            "title": "H Mm"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "chave",
+          "nome",
+          "h_mm"
+        ],
+        "title": "MalhaComparada"
       },
       "MaoFrancesaDaColuna": {
         "properties": {
@@ -42336,6 +42408,49 @@
         "title": "Regiao",
         "description": "Uma seção ou ponto de análise de uma peça."
       },
+      "RegiaoDeMalha": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Nome",
+            "default": ""
+          },
+          "ponto": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 3,
+                "minItems": 3
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ponto"
+          },
+          "raio_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Raio Mm",
+            "default": 5
+          }
+        },
+        "type": "object",
+        "title": "RegiaoDeMalha",
+        "description": "Esfera em volta de um ponto onde a convergência de malha é medida. Sem ponto: o pico da rodada principal."
+      },
       "RegimeDaPeca": {
         "properties": {
           "nome": {
@@ -43062,6 +43177,161 @@
           "travamentos_exigidos"
         ],
         "title": "ResultadoDaColuna"
+      },
+      "ResultadoDaConvergencia": {
+        "properties": {
+          "regiao": {
+            "type": "string",
+            "title": "Regiao",
+            "default": ""
+          },
+          "grandeza": {
+            "type": "string",
+            "enum": [
+              "maximo",
+              "media"
+            ],
+            "title": "Grandeza",
+            "default": "maximo"
+          },
+          "ponto": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 3,
+                "minItems": 3
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ponto"
+          },
+          "raio_mm": {
+            "type": "number",
+            "title": "Raio Mm",
+            "default": 0
+          },
+          "h_mm": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "H Mm",
+            "default": []
+          },
+          "valores": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Valores",
+            "default": []
+          },
+          "nos": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Nos",
+            "default": []
+          },
+          "razoes": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Razoes",
+            "default": []
+          },
+          "comportamento": {
+            "type": "string",
+            "enum": [
+              "monotona",
+              "oscilante",
+              "diverge",
+              "insuficiente"
+            ],
+            "title": "Comportamento",
+            "default": "insuficiente"
+          },
+          "ordem_p": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ordem P"
+          },
+          "extrapolado": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extrapolado"
+          },
+          "gci_fino_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gci Fino Pct"
+          },
+          "assintotico": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assintotico"
+          },
+          "atende": {
+            "type": "boolean",
+            "title": "Atende",
+            "default": false
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto",
+            "default": ""
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos",
+            "default": []
+          }
+        },
+        "type": "object",
+        "title": "ResultadoDaConvergencia",
+        "description": "O máximo ou a média de uma região em cada malha, da mais fina para a mais grossa, e o que Richardson diz deles."
       },
       "ResultadoDaJunta": {
         "properties": {
@@ -45667,6 +45937,16 @@
             "type": "string",
             "title": "Revisao Das Regras",
             "default": ""
+          },
+          "convergencia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConvergenciaDaMalha"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",

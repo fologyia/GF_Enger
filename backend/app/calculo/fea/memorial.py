@@ -954,6 +954,39 @@ def _forcas(f: _Figuras, r: s.ResultadoDaRodada) -> list[Bloco]:
     return blocos
 
 
+_COMPORTAMENTO = {"monotona": "converge", "oscilante": "oscila", "diverge": "não converge", "insuficiente": "faltam malhas"}
+
+
+def _convergencia_da_malha(resultado: s.ResultadoFea) -> list[Bloco]:
+    """Richardson e GCI por região: o máximo decide, a média mostra se é singularidade."""
+    c = resultado.convergencia
+    if c is None or len(c.malhas) < 2 or not c.resultados:
+        return []
+    blocos: list[Bloco] = [
+        {"tipo": "subtitulo", "texto": "Convergência de malha"},
+        _p("Malhas comparáveis, da mais fina para a mais grossa: " + "; ".join(f"{m.nome} (h = {num(m.h_mm, 2)} mm)" for m in c.malhas)
+           + ". Em cada região, o máximo e a média de von Mises dos nós dentro da esfera; com três malhas, a extrapolação de Richardson "
+           "e o índice de convergência (GCI) da malha fina, pelo procedimento de Celik et al. (2008)."),
+        _tabela("Convergência por região", ["Região", "Medida", *[f"h = {num(m.h_mm, 2)}" for m in c.malhas], "p", "h → 0", "GCI", "Situação"],
+                [[x.regiao, "máximo" if x.grandeza == "maximo" else "média", *[num(v, 1) for v in x.valores],
+                  num(x.ordem_p, 2), num(x.extrapolado, 1), pct(x.gci_fino_pct, 2), _COMPORTAMENTO[x.comportamento]]
+                 for x in c.resultados],
+                [1500, 900, *[max(700, 3800 // len(c.malhas))] * len(c.malhas), 600, 900, 800, 1100], 7.5),
+    ]
+    for x in c.resultados:
+        if x.grandeza == "maximo" and len(x.valores) >= 2:
+            series = [desenho.Serie(f"{x.regiao}: máximo", x.h_mm, x.valores)]
+            media = next((y for y in c.resultados if y.regiao == x.regiao and y.grandeza == "media"), None)
+            if media is not None:
+                series.append(desenho.Serie(f"{x.regiao}: média", media.h_mm, media.valores, cor=desenho.LARANJA))
+            if x.extrapolado is not None:
+                series.append(desenho.Serie("extrapolado (h → 0)", [0.0, x.h_mm[0]], [x.extrapolado, x.valores[0]], tipo="tracejada"))
+            png = desenho.grafico(f"Convergência: {x.regiao}", "tamanho do elemento h [mm]", "σvM [MPa]", series, zero=False)
+            blocos.append(_imagem(png, f"{x.regiao}: valor em cada malha. A convergência aparece quando a curva achata perto de h = 0."))
+    blocos += [_p(a) for a in [*c.avisos, *{a for x in c.resultados for a in x.avisos}]]
+    return blocos
+
+
 def _comparacao(resultado: s.ResultadoFea) -> list[Bloco]:
     if not resultado.comparacao:
         return []
@@ -964,7 +997,9 @@ def _comparacao(resultado: s.ResultadoFea) -> list[Bloco]:
                   "sim" if x.comparavel else x.motivo] for x in resultado.comparacao],
                 [2300, 600, 1150, 750, 900, 950, 800, 850, 1060], 7.5),
         _p("Só são comparadas rodadas com o mesmo modelo, o mesmo tipo de análise e a mesma carga."),
-        *([_imagem(png, "Se a malha já convergiu, o pico muda pouco entre os dois menores elementos.")] if (png := _convergencia(resultado)) else []),
+        *([_imagem(png, "Se a malha já convergiu, o pico muda pouco entre os dois menores elementos.")]
+          if (png := _convergencia(resultado)) and not (resultado.convergencia and len(resultado.convergencia.malhas) >= 3) else []),
+        *_convergencia_da_malha(resultado),
     ]
 
 

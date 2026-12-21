@@ -63,6 +63,14 @@ export function Resultados() {
     else if (linhas.length < 6) linhas.push({ nome: "", inicio: ponta === "inicio" ? no : 0, fim: ponta === "fim" ? no : 0, etapa: null })
     return { ...e, linhas }
   })
+  // O ponto clicado vira o centro da última região sem ponto, ou de uma região nova.
+  const usarNaRegiao = (ponto: [number, number, number]) => mudar((e) => {
+    const regioes = [...(e.regioes_de_malha ?? [])]
+    const livre = regioes.findIndex((x) => !x.ponto)
+    if (livre >= 0) regioes[livre] = { ...regioes[livre]!, ponto }
+    else if (regioes.length < 6) regioes.push({ nome: "", ponto, raio_mm: e.criterios?.raio_do_pico_mm ?? 5 })
+    return { ...e, regioes_de_malha: regioes }
+  })
   const renomear = (face: string, nome: string) => mudar((e) => {
     const nomes = { ...e.nomes_das_faces }
     if (nome) nomes[face] = nome
@@ -90,7 +98,7 @@ export function Resultados() {
         grandeza={grandeza} etapa={etapa} completar={completar} pendente={pendente || cena.pendente} foco={foco} apelidos={estudo.nomes_das_faces}
         referencias={referencias} comparar={comparar ?? null} descontar={descontar} pecas={pecas} mostrarPecas={mostrar}
         escolher={(g, e) => escolher({ rodada: chave, grandeza: g, etapa: e })} trocarRodada={ver} mudarCompletar={completarPeloFos}
-        deformada={deformada} deformar={deformar} usarNo={usarNo} usarNaLinha={usarNaLinha}
+        deformada={deformada} deformar={deformar} usarNo={usarNo} usarNaLinha={usarNaLinha} usarNaRegiao={usarNaRegiao}
         irAoPico={() => pico && focar(pico.ponto, 0.15 * Math.hypot(...[0, 1, 2].map((k) => cena.campo!.bruto.caixa_max[k]! - cena.campo!.bruto.caixa_min[k]!)))} />}
       {r && !campos.length && <p className="text-muted">{t("fea.noFields")}</p>}
     </div>

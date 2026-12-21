@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from base64 import b64decode
+from collections.abc import Callable
 from io import BytesIO
 from pathlib import Path
 
@@ -15,6 +16,7 @@ from app.calculo.fea import (
     analise,
     campos,
     cena,
+    convergencia,
     criterios,
     entrada,
     historico,
@@ -963,3 +965,78 @@ def test_csv_de_uma_face_so_e_cobertura_parcial() -> None:
     assert v.status == "FAIL" and "da superfície" in v.texto and not v.obrigatoria
     assert [x.tipo for x in r.inventario] == ["campo", "stl"] and r.inventario[1].coordenadas == "mm"
     assert r.cobertura.grandezas == ["tensao_vm"] and r.cobertura.pontos == [[len(topo)]]
+
+
+# --------------------------------------------------------------------------- convergência de malha (Richardson e GCI)
+
+
+def test_richardson_recupera_ordem_e_valor_exato() -> None:
+    h = [2.0, 3.0, 4.5]
+    x = convergencia.richardson(h, [300 + 2 * v**2 for v in h], 5)
+    assert x.comportamento == "monotona" and x.ordem_p == pytest.approx(2, rel=1e-6) and x.extrapolado == pytest.approx(300, rel=1e-9)
+    # GCI = 1,25 · (10/308) / (1,5² − 1)
+    assert x.gci_fino_pct == pytest.approx(100 * 1.25 * (10 / 308) / 1.25, rel=1e-9) and x.atende
+    assert x.assintotico == pytest.approx(1, rel=0.05)
+
+
+def test_richardson_separa_divergencia_e_oscilacao() -> None:
+    h = [1.0, 2.0, 4.0]
+    diverge = convergencia.richardson(h, [300 + 50 / v for v in h], 5)
+    assert diverge.comportamento == "diverge" and not diverge.atende and diverge.extrapolado is None
+    oscila = convergencia.richardson(h, [300, 310, 305], 5)
+    assert oscila.comportamento == "oscilante" and oscila.gci_fino_pct == pytest.approx(50 * 10 / 300) and oscila.atende
+    perto = convergencia.richardson([1.0, 1.1, 1.21], [300 + 2 * v**2 for v in [1.0, 1.1, 1.21]], 5)
+    assert any("Razão de refino" in a for a in perto.avisos)
+
+
+def _malhas(campo: Callable[[np.ndarray, float], np.ndarray], tamanhos: tuple[float, ...] = (1.0, 2.0, 4.0)) -> tuple[_Guardados, list[s.Rodada]]:
+    g, rodadas = _Guardados(), []
+    for h in tamanhos:
+        xyz = d.grade(int(40 / h) + 1, int(20 / h) + 1, dx=h)
+        a = g.por(f"vm-{h:g}.csv", d.csv(np.arange(len(xyz)) + 1, xyz, campo(xyz, h)))
+        rodadas.append(s.Rodada(chave=f"h{h:g}", nome=f"malha de {h:g} mm", arquivos=[a], tamanho_do_elemento_mm=h,
+                                carga_de_verificacao=30, etapas=[s.Etapa(etapa=13, carga=30)]))
+    return g, rodadas
+
+
+def test_tres_malhas_convergem_e_viram_requisito_pelo_escopo() -> None:
+    g, rodadas = _malhas(lambda xyz, h: np.full(len(xyz), 300 + 2 * h**2))
+    escopo = _escopo("plastico")
+    r = _analisar(g, *rodadas, material=MATERIAL, escopo=escopo)
+    assert r.convergencia is not None and [m.h_mm for m in r.convergencia.malhas] == [1, 2, 4]
+    pico = next(x for x in r.convergencia.resultados if x.grandeza == "maximo")
+    assert pico.comportamento == "monotona" and pico.ordem_p == pytest.approx(2, rel=1e-6) and pico.extrapolado == pytest.approx(300)
+    v = _verificacao(r.rodadas[0], "convergencia")
+    assert v.status == "PASS" and not v.obrigatoria and v.regra == "FEA-41" and v.natureza == "exploratorio"
+    escopo.convergencia = True
+    exigida = _analisar(g, *rodadas, material=MATERIAL, escopo=escopo)
+    v = _verificacao(exigida.rodadas[0], "convergencia")
+    assert v.obrigatoria and v.natureza == "projeto"
+    # Só a malha mais fina: a convergência exigida fica pendente e o parecer não aprova.
+    so_uma = _analisar(g, rodadas[0], material=MATERIAL, escopo=escopo).rodadas[0]
+    v = _verificacao(so_uma, "convergencia")
+    assert v.status == "NOT_EVALUATED" and v.obrigatoria and "três" in v.texto and so_uma.conclusao == "INCOMPLETO"
+
+
+def test_pico_que_cresce_com_o_refino_e_singularidade() -> None:
+    def campo(xyz: np.ndarray, h: float) -> np.ndarray:
+        v = np.full(len(xyz), 200.0)
+        v[np.argmin(np.linalg.norm(xyz[:, :2] - [20, 10], axis=1))] = 300 + 50 / h
+        return v
+
+    g, rodadas = _malhas(campo)
+    r = _analisar(g, *rodadas, material=MATERIAL)
+    assert r.convergencia is not None
+    maximo = next(x for x in r.convergencia.resultados if x.grandeza == "maximo")
+    media = next(x for x in r.convergencia.resultados if x.grandeza == "media")
+    assert maximo.comportamento == "diverge" and media.comportamento == "monotona" and media.atende
+    v = _verificacao(r.rodadas[0], "convergencia")
+    assert v.status == "FAIL" and "singularidade" in v.texto and "linearização" in v.proxima_acao
+
+
+def test_memorial_traz_a_convergencia() -> None:
+    g, rodadas = _malhas(lambda xyz, h: np.full(len(xyz), 300 + 2 * h**2))
+    estudo = s.EstudoFea(rodadas=rodadas, material=MATERIAL, escopo=_escopo("plastico"))
+    doc = Document(BytesIO(memorial.word(estudo, analise.analisar(estudo, g.__getitem__), g.__getitem__)))
+    tabela = next(t for t in doc.tables if t.rows[0].cells[0].text == "Região")
+    assert tabela.rows[1].cells[0].text == "Pico" and "300" in " ".join(c.text for c in tabela.rows[1].cells)

@@ -352,6 +352,14 @@ function Etapas({ r, resultado, unidade, fy }: { r: ResultadoDaRodada; resultado
           <b key="v">{numero(a.variacao_mm[i], 4)}</b>]))} />
     </Bloco>}
     <Convergencia resultado={resultado} />
+    {!!resultado.convergencia?.resultados?.length && (resultado.convergencia.malhas?.length ?? 0) > 1 && <section className="space-y-1">
+      <h3 className="font-medium">{t("fea.mesh.table")}</h3>
+      <TabelaProjeto colunas={["fea.mesh.regionCol", "fea.mesh.measure", ...(resultado.convergencia.malhas ?? []).map((m) => `h = ${numero(m.h_mm, 2)} mm`), "p", "fea.mesh.extrapolated", "GCI", "fea.col.status"]}
+        linhas={resultado.convergencia.resultados.map((x) => [x.regiao, t(x.grandeza === "maximo" ? "fea.mesh.max" : "fea.mesh.mean"),
+          ...x.valores.map((v, i) => <span key={i} className="tabular-nums">{numero(v, 1)}</span>), numero(x.ordem_p, 2), numero(x.extrapolado, 1),
+          porcento(x.gci_fino_pct, 2), <span key="c" className={x.comportamento === "diverge" ? "text-err" : x.atende ? "text-ok" : "text-warn"}>{t(`fea.mesh.behavior.${x.comportamento}`)}</span>])} />
+      {[...(resultado.convergencia.avisos ?? []), ...new Set(resultado.convergencia.resultados.flatMap((x) => x.avisos ?? []))].map((a) => <p key={a} className="text-warn">{a}</p>)}
+    </section>}
     {(resultado.comparacao?.length ?? 0) > 1 && <section className="space-y-1">
       <h3 className="font-medium">{t("fea.comparison")}</h3>
       <TabelaProjeto colunas={["fea.run", "fea.step", "fea.load", "fea.col.mean", "P95 (MPa)", "fea.col.max", "fea.q.deformacao_total", "fea.minFos", "fea.elementSize", "fea.col.change"]}

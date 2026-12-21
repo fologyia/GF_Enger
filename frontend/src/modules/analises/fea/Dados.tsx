@@ -9,7 +9,7 @@ import { campo, ErroProjeto, Escolha, Numero, Texto } from "@/modules/plataforma
 import { Grupo } from "@/modules/plataforma/TelaDeCalculo"
 import type { Projetos } from "@/modules/plataforma/projeto-consultas"
 
-import { enviarArquivos, numero, rota, type Arquivo, type Escopo, type Estudo, type ModoDeFalha, type VinculoDeclarado, type Grandeza, type Linha, type ParDeNos, type Peca, type Projeto, type ResultadoDaRodada, type Rodada } from "./modelo"
+import { enviarArquivos, numero, rota, type Arquivo, type Escopo, type Estudo, type ModoDeFalha, type RegiaoDeMalha, type VinculoDeclarado, type Grandeza, type Linha, type ParDeNos, type Peca, type Projeto, type ResultadoDaRodada, type Rodada } from "./modelo"
 
 const GRANDEZAS: Grandeza[] = [
   "tensao_vm", "tensao_p1", "tensao_p2", "tensao_p3", "tensao_int", "tensao_sx", "tensao_sy", "tensao_sz", "tensao_txy", "tensao_tyz",
@@ -230,6 +230,10 @@ function EscopoDoEstudo({ e, mudar }: { e: Escopo; mudar: Mudar }) {
         <span>{t(`fea.scope.mode.${m}`)}<span className="block text-muted">{t(`fea.scope.modeHelp.${m}`)}</span></span>
       </label>)}
     </fieldset>
+    <label className="flex items-start gap-1.5">
+      <input type="checkbox" className="mt-0.5" checked={e.convergencia} onChange={(x) => trocar({ convergencia: x.currentTarget.checked })} />
+      <span>{t("fea.scope.mesh")}<span className="block text-muted">{t("fea.scope.meshHelp")}</span></span>
+    </label>
     <Texto longo nome="fea.scope.plasticWhy" valor={e.justificativa_plastica} mudar={(v) => trocar({ justificativa_plastica: v })} />
     {e.modos.includes("fadiga") && <>
       <Escolha nome="fea.scope.fatigue" valor={e.fadiga} mudar={(v) => trocar({ fadiga: v as Escopo["fadiga"] })}
@@ -308,6 +312,39 @@ function Linhas({ linhas, mudar }: { linhas: Linha[]; mudar: Mudar }) {
   </Grupo>
 }
 
+/** Esferas onde a convergência de malha é medida. Sem nenhuma, vale a esfera em volta do pico. */
+function RegioesDeMalha({ regioes, raioDoPico, mudar }: { regioes: RegiaoDeMalha[]; raioDoPico: number; mudar: Mudar }) {
+  const { t } = useTranslation()
+  const trocar = (novas: RegiaoDeMalha[]) => mudar((e) => ({ ...e, regioes_de_malha: novas }))
+  const regiao = (i: number, novo: Partial<RegiaoDeMalha>) => trocar(regioes.map((x, j) => j === i ? { ...x, ...novo } : x))
+  const valor = (el: HTMLInputElement) => el.value === "" ? null : el.valueAsNumber
+  const coordenada = (x: RegiaoDeMalha, k: 0 | 1 | 2, v: number | null) => {
+    const p: [number, number, number] = [...(x.ponto ?? [0, 0, 0])] as [number, number, number]
+    p[k] = v ?? 0
+    return p
+  }
+  return <Grupo titulo={t("fea.mesh.title")} fechado resumo={regioes.length ? t("fea.mesh.count", { count: regioes.length }) : t("fea.mesh.atPeak")}>
+    <p className="text-muted">{t("fea.mesh.help", { raio: numero(raioDoPico, 1) })}</p>
+    {regioes.map((x, i) => <div key={i} role="group" aria-label={x.nome || t("fea.mesh.region", { n: i + 1 })} className="space-y-1 rounded border border-line p-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_4.5rem_auto] items-end gap-1.5">
+        <label className="text-muted">{t("fea.col.name")}
+          <input className={campo} value={x.nome ?? ""} maxLength={80} placeholder={t("fea.mesh.region", { n: i + 1 })} onChange={(e) => regiao(i, { nome: e.currentTarget.value })} /></label>
+        <label className="text-muted">{t("fea.mesh.radius")}
+          <input type="number" min={0.01} step="any" className={campo} value={x.raio_mm ?? ""} onChange={(e) => { const v = valor(e.currentTarget); if (v && v > 0) regiao(i, { raio_mm: v }) }} /></label>
+        <BotaoIcone rotulo={t("fea.mesh.remove", { nome: x.nome || t("fea.mesh.region", { n: i + 1 }) })} className="mb-1"
+          onClick={() => trocar(regioes.filter((_, j) => j !== i))}><Trash2 size={13} /></BotaoIcone>
+      </div>
+      <div className="grid grid-cols-3 gap-1.5">
+        {(["X", "Y", "Z"] as const).map((eixo, k) => <label key={eixo} className="text-muted">{eixo} (mm)
+          <input type="number" step="any" className={campo} value={x.ponto ? x.ponto[k] : ""} placeholder={t("fea.mesh.peak")}
+            onChange={(e) => regiao(i, { ponto: coordenada(x, k as 0 | 1 | 2, valor(e.currentTarget)) })} /></label>)}
+      </div>
+    </div>)}
+    {regioes.length < 6 && <button type="button" className="text-left text-accent underline-offset-2 hover:underline"
+      onClick={() => trocar([...regioes, { nome: "", ponto: null, raio_mm: raioDoPico }])}>{t("fea.mesh.add")}</button>}
+  </Grupo>
+}
+
 export function Dados({ estudo, resultados, arquivos, fyDeduzido, mudar, receber }: {
   estudo: Estudo; resultados: ResultadoDaRodada[]; arquivos: Arquivo[]; fyDeduzido: number | null; mudar: Mudar; receber: Receber
 }) {
@@ -354,6 +391,7 @@ export function Dados({ estudo, resultados, arquivos, fyDeduzido, mudar, receber
       <Numero nome="fea.tolMesh" valor={c.tolerancia_entre_malhas_pct} mudar={(v) => v && criterio({ tolerancia_entre_malhas_pct: v })} minimo={0} />
     </Grupo>
     <Linhas linhas={estudo.linhas} mudar={mudar} />
+    <RegioesDeMalha regioes={estudo.regioes_de_malha ?? []} raioDoPico={c.raio_do_pico_mm} mudar={mudar} />
     <CriteriosDoProjeto p={estudo.projeto} mudar={mudar} />
     <Grupo titulo={t("fea.identification")} fechado resumo={i.componente}>
       <Texto nome="fea.equipment" {...quem("equipamento")} />

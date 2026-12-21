@@ -183,6 +183,16 @@ class EscopoDoEstudo(_Modelo):
     #: A vida estimada pelos ciclos não encerra a fadiga: o resultado da verificação de fadiga é registrado aqui.
     fadiga: Literal["pendente", "atende", "nao_atende"] = "pendente"
     evidencia_da_fadiga: str = Field(default="", max_length=600)
+    #: Exige três malhas e o GCI dentro da tolerância entre malhas.
+    convergencia: bool = False
+
+
+class RegiaoDeMalha(_Modelo):
+    """Esfera em volta de um ponto onde a convergência de malha é medida. Sem ponto: o pico da rodada principal."""
+
+    nome: str = Field(default="", max_length=80)
+    ponto: Ponto | None = None
+    raio_mm: Positivo = 5
 
 
 class Criterios(_Modelo):
@@ -265,6 +275,7 @@ class EstudoFea(_Modelo):
     projeto: CriteriosDoProjeto = CriteriosDoProjeto()
     escopo: EscopoDoEstudo = EscopoDoEstudo()
     linhas: list[LinhaNaEspessura] = Field(default_factory=list, max_length=6)
+    regioes_de_malha: list[RegiaoDeMalha] = Field(default_factory=list, max_length=6)
     rodadas: list[Rodada] = Field(default_factory=list, max_length=12)
     principal: str = Field(default="", max_length=40)
     nomes_das_faces: dict[str, Annotated[str, Field(max_length=80)]] = Field(default_factory=dict, max_length=400)
@@ -779,6 +790,41 @@ class ResultadoDaRodada(_Modelo):
     cobertura: CoberturaDaRodada | None = None
 
 
+class MalhaComparada(_Modelo):
+    chave: str
+    nome: str
+    h_mm: float
+    n: int = 0
+
+
+class ResultadoDaConvergencia(_Modelo):
+    """O máximo ou a média de uma região em cada malha, da mais fina para a mais grossa, e o que Richardson diz deles."""
+
+    regiao: str = ""
+    grandeza: Literal["maximo", "media"] = "maximo"
+    ponto: Ponto | None = None
+    raio_mm: float = 0
+    h_mm: list[float] = []
+    valores: list[float] = []
+    nos: list[int] = []
+    razoes: list[float] = []
+    comportamento: Literal["monotona", "oscilante", "diverge", "insuficiente"] = "insuficiente"
+    ordem_p: float | None = None
+    extrapolado: float | None = None
+    gci_fino_pct: float | None = None
+    #: GCI₃₂ / (r₂₁ᵖ · GCI₂₁): perto de 1, as malhas estão na faixa assintótica.
+    assintotico: float | None = None
+    atende: bool = False
+    texto: str = ""
+    avisos: list[str] = []
+
+
+class ConvergenciaDaMalha(_Modelo):
+    malhas: list[MalhaComparada] = []
+    resultados: list[ResultadoDaConvergencia] = []
+    avisos: list[str] = []
+
+
 class LinhaDeComparacao(_Modelo):
     chave: str
     nome: str
@@ -809,6 +855,7 @@ class ResultadoFea(_Modelo):
     motor: dict[str, str] = {}
     hash_entrada: str = ""
     revisao_das_regras: str = ""
+    convergencia: ConvergenciaDaMalha | None = None
 
 
 # --------------------------------------------------------------------------- API

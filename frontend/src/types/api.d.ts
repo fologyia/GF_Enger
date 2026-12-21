@@ -7071,6 +7071,24 @@ export interface components {
              */
             validacao: string;
         };
+        /** ConvergenciaDaMalha */
+        ConvergenciaDaMalha: {
+            /**
+             * Malhas
+             * @default []
+             */
+            malhas: components["schemas"]["MalhaComparada"][];
+            /**
+             * Resultados
+             * @default []
+             */
+            resultados: components["schemas"]["ResultadoDaConvergencia"][];
+            /**
+             * Avisos
+             * @default []
+             */
+            avisos: string[];
+        };
         /** ConversaoDeUnidade */
         ConversaoDeUnidade: {
             /** Resultado */
@@ -9490,6 +9508,11 @@ export interface components {
              * @default
              */
             evidencia_da_fadiga: string;
+            /**
+             * Convergencia
+             * @default false
+             */
+            convergencia: boolean;
         };
         /**
          * EsforcoDaEstrutura
@@ -9789,12 +9812,15 @@ export interface components {
              *       "responsavel": "",
              *       "justificativa_plastica": "",
              *       "fadiga": "pendente",
-             *       "evidencia_da_fadiga": ""
+             *       "evidencia_da_fadiga": "",
+             *       "convergencia": false
              *     }
              */
             escopo: components["schemas"]["EscopoDoEstudo"];
             /** Linhas */
             linhas?: components["schemas"]["LinhaNaEspessura"][];
+            /** Regioes De Malha */
+            regioes_de_malha?: components["schemas"]["RegiaoDeMalha"][];
             /** Rodadas */
             rodadas?: components["schemas"]["Rodada"][];
             /**
@@ -11866,6 +11892,20 @@ export interface components {
             origem: string;
             /** Tabela */
             tabela: string;
+        };
+        /** MalhaComparada */
+        MalhaComparada: {
+            /** Chave */
+            chave: string;
+            /** Nome */
+            nome: string;
+            /** H Mm */
+            h_mm: number;
+            /**
+             * N
+             * @default 0
+             */
+            n: number;
         };
         /** MaoFrancesaDaColuna */
         MaoFrancesaDaColuna: {
@@ -15089,6 +15129,28 @@ export interface components {
             origem: string;
         };
         /**
+         * RegiaoDeMalha
+         * @description Esfera em volta de um ponto onde a convergência de malha é medida. Sem ponto: o pico da rodada principal.
+         */
+        RegiaoDeMalha: {
+            /**
+             * Nome
+             * @default
+             */
+            nome: string;
+            /** Ponto */
+            ponto?: [
+                number,
+                number,
+                number
+            ] | null;
+            /**
+             * Raio Mm
+             * @default 5
+             */
+            raio_mm: number;
+        };
+        /**
          * RegimeDaPeca
          * @description Parte dos elementos da peça em cada regime, em %, e o maior acréscimo de deformação ao repetir a carga.
          */
@@ -15351,6 +15413,83 @@ export interface components {
             /** Travamentos Exigidos */
             travamentos_exigidos: components["schemas"]["TravamentoExigido"][];
             contencao?: components["schemas"]["ContencaoDaColuna"] | null;
+        };
+        /**
+         * ResultadoDaConvergencia
+         * @description O máximo ou a média de uma região em cada malha, da mais fina para a mais grossa, e o que Richardson diz deles.
+         */
+        ResultadoDaConvergencia: {
+            /**
+             * Regiao
+             * @default
+             */
+            regiao: string;
+            /**
+             * Grandeza
+             * @default maximo
+             * @enum {string}
+             */
+            grandeza: "maximo" | "media";
+            /** Ponto */
+            ponto?: [
+                number,
+                number,
+                number
+            ] | null;
+            /**
+             * Raio Mm
+             * @default 0
+             */
+            raio_mm: number;
+            /**
+             * H Mm
+             * @default []
+             */
+            h_mm: number[];
+            /**
+             * Valores
+             * @default []
+             */
+            valores: number[];
+            /**
+             * Nos
+             * @default []
+             */
+            nos: number[];
+            /**
+             * Razoes
+             * @default []
+             */
+            razoes: number[];
+            /**
+             * Comportamento
+             * @default insuficiente
+             * @enum {string}
+             */
+            comportamento: "monotona" | "oscilante" | "diverge" | "insuficiente";
+            /** Ordem P */
+            ordem_p?: number | null;
+            /** Extrapolado */
+            extrapolado?: number | null;
+            /** Gci Fino Pct */
+            gci_fino_pct?: number | null;
+            /** Assintotico */
+            assintotico?: number | null;
+            /**
+             * Atende
+             * @default false
+             */
+            atende: boolean;
+            /**
+             * Texto
+             * @default
+             */
+            texto: string;
+            /**
+             * Avisos
+             * @default []
+             */
+            avisos: string[];
         };
         /** ResultadoDaJunta */
         ResultadoDaJunta: {
@@ -16342,6 +16481,7 @@ export interface components {
              * @default
              */
             revisao_das_regras: string;
+            convergencia?: components["schemas"]["ConvergenciaDaMalha"] | null;
         };
         /** ResultadoMaquina */
         ResultadoMaquina: {

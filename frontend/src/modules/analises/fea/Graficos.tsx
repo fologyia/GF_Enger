@@ -247,9 +247,21 @@ export function Evolucao({ r, unidade, fy }: { r: ResultadoDaRodada; unidade: st
   </div>
 }
 
-/** Pico contra tamanho do elemento, entre rodadas comparáveis. */
+/** Pico contra tamanho do elemento, entre rodadas comparáveis; com três malhas, máximo e média de cada região e o valor extrapolado. */
 export function Convergencia({ resultado }: { resultado: Resultado }) {
   const { t } = useTranslation()
+  const regioes = useMemo(() => {
+    const todos = resultado.convergencia?.resultados ?? []
+    return [...new Set(todos.map((x) => x.regiao))].map((nome) => {
+      const maximo = todos.find((x) => x.regiao === nome && x.grandeza === "maximo")
+      const media = todos.find((x) => x.regiao === nome && x.grandeza === "media")
+      const series: Serie[] = []
+      if (maximo && maximo.valores.length >= 2) series.push({ nome: t("fea.mesh.max"), modo: "lines+markers", cor: 0, x: maximo.h_mm, y: maximo.valores })
+      if (media && media.valores.length >= 2) series.push({ nome: t("fea.mesh.mean"), modo: "lines+markers", cor: 1, x: media.h_mm, y: media.valores })
+      if (maximo?.extrapolado != null) series.push({ nome: t("fea.mesh.extrapolated"), modo: "lines", cor: "muted", tracejada: true, x: [0, maximo.h_mm[0]!], y: [maximo.extrapolado, maximo.valores[0]!] })
+      return { nome, series }
+    }).filter((x) => x.series.length)
+  }, [resultado.convergencia, t])
   const series = useMemo<Serie[]>(() => {
     const linhas = (resultado.comparacao ?? []).filter((l) => (l.comparavel || l.chave === resultado.principal) && l.tamanho_do_elemento_mm && l.tensao_maxima_MPa)
       .sort((a, b) => a.tamanho_do_elemento_mm! - b.tamanho_do_elemento_mm!)
@@ -257,6 +269,9 @@ export function Convergencia({ resultado }: { resultado: Resultado }) {
       nome: t("fea.peak"), modo: "lines+markers", cor: 0, x: linhas.map((l) => l.tamanho_do_elemento_mm!), y: linhas.map((l) => l.tensao_maxima_MPa!), texto: linhas.map((l) => l.nome),
     }]
   }, [resultado, t])
+  if (regioes.length) return <div className="grid gap-3 lg:grid-cols-2">
+    {regioes.map((r) => <Grafico key={r.nome} titulo={t("fea.mesh.chart", { nome: r.nome })} x={t("fea.elementSize")} y="σvM (MPa)" series={r.series} />)}
+  </div>
   return series.length ? <Grafico titulo={t("fea.chart.mesh")} x={t("fea.elementSize")} y="σvM (MPa)" series={series} /> : null
 }
 
