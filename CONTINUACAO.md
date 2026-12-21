@@ -1911,6 +1911,16 @@ foi integrada em 14/12/2026.
     (`P;I34`), que grava todos os nós dessa etapa. Essa mudança na macro ainda não rodou no
     SolidWorks do usuário.
 
+- Parecer pelo escopo (21/12/2026, itens 01 e 03 do plano FEA Rev. A, com os testes T01, T02, T05, T06
+  e T08): `parecer.py` dá a cada regra ID, natureza e revisão (`FEA-R1`). Sem escopo (peça, uso, modos
+  de falha), nada é obrigatório e o parecer fica INCOMPLETO. O limite plástico de 5 % é analogia e só
+  decide com justificativa; falha local e fadiga ficam pendentes sem método; C1 a C7 só valem para a
+  peça do projeto. Vínculo imposto declarado como montagem ou operação, com justificativa, deixa de
+  bloquear. Tela (grupo Escopo do estudo, vínculos, justificativa das peças fora, regra e próxima ação
+  na tabela) e Word (capítulo Escopo do estudo, quadro com regra e papel no parecer). Não publicado
+  na VPS. Próximos itens do plano: 02 (inventário e unidades), 04 (pendências acionáveis), 05
+  (comparador de malhas).
+
 ### 11.39. Fórmulas de artigos (20/12/2026)
 
 - Ferramenta nova em Cálculo e desenho (seção 9.3.1 e ADR 0010), com a aba Testar faixa: do resultado

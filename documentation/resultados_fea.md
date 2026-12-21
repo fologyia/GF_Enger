@@ -57,12 +57,12 @@ fy sem escoar. Continuam no 3D e nos gráficos.
 | Início do escoamento * | Carga em que a peça começa a escoar na primeira subida, contra a nominal |
 | Alívio sem escoar * | ΔσvM ≤ 2·fy e Δε ≤ 2·fy/(3G) entre o pico e o alívio |
 | Acomodação nos ciclos * | A deformação que sobra não cresce mais de 10 % entre alívios da mesma carga |
-| Vida em baixo ciclo | N pela lei uniforme de Bäumel e Seeger. Só decide quando há ciclos exigidos |
+| Vida em baixo ciclo | N pela lei uniforme de Bäumel e Seeger. Indicador: não encerra a fadiga |
 | Deslocamento imposto * | Vínculo com valor diferente de zero empurra a peça |
 | Tensão sem carga * | Tensão no alívio maior que a do pico |
 | Qualidade da malha * | Razão de aspecto até 3 em 90 % dos elementos e jacobiano até 40 |
 
-\* Informativa: vira alerta, não reprova. Deslocamento imposto junto com tensão sem carga **bloqueia** a
+\* Informativa: vira alerta, não reprova. O que decide cada uma está em "Escopo e parecer". Deslocamento imposto junto com tensão sem carga **bloqueia** a
 conclusão, porque o resultado mistura a carga com o empurrão do vínculo.
 
 Para a subida de 0 a 100 %, exporte alguns pontos da rampa, o pico e, se houver, o alívio. Para
@@ -80,6 +80,34 @@ do escoamento e a tensão sem carga saem como não avaliados, e nenhum ciclo é 
 
 A conclusão é APROVADO, REPROVADO, INCOMPLETO ou BLOQUEADO. Máximos e tabelas usam sempre o valor
 bruto do arquivo; a interpolação serve só para colorir a peça.
+
+## Escopo e parecer
+
+O grupo **Escopo do estudo** diz o que o estudo precisa provar: peça, uso previsto, combinações de
+carga e modos de falha (resposta elástica exigida, deformação plástica excessiva, falha local,
+fadiga, deslocamento). Só as verificações pedidas por ele são obrigatórias. Sem peça, uso e modos,
+nenhuma é, e o parecer fica INCOMPLETO (`parecer.py`, teste T01).
+
+Cada regra tem ID (FEA-xx), natureza e revisão (`REVISAO_DAS_REGRAS`), na tela e no Word:
+
+| Natureza | Papel |
+|---|---|
+| Requisito de projeto | Decide quando o escopo o pede |
+| Analogia | Só informa. O limite plástico de 5 % passa a decidir com a justificativa no escopo |
+| Indicador | Só informa: início do escoamento (decide com resposta elástica exigida), alívio, acomodação, segunda subida, vida em baixo ciclo |
+| Controle dos dados | Age pelos bloqueios: material, lei, cobertura, vínculo, sem carga, malha |
+
+- **Falha local** sem método qualificado e **deformação plástica excessiva** sem justificativa ficam
+  pendentes e obrigatórias (T02). A vida estimada não encerra a **fadiga**: ela pede o resultado da
+  Análise de fadiga, registrado no escopo.
+- **C1 a C7** valem para a peça e a revisão do projeto (Chave de contra-aperto, Rev. C). Em outra
+  peça, só informam.
+- **Peça fora da verificação** precisa de justificativa, com o papel dela no caminho da carga.
+- **Vínculo com deslocamento imposto** declarado como montagem ou operação, com justificativa, deixa
+  de bloquear naquela rodada; a tensão sem carga continua avaliada. Declarado como erro, ou sem
+  declaração, bloqueia (T05).
+- Precedência: BLOQUEADO > REPROVADO (com a verificação que governa e o que ainda falta) >
+  INCOMPLETO > APROVADO. Cada verificação traz a etapa, os arquivos (SHA-256) e a próxima ação.
 
 ## Critérios do projeto (C1 a C7)
 
@@ -122,7 +150,7 @@ em .zip se passar de 20 MB).
 ## Onde está
 
 - Contas: `backend/app/calculo/fea/` (`leitura`, `entrada`, `malha`, `campos`, `solver`,
-  `historico`, `verificacoes`, `criterios`, `linearizacao`, `analise`, `interpretacao`, `cena`, `desenho`, `memorial`).
+  `historico`, `verificacoes`, `criterios`, `linearizacao`, `parecer`, `analise`, `interpretacao`, `cena`, `desenho`, `memorial`).
 - Contrato e API: `backend/app/schemas/resultados_fea.py`, `backend/app/modules/analises/fea_api.py`.
 - Tela: `frontend/src/modules/analises/fea/` e `frontend/src/components/cena-3d/CampoNaPeca.tsx`.
 - Gravação: `fea_study` (configuração e resultado) e `fea_file` (arquivo compactado, citado pelo

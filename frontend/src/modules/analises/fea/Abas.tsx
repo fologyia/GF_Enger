@@ -41,7 +41,8 @@ function Ver({ ir }: { ir: () => void }) {
 export function Cartao({ r, pendente }: { r: ResultadoDaRodada; pendente: boolean }) {
   const { t } = useTranslation()
   // Bloqueado não tem veredito: a barra e o percentual enganariam.
-  const governa = r.conclusao === "BLOQUEADO" ? undefined : (r.verificacoes ?? []).filter((v) => v.obrigatoria && v.utilizacao != null).sort((a, b) => b.utilizacao! - a.utilizacao!)[0]
+  const dona = r.governa ? (r.verificacoes ?? []).find((v) => v.codigo === r.governa) : undefined
+  const governa = r.conclusao === "BLOQUEADO" ? undefined : dona ?? (r.verificacoes ?? []).filter((v) => v.obrigatoria && v.utilizacao != null).sort((a, b) => b.utilizacao! - a.utilizacao!)[0]
   const maior = (g: string) => {
     const valores = (r.campos ?? []).filter((c) => c.grandeza === g).map((c) => c.estatistica.maximo)
     return valores.length ? Math.max(...valores) : null
@@ -68,12 +69,15 @@ function Verificacoes({ r, so }: { r: ResultadoDaRodada; so?: string[] }) {
     linhas={(r.verificacoes ?? []).filter((v) => !so || so.includes(v.codigo)).map((v) => {
       const s = situacao(v)
       return [
-        <span key="t" className="font-medium">{checagem(t, v.codigo, v.titulo)}{!v.obrigatoria && <em className="block font-normal text-muted">{t("fea.informative")}</em>}</span>,
+        <span key="t" className="font-medium">{checagem(t, v.codigo, v.titulo)}
+          <em className="block font-normal text-muted" title={v.revisao ? t("fea.ruleRevision", { revisao: v.revisao }) : undefined}>
+            {[v.regra, t(v.obrigatoria ? "fea.required" : "fea.informative"), t(`fea.nature.${v.natureza ?? "controle"}`)].filter(Boolean).join(" · ")}</em></span>,
         <b key="s" className={cx("whitespace-nowrap", COR[s])}>{t(`fea.status.${s}`)}</b>,
         <span key="d" className="whitespace-nowrap tabular-nums">{medida(v.demanda, v.unidade)}</span>,
         <span key="c" className="whitespace-nowrap tabular-nums">{medida(v.capacidade, v.unidade)}</span>,
         <span key="u" className="whitespace-nowrap tabular-nums">{uso(v.utilizacao)}</span>,
-        <span key="x" className="block max-w-[52rem]">{v.texto}{v.substituicao && <span className="block text-muted">{v.equacao && `${v.equacao}: `}{v.substituicao}</span>}</span>,
+        <span key="x" className="block max-w-[52rem]">{v.texto}{v.substituicao && <span className="block text-muted">{v.equacao && `${v.equacao}: `}{v.substituicao}</span>}
+          {v.proxima_acao && <span className="block text-accent"><b className="font-medium">{t("fea.nextAction")}</b> {v.proxima_acao}</span>}</span>,
         <span key="r" className="text-muted">{v.referencia}</span>,
       ]
     })} />

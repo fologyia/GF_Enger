@@ -7163,6 +7163,16 @@ export interface components {
              * @default false
              */
             usar: boolean;
+            /**
+             * Peca
+             * @default Chave de contra-aperto
+             */
+            peca: string;
+            /**
+             * Revisao
+             * @default Rev. C
+             */
+            revisao: string;
             /** Pares */
             pares?: components["schemas"]["ParDeNos"][];
             /**
@@ -9389,6 +9399,51 @@ export interface components {
             };
         };
         /**
+         * EscopoDoEstudo
+         * @description O que o engenheiro define antes do parecer: a peça, o uso, as cargas e os modos de falha que precisam ser verificados.
+         *     Sem peça, uso e ao menos um modo de falha, o parecer fica INCOMPLETO.
+         */
+        EscopoDoEstudo: {
+            /**
+             * Peca
+             * @default
+             */
+            peca: string;
+            /**
+             * Uso
+             * @default
+             */
+            uso: string;
+            /**
+             * Combinacoes
+             * @default
+             */
+            combinacoes: string;
+            /** Modos */
+            modos?: ("elastico" | "plastico" | "local" | "fadiga" | "deslocamento")[];
+            /**
+             * Responsavel
+             * @default
+             */
+            responsavel: string;
+            /**
+             * Justificativa Plastica
+             * @default
+             */
+            justificativa_plastica: string;
+            /**
+             * Fadiga
+             * @default pendente
+             * @enum {string}
+             */
+            fadiga: "pendente" | "atende" | "nao_atende";
+            /**
+             * Evidencia Da Fadiga
+             * @default
+             */
+            evidencia_da_fadiga: string;
+        };
+        /**
          * EsforcoDaEstrutura
          * @description Um número da estrutura resolvida que pode ir para um campo da marca (base: N, N·mm, mm).
          */
@@ -9663,6 +9718,8 @@ export interface components {
             /**
              * @default {
              *       "usar": false,
+             *       "peca": "Chave de contra-aperto",
+             *       "revisao": "Rev. C",
              *       "pares": [],
              *       "acomodacao_mm": 0.05,
              *       "abertura_residual_mm": 3,
@@ -9675,6 +9732,19 @@ export interface components {
              *     }
              */
             projeto: components["schemas"]["CriteriosDoProjeto"];
+            /**
+             * @default {
+             *       "peca": "",
+             *       "uso": "",
+             *       "combinacoes": "",
+             *       "modos": [],
+             *       "responsavel": "",
+             *       "justificativa_plastica": "",
+             *       "fadiga": "pendente",
+             *       "evidencia_da_fadiga": ""
+             *     }
+             */
+            escopo: components["schemas"]["EscopoDoEstudo"];
             /** Linhas */
             linhas?: components["schemas"]["LinhaNaEspessura"][];
             /** Rodadas */
@@ -13294,6 +13364,11 @@ export interface components {
              * @default true
              */
             verificar: boolean;
+            /**
+             * Justificativa
+             * @default
+             */
+            justificativa: string;
         };
         /**
          * PecaLida
@@ -15504,6 +15579,11 @@ export interface components {
              */
             conclusao: "APROVADO" | "REPROVADO" | "INCOMPLETO" | "BLOQUEADO";
             /**
+             * Governa
+             * @default
+             */
+            governa: string;
+            /**
              * Resumo
              * @default
              */
@@ -16149,6 +16229,11 @@ export interface components {
              * @default
              */
             hash_entrada: string;
+            /**
+             * Revisao Das Regras
+             * @default
+             */
+            revisao_das_regras: string;
         };
         /** ResultadoMaquina */
         ResultadoMaquina: {
@@ -16561,6 +16646,8 @@ export interface components {
             tamanho_do_elemento_mm?: number | null;
             /** Pecas */
             pecas?: components["schemas"]["PecaDaRodada"][];
+            /** Vinculos Declarados */
+            vinculos_declarados?: components["schemas"]["VinculoDeclarado"][];
         };
         /** RodadaDaBusca */
         RodadaDaBusca: {
@@ -17611,6 +17698,39 @@ export interface components {
              * @default
              */
             texto: string;
+            /**
+             * Regra
+             * @default
+             */
+            regra: string;
+            /**
+             * Natureza
+             * @default controle
+             * @enum {string}
+             */
+            natureza: "normativo" | "projeto" | "analogia" | "exploratorio" | "controle";
+            /**
+             * Revisao
+             * @default
+             */
+            revisao: string;
+            /**
+             * Peca
+             * @default
+             */
+            peca: string;
+            /** Etapa */
+            etapa?: number | null;
+            /**
+             * Evidencia
+             * @default
+             */
+            evidencia: string;
+            /**
+             * Proxima Acao
+             * @default
+             */
+            proxima_acao: string;
         };
         /** VerificacaoMetalicaGravada */
         VerificacaoMetalicaGravada: {
@@ -17693,6 +17813,25 @@ export interface components {
             vigas: components["schemas"]["VigaDePisoGravada"][];
             padrao: components["schemas"]["EntradaDaVigaDePiso"];
             base: components["schemas"]["LegendaDaBase"] | null;
+        };
+        /**
+         * VinculoDeclarado
+         * @description O que o engenheiro diz de um vínculo com deslocamento imposto: montagem e operação valem com justificativa; erro bloqueia.
+         */
+        VinculoDeclarado: {
+            /** Nome */
+            nome: string;
+            /**
+             * Intencao
+             * @default erro
+             * @enum {string}
+             */
+            intencao: "montagem" | "operacao" | "erro";
+            /**
+             * Justificativa
+             * @default
+             */
+            justificativa: string;
         };
         /** VinculoDoEstudo */
         VinculoDoEstudo: {

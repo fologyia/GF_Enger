@@ -27,18 +27,26 @@ export type Referencia = { rodada: string; etapa: number | null }
 export type Status = Verificacao["status"] | "ALERTA"
 
 export type Projeto = Projetos["CriteriosDoProjeto"]
+export type Escopo = Required<Projetos["EscopoDoEstudo"]>
+export type ModoDeFalha = NonNullable<Projetos["EscopoDoEstudo"]["modos"]>[number]
+export type VinculoDeclarado = Projetos["VinculoDeclarado"]
+
+export const escopoInicial = (): Escopo => ({
+  peca: "", uso: "", combinacoes: "", modos: [], responsavel: "", justificativa_plastica: "", fadiga: "pendente", evidencia_da_fadiga: "",
+})
 export type ParDeNos = Projetos["ParDeNos"]
 
 /** C1 a C7 com os limites propostos no memorial da ferramenta (Rev. C). */
 export const projetoInicial = (): Projeto => ({
-  usar: false, pares: [], acomodacao_mm: 0.05, abertura_residual_mm: 3, sobrecarga: null, pino_diametro_mm: null, pino_fy_MPa: null,
+  usar: false, peca: "Chave de contra-aperto", revisao: "Rev. C", pares: [], acomodacao_mm: 0.05, abertura_residual_mm: 3, sobrecarga: null, pino_diametro_mm: null, pino_fy_MPa: null,
   gama_q: 1.5, gama_a1: 1.1, entre_cantos_mm: null, boca_inicial_mm: null, engajamento_minimo: 5, prototipo: "pendente",
   evidencia_do_prototipo: "", equilibrio_pct: 5,
 })
 
 export const aEstudo = (e: EstudoApi): Estudo => ({
   ...e, nomes_das_faces: e.nomes_das_faces ?? {}, projeto: { ...projetoInicial(), ...e.projeto }, linhas: e.linhas ?? [],
-  rodadas: (e.rodadas ?? []).map((r) => ({ ...r, arquivos: r.arquivos ?? [], etapas: r.etapas ?? [], pecas: r.pecas ?? [] })),
+  escopo: { ...escopoInicial(), ...e.escopo },
+  rodadas: (e.rodadas ?? []).map((r) => ({ ...r, arquivos: r.arquivos ?? [], etapas: r.etapas ?? [], pecas: r.pecas ?? [], vinculos_declarados: r.vinculos_declarados ?? [] })),
 })
 
 export const estudoInicial = (): Estudo => ({
@@ -50,6 +58,7 @@ export const estudoInicial = (): Estudo => ({
     tolerancia_equilibrio_pct: 5, tolerancia_entre_malhas_pct: 5, raio_do_pico_mm: 5, ciclos_exigidos: null,
   },
   projeto: projetoInicial(),
+  escopo: escopoInicial(),
 })
 
 /** Verificação informativa que não atende é alerta: não decide a conclusão. */

@@ -108,6 +108,13 @@ test("macro nova: o estudo se preenche, mostra as peças e acompanha os ciclos",
   const cena = page.getByTestId("campo-na-peca")
   await expect(cena).toHaveAttribute("data-pronto", "true")
   const resposta = page.getByRole("region", { name: "Conclusão da análise" })
+  // Sem escopo nada é obrigatório: o parecer não aprova.
+  await expect(resposta).toContainText("Incompleto")
+  await page.getByLabel("Peça", { exact: true }).fill("Chave de contra-aperto")
+  await page.getByLabel("Uso previsto").fill("Ensaio do programa")
+  await page.getByLabel(/^Deformação plástica excessiva/).check()
+  await page.getByLabel(/^Justificativa para usar o limite plástico/).fill("Limite aceito no ensaio")
+  await page.getByRole("group", { name: "Porca-1" }).getByLabel("Por que fica fora da verificação").fill("Elástica; só transmite o torque.")
   await expect(resposta).toContainText("Aprovado")
 
   // Nada foi digitado: material, cargas, fases e peças vieram do estudo.

@@ -435,7 +435,7 @@ def test_vinculo_que_empurra_bloqueia_a_conclusao() -> None:
     _, _, r = _ciclos(imposto_mm=1.0, porca_sem_carga=2000.0)
     assert "1,000 mm na direção radial" in _verificacao(r, "vinculo").substituicao
     assert "Porca-1: 2.000 MPa" in _verificacao(r, "sem_carga").substituicao
-    assert r.conclusao == "BLOQUEADO" and "Ponha zero no vínculo" in r.bloqueios[0]
+    assert r.conclusao == "BLOQUEADO" and "ponha zero no vínculo" in r.bloqueios[0] and "declare e justifique" in r.bloqueios[0]
 
 
 def test_sem_o_pico_da_carga_nada_se_conclui_da_subida_nem_do_alivio() -> None:

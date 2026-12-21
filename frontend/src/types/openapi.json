@@ -24517,6 +24517,18 @@
             "title": "Usar",
             "default": false
           },
+          "peca": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Peca",
+            "default": "Chave de contra-aperto"
+          },
+          "revisao": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Revisao",
+            "default": "Rev. C"
+          },
           "pares": {
             "items": {
               "$ref": "#/components/schemas/ParDeNos"
@@ -28684,6 +28696,74 @@
         ],
         "title": "EsbocoDoModelo"
       },
+      "EscopoDoEstudo": {
+        "properties": {
+          "peca": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Peca",
+            "default": ""
+          },
+          "uso": {
+            "type": "string",
+            "maxLength": 600,
+            "title": "Uso",
+            "default": ""
+          },
+          "combinacoes": {
+            "type": "string",
+            "maxLength": 600,
+            "title": "Combinacoes",
+            "default": ""
+          },
+          "modos": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "elastico",
+                "plastico",
+                "local",
+                "fadiga",
+                "deslocamento"
+              ]
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Modos"
+          },
+          "responsavel": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Responsavel",
+            "default": ""
+          },
+          "justificativa_plastica": {
+            "type": "string",
+            "maxLength": 600,
+            "title": "Justificativa Plastica",
+            "default": ""
+          },
+          "fadiga": {
+            "type": "string",
+            "enum": [
+              "pendente",
+              "atende",
+              "nao_atende"
+            ],
+            "title": "Fadiga",
+            "default": "pendente"
+          },
+          "evidencia_da_fadiga": {
+            "type": "string",
+            "maxLength": 600,
+            "title": "Evidencia Da Fadiga",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "EscopoDoEstudo",
+        "description": "O que o engenheiro define antes do parecer: a peça, o uso, as cargas e os modos de falha que precisam ser verificados.\nSem peça, uso e ao menos um modo de falha, o parecer fica INCOMPLETO."
+      },
       "EsforcoDaEstrutura": {
         "properties": {
           "item": {
@@ -29306,6 +29386,8 @@
             "$ref": "#/components/schemas/CriteriosDoProjeto",
             "default": {
               "usar": false,
+              "peca": "Chave de contra-aperto",
+              "revisao": "Rev. C",
               "pares": [],
               "acomodacao_mm": 0.05,
               "abertura_residual_mm": 3.0,
@@ -29315,6 +29397,19 @@
               "prototipo": "pendente",
               "evidencia_do_prototipo": "",
               "equilibrio_pct": 5.0
+            }
+          },
+          "escopo": {
+            "$ref": "#/components/schemas/EscopoDoEstudo",
+            "default": {
+              "peca": "",
+              "uso": "",
+              "combinacoes": "",
+              "modos": [],
+              "responsavel": "",
+              "justificativa_plastica": "",
+              "fadiga": "pendente",
+              "evidencia_da_fadiga": ""
             }
           },
           "linhas": {
@@ -37867,6 +37962,12 @@
             "type": "boolean",
             "title": "Verificar",
             "default": true
+          },
+          "justificativa": {
+            "type": "string",
+            "maxLength": 600,
+            "title": "Justificativa",
+            "default": ""
           }
         },
         "type": "object",
@@ -43539,6 +43640,11 @@
             "title": "Conclusao",
             "default": "INCOMPLETO"
           },
+          "governa": {
+            "type": "string",
+            "title": "Governa",
+            "default": ""
+          },
           "resumo": {
             "type": "string",
             "title": "Resumo",
@@ -45282,6 +45388,11 @@
             "type": "string",
             "title": "Hash Entrada",
             "default": ""
+          },
+          "revisao_das_regras": {
+            "type": "string",
+            "title": "Revisao Das Regras",
+            "default": ""
           }
         },
         "type": "object",
@@ -46309,6 +46420,14 @@
             "type": "array",
             "maxItems": 60,
             "title": "Pecas"
+          },
+          "vinculos_declarados": {
+            "items": {
+              "$ref": "#/components/schemas/VinculoDeclarado"
+            },
+            "type": "array",
+            "maxItems": 40,
+            "title": "Vinculos Declarados"
           }
         },
         "type": "object",
@@ -48963,6 +49082,54 @@
             "type": "string",
             "title": "Texto",
             "default": ""
+          },
+          "regra": {
+            "type": "string",
+            "title": "Regra",
+            "default": ""
+          },
+          "natureza": {
+            "type": "string",
+            "enum": [
+              "normativo",
+              "projeto",
+              "analogia",
+              "exploratorio",
+              "controle"
+            ],
+            "title": "Natureza",
+            "default": "controle"
+          },
+          "revisao": {
+            "type": "string",
+            "title": "Revisao",
+            "default": ""
+          },
+          "peca": {
+            "type": "string",
+            "title": "Peca",
+            "default": ""
+          },
+          "etapa": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etapa"
+          },
+          "evidencia": {
+            "type": "string",
+            "title": "Evidencia",
+            "default": ""
+          },
+          "proxima_acao": {
+            "type": "string",
+            "title": "Proxima Acao",
+            "default": ""
           }
         },
         "type": "object",
@@ -49195,6 +49362,38 @@
           "base"
         ],
         "title": "VigasDePisoDoProjeto"
+      },
+      "VinculoDeclarado": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "intencao": {
+            "type": "string",
+            "enum": [
+              "montagem",
+              "operacao",
+              "erro"
+            ],
+            "title": "Intencao",
+            "default": "erro"
+          },
+          "justificativa": {
+            "type": "string",
+            "maxLength": 600,
+            "title": "Justificativa",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome"
+        ],
+        "title": "VinculoDeclarado",
+        "description": "O que o engenheiro diz de um vínculo com deslocamento imposto: montagem e operação valem com justificativa; erro bloqueia."
       },
       "VinculoDoEstudo": {
         "properties": {

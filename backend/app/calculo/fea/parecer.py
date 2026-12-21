@@ -21,7 +21,10 @@ REVISAO_DAS_REGRAS = "FEA-R1 · 21/12/2026"
 class Regra:
     id: str
     natureza: s.Natureza
+    #: O que fazer quando a verificação fica sem avaliar (falta dado ou definição).
     acao: str = ""
+    #: O que fazer quando ela não atende, se houver algo além de mudar o projeto.
+    se_falha: str = ""
 
 
 #: Natureza de cada regra. Analogia e indicador exploratório começam como informativos; controle é coerência dos dados,
@@ -44,15 +47,17 @@ REGRAS: dict[str, Regra] = {
     "segunda_subida": Regra("FEA-33", "exploratorio"),
     "baixo_ciclo": Regra("FEA-34", "exploratorio", "Exporte os picos e os alívios de ciclos iguais."),
     "linearizacao": Regra("FEA-40", "analogia", "Rode a macro com I e o número da etapa (por exemplo, P;I34)."),
-    "material": Regra("FEA-90", "controle", "Acerte o material do estudo ou o informado e rode de novo."),
-    "lei": Regra("FEA-91", "controle", "Confira o modelo de material (plasticidade de von Mises, fy, Et)."),
-    "cobertura": Regra("FEA-92", "controle", "Exporte a tensão da peça inteira, e não só de algumas faces."),
+    "material": Regra("FEA-90", "controle", "Informe o fy do material.", "Acerte o material do estudo ou o informado e rode de novo."),
+    "lei": Regra("FEA-91", "controle", "Exporte a deformação total junto com a tensão.",
+                 "Confira o modelo de material no Simulation (plasticidade de von Mises, fy, Et)."),
+    "cobertura": Regra("FEA-92", "controle", "Exporte a tensão da peça inteira, e não só de algumas faces.",
+                       "Exporte a tensão da peça inteira, e não só de algumas faces."),
     "pico": Regra("FEA-93", "controle"),
     "equilibrio": Regra("FEA-94", "controle", "Informe a carga e a reação de cada etapa, ou marque as forças de corpo livre."),
-    "vinculo": Regra("FEA-95", "controle", "Diga se o deslocamento imposto representa montagem, operação ou erro. Se for erro, corrija no "
-                                         "Simulation e envie a rodada nova."),
+    "vinculo": Regra("FEA-95", "controle", "", "Diga se o deslocamento imposto representa montagem, operação ou erro. Se for erro, corrija "
+                                             "no Simulation e envie a rodada nova."),
     "sem_carga": Regra("FEA-96", "controle"),
-    "qualidade": Regra("FEA-97", "controle", "Refine a malha nas transições."),
+    "qualidade": Regra("FEA-97", "controle", "", "Refine a malha nas transições e rode de novo."),
     "malha": Regra("FEA-98", "controle", "Compare rodadas do mesmo problema com material e carga iguais."),
     **{f"c{i}": Regra(f"FEA-C{i}", "projeto") for i in range(1, 8)},
 }
@@ -100,7 +105,7 @@ def _requisitos(estudo: s.EstudoFea, rodada: s.Rodada, r: s.ResultadoDaRodada) -
             substituicao=("sem justificativa: " + ", ".join(sem)) if sem else "; ".join(f"{p.nome}: {p.justificativa}" for p in fora)))
     if r.analise == "nao_linear" and {"plastico", "local"} & set(e.modos) and not e.justificativa_plastica.strip():
         if "plastico" in e.modos:
-            lista.append(_requisito("falha_plastica", "Deformação plástica excessiva", "NOT_EVALUATED",
+            lista.append(_requisito("falha_plastica", "Critério da deformação plástica excessiva", "NOT_EVALUATED",
                                     "O limite de deformação plástica do programa é analogia (EN 1993-1-5, Anexo C). Ele aparece como "
                                     "referência, mas só decide com uma justificativa técnica no escopo."))
         if "local" in e.modos:
@@ -169,8 +174,8 @@ def aplicar(estudo: s.EstudoFea, rodada: s.Rodada, r: s.ResultadoDaRodada) -> No
             v.etapa = r.etapa_avaliada if v.etapa is None else v.etapa
             usados = [c for c in r.campos if c.grandeza in grandezas and c.etapa == v.etapa]
             v.evidencia = v.evidencia or "; ".join(f"{c.arquivo} (SHA-256 {c.sha256[:12]})" for c in usados)
-        if v.status in ("FAIL", "NOT_EVALUATED") and regra and regra.acao and not v.proxima_acao:
-            v.proxima_acao = regra.acao
+        if regra and not v.proxima_acao:
+            v.proxima_acao = {"NOT_EVALUATED": regra.acao, "FAIL": regra.se_falha}.get(v.status, "")
 
 
 def concluir(verificacoes: list[s.VerificacaoFea], bloqueios: list[str]) -> tuple[s.Conclusao, str]:

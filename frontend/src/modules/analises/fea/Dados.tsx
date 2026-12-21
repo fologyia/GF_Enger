@@ -4,12 +4,12 @@ import { Trash2 } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { BotaoIcone, EntradaDeArquivo } from "@/components/ui"
+import { BotaoIcone, cx, EntradaDeArquivo } from "@/components/ui"
 import { campo, ErroProjeto, Escolha, Numero, Texto } from "@/modules/plataforma/ProjetoUI"
 import { Grupo } from "@/modules/plataforma/TelaDeCalculo"
 import type { Projetos } from "@/modules/plataforma/projeto-consultas"
 
-import { enviarArquivos, numero, rota, type Arquivo, type Estudo, type Grandeza, type Linha, type ParDeNos, type Peca, type Projeto, type ResultadoDaRodada, type Rodada } from "./modelo"
+import { enviarArquivos, numero, rota, type Arquivo, type Escopo, type Estudo, type ModoDeFalha, type VinculoDeclarado, type Grandeza, type Linha, type ParDeNos, type Peca, type Projeto, type ResultadoDaRodada, type Rodada } from "./modelo"
 
 const GRANDEZAS: Grandeza[] = [
   "tensao_vm", "tensao_p1", "tensao_p2", "tensao_p3", "tensao_int", "tensao_sx", "tensao_sy", "tensao_sz", "tensao_txy", "tensao_tyz",
@@ -140,7 +140,40 @@ function Pecas({ r, mudar }: { r: Rodada; mudar: (r: Rodada) => void }) {
         <label className="flex items-center gap-1.5"><input type="checkbox" checked={p.verificar} onChange={(e) => trocar(p, { verificar: e.currentTarget.checked })} />{t("fea.partCheck")}</label>
         <label className="flex items-center gap-1.5" title={t("fea.partElasticHelp")}><input type="checkbox" checked={p.elastica} onChange={(e) => trocar(p, { elastica: e.currentTarget.checked })} />{t("fea.partElastic")}</label>
       </p>
+      {!p.verificar && <label className="grid gap-1 text-muted">{t("fea.partWhy")}
+        <textarea rows={2} maxLength={600} className={cx(campo, !p.justificativa?.trim() && "border-warn")} value={p.justificativa ?? ""}
+          placeholder={t("fea.partWhyHint")} onChange={(e) => trocar(p, { justificativa: e.currentTarget.value })} /></label>}
     </div>)}
+  </fieldset>
+}
+
+/** Vínculos que empurram a peça: o engenheiro diz se representam a montagem, a operação ou um erro do modelo. */
+function Vinculos({ r, resultado, mudar }: { r: Rodada; resultado: ResultadoDaRodada | undefined; mudar: (r: Rodada) => void }) {
+  const { t } = useTranslation()
+  const impostos = (resultado?.solver?.vinculos ?? []).filter((v) => v.imposto_mm?.some((x) => !!x))
+  if (!impostos.length) return null
+  const declarados = r.vinculos_declarados ?? []
+  const trocar = (nome: string, novo: Partial<VinculoDeclarado>) => {
+    const antes = declarados.find((d) => d.nome === nome) ?? { nome, intencao: "erro" as const, justificativa: "" }
+    mudar({ ...r, vinculos_declarados: [...declarados.filter((d) => d.nome !== nome), { ...antes, ...novo }] })
+  }
+  return <fieldset className="space-y-1.5">
+    <legend className="font-medium">{t("fea.imposedTitle")}</legend>
+    <p className="text-muted">{t("fea.imposedHelp")}</p>
+    {impostos.map((v) => {
+      const d = declarados.find((x) => x.nome === v.nome)
+      return <div key={v.nome} role="group" aria-label={v.nome} className="space-y-1 rounded border border-line p-2">
+        <p className="break-words font-medium">{v.nome}</p>
+        <label className="grid gap-1 text-muted">{t("fea.imposedIs")}
+          <select className={campo} value={d?.intencao ?? ""} onChange={(e) => trocar(v.nome, { intencao: e.currentTarget.value as VinculoDeclarado["intencao"] })}>
+            {!d && <option value="">{t("fea.imposedUndeclared")}</option>}
+            {(["montagem", "operacao", "erro"] as const).map((x) => <option key={x} value={x}>{t(`fea.imposedAs.${x}`)}</option>)}
+          </select></label>
+        {d && d.intencao !== "erro" && <label className="grid gap-1 text-muted">{t("fea.imposedWhy")}
+          <textarea rows={2} maxLength={600} className={cx(campo, !d.justificativa.trim() && "border-warn")} value={d.justificativa}
+            onChange={(e) => trocar(v.nome, { justificativa: e.currentTarget.value })} /></label>}
+      </div>
+    })}
   </fieldset>
 }
 
@@ -161,6 +194,7 @@ function DadosDaRodada({ r, resultado, arquivos, mudar }: { r: Rodada; resultado
     <Etapas r={r} vistas={vistas} mudar={trocar}
       reacaoLida={(etapa) => resultado?.evolucao?.find((e) => (e.etapa ?? null) === etapa)?.reacao} />
     <Pecas r={r} mudar={trocar} />
+    <Vinculos r={r} resultado={resultado} mudar={trocar} />
     <Numero nome="fea.elementSize" valor={r.tamanho_do_elemento_mm} mudar={(v) => com({ tamanho_do_elemento_mm: v })} minimo={0} />
     <Texto longo nome="fea.loadDescription" valor={r.descricao_da_carga} mudar={(v) => com({ descricao_da_carga: v })} />
     <Texto longo nome="fea.fixtures" valor={r.vinculos} mudar={(v) => com({ vinculos: v })} />
@@ -173,6 +207,36 @@ function DadosDaRodada({ r, resultado, arquivos, mudar }: { r: Rodada; resultado
         mudar((e) => ({ ...e, rodadas: e.rodadas.filter((x) => x.chave !== r.chave), principal: e.principal === r.chave ? "" : e.principal }))
       }
     }}>{t("fea.removeRun")}</button>
+  </Grupo>
+}
+
+const MODOS: ModoDeFalha[] = ["elastico", "plastico", "local", "fadiga", "deslocamento"]
+
+/** O que o estudo precisa provar: sem isto, nenhum requisito é obrigatório e o parecer fica INCOMPLETO. */
+function EscopoDoEstudo({ e, mudar }: { e: Escopo; mudar: Mudar }) {
+  const { t } = useTranslation()
+  const trocar = (novo: Partial<Escopo>) => mudar((x) => ({ ...x, escopo: { ...x.escopo!, ...novo } }))
+  const definido = !!(e.peca.trim() && e.uso.trim() && e.modos.length)
+  return <Grupo titulo={t("fea.scope.title")} resumo={definido ? e.peca : t("fea.scope.missing")}>
+    <p className={definido ? "text-muted" : "text-warn"}>{t("fea.scope.help")}</p>
+    <Texto nome="fea.scope.part" valor={e.peca} mudar={(v) => trocar({ peca: v })} />
+    <Texto longo nome="fea.scope.use" valor={e.uso} mudar={(v) => trocar({ uso: v })} />
+    <Texto longo nome="fea.scope.combinations" valor={e.combinacoes} mudar={(v) => trocar({ combinacoes: v })} />
+    <fieldset className="space-y-1">
+      <legend className="text-muted">{t("fea.scope.modes")}</legend>
+      {MODOS.map((m) => <label key={m} className="flex items-start gap-1.5">
+        <input type="checkbox" className="mt-0.5" checked={e.modos.includes(m)}
+          onChange={(x) => trocar({ modos: x.currentTarget.checked ? [...e.modos, m] : e.modos.filter((y) => y !== m) })} />
+        <span>{t(`fea.scope.mode.${m}`)}<span className="block text-muted">{t(`fea.scope.modeHelp.${m}`)}</span></span>
+      </label>)}
+    </fieldset>
+    <Texto longo nome="fea.scope.plasticWhy" valor={e.justificativa_plastica} mudar={(v) => trocar({ justificativa_plastica: v })} />
+    {e.modos.includes("fadiga") && <>
+      <Escolha nome="fea.scope.fatigue" valor={e.fadiga} mudar={(v) => trocar({ fadiga: v as Escopo["fadiga"] })}
+        opcoes={(["pendente", "atende", "nao_atende"] as const).map((x) => [x, t(`fea.proj.prototype.${x}`)])} />
+      <Texto longo nome="fea.scope.fatigueEvidence" valor={e.evidencia_da_fadiga} mudar={(v) => trocar({ evidencia_da_fadiga: v })} />
+    </>}
+    <Texto nome="fea.scope.owner" valor={e.responsavel} mudar={(v) => trocar({ responsavel: v })} />
   </Grupo>
 }
 
@@ -277,6 +341,7 @@ export function Dados({ estudo, resultados, arquivos, fyDeduzido, mudar, receber
       <Numero nome="fea.Et" valor={m.Et_MPa} mudar={(v) => material({ Et_MPa: v })} minimo={0} />
       <Texto nome="fea.materialSource" valor={m.origem} mudar={(v) => material({ origem: v })} />
     </Grupo>
+    {estudo.escopo && <EscopoDoEstudo e={{ ...estudo.escopo, modos: estudo.escopo.modos ?? [] }} mudar={mudar} />}
     {estudo.rodadas.map((r) => <DadosDaRodada key={r.chave} r={r} resultado={resultados.find((x) => x.chave === r.chave)} arquivos={arquivos} mudar={mudar} />)}
     <Grupo titulo={t("fea.criteria")} fechado resumo={`FS ${numero(c.fs_requerido, 2)} · εp ${numero(c.limite_plastico_pct, 1)} %`}>
       <Numero nome="fea.fs" valor={c.fs_requerido} mudar={(v) => v && criterio({ fs_requerido: v })} minimo={0} />

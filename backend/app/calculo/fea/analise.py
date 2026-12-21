@@ -585,7 +585,8 @@ def _bloquear(r: s.ResultadoDaRodada, m: s.Material, vm: Campo | None, fy: float
     if {"vinculo", "sem_carga"} <= falhas:
         vinculo = next(v for v in r.verificacoes if v.codigo == "vinculo")
         bloqueios.append(f"O vínculo {vinculo.substituicao}, e a tensão cresce mesmo sem carga. O resultado mistura a carga com esse "
-                         "empurrão. Ponha zero no vínculo e rode o estudo de novo antes de concluir.")
+                         "empurrão. Se ele representa a montagem ou a operação, declare e justifique em “Vínculos com deslocamento imposto”; "
+                         "se for erro, ponha zero no vínculo e rode o estudo de novo.")
     if fy and vm is not None and (r.lei is None or r.lei.comportamento == "indefinido"):
         maximo = float(vm.valores.max())
         exigida = verificacoes.plastica_na_bilinear(m, fy, maximo)
@@ -655,7 +656,8 @@ def _resumo(r: s.ResultadoDaRodada) -> str:
     if falhas:
         dona = next(v for v in obrigatorias if v.codigo == r.governa)
         uso_ = f", com {pct(100 * dona.utilizacao, 1)} do limite" if dona.utilizacao is not None else ""
-        return ("Não atende: " + "; ".join(falhas) + f". Governa: {dona.titulo}{uso_}."
+        cabeca = f"Não atende: {dona.titulo}{uso_}." if len(falhas) == 1 else "Não atende: " + "; ".join(falhas) + f". Governa: {dona.titulo}{uso_}."
+        return (cabeca
                 + (" Ainda falta avaliar: " + "; ".join(ausentes) + "." if ausentes else ""))
     governa = max((v for v in obrigatorias if v.utilizacao is not None), key=lambda v: v.utilizacao or 0, default=None)
     cauda = f" Governa: {governa.titulo}, com {pct(100 * (governa.utilizacao or 0), 1)} do limite." if governa else ""
