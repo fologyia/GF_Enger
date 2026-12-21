@@ -18,6 +18,7 @@ from app.calculo.fea import (
     historico,
     linearizacao,
     malha,
+    parecer,
     solver,
     verificacoes,
 )
@@ -432,9 +433,11 @@ def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, carregar: Carregar) -> s.Resu
         linearizacao.aplicar(estudo, r, conteudo)
         if (v := linearizacao.verificar(r, fy, estudo.criterios.fs_requerido, rodada.analise == "nao_linear")) is not None:
             r.verificacoes.append(v)
+    _declarar_vinculos(rodada, r)
     r.bloqueios = _bloquear(r, m, vm, fy, historico.maior_pico_que_falta(rodada, r.solver))
+    parecer.aplicar(estudo, rodada, r)
     r.pendencias = _pender(r, rodada, estudo, conteudo)
-    r.conclusao = verificacoes.concluir(r.verificacoes, r.bloqueios)
+    r.conclusao, r.governa = parecer.concluir(r.verificacoes, r.bloqueios)
     r.resumo = _resumo(r)
     return r
 
@@ -536,6 +539,25 @@ def _verificar(estudo: s.EstudoFea, rodada: s.Rodada, r: s.ResultadoDaRodada, co
     return lista
 
 
+def _declarar_vinculos(rodada: s.Rodada, r: s.ResultadoDaRodada) -> None:
+    """Deslocamento imposto declarado como montagem ou operação, com justificativa, deixa de ser erro do modelo."""
+    v = next((x for x in r.verificacoes if x.codigo == "vinculo" and x.status == "FAIL"), None)
+    if v is None:
+        return
+    impostos = {x.nome for x in r.solver.vinculos if any(d for d in x.imposto_mm)}
+    declarados = {d.nome: d for d in rodada.vinculos_declarados if d.nome in impostos}
+    validos = [d for d in declarados.values() if d.intencao != "erro" and d.justificativa.strip()]
+    if impostos and len(validos) == len(impostos):
+        v.status = "PASS"
+        v.texto = "Deslocamento imposto declarado: " + "; ".join(
+            f"“{d.nome}” representa {'a montagem' if d.intencao == 'montagem' else 'a operação'} ({d.justificativa.strip()})" for d in validos) + \
+            ". A coerência física e os demais requisitos são avaliados com ele."
+        if (sem := next((x for x in r.verificacoes if x.codigo == "sem_carga" and x.status == "FAIL"), None)) is not None:
+            sem.texto += " Parte disso pode vir do deslocamento imposto declarado."
+    elif any(d.intencao == "erro" for d in declarados.values()):
+        v.texto = "Declarado como erro: corrija o vínculo no Simulation e envie a rodada nova. Esta rodada continua bloqueada."
+
+
 def _na_etapa(p: s.PecaLida, etapa: int | None) -> float | None:
     return p.tensao_MPa[p.etapas.index(etapa)]
 
@@ -630,10 +652,15 @@ def _resumo(r: s.ResultadoDaRodada) -> str:
     obrigatorias = [v for v in r.verificacoes if v.obrigatoria]
     falhas = [v.titulo for v in obrigatorias if v.status == "FAIL"]
     ausentes = [v.titulo for v in obrigatorias if v.status == "NOT_EVALUATED"]
+    if falhas:
+        dona = next(v for v in obrigatorias if v.codigo == r.governa)
+        uso_ = f", com {pct(100 * dona.utilizacao, 1)} do limite" if dona.utilizacao is not None else ""
+        return ("Não atende: " + "; ".join(falhas) + f". Governa: {dona.titulo}{uso_}."
+                + (" Ainda falta avaliar: " + "; ".join(ausentes) + "." if ausentes else ""))
     governa = max((v for v in obrigatorias if v.utilizacao is not None), key=lambda v: v.utilizacao or 0, default=None)
     cauda = f" Governa: {governa.titulo}, com {pct(100 * (governa.utilizacao or 0), 1)} do limite." if governa else ""
-    if falhas:
-        return "Não atende: " + "; ".join(falhas) + "." + cauda
+    if not obrigatorias:
+        return "Nenhum requisito obrigatório definido: defina o escopo do estudo."
     if ausentes:
         return "Falta avaliar: " + "; ".join(ausentes) + "." + cauda
     return "Todas as verificações obrigatórias atendem." + cauda
@@ -695,7 +722,7 @@ def analisar(estudo: s.EstudoFea, carregar: Carregar) -> s.ResultadoFea:
     resultado = s.ResultadoFea(
         conclusao=principal.conclusao, resumo=principal.resumo, principal=principal.chave, rodadas=rodadas,
         comparacao=comparacao, referencias=REFERENCIAS, motor={"metodo": METODO, "versao": VERSAO_DO_MOTOR},
-        hash_entrada=hashlib.sha256(entrada.encode()).hexdigest(),
+        hash_entrada=hashlib.sha256(entrada.encode()).hexdigest(), revisao_das_regras=parecer.REVISAO_DAS_REGRAS,
     )
     resultado.interpretacao = interpretacao.escrever(estudo, resultado, principal)
     resultado.hipoteses = interpretacao.hipoteses(estudo, principal)

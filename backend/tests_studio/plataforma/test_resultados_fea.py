@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import json
 from base64 import b64decode
+from io import BytesIO
 from pathlib import Path
 
 import numpy as np
 import pytest
+from docx import Document
 
 from app.calculo.fea import (
     analise,
@@ -20,6 +22,7 @@ from app.calculo.fea import (
     linearizacao,
     malha,
     memorial,
+    parecer,
     verificacoes,
 )
 from app.schemas import resultados_fea as s
@@ -33,7 +36,14 @@ class _Guardados(dict[str, tuple[str, bytes]]):
         return s.ArquivoDoEstudo(sha256=sha, nome=nome, **extra)  # type: ignore[arg-type]
 
 
+def _escopo(*modos: s.ModoDeFalha, peca: str = "Chave de contra-aperto") -> s.EscopoDoEstudo:
+    """Escopo de teste: o limite plástico adotado com justificativa, para a não linear poder decidir."""
+    return s.EscopoDoEstudo(peca=peca, uso="Teste do programa", modos=list(modos), justificativa_plastica="Limite de 5 % adotado no teste")
+
+
 def _analisar(arquivos: _Guardados, *rodadas: s.Rodada, **estudo: object) -> s.ResultadoFea:
+    if "escopo" not in estudo:
+        estudo["escopo"] = _escopo("elastico" if all(r.analise == "linear" for r in rodadas) else "plastico")
     return analise.analisar(s.EstudoFea(rodadas=list(rodadas), **estudo), arquivos.__getitem__)  # type: ignore[arg-type]
 
 
@@ -347,6 +357,10 @@ def _ciclos(**opcoes: float) -> tuple[_Guardados, s.EstudoFea, s.ResultadoDaRoda
         metas.append(meta)
     estudo, avisos = entrada.juntar(s.EstudoFea(), metas, g.__getitem__)
     assert not avisos
+    estudo.escopo = _escopo("plastico")
+    for r in estudo.rodadas:
+        for p in r.pecas:
+            p.justificativa = "" if p.verificar else "Modelada como elástica; transmite o torque à chave."
     return g, estudo, analise.analisar(estudo, g.__getitem__).rodadas[0]
 
 
@@ -444,7 +458,14 @@ def test_ciclos_exigidos_decidem_a_conclusao() -> None:
     g, estudo, _ = _ciclos(residual=0.02)
     estudo.criterios.ciclos_exigidos = 100_000
     r = analise.analisar(estudo, g.__getitem__).rodadas[0]
-    assert _verificacao(r, "baixo_ciclo").status == "FAIL" and r.conclusao == "REPROVADO"
+    # A vida estimada é indicador: falha, mas não reprova nem encerra a fadiga.
+    assert _verificacao(r, "baixo_ciclo").status == "FAIL" and not _verificacao(r, "baixo_ciclo").obrigatoria and r.conclusao == "APROVADO"
+    estudo.escopo.modos.append("fadiga")
+    r = analise.analisar(estudo, g.__getitem__).rodadas[0]
+    assert _verificacao(r, "fadiga").status == "NOT_EVALUATED" and r.conclusao == "INCOMPLETO"
+    estudo.escopo.fadiga = "nao_atende"
+    r = analise.analisar(estudo, g.__getitem__).rodadas[0]
+    assert r.conclusao == "REPROVADO" and r.governa == "fadiga"
 
 
 def test_vida_da_lei_uniforme_fecha_na_propria_equacao() -> None:
@@ -770,3 +791,106 @@ def test_linearizacao_entra_como_alerta_e_no_memorial() -> None:
     doc = Document(BytesIO(memorial.word(estudo, resultado, g.__getitem__)))
     assert any("Linearização na espessura" in p.text for p in doc.paragraphs)
     assert any(t.rows[0].cells[0].text == "Linha" and t.rows[1].cells[0].text == "Meio" for t in doc.tables)
+
+
+# --------------------------------------------------------------------------- parecer (plano FEA Rev. A, testes T01 a T08)
+
+
+def test_t01_sem_escopo_nada_aprova() -> None:
+    g, estudo, r = _ciclos()
+    assert r.conclusao == "APROVADO"
+    sem = analise.analisar(estudo.model_copy(update={"escopo": s.EscopoDoEstudo()}), g.__getitem__).rodadas[0]
+    v = _verificacao(sem, "escopo")
+    assert v.status == "NOT_EVALUATED" and v.obrigatoria and v.regra == "FEA-00" and "Preencha o escopo" in v.proxima_acao
+    assert sem.conclusao == "INCOMPLETO" and not any(x.obrigatoria for x in sem.verificacoes if x.codigo not in ("escopo", "pecas_fora"))
+    assert v.texto.endswith("Falta a peça, o uso previsto e os modos de falha.")
+
+
+def test_t02_limite_plastico_por_analogia_so_informa() -> None:
+    g, estudo, _ = _ciclos()
+    estudo.escopo = _escopo("local")
+    estudo.escopo.justificativa_plastica = ""
+    estudo.criterios.limite_plastico_pct = 0.01
+    r = analise.analisar(estudo, g.__getitem__).rodadas[0]
+    p = _verificacao(r, "plastica")
+    assert p.status == "FAIL" and not p.obrigatoria and p.natureza == "analogia"
+    local = _verificacao(r, "falha_local")
+    assert local.status == "NOT_EVALUATED" and local.obrigatoria and r.conclusao == "INCOMPLETO"
+    # Com a justificativa, o limite passa a decidir: a mesma falha reprova e governa.
+    estudo.escopo.justificativa_plastica = "Limite aceito pelo cliente para esta peça"
+    r = analise.analisar(estudo, g.__getitem__).rodadas[0]
+    assert _verificacao(r, "plastica").obrigatoria and _verificacao(r, "plastica").natureza == "projeto"
+    assert not any(v.codigo == "falha_local" for v in r.verificacoes) and r.conclusao == "REPROVADO" and r.governa == "plastica"
+
+
+def test_inicio_do_escoamento_so_reprova_com_resposta_elastica_exigida() -> None:
+    g, estudo, _ = _ciclos()
+    estudo.criterios.limite_plastico_pct = 50
+    estudo.rodadas[0].carga_nominal = 10  # acima do primeiro escoamento
+    r = analise.analisar(estudo, g.__getitem__).rodadas[0]
+    assert _verificacao(r, "inicio").status == "FAIL" and not _verificacao(r, "inicio").obrigatoria and r.conclusao != "REPROVADO"
+    estudo.escopo.modos.append("elastico")
+    r = analise.analisar(estudo, g.__getitem__).rodadas[0]
+    assert _verificacao(r, "inicio").obrigatoria and r.conclusao == "REPROVADO"
+
+
+def test_t05_vinculo_declarado_tira_o_bloqueio_so_da_copia() -> None:
+    g, estudo, original = _ciclos(imposto_mm=1.0, porca_sem_carga=2000.0)
+    assert original.conclusao == "BLOQUEADO"
+    nome = next(v.nome for v in original.solver.vinculos if any(x for x in v.imposto_mm))
+    copia = estudo.model_copy(deep=True)
+    copia.rodadas[0].vinculos_declarados = [s.VinculoDeclarado(nome=nome, intencao="montagem", justificativa="Interferência da porca na montagem")]
+    r = analise.analisar(copia, g.__getitem__).rodadas[0]
+    assert r.conclusao != "BLOQUEADO" and _verificacao(r, "vinculo").status == "PASS" and "montagem" in _verificacao(r, "vinculo").texto
+    assert _verificacao(r, "sem_carga").status == "FAIL"  # a coerência física continua avaliada
+    # O original não muda, e "erro" ou montagem sem justificativa continuam bloqueando.
+    assert analise.analisar(estudo, g.__getitem__).rodadas[0].conclusao == "BLOQUEADO"
+    for declarado in (s.VinculoDeclarado(nome=nome, intencao="erro"), s.VinculoDeclarado(nome=nome, intencao="montagem")):
+        copia.rodadas[0].vinculos_declarados = [declarado]
+        assert analise.analisar(copia, g.__getitem__).rodadas[0].conclusao == "BLOQUEADO"
+
+
+def test_t06_faixa_sai_da_diferenca_dos_tensores_e_so_entre_ciclos_iguais() -> None:
+    mais, menos = np.array([[300.0, 0, 0, 0, 0, 0]]), np.array([[-300.0, 0, 0, 0, 0, 0]])
+    assert historico.von_mises(mais)[0] == pytest.approx(300) == historico.von_mises(menos)[0]
+    assert historico.von_mises(mais - menos)[0] == pytest.approx(600)
+    ciclos = [s.CicloDoEstudo(pico=p, alivio=a, carga_do_pico=c, carga_do_alivio=0, deformacao_residual_pct=x)
+              for p, a, c, x in ((2, 3, 23, 1.0), (4, 5, 23, 1.05), (6, 7, 34.5, 9.0))]
+    peca = s.PecaLida(nome="Chave-1", material="aço", fy_MPa=350, elastica=False, verificada=True, n=1, etapas=[], tensao_MPa=[], deformacao_pct=[],
+                     deslocamento_mm=[], plastica_min_pct=[], plastica_max_pct=[])
+    v = verificacoes.deformacao_progressiva(ciclos, peca)
+    assert "etapa 3" in v.substituicao and "etapa 5" in v.substituicao and "etapa 7" not in v.substituicao and v.status == "PASS"
+
+
+def test_t08_limite_novo_vale_na_tela_e_no_word_e_o_parecer_antigo_guarda_o_seu() -> None:
+    g, estudo, _ = _ciclos()
+    antes = analise.analisar(estudo, g.__getitem__)
+    estudo_novo = estudo.model_copy(deep=True)
+    estudo_novo.criterios.limite_plastico_pct = 3
+    depois = analise.analisar(estudo_novo, g.__getitem__)
+    assert _verificacao(antes.rodadas[0], "plastica").capacidade == 5 and _verificacao(depois.rodadas[0], "plastica").capacidade == 3
+    assert antes.revisao_das_regras == depois.revisao_das_regras == parecer.REVISAO_DAS_REGRAS and antes.hash_entrada != depois.hash_entrada
+    doc = Document(BytesIO(memorial.word(estudo_novo, depois, g.__getitem__)))
+    quadro = next(t for t in doc.tables if t.rows[0].cells[0].text == "Regra")
+    linha = next(r for r in quadro.rows if r.cells[1].text == "Deformação plástica máxima")
+    assert linha.cells[0].text == "FEA-20" and linha.cells[4].text == "3,000 %" and linha.cells[2].text.startswith("obrigatória")
+    texto = "\n".join(p.text for p in doc.paragraphs) + "\n".join(c.text for t in doc.tables for row in t.rows for c in row.cells)
+    assert parecer.REVISAO_DAS_REGRAS in texto and "Escopo do estudo" in texto
+
+
+def test_criterios_da_chave_so_informam_em_outra_peca() -> None:
+    g, estudo, r = _com_criterios()
+    assert _verificacao(r, "c2").obrigatoria
+    outra = estudo.model_copy(update={"escopo": _escopo("plastico", peca="Suporte de mancal")})
+    x = analise.analisar(outra, g.__getitem__).rodadas[0]
+    c2 = _verificacao(x, "c2")
+    assert not c2.obrigatoria and "Rev. C" in c2.texto
+
+
+def test_peca_fora_da_verificacao_pede_justificativa() -> None:
+    g, estudo, _ = _ciclos()
+    for p in estudo.rodadas[0].pecas:
+        p.justificativa = ""
+    r = analise.analisar(estudo, g.__getitem__).rodadas[0]
+    v = _verificacao(r, "pecas_fora")
+    assert v.status == "NOT_EVALUATED" and "Porca-1" in v.substituicao and r.conclusao == "INCOMPLETO"

@@ -122,6 +122,16 @@ class PecaDaRodada(_Modelo):
     #: Modelo de material linear no estudo não linear: a tensão passa do fy sem a peça escoar.
     elastica: bool = False
     verificar: bool = True
+    #: Por que a peça fica fora da verificação e qual o papel dela no caminho da carga. Sem isso, o parecer fica INCOMPLETO.
+    justificativa: str = Field(default="", max_length=600)
+
+
+class VinculoDeclarado(_Modelo):
+    """O que o engenheiro diz de um vínculo com deslocamento imposto: montagem e operação valem com justificativa; erro bloqueia."""
+
+    nome: str = Field(min_length=1, max_length=200)
+    intencao: Literal["montagem", "operacao", "erro"] = "erro"
+    justificativa: str = Field(default="", max_length=600)
 
 
 class Rodada(_Modelo):
@@ -146,6 +156,27 @@ class Rodada(_Modelo):
     malha: str = Field(default="", max_length=1200)
     tamanho_do_elemento_mm: Positivo | None = None
     pecas: list[PecaDaRodada] = Field(default_factory=list, max_length=60)
+    vinculos_declarados: list[VinculoDeclarado] = Field(default_factory=list, max_length=40)
+
+
+ModoDeFalha = Literal["elastico", "plastico", "local", "fadiga", "deslocamento"]
+Natureza = Literal["normativo", "projeto", "analogia", "exploratorio", "controle"]
+
+
+class EscopoDoEstudo(_Modelo):
+    """O que o engenheiro define antes do parecer: a peça, o uso, as cargas e os modos de falha que precisam ser verificados.
+    Sem peça, uso e ao menos um modo de falha, o parecer fica INCOMPLETO."""
+
+    peca: str = Field(default="", max_length=200)
+    uso: str = Field(default="", max_length=600)
+    combinacoes: str = Field(default="", max_length=600)
+    modos: list[ModoDeFalha] = Field(default_factory=list, max_length=5)
+    responsavel: str = Field(default="", max_length=120)
+    #: O limite de deformação plástica é analogia: só decide com a justificativa técnica de quem o adota.
+    justificativa_plastica: str = Field(default="", max_length=600)
+    #: A vida estimada pelos ciclos não encerra a fadiga: o resultado da verificação de fadiga é registrado aqui.
+    fadiga: Literal["pendente", "atende", "nao_atende"] = "pendente"
+    evidencia_da_fadiga: str = Field(default="", max_length=600)
 
 
 class Criterios(_Modelo):
@@ -173,6 +204,9 @@ class CriteriosDoProjeto(_Modelo):
     a aprovação dos limites é do responsável técnico."""
 
     usar: bool = False
+    #: A peça e a revisão a que estes limites pertencem. Em outra peça, eles só informam.
+    peca: str = Field(default="Chave de contra-aperto", max_length=200)
+    revisao: str = Field(default="Rev. C", max_length=40)
     #: Pares de nós da boca (ponta e raiz, em cada lado). Cada critério usa o pior par.
     pares: list[ParDeNos] = Field(default_factory=list, max_length=8)
     #: C1: |Δa(alívio 2) − Δa(alívio 1)| ≤ este valor, entre alívios da carga nominal.
@@ -223,6 +257,7 @@ class EstudoFea(_Modelo):
     material: Material = Material()
     criterios: Criterios = Criterios()
     projeto: CriteriosDoProjeto = CriteriosDoProjeto()
+    escopo: EscopoDoEstudo = EscopoDoEstudo()
     linhas: list[LinhaNaEspessura] = Field(default_factory=list, max_length=6)
     rodadas: list[Rodada] = Field(default_factory=list, max_length=12)
     principal: str = Field(default="", max_length=40)
@@ -569,6 +604,14 @@ class VerificacaoFea(_Modelo):
     substituicao: str = ""
     referencia: str = ""
     texto: str = ""
+    #: O contrato entre o cálculo, a tela e o Word: de que regra, em que revisão, onde, e o que fazer.
+    regra: str = ""
+    natureza: Natureza = "controle"
+    revisao: str = ""
+    peca: str = ""
+    etapa: int | None = None
+    evidencia: str = ""
+    proxima_acao: str = ""
 
 
 class PendenciaFea(_Modelo):
@@ -689,6 +732,8 @@ class ResultadoDaRodada(_Modelo):
     linearizacoes: list[Linearizacao] = []
     mohr: EstadoNoPonto | None = None
     conclusao: Conclusao = "INCOMPLETO"
+    #: A verificação obrigatória que governa um REPROVADO (a de maior uso entre as que falham).
+    governa: str = ""
     resumo: str = ""
     bloqueios: list[str] = []
     avisos: list[str] = []
@@ -724,6 +769,7 @@ class ResultadoFea(_Modelo):
     referencias: list[str] = []
     motor: dict[str, str] = {}
     hash_entrada: str = ""
+    revisao_das_regras: str = ""
 
 
 # --------------------------------------------------------------------------- API

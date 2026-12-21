@@ -386,12 +386,51 @@ def tabela_das_zonas(r: s.ResultadoDaRodada) -> Bloco:
          for i, z in enumerate(r.zonas[:15], 1)], [700, 1000, 3000, 3000, 1660], 8)
 
 
+NATUREZAS = {"normativo": "normativo", "projeto": "requisito de projeto", "analogia": "analogia", "exploratorio": "indicador",
+             "controle": "controle dos dados"}
+
+
+def papel(v: s.VerificacaoFea) -> str:
+    """Como a verificação pesa no parecer: obrigatória ou informativa, e de que natureza é a regra."""
+    return ("obrigatória" if v.obrigatoria else "informativa") + f", {NATUREZAS[v.natureza]}"
+
+
 def quadro_das_verificacoes(r: s.ResultadoDaRodada) -> Bloco:
     return _tabela(
-        "Quadro das verificações", ["Verificação", "Valor", "Limite ou referência", "Utilização", "Situação"],
-        [[v.titulo + ("" if v.obrigatoria else " (informativa)"), _medida(v.demanda, v.unidade), _medida(v.capacidade, v.unidade),
+        "Quadro das verificações", ["Regra", "Verificação", "Papel no parecer", "Valor", "Limite", "Uso", "Situação"],
+        [[v.regra or "—", v.titulo, papel(v), _medida(v.demanda, v.unidade), _medida(v.capacidade, v.unidade),
           uso(v.utilizacao), situacao(v)] for v in r.verificacoes],
-        [3900, 1500, 1500, 1160, 1300])
+        [900, 2700, 1700, 1100, 1100, 760, 1100], 8)
+
+
+def _escopo(estudo: s.EstudoFea, rodada: s.Rodada, resultado: s.ResultadoFea) -> list[Bloco]:
+    """O que o engenheiro definiu antes do parecer, e a revisão das regras que o produziu."""
+    e = estudo.escopo
+    modos = {"elastico": "resposta elástica exigida", "plastico": "deformação plástica excessiva", "local": "falha local",
+             "fadiga": "fadiga", "deslocamento": "deslocamento"}
+    linhas = [["Peça", e.peca or "não definida"], ["Uso previsto", e.uso or "não definido"],
+              ["Combinações de carga", e.combinacoes or "—"],
+              ["Modos de falha verificados", "; ".join(modos[m] for m in e.modos) or "não definidos"],
+              ["Limite plástico como decisório", e.justificativa_plastica or "não: aparece só como referência, por analogia"],
+              ["Responsável pela aceitação", e.responsavel or "—"],
+              ["Revisão das regras", resultado.revisao_das_regras]]
+    if "fadiga" in e.modos:
+        linhas.append(["Fadiga", {"pendente": "pendente", "atende": "atende", "nao_atende": "não atende"}[e.fadiga]
+                       + (f": {e.evidencia_da_fadiga}" if e.evidencia_da_fadiga else "")])
+    blocos: list[Bloco] = [
+        _p("O parecer considera obrigatórias só as verificações que o escopo pede. Analogias e indicadores aparecem como referência. "
+           "Sem escopo, nenhum requisito obrigatório existe e o parecer fica INCOMPLETO."),
+        _tabela("Escopo do estudo", ["Item", "Definição"], linhas, [3000, 6360]),
+    ]
+    fora = [p for p in rodada.pecas if not p.verificar]
+    if fora:
+        blocos.append(_tabela("Peças fora da verificação", ["Peça", "Justificativa e papel no caminho da carga"],
+                              [[p.nome, p.justificativa or "sem justificativa"] for p in fora], [3000, 6360]))
+    if rodada.vinculos_declarados:
+        intencao = {"montagem": "montagem", "operacao": "operação", "erro": "erro do modelo"}
+        blocos.append(_tabela("Vínculos com deslocamento imposto", ["Vínculo", "Representa", "Justificativa"],
+                              [[d.nome, intencao[d.intencao], d.justificativa or "—"] for d in rodada.vinculos_declarados], [3000, 1800, 4560]))
+    return blocos
 
 
 def _medida(valor: float | None, unidade: str) -> str:
@@ -585,6 +624,12 @@ def _verificacoes(r: s.ResultadoDaRodada) -> list[Bloco]:
             blocos.append({"tipo": "formula", "texto": v.equacao})
         texto = " ".join(x for x in (f"{v.substituicao}." if v.substituicao else "", v.texto, f"Referência: {v.referencia}." if v.referencia else "") if x)
         blocos.append({"tipo": "destaque", "rotulo": f"{situacao(v)}.", "texto": texto or "—", "tom": tom})
+        rastro = [f"Regra {v.regra} ({papel(v)}), revisão {v.revisao}" if v.regra else "", f"etapa {v.etapa}" if v.etapa is not None else "",
+                  f"dados: {v.evidencia}" if v.evidencia else ""]
+        if any(rastro):
+            blocos.append(_p("; ".join(x for x in rastro if x) + "."))
+        if v.proxima_acao:
+            blocos.append(_p(f"Próxima ação: {v.proxima_acao}"))
     return blocos
 
 
@@ -924,6 +969,7 @@ def capitulos(estudo: s.EstudoFea, resultado: s.ResultadoFea, carregar: Carregar
     f = _Figuras(estudo, rodada, r, carregar)
     objeto = [_p(x) for x in (estudo.identificacao.observacoes.strip(),) if x]
     lista: list[tuple[str, list[Bloco]]] = [
+        ("Escopo do estudo", _escopo(estudo, rodada, resultado)),
         ("Objeto, carga e rastreabilidade", [*objeto, *_dados(estudo, rodada, r, carregar)]),
         ("Material", _material(estudo, r)),
         ("Leitura dos resultados", [_p(x) for x in resultado.interpretacao]),
