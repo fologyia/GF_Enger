@@ -147,10 +147,63 @@ de 70 % do máximo da peça; para a linha toda, responda à pergunta das etapas 
 (por exemplo, `P;I34`): essa etapa sai com todos os nós (cerca de 0,25 MB a cada 1.000 nós; compacte
 em .zip se passar de 20 MB).
 
+## Arquivos, unidades e cobertura
+
+A aba **Arquivos** lista cada arquivo da rodada: grandezas, unidade como veio e como foi usada
+(`N/m^2 → MPa (× 1e-06)`, "fração (assumida)" quando o arquivo não diz), unidade das coordenadas,
+etapa, número de pontos, peças e SHA-256 (`inventario.py`). Embaixo, os pontos por grandeza e etapa,
+com — onde falta, e a parte da superfície da peça que tem tensão.
+
+- **Unidades** (FEA-89, controle): bloqueia quando os números não cabem nas unidades lidas — peça
+  menor que 0,5 mm ou maior que 100 m, deformação acima de 30 % (porcento lido como fração),
+  deslocamento maior que a peça ou tensão acima de 1.000·fy (T03).
+- **Cobertura**: com menos de 80 % da superfície coberta pela tensão, a verificação de cobertura não
+  atende; peça verificada sem tensão fica como "Peças sem resultado" (FEA-02), que impede aprovar.
+
+## Convergência de malha
+
+Com três rodadas comparáveis (mesmo modelo, mesma análise, mesma carga ou nenhuma informada) e o
+tamanho do elemento de cada uma, o programa aplica Richardson e o índice de convergência (GCI) de
+Celik et al. (2008), com h₁ < h₂ < h₃ e r = h₂/h₁:
+
+- p pela iteração de ponto fixo; valor extrapolado f(h → 0) = (r₂₁ᵖ·f₁ − f₂)/(r₂₁ᵖ − 1);
+  GCI fino = 1,25·|(f₁ − f₂)/f₁|/(r₂₁ᵖ − 1).
+- Monotônica, oscilante (incerteza de metade da faixa) ou divergente (o valor muda mais entre as
+  malhas finas do que entre as grossas). Avisa com razão de refino abaixo de 1,3 e fora da faixa
+  assintótica.
+
+A conta é feita numa esfera (padrão: raio do pico em volta do pico da rodada principal; o inspetor
+aceita até 6 regiões, com o centro clicado no 3D em "Usar como região de malha"), no **máximo** e na
+**média** dos nós dentro dela. Máximo que não converge com média que converge é apontado como
+singularidade: o pico não serve para verificar, e a próxima ação manda usar a média ou a linearização.
+
+A verificação "Convergência de malha" (FEA-41) é exploratória; com "Exigir convergência de malha" no
+escopo passa a requisito: GCI do máximo ≤ tolerância entre malhas em todas as regiões. Com menos de
+três malhas fica pendente e o parecer fica INCOMPLETO. Tabela e gráfico na aba **Etapas e rodadas** e
+na seção "Convergência de malha" do memorial.
+
+## Casos de referência
+
+`backend/app/calculo/fea/casos_de_referencia/` tem três casos nos formatos do Simulation e da macro,
+com o esperado tirado de fórmula fechada (`caso.json`, com a conta de cada número):
+
+| Caso | Formato | O que confere |
+|---|---|---|
+| Placa com furo (Kirsch), três malhas | CSV manual, `;`, vírgula decimal, N/m² | Pico 3σ extrapolado, p = 2, raio do pico, conversão de unidade, escoamento |
+| Viga em balanço | CSV com `,`, MPa e mm, um por grandeza | σ = P·L·c/I no engaste, δ = P·L³/(3EI) na ponta, limite L/100 |
+| Barra elastoplástica em 0-1-0-1-0 | Pacote da macro v2, com deformação por elemento | Carga de início do escoamento fy·A, εp = (σ − fy)(1/Et − 1/E), residual igual nos dois alívios, 100 % acomodado, equilíbrio |
+
+Os arquivos saem de `backend/tests_studio/gerar_casos_fea.py`, e um teste confere que são os mesmos.
+`test_fea_referencia.py` exige todos dentro da tolerância a cada versão. O memorial ganha o capítulo
+"Verificação do programa" com o quadro, e a aba **Arquivos** roda os casos sob pedido
+(`GET /solidworks-results/reference`). Os arquivos são sintéticos: conferem leitura, unidades e
+contas, não o solver. Os mesmos casos rodados no SolidWorks entram no lugar deles, com
+`"origem": "solidworks"` e as tolerâncias da malha real.
+
 ## Onde está
 
 - Contas: `backend/app/calculo/fea/` (`leitura`, `entrada`, `malha`, `campos`, `solver`,
-  `historico`, `verificacoes`, `criterios`, `linearizacao`, `parecer`, `analise`, `interpretacao`, `cena`, `desenho`, `memorial`).
+  `historico`, `verificacoes`, `criterios`, `linearizacao`, `inventario`, `convergencia`, `referencia`, `parecer`, `analise`, `interpretacao`, `cena`, `desenho`, `memorial`).
 - Contrato e API: `backend/app/schemas/resultados_fea.py`, `backend/app/modules/analises/fea_api.py`.
 - Tela: `frontend/src/modules/analises/fea/` e `frontend/src/components/cena-3d/CampoNaPeca.tsx`.
 - Gravação: `fea_study` (configuração e resultado) e `fea_file` (arquivo compactado, citado pelo

@@ -1922,6 +1922,19 @@ foi integrada em 14/12/2026.
   `/var/backups/gbenger/r1797855810794/dados.tar.gz`; 2 projetos e 7 documentos mantidos). O `main`
   foi avançado até este ponto. Próximos itens do plano: 02 (inventário e unidades), 04 (pendências acionáveis), 05
   (comparador de malhas).
+- Consolidação (21/12/2026), três itens, cada um com testes:
+  - inventário, unidades e cobertura (`inventario.py`, commit `284080a`): aba Arquivos com a unidade
+    lida e a usada por arquivo, pontos por grandeza e etapa, superfície coberta; "Unidades" (FEA-89)
+    bloqueia número que não cabe na unidade e "Peças sem resultado" (FEA-02) impede aprovar (T03);
+  - convergência de malha (`convergencia.py`, commit `0a22558`): Richardson e GCI de Celik (2008) com
+    três malhas, no máximo e na média de cada esfera; máximo divergente com média convergente vira
+    singularidade. Exigível pelo escopo (FEA-41). Rodadas sem carga informada passaram a ser comparáveis;
+  - casos de referência (`referencia.py` e `casos_de_referencia/`, commit `f0f9cf1`): placa com furo
+    em três malhas, viga em balanço e barra elastoplástica em ciclos, com o esperado de fórmula. O
+    memorial ganhou "Verificação do programa" e a aba Arquivos roda os casos sob pedido. Os arquivos
+    são sintéticos; quando houver os mesmos casos rodados no SolidWorks, entram no lugar deles.
+  - Validação: 7.654 testes de backend (4 pulados), 342 unitários, typecheck, build e 3 e2e da
+    ferramenta; tela conferida em 1920 e 2560. Não publicado na VPS.
 
 ### 11.39. Fórmulas de artigos (20/12/2026)
 
