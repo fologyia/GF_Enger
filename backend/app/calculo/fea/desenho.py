@@ -150,7 +150,9 @@ def vista(
     else:
         cam = enquadrar(frente, tudo, *area, folga=0.84)
 
-    itens: list[tuple[float, Callable[[], None]]] = []
+    # Tudo o que se desenha vai do fundo para a frente: triângulos, traços do contorno e pontos. As listas
+    # saem do numpy de uma vez e um laço só desenha; um lambda por triângulo custava segundos por figura.
+    camadas: list[tuple[Vetor, Callable[[int], None]]] = []
     if sup is not None:
         normal, _ = malha.normais(sup)
         luz = cam.frente * 0.8 + cam.cima * 0.5 + cam.direita * 0.3
@@ -162,43 +164,45 @@ def vista(
         tri, n = tri[na_tela], normal[virado][na_tela]
         cor = np.full((len(tri), 3), 226.0) if so_acima else cores(valores[tri].mean(axis=1), *base, paleta)
         brilho = 0.72 + 0.28 * np.clip(n @ (luz / np.linalg.norm(luz)), 0, 1)
-        cor = np.clip(cor * brilho[:, None], 0, 255).astype(int)
-        z = fundo[tri].mean(axis=1)
-        for i in range(len(tri)):
-            poligono = [tuple(p) for p in cantos[tri[i]]]
-            c3 = tuple(int(a) for a in cor[i])
-            itens.append((float(z[i]), lambda p=poligono, c=c3: d.polygon(p, fill=c)))  # type: ignore[misc]
+        cor_tri = [tuple(c) for c in np.clip(cor * brilho[:, None], 0, 255).astype(int).tolist()]
+        poligonos = cantos[tri].reshape(len(tri), 6).tolist()
+        camadas.append((fundo[tri].mean(axis=1), lambda i: d.polygon(poligonos[i], fill=cor_tri[i])))
     if contorno is not None and len(contorno):
         pares = contorno.reshape(-1, 2, 3)
         comprimento = np.linalg.norm(pares[:, 1] - pares[:, 0], axis=1)
         folga_z = 0.004 * float(np.ptp(tudo, axis=0).max())
         passo = max(float(np.ptp(tudo, axis=0).max()) / 60, 1e-6)
-        for (a, b), tamanho in zip(pares, comprimento, strict=True):
-            partes = max(1, int(np.ceil(tamanho / passo)))
-            t = np.linspace(0, 1, partes + 1)[:, None]
-            linha, z = cam.projetar(a + (b - a) * t)
-            for j in range(partes):
-                traco = [tuple(linha[j]), tuple(linha[j + 1])]
-                itens.append((float((z[j] + z[j + 1]) / 2) + folga_z, lambda p=traco: d.line(p, fill=(70, 78, 90), width=k)))  # type: ignore[misc]
+        # Cada aresta em pedaços, para a profundidade de cada pedaço decidir o que fica na frente.
+        partes = np.maximum(1, np.ceil(comprimento / passo)).astype(int)
+        qual = np.repeat(np.arange(len(pares)), partes)
+        j = np.arange(int(partes.sum())) - np.repeat(np.cumsum(partes) - partes, partes)
+        a, b = pares[qual, 0], pares[qual, 1]
+        p0, z0 = cam.projetar(a + (b - a) * (j / partes[qual])[:, None])
+        p1, z1 = cam.projetar(a + (b - a) * ((j + 1) / partes[qual])[:, None])
+        tracos = np.hstack([p0, p1]).tolist()
+        camadas.append(((z0 + z1) / 2 + folga_z, lambda i: d.line(tracos[i], fill=(70, 78, 90), width=k)))
     quais = np.arange(len(pontos)) if sup is None else np.zeros(0, dtype=int)
     if so_acima and limite is not None:
         if sup is None:  # sem a peça, os outros pontos dão o contorno
-            p2, z = cam.projetar(pontos[:: max(1, len(pontos) // 6000)])
-            r = 1.8 * k
-            for (x, y), fundo_do_ponto in zip(p2, z, strict=True):
-                itens.append((float(fundo_do_ponto), lambda x=x, y=y, r=r: d.ellipse([x - r, y - r, x + r, y + r], fill=(222, 226, 231))))  # type: ignore[misc]
+            claros, z_claros = cam.projetar(pontos[:: max(1, len(pontos) // 6000)])
+            lista_claros, rc = claros.tolist(), 1.8 * k
+            camadas.append((z_claros, lambda i: d.ellipse(
+                [lista_claros[i][0] - rc, lista_claros[i][1] - rc, lista_claros[i][0] + rc, lista_claros[i][1] + rc], fill=(222, 226, 231))))
         quais = np.flatnonzero(pontos_valor > limite)
     if len(quais):
         p2, z = cam.projetar(pontos[quais])
-        rgb = cores(pontos_valor[quais], *base, paleta).astype(int)
-        r = (2.6 if so_acima or len(quais) > 3000 else 3.4) * k
-        frente_de_tudo = 1e9 if so_acima else 0.0
-        for i in range(len(quais)):
-            x, y = p2[i]
-            c3 = VERMELHO if so_acima else tuple(int(a) for a in rgb[i])
-            itens.append((float(z[i]) + frente_de_tudo, lambda x=x, y=y, c=c3: d.ellipse([x - r, y - r, x + r, y + r], fill=c)))  # type: ignore[misc]
-    for _, desenhar in sorted(itens, key=lambda item: item[0]):
-        desenhar()
+        lista, r = p2.tolist(), (2.6 if so_acima or len(quais) > 3000 else 3.4) * k
+        cor_ponto = [VERMELHO] * len(quais) if so_acima else [tuple(c) for c in cores(pontos_valor[quais], *base, paleta).astype(int).tolist()]
+        camadas.append((z + (1e9 if so_acima else 0.0), lambda i: d.ellipse(
+            [lista[i][0] - r, lista[i][1] - r, lista[i][0] + r, lista[i][1] + r], fill=cor_ponto[i])))
+    if camadas:
+        profundidade = np.concatenate([np.asarray(z, dtype=np.float64) for z, _ in camadas])
+        camada = np.concatenate([np.full(len(z), c) for c, (z, _) in enumerate(camadas)])
+        indice = np.concatenate([np.arange(len(z)) for z, _ in camadas])
+        ordem = np.argsort(profundidade, kind="stable")
+        desenhos = [f for _, f in camadas]
+        for c, i in zip(camada[ordem].tolist(), indice[ordem].tolist(), strict=True):
+            desenhos[c](i)
 
     if pico is not None and not so_acima:
         p2, _ = cam.projetar(np.array([pico.ponto]))
@@ -236,7 +240,7 @@ def vista(
 def _png(img: Image.Image) -> bytes:
     menor = img.resize((img.width // _SUAVE, img.height // _SUAVE), Image.Resampling.LANCZOS)
     buf = BytesIO()
-    menor.save(buf, "PNG", optimize=True)
+    menor.save(buf, "PNG")  # "optimize" custava 3× o tempo para 4 % de arquivo
     return buf.getvalue()
 
 
