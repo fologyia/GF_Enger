@@ -1934,7 +1934,9 @@ foi integrada em 14/12/2026.
     memorial ganhou "Verificação do programa" e a aba Arquivos roda os casos sob pedido. Os arquivos
     são sintéticos; quando houver os mesmos casos rodados no SolidWorks, entram no lugar deles.
   - Validação: 7.654 testes de backend (4 pulados), 342 unitários, typecheck, build e 3 e2e da
-    ferramenta; tela conferida em 1920 e 2560. Não publicado na VPS.
+    ferramenta; tela conferida em 1920 e 2560. Publicado na VPS no release `r1797858926193` (commit
+    `367a135`; backup em `/var/backups/gbenger/r1797858926193/dados.tar.gz`; 2 projetos e 7 documentos
+    mantidos; os três casos de referência atendem lá, em 4,1 s). O `main` foi avançado até este ponto.
 
 ### 11.39. Fórmulas de artigos (20/12/2026)
 
