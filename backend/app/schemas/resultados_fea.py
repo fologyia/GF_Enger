@@ -661,6 +661,10 @@ class PedidoDeCampo(_Modelo):
     comparar: ReferenciaDeCampo | None = None
     #: Peças a mostrar; vazio mostra todas.
     pecas: list[str] = Field(default_factory=list, max_length=60)
+    #: Sem a deformada na tela, os deslocamentos de cada vértice não vão (só o máximo).
+    com_deslocamento: bool = True
+    #: Formas que a tela já tem (``CampoNaPeca.geometria``): a que for igual não vai de novo.
+    geometrias: list[str] = Field(default_factory=list, max_length=8)
 
 
 class FaceDoPonto(_Modelo):
@@ -710,6 +714,10 @@ class CampoNaPeca(_Modelo):
     aviso: Literal["", "sem_stl", "stl_fora_de_posicao", "superficie_com_rasgos"] = ""
     #: Peças do arquivo, para escolher quais mostrar.
     pecas: list[str] = []
+    #: Resumo de vértices, triângulos, faces, contorno e nomes das faces. Com ``geometria_repetida``, eles
+    #: vêm vazios: a tela já tem essa forma guardada por este resumo.
+    geometria: str = ""
+    geometria_repetida: bool = False
 
 
 ResultadoJson = dict[str, Any]

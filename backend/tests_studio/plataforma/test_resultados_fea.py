@@ -401,6 +401,9 @@ def test_regime_separa_quem_acomodou_de_quem_soma_deformacao(monkeypatch: pytest
     cena_ = cena.montar(s.PedidoDeCampo(estudo=estudo, rodada=estudo.rodadas[0].chave, grandeza="regime", etapa=5), g.__getitem__)
     cores = np.frombuffer(b64decode(cena_.valores), "<f4")
     assert cena_.superficie == "stl" and set(cores.tolist()) == {0.0, 1.0}  # sem meio-termo na divisa das peças
+    tri = np.frombuffer(b64decode(cena_.triangulos), "<u4").reshape(-1, 3)
+    assert (cores[tri] == cores[tri][:, :1]).all()  # cada triângulo tem uma classe só
+    assert len(cores) < 1.2 * (tri.max() + 1) and len(cores) < 3 * len(tri) / 2  # dentro da mancha, vértices partilhados
 
     soma = _ciclos(residual=0.02)[2]
     assert soma.regime is not None and soma.regime.pecas[0].acumula_pct == 100
@@ -545,6 +548,27 @@ def test_numeros_dos_arquivos_reais() -> None:
             assert next(x for x in r.simetria if x.eixo == eixo).diferenca_mediana_pct == pytest.approx(valor, abs=1)
         for valor in alvo["planos_mm"]:
             assert any(abs(m.valor_mm - valor) < 0.01 for m in r.medidas)
+
+
+def test_cena_nao_repete_a_forma_que_a_tela_ja_tem_e_so_manda_deslocamento_se_pedido() -> None:
+    g = _Guardados()
+    estudo = _pacote(g)
+    chave = estudo.rodadas[0].chave
+    primeira = cena.montar(s.PedidoDeCampo(estudo=estudo, rodada=chave, grandeza="tensao_vm", etapa=2), g.__getitem__)
+    assert primeira.geometria and not primeira.geometria_repetida and primeira.vertices and primeira.deslocamento
+
+    pedido = s.PedidoDeCampo(estudo=estudo, rodada=chave, grandeza="ures", etapa=2, geometrias=[primeira.geometria], com_deslocamento=False)
+    outra = cena.montar(pedido, g.__getitem__)
+    assert outra.geometria == primeira.geometria and outra.geometria_repetida
+    assert outra.vertices == outra.triangulos == outra.faces == outra.contorno == "" and not outra.nomes_das_faces
+    assert outra.valores and len(_reais(outra.valores)) == len(_reais(primeira.vertices)) // 3
+    assert outra.deslocamento == outra.pontos_deslocamento == "" and outra.deslocamento_maximo_mm == primeira.deslocamento_maximo_mm
+
+    # Outro nome de face muda a forma: ela vai de novo, com o nome novo.
+    face = primeira.faces_dos_pontos[0].id
+    renomeado = estudo.model_copy(update={"nomes_das_faces": {f"{chave}:{face}": "Raiz R20"}})
+    nova = cena.montar(pedido.model_copy(update={"estudo": renomeado}), g.__getitem__)
+    assert not nova.geometria_repetida and nova.geometria != primeira.geometria and "Raiz R20" in nova.nomes_das_faces
 
 
 def test_fator_de_seguranca_mostra_o_valor_medido_contra_o_requerido() -> None:

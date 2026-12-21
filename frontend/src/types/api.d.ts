@@ -5581,6 +5581,16 @@ export interface components {
              * @default []
              */
             pecas: string[];
+            /**
+             * Geometria
+             * @default
+             */
+            geometria: string;
+            /**
+             * Geometria Repetida
+             * @default false
+             */
+            geometria_repetida: boolean;
         };
         /** CampoVinculavel */
         CampoVinculavel: {
@@ -13207,6 +13217,13 @@ export interface components {
             comparar?: components["schemas"]["ReferenciaDeCampo"] | null;
             /** Pecas */
             pecas?: string[];
+            /**
+             * Com Deslocamento
+             * @default true
+             */
+            com_deslocamento: boolean;
+            /** Geometrias */
+            geometrias?: string[];
         };
         /** PedidoDeCasos */
         PedidoDeCasos: {

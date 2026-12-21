@@ -67,11 +67,32 @@ export function usePrevia(estudo: Estudo) {
   return { previa: vazio ? undefined : consulta.data, erro: pendente || vazio ? null : consulta.error, pendente }
 }
 
+type Forma = Pick<Projetos["CampoNaPeca"], "vertices" | "triangulos" | "faces" | "contorno" | "nomes_das_faces">
+
+/** Formas já recebidas, pelo resumo que o servidor dá: trocar de etapa ou de campo não baixa a peça de novo. */
+const formas = new Map<string, Forma>()
+
+/** Pede o campo dizendo quais formas a tela já tem e completa a resposta com a guardada. */
+export async function pedirCampo(corpo: object, usarGuardadas = true): Promise<Projetos["CampoNaPeca"]> {
+  const r = await pedido<Projetos["CampoNaPeca"]>(rota + "/field", "POST", { ...corpo, geometrias: usarGuardadas ? [...formas.keys()] : [] })
+  if (!r.geometria) return r
+  const guardada = formas.get(r.geometria)
+  if (r.geometria_repetida) {
+    // Saiu da memória enquanto o pedido ia: pede com a forma.
+    return guardada ? { ...r, ...guardada, geometria_repetida: false } : pedirCampo(corpo, false)
+  }
+  formas.delete(r.geometria)
+  formas.set(r.geometria, { vertices: r.vertices, triangulos: r.triangulos, faces: r.faces, contorno: r.contorno, nomes_das_faces: r.nomes_das_faces })
+  while (formas.size > 6) formas.delete(formas.keys().next().value!)
+  return r
+}
+
 /** O campo do 3D. A chave leva só o que muda a figura: digitar a carga não baixa a malha de novo. */
-export function useCampo(estudo: Estudo, chave: string, grandeza: Grandeza, etapa: number | null, completar: boolean, comparar: Referencia | null, pecas: string[]) {
+export function useCampo(estudo: Estudo, chave: string, grandeza: Grandeza, etapa: number | null, completar: boolean, comparar: Referencia | null, pecas: string[],
+  comDeslocamento: boolean) {
   const rodada = estudo.rodadas.find((r) => r.chave === chave)
   const corpo = {
-    rodada: chave, grandeza, etapa, completar_pelo_fos: completar, comparar, pecas,
+    rodada: chave, grandeza, etapa, completar_pelo_fos: completar, comparar, pecas, com_deslocamento: comDeslocamento,
     estudo: {
       material: estudo.material,
       rodadas: estudo.rodadas.filter((r) => r === rodada || (rodada && r.chave === comparar?.rodada)).map((r) => ({
@@ -83,7 +104,7 @@ export function useCampo(estudo: Estudo, chave: string, grandeza: Grandeza, etap
   const estavel = useEstavel(JSON.stringify(corpo))
   const consulta = useQuery({
     queryKey: ["campo-fea", estavel],
-    queryFn: () => pedido<Projetos["CampoNaPeca"]>(rota + "/field", "POST", JSON.parse(estavel)),
+    queryFn: () => pedirCampo(JSON.parse(estavel)),
     enabled: !!rodada?.arquivos.length && (JSON.parse(estavel) as { rodada: string }).rodada === chave, placeholderData: keepPreviousData, retry: false, staleTime: Infinity, gcTime: 60_000,
   })
   const campo = useMemo(() => consulta.data && abrirCampo(consulta.data), [consulta.data])

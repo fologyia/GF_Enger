@@ -5,8 +5,11 @@ A interpolação serve só para colorir. Máximos, tabelas e verificações usam
 
 from __future__ import annotations
 
+import hashlib
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 from scipy.sparse import coo_matrix
@@ -27,6 +30,49 @@ class Superficie:
 
     def cantos(self) -> Vetor:
         return self.vertices[self.triangulos]
+
+
+# --------------------------------------------------------------------------- contas guardadas
+
+#: A forma refinada e as faces dependem só da superfície e dos pontos, não dos valores: trocar de etapa ou
+#: de campo reaproveita. Poucas entradas, porque cada uma tem alguns MB.
+_GUARDADAS: dict[tuple[str, bytes], Any] = {}
+_QUANTAS = 24
+
+
+def impressao(*partes: Any) -> bytes:
+    """Resumo do conteúdo de arrays e valores simples: a chave das contas guardadas."""
+    h = hashlib.blake2b(digest_size=16)
+    for parte in partes:
+        if isinstance(parte, np.ndarray):
+            h.update(str((parte.dtype.str, parte.shape)).encode())
+            h.update(np.ascontiguousarray(parte).tobytes())
+        else:
+            h.update(repr(parte).encode())
+    return h.digest()
+
+
+def _somente_leitura(valor: Any) -> Any:
+    """O resultado guardado é partilhado: quem tentar alterá-lo recebe erro em vez de estragar a próxima conta."""
+    if isinstance(valor, np.ndarray):
+        valor.flags.writeable = False
+    elif isinstance(valor, Superficie):
+        _somente_leitura(valor.vertices), _somente_leitura(valor.triangulos)
+    elif isinstance(valor, Face):
+        _somente_leitura(valor.indices), _somente_leitura(valor.normal)
+    elif isinstance(valor, tuple | list):
+        for item in valor:
+            _somente_leitura(item)
+    return valor
+
+
+def guardada[T](nome: str, chave: bytes, calcular: Callable[[], T]) -> T:
+    if (pronta := _GUARDADAS.get((nome, chave))) is None:
+        pronta = _somente_leitura(calcular())
+        if len(_GUARDADAS) >= _QUANTAS:
+            _GUARDADAS.pop(next(iter(_GUARDADAS)))
+        _GUARDADAS[(nome, chave)] = pronta
+    return pronta  # type: ignore[no-any-return]
 
 
 def ler_stl(dados: bytes) -> Superficie:
@@ -89,6 +135,11 @@ def _unir(n: int, pares: Inteiros) -> Inteiros:
 
 
 def faces_da_superficie(sup: Superficie) -> tuple[Inteiros, list[Face]]:
+    """Faces do STL, guardadas pela superfície (ver ``_faces_da_superficie``)."""
+    return guardada("faces", impressao(sup.vertices, sup.triangulos), lambda: _faces_da_superficie(sup))
+
+
+def _faces_da_superficie(sup: Superficie) -> tuple[Inteiros, list[Face]]:
     """Faces do STL: manchas planas e, entre elas, as superfícies curvas (cilindros e raios).
 
     Devolve a face de cada triângulo e a lista, da maior área para a menor. Em ``Face.indices`` vão os triângulos.
@@ -234,6 +285,10 @@ def _devolver_arestas(dona: Inteiros, faces: list[Face], xyz: Vetor) -> None:
 
 def faces_dos_nos(sup: Superficie, xyz: Vetor) -> list[Face]:
     """Nós separados pela face do STL em que estão."""
+    return guardada("faces_dos_nos", impressao(sup.vertices, sup.triangulos, xyz), lambda: _faces_dos_nos(sup, xyz))
+
+
+def _faces_dos_nos(sup: Superficie, xyz: Vetor) -> list[Face]:
     do_triangulo, faces = faces_da_superficie(sup)
     dona = do_triangulo[localizar(sup, xyz)[0]]
     _devolver_arestas(dona, faces, xyz)
@@ -275,12 +330,22 @@ def superficie_colorida(sup: Superficie, xyz: Vetor, valores: Vetor, maximo: int
 
     ``completa``: a superfície é a da própria malha e tem dado em toda parte, então nenhum trecho fica cinza.
     """
-    lado = max(0.8 * espacamento(xyz), float(np.ptp(sup.vertices, axis=0).max()) / 500)
-    alcance = float(np.percentile(alcance_dos_pontos(xyz), 95))
-    cantos, pai = subdividir(sup.cantos(), lado, maximo, cKDTree(xyz), alcance)
-    vertices, indice = np.unique(np.round(cantos.reshape(-1, 3), 4) + 0.0, axis=0, return_inverse=True)
-    nova = Superficie(vertices, np.asarray(indice, dtype=np.int64).reshape(-1, 3))
-    return nova, colorir(vertices, xyz, valores, sem_limite=completa), pai
+    # A superfície da macro é feita dos nós da malha: refinada por ela mesma, a forma não muda com os nós de
+    # cada etapa e de cada campo, e a tela e o memorial reaproveitam.
+    nova, pai = refinada(sup, sup.vertices if completa else xyz, maximo)
+    return nova, colorir(nova.vertices, xyz, valores, sem_limite=completa), pai
+
+
+def refinada(sup: Superficie, xyz: Vetor, maximo: int = MAXIMO_DE_TRIANGULOS) -> tuple[Superficie, Inteiros]:
+    """Superfície partida onde há nós e o triângulo do STL de onde cada pedaço saiu. Guardada: não depende dos valores."""
+    def calcular() -> tuple[Superficie, Inteiros]:
+        lado = max(0.8 * espacamento(xyz), float(np.ptp(sup.vertices, axis=0).max()) / 500)
+        alcance = float(np.percentile(alcance_dos_pontos(xyz), 95))
+        cantos, pai = subdividir(sup.cantos(), lado, maximo, cKDTree(xyz), alcance)
+        vertices, indice = np.unique(np.round(cantos.reshape(-1, 3), 4) + 0.0, axis=0, return_inverse=True)
+        return Superficie(vertices, np.asarray(indice, dtype=np.int64).reshape(-1, 3)), pai
+
+    return guardada("refinada", impressao(sup.vertices, sup.triangulos, xyz, maximo), calcular)
 
 
 def em_classes(sup: Superficie, cor: Vetor, xyz: Vetor, valores: Vetor) -> tuple[Superficie, Vetor]:
@@ -288,7 +353,13 @@ def em_classes(sup: Superficie, cor: Vetor, xyz: Vetor, valores: Vetor) -> tuple
     cantos = sup.vertices[sup.triangulos]
     do_triangulo = valores[np.asarray(cKDTree(xyz).query(cantos.mean(axis=1))[1])]
     do_triangulo = np.where(np.isnan(cor[sup.triangulos]).all(axis=1), np.nan, do_triangulo)
-    return Superficie(cantos.reshape(-1, 3), np.arange(3 * len(cantos), dtype=np.int64).reshape(-1, 3)), np.repeat(do_triangulo, 3)
+    # O vértice só se divide na fronteira entre classes: dentro de uma mancha os triângulos continuam ligados.
+    classe = np.repeat(np.where(np.isnan(do_triangulo), -1, np.rint(do_triangulo)).astype(np.int64), 3)
+    base = int(classe.max(initial=0)) + 2
+    unicos, novo = np.unique(sup.triangulos.reshape(-1) * base + classe + 1, return_inverse=True)
+    valor = (unicos % base - 1).astype(np.float64)
+    valor[valor < 0] = np.nan
+    return Superficie(sup.vertices[unicos // base], np.asarray(novo, dtype=np.int64).reshape(-1, 3)), valor
 
 
 def contorno(sup: Superficie, do_triangulo: Inteiros) -> Vetor:

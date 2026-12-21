@@ -20080,6 +20080,16 @@
             "type": "array",
             "title": "Pecas",
             "default": []
+          },
+          "geometria": {
+            "type": "string",
+            "title": "Geometria",
+            "default": ""
+          },
+          "geometria_repetida": {
+            "type": "boolean",
+            "title": "Geometria Repetida",
+            "default": false
           }
         },
         "type": "object",
@@ -37810,6 +37820,19 @@
             "type": "array",
             "maxItems": 60,
             "title": "Pecas"
+          },
+          "com_deslocamento": {
+            "type": "boolean",
+            "title": "Com Deslocamento",
+            "default": true
+          },
+          "geometrias": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Geometrias"
           }
         },
         "type": "object",

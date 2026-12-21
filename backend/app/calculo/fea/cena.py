@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from base64 import b64encode
 from typing import Any
 
@@ -86,6 +87,16 @@ def descontar(campo: Campo, outro: Campo) -> tuple[Campo, int]:
     return Campo(campo.grandeza, campo.etapa, campo.tempo, tabela, campo.valores[tem] - menos[tem], campo.arquivos, campo.sha), int((~tem).sum())
 
 
+def _sem_repetir_a_forma(saida: s.CampoNaPeca, guardadas: list[str]) -> None:
+    """Dá o resumo da forma e, se a tela já a tem, deixa de mandar: são uns 70 % do campo e não mudam entre etapas."""
+    partes = (saida.vertices, saida.triangulos, saida.faces, saida.contorno, "\n".join(saida.nomes_das_faces))
+    saida.geometria = hashlib.blake2b("\x00".join(partes).encode(), digest_size=12).hexdigest()
+    if saida.geometria in guardadas:
+        saida.geometria_repetida = True
+        saida.vertices = saida.triangulos = saida.faces = saida.contorno = ""
+        saida.nomes_das_faces = []
+
+
 def montar(pedido: s.PedidoDeCampo, carregar: Carregar) -> s.CampoNaPeca:
     estudo = pedido.estudo
     rodada = next((r for r in estudo.rodadas if r.chave == pedido.rodada), None)
@@ -162,20 +173,22 @@ def montar(pedido: s.PedidoDeCampo, carregar: Carregar) -> s.CampoNaPeca:
         linhas = malha.contorno(sup, do_triangulo)
         saida.contorno = b64(linhas)
         saida.caixa_min, saida.caixa_max = campos.ponto(sup.vertices.min(axis=0)), campos.ponto(sup.vertices.max(axis=0))
+        _sem_repetir_a_forma(saida, pedido.geometrias)
     elif sup is not None:
         saida.aviso = "stl_fora_de_posicao"
     else:
         saida.aviso = "sem_stl"
     if (lido := solver.deslocamento(conteudo, pedido.etapa)) is not None:
         base, u = lido
-
-        def mover(xyz: Vetor) -> Vetor:
-            return np.column_stack([campos.na_posicao(base.tabela, u[:, k], xyz, np.inf)[0] for k in range(3)])
-
-        saida.pontos_deslocamento = b64(mover(t.xyz))
-        if saida.superficie == "stl":
-            saida.deslocamento, saida.contorno_deslocamento = b64(mover(fina.vertices)), b64(mover(linhas.reshape(-1, 3)))
         saida.deslocamento_maximo_mm = float(np.linalg.norm(u, axis=1).max())
+        if pedido.com_deslocamento:
+
+            def mover(xyz: Vetor) -> Vetor:
+                return np.column_stack([campos.na_posicao(base.tabela, u[:, k], xyz, np.inf)[0] for k in range(3)])
+
+            saida.pontos_deslocamento = b64(mover(t.xyz))
+            if saida.superficie == "stl":
+                saida.deslocamento, saida.contorno_deslocamento = b64(mover(fina.vertices)), b64(mover(linhas.reshape(-1, 3)))
     if fy and not diferenca_de and campo.grandeza in {"tensao_vm", "deformacao_total", "deformacao_plastica"}:
         limite = {"tensao_vm": fy, "deformacao_total": 100 * verificacoes.deformacao_de_escoamento(estudo.material, fy),
                   "deformacao_plastica": 0.001}[campo.grandeza]

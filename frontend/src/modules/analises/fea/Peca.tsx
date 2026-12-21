@@ -62,6 +62,7 @@ function LegendaDoRegime() {
 
 export function Peca({
   campo, r, rodadas, grandeza, etapa, completar, pendente, foco, apelidos, referencias, comparar, descontar, pecas, mostrarPecas, escolher, trocarRodada, mudarCompletar, irAoPico,
+  deformada, deformar,
 }: {
   campo: CampoAberto; r: ResultadoDaRodada; rodadas: { chave: string; nome: string }[]
   grandeza: Grandeza; etapa: number | null; completar: boolean; pendente: boolean; foco: Foco | null
@@ -75,6 +76,9 @@ export function Peca({
   trocarRodada: (chave: string) => void
   mudarCompletar: (v: boolean) => void
   irAoPico: () => void
+  /** Fica com quem pede o campo: sem a deformada, os deslocamentos de cada vértice não precisam vir. */
+  deformada: boolean
+  deformar: (v: boolean) => void
 }) {
   const { t } = useTranslation()
   const fos = campo.bruto.grandeza === "fos", regime = campo.bruto.grandeza === "regime"
@@ -85,7 +89,6 @@ export function Peca({
   const [pontos, mostrarPontos] = useState(false)
   const [zonas, mostrarZonas] = useState(false)
   const [apoios, mostrarApoios] = useState(false)
-  const [deformada, deformar] = useState(false)
   const [vezes, ampliar] = useState<number | null>(null)
   const [animar, mexer] = useState(false)
   const [percorrer, andar] = useState(false)

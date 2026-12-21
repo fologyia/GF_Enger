@@ -22,6 +22,7 @@ export function Resultados() {
   const [visiveis, mostrar] = useState<string[]>([])
   const [completar, completarPeloFos] = useState(true)
   const [foco, focarEm] = useState<Foco | null>(null)
+  const [deformada, deformar] = useState(false)
   const { previa, erro, pendente } = usePrevia(estudo)
   const resultado = previa?.resultado
   const chave = [vista, resultado?.principal].find((c) => c && estudo.rodadas.some((r) => r.chave === c)) ?? estudo.rodadas[0]?.chave ?? ""
@@ -41,7 +42,7 @@ export function Resultados() {
   const conhecidas = new Set(r?.pecas?.map((p) => p.nome))
   const pecas = visiveis.filter((p) => conhecidas.has(p))
   const cena = useCampo(estudo, r && ativo ? chave : "", grandeza, etapa, completar && grandeza === "tensao_vm" && !!r?.nos_so_no_fos,
-    comparar ? { rodada: comparar.rodada, etapa: comparar.etapa } : null, pecas)
+    comparar ? { rodada: comparar.rodada, etapa: comparar.etapa } : null, pecas, deformada)
   const pico = cena.campo?.bruto.pico
 
   const focar = useCallback<Focar>((ponto, alcance = 12) =>
@@ -74,6 +75,7 @@ export function Resultados() {
         grandeza={grandeza} etapa={etapa} completar={completar} pendente={pendente || cena.pendente} foco={foco} apelidos={estudo.nomes_das_faces}
         referencias={referencias} comparar={comparar ?? null} descontar={descontar} pecas={pecas} mostrarPecas={mostrar}
         escolher={(g, e) => escolher({ rodada: chave, grandeza: g, etapa: e })} trocarRodada={ver} mudarCompletar={completarPeloFos}
+        deformada={deformada} deformar={deformar}
         irAoPico={() => pico && focar(pico.ponto, 0.15 * Math.hypot(...[0, 1, 2].map((k) => cena.campo!.bruto.caixa_max[k]! - cena.campo!.bruto.caixa_min[k]!)))} />}
       {r && !campos.length && <p className="text-muted">{t("fea.noFields")}</p>}
     </div>
