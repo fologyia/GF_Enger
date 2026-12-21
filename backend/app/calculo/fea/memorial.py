@@ -25,13 +25,14 @@ from app.calculo.fea import (
     criterios,
     desenho,
     historico,
+    inventario,
     leitura,
     malha,
     solver,
 )
 from app.calculo.fea.analise import Campo, Carregar, Conteudo
 from app.calculo.fea.interpretacao import lugar
-from app.calculo.fea.leitura import ESCALA_DE_TELA, Vetor
+from app.calculo.fea.leitura import ESCALA_DE_TELA, ROTULOS, Vetor
 from app.calculo.fea.verificacoes import deformacao_de_escoamento, num, pct, razao_teorica, uso
 from app.calculo.registros import criar_registro_tecnico
 from app.schemas import resultados_fea as s
@@ -499,7 +500,38 @@ def _dados(estudo: s.EstudoFea, rodada: s.Rodada, r: s.ResultadoDaRodada, carreg
     return [
         _tabela("Rodada analisada", ["Dado", "Valor"], cast(list[list[Any]], informados), [2600, 6760]),
         _arquivos(rodada, carregar),
+        *_unidades_e_cobertura(r),
     ]
+
+
+def _unidades_e_cobertura(r: s.ResultadoDaRodada) -> list[Bloco]:
+    """De onde veio cada unidade e o que a rodada cobre: o que se precisa para confiar nos números."""
+    blocos: list[Bloco] = []
+    linhas = [[x.arquivo + (" (corrigido)" if x.corrigido else ""),
+               inventario.familias(x.grandezas, x.unidades) or ("superfície (STL)" if x.tipo == "stl" else _VAZIO), x.coordenadas or _VAZIO]
+              for x in r.inventario if x.unidades or x.coordenadas]
+    if linhas:
+        if len(linhas) > 14:
+            vistas: dict[tuple[str, str], int] = {}
+            for linha in linhas:
+                vistas[linha[1], linha[2]] = vistas.get((linha[1], linha[2]), 0) + 1
+            linhas = [[f"{n} arquivos" if n > 1 else "1 arquivo", *chave] for chave, n in vistas.items()]
+        blocos.append(_tabela("Unidades: como veio no arquivo e como foi usada", ["Arquivo", "Grandezas e unidade", "Coordenadas"],
+                              linhas, [2600, 5160, 1600], 7.5))
+    c = r.cobertura
+    principais = [(g, linha) for g, linha in zip(c.grandezas, c.pontos, strict=True) if g in inventario.PRINCIPAIS] if c else []
+    if c is not None and principais and len(c.etapas) > 1:
+        blocos.append(_tabela(
+            "Pontos por grandeza e etapa (— é falta)", ["Grandeza", *[f"Etapa {e}" if e is not None else "Única" for e in c.etapas]],
+            [[ROTULOS.get(g, g), *[num(n, 0) if n else "—" for n in linha]] for g, linha in principais],
+            [2400, *[max(500, 6960 // len(c.etapas))] * len(c.etapas)], 7))
+    if c is not None:
+        cobre = (f"O CSV de tensão cobre {pct(c.superficie_coberta_pct, 0)} da superfície da peça."
+                 if c.superficie_coberta_pct is not None else "")
+        texto = " ".join(x for x in (cobre, *c.avisos[1 if cobre and c.avisos and c.avisos[0].startswith("O CSV") else 0:]) if x)
+        if texto:
+            blocos.append(_p(texto))
+    return blocos
 
 
 def _material(estudo: s.EstudoFea, r: s.ResultadoDaRodada) -> list[Bloco]:

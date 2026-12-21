@@ -291,6 +291,9 @@ def _ler_campo(nome: str, dados: bytes, texto: str) -> Lido:
         raise ArquivoIlegivel("Faltam as coordenadas X, Y e Z. Exporte com as coordenadas dos nós.")
     i_comp = next((i for i, n in enumerate(nomes) if n.startswith("component")), None)
     ids = _numerica(quadro[0])
+    unidade_xyz = _unidade(colunas[eixos["x"]])  # type: ignore[index]
+    if unidade_xyz and unidade_xyz not in _COMPRIMENTO:
+        raise ArquivoIlegivel(f"As coordenadas vêm em “{unidade_xyz}”, unidade que não reconheço. Exporte em mm.")
     xyz = np.column_stack([
         _numerica(quadro[i]) * _COMPRIMENTO.get(_unidade(colunas[i]) or "mm", 1.0)
         for i in eixos.values() if i is not None
@@ -298,6 +301,7 @@ def _ler_campo(nome: str, dados: bytes, texto: str) -> Lido:
 
     resultado, plotagem = cab.get("resultado", ""), cab.get("plotagem", "")
     campos: dict[str, Vetor] = {}
+    originais: dict[str, tuple[str, float]] = {}
     lidas: list[s.ColunaLida] = []
     avisos: list[str] = []
     for i, rotulo in enumerate(colunas):
@@ -307,7 +311,9 @@ def _ler_campo(nome: str, dados: bytes, texto: str) -> Lido:
         g = grandeza(resultado if generica else re.sub(r"\(.*", "", rotulo), plotagem)
         if g in campos:
             continue
-        campos[g] = _numerica(quadro[i]) * _fator(g, _unidade(rotulo), rotulo)
+        bruta = re.search(r"\((.*)\)\s*$", rotulo)
+        originais[g] = (bruta.group(1).strip() if bruta else "", _fator(g, _unidade(rotulo), rotulo))
+        campos[g] = _numerica(quadro[i]) * originais[g][1]
         if g == "outra":
             avisos.append(f"Não reconheci o tipo de resultado “{resultado or rotulo}”. Escolha a grandeza na tabela de arquivos.")
     if not campos:
@@ -345,7 +351,8 @@ def _ler_campo(nome: str, dados: bytes, texto: str) -> Lido:
     for chave_do_campo, v in tabela.colunas.items():
         lidas.append(s.ColunaLida(
             grandeza=chave_do_campo, rotulo=ROTULOS[chave_do_campo], unidade=UNIDADES[chave_do_campo],  # type: ignore[arg-type]
-            minimo=float(v.min()), maximo=float(v.max())))
+            minimo=float(v.min()), maximo=float(v.max()),
+            unidade_original=originais.get(chave_do_campo, ("", 1.0))[0], fator=originais.get(chave_do_campo, ("", 1.0))[1]))
 
     etapa = tempo = None
     if (m := _ETAPA.search(cab.get("etapa", ""))):
@@ -358,7 +365,7 @@ def _ler_campo(nome: str, dados: bytes, texto: str) -> Lido:
         analise=_analise(cab, etapa), plotagem=re.sub(r"\s+", " ", plotagem).strip(), data=_data(cab.get("data", "")),
         etapa=etapa, tempo_s=tempo, local=local, colunas=lidas, n=len(tabela.ids),  # type: ignore[arg-type]
         componentes=tabela.componentes, criterio_fos=cab.get("criterio", ""),
-        fos_minimo_informado=numero(minimo.group(1)) if minimo else None, avisos=avisos,
+        fos_minimo_informado=numero(minimo.group(1)) if minimo else None, avisos=avisos, unidade_das_coordenadas=unidade_xyz,
     )
     return Lido(meta=meta, tabela=tabela)
 

@@ -6973,5 +6973,20 @@
   "fea.check.pecas_fora": "Peças fora da verificação",
   "fea.check.falha_plastica": "Deformação plástica excessiva",
   "fea.check.falha_local": "Falha local",
-  "fea.check.fadiga": "Fadiga"
+  "fea.check.fadiga": "Fadiga",
+  "fea.inv.stresses": "tensões",
+  "fea.inv.strains": "deformações",
+  "fea.inv.displacements": "deslocamentos",
+  "fea.inv.coverage": "Cobertura da rodada",
+  "fea.inv.surface": "O CSV de tensão da etapa avaliada cobre {{pct}} da superfície da peça.",
+  "fea.inv.units": "Grandezas e unidade (arquivo → usada)",
+  "fea.inv.coords": "Coordenadas",
+  "fea.inv.corrected": "grandeza ou etapa corrigida na tela",
+  "fea.inv.surfaceFile": "superfície (STL)",
+  "fea.check.unidades": "Unidades e ordem de grandeza",
+  "fea.check.pecas_sem_dado": "Peças verificadas com resultado",
+  "fea.inv.quantity": "Grandeza",
+  "fea.inv.single": "Única",
+  "fea.inv.step": "Etapa {{n}}",
+  "fea.inv.studyFile": "dados do estudo (material, malha, cargas, reações)"
 }

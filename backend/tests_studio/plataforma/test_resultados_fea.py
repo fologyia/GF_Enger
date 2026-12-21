@@ -201,14 +201,16 @@ def test_pico_so_no_fos_vale_na_verificacao() -> None:
     assert "cobertura" in {p.codigo for p in r.pendencias}
 
 
-def _barra(elastica: bool, maximo: float = 1200) -> tuple[_Guardados, list[s.ArquivoDoEstudo]]:
+def _barra(elastica: bool, maximo: float = 1200, deformacao: tuple[str, float] = ("", 1.0)) -> tuple[_Guardados, list[s.ArquivoDoEstudo]]:
     xyz = d.grade(60, 10)
     imposta = np.interp(xyz[:, 0], [0, 118], [20, maximo])
     tensao, e = (imposta, imposta / d.RAZAO) if elastica else d.bilinear(imposta)
     g = _Guardados()
     ids = np.arange(len(xyz)) + 1
+    unidade, fator = deformacao
     return g, [g.por("t.csv", d.csv(ids, xyz, tensao)),
-               g.por("e.csv", d.csv(ids, xyz + [0.1, 0.1, 0], e, resultado="ESTRN", unidade="", elemento=True, plotagem="Total Deformação Deformação1"))]
+               g.por("e.csv", d.csv(ids, xyz + [0.1, 0.1, 0], e * fator, resultado="ESTRN", unidade=unidade, elemento=True,
+                                    plotagem="Total Deformação Deformação1"))]
 
 
 def test_nao_linear_que_escoa_e_aprovada() -> None:
@@ -802,7 +804,7 @@ def test_t01_sem_escopo_nada_aprova() -> None:
     sem = analise.analisar(estudo.model_copy(update={"escopo": s.EscopoDoEstudo()}), g.__getitem__).rodadas[0]
     v = _verificacao(sem, "escopo")
     assert v.status == "NOT_EVALUATED" and v.obrigatoria and v.regra == "FEA-00" and "Preencha o escopo" in v.proxima_acao
-    assert sem.conclusao == "INCOMPLETO" and not any(x.obrigatoria for x in sem.verificacoes if x.codigo not in ("escopo", "pecas_fora"))
+    assert sem.conclusao == "INCOMPLETO" and not any(x.obrigatoria for x in sem.verificacoes if x.codigo not in ("escopo", "pecas_fora", "pecas_sem_dado"))
     assert v.texto.endswith("Falta a peça, o uso previsto e os modos de falha.")
 
 
@@ -894,3 +896,70 @@ def test_peca_fora_da_verificacao_pede_justificativa() -> None:
     r = analise.analisar(estudo, g.__getitem__).rodadas[0]
     v = _verificacao(r, "pecas_fora")
     assert v.status == "NOT_EVALUATED" and "Porca-1" in v.substituicao and r.conclusao == "INCOMPLETO"
+
+
+# --------------------------------------------------------------------------- inventário e unidades (plano FEA Rev. A, item 02 e T03)
+
+
+def _placa_com_furo(unidade: str, fator: float) -> tuple[_Guardados, s.Rodada]:
+    xyz, vm = d.placa_com_furo()
+    g = _Guardados()
+    a = g.por("vm.csv", d.csv(np.arange(len(xyz)) + 1, xyz, vm * fator, unidade=unidade, plotagem="Estático tensão nodal Tensão1",
+                              etapa=None, estudo="Estático 1"))
+    return g, s.Rodada(chave="a", analise="linear", arquivos=[a])
+
+
+def test_t03_tensao_em_pa_e_em_mpa_da_o_mesmo_parecer() -> None:
+    a = _analisar(*_placa_com_furo("N/mm^2 (MPa)", 1.0), material=MATERIAL).rodadas[0]
+    b = _analisar(*_placa_com_furo("N/m^2", 1e6), material=MATERIAL).rodadas[0]
+    assert a.tensao_maxima_MPa == pytest.approx(b.tensao_maxima_MPa) and a.conclusao == b.conclusao
+    assert [(v.codigo, v.status) for v in a.verificacoes] == [(v.codigo, v.status) for v in b.verificacoes]
+    assert b.inventario[0].unidades == ["N/m^2 → MPa (× 1e-06)"] and a.inventario[0].unidades == ["N/mm^2 (MPa) → MPa"]
+    assert b.inventario[0].coordenadas == "mm" and _verificacao(b, "unidades").status == "PASS"
+
+
+def _rodada_da_barra(arquivos: list[s.ArquivoDoEstudo]) -> s.Rodada:
+    return s.Rodada(chave="a", arquivos=arquivos, carga_de_verificacao=30, etapas=[s.Etapa(etapa=13, carga=30)])
+
+
+def test_t03_deformacao_em_porcento_e_em_fracao_dao_o_mesmo_parecer() -> None:
+    g1, a1 = _barra(False)
+    g2, a2 = _barra(False, deformacao=("%", 100))
+    r1 = _analisar(g1, _rodada_da_barra(a1), material=MATERIAL).rodadas[0]
+    r2 = _analisar(g2, _rodada_da_barra(a2), material=MATERIAL).rodadas[0]
+    assert _verificacao(r1, "plastica").demanda == pytest.approx(_verificacao(r2, "plastica").demanda) and r1.conclusao == r2.conclusao == "APROVADO"
+    assert next(x for x in r2.inventario if x.arquivo == "e.csv").unidades == ["% → fração (× 0.01)"]
+    assert next(x for x in r1.inventario if x.arquivo == "e.csv").unidades == ["fração (assumida)"]
+    assert "e.csv" in _verificacao(r1, "unidades").texto and _verificacao(r1, "unidades").status == "PASS"
+
+
+def test_deformacao_em_porcento_lida_como_fracao_bloqueia() -> None:
+    g, a = _barra(False, deformacao=("", 100))
+    r = _analisar(g, _rodada_da_barra(a), material=MATERIAL).rodadas[0]
+    v = _verificacao(r, "unidades")
+    assert v.status == "FAIL" and "parece estar em %" in v.texto and v.regra == "FEA-89" and "Opções do sistema" in v.proxima_acao
+    assert r.conclusao == "BLOQUEADO" and "unidade da exportação" in r.bloqueios[0]
+
+
+def test_peca_verificada_sem_resultado_impede_aprovar() -> None:
+    g, estudo, r = _ciclos()
+    assert _verificacao(r, "pecas_sem_dado").status == "PASS" and r.conclusao == "APROVADO"
+    estudo.rodadas[0].pecas.append(s.PecaDaRodada(nome="Pino-1", material=MATERIAL))
+    x = analise.analisar(estudo, g.__getitem__).rodadas[0]
+    v = _verificacao(x, "pecas_sem_dado")
+    assert v.status == "NOT_EVALUATED" and v.obrigatoria and "Pino-1" in v.substituicao and x.conclusao == "INCOMPLETO"
+    assert x.cobertura is not None and x.cobertura.pecas_sem_tensao == ["Pino-1"]
+
+
+def test_csv_de_uma_face_so_e_cobertura_parcial() -> None:
+    g = _Guardados()
+    stl = g.por("caixa.stl", d.stl(d.caixa((0, 0, 0), (40, 20, 10))))
+    topo = d.grade(21, 11, z=10.0)
+    vm = g.por("vm.csv", d.csv(np.arange(len(topo)) + 1, topo, 50 + topo[:, 0], plotagem="Estático tensão nodal Tensão1",
+                               etapa=None, estudo="Estático 1"))
+    r = _analisar(g, s.Rodada(chave="a", analise="linear", arquivos=[vm], stl=stl.sha256, stl_nome="caixa.stl"), material=MATERIAL).rodadas[0]
+    assert r.cobertura is not None and r.cobertura.superficie_coberta_pct is not None and r.cobertura.superficie_coberta_pct < 80
+    v = _verificacao(r, "cobertura")
+    assert v.status == "FAIL" and "da superfície" in v.texto and not v.obrigatoria
+    assert [x.tipo for x in r.inventario] == ["campo", "stl"] and r.inventario[1].coordenadas == "mm"
+    assert r.cobertura.grandezas == ["tensao_vm"] and r.cobertura.pontos == [[len(topo)]]

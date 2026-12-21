@@ -6982,5 +6982,20 @@
   "fea.check.pecas_fora": "Parts left out of the check",
   "fea.check.falha_plastica": "Excessive plastic strain",
   "fea.check.falha_local": "Local failure",
-  "fea.check.fadiga": "Fatigue"
+  "fea.check.fadiga": "Fatigue",
+  "fea.inv.stresses": "stresses",
+  "fea.inv.strains": "strains",
+  "fea.inv.displacements": "displacements",
+  "fea.inv.coverage": "Run coverage",
+  "fea.inv.surface": "The stress CSV of the evaluated step covers {{pct}} of the part surface.",
+  "fea.inv.units": "Quantities and unit (file → used)",
+  "fea.inv.coords": "Coordinates",
+  "fea.inv.corrected": "quantity or step corrected on screen",
+  "fea.inv.surfaceFile": "surface (STL)",
+  "fea.check.unidades": "Units and order of magnitude",
+  "fea.check.pecas_sem_dado": "Checked parts with results",
+  "fea.inv.quantity": "Quantity",
+  "fea.inv.single": "Single",
+  "fea.inv.step": "Step {{n}}",
+  "fea.inv.studyFile": "study data (material, mesh, loads, reactions)"
 }

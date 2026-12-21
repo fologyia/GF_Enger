@@ -386,6 +386,41 @@ function Leitura({ r, resultado }: { r: ResultadoDaRodada; resultado: Resultado 
   </div>
 }
 
+const PRINCIPAIS = ["tensao_vm", "fos", "deformacao_total", "deformacao_plastica", "ures", "pressao_contato", "erro_energia"]
+
+/** Cada arquivo com a unidade que trazia e a que foi usada, e a cobertura por grandeza e etapa. */
+function Inventario({ r }: { r: ResultadoDaRodada }) {
+  const { t } = useTranslation()
+  const familia = (g: string) => g.startsWith("tensao_") || g === "pressao_contato" ? t("fea.inv.stresses")
+    : g.startsWith("deformacao_") ? t("fea.inv.strains") : ["ux", "uy", "uz", "ures"].includes(g) ? t("fea.inv.displacements") : t(`fea.q.${g}`)
+  const unidades = (x: NonNullable<ResultadoDaRodada["inventario"]>[number]) => {
+    const grupos = new Map<string, number>()
+    ;(x.grandezas ?? []).forEach((g, i) => { const k = `${familia(g)}\u0000${x.unidades?.[i] ?? ""}`; grupos.set(k, (grupos.get(k) ?? 0) + 1) })
+    return [...grupos].map(([k, n]) => { const [f, u] = k.split("\u0000"); return `${f}${n > 1 ? ` (${n})` : ""}: ${u}` }).join("; ")
+  }
+  const c = r.cobertura
+  const principais = (c?.grandezas ?? []).map((g, i) => [g, c!.pontos?.[i] ?? []] as const).filter(([g]) => PRINCIPAIS.includes(g))
+  return <div className="space-y-3">
+    {c && <section className="space-y-1">
+      <h3 className="font-medium">{t("fea.inv.coverage")}</h3>
+      {c.superficie_coberta_pct != null && <p className={c.superficie_coberta_pct < 80 ? "text-warn" : undefined}>
+        {t("fea.inv.surface", { pct: porcento(c.superficie_coberta_pct, 0) })}</p>}
+      {c.avisos?.filter((a) => !a.startsWith("O CSV de tensão")).map((a) => <p key={a} className="text-warn">{a}</p>)}
+      {principais.length > 0 && (c.etapas?.length ?? 0) > 1 && <TabelaProjeto
+        colunas={["fea.inv.quantity", ...(c.etapas ?? []).map((e) => e == null ? t("fea.inv.single") : t("fea.inv.step", { n: e }))]}
+        linhas={principais.map(([g, linha]) => [t(`fea.q.${g}`), ...linha.map((n, i) => <span key={i} className={cx("tabular-nums", !n && "text-warn")}>{n ? numero(n, 0) : "—"}</span>)])} />}
+    </section>}
+    <TabelaProjeto colunas={["fea.col.file", "fea.inv.units", "fea.inv.coords", "fea.step", "n", "fea.parts", "SHA-256"]}
+      linhas={(r.inventario ?? []).map((x) => [
+        <span key="a" className="break-words">{x.arquivo}{x.corrigido && <em className="block text-muted">{t("fea.inv.corrected")}</em>}</span>,
+        <span key="u" className={cx("block max-w-[34rem]", x.unidades?.some((u) => u.endsWith("(assumida)")) && "text-warn")}>
+          {unidades(x) || (x.tipo === "stl" ? t("fea.inv.surfaceFile") : x.tipo === "estudo" ? t("fea.inv.studyFile") : "—")}</span>,
+        <span key="c" className={x.coordenadas?.endsWith("(assumida)") ? "text-warn" : undefined}>{x.coordenadas || "—"}</span>,
+        x.etapa ?? "—", x.n || "—", (x.pecas ?? []).join(", ") || "—", <code key="h" title={x.sha256}>{x.sha256.slice(0, 12)}</code>,
+      ])} />
+  </div>
+}
+
 export function abasDoEstudo({ r, resultado, estudo, arquivos, campo, focar, renomear, verRegime, t }: {
   verRegime: () => void
   r: ResultadoDaRodada; resultado: Resultado; estudo: Estudo; arquivos: Arquivo[]; campo: CampoAberto | undefined
@@ -414,10 +449,10 @@ export function abasDoEstudo({ r, resultado, estudo, arquivos, campo, focar, ren
       conteudo: <Linearizacao r={r} /> }] : []),
     ...(r.mohr ? [{ id: "mohr", titulo: t("fea.tab.critical"), conteudo: <Suspense fallback={espera}><PontoCritico m={r.mohr} focar={focar} /></Suspense> }] : []),
     { id: "campos", titulo: t("fea.tab.fields"), contagem: r.campos?.length, conteudo: <Campos r={r} focar={focar} /> },
-    { id: "arquivos", titulo: t("fea.tab.files"), contagem: arquivos.length, conteudo: <div className="space-y-3">
-      <TabelaProjeto colunas={["fea.col.file", "fea.col.model", "fea.col.study", "fea.col.plot", "fea.step", "n", "fea.col.date", "SHA-256"]}
+    { id: "arquivos", titulo: t("fea.tab.files"), contagem: r.inventario?.length || arquivos.length, conteudo: <div className="space-y-3">
+      {r.inventario?.length ? <Inventario r={r} /> : <TabelaProjeto colunas={["fea.col.file", "fea.col.model", "fea.col.study", "fea.col.plot", "fea.step", "n", "fea.col.date", "SHA-256"]}
         linhas={arquivos.map((a) => [a.nome, a.modelo || "—", a.estudo || "—", a.plotagem || a.tipo, a.etapa ?? "—", a.n, a.data || "—",
-          <code key="h" title={a.sha256}>{a.sha256.slice(0, 12)}</code>])} />
+          <code key="h" title={a.sha256}>{a.sha256.slice(0, 12)}</code>])} />}
       <Lista titulo="fea.references" itens={resultado.referencias} />
       <p className="text-muted">{Object.values(resultado.motor ?? {}).join(" · ")}</p>
     </div> },

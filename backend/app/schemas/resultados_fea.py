@@ -50,6 +50,10 @@ class ColunaLida(_Modelo):
     unidade: str = ""
     minimo: float
     maximo: float
+    #: Como veio no arquivo: vazio quando a coluna não trazia unidade e ela foi assumida.
+    unidade_original: str = ""
+    #: Multiplica o valor do arquivo para chegar à unidade usada (MPa, mm ou deformação adimensional).
+    fator: float = 1.0
 
 
 class ArquivoFea(_Modelo):
@@ -73,6 +77,8 @@ class ArquivoFea(_Modelo):
     componentes: list[str] = []
     criterio_fos: str = ""
     fos_minimo_informado: float | None = None
+    #: Unidade das coordenadas X, Y e Z como veio no arquivo; vazia quando foi assumido mm.
+    unidade_das_coordenadas: str = ""
     avisos: list[str] = []
 
 
@@ -694,6 +700,37 @@ class RegimeDosCiclos(_Modelo):
     pecas: list[RegimeDaPeca] = []
 
 
+class LinhaDoInventario(_Modelo):
+    """Um arquivo da rodada: o que ele traz, de onde vem cada unidade e quanto da peça ele cobre."""
+
+    arquivo: str
+    sha256: Sha
+    tipo: TipoDeArquivo
+    grandezas: list[Grandeza] = []
+    etapa: int | None = None
+    local: Literal["no", "elemento"] | None = None
+    n: int = 0
+    #: "N/m^2 → MPa (× 1e-06)" por coluna, na ordem das grandezas; "assumida" quando o arquivo não dizia.
+    unidades: list[str] = []
+    coordenadas: str = ""
+    pecas: list[str] = []
+    #: O usuário trocou a grandeza ou a etapa lidas do arquivo.
+    corrigido: bool = False
+    avisos: list[str] = []
+
+
+class CoberturaDaRodada(_Modelo):
+    """O que a rodada tem: pontos por grandeza e etapa, peças sem dado e quanto da superfície o CSV de tensão cobre."""
+
+    grandezas: list[Grandeza] = []
+    etapas: list[int | None] = []
+    #: Pontos de cada grandeza (linha) em cada etapa (coluna); 0 é falta.
+    pontos: list[list[int]] = []
+    pecas_sem_tensao: list[str] = []
+    superficie_coberta_pct: float | None = None
+    avisos: list[str] = []
+
+
 class ResultadoDaRodada(_Modelo):
     chave: str
     nome: str
@@ -738,6 +775,8 @@ class ResultadoDaRodada(_Modelo):
     bloqueios: list[str] = []
     avisos: list[str] = []
     pendencias: list[PendenciaFea] = []
+    inventario: list[LinhaDoInventario] = []
+    cobertura: CoberturaDaRodada | None = None
 
 
 class LinhaDeComparacao(_Modelo):

@@ -4806,6 +4806,11 @@ export interface components {
             /** Fos Minimo Informado */
             fos_minimo_informado?: number | null;
             /**
+             * Unidade Das Coordenadas
+             * @default
+             */
+            unidade_das_coordenadas: string;
+            /**
              * Avisos
              * @default []
              */
@@ -6591,6 +6596,39 @@ export interface components {
             /** Fonte */
             fonte: string;
         };
+        /**
+         * CoberturaDaRodada
+         * @description O que a rodada tem: pontos por grandeza e etapa, peças sem dado e quanto da superfície o CSV de tensão cobre.
+         */
+        CoberturaDaRodada: {
+            /**
+             * Grandezas
+             * @default []
+             */
+            grandezas: ("tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "deformacao_volta" | "deformacao_somada" | "regime")[];
+            /**
+             * Etapas
+             * @default []
+             */
+            etapas: (number | null)[];
+            /**
+             * Pontos
+             * @default []
+             */
+            pontos: number[][];
+            /**
+             * Pecas Sem Tensao
+             * @default []
+             */
+            pecas_sem_tensao: string[];
+            /** Superficie Coberta Pct */
+            superficie_coberta_pct?: number | null;
+            /**
+             * Avisos
+             * @default []
+             */
+            avisos: string[];
+        };
         /** ColunaDeCasos */
         ColunaDeCasos: {
             /** Nome */
@@ -6636,6 +6674,16 @@ export interface components {
             minimo: number;
             /** Maximo */
             maximo: number;
+            /**
+             * Unidade Original
+             * @default
+             */
+            unidade_original: string;
+            /**
+             * Fator
+             * @default 1
+             */
+            fator: number;
         };
         /** ColunaMaquina */
         ColunaMaquina: {
@@ -11673,6 +11721,60 @@ export interface components {
             passa: boolean;
         };
         /**
+         * LinhaDoInventario
+         * @description Um arquivo da rodada: o que ele traz, de onde vem cada unidade e quanto da peça ele cobre.
+         */
+        LinhaDoInventario: {
+            /** Arquivo */
+            arquivo: string;
+            /** Sha256 */
+            sha256: string;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "campo" | "stl" | "superficie" | "forcas" | "estudo";
+            /**
+             * Grandezas
+             * @default []
+             */
+            grandezas: ("tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "deformacao_volta" | "deformacao_somada" | "regime")[];
+            /** Etapa */
+            etapa?: number | null;
+            /** Local */
+            local?: ("no" | "elemento") | null;
+            /**
+             * N
+             * @default 0
+             */
+            n: number;
+            /**
+             * Unidades
+             * @default []
+             */
+            unidades: string[];
+            /**
+             * Coordenadas
+             * @default
+             */
+            coordenadas: string;
+            /**
+             * Pecas
+             * @default []
+             */
+            pecas: string[];
+            /**
+             * Corrigido
+             * @default false
+             */
+            corrigido: boolean;
+            /**
+             * Avisos
+             * @default []
+             */
+            avisos: string[];
+        };
+        /**
          * LinhaNaEspessura
          * @description Linha de classificação: de um nó a outro, atravessando a espessura. Zero: ainda não escolhido.
          */
@@ -15603,6 +15705,12 @@ export interface components {
              * @default []
              */
             pendencias: components["schemas"]["PendenciaFea"][];
+            /**
+             * Inventario
+             * @default []
+             */
+            inventario: components["schemas"]["LinhaDoInventario"][];
+            cobertura?: components["schemas"]["CoberturaDaRodada"] | null;
         };
         /** ResultadoDaVerificacaoMetalica */
         ResultadoDaVerificacaoMetalica: {

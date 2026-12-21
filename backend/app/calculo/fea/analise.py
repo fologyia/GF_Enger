@@ -16,6 +16,7 @@ from app.calculo.fea import (
     campos,
     criterios,
     historico,
+    inventario,
     linearizacao,
     malha,
     parecer,
@@ -423,6 +424,7 @@ def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, carregar: Carregar) -> s.Resu
     r.lei = _lei(m, fy, so_das_pecas(vm, do_material), so_das_pecas(total, do_material))
     r.evolucao = _evolucao(rodada, conteudo)
     r.verificacoes = _verificar(estudo, rodada, r, conteudo, fy, fora, teto, (vm, fos, total))
+    _inventariar(rodada, r, conteudo, carregar, fy)
     if vm is not None:
         depois = next(i for i, v in enumerate(r.verificacoes) if v.codigo == "cobertura") + 1
         r.verificacoes.insert(depois, verificacoes.pico_localizado(
@@ -539,6 +541,24 @@ def _verificar(estudo: s.EstudoFea, rodada: s.Rodada, r: s.ResultadoDaRodada, co
     return lista
 
 
+def _inventariar(rodada: s.Rodada, r: s.ResultadoDaRodada, conteudo: Conteudo, carregar: Carregar, fy: float | None) -> None:
+    """Lista os arquivos com as unidades, mede a cobertura e confere a ordem de grandeza."""
+    r.inventario = inventario.linhas(rodada, carregar)
+    r.cobertura = cob = inventario.cobertura(rodada, conteudo, r.etapa_avaliada)
+    depois = next((i for i, v in enumerate(r.verificacoes) if v.codigo == "cobertura"), len(r.verificacoes) - 1) + 1
+    novas = [inventario.unidades(conteudo, fy, inventario.assumidas(r.inventario))]
+    if (sem := inventario.pecas_sem_dado(cob, rodada)) is not None:
+        novas.append(sem)
+    r.verificacoes[depois:depois] = novas
+    v = next((x for x in r.verificacoes if x.codigo == "cobertura"), None)
+    parcial = cob.superficie_coberta_pct is not None and cob.superficie_coberta_pct < inventario.COBERTURA_MINIMA_PCT
+    if v is not None and parcial:
+        antes = v.texto if v.status == "FAIL" else ""
+        v.status = "FAIL"
+        v.texto = f"{cob.avisos[0]} {antes}".strip()
+        v.demanda, v.capacidade, v.unidade = cob.superficie_coberta_pct, inventario.COBERTURA_MINIMA_PCT, "%"
+
+
 def _declarar_vinculos(rodada: s.Rodada, r: s.ResultadoDaRodada) -> None:
     """Deslocamento imposto declarado como montagem ou operação, com justificativa, deixa de ser erro do modelo."""
     v = next((x for x in r.verificacoes if x.codigo == "vinculo" and x.status == "FAIL"), None)
@@ -563,11 +583,15 @@ def _na_etapa(p: s.PecaLida, etapa: int | None) -> float | None:
 
 
 def _bloquear(r: s.ResultadoDaRodada, m: s.Material, vm: Campo | None, fy: float | None, falta: float | None) -> list[str]:
-    """Na não linear, dado que desmente o próprio modelo de material impede qualquer conclusão."""
-    if r.analise != "nao_linear":
-        return []
+    """Unidade trocada, e na não linear dado que desmente o próprio modelo de material, impedem qualquer conclusão."""
     falhas = {v.codigo for v in r.verificacoes if v.status == "FAIL"}
     bloqueios = []
+    if "unidades" in falhas:
+        v = next(x for x in r.verificacoes if x.codigo == "unidades")
+        bloqueios.append(f"Os valores não cabem nas unidades lidas: {v.substituicao}. Confira a unidade da exportação no "
+                         "Simulation e envie os arquivos de novo.")
+    if r.analise != "nao_linear":
+        return bloqueios
     if falta is not None:
         etapas = [str(e.etapa) for e in r.evolucao if e.etapa is not None]
         quais = "só a etapa " + etapas[0] if len(etapas) == 1 else "só as etapas " + ", ".join(etapas[:-1]) + f" e {etapas[-1]}" if etapas else "outras etapas"

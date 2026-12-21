@@ -32,6 +32,7 @@ class Regra:
 REGRAS: dict[str, Regra] = {
     "escopo": Regra("FEA-00", "projeto", "Preencha o escopo do estudo no inspetor: peça, uso e modos de falha."),
     "pecas_fora": Regra("FEA-01", "projeto", "Justifique cada peça fora da verificação, com o papel dela no caminho da carga."),
+    "pecas_sem_dado": Regra("FEA-02", "projeto", "Exporte a tensão das peças que faltam, ou desmarque Verificar nelas e justifique."),
     "escoamento": Regra("FEA-10", "projeto", "Envie a tensão de von Mises e confira o fy."),
     "fos": Regra("FEA-11", "projeto", "Exporte o fator de segurança da peça inteira."),
     "inicio": Regra("FEA-12", "exploratorio", "Exporte as etapas da primeira subida e informe a carga nominal."),
@@ -47,6 +48,8 @@ REGRAS: dict[str, Regra] = {
     "segunda_subida": Regra("FEA-33", "exploratorio"),
     "baixo_ciclo": Regra("FEA-34", "exploratorio", "Exporte os picos e os alívios de ciclos iguais."),
     "linearizacao": Regra("FEA-40", "analogia", "Rode a macro com I e o número da etapa (por exemplo, P;I34)."),
+    "unidades": Regra("FEA-89", "controle", "", "Confira a unidade da exportação no Simulation (Opções do sistema › Unidades) e "
+                                              "envie os arquivos de novo."),
     "material": Regra("FEA-90", "controle", "Informe o fy do material.", "Acerte o material do estudo ou o informado e rode de novo."),
     "lei": Regra("FEA-91", "controle", "Exporte a deformação total junto com a tensão.",
                  "Confira o modelo de material no Simulation (plasticidade de von Mises, fy, Et)."),
@@ -67,6 +70,7 @@ REGRAS: dict[str, Regra] = {
 _DO_CAMPO: dict[str, tuple[str, ...]] = {
     "escoamento": ("tensao_vm",), "fos": ("fos",), "deslocamento": ("ures", "ux", "uy", "uz"),
     "plastica": ("deformacao_plastica", "deformacao_total"), "cobertura": ("tensao_vm", "fos"), "pico": ("tensao_vm",),
+    "pecas_sem_dado": ("tensao_vm", "fos"),
 }
 
 
@@ -123,7 +127,7 @@ def _requisitos(estudo: s.EstudoFea, rodada: s.Rodada, r: s.ResultadoDaRodada) -
 def _obrigatoria(v: s.VerificacaoFea, estudo: s.EstudoFea, r: s.ResultadoDaRodada) -> bool:
     """Se a verificação decide o parecer neste escopo."""
     e, modos = estudo.escopo, set(estudo.escopo.modos)
-    if v.codigo in {"escopo", "pecas_fora", "falha_plastica", "falha_local", "fadiga"}:
+    if v.codigo in {"escopo", "pecas_fora", "pecas_sem_dado", "falha_plastica", "falha_local", "fadiga"}:
         return True
     if v.codigo.startswith("c") and v.codigo[1:].isdigit():
         p = estudo.projeto

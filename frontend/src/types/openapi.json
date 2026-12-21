@@ -18309,6 +18309,11 @@
             ],
             "title": "Fos Minimo Informado"
           },
+          "unidade_das_coordenadas": {
+            "type": "string",
+            "title": "Unidade Das Coordenadas",
+            "default": ""
+          },
           "avisos": {
             "items": {
               "type": "string"
@@ -23084,6 +23089,108 @@
         ],
         "title": "ClasseDoCatalogo"
       },
+      "CoberturaDaRodada": {
+        "properties": {
+          "grandezas": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "tensao_vm",
+                "tensao_p1",
+                "tensao_p2",
+                "tensao_p3",
+                "tensao_int",
+                "tensao_tri",
+                "tensao_sx",
+                "tensao_sy",
+                "tensao_sz",
+                "tensao_txy",
+                "tensao_tyz",
+                "tensao_txz",
+                "pressao_contato",
+                "erro_energia",
+                "deformacao_total",
+                "deformacao_plastica",
+                "deformacao_elastica",
+                "deformacao_ex",
+                "deformacao_ey",
+                "deformacao_ez",
+                "deformacao_gxy",
+                "deformacao_gxz",
+                "deformacao_gyz",
+                "fos",
+                "ux",
+                "uy",
+                "uz",
+                "ures",
+                "outra",
+                "deformacao_volta",
+                "deformacao_somada",
+                "regime"
+              ]
+            },
+            "type": "array",
+            "title": "Grandezas",
+            "default": []
+          },
+          "etapas": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Etapas",
+            "default": []
+          },
+          "pontos": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Pontos",
+            "default": []
+          },
+          "pecas_sem_tensao": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pecas Sem Tensao",
+            "default": []
+          },
+          "superficie_coberta_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superficie Coberta Pct"
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos",
+            "default": []
+          }
+        },
+        "type": "object",
+        "title": "CoberturaDaRodada",
+        "description": "O que a rodada tem: pontos por grandeza e etapa, peças sem dado e quanto da superfície o CSV de tensão cobre."
+      },
       "ColunaDeCasos": {
         "properties": {
           "nome": {
@@ -23216,6 +23323,16 @@
           "maximo": {
             "type": "number",
             "title": "Maximo"
+          },
+          "unidade_original": {
+            "type": "string",
+            "title": "Unidade Original",
+            "default": ""
+          },
+          "fator": {
+            "type": "number",
+            "title": "Fator",
+            "default": 1.0
           }
         },
         "type": "object",
@@ -34184,6 +34301,145 @@
         ],
         "title": "LinhaDoCatalogo"
       },
+      "LinhaDoInventario": {
+        "properties": {
+          "arquivo": {
+            "type": "string",
+            "title": "Arquivo"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "campo",
+              "stl",
+              "superficie",
+              "forcas",
+              "estudo"
+            ],
+            "title": "Tipo"
+          },
+          "grandezas": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "tensao_vm",
+                "tensao_p1",
+                "tensao_p2",
+                "tensao_p3",
+                "tensao_int",
+                "tensao_tri",
+                "tensao_sx",
+                "tensao_sy",
+                "tensao_sz",
+                "tensao_txy",
+                "tensao_tyz",
+                "tensao_txz",
+                "pressao_contato",
+                "erro_energia",
+                "deformacao_total",
+                "deformacao_plastica",
+                "deformacao_elastica",
+                "deformacao_ex",
+                "deformacao_ey",
+                "deformacao_ez",
+                "deformacao_gxy",
+                "deformacao_gxz",
+                "deformacao_gyz",
+                "fos",
+                "ux",
+                "uy",
+                "uz",
+                "ures",
+                "outra",
+                "deformacao_volta",
+                "deformacao_somada",
+                "regime"
+              ]
+            },
+            "type": "array",
+            "title": "Grandezas",
+            "default": []
+          },
+          "etapa": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etapa"
+          },
+          "local": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no",
+                  "elemento"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Local"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N",
+            "default": 0
+          },
+          "unidades": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unidades",
+            "default": []
+          },
+          "coordenadas": {
+            "type": "string",
+            "title": "Coordenadas",
+            "default": ""
+          },
+          "pecas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pecas",
+            "default": []
+          },
+          "corrigido": {
+            "type": "boolean",
+            "title": "Corrigido",
+            "default": false
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "arquivo",
+          "sha256",
+          "tipo"
+        ],
+        "title": "LinhaDoInventario",
+        "description": "Um arquivo da rodada: o que ele traz, de onde vem cada unidade e quanto da peça ele cobre."
+      },
       "LinhaNaEspessura": {
         "properties": {
           "nome": {
@@ -43673,6 +43929,24 @@
             "type": "array",
             "title": "Pendencias",
             "default": []
+          },
+          "inventario": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaDoInventario"
+            },
+            "type": "array",
+            "title": "Inventario",
+            "default": []
+          },
+          "cobertura": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoberturaDaRodada"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
