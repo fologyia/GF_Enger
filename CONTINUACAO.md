@@ -1962,6 +1962,10 @@ foi integrada em 14/12/2026.
     cargas voltam listadas na aba Forças;
   - a tela reabre o estudo ao voltar de outra ferramenta;
   - no estudo da chave, só há pinos: o envio às Juntas foi conferido com um pacote de teste com parafuso.
+  - Validação: 7.667 testes de backend (4 pulados), 342 unitários, typecheck, build e 3 e2e; tela
+    conferida em 1920 e 2560 com o estudo da chave. Publicado no release `r1797875395694` (commit
+    `9e14fb7`; backup em `/var/backups/gbenger/r1797875395694/dados.tar.gz`; 2 projetos e 7 documentos
+    mantidos). O `main` foi avançado até este ponto.
 
 ### 11.39. Fórmulas de artigos (20/12/2026)
 
