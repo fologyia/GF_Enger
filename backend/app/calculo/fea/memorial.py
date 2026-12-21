@@ -28,7 +28,6 @@ from app.calculo.fea import (
     inventario,
     leitura,
     malha,
-    modelos,
     solver,
 )
 from app.calculo.fea.analise import Campo, Carregar, Conteudo
@@ -1082,6 +1081,33 @@ def _aceite(aceite: s.Aceite | None, revisao: int, anteriores: list[s.RevisaoAnt
     return blocos
 
 
+def _ligacoes(e: s.EscopoDoEstudo, r: s.ResultadoDaRodada) -> list[Bloco]:
+    """O que o estudo entrega à Análise de fadiga e às Juntas aparafusadas."""
+    blocos: list[Bloco] = []
+    if r.para_fadiga:
+        blocos += [
+            _p("Ponto de cada peça que governa a fadiga. Com pico e alívio, σa = vM(σ_pico − σ_alívio)/2 e "
+               "σm = vM((σ_pico + σ_alívio)/2), no ponto de maior tensão alternada equivalente de Goodman. Só com o pico, a carga "
+               "vai de zero a ele (R = 0) e σa = σm = σmáx/2. A tensão do modelo já inclui a concentração de tensão."),
+            _tabela("Ponto para a Análise de fadiga", ["Peça", "Nó", "Etapas", "σa (MPa)", "σm (MPa)", "σmáx (MPa)", "Observação"], [
+                [x.peca or "—", str(x.no), f"{x.pico} → {x.alivio}" if x.metodo == "ciclo" else f"0 → {x.pico if x.pico is not None else 'carga'}",
+                 num(x.sigma_a_MPa, 1), num(x.sigma_m_MPa, 1), num(x.sigma_max_MPa, 1),
+                 "passa do fy: fadiga de baixo ciclo" if x.escoa else "—"] for x in r.para_fadiga
+            ], [1700, 900, 1100, 1100, 1100, 1200, 2260]),
+        ]
+        if (lig := e.fadiga_ligada) is not None:
+            blocos.append(_p(f"Análise de fadiga usada no parecer: “{lig.nome}”, versão {lig.versao}" + (f", peça {lig.peca}" if lig.peca else "")
+                             + f": {lig.status}" + (f", n = {num(lig.fator, 2)}" if lig.fator is not None else "")
+                             + (f", {lig.vida}" if lig.vida else "") + "."))
+    if r.para_juntas:
+        blocos.append(_tabela("Parafusos para as Juntas aparafusadas", ["Parafuso", "Etapas", "Axial máx. (kN)", "Cortante máx. (kN)",
+                                                                       "Fletor máx. (N·m)", "Torque máx. (N·m)"], [
+            [x.nome, str(len(x.casos)), num(max(abs(c.axial_N) for c in x.casos) / 1e3, 2), num(max(abs(c.cortante_N) for c in x.casos) / 1e3, 2),
+             num(max(abs(c.fletor_Nm) for c in x.casos), 1), num(max(abs(c.torque_Nm) for c in x.casos), 1)] for x in r.para_juntas
+        ], [2400, 900, 1500, 1600, 1480, 1480]))
+    return blocos
+
+
 def capitulos(estudo: s.EstudoFea, resultado: s.ResultadoFea, carregar: Carregar, *, aceite: s.Aceite | None = None,
               revisao: int = 0, anteriores: list[s.RevisaoAnterior] | None = None) -> list[tuple[str, list[Bloco]]]:
     """Os capítulos na ordem do documento. Os vazios não saem."""
@@ -1108,6 +1134,7 @@ def capitulos(estudo: s.EstudoFea, resultado: s.ResultadoFea, carregar: Carregar
         ("Critérios do projeto", _criterios(f, estudo, rodada, r)),
         ("Evolução por etapa", _etapas(f, rodada, r)),
         ("Verificações", _verificacoes(r)),
+        ("Ligação com outras análises", _ligacoes(estudo.escopo, r)),
     ]
     lista += [(f"Outra rodada: {x.nome}", _outra_rodada(estudo, next(e for e in estudo.rodadas if e.chave == x.chave), x, carregar))
               for x in resultado.rodadas if x.chave != r.chave]

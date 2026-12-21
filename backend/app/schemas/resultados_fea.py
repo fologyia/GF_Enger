@@ -172,6 +172,22 @@ ModoDeFalha = Literal["elastico", "plastico", "local", "fadiga", "deslocamento"]
 Natureza = Literal["normativo", "projeto", "analogia", "exploratorio", "controle"]
 
 
+class FadigaLigada(_Modelo):
+    """Resultado de uma Análise de fadiga gravada, feita com o ponto crítico deste estudo."""
+
+    documento_id: str = Field(min_length=1, max_length=40)
+    versao: int = Field(ge=1)
+    nome: str = Field(default="", max_length=180)
+    rodada: str = Field(default="", max_length=80)
+    peca: str = Field(default="", max_length=200)
+    #: Atende, Não atende ou Inconclusivo, como a Análise de fadiga deu.
+    status: str = Field(max_length=40)
+    sigma_a_MPa: float
+    sigma_m_MPa: float
+    fator: float | None = None
+    vida: str = Field(default="", max_length=200)
+
+
 class EscopoDoEstudo(_Modelo):
     """O que o engenheiro define antes do parecer: a peça, o uso, as cargas e os modos de falha que precisam ser verificados.
     Sem peça, uso e ao menos um modo de falha, o parecer fica INCOMPLETO."""
@@ -186,6 +202,8 @@ class EscopoDoEstudo(_Modelo):
     #: A vida estimada pelos ciclos não encerra a fadiga: o resultado da verificação de fadiga é registrado aqui.
     fadiga: Literal["pendente", "atende", "nao_atende"] = "pendente"
     evidencia_da_fadiga: str = Field(default="", max_length=600)
+    #: Com ela, o parecer usa o resultado da Análise de fadiga e confere se o ponto crítico ainda é o mesmo.
+    fadiga_ligada: FadigaLigada | None = None
     #: Exige três malhas e o GCI dentro da tolerância entre malhas.
     convergencia: bool = False
 
@@ -415,6 +433,34 @@ class DadosDoSolver(_Modelo):
 
 
 # --------------------------------------------------------------------------- resultado
+
+
+class PontoParaFadiga(_Modelo):
+    """O ponto que governa a fadiga numa peça, com as tensões alternada e média em von Mises."""
+
+    peca: str
+    no: int
+    ponto: Ponto
+    #: ciclo: pico e alívio exportados; pulsante: só o pico, e a carga vai de zero a ele (R = 0).
+    metodo: Literal["ciclo", "pulsante"]
+    pico: int | None
+    alivio: int | None = None
+    sigma_a_MPa: float
+    sigma_m_MPa: float
+    sigma_max_MPa: float
+    material: str = ""
+    Sut_MPa: float | None = None
+    Sy_MPa: float | None = None
+    #: O ponto passa do fy: a tensão-vida não vale e a fadiga é de baixo ciclo.
+    escoa: bool = False
+
+
+class ConectorParaJunta(_Modelo):
+    """Um parafuso do estudo e os esforços dele nas etapas que vão para as Juntas aparafusadas."""
+
+    nome: str
+    diametro_mm: float | None = None
+    casos: list[ConectorDoEstudo]
 
 
 class AberturaEntreFaces(_Modelo):
@@ -824,6 +870,8 @@ class ResultadoDaRodada(_Modelo):
     pinos: list[PinoNaEtapa] = []
     linearizacoes: list[Linearizacao] = []
     mohr: EstadoNoPonto | None = None
+    para_fadiga: list[PontoParaFadiga] = []
+    para_juntas: list[ConectorParaJunta] = []
     conclusao: Conclusao = "INCOMPLETO"
     #: A verificação obrigatória que governa um REPROVADO (a de maior uso entre as que falham).
     governa: str = ""
@@ -1016,6 +1064,37 @@ class FeaGravado(_Modelo):
     aceite: Aceite | None = None
     #: Já existe uma revisão mais nova deste estudo.
     substituido: bool = False
+
+
+class FadigaDoEstudo(_Modelo):
+    """Análise de fadiga gravada que partiu deste estudo."""
+
+    documento_id: str
+    versao: int
+    nome: str
+    #: Versão do estudo de onde saiu o ponto.
+    versao_do_estudo: int
+    status: str
+    sigma_a_MPa: float
+    sigma_m_MPa: float
+    fator: float | None = None
+    vida: str = ""
+
+
+class JuntaDoEstudo(_Modelo):
+    """Junta aparafusada gravada com cargas vindas deste estudo."""
+
+    documento_id: str
+    versao: int
+    nome: str
+    conclusao: str
+    versao_do_estudo: int | None
+    conectores: list[str]
+
+
+class LigacoesDoEstudo(_Modelo):
+    fadiga: list[FadigaDoEstudo] = []
+    juntas: list[JuntaDoEstudo] = []
 
 
 class ModeloGravado(_Modelo):

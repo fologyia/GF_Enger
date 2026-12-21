@@ -3812,6 +3812,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/{doc_id}/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ligacoes
+         * @description As análises de fadiga e as juntas aparafusadas feitas a partir deste estudo.
+         */
+        get: operations["ligacoes_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__links_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analysis/solidworks-results/projects/{projeto_id}": {
         parameters: {
             query?: never;
@@ -7043,6 +7063,18 @@ export interface components {
             /** Torque Nm */
             torque_Nm: number;
         };
+        /**
+         * ConectorParaJunta
+         * @description Um parafuso do estudo e os esforços dele nas etapas que vão para as Juntas aparafusadas.
+         */
+        ConectorParaJunta: {
+            /** Nome */
+            nome: string;
+            /** Diametro Mm */
+            diametro_mm?: number | null;
+            /** Casos */
+            casos: components["schemas"]["ConectorDoEstudo"][];
+        };
         /** ConferenciaDoConjunto */
         ConferenciaDoConjunto: {
             estado: components["schemas"]["EstadoDoResultado"];
@@ -9736,6 +9768,7 @@ export interface components {
              * @default
              */
             evidencia_da_fadiga: string;
+            fadiga_ligada?: components["schemas"]["FadigaLigada"] | null;
             /**
              * Convergencia
              * @default false
@@ -10261,6 +10294,71 @@ export interface components {
             P_min_N?: number | null;
             /** P Max N */
             P_max_N?: number | null;
+        };
+        /**
+         * FadigaDoEstudo
+         * @description Análise de fadiga gravada que partiu deste estudo.
+         */
+        FadigaDoEstudo: {
+            /** Documento Id */
+            documento_id: string;
+            /** Versao */
+            versao: number;
+            /** Nome */
+            nome: string;
+            /** Versao Do Estudo */
+            versao_do_estudo: number;
+            /** Status */
+            status: string;
+            /** Sigma A Mpa */
+            sigma_a_MPa: number;
+            /** Sigma M Mpa */
+            sigma_m_MPa: number;
+            /** Fator */
+            fator?: number | null;
+            /**
+             * Vida
+             * @default
+             */
+            vida: string;
+        };
+        /**
+         * FadigaLigada
+         * @description Resultado de uma Análise de fadiga gravada, feita com o ponto crítico deste estudo.
+         */
+        FadigaLigada: {
+            /** Documento Id */
+            documento_id: string;
+            /** Versao */
+            versao: number;
+            /**
+             * Nome
+             * @default
+             */
+            nome: string;
+            /**
+             * Rodada
+             * @default
+             */
+            rodada: string;
+            /**
+             * Peca
+             * @default
+             */
+            peca: string;
+            /** Status */
+            status: string;
+            /** Sigma A Mpa */
+            sigma_a_MPa: number;
+            /** Sigma M Mpa */
+            sigma_m_MPa: number;
+            /** Fator */
+            fator?: number | null;
+            /**
+             * Vida
+             * @default
+             */
+            vida: string;
         };
         /**
          * Faixa
@@ -11679,6 +11777,24 @@ export interface components {
              */
             contato: components["schemas"]["Contato"];
         };
+        /**
+         * JuntaDoEstudo
+         * @description Junta aparafusada gravada com cargas vindas deste estudo.
+         */
+        JuntaDoEstudo: {
+            /** Documento Id */
+            documento_id: string;
+            /** Versao */
+            versao: number;
+            /** Nome */
+            nome: string;
+            /** Conclusao */
+            conclusao: string;
+            /** Versao Do Estudo */
+            versao_do_estudo: number | null;
+            /** Conectores */
+            conectores: string[];
+        };
         /** JuntaGravada */
         JuntaGravada: {
             documento: components["schemas"]["ResumoDeDocumento"];
@@ -11788,6 +11904,19 @@ export interface components {
             nome: string;
             /** Unidade */
             unidade: string;
+        };
+        /** LigacoesDoEstudo */
+        LigacoesDoEstudo: {
+            /**
+             * Fadiga
+             * @default []
+             */
+            fadiga: components["schemas"]["FadigaDoEstudo"][];
+            /**
+             * Juntas
+             * @default []
+             */
+            juntas: components["schemas"]["JuntaDoEstudo"][];
         };
         /**
          * LimiteDoCriterio
@@ -15024,6 +15153,51 @@ export interface components {
             origem: string;
         };
         /**
+         * PontoParaFadiga
+         * @description O ponto que governa a fadiga numa peça, com as tensões alternada e média em von Mises.
+         */
+        PontoParaFadiga: {
+            /** Peca */
+            peca: string;
+            /** No */
+            no: number;
+            /** Ponto */
+            ponto: [
+                number,
+                number,
+                number
+            ];
+            /**
+             * Metodo
+             * @enum {string}
+             */
+            metodo: "ciclo" | "pulsante";
+            /** Pico */
+            pico: number | null;
+            /** Alivio */
+            alivio?: number | null;
+            /** Sigma A Mpa */
+            sigma_a_MPa: number;
+            /** Sigma M Mpa */
+            sigma_m_MPa: number;
+            /** Sigma Max Mpa */
+            sigma_max_MPa: number;
+            /**
+             * Material
+             * @default
+             */
+            material: string;
+            /** Sut Mpa */
+            Sut_MPa?: number | null;
+            /** Sy Mpa */
+            Sy_MPa?: number | null;
+            /**
+             * Escoa
+             * @default false
+             */
+            escoa: boolean;
+        };
+        /**
          * PortaFisica
          * @description Um ponto da peça por onde passam movimentos e esforços.
          */
@@ -16311,6 +16485,16 @@ export interface components {
              */
             linearizacoes: components["schemas"]["Linearizacao"][];
             mohr?: components["schemas"]["EstadoNoPonto"] | null;
+            /**
+             * Para Fadiga
+             * @default []
+             */
+            para_fadiga: components["schemas"]["PontoParaFadiga"][];
+            /**
+             * Para Juntas
+             * @default []
+             */
+            para_juntas: components["schemas"]["ConectorParaJunta"][];
             /**
              * Conclusao
              * @default INCOMPLETO
@@ -28277,6 +28461,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CampoNaPeca"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    ligacoes_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__links_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                doc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LigacoesDoEstudo"];
                 };
             };
             /** @description Módulo não liberado para esta conta. */

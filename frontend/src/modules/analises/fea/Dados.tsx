@@ -10,6 +10,7 @@ import { Grupo } from "@/modules/plataforma/TelaDeCalculo"
 import { pedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
 import { useEstacao } from "@/stores/workspace"
 
+import { FadigaDoEscopo, useEstudoAberto } from "./Ligacoes"
 import { aplicarModelo, enviarArquivos, modeloDoEstudo, numero, rota, type Arquivo, type ModeloGravado, type Escopo, type Estudo, type ModoDeFalha, type RegiaoDeMalha, type VinculoDeclarado, type Grandeza, type Linha, type ParDeNos, type Peca, type Projeto, type ResultadoDaRodada, type Rodada } from "./modelo"
 
 const GRANDEZAS: Grandeza[] = [
@@ -274,8 +275,11 @@ function ModeloDoEscopo({ estudo, mudancas, mudar }: { estudo: Estudo; mudancas:
 }
 
 /** O que o estudo precisa provar: sem isto, nenhum requisito é obrigatório e o parecer fica INCOMPLETO. */
-function EscopoDoEstudo({ e, estudo, mudancas, mudar }: { e: Escopo; estudo: Estudo; mudancas: [string, string, string][]; mudar: Mudar }) {
+function EscopoDoEstudo({ e, estudo, r, mudancas, mudar }: {
+  e: Escopo; estudo: Estudo; r: ResultadoDaRodada | undefined; mudancas: [string, string, string][]; mudar: Mudar
+}) {
   const { t } = useTranslation()
+  const travado = useEstudoAberto((s) => !!s.doc?.aceite)
   const trocar = (novo: Partial<Escopo>) => mudar((x) => ({ ...x, escopo: { ...x.escopo!, ...novo } }))
   const definido = !!(e.peca.trim() && e.uso.trim() && e.modos.length)
   return <Grupo ancora="escopo" titulo={t("fea.scope.title")} resumo={definido ? e.peca : t("fea.scope.missing")}>
@@ -297,11 +301,14 @@ function EscopoDoEstudo({ e, estudo, mudancas, mudar }: { e: Escopo; estudo: Est
       <span>{t("fea.scope.mesh")}<span className="block text-muted">{t("fea.scope.meshHelp")}</span></span>
     </label>
     <div data-alvo="justificativa_plastica"><Texto longo nome="fea.scope.plasticWhy" valor={e.justificativa_plastica} mudar={(v) => trocar({ justificativa_plastica: v })} /></div>
-    {e.modos.includes("fadiga") && <>
-      <div data-alvo="fadiga"><Escolha nome="fea.scope.fatigue" valor={e.fadiga} mudar={(v) => trocar({ fadiga: v as Escopo["fadiga"] })}
-        opcoes={(["pendente", "atende", "nao_atende"] as const).map((x) => [x, t(`fea.proj.prototype.${x}`)])} /></div>
-      <Texto longo nome="fea.scope.fatigueEvidence" valor={e.evidencia_da_fadiga} mudar={(v) => trocar({ evidencia_da_fadiga: v })} />
-    </>}
+    {e.modos.includes("fadiga") && <div data-alvo="fadiga" className="space-y-2">
+      <FadigaDoEscopo e={e} r={r} trocar={trocar} travado={travado} />
+      {!e.fadiga_ligada && <>
+        <Escolha nome="fea.scope.fatigue" valor={e.fadiga} mudar={(v) => trocar({ fadiga: v as Escopo["fadiga"] })}
+          opcoes={(["pendente", "atende", "nao_atende"] as const).map((x) => [x, t(`fea.proj.prototype.${x}`)])} />
+        <Texto longo nome="fea.scope.fatigueEvidence" valor={e.evidencia_da_fadiga} mudar={(v) => trocar({ evidencia_da_fadiga: v })} />
+      </>}
+    </div>}
     <Texto nome="fea.scope.owner" valor={e.responsavel} mudar={(v) => trocar({ responsavel: v })} />
   </Grupo>
 }
@@ -441,7 +448,8 @@ export function Dados({ estudo, resultados, mudancas = [], arquivos, fyDeduzido,
       <Numero nome="fea.Et" valor={m.Et_MPa} mudar={(v) => material({ Et_MPa: v })} minimo={0} />
       <Texto nome="fea.materialSource" valor={m.origem} mudar={(v) => material({ origem: v })} />
     </Grupo>
-    {estudo.escopo && <EscopoDoEstudo e={{ ...estudo.escopo, modos: estudo.escopo.modos ?? [] }} estudo={estudo} mudancas={mudancas} mudar={mudar} />}
+    {estudo.escopo && <EscopoDoEstudo e={{ ...estudo.escopo, modos: estudo.escopo.modos ?? [], fadiga_ligada: estudo.escopo.fadiga_ligada ?? null }} estudo={estudo}
+      r={resultados.find((x) => x.chave === (estudo.principal || estudo.rodadas[0]?.chave))} mudancas={mudancas} mudar={mudar} />}
     {estudo.rodadas.map((r) => <DadosDaRodada key={r.chave} r={r} resultado={resultados.find((x) => x.chave === r.chave)} arquivos={arquivos} mudar={mudar} />)}
     <Grupo ancora="criterios" titulo={t("fea.criteria")} fechado resumo={`FS ${numero(c.fs_requerido, 2)} · εp ${numero(c.limite_plastico_pct, 1)} %`}>
       <Numero nome="fea.fs" valor={c.fs_requerido} mudar={(v) => v && criterio({ fs_requerido: v })} minimo={0} />

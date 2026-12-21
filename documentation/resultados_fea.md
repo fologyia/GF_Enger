@@ -232,10 +232,33 @@ projeto como arquivo imutável e volta byte a byte (`GET .../{doc}/memorial`). D
 dados, que aponta para o de origem (`revisao_do_estudo`, `origem`); uma revisão por origem. O memorial
 de um aceite traz o capítulo "Aceite e revisões", com a tabela do aceite e as revisões anteriores.
 
+## Ligação com a Análise de fadiga e as Juntas aparafusadas
+
+O estudo calcula, para cada peça verificada, o ponto que governa a fadiga (`ligacoes.para_fadiga`). Com pico
+e alívio exportados, σa = vM(σ_pico − σ_alívio)/2 e σm = vM((σ_pico + σ_alívio)/2) em cada ponto, e vale o de
+maior tensão alternada equivalente de Goodman; só com o pico, a carga vai de zero a ele (R = 0). A tensão
+do modelo já tem a concentração de tensão, então o ponto segue sem entalhe. Um ponto acima do fy é marcado:
+ali a tensão-vida não vale.
+
+No grupo do escopo (modo fadiga), **Enviar à Análise de fadiga** registra a versão gravada do estudo e abre
+a Análise de fadiga com σa, σm, Sut, Sy e o material; a análise gravada cita esse registro. De volta,
+`GET .../{doc}/links` lista as análises que partiram do estudo, com o resultado refeito, e **Usar no
+parecer** guarda o resultado em `escopo.fadiga_ligada`. O parecer usa esse resultado enquanto o ponto do
+estudo for o mesmo (1 % ou 0,5 MPa); se mudar, a fadiga volta a "não avaliado". No aceite, a análise ligada
+precisa existir na mesma versão e ter partido do estudo (409 `fadiga_desatualizada`).
+
+Na aba Forças, cada conector que não é pino vai às Juntas aparafusadas (`ligacoes.para_juntas`): uma junta
+de um parafuso, rosca pelo diâmetro do nome ("M16"), um caso de carga por pico com a axial em Fz e a
+cortante em Fx, e a origem de cada caso (estudo, versão, conector, etapa). Flexão e torque do conector não
+entram na junta. As juntas gravadas com essas cargas voltam listadas no estudo, com a conclusão e a versão
+de onde vieram. O memorial traz o capítulo "Ligação com outras análises".
+
+A tela guarda o estudo aberto (gravado ou não) ao trocar de ferramenta e o reabre na volta.
+
 ## Onde está
 
 - Contas: `backend/app/calculo/fea/` (`leitura`, `entrada`, `malha`, `campos`, `solver`,
-  `historico`, `verificacoes`, `criterios`, `linearizacao`, `inventario`, `convergencia`, `referencia`, `modelos`, `parecer`, `analise`, `interpretacao`, `cena`, `desenho`, `memorial`).
+  `historico`, `verificacoes`, `criterios`, `linearizacao`, `inventario`, `convergencia`, `referencia`, `modelos`, `ligacoes`, `parecer`, `analise`, `interpretacao`, `cena`, `desenho`, `memorial`).
 - Contrato e API: `backend/app/schemas/resultados_fea.py`, `backend/app/modules/analises/fea_api.py`.
 - Tela: `frontend/src/modules/analises/fea/` e `frontend/src/components/cena-3d/CampoNaPeca.tsx`.
 - Gravação: `fea_study` (configuração, resultado, revisão e aceite), `fea_file` (arquivo compactado,

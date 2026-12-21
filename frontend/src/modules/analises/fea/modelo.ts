@@ -38,7 +38,7 @@ export type Aceite = Projetos["Aceite"]
 
 export const escopoInicial = (): Escopo => ({
   peca: "", uso: "", combinacoes: "", modos: [], responsavel: "", justificativa_plastica: "", fadiga: "pendente", evidencia_da_fadiga: "",
-  convergencia: false,
+  convergencia: false, fadiga_ligada: null,
 })
 export type RegiaoDeMalha = Projetos["RegiaoDeMalha"]
 export type ParDeNos = Projetos["ParDeNos"]

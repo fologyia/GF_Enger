@@ -12,6 +12,8 @@ import { abrirGrupo, Resposta, type AbaDaTela, type Tom } from "@/modules/plataf
 
 import { casasDe, medida, numero, porcento, situacao, uso, type Arquivo, type PassoDoRoteiro, type Estudo, type Resultado, type ResultadoDaRodada, type Status, rota, type VerificacaoDoPrograma } from "./modelo"
 
+import { ParafusosParaJuntas } from "./Ligacoes"
+
 const Distribuicao = lazy(() => import("./Graficos").then((m) => ({ default: m.Distribuicao })))
 const Lei = lazy(() => import("./Graficos").then((m) => ({ default: m.Lei })))
 const Evolucao = lazy(() => import("./Graficos").then((m) => ({ default: m.Evolucao })))
@@ -372,6 +374,7 @@ function Forcas({ r, unidade, focar }: { r: ResultadoDaRodada; unidade: string; 
           linhas={conectores.map((c) => [c.etapa ?? "—", c.nome, kN(c.cortante_N), kN(c.axial_N), numero(c.fletor_Nm, 1), numero(c.torque_Nm, 1)])} /></Bloco>}
     </div>
     {conectores.length > 0 && <Conectores r={r} unidade={unidade} />}
+    <ParafusosParaJuntas r={r} />
   </div>
 }
 

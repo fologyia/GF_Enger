@@ -10,6 +10,7 @@ from fastapi import APIRouter, File, Form, Response, UploadFile, status
 from pydantic import ValidationError
 
 from app.api.v1.projetos import _projeto
+from app.calculo.analises import calculo as analises
 from app.calculo.fea import (
     VERSAO_DO_MOTOR,
     analisar,
@@ -23,11 +24,13 @@ from app.calculo.fea import (
 from app.dependencias_de_conta import UsuarioAtual
 from app.erros import FalhaDaApi
 from app.models import tabelas as t
+from app.modules import registros
 from app.modules.analises import fea_arquivos as guarda
 from app.modules.plataforma import documentos_projeto as dp
 from app.modules.plataforma.projeto_api import _executar
 from app.repositories.banco import Banco
 from app.schemas import resultados_fea as s
+from app.schemas.analises import PedidoAnalise
 from app.schemas.projetos import ResumoDeDocumento
 
 router = APIRouter(prefix="/solidworks-results", tags=["resultados do SolidWorks"])
@@ -155,6 +158,61 @@ def _vista(doc: t.Documento, substituido: bool = False) -> s.FeaGravado:
     )
 
 
+FATIGUE_CHECK = "fatigue_check"
+BOLTED_JOINT = "bolted_joint"
+
+
+def _fadigas(banco: Banco, projeto: t.Projeto, doc: t.Documento) -> list[s.FadigaDoEstudo]:
+    """As Análises de fadiga gravadas que partiram de alguma versão deste estudo, com o resultado refeito."""
+    versoes = {r.id: r.versao_documento for r in registros.listar(banco, projeto.id) if r.documento_id == doc.id}
+    saida = []
+    for d in dp.todos_do_tipo(banco, projeto.id, FATIGUE_CHECK):
+        if (origem := d.conteudo.get("origem")) not in versoes:
+            continue
+        try:
+            c = analises.executar("analise_fadiga", PedidoAnalise.model_validate({"entrada": d.conteudo.get("entrada", {}), "origem": origem}))
+        except (ValueError, ValidationError):
+            continue
+        fator = c.dados.get("fator_seguranca")
+        saida.append(s.FadigaDoEstudo(
+            documento_id=d.id, versao=d.versao, nome=d.nome, versao_do_estudo=versoes[origem], status=c.resultado.status,
+            sigma_a_MPa=float(c.dados["sigma_a"]), sigma_m_MPa=float(c.dados["sigma_m"]),
+            fator=float(fator) if isinstance(fator, (int, float)) and abs(fator) < 1e12 else None, vida=c.resultado.resumo))
+    return saida
+
+
+def _juntas(banco: Banco, projeto: t.Projeto, doc: t.Documento) -> list[s.JuntaDoEstudo]:
+    saida = []
+    for d in dp.todos_do_tipo(banco, projeto.id, BOLTED_JOINT):
+        cargas = [c for c in d.conteudo.get("junta", {}).get("cargas", []) if (c.get("origem") or {}).get("documento_id") == doc.id]
+        if not cargas:
+            continue
+        versoes = [v for c in cargas if isinstance(v := c["origem"].get("versao"), int)]
+        saida.append(s.JuntaDoEstudo(
+            documento_id=d.id, versao=d.versao, nome=d.nome, conclusao=str(d.conteudo.get("conclusao", "")),
+            versao_do_estudo=max(versoes) if versoes else None,
+            conectores=sorted({str(c["origem"].get("elemento", "")) for c in cargas} - {""})))
+    return saida
+
+
+@router.get("/projects/{projeto_id}/{doc_id}/links")
+def ligacoes(projeto_id: str, doc_id: str, banco: Banco, conta: UsuarioAtual) -> s.LigacoesDoEstudo:
+    """As análises de fadiga e as juntas aparafusadas feitas a partir deste estudo."""
+    projeto = _projeto(banco, projeto_id, conta)
+    doc = dp.encontrar(projeto, doc_id, s.FEA_STUDY)
+    return s.LigacoesDoEstudo(fadiga=_executar(_fadigas, banco, projeto, doc), juntas=_executar(_juntas, banco, projeto, doc))
+
+
+def _conferir_fadiga(banco: Banco, projeto: t.Projeto, doc: t.Documento, estudo: s.EstudoFea) -> None:
+    """No aceite, a Análise de fadiga ligada precisa existir na mesma versão e ter partido deste estudo."""
+    lig = estudo.escopo.fadiga_ligada
+    if lig is None or "fadiga" not in estudo.escopo.modos:
+        return
+    if not any(f.documento_id == lig.documento_id and f.versao == lig.versao for f in _fadigas(banco, projeto, doc)):
+        raise FalhaDaApi(409, "fadiga_desatualizada", "A Análise de fadiga ligada ao estudo mudou, foi apagada ou não partiu dele. "
+                                                     "Use o resultado atual no parecer e aceite de novo.")
+
+
 @router.get("/projects/{projeto_id}")
 def documentos(projeto_id: str, banco: Banco, conta: UsuarioAtual) -> list[s.FeaGravado]:
     projeto = _projeto(banco, projeto_id, conta)
@@ -224,6 +282,7 @@ def aceitar(projeto_id: str, doc_id: str, pedido: s.PedidoDeAceite, banco: Banco
     resultado = _executar(analisar, estudo, carregar)
     if doc.conteudo.get("motor_versao") != VERSAO_DO_MOTOR or resultado.hash_entrada != doc.conteudo.get("hash_entrada"):
         raise FalhaDaApi(409, "estudo_desatualizado", "O programa mudou desde a gravação. Atualize o estudo e aceite de novo.")
+    _conferir_fadiga(banco, projeto, doc, estudo)
     if resultado.conclusao not in ("APROVADO", "REPROVADO"):
         raise FalhaDaApi(422, "parecer_aberto", f"O parecer está {resultado.conclusao}. Só um parecer fechado, aprovado ou "
                                                 "reprovado, pode ser aceito.")

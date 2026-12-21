@@ -23,7 +23,7 @@ export function BarraDoDocumento({ junta, pronto, abrir }: {
   const caminho = `${rota}/projects/${projetoId}`
   const chave = ["documentos-juntas", projetoId]
   const lista = useQuery({ queryKey: chave, queryFn: () => pedido<Gravada[]>(caminho, "GET"), enabled: !!projetoId })
-  const invalidar = () => [chave, ["projetos"], ["projeto", projetoId]].forEach((queryKey) => void cache.invalidateQueries({ queryKey }))
+  const invalidar = () => [chave, ["projetos"], ["projeto", projetoId], ["ligacoes-fea"]].forEach((queryKey) => void cache.invalidateQueries({ queryKey }))
   const salvar = useMutation({
     mutationFn: (atualizar: boolean) => {
       const atual = atualizar ? doc?.documento : undefined

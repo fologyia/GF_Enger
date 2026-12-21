@@ -12,6 +12,8 @@ import unicodedata
 from dataclasses import dataclass
 from typing import Literal
 
+from app.calculo.fea import ligacoes
+from app.calculo.fea.verificacoes import num
 from app.schemas import resultados_fea as s
 
 #: Muda quando uma regra, um limite padrão ou a precedência mudar. Vai para a tela, o Word e o registro.
@@ -43,7 +45,7 @@ REGRAS: dict[str, Regra] = {
                                               "ou verifique por outro caminho."),
     "carga": Regra("FEA-23", "projeto", "Informe a carga de verificação e exporte a etapa em que ela é atingida."),
     "deslocamento": Regra("FEA-24", "projeto", "Informe o limite de deslocamento em Critérios e exporte o deslocamento."),
-    "fadiga": Regra("FEA-30", "projeto", "Faça a verificação na Análise de fadiga e registre o resultado no escopo."),
+    "fadiga": Regra("FEA-30", "projeto", "Envie o ponto crítico à Análise de fadiga, grave a análise e use o resultado no parecer."),
     "faixa": Regra("FEA-31", "exploratorio", "Exporte as seis componentes de tensão no pico e no alívio."),
     "acomodacao": Regra("FEA-32", "exploratorio", "Rode ao menos quatro ciclos iguais e exporte cada pico e cada alívio."),
     "segunda_subida": Regra("FEA-33", "exploratorio"),
@@ -174,12 +176,32 @@ def _requisitos(estudo: s.EstudoFea, rodada: s.Rodada, r: s.ResultadoDaRodada) -
             lista.append(_requisito("falha_local", "Falha local", "NOT_EVALUATED",
                                     "A falha local é obrigatória neste escopo e o programa não tem um método qualificado para ela."))
     if "fadiga" in e.modos:
-        situacao: dict[str, s.Status] = {"pendente": "NOT_EVALUATED", "atende": "PASS", "nao_atende": "FAIL"}
-        status = situacao[e.fadiga]
-        lista.append(_requisito("fadiga", "Fadiga", status,
-                                "A vida estimada pelos ciclos é ordem de grandeza e não encerra a fadiga." if e.fadiga == "pendente"
-                                else "Resultado registrado no escopo.", substituicao=e.evidencia_da_fadiga))
+        lista.append(_fadiga(e, r))
     return lista
+
+
+def _fadiga(e: s.EscopoDoEstudo, r: s.ResultadoDaRodada) -> s.VerificacaoFea:
+    """Pela Análise de fadiga ligada, se o ponto ainda é o do estudo; senão, pelo resultado registrado à mão."""
+    lig = e.fadiga_ligada
+    if lig is not None and (not lig.rodada or lig.rodada == r.chave):
+        de = f"“{lig.nome}” (versão {lig.versao})" + (f", peça {lig.peca}" if lig.peca else "")
+        gravado = f"σa = {num(lig.sigma_a_MPa, 1)} MPa, σm = {num(lig.sigma_m_MPa, 1)} MPa"
+        atual = next((p for p in r.para_fadiga if p.peca == lig.peca), None)
+        if atual is None or not ligacoes.mesmo_ponto(lig, atual):
+            agora = f"σa = {num(atual.sigma_a_MPa, 1)} MPa, σm = {num(atual.sigma_m_MPa, 1)} MPa" if atual else "sem o ponto"
+            v = _requisito("fadiga", "Fadiga", "NOT_EVALUATED",
+                           "O ponto crítico mudou desde a Análise de fadiga ligada: mande o ponto de novo e use o novo resultado.",
+                           substituicao=f"Na análise {de}: {gravado}; no estudo: {agora}.")
+            v.proxima_acao = "Envie o ponto crítico de novo à Análise de fadiga e use o resultado no parecer."
+            return v
+        status: s.Status = {"Atende": "PASS", "Não atende": "FAIL"}.get(lig.status, "NOT_EVALUATED")  # type: ignore[assignment]
+        fator = f"; n = {num(lig.fator, 2)}" if lig.fator is not None else ""
+        return _requisito("fadiga", "Fadiga", status, "Resultado da Análise de fadiga feita com o ponto crítico deste estudo.",
+                          substituicao=f"Análise de fadiga {de}: {gravado}{fator}; {lig.vida or lig.status}.")
+    situacao: dict[str, s.Status] = {"pendente": "NOT_EVALUATED", "atende": "PASS", "nao_atende": "FAIL"}
+    return _requisito("fadiga", "Fadiga", situacao[e.fadiga],
+                      "A vida estimada pelos ciclos é ordem de grandeza e não encerra a fadiga." if e.fadiga == "pendente"
+                      else "Resultado registrado no escopo.", substituicao=e.evidencia_da_fadiga)
 
 
 def _obrigatoria(v: s.VerificacaoFea, estudo: s.EstudoFea, r: s.ResultadoDaRodada) -> bool:

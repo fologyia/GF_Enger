@@ -18,6 +18,7 @@ from app.calculo.fea import (
     criterios,
     historico,
     inventario,
+    ligacoes,
     linearizacao,
     malha,
     modelos,
@@ -419,6 +420,8 @@ def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, carregar: Carregar) -> s.Resu
         r.aberturas = solver.aberturas(conteudo, base.tabela.ids.tolist(), faces, descritas)
     if vm is not None and vm.tabela.local == "no":
         r.mohr = solver.mohr(conteudo, vm)
+    r.para_fadiga = ligacoes.para_fadiga(rodada, conteudo, m, etapa, r.ciclos, fy)
+    r.para_juntas = ligacoes.para_juntas(conteudo.solver, r.ciclos)
 
     _achar_zonas(r, rodada, m, fy, vm, total, plastica)
     # A lei se mede nas peças que têm o material do estudo; a elástica não segue a curva de propósito.

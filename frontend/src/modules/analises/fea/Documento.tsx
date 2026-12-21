@@ -1,7 +1,7 @@
 /** Salvar, reabrir, atualizar, excluir e registrar o estudo no projeto, e emitir o memorial. */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { BadgeCheck, Download } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Botao } from "@/components/ui"
@@ -12,16 +12,20 @@ import { pedido } from "@/modules/plataforma/projeto-consultas"
 import { baixarEmissao } from "@/services/api"
 import { useEstacao } from "@/stores/workspace"
 
+import { useEstudoAberto } from "./Ligacoes"
 import { aEstudo, rota, type Estudo, type Gravado } from "./modelo"
 
 export function BarraDoDocumento({ estudo, pronto, abrir }: { estudo: Estudo; pronto: boolean; abrir: (e: Estudo | null) => void }) {
   const { t } = useTranslation()
   const projetoId = useEstacao((s) => s.projetoId)
   /** `como`: o estudo da tela no momento da gravação, para saber se algo mudou depois. */
-  const [selecao, selecionar] = useState<{ projeto: string | null; doc: Gravado; como: string } | null>(null)
+  const [selecao, selecionar] = useState<{ projeto: string | null; doc: Gravado; como: string } | null>(() => {
+    const salvo = useEstudoAberto.getState()
+    return salvo.doc && salvo.projeto === projetoId ? { projeto: salvo.projeto, doc: salvo.doc, como: salvo.como } : null
+  })
   const aberto = selecao?.projeto === projetoId ? selecao : undefined
   const doc = aberto?.doc
-  const [nome, nomear] = useState("")
+  const [nome, nomear] = useState(() => selecao?.doc.documento.nome ?? "")
   const cache = useQueryClient()
   const caminho = `${rota}/projects/${projetoId}`
   const chave = ["documentos-fea", projetoId]
@@ -70,6 +74,14 @@ export function BarraDoDocumento({ estudo, pronto, abrir }: { estudo: Estudo; pr
   })
   const alterado = !!aberto && (aberto.como !== JSON.stringify(estudo) || titulo !== doc!.documento.nome)
   const aceite = doc?.aceite
+  // A tela volta como estava ao sair para outra ferramenta e voltar, gravada ou não.
+  useEffect(() => {
+    const salvo = useEstudoAberto.getState()
+    if (salvo.estudo && salvo.projeto === projetoId && salvo.estudo !== estudo) abrir(salvo.estudo)
+  }, [])
+  useEffect(() => {
+    useEstudoAberto.setState({ projeto: projetoId, doc: doc ?? null, alterado, como: aberto?.como ?? "", estudo })
+  }, [projetoId, doc, alterado, aberto?.como, estudo])
   const fechado = doc?.conclusao === "APROVADO" || doc?.conclusao === "REPROVADO"
   const data = (iso: string) => new Date(iso).toLocaleDateString()
   return <section aria-label={t("fea.documents")} className="flex min-w-0 flex-1 flex-wrap items-center gap-2">

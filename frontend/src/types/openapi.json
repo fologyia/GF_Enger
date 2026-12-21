@@ -14223,6 +14223,74 @@
         ]
       }
     },
+    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/{doc_id}/links": {
+      "get": {
+        "tags": [
+          "análises avançadas",
+          "resultados do SolidWorks"
+        ],
+        "summary": "Ligacoes",
+        "description": "As análises de fadiga e as juntas aparafusadas feitas a partir deste estudo.",
+        "operationId": "ligacoes_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__links_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LigacoesDoEstudo"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/analysis/solidworks-results/projects/{projeto_id}": {
       "get": {
         "tags": [
@@ -24317,6 +24385,39 @@
         "title": "ConectorDoEstudo",
         "description": "Esforços resultantes num pino, parafuso ou outro conector."
       },
+      "ConectorParaJunta": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "diametro_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diametro Mm"
+          },
+          "casos": {
+            "items": {
+              "$ref": "#/components/schemas/ConectorDoEstudo"
+            },
+            "type": "array",
+            "title": "Casos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "casos"
+        ],
+        "title": "ConectorParaJunta",
+        "description": "Um parafuso do estudo e os esforços dele nas etapas que vão para as Juntas aparafusadas."
+      },
       "ConferenciaDoConjunto": {
         "properties": {
           "estado": {
@@ -29504,6 +29605,16 @@
             "title": "Evidencia Da Fadiga",
             "default": ""
           },
+          "fadiga_ligada": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FadigaLigada"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "convergencia": {
             "type": "boolean",
             "title": "Convergencia",
@@ -30729,6 +30840,139 @@
         },
         "type": "object",
         "title": "Fadiga"
+      },
+      "FadigaDoEstudo": {
+        "properties": {
+          "documento_id": {
+            "type": "string",
+            "title": "Documento Id"
+          },
+          "versao": {
+            "type": "integer",
+            "title": "Versao"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "versao_do_estudo": {
+            "type": "integer",
+            "title": "Versao Do Estudo"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "sigma_a_MPa": {
+            "type": "number",
+            "title": "Sigma A Mpa"
+          },
+          "sigma_m_MPa": {
+            "type": "number",
+            "title": "Sigma M Mpa"
+          },
+          "fator": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fator"
+          },
+          "vida": {
+            "type": "string",
+            "title": "Vida",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento_id",
+          "versao",
+          "nome",
+          "versao_do_estudo",
+          "status",
+          "sigma_a_MPa",
+          "sigma_m_MPa"
+        ],
+        "title": "FadigaDoEstudo",
+        "description": "Análise de fadiga gravada que partiu deste estudo."
+      },
+      "FadigaLigada": {
+        "properties": {
+          "documento_id": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Documento Id"
+          },
+          "versao": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Versao"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 180,
+            "title": "Nome",
+            "default": ""
+          },
+          "rodada": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Rodada",
+            "default": ""
+          },
+          "peca": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Peca",
+            "default": ""
+          },
+          "status": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Status"
+          },
+          "sigma_a_MPa": {
+            "type": "number",
+            "title": "Sigma A Mpa"
+          },
+          "sigma_m_MPa": {
+            "type": "number",
+            "title": "Sigma M Mpa"
+          },
+          "fator": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fator"
+          },
+          "vida": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Vida",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento_id",
+          "versao",
+          "status",
+          "sigma_a_MPa",
+          "sigma_m_MPa"
+        ],
+        "title": "FadigaLigada",
+        "description": "Resultado de uma Análise de fadiga gravada, feita com o ponto crítico deste estudo."
       },
       "Faixa": {
         "properties": {
@@ -34068,6 +34312,55 @@
         "type": "object",
         "title": "Junta"
       },
+      "JuntaDoEstudo": {
+        "properties": {
+          "documento_id": {
+            "type": "string",
+            "title": "Documento Id"
+          },
+          "versao": {
+            "type": "integer",
+            "title": "Versao"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "conclusao": {
+            "type": "string",
+            "title": "Conclusao"
+          },
+          "versao_do_estudo": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versao Do Estudo"
+          },
+          "conectores": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Conectores"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento_id",
+          "versao",
+          "nome",
+          "conclusao",
+          "versao_do_estudo",
+          "conectores"
+        ],
+        "title": "JuntaDoEstudo",
+        "description": "Junta aparafusada gravada com cargas vindas deste estudo."
+      },
       "JuntaGravada": {
         "properties": {
           "documento": {
@@ -34335,6 +34628,28 @@
           "unidade"
         ],
         "title": "LetraDeBusca"
+      },
+      "LigacoesDoEstudo": {
+        "properties": {
+          "fadiga": {
+            "items": {
+              "$ref": "#/components/schemas/FadigaDoEstudo"
+            },
+            "type": "array",
+            "title": "Fadiga",
+            "default": []
+          },
+          "juntas": {
+            "items": {
+              "$ref": "#/components/schemas/JuntaDoEstudo"
+            },
+            "type": "array",
+            "title": "Juntas",
+            "default": []
+          }
+        },
+        "type": "object",
+        "title": "LigacoesDoEstudo"
       },
       "LimiteDoCriterio": {
         "properties": {
@@ -41887,6 +42202,122 @@
         ],
         "title": "PontoMedido"
       },
+      "PontoParaFadiga": {
+        "properties": {
+          "peca": {
+            "type": "string",
+            "title": "Peca"
+          },
+          "no": {
+            "type": "integer",
+            "title": "No"
+          },
+          "ponto": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Ponto"
+          },
+          "metodo": {
+            "type": "string",
+            "enum": [
+              "ciclo",
+              "pulsante"
+            ],
+            "title": "Metodo"
+          },
+          "pico": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pico"
+          },
+          "alivio": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alivio"
+          },
+          "sigma_a_MPa": {
+            "type": "number",
+            "title": "Sigma A Mpa"
+          },
+          "sigma_m_MPa": {
+            "type": "number",
+            "title": "Sigma M Mpa"
+          },
+          "sigma_max_MPa": {
+            "type": "number",
+            "title": "Sigma Max Mpa"
+          },
+          "material": {
+            "type": "string",
+            "title": "Material",
+            "default": ""
+          },
+          "Sut_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sut Mpa"
+          },
+          "Sy_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sy Mpa"
+          },
+          "escoa": {
+            "type": "boolean",
+            "title": "Escoa",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "peca",
+          "no",
+          "ponto",
+          "metodo",
+          "pico",
+          "sigma_a_MPa",
+          "sigma_m_MPa",
+          "sigma_max_MPa"
+        ],
+        "title": "PontoParaFadiga",
+        "description": "O ponto que governa a fadiga numa peça, com as tensões alternada e média em von Mises."
+      },
       "PortaFisica": {
         "properties": {
           "id": {
@@ -45176,6 +45607,22 @@
                 "type": "null"
               }
             ]
+          },
+          "para_fadiga": {
+            "items": {
+              "$ref": "#/components/schemas/PontoParaFadiga"
+            },
+            "type": "array",
+            "title": "Para Fadiga",
+            "default": []
+          },
+          "para_juntas": {
+            "items": {
+              "$ref": "#/components/schemas/ConectorParaJunta"
+            },
+            "type": "array",
+            "title": "Para Juntas",
+            "default": []
           },
           "conclusao": {
             "type": "string",

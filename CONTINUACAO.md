@@ -1954,6 +1954,14 @@ foi integrada em 14/12/2026.
     `1503be1`). Publicado no release `r1797871298825` (backup em
     `/var/backups/gbenger/r1797871298825/dados.tar.gz`; 2 projetos e 7 documentos mantidos). O `main`
     foi avançado até este ponto.
+- Ligação com a Análise de fadiga e as Juntas aparafusadas (21/12/2026; item 8 da lista):
+  - ponto da fadiga por peça (`ligacoes.py`): pelo tensor do pico e do alívio (Goodman decide o ponto) ou,
+    sem alívio, de zero ao pico; enviado com o registro da versão gravada; o resultado volta pelo
+    `GET .../links` e entra no parecer por `escopo.fadiga_ligada`, conferido contra o ponto atual e no aceite;
+  - parafusos (conectores que não são pino) vão às Juntas com um caso por pico; as juntas feitas com essas
+    cargas voltam listadas na aba Forças;
+  - a tela reabre o estudo ao voltar de outra ferramenta;
+  - no estudo da chave, só há pinos: o envio às Juntas foi conferido com um pacote de teste com parafuso.
 
 ### 11.39. Fórmulas de artigos (20/12/2026)
 
