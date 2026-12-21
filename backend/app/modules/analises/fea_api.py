@@ -9,7 +9,7 @@ from fastapi import APIRouter, File, Form, Response, UploadFile, status
 from pydantic import ValidationError
 
 from app.api.v1.projetos import _projeto
-from app.calculo.fea import VERSAO_DO_MOTOR, analisar, cena, entrada, leitura, memorial
+from app.calculo.fea import VERSAO_DO_MOTOR, analisar, cena, entrada, leitura, memorial, referencia
 from app.dependencias_de_conta import UsuarioAtual
 from app.erros import FalhaDaApi
 from app.models import tabelas as t
@@ -105,6 +105,13 @@ def ferramenta(qual: Literal["macro", "forces-template"]) -> Response:
         nome, dados = "modelo_de_forcas.csv", _MODELO_DE_FORCAS.replace("\n", "\r\n").encode("cp1252")
     return Response(dados, media_type="application/octet-stream",
                     headers={"Content-Disposition": f'attachment; filename="{nome}"'})
+
+
+@router.get("/reference")
+def casos_de_referencia(conta: UsuarioAtual) -> s.VerificacaoDoPrograma:
+    """Os casos com resposta exata, rodados pela versão que está no ar."""
+    del conta
+    return referencia.verificar_programa()
 
 
 @router.post("/preview")

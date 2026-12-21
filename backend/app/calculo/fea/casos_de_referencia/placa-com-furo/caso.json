@@ -1,0 +1,82 @@
+{
+  "nome": "Placa com furo tracionada (Kirsch), três malhas",
+  "origem": "sintetico",
+  "descricao": "Placa larga com furo de 10 mm de raio, tração de 100 MPa em X. CSV manual com ponto e vírgula, vírgula decimal e tensão em N/m². As três malhas têm erro de 2ª ordem: σ(h) = σ_exato · (1 − 0,01·h²).",
+  "referencia": "Kirsch (1898): no bordo do furo, a 90° da carga, σθ = 3σ e σr = 0, logo σvM = 3σ (Kt = 3).",
+  "estudo": {
+    "material": {
+      "nome": "Aço de referência",
+      "E_MPa": 205000.0,
+      "nu": 0.29,
+      "fy_MPa": 350.0,
+      "fu_MPa": 450.0,
+      "Et_MPa": 800.0
+    },
+    "escopo": {
+      "peca": "Placa com furo",
+      "uso": "Caso de referência",
+      "modos": [
+        "elastico"
+      ]
+    },
+    "criterios": {
+      "fs_requerido": 1.5
+    }
+  },
+  "rodadas": {
+    "tamanho_do_elemento_mm": {
+      "Malha 1": 1.963495,
+      "Malha 2": 1.308997,
+      "Malha 3": 0.872665
+    },
+    "principal": "Malha 3"
+  },
+  "esperado": [
+    {
+      "o_que": "Pico extrapolado (h → 0)",
+      "medir": "extrapolado",
+      "valor": 300.0,
+      "unidade": "MPa",
+      "tolerancia_pct": 0.1,
+      "conta": "3σ = 3 × 100"
+    },
+    {
+      "o_que": "Ordem aparente da convergência",
+      "medir": "ordem_p",
+      "valor": 2.0,
+      "tolerancia_pct": 0.5,
+      "conta": "erro de 2ª ordem da malha"
+    },
+    {
+      "o_que": "Pico na malha mais fina (rodada principal)",
+      "medir": "tensao_maxima",
+      "valor": 297.715367,
+      "unidade": "MPa",
+      "tolerancia_pct": 0.05,
+      "conta": "3σ · (1 − 0,01 · 0.8727²)"
+    },
+    {
+      "o_que": "Raio do ponto de pico",
+      "medir": "raio_do_pico",
+      "valor": 10.0,
+      "unidade": "mm",
+      "tolerancia_abs": 0.01,
+      "conta": "bordo do furo"
+    },
+    {
+      "o_que": "Unidade lida e convertida",
+      "medir": "unidade_da_tensao",
+      "texto": "N/m^2 → MPa (× 1e-06)"
+    },
+    {
+      "o_que": "Convergência de malha",
+      "medir": "comportamento",
+      "texto": "monotona"
+    },
+    {
+      "o_que": "Escoamento (3σ contra fy/FS = 350/1,5)",
+      "medir": "status:escoamento",
+      "texto": "FAIL"
+    }
+  ]
+}

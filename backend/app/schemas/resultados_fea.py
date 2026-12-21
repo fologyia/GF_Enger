@@ -825,6 +825,38 @@ class ConvergenciaDaMalha(_Modelo):
     avisos: list[str] = []
 
 
+class ItemDeReferencia(_Modelo):
+    """Um número de um caso de referência: o que a fórmula dá e o que o programa leu e calculou."""
+
+    o_que: str
+    conta: str = ""
+    esperado: str
+    obtido: str
+    desvio_pct: float | None = None
+    tolerancia: str = ""
+    atende: bool
+
+
+class CasoDeReferencia(_Modelo):
+    pasta: str
+    nome: str
+    origem: Literal["sintetico", "solidworks"] = "sintetico"
+    descricao: str = ""
+    referencia: str = ""
+    itens: list[ItemDeReferencia] = []
+    atende: bool = False
+    erro: str = ""
+
+
+class VerificacaoDoPrograma(_Modelo):
+    """Casos com resposta conhecida, rodados pela versão que está no ar."""
+
+    revisao_das_regras: str
+    versao: str = ""
+    casos: list[CasoDeReferencia] = []
+    atende: bool = False
+
+
 class LinhaDeComparacao(_Modelo):
     chave: str
     nome: str

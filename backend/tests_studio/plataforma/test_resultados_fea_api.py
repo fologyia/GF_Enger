@@ -194,3 +194,10 @@ def test_memorial_com_o_pacote_da_macro(cliente: TestClient) -> None:
         assert trecho in texto, trecho
     csv = cliente.post(f"{RAIZ}/report/csv", json={"estudo": estudo}).content.decode("utf-8-sig")
     assert "Conector: etapa" in csv and "Abertura: par de faces" in csv
+
+
+def test_casos_de_referencia_pela_api(cliente: TestClient) -> None:
+    r = cliente.get(f"{RAIZ}/reference")
+    assert r.status_code == 200, r.text
+    corpo = r.json()
+    assert corpo["atende"] and [c["pasta"] for c in corpo["casos"]] == ["barra-em-ciclos", "placa-com-furo", "viga-em-balanco"]

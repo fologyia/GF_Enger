@@ -1,0 +1,65 @@
+{
+  "nome": "Viga em balanço com força na ponta",
+  "origem": "sintetico",
+  "descricao": "Viga de 200 mm, seção 20 × 10 mm, engastada em X = 0, com 200 N para baixo na ponta. CSV com vírgula, ponto decimal, tensão em MPa e deslocamento em mm, um arquivo por grandeza.",
+  "referencia": "Teoria de vigas (Euler-Bernoulli): σ = M·c/I no engaste; δ = P·L³/(3·E·I) na ponta.",
+  "estudo": {
+    "material": {
+      "nome": "Aço de referência",
+      "E_MPa": 205000.0,
+      "nu": 0.29,
+      "fy_MPa": 350.0,
+      "fu_MPa": 450.0,
+      "Et_MPa": 800.0
+    },
+    "escopo": {
+      "peca": "Viga em balanço",
+      "uso": "Caso de referência",
+      "modos": [
+        "elastico",
+        "deslocamento"
+      ]
+    },
+    "criterios": {
+      "fs_requerido": 1.5,
+      "limite_deslocamento_mm": 2.0
+    }
+  },
+  "rodadas": {},
+  "esperado": [
+    {
+      "o_que": "Tensão máxima no engaste",
+      "medir": "tensao_maxima",
+      "valor": 120.0,
+      "unidade": "MPa",
+      "tolerancia_pct": 0.05,
+      "conta": "P·L·c/I = 200 × 200 × 5 / 1666,7"
+    },
+    {
+      "o_que": "Posição X do pico",
+      "medir": "x_do_pico",
+      "valor": 0.0,
+      "unidade": "mm",
+      "tolerancia_abs": 0.01,
+      "conta": "engaste"
+    },
+    {
+      "o_que": "Deslocamento máximo, na ponta",
+      "medir": "deslocamento_maximo",
+      "valor": 1.562072785,
+      "unidade": "mm",
+      "tolerancia_pct": 0.05,
+      "conta": "√(δ² + (c·θ)²), δ = P·L³/(3EI), θ = P·L²/(2EI)"
+    },
+    {
+      "o_que": "Escoamento (120 contra 350/1,5)",
+      "medir": "status:escoamento",
+      "texto": "PASS"
+    },
+    {
+      "o_que": "Deslocamento contra L/100",
+      "medir": "status:deslocamento",
+      "texto": "PASS"
+    }
+  ]
+}

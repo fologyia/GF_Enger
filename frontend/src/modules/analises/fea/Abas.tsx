@@ -1,14 +1,16 @@
 /** A resposta e as abas: verificações, leitura, faces, gráficos, zonas, lei do material, etapas, campos e arquivos. */
+import { useQuery } from "@tanstack/react-query"
 import type { TFunction } from "i18next"
-import { lazy, Suspense, type ReactNode } from "react"
+import { lazy, Suspense, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import type { CampoAberto } from "@/components/cena-3d/campo"
 import { Botao, cx } from "@/components/ui"
 import { TabelaProjeto } from "@/modules/plataforma/ProjetoUI"
+import { pedido } from "@/modules/plataforma/projeto-consultas"
 import { Resposta, type AbaDaTela, type Tom } from "@/modules/plataforma/TelaDeCalculo"
 
-import { casasDe, medida, numero, porcento, situacao, uso, type Arquivo, type Estudo, type Resultado, type ResultadoDaRodada, type Status } from "./modelo"
+import { casasDe, medida, numero, porcento, situacao, uso, type Arquivo, type Estudo, type Resultado, type ResultadoDaRodada, type Status, rota, type VerificacaoDoPrograma } from "./modelo"
 
 const Distribuicao = lazy(() => import("./Graficos").then((m) => ({ default: m.Distribuicao })))
 const Lei = lazy(() => import("./Graficos").then((m) => ({ default: m.Lei })))
@@ -397,6 +399,31 @@ function Leitura({ r, resultado }: { r: ResultadoDaRodada; resultado: Resultado 
 const PRINCIPAIS = ["tensao_vm", "fos", "deformacao_total", "deformacao_plastica", "ures", "pressao_contato", "erro_energia"]
 
 /** Cada arquivo com a unidade que trazia e a que foi usada, e a cobertura por grandeza e etapa. */
+/** Os casos com resposta exata, rodados pela versão no ar: só quando o engenheiro pede. */
+function ConferirOPrograma() {
+  const { t } = useTranslation()
+  const [pedir, setPedir] = useState(false)
+  const casos = useQuery({ queryKey: ["fea-referencia"], queryFn: () => pedido<VerificacaoDoPrograma>(`${rota}/reference`, "GET"), enabled: pedir, staleTime: Infinity })
+  const v = casos.data
+  return <section className="space-y-1.5">
+    <h3 className="font-medium">{t("fea.ref.title")}</h3>
+    <p className="text-muted">{t("fea.ref.help")}</p>
+    {!v && <Botao className="!h-7" disabled={casos.isFetching} onClick={() => setPedir(true)}>{t(casos.isFetching ? "fea.ref.running" : "fea.ref.run")}</Botao>}
+    {casos.isError && <p className="text-err">{t("fea.ref.error")}</p>}
+    {v && <>
+      <p className={v.atende ? "text-ok" : "text-err"}>{t(v.atende ? "fea.ref.ok" : "fea.ref.fail", { n: v.casos.length, regras: v.revisao_das_regras })}</p>
+      <TabelaProjeto colunas={["fea.ref.case", "fea.ref.item", "fea.ref.expected", "fea.ref.obtained", "fea.ref.tolerance", "fea.col.status"]}
+        linhas={v.casos.flatMap((c) => [
+          ...(c.itens ?? []).map((x, j) => [j === 0 ? <span key="c" title={c.referencia}>{c.nome}</span> : "", <span key="o" title={x.conta}>{x.o_que}</span>,
+            x.esperado, x.obtido, x.tolerancia || t("fea.ref.equal"),
+            <span key="s" className={x.atende ? "text-ok" : "text-err"}>{t(x.atende ? "fea.ref.meets" : "fea.ref.fails")}</span>]),
+          ...(c.erro ? [[c.nome, c.erro, "", "", "", <span key="s" className="text-err">{t("fea.ref.fails")}</span>]] : []),
+        ])} />
+      {v.casos.every((c) => c.origem === "sintetico") && <p className="text-muted">{t("fea.ref.synthetic")}</p>}
+    </>}
+  </section>
+}
+
 function Inventario({ r }: { r: ResultadoDaRodada }) {
   const { t } = useTranslation()
   const familia = (g: string) => g.startsWith("tensao_") || g === "pressao_contato" ? t("fea.inv.stresses")
@@ -463,6 +490,7 @@ export function abasDoEstudo({ r, resultado, estudo, arquivos, campo, focar, ren
           <code key="h" title={a.sha256}>{a.sha256.slice(0, 12)}</code>])} />}
       <Lista titulo="fea.references" itens={resultado.referencias} />
       <p className="text-muted">{Object.values(resultado.motor ?? {}).join(" · ")}</p>
+      <ConferirOPrograma />
     </div> },
   ]
 }

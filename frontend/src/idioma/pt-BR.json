@@ -7014,5 +7014,21 @@
   "fea.mesh.behavior.diverge": "não converge",
   "fea.mesh.behavior.insuficiente": "faltam malhas",
   "fea.check.convergencia": "Convergência de malha",
-  "fea.mesh.regionCol": "Região"
+  "fea.mesh.regionCol": "Região",
+  "fea.ref.title": "Verificação do programa",
+  "fea.ref.help": "Roda casos com resposta exata (placa com furo, viga em balanço e barra em ciclos) nesta versão e compara com as fórmulas. O mesmo quadro sai no memorial.",
+  "fea.ref.run": "Conferir com os casos de referência",
+  "fea.ref.running": "Conferindo…",
+  "fea.ref.error": "Não foi possível rodar os casos agora.",
+  "fea.ref.ok": "Os {{n}} casos deram os números esperados (regras {{regras}}).",
+  "fea.ref.fail": "Algum dos {{n}} casos não deu o esperado: não use os resultados desta versão antes de corrigir.",
+  "fea.ref.case": "Caso",
+  "fea.ref.item": "O que se confere",
+  "fea.ref.expected": "Esperado",
+  "fea.ref.obtained": "Obtido",
+  "fea.ref.tolerance": "Tolerância",
+  "fea.ref.equal": "igual",
+  "fea.ref.meets": "atende",
+  "fea.ref.fails": "não atende",
+  "fea.ref.synthetic": "Os arquivos são fabricados a partir das fórmulas, no formato exato do SolidWorks: conferem a leitura, as unidades e as contas, não o solver."
 }

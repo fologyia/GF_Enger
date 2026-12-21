@@ -1067,9 +1067,36 @@ def capitulos(estudo: s.EstudoFea, resultado: s.ResultadoFea, carregar: Carregar
             *([{"tipo": "bullets", "itens": r.bloqueios[1:]}] if len(r.bloqueios) > 1 else []),
             _p("A conclusão segue regras fixas aplicadas aos dados enviados. A aprovação é do responsável técnico."),
         ]),
+        ("Verificação do programa", _verificacao_do_programa()),
         ("Referências", [{"tipo": "bullets", "itens": resultado.referencias}]),
     ]
     return [(titulo, blocos) for titulo, blocos in lista if blocos]
+
+
+def _verificacao_do_programa() -> list[Bloco]:
+    """Os casos com resposta exata, rodados por esta versão: diz com que programa o memorial foi feito."""
+    from app.calculo.fea import referencia
+
+    v = referencia.verificar_programa()
+    if not v.casos:
+        return []
+    fora = [c for c in v.casos if not c.atende]
+    sinteticos = all(c.origem == "sintetico" for c in v.casos)
+    blocos: list[Bloco] = [
+        _p(f"Esta versão do programa (regras {v.revisao_das_regras}, motor {VERSAO_DO_MOTOR}) foi rodada em {len(v.casos)} casos com "
+           "resposta exata, nos formatos que o SolidWorks e a macro gravam. "
+           + ("Todos deram os números esperados, dentro da tolerância." if not fora else
+              f"{len(fora)} caso(s) não deram o esperado: " + "; ".join(c.nome for c in fora) + ". Não use este memorial antes de corrigir.")),
+        _tabela("Casos de referência", ["Caso", "O que se confere", "Esperado", "Obtido", "Tolerância", "Situação"],
+                [[c.nome if j == 0 else "", x.o_que, x.esperado, x.obtido, x.tolerancia or "igual", "atende" if x.atende else "não atende"]
+                 for c in v.casos for j, x in enumerate(c.itens)] + [[c.nome, c.erro, "", "", "", "não atende"] for c in v.casos if c.erro],
+                [1900, 2300, 1350, 1350, 1060, 1000], 7.5),
+        {"tipo": "bullets", "itens": [f"{c.nome}: {c.referencia}" for c in v.casos if c.referencia]},
+    ]
+    if sinteticos:
+        blocos.append(_p("Os arquivos dos casos são fabricados a partir das fórmulas, no formato exato do SolidWorks: conferem a leitura, "
+                         "as unidades e as contas do programa, não o solver. Os mesmos casos rodados no SolidWorks entram no lugar deles."))
+    return blocos
 
 
 def _legendas_com_as_figuras(documento: bytes) -> bytes:

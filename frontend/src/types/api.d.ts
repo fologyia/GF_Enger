@@ -3758,6 +3758,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analysis/solidworks-results/reference": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Casos De Referencia
+         * @description Os casos com resposta exata, rodados pela versão que está no ar.
+         */
+        get: operations["casos_de_referencia_api_v1_analysis_solidworks_results_reference_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analysis/solidworks-results/preview": {
         parameters: {
             query?: never;
@@ -5874,6 +5894,44 @@ export interface components {
             notificacoes: {
                 [key: string]: unknown;
             }[];
+        };
+        /** CasoDeReferencia */
+        CasoDeReferencia: {
+            /** Pasta */
+            pasta: string;
+            /** Nome */
+            nome: string;
+            /**
+             * Origem
+             * @default sintetico
+             * @enum {string}
+             */
+            origem: "sintetico" | "solidworks";
+            /**
+             * Descricao
+             * @default
+             */
+            descricao: string;
+            /**
+             * Referencia
+             * @default
+             */
+            referencia: string;
+            /**
+             * Itens
+             * @default []
+             */
+            itens: components["schemas"]["ItemDeReferencia"][];
+            /**
+             * Atende
+             * @default false
+             */
+            atende: boolean;
+            /**
+             * Erro
+             * @default
+             */
+            erro: string;
         };
         /** CasoMaquina */
         CasoMaquina: {
@@ -11273,6 +11331,32 @@ export interface components {
             /** Id Original */
             id_original: string;
             pacote: components["schemas"]["PacoteDeProjeto"];
+        };
+        /**
+         * ItemDeReferencia
+         * @description Um número de um caso de referência: o que a fórmula dá e o que o programa leu e calculou.
+         */
+        ItemDeReferencia: {
+            /** O Que */
+            o_que: string;
+            /**
+             * Conta
+             * @default
+             */
+            conta: string;
+            /** Esperado */
+            esperado: string;
+            /** Obtido */
+            obtido: string;
+            /** Desvio Pct */
+            desvio_pct?: number | null;
+            /**
+             * Tolerancia
+             * @default
+             */
+            tolerancia: string;
+            /** Atende */
+            atende: boolean;
         };
         /** ItemDoCatalogoDeRoscas */
         ItemDoCatalogoDeRoscas: {
@@ -17898,6 +17982,29 @@ export interface components {
             parcela_momento?: number | null;
             /** Amplificacao */
             amplificacao?: number | null;
+        };
+        /**
+         * VerificacaoDoPrograma
+         * @description Casos com resposta conhecida, rodados pela versão que está no ar.
+         */
+        VerificacaoDoPrograma: {
+            /** Revisao Das Regras */
+            revisao_das_regras: string;
+            /**
+             * Versao
+             * @default
+             */
+            versao: string;
+            /**
+             * Casos
+             * @default []
+             */
+            casos: components["schemas"]["CasoDeReferencia"][];
+            /**
+             * Atende
+             * @default false
+             */
+            atende: boolean;
         };
         /** VerificacaoFea */
         VerificacaoFea: {
@@ -27613,6 +27720,44 @@ export interface operations {
                 };
                 content: {
                     "application/octet-stream": unknown;
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    casos_de_referencia_api_v1_analysis_solidworks_results_reference_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerificacaoDoPrograma"];
                 };
             };
             /** @description Módulo não liberado para esta conta. */

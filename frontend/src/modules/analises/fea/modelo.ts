@@ -15,6 +15,7 @@ export type Rodada = Projetos["Rodada"] & { arquivos: Projetos["ArquivoDoEstudo"
 export type Linha = Projetos["LinhaNaEspessura"]
 export type Estudo = Omit<EstudoApi, "rodadas" | "nomes_das_faces" | "linhas"> & { rodadas: Rodada[]; nomes_das_faces: Record<string, string>; linhas: Linha[] }
 export type Resultado = Projetos["ResultadoFea"]
+export type VerificacaoDoPrograma = Projetos["VerificacaoDoPrograma"]
 export type ResultadoDaRodada = Projetos["ResultadoDaRodada"]
 export type Verificacao = Projetos["VerificacaoFea"]
 export type Arquivo = Projetos["ArquivoFea"]

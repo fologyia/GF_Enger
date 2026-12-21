@@ -7023,5 +7023,21 @@
   "fea.mesh.behavior.diverge": "does not converge",
   "fea.mesh.behavior.insuficiente": "meshes missing",
   "fea.check.convergencia": "Mesh convergence",
-  "fea.mesh.regionCol": "Region"
+  "fea.mesh.regionCol": "Region",
+  "fea.ref.title": "Program verification",
+  "fea.ref.help": "Runs cases with an exact answer (plate with a hole, cantilever beam and bar in cycles) on this version and compares them with the formulas. The same table goes into the report.",
+  "fea.ref.run": "Check against the reference cases",
+  "fea.ref.running": "Checking…",
+  "fea.ref.error": "The cases could not be run right now.",
+  "fea.ref.ok": "All {{n}} cases gave the expected numbers (rules {{regras}}).",
+  "fea.ref.fail": "One of the {{n}} cases did not give the expected result: do not use this version's results before it is fixed.",
+  "fea.ref.case": "Case",
+  "fea.ref.item": "What is checked",
+  "fea.ref.expected": "Expected",
+  "fea.ref.obtained": "Obtained",
+  "fea.ref.tolerance": "Tolerance",
+  "fea.ref.equal": "equal",
+  "fea.ref.meets": "meets",
+  "fea.ref.fails": "fails",
+  "fea.ref.synthetic": "The files are built from the formulas, in SolidWorks' exact format: they check reading, units and calculations, not the solver."
 }

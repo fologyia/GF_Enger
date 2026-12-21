@@ -14061,6 +14061,54 @@
         }
       }
     },
+    "/api/v1/analysis/solidworks-results/reference": {
+      "get": {
+        "tags": [
+          "análises avançadas",
+          "resultados do SolidWorks"
+        ],
+        "summary": "Casos De Referencia",
+        "description": "Os casos com resposta exata, rodados pela versão que está no ar.",
+        "operationId": "casos_de_referencia_api_v1_analysis_solidworks_results_reference_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificacaoDoPrograma"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/analysis/solidworks-results/preview": {
       "post": {
         "tags": [
@@ -20792,6 +20840,61 @@
           "notificacoes"
         ],
         "title": "Carteira"
+      },
+      "CasoDeReferencia": {
+        "properties": {
+          "pasta": {
+            "type": "string",
+            "title": "Pasta"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "origem": {
+            "type": "string",
+            "enum": [
+              "sintetico",
+              "solidworks"
+            ],
+            "title": "Origem",
+            "default": "sintetico"
+          },
+          "descricao": {
+            "type": "string",
+            "title": "Descricao",
+            "default": ""
+          },
+          "referencia": {
+            "type": "string",
+            "title": "Referencia",
+            "default": ""
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemDeReferencia"
+            },
+            "type": "array",
+            "title": "Itens",
+            "default": []
+          },
+          "atende": {
+            "type": "boolean",
+            "title": "Atende",
+            "default": false
+          },
+          "erro": {
+            "type": "string",
+            "title": "Erro",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "pasta",
+          "nome"
+        ],
+        "title": "CasoDeReferencia"
       },
       "CasoMaquina": {
         "properties": {
@@ -33200,6 +33303,56 @@
           "pacote"
         ],
         "title": "ItemDeCarteira"
+      },
+      "ItemDeReferencia": {
+        "properties": {
+          "o_que": {
+            "type": "string",
+            "title": "O Que"
+          },
+          "conta": {
+            "type": "string",
+            "title": "Conta",
+            "default": ""
+          },
+          "esperado": {
+            "type": "string",
+            "title": "Esperado"
+          },
+          "obtido": {
+            "type": "string",
+            "title": "Obtido"
+          },
+          "desvio_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desvio Pct"
+          },
+          "tolerancia": {
+            "type": "string",
+            "title": "Tolerancia",
+            "default": ""
+          },
+          "atende": {
+            "type": "boolean",
+            "title": "Atende"
+          }
+        },
+        "type": "object",
+        "required": [
+          "o_que",
+          "esperado",
+          "obtido",
+          "atende"
+        ],
+        "title": "ItemDeReferencia",
+        "description": "Um número de um caso de referência: o que a fórmula dá e o que o programa leu e calculou."
       },
       "ItemDoCatalogoDeRoscas": {
         "properties": {
@@ -49553,6 +49706,38 @@
         ],
         "title": "VerificacaoDaPeca",
         "description": "Uma verificação da peça além da tensão e da flecha: U = S/R, 1 é o limite.\n\ncisalhamento: τ e Sy/√3 (MPa). flambagem: a compressão e a carga crítica (N), com o plano que governa,\no comprimento efetivo e o fator de flambagem do conjunto. normal_e_momento: U = N/N_R + B·M/M_R, com as\nduas parcelas e B (a amplificação do momento pela compressão)."
+      },
+      "VerificacaoDoPrograma": {
+        "properties": {
+          "revisao_das_regras": {
+            "type": "string",
+            "title": "Revisao Das Regras"
+          },
+          "versao": {
+            "type": "string",
+            "title": "Versao",
+            "default": ""
+          },
+          "casos": {
+            "items": {
+              "$ref": "#/components/schemas/CasoDeReferencia"
+            },
+            "type": "array",
+            "title": "Casos",
+            "default": []
+          },
+          "atende": {
+            "type": "boolean",
+            "title": "Atende",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "revisao_das_regras"
+        ],
+        "title": "VerificacaoDoPrograma",
+        "description": "Casos com resposta conhecida, rodados pela versão que está no ar."
       },
       "VerificacaoFea": {
         "properties": {
