@@ -7,6 +7,7 @@ import {
   emitirMemorialGeral, listarRegistros, mensagemDoErro, opcoesDoMemorial,
   type OpcoesDoMemorial, type PedidoDoMemorial,
 } from "@/services/api"
+import { useEstacao } from "@/stores/workspace"
 
 import { baixarArquivo, useMemorialSeparado } from "./emissao"
 
@@ -20,6 +21,8 @@ const IDENTIFICACAO: (keyof Identificacao)[] = [
   "titulo", "subtitulo", "codigo", "revisao", "emissao", "situacao", "responsavel", "verificador", "aprovador",
 ]
 const CONTEXTO: (keyof Contexto)[] = ["sistema", "vinculos", "acoes", "combinacoes", "modelo", "servico", "validacao"]
+/** Os dois textos que fecham o memorial: saem em todos os perfis com a seção da conclusão. */
+const CONCLUSAO: (keyof Contexto)[] = ["conclusao_geral", "recomendacoes"]
 const DO_MODELO = "modelo_geometria"
 
 export function MemoriaisRegistrados({ projetoId, versoes }: { projetoId: string; versoes: string }) {
@@ -57,16 +60,33 @@ function Emissao({ projetoId, opcoes, registros }: { projetoId: string; opcoes: 
   const noMemorial = idsAtuais.filter((id) => marcados.has(id)).length
   const secoes = opcoes.perfis[perfil] ?? []
   const comConcepcao = secoes.includes("contexto_estrutural")
+  const comConclusao = secoes.includes("conclusao")
   const vazios = CONTEXTO.filter((c) => !contexto[c].trim() && opcoes.sugestoes[c].trim())
+  const conclusaoVazia = CONCLUSAO.filter((c) => !contexto[c].trim() && opcoes.sugestoes[c].trim())
+  const sugerir = (campos: (keyof Contexto)[]) => definirContexto({
+    ...contexto, ...Object.fromEntries(campos.map((c) => [c, opcoes.sugestoes[c]])),
+  })
+  const texto = (campo: keyof Contexto) => <label key={campo} className="grid gap-0.5 text-[12px]">
+    <span className="font-medium">{t(`docs.context.${campo}`)}</span>
+    <span className="text-muted">{t(`docs.contextHelp.${campo}`)}</span>
+    <textarea className={`${CAMPO} min-h-16`} rows={3} value={contexto[campo]} maxLength={6000}
+      placeholder={opcoes.sugestoes[campo]}
+      onChange={(e) => definirContexto({ ...contexto, [campo]: e.target.value })} />
+  </label>
 
   const escolher = (ids: string[]) => {
     const conjunto = new Set(ids)
     definirEscolhidos(idsAtuais.every((id) => conjunto.has(id)) ? null : idsAtuais.filter((id) => conjunto.has(id)))
   }
   const pedido = (): PedidoDoMemorial => ({ perfil, identificacao, contexto, registros: escolhidos, gravar: true })
+  // Com o código do documento, o arquivo já sai com o nome para enviar: MC-001_Rev0_memorial-geral.
+  const valor = (campo: "codigo" | "revisao") => (identificacao[campo].trim() || opcoes.identificacao_do_projeto[campo].trim())
+    .replace(/[\\/:*?"<>|\s]+/g, "-")
+  const nomeDoArquivo = valor("codigo")
+    ? [valor("codigo"), valor("revisao") && `Rev${valor("revisao")}`, "memorial-geral"].filter(Boolean).join("_") : "memorial-geral"
   const geral = useMutation({
     mutationFn: (formato: "docx" | "pdf") => emitirMemorialGeral(projetoId, formato, pedido()),
-    onSuccess: (arquivo, formato) => baixarArquivo(arquivo, `memorial-geral.${formato}`),
+    onSuccess: (arquivo, formato) => baixarArquivo(arquivo, `${nomeDoArquivo}.${formato}`),
   })
   const trecho = useMemorialSeparado(projetoId)
   const motivos = {
@@ -117,22 +137,29 @@ function Emissao({ projetoId, opcoes, registros }: { projetoId: string; opcoes: 
           {t(comConcepcao ? "docs.conceptHelp" : "docs.conceptOutside")}
         </p>
         <Botao type="button" disabled={!vazios.length} title={t("docs.suggestHelp")}
-          onClick={() => definirContexto({
-            ...contexto, ...Object.fromEntries(vazios.map((c) => [c, opcoes.sugestoes[c]])),
-          })}>
+          onClick={() => sugerir(vazios)}>
           {t("docs.suggest")}
         </Botao>
       </div>
       <div className="mt-2 grid gap-2 xl:grid-cols-2">
-        {CONTEXTO.map((campo) => <label key={campo} className="grid gap-0.5 text-[12px]">
-          <span className="font-medium">{t(`docs.context.${campo}`)}</span>
-          <span className="text-muted">{t(`docs.contextHelp.${campo}`)}</span>
-          <textarea className={`${CAMPO} min-h-16`} rows={3} value={contexto[campo]} maxLength={6000}
-            placeholder={opcoes.sugestoes[campo]}
-            onChange={(e) => definirContexto({ ...contexto, [campo]: e.target.value })} />
-        </label>)}
+        {CONTEXTO.map(texto)}
       </div>
     </details>
+
+    {comConclusao && <details className="rounded border border-line px-2.5 py-2" open>
+      <summary className="cursor-pointer text-[12px] font-medium">{t("docs.section.conclusao")}</summary>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[12px] text-muted">{t("docs.conclusionHelp")}</p>
+        <Botao type="button" disabled={!conclusaoVazia.length} onClick={() => sugerir(conclusaoVazia)}>
+          {t("docs.suggestConclusion")}
+        </Botao>
+      </div>
+      <div className="mt-2 grid gap-2 xl:grid-cols-2">{CONCLUSAO.map(texto)}</div>
+    </details>}
+
+    <AntesDeEmitir opcoes={opcoes} identificacao={identificacao}
+      textos={comConclusao ? CONCLUSAO.filter((c) => !contexto[c].trim()) : []}
+      fora={atuais.filter((r) => !marcados.has(r.id))} superados={registros.filter((r) => r.situacao === "superado")} />
 
     <div className="flex flex-wrap items-center gap-2">
       <Botao variante="primario" disabled={!atuais.length || geral.isPending} onClick={() => geral.mutate("docx")}>
@@ -178,5 +205,33 @@ function Emissao({ projetoId, opcoes, registros }: { projetoId: string; opcoes: 
         </li>)}
       </ul>
     </div>}
+  </div>
+}
+
+/** O que sairia incompleto no memorial, com o caminho para resolver. Avisa, não impede de emitir. */
+function AntesDeEmitir({ opcoes, identificacao, textos, fora, superados }: {
+  opcoes: OpcoesDoMemorial; identificacao: Identificacao; textos: (keyof Contexto)[]; fora: Registro[]; superados: Registro[]
+}) {
+  const { t } = useTranslation()
+  const irPara = useEstacao((s) => s.irPara)
+  // O que se escreve na identificação do memorial vale no lugar do cadastro.
+  const doCadastro = opcoes.a_preencher.filter((campo) => !identificacao[campo as keyof Identificacao]?.trim())
+  const daqui = [
+    ...(identificacao.situacao.trim() ? [] : [t("docs.field.situacao")]),
+    ...textos.map((c) => t(`docs.context.${c}`)),
+  ]
+  if (!doCadastro.length && !daqui.length && !fora.length && !superados.length)
+    return <p className="text-[12px] text-ok" data-testid="antes-de-emitir">{t("docs.beforeIssueOk")}</p>
+  const titulos = (lista: Registro[]) => lista.map((r) => r.titulo).join("; ")
+  return <div className="grid gap-1.5 rounded border border-warn px-2.5 py-2 text-[12px]" role="note"
+    data-testid="antes-de-emitir">
+    <p className="font-medium text-warn">{t("docs.beforeIssue")}</p>
+    {!!doCadastro.length && <div className="flex items-start justify-between gap-3">
+      <p className="min-w-0">{t("docs.missingProjectData", { campos: doCadastro.map((c) => t(`project.${c}`)).join(", ") })}</p>
+      <Botao type="button" onClick={() => irPara("ferramenta:plataforma/gestao_projetos")}>{t("docs.fillProjectData")}</Botao>
+    </div>}
+    {!!daqui.length && <p>{t("docs.missingHere", { campos: daqui.join(", ") })}</p>}
+    {!!fora.length && <p>{t("docs.leftOut", { count: fora.length, titulos: titulos(fora) })}</p>}
+    {!!superados.length && <p>{t("docs.outdatedLeftOut", { count: superados.length, titulos: titulos(superados) })}</p>}
   </div>
 }

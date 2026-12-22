@@ -8,7 +8,7 @@ from typing import Any, Literal, cast
 
 from PIL import Image
 
-from app.calculo import nucleo
+from app.calculo import cargas, nucleo
 from core import (
     memorial_do_projeto,
     memorial_estrutura,
@@ -233,11 +233,23 @@ def _registrar_provedores() -> None:
 
 #: Item do escopo que reúne os cálculos do modelo inteiro (capacidades ``modelo.*``).
 ESTRUTURA_DO_MODELO = "estrutura-do-modelo"
+#: Item do escopo que reúne as cargas, o vento e o plano (capacidades ``cargas.*``).
+ACOES_NA_ESTRUTURA = "acoes-na-estrutura"
+#: As ações abrem a memória de cálculo, nesta ordem: as verificações partem delas. O original não conhece
+#: os módulos de cargas do Studio e os deixaria no fim, com os "outros cálculos".
+ORDEM_DAS_ACOES = ("cargas.esqueleto", "cargas.vento_aberto", "cargas.vento_edificio", "cargas.plano", "cargas.casos")
+
+
+def ordem_da_acao(registro: Mapping[str, Any]) -> int:
+    capacidade = str(registro.get("capacidade_id") or "")
+    return ORDEM_DAS_ACOES.index(capacidade) if capacidade in ORDEM_DAS_ACOES else len(ORDEM_DAS_ACOES)
 
 
 def componente_do_registro(capacidade: str, documento_id: str, chave: str) -> str:
     """Os cálculos do modelo inteiro (esforços, reações, pilares, fundações…) ficam sob um item só do
-    escopo, a estrutura do modelo; os demais, um item por cálculo."""
+    escopo, a estrutura do modelo; as cargas, o vento e o plano, sob outro; os demais, um item por cálculo."""
+    if capacidade.startswith("cargas."):
+        return ACOES_NA_ESTRUTURA
     return ESTRUTURA_DO_MODELO if capacidade.startswith("modelo.") else f"{documento_id}/{chave}"
 
 
@@ -294,8 +306,9 @@ PERFIS = ("completo", "estrutural", "calculos", "resumo", "outro_documento")
 PERFIL_PADRAO = "completo"
 #: Sem capa, resumo, controle de revisões nem aprovações; a numeração começa em 1.
 PERFIS_SOMENTE_CAPITULOS = frozenset({"outro_documento"})
-#: Os campos da "Concepção e análise estrutural" que o memorial escreve.
-CONTEXTO = ("sistema", "vinculos", "acoes", "combinacoes", "modelo", "servico", "validacao")
+#: Os textos que o memorial escreve: os da "Concepção e análise estrutural" e os dois que fecham a conclusão.
+CONTEXTO = ("sistema", "vinculos", "acoes", "combinacoes", "modelo", "servico", "validacao",
+            "conclusao_geral", "recomendacoes")
 _DOS_REGISTROS = (PLACAS_POR_PE, "esquemas_estruturas_studio", "avisos_registros_studio")
 
 
@@ -325,6 +338,31 @@ def secoes_do_perfil(perfil: str) -> list[str]:
     return [c for c in todas if c in escolha]
 
 
+def _conclusao_sugerida(registros: Sequence[Mapping[str, Any]]) -> str:
+    """Só o que os cálculos dizem: o que não atende, ou que atendem e em quais há aviso a conferir."""
+    def situacao(r: Mapping[str, Any]) -> str:
+        return str(r.get("status") or "").casefold()
+
+    def nomes(lista: Sequence[Mapping[str, Any]]) -> str:
+        return "; ".join(str(r.get("titulo") or "cálculo") for r in lista)
+
+    def reprovou(r: Mapping[str, Any]) -> bool:
+        contagem = memorial_verificacoes.contagens(r)  # a tabela manda: "Calculado" também pode ter reprovação
+        return bool(contagem and contagem["reprovadas"]) or situacao(r).startswith(("não atende", "não ok", "reprovad"))
+
+    if reprovados := [r for r in registros if reprovou(r)]:
+        return f"A estrutura não está liberada: não atendem {nomes(reprovados)}."
+    incompletos = [r for r in registros if any(str(a).startswith(cargas.FALTAM_CASOS) for a in r.get("alertas") or ())]
+    if incompletos:
+        return ("A verificação da estrutura não está concluída: faltam resultados de casos do plano de cargas em "
+                f"{nomes(incompletos)}.")
+    if not any(situacao(r).startswith(("atende", "ok", "aprovad")) for r in registros):
+        return ""
+    texto = "Com as ações e as combinações deste memorial, as verificações anexadas atendem às normas citadas em cada cálculo."
+    com_aviso = [r for r in registros if r.get("alertas") or situacao(r).startswith("aten")]
+    return f"{texto} Há avisos a conferir em: {nomes(com_aviso)}." if com_aviso else texto
+
+
 def sugestoes_de_contexto(projeto: Mapping[str, Any], registros: Sequence[Mapping[str, Any]]) -> dict[str, str]:
     """"Sugerir texto a partir do projeto": as propostas do original (cadastro e cálculos) e, com o modelo
     estrutural, o sistema, os vínculos e o programa que ele descreve."""
@@ -337,6 +375,8 @@ def sugestoes_de_contexto(projeto: Mapping[str, Any], registros: Sequence[Mappin
             fonte = memorial_estrutura.fonte_do_projeto(projeto)
         except (ArithmeticError, KeyError, TypeError, ValueError):
             premissas, fonte = {}, None
+    # A do original só conta os registros, o que a síntese do memorial já faz.
+    sugestoes["conclusao_geral"] = _conclusao_sugerida(registros)
     if fonte is not None:
         casos = [f"{legenda or codigo} ({natureza.casefold()})" if natureza else str(legenda or codigo)
                  for codigo, legenda, _carregamento, natureza in fonte.casos]
@@ -361,13 +401,13 @@ def sugestoes_de_contexto(projeto: Mapping[str, Any], registros: Sequence[Mappin
     return sugestoes
 
 
-def _sem_quadros_da_base(registro: Mapping[str, Any]) -> dict[str, Any]:
+def _sem_quadros_da_base(registro: Mapping[str, Any], legendas: tuple[str, ...]) -> dict[str, Any]:
     """O cálculo sem os quadros de casos e combinações que a base de projeto já traz uma vez."""
     resultados = registro.get("resultados")
     if not isinstance(resultados, Mapping) or not resultados.get("tabelas_memorial"):
         return dict(registro)
     tabelas = [t for t in resultados["tabelas_memorial"]
-               if not str((t or {}).get("legenda") or "").startswith(LEGENDAS_NA_BASE)]
+               if not str((t or {}).get("legenda") or "").startswith(legendas)]
     return {**registro, "resultados": {**resultados, "tabelas_memorial": tabelas}}
 
 
@@ -391,9 +431,15 @@ def geral(projeto: Mapping[str, Any], formato: Literal["docx", "pdf"], somente_c
         try:
             documento, _superados, ordem = memorial_do_projeto.juntar(projeto)
             secoes = secoes_do_perfil(perfil) if perfil else None
-            if ("base" in secoes if secoes is not None else True) and memorial_modelo.tabelas_do_modelo(documento):
+            na_base = memorial_modelo.tabelas_do_modelo(documento) if secoes is None or "base" in secoes else []
+            if na_base:
+                # As combinações do plano só estão na base com o modelo do SolidWorks; com o do Robot são as dele.
+                legendas = LEGENDAS_NA_BASE + ((cargas.COMBINACOES_DO_PLANO,) if any(
+                    str(q.get("legenda") or "").startswith(cargas.COMBINACOES_DO_PLANO) for q in na_base) else ())
                 documento["registros_tecnicos"] = [
-                    _sem_quadros_da_base(r) for r in documento.get("registros_tecnicos") or [] if isinstance(r, Mapping)]
+                    _sem_quadros_da_base(r, legendas) for r in documento.get("registros_tecnicos") or [] if isinstance(r, Mapping)]
+            acoes = {str(r.get("id")): ordem_da_acao(r) for r in documento.get("registros_tecnicos") or [] if isinstance(r, Mapping)}
+            ordem = sorted(ordem, key=lambda i: acoes.get(i, len(ORDEM_DAS_ACOES)))
             if registros is not None:
                 escolhidos = set(registros)
                 ordem = [i for i in ordem if i in escolhidos]

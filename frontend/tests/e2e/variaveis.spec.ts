@@ -12,7 +12,7 @@ test("variáveis do projeto: conjunto e montagem recebem a variável, avisam qua
   await page.getByTestId("nome-do-projeto").fill(`Variáveis ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
-  await page.getByRole("button", { name: "Variáveis do projeto", exact: true }).click()
+  await page.getByRole("region", { name: "Workspace" }).getByRole("button", { name: "Variáveis do projeto", exact: true }).click()
   await page.getByTestId("criar-variaveis-exemplo").click()
   await expect(page.getByTestId("variavel-1-valor")).toHaveText("2,5 kN")
   await expect(page.getByTestId("variavel-3-valor")).toHaveText("2,25 kN·m")

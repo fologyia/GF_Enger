@@ -84,7 +84,7 @@ function Cadastro({ id, painel, projeto }: Contexto & { projeto: Projeto }) {
       {campos.map((chave) => <Texto key={chave} nome={`project.${chave}`}
       valor={cadastro[chave]} longo={chave === "objetivo"} mudar={(valor) => setCadastro({ ...cadastro, [chave]: valor })} />)}</div>
     <Caixa nome="project.designInputs">
-      <div className={grade}>{["referencias_desenho", "base_carregamentos", "condicoes_operacao", "criterio_aceitacao", "limitacoes"].map((chave) =>
+      <div className={grade}>{["referencias_desenho", "base_carregamentos", "condicoes_operacao", "criterio_aceitacao", "vida_requerida", "limitacoes"].map((chave) =>
         <Texto key={chave} nome={`project.${chave}`} longo valor={cadastro.base_projeto?.[chave]}
           mudar={(valor) => setCadastro({ ...cadastro, base_projeto: { ...cadastro.base_projeto, [chave]: valor } })} />)}</div>
     </Caixa>

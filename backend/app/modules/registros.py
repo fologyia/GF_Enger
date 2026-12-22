@@ -186,8 +186,18 @@ def resumir(registros: Sequence[t.Registro], documentos: Sequence[t.Documento]) 
     return saida
 
 
+#: Os itens que o Studio cria no escopo não têm desenho nem criticidade próprios: não são campos a preencher.
+_SEM_DADO_DE_CADASTRO = {"material": "—", "desenho": "—", "criticidade": "—"}
+
+
 def _componentes(vigentes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Os itens do escopo dos cálculos, na ordem do trabalho: as ações, a estrutura do modelo e os demais."""
     saida: list[dict[str, Any]] = []
+    acoes = [r for r in vigentes if (r.get("componentes_ids") or [None])[0] == memoriais.ACOES_NA_ESTRUTURA]
+    if acoes:
+        saida.append({**_SEM_DADO_DE_CADASTRO, "id": memoriais.ACOES_NA_ESTRUTURA, "tag": "Ações",
+                      "descricao": "Cargas, vento e plano de cargas",
+                      "servico": "O que carrega a estrutura no modelo e nas verificações"})
     do_modelo = [r for r in vigentes if (r.get("componentes_ids") or [None])[0] == memoriais.ESTRUTURA_DO_MODELO]
     if do_modelo:
         entradas = next((r.get("entradas") or {} for r in do_modelo
@@ -200,10 +210,12 @@ def _componentes(vigentes: list[dict[str, Any]]) -> list[dict[str, Any]]:
             descricao = f"Estrutura do modelo do SolidWorks: {str(entradas['origem_solidworks']).split(' · ')[0]}"
         else:
             descricao = "Estrutura do modelo estrutural"
-        saida.append({"id": memoriais.ESTRUTURA_DO_MODELO, "tag": "Modelo", "descricao": descricao,
+        saida.append({**_SEM_DADO_DE_CADASTRO, "id": memoriais.ESTRUTURA_DO_MODELO, "tag": "Modelo", "descricao": descricao,
                       "servico": "Estrutura analisada no modelo estrutural (barras e apoios)"})
-    return saida + [{"id": r["componentes_ids"][0], "descricao": r["titulo"]}
-                    for r in vigentes if r not in do_modelo]
+    demais = [r for r in vigentes if r not in do_modelo and r not in acoes]
+    return saida + [{**_SEM_DADO_DE_CADASTRO, "id": r["componentes_ids"][0], "tag": str(r.get("modulo") or "Cálculo"),
+                     "descricao": r["titulo"], "servico": "Verificação registrada no projeto"}
+                    for r in sorted(demais, key=memoriais.ordem_da_acao)]
 
 
 def compor(projeto: t.Projeto, registros: Sequence[t.Registro]) -> dict[str, Any]:
@@ -226,6 +238,46 @@ def compor(projeto: t.Projeto, registros: Sequence[t.Registro]) -> dict[str, Any
             for r in ultimos.values() if r.motivo
         ],
     }
+
+
+#: O que o memorial escreve do cadastro e sai "[a preencher]" quando falta: a chave é a do campo na carteira.
+_DO_CADASTRO = ("codigo", "cliente", "unidade_industrial", "area", "tag_equipamento", "objetivo", "descricao",
+                "processo", "regime_operacao", "responsavel", "verificador", "aprovador")
+_DA_BASE = ("referencias_desenho", "base_carregamentos", "condicoes_operacao", "criterio_aceitacao",
+            "vida_requerida", "limitacoes")
+
+
+def campos_a_preencher(projeto: t.Projeto) -> list[str]:
+    dados = dp.mapa(projeto)
+    base = dados.get("base_projeto") if isinstance(dados.get("base_projeto"), dict) else {}
+    return [c for fonte, campos in ((dados, _DO_CADASTRO), (base or {}, _DA_BASE)) for c in campos
+            if not str(fonte.get(c) or "").strip()]
+
+
+def _chave(registro: t.Registro) -> tuple[str, str]:
+    """O mesmo cálculo em qualquer versão: o documento e a parte dele."""
+    return registro.documento_id, registro.componente
+
+
+def fora_do_memorial(registros: Sequence[t.Registro], atuais: Sequence[str], escolhidos: Sequence[str] | None) -> list[str]:
+    """Os cálculos que a escolha gravada deixa de fora, um id de cada (para reconhecer as versões seguintes)."""
+    return [] if escolhidos is None else [r.id for r in registros if r.id in set(atuais) - set(escolhidos)]
+
+
+def escolha_do_memorial(registros: Sequence[t.Registro], atuais: Sequence[str], configuracao: dict[str, Any]) -> list[str] | None:
+    """Os cálculos atuais que entram (None = todos). Registrar de novo cria outro id: vale o que se decidiu para
+    aquele cálculo, e o que ainda não existia quando a escolha foi gravada entra."""
+    por_id = {r.id: r for r in registros}
+    fora, dentro = configuracao.get("registros_fora"), configuracao.get("registros")
+    if isinstance(fora, list):
+        excluidos = {_chave(por_id[i]) for i in fora if i in por_id}
+    elif isinstance(dentro, list):  # escolha gravada antes de guardar o que ficou de fora
+        incluidos = {_chave(por_id[i]) for i in dentro if i in por_id}
+        excluidos = {_chave(por_id[i]) for i in atuais} - incluidos
+    else:
+        excluidos = set()
+    escolha = [i for i in atuais if _chave(por_id[i]) not in excluidos]
+    return None if len(escolha) == len(atuais) else escolha
 
 
 def configuracao_do_memorial(projeto: t.Projeto) -> dict[str, Any]:

@@ -10,7 +10,8 @@ import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
 import { Caixa, campo, ErroProjeto, Escolha, EsperaProjeto, objeto, PaginaProjeto, TabelaProjeto, texto } from "@/modules/plataforma/ProjetoUI"
 import { pedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
 import { Grupo, Resposta, TelaDeCalculo, type AbaDaTela } from "@/modules/plataforma/TelaDeCalculo"
-import { baixarWordDaCena } from "@/services/api"
+import { baixarWordDaCena, registrarDocumento } from "@/services/api"
+import { useMensagens } from "@/stores/mensagens"
 import { useEstacao } from "@/stores/workspace"
 
 import { CentroDoModelo3D } from "./CentroDoModelo3D"
@@ -72,6 +73,7 @@ function Editor({ id, rota, ferramenta, vista, exemplo }: {
 }) {
   const { t } = useTranslation()
   const cliente = useQueryClient()
+  const avisar = useMensagens((s) => s.avisar)
   const versao = vista.documento?.versao ?? 0
   // Na chegada da peça, só o que veio nela: o guarda-corpo é suposto pelas cargas e a reação só existe com os resultados.
   const [opcoes, editarOpcoes] = useState<Opcoes>(ferramenta === "origem_do_modelo"
@@ -104,6 +106,17 @@ function Editor({ id, rota, ferramenta, vista, exemplo }: {
     }),
     onSuccess: atualizar,
   })
+  const salvarERegistrar = useMutation({
+    mutationFn: async () => {
+      const doc = tipo ? (await salvar.mutateAsync()).resultados[tipo] : undefined
+      return doc ? registrarDocumento(doc.id, doc.versao) : []
+    },
+    onSuccess: (registros) => {
+      void cliente.invalidateQueries({ queryKey: ["registros", id] })
+      void cliente.invalidateQueries({ queryKey: ["projeto", id, "sequencia"] })
+      avisar("ok", t("docs.registered", { count: registros.length }))
+    },
+  })
   const arquivo = useMutation({
     mutationFn: async (nome: string) => {
       const resposta = await fetch(rota + "/files/" + ferramenta + "/" + encodeURIComponent(nome), {
@@ -130,7 +143,7 @@ function Editor({ id, rota, ferramenta, vista, exemplo }: {
   const alterarOpcao = <K extends keyof Opcoes,>(chave: K, valor: Opcoes[K]) =>
     editarOpcoes((antes) => ({ ...antes, [chave]: valor }))
 
-  const erros = <ErroProjeto erro={alterar.error || salvar.error || arquivo.error || resultado.error || word.error} />
+  const erros = <ErroProjeto erro={alterar.error || salvar.error || salvarERegistrar.error || arquivo.error || resultado.error || word.error} />
   const avisosDaFonte = vista.avisos.length > 0 &&
     <ul className="text-warn">{vista.avisos.map((aviso, i) => <li key={i}>{aviso}</li>)}</ul>
 
@@ -163,9 +176,13 @@ function Editor({ id, rota, ferramenta, vista, exemplo }: {
   const temOpcoes = !["nomes_das_barras", "sensores_do_modelo", "lista_de_material"].includes(consulta) && !!vista.documento
 
   const barra = <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-    {disponibilizar && <Botao onClick={() => salvar.mutate()} disabled={salvar.isPending || resultado.isFetching}>
-      {t("model.saveCalculation")}
-    </Botao>}
+    {disponibilizar && <>
+      <Botao variante="primario" title={t("model.saveAndRecordHint")} onClick={() => salvarERegistrar.mutate()}
+        disabled={salvar.isPending || salvarERegistrar.isPending || resultado.isFetching}>{t("model.saveAndRecord")}</Botao>
+      <Botao onClick={() => salvar.mutate()} disabled={salvar.isPending || salvarERegistrar.isPending || resultado.isFetching}>
+        {t("model.saveCalculation")}
+      </Botao>
+    </>}
     {registrado && <RegistrarNoProjeto projetoId={id} documentoId={registrado.id} versao={registrado.versao}
       motivo={antigo ? t("model.outdated") : undefined} />}
     {consulta === "modelo_3d" && dados?.cena &&

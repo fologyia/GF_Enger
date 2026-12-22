@@ -1,11 +1,20 @@
 /** O CSV que o gerenciador de casos do SolidWorks salvou, preenchido com os casos do plano. */
-import { useMutation } from "@tanstack/react-query"
+import { useMutation, type QueryClient } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 
 import { Botao, EntradaDeArquivo } from "@/components/ui"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
 import { ErroProjeto, TabelaProjeto } from "@/modules/plataforma/ProjetoUI"
 import { pedido } from "@/modules/plataforma/projeto-consultas"
+import { registrarDocumento } from "@/services/api"
+
+/** Registra o plano gravado para o memorial. Se não der, o arquivo já saiu e a etapa do plano avisa que falta. */
+export async function registrarPlano(cliente: QueryClient, projetoId: string | null, plano?: { id: string; versao: number } | null) {
+  if (!plano) return
+  await registrarDocumento(plano.id, plano.versao).catch(() => null)
+  void cliente.invalidateQueries({ queryKey: ["registros", projetoId] })
+  void cliente.invalidateQueries({ queryKey: ["projeto", projetoId, "sequencia"] })
+}
 
 export function PreencherGerenciador({ plano }: { plano: Record<string, unknown> }) {
   const { t } = useTranslation()

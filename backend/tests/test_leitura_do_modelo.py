@@ -745,10 +745,13 @@ def test_linhas_ruins_viram_aviso_e_nao_erro():
 
 def test_versao_diferente_da_esperada_avisa():
     conteudo = sw.csv_esqueleto().replace(
-        b"exportar_lista_de_corte v6", b"exportar_lista_de_corte v9"
+        b"exportar_lista_de_corte v6", b"exportar_lista_de_corte v99"
     )
     (aviso,) = outros_avisos(ld.ler_esqueleto(conteudo, "x.csv"))
-    assert "macro v9" in aviso and "espera a v8" in aviso
+    assert "macro v99" in aviso and "espera a v10" in aviso
+    # Da v6 à v9 as colunas são as mesmas ou só crescem: lê tudo sem aviso.
+    for versao in ("v7", "v8", "v9"):
+        assert outros_avisos(ld.ler_esqueleto(sw.csv_esqueleto(versao=versao), "x.csv")) == ()
     # A v6 lê tudo sem aviso: a v7 só acrescenta o PERFIL declarado.
     assert outros_avisos(ld.ler_esqueleto(sw.csv_esqueleto(versao="v6"), "x.csv")) == ()
     # A v5 ainda vale: lê tudo e diz o que falta (a direção 1 do Simulation).

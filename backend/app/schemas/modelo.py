@@ -52,6 +52,8 @@ class VistaModelo(BaseModel):
     sensores: bool = False
     materiais: bool = False
     plano: bool = False
+    #: O que a conferência do plano aponta antes de levar os casos ao SolidWorks.
+    avisos_do_plano: list[str] = Field(default_factory=list)
     corpos: int = 0
     itens_da_lista: int = 0
     #: Cada caso do plano e o que já voltou do SolidWorks para ele.

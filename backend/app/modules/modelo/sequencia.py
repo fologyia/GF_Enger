@@ -89,6 +89,8 @@ class _Sequencia:
         detalhe = _detalhe("loadsMissing")
         if velha:
             estado, detalhe = "atencao", _detalhe("loadsOutdated")
+        elif codigos and doc and usadas and (doc.id, doc.versao) not in self.registrados:
+            estado, detalhe = "atencao", _detalhe("notInReport")
         elif codigos:
             estado, detalhe = "ok", _detalhe("loadsInPlan", codigos=", ".join(codigos))
         elif doc:
@@ -125,6 +127,10 @@ class _Sequencia:
         elif not self.robot and "PP" not in self.acoes:
             estado = "atencao"
             detalhes.append(_detalhe("planNoSelfWeight"))
+        elif self.recebido and doc and (doc.id, doc.versao) not in self.registrados:
+            # Até os resultados chegarem o plano ainda muda; depois, é ele que o memorial tem de levar.
+            estado = "atencao"
+            detalhes.append(_detalhe("notInReport"))
         elif not self.robot:
             detalhes.append(_detalhe("planReady"))
         return self._etapa("plano", "cargas", "cargas", "plano_cargas", estado, *detalhes,

@@ -172,9 +172,9 @@ VIRTUAL_ENV=../legacy-venv uv pip install -r ../engenering/requirements.txt -r .
 - Gravar só posições não muda a assinatura (`rg.assinatura` ignora x e y). Então não refaça conta
   depois de salvar.
 
-## 7. Defeitos achados no original (corrigidos com autorização: 1 a 9 em 06/12/2026, 10 em 10/12/2026, 11 e 12 em 15/12/2026)
+## 7. Defeitos achados no original (corrigidos com autorização: 1 a 9 em 06/12/2026, 10 em 10/12/2026, 11 e 12 em 15/12/2026, 14 em 22/12/2026; o 13 está aberto)
 
-Os 12 defeitos e onde cada correção está ficam em `documentation/defeitos_encontrados.md`. Os
+Os 14 defeitos e onde cada correção está ficam em `documentation/defeitos_encontrados.md`. Os
 testes estão em `backend/tests_studio/test_correcoes_do_nucleo.py`. Resumo:
 
 1. "O que mais pesa" ignorava os casos de carga: o Studio recalcula sem o cache da tela.
@@ -195,6 +195,8 @@ testes estão em `backend/tests_studio/test_correcoes_do_nucleo.py`. Resumo:
 12. "Propriedades das seções" com o nome da seção do Robot e os valores do perfil da verificação:
     cada linha traz as do perfil que é a seção; com barra verificada noutro perfil, coluna Perfil,
     linha do perfil verificado e nota com as barras.
+14. A macro da lista de corte (v8) parava em peça com membro estrutural e media errado pilar H de mesa larga
+    e chapa girada: a v10 corrige, e `core/leitura_do_modelo.py` espera a v10.
 
 Em aberto, à espera de autorização:
 
@@ -2041,4 +2043,33 @@ foi integrada em 14/12/2026.
 - Testes: `backend/tests_studio/plataforma/test_sequencia_da_estrutura.py` e
   `frontend/tests/e2e/passo-a-passo.spec.ts`.
 - Validação: 1.810 testes do Studio no backend (`tests_studio`; a pasta `tests`, do original, não foi repetida porque o núcleo não mudou), 342 unitários, typecheck, build e 133 e2e.
-- Falta publicar na VPS.
+- Publicado junto com a 11.42.
+
+### 11.42. Macro v10, avisos na sequência e memorial da estrutura (22/12/2026)
+
+- A macro da lista de corte instalada é a v10 (defeito 14). A v9 rodou no SolidWorks do usuário; a v10 muda uma
+  linha dela e só passou na simulação. A macro dos casos continua a v18: a v20 espera a rodada do usuário e o ok.
+- "Enviar ao plano de cargas" e o download do `solidworks-casos.csv` também registram o cálculo; a consulta do
+  modelo ganhou "Salvar e registrar". Etapa no plano sem registro atual avisa (`notInReport`).
+- A tela Rodar no SolidWorks mostra os avisos do plano, com os erros primeiro. O guarda-corpo suposto nas bordas
+  aparece com o total e o botão "Não tem guarda-corpo".
+- **Memorial.** As cargas, o plano, os casos e a lista de material saíam com o formato interno (`inicio_m`, números
+  com 15 casas). Agora têm quadros próprios (`app/calculo/quadros.py`), com uma linha por elemento e uma coluna
+  por ação. As ações abrem a memória de cálculo (`ORDEM_DAS_ACOES`), antes das verificações que dependem delas.
+- **Ressalva dos casos** (`Modelo._com_ressalva_dos_casos`): o cálculo feito sem todos os casos do plano, ou com caso
+  fora dele, leva o aviso ao memorial. Antes saía "ATENDE" sem dizer que só parte dos casos entrou.
+- **Escolha dos cálculos.** A lista gravada era de ids: o cálculo registrado de novo, com outro id, saía do memorial
+  sem aviso. Agora grava também o que ficou de fora (`registros_fora`) e reconhece o cálculo por documento e
+  componente; o que é novo entra.
+- A tela do memorial tem "Antes de emitir" (o que sairia "[a preencher]", desmarcados e superados), os campos
+  Conclusão geral e Recomendações e o arquivo com código e revisão no nome.
+- Registros gravados antes disto continuam com o formato antigo até calcular e registrar de novo.
+- No núcleo protegido, sem mexer (falta autorização): o cabeçalho "MECÂNICA TOOLKIT" do PDF e o autor do Word
+  (`core/project_report.py`). `migration/verificar_nucleo.py` acusa 5 arquivos de 15 e 16/12 fora do
+  `correcoes.json`: `cotas_dos_desenhos.py` e `elementos_{catalogo,molas_atrito,parafusos,pinos}.py`.
+- Testes: `backend/tests_studio/plataforma/test_memorial_da_estrutura.py`, `test_sequencia_da_estrutura.py` e os e2e
+  `registros-e-memoriais` e `passo-a-passo`.
+- Validação: 7.699 testes de backend (4 pulados), 342 unitários, typecheck, build e 133 e2e.
+- Publicado na VPS: release `r1797963266147` (commit `81c8b82`, igual ao `main`), serviço ativo, projetos
+  protegidos (401), 2 projetos e 8 documentos mantidos. Backup em
+  `/var/backups/gbenger/r1797963266147/dados.tar.gz`.
