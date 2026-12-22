@@ -1738,8 +1738,8 @@ extras de deslocamentos e fundações. A página **Esforços do modelo** mostra 
 SolidWorks com o que corrigir e as correções de um clique (nomes e bases), a tabela das barras
 (filtro, busca, sugestões de comprimentos, seção e material do Robot, aviso quando o perfil da
 verificação difere da seção do Robot), os parâmetros por tipo e a norma, e a síntese da verificação
-com o detalhe da barra. Um painel "Do modelo ao memorial" (`SequenciaDoModelo.tsx`) mostra os seis
-passos com o estado de cada um e leva ao próximo.
+com o detalhe da barra. O painel "Do modelo ao memorial" que mostrava os seis passos deu lugar à
+sequência da seção 11.41.
 
 O memorial geral (`POST /api/v1/projects/{id}/report/{docx,pdf}`, opções em `GET .../report-options`)
 tem os perfis da Central de relatórios do original (menos o Anglo, que pede o molde Word da Anglo),
@@ -1786,7 +1786,7 @@ aplica e recalcula. **Dispensas do responsável técnico**: o resultado lista `d
 (`dispensas` da entrada; a linha passa a ALERTA com o texto). **Memorial com todas as combinações**:
 `combinacoes_completas` põe o Anexo A.
 
-No painel "Do modelo ao memorial" entrou o passo **Placas de base**: os pés com pilar e combinações
+Na sequência da estrutura entrou o passo **Placas de base**: os pés com pilar e combinações
 no ELU normal, cobertos por uma placa gravada e atual (do pé ou padronizada) e registrada na versão
 gravada; placas desatualizadas pela mudança do modelo e pés sem dados aparecem no passo. Testes:
 `test_placa_padronizada_com_os_pes_do_modelo_pe_a_pe_e_memorial`,
@@ -2011,3 +2011,24 @@ foi integrada em 14/12/2026.
 - Publicado na VPS: release `r1797810666541` (commit `dc1990d`), saúde ok, rotas protegidas (401),
   projetos e documentos mantidos. Backup em `/var/backups/gbenger/r1797810666541/dados.tar.gz`.
 - A VPS está à frente do `main` e da `codex/frente-m` de novo.
+
+### 11.41. Estrutura metálica passo a passo (22/12/2026)
+
+- Pedido do usuário: seguir a ordem de trabalho dele, sem ferramentas seguidas em lugares distantes. A lista de
+  corte e o esqueleto entram, as cargas saem para o SolidWorks, os resultados voltam e o programa verifica.
+- `app/modules/modelo/sequencia.py` monta as 15 etapas (11 com o Robot) e a situação de cada uma
+  (`GET /api/v1/modelo/projects/{id}/sequence`). A tela só mostra: `modules/modelo/Sequencia.tsx` tem a página
+  (no lugar do Roteiro do projeto), a lista no painel da esquerda, a faixa no alto das ferramentas e o cartão
+  na tela do projeto. O ícone do trilho liga o passo a passo; o de um módulo devolve a lista de ferramentas.
+- **Origem do modelo** recebe a lista de corte e o esqueleto num envio só e mostra a peça. **Rodar no
+  SolidWorks** é nova: casos do plano, macro, envio dos resultados e o que já voltou, caso a caso.
+- As cargas, o vento e o plano abrem com o esqueleto do projeto, já calculados. "Enviar ao plano" calcula,
+  salva e envia num clique.
+- O plano novo segue o eixo vertical do modelo. Antes nascia com Z para cima mesmo com a peça em Y: o peso e o
+  vento em X saíam iguais, mas W90 e W270 saíam com o sentido trocado no `solidworks-casos.csv`. Plano gravado
+  com o eixo antigo não é alterado; a etapa Plano de cargas avisa (`planAxis`).
+- Placas de base deixou de mostrar o quadro das talas de emenda, que é só da Emenda de pilar.
+- Testes: `backend/tests_studio/plataforma/test_sequencia_da_estrutura.py` e
+  `frontend/tests/e2e/passo-a-passo.spec.ts`.
+- Validação: 1.810 testes do Studio no backend (`tests_studio`; a pasta `tests`, do original, não foi repetida porque o núcleo não mudou), 342 unitários, typecheck, build e 133 e2e.
+- Falta publicar na VPS.

@@ -1,29 +1,28 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Download, FileUp } from "lucide-react"
-import { lazy, Suspense, useRef, useState, type ReactNode } from "react"
+import { Download } from "lucide-react"
+import { lazy, Suspense, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import type { Orientacao } from "@/components/cena-3d/Cena3D"
-import { Botao, EntradaDeArquivo } from "@/components/ui"
+import { Botao } from "@/components/ui"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
 import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
-import { Caixa, campo, ErroProjeto, Escolha, EsperaProjeto, grade, objeto, PaginaProjeto, TabelaProjeto, Texto, texto } from "@/modules/plataforma/ProjetoUI"
+import { Caixa, campo, ErroProjeto, Escolha, EsperaProjeto, objeto, PaginaProjeto, TabelaProjeto, texto } from "@/modules/plataforma/ProjetoUI"
 import { pedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
 import { Grupo, Resposta, TelaDeCalculo, type AbaDaTela } from "@/modules/plataforma/TelaDeCalculo"
-import { idiomaAtual } from "@/idioma"
 import { baixarWordDaCena } from "@/services/api"
 import { useEstacao } from "@/stores/workspace"
 
 import { CentroDoModelo3D } from "./CentroDoModelo3D"
-import { SequenciaDoModelo } from "./SequenciaDoModelo"
+import { celula, Envio, Marcacao, type TipoDeEnvio, type Vista } from "./Envio"
+import { EscolhaDaOrigem, OrigemDoModelo } from "./OrigemDoModelo"
+import { RodarNoSolidWorks } from "./RodarNoSolidWorks"
 import { Diagnostico, ParametrosDaVerificacao, SinteseDaVerificacao, TabelaDasBarras } from "./VerificacaoDasBarras"
 
 const Cena3D = lazy(() => import("@/components/cena-3d/Cena3D").then(({ Cena3D }) => ({ default: Cena3D })))
 
-type Vista = Required<Projetos["VistaModelo"]>
 type Resultado = Required<Projetos["ConsultaModelo"]>
 type Opcoes = Projetos["Opcoes"]
-type Robot = Projetos["ConferenciaRobot"]
 type Alteracao = Omit<Projetos["Alteracao"], "versao">
 
 const TIPOS = {
@@ -31,7 +30,10 @@ const TIPOS = {
   sensores_do_modelo: "model_sensors", modelo_3d: "model_view", lista_de_material: "model_bom",
 }
 type Consulta = keyof typeof TIPOS | "nomes_das_barras"
-export type FerramentaModelo = Consulta | "origem_do_modelo" | "enviar_do_robot"
+const DE_ENVIO = ["origem_do_modelo", "enviar_do_robot", "rodar_no_solidworks"] as const
+type DeEnvio = (typeof DE_ENVIO)[number]
+export type FerramentaModelo = Consulta | DeEnvio
+const deEnvio = (f: FerramentaModelo): f is DeEnvio => (DE_ENVIO as readonly string[]).includes(f)
 const OPCOES: Opcoes = { estados: [], caso: "", base_pilares: "Rotulada (pino)", recomendar: true,
   eixos: "fundação", cor: "tipo", rotulos: false, cargas: false, reacoes: true, perfis: true,
   guardas: true, chapas: true, simplificar_escadas: false, grupos_ocultos: [], barra: "", direcao_vento: 0,
@@ -71,19 +73,26 @@ function Editor({ id, rota, ferramenta, vista, exemplo }: {
   const { t } = useTranslation()
   const cliente = useQueryClient()
   const versao = vista.documento?.versao ?? 0
-  const [opcoes, editarOpcoes] = useState<Opcoes>(OPCOES)
+  // Na chegada da peça, só o que veio nela: o guarda-corpo é suposto pelas cargas e a reação só existe com os resultados.
+  const [opcoes, editarOpcoes] = useState<Opcoes>(ferramenta === "origem_do_modelo"
+    ? { ...OPCOES, guardas: false, reacoes: false } : OPCOES)
   const orientacao = useRef<Orientacao | null>(null)
-  const consulta = ferramenta === "origem_do_modelo" || ferramenta === "enviar_do_robot" ? null : ferramenta
+  const consulta = deEnvio(ferramenta) ? null : ferramenta
   const mostrarRobot = ferramenta === "enviar_do_robot" && vista.origem === "Robot" && !!vista.robot
-  const destinoConsulta = mostrarRobot ? "modelo_3d" : ferramenta
+  // Quem envia vê logo o que o programa recebeu: a remessa do Robot ou o esqueleto da peça.
+  const mostrarModelo = mostrarRobot
+    || (ferramenta === "origem_do_modelo" && vista.origem === "SolidWorks" && !!vista.geometria)
+  const destinoConsulta = mostrarModelo ? "modelo_3d" : ferramenta
   const resultado = useQuery({
     queryKey: ["consulta-modelo", id, destinoConsulta, vista.fontes, opcoes],
     queryFn: () => pedido<Resultado>(rota + "/consult/" + destinoConsulta, "POST", opcoes),
-    enabled: (!!consulta || mostrarRobot) && !!vista.documento,
+    enabled: (!!consulta || mostrarModelo) && !!vista.documento,
   })
   const atualizar = (salvo: Vista) => {
     cliente.setQueryData(["modelo", id], salvo)
     void Promise.all(chaves(id).slice(1).map((queryKey) => cliente.invalidateQueries({ queryKey })))
+    // As telas de cargas partem do esqueleto do projeto: a cópia lida antes dele não vale mais.
+    cliente.removeQueries({ queryKey: ["cargas", id], type: "inactive" })
   }
   const alterar = useMutation({
     mutationFn: (dados: Alteracao) => pedido<Vista>(rota, "PUT", { ...dados, versao }),
@@ -125,14 +134,20 @@ function Editor({ id, rota, ferramenta, vista, exemplo }: {
   const avisosDaFonte = vista.avisos.length > 0 &&
     <ul className="text-warn">{vista.avisos.map((aviso, i) => <li key={i}>{aviso}</li>)}</ul>
 
-  // Origem do modelo e envio do Robot só importam e escolhem: não têm resposta nem tabelas de cálculo.
+  // As telas de envio só recebem e mostram o que chegou: não têm resposta nem tabelas de cálculo.
   if (!consulta) {
     return <PaginaProjeto titulo={"model." + ferramenta}>
-      <SequenciaDoModelo projetoId={id} vista={vista} ferramenta={ferramenta} />
+      {ferramenta !== "rodar_no_solidworks" &&
+        <EscolhaDaOrigem vista={vista} tela={ferramenta === "enviar_do_robot" ? "Robot" : "SolidWorks"} alterar={alterar.mutate} />}
       {erros}
       {avisosDaFonte}
-      {ferramenta === "origem_do_modelo" && <Origem vista={vista} alterar={alterar.mutate} />}
-      {ferramenta === "enviar_do_robot" && <Envio rota={rota} versao={versao} tipo="robot" atualizar={atualizar} />}
+      {ferramenta === "origem_do_modelo" &&
+        <OrigemDoModelo vista={vista} rota={rota} versao={versao} alterar={alterar.mutate} atualizar={atualizar} />}
+      {ferramenta === "rodar_no_solidworks" &&
+        <RodarNoSolidWorks id={id} vista={vista} rota={rota} versao={versao} atualizar={atualizar} />}
+      {ferramenta === "enviar_do_robot" && <Caixa nome="model.upload.robot">
+        <Envio rota={rota} versao={versao} tipo="robot" atualizar={atualizar} />
+      </Caixa>}
       {mostrarRobot && <p className="font-medium">{vista.robot} · {vista.revisao_robot} ·
         {" " + t("model.sourceCounts", { bars: vista.barras_robot, cases: vista.casos_robot })}</p>}
       {dados && <Desenhos dados={dados} orientar={(v) => { orientacao.current = v }} />}
@@ -246,6 +261,13 @@ function Editor({ id, rota, ferramenta, vista, exemplo }: {
     </Grupo>}
   </>
 
+  /** O lugar do envio é a etapa dele; aqui ele fica recolhido quando o que esta tela usa já chegou. */
+  const envio = (qual: TipoDeEnvio, recebido = false) =>
+    <details key={qual} open={!recebido} className="rounded-lg border border-line bg-panel px-4 py-2.5">
+      <summary className="cursor-pointer font-medium">{t("model.upload." + qual)}</summary>
+      <div className="mt-2"><Envio rota={rota} versao={versao} tipo={qual} atualizar={atualizar} /></div>
+    </details>
+
   const abas: AbaDaTela[] = tabelas.length
     ? tabelas.map((tab) => ({ id: tab.titulo, titulo: t(tab.titulo), contagem: tab.linhas.length, conteudo: <Tabela tab={tab} /> }))
     : [{ id: "vazio", titulo: t("screen.results"), conteudo:
@@ -254,19 +276,16 @@ function Editor({ id, rota, ferramenta, vista, exemplo }: {
   return <TelaDeCalculo titulo={<h1>{t("model." + ferramenta)}</h1>} barra={barra} resposta={resposta || undefined}
     dados={dadosDaTela} abas={abas}>
     <div className="space-y-3">
-      <SequenciaDoModelo projetoId={id} vista={vista} ferramenta={ferramenta}
-        verificacao={consulta === "esforcos_modelo" && dados?.edicao.verificacao ? objeto(dados.edicao.verificacao) : undefined}
-        diagnostico={consulta === "esforcos_modelo" && dados?.edicao.diagnostico ? objeto(dados.edicao.diagnostico) : undefined} />
       {erros}
       {avisosDaFonte}
       {antigo && <p className="text-warn">{t("model.outdated")}</p>}
       {resultado.isFetching && <p role="status" className="text-muted">{t("model.calculating")}</p>}
       {dados && <Desenhos dados={dados} orientar={(v) => { orientacao.current = v }} />}
       {((consulta === "esforcos_modelo" && vista.origem !== "Robot") || consulta === "nomes_das_barras") &&
-        <Envio rota={rota} versao={versao} tipo="solidworks" atualizar={atualizar} />}
-      {consulta === "nomes_das_barras" && vista.geometria && <Envio rota={rota} versao={versao} tipo="renomeacao" atualizar={atualizar} />}
-      {consulta === "sensores_do_modelo" && <Envio rota={rota} versao={versao} tipo="sensores" atualizar={atualizar} />}
-      {consulta === "lista_de_material" && <Envio rota={rota} versao={versao} tipo="lista" atualizar={atualizar} />}
+        envio("solidworks", consulta === "esforcos_modelo" ? vista.barras_solidworks > 0 : !!vista.geometria)}
+      {consulta === "nomes_das_barras" && vista.geometria && envio("renomeacao")}
+      {consulta === "sensores_do_modelo" && envio("sensores", vista.sensores)}
+      {consulta === "lista_de_material" && envio("lista", vista.materiais)}
       {!!dados && consulta === "nomes_das_barras" && vista.geometria &&
         <Nomes key={versao} dados={dados} salvar={alterar.mutate} pendente={alterar.isPending} />}
       {!!dados && consulta === "esforcos_modelo" && !!dados.edicao.diagnostico &&
@@ -302,135 +321,6 @@ function Tabela({ tab }: { tab: Resultado["tabelas"][number] }) {
     <TabelaProjeto colunas={tab.colunas} linhas={tab.linhas.slice(0, 300).map((linha) => linha.map(celula))} />
     {tab.linhas.length > 300 && <p className="text-muted">{t("model.previewRows", { count: tab.linhas.length })}</p>}
   </>
-}
-
-function Marcacao({ nome, valor, mudar }: { nome: string; valor: boolean; mudar: (v: boolean) => void }) {
-  const { t } = useTranslation()
-  return <label className="flex items-center gap-2">
-    <input type="checkbox" checked={valor} onChange={(e) => mudar(e.currentTarget.checked)} />{t(nome)}
-  </label>
-}
-
-function Origem({ vista, alterar }: { vista: Vista; alterar: (dados: Alteracao) => void }) {
-  const { t } = useTranslation()
-  const navegar = useEstacao((s) => s.irPara)
-  return <>
-    <Caixa nome="model.activeSource">
-      <div className="flex flex-wrap items-center gap-3">
-        <strong>{vista.origem === "Robot" ? "Autodesk Robot" : "SolidWorks Simulation"}</strong>
-        <Escolha nome="model.verticalAxis" valor={vista.eixo} opcoes={["Y", "Z"].map((e) => [e, e])}
-          mudar={(e) => alterar({ eixo: e as Vista["eixo"] })} />
-      </div>
-    </Caixa>
-    <div className="grid gap-3 sm:grid-cols-2">
-      <Caixa nome="SolidWorks Simulation">
-        <p className="mb-2 text-muted">{t("model.sourceCounts", { bars: vista.barras_solidworks, cases: vista.casos_solidworks.length })}</p>
-        {vista.geometria && <p className="mb-2">{vista.geometria}</p>}
-        <div className="flex flex-wrap gap-2">
-          <Botao onClick={() => navegar("ferramenta:modelo/esforcos_modelo")}>{t("model.importSolidWorks")}</Botao>
-          {vista.origem !== "SolidWorks" && <Botao onClick={() => alterar({ origem: "SolidWorks" })}>{t("model.useSource")}</Botao>}
-        </div>
-      </Caixa>
-      <Caixa nome="Autodesk Robot">
-        <p className="mb-2 text-muted">{t("model.sourceCounts", { bars: vista.barras_robot, cases: vista.casos_robot })}</p>
-        {vista.robot && <p className="mb-2">{vista.robot} · {vista.revisao_robot}</p>}
-        <div className="flex flex-wrap gap-2">
-          <Botao onClick={() => navegar("ferramenta:modelo/enviar_do_robot")}>{t("model.enviar_do_robot")}</Botao>
-          {vista.robot && vista.origem !== "Robot" && <Botao onClick={() => alterar({ origem: "Robot" })}>{t("model.useSource")}</Botao>}
-        </div>
-      </Caixa>
-    </div>
-    <Caixa nome="model.geometryFromLoads">
-      <div className="flex flex-wrap gap-2">
-        <Botao onClick={() => alterar({ geometria_de: "frame_loads" })}>{t("loads.cargas_esqueleto")}</Botao>
-        <Botao onClick={() => alterar({ geometria_de: "open_wind" })}>{t("loads.vento_estrutura_aberta")}</Botao>
-        <Botao onClick={() => alterar({ geometria_de: "load_plan" })}>{t("loads.plano_cargas")}</Botao>
-      </div>
-    </Caixa>
-  </>
-}
-
-function Envio({ rota, versao, tipo, atualizar }: {
-  rota: string; versao: number; tipo: string; atualizar: (vista: Vista) => void
-}) {
-  const { t } = useTranslation()
-  const [arquivos, setArquivos] = useState<File[]>([])
-  const [caso, setCaso] = useState("")
-  const [nome, setNome] = useState("")
-  const [revisao, setRevisao] = useState("")
-  const [unidade, setUnidade] = useState("mm")
-  const [config, setConfig] = useState<Record<string, string | boolean>>({})
-  const [tabelas, setTabelas] = useState<Record<string, string>>({})
-  const [conferencia, conferida] = useState<Robot>()
-  const robo = tipo === "robot"
-  const envio = useMutation({
-    mutationFn: (prever: boolean) => {
-      const corpo = new FormData()
-      arquivos.forEach((f) => corpo.append("arquivos", f))
-      corpo.append("versao", String(versao))
-      corpo.append("prever", String(prever))
-      corpo.append("opcoes_robot", JSON.stringify({ unidades: config, tabelas }))
-      Object.entries({ caso, nome, revisao, unidade }).forEach(([k, v]) => corpo.append(k, v))
-      return pedido<Vista | Robot>(rota + "/import/" + tipo, "POST", corpo)
-    },
-    onSuccess: (resposta) => {
-      if ("completa" in resposta) conferida(resposta)
-      else {
-        atualizar(resposta)
-        conferida(undefined)
-        setArquivos([])
-      }
-    },
-  })
-  return <Caixa nome={"model.upload." + tipo}>
-    <div className={grade}>
-      <div className="grid gap-1 text-muted">
-        {t("model.files")}
-        <EntradaDeArquivo rotulo={t("model.files")} multiple={robo || tipo === "solidworks"}
-          accept={robo ? ".xlsx,.csv,.txt,.htm,.html,.rtf" : ".csv,.json,.txt"}
-          key={versao} onChange={(e) => { setArquivos(Array.from(e.currentTarget.files ?? [])); conferida(undefined) }} />
-      </div>
-      {tipo === "solidworks" && <Texto nome="model.caseOverride" valor={caso} mudar={setCaso} />}
-      {tipo === "lista" && <Escolha nome="model.lengthUnit" valor={unidade}
-        opcoes={["mm", "cm", "m", "in"].map((u) => [u, u])} mudar={setUnidade} />}
-      {robo && <>
-        <Texto nome="model.modelName" valor={nome} mudar={setNome} />
-        <Texto nome="model.revision" valor={revisao} mudar={setRevisao} />
-      </>}
-    </div>
-    {robo && conferencia && <div className="mt-2 space-y-2">
-      <TabelaProjeto colunas={["model.item", "model.status", "model.file", "model.details"]}
-        linhas={conferencia.tabelas.map((linha) => [linha.rotulo, linha.estado, linha.fonte, linha.mensagem].map(celula))} />
-      <div className={grade}>
-        {Object.entries(conferencia.unidades).map(([chave, valores]) => (
-          <Escolha key={chave} nome={"model.robotUnit." + chave} valor={String(config[chave] ?? valores[0])}
-            opcoes={valores.map((u): [string, string] => [u, u])} mudar={(v) => setConfig((c) => ({ ...c, [chave]: v }))} />
-        ))}
-        <Marcacao nome="model.decimalComma" valor={Boolean(config.decimal_virgula ?? conferencia.decimal_virgula)}
-          mudar={(v) => setConfig((c) => ({ ...c, decimal_virgula: v }))} />
-        {Object.entries(conferencia.alternativas).filter(([, opcoes]) => opcoes.length > 0).map(([tipo, opcoes]) => (
-          <Escolha key={tipo} nome={tipo} valor={tabelas[tipo] ?? ""}
-            opcoes={[["", t("model.defaultCase")], ...opcoes.map((o): [string, string] => [o, o])]}
-            mudar={(v) => setTabelas((antes) => ({ ...antes, [tipo]: v }))} />
-        ))}
-      </div>
-      <ul className="text-warn">{conferencia.avisos.map((aviso, i) => <li key={i}>{aviso}</li>)}</ul>
-    </div>}
-    <div className="mt-2 flex flex-wrap gap-2">
-      {robo && <Botao disabled={!arquivos.length || envio.isPending} onClick={() => envio.mutate(true)}>{t("model.checkFiles")}</Botao>}
-      <Botao variante="primario" disabled={!arquivos.length || envio.isPending || (robo && !conferencia?.completa)}
-        onClick={() => envio.mutate(false)}>
-        <FileUp size={14} /> {envio.isPending ? t("model.uploading") : t("model.import")}
-      </Botao>
-      {tipo === "solidworks" && <a className="self-center text-accent underline" href="/api/v1/modelo/macros/casos">
-        {t("model.macroCases")}
-      </a>}
-      {tipo === "lista" && <a className="self-center text-accent underline" href="/api/v1/modelo/macros/lista">
-        {t("model.macroList")}
-      </a>}
-    </div>
-    <ErroProjeto erro={envio.error} />
-  </Caixa>
 }
 
 function Desenhos({ dados, orientar }: { dados: Resultado; orientar: (vista: Orientacao) => void }) {
@@ -489,12 +379,6 @@ function CasosRobot({ dados, estados, plano, salvar, pendente }: {
       <Botao type="submit" disabled={pendente}>{t("model.saveSettings")}</Botao>
     </form>
   </Caixa>
-}
-
-function celula(valor: unknown): ReactNode {
-  if (typeof valor === "number") return valor.toLocaleString(idiomaAtual(), { maximumFractionDigits: 6 })
-  if (typeof valor === "boolean") return String(valor)
-  return texto(valor)
 }
 
 function Nomes({ dados, salvar, pendente }: { dados: Resultado; salvar: (v: Alteracao) => void; pendente: boolean }) {

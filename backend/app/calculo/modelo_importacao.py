@@ -87,6 +87,12 @@ def importar_solidworks(
             elif ld.tipo_do_arquivo(conteudo) == ld.TIPO_ESQUELETO or nome.lower().endswith(".json"):
                 g = ld.ler_esqueleto(conteudo, nome)
                 novos["geometria_do_modelo"] = ld.para_dicionario(g)
+                if g.eixo_vertical and "eixo_modelo_studio" not in projeto and not esforcos.casos:
+                    esforcos = replace(esforcos, eixo_vertical=g.eixo_vertical)
+            elif ld.tipo_do_arquivo(conteudo) == ld.TIPO_LISTA_DE_CORTE:
+                lista, da_lista = importar_tabela(projeto, "lista", nome, conteudo, "mm")
+                novos.update(lista)
+                avisos.extend(da_lista)
             elif gs.e_quadro_dos_sensores(conteudo):
                 sensores = sm.manter_ajustes(sm.ler_quadro(conteudo, nome), sensores)
                 novos[sm.CAMPO_DO_PROJETO] = sm.para_dicionario(sensores)

@@ -27,6 +27,15 @@ NOMES = {
 }
 
 
+class CasoNoSolidWorks(BaseModel):
+    codigo: str
+    nome: str = ""
+    no_plano: bool = False
+    forcas: str = ""
+    barras: int = 0
+    reacoes: str = ""
+
+
 class VistaModelo(BaseModel):
     documento: ResumoDeDocumento | None = None
     origem: Origem = "SolidWorks"
@@ -43,12 +52,56 @@ class VistaModelo(BaseModel):
     sensores: bool = False
     materiais: bool = False
     plano: bool = False
+    corpos: int = 0
+    itens_da_lista: int = 0
+    #: Cada caso do plano e o que já voltou do SolidWorks para ele.
+    ensaios: list[CasoNoSolidWorks] = Field(default_factory=list)
     arquivos: dict[str, str] = Field(default_factory=dict)
     estados: list[str] = Field(default_factory=list)
     fontes: dict[str, int] = Field(default_factory=dict)
     resultados: dict[str, ResumoDeDocumento] = Field(default_factory=dict)
     desatualizados: list[str] = Field(default_factory=list)
     avisos: list[str] = Field(default_factory=list)
+
+
+FaseDaSequencia = Literal["preparar", "cargas", "solidworks", "verificar", "memorial"]
+EstadoDaEtapa = Literal["ok", "atencao", "erro", "pendente"]
+
+
+class DetalheDaEtapa(BaseModel):
+    """Um texto da etapa: a chave ``model.flow.<chave>`` do catálogo de idiomas e os valores dele."""
+
+    chave: str
+    valores: dict[str, str | int] = Field(default_factory=dict)
+
+
+class FerramentaDaEtapa(BaseModel):
+    modulo: str
+    ferramenta: str
+    #: Quantos documentos dela o projeto já tem.
+    quantidade: int = 0
+
+
+class EtapaDaSequencia(BaseModel):
+    id: str
+    fase: FaseDaSequencia
+    modulo: str
+    ferramenta: str
+    estado: EstadoDaEtapa
+    detalhes: list[DetalheDaEtapa] = Field(default_factory=list)
+    #: Depende do projeto: não conta no andamento nem prende a sequência.
+    opcional: bool = False
+    desatualizada: bool = False
+    #: As outras ferramentas da mesma etapa (as ligações, as verificações complementares).
+    outras: list[FerramentaDaEtapa] = Field(default_factory=list)
+
+
+class SequenciaDaEstrutura(BaseModel):
+    origem: Origem
+    etapas: list[EtapaDaSequencia]
+    proxima: str
+    concluidas: int
+    total: int
 
 
 class ParametroDoTipo(BaseModel):

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 
 import { Botao } from "@/components/ui"
 import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
+import { PaginaDaSequencia } from "@/modules/modelo/Sequencia"
 import { useModulos, useProjeto } from "@/services/consultas"
 import { useEstacao } from "@/stores/workspace"
 import { vistaDaFerramenta } from "@/layouts/NavegacaoDeModulos"
@@ -76,38 +77,19 @@ function Integridade({ id, painel }: { id: string; painel: Projetos["PainelDoPro
 }
 
 export function CentroDoRoteiro() {
-  const id = useEstacao((s) => s.projetoId)
-  const { data, error } = usePainel(id)
   const { t } = useTranslation()
-  return <PaginaProjeto titulo="project.roadmap">
-    {!data ? <EsperaProjeto id={id} erro={error} /> : <>
-      <ol className="space-y-2">{linhas(data.roteiro.passos).map((p) => <li key={texto(p.numero)}
-        className="rounded border border-line bg-panel px-3 py-2">
-        <details open={p.numero === data.roteiro.proximo || undefined}>
-          <summary className="cursor-pointer font-medium">
-            {texto(p.numero)}. {texto(p.titulo)} <span className="ml-2 text-muted">
-              {p.feito === true ? "✓ " : p.numero === data.roteiro.proximo ? t("project.nextStep") + " · " : ""}{texto(p.texto)}
-            </span>
-          </summary>
-          <div className="mt-2 space-y-1">
-            <p>{texto(p.fase)} · {texto(p.onde)}</p>
-            {([["project.inputs", p.entra], ["project.outputs", p.sai]] as const).map(([rotulo, valor]) =>
-              texto(valor).trim() && texto(valor).trim() !== "—"
-                ? <p key={rotulo}><span className="text-muted">{t(rotulo)}:</span> {texto(valor)}</p> : null)}
-            <ul className="list-disc pl-5">{Array.isArray(p.fazer) && p.fazer.map((x, i) => <li key={i}>{texto(x)}</li>)}</ul>
-            <p>{texto(p.conferir)}</p><Atalho pagina={p.pagina} />
-          </div>
-        </details>
-      </li>)}</ol>
-      <Caixa nome="project.recommended">
-        <TabelaProjeto colunas={["project.name", "project.status", "project.details", "project.actions"]}
-          linhas={linhas(data.roteiro.verificacoes).map((r) => [
-            texto(r.titulo), texto(r.estado ?? r.situacao), texto(r.motivo ?? r.detalhe),
-            <Atalho pagina={r.pagina} />,
-          ])} />
-      </Caixa>
-    </>}
-  </PaginaProjeto>
+  const id = useEstacao((s) => s.projetoId)
+  const { data } = usePainel(id)
+  return <PaginaDaSequencia>
+    {data && <details className="rounded-lg border border-line bg-panel px-4 py-2.5">
+      <summary className="cursor-pointer font-medium">{t("project.recommended")}</summary>
+      <div className="mt-2"><TabelaProjeto colunas={["project.name", "project.status", "project.details", "project.actions"]}
+        linhas={linhas(data.roteiro.verificacoes).map((r) => [
+          texto(r.titulo), texto(r.estado ?? r.situacao), texto(r.motivo ?? r.detalhe),
+          <Atalho pagina={r.pagina} />,
+        ])} /></div>
+    </details>}
+  </PaginaDaSequencia>
 }
 
 export function CentroDaValidacao() {

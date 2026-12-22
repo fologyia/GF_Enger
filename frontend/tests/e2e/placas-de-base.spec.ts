@@ -30,12 +30,13 @@ test("padroniza a placa nos pés do modelo, busca a mais leve e cobre o passo da
 
   await page.goto("/")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
-  await abrir(page, "Esforços do modelo")
+  await page.getByTestId("passo-a-passo").click()
   const sequencia = page.getByTestId("sequencia-do-modelo")
   await expect(sequencia.getByRole("listitem").filter({ hasText: "Placas de base" })).toContainText("0 de 2 pés")
 
   await abrir(page, "Placas de base")
-  // Abre com a placa padronizada dos dois pilares W 250 x 32,7 e o quadro dos pés.
+  // Abre com a placa padronizada dos dois pilares W 250 x 32,7 e o quadro dos pés, sem o das talas de emenda.
+  await expect(page.getByTestId("talas-sugeridas")).toHaveCount(0)
   await expect(page.getByRole("combobox", { name: "Origem do perfil e das combinações" })).toHaveValue("padronizada")
   await expect(page.getByRole("combobox", { name: "Perfil dos pilares" })).toContainText("W 250 x 32,7 — 2 pés (Nó 1, Nó 4)")
   await expect(page.getByTestId("pes-do-modelo").getByRole("row")).toHaveCount(3)
@@ -65,6 +66,6 @@ test("padroniza a placa nos pés do modelo, busca a mais leve e cobre o passo da
   await page.getByRole("button", { name: "Salvar verificação" }).click()
   await page.getByRole("button", { name: "Registrar no projeto", exact: true }).click()
   await expect(page.getByText("Cálculo registrado no projeto.")).toBeVisible()
-  await abrir(page, "Esforços do modelo")
+  await abrir(page, "Roteiro do projeto")
   await expect(sequencia.getByRole("listitem").filter({ hasText: "Placas de base" })).toContainText("2 de 2 pés com placa verificada")
 })

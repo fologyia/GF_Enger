@@ -15,6 +15,7 @@ function consulta(ferramenta: FerramentaModelo): TelaDaFerramenta {
 export const telas = {
   origem_do_modelo: tela("origem_do_modelo"),
   enviar_do_robot: tela("enviar_do_robot"),
+  rodar_no_solidworks: tela("rodar_no_solidworks"),
   esforcos_modelo: consulta("esforcos_modelo"),
   reacoes_nas_bases: consulta("reacoes_nas_bases"),
   nomes_das_barras: consulta("nomes_das_barras"),

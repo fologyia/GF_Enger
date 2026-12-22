@@ -75,6 +75,8 @@ class DocumentoDeCargas(BaseModel):
     versao_plano: int
     base_disponivel: bool
     base_desatualizada: bool = False
+    #: Os campos que trazem o esqueleto atual do projeto, quando o documento foi feito com outro (ou nenhum).
+    esqueleto: dict[str, Any] | None = None
 
 
 class ArquivoSolidWorks(BaseModel):

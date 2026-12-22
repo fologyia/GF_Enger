@@ -2800,6 +2800,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/modelo/projects/{projeto_id}/sequence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sequencia Da Estrutura */
+        get: operations["sequencia_da_estrutura_api_v1_modelo_projects__projeto_id__sequence_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/modelo/projects/{projeto_id}/frame-skeleton": {
         parameters: {
             query?: never;
@@ -6151,6 +6168,36 @@ export interface components {
             /** Busca */
             busca: string;
         };
+        /** CasoNoSolidWorks */
+        CasoNoSolidWorks: {
+            /** Codigo */
+            codigo: string;
+            /**
+             * Nome
+             * @default
+             */
+            nome: string;
+            /**
+             * No Plano
+             * @default false
+             */
+            no_plano: boolean;
+            /**
+             * Forcas
+             * @default
+             */
+            forcas: string;
+            /**
+             * Barras
+             * @default 0
+             */
+            barras: number;
+            /**
+             * Reacoes
+             * @default
+             */
+            reacoes: string;
+        };
         /** Catalogo */
         Catalogo: {
             /** Padrao */
@@ -7919,6 +7966,18 @@ export interface components {
             /** Unidade */
             unidade: string;
         };
+        /**
+         * DetalheDaEtapa
+         * @description Um texto da etapa: a chave ``model.flow.<chave>`` do catálogo de idiomas e os valores dele.
+         */
+        DetalheDaEtapa: {
+            /** Chave */
+            chave: string;
+            /** Valores */
+            valores?: {
+                [key: string]: string | number;
+            };
+        };
         /** Diagnostico */
         Diagnostico: {
             /**
@@ -8126,6 +8185,10 @@ export interface components {
              * @default false
              */
             base_desatualizada: boolean;
+            /** Esqueleto */
+            esqueleto?: {
+                [key: string]: unknown;
+            } | null;
         };
         /**
          * DocumentoGravado
@@ -10214,6 +10277,39 @@ export interface components {
             /** Reacao */
             reacao?: number | null;
         };
+        /** EtapaDaSequencia */
+        EtapaDaSequencia: {
+            /** Id */
+            id: string;
+            /**
+             * Fase
+             * @enum {string}
+             */
+            fase: "preparar" | "cargas" | "solidworks" | "verificar" | "memorial";
+            /** Modulo */
+            modulo: string;
+            /** Ferramenta */
+            ferramenta: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "ok" | "atencao" | "erro" | "pendente";
+            /** Detalhes */
+            detalhes?: components["schemas"]["DetalheDaEtapa"][];
+            /**
+             * Opcional
+             * @default false
+             */
+            opcional: boolean;
+            /**
+             * Desatualizada
+             * @default false
+             */
+            desatualizada: boolean;
+            /** Outras */
+            outras?: components["schemas"]["FerramentaDaEtapa"][];
+        };
         /** EventoDeFadiga */
         EventoDeFadiga: {
             /** Nome */
@@ -10700,6 +10796,18 @@ export interface components {
              * @default false
              */
             substituido: boolean;
+        };
+        /** FerramentaDaEtapa */
+        FerramentaDaEtapa: {
+            /** Modulo */
+            modulo: string;
+            /** Ferramenta */
+            ferramenta: string;
+            /**
+             * Quantidade
+             * @default 0
+             */
+            quantidade: number;
         };
         /** FerramentaDoModulo */
         FerramentaDoModulo: {
@@ -18142,6 +18250,22 @@ export interface components {
             /** Status Alto */
             status_alto: string;
         };
+        /** SequenciaDaEstrutura */
+        SequenciaDaEstrutura: {
+            /**
+             * Origem
+             * @enum {string}
+             */
+            origem: "SolidWorks" | "Robot";
+            /** Etapas */
+            etapas: components["schemas"]["EtapaDaSequencia"][];
+            /** Proxima */
+            proxima: string;
+            /** Concluidas */
+            concluidas: number;
+            /** Total */
+            total: number;
+        };
         /** SerieDeExploracao */
         SerieDeExploracao: {
             /** Nome */
@@ -19217,6 +19341,18 @@ export interface components {
              * @default false
              */
             plano: boolean;
+            /**
+             * Corpos
+             * @default 0
+             */
+            corpos: number;
+            /**
+             * Itens Da Lista
+             * @default 0
+             */
+            itens_da_lista: number;
+            /** Ensaios */
+            ensaios?: components["schemas"]["CasoNoSolidWorks"][];
             /** Arquivos */
             arquivos?: {
                 [key: string]: string;
@@ -25790,6 +25926,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VistaModelo"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    sequencia_da_estrutura_api_v1_modelo_projects__projeto_id__sequence_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SequenciaDaEstrutura"];
                 };
             };
             /** @description Módulo não liberado para esta conta. */

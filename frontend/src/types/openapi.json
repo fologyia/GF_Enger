@@ -9450,6 +9450,63 @@
         }
       }
     },
+    "/api/v1/modelo/projects/{projeto_id}/sequence": {
+      "get": {
+        "tags": [
+          "modelo estrutural"
+        ],
+        "summary": "Sequencia Da Estrutura",
+        "operationId": "sequencia_da_estrutura_api_v1_modelo_projects__projeto_id__sequence_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SequenciaDaEstrutura"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/modelo/projects/{projeto_id}/frame-skeleton": {
       "get": {
         "tags": [
@@ -21519,6 +21576,44 @@
         ],
         "title": "CasoMaquina"
       },
+      "CasoNoSolidWorks": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome",
+            "default": ""
+          },
+          "no_plano": {
+            "type": "boolean",
+            "title": "No Plano",
+            "default": false
+          },
+          "forcas": {
+            "type": "string",
+            "title": "Forcas",
+            "default": ""
+          },
+          "barras": {
+            "type": "integer",
+            "title": "Barras",
+            "default": 0
+          },
+          "reacoes": {
+            "type": "string",
+            "title": "Reacoes",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo"
+        ],
+        "title": "CasoNoSolidWorks"
+      },
       "Catalogo": {
         "properties": {
           "padrao": {
@@ -26325,6 +26420,34 @@
         "title": "Deslocamento",
         "description": "Movimento de um corpo (na origem global) num caso, pela rigidez linear (P4).\n\nux e uy em mm, rz em rad. Como nas reações, ``coeficientes`` é a parte em cada parâmetro (λ)."
       },
+      "DetalheDaEtapa": {
+        "properties": {
+          "chave": {
+            "type": "string",
+            "title": "Chave"
+          },
+          "valores": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Valores"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chave"
+        ],
+        "title": "DetalheDaEtapa",
+        "description": "Um texto da etapa: a chave ``model.flow.<chave>`` do catálogo de idiomas e os valores dele."
+      },
       "Diagnostico": {
         "properties": {
           "nivel": {
@@ -26906,6 +27029,18 @@
             "type": "boolean",
             "title": "Base Desatualizada",
             "default": false
+          },
+          "esqueleto": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Esqueleto"
           }
         },
         "type": "object",
@@ -30633,6 +30768,76 @@
         "title": "Etapa",
         "description": "Etapa exportada e a carga que ela representa."
       },
+      "EtapaDaSequencia": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "fase": {
+            "type": "string",
+            "enum": [
+              "preparar",
+              "cargas",
+              "solidworks",
+              "verificar",
+              "memorial"
+            ],
+            "title": "Fase"
+          },
+          "modulo": {
+            "type": "string",
+            "title": "Modulo"
+          },
+          "ferramenta": {
+            "type": "string",
+            "title": "Ferramenta"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "atencao",
+              "erro",
+              "pendente"
+            ],
+            "title": "Estado"
+          },
+          "detalhes": {
+            "items": {
+              "$ref": "#/components/schemas/DetalheDaEtapa"
+            },
+            "type": "array",
+            "title": "Detalhes"
+          },
+          "opcional": {
+            "type": "boolean",
+            "title": "Opcional",
+            "default": false
+          },
+          "desatualizada": {
+            "type": "boolean",
+            "title": "Desatualizada",
+            "default": false
+          },
+          "outras": {
+            "items": {
+              "$ref": "#/components/schemas/FerramentaDaEtapa"
+            },
+            "type": "array",
+            "title": "Outras"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "fase",
+          "modulo",
+          "ferramenta",
+          "estado"
+        ],
+        "title": "EtapaDaSequencia"
+      },
       "EventoDeFadiga": {
         "properties": {
           "nome": {
@@ -31835,6 +32040,29 @@
           "estudo"
         ],
         "title": "FeaGravado"
+      },
+      "FerramentaDaEtapa": {
+        "properties": {
+          "modulo": {
+            "type": "string",
+            "title": "Modulo"
+          },
+          "ferramenta": {
+            "type": "string",
+            "title": "Ferramenta"
+          },
+          "quantidade": {
+            "type": "integer",
+            "title": "Quantidade",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "modulo",
+          "ferramenta"
+        ],
+        "title": "FerramentaDaEtapa"
       },
       "FerramentaDoModulo": {
         "properties": {
@@ -49984,6 +50212,46 @@
         ],
         "title": "Sensibilidade"
       },
+      "SequenciaDaEstrutura": {
+        "properties": {
+          "origem": {
+            "type": "string",
+            "enum": [
+              "SolidWorks",
+              "Robot"
+            ],
+            "title": "Origem"
+          },
+          "etapas": {
+            "items": {
+              "$ref": "#/components/schemas/EtapaDaSequencia"
+            },
+            "type": "array",
+            "title": "Etapas"
+          },
+          "proxima": {
+            "type": "string",
+            "title": "Proxima"
+          },
+          "concluidas": {
+            "type": "integer",
+            "title": "Concluidas"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "origem",
+          "etapas",
+          "proxima",
+          "concluidas",
+          "total"
+        ],
+        "title": "SequenciaDaEstrutura"
+      },
       "SerieDeExploracao": {
         "properties": {
           "nome": {
@@ -52502,6 +52770,23 @@
             "type": "boolean",
             "title": "Plano",
             "default": false
+          },
+          "corpos": {
+            "type": "integer",
+            "title": "Corpos",
+            "default": 0
+          },
+          "itens_da_lista": {
+            "type": "integer",
+            "title": "Itens Da Lista",
+            "default": 0
+          },
+          "ensaios": {
+            "items": {
+              "$ref": "#/components/schemas/CasoNoSolidWorks"
+            },
+            "type": "array",
+            "title": "Ensaios"
           },
           "arquivos": {
             "additionalProperties": {

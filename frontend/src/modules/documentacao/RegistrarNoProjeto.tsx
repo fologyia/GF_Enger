@@ -22,6 +22,7 @@ export function RegistrarNoProjeto({ projetoId, documentoId, versao, motivo }: {
     mutationFn: () => registrarDocumento(documentoId, versao),
     onSuccess: (registros) => {
       void consultas.invalidateQueries({ queryKey: ["registros", projetoId] })
+      void consultas.invalidateQueries({ queryKey: ["projeto", projetoId, "sequencia"] })
       avisar("ok", t("docs.registered", { count: registros.length }))
     },
     onError: (erro) => avisar("erro", erro.message),

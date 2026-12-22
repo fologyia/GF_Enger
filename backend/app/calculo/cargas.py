@@ -46,6 +46,10 @@ from core import vento_por_nivel as vpn
 from core import vento_portico as vp
 from core import vento_registro as vr
 
+#: O eixo vertical do modelo e a convenção do plano (é ela que dá as direções e os sinais dos casos exportados).
+EIXOS_DO_PLANO: dict[str, str] = {"Y": ex.EIXO_Y_PARA_CIMA, "Z": ex.EIXO_Z_PARA_CIMA}
+ELU_NORMAL: str = comb.ELU_NORMAL
+
 
 @dataclass
 class Calculo:
@@ -199,14 +203,14 @@ def catalogo(ferramenta: s.Ferramenta) -> s.Catalogo:
                   "posicao": ["", "barlavento", "sotavento", "paralela", "paralela_alta_succao"]}
     elif ferramenta == "plano_cargas":
         dados = {"plano": pc.para_dicionario(pc.PlanoDeCargas()), "estados": list(comb.ESTADOS_PADRAO),
-                 "sistema": next(iter(ex.SISTEMAS)), "eixos": ex.EIXO_Z_PARA_CIMA,
+                 "sistema": next(iter(ex.SISTEMAS)), "eixos": ex.EIXO_Y_PARA_CIMA,
                  "geometria": None, "eixo_vertical": "Y", "temperatura_referencia": gs.TEMPERATURA_DE_REFERENCIA,
                  "anglo": False, "incluir_sobrecarga_base": False, "incluir_temperatura_anglo": False,
                  "grade_referencia": None}
         opcoes = {"codigo": list(pc.CODIGOS_POR_NOME), "unidade": list(pc.UNIDADES),
                   "direcao": list(pc.DIRECOES), "sistema": list(ex.SISTEMAS),
                   "estados": [*comb.ESTADOS_PADRAO, comb.ELU_ESPECIAL, comb.ELU_EXCEPCIONAL],
-                  "eixos": [ex.EIXO_Z_PARA_CIMA, ex.EIXO_Y_PARA_CIMA],
+                  "eixos": list(ex.EIXOS),
                   "categoria": [c.rotulo for c in comb.CATEGORIAS_NBR8800]}
         linhas = {"acoes": asdict(pc.nova_acao("PE")), "cargas": asdict(pc.CargaDoModelo("", 0.))}
         linhas.update({f"acao_{codigo}": asdict(pc.nova_acao(codigo)) for codigo in pc.CODIGOS_POR_NOME})
@@ -674,6 +678,27 @@ def enviar_ao_plano(
     else:
         raise ValueError("O resultado desta ferramenta não alimenta o plano de cargas.")
     return {**atuais, "plano": pc.para_dicionario(novo)}, codigos
+
+
+def situacao_do_plano(projeto: Mapping[str, Any]) -> tuple[list[str], list[str], int]:
+    """Os códigos das ações do plano do projeto (as do vento à parte) e quantos erros a conferência acha."""
+    plano = pc.plano_do_projeto(projeto)
+    base = bt.de_dicionario(projeto.get("base_tecnica"))
+    itens = pc.conferir_plano(plano, anglo=bool(base and base.anglo))
+    return ([c for c in plano.codigos if c not in pc.CODIGOS_DE_VENTO], [c for c in plano.codigos if c in pc.CODIGOS_DE_VENTO],
+            sum(i.nivel == pc.NIVEL_ERRO for i in itens))
+
+
+def com_o_esqueleto(ferramenta: s.Ferramenta, dados: dict[str, Any], geometria: Mapping[str, Any], eixo: str) -> dict[str, Any]:
+    """Os dados da ferramenta com o esqueleto do projeto no lugar do arquivo que ela pediria."""
+    match ferramenta:
+        case "cargas_esqueleto":
+            return {**dados, "metodo": "modelo", "modelo": geometria, "eixo_vertical": eixo}
+        case "vento_estrutura_aberta":
+            return {**dados, "metodo": "barras", "modelo": geometria, "eixo_vertical": eixo}
+        case "plano_cargas":
+            return {**dados, "geometria": geometria, "eixo_vertical": eixo, "eixos": EIXOS_DO_PLANO[eixo]}
+    return dados
 
 
 def preencher_solidworks(conteudo: bytes, dados: dict[str, Any]) -> tuple[list[dict[str, Any]], list[str], bytes]:
