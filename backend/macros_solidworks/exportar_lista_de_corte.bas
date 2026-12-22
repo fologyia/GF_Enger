@@ -18,10 +18,11 @@
 ' Robustez: se algo der errado, a macro diz em que etapa parou e por que (arquivo aberto no Excel,
 ' pasta sem permissao...), fecha os arquivos e nao mexe na peca. Um corpo cuja geometria nao pode
 ' ser lida fica de fora e e listado no aviso final; os outros saem normalmente. Os numeros saem
-' sempre com virgula decimal, qualquer que seja a configuracao regional do Windows.
+' sempre com virgula decimal, qualquer que seja a configuracao regional do Windows. Os CSV so
+' trocam os da vez anterior no fim, ja completos (v9).
 Option Explicit
 
-Const VERSAO_DA_MACRO As String = "v8"
+Const VERSAO_DA_MACRO As String = "v10"
 Const DENSIDADE_ACO As Double = 7850#
 
 Dim nomes() As String
@@ -34,6 +35,8 @@ Dim totalProblemas As Long
 Dim swDoc As SldWorks.ModelDoc2
 Dim swMath As SldWorks.MathUtility
 Dim eixoVertical As String
+Dim parcialDaLista As String
+Dim parcialDoEsqueleto As String
 ' As linhas de esboco de cada membro estrutural, lidas uma vez so (ler de novo a cada corpo
 ' faz o SolidWorks reconstruir o membro outra vez).
 Dim membrosLidos() As String
@@ -55,6 +58,8 @@ Sub main()
     totalProblemas = 0
     totalMembros = 0
     totalLinhas = 0
+    parcialDaLista = ""
+    parcialDoEsqueleto = ""
 
     etapa = "abrir a peca"
     Set swApp = Application.SldWorks
@@ -140,10 +145,14 @@ Sub main()
     Dim caminho As String, caminhoEsqueleto As String, linha As String
     caminho = base & "_lista_de_corte.csv"
     caminhoEsqueleto = base & "_esqueleto.csv"
+    ' Grava em arquivos .parcial, que so no fim tomam o lugar dos CSV: se a macro parar no meio,
+    ' os da vez anterior continuam inteiros. Antes, confere se eles podem ser trocados.
     If pastas.Count > 0 Then
         etapa = "gravar " & caminho
+        ConferirSePodeTrocar caminho
         arquivo = FreeFile
-        Open caminho For Output As #arquivo
+        Open caminho & ".parcial" For Output As #arquivo
+        parcialDaLista = caminho & ".parcial"
         Cabecalho arquivo, peca, configuracao, quando
         linha = "ITEM;QTD.;DESCRICAO;COMPRIMENTO;NOME NA LISTA DE CORTE;" & _
             "VOLUME POR PECA (cm3);MASSA DO ACO POR PECA (kg);CAIXA (mm)"
@@ -153,8 +162,10 @@ Sub main()
         Print #arquivo, linha
     End If
     etapa = "gravar " & caminhoEsqueleto
+    ConferirSePodeTrocar caminhoEsqueleto
     arquivoEsqueleto = FreeFile
-    Open caminhoEsqueleto For Output As #arquivoEsqueleto
+    Open caminhoEsqueleto & ".parcial" For Output As #arquivoEsqueleto
+    parcialDoEsqueleto = caminhoEsqueleto & ".parcial"
     Cabecalho arquivoEsqueleto, peca, configuracao, quando
     Print #arquivoEsqueleto, "CORPO;ITEM DA LISTA;DESCRICAO;FORMA;X1 (mm);Y1 (mm);Z1 (mm);" & _
         "X2 (mm);Y2 (mm);Z2 (mm);COMPRIMENTO (mm);SECAO A (mm);SECAO B (mm);VOLUME (cm3);" & _
@@ -171,6 +182,9 @@ Sub main()
     Dim volume As Double, corpos As Long, k As Long, caixa As String
     Dim g(11) As Double, forma As String
     Dim totalCorpos As Long, barras As Long, chapas As Long, blocos As Long
+    Dim fora As Boolean, excluidos As Long, nomesExcluidos As String, numeroDoItem As Long
+    Dim medido As Double, daPropriedade As Double
+    Dim medidos As Long, nomesMedidos As String, diferentes As Long, nomesDiferentes As String
     For i = 1 To pastas.Count
         Set swSub = pastas(i)
         etapa = "ler o item " & swSub.Name & " da lista de corte"
@@ -198,10 +212,13 @@ Sub main()
         If comprimento <> "" And unidade <> "" And Not (comprimento Like "*[A-Za-z]*") Then
             comprimento = comprimento & " " & unidade
         End If
+        ' "898.400 mm" (documento com 3 casas) seria lido como 898 400 mm: o decimal sai com virgula (v10).
+        If EmMilimetros(comprimento) > 0# Then comprimento = Replace(comprimento, ".", ",")
         ' Volume medio de uma peca, pela geometria (m3); a massa e a do aco, 7850 kg/m3.
         volume = 0
         corpos = 0
         caixa = ""
+        medido = 0#
         vCorpos = swPasta.GetBodies
         If IsArray(vCorpos) Then
             For k = 0 To UBound(vCorpos)
@@ -220,6 +237,7 @@ Sub main()
                     If caixa = "" Then
                         caixa = Num(g(6) * 1000#, "0.0") & " x " & _
                             Num(g(7) * 1000#, "0.0") & " x " & Num(g(8) * 1000#, "0.0")
+                        If forma = "BARRA" Then medido = g(6) * 1000#
                     End If
                 Else
                     AnotarProblema swCorpo.Name
@@ -234,17 +252,38 @@ Sub main()
             End If
         End If
         If corpos > 0 Then volume = volume / corpos
-        linha = i & ";" & swPasta.GetBodyCount & ";" & Campo(descricao) & ";" & _
-            Campo(comprimento) & ";" & Campo(swSub.Name) & ";" & _
-            Campo(Num(volume * 1000000#, "0.0")) & ";" & Campo(Num(volume * DENSIDADE_ACO, "0.000")) & _
-            ";" & Campo(caixa)
-        For j = 0 To totalNomes - 1
-            valor = ""
-            resolvido = ""
-            swProps.Get4 nomes(j), False, valor, resolvido
-            linha = linha & ";" & Campo(resolvido)
-        Next j
-        Print #arquivo, linha
+        ' "Excluir da lista de corte" (v9): fica no esqueleto e sai da lista, como na tabela do desenho.
+        fora = Excluido(swSub)
+        If fora Then
+            excluidos = excluidos + 1
+            Anotar nomesExcluidos, excluidos, swSub.Name
+        Else
+            ' Barra sem o comprimento na propriedade (vazio ou "LENGTH@@@..." sem resolver): o medido.
+            If medido > 0# Then
+                daPropriedade = EmMilimetros(comprimento)
+                If daPropriedade <= 0# Then
+                    comprimento = Num(medido, "0.0") & " mm"
+                    medidos = medidos + 1
+                    Anotar nomesMedidos, medidos, swSub.Name
+                ElseIf Abs(daPropriedade - medido) > 2# + 0.01 * medido Then
+                    diferentes = diferentes + 1
+                    Anotar nomesDiferentes, diferentes, swSub.Name & " (" & Num(daPropriedade, "0") & _
+                        " na propriedade, " & Num(medido, "0") & " medido)"
+                End If
+            End If
+            numeroDoItem = numeroDoItem + 1
+            linha = numeroDoItem & ";" & swPasta.GetBodyCount & ";" & Campo(descricao) & ";" & _
+                Campo(comprimento) & ";" & Campo(swSub.Name) & ";" & _
+                Campo(Num(volume * 1000000#, "0.0")) & ";" & Campo(Num(volume * DENSIDADE_ACO, "0.000")) & _
+                ";" & Campo(caixa)
+            For j = 0 To totalNomes - 1
+                valor = ""
+                resolvido = ""
+                swProps.Get4 nomes(j), False, valor, resolvido
+                linha = linha & ";" & Campo(resolvido)
+            Next j
+            Print #arquivo, linha
+        End If
     Next i
 
     ' 6) Corpos fora de qualquer lista de corte (peca que nao e de soldagens, corpo solto).
@@ -274,18 +313,42 @@ Sub main()
     arquivo = 0
     Close #arquivoEsqueleto
     arquivoEsqueleto = 0
+    If parcialDaLista <> "" Then
+        etapa = "gravar " & caminho
+        Trocar parcialDaLista, caminho
+        parcialDaLista = ""
+    End If
+    etapa = "gravar " & caminhoEsqueleto
+    Trocar parcialDoEsqueleto, caminhoEsqueleto
+    parcialDoEsqueleto = ""
 
-    ' 7) Resumo.
-    Dim texto As String
+    ' 7) Resumo; os avisos da lista vao numa segunda mensagem (a caixa do VBA corta em 1024 letras).
+    Dim texto As String, notas As String
     If pastas.Count > 0 Then
-        texto = pastas.Count & " itens da lista de corte exportados para:" & vbCrLf & caminho & vbCrLf & vbCrLf
+        texto = numeroDoItem & " itens da lista de corte exportados para:" & vbCrLf & caminho & vbCrLf & vbCrLf
     Else
         texto = "A peca nao tem lista de corte (nao e de soldagens): saiu so o esqueleto." & vbCrLf & vbCrLf
+        If Dir(caminho) <> "" Then
+            texto = texto & "ATENCAO: a lista de corte que esta na pasta e de outra vez (" & _
+                FileDateTime(caminho) & "): nao a envie ao programa." & vbCrLf & vbCrLf
+        End If
     End If
     texto = texto & totalCorpos & " corpos do esqueleto (" & barras & " barras, " & chapas & _
         " chapas, " & blocos & " blocos) exportados para:" & vbCrLf & caminhoEsqueleto
     If foraDaLista > 0 Then
         texto = texto & vbCrLf & vbCrLf & foraDaLista & " corpo(s) fora da lista de corte entraram no esqueleto."
+    End If
+    If excluidos > 0 Then
+        notas = excluidos & " item(ns) marcados com Excluir da lista de corte " & _
+            "ficaram fora da lista (e seguem no esqueleto): " & nomesExcluidos & "." & vbCrLf & vbCrLf
+    End If
+    If medidos > 0 Then
+        notas = notas & medidos & " barra(s) sem o comprimento na propriedade sairam com o " & _
+            "medido no modelo: " & nomesMedidos & "." & vbCrLf & vbCrLf
+    End If
+    If diferentes > 0 Then
+        notas = notas & "CONFIRA o comprimento (barra curva e normal; nas outras, atualize " & _
+            "a lista de corte): " & nomesDiferentes & "."
     End If
     If totalProblemas > 0 Then
         texto = texto & vbCrLf & vbCrLf & "ATENCAO: " & totalProblemas & _
@@ -294,6 +357,7 @@ Sub main()
     Else
         MsgBox texto, vbInformation
     End If
+    If notas <> "" Then MsgBox notas, vbExclamation
     Exit Sub
 
 Falha:
@@ -302,6 +366,9 @@ Falha:
     descricaoDoErro = Err.Description
     On Error Resume Next
     Close
+    If parcialDaLista <> "" Then Kill parcialDaLista
+    If parcialDoEsqueleto <> "" Then Kill parcialDoEsqueleto
+    Err.Clear
     Select Case numero
         Case 52, 53, 55, 70, 75, 76
             MsgBox "Nao consegui " & etapa & "." & vbCrLf & vbCrLf & _
@@ -310,10 +377,66 @@ Falha:
                 "macro de novo." & vbCrLf & vbCrLf & "Erro " & numero & ": " & descricaoDoErro, vbExclamation
         Case Else
             MsgBox "A macro parou ao " & etapa & "." & vbCrLf & vbCrLf & "Erro " & numero & ": " & _
-                descricaoDoErro & vbCrLf & vbCrLf & "A peca nao foi alterada. Se repetir, mande esta " & _
+                descricaoDoErro & vbCrLf & vbCrLf & "A geometria da peca nao muda. Se repetir, mande esta " & _
                 "mensagem junto com o arquivo da peca.", vbExclamation
     End Select
 End Sub
+
+Sub ConferirSePodeTrocar(caminho As String)
+    ' Arquivo aberto no Excel ou pasta sem permissao: o erro aparece aqui, antes do trabalho todo.
+    Dim f As Integer
+    If Dir(caminho) = "" Then Exit Sub
+    f = FreeFile
+    Open caminho For Append As #f
+    Close #f
+End Sub
+
+Sub Trocar(parcial As String, caminho As String)
+    If Dir(caminho) <> "" Then Kill caminho
+    Name parcial As caminho
+End Sub
+
+Sub Anotar(lista As String, ByVal quantos As Long, texto As String)
+    ' Os tres primeiros nomes, para a mensagem caber na caixa do VBA (1024 letras).
+    If quantos <= 3 Then
+        If lista <> "" Then lista = lista & "; "
+        lista = lista & Left(texto, 70)
+    ElseIf quantos = 4 Then
+        lista = lista & "..."
+    End If
+End Sub
+
+Function Excluido(swFeat As SldWorks.Feature) As Boolean
+    ' O item marcado com "Excluir da lista de corte" no SolidWorks; se a API falhar, False.
+    On Error Resume Next
+    Excluido = False
+    Excluido = swFeat.ExcludeFromCutList
+End Function
+
+Function EmMilimetros(texto As String) As Double
+    ' "1828,80 mm", "72.00 in" -> mm; 0 se nao for um numero com uma dessas unidades ("LENGTH@@@...").
+    Dim t As String, numero As String, unidade As String, k As Long, fator As Double
+    EmMilimetros = 0#
+    t = LCase(Trim(Replace(texto, Chr(34), "")))
+    k = 1
+    Do While k <= Len(t)
+        If InStr("0123456789.,", Mid(t, k, 1)) = 0 Then Exit Do
+        k = k + 1
+    Loop
+    numero = Replace(Left(t, k - 1), ",", ".")
+    unidade = Trim(Mid(t, k))
+    If numero = "" Then Exit Function
+    If InStr(numero, ".") <> InStrRev(numero, ".") Then Exit Function
+    Select Case unidade
+        Case "mm": fator = 1#
+        Case "cm": fator = 10#
+        Case "m": fator = 1000#
+        Case "in": fator = 25.4
+        Case "ft": fator = 304.8
+        Case Else: Exit Function
+    End Select
+    EmMilimetros = Val(numero) * fator
+End Function
 
 Function NomeDaConfiguracao(swModel As SldWorks.ModelDoc2) As String
     ' So informativo: se a API falhar, o arquivo sai sem o nome.
@@ -496,7 +619,8 @@ Falhou:
     LinhasDoMembro = -1
 End Function
 
-Sub GuardarLinha(swSeg As SldWorks.SketchSegment)
+Sub GuardarLinha(ByVal swSeg As SldWorks.SketchSegment)
+    ' ByVal: com ByRef o VBA nao compila GuardarLinha vSeg(s) (a v8 parava aqui).
     Dim p1(2) As Double, p2(2) As Double, i As Long
     On Error GoTo Falhou
     If swSeg.ConstructionGeometry Then Exit Sub
@@ -628,42 +752,70 @@ Function EixoPelasFaces(swCorpo As SldWorks.Body2, ax() As Double, s1() As Doubl
     Dim vN As Variant, vC As Variant, area As Double, m(2, 2) As Double, v(2, 2) As Double
     Dim i As Long, j As Long, menor As Long, traco As Double, maior As Double
     Dim nb(2) As Double, temNb As Boolean, d As Double, tamanho As Double
+    Dim passada As Long, lateral As Boolean
     On Error GoTo Falhou
     EixoPelasFaces = False
     vFaces = swCorpo.GetFaces
     If Not IsArray(vFaces) Then Exit Function
-    For k = 0 To UBound(vFaces)
-        Set swFace = vFaces(k)
-        Set swSup = swFace.GetSurface
-        If Not swSup Is Nothing Then
-            area = swFace.GetArea
-            If swSup.IsPlane Then
-                vN = swFace.Normal
-                For i = 0 To 2
-                    For j = 0 To 2
-                        m(i, j) = m(i, j) + area * vN(i) * vN(j)
-                    Next j
-                Next i
-            ElseIf swSup.IsCylinder Then
-                vC = swSup.CylinderParams
-                For i = 0 To 2
-                    For j = 0 To 2
-                        d = 0#
-                        If i = j Then d = 1#
-                        m(i, j) = m(i, j) + area * (d - vC(3 + i) * vC(3 + j))
-                    Next j
-                Next i
+    ' Duas passadas (v9): a segunda deixa de fora as faces das pontas, que cortadas em angulo
+    ' entortam o eixo de uma peca curta (ate 2 graus).
+    For passada = 1 To 2
+        If passada = 2 Then Erase m
+        For k = 0 To UBound(vFaces)
+            Set swFace = vFaces(k)
+            Set swSup = swFace.GetSurface
+            lateral = Not swSup Is Nothing
+            If lateral And passada = 2 Then
+                If swSup.IsPlane Then
+                    vN = swFace.Normal
+                    lateral = Abs(vN(0) * ax(0) + vN(1) * ax(1) + vN(2) * ax(2)) < 0.3
+                ElseIf swSup.IsCylinder Then
+                    vC = swSup.CylinderParams
+                    lateral = Abs(vC(3) * ax(0) + vC(4) * ax(1) + vC(5) * ax(2)) > 0.95
+                End If
             End If
+            If lateral Then
+                area = swFace.GetArea
+                If swSup.IsPlane Then
+                    vN = swFace.Normal
+                    For i = 0 To 2
+                        For j = 0 To 2
+                            m(i, j) = m(i, j) + area * vN(i) * vN(j)
+                        Next j
+                    Next i
+                ElseIf swSup.IsCylinder Then
+                    vC = swSup.CylinderParams
+                    For i = 0 To 2
+                        For j = 0 To 2
+                            d = 0#
+                            If i = j Then d = 1#
+                            m(i, j) = m(i, j) + area * (d - vC(3 + i) * vC(3 + j))
+                        Next j
+                    Next i
+                End If
+            End If
+        Next k
+        traco = m(0, 0) + m(1, 1) + m(2, 2)
+        If traco <= 0# Then
+            If passada = 2 Then Exit For
+            Exit Function
         End If
-    Next k
-    traco = m(0, 0) + m(1, 1) + m(2, 2)
-    If traco <= 0# Then Exit Function
-    Jacobi m, v
-    menor = 0
-    If m(1, 1) < m(menor, menor) Then menor = 1
-    If m(2, 2) < m(menor, menor) Then menor = 2
-    If m(menor, menor) > 0.1 * traco Then Exit Function
-    ax(0) = v(0, menor): ax(1) = v(1, menor): ax(2) = v(2, menor)
+        Jacobi m, v
+        menor = 0
+        If m(1, 1) < m(menor, menor) Then menor = 1
+        If m(2, 2) < m(menor, menor) Then menor = 2
+        If m(menor, menor) > 0.1 * traco Then
+            If passada = 2 Then Exit For
+            Exit Function
+        End If
+        If passada = 2 Then
+            ' Faces laterais todas numa direcao so: o eixo ficaria indefinido, vale o da primeira.
+            i = (menor + 1) Mod 3
+            j = (menor + 2) Mod 3
+            If m(i, i) < 0.001 * traco Or m(j, j) < 0.001 * traco Then Exit For
+        End If
+        ax(0) = v(0, menor): ax(1) = v(1, menor): ax(2) = v(2, menor)
+    Next passada
     ' A maior face plana lateral (normal perpendicular ao eixo).
     maior = 0#
     temNb = False
@@ -810,29 +962,13 @@ Function ContornoDaChapa(swCorpo As SldWorks.Body2, contorno As String, abertura
     ' O contorno da face plana maior da chapa (o laco externo) e as aberturas (os lacos internos),
     ' em mm: "x y z | x y z | ...", aberturas separadas por "||"; a normal dessa face (unitaria)
     ' e a espessura da chapa nessa direcao (mm).
-    Dim vFaces As Variant, k As Long, swFace As SldWorks.Face2, area As Double, maior As Double
-    Dim swMaior As SldWorks.Face2, swSuperficie As SldWorks.Surface
+    Dim k As Long, swMaior As SldWorks.Face2
     Dim vLacos As Variant, swLaco As SldWorks.Loop2, texto As String
     On Error GoTo Falhou
     ContornoDaChapa = False
     contorno = ""
     aberturas = ""
-    maior = 0
-    vFaces = swCorpo.GetFaces
-    If Not IsArray(vFaces) Then Exit Function
-    For k = 0 To UBound(vFaces)
-        Set swFace = vFaces(k)
-        Set swSuperficie = swFace.GetSurface
-        If Not swSuperficie Is Nothing Then
-            If swSuperficie.IsPlane Then
-                area = swFace.GetArea
-                If area > maior Then
-                    maior = area
-                    Set swMaior = swFace
-                End If
-            End If
-        End If
-    Next k
+    Set swMaior = FaceMaior(swCorpo)
     If swMaior Is Nothing Then Exit Function
     Dim vNormal As Variant
     vNormal = swMaior.Normal
@@ -860,7 +996,7 @@ End Function
 
 Function PontosDoLaco(swLaco As SldWorks.Loop2) As String
     ' Os pontos de um laco, na ordem das co-arestas; um furo redondo (um trecho so, fechado) sai
-    ' com 12 pontos no circulo.
+    ' com 24 pontos no circulo; borda em curva sai com os pontos dela (v9), nao so com as pontas.
     Dim vCoArestas As Variant, k As Long, texto As String
     Dim swCo As SldWorks.CoEdge, vParams As Variant, swCurva As SldWorks.Curve, vCirculo As Variant
     Dim rx As Double, ry As Double, rz As Double, sx As Double, sy As Double, sz As Double
@@ -881,8 +1017,8 @@ Function PontosDoLaco(swLaco As SldWorks.Loop2) As String
                 sx = vCirculo(4) * rz - vCirculo(5) * ry
                 sy = vCirculo(5) * rx - vCirculo(3) * rz
                 sz = vCirculo(3) * ry - vCirculo(4) * rx
-                For k = 0 To 11
-                    angulo = k * 3.14159265358979 / 6#
+                For k = 0 To 23
+                    angulo = k * 3.14159265358979 / 12#
                     If texto <> "" Then texto = texto & " | "
                     texto = texto & Ponto(vCirculo(0) + rx * Cos(angulo) + sx * Sin(angulo), _
                         vCirculo(1) + ry * Cos(angulo) + sy * Sin(angulo), _
@@ -899,9 +1035,54 @@ Function PontosDoLaco(swLaco As SldWorks.Loop2) As String
         If IsArray(vParams) Then
             If texto <> "" Then texto = texto & " | "
             texto = texto & Ponto(vParams(0), vParams(1), vParams(2))
+            texto = texto & PontosDaCurva(swCo, vParams)
         End If
     Next k
     PontosDoLaco = texto
+End Function
+
+Function PontosDaCurva(swCo As SldWorks.CoEdge, vParams As Variant) As String
+    ' Os pontos do meio de um trecho em curva (arco, elipse, spline), a menos de 1 mm da curva.
+    ' Vazio na reta e quando a API nao confirma o trecho: as pontas e o sentido tem de bater.
+    Dim swCurva As SldWorks.Curve, vA As Variant, vB As Variant, vM As Variant
+    Dim t0 As Double, t1 As Double, flecha As Double, d As Double, avanco As Double
+    Dim i As Long, k As Long, n As Long, texto As String
+    On Error GoTo Falhou
+    PontosDaCurva = ""
+    Set swCurva = swCo.GetEdge.GetCurve
+    If swCurva Is Nothing Then Exit Function
+    If swCurva.IsLine Then Exit Function
+    t0 = vParams(6)
+    t1 = vParams(7)
+    If swCurva.IsCircle And Abs(t1 - t0) > 6.2832 Then Exit Function
+    vA = swCo.Evaluate2(t0, 1)
+    vB = swCo.Evaluate2(t1, 1)
+    If Not IsArray(vA) Or Not IsArray(vB) Then Exit Function
+    For i = 0 To 2
+        If Abs(vA(i) - vParams(i)) > 0.00001 Or Abs(vB(i) - vParams(3 + i)) > 0.00001 Then Exit Function
+    Next i
+    ' O primeiro passo tem de seguir a tangente (o parametro pode dar a volta pelo outro lado).
+    vM = swCo.Evaluate2(t0 + (t1 - t0) / 50#, 1)
+    For i = 0 To 2
+        avanco = avanco + (vM(i) - vA(i)) * vA(3 + i)
+    Next i
+    If avanco <= 0# Then Exit Function
+    vM = swCo.Evaluate2((t0 + t1) / 2#, 1)
+    For i = 0 To 2
+        d = vM(i) - (vA(i) + vB(i)) / 2#
+        flecha = flecha + d * d
+    Next i
+    n = -Int(-Sqr(Sqr(flecha) * 2000#))
+    If n < 2 Then Exit Function
+    If n > 40 Then n = 40
+    For k = 1 To n - 1
+        vM = swCo.Evaluate2(t0 + (t1 - t0) * k / n, 1)
+        texto = texto & " | " & Ponto(vM(0), vM(1), vM(2))
+    Next k
+    PontosDaCurva = texto
+    Exit Function
+Falhou:
+    PontosDaCurva = ""
 End Function
 
 Function Ponto(ByVal x As Double, ByVal y As Double, ByVal z As Double) As String
@@ -1033,7 +1214,11 @@ Function Geometria(swCorpo As SldWorks.Body2, vMassa As Variant, g() As Double, 
     g(10) = v(1, segunda)
     g(11) = v(2, segunda)
     forma = FormaPelasMedidas(g)
-    If forma <> "CHAPA" Then
+    If forma = "CHAPA" Then
+        ' As medidas pelas arestas da face maior (v9) no lugar da nuvem de vertices, que gira com
+        ' os furos e os cantos cortados e, na chapa quadrada, sai nos eixos da peca.
+        MedidasDaChapa swCorpo, cx, cy, cz, g
+    Else
         ' Barra e bloco: o eixo pelas faces (v8) no lugar da nuvem de vertices.
         Dim ax(2) As Double, s1(2) As Double, s2(2) As Double, m1 As Double, m2 As Double
         Dim a0 As Double, a1 As Double, centro(2) As Double
@@ -1060,6 +1245,11 @@ Function Geometria(swCorpo As SldWorks.Body2, vMassa As Variant, g() As Double, 
                 Else
                     g(7) = m2: g(8) = m1
                     g(9) = s2(0): g(10) = s2(1): g(11) = s2(2)
+                    ' Perfil H com a mesa igual a altura ou ate 5 % maior (HP, W 250 x 73): a maior
+                    ' face lateral e a mesa, e a normal dela (s1) e que e a direcao da alma (v9).
+                    If m2 <= 1.05 * m1 Then
+                        g(9) = s1(0): g(10) = s1(1): g(11) = s1(2)
+                    End If
                 End If
                 forma = FormaPelasMedidas(g)
                 If forma = "CHAPA" Then forma = "BLOCO"
@@ -1070,6 +1260,107 @@ Function Geometria(swCorpo As SldWorks.Body2, vMassa As Variant, g() As Double, 
     Exit Function
 Falhou:
     Geometria = False
+End Function
+
+Sub MedidasDaChapa(swCorpo As SldWorks.Body2, ByVal cx As Double, ByVal cy As Double, ByVal cz As Double, _
+    g() As Double)
+    ' O menor retangulo que envolve a chapa, com um lado paralelo a uma aresta reta do contorno da
+    ' face plana maior. So troca g quando esse retangulo e menor que o ja medido e a espessura na
+    ' normal da face nao passa a de antes; a linha de centro segue pelo centro de massa.
+    Dim swMaior As SldWorks.Face2, vN As Variant, vLacos As Variant, vCo As Variant, vP As Variant
+    Dim swLaco As SldWorks.Loop2, swCo As SldWorks.CoEdge, swCurva As SldWorks.Curve
+    Dim i As Long, j As Long, k As Long, achou As Boolean
+    Dim n(2) As Double, u(2) As Double, w(2) As Double, tamanho As Double, espessura As Double
+    Dim u0 As Double, u1 As Double, w0 As Double, w1 As Double, menor As Double
+    Dim mu(2) As Double, mw(2) As Double, m0 As Double, m1 As Double, largura As Double
+    On Error GoTo Falhou
+    Set swMaior = FaceMaior(swCorpo)
+    If swMaior Is Nothing Then Exit Sub
+    vN = swMaior.Normal
+    n(0) = vN(0): n(1) = vN(1): n(2) = vN(2)
+    espessura = Extensao(swCorpo, n(0), n(1), n(2)) / 1000#
+    If espessura <= 0# Or espessura > 1.001 * g(8) + 0.00001 Then Exit Sub
+    menor = g(6) * g(7) * (1# - 0.000001)
+    vLacos = swMaior.GetLoops
+    If Not IsArray(vLacos) Then Exit Sub
+    For k = 0 To UBound(vLacos)
+        Set swLaco = vLacos(k)
+        If swLaco.IsOuter Then
+            vCo = swLaco.GetCoEdges
+            If IsArray(vCo) Then
+                For j = 0 To UBound(vCo)
+                    Set swCo = vCo(j)
+                    Set swCurva = swCo.GetEdge.GetCurve
+                    vP = swCo.GetCurveParams
+                    If Not swCurva Is Nothing And IsArray(vP) Then
+                        If swCurva.IsLine Then
+                            For i = 0 To 2
+                                u(i) = vP(3 + i) - vP(i)
+                            Next i
+                            tamanho = Sqr(u(0) * u(0) + u(1) * u(1) + u(2) * u(2))
+                            If tamanho > 0.001 Then
+                                u(0) = u(0) / tamanho: u(1) = u(1) / tamanho: u(2) = u(2) / tamanho
+                                w(0) = n(1) * u(2) - n(2) * u(1)
+                                w(1) = n(2) * u(0) - n(0) * u(2)
+                                w(2) = n(0) * u(1) - n(1) * u(0)
+                                u1 = Extremo(swCorpo, u(0), u(1), u(2), cx, cy, cz)
+                                u0 = -Extremo(swCorpo, -u(0), -u(1), -u(2), cx, cy, cz)
+                                w1 = Extremo(swCorpo, w(0), w(1), w(2), cx, cy, cz)
+                                w0 = -Extremo(swCorpo, -w(0), -w(1), -w(2), cx, cy, cz)
+                                If (u1 - u0) * (w1 - w0) < menor And u1 > u0 And w1 > w0 Then
+                                    menor = (u1 - u0) * (w1 - w0) * (1# - 0.000001)
+                                    achou = True
+                                    For i = 0 To 2
+                                        If u1 - u0 >= w1 - w0 Then
+                                            mu(i) = u(i): mw(i) = w(i)
+                                        Else
+                                            mu(i) = w(i): mw(i) = u(i)
+                                        End If
+                                    Next i
+                                    If u1 - u0 >= w1 - w0 Then
+                                        m0 = u0: m1 = u1: largura = w1 - w0
+                                    Else
+                                        m0 = w0: m1 = w1: largura = u1 - u0
+                                    End If
+                                End If
+                            End If
+                        End If
+                    End If
+                Next j
+            End If
+        End If
+    Next k
+    If Not achou Then Exit Sub
+    g(0) = cx + m0 * mu(0): g(1) = cy + m0 * mu(1): g(2) = cz + m0 * mu(2)
+    g(3) = cx + m1 * mu(0): g(4) = cy + m1 * mu(1): g(5) = cz + m1 * mu(2)
+    g(6) = m1 - m0
+    g(7) = largura
+    g(8) = espessura
+    g(9) = mw(0): g(10) = mw(1): g(11) = mw(2)
+Falhou:
+End Sub
+
+Function FaceMaior(swCorpo As SldWorks.Body2) As SldWorks.Face2
+    ' A face plana de maior area do corpo (Nothing se nao houver).
+    Dim vFaces As Variant, k As Long, swFace As SldWorks.Face2, area As Double, maior As Double
+    Dim swSuperficie As SldWorks.Surface
+    Set FaceMaior = Nothing
+    maior = 0#
+    vFaces = swCorpo.GetFaces
+    If Not IsArray(vFaces) Then Exit Function
+    For k = 0 To UBound(vFaces)
+        Set swFace = vFaces(k)
+        Set swSuperficie = swFace.GetSurface
+        If Not swSuperficie Is Nothing Then
+            If swSuperficie.IsPlane Then
+                area = swFace.GetArea
+                If area > maior Then
+                    maior = area
+                    Set FaceMaior = swFace
+                End If
+            End If
+        End If
+    Next k
 End Function
 
 Function FormaPelasMedidas(g() As Double) As String

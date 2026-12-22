@@ -5,14 +5,14 @@ import { useTranslation } from "react-i18next"
 import { dadoDoCampo, DadosNoDesenho, type DadoNoDesenho } from "@/components/DadosNoDesenho"
 import { Botao } from "@/components/ui"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
-import { campo, ErroProjeto, EsperaProjeto, PaginaProjeto, TabelaProjeto } from "@/modules/plataforma/ProjetoUI"
+import { campo, ErroProjeto, EsperaProjeto, linhas, objeto, PaginaProjeto, TabelaProjeto } from "@/modules/plataforma/ProjetoUI"
 import { Resposta, TelaDeCalculo, type AbaDaTela } from "@/modules/plataforma/TelaDeCalculo"
 import { pedido } from "@/modules/plataforma/projeto-consultas"
 import { baixarEmissao, baixarTrecho, registrarDocumento, type ResumoDeDocumento } from "@/services/api"
 import { useEstacao } from "@/stores/workspace"
 
 import { Casos, CasosOpcoes, Edificacao, Esqueleto, PlanoAcoes, PlanoOpcoes, VentoAberto, type Catalogo, type Entrada } from "./Edicao"
-import { PreencherGerenciador } from "./Gerenciador"
+import { PreencherGerenciador, registrarPlano } from "./Gerenciador"
 
 const Cena3D = lazy(() => import("@/components/cena-3d/Cena3D").then(({ Cena3D }) => ({ default: Cena3D })))
 type Cena = Parameters<typeof Cena3D>[0]["dados"]
@@ -156,24 +156,31 @@ function Editor({ ferramenta, catalogo, id, inicial, rota }: {
     // Um clique só: o que ainda não foi salvo (ou ficou velho) é calculado e salvo antes de ir ao plano.
     mutationFn: async () => {
       const gravado = utilizavel ? documento : await guardar.mutateAsync()
-      return pedido<Documento>(`${rota}/plan`, "POST", {
-        versao: gravado?.documento?.versao ?? 0, forma: formaAtiva,
+      const fonte = gravado?.documento
+      await pedido<Documento>(`${rota}/plan`, "POST", {
+        versao: fonte?.versao ?? 0, forma: formaAtiva,
         versao_plano: (utilizavel ? inicial : gravado)?.versao_plano ?? 0,
       })
+      // O memorial só leva cálculo registrado. Se o registro falhar, as ações já foram: a etapa avisa que falta.
+      return fonte ? registrarDocumento(fonte.id, fonte.versao).catch(() => []) : []
     },
-    onSuccess: () => {
-      setMensagem(t("loads.sent"))
+    onSuccess: (registros) => {
+      setRegistro(registros[0]?.id ?? "")
+      setMensagem([t("loads.sent"), registros.length ? t("loads.inReport") : ""].join(" ").trim())
+      void cliente.invalidateQueries({ queryKey: ["registros", id] })
       void cliente.invalidateQueries({ queryKey: ["cargas", id] })
       void cliente.invalidateQueries({ queryKey: ["projeto", id] })
     },
   })
   const baixar = useMutation({
-    mutationFn: async (nome: string) => baixarArquivo(await baixarEmissao(
-      `${url}/files/${ferramenta}/${encodeURIComponent(nome)}`, {
+    mutationFn: async (nome: string) => {
+      baixarArquivo(await baixarEmissao(`${url}/files/${ferramenta}/${encodeURIComponent(nome)}`, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ dados: entradaCalculada }),
-      },
-    ), nome),
+      }), nome)
+      // O plano que vai ao SolidWorks é o que o memorial tem de levar.
+      if (nome === "solidworks-casos.csv" && utilizavel) await registrarPlano(cliente, id, documento?.documento)
+    },
   })
   const baixarWord = useMutation({
     mutationFn: async () => {
@@ -193,6 +200,15 @@ function Editor({ ferramenta, catalogo, id, inicial, rota }: {
   const calcular = (e: React.FormEvent) => {
     e.preventDefault()
     if (!semCasos) previo.mutate("")
+  }
+  // O esqueleto não diz se há guarda-corpo: o programa supõe um em cada borda livre, e isso é peso no plano.
+  const guarda = objeto(dados.guarda_do_modelo)
+  const supostas = ferramenta === "cargas_esqueleto" && dados.metodo === "modelo"
+    ? linhas(dados.bordas_modelo).filter((b) => !b.a_mao && (objeto(guarda.trocados)[String(b.chave)] ?? b.usado)) : []
+  const tirarGuardaCorpo = () => {
+    muda({ ...dados, guarda_do_modelo: { ...guarda,
+      trocados: { ...objeto(guarda.trocados), ...Object.fromEntries(supostas.map((b) => [String(b.chave), false])) } } })
+    setToques((n) => n + 1)
   }
   const doProjeto = (documento ?? inicial)?.esqueleto
   const outroEsqueleto = doProjeto && Object.entries(doProjeto).some(([k, v]) => dados[k] !== v) ? doProjeto : null
@@ -284,6 +300,12 @@ function Editor({ ferramenta, catalogo, id, inicial, rota }: {
       {outroEsqueleto && <div role="status" className="flex flex-wrap items-center gap-3 rounded-md border border-accent/50 bg-accent-soft px-3 py-2">
         <span>{t("loads.projectSkeleton")}</span>
         <Botao disabled={pendente} onClick={() => muda({ ...dados, ...outroEsqueleto })}>{t("loads.useProjectSkeleton")}</Botao>
+      </div>}
+      {supostas.length > 0 && <div role="note" className="flex flex-wrap items-center gap-3 rounded-md border border-warn/50 bg-warn/10 px-3 py-2">
+        <span>{t("loads.assumedGuard", { count: supostas.length,
+          total: (supostas.reduce((soma, b) => soma + Number(b.comprimento_m), 0) * Number(guarda.peso_kN_m ?? 0))
+            .toLocaleString(i18n.language, { maximumFractionDigits: 2 }) })}</span>
+        <Botao disabled={pendente} onClick={tirarGuardaCorpo}>{t("loads.noGuard")}</Botao>
       </div>}
       {mensagem && <p role="status">{mensagem}</p>}
       <ErroProjeto erro={previo.error ?? guardar.error ?? file.error ?? salvarRegistro.error ?? enviar.error ?? baixar.error ?? baixarWord.error} />

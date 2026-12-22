@@ -85,7 +85,7 @@ export function DocumentacaoDoProjeto() {
   return <div className="h-full overflow-y-auto p-3" data-testid="documentacao">
     <Secao titulo={nome}>
       {conhecidos.length === 0
-        ? <p className="text-[12px] text-muted">{t("projects.noDocuments")}</p>
+        ? !documentos.length && <p className="text-[12px] text-muted">{t("projects.noDocuments")}</p>
         : <p className="text-[12px] text-muted" data-testid="resumo-da-documentacao">
           {FERRAMENTAS.filter((f) => f.tipo !== "variables" || conhecidos.some((d) => d.tipo === "variables"))
             .map((f) => `${t(`docs.group.${f.tipo}`)}: ${conhecidos.filter((d) => f.tipos.includes(d.tipo)).length}`).join(" · ")}

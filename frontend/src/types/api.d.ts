@@ -7386,7 +7386,7 @@ export interface components {
         };
         /**
          * ContextoEstrutural
-         * @description A "Concepção e análise estrutural" do memorial, em texto livre.
+         * @description A "Concepção e análise estrutural" e o fecho da conclusão do memorial, em texto livre.
          */
         ContextoEstrutural: {
             /**
@@ -7424,6 +7424,16 @@ export interface components {
              * @default
              */
             validacao: string;
+            /**
+             * Conclusao Geral
+             * @default
+             */
+            conclusao_geral: string;
+            /**
+             * Recomendacoes
+             * @default
+             */
+            recomendacoes: string;
         };
         /** ConvergenciaDaMalha */
         ConvergenciaDaMalha: {
@@ -13876,6 +13886,8 @@ export interface components {
             sugestoes: components["schemas"]["ContextoEstrutural"];
             /** Registros */
             registros: string[] | null;
+            /** A Preencher */
+            a_preencher: string[];
             /** Tem Modelo */
             tem_modelo: boolean;
         };
@@ -19341,6 +19353,8 @@ export interface components {
              * @default false
              */
             plano: boolean;
+            /** Avisos Do Plano */
+            avisos_do_plano?: string[];
             /**
              * Corpos
              * @default 0

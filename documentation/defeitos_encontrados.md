@@ -76,3 +76,14 @@ original: as correções só mudam os casos descritos abaixo.
     perfil da verificação e uma nota com as barras ("1 a 3 (IPE 200 no modelo, W 150 x 13,0 na
     verificação)"), porque os esforços vêm do modelo e as resistências do perfil verificado. Sem
     diferença, o quadro sai como no original.
+14. **A macro da lista de corte (v8) parava em peça com membro estrutural.** O VBA recusava a chamada
+    `GuardarLinha vSeg(s)` ("Tipo incompatível de argumento ByRef"): a lista saía vazia e o esqueleto só
+    com o cabeçalho. A mesma versão gravava a mesa como alma nos perfis H de mesa igual ou maior que a
+    altura (HP 200 x 53, W 250 x 73), o que troca Lx e Ly do pilar; media errado chapa quadrada girada, com
+    furo fora do centro ou canto cortado; e transformava borda em arco em reta. **Corrigido na macro**
+    (`macros_solidworks/exportar_lista_de_corte.bas`, v10), que também só troca os CSV no fim, avisa quando
+    o comprimento da propriedade não bate com o medido e deixa fora os itens excluídos da lista de corte.
+    `core/leitura_do_modelo.py` passa a esperar a v10 e lê da v6 à v9 sem aviso. A v9 rodou no SolidWorks do
+    usuário em 22/12/2026 (19 tubos, 65.616 mm, igual ao TOTAL LENGTH); a v10 acrescenta só a troca de
+    "898.400 mm" por "898,400 mm", que a leitura tomava por 898 m. Chapa, pilar H e item excluído só
+    foram vistos na simulação.

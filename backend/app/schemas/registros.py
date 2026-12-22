@@ -55,7 +55,7 @@ class IdentificacaoDoMemorial(BaseModel):
 
 
 class ContextoEstrutural(BaseModel):
-    """A "Concepção e análise estrutural" do memorial, em texto livre."""
+    """A "Concepção e análise estrutural" e o fecho da conclusão do memorial, em texto livre."""
 
     sistema: str = Field(default="", max_length=6000)
     vinculos: str = Field(default="", max_length=6000)
@@ -64,6 +64,8 @@ class ContextoEstrutural(BaseModel):
     modelo: str = Field(default="", max_length=6000)
     servico: str = Field(default="", max_length=6000)
     validacao: str = Field(default="", max_length=6000)
+    conclusao_geral: str = Field(default="", max_length=6000)
+    recomendacoes: str = Field(default="", max_length=6000)
 
 
 class PedidoDoMemorial(BaseModel):
@@ -86,4 +88,6 @@ class OpcoesDoMemorial(BaseModel):
     contexto: ContextoEstrutural
     sugestoes: ContextoEstrutural
     registros: list[str] | None
+    #: Os campos do cadastro que sairiam "[a preencher]" (as chaves da carteira de projetos).
+    a_preencher: list[str]
     tem_modelo: bool

@@ -6,7 +6,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field, replace
 from typing import Any, cast
 
-from app.calculo import cargas, cenas
+from app.calculo import cargas, cenas, quadros
 from app.calculo.metalica.comum import linha_de_verificacao, numero
 from app.calculo.registros import criar_registro_tecnico
 from app.schemas.cargas import Tabela
@@ -123,6 +123,24 @@ class Modelo:
     def _guardar_extra(self, chave: str, capacidade: str, registro: Mapping[str, Any]) -> None:
         self.saida.extras[chave] = {**registro, "capacidade_id": capacidade}
 
+    def _com_ressalva_dos_casos(self, registro: Mapping[str, Any], combina: bool = True) -> dict[str, Any]:
+        """O cálculo com o aviso dos casos que ficaram de fora: sem ele, "ATENDE" no memorial pareceria valer
+        para o plano de cargas inteiro."""
+        if self.robot or not self.plano.codigos:
+            return dict(registro)
+        importados = [c for c in self.plano.codigos if c in self.dados.casos]
+        faltam = [c for c in self.plano.codigos if c not in self.dados.casos]
+        sobram = [c for c in self.dados.casos if c not in self.plano.codigos] if combina else []
+        avisos = []
+        if faltam:
+            avisos.append(f"{cargas.FALTAM_CASOS}: {', '.join(faltam)}. "
+                          + (f"As combinações usam só {', '.join(importados) or 'nenhum caso'}: refaça este cálculo com todos os casos."
+                             if combina else "Este quadro só traz os casos importados."))
+        if sobram:
+            avisos.append(f"Com resultado do SolidWorks, mas fora do plano de cargas: {', '.join(sobram)}. "
+                          "Não entra(m) nas combinações: inclua a ação no plano.")
+        return {**registro, "alertas": [*(registro.get("alertas") or []), *avisos]}
+
     def _com_origem(self, registro: Mapping[str, Any], *, elemento: str, origem: Mapping[str, Any] | None = None,
                     ) -> dict[str, Any]:
         """O bloco "Origem dos esforços" do memorial, como as páginas do original gravam: a remessa do
@@ -215,8 +233,8 @@ class Modelo:
                     origem = ri.fonte(self.projeto)
                     if origem:
                         origem["esforcos"] = self._governantes(barras, preparo_elu)
-                self._guardar_registro("modelo.esforcos", self._com_origem(vb.registro_das_barras(
-                    barras, self.dados, ultimos, responsavel=self.responsavel, preparo=preparo_elu,
+                self._guardar_registro("modelo.esforcos", self._com_origem(self._com_ressalva_dos_casos(
+                    vb.registro_das_barras(barras, self.dados, ultimos, responsavel=self.responsavel, preparo=preparo_elu),
                 ), elemento="Modelo inteiro", origem=origem))
         if self.robot:
             self._deslocamentos()
@@ -385,9 +403,9 @@ class Modelo:
             self.saida.arquivos["quadro-fundacoes.csv"] = lambda: qf.csv_do_quadro(
                 quadro, self.plano, no_modelo, eixos)
             if any(p.cargas for p in quadro.pilares):
-                self._guardar_extra("fundacoes", "modelo.fundacoes", self._com_origem(qf.registro_do_quadro(
-                    quadro, self.plano, no_modelo=no_modelo, eixos=eixos, responsavel=self.responsavel,
-                ), elemento="Bases dos pilares do modelo"))
+                self._guardar_extra("fundacoes", "modelo.fundacoes", self._com_origem(self._com_ressalva_dos_casos(
+                    qf.registro_do_quadro(quadro, self.plano, no_modelo=no_modelo, eixos=eixos, responsavel=self.responsavel),
+                    combina=False), elemento="Bases dos pilares do modelo"))
         if edm.achar_emendas(self.dados, leituras):
             verificadas, avisos = edm.verificar_emendas(
                 self.dados, self.geometria, self.plano, self.estados, emenda_pilar.EntradaEmenda(),
@@ -433,11 +451,11 @@ class Modelo:
             do_memorial = None
         origem = (ri.fonte(self.projeto, finalidade="apoios", origem="Casos simples do Robot", tipos=("Reações",))
                   if self.robot else None)
-        self._guardar_registro("modelo.reacoes", self._com_origem(rb.registro_das_reacoes(
+        self._guardar_registro("modelo.reacoes", self._com_origem(self._com_ressalva_dos_casos(rb.registro_das_reacoes(
             reacoes, self.plano, eixos=eixos, pendentes=pendentes,
             cena=c3.cena_para_dicionario(do_memorial or cena) if (do_memorial or cena) else None,
             legenda_da_cena=desenho_eixos_fundacao.legenda_do_projeto(reacoes),
-        ), elemento="Apoios do modelo", origem=origem))
+        ), combina=False), elemento="Apoios do modelo", origem=origem))
 
     def _tipos(self) -> dict[str, str]:
         corpos = cm._corpos(self.geometria)
@@ -497,10 +515,10 @@ class Modelo:
         if escolhida and (figura := cdm.coluna_em_pe(escolhida)):
             self.saida.figura(desenho_da_coluna.figura_da_coluna(figura))
         if colunas:
-            self._guardar_registro("modelo.pilares", cdm.registro_das_colunas(
+            self._guardar_registro("modelo.pilares", self._com_ressalva_dos_casos(cdm.registro_das_colunas(
                 colunas, dados, self.estados, base=self.opcoes.base_pilares,
                 recomendado=self.opcoes.recomendar, responsavel=self.responsavel,
-            ))
+            )))
 
     def sensores(self) -> None:
         quadro = sm.quadro_do_projeto(self.projeto)
@@ -537,17 +555,26 @@ class Modelo:
         self.saida.figura(imagem)
         self.saida.arquivos["lista-de-material.csv"] = lambda: lm.csv_da_lista(resumo)
         self.saida.arquivos["lista-de-material.xlsx"] = lambda: lm.xlsx_da_lista(resumo)
+        totais = "; ".join(f"{nome}: {valor}" for nome, valor in lm.totais(resumo)) + "."
         self.saida.registro = criar_registro_tecnico(
             "modelo.materiais", modulo="modelo", titulo_do_modulo="Modelo estrutural",
-            titulo="Lista de material", status="Calculado", resumo="Quantitativos e massa da lista de material.",
-            entradas={"arquivo": self.projeto.get("arquivo_lista_studio", "")},
+            titulo="Lista de material", status="Calculado", resumo=totais, conclusao=totais,
+            entradas={"arquivo": self.projeto.get("arquivo_lista_studio", ""), "Itens": len(resumo.linhas)},
             resultados={"tabelas_memorial": [
-                {"legenda": legenda, "cabecalhos": list(colunas), "linhas": linhas}
-                for legenda, colunas, linhas in (
-                    ("Itens", lm.COLUNAS, lm.linhas_da_tabela(resumo)),
-                    ("Massa por perfil", lm.COLUNAS_PERFIS, lm.linhas_dos_perfis(resumo)),
-                    ("Chapas", lm.COLUNAS_CHAPAS, lm.linhas_das_chapas(resumo)),
-                )
+                *quadros.quadro("Itens da lista de material.", list(zip(lm.COLUNAS, (8, 9, 20, 7, 13, 10, 11, 12, 11, 10, 22), strict=True)), [
+                    [x.item.marca, x.item.tipo, x.perfil.nome if x.perfil else x.item.descricao, x.item.quantidade,
+                     *(quadros.numero(v or None, casas) for v, casas in (
+                         (x.item.comprimento_m, 3), (x.item.largura_mm, 0), (x.item.espessura_mm, 1),
+                         (x.massa_por_peca_kg, 1), (x.massa_kg, 1), (x.area_pintura_m2, 2))),
+                     x.pendencia or x.item.observacao] for x in resumo.linhas
+                ]),
+                *quadros.quadro("Massa por perfil.", list(zip(lm.COLUNAS_PERFIS, (24, 10, 18, 12, 16, 18), strict=True)), [
+                    [p.perfil, p.pecas, quadros.numero(p.comprimento_m), quadros.numero(p.massa_kg_m, 1), quadros.numero(p.massa_kg, 1), p.barras]
+                    for p in resumo.perfis
+                ]),
+                *quadros.quadro("Chapas por espessura.", [(coluna, 1) for coluna in lm.COLUNAS_CHAPAS], [
+                    [quadros.numero(c.espessura_mm, 1), c.pecas, quadros.numero(c.area_m2), quadros.numero(c.massa_kg, 1)] for c in resumo.chapas
+                ]),
             ]},
         )
 
@@ -743,7 +770,7 @@ def resumo(projeto: Mapping[str, Any]) -> dict[str, Any]:
              "reacoes": caso.arquivo_reacoes if caso and caso.reacoes is not None else ""}
             for codigo in dict.fromkeys([*acoes, *dados.casos]) for caso in [dados.casos.get(codigo)]
         ],
-        "plano": bool(projeto.get("plano_de_cargas")),
+        "plano": bool(projeto.get("plano_de_cargas")), "avisos_do_plano": cargas.avisos_do_plano(projeto),
     }
 
 

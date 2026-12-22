@@ -113,12 +113,17 @@ def _contexto(salvo: object) -> ContextoEstrutural:
     return ContextoEstrutural.model_validate({k: str(dados.get(k) or "") for k in memoriais.CONTEXTO})
 
 
+def _atuais(gravados: list[t.Registro], projeto: t.Projeto) -> list[str]:
+    return [r.id for r in registros.resumir(gravados, projeto.documentos) if r.situacao == "atual"]
+
+
 @router.get("/projects/{projeto_id}/report-options", response_model=OpcoesDoMemorial)
 def opcoes_do_memorial(projeto_id: str, banco: Banco, conta: UsuarioAtual) -> OpcoesDoMemorial:
     """Perfis, seções, identificação, concepção (a gravada e a sugerida) e a seleção dos cálculos."""
     projeto = _projeto(banco, projeto_id, conta)
+    gravados = registros.listar(banco, projeto_id)
     try:
-        documento = registros.compor(projeto, registros.listar(banco, projeto_id))
+        documento = registros.compor(projeto, gravados)
     except registros.RegistroInaplicavel:
         documento = {**dp.mapa(projeto, incluir_modelo=True), "registros_tecnicos": []}
     salvo = registros.configuracao_do_memorial(projeto)
@@ -130,14 +135,14 @@ def opcoes_do_memorial(projeto_id: str, banco: Banco, conta: UsuarioAtual) -> Op
     identificacao = salvo.get("identificacao") if isinstance(salvo.get("identificacao"), dict) else {}
     perfil = cast(PerfilDoMemorial, salvo["perfil"] if salvo.get("perfil") in memoriais.PERFIS
                   else memoriais.PERFIL_PADRAO)
-    escolhidos = salvo.get("registros")
     return OpcoesDoMemorial(
         perfis={p: memoriais.secoes_do_perfil(p) for p in memoriais.PERFIS}, secoes=memoriais.catalogo(),
         perfil=perfil, identificacao=IdentificacaoDoMemorial.model_validate(identificacao),
         identificacao_do_projeto=do_projeto, contexto=_contexto(salvo.get("contexto_estrutural")),
         sugestoes=ContextoEstrutural.model_validate(
             memoriais.sugestoes_de_contexto(documento, documento.get("registros_tecnicos") or [])),
-        registros=[str(i) for i in escolhidos] if isinstance(escolhidos, list) else None,
+        registros=registros.escolha_do_memorial(gravados, _atuais(gravados, projeto), salvo),
+        a_preencher=registros.campos_a_preencher(projeto),
         tem_modelo=memoriais.tem_modelo(documento),
     )
 
@@ -155,7 +160,9 @@ def emitir_memorial(
         contexto=pedido.contexto.model_dump(), registros=pedido.registros,
     )
     if pedido.gravar:
+        gravados = registros.listar(banco, projeto_id)
         registros.gravar_configuracao_do_memorial(banco, projeto, {
+            "registros_fora": registros.fora_do_memorial(gravados, _atuais(gravados, projeto), pedido.registros),
             "perfil": pedido.perfil, "identificacao": pedido.identificacao.model_dump(),
             "contexto_estrutural": pedido.contexto.model_dump(), "registros": pedido.registros,
         })

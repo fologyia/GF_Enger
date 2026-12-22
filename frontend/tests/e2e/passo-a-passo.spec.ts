@@ -35,8 +35,17 @@ test("a peça entra, os casos saem para o SolidWorks e os resultados voltam, sem
   for (const etapa of ["Cargas do esqueleto", "Vento"]) {
     await lista.getByRole("button", { name: new RegExp(etapa) }).first().click()
     await expect(page.getByText("Em uso: portico_esqueleto.csv")).toBeVisible()
+    if (etapa === "Cargas do esqueleto") {
+      // O guarda-corpo suposto aparece com o peso dele e sai num clique, refazendo a conta.
+      const suposto = page.getByRole("note").filter({ hasText: "supôs guarda-corpo" })
+      await expect(suposto).toContainText("kN a mais no plano")
+      await suposto.getByRole("button", { name: "Não tem guarda-corpo" }).click()
+      await expect(suposto).toBeHidden()
+      await page.getByRole("tab", { name: "Peso do guarda-corpo por viga" }).click()
+      await expect(page.getByTestId("lugar-inferior").getByText("Nenhum item.")).toBeVisible()
+    }
     await page.getByRole("button", { name: "Enviar ao plano de cargas" }).click()
-    await expect(page.getByText("Ações enviadas ao plano de cargas.")).toBeVisible()
+    await expect(page.getByText("Ações enviadas ao plano de cargas. Cálculo registrado para o memorial.")).toBeVisible()
     await expect(faixa(page)).toContainText("No plano:")
   }
   await expect(faixa(page)).toContainText("W0, W90, W180, W270")
@@ -45,6 +54,7 @@ test("a peça entra, os casos saem para o SolidWorks e os resultados voltam, sem
 
   // 3. Os casos saem e os resultados voltam na mesma tela.
   await page.getByRole("button", { name: "Próxima: Rodar no SolidWorks" }).click()
+  await expect(page.getByText("Sem sobrecarga (SC)")).toBeVisible()
   const download = page.waitForEvent("download")
   await page.getByRole("button", { name: "Baixar os casos (CSV)" }).click()
   expect((await download).suggestedFilename()).toBe("solidworks-casos.csv")
@@ -59,6 +69,17 @@ test("a peça entra, os casos saem para o SolidWorks e os resultados voltam, sem
   // 4. As verificações abrem com os resultados, e o memorial é a última etapa.
   await page.getByRole("button", { name: "Próxima: Esforços e barras" }).click()
   await expect(page.getByRole("tab", { name: /Casos importados/ })).toBeVisible()
+  await lista.getByRole("button", { name: /Reações nas bases/ }).click()
+  await page.getByRole("button", { name: "Salvar e registrar" }).click()
+  await expect(faixa(page)).toContainText("Registrado no projeto")
+
+  // O memorial leva as cargas, o vento e o plano, sem ninguém ter registrado um a um.
+  const projetos = await (await request.get("/api/v1/projects")).json()
+  const id = projetos.find((p: { nome: string }) => p.nome === nome).id
+  const registros = await (await request.get(`/api/v1/projects/${id}/records`)).json()
+  expect(registros.filter((r: { situacao: string }) => r.situacao === "atual").map((r: { capacidade: string }) => r.capacidade).sort())
+    .toEqual(expect.arrayContaining(["cargas.esqueleto"]))
+  expect(registros.filter((r: { situacao: string }) => r.situacao === "atual").length).toBeGreaterThanOrEqual(4)
   await expect(lista.getByRole("listitem").filter({ hasText: "Memorial" })).toBeVisible()
 
   // O ícone do módulo devolve a lista de ferramentas de sempre.

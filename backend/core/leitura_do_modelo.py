@@ -81,10 +81,11 @@ class GeometriaInvalida(ValueError):
 # ---------------------------------------------------------------------------------------------
 FORMA_BARRA, FORMA_CHAPA, FORMA_BLOCO = "BARRA", "CHAPA", "BLOCO"
 FORMAS = (FORMA_BARRA, FORMA_CHAPA, FORMA_BLOCO)
-VERSAO_ATUAL_DA_MACRO = "v8"
+VERSAO_ATUAL_DA_MACRO = "v10"
 #: Versões que o programa lê inteiras, sem aviso: a v7 só acrescenta o PERFIL declarado; a v8, a
 #: linha do esboço (os nós), o eixo pelas faces, a normal e a espessura das chapas e o eixo vertical.
-VERSOES_COMPLETAS = ("v6", "v7", VERSAO_ATUAL_DA_MACRO)
+#: A v9 e a v10 gravam as mesmas colunas e corrigem as medidas (defeito 14 do Studio).
+VERSOES_COMPLETAS = ("v6", "v7", "v8", "v9", VERSAO_ATUAL_DA_MACRO)
 COORDENADA_ABSURDA_M = 10_000.0  # 10 km: o arquivo não está em mm
 #: Linhas de cabeçalho da macro (antes da linha das colunas) → campo da geometria.
 _METADADOS = {

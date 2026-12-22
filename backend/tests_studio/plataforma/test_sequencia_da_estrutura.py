@@ -44,12 +44,19 @@ def _chaves(etapa: dict[str, Any]) -> list[str]:
     return [d["chave"] for d in etapa["detalhes"]]
 
 
-def _mandar_ao_plano(cliente: TestClient, cargas: str, ferramenta: str) -> dict[str, Any]:
+def _mandar_ao_plano(cliente: TestClient, cargas: str, ferramenta: str, registrar: bool = True) -> dict[str, Any]:
     aberta = _ok(cliente.get(f"{cargas}/{ferramenta}"))
     versao = (aberta["documento"] or {"versao": 0})["versao"]
     salva = _ok(cliente.put(f"{cargas}/{ferramenta}", json={"versao": versao, "dados": aberta["dados"]}))
-    return _ok(cliente.post(f"{cargas}/{ferramenta}/plan", json={
+    destino = _ok(cliente.post(f"{cargas}/{ferramenta}/plan", json={
         "versao": salva["documento"]["versao"], "versao_plano": salva["versao_plano"]}))
+    if registrar:
+        _registrar(cliente, salva["documento"])
+    return destino
+
+
+def _registrar(cliente: TestClient, doc: dict[str, Any]) -> None:
+    _ok(cliente.post(f"/api/v1/documents/{doc['id']}/records", json={"versao_documento": doc["versao"]}))
 
 
 def _peca() -> dict[str, str]:
@@ -121,7 +128,10 @@ def test_a_sequencia_acompanha_o_trabalho_na_ordem(cliente: TestClient) -> None:
     aberta = _ok(cliente.get(f"{cargas}/cargas_esqueleto"))
     _ok(cliente.put(f"{cargas}/cargas_esqueleto", json={"versao": 0, "dados": aberta["dados"]}))
     assert _chaves(_etapas(cliente, rota)[1]["piso"]) == ["loadsNotSent"]
-    _mandar_ao_plano(cliente, cargas, "cargas_esqueleto")
+    # No plano sem registro o cálculo ficaria fora do memorial: a etapa diz.
+    _mandar_ao_plano(cliente, cargas, "cargas_esqueleto", registrar=False)
+    assert _chaves(_etapas(cliente, rota)[1]["piso"]) == ["notInReport"]
+    _registrar(cliente, _ok(cliente.get(f"{cargas}/cargas_esqueleto"))["documento"])
     assert _etapas(cliente, rota)[0]["proxima"] == "vento"
     _mandar_ao_plano(cliente, cargas, "vento_estrutura_aberta")
     plano = _ok(cliente.get(f"{cargas}/plano_cargas"))
@@ -136,6 +146,10 @@ def test_a_sequencia_acompanha_o_trabalho_na_ordem(cliente: TestClient) -> None:
     recebidos = {e["codigo"]: e for e in vista["ensaios"]}
     assert recebidos["PP"]["forcas"] == "PP-forcas.csv" and recebidos["PP"]["reacoes"] == "PP-reacoes.csv"
     assert recebidos["PP"]["barras"] == SOLIDWORKS["barras"] and not recebidos["W0"]["forcas"]
+    # Com os resultados de volta, o plano que os gerou tem de estar no memorial.
+    sequencia, etapas = _etapas(cliente, rota)
+    assert "notInReport" in _chaves(etapas["plano"]) and sequencia["proxima"] == "plano"
+    _registrar(cliente, _ok(cliente.get(f"{cargas}/plano_cargas"))["documento"])
     sequencia, etapas = _etapas(cliente, rota)
     assert etapas["ensaio"]["detalhes"] == [{"chave": "runPartial", "valores": {"casos": "W0, W90, W180, W270"}}]
     assert sequencia["proxima"] == "ensaio" and _chaves(etapas["barras"]) == ["notSaved"]
@@ -157,6 +171,23 @@ def test_a_consulta_so_conclui_com_o_registro_atual(cliente: TestClient) -> None
     _ok(cliente.put(rota, json={"versao": versao, "eixo": "Z"}))
     sequencia, etapas = _etapas(cliente, rota)
     assert etapas["reacoes"]["desatualizada"] and sequencia["proxima"] == "reacoes"
+
+
+def test_os_avisos_do_plano_aparecem_antes_de_levar_os_casos(cliente: TestClient) -> None:
+    _, rota, cargas = _projeto(cliente)
+    assert _enviar(cliente, rota, _peca())["avisos_do_plano"] == []
+    _mandar_ao_plano(cliente, cargas, "vento_estrutura_aberta")
+    avisos = _ok(cliente.get(rota))["avisos_do_plano"]
+    assert any("Sem PP" in a for a in avisos) and any("Sem sobrecarga" in a for a in avisos)
+    # O que o modelo não aceita vem antes do que só falta conferir: a tela mostra os primeiros.
+    plano = _ok(cliente.get(f"{cargas}/plano_cargas"))
+    dados = plano["dados"]["plano"]
+    dados["acoes"][-1]["cargas"][0]["direcao"] = ""
+    versao = _ok(cliente.put(f"{cargas}/plano_cargas", json={
+        "versao": plano["documento"]["versao"], "dados": {"plano": dados}}))["documento"]["versao"]
+    assert "sem direção" in _ok(cliente.get(rota))["avisos_do_plano"][0]
+    _ok(cliente.put(f"{cargas}/plano_cargas", json={"versao": versao, "dados": {"plano": SOLIDWORKS["plano"]}}))
+    assert _ok(cliente.get(rota))["avisos_do_plano"] == []
 
 
 def test_com_o_robot_nao_ha_ida_ao_solidworks_e_as_cargas_sao_opcionais(cliente: TestClient) -> None:

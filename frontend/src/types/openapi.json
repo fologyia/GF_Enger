@@ -25162,11 +25162,23 @@
             "maxLength": 6000,
             "title": "Validacao",
             "default": ""
+          },
+          "conclusao_geral": {
+            "type": "string",
+            "maxLength": 6000,
+            "title": "Conclusao Geral",
+            "default": ""
+          },
+          "recomendacoes": {
+            "type": "string",
+            "maxLength": 6000,
+            "title": "Recomendacoes",
+            "default": ""
           }
         },
         "type": "object",
         "title": "ContextoEstrutural",
-        "description": "A \"Concepção e análise estrutural\" do memorial, em texto livre."
+        "description": "A \"Concepção e análise estrutural\" e o fecho da conclusão do memorial, em texto livre."
       },
       "ConvergenciaDaMalha": {
         "properties": {
@@ -39293,6 +39305,13 @@
             ],
             "title": "Registros"
           },
+          "a_preencher": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "A Preencher"
+          },
           "tem_modelo": {
             "type": "boolean",
             "title": "Tem Modelo"
@@ -39308,6 +39327,7 @@
           "contexto",
           "sugestoes",
           "registros",
+          "a_preencher",
           "tem_modelo"
         ],
         "title": "OpcoesDoMemorial"
@@ -52770,6 +52790,13 @@
             "type": "boolean",
             "title": "Plano",
             "default": false
+          },
+          "avisos_do_plano": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos Do Plano"
           },
           "corpos": {
             "type": "integer",

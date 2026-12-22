@@ -30,11 +30,15 @@ DEFEITOS = {
     "core/montador_sensibilidade.py": [4],
     "core/analise_desenho.py": [7],
     "core/memorial_estrutura.py": [11, 12],
+    "core/leitura_do_modelo.py": [14],
+    "macros_solidworks/exportar_lista_de_corte.bas": [14],
 }
 
 #: Quando o usuário autorizou cada correção (as que não estão aqui: 06/12/2026).
 AUTORIZADO_EM = {
     "core/memorial_estrutura.py": "2026-12-15",
+    "core/leitura_do_modelo.py": "2026-12-22",
+    "macros_solidworks/exportar_lista_de_corte.bas": "2026-12-22",
 }
 
 
